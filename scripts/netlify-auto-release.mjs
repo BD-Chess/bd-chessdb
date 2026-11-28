@@ -67,6 +67,13 @@ export async function prepare(root, output, sha, sites = Object.keys(SITES)) {
     // Inspect the exact copied final artifact, after every HTML transformation.
     await verifyShell(join(dir,'OmniCPQ'));
     const files = await inventory(dir);
+    if (site === 'mdlxdcc' && files.some(entry => entry.path === '8zTSP/precache-manifest.json')) {
+      const { files: precache } = JSON.parse(await readFile(join(dir, '8zTSP/precache-manifest.json'), 'utf8'));
+      const assetHashes = new Map(files.map(entry => [entry.path, entry.sha256]));
+      for (const entry of precache) {
+        requireValue(assetHashes.get('8zTSP/' + entry.path) === entry.sha256, '8zTSP precache mismatch: ' + entry.path);
+      }
+    }
     const fp = fingerprint(site, files, functions, config);
     await mkdir(join(dir, '.well-known'), { recursive: true });
     await writeFile(join(dir, MARKER), json({ schema: 'bd.deploy.v1', site, source_sha: sha, fingerprint: fp }));

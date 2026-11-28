@@ -55,6 +55,20 @@ test('temporary 8zTSP access is prepared only for MDLxDCC', async t => {
   assert.ok(!release.sites['bd-chess'].files.some(entry => entry.path === file));
   await assert.rejects(readFile(join(root, 'public', file)), { code: 'ENOENT' });
 });
+test('8zTSP precache checks the final staged bytes', async t => {
+  const root = await fixture(); t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = join(root, 'public/8zTSP');
+  await mkdir(dir);
+  const path = 'app.js';
+  const contents = 'final application bytes';
+  await writeFile(join(dir, path), contents);
+  await writeFile(join(dir, 'precache-manifest.json'), JSON.stringify({
+    files: [{ path, sha256: createHash('sha256').update(contents).digest('hex') }],
+  }));
+  await prepare(root, join(root, 'out1'), sha, ['mdlxdcc']);
+  await writeFile(join(dir, path), 'transformed application bytes');
+  await assert.rejects(prepare(root, join(root, 'out2'), sha, ['mdlxdcc']), /8zTSP precache mismatch: app.js/);
+});
 test('fingerprints ignore commit-only changes and react to functions, headers and static bytes', async t => {
   const root = await fixture(); t.after(() => rm(root, { recursive: true, force: true }));
   const m = await prepare(root, join(root, 'out1'), sha), n = await prepare(root, join(root, 'out2'), 'b'.repeat(40));
