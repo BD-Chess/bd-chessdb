@@ -15,8 +15,8 @@
 //    button and the offline state; the old boxes (above the map panel, at the bottom of the password page) are gone.
 (()=>{
  'use strict';
- const BUILT_AT='2026-11-28T19:51';
- const PAGE_BUILD='45babb2b2f0573876a4d';   // demo/pwa_build.py writes this build's id here: the page knows its own build without asking the worker   // demo/pwa_build.py writes the build's local date and time here (YYYY-MM-DDTHH:MM)
+ const BUILT_AT='2026-11-28T21:31';
+ const PAGE_BUILD='83c499026959c41ce9fc';   // demo/pwa_build.py writes this build's id here: the page knows its own build without asking the worker   // demo/pwa_build.py writes the build's local date and time here (YYYY-MM-DDTHH:MM)
  const state=window.tsp8zPwa??={prompt:null,registration:null,acceptUpdate:false,reloading:false,message:null,build:'',latestBuild:'',userPressed:false};
  const T={
   install:['Install the app','Namesti aplikacijo'],
@@ -31,6 +31,7 @@
   now:['Update now','Posodobi zdaj'],
   close:['Close','Zapri'],
   version:['Version','Različica'],
+  pageBuild:['Page build','Gradnja strani'],
   diagPage:['page','stran'],diagSw:['worker','delavec'],diagWait:['waiting','čaka'],diagServer:['server','strežnik'],diagApp:['app','aplikacija'],yes:['yes','da'],no:['no','ne'],
   diagLast:['last','zadnje'],diag_auto:['auto','samodejno'],diag_press:['press','pritisk'],diag_net:['network','omrežje'],
  };
@@ -39,7 +40,7 @@
  const stamp=()=>{
   const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(BUILT_AT);if(!m)return '';
   const [y,mo,d]=[+m[1],+m[2],+m[3]],en=`${d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo-1]} ${y}, ${m[4]}`,sl=`${d}. ${mo}. ${y}, ${m[4]}`;
-  return lang()==='sl'?`${T.version[1]} ${sl}`:lang()==='en'?`${T.version[0]} ${en}`:`${T.version[0]} ${en} · ${T.version[1]} ${sl}`;
+  return lang()==='sl'?`${T.pageBuild[1]} ${sl}`:lang()==='en'?`${T.pageBuild[0]} ${en}`:`${T.pageBuild[0]} ${en} · ${T.pageBuild[1]} ${sl}`;
  };
  const busy=()=>!!window.tsp8zLab?.liveWorkers;   // the engine is running
  const result=()=>!!window.tsp8zLab?.hasResult;   // a finished tour is on the screen

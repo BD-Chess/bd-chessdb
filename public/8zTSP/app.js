@@ -1145,7 +1145,7 @@ syncTimeFields('preset');
 controls(); render();
 try {
   await initializeWasm();
-  engineChoice = mountEngineChoice($('twoPassHint'), () => { applyWorkerChoice(coords.length / 2); controls(); render(); });
+  engineChoice = mountEngineChoice($('twoPassHint'), () => { applyWorkerChoice(coords.length / 2); controls(); render(); }, ENGINE_BUILD);
   controls(); render();
   await safely(loadNu)();
   const linkedPreset = presetFromHash(location.hash);

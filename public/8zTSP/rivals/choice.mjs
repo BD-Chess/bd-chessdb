@@ -1,4 +1,4 @@
-import { ENGINE_BUILD } from '../engine-build.mjs';
+import { R9H_BUILD } from '../engine-build.mjs';
 
 export const RIVALS = {
   lkh: { label: 'LKH 3.0.14', min: 3, max: 1500000 },
@@ -7,14 +7,17 @@ export const RIVALS = {
   concorde: { label: 'Concorde 03.12.19', min: 5, max: 3500 },
 };
 
-export function mountEngineChoice(anchor, change) {
+export function mountEngineChoice(anchor, change, engineBuild) {
   const block = document.createElement('div');
   block.className = 'tsp-engine-choice';
   const label = document.createElement('label');
   const caption = document.createElement('span');
   const select = document.createElement('select');
   select.id = 'tsp-engine';
-  for (const [id, text] of [['8ztsp', '8zTSP Web ' + ENGINE_BUILD.webVersion], ...Object.entries(RIVALS).map(([id, engine]) => [id, engine.label])]) {
+  const engineLabel = engineBuild.engineRevision === R9H_BUILD.engineRevision
+    ? '8zTSP R9h · Web 0.2.1 (preview)'
+    : '8zTSP R9f · Web 0.2.1';
+  for (const [id, text] of [['8ztsp', engineLabel], ...Object.entries(RIVALS).map(([id, engine]) => [id, engine.label])]) {
     select.add(new Option(text, id));
   }
   label.append(caption, select);
