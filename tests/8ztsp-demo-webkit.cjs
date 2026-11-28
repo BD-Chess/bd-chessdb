@@ -138,7 +138,8 @@ proxy.on('connect', (req, sock, head) => {
 });
 
 (async () => {
-  execFileSync(process.execPath, ['--test', path.join(__dirname,'8ztsp-time-split.test.mjs'),path.join(__dirname,'8ztsp-run-export.test.mjs')], {stdio:'inherit'});
+  execFileSync(process.execPath, ['--test', ...['8ztsp-time-split', '8ztsp-run-export', '8ztsp-shared-memory']
+    .map(name => path.join(__dirname, name + '.test.mjs'))], {stdio:'inherit'});
   await new Promise(r => tls.listen(0, '127.0.0.1', r)); await new Promise(r => proxy.listen(0, '127.0.0.1', r));
   const type = pw[ENGINE];
   const browser = await type.launch({proxy: {server: `http://127.0.0.1:${proxy.address().port}`},

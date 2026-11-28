@@ -118,5 +118,7 @@ self.onmessage = async ({data}) => {
         ...(ledgerJson === undefined ? {} : {r9hLedger:JSON.parse(ledgerJson)})},transfers);
       result.free();
     }
-  } catch (error) {const message=cities>=1000000 ? 'Large-map search stopped. Browser memory may be insufficient; choose a smaller example or fewer workers.' : String(error);self.postMessage({type:'error',token,message});}
+  } catch (error) {
+    self.postMessage({type:'error',token,message:String(error)});
+  }
 };

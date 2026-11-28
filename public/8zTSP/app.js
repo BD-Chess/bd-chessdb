@@ -695,7 +695,7 @@ async function start(options = {}) {
   const sharedThreads = workers > 1 && execution !== 'independent' && canShare;
   if (coords.length >= 2000000 && !sharedThreads && workers > 1) throw new Message('oneWorkerLarge');
   const module = unlocked(sharedThreads);
-  const memory = sharedThreads ? new WebAssembly.Memory({ initial: 18, maximum: 65536, shared: true }) : undefined;
+  const memory = sharedThreads ? engineBuilds.createSharedSolverMemory(ENGINE_BUILD) : undefined;
   const topology = workers === 1 ? 'single worker' : sharedThreads ? 'shared workers' : 'separate workers';
   const reference = options.reference ?? (referenceRaw || null);
   const refinement = options.refinement ?? $('refinement').checked;
