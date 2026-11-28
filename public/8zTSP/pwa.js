@@ -15,17 +15,17 @@
 //    button and the offline state; the old boxes (above the map panel, at the bottom of the password page) are gone.
 (()=>{
  'use strict';
- const BUILT_AT='2026-11-28T21:31';
- const PAGE_BUILD='83c499026959c41ce9fc';   // demo/pwa_build.py writes this build's id here: the page knows its own build without asking the worker   // demo/pwa_build.py writes the build's local date and time here (YYYY-MM-DDTHH:MM)
+ const BUILT_AT='2026-11-29T00:16';
+ const PAGE_BUILD='bbb329720f062c9af8e3';   // demo/pwa_build.py writes this build's id here: the page knows its own build without asking the worker   // demo/pwa_build.py writes the build's local date and time here (YYYY-MM-DDTHH:MM)
  const state=window.tsp8zPwa??={prompt:null,registration:null,acceptUpdate:false,reloading:false,message:null,build:'',latestBuild:'',userPressed:false};
  const T={
   install:['Install the app','Namesti aplikacijo'],
   ios:['On iPhone and iPad: Share → Add to Home Screen.','Na iPhonu in iPadu: Deli → Dodaj na začetni zaslon.'],
   ready:['Ready for offline use too.','Pripravljeno tudi za uporabo brez povezave.'],
+  rdOnline:['Connect to start the R&D solver.','Za zagon reševalnika R&D vzpostavi povezavo.'],
   offline:['Offline · saved version.','Brez povezave · shranjena različica.'],
   notReady:['Offline use is not ready yet.','Uporaba brez povezave še ni pripravljena.'],
-  bar:['A new version is available. Updating stops the current run and returns to the password screen.','Na voljo je nova različica. Posodobitev ustavi tekoči tek in vrne na vnos gesla.'],
-  barUnlocked:['A new version is available. Updating returns to the password screen.','Na voljo je nova različica. Posodobitev vrne na vnos gesla.'],
+  bar:['A new version is available after the run.','Nova različica je na voljo po koncu teka.'],
   barIdle:['A new version is available.','Na voljo je nova različica.'],
   working:['Updating …','Posodabljam …'],
   now:['Update now','Posodobi zdaj'],
@@ -42,7 +42,8 @@
   const [y,mo,d]=[+m[1],+m[2],+m[3]],en=`${d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo-1]} ${y}, ${m[4]}`,sl=`${d}. ${mo}. ${y}, ${m[4]}`;
   return lang()==='sl'?`${T.pageBuild[1]} ${sl}`:lang()==='en'?`${T.pageBuild[0]} ${en}`:`${T.pageBuild[0]} ${en} · ${T.pageBuild[1]} ${sl}`;
  };
- const busy=()=>!!window.tsp8zLab?.liveWorkers;   // the engine is running
+ const rd=()=>document.documentElement.dataset.tspAccess==='rd';
+ const busy=()=>!!(window.tsp8zLab?.running || window.tsp8zLab?.liveWorkers);
  const result=()=>!!window.tsp8zLab?.hasResult;   // a finished tour is on the screen
  const unlocked=()=>!document.getElementById('pw');   // inside the decrypted page: never auto-reload back to the password screen
  // Strip the cache-bust parameter left by rescue() so the address bar stays clean (preserves ?lang= and #hash).
@@ -71,8 +72,8 @@
  function paint(){
   install.textContent=text('install');status.textContent=state.message?text(state.message):'';
   document.getElementById('tsp8zVersion').textContent=stamp();document.getElementById('tsp8zBuild').textContent=state.build?`· ${state.build.slice(0,8)}`:'';
-  document.getElementById('tsp8zUpdateText').textContent=text(busy()?'bar':unlocked()?'barUnlocked':'barIdle');
-  const now=document.getElementById('tsp8zUpdateNow');now.textContent=text(state.working?'working':'now');now.disabled=!!state.working;
+  document.getElementById('tsp8zUpdateText').textContent=text(busy()?'bar':'barIdle');
+  const now=document.getElementById('tsp8zUpdateNow');now.textContent=text(state.working?'working':'now');now.disabled=!!state.working || busy();
   const cls=document.getElementById('tsp8zUpdateClose');if(cls){cls.setAttribute('aria-label',text('close'));cls.title=text('close');cls.hidden=!!state.working;cls.style.display=state.working?'none':'inline-block';}
   paintDiag();
  }
@@ -155,13 +156,16 @@
   paint();showBar(true);   // unlocked page (or lock-page fallback after rescue): offer at the top
  }
  document.getElementById('tsp8zUpdateNow').onclick=async()=>{
-  if(window.tsp8zLab?.liveWorkers)window.tsp8zLab.stop();
+  if(busy()){paint();return;}
   state.userPressed=true;state.working=true;paint();
   const latest=(await serverBuild()) || state.latestBuild;
   if(!latest){state.working=false;state.userPressed=false;paint();return;}
   if(latest===PAGE_BUILD){state.working=false;state.userPressed=false;showBar(false);paint();return;}
   if(state.again || !take('press',latest))rescue(latest);   // nothing to take, stale worker, or taken before in vain: the network way
  };
+ if(state.runStateHandler)window.removeEventListener('tsp8z:run-state',state.runStateHandler);
+ state.runStateHandler=()=>{if(!bar.hidden)paint();};
+ window.addEventListener('tsp8z:run-state',state.runStateHandler);
  document.getElementById('tsp8zUpdateClose').onclick=()=>{
   const target=state.latestBuild || state.waitV || '';
   if(target){try{sessionStorage.setItem('tsp8z-dismiss',target);}catch{}}
@@ -190,7 +194,7 @@
    if(registration.waiting)offer();
    refresh();
    await navigator.serviceWorker.ready;
-   say(navigator.onLine?'ready':'offline');
+   say(rd()?(navigator.onLine?'':'rdOnline'):(navigator.onLine?'ready':'offline'));
    await stampBuild();
    {const w=registration.waiting;if(w && !state.waitV){state.diagWait=(((await ask(w,'STATUS'))?.version)||'').slice(0,8)||'?';paintDiag();}}   // diagnostics: a worker that already waits
    // D5: look for a new build when the page opens and whenever the tab becomes visible again

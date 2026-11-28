@@ -55,6 +55,13 @@ export async function prepare(root, output, sha, sites = Object.keys(SITES)) {
     // Each output is a full snapshot; ChessBest keeps every shared route.
     await cp(join(root, 'public'), dir, { recursive: true });
     if (site === 'bd-chess') await cp(join(root, 'public/chess'), dir, { recursive: true, force: true });
+    const rdKey = process.env.TSP_RD_RELEASE_KEY;
+    if (site === 'mdlxdcc' && rdKey) {
+      requireValue(/^[0-9a-f]{64}$/.test(rdKey), 'Invalid R&D distribution key');
+      // Intentional no-password distribution on MDLxDCC only. The scoped key
+      // stays out of Git and can be omitted from the next deployment.
+      await writeFile(join(dir, '8zTSP', 'rd-access.json'), json({ key: rdKey }), { flag: 'wx' });
+    }
     for (const path of ['index.html', 'Trip/index.html', 'S/index.html']) await readFile(join(dir, path));
     if (site === 'bd-chess') requireValue((await readFile(join(dir, 'index.html'))).equals(await readFile(join(root, 'public/chess/index.html'))), 'Wrong ChessBest root');
     // Inspect the exact copied final artifact, after every HTML transformation.

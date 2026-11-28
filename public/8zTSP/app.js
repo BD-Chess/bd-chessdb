@@ -18,7 +18,7 @@
 // (Slovenia first, then by city count), metre maps shown in kilometres with the reference field in km, Slovenia's best known
 // tour 8,728,254 m and Concorde's bound of 16 Nov 21:09. Before: demo/app.before_r28.js; before R1k: demo/app.before_r1k.js.
 import { examples, exampleLabel, defaultExampleId, gapDisplay, desktopOnly, collections, soon, defaultCollectionId } from './examples.mjs';
-import { initializeWasm, loaderState, solverModule, supportsSharedThreads, loadRivalWasm, R9H_PREVIEW } from './wasm-loader.js';
+import { initializeWasm, loaderState, solverModule, supportsSharedThreads, loadRivalWasm, R9H_PREVIEW, RD_ACCESS, selectOtherRdEngine } from './wasm-loader.js';
 import { createRecorder, serializeRecording } from './replay-data.mjs';
 import { mountReplay } from './replay-player.mjs';
 import { REPLAY_COPY } from './replay-copy.mjs';
@@ -553,6 +553,7 @@ function killPool() {
   pool = [];
 }
 function controls() {
+  window.dispatchEvent(new Event('tsp8z:run-state'));
   const ready = loaderState.status === 'ready';
   const rival = selectedRival();
   $('run').disabled = !ready || active || !!loading || !coords.length || (!!rival && !rivalCompatible(rival));
@@ -766,7 +767,7 @@ function ingestPulseEvent(rec, rawEv, worker) {
     renderIntervalMs: Number($('refresh').value), renderChanges: [], renderChangesDropped: 0,
     wasmSha256: loaderState.metrics?.[sharedThreads ? 'shared' : 'serial']?.sha256 ?? null,
     workers, deviceCores: reportedCores, workerLimit: cores, topology, requestedTopology: execution, poolWorkersCreated: 0, workersTerminated: 0,
-    engineRevision: ENGINE_BUILD.engineRevision, webVersion: ENGINE_BUILD.webVersion, passMode, metric: text.match(/EDGE_WEIGHT_TYPE\s*:\s*(\w+)/)?.[1] || null, handoffs: [],
+    engineRevision: ENGINE_BUILD.engineRevision, webVersion: ENGINE_BUILD.webVersion, appVersion: engineBuilds.WEB_APP_VERSION, passMode, metric: text.match(/EDGE_WEIGHT_TYPE\s*:\s*(\w+)/)?.[1] || null, handoffs: [],
     refinement, mdlDcc: useMdlDcc, twoPass: plan.enabled, passPlan: plan, passEvents: [], passBudgets: [], currentPass: plan.enabled ? 1 : null, reference, unit: mapMeta?.unit ?? null, optimum: mapMeta?.optimum || null, stopAtOptimum: !!mapMeta?.optimum && (options.stopAtOptimum ?? $('stopOptimum').checked),
     optimumReached: null, example: mapMeta?.id || null, maxSteps: options.maxSteps || 0, passes: options.passes || 0,
     history: [], historyReceived: 0, historyDropped: 0, pulseTrace: [], pulseSummary: createEmptyPulseSummary(), results: [], firstReach: null, tour: null, userAgent: navigator.userAgent, page: 'mdlxdcc.org/8zTSP/' };
@@ -1121,7 +1122,7 @@ window.tsp8zLab = { load, loadExample, showMap, start, stop, loadNu, generate, c
   get wasmMetrics() { return structuredClone(loaderState.metrics); },
   get renderStats() { return { intervalMs: Number($('refresh').value), drawCount, progressDrawCount, lastDrawnTourLength, progressDrawTimes: [...progressDrawTimes] }; },
   get record() { return runRecord; }, get coordinates() { return coords; }, get tourSummary() { return { cities: tour?.length || 0, bytes: tour?.byteLength || 0 }; },
-  get liveWorkers() { return pool.length; }, get hasResult() { return !!tour?.length; } };   // R53 D: pwa.js does not reload over a shown result
+  get liveWorkers() { return pool.length; }, get running() { return active || !!loading; }, get hasResult() { return !!tour?.length; } };
 window.tsp8zReplay = { get data() { return recorder?.data; }, get summary() { return recorder?.summary(); },
   export() { if (!recorder?.data.frames.length) throw Error('No recording yet.'); return serializeRecording(recorder.data); }, get player() { return replayPlayer; } };
 passChoice = mountPassChoice({
@@ -1145,7 +1146,8 @@ syncTimeFields('preset');
 controls(); render();
 try {
   await initializeWasm();
-  engineChoice = mountEngineChoice($('twoPassHint'), () => { applyWorkerChoice(coords.length / 2); controls(); render(); }, ENGINE_BUILD);
+  engineChoice = mountEngineChoice($('twoPassHint'), () => { applyWorkerChoice(coords.length / 2); controls(); render(); },
+    ENGINE_BUILD, RD_ACCESS ? selectOtherRdEngine : undefined);
   controls(); render();
   await safely(loadNu)();
   const linkedPreset = presetFromHash(location.hash);

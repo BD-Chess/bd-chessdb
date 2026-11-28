@@ -38,6 +38,23 @@ test('dual-site snapshots preserve shared routes and encrypted bytes with correc
     assert.equal(marker.fingerprint, m.sites[site].fingerprint); assert.equal(marker.source_sha, sha);
   }
 });
+test('temporary 8zTSP access is prepared only for MDLxDCC', async t => {
+  const root = await fixture(); t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'public/8zTSP'));
+  const previousKey = process.env.TSP_RD_RELEASE_KEY;
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.TSP_RD_RELEASE_KEY;
+    else process.env.TSP_RD_RELEASE_KEY = previousKey;
+  });
+  process.env.TSP_RD_RELEASE_KEY = 'a'.repeat(64);
+  const output = join(root, 'out');
+  const release = await prepare(root, output, sha);
+  const file = '8zTSP/rd-access.json';
+  assert.equal(JSON.parse(await readFile(join(output, 'mdlxdcc', file), 'utf8')).key, process.env.TSP_RD_RELEASE_KEY);
+  assert.ok(release.sites.mdlxdcc.files.some(entry => entry.path === file));
+  assert.ok(!release.sites['bd-chess'].files.some(entry => entry.path === file));
+  await assert.rejects(readFile(join(root, 'public', file)), { code: 'ENOENT' });
+});
 test('fingerprints ignore commit-only changes and react to functions, headers and static bytes', async t => {
   const root = await fixture(); t.after(() => rm(root, { recursive: true, force: true }));
   const m = await prepare(root, join(root, 'out1'), sha), n = await prepare(root, join(root, 'out2'), 'b'.repeat(40));

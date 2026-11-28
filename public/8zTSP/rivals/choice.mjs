@@ -1,4 +1,4 @@
-import { R9H_BUILD } from '../engine-build.mjs';
+import { R9H_BUILD, WEB_APP_VERSION } from '../engine-build.mjs';
 
 export const RIVALS = {
   lkh: { label: 'LKH 3.0.14', min: 3, max: 1500000 },
@@ -7,17 +7,19 @@ export const RIVALS = {
   concorde: { label: 'Concorde 03.12.19', min: 5, max: 3500 },
 };
 
-export function mountEngineChoice(anchor, change, engineBuild) {
+export function mountEngineChoice(anchor, change, engineBuild, selectOtherEngine) {
   const block = document.createElement('div');
   block.className = 'tsp-engine-choice';
   const label = document.createElement('label');
   const caption = document.createElement('span');
   const select = document.createElement('select');
   select.id = 'tsp-engine';
-  const engineLabel = engineBuild.engineRevision === R9H_BUILD.engineRevision
-    ? '8zTSP R9h · Web 0.2.1 (preview)'
-    : '8zTSP R9f · Web 0.2.1';
-  for (const [id, text] of [['8ztsp', engineLabel], ...Object.entries(RIVALS).map(([id, engine]) => [id, engine.label])]) {
+  const r9h = engineBuild.engineRevision === R9H_BUILD.engineRevision;
+  const engineOptions = [['8ztsp', `8zTSP ${r9h ? 'R9h' : 'R9f'} · Web ${WEB_APP_VERSION}`]];
+  if (selectOtherEngine) engineOptions.push(['8ztsp-other', `8zTSP ${r9h ? 'R9f' : 'R9h'} · Web ${WEB_APP_VERSION}`]);
+  const rivals = Object.entries(RIVALS)
+    .filter(([id]) => !selectOtherEngine || (id !== 'lkh' && id !== 'concorde'));
+  for (const [id, text] of [...engineOptions, ...rivals.map(([id, engine]) => [id, engine.label])]) {
     select.add(new Option(text, id));
   }
   label.append(caption, select);
@@ -35,7 +37,14 @@ export function mountEngineChoice(anchor, change, engineBuild) {
   style.textContent = '.tsp-engine-choice{margin:12px 0}.tsp-engine-choice select{min-height:44px;font-size:16px;max-width:100%}.tsp-engine-choice label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.tsp-engine-choice label[hidden],.tsp-engine-choice [hidden]{display:none!important}';
   block.append(style);
   anchor.before(block);
-  select.onchange = change;
+  select.onchange = () => {
+    if (select.value === '8ztsp-other') {
+      select.value = '8ztsp';
+      selectOtherEngine();
+      return;
+    }
+    change();
+  };
   return {
     get value() { return select.value; },
     set value(value) { select.value = value; },

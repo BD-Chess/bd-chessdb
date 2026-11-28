@@ -118,6 +118,8 @@ jobs:
           node scripts/omnicpq/verify-shell.mjs
           node --test tests/omnicpq/ui-r4.test.mjs tests/omnicpq/browser-r6.test.mjs tests/omnicpq/ux-r6.test.mjs tests/omnicpq/pwa-r6.test.mjs
       - name: Freeze complete site artifacts and fingerprints
+        env:
+          TSP_RD_RELEASE_KEY: ${{ secrets.TSP_RD_RELEASE_KEY }}
         run: node scripts/netlify-auto-release.mjs prepare "$RELEASE_DIR" "$TARGET_SHA" "$RELEASE_SITE"
       - name: Publish unchanged tested artifacts and verify actual production
         if: github.ref == 'refs/heads/main' && inputs.verify_only != true

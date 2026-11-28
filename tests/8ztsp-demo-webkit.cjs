@@ -19,6 +19,7 @@ const ENGINE = process.env.ENGINE || 'webkit';
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.tsp': 'text/plain', '.csv': 'text/csv', '.md': 'text/markdown', '.enc': 'application/octet-stream'};
 let buildOverride = null;                                                      // dynamic A->B->C PWA update scenarios (after main smoke)
+const rdKey = process.env.DEMO_RD_KEY_FILE ? fs.readFileSync(process.env.DEMO_RD_KEY_FILE, 'ascii').trim() : null;
 const sha256 = buf => crypto.createHash('sha256').update(buf).digest('hex');
 function makePwaBuild(tag, opts = {}) {
   const dir = path.join(pub, '8zTSP');
@@ -81,12 +82,16 @@ function demoUiFixture(language) {
   };
   </script><script type="module" src="/__demo_ui/app.js"></script></body></html>`;
 }
-const demoUiLoader = `export const loaderState={status:'ready',metrics:{serial:{sha256:'f'.repeat(64)}}};export const supportsSharedThreads=()=>false;export const solverModule=()=>({});export async function initializeWasm(){}export async function loadRivalWasm(){throw Error("Fixture excludes real solvers");}`;
+const demoUiLoader = `export const R9H_PREVIEW=false,RD_ACCESS=false;export function selectOtherRdEngine(){}export const loaderState={status:'ready',metrics:{serial:{sha256:'f'.repeat(64)}}};export const supportsSharedThreads=()=>false;export const solverModule=()=>({});export async function initializeWasm(){}export async function loadRivalWasm(){throw Error("Fixture excludes real solvers");}`;
 
 function serve(req, res) {
   const url = new URL(req.url, 'https://www.mdlxdcc.org'); let p = decodeURIComponent(url.pathname);
   requests.push({method: req.method, path: p, t: Date.now()});
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(202, {'Content-Type': 'application/json'}); res.end('{"ok":true,"test":true}'); return; }
+  if (p === '/8zTSP/rd-access.json' && rdKey) {
+    res.writeHead(200, {'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store'});
+    res.end(JSON.stringify({key:rdKey})); return;
+  }
   if (p.startsWith('/__demo_ui/')) {
     const h = {'Cache-Control':'no-store','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp','Cross-Origin-Resource-Policy':'same-origin'};
     if (p === '/__demo_ui/index.html') { res.writeHead(200, {...h,'Content-Type':TYPES['.html']}); res.end(demoUiFixture(url.searchParams.get('lang') === 'sl' ? 'sl' : 'en')); return; }
@@ -97,7 +102,11 @@ function serve(req, res) {
     if (p === '/__demo_ui/examples/santa1437195_uef_2cm.tsp.gz') {
       res.writeHead(200,{...h,'Content-Type':TYPES['.tsp']});res.end(FINLAND_UI_TEXT);return;
     }
-    if (p === '/__demo_ui/engine-build.mjs') { res.writeHead(200,{...h,'Content-Type':TYPES['.mjs']}); res.end("export const ENGINE_BUILD={webVersion:'0.2',engineRevision:'f'.repeat(40),wasmSha256:{serial:'f'.repeat(64),shared:'f'.repeat(64)}};"); return; }
+    if (p === '/__demo_ui/engine-build.mjs') {
+      const source = fs.readFileSync(path.join(pub,'8zTSP/engine-build.mjs'), 'utf8');
+      res.writeHead(200,{...h,'Content-Type':TYPES['.mjs']});
+      res.end(source.replace(/^export const ENGINE_BUILD.*$/m, "export const ENGINE_BUILD={webVersion:'0.2',engineRevision:'f'.repeat(40),wasmSha256:{serial:'f'.repeat(64),shared:'f'.repeat(64)}};")); return;
+    }
     if (p === '/__demo_ui/wasm-loader.js') { res.writeHead(200, {...h,'Content-Type':TYPES['.js']}); res.end(demoUiLoader); return; }
     p = p.replace('/__demo_ui/', '/8zTSP/');
   }
@@ -141,6 +150,34 @@ proxy.on('connect', (req, sock, head) => {
   const log = [];
   const ok = (cond, label) => { log.push(`${cond ? 'ok' : 'FAIL'}: ${label}`); console.log(`  ${cond ? 'ok' : 'FAIL'}: ${label}`); return cond; };
   let failed = false; const check = (c, l) => { if (!ok(c, l)) failed = true; };
+  if (rdKey) {
+    const rdContext = await browser.newContext({...iphone, ignoreHTTPSErrors: true});
+    const rd = await rdContext.newPage();
+    const home = 'https://www.mdlxdcc.org/8zTSP/';
+    const label = () => rd.locator('#tsp-engine option[value="8ztsp"]').textContent();
+    const engineReady = () => rd.waitForFunction(() => window.tsp8zLab?.ready && !!document.getElementById('tsp-engine'));
+    const verifyEngine = async name => {
+      const expected = name === 'R9h' ? '3a16a8a6' : 'd8a1b6cc';
+      assert.match(await label(), new RegExp(name));
+      assert.ok(await rd.evaluate(prefix => tsp8zLab.wasmMetrics.serial.sha256.startsWith(prefix), expected));
+    };
+    await rd.goto(home); await engineReady(); await verifyEngine('R9h');
+    assert.equal(await rd.locator('#pw').count(), 0);
+    assert.equal(await rd.locator('#tsp-engine option[value="concorde"]').count(), 0);
+    await rd.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await rd.selectOption('#tsp-engine', '8ztsp-other');
+    await rd.waitForURL('**/?r9h=0'); await engineReady(); await verifyEngine('R9f');
+    await rd.goto(home); await engineReady(); await verifyEngine('R9f');
+    await rd.selectOption('#tsp-engine', '8ztsp-other');
+    await rd.waitForURL('**/?r9h=1'); await engineReady(); await verifyEngine('R9h');
+    check(true, 'R&D opens without a password, installs its worker and preserves the chosen verified WASM');
+    await rdContext.close();
+  }
+  if (process.env.DEMO_RD_ONLY === '1') {
+    assert.ok(rdKey, 'DEMO_RD_ONLY needs a scoped test key file');
+    await browser.close(); tls.closeAllConnections();tls.close();proxy.closeAllConnections();proxy.close();
+    process.exit(failed ? 1 : 0);
+  }
 
   // Actual app.js UI on WebKit without moving any demo secret into CI.
   // Solver correctness is a separate serial/shared WASM gate; this fixture checks UI protocol only.
@@ -153,7 +190,7 @@ proxy.on('connect', (req, sock, head) => {
     await fixture.evaluate(() => tsp8zLab.load(['NAME : ui','TYPE : TSP','DIMENSION : 5','EDGE_WEIGHT_TYPE : EUC_2D','NODE_COORD_SECTION','1 0 0','2 10 0','3 10 10','4 0 10','5 5 5','EOF'].join('\n'),'file'));
     check(!await fixture.isChecked('#twoPass') && await fixture.inputValue('#passMode')==='one', 'two-pass UI '+language+': small map defaults to one pass');
     check(await fixture.locator('#passMode option').count()===3,'stateful choice '+language+': all three modes');
-    check(await fixture.locator('#tsp-engine option[value="8ztsp"]').textContent()==='8zTSP Web 0.2' &&
+    check((await fixture.locator('#tsp-engine option[value="8ztsp"]').textContent()).startsWith('8zTSP R9f · Web ') &&
       await fixture.locator('#tsp-engine option[value=ortools]').textContent()==='Google OR-Tools Routing 9.15',
       'engine choices '+language+': web and OR-Tools versions');
     const splits = await fixture.locator('#finlandPreset option').allTextContents();
@@ -303,7 +340,7 @@ proxy.on('connect', (req, sock, head) => {
     fs.writeFileSync(path.join(OUT,'result.txt'),log.join('\n')+'\n');process.exit(failed?1:0);
   }
 
-  await page.goto('https://www.mdlxdcc.org/8zTSP/?lang=en', {waitUntil: 'load'});
+  await page.goto('https://www.mdlxdcc.org/8zTSP/private.html?lang=en', {waitUntil: 'load'});
   await page.waitForSelector('#pw', {timeout: 20000});
   const lock = await page.evaluate(() => ({ua: navigator.userAgent, iso: self.crossOriginIsolated, access: document.getElementById('req-h')?.textContent || '',
     form: !!document.querySelector('#req') && !!document.getElementById('req-email'), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
@@ -371,7 +408,7 @@ proxy.on('connect', (req, sock, head) => {
   const p2 = await ctx2.newPage();
   const p2Errors = []; p2.on('pageerror', e => p2Errors.push(String(e)));
   buildOverride = makePwaBuild('aaaa1111aaaa1111aaaa', {builtAt: '2026-11-19T15:01'});
-  await p2.goto('https://www.mdlxdcc.org/8zTSP/?lang=en', {waitUntil: 'load'});
+  await p2.goto('https://www.mdlxdcc.org/8zTSP/private.html?lang=en', {waitUntil: 'load'});
   await p2.waitForSelector('#pw', {timeout: 20000});
   await p2.waitForFunction(async () => { const r = await navigator.serviceWorker.ready; return !!navigator.serviceWorker.controller && r.active?.state === 'activated'; }, null, {timeout: 30000});
   await sleep(600);
@@ -399,7 +436,7 @@ proxy.on('connect', (req, sock, head) => {
   if (process.env.DEMO_PASSWORD) {
     // Switch to clean C first so SW activates normally before unlock
     buildOverride = makePwaBuild('cccc3333cccc3333cccc', {builtAt: '2026-11-19T15:03'});
-    await p2.goto('https://www.mdlxdcc.org/8zTSP/?lang=en', {waitUntil: 'load'});
+    await p2.goto('https://www.mdlxdcc.org/8zTSP/private.html?lang=en', {waitUntil: 'load'});
     await p2.waitForSelector('#pw', {timeout: 20000});
     await p2.waitForFunction(async () => !!navigator.serviceWorker.controller, null, {timeout: 30000});
     await p2.fill('#pw', process.env.DEMO_PASSWORD); await p2.click('#unlock');
