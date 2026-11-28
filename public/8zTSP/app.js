@@ -18,7 +18,7 @@
 // (Slovenia first, then by city count), metre maps shown in kilometres with the reference field in km, Slovenia's best known
 // tour 8,728,254 m and Concorde's bound of 16 Nov 21:09. Before: demo/app.before_r28.js; before R1k: demo/app.before_r1k.js.
 import { examples, exampleLabel, defaultExampleId, gapDisplay, desktopOnly, collections, soon, defaultCollectionId } from './examples.mjs';
-import { initializeWasm, loaderState, solverModule, supportsSharedThreads, loadRivalWasm } from './wasm-loader.js';
+import { initializeWasm, loaderState, solverModule, supportsSharedThreads, loadRivalWasm, R9H_PREVIEW } from './wasm-loader.js';
 import { createRecorder, serializeRecording } from './replay-data.mjs';
 import { mountReplay } from './replay-player.mjs';
 import { REPLAY_COPY } from './replay-copy.mjs';
@@ -27,9 +27,10 @@ import { RUN_LIMITS, validSeconds, retainRecent } from './run-limits.mjs';
 import { suggestSplit, alignSplit, fromFirst, fromSecond, validSplit, minimumPart, runPlan } from './time-split.mjs';
 import { createRunFile, downloadRunFile } from './run-export.mjs';
 import { mountPassChoice, presetFromHash, FINLAND, COPY as PASS_COPY } from './pass-mode.mjs';
-import { ENGINE_BUILD } from './engine-build.mjs';
+import * as engineBuilds from './engine-build.mjs';
 import { mountEngineChoice, RIVALS } from './rivals/choice.mjs';
 const $ = id => document.getElementById(id);
+const ENGINE_BUILD = R9H_PREVIEW ? engineBuilds.R9H_BUILD : engineBuilds.ENGINE_BUILD;
 const root = document.documentElement;
 const canvas = $('map'), ctx = canvas.getContext('2d');
 const mapView = $('mapView'), mapTitle = $('mapName');
@@ -659,7 +660,13 @@ async function load(value, which, metadata = null, verifiedHash = null, resetFin
       const large = cities > 12000;
       $('twoPass').checked = large;
       passChoice.value = large ? 'restart' : 'one';
+      if (R9H_PREVIEW && large) preferredWorkers = canShare ? 8 : 1;
       applyWorkerChoice(cities);
+      if (R9H_PREVIEW && large) {
+        const sharedEight = canShare && Number($('workers').value) === 8;
+        $('twoPass').checked = sharedEight;
+        passChoice.value = sharedEight ? 'stateful' : 'one';
+      }
       const P = view || coords; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (let j = 0; j < P.length; j += 2) { x0 = Math.min(x0, P[j]); x1 = Math.max(x1, P[j]); y0 = Math.min(y0, P[j + 1]); y1 = Math.max(y1, P[j + 1]); }
       extent = [x0, x1, y0, y1];
@@ -668,7 +675,7 @@ async function load(value, which, metadata = null, verifiedHash = null, resetFin
       render(); draw(); controls(); resolve();
     };
     worker.onerror = event => { loading = null; rejectLoading = null; worker.terminate(); status('noSolver', event.message); controls(); reject(Error(event.message)); };
-    worker.postMessage({ type: 'load', text, token, module });
+    worker.postMessage({ type: 'load', text, token, module, r9hAssets: R9H_PREVIEW });
   });
 }
 async function start(options = {}) {
@@ -694,6 +701,13 @@ async function start(options = {}) {
   const useMdlDcc = largeMap() && (options.mdlDcc ?? mdlDcc.checked);
   const passMode = options.passMode ?? (options.twoPass === undefined ? passChoice.value : options.twoPass ? passChoice.value === 'stateful' ? 'stateful' : 'restart' : 'one');
   if (!['one','restart','stateful'].includes(passMode) || (passMode === 'stateful' && coords.length/2 <= 12000)) throw Error(PASS_COPY[lang()].large);
+  let phaseProfile = passMode === 'stateful' ? 'preserve' : undefined;
+  if (R9H_PREVIEW && largeMap()) {
+    if (workers === 1 && passMode === 'one') phaseProfile = 'r9h-solo';
+    else if (workers === 8 && sharedThreads && passMode === 'one') phaseProfile = 'r9h-one';
+    else if (workers === 8 && sharedThreads && passMode === 'stateful') phaseProfile = 'r9h-preserve';
+    else throw Error('R9h requires one worker in one pass, or eight shared workers');
+  }
   const plan = selectedTimePlan(seconds, options.twoPass ?? (passMode !== 'one'), options);
   if ((passMode === 'one') === plan.enabled) throw Error('Inconsistent pass mode');
   const variant = sharedThreads ? 'shared' : 'serial';
@@ -799,7 +813,7 @@ function ingestPulseEvent(rec, rawEv, worker) {
           return;
         }
         if (data.type === 'pool-post') {
-          try { const child = children.get(data.id); if (!child) throw Error('Unknown pool worker'); child.postMessage(data.message); }
+          try { const child = children.get(data.id); if (!child) throw Error('Unknown pool worker'); child.postMessage({ ...data.message, r9hAssets: R9H_PREVIEW }); }
           catch (error) { fail(String(error)); }
           return;
         }
@@ -833,6 +847,7 @@ function ingestPulseEvent(rec, rawEv, worker) {
         }
         if (data.type === 'done') {
           if (data.handoffSummary) runRecord.handoffs[i] = {...runRecord.handoffs[i],worker:i,...data.handoffSummary};
+          if (data.r9hLedger) runRecord.r9hLedger = data.r9hLedger;
           runRecord.results.push({ worker: i, seed: (seed + i) >>> 0, length: data.length, elapsed: data.elapsed, steps: data.steps, poolStats: data.poolStats, probe: data.probe, wasmMemoryBytes: data.wasmMemoryBytes, dccProposals: data.dccProposals });
           done++;
           if (done === coordinators) {
@@ -844,9 +859,10 @@ function ingestPulseEvent(rec, rawEv, worker) {
       };
       worker.onerror = event => { if (token !== generation || !active) return; finish('workerFail', event.message); reject(Error(event.message)); };
       worker.postMessage({ type: 'run', token, module, memory, text, seconds, seed: (seed + i) >>> 0, refinement, shared, sharedThreads: sharedThreads ? workers : 0,
+        r9hAssets: R9H_PREVIEW,
         mdlDcc: useMdlDcc,
         probe: !!options.probe, maxSteps: options.maxSteps, passes: options.passes, twoPass: plan.enabled,
-        phaseProfile: passMode === 'stateful' ? 'preserve' : undefined,
+        phaseProfile,
         firstBudgetSeconds: plan.firstBudgetSeconds, totalDeadlineEpoch,
         firstDeadlineEpoch: totalDeadlineEpoch - seconds * 1000 + plan.firstBudgetSeconds * 1000, optimum: runRecord.optimum });
     }

@@ -1,4 +1,5 @@
 import {decryptWasm,importWasmKey} from './wasm-crypto.mjs';
+export const R9H_PREVIEW = new URLSearchParams(globalThis.location?.search ?? '').get('r9h') === '1';
 const modules = new Map();
 let contentKey;
 
@@ -35,7 +36,8 @@ export async function initializeWasm() {
     if (!crypto.subtle || !encoded || block.type !== 'application/json') throw Error('Content key unavailable');
     const key = await importWasmKey(JSON.parse(encoded).keyHex);
     for (const shared of supportsSharedThreads() ? [false,true] : [false]) {
-      const path = shared ? './pkg-shared/tsp8z_web_bg.wasm.enc' : './pkg/tsp8z_web_bg.wasm.enc';
+      const root = R9H_PREVIEW ? './r9h/' : './';
+      const path = `${root}${shared ? 'pkg-shared' : 'pkg'}/tsp8z_web_bg.wasm.enc`;
       const response = await fetch(new URL(path,import.meta.url));
       if (!response.ok) throw Error('Encrypted module unavailable');
       const began = performance.now();

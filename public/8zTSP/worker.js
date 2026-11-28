@@ -59,7 +59,8 @@ self.onmessage = async ({data}) => {
     if (!(data.module instanceof WebAssembly.Module)) throw Error('A page-unlocked Wasm module is required');
     const threaded = data.sharedThreads > 1;
     if (threaded && !(data.memory instanceof WebAssembly.Memory)) throw Error('Page-owned shared memory is required');
-    api = await import(threaded ? './pkg-shared/tsp8z_web.js' : './pkg/tsp8z_web.js');
+    const engineRoot = data.r9hAssets === true ? './r9h/' : './';
+    api = await import(`${engineRoot}${threaded ? 'pkg-shared' : 'pkg'}/tsp8z_web.js`);
     wasm=api.initSync({module:data.module,memory:data.memory});
     if (threaded) self.postMessage({type:'pool-status',token,stage:'module-ready'});
     if (data.type === 'load') {
@@ -87,25 +88,34 @@ self.onmessage = async ({data}) => {
       if (remaining <= 0) return; // Page owns the common deadline and finalizes the saved incumbent.
       const first = Math.max(0, Math.min(remaining, (data.firstDeadlineEpoch - now) / 1000));
       // Explicit candidate harness opt-in only. No public UI or default change.
-      const profiles = {'observe-one':0,'observe-restart':1,'preserve':2};
+      const profiles = {'observe-one':0,'observe-restart':1,'preserve':2,'r9h-one':3,'r9h-preserve':4,'r9h-solo':5};
       const profiled = data.phaseProfile !== undefined;
       if (profiled && (!Object.hasOwn(profiles,data.phaseProfile) || cities <= 12000 || typeof problem.solve_phase_profile !== 'function')) {
         throw Error('Unsupported experimental profile');
       }
-      const phaseEnabled = profiled ? profiles[data.phaseProfile] !== 0 : !!data.twoPass;
-      self.postMessage({type:'budget',token,wasmMemoryBytes:wasm.memory.buffer.byteLength,plan:{remainingSeconds:remaining,firstSeconds:phaseEnabled ? first : 0,totalDeadlineEpoch:data.totalDeadlineEpoch}});
+      const candidate = profiles[data.phaseProfile] >= 3;
+      const auditReserve = candidate ? (remaining >= 120 ? 15 : Math.min(2.5, remaining / 16)) : 0;
+      const searchSeconds = remaining - auditReserve;
+      if (candidate && searchSeconds < 0.001) return;
+      const lostFirstPhase = data.phaseProfile === 'r9h-preserve' && !(first >= 0.001 && first < searchSeconds);
+      const phaseProfile = lostFirstPhase ? 'r9h-one' : data.phaseProfile;
+      const phaseEnabled = profiled ? ['observe-restart','preserve','r9h-preserve'].includes(phaseProfile) : !!data.twoPass;
+      self.postMessage({type:'budget',token,wasmMemoryBytes:wasm.memory.buffer.byteLength,plan:{remainingSeconds:remaining,firstSeconds:phaseEnabled ? first : 0,totalDeadlineEpoch:data.totalDeadlineEpoch,phaseProfile,
+        ...(candidate ? {searchSeconds,auditReserveSeconds:auditReserve} : {})}});
       const result = profiled
-        ? problem.solve_phase_profile(remaining,data.seed,data.maxSteps || 0,data.passes || 0,data.refinement,first,profiles[data.phaseProfile],data.mdlDcc)
+        ? problem.solve_phase_profile(searchSeconds,data.seed,data.maxSteps || 0,data.passes || 0,data.refinement,phaseEnabled ? first : 0,profiles[phaseProfile],data.mdlDcc)
         : data.twoPass
         ? problem.solve_two_pass(remaining,data.seed,data.maxSteps || 0,data.passes || 0,data.refinement,first,data.mdlDcc)
         : problem.solve(remaining,data.seed,data.maxSteps || 0,data.passes || 0,data.refinement,data.mdlDcc);
       const tour = result.tour();
       const poolStats = threaded ? Array.from(api.pool_stats()) : null;
       const handoffSummary = profiled ? JSON.parse(result.handoff_summary()) : null;
+      const ledgerJson = profiles[phaseProfile] >= 3 ? result.r9h_ledger() : undefined;
       const transfers = [tour.buffer];
       self.postMessage({type:'done',token,length:result.length,elapsed:result.elapsed,
         wall:(performance.now()-started)/1000,steps:result.steps,dccProposals:result.dcc_proposals,tour,poolStats,probe,wasmMemoryBytes:wasm.memory.buffer.byteLength,
-        ...(profiled ? {handoffSummary} : {})},transfers);
+        ...(profiled ? {handoffSummary} : {}),
+        ...(ledgerJson === undefined ? {} : {r9hLedger:JSON.parse(ledgerJson)})},transfers);
       result.free();
     }
   } catch (error) {const message=cities>=1000000 ? 'Large-map search stopped. Browser memory may be insufficient; choose a smaller example or fewer workers.' : String(error);self.postMessage({type:'error',token,message});}
