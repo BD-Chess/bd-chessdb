@@ -230,7 +230,8 @@ export class Problem {
     /**
      * Private source candidate: 0 = instrumented one pass, 1 = instrumented
      * restart control, 2 = preserve state at the first safe group boundary
-     * after the requested time. Profile 6 is the opt-in Finnish one-worker run.
+     * after the requested time. Profiles 6 and 7 opt into the Finnish start
+     * on one worker and on the shared eight-worker pool respectively.
      * @param {number} seconds
      * @param {number} seed
      * @param {number} max_steps

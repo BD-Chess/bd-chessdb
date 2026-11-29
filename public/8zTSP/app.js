@@ -52,15 +52,15 @@ mdlDccLabel.append(mdlDcc, mdlDccName);
 $('refinement').closest('label').after(mdlDccLabel);
 let preferMdlDcc = true;
 mdlDcc.onchange = () => { preferMdlDcc = mdlDcc.checked; };
-const finlandSolo = document.createElement('input');
-finlandSolo.type = 'checkbox';
-finlandSolo.id = 'finlandSolo';
-const finlandSoloLabel = document.createElement('label');
-finlandSoloLabel.className = 'check';
-finlandSoloLabel.hidden = true;
-const finlandSoloName = document.createElement('span');
-finlandSoloLabel.append(finlandSolo, finlandSoloName);
-mdlDccLabel.after(finlandSoloLabel);
+const finlandProfile = document.createElement('input');
+finlandProfile.type = 'checkbox';
+finlandProfile.id = 'finlandSolo';
+const finlandProfileLabel = document.createElement('label');
+finlandProfileLabel.className = 'check';
+finlandProfileLabel.hidden = true;
+const finlandProfileName = document.createElement('span');
+finlandProfileLabel.append(finlandProfile, finlandProfileName);
+mdlDccLabel.after(finlandProfileLabel);
 const finlandExample = examples.find(item => item.id === FINLAND);
 const largeMap = () => coords.length / 2 > 12000;
 function rivalCompatible(rival) {
@@ -121,8 +121,9 @@ $('example').value = DEFAULT_EXAMPLE;
 let text = '', coords = new Float64Array(), tour = null, pool = [], loading = null, rejectLoading = null, extent = null, view = null;   // B: view = north-up display coordinates or null
 let generation = 0, best = Infinity, started = 0, timer, active = false, runRecord = null, shownElapsed = 0, rejectActive = null;
 let mapName = '', inputHash = '', lastDraw = 0, preset = '', tab = 'nu', statusKey = ['wasm'], mapMeta = null;
-function canUseFinlandSolo(workers, passMode) {
-  return R9H_PREVIEW && engineChoice?.value === '8ztsp' && workers === 1 && passMode === 'one' &&
+function canUseFinlandProfile(workers, passMode) {
+  return R9H_PREVIEW && engineChoice?.value === '8ztsp' &&
+    (workers === 1 || (workers === 8 && canShare)) && passMode === 'one' &&
     tab === 'nu' && $('example').value === FINLAND && mapMeta?.id === FINLAND &&
     inputHash === finlandExample.sha256 && coords.length / 2 === finlandExample.cities;
 }
@@ -491,11 +492,11 @@ function render() {
     Number($('secondSeconds').value) === 3600 - firstSeconds ? firstSeconds : null;
   passChoice?.sync({language:lang(),active:active || !!loading,ready:loaderState.status==='ready',
     large:coords.length/2>12000,enabled:$('twoPass').checked,finland,finlandFirst});
-  const showFinlandSolo = canUseFinlandSolo(Number($('workers').value), passChoice?.value);
-  finlandSoloLabel.hidden = !showFinlandSolo;
-  finlandSolo.disabled = !showFinlandSolo || active || !!loading;
-  if (!showFinlandSolo) finlandSolo.checked = false;
-  finlandSoloName.textContent = lang() === 'sl' ? 'Finska · en delavec (poskusno)' : 'Finland · one worker (experimental)';
+  const showFinlandProfile = canUseFinlandProfile(Number($('workers').value), passChoice?.value);
+  finlandProfileLabel.hidden = !showFinlandProfile;
+  finlandProfile.disabled = !showFinlandProfile || active || !!loading;
+  if (!showFinlandProfile) finlandProfile.checked = false;
+  finlandProfileName.textContent = lang() === 'sl' ? 'Finska · poskusni profil' : 'Finland · experimental profile';
   renderResultActions();
   $('length').textContent = Number.isFinite(best) ? formatDistance(best, mapMeta?.unit ?? null, lang()) : '—';
   const reference = runRecord?.reference || referenceRaw || 0;
@@ -734,10 +735,12 @@ async function start(options = {}) {
   if (!['one','restart','stateful'].includes(passMode) || (passMode === 'stateful' && coords.length/2 <= 12000)) throw Error(PASS_COPY[lang()].large);
   let phaseProfile = passMode === 'stateful' ? 'preserve' : undefined;
   if (R9H_PREVIEW && largeMap()) {
+    const useFinlandProfile = finlandProfile.checked && canUseFinlandProfile(workers, passMode);
     if (workers === 1 && passMode === 'one') {
-      phaseProfile = finlandSolo.checked && canUseFinlandSolo(workers, passMode) ? 'r9h-finland-solo' : 'r9h-solo';
+      phaseProfile = useFinlandProfile ? 'r9h-finland-solo' : 'r9h-solo';
+    } else if (workers === 8 && sharedThreads && passMode === 'one') {
+      phaseProfile = useFinlandProfile ? 'r9h-finland-shared' : 'r9h-one';
     }
-    else if (workers === 8 && sharedThreads && passMode === 'one') phaseProfile = 'r9h-one';
     else if (workers === 8 && sharedThreads && passMode === 'stateful') phaseProfile = 'r9h-preserve';
     else throw Error('R9h requires one worker in one pass, or eight shared workers');
   }
