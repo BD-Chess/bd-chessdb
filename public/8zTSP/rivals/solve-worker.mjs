@@ -85,6 +85,7 @@ async function solve(data) {
     checkDeadline();
     const result = await runLkhWasmInstance({
       wasmBytes, tspText: text, profile, seed, deadlineSeconds: seconds,
+      parsedProblem: problem,
       runStartMs: started - performance.timeOrigin, traceLevel: 1,
       onBest: ({ tour0, cost }) => publish(tour0, cost),
       onMemory: reportMemory,

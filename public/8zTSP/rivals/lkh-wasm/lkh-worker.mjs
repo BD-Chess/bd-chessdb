@@ -10,12 +10,13 @@ import {
   sha256HexBytes,
   createRunFile,
 } from '../common/rival-worker-contract.mjs';
-import { buildLkhParText } from './lkh-profiles.mjs';
+import { buildLkhParText, lkhPrecisionForEuclideanMap } from './lkh-profiles.mjs';
 
 export async function runLkhWasmInstance({
   wasmBytes,
   wasmModule = null,
   tspText,
+  parsedProblem = null,
   profile = 'default',
   seed = 1,
   deadlineSeconds = 60,
@@ -41,7 +42,8 @@ export async function runLkhWasmInstance({
     wasmBytes ? sha256HexBytes(wasmBytes) : Promise.resolve('precompiled-module'),
   ]);
 
-  const problem = parseTsplibEuc2d(tspText);
+  const problem = parsedProblem ?? parseTsplibEuc2d(tspText);
+  const precision = lkhPrecisionForEuclideanMap(problem);
   const compiled = wasmModule ?? (await WebAssembly.compile(wasmBytes));
 
   let wasmMemory = null;
@@ -156,6 +158,7 @@ export async function runLkhWasmInstance({
     seed,
     totalTimeLimitSeconds: deadlineSeconds, // GetTime() already returns elapsed since prepStartMs!
     timeLimitSeconds: remainingBudgetSec,
+    precision,
     runs,
     maxTrials,
     optimum,

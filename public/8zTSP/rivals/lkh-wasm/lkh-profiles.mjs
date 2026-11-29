@@ -25,6 +25,22 @@ export const LKH_PROFILES = {
   },
 };
 
+export function lkhPrecisionForEuclideanMap({ xs, ys }) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (let i = 0; i < xs.length; i++) {
+    minX = Math.min(minX, xs[i]);
+    minY = Math.min(minY, ys[i]);
+    maxX = Math.max(maxX, xs[i]);
+    maxY = Math.max(maxY, ys[i]);
+  }
+  const maxDistance = Math.max(1, Math.ceil(Math.hypot(maxX - minX, maxY - minY)));
+  // LKH stores distance * Precision + the two node penalties in a signed int.
+  // Reserve half the range for penalties and differences between edge costs.
+  const precision = Math.min(100, Math.floor(0x3fffffff / maxDistance));
+  if (precision < 1) throw new Error('Coordinate range exceeds LKH integer limits');
+  return precision;
+}
+
 export function buildLkhParText({
   profile = 'default',
   problemFile = '/problem.tsp',
@@ -32,6 +48,7 @@ export function buildLkhParText({
   seed = 1,
   totalTimeLimitSeconds = 60,
   timeLimitSeconds = null,
+  precision = null,
   runs = null,
   maxTrials = null,
   optimum = null,
@@ -51,6 +68,7 @@ export function buildLkhParText({
     ['TIME_LIMIT', String(Math.max(0.1, Number(timeLimitSeconds ?? totalTimeLimitSeconds)))],
     ['TRACE_LEVEL', String(traceLevel)],
   ];
+  if (precision != null) rows.push(['PRECISION', String(precision)]);
   if (runs != null) rows.push(['RUNS', String(runs)]);
   if (maxTrials != null) rows.push(['MAX_TRIALS', String(maxTrials)]);
   if (optimum != null) rows.push(['OPTIMUM', String(optimum)]);
