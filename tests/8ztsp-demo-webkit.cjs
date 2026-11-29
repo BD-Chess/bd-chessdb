@@ -179,14 +179,22 @@ proxy.on('connect', (req, sock, head) => {
     await rd.waitForFunction(() => !document.getElementById('run').disabled);
     await rd.selectOption('#tsp-engine', 'concorde');
     assert.equal(new URL(rd.url()).pathname, rdTestPath);
-    assert.ok(await rd.isVisible('#rdRivalFile') && await rd.isDisabled('#run'));
-    if (process.env.DEMO_RD_RIVAL_BUNDLE_FILE) {
-      await rd.locator('#rdRivalFile').setInputFiles(process.env.DEMO_RD_RIVAL_BUNDLE_FILE);
+    assert.ok(await rd.isVisible('#rdRivalPassword') && await rd.isDisabled('#run'));
+    await rd.selectOption('#tsp-engine', '8ztsp');
+    assert.ok(await rd.isEnabled('#run') && !await rd.isVisible('#rdRivalPassword'));
+    for (const rival of ['eax', 'ortools']) {
+      await rd.selectOption('#tsp-engine', rival);
+      assert.ok(await rd.isEnabled('#run') && !await rd.isVisible('#rdRivalPassword'));
+    }
+    if (process.env.DEMO_PASSWORD) {
+      await rd.selectOption('#tsp-engine', 'concorde');
+      await rd.fill('#rdRivalPassword', process.env.DEMO_PASSWORD);
+      await rd.click('#rdRivalUnlock');
       await rd.waitForFunction(() => document.getElementById('rdRivalSetup').hidden && !document.getElementById('run').disabled);
       await rd.reload(); await engineReady();
       await rd.waitForFunction(() => !document.getElementById('run').disabled);
       await rd.selectOption('#tsp-engine', 'lkh');
-      assert.ok(await rd.isEnabled('#run') && !await rd.isVisible('#rdRivalFile'));
+      assert.ok(await rd.isEnabled('#run') && !await rd.isVisible('#rdRivalPassword'));
     }
     check(true, 'R&D stays on the current map and prepares rival solvers on the device');
     await rdContext.close();

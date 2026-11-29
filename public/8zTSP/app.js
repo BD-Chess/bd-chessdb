@@ -349,9 +349,10 @@ function credits() {   // the source line under the examples and, for Slovenia, 
     : item.bestKnownTour ? (!Number.isFinite(item.bound) ? t('bestKnownOnly', item.cities, item.bestKnownTour, item.bestKnownBy?.[lang()] ?? '')   // R1k: no bound (usa115475)
       : item.bestTourKind === 'challenge-2002' ? t('challengeBest', item.cities, item.bestKnownTour, item.bound) : t('bestKnown', item.cities, item.bestKnownTour, item.bound))
     : item.gapStatus ? t('cities', item.cities) : item.bound ? t('bound', item.cities, item.bound, item.boundKind === 'estimate') : t('unknown', item.cities)];
-  credit.append(`${exName(item)}: ${parts[0]} · `);
+  if (!RD_ACCESS) credit.append(`${exName(item)}: ${parts[0]} · `);
   if (item.id === 'si6035_gurs_20261115') {   // Slovenia's GURS line (R1f-i: other maps with a licence take the general line below)
-    credit.append(link(item.source, t('gurs')), ' · ', link(item.licenceUrl, item.licence), ` · ${t('siNote')}`);
+    credit.append(link(item.source, t('gurs')), ' · ', link(item.licenceUrl, item.licence));
+    if (!RD_ACCESS) credit.append(` · ${t('siNote')}`);
     mapCredit.append(`${t('mapData')}: `, link(item.source, t('gurs')), ' · ', link(item.licenceUrl, item.licence));
   } else {   // R1f-i: the map's own source, its licence and further credits (e.g. Natural Earth), also under the map
     const label = item.generator ? t('dimacs') : !item.credit || item.credit === 'National TSP collection, University of Waterloo' ? t('waterloo') : item.credit;
@@ -359,9 +360,10 @@ function credits() {   // the source line under the examples and, for Slovenia, 
     links.forEach((a, i) => credit.append(...(i ? [' · ', a] : [a])));
     if (item.licence || item.links?.length) { mapCredit.append(`${t('mapData')}: `); links.forEach((a, i) => mapCredit.append(...(i ? [' · ', a.cloneNode(true)] : [a.cloneNode(true)]))); }
     const description = item.descriptions?.[lang()] || item.description;
-    if (description) credit.append(` · ${description}`);
+    if (!RD_ACCESS && description) credit.append(` · ${description}`);
     if (item.attribution) credit.append(` · ${item.attribution[lang()] || item.attribution.en}`);   // R53 step 2: the licence's full statement (Croatia)
   }
+  if (RD_ACCESS) return;
   if (item.gapStatus && !item.optimum) {
     const g = gapDisplay(item.gapStatus, lang()), d = v => formatDistance(v, item.unit ?? null, lang());
     if (Number.isSafeInteger(item.gapStatus.tourLength) && item.gapStatus.tourLength > 0) credit.append(` · ${t('referenceTour', d(item.gapStatus.tourLength), item.gapStatus.tourSource, g.tourDate)}`);
@@ -504,7 +506,7 @@ function render() {
     : t(validSeconds(Number(total)) ? 'passTimesRange' : 'secondsRange', min);
   $('mode').textContent = rival ? rival.label + ' · ' + (lang() === 'sl' ? '1 delavec' : '1 worker')
     : t(modeKey(), active && runRecord ? runRecord.workers : Number($('workers').value), reportedCores);
-  $('workerHint').hidden = !!rival;
+  $('workerHint').hidden = RD_ACCESS || !!rival;
   $('workerHint').textContent = isIPhone ? t('hintIPhone') : t('hintCores', reportedCores);
   for (const option of $('collection').options) { const c = collections.find(x => x.id === option.value); if (c) option.text = c.names[lang()]; }
   for (const option of $('example').options) { const item = examples.find(e => e.id === option.value), s = soonOf(option.value); if (item) option.text = t('option', item); else if (s) option.text = `${s.names[lang()]} ${t('soon')}`; }
@@ -558,9 +560,13 @@ function controls() {
   window.dispatchEvent(new Event('tsp8z:run-state'));
   const ready = loaderState.status === 'ready';
   const rival = selectedRival();
-  $('run').disabled = !ready || active || !!loading || !coords.length ||
-    (!!rival && (!rivalCompatible(rival) || !rivalWasmAvailable(engineChoice.value)));
-  if (rdRivalSetup) rdRivalSetup.hidden = rivalWasmAvailable('lkh') && !rdRivalsTemporary;
+  const needsRivalUnlock = !rivalWasmAvailable(engineChoice?.value);
+  $('run').disabled = !ready || active || !!loading || !coords.length || needsRivalUnlock ||
+    (!!rival && !rivalCompatible(rival));
+  if (rdRivalSetup) {
+    rdRivalSetup.hidden = !needsRivalUnlock && !rdRivalsTemporary;
+    $('rdRivalForm').hidden = !needsRivalUnlock;
+  }
   $('stop').disabled = !active && !loading;
   mdlDccLabel.hidden = !!rival;
   mdlDcc.disabled = active || !!loading || !ready || !!rival || !largeMap();
@@ -875,7 +881,7 @@ function ingestPulseEvent(rec, rawEv, worker) {
 }
 async function startRival({ seconds, seed, options }) {
   const engine = engineChoice.value, rival = RIVALS[engine];
-  if (!rivalWasmAvailable(engine)) throw Error('Activate LKH and Concorde on this device first');
+  if (!rivalWasmAvailable(engine)) throw Error('Unlock LKH and Concorde on this device first');
   if (!rivalCompatible(rival)) throw Error('Unsupported map for ' + rival.label);
   if (engine !== 'ortools' && (seed < 1 || seed > 2147483647)) throw Error('Seed must be between 1 and 2147483647');
   const profile = engineChoice.competition ? 'competition' : 'default';
@@ -1147,22 +1153,26 @@ async function applyStatefulPreset(first) {
   controls(); render(); return true;
 }
 if (rdRivalSetup) {
-  const fileInput = $('rdRivalFile'), notice = $('rdRivalStatus');
-  fileInput.onchange = async () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    fileInput.disabled = true;
+  const input = $('rdRivalPassword'), button = $('rdRivalUnlock'), notice = $('rdRivalStatus');
+  $('rdRivalForm').onsubmit = async event => {
+    event.preventDefault();
+    const password = input.value.trim();
+    if (!password || button.disabled) return;
+    const sl = lang() === 'sl';
+    input.value = '';
+    button.disabled = true;
     notice.textContent = '';
     try {
-      rdRivalsTemporary = !await activateRdRivals(file);
-      if (rdRivalsTemporary) notice.textContent = lang() === 'sl'
+      rdRivalsTemporary = !await activateRdRivals(password);
+      if (rdRivalsTemporary) notice.textContent = sl
         ? 'Motorja sta pripravljena za ta zagon. Brskalnik ju ni mogel shraniti.'
         : 'The solvers are ready for this session. The browser could not save them.';
     } catch {
-      notice.textContent = lang() === 'sl' ? 'Izberi veljavno datoteko z motorjema 8zTSP R&D.'
-        : 'Choose a valid 8zTSP R&D solver file.';
+      notice.textContent = sl ? 'Odklep ni uspel. Preveri geslo 8zTSP in povezavo.'
+        : 'Unlock failed. Check the 8zTSP password and connection.';
+      input.focus();
     } finally {
-      fileInput.value = ''; fileInput.disabled = false;
+      button.disabled = false;
       controls();
     }
   };

@@ -1,5 +1,5 @@
 import {decryptWasm,importWasmKey} from './wasm-crypto.mjs';
-import {installRdRivals,restoreRdRivals} from './rivals/rd-access.mjs';
+import {installRdRivals,restoreRdRivals,unlockRivalContentKey} from './rivals/rd-access.mjs';
 export const RD_ACCESS = globalThis.document?.documentElement.dataset.tspAccess === 'rd';
 export const R9H_PREVIEW = true;
 const modules = new Map();
@@ -13,9 +13,19 @@ const protectedRivals = {
 export function rivalWasmAvailable(engine) {
   return !RD_ACCESS || !Object.hasOwn(protectedRivals, engine) || !!rdRivals;
 }
-export async function activateRdRivals(file) {
+async function loadProtectedRival(engine, key) {
+  const response = await fetch(new URL(protectedRivals[engine], import.meta.url));
+  if (!response.ok) throw Error('Encrypted solver module unavailable');
+  return decryptWasm(await response.arrayBuffer(), key);
+}
+export async function activateRdRivals(password) {
   if (!RD_ACCESS) throw Error('R&D is unavailable');
-  const { modules, saved } = await installRdRivals(file);
+  const response = await fetch('/8zTSP/', { cache: 'no-store' });
+  if (!response.ok) throw Error('Protected 8zTSP data unavailable');
+  const key = await unlockRivalContentKey(await response.text(), password, location.hostname);
+  const modules = Object.fromEntries(await Promise.all(Object.keys(protectedRivals).map(async engine =>
+    [engine, await loadProtectedRival(engine, key)])));
+  const { saved } = await installRdRivals(modules);
   rdRivals = modules;
   return saved;
 }
@@ -26,10 +36,7 @@ export async function loadRivalWasm(engine) {
     return rdRivals[engine].slice();
   }
   if (!contentKey) throw Error('Solver unavailable');
-  const path = protectedRivals[engine];
-  const response = await fetch(new URL(path, import.meta.url));
-  if (!response.ok) throw Error('Encrypted solver module unavailable');
-  return decryptWasm(await response.arrayBuffer(), contentKey);
+  return loadProtectedRival(engine, contentKey);
 }
 export const loaderState = {status:'loading',metrics:null};
 export function supportsSharedThreads() {
