@@ -18,7 +18,7 @@
 // (Slovenia first, then by city count), metre maps shown in kilometres with the reference field in km, Slovenia's best known
 // tour 8,728,254 m and Concorde's bound of 16 Nov 21:09. Before: demo/app.before_r28.js; before R1k: demo/app.before_r1k.js.
 import { examples, exampleLabel, defaultExampleId, gapDisplay, desktopOnly, collections, soon, defaultCollectionId } from './examples.mjs';
-import { initializeWasm, loaderState, solverModule, supportsSharedThreads, loadRivalWasm, R9H_PREVIEW, RD_ACCESS, selectOtherRdEngine } from './wasm-loader.js';
+import { initializeWasm, loaderState, solverModule, supportsSharedThreads, loadRivalWasm, R9H_PREVIEW, RD_ACCESS } from './wasm-loader.js';
 import { createRecorder, serializeRecording } from './replay-data.mjs';
 import { mountReplay } from './replay-player.mjs';
 import { REPLAY_COPY } from './replay-copy.mjs';
@@ -28,7 +28,7 @@ import { suggestSplit, alignSplit, fromFirst, fromSecond, validSplit, minimumPar
 import { createRunFile, downloadRunFile } from './run-export.mjs';
 import { mountPassChoice, presetFromHash, FINLAND, COPY as PASS_COPY } from './pass-mode.mjs';
 import * as engineBuilds from './engine-build.mjs';
-import { mountEngineChoice, RIVALS } from './rivals/choice.mjs';
+import { FINLAND_LKH, mountEngineChoice, needsLaboratory, RIVALS } from './rivals/choice.mjs';
 const $ = id => document.getElementById(id);
 const ENGINE_BUILD = R9H_PREVIEW ? engineBuilds.R9H_BUILD : engineBuilds.ENGINE_BUILD;
 const root = document.documentElement;
@@ -1010,6 +1010,13 @@ async function loadExample(id = $('example').value, options = {}) {
   await load(value, item.id, item, item.compression === 'gzip' || item.remote ? item.sha256 : null, !!options.resetFinlandDefaults && item.id === 'santa1437195_uef_2cm');
 }
 const loadNu = () => loadExample(DEFAULT_EXAMPLE);
+function openRivalLaboratory(selection) {
+  const url = new URL('/8zTSP/private.html', location.href);
+  url.searchParams.set('lang', lang());
+  url.searchParams.set('solver', selection);
+  if (tab === 'nu' && mapMeta?.id) url.searchParams.set('map', mapMeta.id);
+  location.assign(url);
+}
 const safely = fn => async () => {
   try { await fn(); } catch (error) { if (error?.key) status(...error.key); else { statusKey = ['stoppedErr', String(error?.message || error)]; render(); } }
 };
@@ -1147,11 +1154,22 @@ controls(); render();
 try {
   await initializeWasm();
   engineChoice = mountEngineChoice($('twoPassHint'), () => { applyWorkerChoice(coords.length / 2); controls(); render(); },
-    ENGINE_BUILD, RD_ACCESS ? selectOtherRdEngine : undefined);
+    ENGINE_BUILD, RD_ACCESS ? openRivalLaboratory : undefined);
   controls(); render();
-  await safely(loadNu)();
-  const linkedPreset = presetFromHash(location.hash);
-  if (linkedPreset !== null) await safely(() => applyStatefulPreset(linkedPreset))();
+  const query = new URLSearchParams(location.search);
+  const linkedSolver = query.get('solver');
+  if (!RD_ACCESS && needsLaboratory(linkedSolver)) {
+    const map = query.get('map');
+    const example = examples.find(item => item.id === map && deviceAllows(item));
+    if (example) await safely(() => loadExample(example.id, { resetFinlandDefaults: true }))();
+    if (!coords.length) await safely(loadNu)();
+    engineChoice.value = linkedSolver === FINLAND_LKH && mapMeta?.id !== FINLAND ? 'lkh' : linkedSolver;
+    applyWorkerChoice(coords.length / 2); controls(); render();
+  } else {
+    await safely(loadNu)();
+    const linkedPreset = presetFromHash(location.hash);
+    if (linkedPreset !== null) await safely(() => applyStatefulPreset(linkedPreset))();
+  }
 } catch {
   $('status').dataset.i18n = 'solver.unavailable';
   status('unavailable'); controls();

@@ -82,7 +82,7 @@ function demoUiFixture(language) {
   };
   </script><script type="module" src="/__demo_ui/app.js"></script></body></html>`;
 }
-const demoUiLoader = `export const R9H_PREVIEW=false,RD_ACCESS=false;export function selectOtherRdEngine(){}export const loaderState={status:'ready',metrics:{serial:{sha256:'f'.repeat(64)}}};export const supportsSharedThreads=()=>false;export const solverModule=()=>({});export async function initializeWasm(){}export async function loadRivalWasm(){throw Error("Fixture excludes real solvers");}`;
+const demoUiLoader = `export const R9H_PREVIEW=false,RD_ACCESS=false;export const loaderState={status:'ready',metrics:{serial:{sha256:'f'.repeat(64)}}};export const supportsSharedThreads=()=>false;export const solverModule=()=>({});export async function initializeWasm(){}export async function loadRivalWasm(){throw Error("Fixture excludes real solvers");}`;
 
 function serve(req, res) {
   const url = new URL(req.url, 'https://www.mdlxdcc.org'); let p = decodeURIComponent(url.pathname);
@@ -157,21 +157,22 @@ proxy.on('connect', (req, sock, head) => {
     const home = 'https://www.mdlxdcc.org/8zTSP/';
     const label = () => rd.locator('#tsp-engine option[value="8ztsp"]').textContent();
     const engineReady = () => rd.waitForFunction(() => window.tsp8zLab?.ready && !!document.getElementById('tsp-engine'));
-    const verifyEngine = async name => {
-      const expected = name === 'R9h' ? '3a16a8a6' : 'd8a1b6cc';
-      assert.match(await label(), new RegExp(name));
-      assert.ok(await rd.evaluate(prefix => tsp8zLab.wasmMetrics.serial.sha256.startsWith(prefix), expected));
+    const verifyEngine = async () => {
+      assert.match(await label(), /R9h/);
+      assert.ok(await rd.evaluate(() => tsp8zLab.wasmMetrics.serial.sha256.startsWith('3a16a8a6')));
     };
-    await rd.goto(home); await engineReady(); await verifyEngine('R9h');
+    await rd.goto(home); await engineReady(); await verifyEngine();
     assert.equal(await rd.locator('#pw').count(), 0);
-    assert.equal(await rd.locator('#tsp-engine option[value="concorde"]').count(), 0);
+    assert.deepEqual(await rd.locator('#tsp-engine option').evaluateAll(options => options.map(o => o.value)),
+      ['8ztsp', 'lkh', 'eax', 'ortools', 'concorde']);
     await rd.waitForFunction(() => !!navigator.serviceWorker.controller);
-    await rd.selectOption('#tsp-engine', '8ztsp-other');
-    await rd.waitForURL('**/?r9h=0'); await engineReady(); await verifyEngine('R9f');
-    await rd.goto(home); await engineReady(); await verifyEngine('R9f');
-    await rd.selectOption('#tsp-engine', '8ztsp-other');
-    await rd.waitForURL('**/?r9h=1'); await engineReady(); await verifyEngine('R9h');
-    check(true, 'R&D opens without a password, installs its worker and preserves the chosen verified WASM');
+    await rd.evaluate(() => localStorage.setItem('8ztsp-rd-engine', 'r9f'));
+    await rd.goto(home + '?r9h=0'); await engineReady(); await verifyEngine();
+    await rd.selectOption('#tsp-engine', 'concorde');
+    await rd.waitForURL(url => url.pathname === '/8zTSP/private.html' && url.searchParams.get('solver') === 'concorde');
+    await rd.waitForSelector('#pw');
+    assert.equal(new URL(rd.url()).searchParams.get('map'), 'nu3496');
+    check(true, 'R&D keeps one verified engine and routes protected choices to the laboratory with the current map');
     await rdContext.close();
   }
   if (process.env.DEMO_RD_ONLY === '1') {
@@ -203,6 +204,7 @@ proxy.on('connect', (req, sock, head) => {
     });
     check(hashes.join(',') === '120,300,600,', 'Finland presets '+language+': three deep links and unknown split ignored');
     check(!await fixture.isVisible('#finlandPreset'), 'Finland presets '+language+': hidden with a different map');
+    check(await fixture.locator('#tsp-engine option[value="lkh-finland"]').count() === 0, 'Finland LKH is only offered on the Finland map');
     check(await fixture.locator('#passMode option[value=stateful]').textContent()===(language==='sl'?'Dva prehoda z nadaljevanjem':'Two passes with continuation'),'stateful choice '+language+': translated');
     check(await fixture.locator('#passMode option[value=stateful]').evaluate(o=>o.disabled),'stateful choice '+language+': small map refused');
     for(const width of [390,1024]){
@@ -271,10 +273,12 @@ proxy.on('connect', (req, sock, head) => {
     await fixture.fill('#seconds','4500'); await fixture.fill('#secondSeconds','3600'); await fixture.setChecked('#twoPass',false);
     await fixture.selectOption('#collection','country-benchmarks');
     await fixture.waitForFunction(()=>document.getElementById('example').value==='santa1437195_uef_2cm' && !document.getElementById('run').disabled);
+    check(await fixture.locator('#tsp-engine option[value="lkh-finland"]').count() === 1, 'Finland shows both LKH profiles');
     check(await fixture.inputValue('#seconds')==='3600' && await fixture.inputValue('#firstSeconds')==='300' && await fixture.inputValue('#secondSeconds')==='3300' && await fixture.isChecked('#twoPass'), 'Finland collection '+language+': Finland and 3600 / on / 300 + 3300 after manual second/off');
     await fixture.fill('#seconds','4500');await fixture.fill('#firstSeconds','900');await fixture.fill('#seconds','5000');
     check(await fixture.inputValue('#firstSeconds')==='900' && await fixture.inputValue('#secondSeconds')==='4100', 'Finland collection '+language+': ordinary manual override remains available');
     await fixture.selectOption('#collection','selected');await fixture.waitForFunction(()=>!document.getElementById('run').disabled);
+    check(await fixture.locator('#tsp-engine option[value="lkh-finland"]').count() === 0, 'Changing maps removes the Finland LKH profile');
     await fixture.setChecked('#twoPass',true);
     await fixture.fill('#firstSeconds','1.2345');
     await fixture.selectOption('#collection','country-benchmarks');await fixture.waitForFunction(()=>document.getElementById('example').value==='santa1437195_uef_2cm' && !document.getElementById('run').disabled && document.getElementById('seconds').value==='3600' && document.getElementById('firstSeconds').value==='300' && document.getElementById('secondSeconds').value==='3300');

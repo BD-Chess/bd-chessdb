@@ -1,23 +1,6 @@
 import {decryptWasm,importWasmKey} from './wasm-crypto.mjs';
-const params = new URLSearchParams(globalThis.location?.search ?? '');
-const enginePreference = '8ztsp-rd-engine';
 export const RD_ACCESS = globalThis.document?.documentElement.dataset.tspAccess === 'rd';
-function savedEngine() {
-  try { return localStorage.getItem(enginePreference); }
-  catch { return null; }
-}
-const requestedEngine = params.get('r9h');
-export const R9H_PREVIEW = requestedEngine === '1' ||
-  (RD_ACCESS && requestedEngine !== '0' && savedEngine() !== 'r9f');
-if (RD_ACCESS && (requestedEngine === '0' || requestedEngine === '1')) {
-  try { localStorage.setItem(enginePreference, R9H_PREVIEW ? 'r9h' : 'r9f'); }
-  catch { /* Explicit URL still selects the build in this window. */ }
-}
-export function selectOtherRdEngine() {
-  const url = new URL(location.href);
-  url.searchParams.set('r9h', R9H_PREVIEW ? '0' : '1');
-  location.assign(url);
-}
+export const R9H_PREVIEW = true;
 const modules = new Map();
 let contentKey;
 
@@ -69,7 +52,7 @@ export async function initializeWasm() {
       key = await importWasmKey(JSON.parse(encoded).keyHex);
     }
     for (const shared of supportsSharedThreads() ? [false,true] : [false]) {
-      const root = RD_ACCESS ? `./rd/${R9H_PREVIEW ? 'r9h' : 'r9f'}/` : R9H_PREVIEW ? './r9h/' : './';
+      const root = RD_ACCESS ? './rd/r9h/' : './r9h/';
       const path = `${root}${shared ? 'pkg-shared' : 'pkg'}/tsp8z_web_bg.wasm.enc`;
       const response = await fetch(new URL(path,import.meta.url));
       if (!response.ok) throw Error('Encrypted module unavailable');

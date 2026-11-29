@@ -7,56 +7,58 @@ export const RIVALS = {
   concorde: { label: 'Concorde 03.12.19', min: 5, max: 3500 },
 };
 
-export function mountEngineChoice(anchor, change, engineBuild, selectOtherEngine) {
+export const FINLAND_LKH = 'lkh-finland';
+export const needsLaboratory = selection => ['lkh', FINLAND_LKH, 'concorde'].includes(selection);
+
+export function mountEngineChoice(anchor, change, engineBuild, openLaboratory) {
   const block = document.createElement('div');
   block.className = 'tsp-engine-choice';
   const label = document.createElement('label');
   const caption = document.createElement('span');
   const select = document.createElement('select');
   select.id = 'tsp-engine';
-  const r9h = engineBuild.engineRevision === R9H_BUILD.engineRevision;
-  const engineOptions = [['8ztsp', `8zTSP ${r9h ? 'R9h' : 'R9f'} · Web ${WEB_APP_VERSION}`]];
-  if (selectOtherEngine) engineOptions.push(['8ztsp-other', `8zTSP ${r9h ? 'R9f' : 'R9h'} · Web ${WEB_APP_VERSION}`]);
-  const rivals = Object.entries(RIVALS)
-    .filter(([id]) => !selectOtherEngine || (id !== 'lkh' && id !== 'concorde'));
-  for (const [id, text] of [...engineOptions, ...rivals.map(([id, engine]) => [id, engine.label])]) {
-    select.add(new Option(text, id));
+  const lock = selection => openLaboratory && needsLaboratory(selection) ? ' 🔒' : '';
+  const revision = engineBuild.engineRevision === R9H_BUILD.engineRevision ? 'R9h' : 'R9f';
+  select.add(new Option(`8zTSP ${revision} · Web ${WEB_APP_VERSION}`, '8ztsp'));
+  for (const [id, engine] of Object.entries(RIVALS)) {
+    select.add(new Option(engine.label + lock(id), id));
   }
+  const defaultLkh = select.options[1];
+  const finlandLkh = new Option('', FINLAND_LKH);
   label.append(caption, select);
-  const profile = document.createElement('label');
-  const check = document.createElement('input');
-  check.type = 'checkbox';
-  check.id = 'lkh-finland-profile';
-  const profileCaption = document.createElement('span');
-  profile.append(check, profileCaption);
   const hint = document.createElement('p');
   hint.className = 'hint';
   hint.hidden = true;
-  block.append(label, profile, hint);
+  block.append(label, hint);
   const style = document.createElement('style');
   style.textContent = '.tsp-engine-choice{margin:12px 0}.tsp-engine-choice select{min-height:44px;font-size:16px;max-width:100%}.tsp-engine-choice label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.tsp-engine-choice label[hidden],.tsp-engine-choice [hidden]{display:none!important}';
   block.append(style);
   anchor.before(block);
   select.onchange = () => {
-    if (select.value === '8ztsp-other') {
+    if (openLaboratory && needsLaboratory(select.value)) {
+      const selection = select.value;
       select.value = '8ztsp';
-      selectOtherEngine();
+      openLaboratory(selection);
       return;
     }
     change();
   };
   return {
-    get value() { return select.value; },
+    get value() { return select.value === FINLAND_LKH ? 'lkh' : select.value; },
     set value(value) { select.value = value; },
-    get competition() { return !profile.hidden && check.checked; },
+    get competition() { return select.value === FINLAND_LKH; },
     sync({ language, active, available, finland, compatible }) {
       const sl = language === 'sl';
-      const rival = RIVALS[select.value];
+      const rival = RIVALS[this.value];
       caption.textContent = sl ? 'TSP motor' : 'TSP engine';
-      profileCaption.textContent = sl ? 'Finski primerjalni profil' : 'Finland benchmark profile';
+      defaultLkh.text = `${RIVALS.lkh.label} · ${sl ? 'privzeti profil' : 'default profile'}${lock('lkh')}`;
+      finlandLkh.text = `${RIVALS.lkh.label} · ${sl ? 'finski primerjalni profil' : 'Finland benchmark profile'}${lock(FINLAND_LKH)}`;
+      if (finland && !finlandLkh.parentNode) defaultLkh.after(finlandLkh);
+      if (!finland && finlandLkh.parentNode) {
+        if (this.competition) select.value = 'lkh';
+        finlandLkh.remove();
+      }
       select.disabled = active || !available;
-      profile.hidden = select.value !== 'lkh' || !finland;
-      check.disabled = select.disabled;
       hint.hidden = !rival || compatible;
       if (rival) {
         const size = rival.min + '–' + rival.max.toLocaleString(language);
