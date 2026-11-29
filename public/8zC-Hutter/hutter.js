@@ -87,3 +87,28 @@ fetch("/8zC-Hutter/hutter-data.json", { cache: "no-store" })
     if (stamp && data.updated_utc) stamp.textContent = data.updated_utc;
   })
   .catch(() => {});
+
+for (const table of document.querySelectorAll('.sortable-results')) {
+  for (const button of table.querySelectorAll('[data-sort-column]')) {
+    button.addEventListener('click', () => {
+      const column = Number(button.dataset.sortColumn);
+      const direction = button.dataset.sortDirection === 'asc' ? 'desc' : 'asc';
+      for (const other of table.querySelectorAll('[data-sort-column]')) {
+        delete other.dataset.sortDirection;
+        other.closest('th').removeAttribute('aria-sort');
+      }
+      button.dataset.sortDirection = direction;
+      button.closest('th').setAttribute('aria-sort', direction === 'asc' ? 'ascending' : 'descending');
+      const body = table.tBodies[0];
+      const rows = [...body.rows];
+      rows.sort((a, b) => {
+        const left = a.cells[column].dataset.sortValue ?? a.cells[column].textContent.trim();
+        const right = b.cells[column].dataset.sortValue ?? b.cells[column].textContent.trim();
+        if (!left || !right) return !left && !right ? 0 : !left ? 1 : -1;
+        const comparison = column === 0 ? left.localeCompare(right, root.lang) : Number(left) - Number(right);
+        return direction === 'asc' ? comparison : -comparison;
+      });
+      body.append(...rows);
+    });
+  }
+}

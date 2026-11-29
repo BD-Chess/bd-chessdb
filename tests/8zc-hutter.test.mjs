@@ -15,9 +15,9 @@ test('8zC-Hutter page, hutter-data.json, redirects, headers and 8zC-results F1 b
   // Verify no inline script or style blocks violate script-src 'self'
   assert.doesNotMatch(hutterHtml, /<script(?![^>]*\bsrc=)/i, 'no inline scripts allowed');
   assert.match(hutterHtml, /8zHutter3/);
-  assert.match(hutterHtml, /126\u202f836 B/);
-  assert.match(hutterHtml, /174\u202f545 B/);
-  assert.match(hutterHtml, /178\u202f231 B/);
+  assert.match(hutterHtml, /2,555,962 B/);
+  assert.match(hutterHtml, /1,757,340 B/);
+  assert.doesNotMatch(hutterHtml, /203\u202f373 B|202\u202f960 B|176\u202f661 B/);
 
   // Verify bilingual EN | SL spans
   assert.match(hutterHtml, /<span lang="sl">/);
@@ -44,8 +44,8 @@ test('BD’s bilingual ideas are linked from the Hutter navigation and the R4 st
   const story = read('public/8zc-story/index.html');
   const ideas = page.match(/<section id="bd-origin-ideas"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(ideas);
-  assert.match(page, /<nav class="section-links"[^>]*>\s*<a href="#bd-origin-ideas">/);
-  assert.match(page, /<time datetime="2026-11-28"><span lang="sl">28\. november 2026<\/span><span lang="en">28 November 2026<\/span>/);
+  assert.match(page, /<nav class="section-links"[^>]*>[\s\S]*?<a href="#bd-origin-ideas">/);
+  assert.match(page, /<time datetime="2026-11-29"><span lang="sl">29\. november 2026<\/span><span lang="en">29 November 2026<\/span>/);
   const entries = ideas.match(/<ol>\s*([\s\S]*?)<\/ol>/)?.[1].match(/<li>([\s\S]*?)<\/li>/g);
   assert.equal(entries?.length, 10);
   for (const entry of entries) {
@@ -74,4 +74,44 @@ test('awarded, submitted and archive-only scores use distinct accounting', () =>
   assert.match(page, /100\.424\.672 B/);
   assert.match(page, /89\.346\.392 B/);
   assert.doesNotMatch(page + data, /lib8zhutter2\.a|Post[- ]SSE|\bhent\(|110[.,]?793[.,]?128/i);
+});
+
+test('roadmap and verified benchmark tables expose the requested controls', () => {
+  const page = read('public/8zC-Hutter/index.html');
+  const script = read('public/8zC-Hutter/hutter.js');
+  const roadmap = page.match(/<section id="planned-roadmap"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(roadmap);
+  const entries = [...roadmap.matchAll(/<li>([\s\S]*?)<\/li>/g)];
+  assert.equal(entries.length, 12);
+  for (const entry of entries) {
+    assert.match(entry[1], /lang="sl"/);
+    assert.match(entry[1], /lang="en"/);
+  }
+  assert.match(page, /href="#planned-roadmap"/);
+  assert.equal((page.match(/class="overview-table sortable-results"/g) || []).length, 2);
+  assert.match(script, /data-sort-column/);
+  assert.match(script, /aria-sort/);
+  assert.match(page, /251.190 B/);
+  assert.match(page, /2.555.962 B/);
+  assert.match(page, /0,01 USD\/GB/);
+});
+
+test('sortable benchmark columns order numbers and keep missing values last', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = read('public/8zC-Hutter/hutter.js');
+  const sorting = source.slice(source.indexOf("for (const table of document.querySelectorAll('.sortable-results'))"));
+  const button = { dataset: { sortColumn: '1' }, closest: () => header,
+    addEventListener: (_event, handler) => { button.click = handler; } };
+  const header = { setAttribute: (name, value) => { header[name] = value; }, removeAttribute: name => { delete header[name]; } };
+  const cell = value => ({ dataset: { sortValue: value }, textContent: value });
+  const rows = ['20', '', '3', '100'].map(value => ({ cells: [{ textContent: 'x' }, cell(value)] }));
+  const body = { rows, append: (...ordered) => { body.rows = ordered; } };
+  const table = { tBodies: [body], querySelectorAll: () => [button] };
+  runInNewContext(sorting, { document: { querySelectorAll: () => [table] }, root: { lang: 'en' } });
+  button.click();
+  assert.deepEqual(body.rows.map(row => row.cells[1].dataset.sortValue), ['3', '20', '100', '']);
+  assert.equal(header['aria-sort'], 'ascending');
+  button.click();
+  assert.deepEqual(body.rows.map(row => row.cells[1].dataset.sortValue), ['100', '20', '3', '']);
+  assert.equal(header['aria-sort'], 'descending');
 });
