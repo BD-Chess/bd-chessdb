@@ -65,6 +65,15 @@ function getArrayU32FromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return getUint32ArrayMemory0().subarray(ptr / 4, ptr / 4 + len);
 }
+/**
+ * @returns {Uint32Array}
+ */
+export function pool_probe() {
+    const ret = wasm.pool_probe();
+    var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
 
 function takeFromExternrefTable0(idx) {
     const value = wasm.__wbindgen_externrefs.get(idx);
@@ -86,16 +95,6 @@ export function configure_pool(threads) {
  */
 export function pool_stats() {
     const ret = wasm.pool_stats();
-    var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-    return v1;
-}
-
-/**
- * @returns {Uint32Array}
- */
-export function pool_probe() {
-    const ret = wasm.pool_probe();
     var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;
@@ -231,7 +230,7 @@ export class Problem {
     /**
      * Private source candidate: 0 = instrumented one pass, 1 = instrumented
      * restart control, 2 = preserve state at the first safe group boundary
-     * after the requested time. Never substitutes a continuation for small-map GA.
+     * after the requested time. Profile 6 is the opt-in Finnish one-worker run.
      * @param {number} seconds
      * @param {number} seed
      * @param {number} max_steps

@@ -52,6 +52,16 @@ mdlDccLabel.append(mdlDcc, mdlDccName);
 $('refinement').closest('label').after(mdlDccLabel);
 let preferMdlDcc = true;
 mdlDcc.onchange = () => { preferMdlDcc = mdlDcc.checked; };
+const finlandSolo = document.createElement('input');
+finlandSolo.type = 'checkbox';
+finlandSolo.id = 'finlandSolo';
+const finlandSoloLabel = document.createElement('label');
+finlandSoloLabel.className = 'check';
+finlandSoloLabel.hidden = true;
+const finlandSoloName = document.createElement('span');
+finlandSoloLabel.append(finlandSolo, finlandSoloName);
+mdlDccLabel.after(finlandSoloLabel);
+const finlandExample = examples.find(item => item.id === FINLAND);
 const largeMap = () => coords.length / 2 > 12000;
 function rivalCompatible(rival) {
   const cities = coords.length / 2;
@@ -111,6 +121,11 @@ $('example').value = DEFAULT_EXAMPLE;
 let text = '', coords = new Float64Array(), tour = null, pool = [], loading = null, rejectLoading = null, extent = null, view = null;   // B: view = north-up display coordinates or null
 let generation = 0, best = Infinity, started = 0, timer, active = false, runRecord = null, shownElapsed = 0, rejectActive = null;
 let mapName = '', inputHash = '', lastDraw = 0, preset = '', tab = 'nu', statusKey = ['wasm'], mapMeta = null;
+function canUseFinlandSolo(workers, passMode) {
+  return R9H_PREVIEW && engineChoice?.value === '8ztsp' && workers === 1 && passMode === 'one' &&
+    tab === 'nu' && $('example').value === FINLAND && mapMeta?.id === FINLAND &&
+    inputHash === finlandExample.sha256 && coords.length / 2 === finlandExample.cities;
+}
 // R1k: the reference in the map's own units (metres for unit m); the field shows kilometres for unit m; an untouched or
 // restored default keeps the exact stored value, an edit replaces it
 let referenceRaw = null, referenceDefault = { raw: null, text: '' };
@@ -476,6 +491,11 @@ function render() {
     Number($('secondSeconds').value) === 3600 - firstSeconds ? firstSeconds : null;
   passChoice?.sync({language:lang(),active:active || !!loading,ready:loaderState.status==='ready',
     large:coords.length/2>12000,enabled:$('twoPass').checked,finland,finlandFirst});
+  const showFinlandSolo = canUseFinlandSolo(Number($('workers').value), passChoice?.value);
+  finlandSoloLabel.hidden = !showFinlandSolo;
+  finlandSolo.disabled = !showFinlandSolo || active || !!loading;
+  if (!showFinlandSolo) finlandSolo.checked = false;
+  finlandSoloName.textContent = lang() === 'sl' ? 'Finska · en delavec (poskusno)' : 'Finland · one worker (experimental)';
   renderResultActions();
   $('length').textContent = Number.isFinite(best) ? formatDistance(best, mapMeta?.unit ?? null, lang()) : '—';
   const reference = runRecord?.reference || referenceRaw || 0;
@@ -714,7 +734,9 @@ async function start(options = {}) {
   if (!['one','restart','stateful'].includes(passMode) || (passMode === 'stateful' && coords.length/2 <= 12000)) throw Error(PASS_COPY[lang()].large);
   let phaseProfile = passMode === 'stateful' ? 'preserve' : undefined;
   if (R9H_PREVIEW && largeMap()) {
-    if (workers === 1 && passMode === 'one') phaseProfile = 'r9h-solo';
+    if (workers === 1 && passMode === 'one') {
+      phaseProfile = finlandSolo.checked && canUseFinlandSolo(workers, passMode) ? 'r9h-finland-solo' : 'r9h-solo';
+    }
     else if (workers === 8 && sharedThreads && passMode === 'one') phaseProfile = 'r9h-one';
     else if (workers === 8 && sharedThreads && passMode === 'stateful') phaseProfile = 'r9h-preserve';
     else throw Error('R9h requires one worker in one pass, or eight shared workers');
@@ -777,7 +799,7 @@ function ingestPulseEvent(rec, rawEv, worker) {
     renderIntervalMs: Number($('refresh').value), renderChanges: [], renderChangesDropped: 0,
     wasmSha256: loaderState.metrics?.[sharedThreads ? 'shared' : 'serial']?.sha256 ?? null,
     workers, deviceCores: reportedCores, workerLimit: cores, topology, requestedTopology: execution, poolWorkersCreated: 0, workersTerminated: 0,
-    engineRevision: ENGINE_BUILD.engineRevision, webVersion: ENGINE_BUILD.webVersion, appVersion: engineBuilds.WEB_APP_VERSION, passMode, metric: text.match(/EDGE_WEIGHT_TYPE\s*:\s*(\w+)/)?.[1] || null, handoffs: [],
+    engineRevision: ENGINE_BUILD.engineRevision, webVersion: ENGINE_BUILD.webVersion, appVersion: engineBuilds.WEB_APP_VERSION, passMode, phaseProfile: phaseProfile ?? null, metric: text.match(/EDGE_WEIGHT_TYPE\s*:\s*(\w+)/)?.[1] || null, handoffs: [],
     refinement, mdlDcc: useMdlDcc, twoPass: plan.enabled, passPlan: plan, passEvents: [], passBudgets: [], currentPass: plan.enabled ? 1 : null, reference, unit: mapMeta?.unit ?? null, optimum: mapMeta?.optimum || null, stopAtOptimum: !!mapMeta?.optimum && (options.stopAtOptimum ?? $('stopOptimum').checked),
     optimumReached: null, example: mapMeta?.id || null, maxSteps: options.maxSteps || 0, passes: options.passes || 0,
     history: [], historyReceived: 0, historyDropped: 0, pulseTrace: [], pulseSummary: createEmptyPulseSummary(), results: [], firstReach: null, tour: null, userAgent: navigator.userAgent, page: 'mdlxdcc.org/8zTSP/' };

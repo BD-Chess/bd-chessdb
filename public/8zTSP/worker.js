@@ -87,11 +87,13 @@ self.onmessage = async ({data}) => {
       const remaining = Math.max(0, (deadline - now) / 1000);
       if (remaining <= 0) return; // Page owns the common deadline and finalizes the saved incumbent.
       const first = Math.max(0, Math.min(remaining, (data.firstDeadlineEpoch - now) / 1000));
-      // Explicit candidate harness opt-in only. No public UI or default change.
-      const profiles = {'observe-one':0,'observe-restart':1,'preserve':2,'r9h-one':3,'r9h-preserve':4,'r9h-solo':5};
+      const profiles = {'observe-one':0,'observe-restart':1,'preserve':2,'r9h-one':3,'r9h-preserve':4,'r9h-solo':5,'r9h-finland-solo':6};
       const profiled = data.phaseProfile !== undefined;
       if (profiled && (!Object.hasOwn(profiles,data.phaseProfile) || cities <= 12000 || typeof problem.solve_phase_profile !== 'function')) {
         throw Error('Unsupported experimental profile');
+      }
+      if (data.phaseProfile === 'r9h-finland-solo' && (!data.r9hAssets || cities !== 1437195 || threaded || data.twoPass)) {
+        throw Error('The experimental Finland profile requires the Finland map, one worker, and one pass');
       }
       const candidate = profiles[data.phaseProfile] >= 3;
       const auditReserve = candidate ? (remaining >= 120 ? 15 : Math.min(2.5, remaining / 16)) : 0;
