@@ -15,7 +15,7 @@ export function mountEngineChoice(anchor, change, engineBuild) {
   const caption = document.createElement('span');
   const select = document.createElement('select');
   select.id = 'tsp-engine';
-  const revision = engineBuild.engineRevision === R9H_BUILD.engineRevision ? 'R9j' : 'R9f';
+  const revision = engineBuild.engineRevision === R9H_BUILD.engineRevision ? 'R9k' : 'R9f';
   select.add(new Option(`8zTSP ${revision} · Web ${WEB_APP_VERSION}`, '8ztsp'));
   for (const [id, engine] of Object.entries(RIVALS)) {
     select.add(new Option(engine.label, id));
