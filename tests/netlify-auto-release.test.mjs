@@ -38,21 +38,39 @@ test('dual-site snapshots preserve shared routes and encrypted bytes with correc
     assert.equal(marker.fingerprint, m.sites[site].fingerprint); assert.equal(marker.source_sha, sha);
   }
 });
-test('temporary 8zTSP access is prepared only for MDLxDCC', async t => {
+test('unlisted 8zTSP entry is staged for MDLxDCC and omitted from public receipts', async t => {
   const root = await fixture(); t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'public/8zTSP'));
+  await writeFile(join(root, 'public/8zTSP/index.html'), 'protected');
+  await writeFile(join(root, 'public/8zTSP/manifest.webmanifest'), '{"id":"/8zTSP/","start_url":"/8zTSP/"}');
+  await writeFile(join(root, 'public/_headers'), '');
+  await writeFile(join(root, 'scripts/8ztsp-rd-template.html'), 'unlisted __TSP_RD_KEY__ __TSP_RD_MANIFEST__');
   const previousKey = process.env.TSP_RD_RELEASE_KEY;
+  const previousEntry = process.env.TSP_RD_ENTRY_FILE;
   t.after(() => {
     if (previousKey === undefined) delete process.env.TSP_RD_RELEASE_KEY;
     else process.env.TSP_RD_RELEASE_KEY = previousKey;
+    if (previousEntry === undefined) delete process.env.TSP_RD_ENTRY_FILE;
+    else process.env.TSP_RD_ENTRY_FILE = previousEntry;
   });
   process.env.TSP_RD_RELEASE_KEY = 'a'.repeat(64);
+  process.env.TSP_RD_ENTRY_FILE = 'rd-test-entry.html';
   const output = join(root, 'out');
   const release = await prepare(root, output, sha);
-  const file = '8zTSP/rd-access.json';
-  assert.equal(JSON.parse(await readFile(join(output, 'mdlxdcc', file), 'utf8')).key, process.env.TSP_RD_RELEASE_KEY);
+  const file = '8zTSP/' + process.env.TSP_RD_ENTRY_FILE;
+  const mdl = join(output, 'mdlxdcc');
+  const page = await readFile(join(mdl, file), 'utf8');
+  const privateManifest = page.split(' ').at(-1);
+  assert.match(page, new RegExp(process.env.TSP_RD_RELEASE_KEY));
+  assert.equal(JSON.parse(await readFile(join(mdl, privateManifest), 'utf8')).start_url, '/' + file);
+  assert.equal(JSON.parse(await readFile(join(mdl, '8zTSP/manifest.webmanifest'), 'utf8')).start_url, '/8zTSP/');
+  assert.equal(await readFile(join(mdl, '8zTSP/index.html'), 'utf8'), 'protected');
+  assert.match(await readFile(join(mdl, '_headers'), 'utf8'), /X-Robots-Tag: noindex/);
   assert.ok(release.sites.mdlxdcc.files.some(entry => entry.path === file));
   assert.ok(!release.sites['bd-chess'].files.some(entry => entry.path === file));
+  const receipt = await readFile(join(output, 'manifest-receipt.json'), 'utf8');
+  assert.ok(!receipt.includes(file) && !receipt.includes(privateManifest));
+  await assert.rejects(readFile(join(mdl, '8zTSP/rd-access.json')), { code: 'ENOENT' });
   await assert.rejects(readFile(join(root, 'public', file)), { code: 'ENOENT' });
 });
 test('8zTSP precache checks the final staged bytes', async t => {

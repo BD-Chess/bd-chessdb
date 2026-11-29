@@ -121,6 +121,7 @@ jobs:
       - name: Freeze complete site artifacts and fingerprints
         env:
           TSP_RD_RELEASE_KEY: ${{ secrets.TSP_RD_RELEASE_KEY }}
+          TSP_RD_ENTRY_FILE: ${{ secrets.TSP_RD_ENTRY_FILE }}
         run: node scripts/netlify-auto-release.mjs prepare "$RELEASE_DIR" "$TARGET_SHA" "$RELEASE_SITE"
       - name: Publish unchanged tested artifacts and verify actual production
         if: github.ref == 'refs/heads/main' && inputs.verify_only != true
@@ -134,7 +135,7 @@ jobs:
         with:
           name: netlify-prebuilt-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/netlify-prebuilt/*.json
+            ${{ runner.temp }}/netlify-prebuilt/*-receipt.json
             ${{ runner.temp }}/password-manager-compat-report.json
           if-no-files-found: warn
           retention-days: 14

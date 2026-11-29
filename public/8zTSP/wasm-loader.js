@@ -34,16 +34,11 @@ export async function initializeWasm() {
     if (!crypto.subtle) throw Error('Web Crypto unavailable');
     let key;
     if (RD_ACCESS) {
-      const response = await fetch('/8zTSP/rd-access.json', { cache: 'no-store' });
-      if (response.status === 404) {
-        const privatePage = new URL('/8zTSP/private.html', location.href);
-        privatePage.search = location.search;
-        privatePage.hash = location.hash;
-        location.replace(privatePage);
-        throw Error('Temporary R&D access is closed');
-      }
-      if (!response.ok) throw Error('Temporary R&D access unavailable');
-      key = await importWasmKey((await response.json()).key);
+      const attributes = document.documentElement.dataset;
+      const encoded = attributes.tspRdKey;
+      delete attributes.tspRdKey;
+      if (!encoded) throw Error('Temporary R&D access unavailable');
+      key = await importWasmKey(encoded);
     } else {
       const block = document.getElementById('tsp8z-wasm-key');
       const encoded = block?.textContent;

@@ -42,12 +42,40 @@ export function fingerprint(site, files, functions, config) {
   return sha256(JSON.stringify({ schema: 1, site, files, functions, config }));
 }
 
+async function prepareUnlistedTsp(root, dir) {
+  const key = process.env.TSP_RD_RELEASE_KEY, entry = process.env.TSP_RD_ENTRY_FILE;
+  if (!key || !entry) return [];
+  requireValue(/^[0-9a-f]{64}$/.test(key), 'Invalid R&D distribution key');
+  requireValue(/^[a-z0-9][a-z0-9-]{0,47}\.html$/.test(entry), 'Invalid R&D entry filename');
+  const scope = '8zTSP/';
+  const manifestName = 'install-' + sha256(entry + ':' + key).slice(0, 24) + '.webmanifest';
+  const manifest = JSON.parse(await readFile(join(dir, scope, 'manifest.webmanifest'), 'utf8'));
+  const route = '/' + scope + entry;
+  Object.assign(manifest, { id: route, start_url: route, name: '8zTSP R&D', short_name: '8zTSP R&D' });
+  const template = await readFile(join(root, 'scripts/8ztsp-rd-template.html'), 'utf8');
+  requireValue(template.includes('__TSP_RD_KEY__') && template.includes('__TSP_RD_MANIFEST__'), 'Incomplete R&D page template');
+  const page = template.replace('__TSP_RD_KEY__', key).replace('__TSP_RD_MANIFEST__', '/' + scope + manifestName);
+  const unlisted = [scope + entry, scope + manifestName];
+  await writeFile(join(dir, unlisted[0]), page, { flag: 'wx' });
+  await writeFile(join(dir, unlisted[1]), json(manifest), { flag: 'wx' });
+  const headersPath = join(dir, '_headers');
+  const headers = await readFile(headersPath, 'utf8');
+  const rules = unlisted.map(path => '/' + path + '\n'
+    + '  Cache-Control: no-store\n  Netlify-CDN-Cache-Control: no-store\n'
+    + '  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex\n'
+    + '  Referrer-Policy: no-referrer\n');
+  rules[1] += '  Content-Type: application/manifest+json\n';
+  await writeFile(headersPath, headers.trimEnd() + '\n\n' + rules.join('\n'));
+  return unlisted;
+}
+
 export async function prepare(root, output, sha, sites = Object.keys(SITES)) {
   requireValue(/^[0-9a-f]{40}$/.test(sha), 'A full source SHA is required');
   const functions = await inventory(join(root, 'functions'));
   const config = [];
   for (const path of ['netlify.toml', 'package.json', 'package-lock.json', 'scripts/netlify-auto-release.mjs']) config.push({ path, sha256: sha256(await readFile(join(root, path))) });
   const result = { schema: 'bd.netlify.prebuilt.v1', source_sha: sha, sites: {} };
+  const receipt = { ...result, sites: {} };
   for (const site of sites) {
     requireValue(SITES[site], 'Unknown site');
     const dir = join(output, site);
@@ -55,13 +83,7 @@ export async function prepare(root, output, sha, sites = Object.keys(SITES)) {
     // Each output is a full snapshot; ChessBest keeps every shared route.
     await cp(join(root, 'public'), dir, { recursive: true });
     if (site === 'bd-chess') await cp(join(root, 'public/chess'), dir, { recursive: true, force: true });
-    const rdKey = process.env.TSP_RD_RELEASE_KEY;
-    if (site === 'mdlxdcc' && rdKey) {
-      requireValue(/^[0-9a-f]{64}$/.test(rdKey), 'Invalid R&D distribution key');
-      // Intentional no-password distribution on MDLxDCC only. The scoped key
-      // stays out of Git and can be omitted from the next deployment.
-      await writeFile(join(dir, '8zTSP', 'rd-access.json'), json({ key: rdKey }), { flag: 'wx' });
-    }
+    const unlisted = site === 'mdlxdcc' ? await prepareUnlistedTsp(root, dir) : [];
     for (const path of ['index.html', 'Trip/index.html', 'S/index.html']) await readFile(join(dir, path));
     if (site === 'bd-chess') requireValue((await readFile(join(dir, 'index.html'))).equals(await readFile(join(root, 'public/chess/index.html'))), 'Wrong ChessBest root');
     // Inspect the exact copied final artifact, after every HTML transformation.
@@ -78,9 +100,15 @@ export async function prepare(root, output, sha, sites = Object.keys(SITES)) {
     await mkdir(join(dir, '.well-known'), { recursive: true });
     await writeFile(join(dir, MARKER), json({ schema: 'bd.deploy.v1', site, source_sha: sha, fingerprint: fp }));
     result.sites[site] = { id: SITES[site].id, dir, fingerprint: fp, files, functions, config };
+    receipt.sites[site] = {
+      ...result.sites[site],
+      files: files.filter(file => !unlisted.includes(file.path)),
+      unlisted_file_count: unlisted.length,
+    };
   }
   await mkdir(output, { recursive: true });
   await writeFile(join(output, 'manifest.json'), json(result));
+  await writeFile(join(output, 'manifest-receipt.json'), json(receipt));
   return result;
 }
 

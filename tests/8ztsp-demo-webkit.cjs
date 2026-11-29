@@ -20,6 +20,7 @@ const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.tsp': 'text/plain', '.csv': 'text/csv', '.md': 'text/markdown', '.enc': 'application/octet-stream'};
 let buildOverride = null;                                                      // dynamic A->B->C PWA update scenarios (after main smoke)
 const rdKey = process.env.DEMO_RD_KEY_FILE ? fs.readFileSync(process.env.DEMO_RD_KEY_FILE, 'ascii').trim() : null;
+const rdTestPath = '/8zTSP/rd-test-entry.html';
 const sha256 = buf => crypto.createHash('sha256').update(buf).digest('hex');
 function makePwaBuild(tag, opts = {}) {
   const dir = path.join(pub, '8zTSP');
@@ -88,9 +89,16 @@ function serve(req, res) {
   const url = new URL(req.url, 'https://www.mdlxdcc.org'); let p = decodeURIComponent(url.pathname);
   requests.push({method: req.method, path: p, t: Date.now()});
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(202, {'Content-Type': 'application/json'}); res.end('{"ok":true,"test":true}'); return; }
-  if (p === '/8zTSP/rd-access.json' && rdKey) {
-    res.writeHead(200, {'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store'});
-    res.end(JSON.stringify({key:rdKey})); return;
+  if (p === rdTestPath && rdKey) {
+    const template = fs.readFileSync(path.join(pub, '..', 'scripts/8ztsp-rd-template.html'), 'utf8');
+    res.writeHead(200, {'Content-Type': TYPES['.html'], 'Cache-Control': 'no-store',
+      'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp'});
+    res.end(template.replace('__TSP_RD_KEY__', rdKey).replace('__TSP_RD_MANIFEST__', '/8zTSP/rd-test.webmanifest')); return;
+  }
+  if (p === '/8zTSP/rd-test.webmanifest' && rdKey) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(pub, '8zTSP/manifest.webmanifest'), 'utf8'));
+    res.writeHead(200, {'Content-Type': TYPES['.webmanifest'], 'Cache-Control': 'no-store'});
+    res.end(JSON.stringify({...manifest, id: rdTestPath, start_url: rdTestPath})); return;
   }
   if (p.startsWith('/__demo_ui/')) {
     const h = {'Cache-Control':'no-store','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp','Cross-Origin-Resource-Policy':'same-origin'};
@@ -154,7 +162,7 @@ proxy.on('connect', (req, sock, head) => {
   if (rdKey) {
     const rdContext = await browser.newContext({...iphone, ignoreHTTPSErrors: true});
     const rd = await rdContext.newPage();
-    const home = 'https://www.mdlxdcc.org/8zTSP/';
+    const home = 'https://www.mdlxdcc.org' + rdTestPath;
     const label = () => rd.locator('#tsp-engine option[value="8ztsp"]').textContent();
     const engineReady = () => rd.waitForFunction(() => window.tsp8zLab?.ready && !!document.getElementById('tsp-engine'));
     const verifyEngine = async () => {
@@ -169,7 +177,7 @@ proxy.on('connect', (req, sock, head) => {
     await rd.evaluate(() => localStorage.setItem('8ztsp-rd-engine', 'r9f'));
     await rd.goto(home + '?r9h=0'); await engineReady(); await verifyEngine();
     await rd.selectOption('#tsp-engine', 'concorde');
-    await rd.waitForURL(url => url.pathname === '/8zTSP/private.html' && url.searchParams.get('solver') === 'concorde');
+    await rd.waitForURL(url => url.pathname === '/8zTSP/' && url.searchParams.get('solver') === 'concorde');
     await rd.waitForSelector('#pw');
     assert.equal(new URL(rd.url()).searchParams.get('map'), 'nu3496');
     check(true, 'R&D keeps one verified engine and routes protected choices to the laboratory with the current map');
@@ -345,7 +353,7 @@ proxy.on('connect', (req, sock, head) => {
     fs.writeFileSync(path.join(OUT,'result.txt'),log.join('\n')+'\n');process.exit(failed?1:0);
   }
 
-  await page.goto('https://www.mdlxdcc.org/8zTSP/private.html?lang=en', {waitUntil: 'load'});
+  await page.goto('https://www.mdlxdcc.org/8zTSP/?lang=en', {waitUntil: 'load'});
   await page.waitForSelector('#pw', {timeout: 20000});
   const lock = await page.evaluate(() => ({ua: navigator.userAgent, iso: self.crossOriginIsolated, access: document.getElementById('req-h')?.textContent || '',
     form: !!document.querySelector('#req') && !!document.getElementById('req-email'), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
@@ -413,7 +421,7 @@ proxy.on('connect', (req, sock, head) => {
   const p2 = await ctx2.newPage();
   const p2Errors = []; p2.on('pageerror', e => p2Errors.push(String(e)));
   buildOverride = makePwaBuild('aaaa1111aaaa1111aaaa', {builtAt: '2026-11-19T15:01'});
-  await p2.goto('https://www.mdlxdcc.org/8zTSP/private.html?lang=en', {waitUntil: 'load'});
+  await p2.goto('https://www.mdlxdcc.org/8zTSP/?lang=en', {waitUntil: 'load'});
   await p2.waitForSelector('#pw', {timeout: 20000});
   await p2.waitForFunction(async () => { const r = await navigator.serviceWorker.ready; return !!navigator.serviceWorker.controller && r.active?.state === 'activated'; }, null, {timeout: 30000});
   await sleep(600);
@@ -441,7 +449,7 @@ proxy.on('connect', (req, sock, head) => {
   if (process.env.DEMO_PASSWORD) {
     // Switch to clean C first so SW activates normally before unlock
     buildOverride = makePwaBuild('cccc3333cccc3333cccc', {builtAt: '2026-11-19T15:03'});
-    await p2.goto('https://www.mdlxdcc.org/8zTSP/private.html?lang=en', {waitUntil: 'load'});
+    await p2.goto('https://www.mdlxdcc.org/8zTSP/?lang=en', {waitUntil: 'load'});
     await p2.waitForSelector('#pw', {timeout: 20000});
     await p2.waitForFunction(async () => !!navigator.serviceWorker.controller, null, {timeout: 30000});
     await p2.fill('#pw', process.env.DEMO_PASSWORD); await p2.click('#unlock');

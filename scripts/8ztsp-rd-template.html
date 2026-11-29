@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-tsp-access="rd" data-tsp-rd-key="__TSP_RD_KEY__">
+<!-- PWA migration from Web 0.2.1: its cached worker recognizes BD_HTML_PROTECTOR_V3 and bdhp-page-data when handing off to the new worker. -->
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<base href="/8zTSP/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BD × AI Lab — 8zTSP in your browser</title>
+<meta name="description" content="Run 8zTSP, the Rust TSP kernel of BD × AI Lab, in its minimal build compiled to WebAssembly, in your own browser: nu3496 (3,496 cities in Nicaragua), random points or your own TSPLIB file.">
+<meta property="og:title" content="BD × AI Lab — 8zTSP in your browser">
+<meta property="og:description" content="Run 8zTSP, the Rust TSP kernel of BD × AI Lab, in its minimal build compiled to WebAssembly, in your own browser: nu3496 (3,496 cities in Nicaragua), random points or your own TSPLIB file.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sl_SI">
+<script>/* Existing MDLxDCC locale contract: manual > saved > SI country hint > English. */
+(function(){
+'use strict';
+if(window.MDLxDCCLocale)return;
+const root=document.documentElement,KEY='mdlxdcc-locale-v1',LEGACY='mdlxdcc-lang',COOKIE='mdlxdcc_locale',listeners=new Set();
+let selection=null,generation=0,controller=null;
+const valid=x=>x==='en'||x==='sl';
+const get=k=>{try{return localStorage.getItem(k);}catch(_){return null;}};
+function parse(v){try{const x=JSON.parse(v);return x&&valid(x.lang)&&['manual','geo'].includes(x.source)&&Number.isFinite(x.at)&&x.at>=0?{lang:x.lang,source:x.source,at:x.at}:null;}catch(_){return null;}}
+function cookie(){try{const x=document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='));return x?parse(decodeURIComponent(x.slice(COOKIE.length+1))):null;}catch(_){return null;}}
+function read(){const l=parse(get(KEY)),c=cookie();let v=!l?c:!c?l:c.at>l.at?c:l;const old=get(LEGACY);if(valid(old)&&(!v||(v.lang!==old&&(!c||(l&&l.at>=c.at)))))v={lang:old,source:'manual',at:Date.now()};return v;}
+function persist(){if(!selection)return;const data=JSON.stringify(selection);try{localStorage.setItem(LEGACY,selection.lang);localStorage.setItem('bdPortraitLang',selection.lang);localStorage.setItem(KEY,data);}catch(_){}try{if(!/^https?:$/.test(location.protocol))return;const h=location.hostname.toLowerCase(),d=h==='mdlxdcc.org'||h==='www.mdlxdcc.org'?'; Domain=mdlxdcc.org':'';document.cookie=COOKIE+'='+encodeURIComponent(data)+'; Path=/; Max-Age=31536000; SameSite=Lax'+d+(location.protocol==='https:'?'; Secure':'');}catch(_){}}
+const current=()=>selection?selection.lang:'en';
+function apply(){root.lang=current();root.dataset.lang=current();root.dataset.localeSource=selection?selection.source:'fallback';listeners.forEach(fn=>{try{fn(current());}catch(_){}});window.dispatchEvent(new CustomEvent('mdlxdcc:language',{detail:{lang:current(),source:root.dataset.localeSource}}));}
+function choose(lang){if(!valid(lang))return;generation++;if(controller)controller.abort();selection={lang,source:'manual',at:Math.max(Date.now(),(selection?selection.at:0)+1)};persist();apply();}
+function subscribe(fn){if(typeof fn!=='function')return()=>{};listeners.add(fn);fn(current());return()=>listeners.delete(fn);}
+function refresh(){const n=read();if(n&&(!selection||n.at>selection.at||n.lang!==selection.lang)){generation++;if(controller)controller.abort();selection=n;persist();apply();}}
+selection=read();try{const q=new URLSearchParams(location.search).get('lang');if(valid(q))selection={lang:q,source:'manual',at:Math.max(Date.now(),(selection?selection.at:0)+1)};}catch(_){}
+window.MDLxDCCLocale=Object.freeze({current,choose,subscribe,refresh,version:'1.0'});root.classList.add('js');if(selection)persist();apply();
+window.addEventListener('storage',e=>{if([KEY,LEGACY,null].includes(e.key))refresh();});window.addEventListener('pageshow',refresh);window.addEventListener('focus',refresh);
+if(!selection&&/^https?:$/.test(location.protocol)&&typeof fetch==='function'){
+const start=generation;controller=typeof AbortController==='function'?new AbortController():null;let expired=false;
+const timeout=setTimeout(()=>{expired=true;if(controller)controller.abort();},2200);
+fetch('/.netlify/functions/entry-locale',{cache:'no-store',credentials:'omit',headers:{Accept:'application/json'},...(controller?{signal:controller.signal}:{})}).then(r=>{if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))throw Error('No country response');return r.json();}).then(d=>{if(expired||generation!==start||selection||!d||!valid(d.language))return;selection=read()||{lang:d.language,source:'geo',at:Date.now()};persist();apply();}).catch(()=>{}).finally(()=>clearTimeout(timeout));
+}
+})();</script>
+<script>try{const f=Number(localStorage.getItem('mdlxdcc-font'));if(f>=.8&&f<=1.5)document.documentElement.style.setProperty('--scale',f);}catch(_){}</script>
+<style>:root{color-scheme:dark;--bg:#04070e;--card:#0c1727;--card2:#0a1422;--line:rgba(148,163,184,.18);--text:#e7eef9;--muted:#9daec4;--cyan:#22d3ee;--green:#34d399;--gold:#f59e0b;--scale:1;--m:1;--fs:calc(var(--scale)*var(--m))}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;font-size:calc(100%*var(--fs))}
+html:not([data-lang=sl]) .l-sl,html[data-lang=sl] .l-en{display:none!important}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(circle at 12% 0,rgba(34,211,238,.11),transparent 30%),radial-gradient(circle at 88% 10%,rgba(52,211,153,.08),transparent 28%);color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.6}
+a{color:var(--cyan)}a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.wrap{width:min(1180px,calc(100% - 32px));margin:auto}
+.top{position:sticky;top:0;z-index:30;background:rgba(4,7,14,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top .wrap{position:relative;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0}
+.brand{font:800 calc(12px*var(--fs)) ui-monospace,Consolas,monospace;letter-spacing:.16em;color:var(--cyan);text-decoration:none}
+.nav{display:flex;flex-wrap:wrap;gap:7px}.nav a{font:calc(11px*var(--fs)) ui-monospace,Consolas,monospace;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 9px;border-radius:999px}.nav a:hover{color:var(--cyan);border-color:rgba(34,211,238,.5)}
+.top-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ubtn{display:inline-grid;place-items:center;min-width:40px;min-height:36px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--muted);font:600 calc(12px*var(--fs)) ui-monospace,Consolas,monospace;cursor:pointer;padding:4px 9px}
+.ubtn:hover{border-color:rgba(34,211,238,.5);color:var(--cyan)}.ubtn[aria-pressed=true]{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.5);color:var(--cyan)}.ubtn:disabled{opacity:.4;cursor:default}
+.menu{border:0;padding:0;margin:0;background:none}.menu>summary{list-style:none;display:inline-grid;place-items:center;width:42px;height:36px;border:1px solid var(--line);border-radius:9px;color:var(--text);cursor:pointer}
+.menu>summary::-webkit-details-marker{display:none}.menu[open]>summary{border-color:rgba(34,211,238,.5);color:var(--cyan)}
+.menu-panel{position:absolute;z-index:40;right:0;top:calc(100% + 6px);width:min(360px,100%);max-height:min(78vh,700px);overflow:auto;overscroll-behavior:contain;padding:18px;background:#0c1727;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.menu-h{margin:0 0 8px;color:var(--muted);font:700 calc(11px*var(--fs)) ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+.menu-links{display:grid;margin:0 0 16px;border-top:1px solid var(--line)}.menu-links a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:42px;padding:8px 3px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);font-size:calc(15px*var(--fs))}.menu-links a:hover{color:var(--cyan)}
+.menu-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;color:var(--text);font-size:calc(15px*var(--fs))}.menu-row .grp{display:flex;align-items:center;gap:4px}.menu-row .ubtn{min-width:46px;min-height:42px;color:var(--text)}#font-value{min-width:62px}
+.intro{padding:30px 0 6px}
+.kicker{margin:0 0 10px;font:700 calc(11px*var(--fs)) ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{margin:0 0 12px;font-size:calc(clamp(30px,5vw,50px)*var(--fs));line-height:1.08;letter-spacing:-.025em}
+.lead{max-width:820px;margin:0 0 16px;font-size:calc(17px*var(--fs))}
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.facts li{border:1px solid var(--line);border-radius:12px;background:rgba(12,23,39,.72);padding:12px 14px;font-size:calc(14px*var(--fs));color:var(--muted)}.facts b{color:var(--text)}
+.lab{display:grid;grid-template-columns:310px minmax(0,1fr);margin:20px 0;border:1px solid rgba(34,211,238,.35);border-radius:14px;overflow:hidden;background:var(--card)}
+.lab aside{padding:20px;border-right:1px solid var(--line);background:var(--card2)}
+.lab h2{margin:0 0 10px;font-size:calc(15px*var(--fs))}
+.lab label{display:block;color:var(--muted);font-size:calc(13px*var(--fs))}
+.lab input,.lab select,.lab button{font:inherit}
+.lab input[type=number],.lab select{display:block;width:100%;min-width:0;margin:5px 0 12px;padding:8px 10px;border:1px solid rgba(148,163,184,.35);border-radius:7px;background:#060d18;color:var(--text);font-size:calc(15px*var(--fs))}
+.lab input[type=file]{width:100%;margin-top:8px;font-size:calc(12px*var(--fs));color:var(--muted)}
+.file{padding:12px;border:1px dashed rgba(34,211,238,.45);border-radius:8px;color:var(--cyan)}
+.hint{margin:6px 0 12px;font-size:calc(12.5px*var(--fs));color:var(--muted);line-height:1.5}
+.refline{margin:6px 0 0;font-size:calc(13px*var(--fs));color:var(--text);line-height:1.45}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}
+.lab button{width:100%;padding:10px 12px;border:0;border-radius:8px;background:var(--cyan);color:#03121a;font-weight:700;font-size:calc(14px*var(--fs));cursor:pointer}
+.lab button.secondary{background:rgba(34,211,238,.08);color:var(--text);border:1px solid rgba(34,211,238,.35)}
+.map-credit{margin:8px 0 0}.map-credit:empty{display:none}
+.pwa{margin:2px 0 8px;color:var(--muted);font-size:calc(14px*var(--fs))}.pwa[hidden]{display:none}.pwa p{margin:6px 0 0}
+.pwa button{font:inherit;font-weight:700;font-size:calc(14px*var(--fs));padding:10px 16px;border-radius:8px;background:var(--cyan);color:#03121a;border:0;margin-right:8px;cursor:pointer}
+.pwa #pwaUpdate{background:rgba(34,211,238,.08);color:var(--text);border:1px solid rgba(34,211,238,.35)}
+.lab button:disabled{opacity:.45;cursor:default}
+.presets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 6px}
+.lab .presets button{padding:8px 4px;font-size:calc(13px*var(--fs));background:none;color:var(--muted);border:1px solid var(--line)}
+.lab .presets button[aria-pressed=true]{background:rgba(34,211,238,.14);color:var(--cyan);border-color:rgba(34,211,238,.55)}
+.rule{height:1px;margin:18px 0;background:var(--line)}
+.check{display:flex!important;align-items:center;gap:8px;margin:2px 0 8px}.check input{accent-color:var(--cyan)}
+.optional{margin-left:6px;font-size:calc(11px*var(--fs));color:var(--muted)}
+.mode{margin:-4px 0 12px;padding-left:9px;border-left:2px solid var(--cyan);font-size:calc(12.5px*var(--fs));color:var(--text);line-height:1.5}
+.actions{margin-top:12px}
+.lab button.text-button{margin-top:10px;padding:4px 0;background:none;color:var(--muted);font-weight:600;font-size:calc(13px*var(--fs));text-align:left}
+.workspace{display:flex;flex-direction:column;min-width:0;padding:18px 20px 14px}
+.map-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-bottom:10px;font:calc(12px*var(--fs)) ui-monospace,Consolas,monospace;color:var(--muted)}#mapName{overflow-wrap:anywhere}
+[hidden]{display:none!important}.lab .map-head button{width:auto;padding:6px 10px;font-size:calc(11px*var(--fs))}
+.map-window,.workspace:fullscreen{position:fixed;inset:0;z-index:10000;width:100%;height:100vh;height:100dvh;background:var(--card);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column}
+.map-window .map-head,.workspace:fullscreen .map-head{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:6px
+}
+.map-window #mapName,.workspace:fullscreen #mapName{
+  grid-column:1 / -1;text-align:center;color:var(--text);
+  font:700 clamp(1.125rem,3vw,1.5rem)/1.2 system-ui,sans-serif
+}
+.map-window #mapClose,.workspace:fullscreen #mapClose{justify-self:end}
+.map-window canvas,.workspace:fullscreen canvas{height:0;min-height:0;flex:1}.map-window .stats,.workspace:fullscreen .stats{margin-top:8px;padding-top:8px}
+canvas{display:block;width:100%;height:470px;min-height:260px;flex:1;border-radius:8px;background:#050b15}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.stats span{display:block;font:600 calc(10px*var(--fs)) ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--muted)}
+.stats strong{display:block;font-size:calc(clamp(17px,2vw,26px)*var(--fs));font-weight:600;font-variant-numeric:tabular-nums;color:var(--cyan)}
+#status{min-height:20px;margin:12px 0 0;font-size:calc(13px*var(--fs));color:var(--muted)}
+.credits,.more{margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(12,23,39,.72)}
+.credits h2{margin:0 0 8px;font-size:calc(16px*var(--fs))}.credits p,.more p{margin:0 0 10px;color:var(--muted);font-size:calc(14.5px*var(--fs))}.credits b,.more b{color:var(--text)}
+.more summary{cursor:pointer;color:var(--cyan);font:700 calc(12px*var(--fs)) ui-monospace,Consolas,monospace;letter-spacing:.06em}.more[open] summary{margin-bottom:10px}
+footer{padding:6px 0 28px;color:var(--muted);font-size:calc(13px*var(--fs))}
+@media(max-width:820px){:root{--m:1.1}.top-right{width:100%;justify-content:space-between}.top-right .nav{flex:1}}
+@media(max-width:760px){.facts{grid-template-columns:1fr}.lab{grid-template-columns:1fr}.lab aside{border-right:0;border-bottom:1px solid var(--line)}.workspace{padding:14px}canvas{height:340px;flex:none}.stats{grid-template-columns:1fr 1fr}}
+/* R28: the replay panel (its own styles in replay.css) lands below the fixed top bar when it scrolls into view */
+#replayPanel{scroll-margin-top:80px;margin:16px 0}</style>
+<link rel="stylesheet" href="replay.css">
+<link rel="manifest" href="__TSP_RD_MANIFEST__">
+<meta name="theme-color" content="#111815">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="8zTSP">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" sizes="180x180" href="/8zTSP/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/8zTSP/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/8zTSP/icons/favicon-48.png">
+<script src="/8zTSP/pwa.js" defer></script>
+<style>.result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.result-actions button{min-width:0;min-height:48px;font-size:16px;line-height:1.3;white-space:normal}.result-share-fallback{width:100%;min-height:48px;margin:8px 0}.result-share-fallback[hidden],#resultShareNotice[hidden]{display:none!important}</style><style>.demo-notes{margin:8px 0;color:var(--muted)}.demo-notes summary{cursor:pointer;padding:5px 0}.demo-notes[open] summary{margin-bottom:6px}</style><style>
+/* Give the result rows their natural height and let the canvas use the rest. */
+#mapView:not(.map-window):not(:fullscreen) {
+  align-self: start;
+  min-height: min-content;
+  height: min(68dvh, 860px);
+  max-height: calc(100dvh - 96px);
+}
+#mapView:not(.map-window):not(:fullscreen) > :not(canvas) { flex: none; }
+#mapView:not(.map-window):not(:fullscreen) > canvas {
+  height: 0;
+  min-height: 120px;
+  flex: 1 1 0;
+}
+@media (min-width: 821px) {
+  .lab { overflow: clip; }
+  #mapView:not(.map-window):not(:fullscreen) {
+    position: sticky;
+    top: 84px;
+  }
+}
+@media (max-width: 1040px) {
+  #mapView:not(.map-window):not(:fullscreen) .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-height: 580px) {
+  #mapView:not(.map-window):not(:fullscreen) {
+    position: static;
+    height: auto;
+    max-height: none;
+  }
+  #mapView:not(.map-window):not(:fullscreen) > canvas {
+    flex: none;
+    height: clamp(150px, 42dvh, 250px);
+  }
+}
+</style><style>
+.solver-comparison .matrix-scroll{max-width:100%;overflow-x:auto;margin:12px 0;border:1px solid var(--line,#283951);border-radius:8px}
+.solver-comparison table{width:100%;min-width:62rem;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:.88rem;line-height:1.45}
+.solver-comparison table.audit-counts{min-width:35rem;table-layout:auto}
+.solver-comparison th,.solver-comparison td{padding:.6rem .55rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#283951);overflow-wrap:anywhere}
+.solver-comparison thead th{background:var(--card2,#101d2f);color:var(--text,#eaf4ff)}
+.solver-comparison thead .own{color:var(--cyan,#22d3ee)}
+.solver-comparison th:first-child{position:sticky;left:0;background:var(--card2,#101d2f);z-index:1;width:8rem}
+.solver-comparison td{color:var(--text,#eaf4ff)}
+.solver-comparison tbody tr:nth-child(even) td{background:rgba(148,163,184,.06)}
+.solver-comparison .audit-counts td{text-align:right;font-variant-numeric:tabular-nums}
+.solver-comparison tfoot th,.solver-comparison tfoot td{font-weight:700}
+.solver-comparison dl{display:grid;grid-template-columns:auto 1fr;gap:.35em .8em}
+.solver-comparison dt{font-weight:650}
+.solver-comparison dd{margin:0}
+</style><style>
+.solver-mechanisms .matrix-scroll{max-width:100%;max-height:min(70vh,44rem);max-height:min(70dvh,44rem);overflow:auto;margin:12px 0;border:1px solid var(--line,#283951);border-radius:8px}
+.solver-mechanisms table{width:100%;min-width:48rem;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:.875rem;line-height:1.25}
+.solver-mechanisms .matrix-mechanism-col{width:15rem}
+.solver-mechanisms table.audit-counts{min-width:35rem;table-layout:auto}
+.solver-mechanisms th,.solver-mechanisms td{padding:.36rem .35rem;text-align:center;vertical-align:middle;border-bottom:1px solid var(--line,#283951)}
+.solver-mechanisms th:first-child{text-align:left}
+.solver-mechanisms thead th,.solver-mechanisms .matrix-mechanisms th[scope="row"]{background:var(--card2,#101d2f);color:var(--text,#eaf4ff)}
+.solver-mechanisms thead th:not(:first-child){white-space:nowrap}
+.solver-mechanisms thead .own{color:var(--cyan,#22d3ee)}
+.solver-mechanisms .matrix-mechanisms thead th{position:sticky;top:0;z-index:2}
+.solver-mechanisms .matrix-mechanisms thead th:first-child{left:0;z-index:3}
+.solver-mechanisms .matrix-mechanisms th[scope="row"]{position:sticky;left:0;z-index:1}
+.solver-mechanisms .matrix-mechanisms th[scope="row"]{font-weight:500;overflow-wrap:break-word}
+.solver-mechanisms .seed-label{display:inline;margin-inline-start:.38em}
+.solver-mechanisms .seed-label summary{display:inline-block;cursor:pointer;list-style:none;border:1px solid var(--line,#283951);border-radius:4px;padding:.07em .28em;color:var(--cyan,#22d3ee);font-size:.76em;font-weight:700}
+.solver-mechanisms .seed-label summary::-webkit-details-marker{display:none}
+.solver-mechanisms .seed-label summary:focus-visible{outline:2px solid var(--cyan,#22d3ee)}
+.solver-mechanisms .exp-evidence summary{color:var(--text,#eaf4ff)}
+.solver-mechanisms .seed-note{display:block;margin:.4em 0 .64em;padding:.38em .48em;border-left:2px solid var(--cyan,#22d3ee);color:var(--text,#eaf4ff);font-size:.84rem;line-height:1.4}
+.solver-mechanisms .seed-note p{margin:.35em 0}
+.solver-mechanisms .foundation-note{margin-top:.25rem;color:var(--muted,#a2b1c8);font-size:.78rem}
+.solver-mechanisms .matrix-group th span{white-space:normal}
+.solver-mechanisms .seed-label:not([open]) .seed-note{display:none}
+.solver-mechanisms .matrix-group th{padding:.48rem .46rem;background:var(--card2,#101d2f);color:var(--muted,#a2b1c8);font-weight:700}
+.solver-mechanisms .matrix-group th span{position:sticky;left:.46rem}
+.solver-mechanisms .matrix-mechanisms td{border-left:1px solid var(--line,#283951)}
+.solver-mechanisms .literature-reference{display:block;margin:0}
+.solver-mechanisms .literature-reference summary{min-width:1.75rem;line-height:1.4rem}
+.solver-mechanisms .literature-reference .seed-note{padding:.25rem .2rem;text-align:left;font-size:.78rem;overflow-wrap:anywhere}
+.solver-mechanisms .literature-reference .seed-note p{margin:0 0 .3em}
+.solver-mechanisms .matrix-mark{font-weight:700;font-variant-numeric:tabular-nums}
+.solver-mechanisms .mark-121{color:var(--cyan,#22d3ee)}
+.solver-mechanisms .mark-126,.solver-mechanisms .mark-63{color:var(--muted,#a2b1c8)}
+.solver-mechanisms .audit-counts td{text-align:right;font-variant-numeric:tabular-nums}
+.solver-mechanisms tfoot th,.solver-mechanisms tfoot td{font-weight:700}
+.solver-mechanisms dl{display:grid;grid-template-columns:auto 1fr;gap:.35em .8em}
+.solver-mechanisms dt{font-weight:650}
+.solver-mechanisms dd{margin:0}
+@media(max-width:600px){
+  .solver-mechanisms table.matrix-mechanisms{min-width:44rem}
+  .solver-mechanisms .matrix-mechanism-col{width:10rem}
+}
+</style></head>
+<body>
+<div class="top"><div class="wrap"><a class="brand" href="/tsp/8ztsp/">BD × AI LAB · TSP R&amp;D</a><div class="top-right"><nav class="nav"><a href="/tsp/8ztsp/">8zTSP</a><a href="/tsp/8zrp/">8Z-RP</a></nav><div class="languages" role="group" aria-label="Language"><button class="ubtn" type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button><button class="ubtn" type="button" data-lang="sl" aria-pressed="false" aria-label="Slovenščina">SL</button></div><details class="menu" id="menu"><summary id="menu-trigger" aria-label="Menu" title="Menu"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></summary><div class="menu-panel" id="menu-panel"><p class="menu-h" id="menu-pages"><span class="l-en" lang="en">Pages</span><span class="l-sl" lang="sl">Strani</span></p><nav class="menu-links" aria-labelledby="menu-pages"><a href="/"><span>MDL×DCC</span><span aria-hidden="true">↗</span></a><a href="/index-search.html"><span><span class="l-en" lang="en">The method</span><span class="l-sl" lang="sl">Metoda</span></span><span aria-hidden="true">↗</span></a><a href="/index-atlas.html"><span>Atlas</span><span aria-hidden="true">↗</span></a><a href="/index-todo.html"><span><span class="l-en" lang="en">Now &amp; next</span><span class="l-sl" lang="sl">Zdaj in potem</span></span><span aria-hidden="true">↗</span></a><a href="/index-intro.html"><span><span class="l-en" lang="en">Overview</span><span class="l-sl" lang="sl">Predstavitev</span></span><span aria-hidden="true">↗</span></a><a href="/proposal1.html"><span><span class="l-en" lang="en">Discover</span><span class="l-sl" lang="sl">Odkrij</span></span><span aria-hidden="true">↗</span></a><a href="/ai8-codex.html"><span>AI8 Codex</span><span aria-hidden="true">↗</span></a><a href="/ai8-dna-v4.html"><span><span class="l-en" lang="en">AI8 DNA</span><span class="l-sl" lang="sl">AI8 DNK</span></span><span aria-hidden="true">↗</span></a><a href="/knjiga/"><span><span class="l-en" lang="en">Book</span><span class="l-sl" lang="sl">Knjiga</span></span><span aria-hidden="true">↗</span></a></nav><p class="menu-h" id="menu-settings"><span class="l-en" lang="en">Settings</span><span class="l-sl" lang="sl">Nastavitve</span></p><div class="menu-row"><span><span class="l-en" lang="en">Language</span><span class="l-sl" lang="sl">Jezik</span></span><div class="grp" role="group" aria-label="Language"><button class="ubtn" type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button><button class="ubtn" type="button" data-lang="sl" aria-pressed="false" aria-label="Slovenščina">SL</button></div></div><div class="menu-row"><span><span class="l-en" lang="en">Text size</span><span class="l-sl" lang="sl">Velikost besedila</span></span><div class="grp" role="group" aria-label="Text size"><button class="ubtn" id="font-down" type="button" aria-label="Smaller text">A−</button><button class="ubtn" id="font-value" type="button" aria-label="Reset text size to 100%" title="100%">100%</button><button class="ubtn" id="font-up" type="button" aria-label="Larger text">A+</button></div></div></div></details></div></div></div>
+<main class="wrap">
+<section class="intro">
+<h1>8zTSP · R&amp;D</h1>
+<p class="lead"><span class="l-en" lang="en">Run the solver on your device.</span><span class="l-sl" lang="sl">Poženi reševalnik na svoji napravi.</span>
+<a href="/8zTSP/"><span class="l-en" lang="en">Protected laboratory</span><span class="l-sl" lang="sl">Zaščiteni laboratorij</span></a></p>
+</section>
+<section class="lab" aria-label="8zTSP">
+<aside>
+<h2><span class="l-en" lang="en">Map</span><span class="l-sl" lang="sl">Zemljevid</span></h2>
+<div class="presets" role="group" aria-label="Map">
+<button type="button" id="p-nu" aria-pressed="true"><span class="l-en" lang="en">Examples</span><span class="l-sl" lang="sl">Primeri</span></button><button type="button" id="p-rnd" aria-pressed="false"><span class="l-en" lang="en">Random</span><span class="l-sl" lang="sl">Naključno</span></button><button type="button" id="p-file" aria-pressed="false"><span class="l-en" lang="en">Your file</span><span class="l-sl" lang="sl">Datoteka</span></button>
+</div>
+<div id="panel-nu">
+<label><span class="l-en" lang="en">Collection</span><span class="l-sl" lang="sl">Zbirka</span><select id="collection"></select></label>
+<label><span class="l-en" lang="en">Map</span><span class="l-sl" lang="sl">Zemljevid</span><select id="example"></select></label>
+<details class="demo-notes" id="mapNotes"><summary><span class="l-en" lang="en">Map details and sources</span><span class="l-sl" lang="sl">Podrobnosti in viri zemljevida</span></summary><p class="hint" id="exampleCredit"></p></details>
+</div>
+<div id="panel-rnd" hidden>
+<label><span class="l-en" lang="en">Random cities</span><span class="l-sl" lang="sl">Naključna mesta</span><input id="count" type="number" min="5" max="200000" value="500"></label>
+<button id="generate" type="button" class="secondary"><span class="l-en" lang="en">Generate points</span><span class="l-sl" lang="sl">Ustvari točke</span></button>
+<p class="hint"><span class="l-en" lang="en">The seed below also places the points.</span><span class="l-sl" lang="sl">Seme spodaj določa tudi lego točk.</span></p>
+</div>
+<div id="panel-file" hidden>
+<label class="file"><span class="l-en" lang="en">Open a TSPLIB file</span><span class="l-sl" lang="sl">Odpri datoteko TSPLIB</span><input id="file" type="file" accept=".tsp,.txt"></label>
+<p class="hint"><span class="l-en" lang="en">EUC_2D or CEIL_2D, up to 200,000 cities and 32 MB; the file stays on your device.</span><span class="l-sl" lang="sl">EUC_2D ali CEIL_2D, do 200.000 mest in 32 MB; datoteka ostane na vaši napravi.</span></p>
+</div>
+<div class="rule"></div>
+<h2><span class="l-en" lang="en">Search</span><span class="l-sl" lang="sl">Iskanje</span></h2>
+<label class="check"><input id="twoPass" type="checkbox" checked> <span class="l-en" lang="en">Two passes</span><span class="l-sl" lang="sl">Dva prehoda</span></label>
+<div class="row"><label><span class="l-en" lang="en">Total time (s)</span><span class="l-sl" lang="sl">Skupni čas (s)</span><input id="seconds" type="number" min="0.1" max="86400" step="0.1" value="60" aria-describedby="longRunHint"></label>
+<label><span class="l-en" lang="en">Workers</span><span class="l-sl" lang="sl">Delavci</span><select id="workers"></select></label></div>
+<div class="row" id="passTimes"><label><span class="l-en" lang="en">First pass (s)</span><span class="l-sl" lang="sl">Prvi prehod (s)</span><input id="firstSeconds" type="number" min="0.1" max="86400" step="any" value="5" aria-describedby="twoPassHint"></label><label><span class="l-en" lang="en">Second pass (s)</span><span class="l-sl" lang="sl">Drugi prehod (s)</span><input id="secondSeconds" type="number" min="0.1" max="86400" step="any" value="55" aria-describedby="twoPassHint"></label></div>
+<p class="hint" id="twoPassHint" aria-live="polite"></p>
+<details class="demo-notes" id="searchNotes"><summary><span class="l-en" lang="en">Workers and long runs</span><span class="l-sl" lang="sl">Delavci in dolgi teki</span></summary><p class="mode" id="mode" aria-live="polite"></p>
+<p class="hint" id="workerHint"></p>
+<p class="hint" id="longRunHint"><span class="l-en" lang="en">Keep the screen on and this tab visible for long runs; phones can pause background searches.</span><span class="l-sl" lang="sl">Za dolge teke pusti zaslon prižgan in zavihek viden; telefon lahko v ozadju začasno prekine iskanje.</span></p></details>
+<div class="row"><label><span class="l-en" lang="en">Seed</span><span class="l-sl" lang="sl">Seme</span><input id="seed" type="number" min="0" max="4294967295" value="1"></label>
+<label><span class="l-en" lang="en">Reference</span><span class="l-sl" lang="sl">Referenca</span><span id="referenceUnit"></span><span class="optional"><span class="l-en" lang="en">optional</span><span class="l-sl" lang="sl">neobvezno</span></span><input id="reference" type="number" min="1" step="any" value="" aria-describedby="referenceDistance"></label></div>
+<p class="hint" id="referenceDistance" hidden></p>
+<label class="check"><input id="stopOptimum" type="checkbox" checked> <span class="l-en" lang="en">Stop at the known optimum</span><span class="l-sl" lang="sl">Ustavi pri znanem optimumu</span></label>
+<label class="check"><input id="refinement" type="checkbox" checked> <span class="l-en" lang="en">Extra refinement for large maps</span><span class="l-sl" lang="sl">Dodatna izboljšava za velike zemljevide</span></label>
+<label><span class="l-en" lang="en">Image refresh</span><span class="l-sl" lang="sl">Osveževanje slike</span><select id="refresh"><option value="150">Live · 0.15 s</option><option value="1000">1 s</option><option value="10000">10 s</option><option value="60000">1 min</option><option value="300000">5 min</option><option value="900000">15 min</option><option value="3600000">1 h</option></select></label>
+<details class="demo-notes" id="strategyNotes"><summary><span class="l-en" lang="en">Search strategies and stopping</span><span class="l-sl" lang="sl">Strategije iskanja in ustavitev</span></summary><p class="hint"><span class="l-en" lang="en">Small and large maps use different search strategies; details are for reviewers. With the box ticked, a run on a map with a known optimum, such as nu3496, stops by itself when it reaches it.</span><span class="l-sl" lang="sl">Majhni in veliki zemljevidi uporabljajo različne strategije iskanja; podrobnosti so namenjene pregledovalcem. Z odkljukanim poljem se tek na zemljevidu z znanim optimumom, na primer nu3496, ustavi sam, ko ga doseže.</span></p></details>
+<div class="row actions"><button id="run" type="button" disabled><span class="l-en" lang="en">Run</span><span class="l-sl" lang="sl">Zaženi</span></button><button id="stop" type="button" class="secondary" disabled><span class="l-en" lang="en">Stop</span><span class="l-sl" lang="sl">Ustavi</span></button></div>
+<div class="row actions result-actions"><button id="download" type="button" disabled><span class="l-en" lang="en">Download result</span><span class="l-sl" lang="sl">Prenesi rezultat</span></button><button id="share" type="button" disabled><span class="l-en" lang="en">Share result</span><span class="l-sl" lang="sl">Deli rezultat</span></button></div><p class="hint" id="resultShareNotice" role="status" aria-live="polite" hidden></p><button id="downloadSame" type="button" class="secondary result-share-fallback" hidden disabled><span class="l-en" lang="en">Download the same file</span><span class="l-sl" lang="sl">Prenesi isto datoteko</span></button>
+<button id="replayOpen" type="button" class="secondary" disabled><span class="l-en" lang="en">Replay slowly</span><span class="l-sl" lang="sl">Predvajaj počasi</span></button>
+<p class="hint" id="replayHint"><span class="l-en" lang="en">After a run: watch how the route got shorter, step by step</span><span class="l-sl" lang="sl">Po teku: poglej, kako se je pot korak za korakom skrajšala</span></p>
+</aside>
+<div class="workspace" id="mapView">
+<div class="map-head"><span id="mapName"></span><span id="cityCount"></span><button id="mapExpand" type="button" class="secondary" aria-pressed="false"><span class="l-en" lang="en">Expand map</span><span class="l-sl" lang="sl">Povečaj zemljevid</span></button><button id="mapClose" type="button" class="secondary" hidden><span class="l-en" lang="en">Close map</span><span class="l-sl" lang="sl">Zapri zemljevid</span></button></div>
+<canvas id="map" aria-label="Points and the best tour"></canvas>
+<p class="hint map-credit" id="mapCredit"></p>
+<div class="stats" aria-live="polite">
+<div><span><span class="l-en" lang="en">BEST LENGTH</span><span class="l-sl" lang="sl">NAJBOLJŠA DOLŽINA</span></span><strong id="length">—</strong></div>
+<div><span><span class="l-en" lang="en">ELAPSED</span><span class="l-sl" lang="sl">ČAS</span></span><strong id="elapsed">0.0 s</strong></div>
+<div><span id="gapLabel"><span class="l-en" lang="en">ABOVE THE OPTIMUM</span><span class="l-sl" lang="sl">NAD OPTIMUMOM</span></span><strong id="gap">—</strong></div>
+<div><span id="reachLabel"><span class="l-en" lang="en">OPTIMUM FIRST REACHED</span><span class="l-sl" lang="sl">OPTIMUM PRVIČ DOSEŽEN</span></span><strong id="reach">—</strong></div>
+</div>
+<p class="refline" id="refLine"></p>
+<p class="refline" id="laptopLine" hidden></p>
+<p id="status" role="status"><span class="l-en" lang="en">Loading WebAssembly…</span><span class="l-sl" lang="sl">Nalagam WebAssembly…</span></p>
+<noscript><p><span class="l-en" lang="en">This page needs JavaScript and WebAssembly.</span><span class="l-sl" lang="sl">Ta stran potrebuje JavaScript in WebAssembly.</span></p></noscript>
+</div>
+</section>
+<section id="replayPanel" hidden aria-label="Recorded run"></section>
+</main>
+<footer class="wrap"><span class="l-en" lang="en">BD × AI Lab · <a href="/tsp/8ztsp/">8zTSP: results and the lab log</a></span><span class="l-sl" lang="sl">BD × AI Lab · <a href="/tsp/8ztsp/">8zTSP: izidi in laboratorijski dnevnik</a></span></footer>
+<script>
+(function(){'use strict';
+const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const T={"en": {"title": "BD × AI Lab — 8zTSP in your browser", "desc": "Run 8zTSP, the Rust TSP kernel of BD × AI Lab, in its minimal build compiled to WebAssembly, in your own browser: nu3496 (3,496 cities in Nicaragua), random points or your own TSPLIB file."}, "sl": {"title": "BD × AI Lab — 8zTSP v vašem brskalniku", "desc": "Poženite 8zTSP, jedro za TSP laboratorija BD × AI Lab, v minimalni gradnji, prevedeni v WebAssembly, v svojem brskalniku: nu3496 (3.496 mest v Nikaragvi), naključne točke ali vašo datoteko TSPLIB."}};
+const read=k=>{try{return localStorage.getItem(k);}catch(_){return null;}},save=(k,v)=>{try{localStorage.setItem(k,String(v));}catch(_){}};
+let font=Number(read('mdlxdcc-font')||'1');if(!Number.isFinite(font))font=1;
+const down=$('#font-down'),up=$('#font-up'),value=$('#font-value'),menu=$('#menu'),trigger=$('#menu-trigger');
+function fontSize(v,persist=true){font=Math.round(Math.max(.8,Math.min(1.5,v))*100)/100;root.style.setProperty('--scale',font);down.disabled=font<=.8;up.disabled=font>=1.5;value.textContent=Math.round(font*100)+'%';if(persist)save('mdlxdcc-font',font);}
+fontSize(font,false);
+down.addEventListener('click',()=>fontSize(font-.05));value.addEventListener('click',()=>fontSize(1));up.addEventListener('click',()=>fontSize(font+.05));
+$$('button[data-lang]').forEach(b=>b.addEventListener('click',()=>window.MDLxDCCLocale.choose(b.dataset.lang)));
+window.MDLxDCCLocale.subscribe(lang=>{const sl=lang==='sl',t=sl?T.sl:T.en;
+ $$('button[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+ document.title=t.title;const d=$('meta[name="description"]');if(d)d.content=t.desc;
+ trigger.setAttribute('aria-label',sl?'Meni':'Menu');trigger.title=sl?'Meni':'Menu';
+ down.setAttribute('aria-label',sl?'Manjše besedilo':'Smaller text');up.setAttribute('aria-label',sl?'Večje besedilo':'Larger text');
+ value.setAttribute('aria-label',sl?'Ponastavi velikost besedila na 100 %':'Reset text size to 100%');});
+window.addEventListener('storage',e=>{if(e.key==='mdlxdcc-font'&&Number.isFinite(Number(e.newValue)))fontSize(Number(e.newValue),false);});
+document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;trigger.focus();}});
+})();
+</script>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1011,7 +1011,7 @@ async function loadExample(id = $('example').value, options = {}) {
 }
 const loadNu = () => loadExample(DEFAULT_EXAMPLE);
 function openRivalLaboratory(selection) {
-  const url = new URL('/8zTSP/private.html', location.href);
+  const url = new URL('/8zTSP/', location.href);
   url.searchParams.set('lang', lang());
   url.searchParams.set('solver', selection);
   if (tab === 'nu' && mapMeta?.id) url.searchParams.set('map', mapMeta.id);
