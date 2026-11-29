@@ -18,7 +18,7 @@
 // (Slovenia first, then by city count), metre maps shown in kilometres with the reference field in km, Slovenia's best known
 // tour 8,728,254 m and Concorde's bound of 16 Nov 21:09. Before: demo/app.before_r28.js; before R1k: demo/app.before_r1k.js.
 import { examples, exampleLabel, defaultExampleId, gapDisplay, desktopOnly, collections, soon, defaultCollectionId } from './examples.mjs';
-import { initializeWasm, loaderState, solverModule, supportsSharedThreads, loadRivalWasm, R9H_PREVIEW, RD_ACCESS } from './wasm-loader.js';
+import { initializeWasm, loaderState, solverModule, supportsSharedThreads, loadRivalWasm, rivalWasmAvailable, activateRdRivals, R9H_PREVIEW, RD_ACCESS } from './wasm-loader.js';
 import { createRecorder, serializeRecording } from './replay-data.mjs';
 import { mountReplay } from './replay-player.mjs';
 import { REPLAY_COPY } from './replay-copy.mjs';
@@ -28,7 +28,7 @@ import { suggestSplit, alignSplit, fromFirst, fromSecond, validSplit, minimumPar
 import { createRunFile, downloadRunFile } from './run-export.mjs';
 import { mountPassChoice, presetFromHash, FINLAND, COPY as PASS_COPY } from './pass-mode.mjs';
 import * as engineBuilds from './engine-build.mjs';
-import { FINLAND_LKH, mountEngineChoice, needsLaboratory, RIVALS } from './rivals/choice.mjs';
+import { FINLAND_LKH, mountEngineChoice, RIVALS } from './rivals/choice.mjs';
 const $ = id => document.getElementById(id);
 const ENGINE_BUILD = R9H_PREVIEW ? engineBuilds.R9H_BUILD : engineBuilds.ENGINE_BUILD;
 const root = document.documentElement;
@@ -39,6 +39,8 @@ $('seconds').min = String(RUN_LIMITS.minSeconds); $('seconds').max = String(RUN_
 let manualTimePart = null, manualTimeValue = null;
 let passChoice = null, engineChoice = null;
 const selectedRival = () => RIVALS[engineChoice?.value];
+const rdRivalSetup = RD_ACCESS ? $('rdRivalSetup') : null;
+let rdRivalsTemporary = false;
 const mdlDcc = document.createElement('input');
 mdlDcc.type = 'checkbox';
 mdlDcc.id = 'mdlDcc';
@@ -556,7 +558,9 @@ function controls() {
   window.dispatchEvent(new Event('tsp8z:run-state'));
   const ready = loaderState.status === 'ready';
   const rival = selectedRival();
-  $('run').disabled = !ready || active || !!loading || !coords.length || (!!rival && !rivalCompatible(rival));
+  $('run').disabled = !ready || active || !!loading || !coords.length ||
+    (!!rival && (!rivalCompatible(rival) || !rivalWasmAvailable(engineChoice.value)));
+  if (rdRivalSetup) rdRivalSetup.hidden = rivalWasmAvailable('lkh') && !rdRivalsTemporary;
   $('stop').disabled = !active && !loading;
   mdlDccLabel.hidden = !!rival;
   mdlDcc.disabled = active || !!loading || !ready || !!rival || !largeMap();
@@ -871,6 +875,7 @@ function ingestPulseEvent(rec, rawEv, worker) {
 }
 async function startRival({ seconds, seed, options }) {
   const engine = engineChoice.value, rival = RIVALS[engine];
+  if (!rivalWasmAvailable(engine)) throw Error('Activate LKH and Concorde on this device first');
   if (!rivalCompatible(rival)) throw Error('Unsupported map for ' + rival.label);
   if (engine !== 'ortools' && (seed < 1 || seed > 2147483647)) throw Error('Seed must be between 1 and 2147483647');
   const profile = engineChoice.competition ? 'competition' : 'default';
@@ -1010,13 +1015,6 @@ async function loadExample(id = $('example').value, options = {}) {
   await load(value, item.id, item, item.compression === 'gzip' || item.remote ? item.sha256 : null, !!options.resetFinlandDefaults && item.id === 'santa1437195_uef_2cm');
 }
 const loadNu = () => loadExample(DEFAULT_EXAMPLE);
-function openRivalLaboratory(selection) {
-  const url = new URL('/8zTSP/', location.href);
-  url.searchParams.set('lang', lang());
-  url.searchParams.set('solver', selection);
-  if (tab === 'nu' && mapMeta?.id) url.searchParams.set('map', mapMeta.id);
-  location.assign(url);
-}
 const safely = fn => async () => {
   try { await fn(); } catch (error) { if (error?.key) status(...error.key); else { statusKey = ['stoppedErr', String(error?.message || error)]; render(); } }
 };
@@ -1148,17 +1146,38 @@ async function applyStatefulPreset(first) {
   $('refinement').checked = true; $('twoPass').checked = true; passChoice.value = 'stateful';
   controls(); render(); return true;
 }
+if (rdRivalSetup) {
+  const fileInput = $('rdRivalFile'), notice = $('rdRivalStatus');
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    fileInput.disabled = true;
+    notice.textContent = '';
+    try {
+      rdRivalsTemporary = !await activateRdRivals(file);
+      if (rdRivalsTemporary) notice.textContent = lang() === 'sl'
+        ? 'Motorja sta pripravljena za ta zagon. Brskalnik ju ni mogel shraniti.'
+        : 'The solvers are ready for this session. The browser could not save them.';
+    } catch {
+      notice.textContent = lang() === 'sl' ? 'Izberi veljavno datoteko z motorjema 8zTSP R&D.'
+        : 'Choose a valid 8zTSP R&D solver file.';
+    } finally {
+      fileInput.value = ''; fileInput.disabled = false;
+      controls();
+    }
+  };
+}
 choose('nu');
 syncTimeFields('preset');
 controls(); render();
 try {
   await initializeWasm();
   engineChoice = mountEngineChoice($('twoPassHint'), () => { applyWorkerChoice(coords.length / 2); controls(); render(); },
-    ENGINE_BUILD, RD_ACCESS ? openRivalLaboratory : undefined);
+    ENGINE_BUILD);
   controls(); render();
   const query = new URLSearchParams(location.search);
   const linkedSolver = query.get('solver');
-  if (!RD_ACCESS && needsLaboratory(linkedSolver)) {
+  if (Object.hasOwn(RIVALS, linkedSolver) || linkedSolver === FINLAND_LKH) {
     const map = query.get('map');
     const example = examples.find(item => item.id === map && deviceAllows(item));
     if (example) await safely(() => loadExample(example.id, { resetFinlandDefaults: true }))();

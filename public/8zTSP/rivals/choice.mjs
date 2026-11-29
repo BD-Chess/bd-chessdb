@@ -8,20 +8,17 @@ export const RIVALS = {
 };
 
 export const FINLAND_LKH = 'lkh-finland';
-export const needsLaboratory = selection => ['lkh', FINLAND_LKH, 'concorde'].includes(selection);
-
-export function mountEngineChoice(anchor, change, engineBuild, openLaboratory) {
+export function mountEngineChoice(anchor, change, engineBuild) {
   const block = document.createElement('div');
   block.className = 'tsp-engine-choice';
   const label = document.createElement('label');
   const caption = document.createElement('span');
   const select = document.createElement('select');
   select.id = 'tsp-engine';
-  const lock = selection => openLaboratory && needsLaboratory(selection) ? ' 🔒' : '';
   const revision = engineBuild.engineRevision === R9H_BUILD.engineRevision ? 'R9h' : 'R9f';
   select.add(new Option(`8zTSP ${revision} · Web ${WEB_APP_VERSION}`, '8ztsp'));
   for (const [id, engine] of Object.entries(RIVALS)) {
-    select.add(new Option(engine.label + lock(id), id));
+    select.add(new Option(engine.label, id));
   }
   const defaultLkh = select.options[1];
   const finlandLkh = new Option('', FINLAND_LKH);
@@ -34,15 +31,7 @@ export function mountEngineChoice(anchor, change, engineBuild, openLaboratory) {
   style.textContent = '.tsp-engine-choice{margin:12px 0}.tsp-engine-choice select{min-height:44px;font-size:16px;max-width:100%}.tsp-engine-choice label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.tsp-engine-choice label[hidden],.tsp-engine-choice [hidden]{display:none!important}';
   block.append(style);
   anchor.before(block);
-  select.onchange = () => {
-    if (openLaboratory && needsLaboratory(select.value)) {
-      const selection = select.value;
-      select.value = '8ztsp';
-      openLaboratory(selection);
-      return;
-    }
-    change();
-  };
+  select.onchange = change;
   return {
     get value() { return select.value === FINLAND_LKH ? 'lkh' : select.value; },
     set value(value) { select.value = value; },
@@ -51,8 +40,8 @@ export function mountEngineChoice(anchor, change, engineBuild, openLaboratory) {
       const sl = language === 'sl';
       const rival = RIVALS[this.value];
       caption.textContent = sl ? 'TSP motor' : 'TSP engine';
-      defaultLkh.text = `${RIVALS.lkh.label} · ${sl ? 'privzeti profil' : 'default profile'}${lock('lkh')}`;
-      finlandLkh.text = `${RIVALS.lkh.label} · ${sl ? 'finski primerjalni profil' : 'Finland benchmark profile'}${lock(FINLAND_LKH)}`;
+      defaultLkh.text = `${RIVALS.lkh.label} · ${sl ? 'privzeti profil' : 'default profile'}`;
+      finlandLkh.text = `${RIVALS.lkh.label} · ${sl ? 'finski primerjalni profil' : 'Finland benchmark profile'}`;
       if (finland && !finlandLkh.parentNode) defaultLkh.after(finlandLkh);
       if (!finland && finlandLkh.parentNode) {
         if (this.competition) select.value = 'lkh';

@@ -1,17 +1,32 @@
 import {decryptWasm,importWasmKey} from './wasm-crypto.mjs';
+import {installRdRivals,restoreRdRivals} from './rivals/rd-access.mjs';
 export const RD_ACCESS = globalThis.document?.documentElement.dataset.tspAccess === 'rd';
 export const R9H_PREVIEW = true;
 const modules = new Map();
 let contentKey;
+let rdRivals;
 
 const protectedRivals = {
   lkh: './rivals/lkh-wasm/lkh_3_0_14.wasm.enc',
   concorde: './rivals/concorde/concorde.wasm.enc',
 };
+export function rivalWasmAvailable(engine) {
+  return !RD_ACCESS || !Object.hasOwn(protectedRivals, engine) || !!rdRivals;
+}
+export async function activateRdRivals(file) {
+  if (!RD_ACCESS) throw Error('R&D is unavailable');
+  const { modules, saved } = await installRdRivals(file);
+  rdRivals = modules;
+  return saved;
+}
 export async function loadRivalWasm(engine) {
+  if (!Object.hasOwn(protectedRivals, engine)) return null;
+  if (RD_ACCESS) {
+    if (!rdRivals) throw Error('Activate LKH and Concorde on this device first');
+    return rdRivals[engine].slice();
+  }
+  if (!contentKey) throw Error('Solver unavailable');
   const path = protectedRivals[engine];
-  if (!path) return null;
-  if (RD_ACCESS || !contentKey) throw Error('Open the protected laboratory to use this solver');
   const response = await fetch(new URL(path, import.meta.url));
   if (!response.ok) throw Error('Encrypted solver module unavailable');
   return decryptWasm(await response.arrayBuffer(), contentKey);
@@ -61,7 +76,8 @@ export async function initializeWasm() {
           sha256:Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')};
       } finally {plaintext.fill(0);}
     }
-    if (!RD_ACCESS) contentKey = key;
+    if (RD_ACCESS) rdRivals = await restoreRdRivals();
+    else contentKey = key;
     for (const [variant,module] of prepared) modules.set(variant,module);
     loaderState.metrics = metrics; loaderState.status = 'ready';
   } catch (error) {loaderState.status = 'failed';throw error;}

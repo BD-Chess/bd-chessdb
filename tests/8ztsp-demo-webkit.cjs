@@ -83,7 +83,7 @@ function demoUiFixture(language) {
   };
   </script><script type="module" src="/__demo_ui/app.js"></script></body></html>`;
 }
-const demoUiLoader = `export const R9H_PREVIEW=false,RD_ACCESS=false;export const loaderState={status:'ready',metrics:{serial:{sha256:'f'.repeat(64)}}};export const supportsSharedThreads=()=>false;export const solverModule=()=>({});export async function initializeWasm(){}export async function loadRivalWasm(){throw Error("Fixture excludes real solvers");}`;
+const demoUiLoader = `export const R9H_PREVIEW=false,RD_ACCESS=false;export const loaderState={status:'ready',metrics:{serial:{sha256:'f'.repeat(64)}}};export const supportsSharedThreads=()=>false;export const solverModule=()=>({});export const rivalWasmAvailable=()=>true;export async function activateRdRivals(){}export async function initializeWasm(){}export async function loadRivalWasm(){throw Error("Fixture excludes real solvers");}`;
 
 function serve(req, res) {
   const url = new URL(req.url, 'https://www.mdlxdcc.org'); let p = decodeURIComponent(url.pathname);
@@ -176,11 +176,19 @@ proxy.on('connect', (req, sock, head) => {
     await rd.waitForFunction(() => !!navigator.serviceWorker.controller);
     await rd.evaluate(() => localStorage.setItem('8ztsp-rd-engine', 'r9f'));
     await rd.goto(home + '?r9h=0'); await engineReady(); await verifyEngine();
+    await rd.waitForFunction(() => !document.getElementById('run').disabled);
     await rd.selectOption('#tsp-engine', 'concorde');
-    await rd.waitForURL(url => url.pathname === '/8zTSP/' && url.searchParams.get('solver') === 'concorde');
-    await rd.waitForSelector('#pw');
-    assert.equal(new URL(rd.url()).searchParams.get('map'), 'nu3496');
-    check(true, 'R&D keeps one verified engine and routes protected choices to the laboratory with the current map');
+    assert.equal(new URL(rd.url()).pathname, rdTestPath);
+    assert.ok(await rd.isVisible('#rdRivalFile') && await rd.isDisabled('#run'));
+    if (process.env.DEMO_RD_RIVAL_BUNDLE_FILE) {
+      await rd.locator('#rdRivalFile').setInputFiles(process.env.DEMO_RD_RIVAL_BUNDLE_FILE);
+      await rd.waitForFunction(() => document.getElementById('rdRivalSetup').hidden && !document.getElementById('run').disabled);
+      await rd.reload(); await engineReady();
+      await rd.waitForFunction(() => !document.getElementById('run').disabled);
+      await rd.selectOption('#tsp-engine', 'lkh');
+      assert.ok(await rd.isEnabled('#run') && !await rd.isVisible('#rdRivalFile'));
+    }
+    check(true, 'R&D stays on the current map and prepares rival solvers on the device');
     await rdContext.close();
   }
   if (process.env.DEMO_RD_ONLY === '1') {
