@@ -36,7 +36,14 @@ function check(h, sans, cursor, fen, source) {
 for (const cursor of [0, 1, 2, 3]) test(`ordinary imported full line restores at cursor ${cursor}`, async t => {
   const h = await boot(t); await importPGN(h, fixture);
   host(h).navigateReview(cursor);
-  const fen = host(h).getContext().fen;
+  const postNav = host(h).getReviewGame(), postCtx = host(h).getContext();
+  console.log('R3_DEBUG_AFTER_NAV', JSON.stringify({
+    cursor, fen: postCtx.fen, contextMoves: postCtx.moves,
+    reviewMoves: postNav.moves.map(m => m.san), reviewCursor: postNav.cursor,
+    totalPly: postNav.totalPly, lineValid: postNav.lineValid, blocked: postNav.blocked,
+    sourcePGN: postNav.sourcePGN, headers: postNav.headers
+  }));
+  const fen = postCtx.fen;
   check(h, ['e4', 'e5', 'Nf3'], cursor, fen, fixture);
   const reopened = await boot(t, { initialStorage: dump(h.w) });
   check(reopened, ['e4', 'e5', 'Nf3'], cursor, fen, fixture);
