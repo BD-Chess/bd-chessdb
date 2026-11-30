@@ -45,7 +45,15 @@ for (const cursor of [0, 1, 2, 3]) test(`ordinary imported full line restores at
   }));
   const fen = postCtx.fen;
   check(h, ['e4', 'e5', 'Nf3'], cursor, fen, fixture);
-  const reopened = await boot(t, { initialStorage: dump(h.w) });
+  const storageDump = dump(h.w);
+  const reopened = await boot(t, { initialStorage: storageDump });
+  console.log('R3_DEBUG_REOPEN', JSON.stringify({
+    cursor, savedGame: storageDump[key],
+    reopenedMoves: host(reopened).getContext().moves,
+    reopenedPgn: host(reopened).getContext().pgn,
+    reopenedReview: host(reopened).getReviewGame(),
+    reopenedStatus: reopened.w.document.querySelector('.chess-study-status')?.textContent || ''
+  }));
   check(reopened, ['e4', 'e5', 'Nf3'], cursor, fen, fixture);
   assert.equal(review(reopened).headers.Event, 'Disposable full-game resume regression');
 });
