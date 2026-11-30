@@ -12,7 +12,16 @@ const fixture = '[Event "Disposable full-game resume regression"]\n[White "A"]\n
 async function importPGN(h, pgn) {
   if (host(h).getContext().settings.ioFormat !== 'pgn') h.el('btnFormat').click();
   h.w.prompt = () => pgn;
+  const beforeFormat = host(h).getContext().settings.ioFormat;
   await h.el('btnInput').onclick();
+  console.log('R3_DEBUG_IMPORT', JSON.stringify({
+    beforeFormat, afterFormat: host(h).getContext().settings.ioFormat,
+    moves: host(h).getContext().moves,
+    reviewMoves: host(h).getReviewGame().moves.map(m => m.san),
+    status: h.w.document.querySelector('.chess-study-status')?.textContent || '',
+    studyCount: JSON.parse(h.w.localStorage.getItem('ChessBest:LAB:v2:studies') || '{"studies":[]}').studies.length,
+    pgn: host(h).getContext().pgn
+  }));
 }
 function check(h, sans, cursor, fen, source) {
   const r = review(h);
