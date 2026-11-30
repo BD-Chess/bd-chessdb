@@ -148,7 +148,7 @@ test('zero-move workspace envelope survives cold restore and remains saveable', 
   });
   const host = h.w.ChessLabHost;
   assert.equal(host.getContext().fen, fen);
-  assert.deepEqual(host.getContext().moves, []);
+  assert.equal(host.getContext().moves.length, 0);
   assert.equal(host.getReviewGame().lineValid, true);
   assert.equal(host.saveBeforeUpdate(), true, 'valid empty workspace is not marked corrupt');
   const persisted = JSON.parse(h.w.localStorage.getItem('ChessBest:LAB:v2:game'));
