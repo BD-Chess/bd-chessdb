@@ -48,6 +48,7 @@ test('Load PGN R3 normalizes BOM, CRLF and movetext U+200B while preserving head
   assert.equal(h.errors.length, 0, h.errors.join('\n'));
 });
 
+// The Study parser accepts multiple tag pairs on one line; header values must remain byte-faithful.
 test('Load PGN R3 preserves Unicode in consecutive same-line header tags', { timeout: 10000 }, async t => {
   const h = await boot(t, { skipReady: true });
   const raw = '[Event "test"] [White "Alpha\u200BBeta"] [Black "Gamma"]\n\n1. e4 *';
