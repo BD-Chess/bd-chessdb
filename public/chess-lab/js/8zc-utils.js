@@ -1435,8 +1435,8 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     // Built-in Library games and archived simulations are already durable
     // source records. Opening them must not be blocked by mutable Study
     // capacity or an unrelated pending Study draft.
+    if (options.archive || options.library) openCommitted();
     if (options.archive || options.library) {
-      openCommitted();
       return { ok: true, loaded: true, saved: false, code: 'OK', completionError: null, rawResult: null };
     }
     if (!studyUI) throw new Error('Study storage is unavailable. The current game was kept.');
