@@ -48,6 +48,20 @@ test('Load PGN R3 normalizes BOM, CRLF and movetext U+200B while preserving head
   assert.equal(h.errors.length, 0, h.errors.join('\n'));
 });
 
+test('Load PGN R3 preserves Unicode in consecutive same-line header tags', { timeout: 10000 }, async t => {
+  const h = await boot(t, { skipReady: true });
+  const raw = '[Event "test"] [White "Alpha\\u200BBeta"] [Black "Gamma"]\\n\\n1. e4 *';
+  const input = attachPGNFile(h, makePGNFile('same-line-headers.pgn', raw));
+  await input.onchange({ target: input });
+  const context = h.w.ChessLabHost.getContext();
+  assert.equal(context.headers.White, 'Alpha\\u200BBeta');
+  assert.equal(context.headers.Black, 'Gamma');
+  assert.equal(context.moves.length, 1);
+  assert.ok(h.w.localStorage.getItem(KEY).includes('Alpha\\u200BBeta'));
+  assert.equal(input.value, '');
+  assert.equal(h.errors.length, 0, h.errors.join('\\n'));
+});
+
 test('headers-only PGN is rejected before persistence and preserves the active board', { timeout: 10000 }, async t => {
   const h = await boot(t, { skipReady: true });
   const before = h.w.ChessLabHost.getContext();
