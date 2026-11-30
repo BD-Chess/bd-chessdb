@@ -18,7 +18,14 @@ test('P1 refused game/settings writes complete move, history, clocks and export;
   assert.equal(h.errors.length,0,h.errors.join('\n'));
   blocked=false;h.drop('g1','f3');h.el('btnFlip').click();
   assert.equal(h.el('chessPersistenceStatus').hidden,true);
+  const storedGame = h.w.localStorage.getItem(prefix+'game');
   const restored=await boot(t,{initialStorage:dump(h.w)});
+  console.log('R3_DEBUG_P1_REOPEN', JSON.stringify({
+    storedGame, originalContext:h.w.ChessLabHost.getContext(),
+    restoredContext:restored.w.ChessLabHost.getContext(),
+    restoredReview:restored.w.ChessLabHost.getReviewGame(),
+    restoredStatus:restored.w.document.querySelector('.chess-study-status')?.textContent || ''
+  }));
   assert.equal(restored.w.ChessLabHost.getContext().fen,h.w.ChessLabHost.getContext().fen);
 });
 test('P1 SecurityError/read refusal retains saved bytes; unrelated write errors are not swallowed',async t=>{
