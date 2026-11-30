@@ -46,9 +46,15 @@ for (const cursor of [0, 1, 2, 3]) test(`ordinary imported full line restores at
   const fen = postCtx.fen;
   check(h, ['e4', 'e5', 'Nf3'], cursor, fen, fixture);
   const storageDump = dump(h.w);
-  const reopened = await boot(t, { initialStorage: storageDump });
+  const savedParse = (() => { try { const r = JSON.parse(storageDump[key]); return { ok: true, schema: r.schema, pgnLength: r.pgn?.length, pgnStart: r.pgn?.slice(0, 100) }; } catch (e) { return { ok: false, error: e.message }; } })();
+  const warnings = [];
+  const reopened = await boot(t, { initialStorage: storageDump, beforeInit: w => {
+    const warn = w.console.warn.bind(w.console);
+    w.console.warn = (...args) => { warnings.push(args.map(String).join(' ')); warn(...args); };
+  } });
   console.log('R3_DEBUG_REOPEN', JSON.stringify({
-    cursor, savedGame: storageDump[key],
+    cursor, savedParse, warnings,
+    reopenedStoredGame: reopened.w.localStorage.getItem(key),
     reopenedMoves: host(reopened).getContext().moves,
     reopenedPgn: host(reopened).getContext().pgn,
     reopenedReview: host(reopened).getReviewGame(),
