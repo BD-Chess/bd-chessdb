@@ -558,7 +558,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       catch (error) { console.warn('Invalid Top Pick resume marker', error); }
     }
     try {
-      const savedProbe = validateStudyPGN(savedGame, { allowEmptyMoves: true });
+      const savedProbe = savedGame === '' ? new Chess() : validateStudyPGN(savedGame, { allowEmptyMoves: true });
       if (!savedProbe.history().length) {
         // chess.js rejects a legal headers-only PGN. A zero-move workspace is
         // restored from its validated root, retaining source headers/comments.

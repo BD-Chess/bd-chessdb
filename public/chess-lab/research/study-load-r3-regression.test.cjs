@@ -155,6 +155,7 @@ test('zero-move workspace envelope survives cold restore and remains saveable', 
   assert.equal(persisted.schema, 'chessbest-game/1');
   assert.equal(persisted.resume.cursor, 0);
   assert.equal(persisted.resume.totalPlies, 0);
-  assert.equal(persisted.resume.pgnLength, 0);
+  assert.equal(persisted.resume.pgnLength, persisted.pgn.length);
+  assert.equal(host.getContext().moves.length, 0);
   assert.equal(h.errors.length, 0, h.errors.join('\n'));
 });
