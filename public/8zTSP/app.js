@@ -61,6 +61,16 @@ finlandProfileLabel.hidden = true;
 const finlandProfileName = document.createElement('span');
 finlandProfileLabel.append(finlandProfile, finlandProfileName);
 mdlDccLabel.after(finlandProfileLabel);
+const finlandLateLk = document.createElement('input');
+finlandLateLk.type = 'checkbox';
+finlandLateLk.id = 'finlandLateLk';
+const finlandLateLkLabel = document.createElement('label');
+finlandLateLkLabel.className = 'check';
+finlandLateLkLabel.hidden = true;
+const finlandLateLkName = document.createElement('span');
+finlandLateLkLabel.append(finlandLateLk, finlandLateLkName);
+finlandProfileLabel.after(finlandLateLkLabel);
+finlandProfile.onchange = render;
 const finlandExample = examples.find(item => item.id === FINLAND);
 const largeMap = () => coords.length / 2 > 12000;
 function rivalCompatible(rival) {
@@ -497,6 +507,14 @@ function render() {
   finlandProfile.disabled = !showFinlandProfile || active || !!loading;
   if (!showFinlandProfile) finlandProfile.checked = false;
   finlandProfileName.textContent = lang() === 'sl' ? 'Finska · poskusni profil' : 'Finland · experimental profile';
+  const showFinlandLateLk = showFinlandProfile && finlandProfile.checked && Number($('workers').value) === 1;
+  finlandLateLkLabel.hidden = !showFinlandLateLk;
+  finlandLateLk.disabled = !showFinlandLateLk || active || !!loading;
+  if (!showFinlandLateLk) finlandLateLk.checked = false;
+  finlandLateLkName.textContent = lang() === 'sl' ? 'Pozni globalni LK (poskus)' : 'Late global LK (experimental)';
+  finlandLateLkLabel.title = lang() === 'sl'
+    ? 'En poskus po 45 minutah, največ 30 sekund znotraj skupnega časa.'
+    : 'One attempt after 45 minutes, up to 30 seconds within the total time.';
   renderResultActions();
   $('length').textContent = Number.isFinite(best) ? formatDistance(best, mapMeta?.unit ?? null, lang()) : '—';
   const reference = runRecord?.reference || referenceRaw || 0;
@@ -737,7 +755,8 @@ async function start(options = {}) {
   if (R9H_PREVIEW && largeMap()) {
     const useFinlandProfile = finlandProfile.checked && canUseFinlandProfile(workers, passMode);
     if (workers === 1 && passMode === 'one') {
-      phaseProfile = useFinlandProfile ? 'r9h-finland-solo' : 'r9h-solo';
+      phaseProfile = !useFinlandProfile ? 'r9h-solo'
+        : finlandLateLk.checked ? 'r9h-finland-solo-late-lk' : 'r9h-finland-solo';
     } else if (workers === 8 && sharedThreads && passMode === 'one') {
       phaseProfile = useFinlandProfile ? 'r9h-finland-shared' : 'r9h-one';
     }

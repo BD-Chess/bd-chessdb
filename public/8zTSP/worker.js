@@ -88,12 +88,12 @@ self.onmessage = async ({data}) => {
       if (remaining <= 0) return; // Page owns the common deadline and finalizes the saved incumbent.
       const first = Math.max(0, Math.min(remaining, (data.firstDeadlineEpoch - now) / 1000));
       const profiles = {'observe-one':0,'observe-restart':1,'preserve':2,'r9h-one':3,'r9h-preserve':4,'r9h-solo':5,
-        'r9h-finland-solo':6,'r9h-finland-shared':7};
+        'r9h-finland-solo':6,'r9h-finland-shared':7,'r9h-finland-solo-late-lk':8};
       const profiled = data.phaseProfile !== undefined;
       if (profiled && (!Object.hasOwn(profiles,data.phaseProfile) || cities <= 12000 || typeof problem.solve_phase_profile !== 'function')) {
         throw Error('Unsupported experimental profile');
       }
-      const finlandSolo = data.phaseProfile === 'r9h-finland-solo';
+      const finlandSolo = data.phaseProfile === 'r9h-finland-solo' || data.phaseProfile === 'r9h-finland-solo-late-lk';
       const finlandShared = data.phaseProfile === 'r9h-finland-shared';
       if ((finlandSolo || finlandShared) && (!data.r9hAssets || cities !== 1437195 || data.twoPass ||
           (finlandShared ? data.sharedThreads !== 8 : threaded))) {
