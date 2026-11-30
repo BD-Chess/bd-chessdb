@@ -162,7 +162,7 @@ test('Load PGN R3 normalizes BOM, CRLF and movetext U+200B while preserving head
   await input.onchange({ target: input });
   let context = h.w.ChessLabHost.getContext();
   assert.equal(context.moves.length, 4);
-  assert.equal(context.moves[2].san, 'Nf3');
+  assert.equal(context.moves[2], 'g1f3', 'host context exposes normalized UCI history');
   assert.equal(context.headers.White, 'Alpha\u200BBeta');
   assert.ok(h.w.localStorage.getItem(KEY).includes('note\u200B stays'), 'comment U+200B remains intact');
   assert.equal(input.value, '');
@@ -241,7 +241,7 @@ test('Load PGN capacity keeps the prior board, exposes one recovery message, and
   await input.onchange({ target: input });
   await h.until(() => h.w.document.querySelector('.chess-study-dialog h2')?.textContent === 'Studies full — 20 / 20', 'capacity opens Study Manager');
   const status = h.w.document.querySelector('.chess-study-status')?.textContent || '';
-  assert.match(status, /Study capacity limit reached/);
+  assert.match(status, /^CAPACITY: Studies full — 20 \/ 20$/, 'Study UI reports its retained capacity action once');
   assert.doesNotMatch(status, /Game could not be loaded/, 'already handled Study UI error is not duplicated');
   assert.equal(h.w.ChessLabHost.getContext().fen, beforeFen);
   assert.equal(studies(h).studies.length, 20);
