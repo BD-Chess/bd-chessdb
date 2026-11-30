@@ -558,7 +558,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       catch (error) { console.warn('Invalid Top Pick resume marker', error); }
     }
     try {
-      const savedProbe = validateStudyPGN(savedGame);
+      const savedProbe = validateStudyPGN(savedGame, { allowEmptyMoves: true });
       if (!savedProbe.history().length) {
         // chess.js rejects a legal headers-only PGN. A zero-move workspace is
         // restored from its validated root, retaining source headers/comments.
@@ -1133,7 +1133,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       try {
         // The immutable source is parsed once, not on every navigation/save.
         if (reviewSourceCache?.pgn !== lastLoadedPGN) {
-          const original = validateStudyPGN(lastLoadedPGN);
+          const original = validateStudyPGN(lastLoadedPGN, { allowEmptyMoves: true });
           reviewSourceCache = { pgn: lastLoadedPGN, startFen: original.header().FEN || new Chess().fen(),
             line: original.history() };
         }

@@ -132,3 +132,29 @@ test('Load PGN capacity keeps the prior board, exposes one recovery message, and
   assert.equal(studies(h).studies.length, 20);
   assert.equal(h.errors.length, 0, h.errors.join('\n'));
 });
+
+
+test('zero-move workspace envelope survives cold restore and remains saveable', { timeout: 10000 }, async t => {
+  const fen = new Chess().fen();
+  const record = {
+    schema: 'chessbest-game/1',
+    pgn: '',
+    topPick: null,
+    resume: { cursor: 0, totalPlies: 0, pgnLength: 0, fen }
+  };
+  const h = await boot(t, {
+    skipReady: true,
+    initialStorage: { 'ChessBest:LAB:v2:game': JSON.stringify(record) }
+  });
+  const host = h.w.ChessLabHost;
+  assert.equal(host.getContext().fen, fen);
+  assert.deepEqual(host.getContext().moves, []);
+  assert.equal(host.getReviewGame().lineValid, true);
+  assert.equal(host.saveBeforeUpdate(), true, 'valid empty workspace is not marked corrupt');
+  const persisted = JSON.parse(h.w.localStorage.getItem('ChessBest:LAB:v2:game'));
+  assert.equal(persisted.schema, 'chessbest-game/1');
+  assert.equal(persisted.resume.cursor, 0);
+  assert.equal(persisted.resume.totalPlies, 0);
+  assert.equal(persisted.resume.pgnLength, 0);
+  assert.equal(h.errors.length, 0, h.errors.join('\n'));
+});
