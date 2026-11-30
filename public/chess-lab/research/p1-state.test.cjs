@@ -18,21 +18,7 @@ test('P1 refused game/settings writes complete move, history, clocks and export;
   assert.equal(h.errors.length,0,h.errors.join('\n'));
   blocked=false;h.drop('g1','f3');h.el('btnFlip').click();
   assert.equal(h.el('chessPersistenceStatus').hidden,true);
-  const storedGame = h.w.localStorage.getItem(prefix+'game');
-  const storedParse = (() => { try { const r = JSON.parse(storedGame); return { ok: true, schema: r.schema, pgnLength: r.pgn?.length, pgn: r.pgn }; } catch (e) { return { ok: false, error: e.message }; } })();
-  const warnings = [];
-  const restored=await boot(t,{initialStorage:dump(h.w),beforeInit:w=>{
-    const warn=w.console.warn.bind(w.console);
-    w.console.warn=(...args)=>{warnings.push(args.map(String).join(' '));warn(...args);};
-  }});
-  console.log('R3_DEBUG_P1_REOPEN', JSON.stringify({
-    storedParse, warnings,
-    reopenedStoredGame:restored.w.localStorage.getItem(prefix+'game'),
-    originalContext:h.w.ChessLabHost.getContext(),
-    restoredContext:restored.w.ChessLabHost.getContext(),
-    restoredReview:restored.w.ChessLabHost.getReviewGame(),
-    restoredStatus:restored.w.document.querySelector('.chess-study-status')?.textContent || ''
-  }));
+  const restored=await boot(t,{initialStorage:dump(h.w)});
   assert.equal(restored.w.ChessLabHost.getContext().fen,h.w.ChessLabHost.getContext().fen);
 });
 test('P1 SecurityError/read refusal retains saved bytes; unrelated write errors are not swallowed',async t=>{

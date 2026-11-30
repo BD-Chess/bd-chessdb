@@ -12,16 +12,7 @@ const fixture = '[Event "Disposable full-game resume regression"]\n[White "A"]\n
 async function importPGN(h, pgn) {
   if (host(h).getContext().settings.ioFormat !== 'pgn') h.el('btnFormat').click();
   h.w.prompt = () => pgn;
-  const beforeFormat = host(h).getContext().settings.ioFormat;
   await h.el('btnInput').onclick();
-  console.log('R3_DEBUG_IMPORT', JSON.stringify({
-    beforeFormat, afterFormat: host(h).getContext().settings.ioFormat,
-    moves: host(h).getContext().moves,
-    reviewMoves: host(h).getReviewGame().moves.map(m => m.san),
-    status: h.w.document.querySelector('.chess-study-status')?.textContent || '',
-    studyCount: JSON.parse(h.w.localStorage.getItem('ChessBest:LAB:v2:studies') || '{"studies":[]}').studies.length,
-    pgn: host(h).getContext().pgn
-  }));
 }
 function check(h, sans, cursor, fen, source) {
   const r = review(h);
@@ -36,30 +27,9 @@ function check(h, sans, cursor, fen, source) {
 for (const cursor of [0, 1, 2, 3]) test(`ordinary imported full line restores at cursor ${cursor}`, async t => {
   const h = await boot(t); await importPGN(h, fixture);
   host(h).navigateReview(cursor);
-  const postNav = host(h).getReviewGame(), postCtx = host(h).getContext();
-  console.log('R3_DEBUG_AFTER_NAV', JSON.stringify({
-    cursor, fen: postCtx.fen, contextMoves: postCtx.moves,
-    reviewMoves: postNav.moves.map(m => m.san), reviewCursor: postNav.cursor,
-    totalPly: postNav.totalPly, lineValid: postNav.lineValid, blocked: postNav.blocked,
-    sourcePGN: postNav.sourcePGN, headers: postNav.headers
-  }));
-  const fen = postCtx.fen;
+  const fen = host(h).getContext().fen;
   check(h, ['e4', 'e5', 'Nf3'], cursor, fen, fixture);
-  const storageDump = dump(h.w);
-  const savedParse = (() => { try { const r = JSON.parse(storageDump[key]); return { ok: true, schema: r.schema, pgnLength: r.pgn?.length, pgnStart: r.pgn?.slice(0, 100) }; } catch (e) { return { ok: false, error: e.message }; } })();
-  const warnings = [];
-  const reopened = await boot(t, { initialStorage: storageDump, beforeInit: w => {
-    const warn = w.console.warn.bind(w.console);
-    w.console.warn = (...args) => { warnings.push(args.map(String).join(' ')); warn(...args); };
-  } });
-  console.log('R3_DEBUG_REOPEN', JSON.stringify({
-    cursor, savedParse, warnings,
-    reopenedStoredGame: reopened.w.localStorage.getItem(key),
-    reopenedMoves: host(reopened).getContext().moves,
-    reopenedPgn: host(reopened).getContext().pgn,
-    reopenedReview: host(reopened).getReviewGame(),
-    reopenedStatus: reopened.w.document.querySelector('.chess-study-status')?.textContent || ''
-  }));
+  const reopened = await boot(t, { initialStorage: dump(h.w) });
   check(reopened, ['e4', 'e5', 'Nf3'], cursor, fen, fixture);
   assert.equal(review(reopened).headers.Event, 'Disposable full-game resume regression');
 });

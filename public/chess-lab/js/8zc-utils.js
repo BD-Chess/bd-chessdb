@@ -539,6 +539,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
   // One atomic record owns the complete PGN + workspace/curated cursor. Legacy plain-PGN games
   // and the separate legacy marker remain readable; new saves never update
   // that pair partially. The old marker is ignored for an envelope, even null.
+  const MAX_STUDY_PGN_BYTES = 2000000;
   const savedGameRecord = readLocal(STORAGE_KEY_GAME);
   let savedGame = savedGameRecord, savedTopPick = null, savedResume;
   let gameEnvelope = false, gameRecordCorrupt = false;
@@ -1210,8 +1211,6 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     workspace.reset(); window._skipDivergedReset = false;
     updateBoard(true); showOpening(); refreshPlayUi();
   }
-  const MAX_STUDY_PGN_BYTES = 2000000;
-
   function utf8ByteLength(text) {
     const str = String(text ?? '');
     if (typeof TextEncoder === 'function') {
