@@ -1210,45 +1210,223 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     workspace.reset(); window._skipDivergedReset = false;
     updateBoard(true); showOpening(); refreshPlayUi();
   }
-  function validateStudyPGN(text) {
-    if (String(text).length > 2000000) throw new Error('PGN is too large for one study (2 MB maximum).');
+  const MAX_STUDY_PGN_BYTES = 2000000;
+
+  function utf8ByteLength(text) {
+    const str = String(text ?? '');
+    if (typeof TextEncoder === 'function') {
+      return new TextEncoder().encode(str).length;
+    }
+    if (typeof Blob === 'function') {
+      return new Blob([str]).size;
+    }
+    return str.length;
+  }
+
+  function normalizeImportedPgn(rawText) {
+    let text = String(rawText ?? '');
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    text = text.replace(/\r\n?/g, '\n');
+
+    let out = '';
+    let inBrace = false;
+    let inLineComment = false;
+    let inTag = false;
+    let inTagQuote = false;
+    let atLineStart = true;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inLineComment) {
+        out += ch;
+        if (ch === '\n') {
+          inLineComment = false;
+          atLineStart = true;
+        }
+        continue;
+      }
+      if (inBrace) {
+        out += ch;
+        if (ch === '}') inBrace = false;
+        atLineStart = (ch === '\n');
+        continue;
+      }
+      if (inTag) {
+        out += ch;
+        if (inTagQuote) {
+          if (ch === '\\' && i + 1 < text.length) {
+            out += text[++i];
+            continue;
+          }
+          if (ch === '"') inTagQuote = false;
+        } else {
+          if (ch === '"') inTagQuote = true;
+          else if (ch === ']') inTag = false;
+          else if (ch === '\n') { inTag = false; atLineStart = true; }
+        }
+        continue;
+      }
+      if (ch === '[' && atLineStart) {
+        inTag = true;
+        inTagQuote = false;
+        atLineStart = false;
+        out += ch;
+        continue;
+      }
+      if (ch === '{') {
+        inBrace = true;
+        atLineStart = false;
+        out += ch;
+        continue;
+      }
+      if (ch === ';') {
+        inLineComment = true;
+        atLineStart = false;
+        out += ch;
+        continue;
+      }
+      if (ch === '\u200B') {
+        // P3: strip only proven-invalid U+200B in syntactic movetext;
+        // headers, brace/line comments and ZWJ/ZWNJ (U+200C/U+200D/U+2060) stay intact.
+        continue;
+      }
+      out += ch;
+      if (ch === '\n') atLineStart = true;
+      else if (ch !== ' ' && ch !== '\t') atLineStart = false;
+    }
+    return out.trim();
+  }
+
+  function loadProbePgnStrict(probe, pgnText) {
+    if (typeof probe.load_pgn === 'function') {
+      return probe.load_pgn(pgnText) === true;
+    }
+    if (typeof probe.loadPgn === 'function') {
+      const res = probe.loadPgn(pgnText);
+      return res === true;
+    }
+    throw new Error('Chess PGN loader is unavailable.');
+  }
+
+  function prepareValidatedStudyPGN(text, options = {}) {
+    const raw = String(text ?? '');
+    if (raw.length > MAX_STUDY_PGN_BYTES || utf8ByteLength(raw) > MAX_STUDY_PGN_BYTES) {
+      throw new Error('PGN is too large for one study (2 MB maximum).');
+    }
+    const normalizedText = normalizeImportedPgn(raw);
+    if (!normalizedText) {
+      throw new Error('PGN is empty.');
+    }
+    const allowEmptyMoves = Boolean(options.allowEmptyMoves || options.library || options.archive);
+
     if (window.ChessStudy) {
-      const parsed = window.ChessStudy.parsePGN(Chess, text);
+      const parsed = window.ChessStudy.parsePGN(Chess, normalizedText);
       let node = parsed.nodes.root;
-      while (node.children.length) node = parsed.nodes[node.children[0]];
+      let mainlinePlies = 0;
+      while (node.children.length) {
+        node = parsed.nodes[node.children[0]];
+        mainlinePlies += 1;
+      }
+      if (!allowEmptyMoves && mainlinePlies === 0) {
+        throw new Error('PGN contains no chess moves.');
+      }
       const clean = window.ChessStudy.pathPGN(Chess, parsed, node.id);
       const probe = new Chess(parsed.rootFen);
-      if (clean && !probe.load_pgn(clean)) throw new Error('Invalid PGN main line.');
+      if (clean && !loadProbePgnStrict(probe, clean)) {
+        throw new Error('Invalid PGN main line.');
+      }
+      if (!allowEmptyMoves && probe.history().length === 0) {
+        throw new Error('PGN contains no chess moves.');
+      }
       // pathPGN describes a selected Study path with an unfinished result.
       // Here the entire source main line was validated, so retain its result.
       probe.header('Result', parsed.result);
-      return probe;
+      return { probe, normalizedText };
     }
+
     const probe = new Chess();
-    if (!probe.load_pgn(makeLoadablePgn(text))) throw new Error('Invalid PGN.');
-    return probe;
+    if (!loadProbePgnStrict(probe, makeLoadablePgn(normalizedText))) {
+      throw new Error('Invalid PGN.');
+    }
+    if (!allowEmptyMoves && probe.history().length === 0) {
+      throw new Error('PGN contains no chess moves.');
+    }
+    return { probe, normalizedText };
   }
+
+  function validateStudyPGN(text, options = {}) {
+    return prepareValidatedStudyPGN(text, options).probe;
+  }
+
   function showGameLoadProblem(error) {
     if (studyUI?.showLoadProblem) studyUI.showLoadProblem(error);
     else updateSimStatus((error?.message || String(error)) + ' Your current game was kept.');
   }
+
+  function handleLoadStudyOutcome(outcome) {
+    if (!outcome || typeof outcome !== 'object') {
+      if (outcome === false) {
+        showGameLoadProblem(new Error('Could not load the selected PGN.'));
+      }
+      return;
+    }
+    if (outcome.ok === true) {
+      if (outcome.completionError) {
+        const err = new Error(
+          'The study was saved, but opening it on the board did not complete: ' +
+          (outcome.completionError?.message || String(outcome.completionError))
+        );
+        err.code = 'OPEN_FAILED_AFTER_SAVE';
+        showGameLoadProblem(err);
+      } else if (!outcome.loaded) {
+        const err = new Error('The study was saved, but the board did not switch to it.');
+        err.code = outcome.code || 'SAVED_NOT_OPENED';
+        showGameLoadProblem(err);
+      }
+      return;
+    }
+
+    const code = String(outcome.code || 'IMPORT_FAILED');
+    if (code === 'CANCELLED') return;
+    if (outcome.uiHandled) return;
+
+    if (code === 'CAPACITY' || code === 'QUOTA' || code === 'PENDING_ACTION') {
+      const defaultMsg = code === 'CAPACITY'
+        ? 'Study capacity limit reached. A pending draft/recovery action is available in Study Manager.'
+        : code === 'QUOTA'
+          ? 'Browser storage quota reached. Check Study Manager for pending draft or recovery options.'
+          : 'A previous study import action is pending in Study Manager.';
+      const err = new Error(outcome.message || defaultMsg);
+      err.code = code;
+      showGameLoadProblem(err);
+      return;
+    }
+
+    const err = new Error(outcome.message || ('Could not import PGN (' + code + ').'));
+    err.code = code;
+    showGameLoadProblem(err);
+  }
+
   let studyLoadRequest = 0;
-  async function loadStudyPGN(text, title = 'Imported study', options = {}, onLoaded) {
-    const probe = validateStudyPGN(text);
-    if (playState.active || simRunning || replayRunning) throw new Error('Pause the current activity before loading a study.');
+
+  async function loadStudyPGNWithOutcome(text, title = 'Imported study', options = {}, onLoaded) {
+    const { probe, normalizedText } = prepareValidatedStudyPGN(text, options);
+    if (playState.active || simRunning || replayRunning) {
+      throw new Error('Pause the current activity before loading a study.');
+    }
     const request = ++studyLoadRequest, originFen = game.fen(), epoch = activityEpoch;
     const originMoves = JSON.stringify(game.history());
     let loaded = false;
     const openCommitted = () => {
       if (request !== studyLoadRequest || epoch !== activityEpoch || game.fen() !== originFen ||
-          JSON.stringify(game.history()) !== originMoves || playState.active || simRunning || replayRunning) {
+        JSON.stringify(game.history()) !== originMoves || playState.active || simRunning || replayRunning) {
         throw new Error('The workspace changed while saving. Open the saved Study when ready; the current position was kept.');
       }
       game.load(probe.header().FEN || new Chess().fen());
-      Object.entries(probe.header()).forEach(([k,v]) => game.header(k,v));
+      Object.entries(probe.header()).forEach(([k, v]) => game.header(k, v));
       probe.history({ verbose: true }).forEach(m => DCC.play(game, normalizeUci(m)));
-      lastLoadedPGN = text; activeTopPickPGN = options.topPick ? text : null;
-      lastDecision = null; divergedIndex = -1; bookFlags = extractBookFlags(text);
+      lastLoadedPGN = normalizedText; activeTopPickPGN = options.topPick ? normalizedText : null;
+      lastDecision = null; divergedIndex = -1; bookFlags = extractBookFlags(normalizedText);
       workspace.reset(); window._skipDivergedReset = false;
       updateBoard(true); showOpening();
       document.getElementById('gameTitle').textContent = title;
@@ -1258,13 +1436,62 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     // Built-in Library games and archived simulations are already durable
     // source records. Opening them must not be blocked by mutable Study
     // capacity or an unrelated pending Study draft.
-    if (options.archive || options.library) openCommitted();
-    else {
-      if (!studyUI) throw new Error('Study storage is unavailable. The current game was kept.');
-      await studyUI.importPGN(text, { onCommitted: openCommitted });
+    if (options.archive || options.library) {
+      openCommitted();
+      return { ok: true, loaded: true, saved: false, code: 'OK', completionError: null, rawResult: null };
     }
-    return loaded;
+    if (!studyUI) throw new Error('Study storage is unavailable. The current game was kept.');
+    const rawResult = await studyUI.importPGN(normalizedText, { onCommitted: openCommitted });
+    if (rawResult && typeof rawResult === 'object') {
+      if (rawResult.ok === true) {
+        if (rawResult.completionError) {
+          return {
+            ok: true,
+            loaded: false,
+            saved: true,
+            code: 'OPEN_FAILED_AFTER_SAVE',
+            message: rawResult.completionError?.message || String(rawResult.completionError),
+            completionError: rawResult.completionError,
+            rawResult
+          };
+        }
+        return {
+          ok: true,
+          loaded,
+          saved: true,
+          code: loaded ? 'OK' : 'SAVED_NOT_OPENED',
+          completionError: null,
+          rawResult
+        };
+      }
+      const code = String(rawResult.code || 'IMPORT_FAILED');
+      return {
+        ok: false,
+        loaded: false,
+        saved: Boolean(rawResult.saved || rawResult.pendingDraft || rawResult.pendingOperationId),
+        code,
+        message: rawResult.message || rawResult.error?.message || '',
+        completionError: rawResult.completionError || null,
+        uiHandled: Boolean(rawResult.uiHandled || rawResult.pendingOperationId),
+        rawResult
+      };
+    }
+    return {
+      ok: loaded,
+      loaded,
+      saved: loaded,
+      code: loaded ? 'OK' : 'IMPORT_FAILED',
+      message: loaded ? '' : 'Could not load the selected PGN.',
+      completionError: null,
+      rawResult: rawResult ?? null
+    };
   }
+
+  async function loadStudyPGN(text, title = 'Imported study', options = {}, onLoaded) {
+    const outcome = await loadStudyPGNWithOutcome(text, title, options, onLoaded);
+    return Boolean(outcome.loaded);
+  }
+
   function restoreEvidence(snapshot) {
     window.ChessEvidence.validate(snapshot);
     const payload = snapshot.payload;
@@ -2235,7 +2462,9 @@ function jumpTo(i, { preserveTiming = false } = {}){
         for (const uci of (line || '').split(/\s+/).filter(Boolean)) if (!DCC.play(probe, uci)) throw new Error('Illegal move: ' + uci);
         lastLoadedPGN = null; bookFlags = [];
       } else {
-        await loadStudyPGN(value); return;
+        const outcome = await loadStudyPGNWithOutcome(value);
+        handleLoadStudyOutcome(outcome);
+        return;
       }
       game.load_pgn(probe.pgn());
       if (!probe.history().length) game.load(probe.fen());
@@ -2413,20 +2642,51 @@ function jumpTo(i, { preserveTiming = false } = {}){
     } catch (error) { updateSimStatus(error.message); }
   };
 
-  document.getElementById('btnLoad').onclick = () =>
-    document.getElementById('filePGN').click();
+  function readPgnFileText(file) {
+    if (typeof file.text === 'function') {
+      return file.text();
+    }
+    return new Promise((resolve, reject) => {
+      try {
+        const reader = new FileReader();
+        reader.onload = evt => resolve(String(evt.target.result ?? ''));
+        reader.onerror = () => reject(new Error('Could not read the selected PGN file.'));
+        reader.onabort = () => reject(new Error('Reading the selected PGN file was cancelled.'));
+        reader.readAsText(file);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
 
-	document.getElementById('filePGN').onchange = e => {
-	  const file = e.target.files[0];
-	  if (!file) return;
-	  const reader = new FileReader();
-      reader.onload = async evt => {
-        try { await loadStudyPGN(String(evt.target.result), file.name); }
-        catch (error) { showGameLoadProblem(error); }
-      };
-	  reader.readAsText(file);
-	  e.target.value = '';
-	};
+  const btnLoadEl = document.getElementById('btnLoad');
+  const filePgnEl = document.getElementById('filePGN');
+
+  if (btnLoadEl && filePgnEl) {
+    btnLoadEl.onclick = () => {
+      filePgnEl.value = '';
+      filePgnEl.click();
+    };
+
+    filePgnEl.onchange = async e => {
+      const input = e.target;
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      try {
+        if (typeof file.size === 'number' && file.size > MAX_STUDY_PGN_BYTES) {
+          throw new Error('PGN file is too large for one study (2 MB maximum).');
+        }
+        const rawText = await readPgnFileText(file);
+        const outcome = await loadStudyPGNWithOutcome(rawText, file.name);
+        handleLoadStudyOutcome(outcome);
+      } catch (error) {
+        showGameLoadProblem(error);
+      } finally {
+        input.value = '';
+      }
+    };
+  }
+
 
 
   /* ------------------------------------------------------------------
