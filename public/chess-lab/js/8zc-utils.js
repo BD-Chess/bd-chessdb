@@ -1260,7 +1260,11 @@ gameBuckets.forEach((bucket, bucketIndex) => {
           if (ch === '"') inTagQuote = false;
         } else {
           if (ch === '"') inTagQuote = true;
-          else if (ch === ']') inTag = false;
+          else if (ch === ']') {
+            inTag = false;
+            // Permit another header tag after optional whitespace on the same line.
+            atLineStart = true;
+          }
           else if (ch === '\n') { inTag = false; atLineStart = true; }
         }
         continue;
