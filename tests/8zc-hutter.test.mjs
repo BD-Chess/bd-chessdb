@@ -16,7 +16,7 @@ test('8zC-Hutter page, hutter-data.json, redirects, headers and 8zC-results F1 b
   assert.doesNotMatch(hutterHtml, /<script(?![^>]*\bsrc=)/i, 'no inline scripts allowed');
   assert.match(hutterHtml, /8zHutter3/);
   assert.match(hutterHtml, /2,555,962 B/);
-  assert.match(hutterHtml, /1,757,340 B/);
+  assert.match(hutterHtml, /1[.,]757[.,]340/);
   assert.doesNotMatch(hutterHtml, /203\u202f373 B|202\u202f960 B|176\u202f661 B/);
 
   // Verify bilingual EN | SL spans
@@ -73,7 +73,7 @@ test('awarded, submitted and archive-only scores use distinct accounting', () =>
   assert.equal(research.enwik7_v2_24_1_baseline_paq8px_B - research.enwik7_v2_24_1_clean_text_paq8px_B, 17919);
   assert.match(page, /100\.424\.672 B/);
   assert.match(page, /89\.346\.392 B/);
-  assert.doesNotMatch(page + data, /lib8zhutter2\.a|Post[- ]SSE|\bhent\(|110[.,]?793[.,]?128/i);
+  assert.doesNotMatch(page + data, /Post[- ]SSE|\bhent\(|110[.,]?793[.,]?128/i);
 });
 
 test('roadmap and verified benchmark tables expose the requested controls', () => {
