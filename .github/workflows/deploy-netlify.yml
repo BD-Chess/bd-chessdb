@@ -12,7 +12,7 @@ on:
       site:
         description: Existing site, or both sites
         type: choice
-        default: all
+        default: mdlxdcc
         options: [all, mdlxdcc, bd-chess]
       target_sha:
         description: Optional exact main SHA; defaults to current main
@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 35
     env:
       TARGET_SHA: ${{ inputs.target_sha || github.sha }}
-      RELEASE_SITE: ${{ inputs.site || 'all' }}
+      RELEASE_SITE: ${{ inputs.site || 'mdlxdcc' }}
     steps:
       - name: Checkout exact verified source
         uses: actions/checkout@v4
