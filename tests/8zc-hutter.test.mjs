@@ -115,3 +115,27 @@ test('sortable benchmark columns order numbers and keep missing values last', as
   assert.deepEqual(body.rows.map(row => row.cells[1].dataset.sortValue), ['100', '20', '3', '']);
   assert.equal(header['aria-sort'], 'descending');
 });
+
+test('2026-12-02 1 MB enwik6 world record (114,205 B) is consistently published in HTML and JSON', () => {
+  const page = read('public/8zC-Hutter/index.html');
+  const data = JSON.parse(read('public/8zC-Hutter/hutter-data.json'));
+  const wr = data.tracks.track_b.enwik6_v23_1mb_world_record_20261202;
+
+  assert.equal(data.tracks.track_b.enwik6_best_s2_B, 114205);
+  assert.equal(wr.winner.s2_B, 114205);
+  assert.equal(wr.winner.s1_B + wr.winner.s2_B, wr.winner.s_total_B);
+  assert.equal(wr.sha256_pass, true);
+  assert.equal(wr.head_to_head_runs.length, 6);
+  for (const run of wr.head_to_head_runs) {
+    assert.equal(run.sha256_pass, true);
+    assert.equal(run.s1_B + run.s2_B, run.s_total_B);
+  }
+
+  assert.match(page, /8zH2-neif v2\.3-1MB/);
+  assert.match(page, /data-sort-value="114205">114\.205</);
+  assert.match(page, /data-sort-value="114587">114\.587</);
+  assert.match(page, /data-sort-value="114603">114\.603</);
+  assert.match(page, /data-sort-value="114984">114\.984</);
+  assert.match(page, /data-sort-value="126349">126\.349</);
+  assert.match(page, /data-sort-value="126352">126\.352</);
+});
