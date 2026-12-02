@@ -139,3 +139,18 @@ test('2026-12-02 1 MB enwik6 world record (114,205 B) is consistently published 
   assert.match(page, /data-sort-value="126349">126\.349</);
   assert.match(page, /data-sort-value="126352">126\.352</);
 });
+
+test('8zc-story R9 chapter covers 1 MB breakthrough and 8z-Pre cleanly without internal host paths', () => {
+  const story = read('public/8zc-story/index.html');
+  assert.match(story, /id="story-r9-update"/);
+  const ch15 = story.match(/<section id="r9-breakthrough"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(ch15, 'chapter 15 (#r9-breakthrough) must exist');
+  assert.match(ch15, /<span lang="sl">/);
+  assert.match(ch15, /<span lang="en">/);
+  assert.match(ch15, /114\.205 B/);
+  assert.match(ch15, /114,205 B/);
+  assert.match(ch15, /8z-Pre/);
+  assert.match(ch15, /href="\/8zC-Hutter\/"/);
+  assert.match(ch15, /href="\/8zc-results\/"/);
+  assert.doesNotMatch(ch15, /\/home\/|ts-bd01|BD-Omen|bd-home-razer|195\.88\./i);
+});
