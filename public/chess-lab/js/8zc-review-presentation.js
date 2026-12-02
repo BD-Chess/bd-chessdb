@@ -116,7 +116,9 @@
         L('Saved analysis is unavailable or does not match this game. The recorded line and PGN notes remain available.', 'Shranjena analiza ni na voljo ali se ne ujema s partijo. Zabeležena linija in opombe PGN ostajajo na voljo.') :
         L('No saved evaluation series. Recorded positions and notes remain available.', 'Ni shranjene serije ocen. Zabeleženi položaji in opombe ostajajo na voljo.')));
       if (ctx.evidenceState === 'failed' && ctx.canRetry) section.append(button(ctx, L('Retry saved review', 'Ponovi nalaganje pregleda'), ctx.retry));
-      body.append(section); savedPosition(ctx); return;
+      body.append(section);
+      root.ChessGameStatsUI?.renderGameStatisticsSection?.(ctx);
+      savedPosition(ctx); return;
     }
     section.append(el('p', 'game-review-subtitle',
       L('Position estimates · White POV: + White, − Black. Click the graph or use its arrow keys.', 'Ocene položajev · pogled belega: + beli, − črni. Klikni graf ali uporabi smerne tipke.')));
@@ -190,6 +192,7 @@
       L('CDB: first returned scored candidate. SF: unrestricted 2M-node baseline. Candidate comparisons have separate budgets.', 'CDB: prvi vrnjeni ocenjeni kandidat. SF: osnovna analiza z 2 milijonoma vozlišč brez omejitve začetnih potez. Primerjave kandidatov imajo ločene proračune.') :
       L('CDB graph: parsed archive position estimates. SF covers only saved anchor searches. Dated root observations below stay separate; cross-node change is not move regret.', 'Graf CDB: razčlenjene arhivske ocene položajev. SF pokriva le shranjene analize izbranega položaja. Datirani zapisi spodaj ostajajo ločeni; sprememba med položajema ni neposredna izguba poteze.')));
     body.append(section);
+    root.ChessGameStatsUI?.renderGameStatisticsSection?.(ctx);
     savedPosition(ctx);
   }
   function preview(ctx, target, candidate, source, sourceLabel, opener) {

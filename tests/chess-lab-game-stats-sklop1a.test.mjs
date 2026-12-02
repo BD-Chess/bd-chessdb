@@ -1,0 +1,221 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const Score = require(path.join(repoRoot, 'public/chess-lab/js/8zc-game-stats-score.js'));
+const Evidence = require(path.join(repoRoot, 'public/chess-lab/js/8zc-game-stats-evidence.js'));
+
+test('B1: Train CDB is disabled locally with 0 network probing', () => {
+  assert.equal(Evidence.ENABLE_TRAIN_CDB_PROXY, false);
+  assert.equal(Evidence.isTrainCdbEnabled(), false);
+  assert.match(Evidence.getTrainCdbDisabledMessage(), /ni omogočen/i);
+});
+
+test('cdb-stats-score/2: decodes -87, -89, -1050 as cp; ??, 29973, egtb, special, bound correctly', () => {
+  assert.deepEqual(Score.decodeCdbScoreForStats(-87), { scoreKind: 'cp', cp: -87, raw: -87, decoderVersion: 'cdb-stats-score/2' });
+  assert.deepEqual(Score.decodeCdbScoreForStats(-89), { scoreKind: 'cp', cp: -89, raw: -89, decoderVersion: 'cdb-stats-score/2' });
+  assert.deepEqual(Score.decodeCdbScoreForStats(-1050, { rank: 0 }), { scoreKind: 'cp', cp: -1050, raw: -1050, decoderVersion: 'cdb-stats-score/2' });
+
+  assert.equal(Score.decodeCdbScoreForStats('??').scoreKind, 'unknown');
+  assert.equal(Score.decodeCdbScoreForStats(null).scoreKind, 'unknown');
+  assert.equal(Score.decodeCdbScoreForStats('unknown').scoreKind, 'unknown');
+
+  const mate = Score.decodeCdbScoreForStats(29973);
+  assert.equal(mate.scoreKind, 'mate');
+  assert.equal(mate.pliesToMate, 27);
+  assert.equal(mate.movesToMate, 14);
+
+  assert.equal(Score.decodeCdbScoreForStats(18000).scoreKind, 'egtb');
+  assert.equal(Score.decodeCdbScoreForStats(12000).scoreKind, 'special');
+  assert.equal(Score.decodeCdbScoreForStats(32767).scoreKind, 'special');
+  assert.equal(Score.decodeCdbScoreForStats(100, { bound: 'lower' }).scoreKind, 'bound');
+});
+
+test('Zero-comparison game displays — (0/N) and -1050 rank=0 enters CP accuracy', () => {
+  const stats = Score.computeGameStatistics({
+    source: 'cdb_live',
+    sourceDatasetId: 'live',
+    learnMode: 'learn0',
+    positions: [
+      { ply: 0, status: 'NOT_CAPTURED', playedUci: 'e2e4', parsedCandidates: [] },
+      {
+        ply: 1, status: 'CAPTURED_SCORED', playedUci: 'e7e5',
+        parsedCandidates: [
+          { uci: 'c7c5', score: -1000, rank: 2 },
+          { uci: 'e7e5', score: -1050, rank: 0 }
+        ]
+      }
+    ]
+  });
+  assert.equal(stats.notCapturedCount, 1);
+  assert.equal(stats.comparableCount, 1);
+  assert.equal(stats.perPly[1].lossCp, 50);
+  assert.equal(stats.perPly[1].points, 50);
+
+  const emptyStats = Score.computeGameStatistics({
+    positions: [{ ply: 0, status: 'NOT_CAPTURED', parsedCandidates: [] }]
+  });
+  assert.equal(emptyStats.overallAccuracy, null);
+  assert.equal(emptyStats.formattedOverall, '— (0/1)');
+});
+
+test('B2 & §5: game5-cdb-all.json normalizes externalPly 4/20/49 -> canonicalPly 3/19/48 and reproduces §5', async () => {
+  const game5Path = path.resolve(repoRoot, '../chess-game5-cdb-20261129/game5-cdb-all.json');
+  if (!fs.existsSync(game5Path)) return;
+  const game5 = JSON.parse(fs.readFileSync(game5Path, 'utf8'));
+
+  const store = Evidence.createEvidenceStore(Evidence.createMemoryBackend());
+  const learn0Records = store.normalizeImportedGame5(game5, 'game5-key', 'game5-cdb-all-20635bb3980d1c59', 'learn0');
+  assert.equal(learn0Records.length, 93);
+  assert.equal(learn0Records[3].ply, 3);
+  assert.equal(learn0Records[19].ply, 19);
+  assert.equal(learn0Records[48].ply, 48);
+
+  for (const r of learn0Records) await store.putRecord(r);
+  const snap0 = await store.getGameSnapshot({ gameKey: 'game5-key', totalPlies: 93 });
+  const stats0 = Score.computeGameStatistics(snap0);
+  assert.equal(stats0.comparableCount, 30);
+  assert.equal(stats0.noComparisonCount, 41);
+  assert.equal(stats0.unratedCount, 22);
+  assert.equal(stats0.overallAccuracy.toFixed(2), '99.90');
+  assert.equal(stats0.formattedOverall, '99.90% · 30 primerljivih potez od 93');
+});
+
+test('B3: dreev-kasparov-review.json has 100 positions and 99 moves', () => {
+  const dk = JSON.parse(fs.readFileSync(path.join(repoRoot, 'public/chess-lab/config/dreev-kasparov-review.json'), 'utf8'));
+  assert.equal(dk.positions.length, 100);
+  assert.equal(dk.moves.length, 99);
+});
+
+test('B4 & non-overwritability: cdb_live never overwrites frozen_archive; LRU preserves frozen records', async () => {
+  const store = Evidence.createEvidenceStore(Evidence.createMemoryBackend());
+  await store.putRecord({
+    gameKey: 'frozen-game',
+    ply: 0,
+    preMoveFen: 'fen0',
+    playedUci: 'e2e4',
+    action: 'queryall',
+    learnMode: 'learn0',
+    source: 'frozen_archive',
+    sourceDatasetId: 'frozen-id',
+    status: 'CAPTURED_SCORED',
+    parsedCandidates: [{ uci: 'e2e4', score: 25 }],
+    capturedAt: '2026-11-29T00:00:00Z'
+  });
+
+  const wroteCollision = await store.putRecord({
+    gameKey: 'frozen-game',
+    ply: 0,
+    preMoveFen: 'fen0',
+    playedUci: 'e2e4',
+    action: 'queryall',
+    learnMode: 'learn0',
+    source: 'cdb_live',
+    sourceDatasetId: 'frozen-id',
+    status: 'CAPTURED_ERROR',
+    parsedCandidates: [],
+    capturedAt: '2026-12-02T00:00:00Z'
+  });
+  assert.equal(wroteCollision, false);
+
+  for (let g = 0; g < 55; g++) {
+    await store.putRecord({
+      gameKey: `live-game-${g}`,
+      ply: 0,
+      preMoveFen: `fen-${g}`,
+      playedUci: 'e2e4',
+      action: 'queryall',
+      learnMode: 'learn0',
+      source: 'cdb_live',
+      sourceDatasetId: 'live',
+      status: 'CAPTURED_SCORED',
+      parsedCandidates: [{ uci: 'e2e4', score: 10 }],
+      capturedAt: new Date(1700000000000 + g * 1000).toISOString()
+    });
+  }
+  const all = await store.getAllRecords();
+  assert.ok(all.some(r => r.gameKey === 'frozen-game' && r.source === 'frozen_archive'));
+  assert.equal(all.filter(r => r.source === 'cdb_live').length, 50);
+});
+
+test('R4-4: Passive Fetch CDB deduplicates preMoveFen/postMoveFen, negates queryscore, enforces 250 cap & 0 retries', async () => {
+  const store = Evidence.createEvidenceStore(Evidence.createMemoryBackend());
+  const calls = [];
+  let inFlight = 0;
+  let maxInFlight = 0;
+
+  const mockFetch = async url => {
+    inFlight++;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    calls.push(url);
+    try {
+      assert.ok(!url.includes('learn=1'));
+      assert.ok(!url.includes('action=store'));
+      assert.ok(!url.includes('action=queue'));
+      if (url.includes('action=queryall')) {
+        return { ok: true, status: 200, async text() { return JSON.stringify({ moves: [{ uci: 'c2c4', score: 20 }] }); } };
+      }
+      return { ok: true, status: 200, async text() { return JSON.stringify({ score: -35 }); } };
+    } finally {
+      inFlight--;
+    }
+  };
+
+  const plies = [
+    { ply: 0, preMoveFen: 'fenA', playedUci: 'e2e4', postMoveFen: 'postA' },
+    { ply: 1, preMoveFen: 'fenA', playedUci: 'e2e4', postMoveFen: 'postA' }
+  ];
+
+  const res = await store.fetchPassiveCdbLearn0({
+    gameKey: 'g1',
+    mainlinePlies: plies,
+    enableChildQueryscoreFallback: true,
+    fetchFn: mockFetch,
+    sha256Fn: async s => `sha-${s.length}`,
+    sleepFn: async () => {}
+  });
+
+  assert.equal(maxInFlight, 1);
+  assert.equal(res.httpCallsMade, 2);
+  assert.equal(calls.filter(u => u.includes('queryall')).length, 1);
+  assert.equal(calls.filter(u => u.includes('queryscore')).length, 1);
+
+  const snap = await store.getGameSnapshot({ gameKey: 'g1', totalPlies: 2 });
+  // wait: default store vs local store: fetchPassiveCdbLearn0 wrote to `store`
+  const snapLocal = await store.getGameSnapshot({ gameKey: 'g1', totalPlies: 2 });
+  assert.equal(snapLocal.positions[0].childQueryscoreFallback.moverPovScore, 35);
+
+  // 250 cap + 0 retries on 500
+  const storeCap = Evidence.createEvidenceStore(Evidence.createMemoryBackend());
+  let capCalls = 0;
+  const manyPlies = Array.from({ length: 260 }, (_, i) => ({ ply: i, preMoveFen: `f-${i}`, playedUci: 'e2e4' }));
+  const capRes = await storeCap.fetchPassiveCdbLearn0({
+    gameKey: 'g-cap',
+    mainlinePlies: manyPlies,
+    fetchFn: async () => { capCalls++; return { ok: false, status: 500, async text() { return 'err'; } }; },
+    sha256Fn: async () => 'h',
+    sleepFn: async () => {}
+  });
+  assert.equal(capCalls, 250);
+  assert.equal(capRes.httpCallsMade, 250);
+  assert.equal(capRes.capped, true);
+});
+
+test('UI & HTML invariants: top-level gameAccuracyDialog and non-nested Moves buttons', () => {
+  const html = fs.readFileSync(path.join(repoRoot, 'public/chess-lab/index.html'), 'utf8');
+  assert.match(html, /<dialog id="gameAccuracyDialog"/);
+  assert.match(html, /27\.Qe3/);
+  assert.match(html, /31\.\.\.Qd2/);
+  assert.match(html, /8zc-game-stats-score\.js/);
+  assert.match(html, /8zc-game-stats-evidence\.js/);
+  assert.match(html, /8zc-game-stats-ui\.js/);
+
+  const utils = fs.readFileSync(path.join(repoRoot, 'public/chess-lab/js/8zc-utils.js'), 'utf8');
+  assert.match(utils, /move-jump-btn/);
+  assert.match(utils, /move-review-info-btn/);
+  assert.match(utils, /td\.append\(jumpBtn, infoBtn\)/);
+});

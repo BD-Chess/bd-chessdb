@@ -747,6 +747,15 @@
     <p class="setting-note">Player timers are on by default; timestamps can be enabled separately in Settings. A local clock reaching zero pauses the study game. You can continue without a limit.</p>
     <div class="dialog-actions"><button class="btn" id="humanCancel">Cancel</button><button class="btn btn-new" id="humanStart">Start from this position</button></div>
   </dialog>
+  <dialog id="gameAccuracyDialog" class="study-dialog" aria-labelledby="gameAccuracyTitle">
+    <h2 id="gameAccuracyTitle">Game Accuracy (Sklop 1A)</h2>
+    <p>Za vsako primerljivo potezo (ocenjena v centipionih, z vsaj eno drugo primerljivo alternativo v istem korenu in istem viru): <code>loss_cp = max(0, best_observed_cp - played_cp)</code>, <code>points = max(0, 100 - loss_cp)</code>. Pri 0 primerljivih potezah prikaže <code>—</code>.</p>
+    <ul>
+      <li><strong>Primer 1:</strong> <code>27.Qe3</code> · rang <code>#10</code> · <code>-1 cp</code> izgube → <code>99/100</code></li>
+      <li><strong>Primer 2:</strong> <code>31...Qd2</code> · rang <code>#9</code> · <code>-234 cp</code> izgube → <code>0/100</code></li>
+    </ul>
+    <div class="dialog-actions"><button type="button" class="btn" id="gameAccuracyClose">Zapri</button></div>
+  </dialog>
   <aside id="geminiPanel" class="gemini-panel" hidden role="dialog" aria-modal="false" aria-labelledby="geminiTitle">
     <div class="gemini-header"><div><strong id="geminiTitle">✦ Gemini</strong><small>Chess &amp; DCC companion</small></div><div><button type="button" id="geminiClear" title="Start a new chat">Clear</button><button type="button" id="geminiClose" aria-label="Close Gemini">×</button></div></div>
     <p class="gemini-note">Each question shares the current board and available CDB/DCC analysis with Gemini.</p>
@@ -777,6 +786,9 @@
   <script src="js/8zc-study-store.js?v=20260927-w0r3"></script>
   <script src="js/8zc-study-ui.js?v=20260927-w0r3"></script>
   <script src="js/8zc-review-core.js?v=20261020-top-picks"></script>
+  <script src="js/8zc-game-stats-score.js?v=20261202-r4-1a"></script>
+  <script src="js/8zc-game-stats-evidence.js?v=20261202-r4-1a"></script>
+  <script src="js/8zc-game-stats-ui.js?v=20261202-r4-1a"></script>
   <script src="js/8zc-review-registry.js?v=20261020-top-picks"></script>
   <script src="js/8zc-review-presentation.js?v=20261020-top-picks"></script>
   <script src="js/8zc-deep-engine.js?v=20261013-r9"></script>
