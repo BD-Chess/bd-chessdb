@@ -2143,16 +2143,36 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       ['W','B'].forEach(col=>{
         const mv=p[`i${col}`]>=0 ? p[col.toLowerCase()] : null;
         const td=document.createElement('td');
-        td.textContent=mv?mv.san:'';
         td.className='move';
         if(mv){
-          td.dataset.historyPly = String(p[`i${col}`]);
-          workspace.decorate(td, p[`i${col}`], mv);
-          td.onclick=()=>jumpTo(p[`i${col}`]);
-          td.setAttribute('role', 'button'); td.tabIndex = 0;
-          td.setAttribute('aria-label', `Go to ${mv.san} at ply ${p[`i${col}`] + 1}`);
-          td.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); td.click(); } };
-          if (p[`i${col}`] === cur) td.classList.add('current');
+          const plyIdx = p[`i${col}`];
+          td.dataset.historyPly = String(plyIdx);
+          workspace.decorate(td, plyIdx, mv);
+          const jumpBtn = document.createElement('button');
+          jumpBtn.type = 'button';
+          jumpBtn.className = 'move-jump-btn';
+          jumpBtn.textContent = mv.san;
+          jumpBtn.setAttribute('aria-label', `Go to ${mv.san} at ply ${plyIdx + 1}`);
+          jumpBtn.onclick = () => jumpTo(plyIdx);
+          if (plyIdx === cur) td.classList.add('current');
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'move-review-info-btn';
+          infoBtn.textContent = 'ⓘ';
+          infoBtn.setAttribute('aria-label', `Review hint for ${mv.san} at ply ${plyIdx + 1}`);
+          let hoverTimer = null;
+          infoBtn.addEventListener('mouseenter', () => {
+            clearTimeout(hoverTimer);
+            hoverTimer = setTimeout(() => {
+              window.ChessGameStatsEvidence?.getGameSnapshot?.({ gameKey: 'current-game', totalPlies: fullHistory.length });
+            }, 260);
+          });
+          infoBtn.addEventListener('mouseleave', () => clearTimeout(hoverTimer));
+          infoBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            window.ChessReviewUI?.openAt?.(plyIdx);
+          });
+          td.append(jumpBtn, infoBtn);
 		  if (
 		    divergedIndex >= 0 &&
 		    // only highlight once current history index ≥ divergence index

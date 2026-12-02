@@ -1,0 +1,185 @@
+/* Chess Lab — Sklop 1A: Game Statistics section, Game Accuracy ⓘ dialog, and passive Fetch CDB UI.
+   Strictly 0 network calls on render/hover/dialog; Train CDB remains disabled (ENABLE_TRAIN_CDB_PROXY = false). */
+(function (root) {
+  'use strict';
+
+  const L = (en, sl) => root.ChessLanguage?.getLanguage() === 'sl' ? sl : en;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = String(text);
+    return node;
+  }
+
+  function openAccuracyDialog(opener) {
+    const dialog = document.getElementById('gameAccuracyDialog');
+    if (!dialog) return;
+    const closeBtn = dialog.querySelector('#gameAccuracyClose');
+    const onClose = () => {
+      dialog.removeEventListener('close', onClose);
+      opener?.focus?.({ preventScroll: true });
+    };
+    dialog.addEventListener('close', onClose);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    closeBtn?.focus?.({ preventScroll: true });
+  }
+
+  function initAccuracyDialog() {
+    const dialog = document.getElementById('gameAccuracyDialog');
+    if (!dialog || dialog.dataset.bound === '1') return;
+    dialog.dataset.bound = '1';
+    const closeBtn = dialog.querySelector('#gameAccuracyClose');
+    closeBtn?.addEventListener('click', () => {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    });
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        if (typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+      }
+    });
+  }
+
+  function renderGameStatisticsSection(ctx) {
+    const { review, body } = ctx;
+    const Score = root.ChessGameStatsScore;
+    const Evidence = root.ChessGameStatsEvidence;
+    if (!Score || !Evidence || !review) return null;
+
+    initAccuracyDialog();
+
+    const section = el('section', 'game-review-stats');
+    section.id = 'gameStatisticsSection';
+    const headingRow = el('div', 'game-stats-heading-row');
+    headingRow.append(el('h3', '', L('Game statistics', 'Statistika partije')));
+    const infoBtn = el('button', 'btn game-accuracy-info-btn', 'ⓘ');
+    infoBtn.type = 'button';
+    infoBtn.id = 'btnGameAccuracyInfo';
+    infoBtn.setAttribute('aria-label', L('How Game Accuracy is calculated', 'Kako se izračuna Game Accuracy'));
+    infoBtn.addEventListener('click', () => openAccuracyDialog(infoBtn));
+    headingRow.append(infoBtn);
+    section.append(headingRow);
+
+    const statusLine = el('p', 'game-review-subtitle game-stats-source-line', L('Loading evidence…', 'Nalagam evidenco…'));
+    const accuracyLine = el('p', 'game-stats-accuracy-line', '');
+    const coverageLine = el('p', 'game-stats-coverage-line', '');
+    const tableWrap = el('div', 'game-stats-table-wrap');
+    const actionsRow = el('div', 'game-stats-actions');
+
+    const fetchBtn = el('button', 'btn', L('Fetch CDB (learn=0)', 'Pridobi CDB (learn=0)'));
+    fetchBtn.type = 'button';
+    fetchBtn.id = 'btnFetchPassiveCdb';
+
+    const fallbackLabel = el('label', 'game-stats-fallback-label');
+    const fallbackChk = el('input');
+    fallbackChk.type = 'checkbox';
+    fallbackChk.id = 'chkPassiveQueryscoreFallback';
+    fallbackChk.checked = false;
+    fallbackLabel.append(fallbackChk, el('span', '', L('Include queryscore&learn=0 for missing played moves', 'Vključi queryscore&learn=0 za manjkajoče odigrane poteze')));
+
+    const stopBtn = el('button', 'btn', L('Stop', 'Ustavi'));
+    stopBtn.type = 'button';
+    stopBtn.id = 'btnStopPassiveCdb';
+    stopBtn.hidden = true;
+
+    const trainBtn = el('button', 'btn', L('Train CDB for this position', 'Train CDB za ta položaj'));
+    trainBtn.type = 'button';
+    trainBtn.id = 'btnTrainCdbDisabled';
+    trainBtn.disabled = !Evidence.isTrainCdbEnabled();
+    trainBtn.title = Evidence.getTrainCdbDisabledMessage();
+
+    const trainStatus = el('p', 'game-stats-train-status', Evidence.getTrainCdbDisabledMessage());
+    actionsRow.append(fetchBtn, stopBtn, fallbackLabel, trainBtn, trainStatus);
+    section.append(statusLine, accuracyLine, coverageLine, tableWrap, actionsRow);
+
+    const mainlinePlies = (review.positions || []).slice(0, -1).map((pos, idx) => ({
+      ply: idx,
+      preMoveFen: pos.fen,
+      playedUci: review.moves?.[idx] || '',
+      postMoveFen: review.positions?.[idx + 1]?.fen || ''
+    }));
+
+    function paintStats(stats) {
+      const sourceText = stats.source
+        ? `${stats.source} · ${stats.sourceDatasetId || 'live'} · ${stats.learnMode || 'learn0'}`
+        : L('No captured evidence (NOT_CAPTURED)', 'Ni zajetih dokazov (NOT_CAPTURED)');
+      statusLine.textContent = L('Source: ', 'Vir: ') + sourceText;
+
+      const wAcc = stats.whiteAccuracy === null ? `— (0/${Math.ceil(stats.totalPlies / 2)})` : `${stats.whiteAccuracy.toFixed(1)}% · ${stats.white.comparable}/${Math.ceil(stats.totalPlies / 2)}`;
+      const bAcc = stats.blackAccuracy === null ? `— (0/${Math.floor(stats.totalPlies / 2)})` : `${stats.blackAccuracy.toFixed(1)}% · ${stats.black.comparable}/${Math.floor(stats.totalPlies / 2)}`;
+      accuracyLine.textContent = `Game Accuracy: ${stats.formattedOverall} · White ${wAcc} · Black ${bAcc}`;
+
+      const covPct = stats.candidateCoveragePct.toFixed(2);
+      coverageLine.textContent = `Primerljive poteze: ${stats.comparableCount}/${stats.totalPlies} · Ocenjeni kandidati: ${stats.ratedCandidatesSum}/${stats.legalMovesSum} (${covPct} %) · Brez primerjave: ${stats.noComparisonCount} · Neocenjene: ${stats.unratedCount} · Mat/EGTB/posebne: ${stats.mateEgtbSpecialCount} · Izven top 5: ${stats.white.outOfTop5 + stats.black.outOfTop5}` +
+        (stats.lowCoverageWarning ? L(' ⚠ Low candidate coverage (< 25%)', ' ⚠ Nizka pokritost kandidatov (< 25 %)') : '');
+
+      const tbl = el('table', 'game-stats-table');
+      const thead = el('thead');
+      const hr = el('tr');
+      for (const h of ['#', L('White', 'Beli'), L('Black', 'Črni')]) hr.append(el('th', '', h));
+      thead.append(hr);
+      const tbody = el('tbody');
+      for (let r = 0; r < 5; r++) {
+        const tr = el('tr');
+        tr.append(el('td', '', String(r + 1)), el('td', '', String(stats.white.ranks[r])), el('td', '', String(stats.black.ranks[r])));
+        tbody.append(tr);
+      }
+      tbl.append(thead, tbody);
+      tableWrap.replaceChildren(tbl);
+    }
+
+    const gameKey = review.evidence?.mainline_sha256 || review.gameKey ||
+      (root.ChessSha256?.sha256 ? root.ChessSha256.sha256((review.moves || []).join(' ')) : null) ||
+      `game:${review.rootFen || ''}:${(review.moves || []).join(' ')}`;
+
+    let abortController = null;
+    function refreshFromStore() {
+      Evidence.getGameSnapshot({
+        gameKey,
+        totalPlies: mainlinePlies.length,
+        mainlinePlies
+      }).then(snap => {
+        paintStats(Score.computeGameStatistics(snap));
+      }).catch(() => {});
+    }
+
+    fetchBtn.addEventListener('click', () => {
+      if (abortController) return;
+      abortController = new AbortController();
+      fetchBtn.disabled = true;
+      stopBtn.hidden = false;
+      Evidence.fetchPassiveCdbLearn0({
+        gameKey,
+        mainlinePlies,
+        enableChildQueryscoreFallback: fallbackChk.checked,
+        signal: abortController.signal,
+        onProgress: ({ ply, total }) => {
+          statusLine.textContent = L(`Fetching CDB (learn=0): ${ply}/${total}…`, `Pridobivam CDB (learn=0): ${ply}/${total}…`);
+        }
+      }).finally(() => {
+        abortController = null;
+        fetchBtn.disabled = false;
+        stopBtn.hidden = true;
+        refreshFromStore();
+      });
+    });
+
+    stopBtn.addEventListener('click', () => {
+      abortController?.abort();
+    });
+
+    refreshFromStore();
+    body.append(section);
+    return section;
+  }
+
+  root.ChessGameStatsUI = {
+    renderGameStatisticsSection,
+    openAccuracyDialog,
+    initAccuracyDialog
+  };
+})(window);

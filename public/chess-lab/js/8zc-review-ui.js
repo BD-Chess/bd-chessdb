@@ -434,6 +434,12 @@
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
+    root.ChessReviewUI = {
+      openAt(ply) {
+        if (panel.hidden) button.click();
+        if (Number.isInteger(ply) && ply >= 0) navigate(ply, false, false, true);
+      }
+    };
     host.onChange(() => {
       if (!panel.hidden && !refreshFrame) refreshFrame = root.requestAnimationFrame(() => { refreshFrame = 0; refresh(); });
     });

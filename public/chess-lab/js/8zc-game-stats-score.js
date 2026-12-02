@@ -1,0 +1,226 @@
+/* Chess Lab — Sklop 1A: Versioned CDB stats decoder (cdb-stats-score/2) and Game Accuracy calculator.
+   Zero network calls; pure deterministic computation from single-source evidence snapshots. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.ChessGameStatsScore = api;
+})(typeof window === 'object' ? window : globalThis, function () {
+  'use strict';
+
+  const DECODER_VERSION = 'cdb-stats-score/2';
+  const TERMINAL_BODIES = new Set(['unknown', 'invalid board', 'nobestmove', 'checkmate', 'stalemate', '']);
+
+  function classifyRootBody(rawBody) {
+    const s = String(rawBody == null ? '' : rawBody).trim().toLowerCase();
+    if (s === 'checkmate' || s === 'stalemate') return 'CAPTURED_TERMINAL';
+    if (s === 'invalid board') return 'CAPTURED_ERROR';
+    if (s === 'unknown' || s === 'nobestmove' || s === '') return 'CAPTURED_UNKNOWN';
+    return null;
+  }
+
+  /**
+   * Decode a raw CDB score into a typed scoreKind for Game Statistics & Accuracy.
+   * Preserves valid CP scores such as -87, -89, -1050 while excluding mate/egtb/special/bound/unknown.
+   */
+  function decodeCdbScoreForStats(rawScore, rawMeta = {}) {
+    const meta = rawMeta && typeof rawMeta === 'object' ? rawMeta : {};
+    if (rawScore === null || rawScore === undefined) return { scoreKind: 'unknown', raw: rawScore, decoderVersion: DECODER_VERSION };
+    if (typeof rawScore === 'string') {
+      const trimmed = rawScore.trim();
+      if (!trimmed || trimmed === '??' || TERMINAL_BODIES.has(trimmed.toLowerCase())) {
+        return { scoreKind: 'unknown', raw: rawScore, decoderVersion: DECODER_VERSION };
+      }
+      if (!/^-?\d+$/.test(trimmed)) {
+        return { scoreKind: 'unknown', raw: rawScore, decoderVersion: DECODER_VERSION };
+      }
+      rawScore = Number(trimmed);
+    }
+    if (!Number.isFinite(rawScore) || !Number.isInteger(rawScore)) {
+      return { scoreKind: 'unknown', raw: rawScore, decoderVersion: DECODER_VERSION };
+    }
+
+    const noteStr = String(meta.note || '');
+    const bound = meta.bound === 'lower' || meta.bound === 'upper' ? meta.bound
+      : /lowerbound/i.test(noteStr) ? 'lower'
+      : /upperbound/i.test(noteStr) ? 'upper' : null;
+    if (bound) {
+      return { scoreKind: 'bound', bound, raw: rawScore, decoderVersion: DECODER_VERSION };
+    }
+
+    const abs = Math.abs(rawScore);
+    if (abs >= 29000 && abs <= 30000) {
+      const pliesToMate = 30000 - abs;
+      return {
+        scoreKind: 'mate',
+        raw: rawScore,
+        sign: rawScore > 0 ? 1 : -1,
+        pliesToMate,
+        movesToMate: Math.ceil(pliesToMate / 2),
+        decoderVersion: DECODER_VERSION
+      };
+    }
+
+    if (meta.egtbMetric || /\begtb\b/i.test(noteStr) || (abs >= 15000 && abs < 29000)) {
+      return { scoreKind: 'egtb', raw: rawScore, decoderVersion: DECODER_VERSION };
+    }
+
+    if (meta.scoreKind === 'special' || (abs >= 10000 && abs < 15000) || abs > 30000) {
+      return { scoreKind: 'special', raw: rawScore, decoderVersion: DECODER_VERSION };
+    }
+
+    return { scoreKind: 'cp', cp: rawScore, raw: rawScore, decoderVersion: DECODER_VERSION };
+  }
+
+  function computePositionStats(plyRecord) {
+    const candidates = Array.isArray(plyRecord?.parsedCandidates) ? plyRecord.parsedCandidates : [];
+    const legalMovesCount = Number.isFinite(plyRecord?.legalMovesCount) ? plyRecord.legalMovesCount : candidates.length;
+    const decodedCandidates = candidates.map(c => {
+      const d = decodeCdbScoreForStats(c.score, { bound: c.bound, note: c.note, egtbMetric: c.egtbMetric, scoreKind: c.scoreKind });
+      return { ...c, decoded: d };
+    });
+
+    const cpCandidates = decodedCandidates.filter(c => c.decoded.scoreKind === 'cp');
+    const ratedCandidatesCount = decodedCandidates.filter(c => c.decoded.scoreKind !== 'unknown').length;
+    const hasNonCpBest = decodedCandidates.some(c => ['mate', 'egtb', 'special'].includes(c.decoded.scoreKind));
+
+    let playedCand = decodedCandidates.find(c => c.uci === plyRecord?.playedUci) || null;
+    let playedDecoded = playedCand ? playedCand.decoded : null;
+    if ((!playedDecoded || playedDecoded.scoreKind === 'unknown') && plyRecord?.childQueryscoreFallback?.moverPovScore !== undefined) {
+      playedDecoded = decodeCdbScoreForStats(plyRecord.childQueryscoreFallback.moverPovScore, {});
+    }
+
+    if (!plyRecord || plyRecord.status === 'NOT_CAPTURED') {
+      return { category: 'NOT_CAPTURED', ratedCandidatesCount, legalMovesCount };
+    }
+    if (plyRecord.status === 'CAPTURED_ERROR') {
+      return { category: 'CAPTURED_ERROR', ratedCandidatesCount, legalMovesCount };
+    }
+    if (plyRecord.status === 'CAPTURED_TERMINAL' || (playedDecoded && ['mate', 'egtb', 'special'].includes(playedDecoded.scoreKind))) {
+      return { category: 'MATE_EGTB_SPECIAL', ratedCandidatesCount, legalMovesCount };
+    }
+    if (!playedDecoded || playedDecoded.scoreKind === 'unknown' || playedDecoded.scoreKind === 'bound') {
+      return {
+        category: plyRecord.status === 'CAPTURED_UNKNOWN' ? 'CAPTURED_UNKNOWN' : 'UNRATED',
+        ratedCandidatesCount,
+        legalMovesCount
+      };
+    }
+
+    // Comparable move: played is cp, >= 1 other cp candidate exists, and best observed is not mate/egtb/special.
+    const bestCp = cpCandidates.length ? Math.max(...cpCandidates.map(c => c.decoded.cp)) : null;
+    const otherCpCandidates = cpCandidates.filter(c => c.uci !== plyRecord.playedUci);
+    if (hasNonCpBest || bestCp === null || otherCpCandidates.length < 1) {
+      return {
+        category: 'NO_COMPARISON',
+        relativeRank: 1,
+        playedCp: playedDecoded.cp,
+        ratedCandidatesCount,
+        legalMovesCount
+      };
+    }
+
+    const playedCp = playedDecoded.cp;
+    const higherCount = cpCandidates.filter(c => c.decoded.cp > playedCp).length;
+    const relativeRank = 1 + higherCount;
+    const lossCp = Math.max(0, bestCp - playedCp);
+    const points = Math.max(0, 100 - lossCp);
+
+    return {
+      category: 'COMPARABLE',
+      relativeRank,
+      playedCp,
+      bestCp,
+      lossCp,
+      points,
+      ratedCandidatesCount,
+      legalMovesCount
+    };
+  }
+
+  function computeGameStatistics(snapshot) {
+    const positions = Array.isArray(snapshot?.positions) ? snapshot.positions : [];
+    const totalPlies = positions.length;
+    let comparableCount = 0;
+    let noComparisonCount = 0;
+    let unratedCount = 0;
+    let mateEgtbSpecialCount = 0;
+    let notCapturedCount = 0;
+    let capturedUnknownCount = 0;
+    let capturedErrorCount = 0;
+    let ratedCandidatesSum = 0;
+    let legalMovesSum = 0;
+
+    const white = { comparable: 0, pointsSum: 0, ranks: [0, 0, 0, 0, 0], outOfTop5: 0 };
+    const black = { comparable: 0, pointsSum: 0, ranks: [0, 0, 0, 0, 0], outOfTop5: 0 };
+    const perPly = [];
+
+    for (let i = 0; i < totalPlies; i++) {
+      const rec = positions[i];
+      const st = computePositionStats(rec);
+      perPly.push(st);
+      ratedCandidatesSum += st.ratedCandidatesCount || 0;
+      legalMovesSum += st.legalMovesCount || 0;
+
+      const isBlack = rec?.sideToMove === 'b' || (rec?.preMoveFen && rec.preMoveFen.split(' ')[1] === 'b') || (i % 2 === 1);
+      const side = isBlack ? black : white;
+
+      if (st.category === 'NOT_CAPTURED') notCapturedCount++;
+      else if (st.category === 'CAPTURED_ERROR') capturedErrorCount++;
+      else if (st.category === 'CAPTURED_UNKNOWN') { capturedUnknownCount++; unratedCount++; }
+      else if (st.category === 'UNRATED') unratedCount++;
+      else if (st.category === 'MATE_EGTB_SPECIAL') mateEgtbSpecialCount++;
+      else if (st.category === 'NO_COMPARISON') noComparisonCount++;
+      else if (st.category === 'COMPARABLE') {
+        comparableCount++;
+        side.comparable++;
+        side.pointsSum += st.points;
+        if (st.relativeRank >= 1 && st.relativeRank <= 5) side.ranks[st.relativeRank - 1]++;
+        else side.outOfTop5++;
+      }
+    }
+
+    const overallPointsSum = white.pointsSum + black.pointsSum;
+    const whiteAccuracy = white.comparable > 0 ? white.pointsSum / white.comparable : null;
+    const blackAccuracy = black.comparable > 0 ? black.pointsSum / black.comparable : null;
+    const overallAccuracy = comparableCount > 0 ? overallPointsSum / comparableCount : null;
+    const candidateCoveragePct = legalMovesSum > 0 ? (ratedCandidatesSum / legalMovesSum) * 100 : 0;
+
+    const formatAccuracy = (acc, comp, total) => acc === null
+      ? `— (0/${total})`
+      : `${acc.toFixed(2)}% · ${comp} primerljivih potez od ${total}`;
+
+    return {
+      decoderVersion: DECODER_VERSION,
+      source: snapshot?.source || null,
+      sourceDatasetId: snapshot?.sourceDatasetId || null,
+      learnMode: snapshot?.learnMode || null,
+      totalPlies,
+      comparableCount,
+      noComparisonCount,
+      unratedCount,
+      mateEgtbSpecialCount,
+      notCapturedCount,
+      capturedUnknownCount,
+      capturedErrorCount,
+      ratedCandidatesSum,
+      legalMovesSum,
+      candidateCoveragePct,
+      lowCoverageWarning: candidateCoveragePct < 25,
+      whiteAccuracy,
+      blackAccuracy,
+      overallAccuracy,
+      white,
+      black,
+      perPly,
+      formattedOverall: formatAccuracy(overallAccuracy, comparableCount, totalPlies)
+    };
+  }
+
+  return {
+    DECODER_VERSION,
+    classifyRootBody,
+    decodeCdbScoreForStats,
+    computePositionStats,
+    computeGameStatistics
+  };
+});
