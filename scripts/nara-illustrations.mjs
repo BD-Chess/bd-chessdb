@@ -62,7 +62,7 @@ export function loadIllustrations(root,record,translation=null,{nonBlocking=fals
   const file=path.join(base,'daily','illustrations',record.date+suffix+'.json');
   if(!fs.existsSync(file))return [];
   try {
-    const m=JSON.parse(fs.readFileSync(file,'utf8')),v6=m.schema==='nara.daily.illustrations.v6',v4=m.schema==='nara.daily.illustrations.v4',v3=m.schema==='nara.daily.illustrations.v3'||v4||v6,v2=m.schema==='nara.daily.illustrations.v2'||v3;
+    const m=JSON.parse(fs.readFileSync(file,'utf8')),v6=m.schema==='nara.daily.illustrations.v6',v5=m.schema==='nara.daily.illustrations.v5',v4=m.schema==='nara.daily.illustrations.v4'||v5,v3=m.schema==='nara.daily.illustrations.v3'||v4||v6,v2=m.schema==='nara.daily.illustrations.v2'||v3;
     const published=v6?publishedInstance(root,record,instance):null;
     if(!selected&&(!v6||!published))return [];
     if(v6)assert(published,'illustration requires a source-bound published instance');
@@ -112,7 +112,7 @@ export function loadIllustrations(root,record,translation=null,{nonBlocking=fals
         const variants=image.variants;
         assert(variants&&typeof variants==='object'&&!Array.isArray(variants)&&Object.keys(variants).length===2&&Object.hasOwn(variants,'L_HD')&&Object.hasOwn(variants,'P_HD'),'responsive two HD variant slots');
         const rootAssets=fs.realpathSync(path.join(base,'assets/img/daily'));
-        for(const [slot,dimensions] of [['L_HD',[1672,941]],['P_HD',[1080,1920]]]){
+        for(const [slot,dimensions] of [['L_HD',[1672,941]],['P_HD',v5?[941,1672]:[1080,1920]]]){
           const variant=variants[slot];
           assert(variant&&typeof variant==='object'&&!Array.isArray(variant)&&Object.keys(variant).length===4&&['src','width','height','sha256'].every(k=>Object.hasOwn(variant,k)),'responsive variant fields');
           assert(variant.width===dimensions[0]&&variant.height===dimensions[1],'responsive variant dimensions');
