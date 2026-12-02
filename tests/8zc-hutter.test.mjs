@@ -152,5 +152,5 @@ test('8zc-story R9 chapter covers 1 MB breakthrough and 8z-Pre cleanly without i
   assert.match(ch15, /8z-Pre/);
   assert.match(ch15, /href="\/8zC-Hutter\/"/);
   assert.match(ch15, /href="\/8zc-results\/"/);
-  assert.doesNotMatch(ch15, /\/home\/|ts-bd01|BD-Omen|bd-home-razer|195\.88\./i);
+  assert.doesNotMatch(ch15, /\/home\/|ts-bd01|BD-Omen|bd-home-razer|195\.88\.|175[.,]137|2[.,]36×|512[.,]5|\+940|\+384|\+102/i);
 });
