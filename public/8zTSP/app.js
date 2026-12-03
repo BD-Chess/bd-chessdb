@@ -766,7 +766,10 @@ async function start(options = {}) {
   const plan = selectedTimePlan(seconds, options.twoPass ?? (passMode !== 'one'), options);
   if ((passMode === 'one') === plan.enabled) throw Error('Inconsistent pass mode');
   const variant = sharedThreads ? 'shared' : 'serial';
-  if (loaderState.metrics?.[variant]?.sha256 !== ENGINE_BUILD.wasmSha256[variant]) throw Error(PASS_COPY[lang()].mismatch);
+  const expectedSha = (RD_ACCESS && variant === 'serial' && engineBuilds.RD_R9H_SERIAL_SHA256)
+    ? engineBuilds.RD_R9H_SERIAL_SHA256
+    : ENGINE_BUILD.wasmSha256[variant];
+  if (loaderState.metrics?.[variant]?.sha256 !== expectedSha) throw Error(PASS_COPY[lang()].mismatch);
   clearReplay(); recordingSeparate = workers > 1 && !sharedThreads;
   if (options.recording !== false && !mapMeta?.ipadTrial && coords.length >= 6) recordSafely(() => {
     // B: the replay is drawn north-up like the map. The recording keeps the map only turned (scaled = false), so every recorded
