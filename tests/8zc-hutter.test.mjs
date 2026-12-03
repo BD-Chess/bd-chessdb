@@ -88,7 +88,7 @@ test('roadmap and verified benchmark tables expose the requested controls', () =
     assert.match(entry[1], /lang="en"/);
   }
   assert.match(page, /href="#planned-roadmap"/);
-  assert.equal((page.match(/class="overview-table sortable-results"/g) || []).length, 2);
+  assert.equal((page.match(/class="overview-table sortable-results"/g) || []).length, 4);
   assert.match(script, /data-sort-column/);
   assert.match(script, /aria-sort/);
   assert.match(page, /251.190 B/);
@@ -153,4 +153,27 @@ test('8zc-story R9 chapter covers 1 MB breakthrough and 8z-Pre cleanly without i
   assert.match(ch15, /href="\/8zC-Hutter\/"/);
   assert.match(ch15, /href="\/8zc-results\/"/);
   assert.doesNotMatch(ch15, /\/home\/|ts-bd01|BD-Omen|bd-home-razer|195\.88\.|175[.,]137|2[.,]36×|512[.,]5|\+940|\+384|\+102/i);
+});
+
+test('2026-12-03 R4 10 MB/100 MB/1 GB records are published cleanly without internal host names', () => {
+  const page = read('public/8zC-Hutter/index.html');
+  const rawJson = read('public/8zC-Hutter/hutter-data.json');
+  const data = JSON.parse(rawJson);
+  const tb = data.tracks.track_b;
+
+  assert.equal(tb.enwik7_best_s2_B, 1153045);
+  assert.equal(tb.enwik7_v23_v24_10mb_20261203.winner.s2_B, 1153045);
+  assert.equal(tb.enwik8_100mb_20261203.cleanxml_paq8px_8_s2_B, 16050653);
+  assert.equal(tb.enwik9_1gb_20261203.zpaq_m5_s2_B, 168590740);
+  assert.equal(tb.enwik9_1gb_20261203.cleantxt_xz_9e_s2_B, 195418168);
+
+  assert.match(page, /data-sort-value="1153045">1\.153\.045</);
+  assert.match(page, /data-sort-value="16050653">16\.050\.653</);
+  assert.match(page, /data-sort-value="168590740">168\.590\.740</);
+  assert.match(page, /data-sort-value="195418168">195\.418\.168</);
+  assert.match(page, /47\.686\.540/);
+
+  const forbidden = /BD-Omen|BD-O2|8W-QA|ts-bd01|bd-home-razer|AI8_LIVE|\/home\/|\bOMEN\b|\bBD-VM\b/i;
+  assert.doesNotMatch(page, forbidden, 'public/8zC-Hutter/index.html must not contain internal host names or paths');
+  assert.doesNotMatch(rawJson, forbidden, 'public/8zC-Hutter/hutter-data.json must not contain internal host names or paths');
 });
