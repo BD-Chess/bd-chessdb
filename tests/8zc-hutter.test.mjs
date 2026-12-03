@@ -176,4 +176,18 @@ test('2026-12-03 R4 10 MB/100 MB/1 GB records are published cleanly without inte
   const forbidden = /BD-Omen|BD-O2|8W-QA|ts-bd01|bd-home-razer|AI8_LIVE|\/home\/|\bOMEN\b|\bBD-VM\b/i;
   assert.doesNotMatch(page, forbidden, 'public/8zC-Hutter/index.html must not contain internal host names or paths');
   assert.doesNotMatch(rawJson, forbidden, 'public/8zC-Hutter/hutter-data.json must not contain internal host names or paths');
+
+  // Guard: in every sortable benchmark row with numeric S_total, S_total must strictly exceed S2
+  let checked = 0;
+  for (const tr of page.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+    const row = tr[1];
+    const tds = [...row.matchAll(/<td(?:\s+data-sort-value="([^"]*)")?[^>]*>/g)];
+    if (tds.length >= 9 && tds[0][1] && tds[6][1]) {
+      const s2 = Number(tds[0][1]);
+      const st = Number(tds[6][1]);
+      assert.ok(st > s2, `S_total (${st}) must exceed S2 (${s2})`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 25, `expected >= 25 checked S_total rows, got ${checked}`);
 });
