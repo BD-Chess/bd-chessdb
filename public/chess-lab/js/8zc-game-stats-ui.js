@@ -136,12 +136,15 @@
       (root.ChessSha256?.sha256 ? root.ChessSha256.sha256((review.moves || []).join(' ')) : null) ||
       `game:${review.rootFen || ''}:${(review.moves || []).join(' ')}`;
 
+    const fallbackSnapshot = Evidence.normalizeReviewEvidence?.(review, gameKey) || null;
+
     let abortController = null;
     function refreshFromStore() {
       Evidence.getGameSnapshot({
         gameKey,
         totalPlies: mainlinePlies.length,
-        mainlinePlies
+        mainlinePlies,
+        fallbackSnapshot
       }).then(snap => {
         paintStats(Score.computeGameStatistics(snap));
       }).catch(() => {});

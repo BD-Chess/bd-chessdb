@@ -25,6 +25,29 @@
   function decodeCdbScoreForStats(rawScore, rawMeta = {}) {
     const meta = rawMeta && typeof rawMeta === 'object' ? rawMeta : {};
     if (rawScore === null || rawScore === undefined) return { scoreKind: 'unknown', raw: rawScore, decoderVersion: DECODER_VERSION };
+    if (typeof rawScore === 'object') {
+      if (rawScore.bound === 'lower' || rawScore.bound === 'upper') {
+        return { scoreKind: 'bound', bound: rawScore.bound, raw: rawScore.cp ?? rawScore.raw, decoderVersion: DECODER_VERSION };
+      }
+      if (rawScore.type === 'cp' && Number.isFinite(rawScore.cp)) {
+        return decodeCdbScoreForStats(rawScore.cp, meta);
+      }
+      if (rawScore.type === 'mate') {
+        const pliesToMate = Number.isInteger(rawScore.plies) ? rawScore.plies : (Number.isInteger(rawScore.moves) ? rawScore.moves * 2 : 0);
+        return {
+          scoreKind: 'mate',
+          raw: rawScore.raw ?? (rawScore.sign < 0 ? -30000 + pliesToMate : 30000 - pliesToMate),
+          sign: rawScore.sign < 0 ? -1 : 1,
+          pliesToMate,
+          movesToMate: rawScore.moves ?? Math.ceil(pliesToMate / 2),
+          decoderVersion: DECODER_VERSION
+        };
+      }
+      if (rawScore.type === 'special') {
+        return { scoreKind: 'special', raw: rawScore.raw, decoderVersion: DECODER_VERSION };
+      }
+      return { scoreKind: 'unknown', raw: rawScore, decoderVersion: DECODER_VERSION };
+    }
     if (typeof rawScore === 'string') {
       const trimmed = rawScore.trim();
       if (!trimmed || trimmed === '??' || TERMINAL_BODIES.has(trimmed.toLowerCase())) {

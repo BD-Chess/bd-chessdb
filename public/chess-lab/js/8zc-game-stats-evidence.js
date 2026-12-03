@@ -193,7 +193,7 @@
      * Strictly read-only getter (0 network calls).
      * Never mixes sources or learnModes.
      */
-    async function getGameSnapshot({ gameKey, totalPlies, selectedSource = null, mainlinePlies = [] }) {
+    async function getGameSnapshot({ gameKey, totalPlies, selectedSource = null, mainlinePlies = [], fallbackSnapshot = null }) {
       const all = await backend.getAll();
       const gameRecords = all.filter(r => r.gameKey === gameKey);
 
@@ -202,6 +202,8 @@
         const hasLive = gameRecords.some(r => r.source === 'cdb_live' && r.sourceDatasetId === 'live' && r.learnMode === 'learn0');
         if (hasLive) {
           chosen = { source: 'cdb_live', sourceDatasetId: 'live', learnMode: 'learn0' };
+        } else if (fallbackSnapshot && Array.isArray(fallbackSnapshot.positions) && fallbackSnapshot.positions.length) {
+          return fallbackSnapshot;
         } else {
           const frozen = gameRecords.find(r => r.source === 'frozen_archive' && r.learnMode === 'learn0')
             || gameRecords.find(r => r.source === 'frozen_archive')
@@ -241,6 +243,54 @@
         source: chosen ? chosen.source : null,
         sourceDatasetId: chosen ? chosen.sourceDatasetId : null,
         learnMode: chosen ? chosen.learnMode : null,
+        positions
+      };
+    }
+
+    /**
+     * Convert attached review.evidence (e.g. dreev-kasparov-review.json) into a frozen_archive snapshot.
+     * Strictly read-only (0 network calls).
+     */
+    function normalizeReviewEvidence(review, gameKey) {
+      const ev = review?.evidence;
+      if (!ev || !Array.isArray(ev.positions) || !ev.positions.length) return null;
+      const cdbMeta = ev.sources?.cdb || {};
+      const sourceDatasetId = cdbMeta.snapshot || ev.id || 'frozen-review';
+      const learnMode = cdbMeta.learn === 1 ? 'learn1' : 'learn0';
+      const totalMoves = Array.isArray(review.moves) ? review.moves.length : ev.positions.filter(p => p.played).length;
+      const positions = [];
+      for (let i = 0; i < totalMoves; i++) {
+        const pos = ev.positions[i];
+        if (!pos) continue;
+        const cdb = pos.cdb || {};
+        const candidates = Array.isArray(cdb.candidates) ? cdb.candidates : [];
+        const rawStatus = String(cdb.status || '').toLowerCase();
+        const status = rawStatus === 'ok' && candidates.length ? 'CAPTURED_SCORED'
+          : rawStatus === 'checkmate' || rawStatus === 'stalemate' ? 'CAPTURED_TERMINAL'
+          : rawStatus === 'error' ? 'CAPTURED_ERROR'
+          : 'CAPTURED_UNKNOWN';
+        positions.push({
+          schema: RECORD_SCHEMA,
+          gameKey: gameKey || ev.mainline_sha256 || 'frozen-review',
+          ply: Number.isInteger(pos.ply) ? pos.ply : i,
+          preMoveFen: pos.fen || '',
+          playedUci: pos.played || review.moves?.[i] || '',
+          action: 'queryall',
+          learnMode,
+          source: 'frozen_archive',
+          sourceDatasetId,
+          decoderVersion: ScoreMod.DECODER_VERSION,
+          status,
+          legalMovesCount: Number.isFinite(cdb.legal_count) ? cdb.legal_count : candidates.length,
+          parsedCandidates: candidates.map(c => ({ uci: c.uci, san: c.san, score: c.score, note: c.note })),
+          capturedAt: cdb.at || cdbMeta.cut_utc || ''
+        });
+      }
+      return {
+        gameKey: gameKey || ev.mainline_sha256 || 'frozen-review',
+        source: 'frozen_archive',
+        sourceDatasetId,
+        learnMode,
         positions
       };
     }
@@ -458,6 +508,7 @@
     return {
       putRecord,
       getGameSnapshot,
+      normalizeReviewEvidence,
       normalizeImportedGame5,
       fetchPassiveCdbLearn0,
       getAllRecords: () => backend.getAll(),
@@ -482,6 +533,7 @@
     createEvidenceStore,
     putRecord: defaultStore.putRecord,
     getGameSnapshot: defaultStore.getGameSnapshot,
+    normalizeReviewEvidence: defaultStore.normalizeReviewEvidence,
     normalizeImportedGame5: defaultStore.normalizeImportedGame5,
     fetchPassiveCdbLearn0: defaultStore.fetchPassiveCdbLearn0
   };

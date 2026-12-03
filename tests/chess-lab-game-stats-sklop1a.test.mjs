@@ -85,10 +85,25 @@ test('B2 & §5: game5-cdb-all.json normalizes externalPly 4/20/49 -> canonicalPl
   assert.equal(stats0.formattedOverall, '99.90% · 30 primerljivih potez od 93');
 });
 
-test('B3: dreev-kasparov-review.json has 100 positions and 99 moves', () => {
+test('B3 & §5: dreev-kasparov-review.json has 100 positions, 99 moves, and reproduces §5 via normalizeReviewEvidence', async () => {
   const dk = JSON.parse(fs.readFileSync(path.join(repoRoot, 'public/chess-lab/config/dreev-kasparov-review.json'), 'utf8'));
   assert.equal(dk.positions.length, 100);
   assert.equal(dk.moves.length, 99);
+
+  const store = Evidence.createEvidenceStore(Evidence.createMemoryBackend());
+  const fallback = store.normalizeReviewEvidence({ moves: dk.moves, evidence: dk }, dk.mainline_sha256);
+  const snap = await store.getGameSnapshot({ gameKey: dk.mainline_sha256, totalPlies: 99, fallbackSnapshot: fallback });
+  const stats = Score.computeGameStatistics(snap);
+  assert.equal(stats.comparableCount, 29);
+  assert.equal(stats.noComparisonCount, 27);
+  assert.equal(stats.mateEgtbSpecialCount, 2);
+  assert.equal(stats.unratedCount, 41);
+  assert.equal(stats.ratedCandidatesSum, 186);
+  assert.equal(stats.legalMovesSum, 3731);
+  assert.equal(stats.candidateCoveragePct.toFixed(2), '4.99');
+  assert.equal(stats.lowCoverageWarning, true);
+  assert.equal(stats.overallAccuracy.toFixed(2), '99.76');
+  assert.equal(stats.formattedOverall, '99.76% · 29 primerljivih potez od 99');
 });
 
 test('B4 & non-overwritability: cdb_live never overwrites frozen_archive; LRU preserves frozen records', async () => {
