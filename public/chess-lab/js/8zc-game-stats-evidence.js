@@ -14,7 +14,10 @@
   const MAX_RECORDS = 10000;
   const MAX_HTTP_CALLS_PER_CLICK = 250;
   const MIN_INTERVAL_MS = 400;
-  const ENABLE_TRAIN_CDB_PROXY = false;
+  const ENABLE_TRAIN_CDB_PROXY = true;
+  const TRAIN_KEY_SESSION_STORAGE = 'ChessBest:LAB:trainCdbKey';
+  const TRAIN_FENCE_STORAGE = 'ChessBest:LAB:trainFenceToken';
+  const TRAIN_SCOPE_STORAGE = 'ChessBest:LAB:trainClientScope';
 
   const ScoreMod = typeof module === 'object' && module.exports
     ? require('./8zc-game-stats-score.js')
@@ -518,6 +521,56 @@
 
   const defaultStore = createEvidenceStore();
 
+  function getTrainKey() {
+    try { return root.sessionStorage?.getItem(TRAIN_KEY_SESSION_STORAGE) || ''; } catch (_) { return ''; }
+  }
+  function setTrainKey(key) {
+    try {
+      if (key) root.sessionStorage?.setItem(TRAIN_KEY_SESSION_STORAGE, String(key).trim());
+      else root.sessionStorage?.removeItem(TRAIN_KEY_SESSION_STORAGE);
+    } catch (_) {}
+  }
+  function nextTrainFenceToken() {
+    let next = 1;
+    try {
+      const prev = Number(root.localStorage?.getItem(TRAIN_FENCE_STORAGE) || '0');
+      next = Number.isFinite(prev) && prev >= 0 ? prev + 1 : 1;
+      root.localStorage?.setItem(TRAIN_FENCE_STORAGE, String(next));
+    } catch (_) {}
+    return next;
+  }
+  function getTrainClientScope() {
+    try {
+      let scope = root.localStorage?.getItem(TRAIN_SCOPE_STORAGE);
+      if (!scope) {
+        scope = 'scope-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now();
+        root.localStorage?.setItem(TRAIN_SCOPE_STORAGE, scope);
+      }
+      return scope;
+    } catch (_) { return 'scope-fallback'; }
+  }
+  async function trainCdbPosition({ fen, action = 'queue', uci = '', trainKey = getTrainKey(), fetchFn = root.fetch, nowFn = () => Date.now() }) {
+    if (!ENABLE_TRAIN_CDB_PROXY) return { ok: false, status: 503, errorCode: 'TRAIN_PROXY_DISABLED' };
+    if (!trainKey) return { ok: false, status: 401, errorCode: 'MISSING_OPERATOR_KEY' };
+    if (typeof fetchFn !== 'function') throw new Error('fetchFn is required');
+    const requestId = `req-${nowFn()}-${Math.random().toString(36).slice(2, 8)}`;
+    const res = await fetchFn('/.netlify/functions/cdb-train', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-ChessLab-Request-Id': requestId,
+        'X-ChessLab-Train-Key': trainKey,
+        'X-ChessLab-Client-Scope': getTrainClientScope(),
+        'X-ChessLab-Fence-Token': String(nextTrainFenceToken()),
+        'X-ChessLab-Issued-At-Ms': String(nowFn())
+      },
+      body: JSON.stringify(uci ? { action, fen, uci } : { action, fen })
+    });
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    return { ok: res.ok, status: res.status, ...data };
+  }
+
   return {
     DB_NAME,
     STORE_NAME,
@@ -529,6 +582,9 @@
     ENABLE_TRAIN_CDB_PROXY,
     isTrainCdbEnabled: () => ENABLE_TRAIN_CDB_PROXY,
     getTrainCdbDisabledMessage: () => 'Train CDB trenutno ni omogočen na strežniku',
+    getTrainKey,
+    setTrainKey,
+    trainCdbPosition,
     createMemoryBackend,
     createEvidenceStore,
     putRecord: defaultStore.putRecord,

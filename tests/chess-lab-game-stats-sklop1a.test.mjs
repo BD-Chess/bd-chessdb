@@ -9,10 +9,18 @@ const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '
 const Score = require(path.join(repoRoot, 'public/chess-lab/js/8zc-game-stats-score.js'));
 const Evidence = require(path.join(repoRoot, 'public/chess-lab/js/8zc-game-stats-evidence.js'));
 
-test('B1: Train CDB is disabled locally with 0 network probing', () => {
-  assert.equal(Evidence.ENABLE_TRAIN_CDB_PROXY, false);
-  assert.equal(Evidence.isTrainCdbEnabled(), false);
-  assert.match(Evidence.getTrainCdbDisabledMessage(), /ni omogočen/i);
+test('B1/Sklop 1B: Train CDB client never calls fetch without operator key', async () => {
+  assert.equal(Evidence.ENABLE_TRAIN_CDB_PROXY, true);
+  assert.equal(Evidence.isTrainCdbEnabled(), true);
+  let called = false;
+  const res = await Evidence.trainCdbPosition({
+    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    trainKey: '',
+    fetchFn: async () => { called = true; return {}; }
+  });
+  assert.equal(called, false);
+  assert.equal(res.status, 401);
+  assert.equal(res.errorCode, 'MISSING_OPERATOR_KEY');
 });
 
 test('cdb-stats-score/2: decodes -87, -89, -1050 as cp; ??, 29973, egtb, special, bound correctly', () => {

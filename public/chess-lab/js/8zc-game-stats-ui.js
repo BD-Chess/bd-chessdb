@@ -90,10 +90,43 @@
     trainBtn.type = 'button';
     trainBtn.id = 'btnTrainCdbDisabled';
     trainBtn.disabled = !Evidence.isTrainCdbEnabled();
-    trainBtn.title = Evidence.getTrainCdbDisabledMessage();
 
-    const trainStatus = el('p', 'game-stats-train-status', Evidence.getTrainCdbDisabledMessage());
-    actionsRow.append(fetchBtn, stopBtn, fallbackLabel, trainBtn, trainStatus);
+    const trainKeyInput = el('input', 'game-stats-train-key');
+    trainKeyInput.type = 'password';
+    trainKeyInput.id = 'inputTrainCdbKey';
+    trainKeyInput.placeholder = L('Train CDB operator key (S1)', 'Operatorski ključ za Train CDB (S1)');
+    trainKeyInput.value = Evidence.getTrainKey?.() || '';
+    trainKeyInput.hidden = !Evidence.isTrainCdbEnabled();
+    trainKeyInput.addEventListener('change', () => Evidence.setTrainKey?.(trainKeyInput.value));
+
+    const trainStatus = el('p', 'game-stats-train-status',
+      Evidence.isTrainCdbEnabled()
+        ? (trainKeyInput.value ? L('Train CDB ready (S1 key set in session)', 'Train CDB pripravljen (ključ S1 nastavljen za sejo)') : L('Train CDB ready — enter operator key (S1)', 'Train CDB pripravljen — vnesi operatorski ključ (S1)'))
+        : Evidence.getTrainCdbDisabledMessage());
+
+    trainBtn.addEventListener('click', () => {
+      const cursorPly = Math.min(Math.max(ctx.snapshot?.cursor || 0, 0), (review.positions || []).length - 1);
+      const posFen = review.positions?.[cursorPly]?.fen;
+      if (!posFen) return;
+      Evidence.setTrainKey?.(trainKeyInput.value);
+      trainBtn.disabled = true;
+      trainStatus.textContent = L('Sending Train CDB (queue)…', 'Pošiljam Train CDB (queue)…');
+      Evidence.trainCdbPosition({ fen: posFen, action: 'queue' }).then(res => {
+        if (res.ok) {
+          trainStatus.textContent = res.replayed
+            ? L('Train CDB: deduplicated (already queued today)', 'Train CDB: deduplicirano (že v vrsti danes)')
+            : L(`Train CDB queued (remaining today: ${res.remainingCallerDaily ?? '?'}/15)`, `Train CDB poslan (preostanek danes: ${res.remainingCallerDaily ?? '?'}/15)`);
+        } else {
+          trainStatus.textContent = `Train CDB (${res.status}): ${res.errorCode || 'ERROR'}`;
+        }
+      }).catch(err => {
+        trainStatus.textContent = `Train CDB error: ${err?.message || 'NETWORK'}`;
+      }).finally(() => {
+        trainBtn.disabled = !Evidence.isTrainCdbEnabled();
+      });
+    });
+
+    actionsRow.append(fetchBtn, stopBtn, fallbackLabel, trainKeyInput, trainBtn, trainStatus);
     section.append(statusLine, accuracyLine, coverageLine, tableWrap, actionsRow);
 
     const mainlinePlies = (review.positions || []).slice(0, -1).map((pos, idx) => ({
