@@ -73,8 +73,11 @@ function getHeader(headers, name) {
   return '';
 }
 
-async function defaultGetStore() {
-  const { getStore } = await import('@netlify/blobs');
+async function defaultGetStore(event) {
+  const { connectLambda, getStore } = await import('@netlify/blobs');
+  if (event && typeof connectLambda === 'function') {
+    try { connectLambda(event); } catch (_) {}
+  }
   return getStore('chesslab-cdb-train', { consistency: 'strong' });
 }
 
@@ -119,7 +122,7 @@ function createHandler(deps = {}) {
 
     let store;
     try {
-      store = await getBlobStore();
+      store = await getBlobStore(event);
       if (!store) throw new Error('NO_STORE');
     } catch (_) {
       return jsonResp(503, { ok: false, errorCode: 'TRAIN_PROXY_NOT_CONFIGURED' }, respHeaders);
