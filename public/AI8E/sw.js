@@ -3,14 +3,14 @@
 // AI8 Evolving PWA Service Worker — strictly scoped to /AI8E/ (or /ai8e/).
 // Network-first so online visits always receive the newest living edition;
 // offline visits gracefully serve the cached shell, icons, diagrams, and manifest.
-const VERSION = "ai8e-pwa-20261204-r1";
+const VERSION = "ai8e-pwa-20261204-r2";
 const PREFIX = "ai8e-pwa-";
 const CACHE = PREFIX + VERSION;
 const SHELL = [
   "/AI8E/",
   "/AI8E/index.html",
-  "/AI8E/ai8e.css?v=0.02-pwa1",
-  "/AI8E/ai8e.js?v=0.02-pwa1",
+  "/AI8E/ai8e.css?v=0.03-pwa1",
+  "/AI8E/ai8e.js?v=0.03-pwa1",
   "/AI8E/manifest.webmanifest",
   "/AI8E/versions/manifest.json",
   "/AI8E/icons/favicon-32.png",

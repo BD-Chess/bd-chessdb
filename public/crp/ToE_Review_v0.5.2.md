@@ -30,7 +30,7 @@ Hollands–Longo–Morsella [1], Proposition 3.1, supplies the supported-wave bo
 
 [
 D_B(omega_PhiVertomega_0)
-leq rac{2pi R E_Phi}{hbar c}.
+leq \frac{2pi R E_Phi}{hbar c}.
 ]
 
 Here **`R` is half the minimum slab width containing `B`**. For a spatial ball it equals the radius. It is not automatically a Compton wavelength, the period of a carrier wave, or an RMS packet width. **`EΦ` is the matching energy functional in the cited theorem.** The support and regularity assumptions matter: non-supported data require separate treatment of the boundary terms.
@@ -42,7 +42,7 @@ Here **`R` is half the minimum slab width containing `B`**. For a spatial ball i
 Declare a **finite classical ensemble** `{pₓ, ωΦₓ}` in the **same** region `B`, with the same vacuum reference and the same field/Weyl convention. Every codeword satisfies the previous supported-wave assumptions. Define
 
 [
-ar E=sum_xp_xE_x.
+\bar E=sum_xp_xE_x.
 ]
 
 Restrict readout to the declared local algebra. For a finite-output local measurement `M`, let `Pₓ=M(ωΦₓ)`, `Q=M(ω₀)`, and `P̄=ΣₓpₓPₓ`. Assume the relevant relative entropies are finite, as ensured here by the stated finite-energy bound.
@@ -51,7 +51,7 @@ The classical ensemble/reference identity gives
 
 [
 I(X;Y)ln2
-=sum_xp_xD(P_xVert Q)-D(ar PVert Q).
+=sum_xp_xD(P_xVert Q)-D(\bar PVert Q).
 ]
 
 Dropping the nonnegative last term and using data processing gives
@@ -65,10 +65,10 @@ leqsum_xp_xD_B(omega_{Phi_x}Vertomega_0).
 Apply the supported-wave bound to each codeword, then take the supremum over the declared local measurements:
 
 [
-oxed{
+\boxed{
 I_{m acc}
-leq rac{1}{ln2}sum_xp_xD_B(omega_{Phi_x}Vertomega_0)
-leqrac{2pi Rar E}{hbar cln2}.
+leq \frac{1}{ln2}sum_xp_xD_B(omega_{Phi_x}Vertomega_0)
+leq\frac{2pi R\bar E}{hbar cln2}.
 }
 ]
 
@@ -83,7 +83,7 @@ The quantity above is a bound on accessible mutual information for this preparat
 The numerical specialization is
 
 [
-rac{2pi}{ln2}=9.064720283654388ldots.
+\frac{2pi}{ln2}=9.064720283654388ldots.
 ]
 
 Thus, **if** the declared ensemble satisfies `RĒ/(ℏc) ≤ 1`, this corollary gives `Iacc ≤ 9.06472028 bits`. A ten-bit right-hand-side budget corresponds to `RĒ/(ℏc) ≤ 10 ln2/(2π) ≈ 1.10317800`.
