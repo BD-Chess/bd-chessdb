@@ -189,9 +189,9 @@
         : L('No captured evidence (NOT_CAPTURED)', 'Ni zajetih dokazov (NOT_CAPTURED)');
       statusLine.textContent = L('Source: ', 'Vir: ') + sourceText;
 
-      const wAcc = stats.whiteAccuracy === null ? `— (0/${Math.ceil(stats.totalPlies / 2)})` : `${stats.whiteAccuracy.toFixed(1)}% · ${stats.white.comparable}/${Math.ceil(stats.totalPlies / 2)}`;
-      const bAcc = stats.blackAccuracy === null ? `— (0/${Math.floor(stats.totalPlies / 2)})` : `${stats.blackAccuracy.toFixed(1)}% · ${stats.black.comparable}/${Math.floor(stats.totalPlies / 2)}`;
-      accuracyLine.textContent = `Game Accuracy: ${stats.formattedOverall} · White ${wAcc} · Black ${bAcc}`;
+      const wAccNoOp = stats.whiteAccuracyNoOpening === null ? `— (0/${Math.ceil(stats.totalPlies / 2)})` : `${stats.whiteAccuracyNoOpening.toFixed(1)}% · ${stats.white.noOpeningComparable}`;
+      const bAccNoOp = stats.blackAccuracyNoOpening === null ? `— (0/${Math.floor(stats.totalPlies / 2)})` : `${stats.blackAccuracyNoOpening.toFixed(1)}% · ${stats.black.noOpeningComparable}`;
+      accuracyLine.textContent = `${L('Game Accuracy (after opening)', 'Game Accuracy (po otvoritvi)')}: ${stats.formattedNoOpening} · White ${wAccNoOp} · Black ${bAccNoOp} · (${L('Full game', 'Celotna')}: ${stats.formattedOverall})`;
 
       const covPct = stats.candidateCoveragePct.toFixed(2);
       coverageLine.textContent = `Primerljive poteze: ${stats.comparableCount}/${stats.totalPlies} · Ocenjeni kandidati: ${stats.ratedCandidatesSum}/${stats.legalMovesSum} (${covPct} %) · Brez primerjave: ${stats.noComparisonCount} · Neocenjene: ${stats.unratedCount} · Mat/EGTB/posebne: ${stats.mateEgtbSpecialCount} · Izven top 5: ${stats.white.outOfTop5 + stats.black.outOfTop5}` +
@@ -216,6 +216,13 @@
         }
         return td;
       };
+      const trOpen = el('tr', 'game-stats-opening-row');
+      trOpen.append(
+        el('td', '', L('Openings', 'Otvoritve')),
+        makeCountCell(stats.white.opening, 'w', 'opening', `${L('White Openings', 'Beli · Otvoritve')}`),
+        makeCountCell(stats.black.opening, 'b', 'opening', `${L('Black Openings', 'Črni · Otvoritve')}`)
+      );
+      tbody.append(trOpen);
       for (let r = 0; r < 5; r++) {
         const tr = el('tr');
         tr.append(

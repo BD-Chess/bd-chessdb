@@ -160,10 +160,12 @@
     };
   }
 
-  function computeGameStatistics(snapshot) {
+  function computeGameStatistics(snapshot, opts = {}) {
     const positions = Array.isArray(snapshot?.positions) ? snapshot.positions : [];
     const totalPlies = positions.length;
+    const maxOpeningPly = Number.isInteger(opts.maxOpeningPly) ? opts.maxOpeningPly : 16;
     let comparableCount = 0;
+    let comparableNoOpeningCount = 0;
     let noComparisonCount = 0;
     let unratedCount = 0;
     let mateEgtbSpecialCount = 0;
@@ -173,19 +175,27 @@
     let ratedCandidatesSum = 0;
     let legalMovesSum = 0;
 
-    const white = { comparable: 0, pointsSum: 0, ranks: [0, 0, 0, 0, 0], outOfTop5: 0 };
-    const black = { comparable: 0, pointsSum: 0, ranks: [0, 0, 0, 0, 0], outOfTop5: 0 };
+    const white = { comparable: 0, pointsSum: 0, opening: 0, noOpeningComparable: 0, noOpeningPointsSum: 0, ranks: [0, 0, 0, 0, 0], outOfTop5: 0 };
+    const black = { comparable: 0, pointsSum: 0, opening: 0, noOpeningComparable: 0, noOpeningPointsSum: 0, ranks: [0, 0, 0, 0, 0], outOfTop5: 0 };
     const perPly = [];
+    let inOpening = true;
 
     for (let i = 0; i < totalPlies; i++) {
       const rec = positions[i];
       const st = computePositionStats(rec);
       const isBlack = rec?.sideToMove === 'b' || (rec?.preMoveFen && rec.preMoveFen.split(' ')[1] === 'b') || (i % 2 === 1);
+      const ply = Number.isInteger(rec?.ply) ? rec.ply : i;
+      if (ply >= maxOpeningPly || (st.category === 'COMPARABLE' && st.lossCp > 25)) {
+        inOpening = false;
+      }
+      const isOpening = inOpening && ply < maxOpeningPly;
+
       perPly.push({
         ...st,
-        ply: Number.isInteger(rec?.ply) ? rec.ply : i,
+        ply,
         playedUci: rec?.playedUci || '',
-        side: isBlack ? 'b' : 'w'
+        side: isBlack ? 'b' : 'w',
+        isOpening
       });
       ratedCandidatesSum += st.ratedCandidatesCount || 0;
       legalMovesSum += st.legalMovesCount || 0;
@@ -202,8 +212,15 @@
         comparableCount++;
         side.comparable++;
         side.pointsSum += st.points;
-        if (st.relativeRank >= 1 && st.relativeRank <= 5) side.ranks[st.relativeRank - 1]++;
-        else side.outOfTop5++;
+        if (isOpening) {
+          side.opening++;
+        } else {
+          comparableNoOpeningCount++;
+          side.noOpeningComparable++;
+          side.noOpeningPointsSum += st.points;
+          if (st.relativeRank >= 1 && st.relativeRank <= 5) side.ranks[st.relativeRank - 1]++;
+          else side.outOfTop5++;
+        }
       }
     }
 
@@ -211,6 +228,12 @@
     const whiteAccuracy = white.comparable > 0 ? white.pointsSum / white.comparable : null;
     const blackAccuracy = black.comparable > 0 ? black.pointsSum / black.comparable : null;
     const overallAccuracy = comparableCount > 0 ? overallPointsSum / comparableCount : null;
+
+    const noOpeningPointsSum = white.noOpeningPointsSum + black.noOpeningPointsSum;
+    const whiteAccuracyNoOpening = white.noOpeningComparable > 0 ? white.noOpeningPointsSum / white.noOpeningComparable : null;
+    const blackAccuracyNoOpening = black.noOpeningComparable > 0 ? black.noOpeningPointsSum / black.noOpeningComparable : null;
+    const overallAccuracyNoOpening = comparableNoOpeningCount > 0 ? noOpeningPointsSum / comparableNoOpeningCount : null;
+
     const candidateCoveragePct = legalMovesSum > 0 ? (ratedCandidatesSum / legalMovesSum) * 100 : 0;
 
     const formatAccuracy = (acc, comp, total) => acc === null
@@ -224,6 +247,8 @@
       learnMode: snapshot?.learnMode || null,
       totalPlies,
       comparableCount,
+      comparableNoOpeningCount,
+      openingCount: white.opening + black.opening,
       noComparisonCount,
       unratedCount,
       mateEgtbSpecialCount,
@@ -237,10 +262,14 @@
       whiteAccuracy,
       blackAccuracy,
       overallAccuracy,
+      whiteAccuracyNoOpening,
+      blackAccuracyNoOpening,
+      overallAccuracyNoOpening,
       white,
       black,
       perPly,
-      formattedOverall: formatAccuracy(overallAccuracy, comparableCount, totalPlies)
+      formattedOverall: formatAccuracy(overallAccuracy, comparableCount, totalPlies),
+      formattedNoOpening: formatAccuracy(overallAccuracyNoOpening, comparableNoOpeningCount, totalPlies)
     };
   }
 
@@ -249,6 +278,8 @@
     return list.filter(entry => {
       if (entry.category !== 'COMPARABLE') return false;
       if (side && entry.side !== side) return false;
+      if (bucket === 'opening') return Boolean(entry.isOpening);
+      if (entry.isOpening) return false;
       if (bucket === 'outOfTop5') return entry.relativeRank > 5;
       return entry.relativeRank === bucket;
     });

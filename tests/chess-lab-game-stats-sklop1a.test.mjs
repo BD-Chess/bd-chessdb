@@ -113,10 +113,11 @@ test('B3 & §5: dreev-kasparov-review.json has 100 positions, 99 moves, and repr
   assert.equal(stats.overallAccuracy.toFixed(2), '99.76');
   assert.equal(stats.formattedOverall, '99.76% · 29 primerljivih potez od 99');
 
-  assert.equal(Score.getMovesForRankBucket(stats, 'w', 1).length, 10);
-  assert.equal(Score.getMovesForRankBucket(stats, 'b', 1).length, 14);
-  assert.equal(Score.getMovesForRankBucket(stats, 'w', 2).length, 1);
-  assert.equal(Score.getMovesForRankBucket(stats, 'b', 2).length, 4);
+  const openW = Score.getMovesForRankBucket(stats, 'w', 'opening').length;
+  const openB = Score.getMovesForRankBucket(stats, 'b', 'opening').length;
+  assert.ok(openW + openB > 0, 'Otvoritve row captures opening moves');
+  assert.equal(openW + Score.getMovesForRankBucket(stats, 'w', 1).length + Score.getMovesForRankBucket(stats, 'w', 2).length, 11);
+  assert.equal(openB + Score.getMovesForRankBucket(stats, 'b', 1).length + Score.getMovesForRankBucket(stats, 'b', 2).length, 18);
   const sources = await store.listAvailableSources({ gameKey: dk.mainline_sha256, fallbackSnapshot: fallback });
   assert.equal(sources.length, 1);
   assert.equal(sources[0].source, 'frozen_archive');
