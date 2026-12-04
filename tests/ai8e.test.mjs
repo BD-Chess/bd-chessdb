@@ -100,3 +100,45 @@ test('AI8 Evolving immutable version archive preserves v0.01 untouched and v0.02
   assert.ok(fs.existsSync(path.join(ROOT, 'public/AI8E/versions/v0.02/ai8e.css')), 'v0.02 pinned CSS missing');
   assert.ok(fs.existsSync(path.join(ROOT, 'public/AI8E/versions/v0.02/ai8e.js')), 'v0.02 pinned JS missing');
 });
+
+test('AI8 Evolving PWA manifest, service worker, headers, redirects, and PNG icons are valid and CSP-safe', () => {
+  const html = read('public/AI8E/index.html');
+  const manifestRaw = read('public/AI8E/manifest.webmanifest');
+  const manifest = JSON.parse(manifestRaw);
+  const sw = read('public/AI8E/sw.js');
+  const headers = read('public/_headers');
+  const redirects = read('public/_redirects');
+
+  assert.match(html, /rel="manifest" href="\/AI8E\/manifest\.webmanifest"/);
+  assert.match(html, /rel="apple-touch-icon"[^>]*href="\/AI8E\/icons\/apple-touch-icon\.png"/);
+  assert.match(html, /meta name="theme-color"/);
+  assert.match(html, /worker-src 'self'/);
+  assert.match(html, /manifest-src 'self'/);
+
+  assert.equal(manifest.start_url, '/AI8E/');
+  assert.equal(manifest.scope, '/AI8E/');
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3);
+
+  const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  for (const rel of [
+    'public/AI8E/icons/favicon-32.png',
+    'public/AI8E/icons/apple-touch-icon.png',
+    'public/AI8E/icons/icon-192.png',
+    'public/AI8E/icons/icon-512.png',
+    'public/AI8E/icons/icon-maskable-512.png',
+  ]) {
+    const full = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(full), `missing icon ${rel}`);
+    const buf = fs.readFileSync(full);
+    assert.ok(buf.length > 1000, `icon too small ${rel}`);
+    assert.ok(buf.subarray(0, 8).equals(pngMagic), `not a valid PNG: ${rel}`);
+  }
+
+  assert.match(sw, /self\.addEventListener\("install"/);
+  assert.match(sw, /self\.addEventListener\("fetch"/);
+  assert.match(headers, /\/AI8E\/sw\.js[\s\S]*Service-Worker-Allowed: \/AI8E\//);
+  assert.match(headers, /\/AI8E\/manifest\.webmanifest[\s\S]*application\/manifest\+json/);
+  assert.match(redirects, /\/ai8e\/manifest\.webmanifest\s+\/AI8E\/manifest\.webmanifest\s+200!/);
+  assert.match(redirects, /\/ai8e\/sw\.js\s+\/AI8E\/sw\.js\s+200!/);
+});

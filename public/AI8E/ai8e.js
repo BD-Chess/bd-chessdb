@@ -52,6 +52,8 @@
     for (const btn of themeButtons) {
       btn.setAttribute("aria-pressed", String(btn.dataset.themeChoice === theme));
     }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute("content", theme === "light" ? "#f6f8fb" : "#0b1220");
     writeStorage("8zc-theme", theme);
   }
 
@@ -155,5 +157,40 @@
         }
       })
       .catch(() => {});
+  }
+
+  // Register scoped PWA service worker & wire optional Install App button (live page only)
+  if (root.dataset.ai8eFrozen !== "true" && location.protocol !== "file:") {
+    if ("serviceWorker" in navigator) {
+      const swBase = location.pathname.startsWith("/ai8e") ? "/ai8e/" : "/AI8E/";
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register(swBase + "sw.js", { scope: swBase, updateViaCache: "none" })
+          .catch(() => {});
+      });
+    }
+    const installBtn = document.getElementById("ai8e-install-btn");
+    let deferredPrompt = null;
+    if (installBtn) {
+      window.addEventListener("beforeinstallprompt", (ev) => {
+        ev.preventDefault();
+        deferredPrompt = ev;
+        installBtn.hidden = false;
+        updateMastHeight();
+      });
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try { await deferredPrompt.userChoice; } catch (_) {}
+        deferredPrompt = null;
+        installBtn.hidden = true;
+        updateMastHeight();
+      });
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        installBtn.hidden = true;
+        updateMastHeight();
+      });
+    }
   }
 })();
