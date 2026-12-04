@@ -22,7 +22,7 @@ test('AI8 Evolving (/AI8E/) is CSP-safe, bilingual, non-dogmatic, and free of in
   assert.ok(css.length > 1000 && js.length > 1000);
 
   assert.match(html, /AI8 Evolving/);
-  assert.match(html, /data-ai8e-version="v0\.02"/);
+  assert.match(html, /data-ai8e-version="v0\.01"/);
   assert.match(html, /NE zabetonirano pravilo/);
   assert.match(html, /NOT a rule carved in stone/);
   assert.match(html, /AI8-SEED/);
