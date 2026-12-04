@@ -201,8 +201,8 @@ const translations = {
     "The first row measures the current file in your browser; the direct ZIP size is estimated from browser Deflate plus a ZIP wrapper. Other rows are recorded external-codec measurements for the same SHA-256. The reference matrices below show those external measurements.",
   "Rezultati 8zC": "8zC results",
   "Kodek 8zC": "8zC codec",
-  "Stisnite eno ali več datotek hkrati v naš 100 % suvereni večravninski format .8zc (8ZCN\\x06/\\x05 z vzvratnim branjem v1..v4, dolžino in CRC-32, brez zunanjih knjižnic, 33-datotečni korpus 1,698 MB samostojno in 1,679 MB v kohortnem arhivu .8zcc · Hutter enwik8 22,13 MB in enwik9 190,03 MB · 16/33 proti paq8px -8 · 319/319 na vseh treh korpusih · 350/350 na slepem korpusu proti 7z) ali v .8zc.zip ter samodejno obnovite izvirnike. Vse teče 100 % lokalno v vašem brskalniku (Rust + WebAssembly).":
-    "Compress one or multiple files at once into our 100% sovereign multi-plane .8zc format (8ZCN\\x06/\\x05 backward-compatible with v1..v4, length and CRC-32, zero external libraries, 33-file corpus at 1.698 MB standalone and 1.679 MB in .8zcc cohort archive · Hutter enwik8 22.13 MB and enwik9 190.03 MB · 16/33 wins/ties vs. paq8px -8 · 319/319 across all three corpora · 350/350 on blind unseen corpus vs. 7z) or .8zc.zip, and automatically restore originals. Everything runs 100% locally in your browser (Rust + WebAssembly).",
+  "Stisnite eno ali več datotek hkrati v naš 100 % suvereni večravninski format .8zc (8ZWX\\x01 Hutter MediaWiki/XML pogon: enwik9 1 GB → 190,03 MB [5,26×], enwik8 100 MB → 22,13 MB [−2,70 MB pod xz -9e], enwik7 10 MB → 2,43 MB [−290 KB pod xz -9e] + 8ZCN\\x06/\\x05 z vzvratnim branjem v1..v4, 33-datotečni korpus 1,698 MB samostojno in 1,679 MB v kohortnem arhivu .8zcc · 16/33 proti paq8px -8 · 350/350 na slepem korpusu proti 7z) ali v .8zc.zip ter samodejno obnovite izvirnike. Vse teče 100 % lokalno v vašem brskalniku (Rust + WebAssembly). 1 GB: nativna meritev; spletni demo: do 256 MiB na obnovljeno datoteko.":
+    "Compress one or multiple files at once into our 100% sovereign multi-plane .8zc format (8ZWX\\x01 Hutter MediaWiki/XML engine: enwik9 1 GB → 190.03 MB [5.26x], enwik8 100 MB → 22.13 MB [−2.70 MB under xz -9e], enwik7 10 MB → 2.43 MB [−290 KB under xz -9e] + 8ZCN\\x06/\\x05 backward-compatible with v1..v4, 33-file corpus at 1.698 MB standalone and 1.679 MB in .8zcc cohort archive · 16/33 wins/ties vs. paq8px -8 · 350/350 on blind unseen corpus vs. 7z) or .8zc.zip, and automatically restore originals. Everything runs 100% locally in your browser (Rust + WebAssembly). 1 GB: native benchmark; web demo: up to 256 MiB per restored file.",
   "Izberite postopek": "Choose an operation",
   "Format izhoda": "Output format",
   "Format .8zc (suveren)": "Format .8zc (sovereign)",
@@ -807,7 +807,7 @@ function setLanguage(lang) {
   byId("reference-note").textContent = t("Prva vrstica meri trenutno datoteko v brskalniku; velikost neposrednega ZIP je ocenjena iz brskalniškega Deflate in ovojnice ZIP. Druge vrstice so zabeležene meritve zunanjih kodekov za isti SHA-256. Referenčni matriki spodaj prikazujeta te zunanje meritve.");
   document.querySelector("h1").textContent = t("Kodek 8zC");
   document.querySelector(".intro").textContent = t(
-    "Stisnite eno ali več datotek hkrati v naš 100 % suvereni večravninski format .8zc (8ZCN\\x06/\\x05 z vzvratnim branjem v1..v4, dolžino in CRC-32, brez zunanjih knjižnic, 33-datotečni korpus 1,699 MB samostojno in 1,680 MB v kohortnem arhivu .8zcc · 16/33 proti paq8px -8 · 319/319 na vseh treh korpusih · 350/350 na slepem korpusu proti 7z) ali v .8zc.zip ter samodejno obnovite izvirnike. Vse teče 100 % lokalno v vašem brskalniku (Rust + WebAssembly)."
+    "Stisnite eno ali več datotek hkrati v naš 100 % suvereni večravninski format .8zc (8ZWX\\x01 Hutter MediaWiki/XML pogon: enwik9 1 GB → 190,03 MB [5,26×], enwik8 100 MB → 22,13 MB [−2,70 MB pod xz -9e], enwik7 10 MB → 2,43 MB [−290 KB pod xz -9e] + 8ZCN\\x06/\\x05 z vzvratnim branjem v1..v4, 33-datotečni korpus 1,698 MB samostojno in 1,679 MB v kohortnem arhivu .8zcc · 16/33 proti paq8px -8 · 350/350 na slepem korpusu proti 7z) ali v .8zc.zip ter samodejno obnovite izvirnike. Vse teče 100 % lokalno v vašem brskalniku (Rust + WebAssembly). 1 GB: nativna meritev; spletni demo: do 256 MiB na obnovljeno datoteko."
   );
   document.querySelector("#modes legend").textContent = t("Izberite postopek");
   const modeSpans = document.querySelectorAll("#modes label span");
@@ -1166,6 +1166,9 @@ function showBatchResult(items) {
         : (language === "en" ? " · Not verified" : " · Ni preverjeno");
       bdg.textContent = `${diff.toLocaleString(language === "en" ? "en-US" : "sl-SI")} B (${fmtPct(diff, it.browserZipBytes)})${verTag}`;
       tdSave.appendChild(bdg);
+    } else if (it.op === "decode") {
+      const lbl = language === "en" ? "Output SHA-256" : "SHA-256 izhoda";
+      tdSave.textContent = it.digest ? `${lbl}: ${it.digest.slice(0, 12)}…` : lbl;
     } else if (it.verified) {
       tdSave.textContent = it.digest ? `✓ SHA-256: ${it.digest.slice(0, 12)}…` : "✓ Preverjeno";
     } else {
@@ -1219,6 +1222,11 @@ function showBatchResult(items) {
   if (allVerified && countWithBase === items.length && totBaseZip > 0) {
     const diffT = totOut - totBaseZip;
     tdSaveT.innerHTML = `<span class="badge">${diffT.toLocaleString(language === "en" ? "en-US" : "sl-SI")} B (${fmtPct(diffT, totBaseZip)}) · ✓ ${verifiedCount}/${items.length} SHA-256</span>`;
+  } else if (items.length > 0 && items.every((x) => x.op === "decode") && errorCount === 0) {
+    tdSaveT.textContent =
+      language === "en"
+        ? `${okItemsCount}/${items.length} restored · Output SHA-256`
+        : `${okItemsCount}/${items.length} obnovljeno · SHA-256 izhoda`;
   } else if (allVerified) {
     tdSaveT.textContent = `✓ ${verifiedCount}/${items.length} SHA-256`;
   } else {

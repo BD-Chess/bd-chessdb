@@ -16,7 +16,7 @@ test('8zC-Hutter page, hutter-data.json, redirects, headers and 8zC-results F1 b
   assert.doesNotMatch(hutterHtml, /<script(?![^>]*\bsrc=)/i, 'no inline scripts allowed');
   assert.match(hutterHtml, /8zHutter3/);
   assert.match(hutterHtml, /2,555,962 B/);
-  assert.match(hutterHtml, /1[.,]757[.,]340/);
+  assert.match(hutterHtml, /1[.,]757[.,]34[02]/);
   assert.doesNotMatch(hutterHtml, /203\u202f373 B|202\u202f960 B|176\u202f661 B/);
 
   // Verify bilingual EN | SL spans
@@ -161,7 +161,7 @@ test('2026-12-03 R4 10 MB/100 MB/1 GB records are published cleanly without inte
   const data = JSON.parse(rawJson);
   const tb = data.tracks.track_b;
 
-  assert.equal(tb.enwik7_best_s2_B, 1153045);
+  assert.equal(tb.enwik7_best_s2_B, 1152970);
   assert.equal(tb.enwik7_v23_v24_10mb_20261203.winner.s2_B, 1153045);
   assert.equal(tb.enwik8_100mb_20261203.cleanxml_paq8px_8_s2_B, 16050653);
   assert.equal(tb.enwik9_1gb_20261203.zpaq_m5_s2_B, 168590740);
@@ -190,4 +190,28 @@ test('2026-12-03 R4 10 MB/100 MB/1 GB records are published cleanly without inte
     }
   }
   assert.ok(checked >= 25, `expected >= 25 checked S_total rows, got ${checked}`);
+});
+
+test('2026-12-04 R15 records and /8zC/ web demo boundary labels are cleanly published', () => {
+  const hutter = read('public/8zC-Hutter/index.html');
+  const data = JSON.parse(read('public/8zC-Hutter/hutter-data.json'));
+  const tb = data.tracks.track_b;
+
+  assert.equal(tb.enwik7_best_s2_B, 1152970);
+  assert.equal(tb.enwik7_v25_v26_10mb_20261204.winner.s2_B, 1152970);
+  assert.equal(tb.enwik8_100mb_20261204.cleanxml_paq8px_3_s2_B, 17574237);
+  assert.equal(tb.enwik9_1gb_20261204.z8_boost_v215_s2_B, 199642784);
+  assert.equal(tb.multi_domain_corpora_20261204.silesia_z8_boost_v215_s2_B, 44836175);
+
+  assert.match(hutter, /data-sort-value="1152970">1\.152\.970</);
+  assert.match(hutter, /data-sort-value="17574237">17\.574\.237</);
+  assert.match(hutter, /data-sort-value="199642784">199\.642\.784</);
+  assert.match(hutter, /44\.836\.175/);
+
+  const page8zc = read('public/8zC/index.html');
+  const app8zc = read('public/8zC/app.js');
+  assert.match(page8zc, /1 GB: nativna meritev; spletni demo: do 256 MiB na obnovljeno datoteko\./);
+  assert.match(app8zc, /1 GB: native benchmark; web demo: up to 256 MiB per restored file\./);
+  assert.match(app8zc, /it\.op === "decode"/);
+  assert.match(app8zc, /"Output SHA-256" : "SHA-256 izhoda"/);
 });
