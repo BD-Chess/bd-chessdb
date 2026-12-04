@@ -22,7 +22,7 @@ test('AI8 Evolving (/AI8E/) is CSP-safe, bilingual, non-dogmatic, and free of in
   assert.ok(css.length > 1000 && js.length > 1000);
 
   assert.match(html, /AI8 Evolving/);
-  assert.match(html, /data-ai8e-version="v0\.01"/);
+  assert.match(html, /data-ai8e-version="v0\.02"/);
   assert.match(html, /NE zabetonirano pravilo/);
   assert.match(html, /NOT a rule carved in stone/);
   assert.match(html, /AI8-SEED/);
@@ -30,12 +30,17 @@ test('AI8 Evolving (/AI8E/) is CSP-safe, bilingual, non-dogmatic, and free of in
   assert.match(html, /Disagreement Reserve/);
   assert.match(html, /<span lang="sl">/);
   assert.match(html, /<span lang="en">/);
+  assert.match(css, /\[lang="en"\]:not\(\[data-select-language\]\)/, 'EN toggle button must stay visible in SL mode');
+  assert.match(css, /\[lang="sl"\]:not\(\[data-select-language\]\)/, 'SL toggle button must stay visible in EN mode');
 
-  // Verify all 3 architecture images exist
+  // Verify all 6 architecture images (SL + EN) exist
   for (const img of [
     'public/AI8E/assets/ai8-system-overview-r1.jpg',
     'public/AI8E/assets/ai8-system-detailed-r1.jpg',
     'public/AI8E/assets/ai8-stream-of-thought-r1.jpg',
+    'public/AI8E/assets/ai8-system-overview-r1-en.jpg',
+    'public/AI8E/assets/ai8-system-detailed-r1-en.jpg',
+    'public/AI8E/assets/ai8-stream-of-thought-r1-en.jpg',
   ]) {
     assert.ok(fs.existsSync(path.join(ROOT, img)), `missing asset ${img}`);
     assert.ok(fs.statSync(path.join(ROOT, img)).size > 50_000, `asset too small ${img}`);
