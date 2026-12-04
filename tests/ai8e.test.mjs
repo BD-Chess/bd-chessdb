@@ -33,7 +33,11 @@ test('AI8 Evolving (/AI8E/) v0.02 is CSP-safe, bilingual, non-dogmatic, covers o
   assert.match(html, /Claude Opus 5\.5/);
   assert.match(html, /Gemini 4 Neon/);
   assert.match(html, /SEED-19/);
+  assert.match(html, /SEED-12/);
   assert.match(html, /SEED-22/);
+  assert.match(html, /QLoRA/);
+  assert.match(html, /Qwen3-4B/);
+  assert.match(html, /Cortex v0\.02/);
   assert.match(html, /C_no_exchange/);
   assert.match(html, /AI8-SEED/);
   assert.match(html, /Stream of Thought/);

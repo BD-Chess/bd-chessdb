@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="AI8 Evolving (v0.02): kako se je projekt rodil iz preprostih človeških vprašanj in novega lokalnega 24 GB VRAM GPU, natančni prispevki vseh LLM-jev, prvi empirični rezultati Phase 0 in 19 P2 testov ter trajni miselni tok (AI8 Stream of Thought).">
+  <meta name="description" content="AI8 Evolving (v0.02): kako se je projekt rodil iz preprostih človeških vprašanj in novega lokalnega 24 GB VRAM GPU, natančni prispevki vseh LLM-jev, prvi empirični rezultati Phase 0, 19 P2 testov, prvi prenosi v realno kodo ter živi GPU testi Stream of Thought (Krog 1 in Krog 2).">
   <link rel="canonical" href="https://www.mdlxdcc.org/AI8E/">
   <title>AI8 Evolving (v0.02) · Izvor, prispevki LLM-jev, AI8-SEED &amp; Stream of Thought | MDL×DCC</title>
   <link rel="stylesheet" href="/AI8E/ai8e.css?v=0.02">
@@ -49,8 +49,8 @@
         <span class="pill pill-warm"><span lang="sl">Izdaja v0.02 · 2026-12-04 (SL / EN)</span><span lang="en">Edition v0.02 · 2026-12-04 (SL / EN)</span></span>
         <h1 id="hero-title">AI8 Evolving</h1>
         <p class="hero-sub">
-          <span lang="sl"><strong>E = Evolving.</strong> Živi raziskovalni program za samostojno rojevanje preverljivih raziskovalnih semen (<code>AI8-SEED</code>) in trajni miselni tok mentoriranih lokalnih umov (<code>AI8 Stream of Thought</code>). V različici <code>v0.02</code> dodajamo celotno zgodbo nastanka, pregleden zapis prispevkov človeka in vseh sodelujočih LLM-jev ter prve izmerjene empirične rezultate prototipa (<code>Phase 0 PASS</code> + <code>19</code> <code>P2</code> testov).</span>
-          <span lang="en"><strong>E = Evolving.</strong> A living research programme for autonomous generation of verifiable research seeds (<code>AI8-SEED</code>) and a persistent stream of thought with mentored local minds (<code>AI8 Stream of Thought</code>). Edition <code>v0.02</code> adds the full origin story, a transparent record of human and multi-LLM contributions, and our first measured prototype results (<code>Phase 0 PASS</code> + <code>19</code> <code>P2</code> empirical tests).</span>
+          <span lang="sl"><strong>E = Evolving.</strong> Živi raziskovalni program za samostojno rojevanje preverljivih raziskovalnih semen (<code>AI8-SEED</code>) in trajni miselni tok mentoriranih lokalnih umov (<code>AI8 Stream of Thought</code>). Združena izdaja <code>v0.02</code> prinaša celotno zgodbo nastanka, pregleden zapis prispevkov človeka in vseh sodelujočih LLM-jev, prve rezultate <code>Phase 0 PASS</code> + <code>19</code> <code>P2</code> testov, prve realne prenose v kodo (<code>SEED-19</code>, <code>SEED-12</code>) ter prve žive teste dveh lokalnih modelov na naši 24 GB VRAM grafični kartici (<code>Krog 1 → Diagnoza → Nadgradnja Cortex v0.02 → Krog 2</code>).</span>
+          <span lang="en"><strong>E = Evolving.</strong> A living research programme for autonomous generation of verifiable research seeds (<code>AI8-SEED</code>) and a persistent stream of thought with mentored local minds (<code>AI8 Stream of Thought</code>). Consolidated edition <code>v0.02</code> brings together the full origin story, a transparent record of human and multi-LLM contributions, Day-1 <code>Phase 0 PASS</code> + <code>19</code> <code>P2</code> prototype tests, first transfers into real solver code (<code>SEED-19</code>, <code>SEED-12</code>), and our first live dual-model runs on our 24 GB VRAM GPU (<code>Cycle 1 → Diagnosis → Cortex v0.02 Upgrade → Cycle 2</code>).</span>
         </p>
 
         <div class="living-callout">
@@ -73,7 +73,7 @@
         <h2><span lang="sl">Pregled izdaje v0.02</span><span lang="en">Release v0.02 Overview</span></h2>
         <ul class="hero-kv">
           <li><strong><span lang="sl">Krovni program:</span><span lang="en">Umbrella Programme:</span></strong> <code>AI8 Evolving</code> (<code>/AI8E/</code>)</li>
-          <li><strong><span lang="sl">Kaj je novega v v0.02:</span><span lang="en">New in v0.02:</span></strong> <span lang="sl">Zgodba izvora (2026-12-04), pregled prispevkov človeka + 11 LLM vlog, rezultati <code>P0R/P0G PASS</code> + <code>19</code> <code>P2</code> testov in 5-kraki lokalni načrt (<code>C_no_exchange vs D</code>)</span><span lang="en">Origin story (2026-12-04), human + 11-LLM role credit, <code>P0R/P0G PASS</code> + <code>19</code> <code>P2</code> test outcomes, and 5-arm local benchmark plan (<code>C_no_exchange vs D</code>)</span></li>
+          <li><strong><span lang="sl">Kaj je novega v v0.02:</span><span lang="en">New in v0.02:</span></strong> <span lang="sl">Zgodba izvora (2026-12-04), prispevki človeka + vseh LLM-jev, <code>P0R/P0G PASS</code> + <code>19</code> <code>P2</code> testov, prvi realni prenosi v kodo (<code>SEED-19</code>, <code>SEED-12</code>) ter prvi živi 24 GB VRAM GPU testi (<code>QLoRA R4</code>, <code>Dual-VRAM</code> in <code>Stream of Thought</code> Krog 1 &amp; Krog 2)</span><span lang="en">Origin story (2026-12-04), human + full multi-LLM credit, <code>P0R/P0G PASS</code> + <code>19</code> <code>P2</code> tests, first real-code solver transfers (<code>SEED-19</code>, <code>SEED-12</code>), and live 24 GB VRAM GPU runs (<code>QLoRA R4</code>, <code>Dual-VRAM</code>, and <code>Stream of Thought</code> Cycle 1 &amp; Cycle 2)</span></li>
           <li><strong><span lang="sl">Izvorna zasnova:</span><span lang="en">Originating Architect:</span></strong> Bojan Dobrečevič (BD) · BD × AI Lab</li>
           <li><strong><span lang="sl">Lokalna strojna podlaga:</span><span lang="en">Local Hardware Enabler:</span></strong> <span lang="sl">Nova lokalna delovna postaja s 24 GB VRAM GPU (za dva <code>4B–8B</code> lokalna modela + <code>RHP Cortex</code>)</span><span lang="en">New local 24 GB VRAM workstation GPU (running two <code>4B–8B</code> local models + <code>RHP Cortex</code>)</span></li>
           <li><strong><span lang="sl">Pravilo zgodovine:</span><span lang="en">History Contract:</span></strong> <span lang="sl"><code>v0.01</code> ostaja nedotaknjena; vsaka izdaja zamrzne svojo kopijo z odtisom <code>SHA-256</code> v <a href="/AI8E/versions/manifest.json"><code>manifest.json</code></a></span><span lang="en"><code>v0.01</code> remains untouched; each edition freezes its own snapshot with a <code>SHA-256</code> digest in <a href="/AI8E/versions/manifest.json"><code>manifest.json</code></a></span></li>
@@ -208,10 +208,18 @@
             </tr>
             <tr>
               <th scope="row"><code>7</code></th>
+              <td><strong>Lokalni modeli na 24 GB VRAM GPU</strong><br><span class="mono"><code>Gemma 4 E4B RHP R4</code> · <code>Qwen2.5-Coder-3B</code> · <code>Qwen3-4B</code></span></td>
+              <td>
+                <span lang="sl">Isti dan smo lokalno natrenirali prvo prilagojeno <code>Gemma 4 E4B RHP R4</code> (<code>QLoRA → BF16 → imatrix → Q4_K_M</code>) ter na 24 GB VRAM GPU v živo pognali oba prva dvojna para (<code>Gemma 4 R4 + Qwen2.5-Coder-3B</code> v <code>+5,80 GiB</code> VRAM in <code>Gemma 4 R4 + Qwen3-4B</code> v <code>+6,80 GiB</code> VRAM) čez <code>Admin Audit 10/10</code> ter Krog 1 in Krog 2 <code>Stream of Thought</code>.</span>
+                <span lang="en">Trained our first local <code>Gemma 4 E4B RHP R4</code> weights (<code>QLoRA → BF16 → imatrix → Q4_K_M</code>) and executed the first two live dual-model pairs on our 24 GB VRAM GPU (<code>Gemma 4 R4 + Qwen2.5-Coder-3B</code> in <code>+5.80 GiB</code> VRAM and <code>Gemma 4 R4 + Qwen3-4B</code> in <code>+6.80 GiB</code> VRAM) across <code>Admin Audit 10/10</code> and <code>Stream of Thought</code> Cycle 1 &amp; Cycle 2.</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>8</code></th>
               <td><strong>Načrtovani naslednji recenzenti</strong><br><span class="mono"><code>C mladi</code> (Claude, <code>TEP</code>) · <code>Mira</code> (ChatGPT)</span></td>
               <td>
-                <span lang="sl">Naslednji korak po objavi <code>v0.02</code>: povabilo preizkušenih dolgoročnih sej iz različnih družin modelov k neodvisni kritiki celotne arhitekture in prvih empiričnih rezultatov za nadaljnji razvoj (<code>v0.03+</code>).</span>
-                <span lang="en">Next step following <code>v0.02</code>: inviting trusted long-horizon sessions from distinct model families to review the live architecture and Day-1 empirical evidence to guide <code>v0.03+</code>.</span>
+                <span lang="sl">Naslednji korak po objavi združene <code>v0.02</code>: povabilo preizkušenih dolgoročnih sej iz različnih družin modelov k neodvisni kritiki celotne arhitekture, živih GPU rezultatov in prvega slepega poskusa za naslednji večji korak (<code>v0.03+</code>).</span>
+                <span lang="en">Next step following consolidated <code>v0.02</code>: inviting trusted long-horizon sessions from distinct model families to review the architecture, live local GPU results, and the upcoming blind solver experiment to guide <code>v0.03+</code>.</span>
               </td>
             </tr>
           </tbody>
@@ -344,6 +352,15 @@
               </td>
               <td><span class="pill">FALSIFIED / AUDIT OK</span></td>
             </tr>
+            <tr>
+              <th scope="row"><code>Prvi prenosi v realno kodo</code><br><span class="mono">8zTSP-F &amp; 8zTSP</span></th>
+              <td><span lang="sl">Produkcijski Rust rešilniki</span><span lang="en">Production Rust solvers</span></td>
+              <td>
+                <span lang="sl"><strong><code>SEED-19</code> → <code>8zTSP-F</code> (<code>Stage S1</code>):</strong> <code>-4,152 km</code> proti osnovi in <strong><code>-2,115 km</code> proti enako dragi ne-jitter kontroli</strong> (<code>dAlloc = +3 B</code>, <code>dRSS = +1,24 MiB</code>) · <strong><code>SEED-12</code> → <code>8zTSP-F</code> (<code>Stage S3</code>, <code>15/15</code> testov):</strong> <strong><code>-4,665 km</code></strong> proti osnovi in proti <code>geo+random</code> kontroli (<code>dAlloc = +3 B</code>, <code>dRSS = +0,84 MiB</code>) · <strong><code>SEED-02+09</code> → <code>8zTSP</code> (<code>R10-PRUNE</code>):</strong> pilot <code>7/10</code> (<code>-4.723</code>), strogi OOS <code>8/15</code> (<code>-2.597</code>, <code>t = -0,44</code>) → pošteno zadržano kot <code>NO_PROMOTION</code> (opt-in OFF).</span>
+                <span lang="en"><strong><code>SEED-19</code> → <code>8zTSP-F</code> (<code>Stage S1</code>):</strong> <code>-4.152 km</code> vs baseline and <strong><code>-2.115 km</code> vs matched non-jitter control</strong> (<code>dAlloc = +3 B</code>, <code>dRSS = +1.24 MiB</code>) · <strong><code>SEED-12</code> → <code>8zTSP-F</code> (<code>Stage S3</code>, <code>15/15</code> tests):</strong> <strong><code>-4.665 km</code></strong> vs both baseline and <code>geo+random</code> control (<code>dAlloc = +3 B</code>, <code>dRSS = +0.84 MiB</code>) · <strong><code>SEED-02+09</code> → <code>8zTSP</code> (<code>R10-PRUNE</code>):</strong> pilot <code>7/10</code> (<code>-4,723</code>), strict OOS <code>8/15</code> (<code>-2,597</code>, <code>t = -0.44</code>) → honestly kept <code>NO_PROMOTION</code> (opt-in OFF).</span>
+              </td>
+              <td><span class="pill pill-green">2 WINS · 1 OOS HOLD</span></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -353,8 +370,8 @@
     <section class="section" id="stream-of-thought">
       <h2><span lang="sl">5. AI8 Stream of Thought: trajni miselni tok in mentorirana lokalna uma</span><span lang="en">5. AI8 Stream of Thought: Persistent Cognitive Flow &amp; Mentored Local Minds</span></h2>
       <p class="section-lead">
-        <span lang="sl">Sodobni modeli ne »brbotajo« med pogovori — zbudijo se le ob človekovem pozivu. <code>Stream of Thought</code> na naši novi lokalni 24 GB VRAM grafični kartici raziskuje neprekinjen lokalni miselni tok dveh specializiranih manjših modelov z zunanjim <code>RHP Cortex</code> spominom, po vzoru naše preverjene lokalne Gemme Zborovodkinje. Testno okolje je že potrjeno na suhem teku (<code>DRY_RUN_1CLICK_VERIFIED</code>).</span>
-        <span lang="en">Standard LLMs do not simmer between prompts — they only wake when asked. On our new local 24 GB VRAM workstation GPU, <code>Stream of Thought</code> investigates a continuous cognitive loop of two specialized small models equipped with external <code>RHP Cortex</code> memory, building on our proven local conductor methodology. The 5-arm test harness is already verified in dry-run mode (<code>DRY_RUN_1CLICK_VERIFIED</code>).</span>
+        <span lang="sl">Sodobni modeli ne »brbotajo« med pogovori — zbudijo se le ob človekovem pozivu. <code>Stream of Thought</code> na naši novi lokalni 24 GB VRAM grafični kartici že teče v živo z dvema specializiranima lokalnima modeloma in zunanjim <code>RHP Cortex</code> spominom, po vzoru naše preverjene lokalne Gemme Zborovodkinje. Oba para hkrati zasedeta le <code>+5,80</code> oz. <code>+6,80 GiB</code> peak VRAM — torej sodita celo v kompakten <code>8 GB VRAM</code> proračun!</span>
+        <span lang="en">Standard LLMs do not simmer between prompts — they only wake when asked. On our new local 24 GB VRAM workstation GPU, <code>Stream of Thought</code> is now running live with two specialized local models and external <code>RHP Cortex</code> memory, building on our proven local conductor methodology. Both dual-model pairs fit inside just <code>+5.80</code> to <code>+6.80 GiB</code> peak VRAM delta — small enough even for a compact <code>8 GB VRAM</code> workstation budget.</span>
       </p>
 
       <div class="sot-layout">
@@ -397,12 +414,151 @@
           <article class="card card-green card-wide">
             <h3><span lang="sl">Prenosljiva JSONL plast (<code>RHP Cortex</code>)</span><span lang="en">Portable JSONL Memory Layer (<code>RHP Cortex</code>)</span></h3>
             <p>
-              <span lang="sl">Učenje se začne z berljivimi, verzioniranimi in ponovljivimi zunanjimi knjižnicami (v suhem teku že aktivnih <code>4+4</code> destiliranih pravil, <code>5</code> vzorcev in <code>22</code> zapisanih empiričnih izidov; <code>LoRA/SFT</code> pride v poštev šele po dokazanem napredku na skritih testih):</span>
-              <span lang="en">Learning starts with inspectable, versioned, replayable external libraries (dry-run verified with <code>4+4</code> distilled rules, <code>5</code> patterns, and <code>22</code> empirical outcomes; parameter adaptation via <code>LoRA/SFT</code> is considered only after held-out proof):</span>
+              <span lang="sl">Učenje se začne z berljivimi, verzioniranimi in ponovljivimi zunanjimi knjižnicami (v živo preverjenih <code>4+4</code> destiliranih pravil v <code>v0.01</code> → <code>6+6</code> v <code>v0.02</code>, <code>5</code> vzorcev in <code>22</code> zapisanih empiričnih izidov; prilagoditev uteži prek <code>QLoRA</code> potrjena z neposredno <code>Before vs After</code> meritvijo spodaj):</span>
+              <span lang="en">Learning starts with inspectable, versioned, replayable external libraries (live-tested with <code>4+4</code> distilled rules in <code>v0.01</code> → <code>6+6</code> in <code>v0.02</code>, <code>5</code> patterns, and <code>22</code> empirical outcomes; weight adaptation via <code>QLoRA</code> verified with direct <code>Before vs After</code> measurements below):</span>
             </p>
             <p class="mono">seed_cards.jsonl · grades.jsonl · mentor_feedback.jsonl · NAUCENA_PRAVILA.jsonl · KNJIZNICA_VZORCEV.jsonl · outcomes.jsonl</p>
           </article>
         </div>
+      </div>
+
+      <h3><span lang="sl">5a. Prvi živi 24 GB VRAM testi: lokalno QLoRA šolanje (Before vs After) in Dual-VRAM <code>Admin Audit 10/10</code></span><span lang="en">5a. First Live 24 GB VRAM Hardware Tests: Local QLoRA (Before vs After) &amp; Dual-VRAM <code>Admin Audit 10/10</code></span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span lang="sl">Lokalni model / Par (<code>-c 8192 q8_0</code>)</span><span lang="en">Local Model / Pair (<code>-c 8192 q8_0</code>)</span></th>
+              <th scope="col"><span lang="sl">Peak VRAM delta</span><span lang="en">Peak VRAM Delta</span></th>
+              <th scope="col"><span lang="sl">Hitrost (<code>tok/s</code>)</span><span lang="en">Speed (<code>tok/s</code>)</span></th>
+              <th scope="col"><code>Admin Audit 10/10</code></th>
+              <th scope="col"><span lang="sl"><code>Dev-16 RHP</code> / Ugotovitev</span><span lang="en"><code>Dev-16 RHP</code> / Finding</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>BASE Gemma 4 E4B Q4_K_M</code><br><span class="mono"><span lang="sl">pred QLoRA</span><span lang="en">before QLoRA</span></span></th>
+              <td class="mono">+3.478 MiB</td>
+              <td class="mono">~103 tg</td>
+              <td><code>9/10</code> (<code>6,27 s</code>)</td>
+              <td><span lang="sl">Le <code>3/16</code> (<code>18,8 %</code>) zaključenih odgovorov pri 512 žetonih; napaka pike <code>126.383</code> na <code>AA10</code></span><span lang="en">Only <code>3/16</code> (<code>18.8%</code>) completed responses at 512-token cap; decimal-dot slip on <code>AA10</code></span></td>
+            </tr>
+            <tr>
+              <th scope="row"><strong><code>Gemma 4 E4B RHP R4 Q4_K_M</code></strong><br><span class="mono">QLoRA r=16 + imatrix</span></th>
+              <td class="mono"><strong>+3.454 MiB</strong></td>
+              <td class="mono"><strong>11.576 pp · 105,7 tg</strong></td>
+              <td><strong><code>9/10</code> (<code>5,48 s</code>)</strong></td>
+              <td><span lang="sl"><strong><code>8/16</code> (<code>2,67×</code> več kot BASE!)</strong>, <code>-12,6 %</code> hitrejši, <code>0</code> halucinacij in <code>0</code> numeričnih napak (zgrešil le 2 elementa na <code>AA09</code>)</span><span lang="en"><strong><code>8/16</code> (<code>2.67×</code> over BASE!)</strong>, <code>-12.6%</code> faster, <code>0</code> hallucinations and <code>0</code> numeric errors (missed only 2 list items on <code>AA09</code>)</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Gemma 4 E4B RHP R4 IQ3_M</code><br><span class="mono">QLoRA r=16 + imatrix</span></th>
+              <td class="mono">+2.868 MiB</td>
+              <td class="mono">11.017 pp · 110,2 tg</td>
+              <td><code>7/10</code> (<code>6,62 s</code>)</td>
+              <td><span lang="sl"><code>8/16</code> na <code>Dev-16</code>, a 2 kvantizacijska numerična zdrsa na <code>AA02/AA05</code> → <strong><code>Q4_K_M</code> jasen zmagovalec</strong></span><span lang="en"><code>8/16</code> on <code>Dev-16</code>, but 2 quantization numeric slips on <code>AA02/AA05</code> → <strong><code>Q4_K_M</code> clearly wins</strong></span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Dual C1: Gemma 4 R4 + Qwen2.5-Coder-3B</code></th>
+              <td class="mono">+5.801 MiB</td>
+              <td class="mono">104 / 165 tg</td>
+              <td><code>9/10</code> (<code>0</code> FP)</td>
+              <td><span lang="sl">Oba hkrati v <code>&lt; 6 GiB</code> (max <code>63,4 °C</code>); odkrila pristranskost potrjevanja (<code>sycophancy</code>) kritika na <code>AA09</code></span><span lang="en">Both fit under <code>6 GiB</code> (max <code>63.4 °C</code>); exposed critic confirmation bias (sycophancy) on <code>AA09</code></span></td>
+            </tr>
+            <tr>
+              <th scope="row"><strong><code>Dual C2: Gemma 4 R4 + Qwen3-4B</code></strong><br><span class="mono"><span lang="sl">slepa re-ekstrakcija</span><span lang="en">blind re-extraction</span></span></th>
+              <td class="mono"><strong>+6.789 MiB</strong></td>
+              <td class="mono">104 / 126 tg</td>
+              <td><code>9/10</code> (<span lang="sl">popravil <code>AA09</code>!</span><span lang="en">fixed <code>AA09</code>!</span>)</td>
+              <td><span lang="sl">Vsak sam <code>9/10</code> na različnih primerih (<code>Gemma</code> zgreši <code>AA09</code>, <code>Qwen3</code> <code>AA10</code>); slepo nesoglasje <strong>popravi <code>AA09</code> (<code>PASS</code>)</strong> in razkrije robni primer praznega JSON-a na <code>AA10</code></span><span lang="en">Each solo <code>9/10</code> on complementary cases (<code>Gemma</code> misses <code>AA09</code>, <code>Qwen3</code> misses <code>AA10</code>); blind reconciliation <strong>fixes <code>AA09</code> (<code>PASS</code>)</strong> and reveals a clean empty-JSON fallback edge case on <code>AA10</code></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span lang="sl">5b. Prvi živi testi <code>AI8 Stream of Thought</code> na 24 GB VRAM: Krog 1 → Mentorska diagnoza → Krog 2 (<code>Cortex v0.02</code>)</span><span lang="en">5b. First Live <code>AI8 Stream of Thought</code> Hardware Runs: Cycle 1 → Mentor Diagnosis → Cycle 2 (<code>Cortex v0.02</code>)</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span lang="sl">Krog &amp; Krak (enaki proračun 3 klici/problem)</span><span lang="en">Cycle &amp; Arm (matched 3 calls/problem)</span></th>
+              <th scope="col"><span lang="sl">Modeli &amp; Cortex</span><span lang="en">Models &amp; Cortex</span></th>
+              <th scope="col"><span lang="sl">Semena / ToD</span><span lang="en">Seeds / ToD</span></th>
+              <th scope="col"><span lang="sl">Unikatne oznake / H</span><span lang="en">Unique Tags / H</span></th>
+              <th scope="col"><span lang="sl">Maks. Jaccard</span><span lang="en">Max Jaccard</span></th>
+              <th scope="col"><span lang="sl">Čas / Peak T</span><span lang="en">Time / Peak T</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>C1 · A_single_unmentored</code></th>
+              <td>1× Gemma 4 R4 · —</td>
+              <td class="mono">12 · 1,00</td>
+              <td class="mono">9/12 · 0,8605</td>
+              <td class="mono">0,1739</td>
+              <td class="mono">84,4 s · 63,6 °C</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>C1 · B_dual_unmentored</code></th>
+              <td>Gemma 4 + Qwen2.5-3B · —</td>
+              <td class="mono">11 · 1,00</td>
+              <td class="mono">11/11 · 1,0000</td>
+              <td class="mono">0,1333</td>
+              <td class="mono">94,9 s · 64,3 °C</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>C1 · C_single_dual_role_cortex</code></th>
+              <td>1× Gemma 4 R4 · Cortex v0.01</td>
+              <td class="mono">10 · 1,00</td>
+              <td class="mono">10/10 · 1,0000</td>
+              <td class="mono">0,1579</td>
+              <td class="mono">118,4 s · 65,5 °C</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>C1 · C_no_exchange_isolation</code></th>
+              <td>Gemma 4 + Qwen2.5-3B · v0.01 (<strong>NE</strong>)</td>
+              <td class="mono">12 · 1,00</td>
+              <td class="mono"><strong>7/12 · 0,7325</strong></td>
+              <td class="mono">0,2727</td>
+              <td class="mono">58,9 s · 65,8 °C</td>
+            </tr>
+            <tr>
+              <th scope="row"><strong><code>C1 · D_dual_mentored_exchange</code></strong></th>
+              <td>Gemma 4 + Qwen2.5-3B · v0.01 (<strong>DA</strong>)</td>
+              <td class="mono"><strong>12 · 1,00</strong></td>
+              <td class="mono"><strong>12/12 · 1,0000</strong></td>
+              <td class="mono">0,2222</td>
+              <td class="mono">97,5 s · 65,8 °C</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>C2 · A_single_unmentored</code></th>
+              <td>1× Gemma 4 R4 · —</td>
+              <td class="mono">12 · 1,00</td>
+              <td class="mono">12/12 · 1,0000</td>
+              <td class="mono"><strong>0,3636</strong></td>
+              <td class="mono">79,9 s · 64,8 °C</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>C2 · C_no_exchange_isolation</code></th>
+              <td>Gemma 4 + Qwen3-4B · v0.02 (<strong>NE</strong>)</td>
+              <td class="mono">12 · 1,00</td>
+              <td class="mono"><strong>8/12 · 0,7965</strong></td>
+              <td class="mono">0,1333</td>
+              <td class="mono">84,4 s · 65,5 °C</td>
+            </tr>
+            <tr>
+              <th scope="row"><strong><code>C2 · D_dual_mentored_exchange</code></strong></th>
+              <td><strong>Gemma 4 + Qwen3-4B · v0.02 (DA)</strong></td>
+              <td class="mono"><strong>12 · 1,00</strong></td>
+              <td class="mono"><strong>11/12 · 0,9535</strong></td>
+              <td class="mono"><strong>0,1765</strong></td>
+              <td class="mono">127,9 s · 65,9 °C</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="living-callout">
+        <span lang="sl"><strong>Prvi dokazani mentorski cikel v praksi (<code>Diagnoza → Nadgradnja → Življenje</code>):</strong> V obeh krogih je živa izmenjava <code>D</code> jasno premagala izolacijsko kontrolo <code>C_no_exchange</code> po raznolikosti mehanizmov (<code>12/12</code> vs <code>7/12</code> v Krogu 1; <code>11/12</code> vs <code>8/12</code> v Krogu 2, ob pol manjšem prekrivanju kot en sam model <code>0,1765 vs 0,3636</code>). Še pomembneje: ročni RHP pregled surovih kartic Kroga 1 je odkril dve resnični napaki (<code>4/4</code> ničelnih baseline semen na <code>P0G-COMP</code> zaradi premočnega pravila <code>R-01</code> in <code>4/4</code> zdrsa polja <code>question</code> v uporabniška vprašanja na <code>P0G-GOAL</code>). Že dve novi pravili v <code>Cortex v0.02</code> (<code>R-05</code> prepoved ničelnih semen, <code>R-06</code> mehanistično vprašanje) + prehod na <code>Qwen3-4B</code> sta obe napaki v Krogu 2 znižala na <strong><code>0/4</code> in <code>0/4</code></strong> — vseh 12 kartic je konstruktivnih in preverljivih (npr. <code>context_reset_on_entropy_drop</code>, <code>dependency_chain_model</code>, <code>goal_budget_depletion</code>, <code>state_vector_update</code>).</span>
+        <span lang="en"><strong>First live proof of the mentorship cycle (<code>Diagnosis → Upgrade → Life</code>):</strong> Across both cycles, live exchange <code>D</code> cleanly beat the no-exchange isolation control <code>C_no_exchange</code> on mechanism diversity (<code>12/12</code> vs <code>7/12</code> in Cycle 1; <code>11/12</code> vs <code>8/12</code> in Cycle 2, while cutting phrasing overlap in half vs single-model <code>0.1765 vs 0.3636</code>). Even more importantly, reading the raw Cycle 1 cards exposed two real defects (<code>4/4</code> baseline-preserving null seeds on <code>P0G-COMP</code> caused by over-conservative rule <code>R-01</code>, and <code>4/4</code> query-example drift in <code>question</code> on <code>P0G-GOAL</code>). Adding just two rules in <code>Cortex v0.02</code> (<code>R-05</code> anti-null, <code>R-06</code> mechanism-question form) + upgrading <code>EXPLORER</code> to <code>Qwen3-4B</code> reduced both defects to <strong><code>0/4</code> and <code>0/4</code></strong> in Cycle 2 — all 12 cards are constructive and falsifiable (e.g., <code>context_reset_on_entropy_drop</code>, <code>dependency_chain_model</code>, <code>goal_budget_depletion</code>, <code>state_vector_update</code>).</span>
       </div>
     </section>
 
@@ -463,12 +619,12 @@
           <tbody id="version-history-body">
             <tr>
               <th scope="row"><code>v0.02</code> <span class="pill pill-green"><span lang="sl">aktualna</span><span lang="en">current</span></span></th>
-              <td class="mono">2026-12-04T16:35:00Z</td>
+              <td class="mono">2026-12-04T17:05:00Z</td>
               <td>
-                <span lang="sl">Dodani celotna zgodba izvora (vrzel pri preprostih človeških vprašanjih + nova 24 GB VRAM GPU delovna postaja), pregled prispevkov človeka in vseh LLM-jev (ChatGPT, Gem1, 9-LLM ZBOR, Gemini 4 Neon, AI8-SEED vodja, Dot), prvi empirični rezultati (P0R/P0G PASS + 19 P2 testov) ter 5-kraki lokalni načrt (C_no_exchange vs D).</span>
-                <span lang="en">Added the full origin story (gap in simple human questions + new 24 GB VRAM local GPU), transparent human + multi-LLM contributor chronicle (ChatGPT, Gem1, 9-LLM ZBOR, Gemini 4 Neon, AI8-SEED lead, Dot), Day-1 empirical prototype results (P0R/P0G PASS + 19 P2 tests), and 5-arm local benchmark plan (C_no_exchange vs D).</span>
+                <span lang="sl">Združena izdaja 1. dne: zgodba izvora (preprosta človeška vprašanja + 24 GB VRAM GPU), prispevki človeka in vseh LLM-jev (vklj. z lokalnimi modeli), P0R/P0G PASS + 19 P2 testov, prvi realni prenosi v kodo (SEED-19, SEED-12, R10-PRUNE OOS) ter prvi živi 24 GB VRAM testi (QLoRA R4 Before/After, Dual-VRAM Admin Audit in Stream of Thought Krog 1 → Diagnoza → Cortex v0.02 Krog 2).</span>
+                <span lang="en">Consolidated Day-1 edition: origin story (simple human questions + 24 GB VRAM GPU), full human + multi-LLM credit (incl. local models), P0R/P0G PASS + 19 P2 tests, first real-code solver transfers (SEED-19, SEED-12, R10-PRUNE OOS), and first live 24 GB VRAM runs (QLoRA R4 Before/After, Dual-VRAM Admin Audit, and Stream of Thought Cycle 1 → Diagnosis → Cortex v0.02 Cycle 2).</span>
               </td>
-              <td class="mono">6f65d18addf548a6…</td>
+              <td class="mono">5ca5c30af77dcaf9…</td>
               <td><a href="/AI8E/versions/v0.02/"><span lang="sl">Arhivirana stran →</span><span lang="en">Archived page →</span></a></td>
             </tr>
             <tr>
