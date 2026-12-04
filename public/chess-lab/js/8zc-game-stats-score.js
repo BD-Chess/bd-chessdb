@@ -180,11 +180,16 @@
     for (let i = 0; i < totalPlies; i++) {
       const rec = positions[i];
       const st = computePositionStats(rec);
-      perPly.push(st);
+      const isBlack = rec?.sideToMove === 'b' || (rec?.preMoveFen && rec.preMoveFen.split(' ')[1] === 'b') || (i % 2 === 1);
+      perPly.push({
+        ...st,
+        ply: Number.isInteger(rec?.ply) ? rec.ply : i,
+        playedUci: rec?.playedUci || '',
+        side: isBlack ? 'b' : 'w'
+      });
       ratedCandidatesSum += st.ratedCandidatesCount || 0;
       legalMovesSum += st.legalMovesCount || 0;
 
-      const isBlack = rec?.sideToMove === 'b' || (rec?.preMoveFen && rec.preMoveFen.split(' ')[1] === 'b') || (i % 2 === 1);
       const side = isBlack ? black : white;
 
       if (st.category === 'NOT_CAPTURED') notCapturedCount++;
@@ -239,11 +244,22 @@
     };
   }
 
+  function getMovesForRankBucket(stats, side, bucket) {
+    const list = Array.isArray(stats?.perPly) ? stats.perPly : [];
+    return list.filter(entry => {
+      if (entry.category !== 'COMPARABLE') return false;
+      if (side && entry.side !== side) return false;
+      if (bucket === 'outOfTop5') return entry.relativeRank > 5;
+      return entry.relativeRank === bucket;
+    });
+  }
+
   return {
     DECODER_VERSION,
     classifyRootBody,
     decodeCdbScoreForStats,
     computePositionStats,
-    computeGameStatistics
+    computeGameStatistics,
+    getMovesForRankBucket
   };
 });

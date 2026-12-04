@@ -65,9 +65,23 @@
     section.append(headingRow);
 
     const statusLine = el('p', 'game-review-subtitle game-stats-source-line', L('Loading evidence…', 'Nalagam evidenco…'));
+    const sourceRow = el('div', 'game-stats-source-row');
+    const sourceSelect = el('select', 'game-stats-source-select');
+    sourceSelect.id = 'selGameStatsSource';
+    sourceSelect.setAttribute('aria-label', L('Select evidence source', 'Izberi vir dokazov'));
+    sourceSelect.hidden = true;
+    const exportBtn = el('button', 'btn', L('Export JSON', 'Izvozi JSON'));
+    exportBtn.type = 'button';
+    exportBtn.id = 'btnExportStatsJson';
+    exportBtn.hidden = true;
+    sourceRow.append(sourceSelect, exportBtn);
+
     const accuracyLine = el('p', 'game-stats-accuracy-line', '');
     const coverageLine = el('p', 'game-stats-coverage-line', '');
     const tableWrap = el('div', 'game-stats-table-wrap');
+    const rankListWrap = el('div', 'game-stats-rank-list');
+    rankListWrap.id = 'gameStatsRankList';
+    rankListWrap.hidden = true;
     const actionsRow = el('div', 'game-stats-actions');
 
     const fetchBtn = el('button', 'btn', L('Fetch CDB (learn=0)', 'Pridobi CDB (learn=0)'));
@@ -127,7 +141,7 @@
     });
 
     actionsRow.append(fetchBtn, stopBtn, fallbackLabel, trainKeyInput, trainBtn, trainStatus);
-    section.append(statusLine, accuracyLine, coverageLine, tableWrap, actionsRow);
+    section.append(statusLine, sourceRow, accuracyLine, coverageLine, tableWrap, rankListWrap, actionsRow);
 
     const mainlinePlies = (review.positions || []).slice(0, -1).map((pos, idx) => ({
       ply: idx,
@@ -135,6 +149,39 @@
       playedUci: review.moves?.[idx] || '',
       postMoveFen: review.positions?.[idx + 1]?.fen || ''
     }));
+
+    let currentSnapshot = null;
+    let selectedSource = null;
+
+    function showRankMoves(stats, side, bucket, label) {
+      const entries = Score.getMovesForRankBucket(stats, side, bucket);
+      if (!entries.length) {
+        rankListWrap.hidden = true;
+        rankListWrap.replaceChildren();
+        return;
+      }
+      rankListWrap.hidden = false;
+      const head = el('div', 'game-stats-rank-head');
+      head.append(el('strong', '', label));
+      const closeList = el('button', 'btn game-stats-rank-close', '×');
+      closeList.type = 'button';
+      closeList.setAttribute('aria-label', L('Close move list', 'Zapri seznam potez'));
+      closeList.addEventListener('click', () => { rankListWrap.hidden = true; });
+      head.append(closeList);
+
+      const ul = el('ul', 'game-stats-rank-ul');
+      for (const entry of entries) {
+        const li = el('li');
+        const moveLabel = review.positions?.[entry.ply + 1]?.moveLabel || `Ply ${entry.ply + 1} (${entry.playedUci})`;
+        const btn = el('button', 'btn game-stats-rank-move-btn',
+          `${moveLabel} · #${entry.relativeRank} · −${entry.lossCp} cp · ${entry.points}/100`);
+        btn.type = 'button';
+        btn.addEventListener('click', () => root.ChessReviewUI?.openAt?.(entry.ply));
+        li.append(btn);
+        ul.append(li);
+      }
+      rankListWrap.replaceChildren(head, ul);
+    }
 
     function paintStats(stats) {
       const sourceText = stats.source
@@ -156,10 +203,36 @@
       for (const h of ['#', L('White', 'Beli'), L('Black', 'Črni')]) hr.append(el('th', '', h));
       thead.append(hr);
       const tbody = el('tbody');
+      const makeCountCell = (count, side, bucket, title) => {
+        const td = el('td');
+        if (count > 0) {
+          const b = el('button', 'btn game-stats-count-btn', String(count));
+          b.type = 'button';
+          b.title = title;
+          b.addEventListener('click', () => showRankMoves(stats, side, bucket, title));
+          td.append(b);
+        } else {
+          td.textContent = '0';
+        }
+        return td;
+      };
       for (let r = 0; r < 5; r++) {
         const tr = el('tr');
-        tr.append(el('td', '', String(r + 1)), el('td', '', String(stats.white.ranks[r])), el('td', '', String(stats.black.ranks[r])));
+        tr.append(
+          el('td', '', String(r + 1)),
+          makeCountCell(stats.white.ranks[r], 'w', r + 1, `${L('White', 'Beli')} #${r + 1}`),
+          makeCountCell(stats.black.ranks[r], 'b', r + 1, `${L('Black', 'Črni')} #${r + 1}`)
+        );
         tbody.append(tr);
+      }
+      if (stats.white.outOfTop5 > 0 || stats.black.outOfTop5 > 0) {
+        const trOut = el('tr');
+        trOut.append(
+          el('td', '', '>5'),
+          makeCountCell(stats.white.outOfTop5, 'w', 'outOfTop5', `${L('White', 'Beli')} > #5`),
+          makeCountCell(stats.black.outOfTop5, 'b', 'outOfTop5', `${L('Black', 'Črni')} > #5`)
+        );
+        tbody.append(trOut);
       }
       tbl.append(thead, tbody);
       tableWrap.replaceChildren(tbl);
@@ -171,14 +244,50 @@
 
     const fallbackSnapshot = Evidence.normalizeReviewEvidence?.(review, gameKey) || null;
 
+    sourceSelect.addEventListener('change', () => {
+      const parts = sourceSelect.value.split('|');
+      selectedSource = parts.length === 3 ? { source: parts[0], sourceDatasetId: parts[1], learnMode: parts[2] } : null;
+      rankListWrap.hidden = true;
+      refreshFromStore();
+    });
+
+    exportBtn.addEventListener('click', () => {
+      if (!currentSnapshot) return;
+      const blob = new Blob([JSON.stringify(currentSnapshot, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chess-lab-evidence-${gameKey.slice(0, 12)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
     let abortController = null;
     function refreshFromStore() {
-      Evidence.getGameSnapshot({
-        gameKey,
-        totalPlies: mainlinePlies.length,
-        mainlinePlies,
-        fallbackSnapshot
-      }).then(snap => {
+      Promise.all([
+        Evidence.listAvailableSources ? Evidence.listAvailableSources({ gameKey, fallbackSnapshot }) : Promise.resolve([]),
+        Evidence.getGameSnapshot({
+          gameKey,
+          totalPlies: mainlinePlies.length,
+          selectedSource,
+          mainlinePlies,
+          fallbackSnapshot
+        })
+      ]).then(([sources, snap]) => {
+        currentSnapshot = snap;
+        exportBtn.hidden = !snap?.source;
+        if (sources.length > 1) {
+          sourceSelect.hidden = false;
+          sourceSelect.replaceChildren(...sources.map(s => {
+            const opt = document.createElement('option');
+            opt.value = `${s.source}|${s.sourceDatasetId}|${s.learnMode}`;
+            opt.textContent = `${s.source} · ${s.sourceDatasetId} · ${s.learnMode}`;
+            opt.selected = snap.source === s.source && snap.sourceDatasetId === s.sourceDatasetId && snap.learnMode === s.learnMode;
+            return opt;
+          }));
+        } else {
+          sourceSelect.hidden = true;
+        }
         paintStats(Score.computeGameStatistics(snap));
       }).catch(() => {});
     }

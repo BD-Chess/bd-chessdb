@@ -2161,12 +2161,24 @@ gameBuckets.forEach((bucket, bucketIndex) => {
           infoBtn.textContent = 'ⓘ';
           infoBtn.setAttribute('aria-label', `Review hint for ${mv.san} at ply ${plyIdx + 1}`);
           let hoverTimer = null;
+          const populateHint = () => {
+            const movesList = fullHistory.map(m => (m.from || '') + (m.to || '') + (m.promotion || ''));
+            const gk = window.ChessSha256?.sha256 ? window.ChessSha256.sha256(movesList.join(' ')) : 'current-game';
+            window.ChessGameStatsEvidence?.getGameSnapshot?.({ gameKey: gk, totalPlies: fullHistory.length })
+              .then(snap => {
+                const stats = window.ChessGameStatsScore?.computeGameStatistics?.(snap);
+                const entry = stats?.perPly?.[plyIdx];
+                if (!entry) return;
+                infoBtn.title = entry.category === 'COMPARABLE'
+                  ? `${mv.san} · #${entry.relativeRank} · −${entry.lossCp} cp · ${entry.points}/100`
+                  : `${mv.san} · ${entry.category}`;
+              }).catch(() => {});
+          };
           infoBtn.addEventListener('mouseenter', () => {
             clearTimeout(hoverTimer);
-            hoverTimer = setTimeout(() => {
-              window.ChessGameStatsEvidence?.getGameSnapshot?.({ gameKey: 'current-game', totalPlies: fullHistory.length });
-            }, 260);
+            hoverTimer = setTimeout(populateHint, 260);
           });
+          infoBtn.addEventListener('focus', populateHint);
           infoBtn.addEventListener('mouseleave', () => clearTimeout(hoverTimer));
           infoBtn.addEventListener('click', event => {
             event.stopPropagation();

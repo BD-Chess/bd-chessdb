@@ -192,6 +192,25 @@
       return ok;
     }
 
+    async function listAvailableSources({ gameKey, fallbackSnapshot = null }) {
+      const all = await backend.getAll();
+      const seen = new Map();
+      for (const r of all) {
+        if (r.gameKey !== gameKey) continue;
+        const k = `${r.source}|${r.sourceDatasetId}|${r.learnMode}`;
+        if (!seen.has(k)) seen.set(k, { source: r.source, sourceDatasetId: r.sourceDatasetId, learnMode: r.learnMode });
+      }
+      if (fallbackSnapshot && fallbackSnapshot.source) {
+        const k = `${fallbackSnapshot.source}|${fallbackSnapshot.sourceDatasetId}|${fallbackSnapshot.learnMode}`;
+        if (!seen.has(k)) seen.set(k, {
+          source: fallbackSnapshot.source,
+          sourceDatasetId: fallbackSnapshot.sourceDatasetId,
+          learnMode: fallbackSnapshot.learnMode
+        });
+      }
+      return Array.from(seen.values());
+    }
+
     /**
      * Strictly read-only getter (0 network calls).
      * Never mixes sources or learnModes.
@@ -201,6 +220,13 @@
       const gameRecords = all.filter(r => r.gameKey === gameKey);
 
       let chosen = selectedSource;
+      if (chosen && fallbackSnapshot &&
+        chosen.source === fallbackSnapshot.source &&
+        chosen.sourceDatasetId === fallbackSnapshot.sourceDatasetId &&
+        chosen.learnMode === fallbackSnapshot.learnMode &&
+        !gameRecords.some(r => r.source === chosen.source && r.sourceDatasetId === chosen.sourceDatasetId && r.learnMode === chosen.learnMode)) {
+        return fallbackSnapshot;
+      }
       if (!chosen) {
         const hasLive = gameRecords.some(r => r.source === 'cdb_live' && r.sourceDatasetId === 'live' && r.learnMode === 'learn0');
         if (hasLive) {
@@ -511,6 +537,7 @@
     return {
       putRecord,
       getGameSnapshot,
+      listAvailableSources,
       normalizeReviewEvidence,
       normalizeImportedGame5,
       fetchPassiveCdbLearn0,
@@ -589,6 +616,7 @@
     createEvidenceStore,
     putRecord: defaultStore.putRecord,
     getGameSnapshot: defaultStore.getGameSnapshot,
+    listAvailableSources: defaultStore.listAvailableSources,
     normalizeReviewEvidence: defaultStore.normalizeReviewEvidence,
     normalizeImportedGame5: defaultStore.normalizeImportedGame5,
     fetchPassiveCdbLearn0: defaultStore.fetchPassiveCdbLearn0
