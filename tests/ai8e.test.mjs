@@ -137,7 +137,8 @@ test('AI8 Evolving PWA manifest, service worker, headers, redirects, and PNG ico
 
   assert.match(sw, /self\.addEventListener\("install"/);
   assert.match(sw, /self\.addEventListener\("fetch"/);
-  assert.match(headers, /\/AI8E\/sw\.js[\s\S]*Service-Worker-Allowed: \/AI8E\//);
+  assert.match(headers, /\/AI8E\/sw\.js[\s\S]*Cache-Control: no-store/);
+  assert.doesNotMatch(headers, /Service-Worker-Allowed: \/ai8e\//, 'lowercase Service-Worker-Allowed would break /AI8E/ scope on case-insensitive Netlify headers');
   assert.match(headers, /\/AI8E\/manifest\.webmanifest[\s\S]*application\/manifest\+json/);
   assert.match(redirects, /\/ai8e\/manifest\.webmanifest\s+\/AI8E\/manifest\.webmanifest\s+200!/);
   assert.match(redirects, /\/ai8e\/sw\.js\s+\/AI8E\/sw\.js\s+200!/);
