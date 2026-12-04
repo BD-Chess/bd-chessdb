@@ -179,6 +179,9 @@
     const black = { comparable: 0, pointsSum: 0, opening: 0, noOpeningComparable: 0, noOpeningPointsSum: 0, ranks: [0, 0, 0, 0, 0], outOfTop5: 0 };
     const perPly = [];
     let inOpening = true;
+    let openingEndPly = -1;
+    let lastComparablePly = -1;
+    let lastCapturedPly = -1;
 
     for (let i = 0; i < totalPlies; i++) {
       const rec = positions[i];
@@ -189,6 +192,13 @@
         inOpening = false;
       }
       const isOpening = inOpening && ply < maxOpeningPly;
+      if (isOpening) openingEndPly = ply;
+      if (st.category !== 'NOT_CAPTURED' && st.category !== 'UNRATED' && st.category !== 'CAPTURED_UNKNOWN' && st.category !== 'CAPTURED_ERROR') {
+        lastCapturedPly = ply;
+      }
+      if (st.category === 'COMPARABLE') {
+        lastComparablePly = ply;
+      }
 
       perPly.push({
         ...st,
@@ -246,6 +256,9 @@
       sourceDatasetId: snapshot?.sourceDatasetId || null,
       learnMode: snapshot?.learnMode || null,
       totalPlies,
+      openingEndPly,
+      lastComparablePly,
+      lastCapturedPly,
       comparableCount,
       comparableNoOpeningCount,
       openingCount: white.opening + black.opening,

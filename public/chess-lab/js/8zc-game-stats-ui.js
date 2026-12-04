@@ -79,6 +79,8 @@
     const accuracyLine = el('p', 'game-stats-accuracy-line', '');
     const coverageLine = el('p', 'game-stats-coverage-line', '');
     const tableWrap = el('div', 'game-stats-table-wrap');
+    const spanNote = el('p', 'game-stats-span-note', '');
+    spanNote.id = 'gameStatsSpanNote';
     const rankListWrap = el('div', 'game-stats-rank-list');
     rankListWrap.id = 'gameStatsRankList';
     rankListWrap.hidden = true;
@@ -141,7 +143,7 @@
     });
 
     actionsRow.append(fetchBtn, stopBtn, fallbackLabel, trainKeyInput, trainBtn, trainStatus);
-    section.append(statusLine, sourceRow, accuracyLine, coverageLine, tableWrap, rankListWrap, actionsRow);
+    section.append(statusLine, sourceRow, accuracyLine, coverageLine, tableWrap, spanNote, rankListWrap, actionsRow);
 
     const mainlinePlies = (review.positions || []).slice(0, -1).map((pos, idx) => ({
       ply: idx,
@@ -243,6 +245,24 @@
       }
       tbl.append(thead, tbody);
       tableWrap.replaceChildren(tbl);
+
+      const totalMoveNum = Math.ceil(stats.totalPlies / 2);
+      const compLabel = stats.lastComparablePly >= 0
+        ? (review.positions?.[stats.lastComparablePly + 1]?.moveLabel || `${Math.floor(stats.lastComparablePly / 2) + 1}.`)
+        : null;
+      const capLabel = stats.lastCapturedPly >= 0
+        ? (review.positions?.[stats.lastCapturedPly + 1]?.moveLabel || `${Math.floor(stats.lastCapturedPly / 2) + 1}.`)
+        : null;
+      const openMoveNum = stats.openingEndPly >= 0 ? Math.floor(stats.openingEndPly / 2) + 1 : 0;
+      spanNote.textContent = compLabel
+        ? L(
+            `Calculated up to move ${totalMoveNum} (${stats.totalPlies} plies) · last comparable: ${compLabel} · last captured: ${capLabel || compLabel} · opening: moves 1–${openMoveNum}`,
+            `Izračunano do ${totalMoveNum}. poteze (${stats.totalPlies} polpotez) · zadnja primerljiva: ${compLabel} · zadnja zajeta: ${capLabel || compLabel} · otvoritev: 1.–${openMoveNum}. poteza`
+          )
+        : L(
+            `Calculated up to move ${totalMoveNum} (${stats.totalPlies} plies) · no comparable moves captured yet`,
+            `Izračunano do ${totalMoveNum}. poteze (${stats.totalPlies} polpotez) · ni še zajetih primerljivih potez`
+          );
     }
 
     const gameKey = review.evidence?.mainline_sha256 || review.gameKey ||
