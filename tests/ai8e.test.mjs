@@ -8,7 +8,7 @@ const ROOT = process.cwd();
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const sha256File = rel => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex');
 
-test('AI8 Evolving (/AI8E/) is CSP-safe, bilingual, non-dogmatic, and free of internal host or private markers', () => {
+test('AI8 Evolving (/AI8E/) v0.02 is CSP-safe, bilingual, non-dogmatic, covers origin/contributors/results, and is free of internal host or private markers', () => {
   const html = read('public/AI8E/index.html');
   const css = read('public/AI8E/ai8e.css');
   const js = read('public/AI8E/ai8e.js');
@@ -22,9 +22,19 @@ test('AI8 Evolving (/AI8E/) is CSP-safe, bilingual, non-dogmatic, and free of in
   assert.ok(css.length > 1000 && js.length > 1000);
 
   assert.match(html, /AI8 Evolving/);
-  assert.match(html, /data-ai8e-version="v0\.01"/);
+  assert.match(html, /data-ai8e-version="v0\.02"/);
   assert.match(html, /NE zabetonirano pravilo/);
   assert.match(html, /NOT a rule carved in stone/);
+  assert.match(html, /id="origin"/);
+  assert.match(html, /id="contributors"/);
+  assert.match(html, /24 GB VRAM/);
+  assert.match(html, /ChatGPT/);
+  assert.match(html, /DeepSeek/);
+  assert.match(html, /Claude Opus 5\.5/);
+  assert.match(html, /Gemini 4 Neon/);
+  assert.match(html, /SEED-19/);
+  assert.match(html, /SEED-22/);
+  assert.match(html, /C_no_exchange/);
   assert.match(html, /AI8-SEED/);
   assert.match(html, /Stream of Thought/);
   assert.match(html, /Disagreement Reserve/);
@@ -52,21 +62,26 @@ test('AI8 Evolving (/AI8E/) is CSP-safe, bilingual, non-dogmatic, and free of in
 
   // Public web hygiene: zero internal host names, paths, or private personal terms
   const forbidden = /BD-Omen|BD-O2|8W-QA|ts-bd01|bd-home-razer|AI8_LIVE|\/home\/|C:\\8Z|\bOMEN\b|\bBD-VM\b|\bRazer\b|00_PRIVATE_ORIGINAL_DIALOGUE|žolčnik|gallbladder/i;
-  for (const [name, content] of [['index.html', html], ['ai8e.css', css], ['ai8e.js', js]]) {
+  for (const [name, content] of [
+    ['index.html', html],
+    ['v0.02/index.html', read('public/AI8E/versions/v0.02/index.html')],
+    ['ai8e.css', css],
+    ['ai8e.js', js],
+  ]) {
     assert.doesNotMatch(content, forbidden, `${name} must not contain internal hosts/paths or private terms`);
   }
 });
 
-test('AI8 Evolving immutable version archive preserves every version with matching SHA-256', () => {
+test('AI8 Evolving immutable version archive preserves v0.01 untouched and v0.02 self-contained with matching SHA-256', () => {
   const manifestRaw = read('public/AI8E/versions/manifest.json');
   const manifest = JSON.parse(manifestRaw);
 
-  assert.ok(manifest.current, 'manifest.current must be set');
-  assert.ok(Array.isArray(manifest.versions) && manifest.versions.length >= 1, 'manifest.versions must be non-empty');
-  assert.ok(
-    manifest.versions.some(v => v.version === manifest.current),
-    `current version ${manifest.current} must be archived in manifest.versions`
-  );
+  assert.equal(manifest.current, 'v0.02');
+  assert.ok(Array.isArray(manifest.versions) && manifest.versions.length >= 2, 'manifest.versions must preserve v0.01 and v0.02');
+
+  const v001 = manifest.versions.find(v => v.version === 'v0.01');
+  assert.ok(v001, 'v0.01 must remain archived');
+  assert.equal(v001.sha256, '8c35ccecadc70b321fc4a79a434826f1e00c5beeeee32165cb0e230b2811018b', 'v0.01 SHA-256 must never change');
 
   for (const entry of manifest.versions) {
     const rel = `public/AI8E/versions/${entry.version}/index.html`;
@@ -76,4 +91,8 @@ test('AI8 Evolving immutable version archive preserves every version with matchi
     const snap = read(rel);
     assert.match(snap, /data-ai8e-frozen="true"/, `archived ${entry.version} must be marked frozen`);
   }
+
+  // Self-contained pinned CSS/JS for v0.02
+  assert.ok(fs.existsSync(path.join(ROOT, 'public/AI8E/versions/v0.02/ai8e.css')), 'v0.02 pinned CSS missing');
+  assert.ok(fs.existsSync(path.join(ROOT, 'public/AI8E/versions/v0.02/ai8e.js')), 'v0.02 pinned JS missing');
 });

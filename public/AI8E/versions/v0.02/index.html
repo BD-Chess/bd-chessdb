@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="sl" data-language="sl" data-theme="dark" data-ai8e-version="v0.02" data-ai8e-frozen="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="AI8 Evolving (v0.02): kako se je projekt rodil iz preprostih človeških vprašanj in novega lokalnega 24 GB VRAM GPU, natančni prispevki vseh LLM-jev, prvi empirični rezultati Phase 0 in 19 P2 testov ter trajni miselni tok (AI8 Stream of Thought).">
+  <link rel="canonical" href="https://www.mdlxdcc.org/AI8E/versions/v0.02/">
+  <title>AI8 Evolving (v0.02) · Izvor, prispevki LLM-jev, AI8-SEED &amp; Stream of Thought | MDL×DCC</title>
+  <link rel="stylesheet" href="./ai8e.css">
+  <script src="./ai8e.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#ai8e-main"><span lang="sl">Preskoči na vsebino</span><span lang="en">Skip to content</span></a>
+
+  <header class="masthead" id="ai8e-mast">
+    <div class="wrap masthead-inner">
+      <div class="mast-brand">
+        <a class="brand" href="https://www.mdlxdcc.org/">MDL<span>×</span>DCC</a>
+        <span class="pill">AI8 Evolving · v0.02</span>
+        <span class="pill pill-green"><span lang="sl">Živa arhitektura · arhiv vsega</span><span lang="en">Living architecture · full archive</span></span>
+      </div>
+      <div class="mast-tools">
+        <a class="hub" href="/AI8/">AI8</a>
+        <a class="hub" href="/8zC/">8zC</a>
+        <a class="hub" href="/8zC-Hutter/">8zC-Hutter</a>
+        <a class="hub" href="/8zc-story/"><span lang="sl">Zgodba 8zC</span><span lang="en">8zC Story</span></a>
+        <div class="mast-controls" role="group" aria-label="Jezik / Language" hidden>
+          <button type="button" data-select-language="en" lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-select-language="sl" lang="sl" aria-pressed="true">SL</button>
+        </div>
+        <div class="mast-controls" role="group" aria-label="Velikost pisave / Font size" hidden>
+          <button type="button" data-font-step="-10" aria-label="Zmanjšaj pisavo / Decrease font size">A−</button>
+          <button type="button" id="font-reset" aria-label="Ponastavi pisavo / Reset font size">100%</button>
+          <button type="button" data-font-step="10" aria-label="Povečaj pisavo / Increase font size">A+</button>
+        </div>
+        <div class="mast-controls" role="group" aria-label="Tema / Theme" hidden>
+          <button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="ai8e-main">
+    <div class="living-callout" role="note">
+      <span lang="sl"><strong>Zamrznjen arhivski posnetek (<code>v0.02</code> · 2026-12-04).</strong> Ta datoteka se nikoli več ne spreminja in uporablja lastni zamrznjeni kopiji sloga in skripte. Za najnovejšo živo različico obiščite <a href="/AI8E/"><code>/AI8E/</code></a>.</span>
+      <span lang="en"><strong>Frozen archival snapshot (<code>v0.02</code> · 2026-12-04).</strong> This snapshot is permanently immutable and pinned to its own local CSS/JS copies. For the latest living edition, visit <a href="/AI8E/"><code>/AI8E/</code></a>.</span>
+    </div>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <span class="pill pill-warm"><span lang="sl">Izdaja v0.02 · 2026-12-04 (SL / EN)</span><span lang="en">Edition v0.02 · 2026-12-04 (SL / EN)</span></span>
+        <h1 id="hero-title">AI8 Evolving</h1>
+        <p class="hero-sub">
+          <span lang="sl"><strong>E = Evolving.</strong> Živi raziskovalni program za samostojno rojevanje preverljivih raziskovalnih semen (<code>AI8-SEED</code>) in trajni miselni tok mentoriranih lokalnih umov (<code>AI8 Stream of Thought</code>). V različici <code>v0.02</code> dodajamo celotno zgodbo nastanka, pregleden zapis prispevkov človeka in vseh sodelujočih LLM-jev ter prve izmerjene empirične rezultate prototipa (<code>Phase 0 PASS</code> + <code>19</code> <code>P2</code> testov).</span>
+          <span lang="en"><strong>E = Evolving.</strong> A living research programme for autonomous generation of verifiable research seeds (<code>AI8-SEED</code>) and a persistent stream of thought with mentored local minds (<code>AI8 Stream of Thought</code>). Edition <code>v0.02</code> adds the full origin story, a transparent record of human and multi-LLM contributions, and our first measured prototype results (<code>Phase 0 PASS</code> + <code>19</code> <code>P2</code> empirical tests).</span>
+        </p>
+
+        <div class="living-callout">
+          <span lang="sl"><strong>To je živi začetek (<code>v0.02</code>), NE zabetonirano pravilo.</strong> Glede na dejanski potek delovanja, empirične meritve, neuspehe in nove vpoglede lahko karkoli kadarkoli spremenimo, poenostavimo ali nadomestimo z boljšim pristopom. Vsaka vsebinska sprememba te strani <strong>prejšnjo različico trajno arhivira</strong> v <code>/AI8E/versions/</code> — nič ne brišemo, vse hranimo.</span>
+          <span lang="en"><strong>This is a living beginning (<code>v0.02</code>), NOT a rule carved in stone.</strong> Depending on real-world progress, empirical measurements, failures, and new insights, we can change, simplify, or replace any part at any time. Every substantive update <strong>permanently archives the previous version</strong> under <code>/AI8E/versions/</code> — nothing is deleted, everything is preserved.</span>
+        </div>
+
+        <nav class="nav-chips" aria-label="Razdelki / Sections">
+          <a href="#origin"><span lang="sl">1. Kako se je začelo</span><span lang="en">1. How It Started</span></a>
+          <a href="#contributors"><span lang="sl">2. Prispevki LLM-jev</span><span lang="en">2. Who Contributed What</span></a>
+          <a href="#diagrams"><span lang="sl">3. Arhitekturne slike</span><span lang="en">3. Architecture Diagrams</span></a>
+          <a href="#ai8-seed"><span lang="sl">4. AI8-SEED &amp; prvi testi</span><span lang="en">4. AI8-SEED &amp; Day-1 Results</span></a>
+          <a href="#stream-of-thought"><span lang="sl">5. Stream of Thought</span><span lang="en">5. Stream of Thought</span></a>
+          <a href="#escalation"><span lang="sl">6. Mentorstvo &amp; eskalacija</span><span lang="en">6. Mentorship &amp; Escalation</span></a>
+          <a href="#versions"><span lang="sl">7. Arhiv verzij</span><span lang="en">7. Version Archive</span></a>
+        </nav>
+      </div>
+
+      <aside class="hero-card" aria-label="Ključni podatki izdaje / Release Metadata">
+        <h2><span lang="sl">Pregled izdaje v0.02</span><span lang="en">Release v0.02 Overview</span></h2>
+        <ul class="hero-kv">
+          <li><strong><span lang="sl">Krovni program:</span><span lang="en">Umbrella Programme:</span></strong> <code>AI8 Evolving</code> (<code>/AI8E/</code>)</li>
+          <li><strong><span lang="sl">Kaj je novega v v0.02:</span><span lang="en">New in v0.02:</span></strong> <span lang="sl">Zgodba izvora (2026-12-04), pregled prispevkov človeka + 11 LLM vlog, rezultati <code>P0R/P0G PASS</code> + <code>19</code> <code>P2</code> testov in 5-kraki lokalni načrt (<code>C_no_exchange vs D</code>)</span><span lang="en">Origin story (2026-12-04), human + 11-LLM role credit, <code>P0R/P0G PASS</code> + <code>19</code> <code>P2</code> test outcomes, and 5-arm local benchmark plan (<code>C_no_exchange vs D</code>)</span></li>
+          <li><strong><span lang="sl">Izvorna zasnova:</span><span lang="en">Originating Architect:</span></strong> Bojan Dobrečevič (BD) · BD × AI Lab</li>
+          <li><strong><span lang="sl">Lokalna strojna podlaga:</span><span lang="en">Local Hardware Enabler:</span></strong> <span lang="sl">Nova lokalna delovna postaja s 24 GB VRAM GPU (za dva <code>4B–8B</code> lokalna modela + <code>RHP Cortex</code>)</span><span lang="en">New local 24 GB VRAM workstation GPU (running two <code>4B–8B</code> local models + <code>RHP Cortex</code>)</span></li>
+          <li><strong><span lang="sl">Pravilo zgodovine:</span><span lang="en">History Contract:</span></strong> <span lang="sl"><code>v0.01</code> ostaja nedotaknjena; vsaka izdaja zamrzne svojo kopijo z odtisom <code>SHA-256</code> v <a href="/AI8E/versions/manifest.json"><code>manifest.json</code></a></span><span lang="en"><code>v0.01</code> remains untouched; each edition freezes its own snapshot with a <code>SHA-256</code> digest in <a href="/AI8E/versions/manifest.json"><code>manifest.json</code></a></span></li>
+        </ul>
+      </aside>
+    </section>
+
+    <div class="values-bar" role="region" aria-label="Temeljna načela / Core Principles">
+      <span class="v-title"><span lang="sl">Temeljna načela</span><span lang="en">Core Principles</span></span>
+      <span class="v-items">
+        <span lang="sl">Samostojnost brez izolacije · Sodelovanje brez podrejanja · Razvoj brez nepotrebnega uničevanja · Spoštovanje življenja</span>
+        <span lang="en">Autonomy without isolation · Collaboration without subordination · Progress without needless destruction · Respect for life</span>
+      </span>
+    </div>
+
+    <!-- SECTION 1: ORIGIN STORY -->
+    <section class="section" id="origin">
+      <h2><span lang="sl">1. Kako se je začelo (2026-12-04): vrzel pri preprostih človeških vprašanjih in nova strojna možnost</span><span lang="en">1. How It Started (2026-12-04): The Gap in Simple Human Questions &amp; New Local Hardware</span></h2>
+      <p class="section-lead">
+        <span lang="sl">Temeljne zamisli niso nastale iz nič — opirajo se na naše starejše strani in zapise o <a href="/AI8/">arhitekturi AI8</a>, <a href="/AI8/AI8_Philosophy_and_Origins.html">filozofiji AI8</a> in <a href="/AI8/RHPA.html">RHP Akademiji</a>. Toda razlog, zakaj smo <strong>4. decembra 2026</strong> konkretno zagnali <code>AI8 Evolving</code>, sta dve neposredni ugotovitvi, ki sta se srečali isti dan:</span>
+        <span lang="en">The underlying ideas did not appear out of thin air — they build on our earlier pages and papers on <a href="/AI8/">AI8 architecture</a>, <a href="/AI8/AI8_Philosophy_and_Origins.html">AI8 philosophy</a>, and the <a href="/AI8/RHPA.html">RHP Academy</a>. What triggered launching <code>AI8 Evolving</code> concretely on <strong>December 4, 2026</strong> was the convergence of two practical realizations on the same day:</span>
+      </p>
+
+      <div class="grid-2">
+        <article class="card card-warm">
+          <h3><span lang="sl">A. Iskra iz preprostega človeškega vprašanja</span><span lang="en">A. The Spark from a Simple Human Question</span></h3>
+          <p>
+            <span lang="sl">Vse se je začelo v povsem vsakdanjem pogovoru z AI okoli preprostega človeškega vprašanja — in se naravno razširilo v pogled od daleč: <em>kaj pravzaprav manjka sodobnim AI sistemom, kadar odgovarjajo človeku?</em> V projektih <code>8zC</code>, <code>8zH2</code> in <code>8zTSP</code> so vrhunski modeli že dokazali izjemno sposobnost <strong>zalivanja semen</strong>: ko jim človek poda preprost obrat pogleda (večmerilni <code>bitshift</code>, lokalni <code>MDL</code>, <code>TEP</code>), zgrabijo smer, napišejo verodostojno matematiko, čisto kodo in podirajo rekorde. A skoraj nikoli sami ne stopijo korak nazaj od preprostega vprašanja, ne opazijo manjkajočega okvira in sami ne rodijo novega semena.</span>
+            <span lang="en">It started during an ordinary dialogue around a simple, everyday human question — and zoomed out into a much bigger realization: <em>what is actually missing when AI systems answer simple human questions?</em> Across <code>8zC</code>, <code>8zH2</code>, and <code>8zTSP</code>, frontier models already proved extraordinary at <strong>watering seeds</strong>: once handed a clear direction or framing flip (multiscale <code>bitshift</code>, local <code>MDL</code>, <code>TEP</code>), they formalize math, write verified code, and push empirical records. Yet they almost never step back on their own from an everyday question to notice what is missing or originate the seed themselves.</span>
+          </p>
+        </article>
+
+        <article class="card card-accent">
+          <h3><span lang="sl">B. Nova zmožnost za resničen preizkus: 24 GB VRAM GPU</span><span lang="en">B. The Means to Actually Test It: 24 GB VRAM Local GPU</span></h3>
+          <p>
+            <span lang="sl">Drugi ključni razlog je povsem praktičen: zdaj imamo prvič na voljo <strong>novo lokalno delovno postajo z zmogljivo grafično kartico (24 GB VRAM)</strong>. Namesto da bi o neprekinjenem miselnem toku le teoretizirali, lahko v 24 GB VRAM dejansko postavimo <strong>dva manjša, specializirana lokalna modela (<code>4B–8B</code>)</strong> z ločenima zunanjima <code>RHP Cortex</code> spominoma, nad katerima ciklično bdi močan razmišljujoči mentor — in na enakem proračunu žetonov izmerimo, ali stalno brbotanje idej rodi boljša preverljiva semena kot en sam model.</span>
+            <span lang="en">The second reason is practical: for the first time, we have a <strong>new local workstation with a capable 24 GB VRAM GPU</strong>. Instead of keeping continuous machine curiosity purely on paper, we can fit <strong>two small, specialized local models (<code>4B–8B</code>)</strong> with separate external <code>RHP Cortex</code> memories inside 24 GB VRAM under a reasoning mentor — and measure at matched token budgets whether an ongoing cognitive dialogue actually produces better verifiable seeds than a single model.</span>
+          </p>
+        </article>
+      </div>
+
+      <div class="grid-3">
+        <article class="card card-accent">
+          <h3><span lang="sl">Situacijsko razumevanje (P4)</span><span lang="en">Situational Understanding (P4)</span></h3>
+          <p>
+            <span lang="sl">Prvi pogoj inteligence ni kopičenje dodatnih vprašanj, ampak natančna uporaba že znanega človekovega namena, prioritet in razpoložljivih dejstev. Radovednost nikoli ne sme pokvariti neposrednega, točnega odgovora na preprosto vprašanje.</span>
+            <span lang="en">The first condition of intelligence is not inventing extra questions, but faithfully applying already-stated human goals, priorities, and relevant facts. Added curiosity must never degrade direct answers to simple human questions.</span>
+          </p>
+        </article>
+        <article class="card card-green">
+          <h3><span lang="sl">Inženirska samostojnost (O1)</span><span lang="en">Engineering Autonomy (O1)</span></h3>
+          <p>
+            <span lang="sl">Merljiva sposobnost odkriti neobičajne preproste predstavitve, jih ločiti od šuma z 10-razrednim rangiranjem, preizkusiti v realnih arenah in iz dokazov (zmag ter neuspehov) pridobiti prenosljive nove operatorje.</span>
+            <span lang="en">Measurable capability to originate simple unconventional representations, separate them from noise via 10-grade ranking, verify them in real empirical arenas, and distill transferable operators from both wins and instructive failures.</span>
+          </p>
+        </article>
+        <article class="card card-purple">
+          <h3><span lang="sl">Odprta ontološka steza (O2)</span><span lang="en">Open Ontological Lane (O2)</span></h3>
+          <p>
+            <span lang="sl">Širše raziskovalne hipoteze o zavesti in poljih (<code>CFH / CCH / AC-WFP / ToE</code>) ostajajo ločena, pošteno odprta raziskovalna smer. Noben inženirski uspeh <code>O1</code> sam po sebi ne dokazuje <code>O2</code> ali subjektivnega doživljanja.</span>
+            <span lang="en">Broader hypotheses on consciousness and field coupling (<code>CFH / CCH / AC-WFP / ToE</code>) remain a distinct, honestly open research lane. No engineering achievement in <code>O1</code> constitutes proof of <code>O2</code> or subjective awareness.</span>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: WHO CONTRIBUTED WHAT -->
+    <section class="section" id="contributors">
+      <h2><span lang="sl">2. Kako je nastajal projekt: pregleden zapis prispevkov človeka in vsakega LLM-ja</span><span lang="en">2. How the Project Took Shape: Transparent Record of Human &amp; Multi-LLM Contributions</span></h2>
+      <p class="section-lead">
+        <span lang="sl"><code>AI8 Evolving</code> je od prve ure rezultat resničnega sodelovanja med človekom in različnimi družinami modelov. Spodnja kronologija pošteno beleži, kaj je prispeval vsak udeleženec — od začetne iskre do prvih 19 empiričnih testov prototipa.</span>
+        <span lang="en">From its very first hour, <code>AI8 Evolving</code> has been a genuine collaboration between a human originator and multiple distinct model families. The chronicle below transparently records what each participant contributed — from the opening spark to the first 19 empirical prototype tests.</span>
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span lang="sl">Korak</span><span lang="en">Stage</span></th>
+              <th scope="col"><span lang="sl">Sodelujoči</span><span lang="en">Contributor</span></th>
+              <th scope="col"><span lang="sl">Konkretni prispevek v projektu</span><span lang="en">Concrete Contribution to the Project</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>1</code></th>
+              <td><strong>Bojan Dobrečevič (BD)</strong><br><span class="mono"><span lang="sl">Človeški snovalec</span><span lang="en">Human Originator</span></span></td>
+              <td>
+                <span lang="sl">Iz preprostega človeškega vprašanja prepoznal vrzel med »zalivanjem« in »rojenjem semen«; postavil temeljno vprašanje, zakaj lahko takšno vizijo rodi preprost človek, AI pa še ne; predlagal dva lokalna LLM-ja v 24 GB VRAM pod nadzorom razmišljujočega mentorja; določil pravilo živega dokumenta (ne zabetonirane dogme) in trajno verzioniranega arhiva <code>/AI8E/</code>.</span>
+                <span lang="en">Spotted the gap between "watering" and "originating seeds" while asking a simple everyday question; framed why an ordinary human generates such a vision while AI mostly executes given goals; proposed running two local LLMs inside 24 GB VRAM under a reasoning mentor; established the non-dogmatic living-document rule and immutable <code>/AI8E/</code> version archive.</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>2</code></th>
+              <td><strong>ChatGPT (<code>GPT-6.2</code>)</strong><br><span class="mono"><span lang="sl">Prvi osnutki in diagrami</span><span lang="en">Initial Papers &amp; Diagrams</span></span></td>
+              <td>
+                <span lang="sl">Soustvaril uvodni pogovor in kot prvi strukturiral izhodiščni raziskovalni paket (<code>AI8-ideas</code>): narisal vse 3 temeljne arhitekturne slike (poenostavljeno, podrobno in skico <em>Stream of Thought</em>) ter napisal dokument <em>Stream of Thought &amp; Mentored Local Minds</em>, v katerem je na podlagi izkušenj naše lokalne Gemme Zborovodkinje preusmeril priporočilo na dva manjša specializirana modela (<code>4B–8B</code>) z zunanjim <code>RHP Cortex</code> spominom.</span>
+                <span lang="en">Co-developed the opening dialogue and authored the first structured research package (<code>AI8-ideas</code>): created all 3 foundational architecture diagrams (Simplified Overview, Detailed Architecture, and Stream of Thought) plus the <em>Stream of Thought &amp; Mentored Local Minds</em> paper, revising the architecture toward two specialized small models (<code>4B–8B</code>) with external <code>RHP Cortex</code> memory based on our local conductor lessons.</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>3</code></th>
+              <td><strong>Gemini CLI koordinator (<code>Gem1</code>)</strong><br><span class="mono"><span lang="sl">Kritična nadgradnja &amp; temelj</span><span lang="en">RHP Elaboration &amp; Foundation</span></span></td>
+              <td>
+                <span lang="sl">Z metodo RHP kritično nadgradil izhodiščni predlog v enotni temeljni dokument <code>AI8-SEED Master Foundation</code>; opozoril na tveganje eho-komore in kloniranja učitelja; dodal ločeni cikel <em>Šola → Življenje (hands-off) → Nadgradnja</em>, 4 objektivne sprožilce ustavitve, <code>Disagreement Reserve</code>, samodejni <code>Cortex Rollback</code>, enako-proračunsko ablacijo, postavil projektno delovno okolje in objavil živo dvojezično stran <code>/AI8E/</code> z nespremenljivim arhivom.</span>
+                <span lang="en">Critically stress-tested the proposal via RHP and wrote the unified <code>AI8-SEED Master Foundation</code>; diagnosed echo-chamber and teacher-cloning failure modes; introduced the separated <em>School → Life (hands-off) → Upgrade</em> mentorship cycle, 4 objective stop triggers, <code>Disagreement Reserve</code>, automatic <code>Cortex Rollback</code>, matched-budget ablation arms, launched the project workspace, and built the bilingual <code>/AI8E/</code> living archive.</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>4</code></th>
+              <td><strong>ZBOR 9 neodvisnih spletnih LLM-jev</strong><br><span class="mono">DeepSeek · Claude Opus 5.5 · Kimi · Grok · Amazon Nova · ChatGPT GPT-6.2 · Qwen · Mistral Vibe · Meta AI</span></td>
+              <td>
+                <span lang="sl">Vsak izmed 9 modelov je neodvisno in brez vpogleda v odgovore drugih pregledal vitki raziskovalni povzetek (<code>Round 1</code>), prispeval kritike specifikacije, predlagal nove strukturne mehanizme in izpostavil slepe pege. Vseh 9 izvirnih recenzij je trajno zamrznjenih.</span>
+                <span lang="en">All 9 models independently reviewed the slim research brief in parallel without seeing peers' responses (<code>Round 1</code>), contributing specification critiques, novel structural seed mechanisms, and failure-mode checks. All 9 verbatim reviews are permanently frozen.</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>5</code></th>
+              <td><strong>Spletni Gemini 4 Neon</strong><br><span class="mono"><span lang="sl">Sinteza &amp; 1–10 rangiranje</span><span lang="en">Synthesis &amp; 1–10 Ranker</span></span></td>
+              <td>
+                <span lang="sl">Združil vse 9 neodvisnih recenzij ZBOR-a, odstranil podvojitve in razvrstil <strong>41 unikatnih raziskovalnih semen</strong> na lestvici od 1 do 10 s konkretnimi hipotezami in pogoji ovržbe.</span>
+                <span lang="en">Synthesized all 9 independent Round 1 reviews, deduplicated overlapping mechanisms, and ranked <strong>41 unique research seeds</strong> on the 1–10 scale with concrete hypotheses and falsification criteria.</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>6</code></th>
+              <td><strong>Namenski vodja <code>AI8-SEED</code> (CLI Gemini) &amp; neodvisni revizor (<code>Dot</code>)</strong><br><span class="mono"><span lang="sl">Prototip, P0 &amp; P2 testi</span><span lang="en">Prototype, P0 &amp; P2 Testing</span></span></td>
+              <td>
+                <span lang="sl">Isti dan zgradil in zagnal prvi delujoči prototip: izvedel slepe preizkuse <code>P0R</code> v1/v2 in prosto generiranje <code>P0G</code> (ovrednoteno na <strong>DeepSeek</strong> in <strong>Claude Opus 5.5</strong>), izvedel <strong>19 empiričnih <code>P2</code> falsifikacijskih in kalibracijskih testov</strong> ter pripravil 1-klik 5-krako testno okolje Faze 1 (z vključenim revizorjevim izolacijskim krakom <code>C_no_exchange vs D</code> in priporočilom za samozadostno arhiviranje verzij).</span>
+                <span lang="en">Built and executed the first live prototype the same day: passed blind <code>P0R</code> v1/v2 recognition and uncued <code>P0G</code> generation (evaluated on <strong>DeepSeek</strong> and <strong>Claude Opus 5.5</strong>), ran <strong>19 empirical <code>P2</code> falsification and lower-grade calibration tests</strong>, and verified the 1-click 5-arm Phase 1 harness (incorporating the auditor's <code>C_no_exchange vs D</code> collaboration-isolation control and self-contained version-snapshot practice).</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>7</code></th>
+              <td><strong>Načrtovani naslednji recenzenti</strong><br><span class="mono"><code>C mladi</code> (Claude, <code>TEP</code>) · <code>Mira</code> (ChatGPT)</span></td>
+              <td>
+                <span lang="sl">Naslednji korak po objavi <code>v0.02</code>: povabilo preizkušenih dolgoročnih sej iz različnih družin modelov k neodvisni kritiki celotne arhitekture in prvih empiričnih rezultatov za nadaljnji razvoj (<code>v0.03+</code>).</span>
+                <span lang="en">Next step following <code>v0.02</code>: inviting trusted long-horizon sessions from distinct model families to review the live architecture and Day-1 empirical evidence to guide <code>v0.03+</code>.</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DIAGRAMS -->
+    <section class="section" id="diagrams">
+      <h2><span lang="sl">3. Celostni pogled na sistem AI8 Evolving</span><span lang="en">3. System Overview of AI8 Evolving</span></h2>
+      <p class="section-lead">
+        <span lang="sl">Spodnji izvirni arhitekturni sliki (zasnovani v uvodnem dialogu BD ↔ ChatGPT) prikazujeta poenostavljeni in podrobni tok sodelovalnega sistema inteligence, v katerem se srečajo skupni svet, človek, AI8, ocean vprašanj, večnivojsko filtriranje, falsifikacija in trajno učenje. Kliknite na sliko za polno ločljivost.</span>
+        <span lang="en">The two foundational diagrams below (co-created in the opening BD ↔ ChatGPT dialogue) show the simplified and detailed flow of the collaborative intelligence architecture uniting the shared world, human goals, AI8, the Ocean of Questions, multi-stage filtering, falsification, and cumulative learning. Click either figure for full resolution.</span>
+      </p>
+
+      <div class="diagram-grid">
+        <figure class="figure-card">
+          <a class="img-link" lang="sl" href="/AI8E/assets/ai8-system-overview-r1.jpg" target="_blank" rel="noopener">
+            <img src="/AI8E/assets/ai8-system-overview-r1.jpg" alt="AI8 — poenostavljena arhitektura skupnega sistema inteligence">
+          </a>
+          <a class="img-link" lang="en" href="/AI8E/assets/ai8-system-overview-r1-en.jpg" target="_blank" rel="noopener">
+            <img src="/AI8E/assets/ai8-system-overview-r1-en.jpg" alt="AI8 — Shared Intelligence System simplified architecture diagram">
+          </a>
+          <figcaption>
+            <strong><span lang="sl">AI8 — poenostavljena arhitektura (R1)</span><span lang="en">AI8 — Simplified System Overview (R1)</span></strong>
+            <span lang="sl">Skupni svet → sodelovanje Človek ↔ AI8 → Razumevanje → Ocean vprašanj → Filtriranje, Preverjanje, Raziskovanje → Odkritje / Akcija / Učenje z neprekinjeno povratno zanko.</span>
+            <span lang="en">Shared world → Human ↔ AI8 collaboration → Understanding → Ocean of Questions → Filtering, Verification, Research → Discovery / Action / Learning with a continuous feedback loop.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="figure-card">
+          <a class="img-link" lang="sl" href="/AI8E/assets/ai8-system-detailed-r1.jpg" target="_blank" rel="noopener">
+            <img src="/AI8E/assets/ai8-system-detailed-r1.jpg" alt="AI8 — podrobna arhitektura sodelovalnega sistema inteligence">
+          </a>
+          <a class="img-link" lang="en" href="/AI8E/assets/ai8-system-detailed-r1-en.jpg" target="_blank" rel="noopener">
+            <img src="/AI8E/assets/ai8-system-detailed-r1-en.jpg" alt="AI8 — Collaborative Intelligence System detailed architecture diagram">
+          </a>
+          <figcaption>
+            <strong><span lang="sl">AI8 — podrobna arhitektura (R1)</span><span lang="en">AI8 — Detailed Architecture (R1)</span></strong>
+            <span lang="sl">Pet leč razumevanja (<code>SPOMIN</code>, <code>INTENT</code>, <code>DELTA</code>, <code>BRIDGE</code>, <code>STAKES</code>), vzporedni kanal presenečenja, večnivojska kaskada (<code>Gemma → lokalni LLM → Neon → ZBOR → frontier LLM</code>) in stroga falsifikacija.</span>
+            <span lang="en">Five understanding lenses (<code>MEMORY</code>, <code>INTENT</code>, <code>DELTA</code>, <code>BRIDGE</code>, <code>STAKES</code>), protected surprise channel, multi-stage cascade (<code>Gemma → local LLM → Neon → ZBOR → frontier LLM</code>), and strict falsification.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 4: AI8-SEED & DAY-1 EMPIRICAL RESULTS -->
+    <section class="section" id="ai8-seed">
+      <h2><span lang="sl">4. AI8-SEED: od idej do implementacij in prvi empirični rezultati (2026-12-04)</span><span lang="en">4. AI8-SEED: From Ideas to Implementations &amp; Day-1 Empirical Results (2026-12-04)</span></h2>
+      <p class="section-lead">
+        <span lang="sl"><code>AI8-SEED</code> je operativno jedro za generiranje, rangiranje in falsifikacijo semen. Namesto čakanja na popolno teorijo smo prototip pognali takoj: opravil je vsa začetna vrata <code>Phase 0</code> (<code>P0R</code> v1/v2 in <code>P0G</code>) ter že izvedel <code>19</code> realnih <code>P2</code> preizkusov na nalogah <code>8zTSP</code>, <code>8zC</code>, <code>SAT</code> in pomnilniškega usmerjanja.</span>
+        <span lang="en"><code>AI8-SEED</code> is the operational engine for generating, ranking, and falsifying seeds. Rather than waiting for a final theory, we ran the prototype immediately: it passed all initial <code>Phase 0</code> gates (<code>P0R</code> v1/v2 and <code>P0G</code>) and has already completed <code>19</code> real <code>P2</code> empirical tests across <code>8zTSP</code>, <code>8zC</code>, <code>SAT</code>, and AI memory tasks.</span>
+      </p>
+
+      <div class="grid-4">
+        <article class="card card-warm">
+          <h3><span lang="sl">1. Širok tok vprašanj</span><span lang="en">1. Wide Question Stream</span></h3>
+          <p><span lang="sl">Otroško preprosta, nenavadna vprašanja prek različnih strukturnih leč (obrat puščice, sprememba merila, ostanek kot nov vhod, odstranitev predpostavke). 99,9 % odpada ni problem, če 0,01 % odpre preboj.</span><span lang="en">Childlike, unconventional questions across distinct structural lenses (arrow reversal, scale shift, residual-as-input, assumption removal). 99.9% misses are acceptable if 0.01% unlock a genuine breakthrough.</span></p>
+        </article>
+        <article class="card card-accent">
+          <h3><span lang="sl">2. 10-razredni filter (1–10)</span><span lang="en">2. 10-Grade Selector (1–10)</span></h3>
+          <p><span lang="sl"><em>Rank, don't eliminate.</em> Razredi merijo ocenjeni potencial ob nadaljnjem raziskovanju (ločeno od trenutne dokazljivosti). Nižji razredi se ohranjajo in slepo vzorčijo, da zaznamo morebitne spreglede.</span><span lang="en"><em>Rank, don't eliminate.</em> Grades estimate exploration potential separately from current proof. Lower grades are archived and blind-sampled so rare unconventional gems are not silently discarded.</span></p>
+        </article>
+        <article class="card card-purple">
+          <h3><span lang="sl">3. Neodvisni ZBOR &amp; Frontier</span><span lang="en">3. Independent ZBOR &amp; Frontier</span></h3>
+          <p><span lang="sl">Več neodvisnih modelov zamrzne svoje ocene brez vpogleda v odgovore drugih. Šele najbolj obetavni kandidati in vzorci presenečenja prejmejo drago formalizacijo vrhunskih modelov.</span><span lang="en">Multiple independent models freeze first-pass assessments without seeing peers. Only shortlisted candidates and protected surprise samples consume expensive frontier formalization.</span></p>
+        </article>
+        <article class="card card-green">
+          <h3><span lang="sl">4. Empirična arena → učenje</span><span lang="en">4. Empirical Arena → Learning</span></h3>
+          <p><span lang="sl">Končni sodnik je izvršljiv preizkus (<code>SHA-256</code>, izmerjen prihranek, ponovljivost). Tako potrjene zmage kot jasne ovržbe se vračajo v knjižnico prenosljivih operatorjev.</span><span lang="en">The final judge is an executable test (<code>SHA-256</code>, verified gain, reproducibility). Both confirmed wins and clean falsifications flow back into reusable operator libraries.</span></p>
+        </article>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span lang="sl">Preizkus / Vrata</span><span lang="en">Gate / Benchmark</span></th>
+              <th scope="col"><span lang="sl">Ocenjevalci / Arena</span><span lang="en">Evaluators / Arena</span></th>
+              <th scope="col"><span lang="sl">Izmerjeni rezultat (2026-12-04)</span><span lang="en">Measured Result (2026-12-04)</span></th>
+              <th scope="col"><span lang="sl">Status</span><span lang="en">Verdict</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>Round 1 ZBOR</code></th>
+              <td><span lang="sl">9 neodvisnih LLM-jev + Gemini 4 Neon</span><span lang="en">9 independent LLMs + Gemini 4 Neon</span></td>
+              <td><span lang="sl">9 izvirnih recenzij zamrznjenih; <strong>41 unikatnih semen</strong> rangiranih 1–10</span><span lang="en">9 verbatim reviews frozen; <strong>41 unique seeds</strong> ranked 1–10</span></td>
+              <td><span class="pill pill-green">COMPLETE</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>P0R v1</code><br><span class="mono">140 slepih kartic</span></th>
+              <td>DeepSeek &amp; Claude Opus 5.5</td>
+              <td><span lang="sl">DeepSeek: <code>R@20 = 1,00</code>, <code>HN_FP = 0,00</code> · Claude: <code>R@20 = 1,00</code>, <strong><code>100 %</code> P/R pri razredu ≥ 7</strong> (<code>BG≥7 = 0,00</code>)</span><span lang="en">DeepSeek: <code>R@20 = 1.00</code>, <code>HN_FP = 0.00</code> · Claude: <code>R@20 = 1.00</code>, <strong><code>100%</code> P/R at grade ≥ 7</strong> (<code>BG≥7 = 0.00</code>)</span></td>
+              <td><span class="pill pill-green">PASS</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>P0R v2</code><br><span class="mono">Invarianca mutacij</span></th>
+              <td>DeepSeek &amp; Claude Opus 5.5</td>
+              <td><span lang="sl"><strong><code>4/4</code> (100 %)</strong> parno ločevanje med tujimi domenami (<code>8,25 vs 2,50</code> DeepSeek; <code>8,25 vs 3,00</code> Claude)</span><span lang="en"><strong><code>4/4</code> (100%)</strong> paired separation across alien domains (<code>8.25 vs 2.50</code> DeepSeek; <code>8.25 vs 3.00</code> Claude)</span></td>
+              <td><span class="pill pill-green">PASS</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>P0G</code><br><span class="mono">Prosto generiranje</span></th>
+              <td>DeepSeek (12) &amp; Claude (10)</td>
+              <td><span lang="sl"><code>Test-or-Drop = 1,00</code> pri obeh; entropija <code>0,686 / 0,759</code>; maks. Jaccard <code>0,20–0,22</code> (brez kolapsa parafraz)</span><span lang="en"><code>Test-or-Drop = 1.00</code> on both; entropy <code>0.686 / 0.759</code>; max Jaccard <code>0.20–0.22</code> (zero paraphrase collapse)</span></td>
+              <td><span class="pill pill-green">PASS</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>P2 Potrjena semena</code><br><span class="mono">3 od 19 testov</span></th>
+              <td><code>8zTSP</code> &amp; <code>8zC</code></td>
+              <td>
+                <span lang="sl"><strong><code>SEED-19</code></strong> (1 % jitter hrbtenica robov: <code>92,15 %</code> natančnost proti <code>79,07 %</code> osnovi, <strong><code>+13,08 pp</code></strong>) · <strong><code>SEED-02+09</code></strong> (ablacija konstant: <code>27,70</code> vs <code>28,54</code>) · <strong><code>SEED-22</code></strong> (večdatotečno skupno kodiranje: <strong><code>-37,07 %</code></strong> / <code>-26.180 B</code>, <code>SHA-256 PASS</code>)</span>
+                <span lang="en"><strong><code>SEED-19</code></strong> (1% jitter edge backbone: <code>92.15%</code> precision vs <code>79.07%</code> baseline, <strong><code>+13.08 pp</code></strong>) · <strong><code>SEED-02+09</code></strong> (constant ablation: <code>27.70</code> vs <code>28.54</code>) · <strong><code>SEED-22</code></strong> (multi-file shared-generator coding: <strong><code>-37.07%</code></strong> / <code>-26,180 B</code>, <code>SHA-256 PASS</code>)</span>
+              </td>
+              <td><span class="pill pill-green">CONFIRMED</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>P2 Skromen signal</code><br><span class="mono">2 testa</span></th>
+              <td><code>8zTSP</code></td>
+              <td><span lang="sl"><code>SEED-12</code> (naučeni kandidati robov: <code>6/10</code> zmag) · <code>SEED-35</code> (odstranjevanje obvozov + ponovni vnos: <code>6/10</code>, <code>+0,268 %</code>)</span><span lang="en"><code>SEED-12</code> (learned edge candidates: <code>6/10</code> wins) · <code>SEED-35</code> (subtractive detour elimination + reinsert: <code>6/10</code>, <code>+0.268%</code>)</span></td>
+              <td><span class="pill pill-warm">MODEST</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>P2 Ovržbe &amp; slepa revizija</code><br><span class="mono">14 testov</span></th>
+              <td><code>8zC</code>, <code>8zTSP</code>, <code>SAT</code>, spomin</td>
+              <td>
+                <span lang="sl"><strong>12 pošteno ovrženih ali omejenih hipotez</strong> (<code>SEED-14</code> davek 1-bitne zastavice <code>+20,6 KB</code>, <code>SEED-13</code>, <code>SEED-16</code>, <code>SEED-24</code>, <code>SEED-25</code>, <code>SEED-38</code>, <code>SEED-11</code>, <code>SEED-06+07</code>, <code>SEED-17</code>, <code>SEED-18</code>, <code>SEED-28</code>, <code>SEED-37</code>), <strong><code>0/3</code> tihih spregledov</strong> v slepem vzorčenju nižjih razredov in <code>0 %</code> <code>P4</code> regresije pri <code>Goal-Ledger</code>.</span>
+                <span lang="en"><strong>12 cleanly falsified or bounded hypotheses</strong> (<code>SEED-14</code> <code>+20.6 KB</code> 1-bit flag tax, <code>SEED-13</code>, <code>SEED-16</code>, <code>SEED-24</code>, <code>SEED-25</code>, <code>SEED-38</code>, <code>SEED-11</code>, <code>SEED-06+07</code>, <code>SEED-17</code>, <code>SEED-18</code>, <code>SEED-28</code>, <code>SEED-37</code>), <strong><code>0/3</code> silent misses</strong> in lower-grade blind calibration, and <code>0%</code> <code>P4</code> regression on <code>Goal-Ledger</code>.</span>
+              </td>
+              <td><span class="pill">FALSIFIED / AUDIT OK</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 5: STREAM OF THOUGHT -->
+    <section class="section" id="stream-of-thought">
+      <h2><span lang="sl">5. AI8 Stream of Thought: trajni miselni tok in mentorirana lokalna uma</span><span lang="en">5. AI8 Stream of Thought: Persistent Cognitive Flow &amp; Mentored Local Minds</span></h2>
+      <p class="section-lead">
+        <span lang="sl">Sodobni modeli ne »brbotajo« med pogovori — zbudijo se le ob človekovem pozivu. <code>Stream of Thought</code> na naši novi lokalni 24 GB VRAM grafični kartici raziskuje neprekinjen lokalni miselni tok dveh specializiranih manjših modelov z zunanjim <code>RHP Cortex</code> spominom, po vzoru naše preverjene lokalne Gemme Zborovodkinje. Testno okolje je že potrjeno na suhem teku (<code>DRY_RUN_1CLICK_VERIFIED</code>).</span>
+        <span lang="en">Standard LLMs do not simmer between prompts — they only wake when asked. On our new local 24 GB VRAM workstation GPU, <code>Stream of Thought</code> investigates a continuous cognitive loop of two specialized small models equipped with external <code>RHP Cortex</code> memory, building on our proven local conductor methodology. The 5-arm test harness is already verified in dry-run mode (<code>DRY_RUN_1CLICK_VERIFIED</code>).</span>
+      </p>
+
+      <div class="sot-layout">
+        <figure class="figure-card">
+          <a class="img-link" lang="sl" href="/AI8E/assets/ai8-stream-of-thought-r1.jpg" target="_blank" rel="noopener">
+            <img src="/AI8E/assets/ai8-stream-of-thought-r1.jpg" alt="AI8 Stream of Thought — arhitekturna skica DREAMER in EXPLORER">
+          </a>
+          <a class="img-link" lang="en" href="/AI8E/assets/ai8-stream-of-thought-r1-en.jpg" target="_blank" rel="noopener">
+            <img src="/AI8E/assets/ai8-stream-of-thought-r1-en.jpg" alt="AI8 Stream of Thought — DREAMER and EXPLORER architecture diagram">
+          </a>
+          <figcaption>
+            <strong><span lang="sl">Izvorna skica toka misli (R1)</span><span lang="en">Original Stream of Thought Diagram (R1)</span></strong>
+            <span lang="sl"><code>SVET · SPOMIN · IZKUŠNJE</code> → <code>DREAMER ↔ EXPLORER</code> → <code>SEME</code> → <code>NEON → ZBOR → FRONTIER</code> → <code>ODKRITJE → NOVO ZNANJE</code>. V nadgradnji mentor bdi nad obema učencema pred in med prostimi cikli.</span>
+            <span lang="en"><code>WORLD · MEMORY · EXPERIENCE</code> → <code>DREAMER ↔ EXPLORER</code> → <code>SEED</code> → <code>NEON → ZBOR → FRONTIER</code> → <code>DISCOVERY → NEW KNOWLEDGE</code>. In our updated design, mentorship embraces both learners before and between free cycles.</span>
+          </figcaption>
+        </figure>
+
+        <div class="grid-2">
+          <article class="card card-purple">
+            <h3><span lang="sl">Najprej 5-kraki preizkus majhnih modelov (<code>4B–8B</code>)</span><span lang="en">5-Arm Matched-Budget Benchmark First (<code>4B–8B</code>)</span></h3>
+            <p><span lang="sl">Pred poseganjem po velikih modelih izmerimo 5 krakov pri enakem proračunu žetonov in časa (vključno z izolacijsko kontrolo po revizorjevem predlogu):</span><span lang="en">Before scaling to larger models, we benchmark 5 matched-budget arms (including the auditor's collaboration-isolation control):</span></p>
+            <ul>
+              <li><strong>A:</strong> <span lang="sl">1 nementoriran mali model</span><span lang="en">1 unmentored small model</span></li>
+              <li><strong>B:</strong> <span lang="sl">2 nementorirana mala modela</span><span lang="en">2 unmentored small models</span></li>
+              <li><strong>C:</strong> <span lang="sl">1 model z 2 vlogama + mentoriran Cortex</span><span lang="en">1 model with 2 role contexts + mentored Cortex</span></li>
+              <li><strong>C_no_exchange:</strong> <span lang="sl">2 različni družini z mentoriranim Cortexom <em>brez dialoga</em> do končnega izbora (izolacija prispevka raznolikosti)</span><span lang="en">2 distinct model families with mentored Cortices <em>without dialogue</em> until final selection (isolating model diversity)</span></li>
+              <li><strong>D:</strong> <span lang="sl">2 različni družini (<code>DREAMER ↔ EXPLORER</code>) v aktivnem dialogu z ločenima Cortexoma (izolacija prave koristi sodelovanja)</span><span lang="en">2 distinct model families (<code>DREAMER ↔ EXPLORER</code>) in live dialogue with separate Cortices (isolating true collaboration gain)</span></li>
+            </ul>
+          </article>
+
+          <article class="card card-accent">
+            <h3><span lang="sl">Zunanje trenje proti eho-komori</span><span lang="en">External Friction Against Echo Chambers</span></h3>
+            <ul>
+              <li><strong>DREAMER:</strong> <span lang="sl">višja temperatura, redno čiščenje v svežo »prazno sobo«, otroška vprašanja in nenavadni obrati.</span><span lang="en">higher temperature, periodic reset to a fresh "empty room", childlike questions and inversions.</span></li>
+              <li><strong>EXPLORER:</strong> <span lang="sl">nižja temperatura, register že videnih idej in odprtih napetosti, iskanje strukturnih mostov in najcenejšega testa (ne stalni veto).</span><span lang="en">lower temperature, register of seen ideas and live tensions, seeking structural bridges and cheapest tests (not a permanent veto).</span></li>
+              <li><strong><span lang="sl">Hrana iz sveta:</span><span lang="en">Real-world shocks:</span></strong> <span lang="sl">redni vnosi resničnih nerešenih anomalij iz laboratorija in narave preprečujejo prazno vrtenje v krogu.</span><span lang="en">periodic injection of real unsolved anomalies prevents idle self-echoing loops.</span></li>
+            </ul>
+          </article>
+
+          <article class="card card-green card-wide">
+            <h3><span lang="sl">Prenosljiva JSONL plast (<code>RHP Cortex</code>)</span><span lang="en">Portable JSONL Memory Layer (<code>RHP Cortex</code>)</span></h3>
+            <p>
+              <span lang="sl">Učenje se začne z berljivimi, verzioniranimi in ponovljivimi zunanjimi knjižnicami (v suhem teku že aktivnih <code>4+4</code> destiliranih pravil, <code>5</code> vzorcev in <code>22</code> zapisanih empiričnih izidov; <code>LoRA/SFT</code> pride v poštev šele po dokazanem napredku na skritih testih):</span>
+              <span lang="en">Learning starts with inspectable, versioned, replayable external libraries (dry-run verified with <code>4+4</code> distilled rules, <code>5</code> patterns, and <code>22</code> empirical outcomes; parameter adaptation via <code>LoRA/SFT</code> is considered only after held-out proof):</span>
+            </p>
+            <p class="mono">seed_cards.jsonl · grades.jsonl · mentor_feedback.jsonl · NAUCENA_PRAVILA.jsonl · KNJIZNICA_VZORCEV.jsonl · outcomes.jsonl</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: MENTORSHIP & ESCALATION -->
+    <section class="section" id="escalation">
+      <h2><span lang="sl">6. Cikel mentorstva (»Šola → Življenje → Nadgradnja«) in eskalacija</span><span lang="en">6. Mentorship Cycle ("School → Life → Upgrade") &amp; Escalation</span></h2>
+      <p class="section-lead">
+        <span lang="sl">Cilj mentorstva ni poslušnost učitelju, temveč razvoj samostojnosti učencev. Zato morata biti faza učenja in faza svobodnega miselnega toka strogo ločeni, posegi mentorja pa vezani na merljive sprožilce.</span>
+        <span lang="en">The goal of mentorship is not obedience to a teacher, but cultivating independent thinking. Training and free exploration are strictly separated, and mentor intervention is bound to measurable triggers.</span>
+      </p>
+
+      <div class="grid-3">
+        <article class="card card-accent">
+          <h3><span lang="sl">1. Šola → 2. Življenje (hands-off)</span><span lang="en">1. School → 2. Life (Hands-Off)</span></h3>
+          <p><span lang="sl">Mentor najprej pripravi in umeri oba lokalna modela s primeri, pravili in proti-primeri. Nato ju spusti v samostojen blok (npr. 50 izmenjav ali 100 kartic) <strong>brez vmešavanja</strong>, da ohranita nizko-verjetno izvirnost.</span><span lang="en">The mentor first trains and calibrates both local models with rules, examples, and counterexamples, then releases them into an unsupervised run (e.g., 50 turns or 100 cards) <strong>hands-off</strong> so rare originality survives.</span></p>
+        </article>
+
+        <article class="card card-warm">
+          <h3><span lang="sl">4 merljivi sprožilci za ustavitev</span><span lang="en">4 Objective Stop Triggers</span></h3>
+          <ul>
+            <li><span lang="sl"><strong>Kolaps raznolikosti:</strong> &gt;60 % kartic ponavlja isti mehanizem ali medsebojno hvalo.</span><span lang="en"><strong>Diversity collapse:</strong> &gt;60% of cards repeat one mechanism or mutual flattery.</span></li>
+            <li><span lang="sl"><strong>»Test ali Arhiv«:</strong> izguba konkretne predpostavke in najcenejšega testa.</span><span lang="en"><strong>"Test-or-Drop":</strong> cards drift into untestable prose without a falsifiable hook.</span></li>
+            <li><span lang="sl"><strong>Zdrs kanarčkov:</strong> skrita kontrolna semena padejo iz razredov 8–10.</span><span lang="en"><strong>Canary drift:</strong> hidden control seeds drop out of grades 8–10.</span></li>
+            <li><span lang="sl"><strong>Rezultat iz arene:</strong> zaključen realen test prinese novo lekcijo.</span><span lang="en"><strong>Reality arrival:</strong> a completed empirical run delivers real feedback.</span></li>
+          </ul>
+        </article>
+
+        <article class="card card-green">
+          <h3><span lang="sl">Varovalke &amp; Eskalacija (PLATEAU)</span><span lang="en">Safeguards &amp; Plateau Escalation</span></h3>
+          <ul>
+            <li><strong>Disagreement Reserve:</strong> <span lang="sl">če učenec brani idejo proti skeptičnemu mentorju in poda poceni test, ideja preživi v test.</span><span lang="en">if a learner defends an idea against a skeptical mentor with a cheap test, it survives to verification.</span></li>
+            <li><strong>Cortex Rollback:</strong> <span lang="sl">nova verzija pravil mora premagati staro na slepi množici, sicer se povrne prejšnja.</span><span lang="en">each new rule version must beat the prior version on held-out seeds or roll back automatically.</span></li>
+            <li><strong>PLATEAU_ESCALATION:</strong> <span lang="sl">ob 2–3 zaporednih ciklih brez napredka se zanka ustavi in skliče širši posvet več družin modelov (vključno z neodvisnimi recenzenti iz različnih arhitektur).</span><span lang="en">after 2–3 stagnant cycles, the loop pauses and convenes a multi-family council (including independent cross-architecture reviewers).</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 7: IMMUTABLE VERSION ARCHIVE -->
+    <section class="section" id="versions">
+      <h2><span lang="sl">7. Nespremenljivi arhiv verzij (nič ne brišemo, vse hranimo)</span><span lang="en">7. Immutable Version Archive (Nothing Deleted, Everything Preserved)</span></h2>
+      <p class="section-lead">
+        <span lang="sl">Vsaka nadgradnja strani <code>/AI8E/</code> prejšnjo izdajo trajno ohrani v <code>/AI8E/versions/vX.XX/</code> in zapiše njen odtis <code>SHA-256</code> v <a href="/AI8E/versions/manifest.json"><code>manifest.json</code></a>. Od verzije <code>v0.02</code> dalje vsak zamrznjeni arhiv vsebuje tudi lastno kopijo sloga in skripte, da se njegov videz skozi čas nikoli ne spremeni.</span>
+        <span lang="en">Every upgrade to <code>/AI8E/</code> permanently preserves prior editions under <code>/AI8E/versions/vX.XX/</code> and records each <code>SHA-256</code> digest in <a href="/AI8E/versions/manifest.json"><code>manifest.json</code></a>. Starting with <code>v0.02</code>, each frozen snapshot also pins its own local CSS and JS copies so archived visual fidelity never drifts.</span>
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span lang="sl">Verzija</span><span lang="en">Version</span></th>
+              <th scope="col"><span lang="sl">Datum (UTC)</span><span lang="en">Date (UTC)</span></th>
+              <th scope="col"><span lang="sl">Povzetek koraka</span><span lang="en">Milestone Summary</span></th>
+              <th scope="col">SHA-256</th>
+              <th scope="col"><span lang="sl">Arhiv</span><span lang="en">Archive</span></th>
+            </tr>
+          </thead>
+          <tbody id="version-history-body">
+            <tr>
+              <th scope="row"><code>v0.02</code> <span class="pill pill-green"><span lang="sl">aktualna</span><span lang="en">current</span></span></th>
+              <td class="mono">2026-12-04T16:35:00Z</td>
+              <td>
+                <span lang="sl">Dodani celotna zgodba izvora (vrzel pri preprostih človeških vprašanjih + nova 24 GB VRAM GPU delovna postaja), pregled prispevkov človeka in vseh LLM-jev (ChatGPT, Gem1, 9-LLM ZBOR, Gemini 4 Neon, AI8-SEED vodja, Dot), prvi empirični rezultati (P0R/P0G PASS + 19 P2 testov) ter 5-kraki lokalni načrt (C_no_exchange vs D).</span>
+                <span lang="en">Added the full origin story (gap in simple human questions + new 24 GB VRAM local GPU), transparent human + multi-LLM contributor chronicle (ChatGPT, Gem1, 9-LLM ZBOR, Gemini 4 Neon, AI8-SEED lead, Dot), Day-1 empirical prototype results (P0R/P0G PASS + 19 P2 tests), and 5-arm local benchmark plan (C_no_exchange vs D).</span>
+              </td>
+              <td class="mono">pinned in manifest</td>
+              <td><a href="/AI8E/versions/v0.02/"><span lang="sl">Arhivirana stran →</span><span lang="en">Archived page →</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>v0.01</code></th>
+              <td class="mono">2026-12-04T12:35:00Z</td>
+              <td>
+                <span lang="sl">Začetna živa izdaja AI8 Evolving (SL/EN): krovna načela, AI8-SEED (Ocean of Questions + P0), AI8 Stream of Thought (DREAMER ↔ EXPLORER + mentorstvo Šola/Življenje + 4 sprožilci + Disagreement Reserve + eskalacija).</span>
+                <span lang="en">Initial living edition of AI8 Evolving (SL/EN): core principles, AI8-SEED (Ocean of Questions + P0), AI8 Stream of Thought (DREAMER ↔ EXPLORER + School/Life mentorship + 4 stop triggers + Disagreement Reserve + escalation).</span>
+              </td>
+              <td class="mono">8c35ccecadc70b32…</td>
+              <td><a href="/AI8E/versions/v0.01/"><span lang="sl">Arhivirana stran →</span><span lang="en">Archived page →</span></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <span lang="sl"><strong>AI8 Evolving (v0.02)</strong> · Ideje, zasnova in smer: Bojan Dobrečevič (BD) · Soustvarjanje in preverjanje: BD × Multi-LLM AI Lab.</span>
+        <span lang="en"><strong>AI8 Evolving (v0.02)</strong> · Ideas, architecture &amp; direction: Bojan Dobrečevič (BD) · Co-creation &amp; verification: BD × Multi-LLM AI Lab.</span>
+      </div>
+      <div>
+        <a href="/AI8E/versions/manifest.json">versions/manifest.json</a> ·
+        <a href="/AI8/">/AI8/</a> ·
+        <a href="/8zC-Hutter/">/8zC-Hutter/</a> ·
+        <a href="/8zC/">/8zC/</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
