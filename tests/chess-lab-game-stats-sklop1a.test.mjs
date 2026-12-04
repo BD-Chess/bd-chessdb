@@ -126,6 +126,20 @@ test('B3 & §5: dreev-kasparov-review.json has 100 positions, 99 moves, and repr
   assert.equal(sources[0].source, 'frozen_archive');
 });
 
+test('Full trained Dreev-Kasparov CDB dataset has 0 unrated and 92/99 comparable moves', async () => {
+  const dkTrained = JSON.parse(fs.readFileSync(path.join(repoRoot, 'public/chess-lab/config/dreev-kasparov-cdb-trained-20261204.json'), 'utf8'));
+  const store = Evidence.createEvidenceStore(Evidence.createMemoryBackend());
+  const fb = store.normalizeReviewEvidence({ moves: dkTrained.moves, evidence: dkTrained }, dkTrained.mainline_sha256);
+  const stats = Score.computeGameStatistics(fb);
+  assert.equal(stats.unratedCount, 0);
+  assert.equal(stats.comparableCount, 92);
+  assert.equal(stats.comparableNoOpeningCount, 76);
+  assert.equal(stats.lastComparablePly, 98);
+  assert.equal(stats.overallAccuracyNoOpening.toFixed(2), '67.59');
+  assert.equal(stats.whiteAccuracyNoOpening.toFixed(2), '62.21');
+  assert.equal(stats.blackAccuracyNoOpening.toFixed(2), '72.97');
+});
+
 test('B4 & non-overwritability: cdb_live never overwrites frozen_archive; LRU preserves frozen records', async () => {
   const store = Evidence.createEvidenceStore(Evidence.createMemoryBackend());
   await store.putRecord({

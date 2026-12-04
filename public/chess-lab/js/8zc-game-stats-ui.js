@@ -290,32 +290,60 @@
     });
 
     let abortController = null;
+    let trainedLoaded = false;
+    function ensureTrainedLoaded() {
+      if (trainedLoaded || gameKey !== DK_MAINLINE_SHA || typeof root.fetch !== 'function') return Promise.resolve();
+      trainedLoaded = true;
+      return root.fetch('config/dreev-kasparov-cdb-trained-20261204.json')
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data) return;
+          const norm = Evidence.normalizeReviewEvidence?.({ moves: review.moves, evidence: data }, gameKey);
+          if (norm) {
+            norm.sourceDatasetId = 'cdb-trained-20261204';
+            norm.learnMode = 'learn1';
+            trainedSnapshots.push(norm);
+            if (!selectedSource) selectedSource = { source: norm.source, sourceDatasetId: norm.sourceDatasetId, learnMode: norm.learnMode };
+          }
+        }).catch(() => {});
+    }
+
     function refreshFromStore() {
-      Promise.all([
-        Evidence.listAvailableSources ? Evidence.listAvailableSources({ gameKey, fallbackSnapshot }) : Promise.resolve([]),
-        Evidence.getGameSnapshot({
-          gameKey,
-          totalPlies: mainlinePlies.length,
-          selectedSource,
-          mainlinePlies,
-          fallbackSnapshot
-        })
-      ]).then(([sources, snap]) => {
-        currentSnapshot = snap;
-        exportBtn.hidden = !snap?.source;
-        if (sources.length > 1) {
-          sourceSelect.hidden = false;
-          sourceSelect.replaceChildren(...sources.map(s => {
-            const opt = document.createElement('option');
-            opt.value = `${s.source}|${s.sourceDatasetId}|${s.learnMode}`;
-            opt.textContent = `${s.source} · ${s.sourceDatasetId} · ${s.learnMode}`;
-            opt.selected = snap.source === s.source && snap.sourceDatasetId === s.sourceDatasetId && snap.learnMode === s.learnMode;
-            return opt;
-          }));
-        } else {
-          sourceSelect.hidden = true;
-        }
-        paintStats(Score.computeGameStatistics(snap));
+      ensureTrainedLoaded().then(() => {
+        const activeFallback = (selectedSource && trainedSnapshots.find(s =>
+          s.source === selectedSource.source && s.sourceDatasetId === selectedSource.sourceDatasetId && s.learnMode === selectedSource.learnMode)) || fallbackSnapshot;
+        return Promise.all([
+          Evidence.listAvailableSources ? Evidence.listAvailableSources({ gameKey, fallbackSnapshot }) : Promise.resolve([]),
+          Evidence.getGameSnapshot({
+            gameKey,
+            totalPlies: mainlinePlies.length,
+            selectedSource,
+            mainlinePlies,
+            fallbackSnapshot: activeFallback
+          })
+        ]).then(([baseSources, snap]) => {
+          const sources = [...baseSources];
+          for (const ts of trainedSnapshots) {
+            if (!sources.some(s => s.source === ts.source && s.sourceDatasetId === ts.sourceDatasetId && s.learnMode === ts.learnMode)) {
+              sources.unshift({ source: ts.source, sourceDatasetId: ts.sourceDatasetId, learnMode: ts.learnMode });
+            }
+          }
+          currentSnapshot = snap;
+          exportBtn.hidden = !snap?.source;
+          if (sources.length > 1) {
+            sourceSelect.hidden = false;
+            sourceSelect.replaceChildren(...sources.map(s => {
+              const opt = document.createElement('option');
+              opt.value = `${s.source}|${s.sourceDatasetId}|${s.learnMode}`;
+              opt.textContent = `${s.source} · ${s.sourceDatasetId} · ${s.learnMode}`;
+              opt.selected = snap.source === s.source && snap.sourceDatasetId === s.sourceDatasetId && snap.learnMode === s.learnMode;
+              return opt;
+            }));
+          } else {
+            sourceSelect.hidden = true;
+          }
+          paintStats(Score.computeGameStatistics(snap));
+        });
       }).catch(() => {});
     }
 
