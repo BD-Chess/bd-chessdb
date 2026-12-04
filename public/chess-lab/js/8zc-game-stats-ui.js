@@ -152,6 +152,8 @@
       postMoveFen: review.positions?.[idx + 1]?.fen || ''
     }));
 
+    const trainedSnapshots = [];
+    const DK_MAINLINE_SHA = 'aeb4b932828c6c4a1ae70c9abc60650bbd8673e96d1d9126ed713159655cb2b2';
     let currentSnapshot = null;
     let selectedSource = null;
 
