@@ -36,14 +36,16 @@ export function mountEngineChoice(anchor, change, engineBuild) {
     get value() { return select.value === FINLAND_LKH ? 'lkh' : select.value; },
     set value(value) { select.value = value; },
     get competition() { return select.value === FINLAND_LKH; },
-    sync({ language, active, available, finland, compatible }) {
+    sync({ language, active, available, finland, competitionAllowed = finland, compatible }) {
       const sl = language === 'sl';
       const rival = RIVALS[this.value];
       caption.textContent = sl ? 'TSP motor' : 'TSP engine';
       defaultLkh.text = `${RIVALS.lkh.label} · ${sl ? 'privzeti profil' : 'default profile'}`;
-      finlandLkh.text = `${RIVALS.lkh.label} · ${sl ? 'finski primerjalni profil' : 'Finland benchmark profile'}`;
-      if (finland && !finlandLkh.parentNode) defaultLkh.after(finlandLkh);
-      if (!finland && finlandLkh.parentNode) {
+      finlandLkh.text = finland
+        ? `${RIVALS.lkh.label} · ${sl ? 'finski primerjalni profil' : 'Finland benchmark profile'}`
+        : `${RIVALS.lkh.label} · ${sl ? 'tekmovalni profil (Delaunay + Quadrant)' : 'competition profile (Delaunay + Quadrant)'}`;
+      if (competitionAllowed && !finlandLkh.parentNode) defaultLkh.after(finlandLkh);
+      if (!competitionAllowed && finlandLkh.parentNode) {
         if (this.competition) select.value = 'lkh';
         finlandLkh.remove();
       }

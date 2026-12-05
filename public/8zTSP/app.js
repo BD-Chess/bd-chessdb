@@ -495,8 +495,9 @@ function render() {
   renderWasmMemory();
   const rival = selectedRival();
   const finland = tab === 'nu' && mapMeta?.id === FINLAND && $('example').value === FINLAND;
+  const competitionAllowed = finland || (tab === 'nu' && (mapMeta?.id === 'si580522_gurs_hisne_stevilke_20261122' || mapMeta?.id === 'si1103575_gurs_vsi_naslovi_20261122') && $('example').value === mapMeta.id);
   engineChoice?.sync({ language: lang(), active: active || !!loading,
-    available: loaderState.status === 'ready', finland, compatible: !rival || rivalCompatible(rival) });
+    available: loaderState.status === 'ready', finland, competitionAllowed, compatible: !rival || rivalCompatible(rival) });
   const firstSeconds = Number($('firstSeconds').value);
   const finlandFirst = mapMeta?.id === FINLAND && Number($('seconds').value) === 3600 &&
     Number($('secondSeconds').value) === 3600 - firstSeconds ? firstSeconds : null;
@@ -1239,7 +1240,8 @@ try {
     const example = examples.find(item => item.id === map && deviceAllows(item));
     if (example) await safely(() => loadExample(example.id, { resetFinlandDefaults: true }))();
     if (!coords.length) await safely(loadNu)();
-    engineChoice.value = linkedSolver === FINLAND_LKH && mapMeta?.id !== FINLAND ? 'lkh' : linkedSolver;
+    const compAllowed = mapMeta?.id === FINLAND || mapMeta?.id === 'si580522_gurs_hisne_stevilke_20261122' || mapMeta?.id === 'si1103575_gurs_vsi_naslovi_20261122';
+    engineChoice.value = linkedSolver === FINLAND_LKH && !compAllowed ? 'lkh' : linkedSolver;
     applyWorkerChoice(coords.length / 2); controls(); render();
   } else {
     await safely(loadNu)();
