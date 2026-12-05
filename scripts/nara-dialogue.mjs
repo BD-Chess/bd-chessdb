@@ -25,6 +25,8 @@ export function sceneActIndices(scene,storyDate){
   return dialogueScene(scene,storyDate)&&actLine(scene.paragraphs[1]||'')&&italicLine(scene.paragraphs[2]||'')?[1,2]:[];
 }
 
+const standaloneSpeaker=s=>/^\*\*([^*\r\n]+)\*\*$/.exec(s);
+
 export function renderDialogueParagraph(scene,index,heading=2,storyDate){
   const p=scene.paragraphs[index];
   if(!dialogueScene(scene,storyDate))return '<p>'+esc(p)+'</p>';
@@ -33,7 +35,12 @@ export function renderDialogueParagraph(scene,index,heading=2,storyDate){
   if(acts.includes(index))return index===1
     ?'<h'+heading+' class="act">'+esc(p)+'</h'+heading+'>'
     :'<p class="subtitle act-line"><em>'+esc(italicLine(p)[1])+'</em></p>';
-  const turn=/^\*\*([^*\r\n]+)\*\* {1,}\r?\n([\s\S]+)$/.exec(p);
+  const turn=/^\*\*([^*\r\n]+)\*\* *\r?\n([\s\S]+)$/.exec(p);
   if(turn)return '<p class="dialogue"><strong class="speaker">'+esc(turn[1])+'</strong>'+renderThoughts(turn[2]).replace(/\r?\n/g,'<br>')+'</p>';
+  const next=scene.paragraphs[index+1];
+  if(standaloneSpeaker(p)&&typeof next==='string'&&!standaloneSpeaker(next)&&!actLine(next)&&!italicLine(next))return '';
+  const prev=index>0?scene.paragraphs[index-1]:null;
+  const prevSpeaker=typeof prev==='string'?standaloneSpeaker(prev):null;
+  if(prevSpeaker&&!acts.includes(index-1)&&index-1>0)return '<p class="dialogue"><strong class="speaker">'+esc(prevSpeaker[1])+'</strong>'+renderThoughts(p).replace(/\r?\n/g,'<br>')+'</p>';
   return '<p>'+renderThoughts(p)+'</p>';
 }
