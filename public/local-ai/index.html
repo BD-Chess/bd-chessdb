@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="sl" data-language="sl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Suvereni lokalni modeli AI8: 4,2x do 8,1x manjša velikost na disku, delovanje 12B–57B modelov v 6,3–18,8 GiB VRAM brez oblaka in merljiv dvig znanja.">
+  <link rel="canonical" href="https://www.mdlxdcc.org/local-ai/">
+  <title>Local AI · Suvereni lokalni modeli AI8 (disk, VRAM &amp; znanje) | MDL×DCC</title>
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" type="image/png" sizes="32x32" href="/AI8E/icons/favicon-32.png">
+  <link rel="stylesheet" href="/local-ai/local-ai.css?v=1.0">
+  <script src="/local-ai/local-ai.js?v=1.0" defer></script>
+</head>
+<body>
+  <a class="skip" href="#local-ai-main"><span lang="sl">Preskoči na vsebino</span><span lang="en">Skip to content</span></a>
+
+  <header class="masthead" id="local-ai-mast">
+    <div class="wrap masthead-inner">
+      <div class="mast-brand">
+        <a class="brand" href="https://www.mdlxdcc.org/">MDL<span>×</span>DCC</a>
+        <span class="pill">Local AI</span>
+        <span class="pill pill-green"><span lang="sl">100 % lokalno · brez oblaka</span><span lang="en">100% local · zero cloud</span></span>
+      </div>
+      <div class="mast-tools">
+        <a class="hub" href="/AI8E/">AI8E</a>
+        <a class="hub" href="/8zC/">8zC</a>
+        <a class="hub" href="/8zC-Hutter/">8zH</a>
+        <a class="hub" href="/tsp/">8zTSP</a>
+        <div class="mast-controls" role="group" aria-label="Jezik / Language" hidden>
+          <button type="button" data-select-language="en" lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-select-language="sl" lang="sl" aria-pressed="true">SL</button>
+        </div>
+        <div class="mast-controls" role="group" aria-label="Velikost pisave / Font size" hidden>
+          <button type="button" data-font-step="-10" aria-label="Zmanjšaj pisavo / Decrease font size">A−</button>
+          <button type="button" id="font-reset" aria-label="Ponastavi pisavo / Reset font size">100%</button>
+          <button type="button" data-font-step="10" aria-label="Povečaj pisavo / Increase font size">A+</button>
+        </div>
+        <div class="mast-controls" role="group" aria-label="Tema / Theme" hidden>
+          <button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="local-ai-main">
+    <section class="hero" aria-labelledby="local-ai-title">
+      <div>
+        <span class="pill pill-warm"><span lang="sl">Suverena lokalna AI · 2026-12-05 (SL / EN)</span><span lang="en">Sovereign Local AI · 2026-12-05 (SL / EN)</span></span>
+        <h1 id="local-ai-title">
+          <span lang="sl">Suvereni lokalni modeli AI8</span>
+          <span lang="en">Sovereign Local AI8 Models</span>
+        </h1>
+        <p class="hero-sub">
+          <span lang="sl">Kako z asimetrično kalibrirano kvantizacijo, obrezovanjem redkih MoE ekspertov in ciljnim RHP treningom spravimo <strong>12B–57B odprte modele na običajen 8 GB ali 24 GB GPU</strong> — z do <strong>8,1× manjšo velikostjo na disku</strong>, <code>0 MiB</code> drsenja VRAM in merljivo boljšim znanjem kot pri večjih splošnih modelih.</span>
+          <span lang="en">How asymmetric calibrated quantization, rare-expert MoE pruning, and targeted RHP training fit <strong>12B–57B open models onto an ordinary 8 GB or 24 GB GPU</strong> — up to <strong>8.1× smaller on disk</strong>, <code>0 MiB</code> VRAM drift, and measurably stronger domain reliability than larger unspecialized setups.</span>
+        </p>
+
+        <nav class="nav-chips" aria-label="Razdelki / Sections">
+          <a href="#benchmark-table"><span lang="sl">1. Primerjalna tabela</span><span lang="en">1. Benchmark Table</span></a>
+          <a href="#three-levers"><span lang="sl">2. Trije vzvodi</span><span lang="en">2. Three Engineering Levers</span></a>
+          <a href="#ai8e-bridge"><span lang="sl">3. Povezava z AI8E</span><span lang="en">3. Link to AI8E</span></a>
+        </nav>
+      </div>
+
+      <aside class="hero-card" aria-label="Ključni poudarki / Key Highlights">
+        <h2><span lang="sl">Zakaj lokalna AI?</span><span lang="en">Why Local AI?</span></h2>
+        <ul class="hero-kv">
+          <li><strong><span lang="sl">100 % zasebnost:</span><span lang="en">100% Privacy:</span></strong> <span lang="sl">Vsi podatki, koda in sklepanje ostanejo na lokalnem stroju — brez oblačnih API-jev.</span><span lang="en">All data, code, and reasoning stay on local hardware — zero cloud calls.</span></li>
+          <li><strong><span lang="sl">8 GB prenosnik:</span><span lang="en">8 GB Laptop GPU:</span></strong> <span lang="sl">Slovenski <code>12B</code> model (<code>5,25 GiB</code> na disku, <code>6,3 GiB</code> VRAM) teče <code>100 %</code> na GPU pri <code>26 tok/s</code>.</span><span lang="en">Slovenian <code>12B</code> model (<code>5.25 GiB</code> disk, <code>6.3 GiB</code> VRAM) runs <code>100%</code> on GPU at <code>26 tok/s</code>.</span></li>
+          <li><strong><span lang="sl">24 GB delovna postaja:</span><span lang="en">24 GB Workstation GPU:</span></strong> <span lang="sl">Trije neodvisni modeli (<code>40B</code> skupaj) ali <code>57B</code> MoE par tečejo <strong>hkrati</strong> v <code>18,0–18,8 GiB</code> VRAM.</span><span lang="en">Three orthogonal models (<code>40B</code> total) or a <code>57B</code> MoE pair run <strong>simultaneously</strong> in <code>18.0–18.8 GiB</code> VRAM.</span></li>
+          <li><strong><span lang="sl">Evropsko-slovenska os:</span><span lang="en">EU &amp; Slovenian Core:</span></strong> <span lang="sl">Odprte uteži (<code>GaMS</code>, <code>Ministral-3</code>, <code>Qwen3</code>), ponovljive meritve, <code>0 %</code> prekrivanja učnih in testnih zbirk.</span><span lang="en">Open weights (<code>GaMS</code>, <code>Ministral-3</code>, <code>Qwen3</code>), reproducible measurements, <code>0%</code> train/eval overlap.</span></li>
+        </ul>
+      </aside>
+    </section>
+
+    <div class="kpi-strip" role="region" aria-label="Ključne meritve / Key Metrics">
+      <div class="kpi-box">
+        <strong>8,1×</strong>
+        <span><span lang="sl">Skrčitev 30B MoE na disku (<code>56,9 → 7,0 GiB</code>) pri <code>0 %</code> izgube točnosti</span><span lang="en">30B MoE disk shrink (<code>56.9 → 7.0 GiB</code>) with <code>0%</code> accuracy loss</span></span>
+      </div>
+      <div class="kpi-box">
+        <strong>6,3 GiB</strong>
+        <span><span lang="sl">VRAM za slovenski <code>12B</code> model na 8 GB GPU (<code>0 MiB</code> drsenja)</span><span lang="en">VRAM for Slovenian <code>12B</code> model on an 8 GB GPU (<code>0 MiB</code> drift)</span></span>
+      </div>
+      <div class="kpi-box">
+        <strong>18,0 GiB</strong>
+        <span><span lang="sl">VRAM za 3 neodvisne modele (<code>40B</code>) hkrati pri <code>67 tok/s</code></span><span lang="en">VRAM for 3 orthogonal models (<code>40B</code>) live together at <code>67 tok/s</code></span></span>
+      </div>
+      <div class="kpi-box">
+        <strong>100 %</strong>
+        <span><span lang="sl"><code>48/48</code> na testu pasti (<code>14B</code> izenači <code>30B</code>) · <code>10/10</code> na slepem testu</span><span lang="en"><code>48/48</code> on lure-trap eval (<code>14B</code> matches <code>30B</code>) · <code>10/10</code> blind test</span></span>
+      </div>
+    </div>
+
+    <!-- SECTION 1: MAIN UNIFIED BENCHMARK TABLE -->
+    <section class="section" id="benchmark-table">
+      <h2>
+        <span lang="sl">1. Suvereni lokalni modeli AI8: skrčitev diska, VRAM in dvig znanja</span>
+        <span lang="en">1. Sovereign Local AI8 Models: Disk Shrink, Live VRAM &amp; Knowledge Gain</span>
+      </h2>
+      <p class="section-lead">
+        <span lang="sl">Kako z asimetrično kvantizacijo, obrezovanjem redkih ekspertov in ciljnim RHP treningom spravimo 12B–57B modele na običajen 8 GB ali 24 GB GPU — brez oblaka in brez izgube zanesljivosti.</span>
+        <span lang="en">Fitting 12B–57B models onto consumer 8 GB and 24 GB GPUs via asymmetric quantization, rare-expert pruning, and targeted RHP training — fully offline and verifiable.</span>
+      </p>
+
+      <div class="table-wrap">
+        <table class="local-table">
+          <thead>
+            <tr>
+              <th scope="col"><span lang="sl">Model / Sistem</span><span lang="en">Model / System</span></th>
+              <th scope="col" class="num-col"><span lang="sl">Disk (BF16 → AI8)</span><span lang="en">Disk (BF16 → AI8)</span></th>
+              <th scope="col" class="num-col"><span lang="sl">VRAM v živo</span><span lang="en">Live VRAM</span></th>
+              <th scope="col" class="num-col"><span lang="sl">Hitrost</span><span lang="en">Speed</span></th>
+              <th scope="col"><span lang="sl">Znanje in primerjava z večjim modelom</span><span lang="en">Knowledge &amp; Comparison vs. Larger Model</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <strong>AI8-GaMS3-12B</strong><br>
+                <span class="mono"><span lang="sl">SL · za 8 GB GPU</span><span lang="en">SL · 8 GB GPU target</span></span>
+              </th>
+              <td class="num-col"><code>22,0 → 5,25 GiB</code><br><strong>(4,2×)</strong></td>
+              <td class="num-col"><strong><code>6,3 GiB</code></strong><br><span class="mono"><span lang="sl">8 GB GPU</span><span lang="en">8 GB GPU</span></span></td>
+              <td class="num-col"><code>26 / 64 tok/s</code></td>
+              <td>
+                <span lang="sl">SL <strong><code>64 %</code></strong> surovo (<code>v3</code> na 24 GB; <code>v2</code> na 8 GB: <code>60 %</code> / <code>62 %</code> s filtrom, slepi test <code>10/10</code>, <code>0</code> lažnih); <strong><code>+38 o. t.</code> nad prejšnjim 8B</strong> in <strong><code>+18 o. t.</code> nad <code>2,25×</code> večjim 27B</strong> (<code>2,9 bpw</code>).</span>
+                <span lang="en">SL <strong><code>64%</code></strong> raw (<code>v3</code> on 24 GB; <code>v2</code> on 8 GB: <code>60%</code> / <code>62%</code> guarded, blind test <code>10/10</code>, <code>0</code> false positives); <strong><code>+38 pp</code> over prior 8B</strong> and <strong><code>+18 pp</code> over <code>2.25×</code> larger 27B</strong> (<code>2.9 bpw</code>).</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong>AI8-Ministral-3-14B</strong><br>
+                <span class="mono"><span lang="sl">EU · samo-besedilni</span><span lang="en">EU · text-only</span></span>
+              </th>
+              <td class="num-col"><code>26,0 → 5,16 GiB</code><br><strong>(5,0×)</strong></td>
+              <td class="num-col"><strong><code>5,9 GiB</code></strong></td>
+              <td class="num-col"><code>52–71 tok/s</code></td>
+              <td>
+                <span lang="sl">Test pasti <strong><code>100 %</code></strong> (<code>48/48</code>, <code>0 %</code> pasti), <code>100 %</code> globokega sklepanja (<code>[THINK]</code>); <strong>izenači <code>2×</code> večji 30B</strong>.</span>
+                <span lang="en">Lure-trap eval <strong><code>100%</code></strong> (<code>48/48</code>, <code>0%</code> traps), <code>100%</code> substantive reasoning (<code>[THINK]</code>); <strong>matches <code>2×</code> larger 30B</strong>.</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong>AI8-Qwen3-14B</strong><br>
+                <span class="mono"><span lang="sl">Preverjevalnik</span><span lang="en">Verifier</span></span>
+              </th>
+              <td class="num-col"><code>27,5 → 5,61 GiB</code><br><strong>(4,9×)</strong></td>
+              <td class="num-col"><strong><code>6,4 GiB</code></strong></td>
+              <td class="num-col"><code>57 tok/s</code></td>
+              <td>
+                <span lang="sl">Test pasti <strong><code>100 %</code></strong> (<code>48/48</code>, <code>0 %</code> pasti), <code>0</code> napak JSON; <strong>izenači <code>2×</code> večji 30B</strong>.</span>
+                <span lang="en">Lure-trap eval <strong><code>100%</code></strong> (<code>48/48</code>, <code>0%</code> traps), <code>0</code> JSON parse errors; <strong>matches <code>2×</code> larger 30B</strong>.</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong>AI8-GaMS-27B</strong><br>
+                <span class="mono"><span lang="sl">SL · 27B</span><span lang="en">SL · 27B</span></span>
+              </th>
+              <td class="num-col"><code>50,8 → 9,28 GiB</code><br><strong>(5,5×)</strong></td>
+              <td class="num-col"><strong><code>11,0 GiB</code></strong></td>
+              <td class="num-col"><code>36 tok/s</code></td>
+              <td>
+                <span lang="sl">Slovensko RHP sklepanje <strong><code>10/10 (100 %)</code></strong> (<code>+1</code> točka nad 12B); splošna SL <code>46 %</code> zaradi nizkobitne kvantizacije (<code>2,9 bpw</code>).</span>
+                <span lang="en">Slovenian RHP reasoning <strong><code>10/10 (100%)</code></strong> (<code>+1</code> pt above 12B); overall SL <code>46%</code> due to low-bit quantization (<code>2.9 bpw</code>).</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong>AI8-Qwen3-30B-A3B</strong><br>
+                <span class="mono"><span lang="sl">MoE · −20 % ekspertov</span><span lang="en">MoE · −20% experts</span></span>
+              </th>
+              <td class="num-col"><code>56,9 → 7,00 GiB</code><br><strong>(8,1×)</strong></td>
+              <td class="num-col"><strong><code>7,6 GiB</code></strong></td>
+              <td class="num-col"><strong><code>118 tok/s</code></strong></td>
+              <td>
+                <span lang="sl">Test pasti <strong><code>100 %</code></strong> (<code>48/48</code>) — <strong><code>0 %</code> izgube točnosti</strong> po odstranitvi <code>6B</code> redkih parametrov (<strong><code>2,1×</code> hitrejši</strong> od 14B).</span>
+                <span lang="en">Lure-trap eval <strong><code>100%</code></strong> (<code>48/48</code>) — <strong><code>0%</code> accuracy loss</strong> after removing <code>6B</code> rare parameters (<strong><code>2.1×</code> faster</strong> than 14B).</span>
+              </td>
+            </tr>
+            <tr class="row-winner">
+              <th scope="row">
+                <strong><span lang="sl">AI8E 3-možganski trojček</span><span lang="en">AI8E 3-Brain Trio</span></strong><br>
+                <span class="mono"><span lang="sl">12B+14B+14B = 40B · 3 družine</span><span lang="en">12B+14B+14B = 40B · 3 families</span></span>
+              </th>
+              <td class="num-col"><code>75,4 → 16,0 GiB</code><br><strong>(4,7×)</strong></td>
+              <td class="num-col"><strong><code>18,0 GiB</code></strong><br><span class="mono"><span lang="sl">vsi 3 hkrati</span><span lang="en">all 3 live</span></span></td>
+              <td class="num-col"><strong><code>67 tok/s</code></strong><br><span class="mono">209 s</span></td>
+              <td>
+                <span lang="sl"><strong>Edini <code>100 %</code> PASS</strong> (<code>16/16</code>, raznolikost <code>0,16</code>); <strong>premaga <code>1,4×</code> večji <code>57B</code> par</strong> (<code>6,2×</code> večja raznolikost, <code>2,25×</code> hitrejši).</span>
+                <span lang="en"><strong>Only <code>100%</code> PASS</strong> (<code>16/16</code>, diversity <code>0.16</code>); <strong>beats <code>1.4×</code> larger <code>57B</code> pair</strong> (<code>6.2×</code> better diversity, <code>2.25×</code> faster).</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong><span lang="sl">AI8E 2-možganski par</span><span lang="en">AI8E 2-Brain Pair</span></strong><br>
+                <span class="mono"><span lang="sl">27B+30B = 57B · 2 družini</span><span lang="en">27B+30B = 57B · 2 families</span></span>
+              </th>
+              <td class="num-col"><code>107,6 → 16,3 GiB</code><br><strong>(6,6×)</strong></td>
+              <td class="num-col"><strong><code>18,8 GiB</code></strong><br><span class="mono"><span lang="sl">oba hkrati</span><span lang="en">both live</span></span></td>
+              <td class="num-col"><strong><code>76 tok/s</code></strong><br><span class="mono">469 s</span></td>
+              <td>
+                <span lang="sl">Stroga verifikacija <code>4/4</code> in <code>16/16</code> nalog, a pade pri raznolikosti (<code>1,00</code>) — pokaže prednost tretje neodvisne družine.</span>
+                <span lang="en">Strict verification <code>4/4</code> and <code>16/16</code> tasks, but fails diversity (<code>1.00</code>) — illustrating the value of a third independent family.</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="legend-list">
+        <li>
+          <span lang="sl"><strong>Disk (<code>BF16 → AI8</code>):</strong> velikost izvirnih 16-bitnih uteži (1 kopija) proti našemu stisnjenemu modelu GGUF. Skrčitev dosežemo z asimetrično kalibrirano kvantizacijo (pozornostne in izhodne plasti ostanejo <code>4–5 bit</code>, notranje plasti padejo na <code>2–3 bit</code>), odstranitvijo neuporabljenega slikovnega modula ter pri MoE z obrezovanjem <code>20 %</code> najredkejših ekspertov (<code>1,05 %</code> aktivacijske mase).</span>
+          <span lang="en"><strong>Disk (<code>BF16 → AI8</code>):</strong> original 16-bit weights (single copy) vs. our compressed GGUF. Compression combines calibrated asymmetric quantization (attention/output kept at <code>4–5 bit</code>, middle FFN at <code>2–3 bit</code>), stripping unused vision towers, and pruning the rarest <code>20%</code> of MoE experts (<code>1.05%</code> activation mass).</span>
+        </li>
+        <li>
+          <span lang="sl"><strong>VRAM v živo:</strong> izmerjena zasedenost GPU pomnilnika z modelom <strong>in</strong> aktivnim kontekstom (<code>6.144–8.192</code> žetonov, kvantiziran KV-predpomnilnik, <code>0 MiB</code> drsenja čez celotno serijo klicev). Vsi modeli tečejo <code>100 %</code> na GPU brez prelivanja na CPU.</span>
+          <span lang="en"><strong>Live VRAM:</strong> measured GPU memory including weights <strong>and</strong> active context (<code>6,144–8,192</code> tokens, quantized KV cache, <code>0 MiB</code> drift across full evaluation sweeps). Every model runs <code>100%</code> on GPU with zero CPU offload bottleneck.</span>
+        </li>
+        <li>
+          <span lang="sl"><strong>Hitrost:</strong> izmerjena hitrost generiranja na 24 GB namiznem GPU (pri <code>12B</code> sta navedeni obe: <code>8 GB prenosni / 24 GB namizni GPU</code>).</span>
+          <span lang="en"><strong>Speed:</strong> measured generation throughput on a 24 GB desktop GPU (for <code>12B</code>, both <code>8 GB laptop / 24 GB desktop GPU</code> are shown).</span>
+        </li>
+        <li>
+          <span lang="sl"><strong>Znanje in primerjava:</strong> <code>SL</code> = slovenski ocenjevalnik 50 nalog (dvojina, sklanjatve, predlogi, RHP sklepanje; <code>0 %</code> prekrivanja z učnimi podatki); <em>Test pasti</em> = 48 dolgih preverjalnih nalog z vgrajenimi zavajajočimi predlogami (<code>0 %</code> ujetih pasti; pri <code>Ministral-3</code> je opomba o deljenih šumskih predlogah brez prekrivanja ciljnih vprašanj); <em>raznolikost</em> = največja medsebojna podobnost rešitev v slepi areni brez menija (<code>≤ 0,25</code> = PASS). Pri primerjavi <code>12B</code> vs. <code>27B</code> sta oba modela kvantizirana za lokalno rabo (<code>3,8</code> proti <code>2,9 bpw</code>).</span>
+          <span lang="en"><strong>Knowledge &amp; comparison:</strong> <code>SL</code> = 50-task Slovenian evaluator (dual number, inflections, prepositions, RHP reasoning; <code>0%</code> train/eval overlap); <em>Lure-trap eval</em> = 48 long-context verification tasks with embedded traps (<code>0%</code> trapped; <code>Ministral-3</code> notes shared synthetic noise templates with zero target-question overlap); <em>diversity</em> = max within-domain Jaccard similarity in a blind zero-menu arena (<code>≤ 0.25</code> = PASS). Both <code>12B</code> and <code>27B</code> are evaluated in their local quantized forms (<code>3.8</code> vs. <code>2.9 bpw</code>).</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- SECTION 2: THREE ENGINEERING LEVERS -->
+    <section class="section" id="three-levers">
+      <h2>
+        <span lang="sl">2. Trije neodvisni vzvodi za močan lokalni AI</span>
+        <span lang="en">2. Three Independent Levers for Capable Local AI</span>
+      </h2>
+      <div class="grid-3">
+        <article class="card card-accent">
+          <h3><span lang="sl">1) Manjši disk (4,2×–8,1×)</span><span lang="en">1) Smaller Disk (4.2×–8.1×)</span></h3>
+          <p>
+            <span lang="sl">Namesto slepega stiskanja vseh plasti na enako število bitov izmerimo občutljivost uteži z dvojezično kalibracijsko matriko (<code>50 % SL / 50 % EN</code>): kritične pozornostne, vložne in robne plasti ostanejo pri <code>Q4_K</code>/<code>Q5_K</code>, notranji FFN bloki pa gredo na <code>IQ2</code>/<code>IQ3</code>. Pri MoE modelih najprej izmerimo dejansko rabo vseh 128 ekspertov in varno odstranimo najredkejših <code>20 %</code>.</span>
+            <span lang="en">Instead of uniform low-bit quantization, we calibrate layer sensitivity with a balanced bilingual matrix (<code>50% SL / 50% EN</code>): attention, embeddings, and edge blocks remain at <code>Q4_K</code>/<code>Q5_K</code> while inner FFN blocks compress to <code>IQ2</code>/<code>IQ3</code>. For MoE models, router profiling identifies and prunes the rarest <code>20%</code> of experts safely.</span>
+          </p>
+        </article>
+        <article class="card card-green">
+          <h3><span lang="sl">2) Manjši VRAM (100 % GPU)</span><span lang="en">2) Smaller VRAM (100% GPU)</span></h3>
+          <p>
+            <span lang="sl">Prava omejitev v praksi ni le velikost datoteke, temveč poraba med tekom z dolgim kontekstom. S kvantiziranim KV-predpomnilnikom (<code>q8_0</code>/<code>q4_0</code>), Flash Attention in skrbnim ohranjanjem vezanih uteži (<code>token_embd</code>) na GPU se izognemo prelivu na CPU — rezultat je stabilna poraba z <code>0 MiB</code> drsenja in polna hitrost na 8 GB ali 24 GB GPU.</span>
+            <span lang="en">Real-world limits are set by runtime VRAM under long context, not file size alone. Quantized KV cache (<code>q8_0</code>/<code>q4_0</code>), Flash Attention, and keeping tied embeddings on GPU eliminate CPU bottlenecks — yielding <code>0 MiB</code> steady-state drift and full speed on 8 GB and 24 GB GPUs.</span>
+          </p>
+        </article>
+        <article class="card card-warm">
+          <h3><span lang="sl">3) Nadgrajeno znanje</span><span lang="en">3) Upgraded Knowledge</span></h3>
+          <p>
+            <span lang="sl">Manjši model s ciljnim RHP treningom (strukturirano sklepanje, preverjanje pasti, slovenska dvojina in sklanjatve, stroga ločitev učnih in testnih zbirk) zanesljivo prekaša neusmerjene večje modele. Z dodatnim tretjim ortogonalnim modelom v 3-možganskem trojčku pa <code>40B</code> sistem v <code>18 GiB</code> VRAM prekaša <code>57B</code> dvomožganski par.</span>
+            <span lang="en">A smaller model trained with targeted RHP supervision (structured reasoning, lure-trap resistance, Slovenian grammar, strict zero-leakage splits) outperforms unspecialized larger models. Combining three orthogonal families in a <code>40B</code> trio inside <code>18 GiB</code> VRAM further outperforms a larger <code>57B</code> pair.</span>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: BRIDGE TO AI8E -->
+    <section class="section" id="ai8e-bridge">
+      <div class="cta-band">
+        <div>
+          <h3>
+            <span lang="sl">Kako 3 takšne lokalne modele povežemo v evolucijski miselni trojček?</span>
+            <span lang="en">How do we connect 3 such local models into an evolving cognitive trio?</span>
+          </h3>
+          <p>
+            <span lang="sl">Lokalni modeli s te strani so motor za <strong>AI8 Evolving</strong> — kjer tri različne modelne družine (<code>DREAMER × EXPLORER × VERIFIER</code>) hkrati delujejo na enem samem 24 GB GPU in v slepih arenah rojevajo preverljive algoritmične zamisli.</span>
+            <span lang="en">The local models benchmarked here power <strong>AI8 Evolving</strong> — where three independent model families (<code>DREAMER × EXPLORER × VERIFIER</code>) run simultaneously on a single 24 GB GPU to originate and verify new algorithmic seeds.</span>
+          </p>
+        </div>
+        <a class="cta-btn" href="/AI8E/">
+          <span lang="sl">Razišči AI8 Evolving →</span>
+          <span lang="en">Explore AI8 Evolving →</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <span lang="sl"><strong>Local AI · MDL×DCC</strong> · Zasnova in meritve: Bojan Dobrečevič (BD) · BD × AI Lab.</span>
+        <span lang="en"><strong>Local AI · MDL×DCC</strong> · Architecture &amp; benchmarks: Bojan Dobrečevič (BD) · BD × AI Lab.</span>
+      </div>
+      <div>
+        <a href="/">Home</a> ·
+        <a href="/AI8E/">/AI8E/</a> ·
+        <a href="/8zC/">/8zC/</a> ·
+        <a href="/8zC-Hutter/">/8zH/</a> ·
+        <a href="/tsp/">/8zTSP/</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
