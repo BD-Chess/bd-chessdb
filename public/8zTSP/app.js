@@ -251,7 +251,7 @@ const T = {
     remoteUnavailable: 'The authors’ repository could not be reached; try again later.',
     remoteChanged: 'The authors’ file no longer matches the checked SHA-256; it was not loaded.',
     gzipUnavailable: 'This browser cannot unpack the compressed map.',
-    siGap: (percent, date, running) => `The optimum is not proved yet: our tour is at most ${percent}% above it (Concorde's lower bound${running ? ', proof running' : ''}; as of ${date})`,
+    siGap: (percent, date, running, days) => `The optimum is not proved yet: our tour is at most ${percent}% above it (Concorde's lower bound${running ? `, proof running${days ? ` for ~${days} active days excluding pauses` : ''}` : ''}; as of ${date})`,
     bound: (n, b, est) => `${group(n)} cities; ${est ? 'HK estimate' : 'HK bound'} ${group(Math.round(b))}`,
     waterloo: 'National TSP collection, University of Waterloo', dimacs: 'DIMACS TSP Challenge · portgen by Lyle McGeoch',
     gurs: 'Surveying and Mapping Authority of the Republic of Slovenia (GURS) · RPE settlements · retrieved 15 Nov 2026',
@@ -331,7 +331,7 @@ const T = {
     remoteUnavailable: 'Repozitorija avtorjev ni bilo mogoče doseči; poskusi pozneje.',
     remoteChanged: 'Datoteka avtorjev se ne ujema več s preverjenim SHA-256; ni naložena.',
     gzipUnavailable: 'Ta brskalnik ne more razpakirati stisnjenega zemljevida.',
-    siGap: (percent, date, running) => `Optimum še ni dokazan: naša pot je največ ${percent} % nad njim (Concordova spodnja meja${running ? ', dokaz teče' : ''}; stanje ${date})`,
+    siGap: (percent, date, running, days) => `Optimum še ni dokazan: naša pot je največ ${percent} % nad njim (Concordova spodnja meja${running ? (days ? `, dokaz teče že ~${days.replace('.', ',')} aktivnega dneva brez pavz` : ', dokaz teče') : ''}; stanje ${date})`,
     bound: (n, b, est) => `${group(n)} ${slPlural(n, 'mesto', 'mesti', 'mesta', 'mest')}; ${est ? 'ocena HK' : 'meja HK'} ${group(Math.round(b))}`,
     waterloo: 'zbirka National TSP, Univerza Waterloo', dimacs: 'DIMACS TSP Challenge · portgen Lyla McGeocha',
     gurs: 'Geodetska uprava Republike Slovenije (GURS) · RPE Naselja · prevzem 15. 11. 2026',
@@ -394,7 +394,7 @@ function credits() {   // the source line under the examples and, for Slovenia, 
     const g = gapDisplay(item.gapStatus, lang()), d = v => formatDistance(v, item.unit ?? null, lang());
     if (Number.isSafeInteger(item.gapStatus.tourLength) && item.gapStatus.tourLength > 0) credit.append(` · ${t('referenceTour', d(item.gapStatus.tourLength), item.gapStatus.tourSource, g.tourDate)}`);
     if (Number.isFinite(item.gapStatus.lowerBound) && item.gapStatus.lowerBound > 0) credit.append(` · ${t('referenceLowerBound', d(item.gapStatus.lowerBound), item.gapStatus.boundSource, g.boundAsOf)}`);
-    credit.append(` · ${t('siGap', g.percent, g.date, g.proofRunning)}`);
+    credit.append(` · ${t('siGap', g.percent, g.date, g.proofRunning, item.gapStatus.activeComputeDays)}`);
   }
   if (item.proof && item.optimum) credit.append(` · ${t('hardProof', item.optimum, item.proof.averageSeconds)}`);
   if (item.provedBy && item.optimum) credit.append(` · ${t('provedHere', item.unit === 'm' ? `${formatDistance(item.optimum, 'm', lang())} (${group(item.optimum)} m)` : group(item.optimum), item.provedBy.seconds, item.provedBy.dateText?.[lang()] || '')}`);   // R46: Switzerland in km and m

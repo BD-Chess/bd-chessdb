@@ -333,12 +333,13 @@ export const examples = [
       "maximumPercent": "0.004",
       "asOf": "2026-12-05",
       "proofRunning": true,
+      "activeComputeDays": "5.1",
       "tourLength": 8728190,
       "tourSource": "8zTSP, LKH 3.0.14",
       "tourDate": "2026-11-18",
       "lowerBound": 8727863,
       "boundSource": "Concorde",
-      "boundAsOf": "2026-12-05 10:22"
+      "boundAsOf": "2026-12-05 10:42"
     },
     "label": "Slovenija · vsa mesta in vasi (6.035)",
     "cities": 6035,
