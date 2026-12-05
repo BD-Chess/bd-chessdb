@@ -134,7 +134,13 @@ export function loadIllustrations(root,record,translation=null,{nonBlocking=fals
         if(image.claude_review!==undefined)assert(['PASS','MISSING','FIX_LIMIT_REACHED'].includes(image.claude_review),'illustration review verdict');
       }
     }
-    return v4?m.images.map(image=>({...image,responsive:true,story_id:m.story_id})):m.images;
+    const withMotion=m.images.map((image,idx)=>{
+      const rel=`assets/video/daily/${record.date}/M0${idx+1}_L_loop.mp4`;
+      const abs=path.join(base,rel);
+      const video=fs.existsSync(abs)&&fs.statSync(abs).isFile()?{video_src:rel}:{};
+      return v4?{...image,responsive:true,story_id:m.story_id,...video}:{...image,...video};
+    });
+    return withMotion;
   } catch(error){
     // Automatic instance images are optional; invalid assets cannot hold a text release.
     if(instance&&nonBlocking)return [];

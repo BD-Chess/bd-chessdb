@@ -212,7 +212,9 @@ export function renderFeaturedStoryPage(root,r,translation=null){
   const score=ratingMarkup(readerRating(root,r.id),{zbor:zborRating(root,r.id)});
   const header='<header class="masthead"><div class="eyebrow">'+bi('Complete published story · original text','Celotna objavljena zgodba · izvirno besedilo')+'</div><h1>'+title+'</h1><p class="meta"><time datetime="'+esc(r.date)+'">'+esc(r.date)+'</time></p><p class="lede">'+localizedText(r.deck,t?.deck)+'</p>'+lateNotice(r)+score+'</header>';
   const navigation='<nav class="end-nav"><a href="Nara-AI-daily.html">'+bi('Return to Daily','Nazaj na dnevne zgodbe')+'</a><a href="Nara-AI-'+r.date.slice(0,7)+'.html#'+r.id+'">'+bi('Monthly archive','Mesečni arhiv')+'</a></nav>';
-  return shell(enTitle,file,header+tools+lightEdition(loadLightEdition(root,r),r)+storyContent(r,t,images)+scoreDialog(r,t,root)+navigation,'daily',true,slTitle);
+  const lcFile=`living-cartoon-${r.date}.html`;
+  const lcBanner=fs.existsSync(path.join(root,'public/Nara',lcFile))?'<aside class="living-cartoon-banner" aria-label="'+bi('Animated comic edition','Animirana stripovska izdaja')+'"><div class="living-cartoon-banner-copy"><span class="living-cartoon-kicker">'+bi('Living Cartoon · Animated Comic','Živi strip · Animirana zgodba')+'</span><p>'+bi('Experience this story as a dark-theme animated comic with looping Veo scenes and dialogue panels.','Doživi to zgodbo kot temni animirani strip s ponavljajočimi se Veo prizori in oblački.')+'</p></div><a class="living-cartoon-cta" href="'+esc(lcFile)+'">'+bi('Open Living Cartoon →','Odpri živi strip →')+'</a></aside>':'';
+  return shell(enTitle,file,header+tools+lcBanner+lightEdition(loadLightEdition(root,r),r)+storyContent(r,t,images)+scoreDialog(r,t,root)+navigation,'daily',true,slTitle);
 }
 /** Pure projection: call after day/record/translation files have been staged. */
 export function featuredStoryPageOutputs(root,records,translations={}){

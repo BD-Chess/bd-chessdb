@@ -92,6 +92,25 @@
   };
   document.querySelectorAll('[data-story-language]').forEach(g=>setStoryLang(g.dataset.storyLanguage,saved));
   document.addEventListener('click',e=>{
+    const mediaSwitch=e.target.closest?.('[data-media-switch]');
+    if(mediaSwitch){
+      const fig=mediaSwitch.closest('figure');
+      const stage=fig?.querySelector('.daily-media-stage');
+      if(stage){
+        const mode=mediaSwitch.dataset.mediaSwitch;
+        stage.dataset.mediaMode=mode;
+        fig.querySelectorAll('[data-media-switch]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.mediaSwitch===mode)));
+        const video=stage.querySelector('video');
+        if(video){if(mode==='motion')video.play?.().catch(()=>{});else video.pause?.();}
+      }
+      return;
+    }
+    const mediaFullscreen=e.target.closest?.('[data-media-fullscreen]');
+    if(mediaFullscreen){
+      const img=mediaFullscreen.closest('figure')?.querySelector('img');
+      img?.click();
+      return;
+    }
     const languageButton=e.target.closest?.('[data-story-lang]');
     if(languageButton){
       e.preventDefault();e.stopPropagation();
