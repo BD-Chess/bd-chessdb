@@ -10,7 +10,7 @@
   <title>Local AI · Suvereni lokalni modeli AI8 (disk, VRAM &amp; znanje) | MDL×DCC</title>
   <meta name="theme-color" content="#0b1220">
   <link rel="icon" type="image/png" sizes="32x32" href="/AI8E/icons/favicon-32.png">
-  <link rel="stylesheet" href="/local-ai/local-ai.css?v=1.0">
+  <link rel="stylesheet" href="/local-ai/local-ai.css?v=1.1">
   <script src="/local-ai/local-ai.js?v=1.0" defer></script>
 </head>
 <body>
@@ -25,7 +25,8 @@
       </div>
       <div class="mast-tools">
         <a class="hub" href="/AI8E/">AI8E</a>
-        <a class="hub" href="/8zC/">8zC</a>
+        <a class="hub" href="/8zllm/">8zLLM</a>
+        <a class="hub" href="/8zC-results/">8zC</a>
         <a class="hub" href="/8zC-Hutter/">8zH</a>
         <a class="hub" href="/tsp/">8zTSP</a>
         <div class="mast-controls" role="group" aria-label="Jezik / Language" hidden>
@@ -57,6 +58,11 @@
           <span lang="sl">Kako z asimetrično kalibrirano kvantizacijo, obrezovanjem redkih MoE ekspertov in ciljnim RHP treningom spravimo <strong>12B–57B odprte modele na običajen 8 GB ali 24 GB GPU</strong> — z do <strong>8,1× manjšo velikostjo na disku</strong>, <code>0 MiB</code> drsenja VRAM in merljivo boljšim znanjem kot pri večjih splošnih modelih.</span>
           <span lang="en">How asymmetric calibrated quantization, rare-expert MoE pruning, and targeted RHP training fit <strong>12B–57B open models onto an ordinary 8 GB or 24 GB GPU</strong> — up to <strong>8.1× smaller on disk</strong>, <code>0 MiB</code> VRAM drift, and measurably stronger domain reliability than larger unspecialized setups.</span>
         </p>
+
+        <div class="research-note">
+          <span lang="sl"><strong>Iz naših raziskav:</strong> Skrčitev modelov na disku in v VRAM-u temelji na našem projektu <a href="/8zllm/">8zLLM</a> <em>(X-Ray profiliranje in obrezovanje redkih MoE ekspertov, brezizgubno stiskanje uteži ter optimizacija VRAM)</em> in MDL načelih iz naše kompresijske linije <a href="/8zC-results/">8zC</a> <em>(asimetrična kalibracija občutljivih plasti nad odprtim pogonom GGUF/llama.cpp + kvantiziran KV-predpomnilnik za 100 % GPU tek)</em>, nadgradnja znanja pa na našem protokolu <a href="/BD/BD_AIM3_RHP.html">RHP</a>.</span>
+          <span lang="en"><strong>From our research:</strong> Disk and VRAM reduction build directly on our <a href="/8zllm/">8zLLM</a> project <em>(X-Ray profiling and rare-expert MoE pruning, lossless weight compression, and VRAM efficiency)</em> and MDL principles from our <a href="/8zC-results/">8zC</a> compression track <em>(asymmetric layer-sensitivity calibration over open GGUF/llama.cpp + quantized KV cache for 100% GPU execution)</em>, while knowledge gains come from our <a href="/BD/BD_AIM3_RHP.html">RHP</a> protocol.</span>
+        </div>
 
         <nav class="nav-chips" aria-label="Razdelki / Sections">
           <a href="#benchmark-table"><span lang="sl">1. Primerjalna tabela</span><span lang="en">1. Benchmark Table</span></a>
@@ -243,22 +249,22 @@
         <article class="card card-accent">
           <h3><span lang="sl">1) Manjši disk (4,2×–8,1×)</span><span lang="en">1) Smaller Disk (4.2×–8.1×)</span></h3>
           <p>
-            <span lang="sl">Namesto slepega stiskanja vseh plasti na enako število bitov izmerimo občutljivost uteži z dvojezično kalibracijsko matriko (<code>50 % SL / 50 % EN</code>): kritične pozornostne, vložne in robne plasti ostanejo pri <code>Q4_K</code>/<code>Q5_K</code>, notranji FFN bloki pa gredo na <code>IQ2</code>/<code>IQ3</code>. Pri MoE modelih najprej izmerimo dejansko rabo vseh 128 ekspertov in varno odstranimo najredkejših <code>20 %</code>.</span>
-            <span lang="en">Instead of uniform low-bit quantization, we calibrate layer sensitivity with a balanced bilingual matrix (<code>50% SL / 50% EN</code>): attention, embeddings, and edge blocks remain at <code>Q4_K</code>/<code>Q5_K</code> while inner FFN blocks compress to <code>IQ2</code>/<code>IQ3</code>. For MoE models, router profiling identifies and prunes the rarest <code>20%</code> of experts safely.</span>
+            <span lang="sl">Po MDL načelih iz linije <a href="/8zC-results/">8zC</a> namesto slepega enotnega stiskanja izmerimo občutljivost uteži z dvojezično kalibracijsko matriko (<code>50 % SL / 50 % EN</code>): kritične pozornostne, vložne in robne plasti ostanejo pri <code>Q4_K</code>/<code>Q5_K</code>, notranji FFN bloki pa gredo na <code>IQ2</code>/<code>IQ3</code>. Pri MoE modelih naš <a href="/8zllm/">8zLLM</a> X-Ray najprej izmeri dejansko rabo vseh 128 ekspertov in varno odstrani najredkejših <code>20 %</code>.</span>
+            <span lang="en">Following MDL principles from our <a href="/8zC-results/">8zC</a> line, we replace uniform low-bit quantization with bilingual sensitivity calibration (<code>50% SL / 50% EN</code>): attention, embeddings, and edge blocks remain at <code>Q4_K</code>/<code>Q5_K</code> while inner FFN blocks compress to <code>IQ2</code>/<code>IQ3</code>. For MoE models, <a href="/8zllm/">8zLLM</a> X-Ray profiles all 128 experts and safely prunes the rarest <code>20%</code>.</span>
           </p>
         </article>
         <article class="card card-green">
           <h3><span lang="sl">2) Manjši VRAM (100 % GPU)</span><span lang="en">2) Smaller VRAM (100% GPU)</span></h3>
           <p>
-            <span lang="sl">Prava omejitev v praksi ni le velikost datoteke, temveč poraba med tekom z dolgim kontekstom. S kvantiziranim KV-predpomnilnikom (<code>q8_0</code>/<code>q4_0</code>), Flash Attention in skrbnim ohranjanjem vezanih uteži (<code>token_embd</code>) na GPU se izognemo prelivu na CPU — rezultat je stabilna poraba z <code>0 MiB</code> drsenja in polna hitrost na 8 GB ali 24 GB GPU.</span>
-            <span lang="en">Real-world limits are set by runtime VRAM under long context, not file size alone. Quantized KV cache (<code>q8_0</code>/<code>q4_0</code>), Flash Attention, and keeping tied embeddings on GPU eliminate CPU bottlenecks — yielding <code>0 MiB</code> steady-state drift and full speed on 8 GB and 24 GB GPUs.</span>
+            <span lang="sl">Prava omejitev v praksi ni le velikost datoteke, temveč poraba med tekom z dolgim kontekstom. Z rešitvami iz <a href="/8zllm/">8zLLM</a> (obrezovanje redkih ekspertov, kvantiziran KV-predpomnilnik <code>q8_0</code>/<code>q4_0</code>, Flash Attention in ohranjanje vezanih uteži <code>token_embd</code> na GPU) se izognemo prelivu na CPU — rezultat je stabilna poraba z <code>0 MiB</code> drsenja in polna hitrost na 8 GB ali 24 GB GPU.</span>
+            <span lang="en">Real-world limits are set by runtime VRAM under long context, not file size alone. Combining <a href="/8zllm/">8zLLM</a> efficiency (rare-expert pruning, quantized KV cache <code>q8_0</code>/<code>q4_0</code>, Flash Attention, and keeping tied embeddings on GPU) eliminates CPU offload bottlenecks — yielding <code>0 MiB</code> steady-state drift and full speed on 8 GB and 24 GB GPUs.</span>
           </p>
         </article>
         <article class="card card-warm">
           <h3><span lang="sl">3) Nadgrajeno znanje</span><span lang="en">3) Upgraded Knowledge</span></h3>
           <p>
-            <span lang="sl">Manjši model s ciljnim RHP treningom (strukturirano sklepanje, preverjanje pasti, slovenska dvojina in sklanjatve, stroga ločitev učnih in testnih zbirk) zanesljivo prekaša neusmerjene večje modele. Z dodatnim tretjim ortogonalnim modelom v 3-možganskem trojčku pa <code>40B</code> sistem v <code>18 GiB</code> VRAM prekaša <code>57B</code> dvomožganski par.</span>
-            <span lang="en">A smaller model trained with targeted RHP supervision (structured reasoning, lure-trap resistance, Slovenian grammar, strict zero-leakage splits) outperforms unspecialized larger models. Combining three orthogonal families in a <code>40B</code> trio inside <code>18 GiB</code> VRAM further outperforms a larger <code>57B</code> pair.</span>
+            <span lang="sl">Manjši model s ciljnim <a href="/BD/BD_AIM3_RHP.html">RHP</a> treningom (strukturirano sklepanje, preverjanje pasti, slovenska dvojina in sklanjatve, stroga ločitev učnih in testnih zbirk) zanesljivo prekaša neusmerjene večje modele. Z dodatnim tretjim ortogonalnim modelom v 3-možganskem trojčku pa <code>40B</code> sistem v <code>18 GiB</code> VRAM prekaša <code>57B</code> dvomožganski par.</span>
+            <span lang="en">A smaller model trained with targeted <a href="/BD/BD_AIM3_RHP.html">RHP</a> supervision (structured reasoning, lure-trap resistance, Slovenian grammar, strict zero-leakage splits) outperforms unspecialized larger models. Combining three orthogonal families in a <code>40B</code> trio inside <code>18 GiB</code> VRAM further outperforms a larger <code>57B</code> pair.</span>
           </p>
         </article>
       </div>
@@ -292,7 +298,8 @@
       <div>
         <a href="/">Home</a> ·
         <a href="/AI8E/">/AI8E/</a> ·
-        <a href="/8zC/">/8zC/</a> ·
+        <a href="/8zllm/">/8zLLM/</a> ·
+        <a href="/8zC-results/">/8zC/</a> ·
         <a href="/8zC-Hutter/">/8zH/</a> ·
         <a href="/tsp/">/8zTSP/</a>
       </div>
