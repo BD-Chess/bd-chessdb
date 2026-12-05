@@ -90,7 +90,7 @@ const desktopLarge0 = !/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) &
 // Detect iPad in both Safari website modes. Only the marked benchmark maps opt into the iPad preview.
 const isIPad = /iPad/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const mobileDevice = isIPad || /iPhone|Android|Mobile/i.test(navigator.userAgent);
-const ipadTrial = item => isIPad && item?.ipadTrial === true;
+const ipadTrial = item => (isIPad || isIPhone) && item?.ipadTrial === true;
 const desktopLarge = !mobileDevice && Number(navigator.deviceMemory) >= 8;
 const deviceAllows = item => ipadTrial(item) || (item.cities === 10000000 ? desktopLarge : !desktopOnly(item) || !mobileDevice);
 let preferredWorkers = cores;
@@ -232,7 +232,7 @@ const T = {
     modeOneNoShare: (n, c) => `Mode: 1 worker; browser reports ${c} ${c === 1 ? 'core' : 'cores'}.`,
     hintIPhone: 'Safari may hide the number of cores. The maximum compatible worker count is selected by default.',
     hintCores: c => `Your browser reports ${c} ${c === 1 ? 'core' : 'cores'}. The maximum compatible worker count is selected by default.`,
-    option: item => exampleLabel(item, 'en') + (ipadTrial(item) ? ' · iPad trial' : item.cities === 10000000 ? (desktopLarge ? ' · experimental, desktop' : ' · not on this device')
+    option: item => exampleLabel(item, 'en') + (ipadTrial(item) ? (isIPhone ? ' · iPhone trial' : ' · iPad trial') : item.cities === 10000000 ? (desktopLarge ? ' · experimental, desktop' : ' · not on this device')
       : desktopOnly(item) ? (mobileDevice ? ' · desktop only, not on this device' : ' · desktop only') : ''),
     live: 'Live · 0.15 s',
     known: (n, opt) => `${group(n)} cities, known optimal tour ${opt}`,   // R46: opt comes formatted (with m for maps in metres)
@@ -311,7 +311,7 @@ const T = {
     modeOneNoShare: (n, c) => `Način: 1 delavec; brskalnik javlja ${c} ${slPlural(c, 'jedro', 'jedri', 'jedra', 'jeder')}.`,
     hintIPhone: 'Safari lahko skrije število jeder. Privzeto je izbrano največje združljivo število delavcev.',
     hintCores: c => `Vaš brskalnik javlja ${c} ${slPlural(c, 'jedro', 'jedri', 'jedra', 'jeder')}. Privzeto je izbrano največje združljivo število delavcev.`,
-    option: item => exampleLabel(item, 'sl') + (ipadTrial(item) ? ' · poskus na iPadu' : item.cities === 10000000 ? (desktopLarge ? ' · poskusno, namizje' : ' · ne na tej napravi')
+    option: item => exampleLabel(item, 'sl') + (ipadTrial(item) ? (isIPhone ? ' · poskus na iPhonu' : ' · poskus na iPadu') : item.cities === 10000000 ? (desktopLarge ? ' · poskusno, namizje' : ' · ne na tej napravi')
       : desktopOnly(item) ? (mobileDevice ? ' · samo za namizni računalnik, ne na tej napravi' : ' · samo za namizni računalnik') : ''),
     live: 'V živo · 0,15 s',
     known: (n, opt) => `${group(n)} ${slPlural(n, 'mesto', 'mesti', 'mesta', 'mest')}, znana optimalna pot ${opt}`,
