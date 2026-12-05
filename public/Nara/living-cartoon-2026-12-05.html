@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="color-scheme" content="dark"/>
+  <meta name="theme-color" content="#050811"/>
+  <title>The Bell on the Breakwater — Nara Living Cartoon · Episode 01</title>
+  <meta name="description" content="When an ice-heavy tide threatens to snap the iron chain of a harbor fog bell, an estranged lighthouse keeper and her late brother’s apprentice must decide whose truth survives the storm. Illuminara holds back the freezing wind long enough for two guarded hearts to hear what the sea actually took."/>
+  <style>
+    :root {
+      --bg-deep: #050811;
+      --bg-card: #0c1220;
+      --bg-card-elevated: #111a2e;
+      --border-subtle: rgba(214, 180, 118, 0.22);
+      --border-gold: rgba(235, 195, 120, 0.55);
+      --text-main: #eef2f9;
+      --text-muted: #a6b3c9;
+      --gold-accent: #e5b96e;
+      --cyan-accent: #6ec4e5;
+      --bubble-nara: rgba(24, 38, 66, 0.92);
+      --bubble-adaeze: rgba(44, 29, 24, 0.92);
+      --bubble-notebook: rgba(19, 25, 38, 0.96);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 50% 0%, #101a30 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .lc-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 8, 17, 0.86);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.7rem 1.2rem;
+    }
+    .lc-topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .lc-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 0.95rem;
+    }
+    .lc-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold-accent);
+      box-shadow: 0 0 10px var(--gold-accent);
+    }
+    .lc-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .lc-btn {
+      background: var(--bg-card-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.38rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lc-btn:hover {
+      border-color: var(--border-gold);
+    }
+    .lc-btn.active {
+      background: var(--gold-accent);
+      color: #090d16;
+      border-color: var(--gold-accent);
+    }
+    .lc-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.1rem 5rem;
+    }
+    .lc-hero {
+      background: linear-gradient(145deg, rgba(18, 28, 48, 0.92), rgba(10, 15, 27, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 2rem 1.8rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+    .lc-kicker {
+      color: var(--gold-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .lc-hero h1 {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      margin: 0 0 0.85rem;
+      line-height: 1.18;
+    }
+    .lc-deck {
+      color: var(--text-muted);
+      font-size: 1.04rem;
+      margin: 0 0 1.2rem;
+    }
+    .lc-jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .lc-jump-link {
+      text-decoration: none;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
+    }
+    .lc-jump-link.is-loop {
+      border-color: var(--border-gold);
+      color: var(--gold-accent);
+    }
+    .lc-act-divider {
+      text-align: center;
+      margin: 3rem 0 1.5rem;
+      color: var(--gold-accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .lc-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      margin-bottom: 2.8rem;
+      overflow: hidden;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
+    }
+    .lc-panel-animated {
+      border-color: var(--border-gold);
+      box-shadow: 0 18px 48px rgba(229, 185, 110, 0.11);
+    }
+    .lc-panel-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.15rem 1.4rem 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .lc-panel-num {
+      font-family: "Georgia", serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold-accent);
+      background: rgba(229, 185, 110, 0.12);
+      border: 1px solid var(--border-gold);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lc-panel-titles h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-family: "Georgia", serif;
+    }
+    .lc-panel-sub {
+      margin: 0.15rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+    .lc-narration-top {
+      padding: 1rem 1.4rem;
+      background: rgba(15, 23, 40, 0.65);
+      font-size: 0.97rem;
+      color: #dce4f2;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .lc-narration-top p { margin: 0; }
+    .lc-media-wrap {
+      position: relative;
+      background: #020409;
+      line-height: 0;
+    }
+    .lc-image, .lc-video {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+    @media (orientation: portrait) {
+      .lc-image, .lc-video {
+        aspect-ratio: 9 / 16;
+      }
+    }
+    .lc-badge-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+    .lc-live-badge, .lc-static-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      backdrop-filter: blur(10px);
+    }
+    .lc-live-badge {
+      background: rgba(15, 19, 29, 0.84);
+      color: var(--gold-accent);
+      border: 1px solid var(--border-gold);
+    }
+    .lc-static-badge {
+      background: rgba(10, 14, 22, 0.72);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .lc-pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f5b951;
+      box-shadow: 0 0 8px #f5b951;
+      animation: lcPulse 2s infinite ease-in-out;
+    }
+    @keyframes lcPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .lc-panel-toggle {
+      pointer-events: auto;
+      background: rgba(10, 14, 22, 0.82);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 0.28rem 0.68rem;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lc-dialogue-dock {
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      background: linear-gradient(180deg, rgba(8, 13, 24, 0.95), rgba(13, 20, 35, 0.95));
+    }
+    .lc-bubble {
+      max-width: 88%;
+      padding: 0.85rem 1.15rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      line-height: 1.5;
+    }
+    .lc-bubble-left {
+      align-self: flex-start;
+      background: var(--bubble-nara);
+      border-left: 3px solid var(--cyan-accent);
+      border-bottom-left-radius: 4px;
+    }
+    .lc-bubble-right {
+      align-self: flex-end;
+      background: var(--bubble-adaeze);
+      border-right: 3px solid var(--gold-accent);
+      border-bottom-right-radius: 4px;
+    }
+    .lc-bubble-center {
+      align-self: center;
+      text-align: center;
+      background: var(--bubble-notebook);
+      border: 1px solid var(--border-gold);
+      font-family: "Georgia", serif;
+      font-size: 1.1rem;
+      padding: 1.1rem 1.8rem;
+    }
+    .lc-speaker {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gold-accent);
+      margin-bottom: 0.25rem;
+    }
+    .lc-bubble-left .lc-speaker {
+      color: var(--cyan-accent);
+    }
+    .lc-speech {
+      font-size: 1.01rem;
+    }
+    .lc-caption-card {
+      padding: 0.95rem 1.4rem 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.94rem;
+      background: rgba(7, 11, 20, 0.75);
+    }
+    .lc-caption-card p { margin: 0; }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) {
+      .lc-hero { padding: 1.35rem 1.15rem; }
+      .lc-panel-header, .lc-narration-top, .lc-dialogue-dock, .lc-caption-card {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      .lc-bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="lc-topbar">
+    <div class="lc-topbar-inner">
+      <a class="lc-brand" href="illuminara-episode-01-let-me-leave-angry.html">
+        <span class="lc-brand-dot" aria-hidden="true"></span>
+        <span>NARA · LIVING CARTOON</span>
+      </a>
+      <div class="lc-controls" role="group" aria-label="Language and motion controls">
+        <button type="button" class="lc-btn active" id="btn-lang-en" data-set-lang="en">EN</button>
+        <button type="button" class="lc-btn" id="btn-lang-sl" data-set-lang="sl">SL</button>
+        <button type="button" class="lc-btn" id="btn-motion-toggle" aria-pressed="false">
+          <span data-lang-en>⏸ Pause All Motion</span>
+          <span data-lang-sl hidden>⏸ Ustavi vse gibanje</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="lc-container">
+    <section class="lc-hero">
+      <div class="lc-kicker">
+        <span data-lang-en>Nara Daily · Living Cartoon · NARA-D-2026-12-05</span>
+        <span data-lang-sl hidden>Nara Daily · Živi strip · NARA-D-2026-12-05</span>
+      </div>
+      <h1>
+        <span data-lang-en>The Bell on the Breakwater</span>
+        <span data-lang-sl hidden>Zvon na valobranu</span>
+      </h1>
+      <p class="lc-deck">
+        <span data-lang-en>When an ice-heavy tide threatens to snap the iron chain of a harbor fog bell, an estranged lighthouse keeper and her late brother’s apprentice must decide whose truth survives the storm. Illuminara holds back the freezing wind long enough for two guarded hearts to hear what the sea actually took.</span>
+        <span data-lang-sl hidden>Ko ledena plima zagrozi, da bo pretrgala železno verigo pristaniškega meglenega zvona, se morata odtujena svetilničarka in vajenec njenega pokojnega brata odločiti, čigava resnica bo preživela vihar. Illuminara zadrži ledeno burjo ravno dovolj dolgo, da dve zaprti srci slišita, kaj je morje v resnici vzelo.</span>
+      </p>
+      <nav class="lc-jump-nav" aria-label="Panel navigation">
+        <a class="lc-jump-link is-loop" href="#panel-P01">01 · Just Rain (LOOP)</a>
+        <a class="lc-jump-link is-loop" href="#panel-P02">02 · Good Reasons (LOOP)</a>
+        <a class="lc-jump-link is-loop" href="#panel-P03">03 · The Better Argument (LOOP)</a>
+        <a class="lc-jump-link is-loop" href="#panel-P04">04 · Do Not Make a Room (LOOP)</a>
+        <a class="lc-jump-link is-loop" href="#panel-P05">05 · Something Wider (LOOP)</a>
+        <a class="lc-jump-link is-loop" href="#panel-P06">06 · Larger Room (LOOP)</a>
+        <a class="lc-jump-link is-loop" href="#panel-P07">07 · Window Closed (LOOP)</a>
+      </nav>
+    </section>
+
+    
+      <article class="lc-panel lc-panel-animated" id="panel-M01">
+        <header class="lc-panel-header">
+          <div class="lc-panel-num">01</div>
+          <div class="lc-panel-titles">
+            <h2>
+              <span data-lang-en>The Slack in the Chain</span>
+              <span data-lang-sl hidden>Ohlapnost v verigi</span>
+            </h2>
+            <p class="lc-panel-sub">
+              <span data-lang-en>Vestervik Breakwater Mole · 04:12 · 48 minutes to peak flood tide</span>
+              <span data-lang-sl hidden>Valobran Vestervik · 04:12 · 48 minut do vrha plime</span>
+            </p>
+          </div>
+        </header>
+
+        <div class="lc-narration lc-narration-top">
+          <p data-lang-en>Inside the open doorway of the stone winch shed, nineteen-year-old Tomas braced both forearms against the oak capstan bar, his breath pluming into the swinging cone of amber light. Behind him on the seaward threshold stood Illuminara while the gale whipped past the lintel without disturbing a single fold of her hem.</p>
+          <p data-lang-sl hidden>Znotraj odprtih vrat kamnite vitlarne se je devetnajstletni Tomas z obema podlahtema uprl ob hrastov drog vitla, medtem ko se je njegov dih v pramenih dvigal v nihajoči stožec jantarne svetlobe. Za njim je na pragu proti morju stala Illuminara, medtem ko je vihar švigal mimo preklade, ne da bi zganil eno samo gubo njenega roba.</p>
+        </div>
+
+        
+        <div class="lc-media-wrap lc-media-loop" data-loop-panel="M01">
+          <div class="lc-badge-bar">
+            <span class="lc-live-badge">
+              <span class="lc-pulse-dot" aria-hidden="true"></span>
+              <span data-lang-en>LIVE PANEL · 8s LOOP</span>
+              <span data-lang-sl hidden>ŽIVI KADER · 8s ZANKA</span>
+            </span>
+            <button type="button" class="lc-panel-toggle" data-toggle-video="M01" aria-label="Toggle panel motion">
+              <span data-state-label-en>⏸ Pause</span>
+              <span data-state-label-sl hidden>⏸ Ustavi</span>
+            </button>
+          </div>
+          <video class="lc-video" id="video-M01" autoplay loop muted playsinline preload="metadata" poster="assets/img/daily/2026-12-05/M01_L.webp" data-video-l="assets/video/daily/2026-12-05/M01_L_loop.mp4" data-video-p="assets/video/daily/2026-12-05/M01_L_loop.mp4" data-poster-l="assets/img/daily/2026-12-05/M01_L.webp" data-poster-p="assets/img/daily/2026-12-05/M01_L.webp">
+            <source src="assets/video/daily/2026-12-05/M01_L_loop.mp4" type="video/mp4"/>
+          </video>
+        </div>
+
+        <div class="lc-dialogue-dock">
+          
+          <div class="lc-bubble lc-bubble-left">
+            <div class="lc-speaker">Tomas</div>
+            <div class="lc-speech" data-lang-en>“Don’t touch the pawl, Maren! If we drop the chain into the trough, the ice will shear the shackle pin clean off!”</div>
+            <div class="lc-speech" data-lang-sl hidden>»Ne dotikaj se zaskočke, Maren! Če spustiva verigo v korito, bo led gladko odtrgal sornik škopca!«</div>
+          </div>
+
+          <div class="lc-bubble lc-bubble-right">
+            <div class="lc-speaker">Maren</div>
+            <div class="lc-speech" data-lang-en>“That’s how Henrik died—leaning over a jammed drum because he wouldn’t pay out two meters of slack! Let go of the bar, boy!”</div>
+            <div class="lc-speech" data-lang-sl hidden>»Tako je umrl Henrik — nagnjen čez zataknjen boben, ker ni hotel popustiti dveh metrov verige! Spusti drog, fant!«</div>
+          </div>
+
+          <div class="lc-bubble lc-bubble-center">
+            <div class="lc-speaker">Illuminara</div>
+            <div class="lc-speech" data-lang-en>“The iron will hold a while longer. Neither of you has to shout over the surf to be heard in here.”</div>
+            <div class="lc-speech" data-lang-sl hidden>»Železo bo zdržalo še nekaj časa. Nobenemu od vaju ni treba vpiti čez priboj, da bi ga tu noter slišali.«</div>
+          </div>
+        </div>
+
+        <footer class="lc-caption-card">
+          <p data-lang-en>Outside, a heavier swell slammed the breakwater wall, throwing white spray past the open doorway where wind-driven sleet drifted across the dark sea.</p>
+          <p data-lang-sl hidden>Zunaj je težji val treščil ob zid valobrana in vrgel belo pršico mimo odprtih vrat, kjer je z vetrom gnana sodra drsela čez temno morje.</p>
+        </footer>
+      </article>
+
+      <article class="lc-panel lc-panel-animated" id="panel-M02">
+        <header class="lc-panel-header">
+          <div class="lc-panel-num">02</div>
+          <div class="lc-panel-titles">
+            <h2>
+              <span data-lang-en>The Calm on the Causeway</span>
+              <span data-lang-sl hidden>Zatišje na nasipu</span>
+            </h2>
+            <p class="lc-panel-sub">
+              <span data-lang-en>The Outer Granite Causeway · 04:31 · 29 minutes to peak flood tide</span>
+              <span data-lang-sl hidden>Zunanji granitni nasip · 04:31 · 29 minut do vrha plime</span>
+            </p>
+          </div>
+        </header>
+
+        <div class="lc-narration lc-narration-top">
+          <p data-lang-en>As Illuminara walked out beside them onto the narrow, wave-washed spine of granite, the air for three paces around her settled into a clear, still pocket where sleet slowed and fell straight down like dry snow while waist-high surf boiled harmlessly an arm’s length behind them.</p>
+          <p data-lang-sl hidden>Ko je Illuminara stopila ven poleg njiju na ozki, z valovi bičani granitni hrbet, se je zrak tri korake okoli nje umiril v bister, negiben žep, kjer se je sodra upočasnila in padala naravnost navzdol kot suh sneg, medtem ko je do pasu visok priboj neškodljivo vrel za dolžino roke za njima.</p>
+        </div>
+
+        
+        <div class="lc-media-wrap lc-media-loop" data-loop-panel="M02">
+          <div class="lc-badge-bar">
+            <span class="lc-live-badge">
+              <span class="lc-pulse-dot" aria-hidden="true"></span>
+              <span data-lang-en>LIVE PANEL · 8s LOOP</span>
+              <span data-lang-sl hidden>ŽIVI KADER · 8s ZANKA</span>
+            </span>
+            <button type="button" class="lc-panel-toggle" data-toggle-video="M02" aria-label="Toggle panel motion">
+              <span data-state-label-en>⏸ Pause</span>
+              <span data-state-label-sl hidden>⏸ Ustavi</span>
+            </button>
+          </div>
+          <video class="lc-video" id="video-M02" autoplay loop muted playsinline preload="metadata" poster="assets/img/daily/2026-12-05/M02_L.webp" data-video-l="assets/video/daily/2026-12-05/M02_L_loop.mp4" data-video-p="assets/video/daily/2026-12-05/M02_L_loop.mp4" data-poster-l="assets/img/daily/2026-12-05/M02_L.webp" data-poster-p="assets/img/daily/2026-12-05/M02_L.webp">
+            <source src="assets/video/daily/2026-12-05/M02_L_loop.mp4" type="video/mp4"/>
+          </video>
+        </div>
+
+        <div class="lc-dialogue-dock">
+          
+          <div class="lc-bubble lc-bubble-left">
+            <div class="lc-speaker">Tomas</div>
+            <div class="lc-speech" data-lang-en>“Henrik’s eyes were failing, Maren! I read the chart numbers aloud for him all winter—they’d have evicted you before spring!”</div>
+            <div class="lc-speech" data-lang-sl hidden>»Henrikove oči so pešale, Maren! Vso zimo sem mu na glas bral številke s pomorskih kart — pred pomladjo bi te izselili!«</div>
+          </div>
+
+          <div class="lc-bubble lc-bubble-right">
+            <div class="lc-speaker">Maren</div>
+            <div class="lc-speech" data-lang-en>“So you carried my house on your back for a year and let me hate you every morning on the quay?”</div>
+            <div class="lc-speech" data-lang-sl hidden>»Torej si leto dni nosil mojo hišo na hrbtu in me pustil, da sem te vsako jutro na pomolu sovražila?«</div>
+          </div>
+
+          <div class="lc-bubble lc-bubble-center">
+            <div class="lc-speaker">Illuminara</div>
+            <div class="lc-speech" data-lang-en>“The wide window is here if you want it. Or keep walking on your own feet. The bell still needs two pairs of hands.”</div>
+            <div class="lc-speech" data-lang-sl hidden>»Široko okno je tukaj, če ga želita. Ali pa hodita naprej na svojih nogah. Zvon še vedno potrebuje dva para rok.«</div>
+          </div>
+        </div>
+
+        <footer class="lc-caption-card">
+          <p data-lang-en>Maren froze a third of the way across the slick granite stones, her lantern held chest-high so warm gold light pooled across Tomas’s wet, wind-burned face.</p>
+          <p data-lang-sl hidden>Maren je obnemela na tretjini poti čez spolzke granitne kamne, s svetilko v višini prsi, tako da se je topla zlata svetloba razlila čez Tomasov moker, od vetra ožgan obraz.</p>
+        </footer>
+      </article>
+
+      <article class="lc-panel lc-panel-animated" id="panel-M03">
+        <header class="lc-panel-header">
+          <div class="lc-panel-num">03</div>
+          <div class="lc-panel-titles">
+            <h2>
+              <span data-lang-en>Four Hands on Cold Bronze</span>
+              <span data-lang-sl hidden>Štiri roke na hladnem bronu</span>
+            </h2>
+            <p class="lc-panel-sub">
+              <span data-lang-en>The Reef Bell Cradle · 04:44 · 16 minutes to peak flood tide</span>
+              <span data-lang-sl hidden>Zibelka zvona na grebenu · 04:44 · 16 minut do vrha plime</span>
+            </p>
+          </div>
+        </header>
+
+        <div class="lc-narration lc-narration-top">
+          <p data-lang-en>Illuminara stepped onto the outermost slick boulder between them and the incoming swell; where the sea met the quiet field around her boots, cresting waves lost their violent curl and slid past the cradle as smooth, unbroken dark water.</p>
+          <p data-lang-sl hidden>Illuminara je stopila na najbolj zunanji spolzki balvan med njima in prihajajočim valovanjem; kjer se je morje srečalo s tihim poljem okoli njenih škornjev, so kipeči valovi izgubili svoj siloviti zavoj in zdrsnili mimo zibelke kot gladka, neprekinjena temna voda.</p>
+        </div>
+
+        
+        <div class="lc-media-wrap lc-media-loop" data-loop-panel="M03">
+          <div class="lc-badge-bar">
+            <span class="lc-live-badge">
+              <span class="lc-pulse-dot" aria-hidden="true"></span>
+              <span data-lang-en>LIVE PANEL · 8s LOOP</span>
+              <span data-lang-sl hidden>ŽIVI KADER · 8s ZANKA</span>
+            </span>
+            <button type="button" class="lc-panel-toggle" data-toggle-video="M03" aria-label="Toggle panel motion">
+              <span data-state-label-en>⏸ Pause</span>
+              <span data-state-label-sl hidden>⏸ Ustavi</span>
+            </button>
+          </div>
+          <video class="lc-video" id="video-M03" autoplay loop muted playsinline preload="metadata" poster="assets/img/daily/2026-12-05/M03_L.webp" data-video-l="assets/video/daily/2026-12-05/M03_L_loop.mp4" data-video-p="assets/video/daily/2026-12-05/M03_L_loop.mp4" data-poster-l="assets/img/daily/2026-12-05/M03_L.webp" data-poster-p="assets/img/daily/2026-12-05/M03_L.webp">
+            <source src="assets/video/daily/2026-12-05/M03_L_loop.mp4" type="video/mp4"/>
+          </video>
+        </div>
+
+        <div class="lc-dialogue-dock">
+          
+          <div class="lc-bubble lc-bubble-right">
+            <div class="lc-speaker">Maren</div>
+            <div class="lc-speech" data-lang-en>“Don’t brace it alone like he did! Put your hip beside mine—on three, we lift together and let the swell float the ice free! One, two—heave!”</div>
+            <div class="lc-speech" data-lang-sl hidden>»Ne upiraj se sam, kot se je on! Postavi bok ob mojega — na tri dvigneva skupaj in pustiva, da val splavi led na prosto! Ena, dva — zdaj!«</div>
+          </div>
+
+          <div class="lc-bubble lc-bubble-left">
+            <div class="lc-speaker">Tomas</div>
+            <div class="lc-speech" data-lang-en>“I should have told you the morning after. Even if they took the cottage.”</div>
+            <div class="lc-speech" data-lang-sl hidden>»Moral bi ti povedati naslednje jutro. Tudi če bi ti vzeli kočo.«</div>
+          </div>
+
+          <div class="lc-bubble lc-bubble-right">
+            <div class="lc-speaker">Maren</div>
+            <div class="lc-speech" data-lang-en>“Come inside before you lose your fingers—there’s a spare bed by the stove, and nobody’s facing the board alone.”</div>
+            <div class="lc-speech" data-lang-sl hidden>»Pojdi noter, preden izgubiš prste — ob peči je prosta postelja in nihče se ne bo soočil z upravo sam.«</div>
+          </div>
+        </div>
+
+        <footer class="lc-caption-card">
+          <p data-lang-en>With a deep, resonant BONG that vibrated right through their ribs, the bell swung plumb in its cradle, the slack chain snapping taut and true into the upper pulley.</p>
+          <p data-lang-sl hidden>Z globokim, zvenečim BONG, ki jima je zavibriral naravnost skozi rebra, se je zvon zavihtel navpično v svoji zibelki, ohlapna veriga pa je napeto skočila v zgornji škripec.</p>
+        </footer>
+      </article>
+  </main>
+
+  <script>
+    (function() {
+      let currentLang = (new URLSearchParams(window.location.search).get("lang") || "en").toLowerCase() === "sl" ? "sl" : "en";
+      let motionPaused = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        document.documentElement.setAttribute("data-lang", lang);
+        document.querySelectorAll("[data-lang-en]").forEach(el => {
+          el.hidden = (lang !== "en");
+        });
+        document.querySelectorAll("[data-lang-sl]").forEach(el => {
+          el.hidden = (lang !== "sl");
+        });
+        document.getElementById("btn-lang-en").classList.toggle("active", lang === "en");
+        document.getElementById("btn-lang-sl").classList.toggle("active", lang === "sl");
+        updateMotionButtons();
+      }
+
+      function updateMotionButtons() {
+        const globalBtn = document.getElementById("btn-motion-toggle");
+        globalBtn.setAttribute("aria-pressed", String(motionPaused));
+        globalBtn.classList.toggle("active", motionPaused);
+        const enSpan = globalBtn.querySelector("[data-lang-en]");
+        const slSpan = globalBtn.querySelector("[data-lang-sl]");
+        if (enSpan) enSpan.textContent = motionPaused ? "▶ Resume Motion" : "⏸ Pause All Motion";
+        if (slSpan) slSpan.textContent = motionPaused ? "▶ Nadaljuj gibanje" : "⏸ Ustavi vse gibanje";
+
+        document.querySelectorAll("[data-toggle-video]").forEach(btn => {
+          const pid = btn.getAttribute("data-toggle-video");
+          const vid = document.getElementById("video-" + pid);
+          const paused = !vid || vid.paused;
+          const bEn = btn.querySelector("[data-state-label-en]");
+          const bSl = btn.querySelector("[data-state-label-sl]");
+          if (bEn) { bEn.textContent = paused ? "▶ Play" : "⏸ Pause"; bEn.hidden = (currentLang !== "en"); }
+          if (bSl) { bSl.textContent = paused ? "▶ Predvajaj" : "⏸ Ustavi"; bSl.hidden = (currentLang !== "sl"); }
+        });
+      }
+
+      function setAllMotion(pause) {
+        motionPaused = pause;
+        document.querySelectorAll("video.lc-video").forEach(v => {
+          if (pause) v.pause();
+          else v.play().catch(() => {});
+        });
+        updateMotionButtons();
+      }
+
+      document.querySelectorAll("[data-set-lang]").forEach(btn => {
+        btn.addEventListener("click", () => applyLanguage(btn.getAttribute("data-set-lang")));
+      });
+
+      document.getElementById("btn-motion-toggle").addEventListener("click", () => {
+        setAllMotion(!motionPaused);
+      });
+
+      const portraitMq = window.matchMedia ? window.matchMedia("(orientation: portrait)") : null;
+
+      function syncDualFrameVideos() {
+        const isPortrait = Boolean(portraitMq ? portraitMq.matches : window.innerHeight > window.innerWidth);
+        document.querySelectorAll("video.lc-video[data-video-l]").forEach(vid => {
+          const targetVideo = isPortrait ? (vid.getAttribute("data-video-p") || vid.getAttribute("data-video-l")) : vid.getAttribute("data-video-l");
+          const targetPoster = isPortrait ? (vid.getAttribute("data-poster-p") || vid.getAttribute("data-poster-l")) : vid.getAttribute("data-poster-l");
+          if (targetPoster && vid.getAttribute("poster") !== targetPoster) {
+            vid.setAttribute("poster", targetPoster);
+          }
+          const sourceEl = vid.querySelector("source");
+          const currentSrc = (sourceEl && sourceEl.getAttribute("src")) || vid.getAttribute("src") || "";
+          if (targetVideo && currentSrc !== targetVideo) {
+            const wasPaused = motionPaused || vid.paused;
+            if (sourceEl) sourceEl.setAttribute("src", targetVideo);
+            else vid.setAttribute("src", targetVideo);
+            vid.load();
+            if (!wasPaused) vid.play().catch(() => {});
+          }
+        });
+      }
+
+      if (portraitMq && portraitMq.addEventListener) portraitMq.addEventListener("change", syncDualFrameVideos);
+      window.addEventListener("resize", syncDualFrameVideos, { passive: true });
+
+      document.querySelectorAll("[data-toggle-video]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pid = btn.getAttribute("data-toggle-video");
+          const vid = document.getElementById("video-" + pid);
+          if (!vid) return;
+          if (vid.paused) vid.play().catch(() => {});
+          else vid.pause();
+          updateMotionButtons();
+        });
+      });
+
+      syncDualFrameVideos();
+      applyLanguage(currentLang);
+      if (motionPaused) setAllMotion(true);
+    })();
+  </script>
+</body>
+</html>
