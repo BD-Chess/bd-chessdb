@@ -85,7 +85,7 @@
     <div class="kpi-strip" role="region" aria-label="Ključne meritve / Key Metrics">
       <div class="kpi-box">
         <strong>8,1×</strong>
-        <span><span lang="sl">Skrčitev 30B MoE na disku (<code>56,9 → 7,0 GiB</code>) pri <code>0 %</code> izgube točnosti</span><span lang="en">30B MoE disk shrink (<code>56.9 → 7.0 GiB</code>) with <code>0%</code> accuracy loss</span></span>
+        <span><span lang="sl">Skrčitev 30B MoE na disku (<code>56,9 → 7,0 GiB</code>) pri <code>48/48</code> na testu pasti</span><span lang="en">30B MoE disk shrink (<code>56.9 → 7.0 GiB</code>) keeping <code>48/48</code> on lure-trap eval</span></span>
       </div>
       <div class="kpi-box">
         <strong>6,3 GiB</strong>
@@ -185,8 +185,8 @@
               <td class="num-col"><strong><code>7,6 GiB</code></strong></td>
               <td class="num-col"><strong><code>118 tok/s</code></strong></td>
               <td>
-                <span lang="sl">Test pasti <strong><code>100 %</code></strong> (<code>48/48</code>) — <strong><code>0 %</code> izgube točnosti</strong> po odstranitvi <code>6B</code> redkih parametrov (<strong><code>2,1×</code> hitrejši</strong> od 14B).</span>
-                <span lang="en">Lure-trap eval <strong><code>100%</code></strong> (<code>48/48</code>) — <strong><code>0%</code> accuracy loss</strong> after removing <code>6B</code> rare parameters (<strong><code>2.1×</code> faster</strong> than 14B).</span>
+                <span lang="sl">Test pasti <strong><code>100 %</code></strong> (<code>48/48</code>) — <strong><code>0 %</code> izgube na teh 48 nalogah</strong> po odstranitvi <code>6B</code> redkih parametrov (<strong><code>2,1×</code> hitrejši</strong> od 14B).</span>
+                <span lang="en">Lure-trap eval <strong><code>100%</code></strong> (<code>48/48</code>) — <strong><code>0%</code> loss on these 48 tasks</strong> after removing <code>6B</code> rare parameters (<strong><code>2.1×</code> faster</strong> than 14B).</span>
               </td>
             </tr>
             <tr class="row-winner">
@@ -195,11 +195,11 @@
                 <span class="mono"><span lang="sl">12B+14B+14B = 40B · 3 družine</span><span lang="en">12B+14B+14B = 40B · 3 families</span></span>
               </th>
               <td class="num-col"><code>75,4 → 16,0 GiB</code><br><strong>(4,7×)</strong></td>
-              <td class="num-col"><strong><code>18,0 GiB</code></strong><br><span class="mono"><span lang="sl">vsi 3 hkrati</span><span lang="en">all 3 live</span></span></td>
+              <td class="num-col"><strong><code>18,01 GiB</code></strong><br><span class="mono"><span lang="sl">modeli (<code>18,82 GiB</code> vrh)</span><span lang="en">models (<code>18.82 GiB</code> peak)</span></span></td>
               <td class="num-col"><strong><code>67 tok/s</code></strong><br><span class="mono">209 s</span></td>
               <td>
-                <span lang="sl"><strong>Edini <code>100 %</code> PASS</strong> (<code>16/16</code>, raznolikost <code>0,16</code>); <strong>premaga <code>1,4×</code> večji <code>57B</code> par</strong> (<code>6,2×</code> večja raznolikost, <code>2,25×</code> hitrejši).</span>
-                <span lang="en"><strong>Only <code>100%</code> PASS</strong> (<code>16/16</code>, diversity <code>0.16</code>); <strong>beats <code>1.4×</code> larger <code>57B</code> pair</strong> (<code>6.2×</code> better diversity, <code>2.25×</code> faster).</span>
+                <span lang="sl"><strong>Edini <code>100 %</code> PASS</strong> (<code>16/16</code>): v tem pilotu je bila <strong>največja podobnost predlogov <code>0,1607</code></strong> proti <code>1,00</code> pri paru (<code>2,25×</code> hitrejši; konfiguraciji sta se razlikovali tudi po modelih, zato učinek tretje vloge še ni ločeno izoliran).</span>
+                <span lang="en"><strong>Only <code>100%</code> PASS</strong> (<code>16/16</code>): in this pilot, <strong>max proposal similarity was <code>0.1607</code></strong> vs. <code>1.00</code> for the pair (<code>2.25×</code> faster; the two setups also differed in models, so the third-role effect is not yet isolated on its own).</span>
               </td>
             </tr>
             <tr>
@@ -270,7 +270,47 @@
       </div>
     </section>
 
-    <!-- SECTION 3: BRIDGE TO AI8E -->
+    <!-- SECTION 3: LIVE EXAMPLES OF GENERATED IDEAS -->
+    <section class="section" id="trio-ideas">
+      <h2>
+        <span lang="sl">3. Kaj so lokalni modeli dejansko ustvarili (primeri v živo)</span>
+        <span lang="en">3. What the Local Models Actually Generated (Live Examples)</span>
+      </h2>
+      <p class="section-lead">
+        <span lang="sl">Dve jasno ločeni ravni: ideje iz linije <code>AI8-SEED</code>, ki so že <strong>potrjene v kodi</strong>, ter povsem sveže mehanistične hipoteze 3-možganskega trojčka iz slepe arene brez menija predlogov (<code>5. dec. 2026</code>).</span>
+        <span lang="en">Two clearly separated tiers: ideas from <code>AI8-SEED</code> already <strong>verified in production code</strong>, and fresh mechanistic hypotheses generated by the 3-brain local trio in a blind zero-menu arena (<code>5 Dec 2026</code>).</span>
+      </p>
+
+      <div class="grid-3">
+        <article class="card card-green">
+          <h3><span lang="sl">1) Že potrjeno v kodi (<code>AI8-SEED</code>)</span><span lang="en">1) Already Verified in Code (<code>AI8-SEED</code>)</span></h3>
+          <ul>
+            <li><span lang="sl"><strong><code>SEED-09</code> (vgrajeno v produkcijski <a href="/8zC-results/">8zC</a>):</strong> strukturna izboljšava kontekstnega mešanja pri <code>0 B</code> dodatnega RAM-a (<code>SHA-256 PASS</code>), ki je neposredno znižala <code>Silesia 12/12</code> na <code>43.191.838 B</code> (<code>4,9069×</code>) in <code>enwik7</code> na <code>2.216.454 B</code>.</span><span lang="en"><strong><code>SEED-09</code> (transferred into production <a href="/8zC-results/">8zC</a>):</strong> structural context-mixing improvement at <code>0 B</code> extra RAM (<code>SHA-256 PASS</code>), reducing <code>Silesia 12/12</code> to <code>43,191,838 B</code> (<code>4.9069×</code>) and <code>enwik7</code> to <code>2,216,454 B</code>.</span></li>
+            <li><span lang="sl"><strong><code>SEED-32</code> &amp; <code>SEED-26_41_SALVAGE</code>:</strong> <code>+20,17 o. t.</code> s 3-napovedniškim glasovanjem na <code>enwik6</code> in <code>−47,82 %</code> na <code>200 KB</code> telemetriji (skupaj <code>16</code> potrjenih zmag na <a href="/AI8E/">/AI8E/</a>).</span><span lang="en"><strong><code>SEED-32</code> &amp; <code>SEED-26_41_SALVAGE</code>:</strong> <code>+20.17 pp</code> via 3-predictor voting on <code>enwik6</code> and <code>−47.82%</code> on <code>200 KB</code> telemetry (<code>16</code> confirmed wins total on <a href="/AI8E/">/AI8E/</a>).</span></li>
+          </ul>
+        </article>
+
+        <article class="card card-accent">
+          <h3><span lang="sl">2) Sveže hipoteze 3-možganskega trojčka</span><span lang="en">2) Fresh 3-Brain Trio Hypotheses</span></h3>
+          <p><span lang="sl">V slepi areni <code>P0G-v2</code> (<code>16/16</code> nalog brez menija predlogov, <code>209 s</code> v <code>18,01 GiB</code> VRAM) je trojček predlagal 16 različnih mehanizmov z ovrgljivimi testi, med drugim:</span><span lang="en">In the blind <code>P0G-v2</code> arena (<code>16/16</code> tasks with no operator menu, <code>209 s</code> inside <code>18.01 GiB</code> VRAM), the trio produced 16 distinct mechanisms with falsification tests, including:</span></p>
+          <ul>
+            <li><span lang="sl"><strong>Pomnilniški alokator:</strong> <em>inverzija razporejanja</em> in redko prefiksno drevo za 4 KB izbruhe, da dolgi 64 KB medpomnilniki ne postanejo trajna fragmentacija.</span><span lang="en"><strong>Memory allocator:</strong> <em>scheduling inversion</em> and sparse prefix-tree interleaving for 4 KB bursts so long-lived 64 KB buffers do not become permanent fragmentation reservoirs.</span></li>
+            <li><span lang="sl"><strong>LSM / indeksi:</strong> verzioniran <em>overlay log</em> za vroče prepise brez proženja kompakcije glavnega LSM-ja in ločena zapisovalna vrsta za 2 % najbolj vročih ključev.</span><span lang="en"><strong>LSM / indexing:</strong> a versioned <em>overlay log</em> for overwrite-hot keys without triggering main LSM compaction, plus a dedicated write queue for the hot 2% keys.</span></li>
+            <li><span lang="sl"><strong>Sinhronizacija &amp; poizvedbe:</strong> odprava skakanja predpomnilniških vrstic z <em>inverzijo lastništva vrste</em> namesto polnila (<em>padding</em>), ter obravnava asimetričnih ključev kot signala za <em>inverzijo toka nadzora</em>.</span><span lang="en"><strong>Sync &amp; queries:</strong> eliminating cache-line bouncing via <em>queue ownership inversion</em> instead of padding, and treating skewed join keys as a <em>control-flow inversion</em> signal rather than a memory spill.</span></li>
+          </ul>
+        </article>
+
+        <article class="card card-warm">
+          <h3><span lang="sl">3) Samoomejevanje &amp; poštena razmejitev</span><span lang="en">3) Self-Bounding &amp; Honest Scope</span></h3>
+          <ul>
+            <li><span lang="sl"><strong>Samoomejevanje (<code>TOE-F0</code>, <code>4/4 BOUNDED</code>):</strong> trojček je sam izluščil meje veljavnosti hipotez (npr. lokalna zamenjava zapisa zmaga šele pri <code>ΔH &gt; overhead_tax</code>, reset konteksta pomaga le pod proračunom <code>1,5 bita</code>) in zavrnil preširok obseg.</span><span lang="en"><strong>Self-bounding (<code>TOE-F0</code>, <code>4/4 BOUNDED</code>):</strong> the trio isolated surviving invariants (e.g. a local representation flip beats a single stream only when <code>ΔH &gt; overhead_tax</code>; context reset helps only below a <code>1.5-bit</code> budget) and rejected overbroad claims.</span></li>
+            <li><span lang="sl"><strong>Jasna razmejitev:</strong> vseh <code>16</code> novih sistemskih hipotez trojčka iz <code>P0G-v2</code> je trenutno v fazi <em>strukturiranih predlogov z najcenejšim testom</em> — še niso implementirane v kodo, za razliko od <code>SEED-09</code> na <a href="/AI8E/">/AI8E/</a>, ki že teče v produkcijskem <code>8zC</code>.</span><span lang="en"><strong>Clear boundary:</strong> all <code>16</code> new systems hypotheses from the <code>P0G-v2</code> trio are currently <em>structured proposals with falsification tests</em> — not yet implemented in code, unlike <code>SEED-09</code> on <a href="/AI8E/">/AI8E/</a> which already runs inside production <code>8zC</code>.</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BRIDGE TO AI8E -->
     <section class="section" id="ai8e-bridge">
       <div class="cta-band">
         <div>
