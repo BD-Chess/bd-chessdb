@@ -748,11 +748,12 @@
     <div class="dialog-actions"><button class="btn" id="humanCancel">Cancel</button><button class="btn btn-new" id="humanStart">Start from this position</button></div>
   </dialog>
   <dialog id="gameAccuracyDialog" class="study-dialog" aria-labelledby="gameAccuracyTitle">
-    <h2 id="gameAccuracyTitle">Game Accuracy (Sklop 1A)</h2>
-    <p>Za vsako primerljivo potezo (ocenjena v centipionih, z vsaj eno drugo primerljivo alternativo v istem korenu in istem viru): <code>loss_cp = max(0, best_observed_cp - played_cp)</code>, <code>points = max(0, 100 - loss_cp)</code>. Pri 0 primerljivih potezah prikaže <code>—</code>.</p>
+    <h2 id="gameAccuracyTitle">Game Accuracy — Utežena CDB metodologija (cdb-stats-score/3)</h2>
+    <p>Za vsako primerljivo potezo (v centipionih, z vsaj eno drugo primerljivo alternativo v istem korenu in istem viru) se eval pretvori v pričakovani delež zmage <code>Win%(cp) = 100 / (1 + exp(-0.00368208 · cp))</code> in izračuna izguba <code>ΔWin% = max(0, Win%(best_cp) - Win%(played_cp))</code>. Poteze z zanemarljivo razliko (<code>loss_cp ≤ 5</code> ali <code>ΔWin% ≤ 0.5 %</code>) dobijo efektivni rang <code>#1</code> in polnih <code>100/100</code> točk; sicer so točke utežene po efektivnem CDB rangu <code>r_eff</code> in kakovosti poteze: <code>points = 100 · exp(-λ(r_eff) · (ΔWin% - 0.5)^1.25)</code>. Pri 0 primerljivih potezah prikaže <code>—</code>.</p>
     <ul>
-      <li><strong>Primer 1:</strong> <code>27.Qe3</code> · rang <code>#10</code> · <code>-1 cp</code> izgube → <code>99/100</code></li>
-      <li><strong>Primer 2:</strong> <code>31...Qd2</code> · rang <code>#9</code> · <code>-234 cp</code> izgube → <code>0/100</code></li>
+      <li><strong>Pas enakovrednosti (šum globine):</strong> <code>27.Qe3</code> (surovi rang <code>#10</code>, <code>−1 cp</code>) ali <code>35...Qf7</code> (<code>#2</code>, <code>−1 cp</code>) → efektivni <code>#1</code> · <code>100/100</code></li>
+      <li><strong>Praktična top izbira v dobljeni poziciji:</strong> <code>48...Rg6</code> · <code>#3</code> · <code>−155 cp</code> (<code>−2.1 % Win</code> pri +9.5 → +8.0) → <code>93.2/100</code></li>
+      <li><strong>Varovalka proti napakam na #2 in globokih rangih:</strong> <code>34...b5?</code> (<code>#2</code>, <code>−346 cp</code>, <code>−27.6 % Win</code>) → <code>9.6/100</code>; <code>31...Qd2</code> (<code>#9</code>, <code>−234 cp</code>) → <code>4.4/100</code></li>
     </ul>
     <div class="dialog-actions"><button type="button" class="btn" id="gameAccuracyClose">Zapri</button></div>
   </dialog>
@@ -786,9 +787,9 @@
   <script src="js/8zc-study-store.js?v=20260927-w0r3"></script>
   <script src="js/8zc-study-ui.js?v=20260927-w0r3"></script>
   <script src="js/8zc-review-core.js?v=20261020-top-picks"></script>
-  <script src="js/8zc-game-stats-score.js?v=20261202-r4-1a"></script>
-  <script src="js/8zc-game-stats-evidence.js?v=20261202-r4-1a"></script>
-  <script src="js/8zc-game-stats-ui.js?v=20261202-r4-1a"></script>
+  <script src="js/8zc-game-stats-score.js?v=20261205-v3"></script>
+  <script src="js/8zc-game-stats-evidence.js?v=20261205-v3"></script>
+  <script src="js/8zc-game-stats-ui.js?v=20261205-v3"></script>
   <script src="js/8zc-review-registry.js?v=20261020-top-picks"></script>
   <script src="js/8zc-review-presentation.js?v=20261020-top-picks"></script>
   <script src="js/8zc-deep-engine.js?v=20261013-r9"></script>
@@ -811,7 +812,7 @@
   <script src="js/8zc-cdb-start.js?v=20261019-r1"></script>
   <script src="js/8zc-sim-runner.js?v=20260927-w0r2"></script>
   <script src="js/8zc-tournament-ui.js?v=20260928-sim1"></script>
-  <script src="js/8zc-utils.js?v=20261020-p5bc-r1"></script>
+  <script src="js/8zc-utils.js?v=20261205-v3"></script>
   <script src="js/8zc-new-ui.js?v=20261002-library3"></script>
   <script src="js/8zc-review-ui.js?v=20261020-top-picks"></script>
   <script src="js/8zc-lab-layout.js?v=20261013-settings-r1"></script>

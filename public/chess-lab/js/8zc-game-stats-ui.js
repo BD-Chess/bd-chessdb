@@ -177,8 +177,10 @@
       for (const entry of entries) {
         const li = el('li');
         const moveLabel = review.positions?.[entry.ply + 1]?.moveLabel || `Ply ${entry.ply + 1} (${entry.playedUci})`;
-        const btn = el('button', 'btn game-stats-rank-move-btn',
-          `${moveLabel} · #${entry.relativeRank} · −${entry.lossCp} cp · ${entry.points}/100`);
+        const labelText = Score.formatComparableEntry
+          ? Score.formatComparableEntry(moveLabel, entry)
+          : `${moveLabel} · #${entry.relativeRank} · −${entry.lossCp} cp · ${entry.points}/100`;
+        const btn = el('button', 'btn game-stats-rank-move-btn', labelText);
         btn.type = 'button';
         btn.addEventListener('click', () => root.ChessReviewUI?.openAt?.(entry.ply));
         li.append(btn);

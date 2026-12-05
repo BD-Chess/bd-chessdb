@@ -2170,7 +2170,9 @@ gameBuckets.forEach((bucket, bucketIndex) => {
                 const entry = stats?.perPly?.[plyIdx];
                 if (!entry) return;
                 infoBtn.title = entry.category === 'COMPARABLE'
-                  ? `${mv.san} · #${entry.relativeRank} · −${entry.lossCp} cp · ${entry.points}/100`
+                  ? (window.ChessGameStatsScore?.formatComparableEntry
+                      ? window.ChessGameStatsScore.formatComparableEntry(mv.san, entry)
+                      : `${mv.san} · #${entry.relativeRank} · −${entry.lossCp} cp · ${entry.points}/100`)
                   : `${mv.san} · ${entry.category}`;
               }).catch(() => {});
           };

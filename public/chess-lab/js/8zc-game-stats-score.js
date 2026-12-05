@@ -1,4 +1,4 @@
-/* Chess Lab — Sklop 1A: Versioned CDB stats decoder (cdb-stats-score/2) and Game Accuracy calculator.
+/* Chess Lab — Sklop 1A: Versioned CDB stats decoder (cdb-stats-score/3) and CDB-Weighted Game Accuracy calculator.
    Zero network calls; pure deterministic computation from single-source evidence snapshots. */
 (function (root, factory) {
   const api = factory();
@@ -7,8 +7,39 @@
 })(typeof window === 'object' ? window : globalThis, function () {
   'use strict';
 
-  const DECODER_VERSION = 'cdb-stats-score/2';
+  const DECODER_VERSION = 'cdb-stats-score/3';
+  const WIN_PCT_K = 0.00368208;
+  const TIE_BAND_CP = 5;
+  const TIE_BAND_DWIN = 0.5;
+  const WEIBULL_POWER = 1.25;
   const TERMINAL_BODIES = new Set(['unknown', 'invalid board', 'nobestmove', 'checkmate', 'stalemate', '']);
+
+  function winPctFromCp(cp) {
+    if (!Number.isFinite(cp)) return 50;
+    return 100 / (1 + Math.exp(-WIN_PCT_K * cp));
+  }
+
+  function rankLambda(rEff) {
+    if (rEff <= 1) return 0.032;
+    if (rEff === 2) return 0.038;
+    if (rEff === 3) return 0.046;
+    if (rEff === 4) return 0.053;
+    return 0.060 + Math.min(0.012, (rEff - 5) * 0.003);
+  }
+
+  function formatComparableEntry(moveLabel, entry) {
+    if (!entry || entry.category !== 'COMPARABLE') {
+      return `${moveLabel} · ${entry?.category || 'UNKNOWN'}`;
+    }
+    const rankText = entry.rawRelativeRank && entry.rawRelativeRank !== entry.relativeRank
+      ? `#${entry.relativeRank} (CDB #${entry.rawRelativeRank})`
+      : `#${entry.relativeRank}`;
+    const dWinText = Number.isFinite(entry.dWin) ? ` (−${entry.dWin.toFixed(1)}% Win)` : '';
+    const pts = Number.isFinite(entry.points)
+      ? (Math.abs(entry.points - Math.round(entry.points)) < 0.05 ? String(Math.round(entry.points)) : entry.points.toFixed(1))
+      : '0';
+    return `${moveLabel} · ${rankText} · −${entry.lossCp} cp${dWinText} · ${pts}/100`;
+  }
 
   function classifyRootBody(rawBody) {
     const s = String(rawBody == null ? '' : rawBody).trim().toLowerCase();
@@ -94,7 +125,8 @@
     return { scoreKind: 'cp', cp: rawScore, raw: rawScore, decoderVersion: DECODER_VERSION };
   }
 
-  function computePositionStats(plyRecord) {
+  function computePositionStats(plyRecord, opts = {}) {
+    const legacyV2 = opts && opts.scoringMode === 'legacy_cp_v2';
     const candidates = Array.isArray(plyRecord?.parsedCandidates) ? plyRecord.parsedCandidates : [];
     const legalMovesCount = Number.isFinite(plyRecord?.legalMovesCount) ? plyRecord.legalMovesCount : candidates.length;
     const decodedCandidates = candidates.map(c => {
@@ -136,6 +168,7 @@
       return {
         category: 'NO_COMPARISON',
         relativeRank: 1,
+        rawRelativeRank: 1,
         playedCp: playedDecoded.cp,
         ratedCandidatesCount,
         legalMovesCount
@@ -143,17 +176,48 @@
     }
 
     const playedCp = playedDecoded.cp;
-    const higherCount = cpCandidates.filter(c => c.decoded.cp > playedCp).length;
-    const relativeRank = 1 + higherCount;
+    const rawHigherCount = cpCandidates.filter(c => c.decoded.cp > playedCp).length;
+    const rawRelativeRank = 1 + rawHigherCount;
     const lossCp = Math.max(0, bestCp - playedCp);
-    const points = Math.max(0, 100 - lossCp);
+    const bestWinPct = winPctFromCp(bestCp);
+    const playedWinPct = winPctFromCp(playedCp);
+    const dWin = Math.max(0, bestWinPct - playedWinPct);
+
+    if (legacyV2) {
+      const points = Math.max(0, 100 - lossCp);
+      return {
+        category: 'COMPARABLE',
+        relativeRank: rawRelativeRank,
+        rawRelativeRank,
+        playedCp,
+        bestCp,
+        lossCp,
+        dWin,
+        points,
+        ratedCandidatesCount,
+        legalMovesCount
+      };
+    }
+
+    const meaningfullyBetterCount = cpCandidates.filter(
+      c => (c.decoded.cp - playedCp) > TIE_BAND_CP && (winPctFromCp(c.decoded.cp) - playedWinPct) > TIE_BAND_DWIN
+    ).length;
+    const relativeRank = 1 + meaningfullyBetterCount;
+    const inTieBand = lossCp <= TIE_BAND_CP || dWin <= TIE_BAND_DWIN;
+    const dWinEff = Math.max(0, dWin - TIE_BAND_DWIN);
+    const points = inTieBand
+      ? 100
+      : 100 * Math.exp(-rankLambda(relativeRank) * Math.pow(dWinEff, WEIBULL_POWER));
 
     return {
       category: 'COMPARABLE',
       relativeRank,
+      rawRelativeRank,
       playedCp,
       bestCp,
       lossCp,
+      dWin,
+      inTieBand,
       points,
       ratedCandidatesCount,
       legalMovesCount
@@ -164,6 +228,7 @@
     const positions = Array.isArray(snapshot?.positions) ? snapshot.positions : [];
     const totalPlies = positions.length;
     const maxOpeningPly = Number.isInteger(opts.maxOpeningPly) ? opts.maxOpeningPly : 16;
+    const scoringMode = opts.scoringMode === 'legacy_cp_v2' ? 'legacy_cp_v2' : 'cdb_weighted_v3';
     let comparableCount = 0;
     let comparableNoOpeningCount = 0;
     let noComparisonCount = 0;
@@ -185,7 +250,7 @@
 
     for (let i = 0; i < totalPlies; i++) {
       const rec = positions[i];
-      const st = computePositionStats(rec);
+      const st = computePositionStats(rec, { scoringMode });
       const isBlack = rec?.sideToMove === 'b' || (rec?.preMoveFen && rec.preMoveFen.split(' ')[1] === 'b') || (i % 2 === 1);
       const ply = Number.isInteger(rec?.ply) ? rec.ply : i;
       if (ply >= maxOpeningPly || (st.category === 'COMPARABLE' && st.lossCp > 25)) {
@@ -252,6 +317,7 @@
 
     return {
       decoderVersion: DECODER_VERSION,
+      scoringMode,
       source: snapshot?.source || null,
       sourceDatasetId: snapshot?.sourceDatasetId || null,
       learnMode: snapshot?.learnMode || null,
@@ -300,6 +366,13 @@
 
   return {
     DECODER_VERSION,
+    WIN_PCT_K,
+    TIE_BAND_CP,
+    TIE_BAND_DWIN,
+    WEIBULL_POWER,
+    winPctFromCp,
+    rankLambda,
+    formatComparableEntry,
     classifyRootBody,
     decodeCdbScoreForStats,
     computePositionStats,
