@@ -66,8 +66,10 @@
 
         <nav class="nav-chips" aria-label="Razdelki / Sections">
           <a href="#benchmark-table"><span lang="sl">1. Primerjalna tabela</span><span lang="en">1. Benchmark Table</span></a>
-          <a href="#three-levers"><span lang="sl">2. Trije vzvodi</span><span lang="en">2. Three Engineering Levers</span></a>
-          <a href="#ai8e-bridge"><span lang="sl">3. Povezava z AI8E</span><span lang="en">3. Link to AI8E</span></a>
+          <a href="#three-levers"><span lang="sl">2. Trije vzvodi &amp; tok/s</span><span lang="en">2. Three Levers &amp; tok/s</span></a>
+          <a href="#trio-ideas"><span lang="sl">3. Primeri idej</span><span lang="en">3. Live Idea Examples</span></a>
+          <a href="#downloads"><span lang="sl">4. Prenesi modele (GGUF)</span><span lang="en">4. Download Models (GGUF)</span></a>
+          <a href="#ai8e-bridge"><span lang="sl">5. Povezava z AI8E</span><span lang="en">5. Link to AI8E</span></a>
         </nav>
       </div>
 
@@ -75,8 +77,8 @@
         <h2><span lang="sl">Zakaj lokalna AI?</span><span lang="en">Why Local AI?</span></h2>
         <ul class="hero-kv">
           <li><strong><span lang="sl">100 % zasebnost:</span><span lang="en">100% Privacy:</span></strong> <span lang="sl">Vsi podatki, koda in sklepanje ostanejo na lokalnem stroju — brez oblačnih API-jev.</span><span lang="en">All data, code, and reasoning stay on local hardware — zero cloud calls.</span></li>
-          <li><strong><span lang="sl">8 GB prenosnik:</span><span lang="en">8 GB Laptop GPU:</span></strong> <span lang="sl">Slovenski <code>12B</code> model (<code>5,25 GiB</code> na disku, <code>6,3 GiB</code> VRAM) teče <code>100 %</code> na GPU pri <code>26 tok/s</code>.</span><span lang="en">Slovenian <code>12B</code> model (<code>5.25 GiB</code> disk, <code>6.3 GiB</code> VRAM) runs <code>100%</code> on GPU at <code>26 tok/s</code>.</span></li>
-          <li><strong><span lang="sl">24 GB delovna postaja:</span><span lang="en">24 GB Workstation GPU:</span></strong> <span lang="sl">Trije neodvisni modeli (<code>40B</code> skupaj) ali <code>57B</code> MoE par tečejo <strong>hkrati</strong> v <code>18,0–18,8 GiB</code> VRAM.</span><span lang="en">Three orthogonal models (<code>40B</code> total) or a <code>57B</code> MoE pair run <strong>simultaneously</strong> in <code>18.0–18.8 GiB</code> VRAM.</span></li>
+          <li><strong><span lang="sl">8 GB prenosnik:</span><span lang="en">8 GB Laptop GPU:</span></strong> <span lang="sl">Slovenski <code>12B</code> model (<code>22,0 → 5,25 GiB</code> na disku, <code>~24 → 6,3 GiB</code> VRAM) teče <code>100 %</code> na GPU pri <code>27,7–30,0 tok/s</code> (<code>64,1 tok/s</code> na 24 GB).</span><span lang="en">Slovenian <code>12B</code> model (<code>22.0 → 5.25 GiB</code> disk, <code>~24 → 6.3 GiB</code> VRAM) runs <code>100%</code> on GPU at <code>27.7–30.0 tok/s</code> (<code>64.1 tok/s</code> on 24 GB).</span></li>
+          <li><strong><span lang="sl">24 GB delovna postaja:</span><span lang="en">24 GB Workstation GPU:</span></strong> <span lang="sl">Trije neodvisni modeli (<code>40B</code> skupaj, <code>~85 → 18,01 GiB</code> VRAM) ali <code>57B</code> MoE par (<code>~115 → 18,8 GiB</code>) tečejo <strong>hkrati</strong>.</span><span lang="en">Three orthogonal models (<code>40B</code> total, <code>~85 → 18.01 GiB</code> VRAM) or a <code>57B</code> MoE pair (<code>~115 → 18.8 GiB</code>) run <strong>simultaneously</strong>.</span></li>
           <li><strong><span lang="sl">Evropsko-slovenska os:</span><span lang="en">EU &amp; Slovenian Core:</span></strong> <span lang="sl">Odprte uteži (<code>GaMS</code>, <code>Ministral-3</code>, <code>Qwen3</code>), ponovljive meritve, <code>0 %</code> prekrivanja učnih in testnih zbirk.</span><span lang="en">Open weights (<code>GaMS</code>, <code>Ministral-3</code>, <code>Qwen3</code>), reproducible measurements, <code>0%</code> train/eval overlap.</span></li>
         </ul>
       </aside>
@@ -118,23 +120,49 @@
             <tr>
               <th scope="col"><span lang="sl">Model / Sistem</span><span lang="en">Model / System</span></th>
               <th scope="col" class="num-col"><span lang="sl">Disk (BF16 → AI8)</span><span lang="en">Disk (BF16 → AI8)</span></th>
-              <th scope="col" class="num-col"><span lang="sl">VRAM v živo</span><span lang="en">Live VRAM</span></th>
-              <th scope="col" class="num-col"><span lang="sl">Hitrost</span><span lang="en">Speed</span></th>
+              <th scope="col" class="num-col"><span lang="sl">VRAM v živo (~BF16 → AI8)</span><span lang="en">Live VRAM (~BF16 → AI8)</span></th>
+              <th scope="col" class="num-col"><span lang="sl">Hitrost (tok/s)</span><span lang="en">Speed (tok/s)</span></th>
               <th scope="col"><span lang="sl">Znanje in primerjava z večjim modelom</span><span lang="en">Knowledge &amp; Comparison vs. Larger Model</span></th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <th scope="row">
-                <strong>AI8-GaMS3-12B</strong><br>
-                <span class="mono"><span lang="sl">SL · za 8 GB GPU</span><span lang="en">SL · 8 GB GPU target</span></span>
+                <strong>AI8-GaMS3-12B (v3)</strong><br>
+                <span class="mono"><span lang="sl">SL · IQ3_M za 8 GB GPU</span><span lang="en">SL · IQ3_M for 8 GB GPU</span></span>
               </th>
               <td class="num-col"><code>22,0 → 5,25 GiB</code><br><strong>(4,2×)</strong></td>
-              <td class="num-col"><strong><code>6,3 GiB</code></strong><br><span class="mono"><span lang="sl">8 GB GPU</span><span lang="en">8 GB GPU</span></span></td>
-              <td class="num-col"><code>26 / 64 tok/s</code></td>
+              <td class="num-col"><code>~24 →</code> <strong><code>6,32 GiB</code></strong><br><span class="mono"><span lang="sl">8 GB GPU (~3,8×)</span><span lang="en">8 GB GPU (~3.8×)</span></span></td>
+              <td class="num-col"><strong><code>27,7–30,0 / 64,1</code></strong><br><span class="mono"><span lang="sl">+9–18 % vs v1</span><span lang="en">+9–18% vs v1</span></span></td>
               <td>
-                <span lang="sl">SL <strong><code>64 %</code></strong> surovo (<code>v3</code> na 24 GB; <code>v2</code> na 8 GB: <code>60 %</code> / <code>62 %</code> s filtrom, slepi test <code>10/10</code>, <code>0</code> lažnih); <strong><code>+38 o. t.</code> nad prejšnjim 8B</strong> in <strong><code>+18 o. t.</code> nad <code>2,25×</code> večjim 27B</strong> (<code>2,9 bpw</code>).</span>
-                <span lang="en">SL <strong><code>64%</code></strong> raw (<code>v3</code> on 24 GB; <code>v2</code> on 8 GB: <code>60%</code> / <code>62%</code> guarded, blind test <code>10/10</code>, <code>0</code> false positives); <strong><code>+38 pp</code> over prior 8B</strong> and <strong><code>+18 pp</code> over <code>2.25×</code> larger 27B</strong> (<code>2.9 bpw</code>).</span>
+                <span lang="sl">SL <strong><code>64 %</code></strong> surovo / <strong><code>76 %</code></strong> s Stage-0 / <strong><code>86 %</code></strong> z 2-krožnim RHP (<code>92 %</code> pomensko; slepi test <code>10/10</code>, <code>0</code> lažnih); <strong><code>+38 o. t.</code> nad 8B</strong> in <strong><code>+18 o. t.</code> nad <code>27B IQ2_M</code></strong>.</span>
+                <span lang="en">SL <strong><code>64%</code></strong> raw / <strong><code>76%</code></strong> +Stage-0 / <strong><code>86%</code></strong> 2-round RHP (<code>92%</code> semantic; blind test <code>10/10</code>, <code>0</code> false positives); <strong><code>+38 pp</code> over 8B</strong> and <strong><code>+18 pp</code> over <code>27B IQ2_M</code></strong>.</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong>AI8-GaMS-27B (v3 Q4)</strong><br>
+                <span class="mono"><span lang="sl">SL paradni · Q4_K_M 24 GB</span><span lang="en">SL flagship · Q4_K_M 24 GB</span></span>
+              </th>
+              <td class="num-col"><code>50,7 → 16,40 GiB</code><br><strong>(3,1×)</strong></td>
+              <td class="num-col"><code>~53 →</code> <strong><code>18,10 GiB</code></strong><br><span class="mono"><span lang="sl">modeli (<code>19,30 GiB</code> vrh)</span><span lang="en">models (<code>19.30 GiB</code> peak)</span></span></td>
+              <td class="num-col"><strong><code>28,4</code></strong><br><span class="mono"><span lang="sl">100 % GPU · 0 realok.</span><span lang="en">100% GPU · 0 reallocs</span></span></td>
+              <td>
+                <span lang="sl">SL <strong><code>64 %</code></strong> surovo / <strong><code>76 %</code></strong> s Stage-0 (<code>+18 o. t.</code> nad <code>IQ2_M</code>, <strong><code>10/10</code> SL RHP</strong>, <code>0</code> pravopisnih zlomov, <code>5/5</code> Python popravkov).</span>
+                <span lang="en">SL <strong><code>64%</code></strong> raw / <strong><code>76%</code></strong> +Stage-0 (<code>+18 pp</code> over <code>IQ2_M</code>, <strong><code>10/10</code> SL RHP</strong>, <code>0</code> orthography breakdowns, <code>5/5</code> Python fixes).</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong>AI8-GaMS-27B (IQ2_M)</strong><br>
+                <span class="mono"><span lang="sl">SL kompaktni · 27B</span><span lang="en">SL compact · 27B</span></span>
+              </th>
+              <td class="num-col"><code>50,8 → 9,28 GiB</code><br><strong>(5,5×)</strong></td>
+              <td class="num-col"><code>~53 →</code> <strong><code>11,0 GiB</code></strong><br><span class="mono">(~4,8×)</span></td>
+              <td class="num-col"><code>36</code></td>
+              <td>
+                <span lang="sl">Slovensko RHP sklepanje <strong><code>10/10 (100 %)</code></strong>; splošna SL <code>46 %</code> zaradi nizkobitne kvantizacije (<code>2,9 bpw</code>) za sočasno rabo v Dual-VRAM.</span>
+                <span lang="en">Slovenian RHP reasoning <strong><code>10/10 (100%)</code></strong>; overall SL <code>46%</code> due to low-bit quantization (<code>2.9 bpw</code>) tailored for Dual-VRAM pairing.</span>
               </td>
             </tr>
             <tr>
@@ -143,8 +171,8 @@
                 <span class="mono"><span lang="sl">EU · samo-besedilni</span><span lang="en">EU · text-only</span></span>
               </th>
               <td class="num-col"><code>26,0 → 5,16 GiB</code><br><strong>(5,0×)</strong></td>
-              <td class="num-col"><strong><code>5,9 GiB</code></strong></td>
-              <td class="num-col"><code>52–71 tok/s</code></td>
+              <td class="num-col"><code>~28 →</code> <strong><code>5,9 GiB</code></strong><br><span class="mono">(~4,7×)</span></td>
+              <td class="num-col"><code>52–71</code></td>
               <td>
                 <span lang="sl">Test pasti <strong><code>100 %</code></strong> (<code>48/48</code>, <code>0 %</code> pasti), <code>100 %</code> globokega sklepanja (<code>[THINK]</code>); <strong>izenači <code>2×</code> večji 30B</strong>.</span>
                 <span lang="en">Lure-trap eval <strong><code>100%</code></strong> (<code>48/48</code>, <code>0%</code> traps), <code>100%</code> substantive reasoning (<code>[THINK]</code>); <strong>matches <code>2×</code> larger 30B</strong>.</span>
@@ -156,24 +184,11 @@
                 <span class="mono"><span lang="sl">Preverjevalnik</span><span lang="en">Verifier</span></span>
               </th>
               <td class="num-col"><code>27,5 → 5,61 GiB</code><br><strong>(4,9×)</strong></td>
-              <td class="num-col"><strong><code>6,4 GiB</code></strong></td>
-              <td class="num-col"><code>57 tok/s</code></td>
+              <td class="num-col"><code>~30 →</code> <strong><code>6,4 GiB</code></strong><br><span class="mono">(~4,7×)</span></td>
+              <td class="num-col"><code>57</code></td>
               <td>
                 <span lang="sl">Test pasti <strong><code>100 %</code></strong> (<code>48/48</code>, <code>0 %</code> pasti), <code>0</code> napak JSON; <strong>izenači <code>2×</code> večji 30B</strong>.</span>
                 <span lang="en">Lure-trap eval <strong><code>100%</code></strong> (<code>48/48</code>, <code>0%</code> traps), <code>0</code> JSON parse errors; <strong>matches <code>2×</code> larger 30B</strong>.</span>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <strong>AI8-GaMS-27B</strong><br>
-                <span class="mono"><span lang="sl">SL · 27B</span><span lang="en">SL · 27B</span></span>
-              </th>
-              <td class="num-col"><code>50,8 → 9,28 GiB</code><br><strong>(5,5×)</strong></td>
-              <td class="num-col"><strong><code>11,0 GiB</code></strong></td>
-              <td class="num-col"><code>36 tok/s</code></td>
-              <td>
-                <span lang="sl">Slovensko RHP sklepanje <strong><code>10/10 (100 %)</code></strong> (<code>+1</code> točka nad 12B); splošna SL <code>46 %</code> zaradi nizkobitne kvantizacije (<code>2,9 bpw</code>).</span>
-                <span lang="en">Slovenian RHP reasoning <strong><code>10/10 (100%)</code></strong> (<code>+1</code> pt above 12B); overall SL <code>46%</code> due to low-bit quantization (<code>2.9 bpw</code>).</span>
               </td>
             </tr>
             <tr>
@@ -182,11 +197,24 @@
                 <span class="mono"><span lang="sl">MoE · −20 % ekspertov</span><span lang="en">MoE · −20% experts</span></span>
               </th>
               <td class="num-col"><code>56,9 → 7,00 GiB</code><br><strong>(8,1×)</strong></td>
-              <td class="num-col"><strong><code>7,6 GiB</code></strong></td>
-              <td class="num-col"><strong><code>118 tok/s</code></strong></td>
+              <td class="num-col"><code>~60 →</code> <strong><code>7,6 GiB</code></strong><br><span class="mono">(~7,9×)</span></td>
+              <td class="num-col"><strong><code>118</code></strong><br><span class="mono"><span lang="sl">2,1× vs 14B</span><span lang="en">2.1× vs 14B</span></span></td>
               <td>
                 <span lang="sl">Test pasti <strong><code>100 %</code></strong> (<code>48/48</code>) — <strong><code>0 %</code> izgube na teh 48 nalogah</strong> po odstranitvi <code>6B</code> redkih parametrov (<strong><code>2,1×</code> hitrejši</strong> od 14B).</span>
                 <span lang="en">Lure-trap eval <strong><code>100%</code></strong> (<code>48/48</code>) — <strong><code>0%</code> loss on these 48 tasks</strong> after removing <code>6B</code> rare parameters (<strong><code>2.1×</code> faster</strong> than 14B).</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong>Gemma 4 E4B RHP-R4</strong><br>
+                <span class="mono"><span lang="sl">RHP znanje · Q4_K_M / IQ3_M</span><span lang="en">RHP knowledge · Q4_K_M / IQ3_M</span></span>
+              </th>
+              <td class="num-col"><code>~8,5 → 4,94 / 4,37 GiB</code><br><strong>(1,7–1,9×)</strong></td>
+              <td class="num-col"><code>~9,5 →</code> <strong><code>5,1–6,8 GiB</code></strong><br><span class="mono"><span lang="sl">8 GB GPU</span><span lang="en">8 GB GPU</span></span></td>
+              <td class="num-col"><code>~57</code></td>
+              <td>
+                <span lang="sl">Dodatno <code>RHP-R4</code> znanje: <strong><code>15/15</code> Core RHP</strong> (<code>10/10 STRICT</code>) + <strong><code>10/10</code> slepi test</strong> (<code>0</code> lažnih pozitivnih); lahek preverjevalnik za 8 GB GPU.</span>
+                <span lang="en">Added <code>RHP-R4</code> knowledge: <strong><code>15/15</code> Core RHP</strong> (<code>10/10 STRICT</code>) + <strong><code>10/10</code> blind test</strong> (<code>0</code> false positives); lightweight verifier for 8 GB GPUs.</span>
               </td>
             </tr>
             <tr class="row-winner">
@@ -195,8 +223,8 @@
                 <span class="mono"><span lang="sl">12B+14B+14B = 40B · 3 družine</span><span lang="en">12B+14B+14B = 40B · 3 families</span></span>
               </th>
               <td class="num-col"><code>75,4 → 16,0 GiB</code><br><strong>(4,7×)</strong></td>
-              <td class="num-col"><strong><code>18,01 GiB</code></strong><br><span class="mono"><span lang="sl">modeli (<code>18,82 GiB</code> vrh)</span><span lang="en">models (<code>18.82 GiB</code> peak)</span></span></td>
-              <td class="num-col"><strong><code>67 tok/s</code></strong><br><span class="mono">209 s</span></td>
+              <td class="num-col"><code>~85 →</code> <strong><code>18,01 GiB</code></strong><br><span class="mono"><span lang="sl">modeli (<code>18,82 GiB</code> vrh)</span><span lang="en">models (<code>18.82 GiB</code> peak)</span></span></td>
+              <td class="num-col"><strong><code>67</code></strong><br><span class="mono"><span lang="sl">209 s (2,25×)</span><span lang="en">209 s (2.25×)</span></span></td>
               <td>
                 <span lang="sl"><strong>Edini <code>100 %</code> PASS</strong> (<code>16/16</code>): v tem pilotu je bila <strong>največja podobnost predlogov <code>0,1607</code></strong> proti <code>1,00</code> pri paru (<code>2,25×</code> hitrejši; konfiguraciji sta se razlikovali tudi po modelih, zato učinek tretje vloge še ni ločeno izoliran).</span>
                 <span lang="en"><strong>Only <code>100%</code> PASS</strong> (<code>16/16</code>): in this pilot, <strong>max proposal similarity was <code>0.1607</code></strong> vs. <code>1.00</code> for the pair (<code>2.25×</code> faster; the two setups also differed in models, so the third-role effect is not yet isolated on its own).</span>
@@ -208,8 +236,8 @@
                 <span class="mono"><span lang="sl">27B+30B = 57B · 2 družini</span><span lang="en">27B+30B = 57B · 2 families</span></span>
               </th>
               <td class="num-col"><code>107,6 → 16,3 GiB</code><br><strong>(6,6×)</strong></td>
-              <td class="num-col"><strong><code>18,8 GiB</code></strong><br><span class="mono"><span lang="sl">oba hkrati</span><span lang="en">both live</span></span></td>
-              <td class="num-col"><strong><code>76 tok/s</code></strong><br><span class="mono">469 s</span></td>
+              <td class="num-col"><code>~115 →</code> <strong><code>18,8 GiB</code></strong><br><span class="mono"><span lang="sl">oba hkrati (~6,1×)</span><span lang="en">both live (~6.1×)</span></span></td>
+              <td class="num-col"><code>76</code><br><span class="mono">469 s</span></td>
               <td>
                 <span lang="sl">Stroga verifikacija <code>4/4</code> in <code>16/16</code> nalog, a pade pri raznolikosti (<code>1,00</code>) — pokaže prednost tretje neodvisne družine.</span>
                 <span lang="en">Strict verification <code>4/4</code> and <code>16/16</code> tasks, but fails diversity (<code>1.00</code>) — illustrating the value of a third independent family.</span>
@@ -225,12 +253,12 @@
           <span lang="en"><strong>Disk (<code>BF16 → AI8</code>):</strong> original 16-bit weights (single copy) vs. our compressed GGUF. Compression combines calibrated asymmetric quantization (attention/output kept at <code>4–5 bit</code>, middle FFN at <code>2–3 bit</code>), stripping unused vision towers, and pruning the rarest <code>20%</code> of MoE experts (<code>1.05%</code> activation mass).</span>
         </li>
         <li>
-          <span lang="sl"><strong>VRAM v živo:</strong> izmerjena zasedenost GPU pomnilnika z modelom <strong>in</strong> aktivnim kontekstom (<code>6.144–8.192</code> žetonov, kvantiziran KV-predpomnilnik, <code>0 MiB</code> drsenja čez celotno serijo klicev). Vsi modeli tečejo <code>100 %</code> na GPU brez prelivanja na CPU.</span>
-          <span lang="en"><strong>Live VRAM:</strong> measured GPU memory including weights <strong>and</strong> active context (<code>6,144–8,192</code> tokens, quantized KV cache, <code>0 MiB</code> drift across full evaluation sweeps). Every model runs <code>100%</code> on GPU with zero CPU offload bottleneck.</span>
+          <span lang="sl"><strong>VRAM v živo (<code>~BF16 → AI8</code>):</strong> leva številka je ocena potrebnega VRAM-a za izvirne 16-bitne uteži + KV-predpomnilnik (ki fizično ne gredo v 8 GB oz. 24 GB GPU brez preliva na CPU pri <code>~1–5 tok/s</code>); desna številka je naša <strong>izmerjena</strong> zasedenost GPU pomnilnika z aktivnim kontekstom (<code>6.144–8.192</code> žetonov, kvantiziran KV, <code>0 MiB</code> drsenja, <code>100 %</code> na GPU).</span>
+          <span lang="en"><strong>Live VRAM (<code>~BF16 → AI8</code>):</strong> the left figure is the estimated uncompressed 16-bit weights + KV cache footprint (which cannot fit on 8 GB or 24 GB GPUs without spilling to CPU at <code>~1–5 tok/s</code>); the right figure is our <strong>measured</strong> GPU footprint with active context (<code>6,144–8,192</code> tokens, quantized KV, <code>0 MiB</code> drift, <code>100%</code> on GPU).</span>
         </li>
         <li>
-          <span lang="sl"><strong>Hitrost:</strong> izmerjena hitrost generiranja na 24 GB namiznem GPU (pri <code>12B</code> sta navedeni obe: <code>8 GB prenosni / 24 GB namizni GPU</code>).</span>
-          <span lang="en"><strong>Speed:</strong> measured generation throughput on a 24 GB desktop GPU (for <code>12B</code>, both <code>8 GB laptop / 24 GB desktop GPU</code> are shown).</span>
+          <span lang="sl"><strong>Hitrost (<code>tok/s</code>) in pohitritve:</strong> z našim stiskanjem in ohranjanjem vezanih uteži <code>token_embd</code> na GPU (kar prepreči <code>4–6×</code> padec na CPU) modeli namesto preliva tečejo <code>100 %</code> na GPU pri <strong><code>28–118 tok/s</code></strong>: obrezani <code>30B MoE</code> doseže <strong><code>118 tok/s</code></strong> (<code>2,1×</code> hitreje od 14B), <code>GaMS3-12B</code> je med <code>v1 → v3</code> na 8 GB GPU pospešil iz <code>25,4</code> na <strong><code>27,7–30,0 tok/s</code></strong> (<code>64,1 tok/s</code> na 24 GB), <code>40B</code> trojček pa zaključi areno <strong><code>2,25×</code> hitreje</strong> (<code>209 s</code> proti <code>469 s</code>).</span>
+          <span lang="en"><strong>Speed (<code>tok/s</code>) &amp; speedups:</strong> by fitting <code>100%</code> on GPU and keeping tied <code>token_embd</code> weights on GPU (avoiding a <code>4–6×</code> CPU bottleneck), models run at <strong><code>28–118 tok/s</code></strong> instead of CPU offload: pruned <code>30B MoE</code> reaches <strong><code>118 tok/s</code></strong> (<code>2.1×</code> faster than 14B), <code>GaMS3-12B</code> improved from <code>25.4</code> to <strong><code>27.7–30.0 tok/s</code></strong> on 8 GB GPU (<code>64.1 tok/s</code> on 24 GB), and the <code>40B</code> trio completes the arena <strong><code>2.25×</code> faster</strong> (<code>209 s</code> vs. <code>469 s</code>).</span>
         </li>
         <li>
           <span lang="sl"><strong>Znanje in primerjava:</strong> <code>SL</code> = slovenski ocenjevalnik 50 nalog (dvojina, sklanjatve, predlogi, RHP sklepanje; <code>0 %</code> prekrivanja z učnimi podatki); <em>Test pasti</em> = 48 dolgih preverjalnih nalog z vgrajenimi zavajajočimi predlogami (<code>0 %</code> ujetih pasti; pri <code>Ministral-3</code> je opomba o deljenih šumskih predlogah brez prekrivanja ciljnih vprašanj); <em>raznolikost</em> = največja medsebojna podobnost rešitev v slepi areni brez menija (<code>≤ 0,25</code> = PASS). Pri primerjavi <code>12B</code> vs. <code>27B</code> sta oba modela kvantizirana za lokalno rabo (<code>3,8</code> proti <code>2,9 bpw</code>).</span>
@@ -310,7 +338,72 @@
       </div>
     </section>
 
-    <!-- SECTION 4: BRIDGE TO AI8E -->
+    <!-- SECTION 4: PUBLIC MODEL DOWNLOADS -->
+    <section class="section" id="downloads">
+      <h2>
+        <span lang="sl">4. Prenesi vse optimizirane modele (GGUF)</span>
+        <span lang="en">4. Download All Optimized Models (GGUF)</span>
+      </h2>
+      <p class="section-lead">
+        <span lang="sl">Vseh <strong>8 optimiziranih in skrčenih lokalnih LLM modelov</strong> (skupaj <code>58,01 GiB</code>, vključno s paradnim <code>AI8-GaMS-27B Q4</code> in obema <code>Gemma 4 E4B RHP-R4</code> z dodatnim znanjem) je na voljo na dveh neodvisnih ogledalih — skupaj z datotekama <code>SHA256SUMS.txt</code> in <code>README_LICENSES.txt</code>.</span>
+        <span lang="en">All <strong>8 optimized, reduced-size local LLM weights</strong> (<code>58.01 GiB</code> total, including the flagship <code>AI8-GaMS-27B Q4</code> and both <code>Gemma 4 E4B RHP-R4</code> variants with added RHP knowledge) are available from two mirrors — bundled with <code>SHA256SUMS.txt</code> and <code>README_LICENSES.txt</code>.</span>
+      </p>
+
+      <div class="cta-band" style="margin-bottom: 18px;">
+        <div>
+          <h3>
+            <span lang="sl">Odprti prenos (Google Drive &amp; OneDrive)</span>
+            <span lang="en">Open Download Mirrors (Google Drive &amp; OneDrive)</span>
+          </h3>
+          <p>
+            <span lang="sl">Obe mapi vsebujeta istih 8 GGUF datotek + <code>SHA256SUMS.txt</code> + <code>README_LICENSES.txt</code>. Če eno ogledalo omeji promet zaradi velikosti datotek, uporabi drugo.</span>
+            <span lang="en">Both folders hold the exact same 8 GGUF files + <code>SHA256SUMS.txt</code> + <code>README_LICENSES.txt</code>. If one mirror rate-limits large downloads, use the other.</span>
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a class="cta-btn" href="https://drive.google.com/drive/folders/1xk5LUlcS0yJhVbeaOAHsuGJVQ7-i0t2N" target="_blank" rel="noopener noreferrer">
+            <span lang="sl">Google Drive (8 modelov) →</span>
+            <span lang="en">Google Drive (8 models) →</span>
+          </a>
+          <a class="cta-btn" href="https://1drv.ms/f/c/69a4b739154c6d2e/IgCV0anMOqjVS6eOm2Wfm-OsATD8AXrpy9KApFqE4A6NnSQ" target="_blank" rel="noopener noreferrer">
+            <span lang="sl">OneDrive (8 modelov) →</span>
+            <span lang="en">OneDrive (8 models) →</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="local-table">
+          <thead>
+            <tr>
+              <th scope="col"><span lang="sl">Datoteka (GGUF)</span><span lang="en">File (GGUF)</span></th>
+              <th scope="col" class="num-col"><span lang="sl">Velikost</span><span lang="en">Size</span></th>
+              <th scope="col"><span lang="sl">Izvorni model</span><span lang="en">Base Model</span></th>
+              <th scope="col"><span lang="sl">Licenca</span><span lang="en">License</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>AI8-GaMS-27B-RHP-v3-Q4_K_M_ASYM.gguf</code></td><td class="num-col"><code>16,40 GiB</code></td><td><code>cjvt/GaMS-27B</code> (UL CJVT · Gemma 2)</td><td><a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Gemma Terms of Use</a></td></tr>
+            <tr><td><code>AI8-GaMS-27B-RHP-IQ2_M_ASYM.gguf</code></td><td class="num-col"><code>9,28 GiB</code></td><td><code>cjvt/GaMS-27B</code> (UL CJVT · Gemma 2)</td><td><a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Gemma Terms of Use</a></td></tr>
+            <tr><td><code>AI8-GaMS3-12B-RHP-v3-IQ3_M_ASYM.gguf</code></td><td class="num-col"><code>5,25 GiB</code></td><td><code>cjvt/GaMS3-12B</code> (UL CJVT · Gemma 3)</td><td><a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Gemma Terms of Use</a></td></tr>
+            <tr><td><code>AI8-Ministral-3-14B-RHP-IQ2_M_ASYM.gguf</code></td><td class="num-col"><code>5,16 GiB</code></td><td><code>Mistral AI Ministral-3-14B</code></td><td><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a></td></tr>
+            <tr><td><code>AI8-Qwen3-14B-RHP-IQ2_M_ASYM.gguf</code></td><td class="num-col"><code>5,61 GiB</code></td><td><code>Qwen / Qwen3-14B</code></td><td><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a></td></tr>
+            <tr><td><code>AI8-Qwen3-30B-A3B-P20-IQ2_XS_ASYM.gguf</code></td><td class="num-col"><code>7,00 GiB</code></td><td><code>Qwen / Qwen3-30B-A3B</code> (MoE)</td><td><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a></td></tr>
+            <tr><td><code>gemma-4-E4B-rhp-r4-Q4_K_M.gguf</code></td><td class="num-col"><code>4,94 GiB</code></td><td><code>Google Gemma 4 E4B</code> (+ RHP-R4)</td><td><a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Gemma Terms of Use</a></td></tr>
+            <tr><td><code>gemma-4-E4B-rhp-r4-IQ3_M.gguf</code></td><td class="num-col"><code>4,37 GiB</code></td><td><code>Google Gemma 4 E4B</code> (+ RHP-R4)</td><td><a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Gemma Terms of Use</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="legend-list">
+        <li>
+          <span lang="sl"><strong>Licenčno obvestilo:</strong> modeli iz družin <code>GaMS</code> in <code>Gemma 4</code> so izpeljanke <em>Built with Gemma</em> (in <code>cjvt/GaMS*</code>, UL CJVT) ter veljajo pod <a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Gemma Terms of Use</a> in <a href="https://ai.google.dev/gemma/prohibited_use_policy" target="_blank" rel="noopener noreferrer">Gemma Prohibited Use Policy</a>. Modeli <code>Ministral-3</code> in <code>Qwen3</code> veljajo pod licenco <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>. Podrobnosti sprememb in SHA-256 so v <code>README_LICENSES.txt</code> in <code>SHA256SUMS.txt</code> v obeh mapah.</span>
+          <span lang="en"><strong>License notice:</strong> <code>GaMS</code> and <code>Gemma 4</code> files are <em>Built with Gemma</em> derivatives (including <code>cjvt/GaMS*</code>, UL CJVT) provided under the <a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Gemma Terms of Use</a> and <a href="https://ai.google.dev/gemma/prohibited_use_policy" target="_blank" rel="noopener noreferrer">Gemma Prohibited Use Policy</a>. <code>Ministral-3</code> and <code>Qwen3</code> derivatives are licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>. Full modification notes and checksums are in <code>README_LICENSES.txt</code> and <code>SHA256SUMS.txt</code> in both folders.</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- SECTION 5: BRIDGE TO AI8E -->
     <section class="section" id="ai8e-bridge">
       <div class="cta-band">
         <div>
