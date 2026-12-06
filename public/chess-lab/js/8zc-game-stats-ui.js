@@ -276,7 +276,7 @@
     }
 
     const gameKey = review.evidence?.mainline_sha256 || review.gameKey ||
-      (root.ChessReviewCore?.hashText ? root.ChessReviewCore.hashText((review.moves || []).join(' ')) : null) ||
+      (root.ChessGameReview?.hashText ? root.ChessGameReview.hashText((review.moves || []).join(' ')) : null) ||
       (root.ChessSha256?.sha256 ? root.ChessSha256.sha256((review.moves || []).join(' ')) : null) ||
       `game:${review.rootFen || ''}:${(review.moves || []).join(' ')}`;
 
