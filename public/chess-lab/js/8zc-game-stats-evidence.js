@@ -576,26 +576,89 @@
       return scope;
     } catch (_) { return 'scope-fallback'; }
   }
-  async function trainCdbPosition({ fen, action = 'queue', uci = '', trainKey = getTrainKey(), fetchFn = root.fetch, nowFn = () => Date.now() }) {
+  let lastTrainCallAt = 0;
+  async function waitTrainRateLimit(nowFn, sleepFn, minMs = 2000) {
+    const now = nowFn();
+    const waitMs = Math.max(0, lastTrainCallAt + minMs - now);
+    if (waitMs > 0) await sleepFn(waitMs);
+    lastTrainCallAt = nowFn();
+  }
+
+  async function trainCdbPosition({
+    fen,
+    action = 'queue',
+    uci = '',
+    gameKey = '',
+    ply = null,
+    refreshAfterMs = 0,
+    store = defaultStore,
+    fetchFn = root.fetch,
+    nowFn = () => Date.now(),
+    sleepFn = ms => new Promise(r => setTimeout(r, ms))
+  }) {
     if (!ENABLE_TRAIN_CDB_PROXY) return { ok: false, status: 503, errorCode: 'TRAIN_PROXY_DISABLED' };
-    if (!trainKey) return { ok: false, status: 401, errorCode: 'MISSING_OPERATOR_KEY' };
+    if (!fen || typeof fen !== 'string') return { ok: false, status: 400, errorCode: 'INVALID_FEN' };
     if (typeof fetchFn !== 'function') throw new Error('fetchFn is required');
-    const requestId = `req-${nowFn()}-${Math.random().toString(36).slice(2, 8)}`;
-    const res = await fetchFn('/.netlify/functions/cdb-train', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-ChessLab-Request-Id': requestId,
-        'X-ChessLab-Train-Key': trainKey,
-        'X-ChessLab-Client-Scope': getTrainClientScope(),
-        'X-ChessLab-Fence-Token': String(nextTrainFenceToken()),
-        'X-ChessLab-Issued-At-Ms': String(nowFn())
-      },
-      body: JSON.stringify(uci ? { action, fen, uci } : { action, fen })
-    });
-    let data = {};
-    try { data = await res.json(); } catch (_) {}
-    return { ok: res.ok, status: res.status, ...data };
+
+    // Direct keyless calls to public ChessDB API with polite 2s spacing
+    let storeOk = null;
+    if (uci && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) {
+      await waitTrainRateLimit(nowFn, sleepFn, 1500);
+      const storeUrl = `https://www.chessdb.cn/cdb.php?action=store&board=${encodeURIComponent(fen)}&move=${encodeURIComponent(uci)}`;
+      const sRes = await fetchFn(storeUrl);
+      storeOk = Boolean(sRes?.ok);
+    }
+
+    await waitTrainRateLimit(nowFn, sleepFn, 1500);
+    const cdbUrl = action === 'store' && uci
+      ? `https://www.chessdb.cn/cdb.php?action=store&board=${encodeURIComponent(fen)}&move=${encodeURIComponent(uci)}`
+      : action === 'queryscore'
+        ? `https://www.chessdb.cn/cdb.php?action=queryscore&learn=0&json=1&board=${encodeURIComponent(fen)}`
+        : `https://www.chessdb.cn/cdb.php?action=queue&board=${encodeURIComponent(fen)}`;
+
+    const res = await fetchFn(cdbUrl);
+    const rawText = typeof res?.text === 'function' ? await res.text() : '';
+    if (!res?.ok) {
+      return { ok: false, status: res?.status || 502, errorCode: 'UPSTREAM_CDB_ERROR', rawText };
+    }
+
+    let candidateCount = null;
+    if (refreshAfterMs > 0) {
+      await sleepFn(refreshAfterMs);
+      const qUrl = `https://www.chessdb.cn/cdb.php?action=queryall&learn=1&showall=1&json=1&board=${encodeURIComponent(fen)}`;
+      const qRes = await fetchFn(qUrl);
+      const qText = typeof qRes?.text === 'function' ? await qRes.text() : '';
+      if (qRes?.ok && qText) {
+        try {
+          const parsed = JSON.parse(qText);
+          if (Array.isArray(parsed.moves)) {
+            candidateCount = parsed.moves.length;
+            if (gameKey && Number.isInteger(ply) && ply >= 0 && store?.putRecord) {
+              await store.putRecord({
+                gameKey,
+                ply,
+                preMoveFen: fen,
+                playedUci: uci || '',
+                action: 'queryall',
+                learnMode: 'learn0',
+                source: 'cdb_live',
+                sourceDatasetId: 'live',
+                status: parsed.moves.length ? 'CAPTURED_SCORED' : 'CAPTURED_UNKNOWN',
+                rawResponse: qText,
+                rawSha256: `trained-${nowFn()}`,
+                parsedCandidates: parsed.moves,
+                capturedAt: new Date(nowFn()).toISOString(),
+                cacheHit: false,
+                httpStatus: qRes.status || 200,
+                errorCode: null
+              });
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    return { ok: true, status: 200, storeOk, candidateCount, rawText: String(rawText || '').trim() };
   }
 
   return {

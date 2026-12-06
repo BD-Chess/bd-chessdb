@@ -56,30 +56,40 @@ test('Sklop 1B: 503 fail-closed when disabled, missing key, or store unavailable
   assert.equal(upstreamCalls, 0);
 });
 
-test('Sklop 1B: 401 on invalid/missing key, 403 on disallowed Origin, 204 on allowed OPTIONS', async () => {
+test('Sklop 1B: open by default without key; 401 when CHESSLAB_REQUIRE_OPERATOR_KEY=1, 403 on disallowed Origin, 204 on allowed OPTIONS', async () => {
   let upstreamCalls = 0;
-  const handler = createHandler({
-    getEnv: () => ({ CHESSLAB_TRAIN_ENABLED: '1', CHESSLAB_TRAIN_AUTH_MODE: 'S1', CHESSLAB_TRAIN_OPERATOR_KEY: 'secret-op-key' }),
+  const openHandler = createHandler({
+    getEnv: () => ({ CHESSLAB_TRAIN_ENABLED: '1' }),
+    getBlobStore: async () => makeMemStore(),
+    nowFn: () => 1764720000000,
+    fetchFn: async () => { upstreamCalls++; return { ok: true, status: 200, text: async () => 'ok' }; }
+  });
+  const rOpen = await openHandler(makeEvent({ headers: { 'x-chesslab-train-key': '' } }));
+  assert.equal(rOpen.statusCode, 200);
+  assert.equal(upstreamCalls, 1);
+
+  const keyedHandler = createHandler({
+    getEnv: () => ({ CHESSLAB_TRAIN_ENABLED: '1', CHESSLAB_REQUIRE_OPERATOR_KEY: '1', CHESSLAB_TRAIN_OPERATOR_KEY: 'secret-op-key' }),
     getBlobStore: async () => makeMemStore(),
     nowFn: () => 1764720000000,
     fetchFn: async () => { upstreamCalls++; return { ok: true, status: 200, text: async () => 'ok' }; }
   });
 
-  const r401 = await handler(makeEvent({ headers: { 'x-chesslab-train-key': 'wrong' } }));
+  const r401 = await keyedHandler(makeEvent({ headers: { 'x-chesslab-train-key': 'wrong' } }));
   assert.equal(r401.statusCode, 401);
 
-  const r403Post = await handler(makeEvent({ headers: { origin: 'https://evil.example' } }));
+  const r403Post = await keyedHandler(makeEvent({ headers: { origin: 'https://evil.example' } }));
   assert.equal(r403Post.statusCode, 403);
   assert.equal(r403Post.headers['Access-Control-Allow-Origin'], undefined);
 
-  const r403Opt = await handler(makeEvent({ httpMethod: 'OPTIONS', headers: { origin: 'https://evil.example' } }));
+  const r403Opt = await keyedHandler(makeEvent({ httpMethod: 'OPTIONS', headers: { origin: 'https://evil.example' } }));
   assert.equal(r403Opt.statusCode, 403);
 
-  const r204Opt = await handler(makeEvent({ httpMethod: 'OPTIONS' }));
+  const r204Opt = await keyedHandler(makeEvent({ httpMethod: 'OPTIONS' }));
   assert.equal(r204Opt.statusCode, 204);
   assert.equal(r204Opt.headers['Access-Control-Allow-Origin'], 'https://www.mdlxdcc.org');
   assert.equal(r204Opt.headers.Vary, 'Origin');
-  assert.equal(upstreamCalls, 0);
+  assert.equal(upstreamCalls, 1);
 });
 
 test('Sklop 1B: 409 on stale clock (>15s) or lower fenceToken, 200 replay on duplicate serverDedupKey', async () => {

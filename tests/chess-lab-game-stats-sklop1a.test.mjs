@@ -9,18 +9,40 @@ const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '
 const Score = require(path.join(repoRoot, 'public/chess-lab/js/8zc-game-stats-score.js'));
 const Evidence = require(path.join(repoRoot, 'public/chess-lab/js/8zc-game-stats-evidence.js'));
 
-test('B1/Sklop 1B: Train CDB client never calls fetch without operator key', async () => {
+test('Train CDB client works openly without operator key and refreshes local evidence', async () => {
   assert.equal(Evidence.ENABLE_TRAIN_CDB_PROXY, true);
   assert.equal(Evidence.isTrainCdbEnabled(), true);
-  let called = false;
+  const urls = [];
+  const memStore = Evidence.createEvidenceStore(Evidence.createMemoryBackend());
   const res = await Evidence.trainCdbPosition({
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    trainKey: '',
-    fetchFn: async () => { called = true; return {}; }
+    uci: 'e2e4',
+    gameKey: 'test-open-train',
+    ply: 0,
+    refreshAfterMs: 10,
+    store: memStore,
+    sleepFn: async () => {},
+    fetchFn: async url => {
+      urls.push(url);
+      if (url.includes('action=queryall')) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ status: 'ok', moves: [{ uci: 'e2e4', score: 20 }, { uci: 'd2d4', score: 18 }] })
+        };
+      }
+      return { ok: true, status: 200, text: async () => 'ok' };
+    }
   });
-  assert.equal(called, false);
-  assert.equal(res.status, 401);
-  assert.equal(res.errorCode, 'MISSING_OPERATOR_KEY');
+  assert.equal(res.ok, true);
+  assert.equal(res.status, 200);
+  assert.equal(res.candidateCount, 2);
+  assert.equal(urls.length, 3);
+  assert.match(urls[0], /action=store.*move=e2e4/);
+  assert.match(urls[1], /action=queue/);
+  assert.match(urls[2], /action=queryall/);
+  const snap = await memStore.getGameSnapshot({ gameKey: 'test-open-train', totalPlies: 1 });
+  assert.equal(snap.positions[0].parsedCandidates.length, 2);
 });
 
 test('cdb-stats-score/3: decodes -87, -89, -1050 as cp; ??, 29973, egtb, special, bound correctly', () => {

@@ -11,6 +11,8 @@ const LAB = path.join(ROOT, 'public/chess-lab');
 const { Chess } = require(path.join(LAB, 'js/chess.min.js'));
 const Study = require(path.join(LAB, 'js/8zc-study-core.js'));
 const ReviewCore = require(path.join(LAB, 'js/8zc-review-core.js'));
+const Score = require(path.join(LAB, 'js/8zc-game-stats-score.js'));
+const Evidence = require(path.join(LAB, 'js/8zc-game-stats-evidence.js'));
 
 test('FIDE World Championship 2026 collection is wired into chess-lab Game library and PWA manifest', () => {
   const utilsSrc = fs.readFileSync(path.join(LAB, 'js/8zc-utils.js'), 'utf8');
@@ -21,6 +23,24 @@ test('FIDE World Championship 2026 collection is wired into chess-lab Game libra
 
   const release = JSON.parse(fs.readFileSync(path.join(LAB, 'release.json'), 'utf8'));
   assert.ok(release.assets_sha256['Games/FIDE_WCC_2026.pgn'], 'Games/FIDE_WCC_2026.pgn must be in LAB release.json');
+  assert.ok(release.assets_sha256['config/wcc2026-game5-cdb-trained-20261206.json'], 'Trained WCC 2026 Game 5 snapshot must be in LAB release.json');
+  assert.ok(release.assets_sha256['config/wcc2026-game6-cdb-trained-20261206.json'], 'Trained WCC 2026 Game 6 snapshot must be in LAB release.json');
+});
+
+test('Trained decisive WCC 2026 games (Game 5 & Game 6) have 0 unrated moves and calibrated cdb-stats-score/3 accuracy', () => {
+  const g5 = JSON.parse(fs.readFileSync(path.join(LAB, 'config/wcc2026-game5-cdb-trained-20261206.json'), 'utf8'));
+  const s5 = Score.computeGameStatistics(Evidence.normalizeReviewEvidence({ moves: g5.moves, evidence: g5 }, g5.mainline_sha256));
+  assert.equal(s5.totalPlies, 93);
+  assert.equal(s5.unratedCount, 0);
+  assert.equal(s5.comparableCount, 87);
+  assert.ok(s5.whiteAccuracyNoOpening > 98 && s5.blackAccuracyNoOpening > 94);
+
+  const g6 = JSON.parse(fs.readFileSync(path.join(LAB, 'config/wcc2026-game6-cdb-trained-20261206.json'), 'utf8'));
+  const s6 = Score.computeGameStatistics(Evidence.normalizeReviewEvidence({ moves: g6.moves, evidence: g6 }, g6.mainline_sha256));
+  assert.equal(s6.totalPlies, 50);
+  assert.equal(s6.unratedCount, 0);
+  assert.equal(s6.comparableCount, 50);
+  assert.ok(s6.blackAccuracyNoOpening > s6.whiteAccuracyNoOpening);
 });
 
 test('All FIDE WCC 2026 PGN games split cleanly and validate through ChessStudy and ReviewCore', () => {

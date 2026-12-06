@@ -2164,7 +2164,9 @@ gameBuckets.forEach((bucket, bucketIndex) => {
           let hoverTimer = null;
           const populateHint = () => {
             const movesList = fullHistory.map(m => (m.from || '') + (m.to || '') + (m.promotion || ''));
-            const gk = window.ChessSha256?.sha256 ? window.ChessSha256.sha256(movesList.join(' ')) : 'current-game';
+            const gk = window.ChessReviewCore?.hashText
+              ? window.ChessReviewCore.hashText(movesList.join(' '))
+              : (window.ChessSha256?.sha256 ? window.ChessSha256.sha256(movesList.join(' ')) : 'current-game');
             window.ChessGameStatsEvidence?.getGameSnapshot?.({ gameKey: gk, totalPlies: fullHistory.length })
               .then(snap => {
                 const stats = window.ChessGameStatsScore?.computeGameStatistics?.(snap);

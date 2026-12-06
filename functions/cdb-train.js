@@ -114,9 +114,9 @@ function createHandler(deps = {}) {
       return jsonResp(405, { ok: false, errorCode: 'METHOD_NOT_ALLOWED' }, respHeaders);
     }
 
-    const authMode = env.CHESSLAB_TRAIN_AUTH_MODE || 'S1';
+    const requireOperatorKey = env.CHESSLAB_REQUIRE_OPERATOR_KEY === '1';
     const operatorKey = env.CHESSLAB_TRAIN_OPERATOR_KEY || '';
-    if (env.CHESSLAB_TRAIN_ENABLED !== '1' || (authMode === 'S1' && !operatorKey)) {
+    if (env.CHESSLAB_TRAIN_ENABLED === '0' || (requireOperatorKey && !operatorKey)) {
       return jsonResp(503, { ok: false, errorCode: 'TRAIN_PROXY_NOT_CONFIGURED' }, respHeaders);
     }
 
@@ -128,9 +128,9 @@ function createHandler(deps = {}) {
       return jsonResp(503, { ok: false, errorCode: 'TRAIN_PROXY_NOT_CONFIGURED' }, respHeaders);
     }
 
-    // Server authorization (Mode S1)
+    // Optional server authorization (only when CHESSLAB_REQUIRE_OPERATOR_KEY=1 is explicitly enabled)
     const providedKey = getHeader(event.headers, 'x-chesslab-train-key');
-    if (!safeEqual(providedKey, operatorKey)) {
+    if (requireOperatorKey && !safeEqual(providedKey, operatorKey)) {
       return jsonResp(401, { ok: false, errorCode: 'UNAUTHORIZED' }, respHeaders);
     }
 

@@ -107,31 +107,33 @@
     trainBtn.id = 'btnTrainCdbDisabled';
     trainBtn.disabled = !Evidence.isTrainCdbEnabled();
 
-    const trainKeyInput = el('input', 'game-stats-train-key');
-    trainKeyInput.type = 'password';
-    trainKeyInput.id = 'inputTrainCdbKey';
-    trainKeyInput.placeholder = L('Train CDB operator key (S1)', 'Operatorski ključ za Train CDB (S1)');
-    trainKeyInput.value = Evidence.getTrainKey?.() || '';
-    trainKeyInput.hidden = !Evidence.isTrainCdbEnabled();
-    trainKeyInput.addEventListener('change', () => Evidence.setTrainKey?.(trainKeyInput.value));
-
     const trainStatus = el('p', 'game-stats-train-status',
       Evidence.isTrainCdbEnabled()
-        ? (trainKeyInput.value ? L('Train CDB ready (S1 key set in session)', 'Train CDB pripravljen (ključ S1 nastavljen za sejo)') : L('Train CDB ready — enter operator key (S1)', 'Train CDB pripravljen — vnesi operatorski ključ (S1)'))
+        ? ''
         : Evidence.getTrainCdbDisabledMessage());
+    trainStatus.hidden = !trainStatus.textContent;
 
     trainBtn.addEventListener('click', () => {
       const cursorPly = Math.min(Math.max(ctx.snapshot?.cursor || 0, 0), (review.positions || []).length - 1);
       const posFen = review.positions?.[cursorPly]?.fen;
+      const playedUci = review.moves?.[cursorPly] || '';
       if (!posFen) return;
-      Evidence.setTrainKey?.(trainKeyInput.value);
       trainBtn.disabled = true;
-      trainStatus.textContent = L('Sending Train CDB (queue)…', 'Pošiljam Train CDB (queue)…');
-      Evidence.trainCdbPosition({ fen: posFen, action: 'queue' }).then(res => {
+      trainStatus.hidden = false;
+      trainStatus.textContent = L('Training position on ChessDB…', 'Treniram položaj v ChessDB…');
+      Evidence.trainCdbPosition({
+        fen: posFen,
+        action: 'queue',
+        uci: playedUci,
+        gameKey,
+        ply: cursorPly < mainlinePlies.length ? cursorPly : null,
+        refreshAfterMs: 3000
+      }).then(res => {
         if (res.ok) {
-          trainStatus.textContent = res.replayed
-            ? L('Train CDB: deduplicated (already queued today)', 'Train CDB: deduplicirano (že v vrsti danes)')
-            : L(`Train CDB queued (remaining today: ${res.remainingCallerDaily ?? '?'}/15)`, `Train CDB poslan (preostanek danes: ${res.remainingCallerDaily ?? '?'}/15)`);
+          trainStatus.textContent = Number.isInteger(res.candidateCount)
+            ? L(`Train CDB complete (${res.candidateCount} moves in CDB)`, `Train CDB končan (${res.candidateCount} potez v CDB)`)
+            : L('Train CDB queued on ChessDB', 'Train CDB poslan v ChessDB');
+          refreshFromStore();
         } else {
           trainStatus.textContent = `Train CDB (${res.status}): ${res.errorCode || 'ERROR'}`;
         }
@@ -142,7 +144,7 @@
       });
     });
 
-    actionsRow.append(fetchBtn, stopBtn, fallbackLabel, trainKeyInput, trainBtn, trainStatus);
+    actionsRow.append(fetchBtn, stopBtn, fallbackLabel, trainBtn, trainStatus);
     section.append(statusLine, sourceRow, accuracyLine, coverageLine, tableWrap, spanNote, rankListWrap, actionsRow);
 
     const mainlinePlies = (review.positions || []).slice(0, -1).map((pos, idx) => ({
@@ -153,7 +155,11 @@
     }));
 
     const trainedSnapshots = [];
-    const DK_MAINLINE_SHA = 'aeb4b932828c6c4a1ae70c9abc60650bbd8673e96d1d9126ed713159655cb2b2';
+    const TRAINED_CDB_CONFIGS = new Map([
+      ['aeb4b932828c6c4a1ae70c9abc60650bbd8673e96d1d9126ed713159655cb2b2', { url: 'config/dreev-kasparov-cdb-trained-20261204.json', datasetId: 'cdb-trained-20261204' }],
+      ['6cb686f5082f39ea4533ffe48b1f003605ded9de6aab0310b44a0a91a8818582', { url: 'config/wcc2026-game5-cdb-trained-20261206.json', datasetId: 'cdb-trained-20261206' }],
+      ['2cd64c951ce13a9d949d05c5121d19812128e7a4552d4b141e94e7cc644a5ca6', { url: 'config/wcc2026-game6-cdb-trained-20261206.json', datasetId: 'cdb-trained-20261206' }]
+    ]);
     let currentSnapshot = null;
     let selectedSource = null;
 
@@ -270,6 +276,7 @@
     }
 
     const gameKey = review.evidence?.mainline_sha256 || review.gameKey ||
+      (root.ChessReviewCore?.hashText ? root.ChessReviewCore.hashText((review.moves || []).join(' ')) : null) ||
       (root.ChessSha256?.sha256 ? root.ChessSha256.sha256((review.moves || []).join(' ')) : null) ||
       `game:${review.rootFen || ''}:${(review.moves || []).join(' ')}`;
 
@@ -296,15 +303,16 @@
     let abortController = null;
     let trainedLoaded = false;
     function ensureTrainedLoaded() {
-      if (trainedLoaded || gameKey !== DK_MAINLINE_SHA || typeof root.fetch !== 'function') return Promise.resolve();
+      const cfg = TRAINED_CDB_CONFIGS.get(gameKey);
+      if (trainedLoaded || !cfg || typeof root.fetch !== 'function') return Promise.resolve();
       trainedLoaded = true;
-      return root.fetch('config/dreev-kasparov-cdb-trained-20261204.json')
+      return root.fetch(cfg.url)
         .then(r => r.ok ? r.json() : null)
         .then(data => {
           if (!data) return;
           const norm = Evidence.normalizeReviewEvidence?.({ moves: review.moves, evidence: data }, gameKey);
           if (norm) {
-            norm.sourceDatasetId = 'cdb-trained-20261204';
+            norm.sourceDatasetId = cfg.datasetId;
             norm.learnMode = 'learn1';
             trainedSnapshots.push(norm);
             if (!selectedSource) selectedSource = { source: norm.source, sourceDatasetId: norm.sourceDatasetId, learnMode: norm.learnMode };
