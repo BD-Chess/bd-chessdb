@@ -340,6 +340,7 @@ function initAllCore() {
   ------------------------------------------------------------------*/
   const gameBuckets = [
     { name: 'ChessBest Top Picks', files: ['ChessBest_Top_Picks.pgn', 'ChessBest_Top_Picks_TCEC.pgn'], topPicks: true },
+    { name: 'FIDE World Championship 2026', file: 'FIDE_WCC_2026.pgn' },
     { name: 'Openings - Top Lines',  files: [
       'TopLines/c4_top_43_moves.pgn',
       'TopLines/d4_top_22_moves.pgn',

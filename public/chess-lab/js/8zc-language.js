@@ -851,7 +851,8 @@
   "Neural PUCT is measured in visits and time.": "Nevronski PUCT se meri z obiski in časom.",
   "Visited root candidates, not equal-depth MultiPV": "Obiskani začetni kandidati, ne MultiPV pri enaki globini",
   "Engines run in sequence, so total time is longer.": "Motorji tečejo zaporedno, zato je skupni čas daljši.",
-  "Choose a finite Time so every engine gets a turn.": "Izberi končni čas, da pride na vrsto vsak motor."
+  "Choose a finite Time so every engine gets a turn.": "Izberi končni čas, da pride na vrsto vsak motor.",
+  "FIDE World Championship 2026": "Svetovno prvenstvo FIDE 2026"
 };
   for(const [en,sl]of Object.entries(additions))TO_SL.set(en,sl);
   for(const [en,sl]of TO_SL)if(sl.includes('SF Full'))TO_SL.set(en,sl.replace(/\bSF Full\b/g,'SF'));
