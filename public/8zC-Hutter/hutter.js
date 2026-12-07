@@ -112,6 +112,74 @@ for (const filterGroup of document.querySelectorAll('.type-filter')) {
   }
 }
 
+// VAL4_INFO_TIP_JS
+(() => {
+  const tips = [...document.querySelectorAll('.info-tip')];
+  if (!tips.length) return;
+  const pop = document.createElement('div');
+  pop.id = 'info-tip-popover';
+  pop.setAttribute('role', 'tooltip');
+  pop.hidden = true;
+  document.body.appendChild(pop);
+  let activeBtn = null;
+
+  function tipText(btn) {
+    const lang = root.dataset.language === 'en' ? 'en' : 'sl';
+    return (lang === 'en' ? btn.dataset.tipEn : btn.dataset.tipSl) || btn.dataset.tipSl || btn.getAttribute('title') || '';
+  }
+  function syncTitles() {
+    for (const btn of tips) {
+      const txt = tipText(btn);
+      if (txt) {
+        btn.setAttribute('title', txt);
+        btn.setAttribute('aria-label', txt);
+      }
+    }
+    if (activeBtn && !pop.hidden) pop.textContent = tipText(activeBtn);
+  }
+  function show(btn) {
+    const txt = tipText(btn);
+    if (!txt) return;
+    activeBtn = btn;
+    pop.textContent = txt;
+    pop.hidden = false;
+    const rect = btn.getBoundingClientRect();
+    const pw = pop.offsetWidth || 280;
+    const ph = pop.offsetHeight || 60;
+    let left = rect.left + rect.width / 2 - pw / 2;
+    left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+    let top = rect.top - ph - 8;
+    if (top < 12) top = Math.min(window.innerHeight - ph - 12, rect.bottom + 8);
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  }
+  function hide(btn) {
+    if (btn && activeBtn !== btn) return;
+    activeBtn = null;
+    pop.hidden = true;
+  }
+  for (const btn of tips) {
+    btn.addEventListener('mouseenter', () => show(btn));
+    btn.addEventListener('mouseleave', () => hide(btn));
+    btn.addEventListener('focus', () => show(btn));
+    btn.addEventListener('blur', () => hide(btn));
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (activeBtn === btn && !pop.hidden) hide(btn);
+      else show(btn);
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (activeBtn && !e.target.closest('.info-tip')) hide();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hide();
+  });
+  window.addEventListener('scroll', () => hide(), { passive: true });
+  for (const button of languageButtons) button.addEventListener('click', syncTitles);
+  syncTitles();
+})();
+
 for (const table of document.querySelectorAll('.sortable-results')) {
   for (const button of table.querySelectorAll('[data-sort-column]')) {
     button.addEventListener('click', () => {
