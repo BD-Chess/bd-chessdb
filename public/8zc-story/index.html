@@ -258,6 +258,81 @@
 }
 
     @media print { .masthead { display:none !important; } }
+    /* Compact executive overview of BD x AI8 core ideas (added 2026-12-07) */
+    .ideas-overview {
+      margin: 22px 0 24px;
+      padding: 18px 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .ideas-overview-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 14px;
+      margin-bottom: 10px;
+    }
+    .ideas-overview-hdr h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .ideas-overview-tag {
+      font: .74rem/1.3 ui-monospace, monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .ideas-overview-lead {
+      margin: 0 0 12px;
+      font-size: .92rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 10px 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .ideas-grid li {
+      padding: 10px 12px;
+      background: var(--panel-soft, var(--bg));
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: .87rem;
+      line-height: 1.46;
+      color: var(--ink);
+    }
+    .ideas-grid li.idea-highlight {
+      border-color: var(--accent);
+    }
+    .ideas-grid .idea-kicker {
+      display: block;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+      font-size: .86rem;
+    }
+    .ideas-overview-foot {
+      margin: 12px 0 0;
+      font-size: .82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    @media(max-width:690px) {
+      .ideas-overview { padding: 14px 14px; }
+      .ideas-grid { grid-template-columns: 1fr; }
+    }
+
 
   </style>
 </head>
@@ -331,6 +406,61 @@
         <span lang="sl"><a href="#r9-breakthrough">Preberi zaključno poglavje 15 ↓</a></span>
         <span lang="en"><a href="#r9-breakthrough">Read closing chapter 15 ↓</a></span>
       </p>
+      <section class="ideas-overview" id="bd-ideas-summary" aria-label="Strnjen presek izvirnih idej in konceptov" data-aria-sl="Strnjen presek izvirnih idej in konceptov" data-aria-en="Compact overview of original ideas and concepts">
+        <div class="ideas-overview-hdr">
+          <h2>
+            <span lang="sl">Strnjen presek izvirnih idej in konceptov (BD × AI8)</span>
+            <span lang="en">Compact Overview of Original Ideas &amp; Concepts (BD × AI8)</span>
+          </h2>
+          <span class="ideas-overview-tag"><span lang="sl">Presek 2024–2026 · 7 jedrnih zamisli</span><span lang="en">2024–2026 Snapshot · 7 Core Ideas</span></span>
+        </div>
+        <p class="ideas-overview-lead">
+          <span lang="sl">Spodnja zgodba je dolga in podrobna kronologija — zato je tukaj 1-minutni presek ključnih idej Bojana Dobrečeviča ter kje danes živijo v bitno preverjeni kodi (<code>SHA-256 == PASS</code>, <code>8zNAS CERTIFIED PASS</code>):</span>
+          <span lang="en">The story below is a full, detailed chronology — here is a 1-minute snapshot of Bojan Dobrečevič's core ideas and where each lives today in bit-verified code (<code>SHA-256 == PASS</code>, <code>8zNAS CERTIFIED PASS</code>):</span>
+        </p>
+        <ul class="ideas-grid">
+          <li class="idea-highlight">
+            <span class="idea-kicker"><span lang="sl">1. 8zTSP v kompresiji — prerazvrščanje člankov in zapisov</span><span lang="en">1. 8zTSP in Compression — Reordering Related Articles &amp; Records</span></span>
+            <span lang="sl">Izvirna BD-jeva ideja, da sorodne članke/zapise pred stiskanjem razvrstimo s potjo <code>8zTSP</code>, <strong>ni več le načrt</strong>: vgrajeni <code>0</code>-FP <strong><code>S4 (8zTSP)</code></strong> v <code>8zC-AI-H v2.80/v2.81</code> skalira do <code>1 GB enwik9</code> v <strong>15,6 s</strong> (<code>107 MiB</code> RAM, binarka <code>S1 = 626 KB</code> pod tovarniškim <code>ExGF 2.0</code>), <code>2D Morton + Bitshift k-NN₃₂</code> pa stisne finsko turo na <strong>0,9879 bita/mesto</strong>.</span>
+            <span lang="en">BD's original idea of ordering related articles/records with <code>8zTSP</code> before coding is <strong>no longer just a plan</strong>: built-in <code>0</code>-FP <strong><code>S4 (8zTSP)</code></strong> inside <code>8zC-AI-H v2.80/v2.81</code> scales to <code>1 GB enwik9</code> in <strong>15.6 s</strong> (<code>107 MiB</code> RAM, stripped <code>S1 = 626 KB</code> below stock <code>ExGF 2.0</code>), while <code>2D Morton + Bitshift k-NN₃₂</code> compresses the Finland tour to <strong>0.9879 bits/city</strong>.</span>
+          </li>
+          <li>
+            <span class="idea-kicker"><span lang="sl">2. Seme π → Store Math, Not Bytes &amp; blokovna MDL arena</span><span lang="en">2. The π Seed → Store Math, Not Bytes &amp; Block MDL Arena</span></span>
+            <span lang="sl">Iz vprašanja o koordinatah v π je zraslo strogo blokovno MDL tekmovanje s <code>0-B RAW</code> varovalko (kodek nikoli ne poslabša). Temelj klasičnega <strong><code>8zC-C V2.66</code></strong> (<code>0</code> floatov, <code>forbid(unsafe)</code>): <strong>38.077.488 B</strong> na <code>Silesia 12/12</code> (<strong>−1.035.593 B</strong> pod <code>zpaq -m5</code>).</span>
+            <span lang="en">From a question about coordinates in π grew strict per-block MDL competition with a <code>0-B RAW</code> safety gate (never expands). Foundation of classical <strong><code>8zC-C V2.66</code></strong> (<code>0</code> floats, <code>forbid(unsafe)</code>): <strong>38,077,488 B</strong> on <code>Silesia 12/12</code> (<strong>−1,035,593 B</strong> below <code>zpaq -m5</code>).</span>
+          </li>
+          <li>
+            <span class="idea-kicker"><span lang="sl">3. »Kar je izračunal program, izračunaj znova — stisni le ostanek«</span><span lang="en">3. "Recompute What the Program Computed — Compress Only the Residual"</span></span>
+            <span lang="sl">Namesto surovih izpeljanih struktur stisnemo kratek generator + ostanek: <code>P2-C</code>, <strong><code>8z-Pre V4</code></strong> (<code>mozilla −2.884.555 B</code>, Silesia <code>34.624.709 B</code> = <strong>−4,49 MB</strong> pod <code>zpaq -m5</code>) in <strong><code>8zC-PDF v11/v11.1</code></strong> (<strong>−55,55 %</strong> na tehničnem PDF, <strong>−54,02 %</strong> manj od <code>7z -mx=9</code>, <code>263 KB</code> bit-exact WASM).</span>
+            <span lang="en">Reconstruct derived structures and code only the residual: <code>P2-C</code>, <strong><code>8z-Pre V4</code></strong> (<code>mozilla −2,884,555 B</code>, Silesia <code>34,624,709 B</code> = <strong>−4.49 MB</strong> below <code>zpaq -m5</code>), and <strong><code>8zC-PDF v11/v11.1</code></strong> (<strong>−55.55%</strong> on our technical PDF, <strong>−54.02%</strong> smaller than <code>7z -mx=9</code>, <code>263 KB</code> bit-exact WASM).</span>
+          </li>
+          <li>
+            <span class="idea-kicker"><span lang="sl">4. »Ostanek modela 1 je novo vprašanje za model 2«</span><span lang="en">4. "Model 1's Residual Is Model 2's Next Question"</span></span>
+            <span lang="sl">Iz <code>8Z-Audio</code> proti <code>FLAC</code> v rezidualno kaskado <code>0</code>-float mešalnikov v čistem Rustu: laboratorijski <strong><code>8zC-L O116</code></strong> brez nevronskega modela doseže <strong>2.032.575 B</strong> na <code>enwik7</code> (<strong>−58.783 B</strong> pod <code>zpaq -m5</code>, <code>8zNAS PASS</code>).</span>
+            <span lang="en">Born in <code>8Z-Audio</code> vs <code>FLAC</code> and scaled into a pure-Rust <code>0</code>-float residual cascade: neural-free lab branch <strong><code>8zC-L O116</code></strong> reaches <strong>2,032,575 B</strong> on <code>enwik7</code> (<strong>−58,783 B</strong> below <code>zpaq -m5</code>, <code>8zNAS PASS</code>).</span>
+          </li>
+          <li>
+            <span class="idea-kicker"><span lang="sl">5. MDL × DCC (kompas + krmilo) &amp; »Rank, Don't Eliminate«</span><span lang="en">5. MDL × DCC (Compass + Rudder) &amp; "Rank, Don't Eliminate"</span></span>
+            <span lang="sl">Nikoli prezgodaj ne ubij nenavadnega specialista — poštena arena pod enakim proračunom (ob spremljanju LZ76 kompleksnosti) odloči, kje zmaga kateri mehanizem, skupno v <code>8zTSP</code> in <code>8zC</code>.</span>
+            <span lang="en">Never kill an unusual specialist too early — a fair equal-budget arena guided by LZ76 complexity decides where each mechanism wins across both <code>8zTSP</code> and <code>8zC</code>.</span>
+          </li>
+          <li>
+            <span class="idea-kicker"><span lang="sl">6. Zajem ob rojstvu (8zC-birth) &amp; raziskovalna nadmnožica 8zC-M</span><span lang="en">6. Capture at Data Birth (8zC-birth) &amp; Research Superset 8zC-M</span></span>
+            <span lang="sl">Ohranjanje strukture že ob nastanku podatkov za podatkovne centre (<em>Prihranek / s</em>) ter ločena počasna matematično-generativna MDL super-arena <strong><code>8zC-M</code></strong> nad najboljšimi klasičnimi gradniki.</span>
+            <span lang="en">Preserving structure at data creation for data centers (<em>Savings / s</em>), alongside the dedicated slow mathematical-generative MDL super-arena <strong><code>8zC-M</code></strong> built atop our best classical components.</span>
+          </li>
+          <li>
+            <span class="idea-kicker"><span lang="sl">7. Sistem dela: AI8 Live · RHP · ZBOR · 8zNAS</span><span lang="en">7. How It Is Built: AI8 Live · RHP · ZBOR · 8zNAS</span></span>
+            <span lang="sl">Pošteno gradimo na vrhunski odprti literaturi (<code>PAQ/ZPAQ</code>, <code>BWT</code>, <code>LZMA</code>, <code>cmix/ExGF</code>, <code>precomp</code>), naš sistem <code>AI8 Live</code> pa povezuje več družin LLM-jev (<code>ZBOR</code>), sovražno preverjanje (<code>RHP</code>) in neodvisnega overitelja <strong><code>8zNAS</code></strong> (avtor sam sebi ne podeli certifikata).</span>
+            <span lang="en">We openly build on top-tier prior art (<code>PAQ/ZPAQ</code>, <code>BWT</code>, <code>LZMA</code>, <code>cmix/ExGF</code>, <code>precomp</code>), while <code>AI8 Live</code> coordinates multi-family LLMs (<code>ZBOR</code>), adversarial review (<code>RHP</code>), and independent verifier <strong><code>8zNAS</code></strong> (no author certifies its own build).</span>
+          </li>
+        </ul>
+        <p class="ideas-overview-foot">
+          <span><a href="#zacetek"><span lang="sl">↓ Nadaljuj na celotno kronološko zgodbo</span><span lang="en">↓ Continue to the full chronological story</span></a></span>
+          <span><a href="/8zc-results/#attribution-r2"><span lang="sl">Podrobna razmejitev avtorstva (R2) ↗</span><span lang="en">Detailed attribution breakdown (R2) ↗</span></a></span>
+          <span><a href="/8zC-Hutter/"><span lang="sl">Hutter rezultati &amp; S4 (8zTSP) ↗</span><span lang="en">Hutter results &amp; S4 (8zTSP) ↗</span></a></span>
+        </p>
+      </section>
       <ol class="route" aria-label="Štiri obdobja zgodbe" data-aria-sl="Štiri obdobja zgodbe" data-aria-en="Four periods of the story">
         <li><a href="#zacetek"><span class="date">2024 / 2025</span><span class="name"><span lang="sl">Matematični opis</span><span lang="en">Mathematical description</span><br><span lang="sl">in njegova preizkušnja</span><span lang="en">and its trial</span></span></a></li>
         <li><a href="#arhivi"><span class="date"><span lang="sl">JULIJ 2026</span><span lang="en">JULY 2026</span></span><span class="name"><span lang="sl">8ZIP in 8ZIPLAB</span><span lang="en">8ZIP and 8ZIPLAB</span><br><span lang="sl">Arhiv kot celota</span><span lang="en">The archive as a whole</span></span></a></li>
