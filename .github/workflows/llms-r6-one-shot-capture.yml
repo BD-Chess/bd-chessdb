@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
           name: llms-r6-public-numeric-evidence
@@ -18,7 +21,7 @@ jobs:
           path: capture-r6
       - name: Decode the exact original parquet files
         run: |
-          python3 -m pip install --disable-pip-version-check --no-input pyarrow==21.0.0
+          python3 -m pip install --only-binary=:all: --disable-pip-version-check --no-input pyarrow==21.0.0
           python3 - <<'PY'
           import json, pathlib as P, hashlib, datetime as dt
           import pyarrow.parquet as pq
