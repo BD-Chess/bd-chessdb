@@ -295,7 +295,7 @@
     }
     .ideas-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px 14px;
       margin: 0;
       padding: 0;
@@ -328,7 +328,61 @@
       flex-wrap: wrap;
       gap: 8px 16px;
     }
-    @media(max-width:690px) {
+    .idea-code-fold {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--line);
+      font-size: .81rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .idea-code-fold > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      color: var(--accent);
+      font-weight: 600;
+      user-select: none;
+    }
+    .idea-code-fold > summary::-webkit-details-marker { display: none; }
+    .idea-code-fold > summary::before {
+      content: "▸";
+      flex: 0 0 auto;
+      display: inline-block;
+      transition: transform .15s ease;
+    }
+    .idea-code-fold[open] > summary::before { transform: rotate(90deg); }
+    .idea-code-fold > summary:hover { text-decoration: underline; }
+    .idea-code-body {
+      margin-top: 8px;
+      color: var(--ink);
+    }
+    .idea-code-body p {
+      margin: 0 0 7px;
+      font-size: .80rem;
+      line-height: 1.46;
+      color: var(--muted);
+    }
+    .idea-snippet {
+      margin: 6px 0 2px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      overflow-x: auto;
+      font: .73rem/1.42 ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: var(--ink);
+      white-space: pre;
+    }
+    .idea-snippet code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+    @media(max-width:760px) {
       .ideas-overview { padding: 14px 14px; }
       .ideas-grid { grid-template-columns: 1fr; }
     }
@@ -418,52 +472,235 @@
             <span lang="sl">Strnjen presek izvirnih idej in konceptov (BD × AI8)</span>
             <span lang="en">Compact Overview of Original Ideas &amp; Concepts (BD × AI8)</span>
           </h2>
-          <span class="ideas-overview-tag"><span lang="sl">Presek 2024–2026 · 8 jedrnih zamisli</span><span lang="en">2024–2026 Snapshot · 8 Core Ideas</span></span>
+          <span class="ideas-overview-tag"><span lang="sl">Presek 2024–2026 · 14 izvirnih semen (BD × AI8)</span><span lang="en">2024–2026 Snapshot · 14 Original Seeds (BD × AI8)</span></span>
         </div>
         <p class="ideas-overview-lead">
-          <span lang="sl">Spodnja zgodba je dolga in podrobna kronologija — zato je tukaj 1-minutni presek ključnih izvirnih idej Bojana Dobrečeviča (strogo ločenih od skupnih in AI inženirskih prispevkov) ter kje danes živijo v bitno preverjeni kodi (<code>SHA-256 == PASS</code>, <code>8zNAS CERTIFIED PASS</code>):</span>
-          <span lang="en">The story below is a full, detailed chronology — here is a 1-minute snapshot of Bojan Dobrečevič's original ideas (strictly separated from joint and AI engineering contributions) and where each lives today in bit-verified code (<code>SHA-256 == PASS</code>, <code>8zNAS CERTIFIED PASS</code>):</span>
+          <span lang="sl">Spodnja zgodba je dolga in podrobna kronologija — tukaj pa je 2-minutni presek 14 ločenih semen Bojana Dobrečeviča in bistva sodelovanja <strong>BD × frontier LLM-ji</strong>: človek prispeva preprosta, pogosto netipična semena, meddomenske mostove in ugovore, brez frontier LLM-jev pa ta semena nikdar ne bi zrasla v takšno matematiko in bitno preverjeno kodo (in obratno: en sam LLM brez teh semen in sistema <code>AI8</code> tega ne bi zgradil). Vidna stran vsake kartice nosi le preprosto človeško seme in izid; s klikom na zavihek spodaj se razpre AI inženirska izvedba z izseki kode.</span>
+          <span lang="en">The story below is a full, detailed chronology — here is a 2-minute snapshot of 14 distinct seeds by Bojan Dobrečevič and the core of <strong>BD × frontier LLMs</strong> collaboration: the human contributes simple, often unconventional seeds, cross-domain bridges, and objections, yet without frontier LLMs those seeds would never have grown into this level of mathematics and bit-verified code (and conversely, a lone LLM without these seeds and the <code>AI8</code> loop would not have built it). The visible face of each card stays strictly non-technical; click the fold beneath any card to inspect the AI engineering implementation and code excerpts.</span>
         </p>
         <ul class="ideas-grid">
           <li class="idea-highlight">
-            <span class="idea-kicker"><span lang="sl">1. Seme π → Store Math, Not Bytes &amp; blokovna MDL arena (8zC-C)</span><span lang="en">1. The π Seed → Store Math, Not Bytes &amp; Block MDL Arena (8zC-C)</span></span>
-            <span lang="sl">Iz vprašanja o koordinatah v π je zraslo strogo blokovno MDL tekmovanje s <code>0-B RAW</code> varovalko (kodek nikoli ne poslabša). Temelj klasičnega <strong><code>8zC-C V2.66</code></strong> (<code>0</code> floatov, <code>forbid(unsafe)</code>): <strong>38.077.488 B</strong> na <code>Silesia 12/12</code> (<strong>−1.035.593 B</strong> pod <code>zpaq -m5</code>).</span>
-            <span lang="en">From a question about coordinates in π grew strict per-block MDL competition with a <code>0-B RAW</code> safety gate (never expands). Foundation of classical <strong><code>8zC-C V2.66</code></strong> (<code>0</code> floats, <code>forbid(unsafe)</code>): <strong>38,077,488 B</strong> on <code>Silesia 12/12</code> (<strong>−1,035,593 B</strong> below <code>zpaq -m5</code>).</span>
+            <span class="idea-kicker"><span lang="sl">1. Seme π → Store Math, Not Bytes &amp; blokovna MDL arena (8zC-C) · 4. 10. 2024</span><span lang="en">1. The π Seed → Store Math, Not Bytes &amp; Block MDL Arena (8zC-C) · 4 Oct 2024</span></span>
+            <span lang="sl">Preprosto vprašanje: ali lahko dele datoteke opišemo s krajšim matematičnim pravilom, sicer pa varno obdržimo klasični ali surovi zapis, da kodek nikoli ne poslabša? Glavni klasični kodek <strong>8zC-C V2.66</strong> na korpusu Silesia 12/12 doseže <strong>38.077.488 B</strong> (<strong>−1,04 MB</strong> pod <code>zpaq -m5</code>, 100 % točna obnova).</span>
+            <span lang="en">A simple question: can parts of a file be described by a shorter mathematical rule, while safely keeping a classical or raw fallback so the codec never expands? Our sovereign classical codec <strong>8zC-C V2.66</strong> reaches <strong>38,077,488 B</strong> on Silesia 12/12 (<strong>−1.04 MB</strong> below <code>zpaq -m5</code>, 100% exact restore).</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): <code>lzma_mix6</code> (živi CM+APM v LZMA DP), celoštevilski <code>Q16.16</code> AdaGrad in <code>0-B RAW</code> varovalka</span><span lang="en">How the seed became code (AI implementation): <code>lzma_mix6</code> (live CM+APM inside LZMA DP), integer <code>Q16.16</code> AdaGrad, and <code>0-B RAW</code> gate</span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V produkcijski kodi (<code>8zC-C</code>, <code>0</code> floatov, <code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS=0</code>):</strong> (1) <code>lzma_mix6</code> vstavi točno 12-bitno ceno literala iz živega 6-modelnega logističnega CM+APM neposredno v dinamično programiranje LZMA; (2) <code>Q16.16</code> AdaGrad uporablja celoštevilski <code>isqrt_u64</code> za bitno enakost <code>x86_64 == wasm32</code>; (3) <code>cm10_arena_group</code> ohranja stanje mešalnika med nesosednjimi segmenti iste družine, <code>0-B RAW</code> pa zagotavlja, da noben blok ne naraste.</span><span lang="en"><strong>In production code (<code>8zC-C</code>, <code>0</code> floats, <code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS=0</code>):</strong> (1) <code>lzma_mix6</code> injects live 12-bit 6-model logistic CM+APM literal prices directly into LZMA dynamic programming; (2) <code>Q16.16</code> AdaGrad uses integer <code>isqrt_u64</code> for <code>x86_64 == wasm32</code> bit parity; (3) <code>cm10_arena_group</code> carries mixer state across non-adjacent segments of the same family, while <code>0-B RAW</code> guarantees zero expansion.</span></p>
+                <pre class="idea-snippet"><code>// automax.rs — 0-float Q16.16 AdaGrad step (bit-identical on x86_64 &amp; wasm32)
+pub fn adagrad_q16_step(w_fx: &amp;mut i32, g_acc: &amp;mut u64, g_fx: i32, eta_pm: u32) {
+    let g_sq = (g_fx as i64) * (g_fx as i64);
+    *g_acc = g_acc.saturating_add((g_sq as u64) &gt;&gt; 16);
+    let denom = 1000u64 * isqrt_u64(*g_acc).max(1);
+    let mag = ((eta_pm as u64) * (g_fx.unsigned_abs() as u64) * 256) / denom;
+}</code></pre>
+              </div>
+            </details>
           </li>
+
           <li class="idea-highlight">
-            <span class="idea-kicker"><span lang="sl">2. Predkodiranje toka (prep-for → 8z-Pre) &amp; 8zC-PDF</span><span lang="en">2. Domain Pre-Coding (prep-for → 8z-Pre) &amp; 8zC-PDF</span></span>
-            <span lang="sl">Izvirna BD-jeva ideja reverzibilnega domenskega predkodiranja s <code>0-B RAW</code> MDL varovalko (<code>CleanPDF</code> / <code>8zC-PDF</code>, <code>CleanBIN</code>, <code>CleanTXT</code>, <code>CleanXML</code>, <code>CleanIMG</code>, <code>CleanFASTQ</code>) kot hiter lastniški sloj (<code>0</code> GPL) — s <code>7-Zip-Boost</code> kot mostom za uporabnike <code>7-Zip</code>, dolgoročno pa z jasnim ciljem <strong>postopno nadomestiti <code>7-Zip</code> z našim še boljšim, suverenim <code>8zC</code></strong>. Potrjeno (<code>SHA-256 == PASS</code>): <strong><code>8z-Pre V4</code></strong> Silesia <strong>34.624.709 B</strong> (<strong>−4,49 MB</strong> pod <code>zpaq -m5</code>, <code>mozilla −2.884.555 B</code>), <strong><code>8zC-PDF v11/v11.1</code></strong> (<strong>−55,55 %</strong> oz. <strong>−54,02 %</strong> pod <code>7z -mx=9</code>, <code>263 KB</code> bit-exact WASM), ter pred <code>zstd</code> še <code>CleanFASTQ −37,3 %</code> in <code>CleanIMG −26,3 %</code>.</span>
-            <span lang="en">BD's original idea of reversible domain pre-coding with a <code>0-B RAW</code> MDL safety gate (<code>CleanPDF</code> / <code>8zC-PDF</code>, <code>CleanBIN</code>, <code>CleanTXT</code>, <code>CleanXML</code>, <code>CleanIMG</code>, <code>CleanFASTQ</code>) as a fast proprietary layer (<code>0</code> GPL) — using <code>7-Zip-Boost</code> as a bridge for <code>7-Zip</code> users, with the clear long-term goal of <strong>gradually replacing <code>7-Zip</code> with our stronger, sovereign <code>8zC</code></strong>. Verified (<code>SHA-256 == PASS</code>): <strong><code>8z-Pre V4</code></strong> Silesia <strong>34,624,709 B</strong> (<strong>−4.49 MB</strong> below <code>zpaq -m5</code>, <code>mozilla −2,884,555 B</code>), <strong><code>8zC-PDF v11/v11.1</code></strong> (<strong>−55.55%</strong> / <strong>−54.02%</strong> smaller than <code>7z -mx=9</code>, <code>263 KB</code> bit-exact WASM), plus <code>CleanFASTQ −37.3%</code> and <code>CleanIMG −26.3%</code> ahead of <code>zstd</code>.</span>
+            <span class="idea-kicker"><span lang="sl">2. Predkodiranje toka (prep-for → 8z-Pre) — most 7-Zip-Boost proti suverenemu 8zC</span><span lang="en">2. Domain Pre-Coding (prep-for → 8z-Pre) — 7-Zip-Boost Bridge Toward Sovereign 8zC</span></span>
+            <span lang="sl">Pred stiskanjem datoteko reverzibilno »pospravimo«, da strukturo čistejše vidijo obstoječi kodeki in naš 8zC; <strong>7-Zip-Boost</strong> je most za uporabnike 7-Zip, cilj pa je postopno nadomestiti 7-Zip z našim boljšim <strong>8zC</strong>. Predkodirnik <strong>8z-Pre V4</strong> spusti Silesio na <strong>34.624.709 B</strong> (<strong>−4,49 MB</strong> pod <code>zpaq -m5</code>, <code>mozilla −2,88 MB</code>).</span>
+            <span lang="en">Before compressing, reversibly tidy and normalize the file so both existing codecs and our 8zC see clean structure; <strong>7-Zip-Boost</strong> serves as a bridge for 7-Zip users, with the goal of gradually replacing 7-Zip with our stronger <strong>8zC</strong>. <strong>8z-Pre V4</strong> brings Silesia to <strong>34,624,709 B</strong> (<strong>−4.49 MB</strong> below <code>zpaq -m5</code>, <code>mozilla −2.88 MB</code>).</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): lastniški sloj (<code>0</code> GPL) — <code>CleanTXT</code>, <code>CleanXML</code>, <code>CleanIMG</code>, <code>CleanFASTQ</code>, <code>CleanBIN</code>, <code>CleanDEF</code> + <code>0-B RAW</code></span><span lang="en">How the seed became code (AI implementation): proprietary layer (<code>0</code> GPL) — <code>CleanTXT</code>, <code>CleanXML</code>, <code>CleanIMG</code>, <code>CleanFASTQ</code>, <code>CleanBIN</code>, <code>CleanDEF</code> + <code>0-B RAW</code></span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V produkcijski kodi (<code>8zNAS PASS</code>, <code>SHA-256 == PASS</code>, <code>0</code> GPL):</strong> celoten nabor reverzibilnih domenskih predkodirnikov pod strogimi <code>0-B RAW</code> MDL vrati: <code>CleanDEF</code> (re-compression DEFLATE tokov v <code>mozilla −2.884.555 B</code>, skupaj <code>8z-Pre V4</code> Silesia <code>34.624.709 B</code>), <code>CleanFASTQ</code> (<strong>−37,3 %</strong> pred <code>zstd</code>), <code>CleanIMG</code> (<strong>−26,3 %</strong> pred <code>zstd</code>), <code>CleanTXT</code> (<strong>−70.232 B</strong> na <code>bible.txt</code> pred <code>xz</code>), <code>CleanXML</code> in <code>CleanBIN</code>.</span><span lang="en"><strong>In production code (<code>8zNAS PASS</code>, <code>SHA-256 == PASS</code>, <code>0</code> GPL):</strong> a full suite of reversible domain pre-coders behind strict <code>0-B RAW</code> MDL gates: <code>CleanDEF</code> (DEFLATE stream re-coding on <code>mozilla −2,884,555 B</code>, total <code>8z-Pre V4</code> Silesia <code>34,624,709 B</code>), <code>CleanFASTQ</code> (<strong>−37.3%</strong> ahead of <code>zstd</code>), <code>CleanIMG</code> (<strong>−26.3%</strong> ahead of <code>zstd</code>), <code>CleanTXT</code> (<strong>−70,232 B</strong> on <code>bible.txt</code> ahead of <code>xz</code>), <code>CleanXML</code>, and <code>CleanBIN</code>.</span></p>
+                <pre class="idea-snippet"><code>// clean_def_zip.rs &amp; 8z-Pre V4 — reversible container peel with strict 0-B RAW MDL guard
+// Pass 0c (rec_flags = 14): ZIP/zlib -&gt; skeleton + raw_streams -&gt; 8zC / 7-Zip-Boost
+if pre_encoded.len() &lt; raw_encoded.len() { accept(pre_encoded) } else { keep_raw() }</code></pre>
+              </div>
+            </details>
           </li>
-          <li>
-            <span class="idea-kicker"><span lang="sl">3. »Kar je izračunal program, izračunaj znova — stisni le ostanek« (P2-C)</span><span lang="en">3. "Recompute What the Program Computed — Compress Only the Residual" (P2-C)</span></span>
-            <span lang="sl">Namesto surovih izpeljanih struktur (npr. binarnih/ELF sekcij, razpredelnic, zvočnih in tenzorskih napovednikov) zgradimo kratek determinističen generator in stisnemo le preostanek: smer <strong><code>P2-C</code></strong> (potrditveni tek na <code>240</code> ELF datotekah) ter vgrajeni <code>0</code>-float napovedniki v jedru <code>8zC</code>.</span>
-            <span lang="en">Instead of coding raw derived structures (such as binary/ELF sections, structured tables, or audio and tensor predictors), reconstruct them with a compact deterministic generator and compress only the residual: the <strong><code>P2-C</code></strong> line (confirmatory run on <code>240</code> ELF files) and zero-float predictors built into <code>8zC</code>.</span>
+
+          <li class="idea-highlight">
+            <span class="idea-kicker"><span lang="sl">3. Matrjoška — večplastno in večkapsulno razpiranje · november 2026 (pred CleanPDF)</span><span lang="en">3. Matryoshka — Multi-Layer &amp; Multi-Capsule Unwrapping · November 2026 (Before CleanPDF)</span></span>
+            <span lang="sl">Splošna zamisel ruske babuške: odpiranje plasti za plastjo sestavljenih vsebnikov ali kapsul (dokumenti, arhivi, uteži, slovarji), združevanje sorodnih notranjih delov in 100 % točna obnova vseh plasti. Prva produkcijska izvedba <strong>8zC-PDF</strong> stisne naš tehnični PDF za <strong>−55,55 %</strong> (<strong>−54,02 %</strong> manj od <code>7z -mx=9</code>).</span>
+            <span lang="en">The general Russian-doll idea: peel nested containers or capsules layer by layer (documents, archives, weights, dictionaries), group related internal parts, and restore every outer layer bit-for-bit. Its first production realization, <strong>8zC-PDF</strong>, shrinks our technical PDF by <strong>−55.55%</strong> (<strong>−54.02%</strong> smaller than <code>7z -mx=9</code>).</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): 3-nivojsko lupljenje <code>8zC-PDF</code> (<code>14×glyf NPUSHB + 5×GPOS</code> + <code>zlib 1.3</code> WASM), 3-kapsulni <code>8zC-L</code> in prototip <code>FX2TFWC3</code></span><span lang="en">How the seed became code (AI implementation): 3-level <code>8zC-PDF</code> peeling (<code>14×glyf NPUSHB + 5×GPOS</code> + <code>zlib 1.3</code> WASM), 3-capsule <code>8zC-L</code>, and <code>FX2TFWC3</code> prototype</span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>Matrjoška že živi na 3 mestih (RHP status):</strong> (a) <strong>V produkciji (<code>8zC-PDF</code>, <code>263 KB</code> WASM, clean-room Rust <code>zlib 1.3</code>, <code>0</code> C FFI, <code>x86_64 == wasm32</code>):</strong> 3-nivojsko lupljenje <code>PDF → Flate/JPEG/PNG → SFNT/TTF → 14×glyf</code> (z razcepom TrueType VM bajtkode <code>NPUSHB/PUSHW</code> na opkode in operande) + <code>5×GPOS</code> z MDL turnirjem <code>split vs joint</code>; (b) <strong>V produkciji (<code>8zC-L</code>):</strong> 3-kapsulna obnova <code>MATHCH02 → S11BANS2 → KEYS</code> z <code>0xFE/0xFF</code> preklopom; (c) <strong>Prototip:</strong> kapsula uteži <code>FX2TFWC3</code> (434/434 tenzorjev). <em>Načrt:</em> polna rekurzivna poslovna Matrjoška (<code>.docx/.xlsx/.jar</code> z <code>O(1)</code> dostopom do notranjih članov).</span><span lang="en"><strong>Matryoshka already lives in 3 places (RHP status):</strong> (a) <strong>Production (<code>8zC-PDF</code>, <code>263 KB</code> WASM, clean-room Rust <code>zlib 1.3</code>, <code>0</code> C FFI, <code>x86_64 == wasm32</code>):</strong> 3-level peeling <code>PDF → Flate/JPEG/PNG → SFNT/TTF → 14×glyf</code> (splitting TrueType VM <code>NPUSHB/PUSHW</code> opcodes from operands) + <code>5×GPOS</code> with <code>split vs joint</code> MDL; (b) <strong>Production (<code>8zC-L</code>):</strong> 3-capsule unwrapping <code>MATHCH02 → S11BANS2 → KEYS</code> with <code>0xFE/0xFF</code> tags; (c) <strong>Prototype:</strong> weight capsule <code>FX2TFWC3</code> (434/434 tensors). <em>Planned:</em> full recursive enterprise Matryoshka (<code>.docx/.xlsx/.jar</code> with <code>O(1)</code> member random access).</span></p>
+                <pre class="idea-snippet"><code>// ttf.rs (8zC-PDF) — TrueType VM bytecode split: opcodes vs immediate byte/word operands
+while p &lt; inst.len() {
+    let op = inst[p]; p += 1; ops.push(op);
+    if op == 0x40 { // NPUSHB: count stays in ops, immediate bytes go to pb plane
+        let cnt = inst[p] as usize; p += 1; ops.push(cnt as u8);
+        pb.extend_from_slice(&amp;inst[p..p + cnt]); p += cnt;
+    }
+}</code></pre>
+              </div>
+            </details>
           </li>
+
           <li>
-            <span class="idea-kicker"><span lang="sl">4. »Ostanek modela 1 je novo vprašanje za model 2« (8zC-L)</span><span lang="en">4. "Model 1's Residual Is Model 2's Next Question" (8zC-L)</span></span>
-            <span lang="sl">Iz <code>8Z-Audio</code> proti <code>FLAC</code> v rezidualno kaskado <code>0</code>-float mešalnikov v čistem Rustu: laboratorijski <strong><code>8zC-L O116</code></strong> brez nevronskega modela doseže <strong>2.032.575 B</strong> na <code>enwik7</code> (<strong>−58.783 B</strong> pod <code>zpaq -m5</code>, <code>8zNAS PASS</code>).</span>
-            <span lang="en">Born in <code>8Z-Audio</code> vs <code>FLAC</code> and scaled into a pure-Rust <code>0</code>-float residual cascade: neural-free lab branch <strong><code>8zC-L O116</code></strong> reaches <strong>2,032,575 B</strong> on <code>enwik7</code> (<strong>−58,783 B</strong> below <code>zpaq -m5</code>, <code>8zNAS PASS</code>).</span>
+            <span class="idea-kicker"><span lang="sl">4. »Kar je izračunal program, izračunaj znova — stisni le ostanek« (P2-C &amp; Concorde)</span><span lang="en">4. "Recompute What the Program Computed — Compress Only the Residual" (P2-C &amp; Concorde)</span></span>
+            <span lang="sl">Če neko tabelo ali številke iz drugih delov datoteke deterministično izračuna program, rezultata ne shranjuj — ob obnovi ga izračunaj znova in stisni samo dejanski ostanek. Potrjeno na <strong>240 ELF datotekah</strong> (pod <code>PAQ8PX -7/-10LE</code>) in na <strong>Concorde</strong> posnetkih (<strong>−8,29 %</strong> nad <code>7z Ultra</code>).</span>
+            <span lang="en">If a table or set of numbers is deterministically derived from another part of the file, do not store the result — recompute it on restore and compress only the residual. Verified on <strong>240 ELF binaries</strong> (beating <code>PAQ8PX -7/-10LE</code>) and <strong>Concorde</strong> snapshots (<strong>−8.29%</strong> beyond <code>7z Ultra</code>).</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): deterministična rekonstrukcija tabel/kontrolnih vsot (ELF, <code>TTF loca</code>, Concorde 776k razdalj, <code>ec.rs</code>)</span><span lang="en">How the seed became code (AI implementation): deterministic table/checksum reconstruction (ELF, <code>TTF loca</code>, Concorde 776k distances, <code>ec.rs</code>)</span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V produkcijski in laboratorijski kodi:</strong> deterministična obnova sekcij ELF (<code>.gnu.hash</code>, <code>.eh_frame_hdr</code> v <code>p2c_elf.rs</code>), ponovni izračun <code>TTF loca</code> in kontrolnih vsot SFNT (<code>ttf.rs</code>), izračun 776k razdalj iz koordinat v <code>Concorde</code> (<code>ec.rs</code>) ter živo cenovno napovedovanje v <code>lzma_mix6.rs</code> brez ene same FPU instrukcije.</span><span lang="en"><strong>In production &amp; lab code:</strong> deterministic reconstruction of ELF sections (<code>.gnu.hash</code>, <code>.eh_frame_hdr</code> in <code>p2c_elf.rs</code>), recomputing <code>TTF loca</code> and SFNT checksums (<code>ttf.rs</code>), deriving 776k distances from coordinates in <code>Concorde</code> (<code>ec.rs</code>), and live residual pricing in <code>lzma_mix6.rs</code> with zero FPU instructions.</span></p>
+                <pre class="idea-snippet"><code>// lzma_mix6.rs — live 12-bit residual literal price from 6-model CM+APM fed into LZMA DP
+fn lit_mix6_price(data: &amp;[u8], p: usize, sym: u8, cur_st: usize, cr0: usize,
+    st_o1: &amp;[u8], st_o2: &amp;[u8], st_o3: &amp;[u8], st_o4: &amp;[u8], st_s4: &amp;[u8],
+    m_probs: &amp;[u16], w_arr: &amp;[i32], apm: &amp;[i32], tbl: &amp;I10Tables) -&gt; u32 { ... }</code></pre>
+              </div>
+            </details>
           </li>
+
           <li>
-            <span class="idea-kicker"><span lang="sl">5. 8zTSP v kompresiji — prerazvrščanje člankov in zapisov</span><span lang="en">5. 8zTSP in Compression — Reordering Related Articles &amp; Records</span></span>
-            <span lang="sl">Izvirna BD-jeva ideja, da sorodne članke/zapise pred stiskanjem razvrstimo s potjo <code>8zTSP</code>, <strong>ni več le načrt</strong>: vgrajeni <code>0</code>-FP <strong><code>S4 (8zTSP)</code></strong> v <code>8zC-AI-H v2.80/v2.81</code> skalira do <code>1 GB enwik9</code> v <strong>15,6 s</strong> (<code>107 MiB</code> RAM, <strong>0 B</strong> permutacijske tabele s <code>qsort</code> po <code>&lt;id&gt;</code>; okleščena binarka <strong>626 KB</strong>, manjša od tovarniške binarke <code>ExGF 2.0</code>, ločeno od uteži modela). Potrjene meritve (<code>0 B CLI</code>, <code>SHA-256 == PASS</code>): <strong>10 MB = 1.134.949 B</strong> (<code>v2.80</code> z vgrajenim <code>S4</code>), <strong>100 MB = 10.815.838 B</strong> (<code>v2.73</code>); <code>2D Morton + Bitshift k-NN₃₂</code> pa stisne finsko turo na <strong>0,9879 bita/mesto</strong>.</span>
-            <span lang="en">BD's original idea of ordering related articles/records with <code>8zTSP</code> before coding is <strong>no longer just a plan</strong>: built-in <code>0</code>-FP <strong><code>S4 (8zTSP)</code></strong> inside <code>8zC-AI-H v2.80/v2.81</code> scales to <code>1 GB enwik9</code> in <strong>15.6 s</strong> (<code>107 MiB</code> RAM, <strong>0 B</strong> permutation table via <code>qsort</code> on <code>&lt;id&gt;</code>; stripped binary <strong>626 KB</strong>, smaller than the stock <code>ExGF 2.0</code> binary, distinct from model weights). Verified runs (<code>0 B CLI</code>, <code>SHA-256 == PASS</code>): <strong>10 MB = 1,134,949 B</strong> (<code>v2.80</code> with built-in <code>S4</code>), <strong>100 MB = 10,815,838 B</strong> (<code>v2.73</code>); meanwhile <code>2D Morton + Bitshift k-NN₃₂</code> compresses the Finland tour to <strong>0.9879 bits/city</strong>.</span>
+            <span class="idea-kicker"><span lang="sl">5. »Ostanek modela 1 je novo vprašanje za model 2« (rezidualna kaskada 8zC-L)</span><span lang="en">5. "Model 1's Residual Is Model 2's Next Question" (8zC-L Residual Cascade)</span></span>
+            <span lang="sl">Ko prvi model pobere očitno, naj njegov ostanek postane novo vprašanje za povsem drug model. Zamisel iz <strong>8Z-Audio</strong> proti FLAC danes živi v laboratoriju <strong>8zC-L O116</strong> brez nevronske mreže: <strong>2.032.575 B</strong> na <code>enwik7</code> (<strong>−58.783 B</strong> pod <code>zpaq -m5</code>, neodvisno potrjeno).</span>
+            <span lang="en">Once Model 1 removes the obvious structure, hand its residual as a fresh question to an entirely different model. Born in <strong>8Z-Audio</strong> vs FLAC, this powers our neural-free lab branch <strong>8zC-L O116</strong>: <strong>2,032,575 B</strong> on <code>enwik7</code> (<strong>−58,783 B</strong> below <code>zpaq -m5</code>, independently certified).</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): prenos ogretega stanja <code>CLWS + donor_rest</code>, <code>0</code>-bitni <code>O90 DRE</code> in bitni Bayes <code>DMBS</code></span><span lang="en">How the seed became code (AI implementation): warm state transfer <code>CLWS + donor_rest</code>, <code>0</code>-bit <code>O90 DRE</code>, and bit-level Bayes <code>DMBS</code></span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V laboratorijski kodi <code>8zC-L</code> (z neposrednim prenosom zmagovalcev v produkcijski <code>8zC-C</code>):</strong> rešitev paradoksa razbitih tokov — pri dekodiranju matematične kapsule izvozi ogreto stanje 125 modelov/14 mešalnikov (<code>ClwsFullState</code>) + surovo zgodovino (<code>donor_rest</code>) v besedilno kapsulo brez 1 bita dodatka; <code>O90 DRE</code> popolnoma odstrani kontrolna dolžinska polja, nad mešalnikom pa deluje bit-po-bit Bayesova plast <code>DMBS</code>/<code>SLCM</code> s Hamiltonovim BMA.</span><span lang="en"><strong>In <code>8zC-L</code> lab code (feeding winning mechanisms directly into production <code>8zC-C</code>):</strong> solves the split-stream paradox by exporting warm state from 125 models/14 mixers (<code>ClwsFullState</code>) plus raw history (<code>donor_rest</code>) from the math capsule into the text capsule at 0 extra bits; <code>O90 DRE</code> derives control lengths at 0 bits, topped by a sequential bit-level Bayesian layer (<code>DMBS</code>/<code>SLCM</code>) and Hamiltonian BMA.</span></p>
+                <pre class="idea-snippet"><code>// pipeline.rs &amp; s11_v2.rs — Matryoshka Capsule 3 + Cross-Lane Warm Start (CLWS)
+const MATH_CAPSULE_EXT_PREFIX: u8 = 0xFE; // reuse external decoder at 0 B extra S1
+const MATH_CAPSULE_Z8C_PREFIX: u8 = 0xFF; // internal z8c container fallback
+let (stream_math, clws_state) = encode_math_container_v60(cfg.math_codec, &amp;mathch)?;
+let stream_text = encode_text_container_v60(cfg.text_codec, &amp;keys_buf, clws_state, donor_rest)?;</code></pre>
+              </div>
+            </details>
           </li>
+
           <li>
-            <span class="idea-kicker"><span lang="sl">6. MDL × DCC (kompas + krmilo) &amp; »Rank, Don't Eliminate«</span><span lang="en">6. MDL × DCC (Compass + Rudder) &amp; "Rank, Don't Eliminate"</span></span>
-            <span lang="sl">Nikoli prezgodaj ne ubij nenavadnega specialista — poštena arena pod enakim proračunom (ob spremljanju LZ76 kompleksnosti) odloči, kje zmaga kateri mehanizem, skupno v <code>8zTSP</code> in <code>8zC</code>.</span>
-            <span lang="en">Never kill an unusual specialist too early — a fair equal-budget arena guided by LZ76 complexity decides where each mechanism wins across both <code>8zTSP</code> and <code>8zC</code>.</span>
+            <span class="idea-kicker"><span lang="sl">6. 8zTSP v kompresiji — postavi sorodne vsebine skupaj</span><span lang="en">6. 8zTSP in Compression — Put Related Content Together</span></span>
+            <span lang="sl">Če sorodne članke, datoteke ali odseke pred stiskanjem postaviš skupaj s potjo trgovskega potnika (<strong>8zTSP</strong>), kompresor najde veliko daljše ponovitve. Danes to že teče znotraj <strong>8zC-AI-H</strong>: <strong>10 MB = 1.134.949 B</strong>, <strong>100 MB = 10.815.838 B</strong>, sama finska tura pa se stisne na <strong>0,9879 bita/mesto</strong>.</span>
+            <span lang="en">Ordering related articles, files, or sections into a nearby traveling-salesman path (<strong>8zTSP</strong>) before coding reveals far longer matches. Today this runs inside <strong>8zC-AI-H</strong>: <strong>10 MB = 1,134,949 B</strong>, <strong>100 MB = 10,815,838 B</strong>, while the Finland tour itself compresses to <strong>0.9879 bits/city</strong>.</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): vgrajeni <code>0</code>-FP <code>S4 (8zTSP)</code>, <code>0 B qsort(&lt;id&gt;) + LIS</code>, <code>TryBuildClosedCodaSource</code> in ELF <code>ENC_ONLY</code></span><span lang="en">How the seed became code (AI implementation): built-in <code>0</code>-FP <code>S4 (8zTSP)</code>, <code>0 B qsort(&lt;id&gt;) + LIS</code>, <code>TryBuildClosedCodaSource</code>, and ELF <code>ENC_ONLY</code></span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V produkcijski kodi (<code>8zC-AI-H v2.80/v2.81</code>, <code>0 B CLI</code>, + kohorte <code>8ZCC</code>):</strong> vgrajeni <code>0</code>-FP <code>S4</code> skalira do <code>1 GB enwik9</code> v <strong>15,6 s</strong> (<code>107 MiB</code> RAM), obnovi red pri <strong>0 B</strong> prek <code>qsort(&lt;id&gt;)</code> (oz. minimalnih <code>n − |LIS|</code> izjem), na prisekanih odsekih <code>TryBuildClosedCodaSource</code> v živo preveri bijektivnost, atribut <code>ENC_ONLY</code> pa fizično izreže kodirno kodo iz dekoderja (okleščena binarka <strong>626 KB</strong>, manjša od tovarniške <code>ExGF 2.0</code>, ločeno od uteži modela).</span><span lang="en"><strong>In production code (<code>8zC-AI-H v2.80/v2.81</code>, <code>0 B CLI</code>, + <code>8ZCC</code> cohorts):</strong> built-in <code>0</code>-FP <code>S4</code> scales to <code>1 GB enwik9</code> in <strong>15.6 s</strong> (<code>107 MiB</code> RAM), restores order at <strong>0 B</strong> via <code>qsort(&lt;id&gt;)</code> (or minimal <code>n − |LIS|</code> exceptions), live-checks bijectivity on truncated slices via <code>TryBuildClosedCodaSource</code>, and uses <code>ENC_ONLY</code> to strip encoder code from the decoder binary (<strong>626 KB</strong>, smaller than stock <code>ExGF 2.0</code>, distinct from weights).</span></p>
+                <pre class="idea-snippet"><code>// z8h2_v27_streaming.hpp — 0-FP semantic TSP edge cost, physically stripped from decoder S1
+ENC_ONLY inline int32_t S4IdJumpCost(uint64_t id_u, uint64_t id_v) noexcept {
+  const uint64_t diff = (id_u &gt;= id_v) ? (id_u - id_v) : (id_v - id_u);
+  return static_cast&lt;int32_t&gt;(IntLog2Q4(1ULL + diff) * 2u);
+}
+// S4EdgeCost: jump_q4 - (3200ULL * dot) / (doc_norm[u] + doc_norm[v])</code></pre>
+              </div>
+            </details>
           </li>
+
           <li>
-            <span class="idea-kicker"><span lang="sl">7. Zajem ob rojstvu (8zC-birth) &amp; raziskovalna nadmnožica 8zC-M</span><span lang="en">7. Capture at Data Birth (8zC-birth) &amp; Research Superset 8zC-M</span></span>
-            <span lang="sl">Ohranjanje strukture že ob nastanku podatkov za podatkovne centre (<em>Prihranek / s</em>) ter ločena počasna matematično-generativna MDL super-arena <strong><code>8zC-M</code></strong> nad najboljšimi klasičnimi gradniki.</span>
-            <span lang="en">Preserving structure at data creation for data centers (<em>Savings / s</em>), alongside the dedicated slow mathematical-generative MDL super-arena <strong><code>8zC-M</code></strong> built atop our best classical components.</span>
+            <span class="idea-kicker"><span lang="sl">7. »Razumi eno datoteko do zadnjega bajta — nato posploši« (data_endian → večformatni 8zC)</span><span lang="en">7. "Understand One File Down to the Last Byte — Then Generalize" (data_endian → Multi-Format 8zC)</span></span>
+            <span lang="sl">Namesto ugibanja na slepo najprej razumi eno samo datoteko do dna, nato odkrito razširi na vse glavne družine podatkov (kodo, tabele, zvok, slike, besedilo) brez tujih kompresijskih knjižnic. Tako je iz ene datoteke zrasel univerzalni <strong>8zC-C</strong>, ki na slepem korpusu Pizza&amp;Chili (6×50 MB) premaga <code>zpaq -m5</code>.</span>
+            <span lang="en">Instead of guessing blindly, first understand a single file down to its last byte, then generalize cleanly across all major data families (code, tables, audio, images, text) with zero third-party compression libraries. From one file grew universal <strong>8zC-C</strong>, beating <code>zpaq -m5</code> on blind Pizza&amp;Chili (6×50 MB).</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): <code>Cycle 12 → 13</code> (<code>00_data_endian −37,94 %</code> ZIP → 6 družin → slepi <code>Pizza&amp;Chili −166.888 B</code> pod <code>zpaq -m5</code>)</span><span lang="en">How the seed became code (AI implementation): <code>Cycle 12 → 13</code> (<code>00_data_endian −37.94%</code> ZIP → 6 families → blind <code>Pizza&amp;Chili −166,888 B</code> below <code>zpaq -m5</code>)</span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V produkcijski kodi (<code>8zC-C</code>, <code>pre_xform.rs</code> + <code>automax.rs</code>):</strong> mikroskopska analiza <code>00_data_endian</code> (<strong>−37,94 %</strong> pod ZIP) je dala 6 specializiranih poti (<code>ELF/PE</code>, <code>WASM</code>, <code>CSV</code>, <code>WAV</code>, <code>BMP</code>, <code>Auto-DCC</code>), brez ene same zunanje kompresijske knjižnice; na popolnoma slepem 300 MB korpusu <code>Pizza&amp;Chili 6×50 MB</code> je <code>8zC-C V2.66</code> dosegel <strong>60.786.650 B</strong> (<strong>−166.888 B</strong> pod <code>zpaq -m5</code>, <code>6/6 SHA-256 == PASS</code>).</span><span lang="en"><strong>In production code (<code>8zC-C</code>, <code>pre_xform.rs</code> + <code>automax.rs</code>):</strong> microscopic dissection of <code>00_data_endian</code> (<strong>−37.94%</strong> below ZIP) yielded 6 specialized paths (<code>ELF/PE</code>, <code>WASM</code>, <code>CSV</code>, <code>WAV</code>, <code>BMP</code>, <code>Auto-DCC</code>) with zero external compression libraries; on the blind 300 MB <code>Pizza&amp;Chili 6×50 MB</code> corpus, <code>8zC-C V2.66</code> reached <strong>60,786,650 B</strong> (<strong>−166,888 B</strong> below <code>zpaq -m5</code>, <code>6/6 SHA-256 == PASS</code>).</span></p>
+                <pre class="idea-snippet"><code>// pre_xform.rs &amp; automax.rs — structural family routing (zero external codec libs)
+// Families: ELF/PE (.text BCJ), WASM, CSV/tables, WAV audio, 16-bit/BMP images, DNA, Auto-DCC</code></pre>
+              </div>
+            </details>
           </li>
+
           <li>
-            <span class="idea-kicker"><span lang="sl">8. Sistem dela: AI8 Live · AI8-SEED · RHP · ZBOR · 8zNAS</span><span lang="en">8. How It Is Built: AI8 Live · AI8-SEED · RHP · ZBOR · 8zNAS</span></span>
-            <span lang="sl">Pošteno gradimo na vrhunski odprti literaturi (<code>PAQ/ZPAQ</code>, <code>BWT</code>, <code>LZMA</code>, <code>cmix/ExGF</code>, <code>precomp</code>) in strogo ločujemo BD-jeve izvirne koncepte od skupnih/AI inženirskih prispevkov; <code>AI8 Live</code> povezuje več družin oblačnih in lokalnih LLM-jev (<code>ZBOR</code>, lokalni raziskovalec <code>AI8-SEED</code>, ki je prispeval preverjene ideje kot <code>SEED-09</code> v <code>8zC</code> in <code>CleanPDF</code>/<code>CleanDEF</code>), sovražno preverjanje (<code>RHP</code>) ter neodvisnega overitelja <strong><code>8zNAS</code></strong> (avtor sam sebi ne podeli certifikata).</span>
-            <span lang="en">We openly build on top-tier prior art (<code>PAQ/ZPAQ</code>, <code>BWT</code>, <code>LZMA</code>, <code>cmix/ExGF</code>, <code>precomp</code>) and keep BD's original concepts strictly distinct from joint/AI engineering contributions; <code>AI8 Live</code> coordinates multi-family cloud and local LLMs (<code>ZBOR</code>, plus local explorer <code>AI8-SEED</code> contributing empirically verified ideas such as <code>SEED-09</code> in <code>8zC</code> and <code>CleanPDF</code>/<code>CleanDEF</code>), adversarial review (<code>RHP</code>), and independent verifier <strong><code>8zNAS</code></strong> (no author certifies its own build).</span>
+            <span class="idea-kicker"><span lang="sl">8. Most iz biologije: 8Z-FASTA &amp; obratni komplementi Bin→DNA</span><span lang="en">8. Bridge from Biology: 8Z-FASTA &amp; Reverse-Complement Bin→DNA</span></span>
+            <span lang="sl">V DNK se zaporedja ponavljajo tudi obrnjeno in zrcalno (A↔T, C↔G) — zakaj tega ne bi uporabili na genomih in preizkusili celo na splošnih binarnih podatkih? <strong>8Z-FASTA</strong> premaga 7-Zip na <strong>44/50 genomih</strong> in prihrani <strong>−90 MB</strong> na človeškem genomu T2T.</span>
+            <span lang="en">In DNA, sequences repeat in reverse and mirror complement (A↔T, C↔G) — why not exploit that on genomes and test it even on general binary streams? <strong>8Z-FASTA</strong> beats 7-Zip on <strong>44/50 genomes</strong> and saves <strong>−90 MB</strong> on the human T2T genome.</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): živi 16-mer Watson–Crickov obratni komplement v <code>cm10.rs</code> + <code>CleanFASTQ −37,3 %</code></span><span lang="en">How the seed became code (AI implementation): live 16-mer Watson–Crick reverse-complement matcher inside <code>cm10.rs</code> + <code>CleanFASTQ −37.3%</code></span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V produkcijski kodi (<code>cm10.rs</code>, <code>fastq_pre.rs</code>):</strong> netipično za splošnonamenski kontekstni mešalnik — kadar zadnjih 16 bajtov tvori baze DNA, <code>find_match</code> v isti tabeli poišče tudi obratni komplement in napoveduje z vzvratnim sprehodom po zgodovini (<code>mpos -= 1</code>); <code>CleanFASTQ</code> prihrani <strong>−37,3 %</strong> pred <code>zstd</code>. <em>V raziskavi:</em> splošna preslikava poljubnih binarnih podatkov <code>Bin→DNA WaveCA</code> ostaja odprta v <code>8zC-exp</code>.</span><span lang="en"><strong>In production code (<code>cm10.rs</code>, <code>fastq_pre.rs</code>):</strong> unusual inside a general-purpose context mixer — whenever the last 16 bytes form DNA bases, <code>find_match</code> hashes their Watson–Crick reverse complement and predicts by walking backwards (<code>mpos -= 1</code>); <code>CleanFASTQ</code> saves <strong>−37.3%</strong> ahead of <code>zstd</code>. <em>In research:</em> general binary <code>Bin→DNA WaveCA</code> mapping remains open in <code>8zC-exp</code>.</span></p>
+                <pre class="idea-snippet"><code>// cm10.rs — live 16-mer Watson-Crick reverse-complement inside general-purpose CM
+fn dna_rc_byte(b: u8) -&gt; u8 {
+    match b { b'a'=&gt;b't', b't'=&gt;b'a', b'c'=&gt;b'g', b'g'=&gt;b'c',
+              b'A'=&gt;b'T', b'T'=&gt;b'A', b'C'=&gt;b'G', b'G'=&gt;b'C', _=&gt;0 }
+} // on hit (m_rc = true): predicts next byte by walking backwards (mpos -= 1)</code></pre>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <span class="idea-kicker"><span lang="sl">9. MDL × DCC (kompas + krmilo) &amp; »Rank, Don't Eliminate«</span><span lang="en">9. MDL × DCC (Compass + Rudder) &amp; "Rank, Don't Eliminate"</span></span>
+            <span lang="sl">Nikoli prezgodaj ne zavrzi nenavadnega specialista — poštena arena pod enakim proračunom naj pokaže, kje zmaga, krmilnik (<strong>DCC</strong>) pa skrbi, da iskanje ne zamrzne ali ne tava v šumu. Enako načelo povezuje <strong>8zTSP</strong> in <strong>8zC</strong>.</span>
+            <span lang="en">Never discard an unusual specialist too early — let a fair equal-budget arena show where it wins, while the governor (<strong>DCC</strong>) keeps search from freezing or drifting into noise. One shared principle connects <strong>8zTSP</strong> and <strong>8zC</strong>.</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): hierarhični MDL izbirnik veder/blokov (<code>0-B RAW</code>), <code>split vs joint</code> turnir in <code>LZ76</code> nadzor proračuna</span><span lang="en">How the seed became code (AI implementation): hierarchical bucket/block MDL selector (<code>0-B RAW</code>), <code>split vs joint</code> tournament, and <code>LZ76</code> budget control</span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V produkcijski kodi (<code>8zC-C</code>, <code>8zC-PDF</code>, <code>8zTSP</code>):</strong> v <code>8zC-C</code> vsak blok tekmuje med <code>BWT</code>, <code>lzma_mix6</code>, <code>cm10</code>, predkodirniki in <code>RAW</code> po točni velikosti v bajtih; v <code>8zC-PDF</code> vsaka skupina pisav opravi MDL turnir <code>split vs joint</code>; v <code>8zTSP</code> pa <code>DCC</code> z nadzorom <code>LZ76</code> kompleksnosti prilagaja proračun operatorjev.</span><span lang="en"><strong>In production code (<code>8zC-C</code>, <code>8zC-PDF</code>, <code>8zTSP</code>):</strong> in <code>8zC-C</code> every block competes across <code>BWT</code>, <code>lzma_mix6</code>, <code>cm10</code>, pre-coders, and <code>RAW</code> by exact byte size; in <code>8zC-PDF</code> every font group runs a <code>split vs joint</code> MDL check; in <code>8zTSP</code>, <code>DCC</code> tracks <code>LZ76</code> complexity to allocate operator budgets dynamically.</span></p>
+                <pre class="idea-snippet"><code>// 8zC-C &amp; 8zC-PDF MDL invariant — strict byte-exact selection with 0-B RAW safety gate
+if candidate.len() &lt; best_bytes.len() { best_codec = cand_id; best_bytes = candidate; }
+// [MDL ttf_joint] split vs joint; [MDL font_joint] groups vs joint -&gt; never expands</code></pre>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <span class="idea-kicker"><span lang="sl">10. »Dvojna zmaga« (Prihranek / s) &amp; uporabniški pristop (Super ZIP, 1-klik brskalniški dekodirnik)</span><span lang="en">10. "Double Win" (Savings / s) &amp; User Experience (Super ZIP, 1-Click Browser Decoder)</span></span>
+            <span lang="sl">Za podatkovne centre šteje hkrati prihranek prostora in procesorskega časa (triletni strošek), obnova pa mora biti 100 % brezplačna in mogoča v enem kliku kar v brskalniku — brez nameščanja programov.</span>
+            <span lang="en">For data centers, both storage savings and CPU time matter together (3-year cost), while restoration must be 100% free and work in one click right inside a browser — with zero software installation.</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): matrika <code>Prihranek / s</code> &amp; <code>$/TB-letno</code>, <code>ReZIP −14,45 %</code>, <code>263 KB</code> WASM (<code>x86_64 == wasm32</code>) in ločitev GPL</span><span lang="en">How the seed became code (AI implementation): <code>Savings / s</code> &amp; <code>$/TB-yr</code> matrix, <code>ReZIP −14.45%</code>, <code>263 KB</code> WASM (<code>x86_64 == wasm32</code>), and GPL separation</span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V produkciji &amp; javnih tabelah:</strong> matrika kodekov meri <code>Prihranek / s</code>, <code>$/TB-letno</code> in <code>Payback</code>; standardno združljivi <code>ReZIP</code> prihrani <strong>−14,45 %</strong> na <code>.zip</code>; <code>8zC</code> in <code>8zC-PDF</code> (<strong>263 KB</strong> WASM) zagotavljata bitno enako brskalniško obnovo <code>x86_64 == wasm32</code>; lastniška koda <code>8zC</code> je 100 % ločena od GPL raziskovalnih dreves <code>8zH2</code>. <code>Super ZIP</code> ovojnica je pripravljena kot produktna pot.</span><span lang="en"><strong>In production &amp; public tables:</strong> the codec matrix reports <code>Savings / s</code>, <code>$/TB-yr</code>, and <code>Payback</code>; standard-compatible <code>ReZIP</code> saves <strong>−14.45%</strong> on <code>.zip</code>; <code>8zC</code> and <code>8zC-PDF</code> (<strong>263 KB</strong> WASM) deliver bit-identical <code>x86_64 == wasm32</code> browser restoration; proprietary <code>8zC</code> stays 100% separated from GPL <code>8zH2</code> research trees. The <code>Super ZIP</code> wrapper defines the product path.</span></p>
+                <pre class="idea-snippet"><code>// clean_pdf_lib (wasm_api.rs) — 0 FS, 0 subprocesses, 0 C FFI, 0 floats -&gt; 263 KB WASM
+pub fn compress_pdf_bytes(data: &amp;[u8]) -&gt; Result&lt;Vec&lt;u8&gt;, String&gt;
+pub fn decompress_pdf_bytes(cpdf: &amp;[u8]) -&gt; Result&lt;Vec&lt;u8&gt;, String&gt; // x86_64 == wasm32</code></pre>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <span class="idea-kicker"><span lang="sl">11. Počasna matematična super-arena 8zC-M &amp; zunanji modeli (Alchemy, 8Z-MATH JSON)</span><span lang="en">11. Slow Mathematical Super-Arena 8zC-M &amp; External Models (Alchemy, 8Z-MATH JSON)</span></span>
+            <span lang="sl">Počasnega iskanja matematičnih formul ne mešaj v hiter vsakdanji kodek — naj ima svojo ločeno areno nad najboljšimi klasičnimi gradniki (in možnost zunanjih matematičnih »podnapisov« za datoteke), kjer zmaga le resničen prihranek.</span>
+            <span lang="en">Never slow down an everyday fast codec with heavy formula search — give mathematical generators their own separate super-arena atop our best classical building blocks (plus optional external mathematical "subtitles"), keeping only real wins.</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): namenski program <code>8zC-M</code> (zagon <code>9. 12. 2026</code>), <code>MdlFormulaDagV2</code>, <code>8z_mhunter_impl</code>, <code>Alchemy</code> &amp; <code>8Z-MATH JSON</code></span><span lang="en">How the seed became code (AI implementation): dedicated <code>8zC-M</code> program (launching <code>9 Dec 2026</code>), <code>MdlFormulaDagV2</code>, <code>8z_mhunter_impl</code>, <code>Alchemy</code> &amp; <code>8Z-MATH JSON</code></span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>V laboratoriju / zagon <code>9. 12. 2026</code> na namenskem jedru (<code>SPEC_8ZC_M</code>):</strong> zamrznjeni in pripravljeni gradniki <code>MdlFormulaDagV2</code>, <code>8z_mhunter_impl</code>, <code>v18_f32_ulp</code>, <code>p2c_elf</code>, <code>ec.rs</code> in <code>8zC-DNA evo</code> (skrito začetno seme celičnih avtomatov). <em>Raziskovalni tir:</em> <code>Alchemy Track</code> (kombinatorika javnih konstant π, √2, e, φ) in deklarativni zunanji modeli <code>8Z-MATH JSON</code> (<em>Appendix I</em>, december 2025) ostajajo jasno ločeni od hitrega <code>8zC-C</code>.</span><span lang="en"><strong>In lab / launching <code>9 Dec 2026</code> on a dedicated core (<code>SPEC_8ZC_M</code>):</strong> frozen building blocks <code>MdlFormulaDagV2</code>, <code>8z_mhunter_impl</code>, <code>v18_f32_ulp</code>, <code>p2c_elf</code>, <code>ec.rs</code>, and <code>8zC-DNA evo</code> (hidden cellular-automaton seed search). <em>Research track:</em> <code>Alchemy Track</code> (public constants π, √2, e, φ) and external <code>8Z-MATH JSON</code> sidecar models (<em>Appendix I</em>, Dec 2025) remain strictly separated from fast <code>8zC-C</code>.</span></p>
+                <pre class="idea-snippet"><code>// 8zC-M superset architecture: fast 8zC-C baseline + slow mathematical MDL arena
+// Candidates: MdlFormulaDagV2 | 8z_mhunter_impl | v18_f32_ulp | p2c_elf | ec.rs | 8zC-DNA evo</code></pre>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <span class="idea-kicker"><span lang="sl">12. Zajem ob rojstvu podatkov (8zC-birth) &amp; reverzibilni vbrizgi (P1–P5)</span><span lang="en">12. Capture at Data Birth (8zC-birth) &amp; Reversible Injections (P1–P5)</span></span>
+            <span lang="sl">Namesto ugibanja iz že zapisane datoteke shrani recept in semena že v trenutku, ko program podatek ustvari — ali pa kompresorju začasno pomagaj z vbrizgi oziroma ogrevanjem, ki jih ob obnovi točno izrežeš.</span>
+            <span lang="en">Instead of archaeology on an already-written file, capture the recipe and seeds at the moment the data is created — or temporarily assist the compressor with reversible injections and warm-up states removed on restore.</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): pilot <code>Super-8zC</code> (<code>4/4 SHA-256</code>), potrjeno ogrevanje <code>P5</code> v <code>8zH2</code>; <code>8zC-birth</code> in <code>P1–P4</code> kot načrt</span><span lang="en">How the seed became code (AI implementation): <code>Super-8zC</code> pilot (<code>4/4 SHA-256</code>), confirmed <code>P5</code> warm-up in <code>8zH2</code>; <code>8zC-birth</code> and <code>P1–P4</code> planned</span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>RHP status:</strong> predhodni pilot <code>Super-8zC</code> je dokazal <code>4/4 SHA-256 == PASS</code>, načelo ogrevanja začetnega stanja modela (<code>P5</code>) pa je uspešno potrjeno v <code>8zH2</code> (<code>M3/M4</code> predogrevanje, −382 B na 1 MB). <em>Načrt:</em> produkcijski <code>8zC-birth</code> (<code>GEN_REPLAY</code> za simulatorje, baze in podatkovne centre) ter kirurški iterativni vbrizgi <code>P1–P4</code> ostajajo na raziskovalnem načrtu.</span><span lang="en"><strong>RHP status:</strong> the <code>Super-8zC</code> pilot verified <code>4/4 SHA-256 == PASS</code>, and the <code>P5</code> initial-state warm-up principle succeeded inside <code>8zH2</code> (<code>M3/M4</code> pre-warming, −382 B at 1 MB). <em>Planned:</em> production <code>8zC-birth</code> (<code>GEN_REPLAY</code> for simulators, databases, and data centers) and surgical iterative injections <code>P1–P4</code> remain on the roadmap.</span></p>
+                <pre class="idea-snippet"><code>// Roadmap boundary: P5 warm-up verified in 8zH2 (M3/M4); Super-8zC 4/4 SHA-256 PASS;
+// 8zC-birth (GEN_REPLAY at data creation) &amp; P1-P4 injections -&gt; PLANNED</code></pre>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <span class="idea-kicker"><span lang="sl">13. Generativni in semantični obzor (GenDraft + Patch, SentenceGen, SemantiC, 8z-Perceptual, q1–q3)</span><span lang="en">13. Generative &amp; Semantic Horizon (GenDraft + Patch, SentenceGen, SemantiC, 8z-Perceptual, q1–q3)</span></span>
+            <span lang="sl">Napoveduj znane šablone in stavke iz ključnih besed ter shrani le popravke; stisni celo sam napovedni model; pri slikah in zvoku loči gladka ozadja od ostrih podrobnosti; pri znanju raziskuj tudi dejstveno natančno semantično stiskanje.</span>
+            <span lang="en">Predict known templates and sentences from keywords and store only patches; compress the predictive model itself; separate smooth backgrounds from sharp details in media; and explore fact-exact semantic compression for knowledge archives.</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): laboratorijski <code>INT3 S11BCP01</code>, <code>i128 p3_unitconv</code> in <code>FX2TFWC3</code> proti jasno označenemu načrtu</span><span lang="en">How the seed became code (AI implementation): lab <code>INT3 S11BCP01</code>, <code>i128 p3_unitconv</code>, and <code>FX2TFWC3</code> vs. explicitly marked roadmap items</span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl"><strong>Poštena RHP ločnica:</strong> v laboratoriju <code>8zC-L</code> (izven privzete poti) že obstajajo <code>0</code>-float <code>INT3</code> dvosmerni napovednik mostov <code>S11BCP01</code> (8 uteži v 3 bajtih, <code>--features s11</code>), 1-bajtni <code>i128</code> pretvornik enot <code>p3_unitconv</code> (<code>--sub unit_conv</code>) ter potrjeni prototip stiskanja uteži <code>FX2TFWC3</code> (434/434 tenzorjev). <em>Jasno označeno kot načrt:</em> <code>8zHutter3 GenDraft+Patch</code>, <code>In-Place SentenceGen</code>, <code>Word-Only MLM</code>, <code>8z-SemantiC</code> (<em>Fact-Lock</em>), lokalna vsebinska razdelitev, <code>8z-Perceptual</code> in kvantno-navdihnjeni <code>q1–q3</code>.</span><span lang="en"><strong>Honest RHP boundary:</strong> in <code>8zC-L</code> lab code (outside default production), the <code>0</code>-float <code>INT3</code> bidirectional bridge predictor <code>S11BCP01</code> (8 weights in 3 bytes, <code>--features s11</code>), 1-byte <code>i128</code> unit coder <code>p3_unitconv</code> (<code>--sub unit_conv</code>), and standalone weight-capsule prototype <code>FX2TFWC3</code> (434/434 tensors) exist today. <em>Explicitly planned:</em> <code>8zHutter3 GenDraft+Patch</code>, <code>In-Place SentenceGen</code>, <code>Word-Only MLM</code>, <code>8z-SemantiC</code> (<em>Fact-Lock</em>), local semantic splitting, <code>8z-Perceptual</code>, and quantum-inspired <code>q1–q3</code>.</span></p>
+                <pre class="idea-snippet"><code>// s11_predictor.rs (lab, --features s11) &amp; p3_formulas.rs (--sub unit_conv)
+// S11BCP01: 0-float INT3 weight packing (8 weights in 3 B) + 6-hash archive chain
+// p3_unitconv: 1-byte i128 nano-scaled unit reconstruction (zero float rounding drift)</code></pre>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <span class="idea-kicker"><span lang="sl">14. Sistem sodelovanja: BD × AI8 (AIM³ · AI8 Live · AI8-SEED · RHP · ZBOR · 8zNAS)</span><span lang="en">14. Collaboration System: BD × AI8 (AIM³ · AI8 Live · AI8-SEED · RHP · ZBOR · 8zNAS)</span></span>
+            <span lang="sl">Človek prispeva preprosta, netipična semena in drži pošteno mero, več družin oblačnih in lokalnih frontier LLM-jev pa jih gradi v kodo, napada z ugovori (<strong>RHP</strong>) in neodvisno overja prek <strong>8zNAS</strong> — noben avtor sam sebi ne podeli certifikata.</span>
+            <span lang="en">The human contributes simple, unconventional seeds and keeps honest accounting, while cloud and local frontier LLM families turn them into code, challenge them adversarially (<strong>RHP</strong>), and certify independently via <strong>8zNAS</strong> — no author certifies its own build.</span>
+            <details class="idea-code-fold">
+              <summary><span lang="sl">Kako je seme postalo koda (AI izvedba): stroga ločnica BD semen, odprte literature in AI inženiringa (<code>SEED-09</code>, <code>CleanPDF</code>/<code>CleanDEF</code>) + <code>8zNAS</code></span><span lang="en">How the seed became code (AI implementation): strict separation of BD seeds, prior art, and AI engineering (<code>SEED-09</code>, <code>CleanPDF</code>/<code>CleanDEF</code>) + <code>8zNAS</code></span></summary>
+              <div class="idea-code-body">
+                <p><span lang="sl">Pošteno gradimo na vrhunski odprti literaturi (<code>PAQ/ZPAQ</code>, <code>BWT</code>, <code>LZMA</code>, <code>cmix/ExGF</code>, <code>precomp</code>, <code>Lepton</code>) in strogo ločujemo BD-jeve zamisli od AI inženiringa — vključno z lokalnim raziskovalcem <code>AI8-SEED</code>, ki je prispeval empirično potrjene ideje kot <code>SEED-09</code> v <code>8zC</code> ter zgradil <code>CleanPDF</code> in <code>CleanDEF</code>. Vsaka javna trditev gre skozi neodvisno sito <strong><code>8zNAS</code></strong> (<code>0</code> floatov, <code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS = 0</code>, <code>SHA-256 == PASS</code>).</span><span lang="en">We openly build on top-tier prior art (<code>PAQ/ZPAQ</code>, <code>BWT</code>, <code>LZMA</code>, <code>cmix/ExGF</code>, <code>precomp</code>, <code>Lepton</code>) and keep BD's original seeds strictly distinct from AI engineering — including local explorer <code>AI8-SEED</code>, which contributed empirically verified ideas like <code>SEED-09</code> in <code>8zC</code> and built <code>CleanPDF</code>/<code>CleanDEF</code>. Every public claim passes independent <strong><code>8zNAS</code></strong> verification (<code>0</code> floats, <code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS = 0</code>, <code>SHA-256 == PASS</code>).</span></p>
+                <pre class="idea-snippet"><code>// 8zNAS mandatory static &amp; roundtrip certification gate (sovereign Rust branches):
+#![forbid(unsafe_code)]
+#![deny(clippy::float_arithmetic)] // + objdump FP_INSNS=0 &amp; independent SHA-256 == PASS</code></pre>
+              </div>
+            </details>
           </li>
         </ul>
         <p class="ideas-overview-foot">
