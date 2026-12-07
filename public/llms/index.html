@@ -169,6 +169,9 @@
     .tabs button { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); padding: .3rem .9rem; }
     .tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; background: var(--surface); }
     .catdesc { color: var(--muted); max-width: 80ch; font-size: .95rem; }
+    #eff-controls .qf-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; min-width: 0; max-width: 100%; white-space: normal; }
+    #eff-controls .qf-pick select { min-width: 0; max-width: 100%; margin-left: 0; }
+    #eff-controls input[type="search"] { min-width: 0; box-sizing: border-box; max-width: min(28rem, 100%); }
 
     .box { border: 1px solid var(--plan); background: var(--plan-soft); border-radius: .8rem; padding: 1rem clamp(.8rem, 2.5vw, 1.4rem); margin-top: 1rem; }
     .box h3 { margin-top: .4rem; }
@@ -429,8 +432,9 @@
     "use strict";
     var root = document.documentElement;
     var D = null, ALL_DATA = null, S = null, C = null, U = null, EFF = null;
-    var BOARD = {}, CATS = ["reasoning", "coding", "agentic", "knowledge", "preference", "multilingual", "sl", "long_context", "speed", "efficiency"];
-    var st = { cat: "reasoning", all: false, catAll: false, q: "", open: {}, sort: {}, vend: {}, top: 0, sourceScope: "all", eb: "aa_coding_v21", ef: null, eh: "", eq: "" };
+    var DEFAULT_CAT = "efficiency";
+    var BOARD = {}, CATS = [DEFAULT_CAT, "reasoning", "coding", "agentic", "knowledge", "preference", "multilingual", "sl", "long_context", "speed"];
+    var st = { cat: DEFAULT_CAT, all: false, catAll: false, q: "", open: {}, sort: {}, vend: {}, top: 0, sourceScope: "all", eb: "aa_coding_v21", ef: null, eh: "", eq: "" };
     var TOP = 40, CTOP = 25;
     var TOP5_IDS = ["artificial_analysis","epoch_ai","lmarena","arc_prize","vals_ai"], TOP5_DROP = ["aa_intelligence_index","epoch_eci","vals_index","vals_finance_index","vals_legal_index","vals_science_index","arc_agi_3_provider_adapter","aa_omniscience_non_hallucination"];
     var TOP5_DATA = null, TOP5_ERROR = false;
@@ -1192,7 +1196,7 @@
         var put = function (k, v) { if (v) p.set(k, v); else p.delete(k); };
         put("v", Object.keys(st.vend).map(function (k) { return k === "__other" ? "drugi" : k; }).join(","));
         put("top", st.top ? String(st.top) : "");
-        put("cat", st.cat !== "reasoning" ? st.cat : "");
+        put("cat", st.cat !== DEFAULT_CAT ? st.cat : "");
         put("s", sortTxt(st.sort.overall));
         put("cs", sortTxt(st.sort["cat:" + st.cat]));
         put("q", st.q.trim());
