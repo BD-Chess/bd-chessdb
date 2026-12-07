@@ -118,6 +118,11 @@ let base;
                       label: document.querySelector('#cap-label').textContent,
                       qualityFloor: document.querySelector('#qf-sel').value,
                       floorLabel: document.querySelector('#qf-label').textContent,
+                      firstCategory: document.querySelector('#tabs button').dataset.cat,
+                      activeCategory: document.querySelector('#tabs button[aria-pressed="true"]').dataset.cat,
+                      efficiencyVisible: !document.querySelector('#eff-controls').hidden,
+                      efficiencyFirst: document.querySelector('#cattable tbody tr[data-eff-model]')?.dataset.effModel,
+                      efficiencyControls: ['eff-bench', 'eff-floor', 'eff-harness', 'eff-search'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return {id, x:r.x, right:r.right, height:r.height}; }),
                       floorBox: (() => { const b = document.querySelector('#qf-sel').getBoundingClientRect(); return { x: b.x, right: b.right, height: b.height }; })()
                     };
                   });
@@ -134,6 +139,11 @@ let base;
                   assert.equal(new URL(result.download).pathname, downloadPath(date));
                   assert.equal(result.label, language === 'sl' ? 'Datum zajema' : 'Capture date');
                   assert.equal(result.qualityFloor, '50');
+                  assert.equal(result.firstCategory, 'efficiency');
+                  assert.equal(result.activeCategory, 'efficiency');
+                  assert.equal(result.efficiencyVisible, true);
+                  assert.ok(result.efficiencyFirst);
+                  for (const control of result.efficiencyControls) assert.ok(control.x >= -1 && control.right <= width + 1 && control.height >= 44, 'efficiency control fits viewport: ' + JSON.stringify(control));
                   assert.equal(result.floorLabel, language === 'sl' ? 'Prag kakovosti' : 'Quality floor');
                   assert.ok(result.floorBox.height >= 44, 'floor select touch target');
                   assert.ok(result.floorBox.x >= -1 && result.floorBox.right <= width + 1, 'floor select fits viewport');
