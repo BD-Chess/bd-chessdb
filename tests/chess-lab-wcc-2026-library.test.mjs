@@ -25,9 +25,10 @@ test('FIDE World Championship 2026 collection is wired into chess-lab Game libra
   assert.ok(release.assets_sha256['Games/FIDE_WCC_2026.pgn'], 'Games/FIDE_WCC_2026.pgn must be in LAB release.json');
   assert.ok(release.assets_sha256['config/wcc2026-game5-cdb-trained-20261206.json'], 'Trained WCC 2026 Game 5 snapshot must be in LAB release.json');
   assert.ok(release.assets_sha256['config/wcc2026-game6-cdb-trained-20261206.json'], 'Trained WCC 2026 Game 6 snapshot must be in LAB release.json');
+  assert.ok(release.assets_sha256['config/wcc2026-game11-cdb-trained-20261207.json'], 'Trained WCC 2026 Game 11 snapshot must be in LAB release.json');
 });
 
-test('Trained decisive WCC 2026 games (Game 5 & Game 6) have 0 unrated moves and calibrated cdb-stats-score/3 accuracy', () => {
+test('Trained decisive WCC 2026 games (Game 5, 6, 11) have 0 unrated moves and calibrated cdb-stats-score/3 accuracy', () => {
   const g5 = JSON.parse(fs.readFileSync(path.join(LAB, 'config/wcc2026-game5-cdb-trained-20261206.json'), 'utf8'));
   const s5 = Score.computeGameStatistics(Evidence.normalizeReviewEvidence({ moves: g5.moves, evidence: g5 }, g5.mainline_sha256));
   assert.equal(s5.totalPlies, 93);
@@ -41,13 +42,20 @@ test('Trained decisive WCC 2026 games (Game 5 & Game 6) have 0 unrated moves and
   assert.equal(s6.unratedCount, 0);
   assert.equal(s6.comparableCount, 50);
   assert.ok(s6.blackAccuracyNoOpening > s6.whiteAccuracyNoOpening);
+
+  const g11 = JSON.parse(fs.readFileSync(path.join(LAB, 'config/wcc2026-game11-cdb-trained-20261207.json'), 'utf8'));
+  const s11 = Score.computeGameStatistics(Evidence.normalizeReviewEvidence({ moves: g11.moves, evidence: g11 }, g11.mainline_sha256));
+  assert.equal(s11.totalPlies, 136);
+  assert.equal(s11.unratedCount, 0);
+  assert.equal(s11.comparableCount, 101);
+  assert.ok(s11.blackAccuracyNoOpening > s11.whiteAccuracyNoOpening);
 });
 
 test('All FIDE WCC 2026 PGN games split cleanly and validate through ChessStudy and ReviewCore', () => {
   const pgnPath = path.join(LAB, 'Games/FIDE_WCC_2026.pgn');
   const raw = fs.readFileSync(pgnPath, 'utf8').trim();
   const games = raw.split(/\n\s*\n(?=\[Event)/);
-  assert.ok(games.length >= 10, `Expected at least 10 WCC 2026 games, found ${games.length}`);
+  assert.ok(games.length >= 11, `Expected at least 11 WCC 2026 games, found ${games.length}`);
 
   const expectedFirst10 = [
     { round: '1', date: '2026.11.24', white: 'Javokhir Sindarov', black: 'Dommaraju Gukesh', result: '1/2-1/2', plies: 76 },

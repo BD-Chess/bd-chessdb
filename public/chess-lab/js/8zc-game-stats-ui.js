@@ -158,7 +158,8 @@
     const TRAINED_CDB_CONFIGS = new Map([
       ['aeb4b932828c6c4a1ae70c9abc60650bbd8673e96d1d9126ed713159655cb2b2', { url: 'config/dreev-kasparov-cdb-trained-20261204.json', datasetId: 'cdb-trained-20261204' }],
       ['6cb686f5082f39ea4533ffe48b1f003605ded9de6aab0310b44a0a91a8818582', { url: 'config/wcc2026-game5-cdb-trained-20261206.json', datasetId: 'cdb-trained-20261206' }],
-      ['2cd64c951ce13a9d949d05c5121d19812128e7a4552d4b141e94e7cc644a5ca6', { url: 'config/wcc2026-game6-cdb-trained-20261206.json', datasetId: 'cdb-trained-20261206' }]
+      ['2cd64c951ce13a9d949d05c5121d19812128e7a4552d4b141e94e7cc644a5ca6', { url: 'config/wcc2026-game6-cdb-trained-20261206.json', datasetId: 'cdb-trained-20261206' }],
+      ['59e53145ad82e4c591401c9363ba948aca7a165a986828e519ed2127cb8d1ac7', { url: 'config/wcc2026-game11-cdb-trained-20261207.json', datasetId: 'cdb-trained-20261207' }]
     ]);
     let currentSnapshot = null;
     let selectedSource = null;
