@@ -308,6 +308,10 @@
       <ul class="tabs" id="tabs" aria-label="Kategorija" data-aria-sl="Kategorija" data-aria-en="Category"></ul>
       <p class="fnote" data-fnote hidden></p>
       <p class="catdesc" id="catdesc"></p>
+      <div id="eff-controls" hidden>
+        <div class="controls"><label class="qf-pick"><span id="eff-bench-label"></span> <select id="eff-bench"></select></label><label class="qf-pick"><span id="eff-floor-label"></span> <select id="eff-floor"></select></label><label class="qf-pick"><span id="eff-harness-label"></span> <select id="eff-harness"></select></label><input id="eff-search" type="search" autocomplete="off"></div>
+        <p class="small muted" id="eff-note"></p><p class="small muted" id="eff-summary" role="status"></p>
+      </div>
       <div class="tw"><table class="data" id="cattable"></table></div>
       <div class="controls"><button type="button" class="btn" id="cat-toggle" aria-pressed="false"></button></div>
     </section>
@@ -424,9 +428,9 @@
   (function () {
     "use strict";
     var root = document.documentElement;
-    var D = null, ALL_DATA = null, S = null, C = null, U = null;
-    var BOARD = {}, CATS = ["reasoning", "coding", "agentic", "knowledge", "preference", "multilingual", "sl", "long_context", "speed"];
-    var st = { cat: "reasoning", all: false, catAll: false, q: "", open: {}, sort: {}, vend: {}, top: 0, sourceScope: "all" };
+    var D = null, ALL_DATA = null, S = null, C = null, U = null, EFF = null;
+    var BOARD = {}, CATS = ["reasoning", "coding", "agentic", "knowledge", "preference", "multilingual", "sl", "long_context", "speed", "efficiency"];
+    var st = { cat: "reasoning", all: false, catAll: false, q: "", open: {}, sort: {}, vend: {}, top: 0, sourceScope: "all", eb: "aa_coding_v21", ef: null, eh: "", eq: "" };
     var TOP = 40, CTOP = 25;
     var TOP5_IDS = ["artificial_analysis","epoch_ai","lmarena","arc_prize","vals_ai"], TOP5_DROP = ["aa_intelligence_index","epoch_eci","vals_index","vals_finance_index","vals_legal_index","vals_science_index","arc_agi_3_provider_adapter","aa_omniscience_non_hallucination"];
     var TOP5_DATA = null, TOP5_ERROR = false;
@@ -561,11 +565,11 @@
         indep: "Neodvisnost", contam: "Kontaminacija", repro: "Ponovljivost", verdict: "Odločitev", nb: "lestvic", ne: "vnosov", norow: "Sprejeti, a brez podatkov", rejected: "Zavrnjeni viri",
         catmodels: "modelov z oceno v tej kategoriji", from: "iz", cats_in: "Lestvice v tej kategoriji", weight: "Utež", detailCats: "Ocene po kategorijah", detailSrc: "Viri",
         detailBoards: "Posamezni rezultati (surovo → percentil → popravljen)", raw: "Rezultat", pct: "Pct", adj: "Popr.", spread: "Razpršenost (SD)", tierL: "Cenovni razred",
-        speedNote: "Hitrost izhoda (žetonov na sekundo, mediana) po Artificial Analysis; ne vstopa v oceno kakovosti. Prikazani so le izmerjeni modeli.",
+        speedNote: "Hitrost izhoda (žetonov na sekundo, mediana) po Artificial Analysis; ne vstopa v oceno kakovosti. Prikazani so le izmerjeni modeli. Za porabo in strošek na nalogo izberi Učinkovitost.",
         slNote: "SL ocena = popravljen percentil samo iz slovenskih lestvic (EuroEval Slovene, SloBench, Slovenska pogovorna arena). EuroEval: nižje = bolje; arena: rating; SloBench: točke naloge.",
         noSl: "Modeli, ki jih spremljamo, brez slovenskih rezultatov:", commentBy: "Komentar", lead_n: "lestvic",
         cat_reasoning: "Splošno & sklepanje", cat_coding: "Programiranje", cat_agentic: "Agenti & orodja", cat_knowledge: "Znanje & halucinacije", cat_preference: "Človeška preferenca",
-        cat_multilingual: "Večjezičnost", cat_sl: "Slovenščina", cat_long_context: "Dolg kontekst", cat_speed: "Hitrost", cat_other: "Drugo", cat_price: "Cena",
+        cat_multilingual: "Večjezičnost", cat_sl: "Slovenščina", cat_long_context: "Dolg kontekst", cat_speed: "Hitrost", cat_efficiency: "Učinkovitost", cat_other: "Drugo", cat_price: "Cena",
         vAll: "Vsi", vOther: "Drugi", topAll: "vsi modeli", top1: "le najboljši", top3: "najboljši 3", top1n: "le najboljši na ponudnika", top3n: "najboljši 3 na ponudnika",
         fActive: "Filter", fClear: "Počisti filter",
         sortHint: "Klik razvrsti, ponovni klik obrne vrstni red", thinTip: "Ocena iz največ 2 neodvisnih virov",
@@ -591,11 +595,11 @@
         indep: "Independence", contam: "Contamination", repro: "Reproducibility", verdict: "Verdict", nb: "boards", ne: "entries", norow: "Accepted but without data", rejected: "Rejected sources",
         catmodels: "models with a score in this category", from: "from", cats_in: "Boards in this category", weight: "Weight", detailCats: "Category scores", detailSrc: "Sources",
         detailBoards: "Individual results (raw → percentile → corrected)", raw: "Result", pct: "Pct", adj: "Corr.", spread: "Spread (SD)", tierL: "Price tier",
-        speedNote: "Output speed (tokens per second, median) from Artificial Analysis; it does not enter the quality score. Only measured models are shown.",
+        speedNote: "Output speed (tokens per second, median) from Artificial Analysis; it does not enter the quality score. Only measured models are shown. Choose Efficiency for usage and cost per task.",
         slNote: "SL score = corrected percentile from Slovenian boards only (EuroEval Slovene, SloBench, Slovenian Chat Arena). EuroEval: lower = better; arena: rating; SloBench: task score.",
         noSl: "Tracked models without any Slovenian result:", commentBy: "Commentary", lead_n: "boards",
         cat_reasoning: "General & reasoning", cat_coding: "Coding", cat_agentic: "Agents & tools", cat_knowledge: "Knowledge & hallucination", cat_preference: "Human preference",
-        cat_multilingual: "Multilingual", cat_sl: "Slovenian", cat_long_context: "Long context", cat_speed: "Speed", cat_other: "Other", cat_price: "Price",
+        cat_multilingual: "Multilingual", cat_sl: "Slovenian", cat_long_context: "Long context", cat_speed: "Speed", cat_efficiency: "Efficiency", cat_other: "Other", cat_price: "Price",
         vAll: "All", vOther: "Others", topAll: "all models", top1: "best only", top3: "best 3", top1n: "best per provider only", top3n: "best 3 per provider",
         fActive: "Filter", fClear: "Clear filter",
         sortHint: "Click to sort, click again to reverse", thinTip: "Score from at most 2 independent sources",
@@ -950,8 +954,77 @@
       return a ? String(a.name).split(" (")[0] : id;
     }
 
+    // BEGIN TASK_EFFICIENCY_ENGINE
+    function effDatasets() {
+      return EFF && Array.isArray(EFF.datasets) ? EFF.datasets.filter(function(d){return !topScopeActive() || TOP5_IDS.includes(d.source_id);}) : [];
+    }
+    function effDataset(){var a=effDatasets();return a.find(function(d){return d.id===st.eb;}) || a[0] || null;}
+    function effRatio(score,den){return Number.isFinite(score)&&Number.isFinite(den)&&den>0?score/den:null;}
+    function efficiencyRows(dataset,floor,harness,query) {
+      var q=String(query||"").trim().toLowerCase();
+      return dataset.rows.filter(function(r){
+        return Number.isFinite(r.score)&&r.score>=floor&&(!harness||r.harness===harness)&&(!q||[r.model,r.vendor,r.harness,r.effort].join(" ").toLowerCase().includes(q));
+      }).map(function(r){return {...r,te:effRatio(r.score,r.tokens_m),ce:effRatio(r.score,r.cost_usd)};});
+    }
+    function effText(sl,en){return L()==="en"?en:sl;}
+    function effCols(){
+      return [
+        {k:"rank",label:"#"},
+        {k:"model",label:esc(t("model")),text:true,d0:1,get:function(r){return r.model+" "+(r.effort||"")+" "+(r.harness||"");}},
+        {k:"score",label:esc(effText("Ocena","Score")),num:true,get:function(r){return r.score;}},
+        {k:"tokens",label:esc(effText("Tokeni (M)/nal.","Tokens (M)/task")),num:true,d0:1,get:function(r){return r.tokens_m;}},
+        {k:"cost",label:esc(effText("USD/nal.","USD/task")),num:true,d0:1,get:function(r){return r.cost_usd;}},
+        {k:"te",label:esc(effText("Točk/M","Points/M")),num:true,get:function(r){return r.te;}},
+        {k:"ce",label:esc(effText("Točk/$","Points/$")),num:true,get:function(r){return r.ce;}},
+        {k:"minutes",label:esc(effText("Min/nal.","Min/task")),num:true,d0:1,get:function(r){return r.minutes;}}
+      ];
+    }
+    function renderEfficiency(){
+      var d=effDataset(),controls=el("eff-controls"),key="cat:efficiency",cols=effCols();
+      controls.hidden=false;el("cat-toggle").hidden=true;
+      if(!d){
+        el("catdesc").textContent=effText("Podatki o učinkovitosti niso dostopni za ta izbor.","Efficiency data are unavailable for this selection.");
+        controls.hidden=true;el("cattable").innerHTML=thead(key,cols)+"<tbody></tbody>";return;
+      }
+      st.eb=d.id;
+      var label=effText("Prag kakovosti","Quality floor");
+      var floor=st.ef===null?d.default_floor:st.ef;
+      var opts=[0,25,40,45,50,53,60,70,80,90,100];
+      if(!opts.includes(floor))opts.push(floor);
+      opts.sort(function(a,b){return a-b;});
+      var options=function(items,selected){return items.map(function(x){return '<option value="'+esc(x[0])+'"'+(String(x[0])===String(selected)?" selected":"")+'>'+esc(x[1])+'</option>';}).join("");};
+      el("eff-bench-label").textContent=effText("Benchmark","Benchmark");
+      el("eff-floor-label").textContent=label;
+      el("eff-harness-label").textContent=effText("Okolje","Harness");
+      el("eff-bench").innerHTML=options(effDatasets().map(function(x){return [x.id,x.name];}),d.id);
+      el("eff-floor").innerHTML=options(opts.map(function(x){return [x,x===0?effText("Vsi","All"):"≥ "+x];}),floor);
+      var hs=[...new Set(d.rows.map(function(r){return r.harness;}).filter(Boolean))].sort();
+      if(st.eh&&!hs.includes(st.eh))st.eh="";
+      el("eff-harness").innerHTML=options([["",effText("Vsa okolja","All harnesses")]].concat(hs.map(function(x){return [x,x];})),st.eh);
+      var search=el("eff-search");search.value=st.eq;search.placeholder=effText("Išči konfiguracijo …","Search configuration …");search.setAttribute("aria-label",search.placeholder);
+      var rows=efficiencyRows(d,floor,st.eh,st.eq).sort(function(a,b){return b.score-a.score||a.model.localeCompare(b.model);});
+      // Existing provider/best-per-provider selection applies to observed configurations, using source score.
+      rows=pick(rows);
+      if(!st.sort[key])st.sort[key]={k:"te",d:-1};
+      rows=sortList(rows,key,cols);
+      var date=d.source_date? " · "+effText("vir posodobljen","source updated")+" "+d.source_date:"";
+      el("catdesc").textContent=d.name+" · "+effText("preverjeno","checked")+" "+EFF.checked+date+" · "+effText("ločen zajem, ne del skupne ocene","independent capture, not part of overall score")+".";
+      el("eff-note").innerHTML=esc(effText("Točk/M = ocena ÷ milijoni tokenov na nalogo; Točk/$ = ocena ÷ USD na nalogo. Prag samo filtrira. Tokeni AA vključujejo predpomnjeni vhod; Vals uporablja objavljene tokene/test. Čas in cena sta povprečji vira, API in ne naročnina. Ne primerjaj ocen med različnimi benchmarki; agent, fallback in stopnja razmišljanja vplivajo na rezultat. Pri Valsu stopnja ni razvidna iz preglednice. — = ni podatka. Zajem vsebuje preverjene javne vrstice, ne nujno vseh modelov. Za specifikacije, analize in ločeno porabo Python/Rust še ni primerljivih podatkov v tem zajemu.","Points/M = score ÷ million tokens per task; Points/$ = score ÷ USD per task. The floor only filters. AA includes cached input; Vals uses its published tokens/test. Time and cost are source averages, API not subscription. Do not compare scores between benchmarks; harness, fallback and reasoning effort affect results. Vals effort is not exposed in the table. — = unavailable. This capture contains verified public rows, not necessarily every model. Comparable specifications, analysis and per-language Python/Rust usage are not yet in this capture."))+" "+link(d.source_url,effText("Izvorna lestvica","Source leaderboard"))+" · <a href=\""+esc(dataBase()+"efficiency.json")+"\">JSON</a>";
+      var bestT=rows.filter(function(r){return r.te!==null;}).sort(function(a,b){return b.te-a.te;})[0],bestC=rows.filter(function(r){return r.ce!==null;}).sort(function(a,b){return b.ce-a.ce;})[0];
+      var short=function(r){return r.model+(r.effort?" "+r.effort:"")+(r.harness?" · "+r.harness:"");};
+      el("eff-summary").textContent=nfi(rows.length)+"/"+nfi(d.rows.length)+" "+effText("konfiguracij","configurations")+(bestT?" · "+effText("Največ točk/M: ","Most points/M: ")+short(bestT)+" ("+nf(bestT.te,2)+")":"")+(bestC?" · "+effText("Največ točk/$: ","Most points/$: ")+short(bestC)+" ("+nf(bestC.ce,2)+")":"");
+      var num=function(x,n){return '<td class="num">'+esc(nf(x,n))+"</td>";};
+      var trs=rows.map(function(r,i){
+        var detail=[r.effort||effText("napor ni naveden","effort not stated"),r.harness||effText("okolje ni navedeno","harness not stated")];
+        if(r.fallback)detail.push("fallback");
+        return '<tr data-eff-model="'+esc(r.model)+'" data-eff-effort="'+esc(r.effort||"")+'"><td class="rk">'+(i+1)+'</td><td><span class="mid">'+esc(r.model)+'</span><span class="sub">'+esc(detail.join(" · "))+' · '+link(r.source_url,effText("vir","source"))+'</span></td>'+num(r.score,d.score_unit==="percent"?2:0)+num(r.tokens_m,r.tokens_m!==null&&r.tokens_m<1?3:2)+num(r.cost_usd,2)+num(r.te,2)+num(r.ce,2)+num(r.minutes,1)+"</tr>";
+      });
+      el("cattable").innerHTML=thead(key,cols)+"<tbody>"+(trs.join("")||'<tr><td colspan="8" class="muted">'+esc(t("noResults"))+"</td></tr>")+"</tbody>";
+    }
+    // END TASK_EFFICIENCY_ENGINE
     var RK = {};
     function catCols(c) {
+      if(c==="efficiency")return effCols();
       var rk = { k: "rank", label: esc(t("rank")), d0: 1, get: function (m) { return RK[m.model_id]; } };
       var mdl = { k: "model", label: esc(t("model")), d0: 1, text: true, get: function (m) { return m.model_id; } };
       var ov = { k: "overall", label: esc(t("overall")), num: true, get: function (m) { return m.overall; } };
@@ -969,6 +1042,8 @@
 
     function renderCats() {
       el("tabs").innerHTML = CATS.map(function (c) { return '<li><button type="button" data-cat="' + c + '" aria-pressed="' + (st.cat === c) + '">' + esc(catLabel(c)) + "</button></li>"; }).join("");
+      el("eff-controls").hidden=st.cat!=="efficiency";
+      if(st.cat==="efficiency"){renderEfficiency();return;}
       var c = st.cat, key = "cat:" + c, cols = catCols(c), cb = catBoards(c), desc = "", thinAny = false;
       var list = catList(c), total = list.length;
       RK = {};
@@ -1123,6 +1198,7 @@
         put("q", st.q.trim());
         put("sources", st.sourceScope === "top5" ? "top5" : "");
         put("qf", VMIN !== QF_DEFAULT ? String(VMIN) : "");
+        put("eb",st.eb!=="aa_coding_v21"?st.eb:"");put("ef",st.ef===null?"":String(st.ef));put("eh",st.eh);put("eq",st.eq);
         var qs = p.toString();
         history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
       } catch (_) {}
@@ -1136,6 +1212,9 @@
         var tp = Number(p.get("top"));
         if (tp === 1 || tp === 3) st.top = tp;
         if (CATS.indexOf(p.get("cat")) >= 0) st.cat = p.get("cat");
+        if(EFF&&EFF.datasets.some(function(d){return d.id===p.get("eb");}))st.eb=p.get("eb");
+        var ef=p.get("ef");if(ef!==null&&ef!==""&&Number.isFinite(Number(ef))&&Number(ef)>=0&&Number(ef)<=100)st.ef=Number(ef);
+        st.eh=p.get("eh")||"";st.eq=p.get("eq")||"";
         var srt = function (v, cols) { var m = /^([a-z_]+)\.(a|d)$/.exec(v || ""); return m && cols.some(function (c) { return c.k === m[1] && c.get; }) ? { k: m[1], d: m[2] === "a" ? 1 : -1 } : null; };
         if ((x = srt(p.get("s"), overallCols()))) st.sort.overall = x;
         if ((x = srt(p.get("cs"), catCols(st.cat)))) st.sort["cat:" + st.cat] = x;
@@ -1160,6 +1239,10 @@
     el("q").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { st.q = el("q").value; if (D) { renderOverall(); syncURL(); } }, 120); });
     el("all-toggle").addEventListener("click", function () { st.all = !st.all; renderOverall(); });
     el("cat-toggle").addEventListener("click", function () { st.catAll = !st.catAll; renderCats(); });
+    el("eff-bench").addEventListener("change",function(){st.eb=el("eff-bench").value;st.ef=null;st.eh="";renderCats();syncURL();});
+    el("eff-floor").addEventListener("change",function(){st.ef=Number(el("eff-floor").value);renderCats();syncURL();});
+    el("eff-harness").addEventListener("change",function(){st.eh=el("eff-harness").value;renderCats();syncURL();});
+    el("eff-search").addEventListener("input",function(){st.eq=el("eff-search").value;renderCats();syncURL();});
     el("tabs").addEventListener("click", function (ev) { var b = ev.target.closest("button[data-cat]"); if (!b) return; st.cat = b.getAttribute("data-cat"); st.catAll = false; renderCats(); syncURL(); var nb = el("tabs").querySelector('button[data-cat="' + st.cat + '"]'); if (nb) nb.focus(); });
     el("overall").addEventListener("click", function (ev) {
       var b = ev.target.closest("button[data-model]"); if (!b) return;
@@ -1203,10 +1286,10 @@
     }
     window.__llmsReady = getJSON("captures.json").catch(function () { return null; }).then(function (c) {
       pickCapture(c);
-      return Promise.all([getJSON(CAPDIR + "meta_index.json"), getJSON(CAPDIR + "sources.json").catch(function () { return null; }), getJSON(CAPDIR + "commentary_sl.json").catch(function () { return null; }), getJSON("updates.json").catch(function () { return null; })]);
+      return Promise.all([getJSON(CAPDIR + "meta_index.json"), getJSON(CAPDIR + "sources.json").catch(function () { return null; }), getJSON(CAPDIR + "commentary_sl.json").catch(function () { return null; }), getJSON("updates.json").catch(function () { return null; }), getJSON("efficiency.json").catch(function () { return null; })]);
     })
       .then(function (r) {
-        ALL_DATA = D = r[0]; S = r[1]; C = r[2]; U = r[3];
+        ALL_DATA = D = r[0]; S = r[1]; C = r[2]; U = r[3]; EFF=r[4]&&r[4].schema==="ai8-llm-task-efficiency-v1"&&Array.isArray(r[4].datasets)?r[4]:null;
         try { var scoped=buildSourceScope(ALL_DATA,TOP5_IDS,TOP5_DROP); if(scoped.n_sources!==TOP5_IDS.length||!scoped.n_ranked)throw Error("Incomplete TOP 5 capture"); TOP5_DATA=makeScopeView(ALL_DATA,scoped); } catch(e){TOP5_DATA=null;TOP5_ERROR=true;console.warn("TOP 5 scope:",e);}
         applySourceScope();
         readURL();
