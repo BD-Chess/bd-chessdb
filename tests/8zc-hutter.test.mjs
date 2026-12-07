@@ -161,7 +161,7 @@ test('2026-12-03 R4 10 MB/100 MB/1 GB records are published cleanly without inte
   const data = JSON.parse(rawJson);
   const tb = data.tracks.track_b;
 
-  assert.equal(tb.enwik7_best_s2_B, 1152970);
+  assert.equal(tb.enwik7_best_s2_B, 1133174);
   assert.equal(tb.enwik7_v23_v24_10mb_20261203.winner.s2_B, 1153045);
   assert.equal(tb.enwik8_100mb_20261203.cleanxml_paq8px_8_s2_B, 16050653);
   assert.equal(tb.enwik9_1gb_20261203.zpaq_m5_s2_B, 168590740);
@@ -197,7 +197,7 @@ test('2026-12-04 R15 records and /8zC/ web demo boundary labels are cleanly publ
   const data = JSON.parse(read('public/8zC-Hutter/hutter-data.json'));
   const tb = data.tracks.track_b;
 
-  assert.equal(tb.enwik7_best_s2_B, 1152970);
+  assert.equal(tb.enwik7_best_s2_B, 1133174);
   assert.equal(tb.enwik7_v25_v26_10mb_20261204.winner.s2_B, 1152970);
   assert.equal(tb.enwik8_100mb_20261204.cleanxml_paq8px_3_s2_B, 17574237);
   assert.equal(tb.enwik9_1gb_20261204.z8_boost_v215_s2_B, 199642784);
