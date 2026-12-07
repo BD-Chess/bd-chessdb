@@ -769,7 +769,9 @@ async function start(options = {}) {
   const variant = sharedThreads ? 'shared' : 'serial';
   const expectedSha = (RD_ACCESS && variant === 'serial' && engineBuilds.RD_R9H_SERIAL_SHA256)
     ? engineBuilds.RD_R9H_SERIAL_SHA256
-    : ENGINE_BUILD.wasmSha256[variant];
+    : (RD_ACCESS && variant === 'shared' && engineBuilds.RD_R9H_SHARED_SHA256)
+      ? engineBuilds.RD_R9H_SHARED_SHA256
+      : ENGINE_BUILD.wasmSha256[variant];
   if (loaderState.metrics?.[variant]?.sha256 !== expectedSha) throw Error(PASS_COPY[lang()].mismatch);
   clearReplay(); recordingSeparate = workers > 1 && !sharedThreads;
   if (options.recording !== false && !mapMeta?.ipadTrial && coords.length >= 6) recordSafely(() => {
