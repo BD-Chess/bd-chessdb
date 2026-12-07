@@ -1,0 +1,139 @@
+name: LLM R6 bounded public-source capture
+on:
+  push:
+    branches: [codex/llms-r6-source-capture-20261207]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch public benchmark evidence (no credentials)
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf, datetime as dt, hashlib, json, pathlib as P, re, urllib.request as U, urllib.parse as UP, math
+          OUT=P.Path("capture-r6");OUT.mkdir(exist_ok=True)
+          URLS={
+          "aider":"https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml",
+          "arc_prize":"https://arcprize.org/leaderboard",
+          "artificial_analysis":"https://artificialanalysis.ai/leaderboards/models",
+          "bfcl":"https://gorilla.cs.berkeley.edu/data_overall.csv",
+          "design_arena":"https://www.designarena.ai/leaderboard",
+          "epoch_ai":"https://epoch.ai/data/benchmark_data.zip",
+          "eqbench":"https://eqbench.com/",
+          "euroeval":"https://euroeval.com/leaderboards/slovene",
+          "helm":"https://crfm.stanford.edu/helm/project_metadata.json",
+          "hle":"https://lastexam.ai/blog/hle-diamond",
+          "kagi":"https://raw.githubusercontent.com/kagisearch/kagi-docs/main/docs/kagi/ai/llm-benchmark.md",
+          "lech_mazur":"https://raw.githubusercontent.com/lechmazur/nyt-connections/HEAD/README.md",
+          "livebench":"https://livebench.ai/",
+          "livecodebench":"https://livecodebench.github.io/performances_generation.json",
+          "lmarena":"https://huggingface.co/api/datasets/lmarena-ai/leaderboard-dataset",
+          "matharena":"https://matharena.ai/",
+          "metr":"https://metr.org/assets/benchmark_results_1_1.yaml",
+          "opencompass":"https://rank.opencompass.org.cn/",
+          "openrouter":"https://openrouter.ai/rankings",
+          "osworld":"https://raw.githubusercontent.com/OS-World/OS-World.github.io/HEAD/static/data/osworld_verified_results.xlsx",
+          "scale_seal":"https://labs.scale.com/leaderboard",
+          "simplebench":"https://simple-bench.com/",
+          "slobench":"https://slobench.cjvt.si/api/leaderboardList/",
+          "slovenian_chat_arena":"https://arena.cjvt.si/en/leaderboard",
+          "snorkel_ai":"https://snorkel.ai/benchmark-data/models/models-master-corrected-v2.json?v14",
+          "superclue":"https://www.superclueai.com/",
+          "swe_bench":"https://www.swebench.com/js/mainResults.js",
+          "swe_rebench":"https://swe-rebench.com/",
+          "tau_bench":"https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/manifest.json",
+          "terminal_bench":"https://www.tbench.ai/leaderboard",
+          "toolathlon":"https://toolathlon.xyz/docs/leaderboard",
+          "vals_ai":"https://www.vals.ai/benchmarks",
+          "vectara_hallucination":"https://raw.githubusercontent.com/vectara/hallucination-leaderboard/main/README.md",
+          "vending_bench":"https://andonlabs.com/evals/vending-bench-2/__data.json",
+          "wolfram_llm_benchmarks":"https://www.wolfram.com/llm-benchmarking-project/"}
+          def now():return dt.datetime.now(dt.timezone.utc).isoformat()
+          def put(name,x): (OUT/name).write_text(json.dumps(x,ensure_ascii=False,allow_nan=False),encoding="utf-8")
+          def fetch(item):
+           s,u=item; r={"source_id":s,"url":u,"checked_at":now()}
+           try:
+            with U.urlopen(U.Request(u,headers={"User-Agent":"MDLxDCC public benchmark research capture/1.0","Accept":"*/*"}),timeout=18) as f:
+             b=f.read(16000001);assert len(b)<=16000000,"size cap"
+             r.update(status=f.status,final_url=f.url,bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),content_type=f.headers.get("Content-Type"),last_modified=f.headers.get("Last-Modified"))
+             return r,b
+           except Exception as e:r.update(status="ERROR",error=str(e)[:250]);return r,None
+          def rsc(b):
+           out=[]
+           for m in re.finditer(r'self\.__next_f\.push\((\[.*?\])\)</script>',b.decode("utf-8",errors="replace"),re.S):
+            try:
+             a=json.loads(m[1])
+             if len(a)>1 and isinstance(a[1],str):out.append(a[1])
+            except ValueError:pass
+           return "".join(out)
+          def arrays(t,k):
+           for m in re.finditer(r'"'+re.escape(k)+r'":',t):
+            try:
+             x=json.JSONDecoder().raw_decode(t[m.end():])[0]
+             if isinstance(x,list):yield x
+            except ValueError:pass
+          # Only numeric leaderboard payloads and provenance are persisted; HTML is never uploaded.
+          probes=[];payloads={}
+          def save(r,b):
+           s=r["source_id"];u=r["url"]
+           try:
+            if b is None:return
+            if s=="artificial_analysis":
+             a=max(arrays(rsc(b),"initialModels"),key=len)
+             assert len(a)>=200
+             put("aa_models.json",a);r["artifact"]="aa_models.json";r["rows"]=len(a)
+            elif s=="terminal_bench":
+             a=max((a for a in arrays(rsc(b),"rows") if a and isinstance(a[0],dict) and "metrics" in a[0]),key=len)
+             assert len(a)>=40
+             # Only public display metadata and score fields; omit trajectories and unrelated content.
+             a=[{k:x.get(k) for k in ("status","metadata","metrics","rank","updated_at")} for x in a if x.get("status")=="display"]
+             put("terminal_rows.json",a);r["artifact"]="terminal_rows.json";r["rows"]=len(a)
+            elif s=="epoch_ai":
+             import zipfile,io
+             with zipfile.ZipFile(io.BytesIO(b)) as z:
+              keep={"model_metadata.csv","gpqa_diamond.csv","frontiermath_tiers_1_3_v2.csv","frontiermath_tier_4_v2.csv","frontiermath_erdos.csv","otis_mock_aime_2024_2025.csv","swe_bench_verified.csv","mirrorcode.csv","simpleqa_verified.csv","chess_puzzles.csv","mystery_game_puzzles.csv","ebr_bench.csv","furniture_assembly.csv","spireclimb.csv","epoch_capabilities_index/eci_scores.csv"}
+              root=OUT/"epoch";root.mkdir(exist_ok=True)
+              for n in z.namelist():
+               if n in keep:
+                p=root/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(z.read(n))
+              r["artifact"]="epoch";r["files"]=sum((root/n).exists() for n in keep)
+            elif s=="arc_prize" and re.search(r"/v[123]\.json$",u):
+             x=json.loads(b);fields=("providerDisplayName","providerId","modelDisplayName","display","score","costPerTask","modelReleaseDate","modelId","modelType")
+             p="leaderboard_"+u.rsplit("/",1)[1]
+             put(p,{"generatedAt":x["generatedAt"],"evaluations":[{k:e.get(k) for k in fields} for e in x["evaluations"]]});r["artifact"]=p
+            elif s=="lmarena" and u.endswith(".parquet"):
+             p="arena_"+u.split("/resolve/main/")[1].split("/")[0]+".parquet"
+             (OUT/p).write_bytes(b);r["artifact"]=p
+            elif s=="vals_ai" and "/_astro/" in u:
+             x=json.loads(b);m=x["metadata"];d=x["tasks"]["overall"]
+             fields=("accuracy","stderr","compute_effort","reasoning_effort","harness")
+             p="vals_"+re.sub(r"[^a-zA-Z0-9_-]","_",m["slug"])+".json"
+             put(p,{"metadata":{k:m.get(k) for k in ("slug","updated","name","version")},"tasks":{"overall":{k:{f:v.get(f) for f in fields} for k,v in d.items() if isinstance(v,dict)}}});r["artifact"]=p;r["rows"]=len(d)
+           except Exception as e:r["parse_error"]=str(e)[:250]
+          def batch(items):
+           with cf.ThreadPoolExecutor(max_workers=8) as ex:
+            for r,b in ex.map(fetch,items):
+             probes.append(r);save(r,b)
+             if b is not None and r["source_id"]=="vals_ai" and "/benchmarks/" in r["url"]:
+              links=set(re.findall(r"/_astro/benchmark_view_[A-Za-z0-9._-]+\.json",b.decode("utf-8",errors="replace")))
+              for link in links:
+               u=UP.urljoin("https://www.vals.ai/",link)
+               payloads[u]=("vals_ai",u)
+          slugs="vals_index finance_index legal_index science_index fabv2-1 emb-v1-1 tax_agent_bench legal_research cyber vibe-code code-migration-v1-1 proof_bench legal_bench".split()
+          items=list(URLS.items())+[("arc_prize","https://arcprize.org/media/data/leaderboard/v"+str(i)+".json") for i in (1,2,3)]+[("lmarena","https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/main/"+s+"/latest-00000-of-00001.parquet") for s in ("text_style_control","webdev","agent")]+[("vals_ai","https://www.vals.ai/benchmarks/"+s) for s in slugs]
+          batch(items);batch(list(payloads.values()))
+          put("probe-report.json",{"schema":"ai8-llm-r6-probes-v1","date":now()[:10],"checked_at":now(),"sources":len(URLS),"probes":probes})
+          print("PROBES",len(probes),"HTTP_SUCCESS",sum(x["status"]==200 for x in probes),"SOURCES",len({x["source_id"] for x in probes if x["status"]==200}),"PAYLOADS",sum("artifact" in x for x in probes))
+          for x in probes:
+           if x["status"]!=200 or "parse_error" in x:print("GAP",x["source_id"],x["url"],x.get("parse_error") or x.get("error"))
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: llms-r6-public-numeric-evidence
+          path: capture-r6/
+          retention-days: 1
+          if-no-files-found: error
