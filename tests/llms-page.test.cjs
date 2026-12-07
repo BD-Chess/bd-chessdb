@@ -26,7 +26,7 @@ async function boot(url, lang, metaFixture) {
       window.fetch = async (u) => {
         const abs = new URL(u, window.location.href);
         requested.push(abs.pathname);
-        const m = /(?:^|\/)llms\/((?:data\/\d{4}-\d{2}-\d{2}\/)?(?:meta_index|sources|commentary_sl)|captures|updates)\.json$/.exec(abs.pathname);
+        const m = /(?:^|\/)llms\/((?:data\/\d{4}-\d{2}-\d{2}\/)?(?:meta_index|sources|commentary_sl)|captures|updates|efficiency)\.json$/.exec(abs.pathname);
         if (!m) return { ok: false, status: 404, json: async () => { throw new Error('404'); } };
         const text = fs.readFileSync(path.join(DIR, m[1] + '.json'), 'utf8');
         return { ok: true, status: 200, json: async () => metaFixture && /(?:^|\/)meta_index$/.test(m[1]) ? JSON.parse(JSON.stringify(metaFixture)) : JSON.parse(text) };
@@ -68,7 +68,7 @@ test('shipped JSON matches the schema the page reads', () => {
   assert.ok(SRC.accepted.length >= 10 && SRC.rejected.length >= 1);
   assert.equal(SRC.accepted.length, META.counts.sources_accepted);
   // No raw scraped pages and nothing secret-looking in the shipped data.
-  for (const f of fs.readdirSync(DIR)) assert.ok(['index.html', 'chats.html', 'meta_index.json', 'sources.json', 'commentary_sl.json', 'captures.json', 'updates.json', 'data'].includes(f), 'unexpected file ' + f);
+  for (const f of fs.readdirSync(DIR)) assert.ok(['index.html', 'chats.html', 'meta_index.json', 'sources.json', 'commentary_sl.json', 'captures.json', 'updates.json', 'efficiency.json', 'data'].includes(f), 'unexpected file ' + f);
   // Published captures are listed newest first and the root files mirror the latest capture.
   const CAPS = JSON.parse(fs.readFileSync(path.join(DIR, 'captures.json'), 'utf8'));
   assert.equal(CAPS.schema, 'ai8-llm-meta-captures-v1');
@@ -109,7 +109,7 @@ test('shipped JSON matches the schema the page reads', () => {
 test('page renders every table from its own data (SL)', async () => {
   const { window, doc, requested, errors } = await boot('https://www.mdlxdcc.org/llms/');
   assert.deepEqual(errors, []);
-  assert.deepEqual(requested.slice().sort(), ['/llms/captures.json', '/llms/commentary_sl.json', '/llms/meta_index.json', '/llms/sources.json', '/llms/updates.json']);
+  assert.deepEqual(requested.slice().sort(), ['/llms/captures.json', '/llms/commentary_sl.json', '/llms/efficiency.json', '/llms/meta_index.json', '/llms/sources.json', '/llms/updates.json']);
   assert.equal(doc.getElementById('status').textContent, '');
   const ranked = META.models.filter(m => m.overall_rank).length;
   assert.equal(rows(doc, 'overall'), Math.min(40, ranked));
@@ -121,7 +121,7 @@ test('page renders every table from its own data (SL)', async () => {
   assert.ok(doc.querySelectorAll('#overall tr.detail table.bs tbody tr').length > 0, 'board scores in detail');
   assert.equal(rows(doc, 'tiers'), Object.keys(META.value_tiers).length);
   const tabs = [...doc.querySelectorAll('#tabs button[data-cat]')].map(b => b.getAttribute('data-cat'));
-  assert.deepEqual(tabs, ['reasoning', 'coding', 'agentic', 'knowledge', 'preference', 'multilingual', 'sl', 'long_context', 'speed']);
+  assert.deepEqual(tabs, ['reasoning', 'coding', 'agentic', 'knowledge', 'preference', 'multilingual', 'sl', 'long_context', 'speed', 'efficiency']);
   for (const c of tabs) {
     doc.querySelector('#tabs button[data-cat="' + c + '"]').click();
     const n = rows(doc, 'cattable');
@@ -451,4 +451,60 @@ test('source scope is global, synchronized and reversible for every capture', as
   const b=await boot('https://www.mdlxdcc.org/llms/?sources=top5&cat=coding');
   try{assert.deepEqual(b.errors,[]);assert.equal(b.doc.getElementById('source-scope-cats').value,'top5');assert.equal(b.doc.querySelector('#tabs [aria-pressed="true"]').getAttribute('data-cat'),'coding');}
   finally{b.window.close();}
+});
+
+
+test('task efficiency uses independent benchmark rows, effort, floor, source scope and URL state', async () => {
+  const data = read('efficiency.json');
+  assert.equal(data.schema,'ai8-llm-task-efficiency-v1');
+  assert.equal(data.datasets.length,4);
+  for (const d of data.datasets) {
+    const keys=new Set();
+    assert.ok(['artificial_analysis','vals_ai'].includes(d.source_id));
+    for (const r of d.rows) {
+      const k=[r.model,r.harness,r.effort].join('|');
+      assert.ok(!keys.has(k)); keys.add(k);
+      assert.ok(r.score>=0 && r.score<=100);
+      for(const field of ['tokens_m','cost_usd','minutes'])assert.ok(r[field]===null || Number.isFinite(r[field]) && r[field]>0);
+      assert.match(r.source_url,/^https:\/\//);
+    }
+  }
+  const b=await boot('https://www.mdlxdcc.org/llms/?cat=efficiency&sources=top5','en');
+  try {
+    assert.deepEqual(b.errors,[]);
+    const {doc,window}=b;
+    const change=(id,value)=>{const s=doc.getElementById(id);s.value=value;s.dispatchEvent(new window.Event('change'));};
+    const first=()=>doc.querySelector('#cattable tbody tr');
+    assert.equal(doc.getElementById('eff-floor').value,'45');
+    assert.equal(first().dataset.effModel,'GPT-6.2 Astra');
+    assert.equal(first().dataset.effEffort,'medium');
+    assert.equal(first().children[5].textContent,'48.04');
+    doc.querySelector('#cattable button[data-sort="ce"]').click();
+    assert.equal(first().dataset.effModel,'GPT-6.2 Sol');
+    assert.equal(first().dataset.effEffort,'medium');
+    assert.equal(first().children[6].textContent,'78.95');
+    change('eff-floor','0'); assert.equal(first().dataset.effModel,'GPT-6 Luna');
+    change('eff-bench','vals_vibe_v111');
+    assert.equal(doc.getElementById('eff-floor').value,'70');
+    assert.match(doc.getElementById('catdesc').textContent,/2026-12-03/);
+    change('eff-floor','0');
+    doc.querySelector('#cattable button[data-sort="te"]').click();
+    assert.equal(first().dataset.effModel,'GPT-6.2 Astra');
+    const end=[...doc.querySelectorAll('#cattable tbody tr')].at(-1);
+    assert.equal(end.dataset.effModel,'Claude Fable 5');
+    assert.equal(end.children[5].textContent,'–');
+    doc.querySelector('#cattable button[data-sort="te"]').click();
+    assert.equal([...doc.querySelectorAll('#cattable tbody tr')].at(-1).dataset.effModel,'Claude Fable 5');
+    assert.match(window.location.search,/eb=vals_vibe_v111/);
+    const before=doc.getElementById('cattable').innerHTML;
+    change('source-scope-cats','all');
+    assert.equal(doc.getElementById('cattable').innerHTML,before);
+    doc.querySelector('[data-ai8-lang="sl"]').click();
+    await new Promise(r=>window.setTimeout(r,0));
+    assert.match(doc.getElementById('eff-note').textContent,/naročnina/);
+    doc.querySelector('#tabs button[data-cat="speed"]').click();
+    assert.equal(doc.getElementById('eff-controls').hidden,true);
+    assert.ok(doc.querySelector('#cattable tbody .mid'));
+    assert.deepEqual(b.errors,[]);
+  } finally {b.window.close();}
 });
