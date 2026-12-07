@@ -121,7 +121,7 @@ test('page renders every table from its own data (SL)', async () => {
   assert.ok(doc.querySelectorAll('#overall tr.detail table.bs tbody tr').length > 0, 'board scores in detail');
   assert.equal(rows(doc, 'tiers'), Object.keys(META.value_tiers).length);
   const tabs = [...doc.querySelectorAll('#tabs button[data-cat]')].map(b => b.getAttribute('data-cat'));
-  assert.deepEqual(tabs, ['reasoning', 'coding', 'agentic', 'knowledge', 'preference', 'multilingual', 'sl', 'long_context', 'speed', 'efficiency']);
+  assert.deepEqual(tabs, ['reasoning', 'coding', 'efficiency', 'agentic', 'knowledge', 'preference', 'multilingual', 'sl', 'long_context', 'speed']);
   for (const c of tabs) {
     doc.querySelector('#tabs button[data-cat="' + c + '"]').click();
     const n = rows(doc, 'cattable');
