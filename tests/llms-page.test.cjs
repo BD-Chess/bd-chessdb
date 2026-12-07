@@ -121,7 +121,9 @@ test('page renders every table from its own data (SL)', async () => {
   assert.ok(doc.querySelectorAll('#overall tr.detail table.bs tbody tr').length > 0, 'board scores in detail');
   assert.equal(rows(doc, 'tiers'), Object.keys(META.value_tiers).length);
   const tabs = [...doc.querySelectorAll('#tabs button[data-cat]')].map(b => b.getAttribute('data-cat'));
-  assert.deepEqual(tabs, ['reasoning', 'coding', 'agentic', 'knowledge', 'preference', 'multilingual', 'sl', 'long_context', 'speed', 'efficiency']);
+  assert.deepEqual(tabs, ['efficiency', 'reasoning', 'coding', 'agentic', 'knowledge', 'preference', 'multilingual', 'sl', 'long_context', 'speed']);
+  assert.equal(doc.querySelector('#tabs button[aria-pressed="true"]').dataset.cat, 'efficiency');
+  assert.equal(doc.getElementById('eff-controls').hidden, false);
   for (const c of tabs) {
     doc.querySelector('#tabs button[data-cat="' + c + '"]').click();
     const n = rows(doc, 'cattable');
@@ -507,4 +509,27 @@ test('task efficiency uses independent benchmark rows, effort, floor, source sco
     assert.ok(doc.querySelector('#cattable tbody .mid'));
     assert.deepEqual(b.errors,[]);
   } finally {b.window.close();}
+});
+
+
+test('efficiency is first and default; explicit category links survive navigation', async () => {
+  for (const [suffix, expected] of [['', 'efficiency'], ['?cat=bad', 'efficiency'], ['?cat=efficiency', 'efficiency'], ['?cat=reasoning', 'reasoning'], ['?cat=speed', 'speed'], ['?d=2026-10-30', 'efficiency']]) {
+    const b = await boot('https://www.mdlxdcc.org/llms/' + suffix, 'en');
+    try {
+      assert.deepEqual(b.errors, []);
+      const { doc, window } = b;
+      const active = () => doc.querySelector('#tabs button[aria-pressed="true"]').dataset.cat;
+      assert.equal(doc.querySelector('#tabs button').dataset.cat, 'efficiency');
+      assert.equal(active(), expected);
+      assert.equal(doc.getElementById('eff-controls').hidden, expected !== 'efficiency');
+      doc.querySelector('#tabs [data-cat="reasoning"]').click();
+      assert.equal(active(), 'reasoning');
+      assert.equal(new URL(window.location.href).searchParams.get('cat'), 'reasoning');
+      doc.querySelector('#tabs [data-cat="efficiency"]').click();
+      assert.equal(active(), 'efficiency');
+      assert.equal(new URL(window.location.href).searchParams.get('cat'), null);
+      assert.ok(doc.querySelector('#cattable tbody tr[data-eff-model]'));
+      assert.equal(doc.getElementById('eff-floor').value, '45');
+    } finally { b.window.close(); }
+  }
 });
