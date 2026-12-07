@@ -46,8 +46,8 @@ test('shipped JSON matches the schema the page reads', () => {
   assert.equal(SRC.schema, 'ai8-llm-meta-sources-v1');
   assert.equal(COM.schema, 'ai8-llm-meta-commentary-v1');
   assert.equal(UPDATES.schema, 'ai8-llm-meta-updates-v1');
-  assert.equal(UPDATES.updated, '2026-11-24');
-  assert.equal(UPDATES.baseline_capture, '2026-11-24');
+  assert.match(UPDATES.updated, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(UPDATES.baseline_capture, META.data_fetched);
   assert.ok(UPDATES.items.some(x => x.title === 'Microsoft-Decision-1.1'));
   assert.ok(UPDATES.items.some(x => x.title === 'Inkling 2 Mini'));
   assert.ok(UPDATES.items.some(x => x.title === 'GLM-5.4'));
@@ -85,6 +85,15 @@ test('shipped JSON matches the schema the page reads', () => {
     }
   }
   assert.equal(META.data_fetched, CAPS.latest);
+  if (CAPS.latest === '2026-12-07') {
+    assert.ok(CAPS.captures.some(c => c.date === '2026-11-24'), 'R5 preserved');
+    assert.deepEqual(META.capture_scope, SRC.capture_scope);
+    assert.equal(META.capture_scope.source_probes.source_rechecked_with_one_success, 35);
+    assert.equal(META.capture_scope.refreshed_boards_count, 59);
+    assert.equal(META.capture_scope.carried_sources_count, 29);
+    assert.ok(META.models.some(m => m.model_id === 'amazon-ergo' && m.n_sources >= 5 && m.overall_rank));
+    assert.ok(!META.models.some(m => ['ergo','ergo-1.0','amazon-ergo-1.0'].includes(m.model_id)));
+  }
   assert.ok(CAPS.captures.some(c => c.date === '2026-11-20'), 'the R3 capture is archived');
   assert.ok(!CAPS.captures.some(c => c.date === '2026-11-23'), 'R5 replaces the November 23 public capture by owner request');
   if (CAPS.latest === '2026-11-24') {
