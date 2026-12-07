@@ -7,7 +7,7 @@ const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
 const fontButtons = [...document.querySelectorAll("[data-font-step]")];
 const fontReset = document.getElementById("font-reset");
 const titles = {
-  sl: "8zC-Hutter · Dirkalni raziskovalni poligon sistema 8zC (Hutter Prize & Wikipedija) | MDL×DCC",
+  sl: "8zC · 8zC-Hutter (8zC-AI-H / 8zC-C / 8zC-L) | MDL×DCC",
   en: "8zC-Hutter · The Formula 1 Research Track of 8zC (Hutter Prize & Wikipedia) | MDL×DCC"
 };
 
@@ -87,6 +87,30 @@ fetch("/8zC-Hutter/hutter-data.json", { cache: "no-store" })
     if (stamp && data.updated_utc) stamp.textContent = data.updated_utc;
   })
   .catch(() => {});
+
+// VAL2A_FILTER_JS
+for (const filterGroup of document.querySelectorAll('.type-filter')) {
+  const scope = filterGroup.closest('.leaderboard-block') || filterGroup.parentElement;
+  const table = scope ? scope.querySelector('table') : null;
+  if (!table || !table.tBodies || !table.tBodies.length) continue;
+  const buttons = [...filterGroup.querySelectorAll('button[data-filter-type]')];
+  const emptyRow = table.tBodies[0].querySelector('tr.unified-empty-row');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const chosen = button.dataset.filterType || 'all';
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      let visible = 0;
+      for (const row of table.tBodies[0].rows) {
+        if (row.classList.contains('unified-empty-row')) continue;
+        const rowType = row.dataset.type || '';
+        const show = chosen === 'all' || rowType === chosen;
+        row.hidden = !show;
+        if (show) visible++;
+      }
+      if (emptyRow) emptyRow.hidden = visible > 0;
+    });
+  }
+}
 
 for (const table of document.querySelectorAll('.sortable-results')) {
   for (const button of table.querySelectorAll('[data-sort-column]')) {

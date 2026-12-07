@@ -63,3 +63,27 @@ for (const el of document.querySelectorAll(".mast-controls")) el.hidden = false;
 updateMastHeight();
 if ("ResizeObserver" in window) new ResizeObserver(updateMastHeight).observe(mast);
 window.addEventListener("resize", updateMastHeight);
+
+// VAL2A_FILTER_JS
+for (const filterGroup of document.querySelectorAll('.type-filter')) {
+  const scope = filterGroup.closest('.leaderboard-block') || filterGroup.parentElement;
+  const table = scope ? scope.querySelector('table') : null;
+  if (!table || !table.tBodies || !table.tBodies.length) continue;
+  const buttons = [...filterGroup.querySelectorAll('button[data-filter-type]')];
+  const emptyRow = table.tBodies[0].querySelector('tr.unified-empty-row');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const chosen = button.dataset.filterType || 'all';
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      let visible = 0;
+      for (const row of table.tBodies[0].rows) {
+        if (row.classList.contains('unified-empty-row')) continue;
+        const rowType = row.dataset.type || '';
+        const show = chosen === 'all' || rowType === chosen;
+        row.hidden = !show;
+        if (show) visible++;
+      }
+      if (emptyRow) emptyRow.hidden = visible > 0;
+    });
+  }
+}
