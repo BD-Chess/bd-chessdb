@@ -23,12 +23,23 @@ test('FIDE World Championship 2026 collection is wired into chess-lab Game libra
 
   const release = JSON.parse(fs.readFileSync(path.join(LAB, 'release.json'), 'utf8'));
   assert.ok(release.assets_sha256['Games/FIDE_WCC_2026.pgn'], 'Games/FIDE_WCC_2026.pgn must be in LAB release.json');
-  assert.ok(release.assets_sha256['config/wcc2026-game5-cdb-trained-20261206.json'], 'Trained WCC 2026 Game 5 snapshot must be in LAB release.json');
-  assert.ok(release.assets_sha256['config/wcc2026-game6-cdb-trained-20261206.json'], 'Trained WCC 2026 Game 6 snapshot must be in LAB release.json');
-  assert.ok(release.assets_sha256['config/wcc2026-game11-cdb-trained-20261207.json'], 'Trained WCC 2026 Game 11 snapshot must be in LAB release.json');
+  for (let n = 1; n <= 12; n++) {
+    const dt = (n === 5 || n === 6) ? '20261206' : (n === 11 ? '20261207' : '20261208');
+    const key = `config/wcc2026-game${n}-cdb-trained-${dt}.json`;
+    assert.ok(release.assets_sha256[key], `Trained WCC 2026 Game ${n} snapshot (${key}) must be in LAB release.json`);
+  }
 });
 
-test('Trained decisive WCC 2026 games (Game 5, 6, 11) have 0 unrated moves and calibrated cdb-stats-score/3 accuracy', () => {
+test('All 12 trained WCC 2026 games have 0 unrated moves and calibrated cdb-stats-score/3 accuracy', () => {
+  for (let n = 1; n <= 12; n++) {
+    const dt = (n === 5 || n === 6) ? '20261206' : (n === 11 ? '20261207' : '20261208');
+    const g = JSON.parse(fs.readFileSync(path.join(LAB, `config/wcc2026-game${n}-cdb-trained-${dt}.json`), 'utf8'));
+    const s = Score.computeGameStatistics(Evidence.normalizeReviewEvidence({ moves: g.moves, evidence: g }, g.mainline_sha256));
+    assert.equal(s.unratedCount, 0, `Game ${n} must have 0 unrated moves`);
+    assert.ok(s.comparableNoOpeningCount > 0, `Game ${n} must have comparable moves`);
+    assert.ok(s.whiteAccuracyNoOpening > 80 && s.blackAccuracyNoOpening > 80, `Game ${n} accuracy sanity check`);
+  }
+
   const g5 = JSON.parse(fs.readFileSync(path.join(LAB, 'config/wcc2026-game5-cdb-trained-20261206.json'), 'utf8'));
   const s5 = Score.computeGameStatistics(Evidence.normalizeReviewEvidence({ moves: g5.moves, evidence: g5 }, g5.mainline_sha256));
   assert.equal(s5.totalPlies, 93);

@@ -157,9 +157,18 @@
     const trainedSnapshots = [];
     const TRAINED_CDB_CONFIGS = new Map([
       ['aeb4b932828c6c4a1ae70c9abc60650bbd8673e96d1d9126ed713159655cb2b2', { url: 'config/dreev-kasparov-cdb-trained-20261204.json', datasetId: 'cdb-trained-20261204' }],
+      ['76fed3efd224988324e980fa7ea61a2c03abe05b4baf59d670a9d5cd28691f0d', { url: 'config/wcc2026-game1-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
+      ['c2b16f32e7a6439cbcd3c1db911b402b40b1bf3b4b53298e188174f7ac50104b', { url: 'config/wcc2026-game2-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
+      ['131f99367f9832e116e3ac620ed4694c0cb3d974f66f203801bf7110980d30c4', { url: 'config/wcc2026-game3-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
+      ['6307641107136fa78cf61aeb133842085766240b04a2407a03389ef5fad336a0', { url: 'config/wcc2026-game4-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
       ['6cb686f5082f39ea4533ffe48b1f003605ded9de6aab0310b44a0a91a8818582', { url: 'config/wcc2026-game5-cdb-trained-20261206.json', datasetId: 'cdb-trained-20261206' }],
       ['2cd64c951ce13a9d949d05c5121d19812128e7a4552d4b141e94e7cc644a5ca6', { url: 'config/wcc2026-game6-cdb-trained-20261206.json', datasetId: 'cdb-trained-20261206' }],
-      ['59e53145ad82e4c591401c9363ba948aca7a165a986828e519ed2127cb8d1ac7', { url: 'config/wcc2026-game11-cdb-trained-20261207.json', datasetId: 'cdb-trained-20261207' }]
+      ['1d61055ead4a9daf5552f20b52eae0fc57217726acf2b56d499d98a076226c5a', { url: 'config/wcc2026-game7-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
+      ['37c283d727716567e24fc6862158f5083c1e92b13a59b336d919d56e374d883d', { url: 'config/wcc2026-game8-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
+      ['a8bc6de324a92b3e193050c95a6a47aa842ac4d1a775059f9a6aca08290f0ae8', { url: 'config/wcc2026-game9-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
+      ['3d553b497fc6370c469ca3809598960cc93fc8443e7ea342acff1c7ea07b0e41', { url: 'config/wcc2026-game10-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
+      ['59e53145ad82e4c591401c9363ba948aca7a165a986828e519ed2127cb8d1ac7', { url: 'config/wcc2026-game11-cdb-trained-20261207.json', datasetId: 'cdb-trained-20261207' }],
+      ['3a6e52a45e18b2613dfd4700c6f88b3bcab03f4b3ce6dd030402bd05b1e09cb8', { url: 'config/wcc2026-game12-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }]
     ]);
     let currentSnapshot = null;
     let selectedSource = null;
