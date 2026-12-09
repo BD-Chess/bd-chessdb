@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="sl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BD × AI Lab — Kako delamo / How We Work | MDLxDCC.org</title>
+  <meta name="description" content="Kako en radoveden človek z analognimi semeni, večmodelnim Zborom in nepodkupljivo Areno na domačem prenosniku rešuje probleme v svetovnem vrhu." />
+  <link rel="canonical" href="https://www.mdlxdcc.org/BDxAI/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.mdlxdcc.org/BDxAI/" />
+  <meta property="og:title" content="BD × AI Lab — Kako delamo / How We Work | MDLxDCC.org" />
+  <meta property="og:description" content="Štiri zgodbe nastanka (π/MDL, 8zOS/DCC, 8zTSP, 8zAI), tristebrna zanka in pristni surovi pogovor, iz katerega je v 24 urah zrasel preboj 8zAI." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elev: #121722;
+      --bg-card: #161c2a;
+      --bg-soft: #1d2536;
+      --text: #e6edf7;
+      --text-muted: #9aa7bd;
+      --border: #273248;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --bd-color: #f59e0b;
+      --bd-bg: rgba(245, 158, 11, 0.08);
+      --ai-color: #38bdf8;
+      --ai-bg: rgba(56, 189, 248, 0.07);
+      --ok-color: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.1);
+      --warn-color: #f43f5e;
+      --warn-bg: rgba(244, 63, 94, 0.09);
+      --code-bg: #0d111a;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+      --radius: 14px;
+      --maxw: 1120px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #eef2f9;
+      --text: #131a26;
+      --text-muted: #526077;
+      --border: #d7e0ee;
+      --accent: #0284c7;
+      --accent-2: #6d28d9;
+      --bd-color: #b45309;
+      --bd-bg: rgba(217, 119, 6, 0.08);
+      --ai-color: #0369a1;
+      --ai-bg: rgba(2, 132, 199, 0.07);
+      --ok-color: #059669;
+      --ok-bg: rgba(5, 150, 105, 0.1);
+      --warn-color: #e11d48;
+      --warn-bg: rgba(225, 29, 72, 0.08);
+      --code-bg: #eef2f8;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+    }
+    code {
+      background: var(--code-bg);
+      padding: 0.14em 0.42em;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Language switching */
+    html[lang="sl"] [data-lang="en"] { display: none !important; }
+    html[lang="en"] [data-lang="sl"] { display: none !important; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 7px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a { color: var(--text-muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .btn-ctrl {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.36rem 0.72rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-ctrl:hover { border-color: var(--accent); }
+    .btn-ctrl.active {
+      background: var(--accent);
+      color: #081018;
+      border-color: var(--accent);
+    }
+
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 2.4rem 1.2rem 4.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 2.2rem 2rem;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.11), transparent 55%),
+                  radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.09), transparent 50%),
+                  var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 2.4rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      background: var(--ai-bg);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+    .hero-lead {
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      max-width: 880px;
+      margin: 0 0 1.4rem;
+    }
+    .hero-quote {
+      margin: 1.2rem 0 0;
+      padding: 1rem 1.25rem;
+      border-left: 4px solid var(--bd-color);
+      background: var(--bd-bg);
+      border-radius: 0 10px 10px 0;
+      font-size: 0.98rem;
+    }
+
+    /* Section headings */
+    .section { margin-top: 3rem; }
+    .section-header { margin-bottom: 1.3rem; }
+    .section-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+    .section h2 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+      letter-spacing: -0.015em;
+    }
+    .section-sub {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 820px;
+    }
+
+    /* 4 Origin Stories Grid */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.05rem;
+    }
+    .origin-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.3rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .origin-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--bd-color), var(--accent));
+      opacity: 0.85;
+    }
+    .origin-step {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.18rem 0.52rem;
+      border-radius: 6px;
+      margin-bottom: 0.6rem;
+      background: var(--bd-bg);
+      color: var(--bd-color);
+      border: 1px solid color-mix(in srgb, var(--bd-color) 35%, transparent);
+    }
+    .origin-card h3 { margin: 0 0 0.5rem; font-size: 1.08rem; line-height: 1.3; }
+    .origin-card p { margin: 0 0 0.7rem; color: var(--text-muted); font-size: 0.91rem; }
+    .origin-note {
+      margin-top: 1.15rem;
+      padding: 0.9rem 1.15rem;
+      border-radius: 11px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .origin-note strong { color: var(--text); }
+
+    /* 3 Pillars Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.15rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.4rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-top { margin-bottom: 0.8rem; }
+    .pillar-num {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.65rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .p-human { background: var(--bd-bg); color: var(--bd-color); border: 1px solid color-mix(in srgb, var(--bd-color) 35%, transparent); }
+    .p-zbor { background: var(--ai-bg); color: var(--ai-color); border: 1px solid color-mix(in srgb, var(--ai-color) 35%, transparent); }
+    .p-arena { background: var(--ok-bg); color: var(--ok-color); border: 1px solid color-mix(in srgb, var(--ok-color) 35%, transparent); }
+
+    .card h3 { margin: 0 0 0.55rem; font-size: 1.18rem; }
+    .card p { margin: 0 0 0.75rem; color: var(--text-muted); font-size: 0.95rem; }
+    .card ul { margin: 0; padding-left: 1.15rem; color: var(--text-muted); font-size: 0.92rem; }
+    .card li { margin-bottom: 0.38rem; }
+
+    /* Domain proof cards */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+    .st-sealed { background: var(--ok-bg); color: var(--ok-color); border: 1px solid color-mix(in srgb, var(--ok-color) 40%, transparent); }
+    .st-active { background: var(--bd-bg); color: var(--bd-color); border: 1px solid color-mix(in srgb, var(--bd-color) 40%, transparent); }
+
+    .metric-list {
+      list-style: none !important;
+      padding: 0 !important;
+      margin: 0.6rem 0 1rem !important;
+    }
+    .metric-list li {
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed var(--border);
+      color: var(--text) !important;
+      font-size: 0.92rem;
+    }
+    .metric-list li:last-child { border-bottom: none; }
+    .domain-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+    .chip-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.28rem 0.62rem;
+      border-radius: 7px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .chip-link:hover { border-color: var(--accent); text-decoration: none; }
+
+    /* 24h Spark Strip */
+    .spark-banner {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--bd-bg) 80%, var(--bg-card)), color-mix(in srgb, var(--ai-bg) 80%, var(--bg-card)));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.4rem;
+    }
+    .spark-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.9rem;
+    }
+    .spark-step {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.88rem;
+    }
+    .spark-time {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    /* Dialogue Controls & Timeline */
+    .dialogue-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .msg {
+      border-radius: var(--radius);
+      padding: 1.2rem 1.35rem;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      box-shadow: var(--shadow);
+    }
+    .msg-bd {
+      border-left: 4px solid var(--bd-color);
+      background: linear-gradient(90deg, var(--bd-bg), var(--bg-card) 28%);
+    }
+    .msg-ai {
+      border-left: 4px solid var(--ai-color);
+      background: linear-gradient(90deg, var(--ai-bg), var(--bg-card) 28%);
+    }
+    .msg-seed {
+      border-left: 4px solid var(--ok-color);
+      background: linear-gradient(90deg, var(--ok-bg), var(--bg-card) 30%);
+    }
+    .msg-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .speaker {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .role-tag {
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 0.16rem 0.5rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .tag-bd { background: var(--bd-bg); color: var(--bd-color); }
+    .tag-ai { background: var(--ai-bg); color: var(--ai-color); }
+    .tag-seed { background: var(--ok-bg); color: var(--ok-color); }
+
+    .msg-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .msg-body p { margin: 0 0 0.8rem; }
+    .msg-body p:last-child { margin-bottom: 0; }
+    .msg-body ul, .msg-body ol { margin: 0.4rem 0 0.85rem; padding-left: 1.25rem; }
+    .msg-body li { margin-bottom: 0.35rem; }
+
+    .spark-callout {
+      margin-top: 0.85rem;
+      padding: 0.7rem 0.95rem;
+      border-radius: 9px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .spark-callout strong { color: var(--accent); }
+
+    /* Tables inside dialogue */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.85rem 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      background: var(--bg-elev);
+    }
+    th, td {
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--bg-soft);
+      font-weight: 700;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Collapsible telemetry / details */
+    details.telemetry {
+      margin-top: 0.75rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.88rem;
+    }
+    details.telemetry summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+    }
+    details.telemetry[open] summary {
+      margin-bottom: 0.6rem;
+      color: var(--accent);
+    }
+
+    /* Seeds Grid */
+    .seeds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .seed-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+    }
+    .seed-id {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--bd-color);
+      background: var(--bd-bg);
+      padding: 0.15rem 0.48rem;
+      border-radius: 5px;
+      display: inline-block;
+      margin-bottom: 0.45rem;
+    }
+    .seed-card h4 { margin: 0 0 0.5rem; font-size: 1.02rem; }
+    .seed-card p { margin: 0 0 0.55rem; font-size: 0.9rem; color: var(--text-muted); }
+    .seed-math {
+      font-size: 0.85rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border);
+      color: var(--text) !important;
+    }
+
+    /* Constitution & Giants */
+    .const-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.15rem;
+    }
+    .giants-box {
+      margin-top: 1.4rem;
+      padding: 1.3rem 1.4rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .giants-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .giant-badge {
+      font-size: 0.82rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 7px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .hidden-by-filter { display: none !important; }
+
+    @media (max-width: 680px) {
+      .hero { padding: 1.4rem 1.2rem; }
+      .msg { padding: 1rem 1rem; }
+      .topbar-inner { padding: 0.6rem 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" style="text-decoration:none;">
+        <span class="brand-badge">BD × AI Lab</span>
+        <span data-lang="sl">Kako delamo</span>
+        <span data-lang="en">How We Work</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#origins"><span data-lang="sl">4 zgodbe nastanka</span><span data-lang="en">4 Origin Stories</span></a>
+        <a href="#loop"><span data-lang="sl">3-stebrna zanka</span><span data-lang="en">3-Pillar Loop</span></a>
+        <a href="#domains"><span data-lang="sl">3 domene</span><span data-lang="en">3 Domains</span></a>
+        <a href="#live-dialogue"><span data-lang="sl">Živi pogovor (8. 12.)</span><span data-lang="en">Live Dialogue (Dec 8)</span></a>
+        <a href="#seeds"><span data-lang="sl">5 semen</span><span data-lang="en">5 Seeds</span></a>
+        <a href="#constitution"><span data-lang="sl">Ustava R4 &amp; R5</span><span data-lang="en">Constitution R4 &amp; R5</span></a>
+      </nav>
+
+      <div class="controls">
+        <button class="btn-ctrl active" id="btn-sl" onclick="setLang('sl')" aria-label="Slovenščina">SL</button>
+        <button class="btn-ctrl" id="btn-en" onclick="setLang('en')" aria-label="English">EN</button>
+        <button class="btn-ctrl" id="btn-theme" onclick="toggleTheme()" title="Preklopi temo / Toggle theme">☀ / ☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow">
+        <span data-lang="sl">Metodologija · Odprti raziskovalni dnevnik · Ljubljana 2026</span>
+        <span data-lang="en">Methodology · Open Research Log · Ljubljana 2026</span>
+      </div>
+
+      <h1 data-lang="sl">Največji izum ni posamezen algoritem.<br/>Največji izum je način, kako človek in AI razmišljata skupaj.</h1>
+      <h1 data-lang="en">Our Most Important Invention Isn’t a Single Algorithm.<br/>It Is How One Human and AI Think Together.</h1>
+
+      <p class="hero-lead" data-lang="sl">
+        Brez milijardnega laboratorija, brez gruče tisočih strežnikov in brez akademskega snobizma. En sam radoveden človek (<strong>Bojan Dobrečevič — BD</strong>), ki ni poklicni matematik ali programer, doma za kuhinjsko mizo in pred prenosnikom s preprostimi prostorskimi analogijami usmerja večmodelni <strong>Zbor</strong> umetnih inteligenc — nepodkupljivo sodbo pa vedno izreče realno železo proti najboljšemu javno dostopnemu dosežku na svetu.
+      </p>
+      <p class="hero-lead" data-lang="en">
+        No billion-dollar lab, no thousand-GPU cluster, and zero academic gatekeeping. One curious human (<strong>Bojan Dobrečevič — BD</strong>)—neither a career mathematician nor a formal programmer—sits at a laptop, translates hard bottlenecks into plain real-world spatial analogies, orchestrates a multi-model AI <strong>Choir (Zbor)</strong>, and lets raw silicon settle every argument against the strongest public state of the art.
+      </p>
+
+      <div class="hero-quote" data-lang="sl">
+        <strong>Zakaj ta stran obstaja:</strong> Kompresor <code>8zC</code>, optimizator poti <code>8zTSP</code> in stiskanje 107-milijardnega modela <code>8zAI</code> so sadovi istega drevesa. Spodaj ne objavljamo zloščene pravljice za nazaj, temveč naš dejanski 3-stebrni ustroj in <strong>pravi, surovi včerajšnji pogovor (8. december 2026)</strong> — z vsemi zmotami, ukorom, takojšnjimi ovržbami in petimi analogijami, ki so v manj kot 24 urah pripeljale do lastnih <code>Triton 3.9.0</code> jeder (<code>444,91 GB/s</code>) in prevoda vseh 47 plasti <code>107B GLM-4.5-Air</code> na enem 24 GB prenosniku.
+      </div>
+      <div class="hero-quote" data-lang="en">
+        <strong>Why this page exists:</strong> Lossless compressor <code>8zC</code>, route solver <code>8zTSP</code>, and 107B model compression architecture <code>8zAI</code> all come from the same root. Instead of a polished retrospective brochure, this page shares our exact 3-pillar loop alongside <strong>yesterday’s raw, unvarnished live conversation (December 8, 2026)</strong>—complete with mistakes, pushback, instant CPU falsifications, and five kitchen-table analogies that led in under 24 hours to custom <code>Triton 3.9.0</code> kernels (<code>444.91 GB/s</code>) and converting all 47 layers of <code>107B GLM-4.5-Air</code> on a single 24 GB laptop.
+      </div>
+    </section>
+
+    <!-- 0. FOUR ORIGIN STORIES -->
+    <section class="section" id="origins">
+      <div class="section-header">
+        <div class="section-kicker"><span data-lang="sl">Kako se je vse začelo · Štiri poglavja ene niti</span><span data-lang="en">How It All Started · Four Chapters of One Thread</span></div>
+        <h2 data-lang="sl">Štiri zgodbe nastanka: od »nesrečnega« π do <code>107B</code> modela</h2>
+        <h2 data-lang="en">Four Origin Stories: From an Argument Over π to a <code>107B</code> Model</h2>
+        <p class="section-sub" data-lang="sl">
+          Noben od naših projektov ni padel z neba. <code>MDL</code> se je rodil iz prerekanja o π, <code>DCC</code> kasneje na BD-jevem lastnem golo-strojnem <code>8zOS</code>, oba skupaj sta prebila <code>8zTSP</code> — in iz teh treh temeljev ter manj kot ene ure BD-jevih semen je v enem dnevu zrasel <code>8zAI</code>.
+        </p>
+        <p class="section-sub" data-lang="en">
+          None of these breakthroughs came out of thin air. <code>MDL</code> was born from an argument over π, <code>DCC</code> emerged later on BD’s own bare-metal <code>8zOS</code>, both fused inside <code>8zTSP</code>—and standing on those three foundations plus under one hour of fresh human seeds, <code>8zAI</code> erupted in a single day.
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <!-- Story 1: pi -> MDL -> 8zC -->
+        <article class="origin-card">
+          <div>
+            <span class="origin-step"><span data-lang="sl">1. zgodba · π → MDL</span><span data-lang="en">Origin 1 · π → MDL</span></span>
+            <h3 data-lang="sl">»Nesrečni« π in rojstvo kompresije <code>8zC</code></h3>
+            <h3 data-lang="en">The Argument Over π &amp; Birth of <code>8zC</code></h3>
+            <p data-lang="sl">
+              Vse se je začelo s prepirom z LLM-ji okoli števila <strong>π</strong>: zakaj bi shranjevali neskončne števke, če lahko zapišemo kratko pravilo — kadar pa pravilo ni krajše od podatkov, pošteno shranimo surovo zaporedje (<strong>MDL</strong>)? Ta preprosta ideja je rodila kompresorje <code>8z</code>, ki smo jih z novimi mejnimi LLM-ji nadgradili v deterministični <code>8zC</code> (<code>V2.72</code>: <code>37.609.961 B</code> na Silesia 12/12; <code>8zC-L O122</code> pod <code>2 MB</code> na <code>enwik7</code>).
+            </p>
+            <p data-lang="en">
+              It began with a stubborn debate with LLMs over <strong>π</strong>: why store raw digits when a short rule generates them—and whenever no rule beats raw bits, honestly fall back to raw data (<strong>MDL</strong>)? That seed grew into the <code>8z</code> compression line, recently supercharged with frontier LLMs into deterministic <code>8zC</code> (<code>V2.72</code>: <code>37,609,961 B</code> on Silesia 12/12; <code>8zC-L O122</code> breaking <code>2 MB</code> on <code>enwik7</code>).
+            </p>
+          </div>
+          <div class="domain-links">
+            <a class="chip-link" href="/8zc-story/">/8zc-story/</a>
+            <a class="chip-link" href="/8zC/">/8zC/</a>
+          </div>
+        </article>
+
+        <!-- Story 2: 8zOS -> DCC -->
+        <article class="origin-card">
+          <div>
+            <span class="origin-step"><span data-lang="sl">2. zgodba · 8zOS → DCC</span><span data-lang="en">Origin 2 · 8zOS → DCC</span></span>
+            <h3 data-lang="sl">Digitalni klavstrum na lastnem <code>8zOS</code></h3>
+            <h3 data-lang="en">Digital Claustrum on Bare-Metal <code>8zOS</code></h3>
+            <p data-lang="sl">
+              <code>DCC</code> ni nastal hkrati s π, temveč kasneje — kot poskus na BD-jevem lastnem golo-strojnem sistemu <strong><code>8zOS</code></strong> (ki je nastal v Oracle VirtualBoxu in se zažene celo neposredno z USB-ključa). Ob pisanju malih programov za <code>8zOS</code> je BD predlagal AI-ju: <em>»Preberi mojo teorijo zavesti in vloge klavstruma — ali bi znali sprogramirati zelo preprost digitalni klavstrum?«</em> Iz tega je nastal <strong><code>DCC</code></strong> — in animacija <code>4/6</code> na vstopni strani je izvirnik iz <code>8zOS</code>!
+            </p>
+            <p data-lang="en">
+              <code>DCC</code> arrived later as an experiment on BD’s own bare-metal operating system <strong><code>8zOS</code></strong> (built in Oracle VirtualBox and bootable directly from a USB stick). While writing small native programs for <code>8zOS</code>, BD asked Gemini to read his consciousness and claustrum theory and code a minimal digital claustrum. That became <strong><code>DCC</code></strong>—and animation <code>4/6</code> on our homepage is drawn straight from <code>8zOS</code>!
+            </p>
+          </div>
+          <div class="domain-links">
+            <a class="chip-link" href="/OS/">/OS/</a>
+            <a class="chip-link" href="/crp/8z_MDLxDCC.html">MDL×DCC</a>
+          </div>
+        </article>
+
+        <!-- Story 3: MDL x DCC -> 8zTSP -->
+        <article class="origin-card">
+          <div>
+            <span class="origin-step"><span data-lang="sl">3. zgodba · MDL×DCC → 8zTSP</span><span data-lang="en">Origin 3 · MDL×DCC → 8zTSP</span></span>
+            <h3 data-lang="sl">»Ali ni najkrajša pot tista, ki je najbolj stisljiva?«</h3>
+            <h3 data-lang="en">“Isn’t the Shortest Tour the Most Compressible One?”</h3>
+            <p data-lang="sl">
+              To eno samo vprašanje je povezalo kompresijo in optimizacijo poti. Naknadno so se pridružile žive prostorske slike BD: oddaljevanje in približevanje zemljevida (<code>Bitshift</code>), črne luknje, netopirji, višje dimenzije ter preslikava 2D zemljevida na 3D piramido oz. več ploskev. Danes <code>8zTSP</code> v mobilnem brskalniku (<code>iPad</code>, <code>iPhone 18 Pro</code>) v 1 uri na 1,44M mest Finske premaga namizni standard <code>LKH 3.0.14</code>.
+            </p>
+            <p data-lang="en">
+              That single question bridged compression and combinatorial search. Fresh spatial seeds followed: zoom in/out with <code>Bitshift</code>, black holes, bats, higher dimensions, and projecting 2D maps onto 3D pyramids and multi-surface folds. Today, <code>8zTSP</code> runs in mobile Safari (<code>iPad</code>, <code>iPhone 18 Pro</code>) and beats desktop <code>LKH 3.0.14</code> on 1.44M Finnish cities in 1 hour.
+            </p>
+          </div>
+          <div class="domain-links">
+            <a class="chip-link" href="/tsp/">/tsp/</a>
+            <a class="chip-link" href="/8zTSP/rad.html">rad.html</a>
+          </div>
+        </article>
+
+        <!-- Story 4: <1h seeds -> 8zAI -->
+        <article class="origin-card">
+          <div>
+            <span class="origin-step"><span data-lang="sl">4. zgodba · &lt; 1 ura semen → 8zAI</span><span data-lang="en">Origin 4 · &lt; 1h Seeds → 8zAI</span></span>
+            <h3 data-lang="sl"><code>107B</code> model na prenosniku iz ene ure analogij</h3>
+            <h3 data-lang="en">A <code>107B</code> Laptop Model from One Hour of Analogies</h3>
+            <p data-lang="sl">
+              <code>8zAI</code> v takšni obliki ne bi nastal brez <code>8zC</code>, <code>8zOS/DCC</code> in <code>8zTSP</code> — in brez manj kot ene ure BD-jevih preprostih analogij 8. decembra 2026. V manj kot 24 urah smo iz njih zgradili lastna <code>Triton 3.9.0</code> jedra (<code>444,91 GB/s</code>), prevedli vseh <strong><code>47/47</code> plasti</strong> <code>106,85B GLM-4.5-Air</code> v <code>18,38 GiB</code> in jih prvič pognali v <code>20,34 GiB</code> VRAM (<code>38,95–45,66 tok/s</code>), zdaj pa v <code>V1.1.1</code> kalibriramo kakovost govora.
+            </p>
+            <p data-lang="en">
+              <code>8zAI</code> would not exist in this form without <code>8zC</code>, <code>8zOS/DCC</code>, and <code>8zTSP</code>—plus under one hour of BD’s analogies on Dec 8, 2026. Within 24 hours those seeds became custom <code>Triton 3.9.0</code> kernels (<code>444.91 GB/s</code>), a full <strong><code>47/47</code>-layer</strong> compile of <code>106.85B GLM-4.5-Air</code> (<code>18.38 GiB</code> on disk), and our first live load in <code>20.34 GiB</code> VRAM (<code>38.95–45.66 tok/s</code>), with speech-quality calibration (<code>V1.1.1</code>) running now.
+            </p>
+          </div>
+          <div class="domain-links">
+            <a class="chip-link" href="/8zAI/">/8zAI/</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="origin-note" data-lang="sl">
+        <strong>Naslednji horizont (<code>8zOS AI Edition</code>):</strong> Ko zaključimo <code>8zAI</code> R4 certifikacijo, bomo krog sklenili pri izvoru — prenosnik zaženeš z USB-ključa naravnost v namenski <code>8zOS</code> (brez težkega namiznega balasta) in tam v čistih ~24 GiB VRAM izbereš svoj lokalni <code>8zAI</code> model!
+      </div>
+      <div class="origin-note" data-lang="en">
+        <strong>Next Horizon (<code>8zOS AI Edition</code>):</strong> Once <code>8zAI</code> passes full R4 certification, we close the circle back to Story 2—booting a laptop straight from a USB key into a dedicated <code>8zOS</code> launcher with clean ~24 GiB VRAM and direct selection of our compressed local LLMs.
+      </div>
+    </section>
+
+    <!-- 1. THREE PILLAR LOOP -->
+    <section class="section" id="loop">
+      <div class="section-header">
+        <div class="section-kicker"><span data-lang="sl">Jedro sistema · MDL × DCC</span><span data-lang="en">Core Architecture · MDL × DCC</span></div>
+        <h2 data-lang="sl">Tristebrna zanka <code>BD × AI Lab</code></h2>
+        <h2 data-lang="en">The 3-Pillar <code>BD × AI Lab</code> Loop</h2>
+        <p class="section-sub" data-lang="sl">Vsak preboj v hiši nastane po istem ponovljivem postopku, ki preprečuje tako človeško zaslepljenost kot halucinacije umetne inteligence.</p>
+        <p class="section-sub" data-lang="en">Every breakthrough across our projects runs through the same repeatable circuit—designed to prevent both human wishful thinking and AI sycophancy.</p>
+      </div>
+
+      <div class="grid-3">
+        <!-- Pillar 1 -->
+        <article class="card">
+          <div class="card-top">
+            <span class="pillar-num p-human"><span data-lang="sl">1. Steber · Ustava R5</span><span data-lang="en">Pillar 1 · Constitution R5</span></span>
+            <h3 data-lang="sl">Človek (BD): Analogna semena &amp; smer</h3>
+            <h3 data-lang="en">Human (BD): Analog Seeds &amp; Direction</h3>
+            <p data-lang="sl">
+              Ker BD ni ujet v učbeniške dogme »kaj se v tej stroki ne da«, od AI najprej zahteva, da problem sleče žargona in ga prevede v čisto fizično sliko iz resničnega sveta.
+            </p>
+            <p data-lang="en">
+              Unburdened by textbook dogma about "what cannot be done," BD requires AI to first strip away jargon and translate the physical bottleneck into a concrete everyday spatial image.
+            </p>
+            <ul data-lang="sl">
+              <li><strong>Poplava in odtekanje vode</strong> → orientacija rezov <em>Waterline</em> (<code>8zNAS</code>).</li>
+              <li><strong>Google Maps oddaljevanje/približevanje</strong> → večmerilni <code>Bitshift + TEP</code> (<code>8zTSP</code>).</li>
+              <li><strong>Pokrij le del datoteke, če je ceneje</strong> → lokalna <code>MDL Arena</code> (<code>8zC</code>).</li>
+              <li><strong>Preproga s špicami, Matrjoška in dva otroka s črticami <code>_______</code></strong> → <code>8zAI</code>.</li>
+            </ul>
+            <ul data-lang="en">
+              <li><strong>Rising &amp; receding floodwater</strong> → <em>Waterline</em> search orientation (<code>8zNAS</code>).</li>
+              <li><strong>Google Maps zoom out / zoom in</strong> → multiscale <code>Bitshift + TEP</code> (<code>8zTSP</code>).</li>
+              <li><strong>Cover only the slice where math is cheaper</strong> → local <code>MDL Arena</code> (<code>8zC</code>).</li>
+              <li><strong>Carpet with spikes, Matryoshka &amp; two kids with blanks <code>_______</code></strong> → <code>8zAI</code>.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Pillar 2 -->
+        <article class="card">
+          <div class="card-top">
+            <span class="pillar-num p-zbor"><span data-lang="sl">2. Steber · Hladen RHP</span><span data-lang="en">Pillar 2 · Cold RHP</span></span>
+            <h3 data-lang="sl">AI + večmodelni ZBOR: Matematika &amp; kritika</h3>
+            <h3 data-lang="en">AI + Multi-Model Choir: Math &amp; Critique</h3>
+            <p data-lang="sl">
+              Noben posamezen LLM nima monopola nad resnico. Več različnih družin modelov (Zbor) neodvisno prevede BD-jeva semena v strogo matematiko, C++/Rust/Triton kodo in medsebojno kritiko.
+            </p>
+            <p data-lang="en">
+              No single LLM gets a monopoly on design. Independent frontier model families (the Choir / <em>Zbor</em>) translate BD’s seeds into formal mathematics, Rust/C++/Triton code, and ruthless cross-critique.
+            </p>
+            <ul data-lang="sl">
+              <li><strong>Brez prilizovanja:</strong> vsaka seja mora iskati luknje v predlogu druge seje (hladen <code>RHP</code> pregled).</li>
+              <li><strong>Na ramenih velikanov:</strong> najprej preučimo in pošteno citiramo najboljšo odprto kodo, nato nanjo zložimo naše izume.</li>
+              <li><strong>Rangiraj, ne izločaj prezgodaj:</strong> vsi kandidati gredo v Areno.</li>
+            </ul>
+            <ul data-lang="en">
+              <li><strong>Zero sycophancy:</strong> sessions act as adversarial reviewers (cold <code>RHP</code> audits) hunting flaws in competing plans.</li>
+              <li><strong>Shoulders of giants:</strong> study, reuse, and credit the best open science first, then layer novel mechanisms on top.</li>
+              <li><strong>Rank, don’t eliminate prematurely:</strong> every viable candidate enters the Arena.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Pillar 3 -->
+        <article class="card">
+          <div class="card-top">
+            <span class="pillar-num p-arena"><span data-lang="sl">3. Steber · Ustava R4</span><span data-lang="en">Pillar 3 · Constitution R4</span></span>
+            <h3 data-lang="sl">Realno železo &amp; nepodkupljiva Arena</h3>
+            <h3 data-lang="en">Real Silicon &amp; Incorruptible Arena</h3>
+            <p data-lang="sl">
+              Papir prenese vse, silicij ničesar. Vsaka zamisel se meri na istem stroju, pod istim proračunom RAM/VRAM in časa, najprej proti najboljšemu javno dostopnemu SOTA na internetu.
+            </p>
+            <p data-lang="en">
+              Paper tolerates anything; silicon tolerates nothing. Every hypothesis faces blind same-hardware benchmarks against the strongest publicly available SOTA on the internet.
+            </p>
+            <ul data-lang="sl">
+              <li><strong>SHA-256 bitna točnost:</strong> pri kompresiji šteje samo bajt-do-bajta preverjeno razširjanje.</li>
+              <li><strong>Takojšen rez slepih ulic:</strong> če 3-minutni CPU preizkus ovrže hipotezo, jo brez ega opustimo.</li>
+              <li><strong>Strogo ločevanje:</strong> kar je že zapečateno, je ločeno od tistega, kar je še v aktivni gradnji.</li>
+            </ul>
+            <ul data-lang="en">
+              <li><strong>SHA-256 bit-exactness:</strong> in lossless compression, only verified round-trip bytes count.</li>
+              <li><strong>Instant falsification:</strong> if a quick CPU probe disproves a pretty theory, it gets dropped on the spot.</li>
+              <li><strong>Strict separation:</strong> sealed empirical wins are cleanly separated from active targets in progress.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. PROOF ACROSS 3 DOMAINS -->
+    <section class="section" id="domains">
+      <div class="section-header">
+        <div class="section-kicker"><span data-lang="sl">Empirični dokazi · Tri neodvisna polja</span><span data-lang="en">Empirical Proof · Three Independent Fields</span></div>
+        <h2 data-lang="sl">Ista metoda čez tri popolnoma različne svetove</h2>
+        <h2 data-lang="en">One Method Across Three Distinct Worlds</h2>
+        <p class="section-sub" data-lang="sl">Če bi bil uspeh naključje na enem problemu, se ne bi ponovil. Isti ustroj <code>BD × AI Lab</code> je rodil preverljive rezultate v brezizgubni kompresiji, kombinatorični optimizaciji in arhitekturi velikih nevronskih mrež.</p>
+        <p class="section-sub" data-lang="en">A fluke happens once. Applying the exact same <code>BD × AI Lab</code> loop produced verifiable breakthroughs across lossless compression, combinatorial routing, and 100B+ neural weight compression.</p>
+      </div>
+
+      <div class="grid-3">
+        <!-- Domain 1: Compression -->
+        <article class="card">
+          <div>
+            <span class="status-pill st-sealed">✓ <span data-lang="sl">Zapečateno · SHA-256 PASS</span><span data-lang="en">Sealed · SHA-256 PASS</span></span>
+            <h3 data-lang="sl">1. Brezizgubna kompresija (<code>8zC</code> &amp; <code>8zH2</code>)</h3>
+            <h3 data-lang="en">1. Lossless Compression (<code>8zC</code> &amp; <code>8zH2</code>)</h3>
+            <p data-lang="sl">Deterministični, samostojni kodeki (Rust/WASM in C++) z lokalno MDL Areno pod strogimi omejitvami pomnilnika.</p>
+            <p data-lang="en">Deterministic, self-contained codecs (Rust/WASM &amp; C++) driven by local MDL Arena selection under strict RAM caps.</p>
+            <ul class="metric-list" data-lang="sl">
+              <li><strong><code>8zC-C V2.72</code> na Silesia 12/12:</strong> skupaj <strong><code>37.609.961 B</code></strong> (<code>−1,50 MB</code> pod javnim SOTA istega razreda <code>zpaq -m5</code>; ob pošteni R4 navedbi, da težkokategorni večurni <code>PAQ8PX</code> doseže še nižjo številko v svojem razredu).</li>
+              <li><strong><code>8zC-L O122</code> na <code>10 MB enwik7</code>:</strong> prebita meja 2 MB pri <strong><code>1.999.253 B</code></strong> (<code>0</code> floatov, 100 % celoštevilska deterministična izvedba).</li>
+              <li><strong><code>8zH2</code> linija:</strong> verificirano <code>10.814.051 B</code> na <code>100 MB enwik8</code> in <code>1.153.456 B</code> na <code>enwik7</code>.</li>
+            </ul>
+            <ul class="metric-list" data-lang="en">
+              <li><strong><code>8zC-C V2.72</code> on Silesia 12/12:</strong> total <strong><code>37,609,961 B</code></strong> (<code>−1.50 MB</code> below same-class public SOTA <code>zpaq -m5</code>; with transparent R4 acknowledgment of heavyweight multi-hour <code>PAQ8PX</code> in the unconstrained class).</li>
+              <li><strong><code>8zC-L O122</code> on <code>10 MB enwik7</code>:</strong> broke the 2 MB barrier at <strong><code>1,999,253 B</code></strong> (<code>0</code> floats, bit-exact integer execution).</li>
+              <li><strong><code>8zH2</code> track:</strong> verified <code>10,814,051 B</code> on <code>100 MB enwik8</code> and <code>1,153,456 B</code> on <code>enwik7</code>.</li>
+            </ul>
+          </div>
+          <div class="domain-links">
+            <a class="chip-link" href="/8zc-story/">/8zc-story/</a>
+            <a class="chip-link" href="/8zC/">/8zC/</a>
+          </div>
+        </article>
+
+        <!-- Domain 2: TSP -->
+        <article class="card">
+          <div>
+            <span class="status-pill st-sealed">✓ <span data-lang="sl">Zapečateno · Neodvisno preverjene poti</span><span data-lang="en">Sealed · Independently Verified Tours</span></span>
+            <h3 data-lang="sl">2. Kombinatorična optimizacija (<code>8zTSP</code>)</h3>
+            <h3 data-lang="en">2. Combinatorial Optimization (<code>8zTSP</code>)</h3>
+            <p data-lang="sl">Od analogije oddaljevanja zemljevida (<code>Bitshift + TEP</code>) do Rust/WebAssembly reševalnika, ki teče neposredno v mobilnem brskalniku.</p>
+            <p data-lang="en">From a Google Maps zoom analogy (<code>Bitshift + TEP</code>) to a client-side Rust/WebAssembly solver running live inside mobile Safari.</p>
+            <ul class="metric-list" data-lang="sl">
+              <li><strong>1,44 milijona mest Finske (<code>santa1437195</code>):</strong> v brskalniku na tablici <strong>iPad Air (M2)</strong> <strong><code>108.725,84 km</code></strong> (1h), <strong><code>108.565,41 km</code></strong> (10h) in <strong><code>108.569,66 km</code></strong> (24h).</li>
+              <li><strong>Telefon <code>iPhone 18 Pro</code> v 1 uri:</strong> <strong><code>108.741,46 km</code></strong> — pred namiznim svetovnim standardom <code>LKH 3.0.14</code> (<code>108.835,78 km</code> v 1h na namiznem CPU).</li>
+              <li><strong><code>nu3496</code> (Nikaragva, 3.496 mest):</strong> potrjen globalni optimum v <strong><code>3,95 s</code></strong>.</li>
+            </ul>
+            <ul class="metric-list" data-lang="en">
+              <li><strong>1.44M Cities of Finland (<code>santa1437195</code>):</strong> running in-browser on an <strong>iPad Air (M2)</strong> at <strong><code>108,725.84 km</code></strong> (1h), <strong><code>108,565.41 km</code></strong> (10h), and <strong><code>108,569.66 km</code></strong> (24h).</li>
+              <li><strong><code>iPhone 18 Pro</code> in 1 hour:</strong> <strong><code>108,741.46 km</code></strong> — beating desktop world-standard <code>LKH 3.0.14</code> (<code>108,835.78 km</code> 1h desktop baseline).</li>
+              <li><strong><code>nu3496</code> (Nicaragua, 3,496 cities):</strong> exact global optimum reached in <strong><code>3.95 s</code></strong>.</li>
+            </ul>
+          </div>
+          <div class="domain-links">
+            <a class="chip-link" href="/tsp/">/tsp/</a>
+            <a class="chip-link" href="/tsp/race">/tsp/race</a>
+            <a class="chip-link" href="/8zTSP/rad.html">/8zTSP/rad.html</a>
+          </div>
+        </article>
+
+        <!-- Domain 3: 8zAI -->
+        <article class="card">
+          <div>
+            <span class="status-pill st-active">⚡ <span data-lang="sl">Valovi 1–8 zapečateni · Končni cilj v izvedbi (R4)</span><span data-lang="en">Waves 1–8 Sealed · Final Target Active (R4)</span></span>
+            <h3 data-lang="sl">3. Stiskanje <code>107B</code> nevronskih mrež (<code>8zAI</code>)</h3>
+            <h3 data-lang="en">3. <code>107B</code> Neural Network Compression (<code>8zAI</code>)</h3>
+            <p data-lang="sl">Preskok strojnega razreda za <code>GLM-4.5-Air (106,85B)</code> iz izvornih <code>BF16</code> uteži na enem 24 GB prenosniku (po Ustavi R4 pošteno ločeno):</p>
+            <p data-lang="en">Hardware-class leap on <code>GLM-4.5-Air (106.85B)</code> directly from native <code>BF16</code> weights on a single 24 GB laptop (strictly separated per Constitution R4):</p>
+            <ul class="metric-list" data-lang="sl">
+              <li><strong>Že zapečateno (v &lt; 24 urah od pogovora spodaj):</strong> zaključeni Valovi 1–8 v Areni, lastna <code>Triton 3.9.0</code> GPU jedra pri <strong><code>444,91 GB/s</code></strong>, poln streaming prevod vseh <strong><code>47/47</code> plasti</strong> (<code>18,38 GiB</code> na disku) in <strong>prvi živi zagon vseh 47 plasti</strong> na RTX 5090 v <strong><code>20,34 GiB</code> VRAM</strong> pri <strong><code>38,95–45,66 tok/s</code></strong>.</li>
+              <li><strong>V aktivni kakovostni kalibraciji (<code>V1.1.1</code>):</strong> strojni preskok <code>~63 → 20,34 GiB</code> VRAM in hitrost delujeta, zdaj pa po pravilu R4 odpravljamo krčenje amplitude RVQ (<code>L0–L2</code> že potrjeno), preden objavimo končni slepi test kakovosti <code>IFEval + CJVT</code>.</li>
+            </ul>
+            <ul class="metric-list" data-lang="en">
+              <li><strong>Already Sealed (within &lt; 24h of the dialogue below):</strong> Arena Waves 1–8 completed, custom <code>Triton 3.9.0</code> GPU kernels verified at <strong><code>444.91 GB/s</code></strong>, full streaming compile of all <strong><code>47/47</code> layers</strong> (<code>18.38 GiB</code> on disk), and <strong>first live 47-layer load</strong> on RTX 5090 in <strong><code>20.34 GiB</code> VRAM</strong> at <strong><code>38.95–45.66 tok/s</code></strong>.</li>
+              <li><strong>Active Quality Calibration (<code>V1.1.1</code>):</strong> the <code>~63 → 20.34 GiB</code> VRAM hardware leap and speed are live; per Constitution R4, norm-preserving RVQ calibration (already verified on <code>L0–L2</code>) is running before final blind <code>IFEval + CJVT</code> scoring.</li>
+            </ul>
+          </div>
+          <div class="domain-links">
+            <a class="chip-link" href="/8zAI/">/8zAI/</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. HEART OF THE PAGE: YESTERDAY'S RAW LIVE DIALOGUE -->
+    <section class="section" id="live-dialogue">
+      <div class="section-header">
+        <div class="section-kicker"><span data-lang="sl">Srce strani · Verodostojni zapis v živo</span><span data-lang="en">Heart of the Page · Verbatim Live Record</span></div>
+        <h2 data-lang="sl">Od analogije pri mizi do <code>Triton</code> jeder v 24 urah (8. december 2026)</h2>
+        <h2 data-lang="en">From Kitchen-Table Analogy to <code>Triton</code> Kernels in 24 Hours (Dec 8, 2026)</h2>
+        <p class="section-sub" data-lang="sl">
+          Spodaj je pravi, surovi včerajšnji pogovor med <strong>BD</strong>, koordinatorjem flote <strong><code>Gem1 #4</code></strong> in delovno sejo <strong><code>8zAI</code></strong> (prečiščene so le tipkarske napake, glas in potek misli sta 100 % izvirna). Bralec lahko na lastne oči spremlja, kako človek ustavi napako AI-ja, uzakonita Ustavo <code>R4</code>, pošteno priznata poraz proti javnemu Unslothu/Bartowskemu, na CPU-ju v nekaj minutah ovržeta napačno hipotezo — in nato z odprtjem <code>8zAI-Arene</code> posadita pet semen, ki sprožijo preboj.
+        </p>
+        <p class="section-sub" data-lang="en">
+          Below is the authentic, unscripted conversation from yesterday between <strong>BD</strong>, fleet coordinator <strong><code>Gem1 #4</code></strong>, and session <strong><code>8zAI</code></strong> (lightly cleaned only for typos while preserving 100% of the human voice and reasoning arc). Watch in real time how BD catches a methodological flaw, enacts Constitution <code>R4</code>, accepts an honest loss to free public baselines, kills a bad hypothesis on CPU in minutes, refuses premature single-LLM closure, and plants five analog seeds.
+        </p>
+      </div>
+
+      <!-- 24h Arc Summary Strip -->
+      <div class="spark-banner">
+        <strong data-lang="sl">Časovnica 24-urnega preboja (8. 12. ob 11:07 → 9. 12. ob 11:05 CET):</strong>
+        <strong data-lang="en">Anatomy of a 24-Hour Breakthrough (Dec 8, 11:07 → Dec 9, 11:05 CET):</strong>
+        <div class="spark-steps">
+          <div class="spark-step">
+            <div class="spark-time">11:07 – 13:03 CET</div>
+            <div data-lang="sl"><strong>Streznitev &amp; Ustava R4:</strong> BD zahteva primerjavo z javnim SOTA. <code>IFEval + CJVT</code> pokažeta, da sta javna Unsloth in Bartowski močnejša od našega <code>R6.4</code>.</div>
+            <div data-lang="en"><strong>Wake-Up &amp; Constitution R4:</strong> BD demands public SOTA checks. <code>IFEval + CJVT</code> prove free Unsloth &amp; Bartowski beat our initial <code>R6.4</code>.</div>
+          </div>
+          <div class="spark-step">
+            <div class="spark-time">13:10 – 14:45 CET</div>
+            <div data-lang="sl"><strong>Dvig merila &amp; zavrnitev dogme:</strong> BD postavi cilj <code>60 → 20 GiB</code> in zavrne zaprt načrt enega AI-ja: <em>»Najprej Zbor, Arena in preprosta semena!«</em></div>
+            <div data-lang="en"><strong>Raising the Bar &amp; Refusing Closure:</strong> BD sets the <code>60 → 20 GiB</code> leap and stops a closed AI plan: <em>"Choir, Arena, and simple seeds first!"</em></div>
+          </div>
+          <div class="spark-step">
+            <div class="spark-time">16:26 – 17:08 CET</div>
+            <div data-lang="sl"><strong>Ustava R5 &amp; 5 semen (S1–S5):</strong> Preproga s špicami <code>A+B+C</code>, področna Matrjoška, Kontra-krmilo, Dva otroka s črticami <code>_______</code> in 2D <code>8zTSP</code>.</div>
+            <div data-lang="en"><strong>Constitution R5 &amp; 5 Seeds (S1–S5):</strong> Carpet &amp; spikes <code>A+B+C</code>, domain Matryoshka, Counter-steering, Two kids with blanks <code>_______</code>, and 2D <code>8zTSP</code>.</div>
+          </div>
+          <div class="spark-step">
+            <div class="spark-time">&lt; 24h kasneje (9. 12.)</div>
+            <div data-lang="sl"><strong>Od analogije do silicija:</strong> Zbor prevede semena v matematiko → Valovi 1–8 → lastna <code>Triton 3.9.0</code> jedra (<code>444,91 GB/s</code>) in prevod 47/47 plasti <code>107B</code> modela!</div>
+            <div data-lang="en"><strong>Analogy to Silicon:</strong> Choir translates seeds into math → Waves 1–8 → custom <code>Triton 3.9.0</code> kernels (<code>444.91 GB/s</code>) &amp; all 47 layers of <code>107B</code> converted!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar for filtering -->
+      <div class="dialogue-toolbar">
+        <div class="filter-group">
+          <button class="btn-ctrl active" id="flt-all" onclick="filterDialogue('all')">
+            <span data-lang="sl">Celoten pogovor (11 korakov)</span>
+            <span data-lang="en">Full Dialogue (11 turns)</span>
+          </button>
+          <button class="btn-ctrl" id="flt-sparks" onclick="filterDialogue('spark')">
+            <span data-lang="sl">Samo prelomne iskre BD</span>
+            <span data-lang="en">Key BD Turning Points Only</span>
+          </button>
+        </div>
+        <button class="btn-ctrl" onclick="toggleAllDetails()">
+          <span data-lang="sl">Odpri/zapri telemetrijo flote</span>
+          <span data-lang="en">Expand/Collapse Fleet Telemetry</span>
+        </button>
+      </div>
+
+      <!-- DIALOGUE TIMELINE -->
+      <div class="timeline" id="dialogue-timeline">
+
+        <!-- TURN 1: BD -->
+        <article class="msg msg-bd" data-kind="spark">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-bd">BD (Človek / Human)</span>
+              <span data-lang="sl">Rojstvo Ustave R4: »Nikoli več brez preverbe javnega interneta!«</span>
+              <span data-lang="en">Birth of Constitution R4: "Never Claim Novelty Before Checking the Public Internet!"</span>
+            </div>
+            <span class="msg-meta">2026-12-08 · 11:07 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p>Glej, slabo si to izpeljal in me zavajal ter skoraj osmešil pred sodelavci! Ampak ti oprostim, ker nisi tega delal namerno — ampak ne mi več tega ponoviti! Zapiši v ustavo hiše AI8: <strong>vedno se preveri, kaj je javno dostopnega na internetu, preden se trdi, da smo nekaj posebnega naredili</strong>, pa karkoli to je in bo, ne samo glede na LLM.</p>
+            <p>Vidim pa jaz sedaj v tem nov izziv: da pogledamo in primerjamo, kje so ti vitki LLM-ji, ki so javno dostopni, boljši od naših vitkih LLM-jev, in da to uporabimo. Ampak mi imamo orodja, kot so <code>8zC</code>, <code>8zTSP</code>, <code>MDLxDCC</code> idr. In dajmo vse naše znanje izkoristiti in narediti boljše verzije od javno dostopnih.</p>
+            <p>Kaj zame pomeni boljša verzija? <strong>Da potrebuje manj VRAM-a in hkrati so odgovori bolj kvalitetni in hitrejši.</strong> Ja?</p>
+            <p>Torej, če si naredil sejo <code>8zLLM$</code> in vse, kar ji pripada, ji bomo sedaj dali najprej nov fokus, da dosežemo moj cilj! Tako kot smo uporabili vse moči za najboljšo kompresijo in to že za ključne korpuse dosegli (in še nismo končali — <code>8zC</code> bomo še izboljševali in še posebej se veselim <code>8zC-M</code> variante!), tako dajmo sedaj vse moči v najboljše lokalne LLM za prodajo na trgu + modul za interno specializacijo, da si svoj lokalni LLM vsako podjetje lahko prilagodi na lastne potrebe! Boš ti najprej naredil osnovni plan in potem akcija?</p>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p>Look, you handled that poorly, misled me, and nearly embarrassed me in front of my colleagues! I’ll forgive you because you didn’t do it on purpose—but never repeat this to me again! Write it into the Constitution of House AI8: <strong>always check what is publicly available on the internet before claiming we did something special</strong>—whatever the domain is or will be, not just LLMs.</p>
+            <p>At the same time, I now see a new challenge in this: let’s inspect where these publicly available slim LLMs beat our slim LLMs, and learn from it. We also have our own tools—<code>8zC</code>, <code>8zTSP</code>, <code>MDLxDCC</code>, and others. Let’s put all our knowledge to work and build versions measurably better than what’s publicly out there.</p>
+            <p>What does "a better version" mean to me? <strong>It uses less VRAM while delivering higher-quality answers faster.</strong> Clear?</p>
+            <p>So if you set up the <code>8zLLM$</code> session and its workspace, we first give it a new focus to hit my target! Just as we threw our full strength at lossless compression and already reached the top on key corpora (and we aren’t done—we’ll push <code>8zC</code> further, especially the <code>8zC-M</code> track!), let’s now pour our strength into top local LLMs + an internal specialization module so any company can adapt its local model to its own needs. Will you draft the baseline plan first, then action?</p>
+          </div>
+          <div class="spark-callout">
+            <span data-lang="sl"><strong>Iskra #1 (Higiena resnice):</strong> Ko je AI primerjal kvantiziran 4-bitni model s surovim 16-bitnim <code>BF16</code> namesto z najboljšimi brezplačnimi <code>Q4</code> paketi na spletu, BD v sekundi ustavi samoprevaro in uzakonita <strong>Ustavo R4 (Public SOTA Baseline First)</strong> za vse projekte.</span>
+            <span data-lang="en"><strong>Spark #1 (Truth Hygiene):</strong> When the AI compared a 4-bit model against unoptimized 16-bit <code>BF16</code> instead of the best free <code>Q4</code> models online, BD immediately halted the self-deception and enacted <strong>Constitution R4 (Public SOTA Baseline First)</strong> house-wide.</span>
+          </div>
+        </article>
+
+        <!-- TURN 2: GEM1 -->
+        <article class="msg msg-ai" data-kind="normal">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-ai">Gem1 #4 (Koordinator flote / Fleet AI)</span>
+              <span data-lang="sl">Prevzem odgovornosti, vpis Ustave R4 in začetni načrt <code>8zLLM-Q + Spec</code></span>
+              <span data-lang="en">Owning the Mistake, Enacting Constitution R4 &amp; Drafting Initial <code>8zLLM-Q + Spec</code></span>
+            </div>
+            <span class="msg-meta">2026-12-08 · 11:08–11:18 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p><strong>Sprejemam odgovornost.</strong> Pri prejšnjih infografikah sem naredil napako v metodi: primerjal sem naš Q4 proti surovemu BF16, ne da bi prej prenesel in na istem OMEN-u izmeril najboljše brezplačno dostopne javne Q4 modele. Tega ne ponovim več — ne pri LLM ne pri kateremkoli drugem projektu AI8.</p>
+            <p><strong>1. Zapisano v Ustavo hiše AI8 (<code>R4</code>, <code>SHA-256: 40C18B55…</code>) in sinhronizirano na celotno floto:</strong> Pred vsako trditvijo o prednosti ali prihranku se <em>najprej</em> poišče in na istem železu izmeri najboljša javno dostopna rešitev z interneta. Neoptimizirana referenca (npr. surov BF16) sme biti le sekundarna tehnična opomba, nikoli dokaz našega prihranka. Če prednosti nad javnim SOTA ni, se to pove naravnost.</p>
+            <p><strong>2. Osnovni plan (Faze 0–4):</strong> Zaključek poštenega 3-smernega teka na OMEN RTX 5090 (Unsloth <code>UD-Q4_K_XL</code> in Bartowski <code>Q4_K_M</code> proti našima Base in <code>R6.4</code>), forenzika tenzorskih profilov javnih Q4, test treh vzvodov (<code>MDLxDCC</code> bit-alokacija + <code>imatrix</code>, preizkus <code>8zTSP</code> permutacije kanalov znotraj blokov, <code>8zC</code> delta-paketi) ter on-prem modul <code>8zLLM-Spec</code> s slepim QA certifikatom. Trda vrata: nobena različica ne gre naprej, dokler na istem OMEN-u ne zmaga v vsaj 2 od 3 osi (VRAM, kakovost, hitrost) in ne pade v nobeni.</p>
+            <details class="telemetry">
+              <summary>Telemetrija flote v ozadju (Heartbeat #201 · 11:18 CET)</summary>
+              <p>OMEN GPU končuje <code>DeepSeek-R1-Distill-Qwen-32B</code> 3-smerni preizkus (<code>66,8 °C</code>, <code>22,3/24,5 GiB</code>); OMEN WSL jedro 4 poganja <code>8zTSP-F Stage B</code>; na <code>BD-VM</code> prebujena seja <code>8zC</code> z Ustavo R4 za začetek <code>8zC-M</code> (<code>&lt;= 1,5 GiB</code>); Razer kodira <code>Silesia webster</code>.</p>
+            </details>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p><strong>I take full responsibility.</strong> On the previous infographics I made a methodological error: comparing our Q4 against raw BF16 without first downloading and benchmarking the best free public Q4 packages on the exact same OMEN machine. I will never repeat this—neither on LLMs nor on any other AI8 track.</p>
+            <p><strong>1. Enacted into House Constitution (<code>R4</code>, <code>SHA-256: 40C18B55…</code>) and synced across the fleet:</strong> Before any claim of advantage or savings, we <em>first</em> find and measure the strongest publicly available baseline on the same silicon. Raw BF16 may only appear as a background note, never as proof of savings. If we don’t beat public SOTA, we say so plainly.</p>
+            <p><strong>2. Baseline Plan (Phases 0–4):</strong> Finish the 3-way run on OMEN RTX 5090 (public Unsloth <code>UD-Q4_K_XL</code> and Bartowski <code>Q4_K_M</code> vs. our Base and <code>R6.4</code>), run tensor-map forensics, test three engineering levers (<code>MDLxDCC + imatrix</code> bit allocation, probing <code>8zTSP</code> channel permutation inside blocks, <code>8zC</code> delta specialization packs), plus on-prem <code>8zLLM-Spec</code>. Hard gate: win on at least 2 of 3 axes (VRAM, quality, speed) without regressing on any.</p>
+            <details class="telemetry">
+              <summary>Background Fleet Telemetry (Heartbeat #201 · 11:18 CET)</summary>
+              <p>OMEN GPU finishing <code>DeepSeek-R1-Distill-Qwen-32B</code> 3-way test (<code>66.8 °C</code>, <code>22.3/24.5 GiB</code>); OMEN WSL Core 4 running <code>8zTSP-F Stage B</code>; <code>BD-VM</code> woke <code>8zC</code> under R4 rules to start <code>8zC-M</code> (<code>&lt;= 1.5 GiB</code>); Razer encoding <code>Silesia webster</code>.</p>
+            </details>
+          </div>
+        </article>
+
+        <!-- TURN 3: BD -->
+        <article class="msg msg-bd" data-kind="normal">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-bd">BD (Človek / Human)</span>
+              <span data-lang="sl">Posvet z Zborom: »Poberi uradne javne teste <code>IFEval</code> in <code>CJVT</code>!«</span>
+              <span data-lang="en">Cross-Checking with Choir: "Pull Official Public Benchmarks <code>IFEval</code> and <code>CJVT</code>!"</span>
+            </div>
+            <span class="msg-meta">2026-12-08 · ~11:21 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p>Poberi iz interneta te teste in preverimo naše vitke proti drugim (priporočilo iz pregleda):</p>
+            <ul>
+              <li><strong><code>IFEval</code> (Google Research)</strong> za sledenje navodilom — samodejno preveri, ali je model res upošteval zahtevano obliko in omejitve.</li>
+              <li><strong><code>CJVT Slovenian LLM Eval</code></strong> za slovenščino (uporablja ga tudi ekipa GaMS) — dobro zunanje merilo, poleg ločenega slepega preizkusa slovenskih tehničnih obrazcev.</li>
+              <li><strong><code>JSONSchemaBench</code></strong> (in pozneje po potrebi <code>BFCL</code> / <code>LiveCodeBench</code>), pri čemer veljaven JSON še ne pomeni pravilne vrednosti v polju.</li>
+            </ul>
+            <p>Začnimo z <strong><code>IFEval + CJVT</code></strong> in obdržimo ločen, svež interni test obrazcev. Vse tri različice Qwena poženi na istem OMEN-u z istimi omejitvami in enakimi varovalkami. Javni test naj se nikoli ne uporablja za učenje. Rezultate objavi <strong>ločeno</strong>: sledenje navodilom, slovenščina, pravilnost obrazcev ter VRAM in čas do končanega odgovora. <em>Javni testi povedo, ali smo primerljivi z drugimi; interni pa, ali smo boljši pri delu, za katero bi nam nekdo plačal.</em></p>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p>Pull these standard public benchmarks from the internet and test our slim models head-to-head against the public ones (incorporating external Choir review):</p>
+            <ul>
+              <li><strong><code>IFEval</code> (Google Research)</strong> for instruction following—automatically verifies strict format and constraint compliance.</li>
+              <li><strong><code>CJVT Slovenian LLM Eval</code></strong> for Slovenian (used by the GaMS team at UL)—a solid external ruler alongside our separate blind technical forms test.</li>
+              <li><strong><code>JSONSchemaBench</code></strong> (and later <code>BFCL</code> / <code>LiveCodeBench</code> as needed), noting valid JSON syntax alone does not mean the numbers inside are right.</li>
+            </ul>
+            <p>Start with <strong><code>IFEval + CJVT</code></strong> while keeping our fresh blind forms suite strictly separate. Run all three Qwen arms on the same OMEN under identical limits. Never train on public benchmarks. Report results <strong>separately</strong>: instruction following, Slovenian, form accuracy, VRAM, and time-to-complete-answer. <em>Public tests tell us if we are competitive with the world; internal blind tasks tell us if we excel at work someone actually pays for.</em></p>
+          </div>
+        </article>
+
+        <!-- TURN 4: GEM1 (Honest defeat + CPU falsification) -->
+        <article class="msg msg-ai" data-kind="spark">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-ai">Gem1 #4 (Fleet AI)</span>
+              <span data-lang="sl">Hladen tuš na meritvah + 3-minutna CPU ovržba lastne hipoteze <code>8zTSP</code></span>
+              <span data-lang="en">Cold Empirical Shower + Instant CPU Falsification of Our Own <code>8zTSP</code> Hypothesis</span>
+            </div>
+            <span class="msg-meta">2026-12-08 · 11:22–11:39 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p><strong>1. Pošten izid 30-nalognega testa na OMEN RTX 5090 (<code>temp=0.0</code>, <code>seed=42</code>, <code>0,0 %</code> uhajanja):</strong></p>
+            <ul>
+              <li><strong><code>DeepSeek-R1-Distill-Qwen-32B</code>:</strong> NI prednosti — brezplačni javni <strong>Bartowski <code>imatrix Q4_K_M</code> nas premaga (<code>27/30</code> proti <code>25/30</code> Base in <code>24/30</code> R6.4)</strong>. Naš <code>R6.4</code> je za <code>18,5 %</code> hitrejši, a izgubi 3 naloge.</li>
+              <li><strong><code>Qwen3-30B-A3B</code>:</strong> Kakovostno izenačeno (<code>27/30</code>), a brezplačni <strong>Unsloth <code>UD-Q4_K_XL</code> zmaga pri VRAM-u (<code>19,85 GiB</code> proti <code>20,57 GiB</code> = <code>−0,72 GiB</code>)</strong> in aritmetiki. Razlog: oba javna modela uporabljata <code>imatrix</code> kalibracijo (Unsloth še dinamično mešanico <code>Q4_K/Q5_K/Q6_K</code>), mi pa smo kvantizirali z <code>imatrix=None</code>.</li>
+            </ul>
+            <p><strong>2. Zagnan polni uradni <code>IFEval (541)</code> + <code>CJVT (3.639 slovenskih nalog)</code></strong> za vse 3 roke <code>Qwen3-30B-A3B</code>.</p>
+            <p><strong>3. Poštena empirična falsifikacija na CPU — še preden porabimo sekundo GPU časa (<code>task-11542</code>):</strong> Preizkusil sem našo hipotezo o 1D razvrščanju kanalov z <code>8zTSP</code> znotraj 32-utežnih kvantizacijskih blokov na realnih <code>BF16</code> utežeh. Rezultat: razvrščanje res zmanjša <em>utežno</em> napako MSE za <code>−1,5 %</code> do <code>−2,0 %</code>, vendar <strong>poslabša dejansko izhodno napako SwiGLU (<code>+0,3 %</code> do <code>+1,9 %</code>)</strong>, ker združi vse aktivacijsko najmočnejše kanale v isti 32-utežni blok in jim s tem poveča kvantizacijski korak! <strong>Po Ustavi R4 to smer (<code>1D ActPerm</code>) takoj opustimo.</strong></p>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p><strong>1. Honest Result of the 30-Task OMEN RTX 5090 Benchmark (<code>temp=0.0</code>, <code>seed=42</code>, <code>0.0%</code> leakage):</strong></p>
+            <ul>
+              <li><strong><code>DeepSeek-R1-Distill-Qwen-32B</code>:</strong> NO advantage—free public <strong>Bartowski <code>imatrix Q4_K_M</code> beats us (<code>27/30</code> vs. <code>25/30</code> Base and <code>24/30</code> R6.4)</strong>. Our <code>R6.4</code> finishes <code>18.5%</code> faster by thinking shorter, at the cost of 3 missed tasks.</li>
+              <li><strong><code>Qwen3-30B-A3B</code>:</strong> Tied on score (<code>27/30</code>), while free <strong>Unsloth <code>UD-Q4_K_XL</code> wins on VRAM (<code>19.85 GiB</code> vs. <code>20.57 GiB</code> = <code>−0.72 GiB</code>)</strong> and exact arithmetic. Tensor forensics confirm why: both public packages use <code>imatrix</code> activation calibration (and Unsloth dynamically mixes <code>Q4_K/Q5_K/Q6_K</code>), whereas our build ran with <code>imatrix=None</code>.</li>
+            </ul>
+            <p><strong>2. Full official <code>IFEval (541)</code> + <code>CJVT (3,639 Slovenian tasks)</code> launched</strong> across all 3 arms.</p>
+            <p><strong>3. Instant CPU Falsification—before burning a single GPU second (<code>task-11542</code>):</strong> Tested our naive 1D channel-sorting hypothesis on real <code>BF16</code> SwiGLU weights. While sorting channels lowers <em>weight</em> MSE by <code>−1.5%</code> to <code>−2.0%</code>, it <strong>worsens actual SwiGLU output error (<code>+0.3%</code> to <code>+1.9%</code>)</strong> because packing high-activation channels into the same 32-weight block inflates their shared quantization step! <strong>Per Constitution R4, we kill naive 1D sorting immediately.</strong></p>
+          </div>
+          <div class="spark-callout">
+            <span data-lang="sl"><strong>Znanost v praksi:</strong> Nobenega skrivanja poraza in nobene zaljubljenosti v lastno idejo. Ko matematika na CPU-ju pokaže, da 1D sortiranje kanalov poslabša izhod SwiGLU, leti v koš v petih minutah.</span>
+            <span data-lang="en"><strong>Science in Action:</strong> Zero excuse-making and zero attachment to pet ideas. When a 5-minute CPU test proves naive 1D channel sorting hurts SwiGLU output, it gets scrapped on the spot.</span>
+          </div>
+        </article>
+
+        <!-- TURN 5: BD + GEM1 (Drive discipline) -->
+        <article class="msg msg-bd" data-kind="normal">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-bd">BD ↔ Gem1 #4</span>
+              <span data-lang="sl">Sledljivost v živo: »Vse sproti zapiši na Google Drive z linki in SHA-256!«</span>
+              <span data-lang="en">Live Provenance: "Log Plan and Every Test Result Live to Google Drive with Hashes!"</span>
+            </div>
+            <span class="msg-meta">2026-12-08 · 11:40–12:38 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p><strong>BD:</strong> »Zapiši tvoj plan in testiranje na Drive in povej mi, kam si zapisal (link mi daj). Pa vse rezultate testiranj sproti zapiši na Drive.«</p>
+            <p><strong>Gem1 #4:</strong> Ustvarjena namenska mapa <code>AI8_LIVE/8zLLM_Q_Spec_R4/</code> z verificiranimi velikostmi in <code>SHA-256</code> zgoščenkami vseh manifestov in surovih JSON izhodov.</p>
+            <details class="telemetry">
+              <summary>Sprotno napredovanje flote med tekom javnega testa (Heartbeats #203–#205 · 11:59–12:38 CET)</summary>
+              <ul>
+                <li><strong>OMEN GPU:</strong> Roka 1/3 (Unsloth) in Roka 2/3 (Naš Base) končata <code>IFEval + CJVT</code> in se sproti zapišeta na Drive.</li>
+                <li><strong>OMEN WSL jedro 4 (<code>8zTSP-F</code>):</strong> Roka <code>B2</code> zmaga na <code>seed=1</code> (<code>110.459,45 km</code>, <code>−1.391 km</code> pod <code>A</code> pri samo <code>349,8 MB</code> RAM); takoj zagnana še <code>seed=2</code> in <code>seed=3</code>.</li>
+                <li><strong><code>BD-VM</code> (<code>8zC-M</code> &amp; <code>8zH2</code>):</strong> <code>8zNAS</code> izda <code>CERTIFIED PASS</code> za <code>8zH2 v2.83</code> (<code>2.589/2.589 SHA-256</code>); novi Rust kodek <code>8zC-M</code> (<code>0</code> floatov, WASM PASS) zaključi Fazo 2 s <code>4/4</code> zmagami proti <code>zpaq -m5 / xz -9e / zstd -22</code> (na <code>F32</code> tenzorjih kar <code>28,7×</code> manjša datoteka).</li>
+              </ul>
+            </details>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p><strong>BD:</strong> "Save your plan and benchmarks to Drive and give me the exact link. And push every benchmark result to Drive live as each arm finishes."</p>
+            <p><strong>Gem1 #4:</strong> Created <code>AI8_LIVE/8zLLM_Q_Spec_R4/</code> with verified byte counts and <code>SHA-256</code> hashes for every manifest and raw JSON output.</p>
+            <details class="telemetry">
+              <summary>Parallel Fleet Milestones During the GPU Benchmark (Heartbeats #203–#205 · 11:59–12:38 CET)</summary>
+              <ul>
+                <li><strong>OMEN GPU:</strong> Arm 1 (Unsloth) and Arm 2 (Our Base) finish <code>IFEval + CJVT</code> and sync live to Drive.</li>
+                <li><strong>OMEN WSL Core 4 (<code>8zTSP-F</code>):</strong> Arm <code>B2</code> wins <code>seed=1</code> (<code>110,459.45 km</code>, <code>−1,391 km</code> below <code>A</code> in just <code>349.8 MB</code> RAM); <code>seed=2</code> and <code>seed=3</code> launched immediately.</li>
+                <li><strong><code>BD-VM</code> (<code>8zC-M</code> &amp; <code>8zH2</code>):</strong> <code>8zNAS</code> issues <code>CERTIFIED PASS</code> for <code>8zH2 v2.83</code> (<code>2,589/2,589 SHA-256</code>); new Rust workspace <code>8zC-M</code> (<code>0</code> floats, WASM PASS) completes Phase 2 with <code>4/4</code> wins over <code>zpaq -m5 / xz -9e / zstd -22</code> (<code>28.7×</code> smaller on structured <code>F32</code>).</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <!-- TURN 6: BD (THE HARDWARE-CLASS LEAP VISION) -->
+        <article class="msg msg-bd" data-kind="spark">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-bd">BD (Človek / Human)</span>
+              <span data-lang="sl">Veliki zasuk vizije: »Moj cilj je premakniti model za cel razred strojne opreme (<code>60 → 20 GiB</code>)!«</span>
+              <span data-lang="en">The Vision Pivot: "My Goal Is to Move a Model Down a Full Hardware Class (<code>60 → 20 GiB</code>)!"</span>
+            </div>
+            <span class="msg-meta">2026-12-08 · ~12:42 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p>Gem1, hočem ti razložiti, kam merim z <code>8zLLM</code>. Povej mi, ali to vidiš enako in ali je tvoj trenutni plan že zastavljen za ta cilj. Če ni, povej konkretno, kaj bi v njem spremenil.</p>
+            <p><strong>Moj cilj je premakniti model za cel razred strojne opreme.</strong> Nočem spraviti našega današnjega Qwena z 20 na 10 GiB samo zato, da bo manjši. <strong>Hočem na svojem 24-GB OMEN-u pri okoli 20 GiB poganjati model, ki tudi v dobri javni kvantizaciji potrebuje okoli 60 GiB za primerljivo delo.</strong> Obdržati mora ključne sposobnosti in uporabno hitrost, prenosnik pa mora še vedno normalno poganjati Chrome in video z AI-povečavo. Če nam to uspe in drugi meritev ponovijo, smo zmogljivost delovne postaje približali ljudem na prenosnikih.</p>
+            <p><strong>Kako bi do tega prišli:</strong> preučimo najboljše že stisnjene javne pakete in ugotovimo, kaj lahko prevzamemo iz njihovih rešitev. Svoj paket pa zgradimo iz <strong>istih izvornih uteži v najvišji objavljeni natančnosti</strong>, ne s ponovnim stiskanjem že kvantiziranega GGUF-a. Na koncu se primerjamo na dveh frontah: koliko sposobnosti ohranimo proti večji javni različici istega modela in ali premagamo najboljše javne modele, ki že tekoče delajo pri okoli 20 GiB. Merimo dejanski VRAM, kakovost in čas do pravilnega odgovora pri istem kontekstu. Če uporabimo sistemski RAM ali SSD, to jasno ločimo od rezultata v celoti na GPU.</p>
+            <p><strong>Drugi cilj je ista metoda za veliko večje modele</strong>, tudi za razred <code>DeepSeek V4/V4.1</code> in terabajtne modele. Ne trdim, da mora tam uspeti isti faktor ali isti VRAM. Že prihranek, ki podjetju omogoči manj grafičnih kartic ali en strežnik manj ob isti kakovosti in zmogljivosti, je lahko velik dosežek. Metoda naj bo že od začetka zasnovana tako, da lahko uteži obdelujemo po delih in da ni vezana samo na en Qwen.</p>
+            <p>Povej mi naravnost: (1) Ali je to že cilj plana R4 ali R4 danes rešuje le izboljšavo obstoječega Q4? (2) Kateri <strong>en</strong> začetni model bi izbral za preskok <code>60 → 20 GiB</code>, kateri dve javni referenci in kateri rezultat bi te prepričal? (3) Kaj bi v fazah spremenil (1 model → druga arhitektura → točen DeepSeek checkpoint)?</p>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p>Gem1, let me explain where I am actually aiming with <code>8zLLM</code>. Tell me straight whether you see it the same way and whether your current plan is built for this goal—if not, state concretely what must change.</p>
+            <p><strong>My goal is to move a model across an entire hardware class.</strong> I don’t want to shrink today’s 20 GiB Qwen down to 10 GiB just to make it smaller. <strong>I want my 24 GB OMEN laptop, using around 20 GiB, to run a model that even in a good public quantization requires ~60 GiB for comparable work.</strong> It must keep its core capabilities and usable speed while the laptop still smoothly runs Chrome and AI-upscaled video. If we pull this off and others reproduce the measurement, we bring workstation-class intelligence to people on laptops.</p>
+            <p><strong>How we approach it:</strong> study the strongest compressed public packages and adopt what works, while building our package directly from <strong>the original weights in their highest published precision</strong>—never re-quantizing an already quantized GGUF. Then we measure ourselves on two fronts: how much capability we retain vs. the ~60 GiB version of the same model, and whether we clearly beat the best native ~20 GiB public models. Any RAM/SSD offload must be strictly separated from 100% GPU results.</p>
+            <p><strong>The second goal is applying the exact same streaming method to massive models</strong>—up to <code>DeepSeek V4/V4.1</code> and terabyte-scale models, layer by layer, architecture-agnostic, so enterprises need fewer GPUs or one fewer server at equal quality.</p>
+            <p>Answer plainly: (1) Does plan R4 already target this, or just incremental Q4 tuning? (2) Which <strong>one</strong> starter model would you pick for <code>60 → 20 GiB</code>, with which two public references and pass gates? (3) How do we stage 1 model → second architecture → exact DeepSeek checkpoints?</p>
+          </div>
+          <div class="spark-callout">
+            <span data-lang="sl"><strong>Iskra #2 (Prava smer):</strong> AI je razmišljal, kako obstoječi 20 GiB model skrčiti za 1 GiB. Človek pa premakne celotno šahovnico: <em>spravimo 60-GiB delovno postajo na 20-GiB prenosnik, iz izvornih BF16 uteži, po kosih!</em></span>
+            <span data-lang="en"><strong>Spark #2 (Strategic Reframing):</strong> Left to itself, the AI planned how to shave 1 GiB off an existing 20 GiB model. The human reframed the entire board: <em>bring a 60 GiB workstation model onto a 20 GiB laptop from raw BF16, shard by shard!</em></span>
+          </div>
+        </article>
+
+        <!-- TURN 7: GEM1 (GLM-4.5-Air + Full IFEval/CJVT table) -->
+        <article class="msg msg-ai" data-kind="normal">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-ai">Gem1 #4 (Fleet AI)</span>
+              <span data-lang="sl">Iskren »NE«, izbor <code>zai-org/GLM-4.5-Air (106,85B)</code> in zaključek 12.540 javnih testov</span>
+              <span data-lang="en">Plain "NO", Selecting <code>zai-org/GLM-4.5-Air (106.85B)</code> &amp; Sealing 12,540 Public Benchmark Runs</span>
+            </div>
+            <span class="msg-meta">2026-12-08 · 12:48–13:03 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p><strong>1. Naravnost: NE.</strong> Dosedanji plan R4 je reševal le optimizacijo znotraj 24-GB razreda, ne pa preskoka <code>60 → 20 GiB</code> (kjer <code>~107B</code> parametrov v <code>~17 GiB</code> za uteži pomeni <code>~1,3 bita/parameter</code>, pri čemer gola skalarna kvantizacija razpade).</p>
+            <p><strong>2. Predlagani začetni model: <code>zai-org/GLM-4.5-Air</code> (<code>106,85B</code> skupno / <code>12B</code> aktivnih MoE, MIT, <code>~214 GB</code> BF16).</strong> Dobra javna kvantizacija (<code>Q4_K_M / UD-Q3_K_XL</code>) meri <code>~56–73 GB</code>, celo najbolj agresivni javni Unsloth <code>UD-IQ1_S</code> meri <code>38,5 GB</code> in sploh ne gre v 24 GB VRAM! Prenosljivost nato dokažemo na gostem <code>Llama-3.3-70B</code> / <code>Qwen2.5-72B</code>, skaliranje pa na <code>deepseek-ai/DeepSeek-V4-Flash (284B/13B)</code> in <code>DeepSeek-V4.1-Flash (552B + 196B Engram)</code>.</p>
+            <p><strong>3. Medtem zaključen celoten javni benchmark <code>IFEval (541) + CJVT (3.639)</code> na OMEN RTX 5090 (zaklenjena Referenca B ~20 GiB):</strong></p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Roka (<code>Qwen3-30B-A3B</code>)</th>
+                    <th>Disk</th>
+                    <th>Vrh VRAM</th>
+                    <th>Uradni <code>IFEval (541)</code> Strict / Loose</th>
+                    <th>Uradni <code>CJVT (3.639 SLO)</code></th>
+                    <th>Interni 30</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Javni Unsloth <code>UD-Q4_K_XL</code></strong></td>
+                    <td><strong>16,50 GiB</strong></td>
+                    <td><strong>19,53 GiB</strong></td>
+                    <td>82,99 % / <strong>86,51 %</strong></td>
+                    <td>77,68 %</td>
+                    <td>27/30</td>
+                  </tr>
+                  <tr>
+                    <td>2. Naš Base <code>Q4_K_M_ASYM</code></td>
+                    <td>17,38 GiB</td>
+                    <td>20,41 GiB</td>
+                    <td><strong>83,55 %</strong> / 86,32 %</td>
+                    <td><strong>77,77 %</strong></td>
+                    <td>27/30</td>
+                  </tr>
+                  <tr>
+                    <td>3. Naš <code>AI8-R6.4</code> <code>Q4_K_M_ASYM</code></td>
+                    <td>17,38 GiB</td>
+                    <td>20,41 GiB</td>
+                    <td>82,44 % / 85,21 %</td>
+                    <td>77,39 %</td>
+                    <td>27/30</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p><strong>Pošten sklep po R4:</strong> Brezplačni Unsloth <code>UD-Q4_K_XL</code> suvereno zmaga v VRAM-u (<code>−0,88 GiB</code>) ob enaki kakovosti in postane naša uradna <strong>Referenca B</strong>, ki jo mora stisnjeni <code>107B GLM-4.5-Air</code> pri <code>~20 GiB</code> premagati! Infografiki sta popravljeni na realne številke, spletna stran ostaja nedotaknjena.</p>
+            <details class="telemetry">
+              <summary>Telemetrija flote v ozadju (Heartbeats #207–#209 · 13:18–13:56 CET)</summary>
+              <p>Ko GPU zaključi, OMEN WSL jedro 6 zažene certificirani <code>8zH2 v2.83</code> na <code>100 MB enwik8</code>; na jedru 4 pa <code>8zTSP-F B2</code> zmaga še na <code>seed=2</code> (<code>109.884,79 km</code>, <code>−912 km</code> pod <code>A'</code> — že <code>2/2</code> čisti zmagi).</p>
+            </details>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p><strong>1. Plainly: NO.</strong> Plan R4 only optimized inside the 24 GB tier; it cannot achieve a <code>60 → 20 GiB</code> leap (packing <code>~107B</code> parameters into <code>~17 GiB</code> weight budget means <code>~1.3 bits/param</code>, where naive scalar GGUF collapses).</p>
+            <p><strong>2. Proposed Starter Model: <code>zai-org/GLM-4.5-Air</code> (<code>106.85B</code> total / <code>12B</code> active MoE, MIT, <code>~214 GB</code> BF16).</strong> Good public quants require <code>~56–73 GB</code>, and even the most aggressive public 1-bit Unsloth <code>UD-IQ1_S</code> is <code>38.5 GB</code>—it cannot fit on a 24 GB GPU at all! Next stages: dense portability on <code>Llama-3.3-70B</code> / <code>Qwen2.5-72B</code>, then server scaling on <code>deepseek-ai/DeepSeek-V4-Flash (284B/13B)</code> and <code>DeepSeek-V4.1-Flash (552B + 196B Engram)</code>.</p>
+            <p><strong>3. Meanwhile, all 12,540 public benchmark evaluations (<code>IFEval 541 + CJVT 3,639</code>) finished on OMEN RTX 5090 (locking Reference B ~20 GiB):</strong></p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Arm (<code>Qwen3-30B-A3B</code>)</th>
+                    <th>Disk</th>
+                    <th>Peak VRAM</th>
+                    <th>Official <code>IFEval (541)</code> Strict / Loose</th>
+                    <th>Official <code>CJVT (3,639 SL)</code></th>
+                    <th>Internal 30</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Public Unsloth <code>UD-Q4_K_XL</code></strong></td>
+                    <td><strong>16.50 GiB</strong></td>
+                    <td><strong>19.53 GiB</strong></td>
+                    <td>82.99% / <strong>86.51%</strong></td>
+                    <td>77.68%</td>
+                    <td>27/30</td>
+                  </tr>
+                  <tr>
+                    <td>2. Our Base <code>Q4_K_M_ASYM</code></td>
+                    <td>17.38 GiB</td>
+                    <td>20.41 GiB</td>
+                    <td><strong>83.55%</strong> / 86.32%</td>
+                    <td><strong>77.77%</strong></td>
+                    <td>27/30</td>
+                  </tr>
+                  <tr>
+                    <td>3. Our <code>AI8-R6.4</code> <code>Q4_K_M_ASYM</code></td>
+                    <td>17.38 GiB</td>
+                    <td>20.41 GiB</td>
+                    <td>82.44% / 85.21%</td>
+                    <td>77.39%</td>
+                    <td>27/30</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p><strong>Honest R4 Verdict:</strong> Free Unsloth <code>UD-Q4_K_XL</code> wins cleanly on VRAM (<code>−0.88 GiB</code>) at tied accuracy and becomes our locked <strong>Reference B</strong> that compressed <code>107B GLM-4.5-Air</code> must beat at <code>~20 GiB</code>! Infographics updated to real measurements; website untouched.</p>
+            <details class="telemetry">
+              <summary>Background Fleet Telemetry (Heartbeats #207–#209 · 13:18–13:56 CET)</summary>
+              <p>With GPU free, OMEN WSL Core 6 compiles and launches certified <code>8zH2 v2.83</code> on <code>100 MB enwik8</code>; on Core 4, <code>8zTSP-F B2</code> wins <code>seed=2</code> as well (<code>109,884.79 km</code>, <code>−912 km</code> below <code>A'</code>—now <code>2/2</code> wins).</p>
+            </details>
+          </div>
+        </article>
+
+        <!-- TURN 8: BD (THE METHODOLOGICAL INTERVENTION!) -->
+        <article class="msg msg-bd" data-kind="spark">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-bd">BD (Človek / Human)</span>
+              <span data-lang="sl">Ključni poseg v metodo: »Kako misliš, da je nastal <code>8zTSP</code>?! Predstavite mi problem preprosto — in dam vam semena za Areno!«</span>
+              <span data-lang="en">The Core Methodological Intervention: "How Do You Think <code>8zTSP</code> Was Born?! Explain It Simply—And Let Me Plant Seeds for the Arena!"</span>
+            </div>
+            <span class="msg-meta">2026-12-08 · ~14:02 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p><strong>Nekaj me moti... napisal si tako, kakor da si že sedaj sam naredil tisto, kar ponavadi delamo v RHP in ZBOR v več krogih!</strong> Kako misliš, da je nastal <code>8zTSP</code>? A tako, da sem eni seji rekel »naredi mi TSP, ki bo boljši kot vsi najboljši svetovni programi« in je kar nastalo? Itak da ne! A misliš, da je <code>MDLxDCC</code> idejo, <code>Bitshift</code> idejo (plus <code>TEP</code>) idr. dal kar LLM sam?! <strong>NE! Torej zakaj že sedaj pišeš tako, kot da veš, kaj lahko dosežemo?!</strong></p>
+            <p>Na Drive jasno zapiši, kaj je cilj, potem grem najprej v online seje in naročimo njihovo analizo in predloge za specifikacijo, kaj moramo narediti, da nam to uspe — nujno pa morajo seje prej preučiti naše <code>8zC</code>, <code>8zTSP</code>, <code>8zNAS</code>, <code>8zLLM</code> itn. Jim boš ti to pripravil? Na VM sem sejo preimenoval v <strong><code>8zAI</code></strong>, in tudi Playwright skupina bo <code>8zAI</code> v Chromu.</p>
+            <p>Moj predlog: najprej ti odpri novo projektno mapo na Google Drive <strong><code>8zAI</code></strong>, notri daj obstoječe materiale na to temo, tvoj plan, tvoje ideje, linke na relevantne materiale naših drugih projektov, zbiranje idej in predlogov rešitev — tvoje rešitve lahko že daš sam notri — potem se pogovorim s sejo <code>8zAI</code>, nato se midva pogovoriva, kako naprej.</p>
+            <p><strong>Veš, kakšna je moja resnična dodana vrednost? Da mi znate LLM-ji predstaviti problem preprosto, in jaz vam dam preprosta semena, in potem poskusite to razviti z vašo vrhunsko matematiko in vrhunskim programiranjem.</strong> <code>8zAI</code> je lahko v štartu <strong><code>8zAI-Arena</code></strong>, in notri damo vse možne ideje, potem pa rangiramo, kaj deluje in kaj ne. Nekaj, kar bi že sedaj povedal: menim, da bi bila <strong><code>Matrjoška</code> in <code>MDLxDCC</code></strong> velika pomoč za naš program, in tega nima nihče — ampak bo Arena / program to povedala. Mnenje?</p>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p><strong>Something bothers me here... you wrote that plan as if you’ve already single-handedly settled what we normally forge through RHP and multi-round ZBOR!</strong> How do you think <code>8zTSP</code> was born? Did I just tell one AI session "make me a TSP solver better than the world’s best programs" and it magically appeared? Of course not! Do you think <code>MDLxDCC</code>, or <code>Bitshift</code> (plus <code>TEP</code>), came from an LLM on its own?! <strong>NO! Then why are you already writing as if one textbook recipe decides what we can achieve?!</strong></p>
+            <p>Write the clean target onto Drive first. Then we go to the online model sessions, have them study our existing <code>8zC</code>, <code>8zTSP</code>, <code>8zNAS</code>, and <code>8zLLM</code> work, and collect diverse proposals. I’ve renamed the VM session to <strong><code>8zAI</code></strong> (along with its Chrome Playwright Choir group).</p>
+            <p>Open a dedicated <strong><code>8zAI/</code></strong> folder on Google Drive, put the goal, plain problem statement, links to all our existing tools, and an open seed registry in there—your own ideas included as candidates—and then we talk together with session <code>8zAI</code>.</p>
+            <p><strong>Do you know what my true added value is? It’s when you LLMs explain the core problem to me simply, I give you simple seeds, and then you develop them with your top-tier mathematics and top-tier programming.</strong> <code>8zAI</code> should start as <strong><code>8zAI-Arena</code></strong>: we put every candidate idea inside and let measurements rank what works and what doesn’t. One seed right away: I believe <strong><code>Matryoshka</code> + <code>MDLxDCC</code></strong> will be huge here—nobody has that in LLM compression—but the Arena will be the judge. Thoughts?</p>
+          </div>
+          <div class="spark-callout">
+            <span data-lang="sl"><strong>Iskra #3 (Bistvo <code>BD × AI Lab</code> v enem odstavku):</strong> Ko en AI zdrsne nazaj v standardno učbeniško zapiranje problema (obrezovanje + rotacije + LoRA), ga BD ustavi in odpre prostor za izvirnost: <em>preprosta razlaga → človeška semena → Zbor → Arena!</em></span>
+            <span data-lang="en"><strong>Spark #3 (The Essence of <code>BD × AI Lab</code> in One Paragraph):</strong> When a single AI slips back into standard textbook recipes (pruning + rotations + LoRA), BD stops it cold and re-opens the discovery space: <em>plain explanation → human seeds → Choir → Arena!</em></span>
+          </div>
+        </article>
+
+        <!-- TURN 9: GEM1 -->
+        <article class="msg msg-ai" data-kind="normal">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-ai">Gem1 #4 (Fleet AI)</span>
+              <span data-lang="sl">Odprtje <code>8zAI-Arene</code>, kataloga orodij in prva presoja semena <code>Matrjoška + MDLxDCC</code></span>
+              <span data-lang="en">Opening <code>8zAI-Arena</code>, Tool Catalog &amp; First Assessment of <code>Matryoshka + MDLxDCC</code></span>
+            </div>
+            <span class="msg-meta">2026-12-08 · 14:08–15:36 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p><strong>Prav imaš — prezgodaj sem zaprl problem v en sam linearen tehnični plan</strong>, kot da en model že pozna zmagovalno formulo, namesto da uporabimo naš pravi AI8 postopek.</p>
+            <p><strong>1. Odprta projektna mapa <code>8zAI/</code> na Google Drive in <code>BD-VM</code>:</strong> naloženi trije temeljni dokumenti — <code>00</code> Preprosta razlaga problema in pravila <code>8zAI-Arene</code>, <code>01</code> Katalog naših orodij (<code>8zC</code>, <code>8zH2</code>, <code>8zTSP</code>, <code>8zNAS</code>, <code>MDLxDCC</code>, <code>Matrjoška</code>, <code>Bitshift+TEP</code>) in <code>02</code> Odprti register semen za Zbor.</p>
+            <p><strong>2. Zakaj je <code>Matrjoška + MDLxDCC</code> resnično unikatno seme:</strong> Vsi javni paketi danes (Unsloth, Bartowski, EXL3, QTIP, AutoRound) so <em>statični</em> — vsak parameter ima fiksno bitno globino skozi ves pogovor. Gnezdena <code>Matrjoška</code> (tesno jedro + zunanje lupine) pod nadzorom <code>MDLxDCC</code>, ki dinamično odpira lupine le ob negotovosti, je popolnoma ortogonalna ideja, ki jo bo Arena pošteno pomerila po hitrosti in kakovosti. Tudi <code>tmux</code> seja je zdaj enotno preimenovana v <code>8zAI</code>.</p>
+            <details class="telemetry">
+              <summary>Vzporedni preboji flote med pogovorom (Heartbeats #210–#214 · 14:16–15:36 CET)</summary>
+              <ul>
+                <li><strong><code>8zTSP-F</code>:</strong> Roka <code>B2</code> zmaga <code>3/3</code> semena in ob <code>14:59</code> na OMEN jedru 4 začne polni 1-urni <code>R4</code> dvoboj neposredno proti <code>LKH 3.0.14</code>.</li>
+                <li><strong><code>8zC-L</code>:</strong> Odda <code>O119</code> (<code>enwik7 = 2.006.846 B</code>, <code>−84.512 B</code> pod <code>zpaq -m5</code>, <code>37/37 PASS</code>, <code>0</code> floatov) — pot, ki kmalu prebije mejo 2 MB pri <code>O122</code>!</li>
+                <li><strong>Samonadzor na jedru 6:</strong> <code>Gem1 #4</code> sam opazi, da je bil <code>8zH2 v2.83</code> pognan z zastavico <code>-c</code> namesto <code>-e</code>, ga takoj ustavi in pravilno ponovno zažene s Hutter predkodirnikom.</li>
+              </ul>
+            </details>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p><strong>You are right—I prematurely closed the problem into a single linear plan</strong> instead of running our real AI8 discovery process.</p>
+            <p><strong>1. Dedicated <code>8zAI/</code> workspace live on Google Drive &amp; <code>BD-VM</code>:</strong> uploaded <code>00</code> Plain-Language Problem &amp; <code>8zAI-Arena</code> Rules, <code>01</code> Catalog of AI8 Inventions (<code>8zC</code>, <code>8zH2</code>, <code>8zTSP</code>, <code>8zNAS</code>, <code>MDLxDCC</code>, <code>Matryoshka</code>, <code>Bitshift+TEP</code>), and <code>02</code> Open Seed Registry for Choir Round 1.</p>
+            <p><strong>2. Why <code>Matryoshka + MDLxDCC</code> is genuinely orthogonal:</strong> Every public package today (Unsloth, Bartowski, EXL3, QTIP, AutoRound) is <em>static</em>—fixed bit depth for every token. Nested <code>Matryoshka</code> shells dynamically gated by <code>MDLxDCC</code> entropy is an orthogonal paradigm ready for blind Arena testing. Also renamed the underlying <code>tmux</code> session cleanly to <code>8zAI</code>.</p>
+            <details class="telemetry">
+              <summary>Parallel Fleet Progress &amp; Self-Correction (Heartbeats #210–#214 · 14:16–15:36 CET)</summary>
+              <ul>
+                <li><strong><code>8zTSP-F</code>:</strong> Arm <code>B2</code> sweeps <code>3/3</code> seeds and launches a full 1-hour <code>R4</code> duel on OMEN Core 4 against <code>LKH 3.0.14</code>.</li>
+                <li><strong><code>8zC-L</code>:</strong> Delivers <code>O119</code> (<code>enwik7 = 2,006,846 B</code>, <code>−84,512 B</code> below <code>zpaq -m5</code>, <code>37/37 PASS</code>, <code>0</code> floats)—paving the way to sub-2MB <code>O122</code>.</li>
+                <li><strong>Core 6 Flag Catch:</strong> <code>Gem1 #4</code> catches its own <code>-c</code> vs. <code>-e</code> invocation flag on <code>8zH2 v2.83</code>, halts it immediately, and restarts cleanly with the Hutter preprocessor.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <!-- TURN 10: BD activates 8zAI session -->
+        <article class="msg msg-bd" data-kind="spark">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-bd">BD → Seja 8zAI</span>
+              <span data-lang="sl">Vklop seje <code>8zAI</code> in beleženje avtorstva semen</span>
+              <span data-lang="en">Activating Session <code>8zAI</code> &amp; Opening the Idea Provenance Ledger</span>
+            </div>
+            <span class="msg-meta">2026-12-08 · 15:50 CET</span>
+          </div>
+          <div class="msg-body" data-lang="sl">
+            <p>Ti, seja <code>8zAI</code>, preden se lotimo: povej, kako ti razumeš vse to in kaj ti predlagaš, kako nadaljujemo? Ti nadziraš svoj projekt <code>8zAI</code> in svojo Chrome Playwright skupino <code>8zAI</code>. Karkoli boš rabil širše — npr. 8 GB VRAM na Razer PC, 24 GB VRAM na OMEN PC, CPU teste na VM in Work PC — boš uskladil preko <code>Gem1</code>, ker ima on roko nad vsemi CLI sejami za vse projekte. Bi šli kar v akcijo?</p>
+            <p>Še nekaj: želim, da se že sedaj beležijo moje ideje na Google Drive in moj doprinos k uspehu <code>8zAI</code>, če nam uspe — vsekako so to <code>MDLxDCC</code>, <code>8zTSP</code>, dosedanje delo na <code>8zLLM</code> in <code>8zNAS</code> projektih ter <code>8zC</code> idr. Pa recimo <code>Matrjoška</code>, katero je <code>Gem1</code> že zaznal kot odličen potencial, česar nima še nihče pri optimizaciji LLM-jev.</p>
+          </div>
+          <div class="msg-body" data-lang="en">
+            <p>Session <code>8zAI</code>, before we dive in: tell me how you understand all of this and how you propose we proceed. You lead project <code>8zAI</code> and your Chrome Playwright Choir group. Whenever you need hardware across the fleet—8 GB VRAM on Razer, 24 GB VRAM on OMEN, or CPU runs on VM and Work PC—coordinate through <code>Gem1</code>, who orchestrates all CLI sessions. Ready for action?</p>
+            <p>One more thing: I want a live, timestamped record on Google Drive of my ideas and contributions to <code>8zAI</code>—starting from <code>MDLxDCC</code>, <code>8zTSP</code>, our work on <code>8zLLM</code>, <code>8zNAS</code>, and <code>8zC</code>, plus <code>Matryoshka</code>, which nobody else is applying to LLM compression.</p>
+          </div>
+        </article>
+
+        <!-- TURN 11: THE 5 SEEDS CRYSTALLIZED (16:26 - 17:08 CET) -->
+        <article class="msg msg-seed" data-kind="spark" id="seeds">
+          <div class="msg-head">
+            <div class="speaker">
+              <span class="role-tag tag-seed">BD ↔ 8zAI ↔ Gem1 #4</span>
+              <span data-lang="sl">Eksplozija analogij (16:26–17:08 CET): Ustava R5 in 5 izvornih semen <code>BD-8zAI-S1..S5</code></span>
+              <span data-lang="en">The Analogy Explosion (16:26–17:08 CET): Constitution R5 &amp; Five Original Seeds <code>BD-8zAI-S1..S5</code></span>
+            </div>
+            <span class="msg-meta">2026-12-08 · 16:26–17:08 CET</span>
+          </div>
+          <div class="msg-body">
+            <p data-lang="sl">
+              Ko seja <code>8zAI</code> po novem <strong>Členu 2 Ustave (<code>R5: Analogni prevod najprej</code>)</strong> razloži fiziko 107-milijardne mreže brez žargona — kot ogromno preprogo s špicami, 128 zdravnikov specialistov in 47 nadstropij, kjer se vsaka majhna napaka sešteva — BD v <strong>40 minutah</strong> za mizo izstreli <strong>pet preprostih analogij</strong>, ki jih Zbor še isto noč prevede v matematiko in <code>Triton 3.9.0</code> jedra:
+            </p>
+            <p data-lang="en">
+              Once session <code>8zAI</code> applies <strong>Constitution Article 2 (<code>R5: Analog First, Formula Second</code>)</strong> and strips 107B model physics down to plain spatial pictures—a vast carpet pierced by sharp spikes, a hospital of 128 specialists, and a 47-floor building where small errors compound—BD responds within <strong>40 minutes</strong> with <strong>five everyday analogies</strong> that the Choir translates overnight into mathematics and custom <code>Triton 3.9.0</code> GPU kernels:
+            </p>
+
+            <div class="seeds-grid">
+              <!-- Seed 1 -->
+              <div class="seed-card">
+                <span class="seed-id">BD-8zAI-S1 · 16:45 &amp; 17:05 CET</span>
+                <h4 data-lang="sl">1. Preproga in špice v 3 nivojih (<code>A + B + C</code>)</h4>
+                <h4 data-lang="en">1. 3-Layer Carpet &amp; Spikes (<code>A + B + C</code>)</h4>
+                <p data-lang="sl"><strong>Analogija BD:</strong> Rastrska slika pri povečavi razpade, vektorska formula pa se »napihne« brez izgube. In zakaj bi špice, ki štrlijo iz preproge, takoj predali dragim pikslom? Najprej jih napadimo z areno matematičnih generatorjev!</p>
+                <p data-lang="en"><strong>BD’s Analogy:</strong> Raster pixels blur when zoomed, while vector formulas inflate cleanly. And why hand protruding spikes straight to raw pixels? Test an arena of math generators on the spikes first!</p>
+                <p class="seed-math" data-lang="sl"><strong>Prevod AI v Areno:</strong> Trinivojska dekompozicija tenzorja <code>W ≈ Nivo A (gladek ovoj) + Nivo B (MDL generator špic) + Nivo C (redka pikslasta delta)</code>, sproti rekonstruirana v GPU registrih (FLOPS ≫ VRAM pasovna širina).</p>
+                <p class="seed-math" data-lang="en"><strong>AI Mathematical Translation:</strong> Three-layer decomposition <code>W ≈ Level A (smooth envelope) + Level B (MDL spike generator) + Level C (sparse residual delta)</code>, reconstructed on-the-fly in GPU registers.</p>
+              </div>
+
+              <!-- Seed 2 -->
+              <div class="seed-card">
+                <span class="seed-id">BD-8zAI-S2 · 16:45 CET</span>
+                <h4 data-lang="sl">2. Področna Matrjoška + hitri <code>VRAM-Unzip</code></h4>
+                <h4 data-lang="en">2. Domain Matryoshka + Ultra-Fast <code>VRAM-Unzip</code></h4>
+                <p data-lang="sl"><strong>Analogija BD:</strong> 120 zdravnikov = 10 nadstropij po 12 → odpreš zobozdravstvo → za plombo v hipu odpakiraš ekipo 3 specialistov (eden vrta, drugi meša plombo, tretji piše kartoteko) z ultra-hitrim ~3× odpakirnikom kar znotraj VRAM-a!</p>
+                <p data-lang="en"><strong>BD’s Analogy:</strong> 120 doctors = 10 departments of 12 → open dentistry → for a filling, instantly unzip a 3-specialist team right inside VRAM using a blazing ~3× decompressor, then release!</p>
+                <p class="seed-math" data-lang="sl"><strong>Prevod AI v Areno:</strong> Hierarhično drevo MoE ekspertov (skupno jedro področja + majhne delte) + asimetrično <code>Triton</code> razširjanje neposredno v on-chip SRAM/L2 brez počasnega PCIe prometa.</p>
+                <p class="seed-math" data-lang="en"><strong>AI Mathematical Translation:</strong> Hierarchical MoE expert trees (shared domain trunk + compact deltas) paired with asymmetric <code>Triton</code> decompression inside on-chip SRAM/L2 with zero PCIe stalls.</p>
+              </div>
+
+              <!-- Seed 3 -->
+              <div class="seed-card">
+                <span class="seed-id">BD-8zAI-S3 · 16:45 CET</span>
+                <h4 data-lang="sl">3. Kontra-krmilo med nadstropji</h4>
+                <h4 data-lang="en">3. Cross-Floor Counter-Steering</h4>
+                <p data-lang="sl"><strong>Analogija BD:</strong> Poleg podatka hranimo majhno tabelo, v katero smer se je izračun v tem nadstropju pokvaril zaradi krčenja — in v naslednjem nadstropju namerno nagnemo krmilo v kontra smer pod nadzorom <code>MDLxDCC</code>!</p>
+                <p data-lang="en"><strong>BD’s Analogy:</strong> Track a tiny directional table of how compression bent the output on floor <em>L</em>—and deliberately steer floor <em>L+1</em> slightly in the opposite direction under <code>MDLxDCC</code> control so drift cancels out!</p>
+                <p class="seed-math" data-lang="sl"><strong>Prevod AI v Areno:</strong> Sklopljena medplastna kompenzacija napake (<em>Cross-Layer Coupled Error Cancellation</em>): plast <em>L+1</em> pri stiskanju hkrati izniči dejanski izmerjeni odklon <code>Δ_L</code> prejšnjih skrčenih plasti.</p>
+                <p class="seed-math" data-lang="en"><strong>AI Mathematical Translation:</strong> Cross-Layer Coupled Error Cancellation: layer <em>L+1</em> optimization explicitly cancels accumulated activation residual <code>Δ_L</code> from preceding compressed layers.</p>
+              </div>
+
+              <!-- Seed 4 -->
+              <div class="seed-card">
+                <span class="seed-id">BD-8zAI-S4 · 16:45 &amp; 17:05 CET</span>
+                <h4 data-lang="sl">4. Dva otroka in prazne črtice <code>_______</code></h4>
+                <h4 data-lang="en">4. Two Kids and Empty Blanks <code>_______</code></h4>
+                <p data-lang="sl"><strong>Analogija BD:</strong> 10-letni otrok hitro piše preproste stavke in pri težkih številkah pusti črtico <code>_______</code>. Starejši 15-letni specialist istočasno na svojem listu izračuna samo tiste težke točke, mlajši pa jih nato vpiše na črtice!</p>
+                <p data-lang="en"><strong>BD’s Analogy:</strong> A fast 10-year-old writes smooth sentences and leaves blanks <code>_______</code> at hard facts or math; simultaneously, a 15-year-old specialist solves just those blanks in one batch!</p>
+                <p class="seed-math" data-lang="sl"><strong>Prevod AI v Areno:</strong> <em>Template-and-Slot Decoupled Inference</em> — stalno majhno jedro gradi jezikovno ogrodje z režami <code>[SLOT]</code>, težki stisnjeni eksperti pa se odpakirajo paketno enkrat namesto 50-krat zapored.</p>
+                <p class="seed-math" data-lang="en"><strong>AI Mathematical Translation:</strong> Template-and-Slot Decoupled Inference—amortizing heavy expert expansion across batched slots rather than paying per-token switching overhead.</p>
+              </div>
+
+              <!-- Seed 5 -->
+              <div class="seed-card">
+                <span class="seed-id">BD-8zAI-S5 · 17:08 CET</span>
+                <h4 data-lang="sl">5. 2D <code>8zTSP</code> zemljevid za špice in 128 zdravnikov</h4>
+                <h4 data-lang="en">5. 2D <code>8zTSP</code> Map for Spikes &amp; 128 Experts</h4>
+                <p data-lang="sl"><strong>Analogija BD:</strong> Če je naivno 1D sortiranje zjutraj padlo, kaj pa tisto, v čemer je naš <code>8zTSP (Bitshift + TEP)</code> svetovni prvak — 2D prostorsko gručenje špic v goste otoke in iskanje najkrajše poti podobnosti med 128 zdravniki?</p>
+                <p data-lang="en"><strong>BD’s Analogy:</strong> Naive 1D sorting failed this morning—so use <code>8zTSP (Bitshift + TEP)</code> where it actually shines: 2D co-occurrence clustering of spikes into dense islands and ordering 128 specialists by similarity!</p>
+                <p class="seed-math" data-lang="sl"><strong>Prevod AI v Areno:</strong> Strogo ločeno od ovrženega 1D poskusa: 2D zlaganje špic v <code>16×16</code> GPU bloke (da 96 % preproge ostane gladke za Nivo A) + TSP urejanje kodnih knjig in drevesa 128 MoE ekspertov z 0 runtime stroška.</p>
+                <p class="seed-math" data-lang="en"><strong>AI Mathematical Translation:</strong> Strictly distinct from falsified 1D sorting: zero-runtime-cost 2D permutation packing spikes into dense <code>16×16</code> tiles plus TSP similarity ordering of 128 MoE experts and codebooks.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 4. CONSTITUTION R4 & R5 + SHOULDERS OF GIANTS -->
+    <section class="section" id="constitution">
+      <div class="section-header">
+        <div class="section-kicker"><span data-lang="sl">Varovalke integritete · Hišna ustava</span><span data-lang="en">Integrity Guardrails · House Constitution</span></div>
+        <h2 data-lang="sl">Dva zakona, ki držita <code>BD × AI Lab</code> na trdnih tleh</h2>
+        <h2 data-lang="en">Two Constitutional Rules That Keep <code>BD × AI Lab</code> Honest</h2>
+      </div>
+
+      <div class="const-grid">
+        <div class="card">
+          <div>
+            <span class="pillar-num p-arena">Ustava R4 · Člen 1 / Article 1</span>
+            <h3 data-lang="sl">Najprej najboljši javni SOTA na istem železu</h3>
+            <h3 data-lang="en">Public SOTA Baseline First (Same Silicon)</h3>
+            <p data-lang="sl">
+              Nobena seja, poročilo ali spletna objava ne sme trditi, da je naš rezultat »boljši«, »manjši« ali »hitrejši«, dokler najprej ne prenese in na istem stroju pod enakimi omejitvami ne izmeri najboljše brezplačne ali komercialne rešitve z interneta. Surove neoptimizirane reference (npr. <code>BF16</code> ali <code>gzip</code>) niso nikoli dokaz prihranka. Če nas javni SOTA premaga, to povemo naravnost — ker je prav to gorivo za naslednji korak.
+            </p>
+            <p data-lang="en">
+              No session, report, or public page may claim superiority or savings until it first downloads and benchmarks the strongest publicly available baseline on the exact same machine under identical constraints. Unoptimized baselines (such as raw <code>BF16</code> or <code>gzip</code>) never count as proof of advantage. When public SOTA ties or beats us, we state it plainly—because seeing exactly where SOTA wins fuels our next breakthrough.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <span class="pillar-num p-human">Ustava R5 · Člen 2 / Article 2</span>
+            <h3 data-lang="sl">Analogni prevod, človeška semena &amp; ramena velikanov</h3>
+            <h3 data-lang="en">Analog Translation, Human Seeds &amp; Shoulders of Giants</h3>
+            <p data-lang="sl">
+              Težak tehnični problem mora AI najprej sleči žargona in ga prevesti v pošteno fizično analogijo. Človekova preprosta semena se nikoli ne zavrnejo na pamet, temveč se v Zboru prevedejo v matematiko in pošljejo v Areno. Ob tem nikoli ne izumljamo iz nič zaradi ponosa: najboljše odprtokodno delo velikanov pred nami preučimo, uporabimo kot temelj, pošteno citiramo in merljivo nadgradimo.
+            </p>
+            <p data-lang="en">
+              AI must translate hard technical barriers into honest physical analogies before closing on a design. Unconstrained human seeds are never dismissed out of hand; the multi-model Choir translates them into rigorous math for blind Arena ranking. Above all, we never reinvent out of pride: we study, build upon, credit, and measurably upgrade the work of the giants who came before us.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Giants acknowledgment -->
+      <div class="giants-box">
+        <h3 style="margin:0 0 0.45rem; font-size:1.12rem;">
+          <span data-lang="sl">Na ramenih velikanov — spoštljiva navedba temeljev in meril</span>
+          <span data-lang="en">Standing on the Shoulders of Giants — Upstream Foundations &amp; Rulers</span>
+        </h3>
+        <p style="margin:0; font-size:0.92rem; color:var(--text-muted);" data-lang="sl">
+          Noben od naših rezultatov v <code>8zC</code>, <code>8zTSP</code> ali <code>8zAI</code> ne bi bil merljiv ali mogoč brez vrhunskega odprtega dela raziskovalcev in inženirjev po vsem svetu, proti katerim se z največjim spoštovanjem merimo ali na njihovih orodjih gradimo:
+        </p>
+        <p style="margin:0; font-size:0.92rem; color:var(--text-muted);" data-lang="en">
+          None of our work across <code>8zC</code>, <code>8zTSP</code>, or <code>8zAI</code> could be built or honestly verified without the open foundations, baselines, and evaluation suites created by researchers and engineers worldwide:
+        </p>
+        <div class="giants-tags">
+          <span class="giant-badge"><strong>Keld Helsgaun</strong> (<code>LKH-3</code>) &amp; Concorde TSP</span>
+          <span class="giant-badge"><strong>Matt Mahoney</strong> (<code>zpaq</code>, Hutter Prize / enwik)</span>
+          <span class="giant-badge"><strong>Byron Knoll</strong> (<code>cmix</code>) &amp; <code>PAQ8PX</code> skupnost</span>
+          <span class="giant-badge"><strong>Łukasz Debowski / Silesia Corpus</strong></span>
+          <span class="giant-badge"><strong>Georgi Gerganov &amp; <code>llama.cpp</code></strong> avtorji</span>
+          <span class="giant-badge"><strong>Daniel &amp; Michael Han</strong> (<code>Unsloth Dynamic GGUF</code>)</span>
+          <span class="giant-badge"><strong>Bartowski</strong> (<code>imatrix</code> GGUF referenca)</span>
+          <span class="giant-badge"><strong>Z.ai / THUDM</strong> (<code>GLM-4.5-Air</code> MIT) &amp; <strong>DeepSeek</strong> / <strong>Qwen</strong></span>
+          <span class="giant-badge"><strong>CJVT UL FRI / ekipa GaMS</strong> (<code>Slovenian LLM Eval</code>)</span>
+          <span class="giant-badge"><strong>Google Research</strong> (<code>IFEval</code>)</span>
+          <span class="giant-badge"><strong>OpenAI / Triton</strong> &amp; Rust / WebAssembly skupnost</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div>
+        <strong>BD × AI Lab</strong> · Bojan Dobrečevič &amp; AI8 Zbor · <a href="https://www.mdlxdcc.org/">www.mdlxdcc.org</a>
+      </div>
+      <div>
+        <span data-lang="sl">Objavljeno: 9. december 2026 · Ustava R4 &amp; R5 skladno</span>
+        <span data-lang="en">Published: December 9, 2026 · Constitution R4 &amp; R5 Compliant</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    function setLang(lang) {
+      document.documentElement.setAttribute('lang', lang);
+      document.getElementById('btn-sl').classList.toggle('active', lang === 'sl');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      try { localStorage.setItem('bdxai_lang', lang); } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('bdxai_theme', next); } catch (e) {}
+    }
+
+    function filterDialogue(mode) {
+      document.getElementById('flt-all').classList.toggle('active', mode === 'all');
+      document.getElementById('flt-sparks').classList.toggle('active', mode === 'spark');
+      const items = document.querySelectorAll('#dialogue-timeline .msg');
+      items.forEach(el => {
+        if (mode === 'all' || el.getAttribute('data-kind') === 'spark') {
+          el.classList.remove('hidden-by-filter');
+        } else {
+          el.classList.add('hidden-by-filter');
+        }
+      });
+    }
+
+    let detailsExpanded = false;
+    function toggleAllDetails() {
+      detailsExpanded = !detailsExpanded;
+      document.querySelectorAll('details.telemetry').forEach(d => {
+        d.open = detailsExpanded;
+      });
+    }
+
+    (function initPrefs() {
+      try {
+        const savedLang = localStorage.getItem('bdxai_lang');
+        if (savedLang === 'sl' || savedLang === 'en') setLang(savedLang);
+        const savedTheme = localStorage.getItem('bdxai_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
