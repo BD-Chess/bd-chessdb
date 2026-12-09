@@ -39,7 +39,12 @@ async function scripts(root){
  }
 }
 function addLock(){const b=document.createElement('button');b.type='button';b.id='bd-owner-lock';b.textContent=say('Lock','Zakleni');b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:2147483000;padding:9px 16px;border:1px solid #697586;border-radius:8px;background:#17212d;color:white;cursor:pointer';b.addEventListener('click',lock);document.body.appendChild(b)}
-function showAssets(){for(const el of document.querySelectorAll('img[src],source[src]')){const url=assetURLs.get(new URL(el.getAttribute('src'),location.href).pathname);if(url)el.src=url}}
+// Trading layout R1: preserve immutable encrypted envelopes; route aliases affect presentation only.
+const tradingBook=/^(?:8ZT\/(?:index|BD_8Z_Trading_Book)\.html|BD\/BD_8Z_Trading_Book\.html)$/i.test(pack.path);
+const tradingFragment=/^BD\/(?:BBSH\.html|private-trading\/(?:BDTS|BBSH|BD_HSR_PiX_v1_3c_FINAL_ANALYSIS_20260621|BD_HSR_PiX_v1_3c_SOL_MANUAL_PROTOCOLS|BD_Hedge_Separation_PiX_Strategy_Explainer|BD_trading_2026)\.html)$/i.test(pack.path);
+function showAssets(){for(const el of document.querySelectorAll('img[src],source[src]')){const path=new URL(el.getAttribute('src'),tradingBook?document.baseURI:location.href).pathname;const url=assetURLs.get(path)||(tradingBook?assetURLs.get(path.replace(/\/8zt\//i,'/8ZT/'))||assetURLs.get(path.replace(/\/8zt\//i,'/BD/')):null);if(url)el.src=url}}
+function isFullTradingDocument(text){return /^\s*(?:<!--[\s\S]*?-->\s*)*(?:<!doctype\s+html\b|<html(?:\s|>)|<head(?:\s|>))/i.test(text);}
+async function mountTradingFragment(text){const parsed=new DOMParser().parseFromString(text,'text/html');for(const style of parsed.head.querySelectorAll('style,link[rel="stylesheet"]'))document.head.appendChild(document.importNode(style,true));const body=document.body;body.removeAttribute('class');body.removeAttribute('style');for(const a of parsed.body.attributes)body.setAttribute(a.name,a.value);if(!body.id)body.id='top';body.replaceChildren(...Array.from(parsed.body.childNodes,n=>document.importNode(n,true)));await scripts(body);}
 function documentPresentation(text){
  if(pack.path!=='AI8/AI8-state.html'||text.includes('data-ai8-member-collapse-v1'))return text;
  if(!text.includes('</head>')||!text.includes('</body>'))return text;
@@ -58,8 +63,8 @@ async function display(contents,token){
   if(u.kind==='asset')continue;
   if(u.kind==='document'){
    const onload=()=>{showAssets();addLock();window.addEventListener('pageshow',e=>{if(e.persisted&&!saved())location.reload()});};
-   const rendered=documentPresentation(text);document.open();document.write(rendered);document.close();
-   if(document.readyState==='complete')onload();else window.addEventListener('load',onload,{once:true});
+   if(tradingFragment&&!isFullTradingDocument(text)){await mountTradingFragment(text);onload();}
+   else{const rendered=documentPresentation(text);document.open();document.write(rendered);document.close();if(document.readyState==='complete')onload();else window.addEventListener('load',onload,{once:true});}
    return;
   }
   if(u.kind==='engine'){

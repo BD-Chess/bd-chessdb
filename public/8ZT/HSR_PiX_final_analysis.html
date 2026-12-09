@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<base href="../BD/">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="dark" name="color-scheme"/>
+<meta content="#0a1019" name="theme-color"/>
+<title>BD HSR PiX Arena v1.3c — Final Real-1m Deep Optimizer Analysis</title>
+<style>
+:root {
+    --bg-0: #070b11;
+    --bg-1: #0a111b;
+    --bg-2: #101a28;
+    --panel: rgba(15, 24, 37, 0.94);
+    --panel-soft: rgba(21, 32, 48, 0.78);
+    --text: #e8eef7;
+    --muted: #aab8ca;
+    --faint: #74839a;
+    --accent: #83c8ff;
+    --accent-2: #b7a2ff;
+    --accent-soft: rgba(131, 200, 255, 0.14);
+    --border: rgba(169, 196, 224, 0.17);
+    --shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+    --radius: 22px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+    font-size: 18px;
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 12% 0%, rgba(74, 120, 179, 0.20), transparent 36rem),
+        radial-gradient(circle at 92% 20%, rgba(125, 93, 190, 0.13), transparent 30rem),
+        linear-gradient(145deg, var(--bg-0), var(--bg-1) 46%, #080d14);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    line-height: 1.72;
+    overflow-wrap: anywhere;
+}
+
+.page-shell {
+    width: min(100% - 32px, 980px);
+    margin: 0 auto;
+    padding: 48px 0 110px;
+}
+
+.source-label {
+    margin: 0 8px 12px;
+    color: var(--faint);
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.reader {
+    position: relative;
+    padding: clamp(30px, 6vw, 72px);
+    background: linear-gradient(180deg, rgba(18, 28, 43, 0.96), var(--panel));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+}
+
+.reader > :first-child { margin-top: 0; }
+.reader > :last-child { margin-bottom: 0; }
+
+h1, h2, h3, h4, h5, h6 {
+    color: #f7faff;
+    line-height: 1.2;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+    scroll-margin-top: 1rem;
+}
+
+h1 {
+    margin: 0 0 1.1em;
+    font-size: clamp(2rem, 5.2vw, 3.35rem);
+    line-height: 1.05;
+    background: linear-gradient(115deg, #ffffff 8%, var(--accent) 58%, var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+h2 {
+    margin: 2.2em 0 0.75em;
+    padding-bottom: 0.34em;
+    font-size: clamp(1.5rem, 3.4vw, 2.15rem);
+    border-bottom: 1px solid var(--border);
+}
+
+h3 { margin: 1.85em 0 0.65em; font-size: 1.35rem; color: #dcecff; }
+h4 { margin: 1.6em 0 0.55em; font-size: 1.15rem; color: #d8e5f5; }
+h5, h6 { margin: 1.4em 0 0.5em; color: var(--muted); }
+
+p { margin: 0 0 1.05em; }
+strong { color: #ffffff; font-weight: 750; }
+em { color: #d9e5f4; }
+del { color: var(--faint); }
+
+mark {
+    color: #fff4c7;
+    background: rgba(255, 205, 86, 0.20);
+    border-radius: 0.25em;
+    padding: 0.04em 0.22em;
+}
+
+a {
+    color: var(--accent);
+    text-decoration-color: rgba(131, 200, 255, 0.46);
+    text-underline-offset: 0.18em;
+}
+a:hover { color: #b8e1ff; text-decoration-color: currentColor; }
+a:focus-visible, button:focus-visible {
+    outline: 3px solid rgba(131, 200, 255, 0.72);
+    outline-offset: 3px;
+}
+
+ul, ol {
+    margin: 0 0 1.1em;
+    padding-left: 1.45em;
+}
+li { margin: 0.28em 0; padding-left: 0.18em; }
+li::marker { color: var(--accent); font-weight: 700; }
+
+blockquote {
+    margin: 1.55em 0;
+    padding: 1.05em 1.2em 1.05em 1.35em;
+    color: #d9e5f2;
+    background: linear-gradient(90deg, var(--accent-soft), rgba(131, 200, 255, 0.035));
+    border-left: 4px solid var(--accent);
+    border-radius: 0 14px 14px 0;
+}
+blockquote > :last-child { margin-bottom: 0; }
+
+hr {
+    height: 1px;
+    margin: 2.5em 0;
+    border: 0;
+    background: linear-gradient(90deg, transparent, rgba(131, 200, 255, 0.55), transparent);
+}
+
+code, kbd, samp {
+    font-family: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+:not(pre) > code {
+    padding: 0.13em 0.38em;
+    color: #d6efff;
+    background: rgba(4, 10, 17, 0.62);
+    border: 1px solid var(--border);
+    border-radius: 0.38em;
+    font-size: 0.91em;
+}
+
+pre {
+    max-width: 100%;
+    margin: 1.45em 0;
+    padding: 1.1em 1.2em;
+    overflow: auto;
+    color: #dce8f7;
+    background: #060a10;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.025);
+    tab-size: 4;
+}
+pre code { font-size: 0.86rem; line-height: 1.58; }
+
+.table-wrap {
+    max-width: 100%;
+    margin: 1.5em 0;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    background: rgba(5, 10, 16, 0.34);
+}
+th, td {
+    padding: 0.72em 0.85em;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    vertical-align: top;
+}
+th:last-child, td:last-child { border-right: 0; }
+tr:last-child td { border-bottom: 0; }
+th {
+    color: #f6f9ff;
+    background: rgba(131, 200, 255, 0.10);
+    text-align: left;
+}
+tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.018); }
+
+img, video, svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto;
+    border-radius: 14px;
+}
+
+.task-list-item { list-style: none; margin-left: -1.2em; }
+input[type="checkbox"] {
+    width: 1em;
+    height: 1em;
+    margin: 0 0.45em 0 0;
+    accent-color: var(--accent);
+}
+
+.footnotes {
+    margin-top: 3em;
+    padding-top: 1.2em;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+
+.font-controls {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 1000;
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    background: rgba(7, 12, 19, 0.90);
+    border: 1px solid rgba(169, 196, 224, 0.26);
+    border-radius: 16px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(14px);
+}
+
+.font-controls button {
+    min-width: 52px;
+    min-height: 48px;
+    padding: 0 13px;
+    color: #f6f9ff;
+    background: linear-gradient(180deg, #1c2a3e, #121c2b);
+    border: 1px solid rgba(169, 196, 224, 0.20);
+    border-radius: 11px;
+    font: 800 0.98rem/1 system-ui, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+}
+.font-controls button:hover { background: linear-gradient(180deg, #263a54, #19283b); }
+.font-controls button:active { transform: translateY(1px); }
+
+@media (max-width: 700px) {
+    html { font-size: 21px; }
+    body { line-height: 1.68; }
+    .page-shell {
+        width: min(100% - 16px, 980px);
+        padding: 12px 0 104px;
+    }
+    .source-label { margin: 0 7px 8px; font-size: 0.64rem; }
+    .reader {
+        padding: 24px 18px 32px;
+        border-radius: 16px;
+    }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.48rem; margin-top: 1.9em; }
+    h3 { font-size: 1.24rem; }
+    blockquote { margin-left: 0; margin-right: 0; padding: 0.9em 0.9em 0.9em 1em; }
+    pre { margin-left: -6px; margin-right: -6px; padding: 0.9em; }
+    .font-controls button { min-width: 56px; min-height: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+@media print {
+    html { font-size: 11pt !important; }
+    body { color: #111; background: #fff; }
+    .page-shell { width: 100%; padding: 0; }
+    .source-label, .font-controls { display: none !important; }
+    .reader { padding: 0; background: #fff; border: 0; border-radius: 0; box-shadow: none; }
+    h1, h2, h3, h4, h5, h6, strong, a { color: #000 !important; background: none !important; }
+    blockquote, pre, table { break-inside: avoid; }
+}
+</style>
+<meta content="noindex,nofollow,noarchive,nosnippet,noimageindex" name="robots"/>
+<meta content="noindex,nofollow,noarchive,nosnippet,noimageindex" name="googlebot"/>
+<style id="trading-protected-shell-style">
+  body.trading-protected-outer{margin:0!important;min-width:0!important;background:radial-gradient(circle at 14% -8%,rgba(62,155,134,.22),transparent 34rem),#071018!important;color:#e8eff5!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;line-height:1.55!important}
+  .trading-protected-outer *{box-sizing:border-box}.trading-protected-outer a{color:inherit}.trading-protected-page{max-width:960px!important;margin:0 auto!important;padding:1rem 1rem 4rem!important}.trading-protected-bar{display:flex;justify-content:space-between;gap:1rem;align-items:center;border-bottom:1px solid rgba(179,201,217,.22);padding:.3rem 0 .9rem;color:#b9c9d7;font-size:.83rem}.trading-protected-bar a{font-weight:700;text-decoration:none}.trading-protected-bar a:hover{text-decoration:underline}.trading-protected-card{margin-top:clamp(2rem,7vw,5rem);padding:clamp(1.25rem,4vw,2.5rem);border:1px solid rgba(180,205,222,.25);border-radius:1.15rem;background:rgba(14,27,40,.82);box-shadow:0 24px 70px rgba(0,0,0,.28)}.trading-protected-eyebrow{margin:0 0 .85rem;color:#80d8bd;font:700 .72rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}.trading-protected-card h1{margin:0;font-size:clamp(2rem,6vw,4.2rem);line-height:.98;letter-spacing:-.055em}.trading-protected-kind{margin:.75rem 0 0;color:#f1c778;font:700 .78rem/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}.trading-protected-copy{max-width:68ch;margin:1.45rem 0 0;color:#bdcbd6;font-size:1rem}.trading-protected-copy p{margin:.65rem 0}.trading-protected-badge{display:inline-flex;margin-top:1.35rem;border:1px solid rgba(128,216,189,.48);border-radius:999px;padding:.4rem .6rem;color:#8be3c7;font:700 .68rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.07em;text-transform:uppercase}.trading-protected-note{margin-top:1.4rem;padding:1rem 1.05rem;border-left:3px solid #c99a3b;background:rgba(201,154,59,.08);color:#cbd6df;font-size:.88rem}.trading-protected-note strong{color:#f1c778}.trading-protected-section{margin-top:1.4rem}.trading-protected-footer{margin-top:1.25rem;color:#90a2b3;font-size:.78rem}.trading-protected-lang-sl{display:none}@media(max-width:620px){.trading-protected-page{padding:.75rem .75rem 2.5rem!important}.trading-protected-bar{align-items:flex-start;flex-direction:column;gap:.35rem}.trading-protected-card{margin-top:1.2rem}.trading-protected-copy{font-size:.95rem}}
+</style>
+<link rel="canonical" href="https://www.mdlxdcc.org/8zT/HSR_PiX_final_analysis.html">
+</head>
+<body class="trading-protected-outer">
+<main class="trading-protected-page">
+<nav aria-label="Trading research navigation" class="trading-protected-bar">
+<a href="../8ZT/">BD Trading</a>
+<a href="../8ZT/trading_research_atlas.html">Research Atlas</a>
+<button aria-label="Switch language" class="trading-protected-lang-toggle" data-trading-language-toggle="" type="button">SL</button>
+</nav>
+<article class="trading-protected-card">
+<p class="trading-protected-eyebrow">BD × AI · Trading Research</p>
+<h1>HSR / PiX Final Analysis</h1>
+<p class="trading-protected-kind"><span class="trading-protected-lang-en">Arena analysis</span><span class="trading-protected-lang-sl">Analiza arene</span></p>
+<div class="trading-protected-copy">
+<p class="trading-protected-lang-en">A detailed historical HSR / PiX analysis page. It remains available to the research session, with its technical analysis and implementation-adjacent material encrypted.</p>
+<p class="trading-protected-lang-sl">Podrobna zgodovinska HSR / PiX analiza. Ostaja dostopna raziskovalni seji, njena tehnična analiza in izvedbeno bližnje gradivo pa sta šifrirana.</p>
+</div>
+<span class="trading-protected-badge">PASSWORD-ONLY · TRADING NAMESPACE</span>
+<div class="trading-protected-note"><strong>EN</strong> This page uses the owner password only. It does not use the site-wide email gate. Protected material is encrypted before access; after legitimate unlock it can be viewed and used in this browser session. <strong>SL</strong> Ta stran uporablja samo primarno lastniško geslo. Ne uporablja site-wide email gatea. Zaščiteno gradivo je pred dostopom šifrirano; po legitimnem unlocku je vidno in uporabno v tej brskalniški seji.</div>
+<section class="trading-protected-section" data-shield-label="Complete working page — protected / Celotna delovna stran — zaščiteno" data-shield-sub="Engine, exact mechanics and reproduction-level configuration are encrypted before access. / Engine, natančna mehanika in konfiguracija na ravni reprodukcije so pred dostopom šifrirani." data-trading-shield=""></section>
+<p class="trading-protected-footer">File: BD_HSR_PiX_v1_3c_FINAL_ANALYSIS_20260621.html · Offline research / virtual-money paper trading where stated · No financial advice.</p>
+</article>
+</main>
+
+<script id="bd-access-data" type="application/json">{"schema":"BD_ACCESS_V1","path":"BD/private-trading/BD_HSR_PiX_v1_3c_FINAL_ANALYSIS_20260621.html","pair":"b69576b25f0e3d9a6b3170ad","kdf":{"name":"PBKDF2-SHA256","iterations":600000,"salt":"F046mNk5RfinvN31HBR/S7X5I5n7HriBkMuhv5tLSfM="},"wrap":{"iv":"IAc8bz1x73osj843","cipher":"TeZSD1fZKW8Ed7YLnM3Rh/hBkQRCO3IZWd4X+Gi3nqKlxr8Cca0PDEZqG6KXY4ds"},"units":[{"id":0,"kind":"document","target":null,"iv":"+1EHL3TT6rQs6jYA","cipher":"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","aad":"BD_ACCESS_V1:BD/private-trading/BD_HSR_PiX_v1_3c_FINAL_ANALYSIS_20260621.html:b69576b25f0e3d9a6b3170ad:0:document"}]}</script><script defer="" src="../js/bd-owner-access-v1.js?v=8zt-layout-r1"></script></body>
+</html>
