@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="sl" data-lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8zAI · Hardware-Class Leap (63 GiB → ≤22 GiB VRAM, 100% GPU) | MDL×DCC · BD × AI Lab</title>
+  <meta name="description" content="8zAI & 8zAI-Arena: R4-verificiran raziskovalni program za stiskanje ~63 GiB javnih Q4 MoE modelov (GLM-4.5-Air 106.85B) v <= 20.5 GiB VRAM na 24 GB GPU (0% offload) in skaliranje po kosih na DeepSeek V4/V4.1." />
+  <link rel="canonical" href="https://www.mdlxdcc.org/8zAI/" />
+  <meta property="og:title" content="8zAI · Hardware-Class Leap (63 GiB → ≤22 GiB VRAM, 100% GPU) | MDL×DCC" />
+  <meta property="og:description" content="R4-verified open-weight LLM compression & MoE architecture arena: running 106.85B GLM-4.5-Air natively on a 24 GB GPU (0% offload) from raw BF16 weights." />
+  <meta property="og:url" content="https://www.mdlxdcc.org/8zAI/" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #070b12;
+      --bg-elev: #0c1320;
+      --card: #101929;
+      --card-alt: #0d1523;
+      --border: #1e2d45;
+      --border-strong: #2d4466;
+      --text: #e6edf7;
+      --text-muted: #97a8c2;
+      --text-dim: #687b98;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.13);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.13);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.13);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --maxw: 1240px;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 38%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.06), transparent 36%),
+        var(--bg);
+      line-height: 1.58;
+      font-size: 15.5px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fc;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-alt: #f1f5fb;
+      --border: #d5dfec;
+      --border-strong: #b6c6dc;
+      --text: #0f172a;
+      --text-muted: #334155;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.11);
+    }
+    html[data-theme="light"] body {
+      background: radial-gradient(circle at 12% 0%, rgba(2, 132, 199, 0.07), transparent 38%), var(--bg);
+    }
+    html[data-theme="light"] .topbar { background: rgba(246, 248, 252, 0.90); }
+    html[data-theme="light"] .hero-card,
+    html[data-theme="light"] .sim-panel {
+      background: linear-gradient(165deg, #ffffff, #f1f5fb);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    }
+    html[data-theme="light"] .hero-lead,
+    html[data-theme="light"] h3,
+    html[data-theme="light"] summary,
+    html[data-theme="light"] .vram-title,
+    html[data-theme="light"] .sim-field label { color: #0f172a; }
+    html[data-theme="light"] p code,
+    html[data-theme="light"] li code,
+    html[data-theme="light"] td code {
+      background: #e2e8f0; color: #0c4a6e; border-color: #cbd5e1;
+    }
+    html[data-theme="light"] th { background: #eef2f8; color: #1e293b; }
+    html[data-theme="light"] .vram-box,
+    html[data-theme="light"] .sim-metric { background: #f8fafc; }
+    html[data-theme="light"] .callout-r4 { background: linear-gradient(90deg, rgba(16, 185, 129, 0.10), #ffffff); }
+    html[data-theme="light"] .callout-r4 p,
+    html[data-theme="light"] .callout-edu strong,
+    html[data-theme="light"] .sim-panel strong { color: #0f172a !important; }
+    html[data-theme="light"] .eco-pill { color: #0f172a; background: #ffffff; }
+    html[data-theme="light"] .eco-pill:hover { color: #0284c7; }
+    html[data-theme="light"] .draft-ribbon {
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.12), rgba(16, 185, 129, 0.12));
+      color: #0f172a; border-bottom-color: rgba(2, 132, 199, 0.28);
+    }
+
+    /* Bilingual toggle rules */
+    html[data-lang="sl"] [lang="en"] { display: none !important; }
+    html[data-lang="en"] [lang="sl"] { display: none !important; }
+
+    a { color: var(--accent); text-decoration: none; transition: color 0.15s ease, opacity 0.15s ease; }
+    a:hover { color: #7dd3fc; text-decoration: underline; }
+
+    code, .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.91em;
+    }
+    p code, li code, td code {
+      background: rgba(30, 45, 69, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      padding: 0.12em 0.42em;
+      border-radius: 5px;
+      color: #cfe9ff;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 11, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 1.02rem;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .brand:hover { text-decoration: none; color: #fff; }
+    .brand-sep { color: var(--text-dim); font-weight: 400; }
+    .brand-sub { color: var(--accent); font-family: var(--mono); font-weight: 700; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      font-weight: 500;
+      padding: 0.32rem 0.58rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      text-decoration: none;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.34rem 0.68rem;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #04101d;
+    }
+
+    /* Draft notice banner */
+    .draft-ribbon {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(56, 189, 248, 0.10));
+      border-bottom: 1px solid rgba(245, 158, 11, 0.32);
+      font-size: 0.82rem;
+      color: #fde68a;
+    }
+    .draft-ribbon-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0.45rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Container & Sections */
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 1.8rem 1.25rem 4rem;
+    }
+    section {
+      margin-top: 2.8rem;
+      scroll-margin-top: 4.5rem;
+    }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 3.3vw, 2.55rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin: 0.35rem 0 0.85rem;
+    }
+    h2 {
+      font-size: clamp(1.25rem, 2.1vw, 1.58rem);
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+    h3 {
+      font-size: 1.04rem;
+      margin: 0 0 0.5rem;
+      color: #f1f5f9;
+    }
+    p { margin: 0 0 0.8rem; color: var(--text-muted); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.2rem 0.54rem;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .b-verified { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .b-progress { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.38); }
+    .b-falsified { background: var(--rose-soft); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .b-gpu { background: var(--accent-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .b-hybrid { background: var(--violet-soft); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
+
+    /* Hero Layout */
+    .hero-card {
+      background: linear-gradient(165deg, rgba(16, 25, 41, 0.96), rgba(11, 18, 30, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.38);
+    }
+    .hero-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+    .hero-lead {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      max-width: 960px;
+      margin-bottom: 1.25rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 0.9rem;
+      margin: 1.25rem 0;
+    }
+    .kpi {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem 1.05rem;
+    }
+    .kpi-label {
+      font-size: 0.77rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: var(--mono);
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0.25rem 0 0.2rem;
+    }
+    .kpi-sub {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    /* 24 GB VRAM Visual Bar */
+    .vram-box {
+      background: rgba(7, 11, 18, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-top: 1.1rem;
+    }
+    .vram-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      margin-bottom: 0.6rem;
+      color: #dbeafe;
+    }
+    .vram-bar {
+      display: flex;
+      width: 100%;
+      height: 26px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #06090f;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .vb-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: 0 4px;
+    }
+    .vb-weights { width: 69.27%; background: linear-gradient(90deg, #0284c7, #38bdf8); color: #03111f; }
+    .vb-kv { width: 6.00%; background: #10b981; color: #031c14; }
+    .vb-ws { width: 9.58%; background: #f59e0b; color: #1e1102; }
+    .vb-os { width: 15.15%; background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .vram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.6rem;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 0.35rem;
+      vertical-align: middle;
+    }
+
+    /* Callouts & Bridge strips */
+    .callout {
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      margin: 1rem 0;
+    }
+    .callout-r4 {
+      border-left: 4px solid var(--emerald);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), rgba(16, 25, 41, 0.95));
+    }
+    .callout-edu {
+      border-left: 4px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .callout-warn {
+      border-left: 4px solid var(--amber);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.09), rgba(16, 25, 41, 0.95));
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 1rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.55rem;
+    }
+    .card ul {
+      margin: 0.35rem 0 0;
+      padding-left: 1.15rem;
+      color: var(--text-muted);
+      font-size: 0.91rem;
+    }
+    .card li { margin-bottom: 0.38rem; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      margin-top: 0.85rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      text-align: left;
+    }
+    th, td {
+      padding: 0.68rem 0.85rem;
+      border-bottom: 1px solid rgba(30, 45, 69, 0.72);
+      vertical-align: top;
+    }
+    th {
+      background: rgba(12, 19, 32, 0.95);
+      color: #cbd5e1;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: rgba(56, 189, 248, 0.035); }
+    .num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+    .row-highlight td { background: rgba(16, 185, 129, 0.06); }
+    .row-honest td { background: rgba(245, 158, 11, 0.05); }
+
+    /* Interactive Isoquant Simulator */
+    .sim-panel {
+      background: linear-gradient(160deg, #0f192a, #0a111d);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.2rem;
+    }
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .sim-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+    .sim-field input[type="range"], .sim-field select {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .sim-field select {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.44rem 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+    }
+    .sim-readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+    .sim-metric {
+      background: rgba(7, 11, 18, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+    }
+    .sim-metric .k { font-size: 0.73rem; color: var(--text-dim); font-family: var(--mono); }
+    .sim-metric .v { font-size: 1.08rem; font-weight: 800; font-family: var(--mono); margin-top: 0.15rem; }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin: 0.9rem 0;
+    }
+    .filter-btns {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .f-btn {
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.38rem 0.72rem;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .f-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .f-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .search-input {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.83rem;
+      min-width: 230px;
+    }
+
+    /* Collapsible Details */
+    details {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.1rem;
+      margin-top: 1rem;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #dbeafe;
+      font-size: 0.92rem;
+    }
+    details[open] summary {
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .eco-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+    .eco-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.32rem 0.65rem;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+      color: #cbd5e1;
+    }
+    .eco-pill:hover {
+      border-color: var(--accent);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+      .hero-card { padding: 1.2rem; }
+      .vb-kv span, .vb-ws span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LIVE RESEARCH TELEMETRY RIBBON -->
+  <div class="draft-ribbon" style="background: linear-gradient(90deg, rgba(16, 185, 129, 0.13), rgba(56, 189, 248, 0.12)); border-bottom-color: rgba(16, 185, 129, 0.32); color: #d1fae5;">
+    <div class="draft-ribbon-inner">
+      <div>
+        <span lang="sl"><strong>8zAI RAZISKOVALNI DNEVNIK (2026-12-09 · 01:05 CET):</strong> Ustava AI8 <code>R3 · R4 · R5</code> + <code>NO-WASTE BASELINE</code> — javni SOTA na istem železu najprej, brez primerjav s surovim <code>BF16</code>.</span>
+        <span lang="en"><strong>8zAI LIVE RESEARCH LEDGER (2026-12-09 · 01:05 CET):</strong> AI8 Constitution <code>R3 · R4 · R5</code> + <code>NO-WASTE BASELINE</code> — public SOTA on identical hardware first, zero raw-<code>BF16</code> vanity claims.</span>
+      </div>
+      <span class="mono">W1 OMEN CUDA: PASS · W2 V1.0.1 (25/25): -16.69% rel_L2 · W3 SPEC V1.0 (6/6): SEALED (17.48 GiB)</span>
+    </div>
+  </div>
+
+  <!-- STICKY TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="../" data-keep-lang="1">
+          <span>MDL×DCC</span>
+          <span class="brand-sep">/</span>
+          <span class="brand-sub">8zAI</span>
+        </a>
+        <span class="badge b-gpu">100% GPU · 0% OFFLOAD</span>
+      </div>
+
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#problem"><span lang="sl">Cilj 63→20 GiB</span><span lang="en">63→20 GiB Goal</span></a>
+        <a href="#r4-sota"><span lang="sl">R4 SOTA</span><span lang="en">R4 Baselines</span></a>
+        <a href="#genealogy"><span lang="sl">Genealogija &amp; Sklop</span><span lang="en">Genealogy &amp; Map</span></a>
+        <a href="#seeds"><span lang="sl">Semena BD (R5)</span><span lang="en">BD Seeds (R5)</span></a>
+        <a href="#forensics"><span lang="sl">BF16 Forenzika</span><span lang="en">BF16 Forensics</span></a>
+        <a href="#arena"><span lang="sl">8zAI-Arena (26)</span><span lang="en">8zAI-Arena (26)</span></a>
+        <a href="#mikroarena"><span lang="sl">Val 1 → Val 2</span><span lang="en">Wave 1 → Wave 2</span></a>
+        <a href="#falsified"><span lang="sl">Ovrženo &amp; SHA</span><span lang="en">Falsified &amp; SHA</span></a>
+      </nav>
+
+      <div class="controls-right">
+        <button type="button" class="f-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Light / Dark theme" aria-label="Toggle theme">◐</button>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" id="btn-sl" onclick="setLang('sl')">SL</button>
+          <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =================================================================== -->
+    <!-- LAYER 1: HERO & THE PHYSICAL BOTTLENECK                             -->
+    <!-- =================================================================== -->
+    <section id="problem" style="margin-top: 0.6rem;">
+      <div class="hero-card">
+        <div class="hero-meta">
+          <span class="badge b-verified"><span lang="sl">W1 OMEN CUDA + W2 V1.0.1 (25/25) ZAPEČATENO</span><span lang="en">W1 OMEN CUDA + W2 V1.0.1 (25/25) SEALED</span></span>
+          <span class="badge b-verified"><span lang="sl">W3 SPEC V1.0 ZAKLENJEN (17,48 GiB + MTP=1)</span><span lang="en">W3 SPEC V1.0 LOCKED (17.48 GiB + MTP=1)</span></span>
+          <span class="badge b-progress"><span lang="sl">W2 OMEN GPU &amp; KODIRANJE ARENA_W3 V TEKU</span><span lang="en">W2 OMEN GPU &amp; ARENA_W3 CODING IN PROGRESS</span></span>
+          <span class="badge b-gpu">zai-org/GLM-4.5-Air · 106.85B / 12.2B MoE (MIT)</span>
+        </div>
+
+        <h1>
+          <span lang="sl">8zAI — Premik odprtokodnega LLM za cel razred strojne opreme navzdol</span>
+          <span lang="en">8zAI — Moving Open-Weight LLMs One Full Hardware Class Down</span>
+        </h1>
+
+        <p class="hero-lead" lang="sl">
+          Cilj projekta <strong>8zAI</strong> ni kozmetično krčenje že majhnega modela, temveč pogon ~107-milijardnega modela
+          (<code>zai-org/GLM-4.5-Air</code>, ki tudi v najboljši brezplačni javni 4-bitni kvantizaciji <code>Unsloth UD-Q4_K_XL</code> zahteva <strong>63,07 GiB</strong> diska in delovno postajo z 64–96 GB VRAM)
+          neposredno na <strong>24-GB prenosniku</strong> (RTX 5090 Laptop, <code>24,46 GiB</code> fizičnega VRAM-a) pri <strong>&le; 20,50–22,00 GiB skupnega VRAM-a</strong> (<code>100 % GPU / 0 % RAM offload</code>, <code>ctx = 8192</code> — po preklopu namizja in Chroma na <strong>Intel iGPU</strong> se sprosti dodatnih <code>+1,50 GiB</code> izključno za višjo natančnost uteži do <code>&le; 18,50 GiB</code>) — z arhitekturo po kosih (<em>shard-by-shard</em>) za skaliranje na <code>DeepSeek-V4-Flash (284B)</code> in <code>DeepSeek-V4.1-Flash (552B + 196B)</code>.
+        </p>
+        <p class="hero-lead" lang="en">
+          The goal of <strong>8zAI</strong> is not shaving a few megabytes off an already small model, but running a ~107-billion-parameter MoE model
+          (<code>zai-org/GLM-4.5-Air</code>, which even in top public 4-bit quantization <code>Unsloth UD-Q4_K_XL</code> requires <strong>63.07 GiB</strong> on disk and a 64–96 GB workstation GPU)
+          directly on a <strong>24 GB laptop GPU</strong> (RTX 5090 Laptop, <code>24.46 GiB</code> physical VRAM) within <strong>&le; 20.50–22.00 GiB total VRAM</strong> (<code>100% GPU / 0% RAM offload</code>, <code>ctx = 8192</code> — routing desktop &amp; Chrome to the <strong>Intel iGPU</strong> unlocks <code>+1.50 GiB</code> purely for higher weight fidelity up to <code>&le; 18.50 GiB</code>) — built <em>shard-by-shard</em> from native <code>BF16</code> weights to scale to <code>DeepSeek-V4-Flash (284B)</code> and <code>DeepSeek-V4.1-Flash (552B + 196B)</code>.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label"><span lang="sl">Eksaktni popis skalarjev</span><span lang="en">Exact Base Decoder Scalars</span></div>
+            <div class="kpi-val">106.852.251.264</div>
+            <div class="kpi-sub">
+              <span lang="sl">1 gosta <code>L0</code> + 45 MoE plasti (128 usmerjenih + 1 deljeni, <code>d_ff=1408</code>, <code>mtp_resident=False</code>)</span>
+              <span lang="en">1 dense <code>L0</code> + 45 MoE layers (128 routed + 1 shared, <code>d_ff=1408</code>, <code>mtp_resident=False</code>)</span>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-label"><span lang="sl">iGPU Politika Vala 2 (22 GiB strop)</span><span lang="en">Wave 2 iGPU Policy (22 GiB Cap)</span></div>
+            <div class="kpi-val">&le; 18,50 GiB uteži</div>
+            <div class="kpi-sub">
+              <span lang="sl">Chrome/namizje na Intel iGPU &rarr; <code>+1,50 GiB</code> za <code>VQ-3.000</code> na vedno-aktivnih poteh + <code>108–128</code> ekspertov</span>
+              <span lang="en">Chrome/desktop on Intel iGPU &rarr; <code>+1.50 GiB</code> for <code>VQ-3.000</code> on always-active paths + <code>108–128</code> experts</span>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-label"><span lang="sl">OMEN 4-Shard CUDA (Val 1 · 3m06s)</span><span lang="en">OMEN 4-Shard CUDA (Wave 1 · 3m06s)</span></div>
+            <div class="kpi-val">16,78 / 20,52 GiB</div>
+            <div class="kpi-sub">
+              <span lang="sl"><code>L0 + L22..L24</code> na RTX 5090 (<code>1,3493 bpw</code>, <code>b1 = 1,88 ms</code>, <code>P1.5 = 79,47&deg;</code>, Paley zmaga na vseh 4 plasteh)</span>
+              <span lang="en"><code>L0 + L22..L24</code> on RTX 5090 (<code>1.3493 bpw</code>, <code>b1 = 1.88 ms</code>, <code>P1.5 = 79.47&deg;</code>, Paley wins all 4 shards)</span>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-label"><span lang="sl">Zaklenjena R4 Referenca B</span><span lang="en">Locked R4 Front-B Target</span></div>
+            <div class="kpi-val">82,99 % / 77,68 %</div>
+            <div class="kpi-sub">
+              <span lang="sl">Javni <code>Qwen3-30B-A3B UD-Q4_K_XL</code> (<code>19,53 GiB</code> VRAM): <code>IFEval Strict</code> / <code>CJVT SL</code> @ <code>163,1 tok/s</code></span>
+              <span lang="en">Public <code>Qwen3-30B-A3B UD-Q4_K_XL</code> (<code>19.53 GiB</code> VRAM): <code>IFEval Strict</code> / <code>CJVT SL</code> @ <code>163.1 tok/s</code></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 24.46 GiB VRAM Bar (Wave 2 Intel iGPU Policy) -->
+        <div class="vram-box">
+          <div class="vram-title">
+            <strong>
+              <span lang="sl">Razrez 24,46 GiB VRAM na HP OMEN MAX 16 po preklopu Chroma/namizja na Intel iGPU (Val 2 Spec V1.0, ctx = 8192):</span>
+              <span lang="en">24.46 GiB VRAM Budget on HP OMEN MAX 16 with Chrome/Desktop on Intel iGPU (Wave 2 Spec V1.0, ctx = 8192):</span>
+            </strong>
+            <span class="mono" style="color:#34d399;">G0_WEIGHTS &le; 18.50 GiB &amp; G0_TOTAL_VRAM &le; 22.00 GiB == PASS</span>
+          </div>
+          <div class="vram-bar" role="img" aria-label="24.46 GiB VRAM allocation bar">
+            <div class="vb-seg vb-weights" style="width:74.8%;"><span>18.30 GiB Weights (VQ-3.0 Always + GPTQ-8D)</span></div>
+            <div class="vb-seg vb-kv" style="width:2.5%;"><span>KV</span></div>
+            <div class="vb-seg vb-ws" style="width:9.4%;"><span>2.30G Work</span></div>
+            <div class="vb-seg vb-os" style="width:13.3%;"><span>3.50 GiB Safety Margin</span></div>
+          </div>
+          <div class="vram-legend">
+            <span><i class="dot" style="background:#38bdf8;"></i><span lang="sl"><strong>18,25–18,50 GiB</strong> uteži 46L (Val 1 OMEN izmerjeno: <code>16,7842 GiB</code>)</span><span lang="en"><strong>18.25–18.50 GiB</strong> 46L weights (Wave 1 OMEN measured: <code>16.7842 GiB</code>)</span></span>
+            <span><i class="dot" style="background:#10b981;"></i><span lang="sl"><strong>0,3638 GiB</strong> 8k <code>Flood-KV</code> (oz. <code>1,4375 GiB</code> polni FP16 KV)</span><span lang="en"><strong>0.3638 GiB</strong> 8k <code>Flood-KV</code> (or <code>1.4375 GiB</code> full FP16 KV)</span></span>
+            <span><i class="dot" style="background:#f59e0b;"></i><span lang="sl"><strong>2,3000 GiB</strong> delovno sidro (<code>WORKSPACE_ANCHOR</code>)</span><span lang="en"><strong>2.3000 GiB</strong> runtime workspace anchor</span></span>
+            <span><i class="dot" style="background:rgba(148,163,184,0.45);"></i><span lang="sl"><strong>2,46–3,50 GiB</strong> čista varnostna rezerva (Chrome teče na Intel iGPU / 64 GB RAM)</span><span lang="en"><strong>2.46–3.50 GiB</strong> safety margin (Chrome runs on Intel iGPU / 64 GB RAM)</span></span>
+          </div>
+        </div>
+
+        <!-- Educational Bridge to How LLMs Actually Work -->
+        <div class="callout callout-edu" style="margin-top: 1.1rem; margin-bottom: 0;">
+          <div>
+            <strong style="color:#f8fafc;">
+              <span lang="sl">Brez žargona: Kaj sploh pomeni stisniti 106,85 milijarde uteži na ~1,34 bita?</span>
+              <span lang="en">Plain-Language Bridge: What does compressing 106.85 billion weights to ~1.34 bits actually mean?</span>
+            </strong>
+            <p style="margin: 0.25rem 0 0; font-size: 0.88rem;">
+              <span lang="sl">Če želiš najprej razumeti, kako v velikih jezikovnih modelih delujejo tenzorji, pozornost, usmerjevalniki MoE in kvantizacija (z dokazi iz naše NAS arene), preberi poljudno-znanstveni vodnik:</span>
+              <span lang="en">For a clear, intuitive walkthrough of transformer tensors, attention, MoE routers, and quantization (backed by empirical NAS Arena evidence), start with our foundational guide:</span>
+            </p>
+          </div>
+          <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+            <a class="eco-pill" href="../BD/How_LLMs_Actually_Work.html" data-keep-lang="1">How LLMs Actually Work &rarr;</a>
+            <a class="eco-pill" href="../bd/how_llms_actually_work_v1_3_2_nas_evidence" data-keep-lang="1">v1.3.2 + NAS Evidence &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LAYER 2: CONSTITUTION R4 & DUAL PUBLIC SOTA BASELINES               -->
+    <!-- =================================================================== -->
+    <section id="r4-sota">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker"><span lang="sl">Ustava AI8 · Člen 1 (R4)</span><span lang="en">AI8 Constitution · Article 1 (R4)</span></span>
+          <h2>
+            <span lang="sl">Najprej javni SOTA na istem železu — konec primerjav s surovim BF16</span>
+            <span lang="en">Public SOTA Baseline First — No Raw-BF16 Vanity Multipliers</span>
+          </h2>
+        </div>
+        <span class="badge b-verified">12.540 PUBLIC + 180 BLIND RUNS · 0.0% LEAKAGE</span>
+      </div>
+
+      <div class="callout callout-r4">
+        <p style="margin:0; color:#e2e8f0; font-size:0.92rem;">
+          <span lang="sl"><strong>Ustavno pravilo R4 (<code>Public SOTA Baseline First</code>):</strong> Surove <code>BF16</code> uteži (~214 GB) so izključno naš vhodni vir (prepovedana je re-kvantizacija že stisnjenega GGUF), <strong>nikoli</strong> pa dokaz našega prihranka — saj ~3,5&times; prihranek proti BF16 doseže vsak uporabnik v 10 minutah z brezplačnim javnim <code>Q4</code> paketom. Paket <strong>8zAI</strong> šteje za uspešnega šele, ko na istem 24-GB OMEN-u hkrati opravi obe spodnji fronti, pri čemer se <code>100 % GPU (0 % offload)</code> vodi strogo ločeno od <code>Hybrid GPU+RAM/SSD</code>.</span>
+          <span lang="en"><strong>Constitutional Rule R4 (<code>Public SOTA Baseline First</code>):</strong> Raw <code>BF16</code> weights (~214 GB) are strictly our clean input source (re-quantizing lossy GGUFs is prohibited), <strong>never</strong> a baseline to claim compression savings — anyone achieves ~3.5&times; vs BF16 in 10 minutes with a free public <code>Q4</code> download. <strong>8zAI</strong> succeeds only when it passes both fronts below on the exact same 24 GB OMEN GPU, keeping <code>100% GPU (0% offload)</code> strictly separate from <code>Hybrid GPU+RAM/SSD</code>.</span>
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3><span lang="sl">Fronta A · Ohranitev moči ~63 GiB modela</span><span lang="en">Front A · Retaining ~63 GiB Model Capability</span></h3>
+              <span class="badge b-gpu">TARGET &ge; 92% QUALITY</span>
+            </div>
+            <p style="font-size:0.9rem;">
+              <span lang="sl">Primerjava proti najboljši javni 4-bitni kvantizaciji <strong>istega modela</strong> (<code>unsloth/GLM-4.5-Air-GGUF</code>):</span>
+              <span lang="en">Measured against the strongest public 4-bit quantization of the <strong>exact same model</strong> (<code>unsloth/GLM-4.5-Air-GGUF</code>):</span>
+            </p>
+            <ul>
+              <li><span lang="sl">Javni <code>UD-Q4_K_XL</code>: <strong>63,07 GiB</strong> na disku (<code>Q4_K_M</code> = <strong>67,96 GiB</strong>) — zahteva delovno postajo z 80–96 GB VRAM.</span><span lang="en">Public <code>UD-Q4_K_XL</code>: <strong>63.07 GiB</strong> on disk (<code>Q4_K_M</code> = <strong>67.96 GiB</strong>) — requires an 80–96 GB workstation GPU.</span></li>
+              <li><span lang="sl">Najbolj agresivni javni 1-bitni <code>Unsloth UD-IQ1_S</code> meri <strong>38,50 GB</strong> in sploh ne gre v 24 GB VRAM (zaradi <code>18,69 GB IQ4_NL</code> napihnjenosti na <code>d_ff=1408</code>).</span><span lang="en">Even the most aggressive public 1-bit <code>Unsloth UD-IQ1_S</code> weighs <strong>38.50 GB</strong> and cannot fit on a 24 GB GPU (due to <code>18.69 GB IQ4_NL</code> fallback bloat on <code>d_ff=1408</code>).</span></li>
+              <li><span lang="sl">Zahteva R4: ohraniti <strong>&ge; 92 %</strong> kakovosti 63-GiB reference na <code>IFEval</code>, <code>CJVT</code> in slepih obrazcih.</span><span lang="en">R4 Gate: retain <strong>&ge; 92%</strong> of the 63 GiB reference score across <code>IFEval</code>, <code>CJVT</code>, and blind structured forms.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3><span lang="sl">Fronta B · Zmaga nad najboljšimi javnimi ~20 GiB modeli</span><span lang="en">Front B · Beating the Best Public ~20 GiB Models</span></h3>
+              <span class="badge b-verified">LOCKED BASELINE</span>
+            </div>
+            <p style="font-size:0.9rem;">
+              <span lang="sl">Če skrčeni 107B model ne premaga brezplačnih ~30B modelov, ki že danes tečejo v ~20 GiB VRAM, stiskanje nima praktičnega smisla:</span>
+              <span lang="en">If a compressed 107B model does not outperform free ~30B models already running natively in ~20 GiB VRAM, the compression has no practical value:</span>
+            </p>
+            <ul>
+              <li><span lang="sl">Javni prvak pri ~20 GiB: brezplačni <code>Unsloth Qwen3-30B-A3B UD-Q4_K_XL</code> (<strong>16,50 GiB</strong> disk, <strong>19,53 GiB</strong> vrh VRAM, <strong>163,1 tok/s</strong>).</span><span lang="en">Public ~20 GiB champion: free <code>Unsloth Qwen3-30B-A3B UD-Q4_K_XL</code> (<strong>16.50 GiB</strong> disk, <strong>19.53 GiB</strong> peak VRAM, <strong>163.1 tok/s</strong>).</span></li>
+              <li><span lang="sl">Uradni Google <code>IFEval (541)</code>: <strong>82,99 % Strict / 86,51 % Loose</strong>; uradni <code>CJVT Slovenščina (3.639)</code>: <strong>77,68 %</strong>; interni obrazci: <strong>27/30</strong>.</span><span lang="en">Official Google <code>IFEval (541)</code>: <strong>82.99% Strict / 86.51% Loose</strong>; official <code>CJVT Slovenian Eval (3,639)</code>: <strong>77.68%</strong>; internal forms: <strong>27/30</strong>.</span></li>
+              <li><span lang="sl">Gost 32B prvak: javni <code>Bartowski DeepSeek-R1-Distill-Qwen-32B imatrix Q4_K_M</code> (<strong>21,93 GiB</strong> VRAM, <strong>27/30</strong>).</span><span lang="en">Dense 32B baseline: public <code>Bartowski DeepSeek-R1-Distill-Qwen-32B imatrix Q4_K_M</code> (<strong>21.93 GiB</strong> VRAM, <strong>27/30</strong>).</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verified Phase 0 Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span lang="sl">Model &amp; Roka (Faza 0 · OMEN RTX 5090 24 GB, ctx=8192, temp=0)</span><span lang="en">Model &amp; Arm (Phase 0 · OMEN RTX 5090 24 GB, ctx=8192, temp=0)</span></th>
+              <th class="num"><span lang="sl">Disk</span><span lang="en">Disk</span></th>
+              <th class="num"><span lang="sl">Vrh VRAM</span><span lang="en">Peak VRAM</span></th>
+              <th class="num">IFEval Strict / Loose (541)</th>
+              <th class="num">CJVT SL Macro (3.639)</th>
+              <th class="num"><span lang="sl">Slepi 30</span><span lang="en">Blind 30</span></th>
+              <th class="num">tok/s</th>
+              <th><span lang="sl">Pošten sklep po R4</span><span lang="en">Honest R4 Verdict</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-highlight">
+              <td><strong>Qwen3-30B-A3B · Public Unsloth <code>UD-Q4_K_XL</code></strong> <span class="mono" style="font-size:0.75rem; color:var(--accent);">[Isti stroj — hitri SOTA]</span></td>
+              <td class="num">16.50 GiB</td>
+              <td class="num"><strong>19.53 GiB</strong></td>
+              <td class="num"><strong>82.99% / 86.51%</strong></td>
+              <td class="num"><strong>77.68%</strong></td>
+              <td class="num"><strong>27/30</strong></td>
+              <td class="num"><strong>163.1</strong></td>
+              <td><span class="badge b-verified"><span lang="sl">ZAKLENJENA REFERENCA B</span><span lang="en">LOCKED REFERENCE B</span></span></td>
+            </tr>
+            <tr>
+              <td>Qwen3-30B-A3B · AI8 Base <code>Q4_K_M_ASYM</code> (<code>imatrix=None</code>)</td>
+              <td class="num">17.38 GiB</td>
+              <td class="num">20.41 GiB</td>
+              <td class="num">83.55% / 86.32%</td>
+              <td class="num">77.77%</td>
+              <td class="num">27/30</td>
+              <td class="num">160.3</td>
+              <td><span lang="sl">Kakovostno izenačen, +0,88 GiB več VRAM</span><span lang="en">Quality tie within noise, +0.88 GiB VRAM</span></td>
+            </tr>
+            <tr class="row-honest">
+              <td>Qwen3-30B-A3B · Pre-8zAI <code>AI8-R6.4</code> (<code>imatrix=None</code>)</td>
+              <td class="num">17.38 GiB</td>
+              <td class="num">20.41 GiB</td>
+              <td class="num">82.44% / 85.21%</td>
+              <td class="num">77.39%</td>
+              <td class="num">27/30</td>
+              <td class="num">156.4</td>
+              <td><span lang="sl">Še NE premaga brezplačnega Unsloth Q4</span><span lang="en">Does NOT yet beat free Unsloth Q4</span></td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>DeepSeek-R1-Distill-Qwen-32B · Public Bartowski <code>imatrix Q4_K_M</code></strong> <span class="mono" style="font-size:0.75rem; color:var(--accent);">[Isti stroj — hitri SOTA]</span></td>
+              <td class="num">18.49 GiB</td>
+              <td class="num">21.93 GiB</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num"><strong>27/30</strong></td>
+              <td class="num">26.0</td>
+              <td><span class="badge b-verified"><span lang="sl">DOKAZ MOČI IMATRIX (+2..3)</span><span lang="en">PROVES IMATRIX IMPACT (+2..3)</span></span></td>
+            </tr>
+            <tr class="row-honest">
+              <td>DeepSeek-R1-Distill-Qwen-32B · AI8 Base / <code>AI8-R6.4</code> (<code>imatrix=None</code>)</td>
+              <td class="num">18.49 GiB</td>
+              <td class="num">21.82 GiB</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">25 / 24</td>
+              <td class="num">26.3</td>
+              <td><span lang="sl">Enakih 771 tipov tenzorjev, izguba brez imatrix</span><span lang="en">Identical 771 tensor types; loses without imatrix</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LAYER 3: GENEALOGY & CLEAN 3-LAYER ECOSYSTEM ROUTING                -->
+    <!-- =================================================================== -->
+    <section id="genealogy">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker"><span lang="sl">Genealogija orodij AI8 &amp; Zemljevid ekosistema</span><span lang="en">AI8 Tool Genealogy &amp; Clean Ecosystem Map</span></span>
+          <h2>
+            <span lang="sl">Od 8zNAS, 8zTSP in 8zC do 8zAI — kako se povezujejo naše strani</span>
+            <span lang="en">From 8zNAS, 8zTSP &amp; 8zC to 8zAI — How the MDLxDCC Ecosystem Connects</span>
+          </h2>
+        </div>
+        <span class="badge b-gpu">BUILDER &ne; VERIFIER</span>
+      </div>
+
+      <p lang="sl">
+        <strong>8zAI</strong> ne začenja iz praznega lista. Združuje štiri že preizkušene stebre laboratorija <strong>BD &times; AI Lab</strong> in hkrati čisto razmejuje vlogo obstoječih strani na <code>mdlxdcc.org</code> (zlasti razcep nekdanjega krovnega imena <code>8zLLM</code> v tri specializirane smeri):
+      </p>
+      <p lang="en">
+        <strong>8zAI</strong> does not start from a blank slate. It brings together four battle-tested pillars of <strong>BD &times; AI Lab</strong> while cleanly separating the roles of existing pages on <code>mdlxdcc.org</code> (specifically resolving how the original <code>8zLLM</code> programme evolved into three distinct tracks):
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3>1. 8zNAS &amp; Arena-NAS &rarr; Waterline &amp; Audit</h3>
+              <span class="badge b-verified">FOUNDATION</span>
+            </div>
+            <p style="font-size:0.89rem;">
+              <span lang="sl">V zgodovinski NAS areni sta nastala principa <strong>Flood/Drain</strong> (orientacija pokrajine z dvigovanjem in odtekanjem vode) ter domenski presek <strong>Poly</strong> pod krmilnikom <strong>MDL&times;DCC</strong>. V <code>8zAI</code> se ta isti princip vrne kot Lagrangeova vodna gladina <code>&theta;</code> (<code>W1-M3 REAP-Waterline</code>) in dvojezični presek <code>SL &cap; EN</code> v <code>S3</code>, medtem ko seja <strong>8zNAS</strong> deluje kot neodvisni hladni certifikator (<em>Builder &ne; Verifier</em>).</span>
+              <span lang="en">Our NAS Arena originated <strong>Flood/Drain</strong> (orienting a search landscape via rising/receding floodwater) and <strong>Poly</strong> domain intersection under <strong>MDL&times;DCC</strong>. In <code>8zAI</code>, this directly drives the unified Lagrangean waterline <code>&theta;</code> (<code>W1-M3 REAP-Waterline</code>) and <code>SL &cap; EN</code> intersection in <code>S3</code>, while <strong>8zNAS</strong> serves as the independent cold verifier (<em>Builder &ne; Verifier</em>).</span>
+            </p>
+          </div>
+          <div class="eco-pills">
+            <a class="eco-pill" href="../8znas/" data-keep-lang="1">/8znas/ &rarr;</a>
+            <a class="eco-pill" href="../crp/mdlxdcc-arena-nas" data-keep-lang="1">/crp/mdlxdcc-arena-nas &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3>2. Local AI &amp; 8zLLM &rarr; 3-smerna evolucija</h3>
+              <span class="badge b-gpu">ECOSYSTEM SPLIT</span>
+            </div>
+            <p style="font-size:0.89rem;">
+              <span lang="sl">Začetni štiristebrni program <code>/8zllm/</code> je zrasel v tri samostojne, jasno ločene linije: (a) <strong><code>/local-ai/</code></strong> za slovenski <code>GaMS3-12B / 27B</code> (<code>9&times;2</code> Arena), <code>ZBOR Trojček</code> (<code>16,18 GiB</code>), <code>gate.py</code> (<code>8/8</code>) in on-prem <code>8zLLM-Spec</code>; (b) <strong><code>8zC-L</code></strong> (0-float Rust veja <code>O120 = 2.004.712 B</code> na <code>enwik7</code>, <code>8zNAS CERTIFIED PASS</code>, <code>&minus;86.646 B</code> pod <code>zpaq -m5</code>); ter (c) <strong><code>/8zAI/</code></strong> za strojni preskok <code>63 &rarr; 20 GiB</code>.</span>
+              <span lang="en">The founding <code>/8zllm/</code> programme matured into three dedicated tracks: (a) <strong><code>/local-ai/</code></strong> for sovereign 8–24 GB models, Slovenian <code>GaMS3-12B / 27B</code> (<code>9&times;2</code> Arena), <code>ZBOR Triplet</code> (<code>16.18 GiB</code>), <code>gate.py</code> (<code>8/8</code>), and on-prem <code>8zLLM-Spec</code>; (b) <strong><code>8zC-L</code></strong> (pure-integer 0-float Rust branch <code>O120 = 2,004,712 B</code> on <code>enwik7</code>, <code>8zNAS CERTIFIED PASS</code>, <code>&minus;86,646 B</code> below <code>zpaq -m5</code>); and (c) <strong><code>/8zAI/</code></strong> for the <code>63 &rarr; 20 GiB</code> hardware-class leap.</span>
+            </p>
+          </div>
+          <div class="eco-pills">
+            <a class="eco-pill" href="../local-ai/" data-keep-lang="1">/local-ai/ &rarr;</a>
+            <a class="eco-pill" href="../8zllm/" data-keep-lang="1">/8zllm/ (Origin) &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3>3. 8zTSP &amp; 8zC &rarr; Bitshift, TEP &amp; MDL Zero-Regret</h3>
+              <span class="badge b-verified">CROSS-POLLINATION</span>
+            </div>
+            <p style="font-size:0.89rem;">
+              <span lang="sl">Iz <strong>8zTSP</strong> (Finska 1,44M mest: <code>108.670,93 km</code> nativno, 1-jedrni <code>V13 = 108.912,74 km</code> v brskalniku, skaliranje do 10B točk) prihajajo večmerilni <code>Bitshift</code>, <code>TEP</code> in <code>2-opt/Or-opt</code> za iskanje kod in 2D otokov. Iz <strong>8zC / 8zC-M</strong> (<code>0</code> floatov, <code>SHA-256 == PASS</code>, zmaga nad <code>zpaq -m5</code> na Silesia 12/12) pa blokovna <strong>MDL zero-regret Arena</strong> in delta distribucija.</span>
+              <span lang="en">From <strong>8zTSP</strong> (Finland 1.44M cities: <code>108,670.93 km</code> native, 1-core <code>V13 = 108,912.74 km</code> live in browser, 10B-point scaling) come multiscale <code>Bitshift</code>, <code>TEP</code>, and <code>2-opt/Or-opt</code> trellis search. From <strong>8zC / 8zC-M</strong> (<code>0</code> floats, <code>SHA-256 == PASS</code>, beating <code>zpaq -m5</code> on Silesia 12/12) comes the per-tile <strong>MDL zero-regret Arena</strong> and delta distribution.</span>
+            </p>
+          </div>
+          <div class="eco-pills">
+            <a class="eco-pill" href="../tsp/" data-keep-lang="1">/tsp/ &rarr;</a>
+            <a class="eco-pill" href="../8zc-results/" data-keep-lang="1">/8zc-results/ &rarr;</a>
+            <a class="eco-pill" href="../8zC-Hutter/" data-keep-lang="1">/8zC-Hutter/ &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: BD'S 5 ANALOG SEEDS & SHOULDERS OF GIANTS (R5)           -->
+    <!-- =================================================================== -->
+    <section id="seeds">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker"><span lang="sl">Ustava AI8 · Člen 2 (R5: Analogni prevod &amp; ramena velikanov)</span><span lang="en">AI8 Constitution · Article 2 (R5: Analog Seeds &amp; Shoulders of Giants)</span></span>
+          <h2>
+            <span lang="sl">5 izvornih analognih semen Bojana Dobrečeviča (BD) &rarr; matematika Zbora</span>
+            <span lang="en">5 Original Analog Seeds by Bojan Dobrečevič (BD) &rarr; Multi-Model Mathematics</span>
+          </h2>
+        </div>
+        <span class="badge b-gpu">6 / 8 WAVE-1 MODULES FROM BD SEEDS</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3><code>BD-8zAI-S1</code> · Preproga + Generatorji špic + Delta</h3>
+              <span class="badge b-gpu">ID-01 · W1/W2</span>
+            </div>
+            <p style="font-size:0.88rem;">
+              <span lang="sl"><strong>Analogija BD:</strong> Vektorska slika se pri povečavi ne razmaže kot rastrski piksli; špice, ki štrlijo iz preproge, pa najprej preizkusimo z naborom matematičnih generatorjev — če generator pokrije ceneje kot piksli, ga obdržimo, sicer 0 bitov.<br/><strong>Prevod v Areni:</strong> Troslojni zapis <code>W &approx; A + B + C</code> z ne-materializiranim <code>U(V<sup>T</sup>x)</code>, 8 ortonormiranimi <code>16&times;16</code> generatorji pod <em>MDL zero-regret</em> varovalko in <code>&le; 2 %</code> lokalnim COO za ekstremne špice (na <code>63&sigma;</code> shared ekspertu <code>L22</code> zaznal <code>101</code> B-ploščic in <code>4.599</code> špic!).</span>
+              <span lang="en"><strong>BD Analogy:</strong> Vector formulas scale cleanly unlike raster pixels; spikes protruding from a smooth carpet are first tested against mathematical generators — kept only when cheaper than pixels.<br/><strong>Arena Translation:</strong> 3-layer decomposition <code>W &approx; A + B + C</code> with unmaterialized <code>U(V<sup>T</sup>x)</code>, 8 orthonormal <code>16&times;16</code> tile generators under an <em>MDL zero-regret</em> gate, and <code>&le; 2%</code> local COO spikes (detecting <code>101</code> B-tiles &amp; <code>4,599</code> spikes on the <code>63&sigma;</code> L22 shared expert!).</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3><code>BD-8zAI-S2</code> · Področna Matrjoška + VRAM-Unzip</h3>
+              <span class="badge b-gpu">ID-02/03 · W1–W3</span>
+            </div>
+            <p style="font-size:0.88rem;">
+              <span lang="sl"><strong>Analogija BD:</strong> 120 zdravnikov organiziranih po nadstropjih in podpodročjih (odpreš zobozdravstvo &rarr; ekipa 3 komplementarnih specialistov), zapakiranih s hitrim ~3&times; odpakirnikom neposredno v VRAM-u.<br/><strong>Prevod v Areni:</strong> Hungarian + <code>sign0</code> kanalska poravnava <code>d_ff=1408</code> (<code>0 B</code>, <code>0 op/utež</code>) + sonda <code>&rho;</code> v Valu 1, ki je usmerila Val 2 naravnost v funkcijsko <code>Fisher-SVD</code> zlivanje in deljeni <code>down_proj</code> (<code>GPT-SD</code>, 1&times; namesto 8&times;) ter brezvejitveni <code>32-way rANS</code> v SMEM.</span>
+              <span lang="en"><strong>BD Analogy:</strong> 120 specialists organized into nested hospital departments (open dentistry &rarr; unpack a 3-specialist team) using an ultra-fast in-VRAM unzip.<br/><strong>Arena Translation:</strong> Zero-cost Hungarian + <code>sign0</code> channel alignment on <code>d_ff=1408</code> + Wave 1 <code>&rho;</code> probe, steering Wave 2 directly into functional <code>Fisher-SVD</code> merging, shared <code>down_proj</code> factorization (<code>GPT-SD</code>, 1&times; vs 8&times;), and branchless SMEM <code>VRAM-Unzip</code>.</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3><code>BD-8zAI-S3</code> · Medplastno kontra-krmilo</h3>
+              <span class="badge b-verified">ID-04 · W1 WIN</span>
+            </div>
+            <p style="font-size:0.88rem;">
+              <span lang="sl"><strong>Analogija BD:</strong> Majhna statistična tabela beleži, v katero smer je krčenje pokvarilo izračun v tem nadstropju, in v naslednjem nadstropju namerno krmili v kontra smer pod nadzorom <code>MDLxDCC</code>.<br/><strong>Prevod v Areni:</strong> 4-stopenjski zaprto-zančni korektor v aktivacijskem prostoru (<code>post-norm &gamma;'</code> &rarr; FP32 ridge popravek routerja <code>&Delta;W_r</code> s svežim prehodom &rarr; srednji odmik <code>b*</code> &rarr; dualni Cholesky <code>K_r</code> na preseku <code>SL &cap; EN</code> + FP32 <code>Claustrum Clamp</code>; že na 1 plasti <code>L22</code> znižal slepi <code>rel_L2</code>!).</span>
+              <span lang="en"><strong>BD Analogy:</strong> A tiny statistical table tracks which direction compression bent the trajectory on floor <em>L</em>, deliberately counter-steering on floor <em>L+1</em> under <code>MDLxDCC</code>.<br/><strong>Arena Translation:</strong> 4-stage closed-loop activation compensator (<code>post-norm &gamma;'</code> &rarr; FP32 router ridge <code>&Delta;W_r</code> + fresh pass &rarr; mean bias <code>b*</code> &rarr; dual Cholesky <code>K_r</code> on <code>SL &cap; EN</code> + FP32 <code>Claustrum Clamp</code>; already reduced blind <code>rel_L2</code> on real <code>L22 BF16</code>!).</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3><code>BD-8zAI-S4</code> · Dva pisca in prazne črtice <code>_______</code></h3>
+              <span class="badge b-hybrid">ID-05a/b · W3 &amp; HYB</span>
+            </div>
+            <p style="font-size:0.88rem;">
+              <span lang="sl"><strong>Analogija BD:</strong> Hitri 10-letnik tekoče piše stavčno ogrodje in pri težkih izračunih pusti <code>_______</code>, močnejši 15-letnik pa na svojem listu paketno reši vse težke točke naenkrat.<br/><strong>Prevod v Areni:</strong> Dvojna izvedba — <code>ID-05a</code> uporabi vgrajeno <code>GLM-4.5-Air MTP=1</code> glavo za paketno samo-verifikacijo v <code>100 % GPU</code>, <code>ID-05b</code> pa strukturirane reže <code>&lt;SLOT&gt; + DAG + deterministični kalkulator</code> za poslovne obrazce in <code>Hybrid</code> pogon (1&times; odpakiranje na odstavek namesto 50&times;).</span>
+              <span lang="en"><strong>BD Analogy:</strong> A fast younger writer drafts fluent prose leaving blank lines <code>_______</code> for hard facts/math, while a senior specialist solves all blanks in one parallel batch.<br/><strong>Arena Translation:</strong> Dual track — <code>ID-05a</code> leverages built-in <code>GLM-4.5-Air MTP=1</code> self-speculation for <code>100% GPU</code>; <code>ID-05b</code> uses <code>&lt;SLOT&gt; + DAG + deterministic evaluator</code> for structured forms and <code>Hybrid</code> inference (unpacking 1&times; per paragraph instead of 50&times;).</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3><code>BD-8zAI-S5</code> · 8zTSP 2D otoki &amp; kodeksi</h3>
+              <span class="badge b-gpu">ID-06/25 · W1/W2</span>
+            </div>
+            <p style="font-size:0.88rem;">
+              <span lang="sl"><strong>Analogija BD:</strong> Uporaba našega <code>8zTSP</code> (<code>Bitshift + 2-opt/Or-opt + TEP</code>) za 2D zlaganje špic in optimalno urejanje kodnih knjig.<br/><strong>Prevod v Areni:</strong> Strogo ločeno od ovrženega naivnega 1D sorta (<code>F-01</code>): v Valu 1 poganja 2D strnjevanje stolpcev v <code>Arm B</code>, v Valu 2/3 pa diskretno <code>2-opt/Or-opt + TEP + LZ76</code> lokalno iskanje po kodah VQ/trellis kvantizacije (<code>8zTSP-Q</code>, 0 % runtime stroška).</span>
+              <span lang="en"><strong>BD Analogy:</strong> Applying our <code>8zTSP</code> engine (<code>Bitshift + 2-opt/Or-opt + TEP</code>) to cluster 2D spikes and order codebooks.<br/><strong>Arena Translation:</strong> Strictly distinct from falsified 1D amplitude sorting (<code>F-01</code>): powers 2D column clustering in Wave 1 <code>Arm B</code>, and discrete <code>2-opt/Or-opt + TEP + LZ76</code> local refinement over VQ/trellis codes (<code>8zTSP-Q</code>, 0% runtime cost) in Waves 2–3.</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="card" style="background: var(--card-alt);">
+          <div>
+            <div class="card-header">
+              <h3><span lang="sl">Na ramenih velikanov (Citirani temelji R5)</span><span lang="en">Standing on the Shoulders of Giants (R5 Credits)</span></h3>
+              <span class="badge b-verified">PRIOR ART</span>
+            </div>
+            <p style="font-size:0.86rem; margin-bottom:0.4rem;">
+              <span lang="sl">Po Ustavi <code>R5</code> najprej preučimo, uporabimo in pošteno citiramo vrhunske odprte dosežke, nato pa nanje dodamo naše mehanizme:</span>
+              <span lang="en">Per Constitution <code>R5</code>, we study, build upon, and properly credit upstream open science before claiming incremental breakthroughs:</span>
+            </p>
+            <ul style="font-size:0.83rem;">
+              <li><strong>Z.ai:</strong> <code>GLM-4.5-Air</code> (MIT BF16 izvorne uteži)</li>
+              <li><strong>Unsloth &amp; Bartowski:</strong> Dynamic 2.0/3.0 GGUF &amp; <code>imatrix</code></li>
+              <li><strong>Lin et al. (AWQ) &amp; Frantar et al. (GPTQ):</strong> aktivacijsko skaliranje &amp; Cholesky kompenzacija</li>
+              <li><strong>Ashkboos et al. (QuaRot) &amp; Liu et al. (SpinQuant):</strong> Hadamardove rotacije + Paley (1933) <code>H_44</code></li>
+              <li><strong>Tseng et al. (QTIP), Egiazarian et al. (AQLM), Turboderp (EXL3), Dettmers et al. (SpQR)</strong></li>
+              <li><strong>Cerebras (REAP) &amp; Ainsworth et al. (Git Re-Basin)</strong></li>
+              <li><strong>UL FRI / CJVT:</strong> <code>GaMS</code> &amp; <code>Slovenian LLM Eval (3,639)</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: EMPIRICAL BF16 TENSOR FORENSICS                          -->
+    <!-- =================================================================== -->
+    <section id="forensics">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker"><span lang="sl">Empirična forenzika na pravih BF16 tenzorjih</span><span lang="en">Empirical Forensics on Real BF16 Tensors</span></span>
+          <h2>
+            <span lang="sl">4 fizikalna odkritja na GLM-4.5-Air (L0, L12, L22, L40), ki vodijo arhitekturo</span>
+            <span lang="en">4 Physical Discoveries on Real GLM-4.5-Air Shards (L0, L12, L22, L40)</span>
+          </h2>
+        </div>
+        <span class="badge b-verified">MEASURED ON REAL BF16 SHARDS</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3><code>[E-3]</code> <span lang="sl">Skrita past <code>d_ff = 1408 = 2<sup>7</sup> &times; 11</code> (18,69 GB balasta)</span><span lang="en">The <code>d_ff = 1408 = 2<sup>7</sup> &times; 11</code> Trap (18.69 GB GGUF Bloat)</span></h3>
+            <span class="badge b-verified">VERIFIED</span>
+          </div>
+          <p style="font-size:0.89rem; margin:0;">
+            <span lang="sl">Ker notranja dimenzija MoE ekspertov <code>1408</code> ni deljiva z <code>256</code> (velikost super-bloka v 1/2-bitnih GGUF kvantih), je javni <code>Unsloth UD-IQ1_S (38,50 GB)</code> vseh <code>33,22B</code> parametrov <code>ffn_down_exps</code> prisilno shranil v 4-bitni <code>IQ4_NL</code> (<strong>18,69 GB = 48,5 %</strong> celotne datoteke!). Naš 1408-domorodni 8D VQ (<code>G=128</code>) + eksaktna Paley-Sylvester rotacija <code>O_1408 = (H_32 &otimes; H_44)/&radic;1408</code> to ozko grlo popolnoma odpravita.</span>
+            <span lang="en">Because MoE intermediate width <code>1408</code> is not divisible by <code>256</code> (standard GGUF 1/2-bit super-block size), public <code>Unsloth UD-IQ1_S (38.50 GB)</code> fell back to 4-bit <code>IQ4_NL</code> across all <code>33.22B</code> <code>ffn_down_exps</code> weights (<strong>18.69 GB = 48.5%</strong> of the file!). Our 1408-native 8D VQ (<code>G=128</code>) + exact Paley-Sylvester rotation <code>O_1408 = (H_32 &otimes; H_44)/&radic;1408</code> eliminate this fallback completely.</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3><code>[F1]</code> <span lang="sl">FP16 na <code>e_score_correction_bias</code> pokvari ~25 % usmerjanja!</span><span lang="en">FP16 on <code>e_score_correction_bias</code> Corrupts ~25% of Routing!</span></h3>
+            <span class="badge b-verified">CRITICAL CATCH</span>
+          </div>
+          <p style="font-size:0.89rem; margin:0;">
+            <span lang="sl">V izvornih shardih ima vsaka MoE plast 397 tenzorjev v <code>BF16</code> in natanko <strong>en tenzor v <code>FP32</code></strong>: <code>mlp.gate.e_score_correction_bias</code> (na <code>L22</code> izmerjeno <code>17,5685..17,8135</code>, 77 različnih vrednosti). Ker je korak FP16 pri številu 17 enak <code>0,015625</code>, pretvorba v FP16 zbije 77 vrednosti na <strong>14</strong> (na L40 z 62 na 8) in spremeni <code>top-8</code> nabor ekspertov pri <strong>23,5–25,8 % žetonov</strong>. V <code>8zAI</code> je usmerjevalnik strogo zaklenjen v FP32.</span>
+            <span lang="en">Each MoE shard stores 397 tensors in <code>BF16</code> and exactly <strong>one tensor in <code>FP32</code></strong>: <code>mlp.gate.e_score_correction_bias</code> (measured <code>17.5685..17.8135</code> on <code>L22</code> with 77 unique values). Since FP16 ULP at 17 is <code>0.015625</code>, casting to FP16 collapses 77 levels to <strong>14</strong> (62 to 8 on L40) and corrupts <code>top-8</code> expert selection on <strong>23.5–25.8% of tokens</strong>. <code>8zAI</code> locks router math strictly in FP32.</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3><code>[E-2]</code> <span lang="sl">93,3 % Gaussovih ekspertov proti 63&sigma; špicam v 7 % poteh</span><span lang="en">93.3% Gaussian Routed Experts vs. 63&sigma; Spikes in 7% Paths</span></h3>
+            <span class="badge b-verified">VERIFIED</span>
+          </div>
+          <p style="font-size:0.89rem; margin:0;">
+            <span lang="sl">Meritve 44 realnih <code>BF16</code> tenzorjev in celotne <code>L22</code> so potrdile: usmerjeni eksperti (<code>99,66B</code> skalarjev) so že skoraj Gaussovi (presežna kurtoza <code>0,01–0,47</code>), ekstremne <code>63&sigma;</code> špice pa živijo v <strong>vedno-aktivnih 7 % poteh</strong> (<code>shared_expert down</code> kurtoza <code>32,1 &rarr; 0,55</code> po Hadamardovi rotaciji). Hkrati RTX 5090 Laptop dopušča <code>&kappa; &le; 8,0 CUDA op/utež</code> pri <code>&le; 1,95 bpw</code> (naš 8D SMEM VQ porabi le <code>2,27 op/utež</code>).</span>
+            <span lang="en">Measurements across 44 <code>BF16</code> tensors and full <code>L22</code> proved that routed experts (<code>99.66B</code> scalars) are already near-Gaussian (excess kurtosis <code>0.01–0.47</code>), whereas extreme <code>63&sigma;</code> outliers live in the <strong>7% always-active paths</strong> (<code>shared_expert down</code> kurtosis drops <code>32.1 &rarr; 0.55</code> after Hadamard rotation). Our 8D SMEM VQ runs at <code>&kappa; = 2.27 op/weight</code> (well inside the <code>&le; 8.0 op/weight</code> RTX 5090 scalar ALU ceiling).</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3><code>[F2-02]</code> <span lang="sl">Super-vrstica <code>3320</code> (62/64 špic!) &amp; ortogonalnost <code>79,47&deg;</code></span><span lang="en">Super-Row <code>3320</code> (62/64 Spikes!) &amp; <code>79.47&deg;</code> Orthogonality</span></h3>
+            <span class="badge b-verified">W2 BREAKTHROUGH</span>
+          </div>
+          <p style="font-size:0.89rem; margin:0;">
+            <span lang="sl">Forenzika <code>13B</code> je v <code>L22.shared_experts.down_proj</code> odkrila, da leži <strong>62 od 64 največjih <code>63,25&sigma;</code> uteži v eni sami izhodni vrstici <code>3320</code></strong> (le <code>2.816 B</code> v <code>BF16</code> nosi <code>2,16 %</code> energije celotne matrike!). Hkrati je pravi 4-shard OMEN tek izmeril kot med sosednjima plastema <code>L22 vs L23</code> = <strong><code>79,4699&deg;</code></strong> (skorajšnja ortogonalnost). V Valu 2 zato hranimo Top-K super-vrstice v <code>BF16</code>, za <code>GPT-K1</code> pa merimo križno energijo na pravih vzročnih aktivacijah učitelja.</span>
+            <span lang="en">Wave 2 forensics (<code>13B</code>) discovered that <strong>62 of the 64 largest <code>63.25&sigma;</code> weights in <code>L22.shared_experts.down_proj</code> sit inside a single output row <code>3320</code></strong> (just <code>2,816 B</code> in <code>BF16</code> holds <code>2.16%</code> of total matrix energy!). Meanwhile, the 4-shard OMEN CUDA run measured adjacent-layer subspace angle <code>L22 vs L23</code> = <strong><code>79.4699&deg;</code></strong>. Wave 2 preserves Top-K super-rows in native <code>BF16</code> and runs <code>GPT-K1</code> over true causal teacher activations.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 6: INTERACTIVE ISOQUANT & 26-MECHANISM ARENA                -->
+    <!-- =================================================================== -->
+    <section id="arena">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker"><span lang="sl">Ustava AI8 · Člen 0 (R3: Rank, Don't Eliminate)</span><span lang="en">AI8 Constitution · Article 0 (R3: Rank, Don't Eliminate)</span></span>
+          <h2>
+            <span lang="sl">Interaktivni kalkulator izokvante (106,85B) &amp; celoten katalog 8zAI-Arene (26 mehanizmov)</span>
+            <span lang="en">Interactive 106.85B Isoquant Simulator &amp; Full 8zAI-Arena Catalog (26 Mechanisms)</span>
+          </h2>
+        </div>
+        <span class="badge b-gpu">EXACT SCALAR LEDGER</span>
+      </div>
+
+      <!-- Interactive Isoquant Calculator -->
+      <div class="sim-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+          <strong style="color:#f8fafc;">
+            <span lang="sl">Bajtno eksaktni simulator proračuna 46 plasti (<code>ModelArchSpec</code> · 106.852.251.264 skalarjev):</span>
+            <span lang="en">Byte-Exact 46-Layer Budget Simulator (<code>ModelArchSpec</code> · 106,852,251,264 scalars):</span>
+          </strong>
+          <span class="mono" style="font-size:0.78rem; color:var(--text-muted);">always_active=2.25 bpw · embed/head=3.00 bpw · router_bias=FP32 · S3(r=16)=12.09 MiB</span>
+        </div>
+
+        <div class="sim-controls">
+          <div class="sim-field">
+            <label for="sim-experts">
+              <span><span lang="sl">Ohranjenih ekspertov / plast (E_kept)</span><span lang="en">Kept Experts / Layer (E_kept)</span></span>
+              <span class="mono" id="lbl-experts" style="color:var(--accent);">92 / 128</span>
+            </label>
+            <input type="range" id="sim-experts" min="34" max="128" step="1" value="112" oninput="updateIsoquant()" />
+          </div>
+
+          <div class="sim-field">
+            <label for="sim-bpw">
+              <span><span lang="sl">Profil kodeka na ohranjenih ekspertih</span><span lang="en">Routed Kept Codec Profile</span></span>
+            </label>
+            <select id="sim-bpw" onchange="updateIsoquant()">
+              <option value="1.25">VQ-1.250 (1.250 bpw · 6b+3b, G=128)</option>
+              <option value="1.375">VQ-1.375 (1.375 bpw · 6b+4b, G=128)</option>
+              <option value="1.75004118" selected>VQ-1.750 (1.750 bpw · 7b+6b, G=128 · W1 Default)</option>
+              <option value="2.125">VQ-2.125 (2.125 bpw · 8b+8b, G=128)</option>
+              <option value="2.25">VQ-2.250 (2.250 bpw · 8b+8b, G=64)</option>
+              <option value="2.625">VQ-2.625 (2.625 bpw · 8b+8b+4b, G=128)</option>
+              <option value="4.50">NVFP4-4.50 (4.500 bpw · Extreme Anchor ID-17)</option>
+            </select>
+          </div>
+
+          <div class="sim-field">
+            <label for="sim-kv">
+              <span><span lang="sl">KV @ 8k &amp; VRAM politika (OMEN)</span><span lang="en">KV @ 8k &amp; OMEN VRAM Policy</span></span>
+            </label>
+            <select id="sim-kv" onchange="updateIsoquant()">
+              <option value="390627328|22.0|18.5|3.0" selected>Val 2 iGPU (&le;22.0G, VQ-3.0 Always, Flood-KV 0.36G)</option>
+              <option value="1543503872|22.0|18.5|3.0">Val 2 iGPU (&le;22.0G, VQ-3.0 Always, FP16 KV 1.44G)</option>
+              <option value="1543503872|20.5|17.0|2.25">Val 1 Referenca (&le;20.5G, VQ-2.25 Always, FP16 KV)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sim-readout">
+          <div class="sim-metric">
+            <div class="k"><span lang="sl">Strukturni faktor S</span><span lang="en">Structural Factor S</span></div>
+            <div class="v" id="out-s">1.391x (-28.1%)</div>
+          </div>
+          <div class="sim-metric">
+            <div class="k"><span lang="sl">Globalni efektivni bpw</span><span lang="en">Global Effective bpw</span></div>
+            <div class="v" id="out-gbpw">1.3375 bpw</div>
+          </div>
+          <div class="sim-metric">
+            <div class="k"><span lang="sl">Projekcija uteži 46L</span><span lang="en">Projected 46L Weights</span></div>
+            <div class="v" id="out-wgib">16.6371 GiB</div>
+          </div>
+          <div class="sim-metric">
+            <div class="k"><span lang="sl">Skupni VRAM @ 8k (+2,30G sidro)</span><span lang="en">Total VRAM @ 8k (+2.30G anchor)</span></div>
+            <div class="v" id="out-vgib">20.3746 GiB</div>
+          </div>
+          <div class="sim-metric">
+            <div class="k"><span lang="sl">Proračunska vrata G0</span><span lang="en">Dual G0 Budget Gates</span></div>
+            <div class="v" id="out-gate" style="color:#34d399;">G0 PASS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Toolbar for 26 Arena Mechanisms -->
+      <div class="filter-bar">
+        <div class="filter-btns" role="group" aria-label="Filter mechanisms by coding wave">
+          <button type="button" class="f-btn active" data-wave="ALL" onclick="filterArena('ALL', this)"><span lang="sl">Vsi v Areni (26)</span><span lang="en">All in Arena (26)</span></button>
+          <button type="button" class="f-btn" data-wave="W1" onclick="filterArena('W1', this)"><span lang="sl">Val 1 · Zaklenjen (8)</span><span lang="en">Wave 1 · Locked (8)</span></button>
+          <button type="button" class="f-btn" data-wave="W2" onclick="filterArena('W2', this)"><span lang="sl">Val 2 · Spec RC1 (10)</span><span lang="en">Wave 2 · Spec RC1 (10)</span></button>
+          <button type="button" class="f-btn" data-wave="W3" onclick="filterArena('W3', this)"><span lang="sl">Val 3 · Fuzija (6)</span><span lang="en">Wave 3 · Fusion (6)</span></button>
+          <button type="button" class="f-btn" data-wave="HYB" onclick="filterArena('HYB', this)"><span lang="sl">Hybrid-Val · Ločeno (2)</span><span lang="en">Hybrid-Val · Separate (2)</span></button>
+        </div>
+        <input type="search" id="arena-search" class="search-input" placeholder="Filter ID / mehanizem / seme..." oninput="renderArenaTable()" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ID</th>
+              <th><span lang="sl">Mehanizem v 8zAI-Areni (nobena ideja se ne izbriše — R3)</span><span lang="en">8zAI-Arena Mechanism (Rank, Don't Eliminate — R3)</span></th>
+              <th><span lang="sl">Izvor / Seme</span><span lang="en">Origin / Seed</span></th>
+              <th class="num"><span lang="sl">Krog 2 ROI</span><span lang="en">Round 2 ROI</span></th>
+              <th><span lang="sl">Razred spomina</span><span lang="en">Memory Ledger</span></th>
+              <th><span lang="sl">Kodirni val</span><span lang="en">Coding Wave</span></th>
+            </tr>
+          </thead>
+          <tbody id="arena-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 7: WAVE 1 REAL L22 LEDGER & WAVE 2 BRIDGE                   -->
+    <!-- =================================================================== -->
+    <section id="mikroarena">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker"><span lang="sl">Živi merilni dnevnik · 8zai.runs.v1.1 &rarr; v1.2</span><span lang="en">Live Empirical Ledger · 8zai.runs.v1.1 &rarr; v1.2</span></span>
+          <h2>
+            <span lang="sl">Rezultati Vala 1 na pravih GLM-4.5-Air L22 BF16 utežeh &amp; most v Val 2</span>
+            <span lang="en">Wave 1 Real GLM-4.5-Air L22 BF16 Results &amp; Diagnostic Bridge to Wave 2</span>
+          </h2>
+        </div>
+        <span class="badge b-verified">CODE W1-V1.0 SEALED · 20/20 TESTS PASS</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3><span lang="sl">1. Izmerjen Val 1: <code>BD-VM L22</code> + <code>OMEN RTX 5090 4-Shard CUDA</code></span><span lang="en">1. Measured Wave 1: <code>BD-VM L22</code> + <code>OMEN RTX 5090 4-Shard CUDA</code></span></h3>
+              <span class="badge b-verified">CUDA 3m 06s · 20/20 PASS</span>
+            </div>
+            <ul>
+              <li><span lang="sl"><strong>OMEN RTX 5090 (<code>L0 + L22&rarr;L23&rarr;L24</code>, ~18 GB pravih <code>BF16</code> shardov):</strong> projekcija <code>16,7842 GiB</code> uteži / <code>20,5217 GiB</code> skupaj (<code>1,3493 bpw</code>, <code>b1 = 1,88 ms</code>, <code>P1.5 = 79,47&deg;</code>). Pod novo <code>&le; 22,00 GiB</code> iGPU politiko že 100 % izpolni oba proračunska pogoja <code>G0</code>!</span><span lang="en"><strong>OMEN RTX 5090 (<code>L0 + L22&rarr;L23&rarr;L24</code>, ~18 GB real <code>BF16</code> shards):</strong> <code>16.7842 GiB</code> weights / <code>20.5217 GiB</code> total (<code>1.3493 bpw</code>, <code>b1 = 1.88 ms</code>, <code>P1.5 = 79.47&deg;</code>). Already passes both <code>G0</code> gates under the <code>&le; 22.00 GiB</code> iGPU policy!</span></li>
+              <li><span lang="sl"><strong>Dvoboj kodekov čez vse 4 plasti:</strong> <code>Arm A (Paley H_1408 + 8D VQ)</code> zmaga na gostem <code>L0</code> (<code>0,3753</code> vs <code>0,5015</code>), na <code>L22..24</code> routed (<code>0,6454</code> vs <code>0,6463</code> FWHT vs <code>0,7683</code> Arm B) in na <code>63&sigma;</code> shared (<code>0,5189</code> vs <code>0,6239</code>).</span><span lang="en"><strong>4-Shard Codec Duel:</strong> <code>Arm A (Paley H_1408 + 8D VQ)</code> wins on dense <code>L0</code> (<code>0.3753</code> vs <code>0.5015</code>), <code>L22..24</code> routed (<code>0.6454</code> vs <code>0.6463</code> FWHT vs <code>0.7683</code> Arm B), and <code>63&sigma;</code> shared (<code>0.5189</code> vs <code>0.6239</code>).</span></li>
+              <li><span lang="sl"><strong>Poštena RHP opomba (<code>13B</code>):</strong> v Valu 1 so bile uteži 100 % prave <code>BF16</code>, vhodi pa deterministični generator (brez vzročnega <code>L0..L21</code> učitelja) in 1-stopenjski evklidski VQ je dal <code>cos_sim = 0,862..0,863</code> — to je glavna tarča Vala 2.</span><span lang="en"><strong>Honest RHP Note (<code>13B</code>):</strong> Wave 1 used 100% real <code>BF16</code> weights with deterministic synthetic inputs (prior to full <code>L0..L21</code> teacher streaming), yielding <code>cos_sim = 0.862..0.863</code> under Euclidean VQ — the primary target solved in Wave 2.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-header">
+              <h3><span lang="sl">2. Zapečaten Val 2 <code>V1.0.1</code> (<code>25/25 PASS</code>) &amp; Val 3 Spec <code>V1.0</code> (<code>6/6</code>)</span><span lang="en">2. Sealed Wave 2 <code>V1.0.1</code> (<code>25/25 PASS</code>) &amp; Wave 3 Spec <code>V1.0</code> (<code>6/6</code>)</span></h3>
+              <span class="badge b-verified">W2 &amp; W3 SPEC SEALED</span>
+            </div>
+            <ul>
+              <li><span lang="sl"><strong>Zapečatena koda Vala 2 (<code>5.800</code> vrstic, <code>6/6</code> recenzij, <code>34</code> popravkov):</strong> na 19 realnih <code>L22 BF16</code> tenzorjih zniža napako bloka za <strong><code>&minus;16,69 %</code></strong> (<code>rel_L2: 0,5449 &rarr; 0,4540</code>, <code>shared: 0,5313 &rarr; 0,4479</code>, <code>routed: 0,6385 &rarr; 0,5310</code>, <code>cos_sim &rarr; 0,8970</code>) z eksaktnim $O(KT^2)$ Woodbury-Cholesky razcepom za <code>L0 (10944)</code>, GPU-rezidentnim <code>Beam-8</code>, <code>BF16</code> Super-vrstico <code>3320</code> in <code>Flood-KV</code> (<code>GQA cos_sim &gt; 0,999</code>). Oddano za <code>OMEN RTX 5090</code> CUDA!</span><span lang="en"><strong>Sealed Wave 2 Code (<code>5,800</code> lines, <code>6/6</code> reviews, <code>34</code> fixes):</strong> cuts real <code>L22 BF16</code> block error by <strong><code>&minus;16.69%</code></strong> (<code>rel_L2: 0.5449 &rarr; 0.4540</code>, <code>shared: 0.5313 &rarr; 0.4479</code>, <code>routed: 0.6385 &rarr; 0.5310</code>, <code>cos_sim &rarr; 0.8970</code>) via exact $O(KT^2)$ Woodbury-Cholesky for <code>L0 (10944)</code>, GPU-resident <code>Beam-8</code>, <code>BF16</code> Super-Row <code>3320</code>, and <code>Flood-KV</code> (<code>GQA cos_sim &gt; 0.999</code>). Dispatched to <code>OMEN RTX 5090</code>!</span></li>
+              <li><span lang="sl"><strong>Val 3 Specifikacija <code>15_SPEC_W3_V1.0</code> ZAKLENJENA (<code>6/6</code> konsenz, vseh <code>7</code> blokatorjev <code>B1..B7</code> rešenih):</strong> strojno preverjena 47-shard bilanca = <strong><code>17,4835 GiB</code></strong> uteži (<code>+1.040,9 MiB</code> rezerve pod <code>18,50 GiB</code> &rarr; izvorna glava <code>MTP=1</code> sede neposredno v <strong><code>17,8936 GiB</code></strong> uteži / <strong><code>20,6832 GiB</code></strong> skupnega VRAM-a @ 8k brez krčenja ekspertov!), samosklopljeni <code>8zTSP-Q</code> M-korak knjig, <code>Top-64 + LSE Tail-KL</code> + Hessijska RRR <code>LoRA r=16</code>, <code>Ball+Box</code> KV preskok ter <code>BD-S4a</code> in <code>BD-S4b</code>. Kodiranje <code>arena_w3/</code> je v teku.</span><span lang="en"><strong>Wave 3 Specification <code>15_SPEC_W3_V1.0</code> LOCKED (<code>6/6</code> consensus, all <code>7</code> blockers <code>B1..B7</code> resolved):</strong> machine-verified 47-shard balance = <strong><code>17.4835 GiB</code></strong> weights (<code>+1,040.9 MiB</code> headroom under <code>18.50 GiB</code> &rarr; native <code>MTP=1</code> head fits directly at <strong><code>17.8936 GiB</code></strong> weights / <strong><code>20.6832 GiB</code></strong> total VRAM @ 8k with zero expert downgrades!), self-coupled <code>8zTSP-Q</code> codebook M-step, <code>Top-64 + LSE Tail-KL</code> + Hessian RRR <code>LoRA r=16</code>, <code>Ball+Box</code> KV skip, plus <code>BD-S4a</code> &amp; <code>BD-S4b</code>. <code>arena_w3/</code> coding in progress.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 Gates Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span lang="sl">Vrata</span><span lang="en">Gate</span></th>
+              <th><span lang="sl">Modul / Preverba</span><span lang="en">Module / Contract</span></th>
+              <th><span lang="sl">Trdi prag (Spec W1-V1.0)</span><span lang="en">Hard Threshold (Spec W1-V1.0)</span></th>
+              <th>BD-VM <code>L22 BF16</code></th>
+              <th>OMEN <code>L0+L22..24</code></th>
+            </tr>
+          </thead>
+          <tbody id="gates-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 8: FALSIFIED DEAD PATHS & SHA-256 PROVENANCE                -->
+    <!-- =================================================================== -->
+    <section id="falsified">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker"><span lang="sl">Znanstvena higiena &amp; kriptografska sledljivost</span><span lang="en">Scientific Hygiene &amp; Cryptographic Provenance</span></span>
+          <h2>
+            <span lang="sl">Ovržene slepe ulice (zaklenjene proti ponavljanju) &amp; SHA-256 dokazila</span>
+            <span lang="en">Falsified Dead Paths (Locked Against Repetition) &amp; SHA-256 Receipts</span>
+          </h2>
+        </div>
+        <span class="badge b-falsified">NEGATIVE RESULTS PUBLISHED</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3><code>F-01</code> · <span lang="sl">Naivno 1D sortiranje SwiGLU kanalov po amplitudi</span><span lang="en">Naive 1D SwiGLU Channel Amplitude Sorting</span></h3>
+            <span class="badge b-falsified">FALSIFIED</span>
+          </div>
+          <p style="font-size:0.88rem; margin:0;">
+            <span lang="sl">Na CPU preizkusu realnih <code>BF16</code> uteži naivno sortiranje <code>d_ff</code> kanalov sicer zniža <em>utežno</em> MSE za <code>&minus;0,4 %..&minus;2,0 %</code>, vendar <strong>poslabša dejansko izhodno napako SwiGLU za <code>+0,3 %..+1,9 %</code></strong>, ker združi vse aktivacijsko najmočnejše kanale v iste kvantizacijske bloke in jim napihne skalo. Zaklenjeno kot mrtva pot.</span>
+            <span lang="en">On real <code>BF16</code> CPU probes, sorting <code>d_ff</code> channels by 1D norm lowers <em>weight</em> MSE by <code>&minus;0.4%..&minus;2.0%</code>, <strong>but degrades actual SwiGLU output <code>rel_L2</code> by <code>+0.3%..+1.9%</code></strong> because co-locating high-energy channels into the same quantization group inflates block scales. Locked against repetition.</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3><code>RHP-W1-RC1</code> · <span lang="sl">Zadržanje sintetičnega RC1 pred zagonom na OMEN</span><span lang="en">RHP Hold Blocking Synthetic RC1 Before OMEN Run</span></h3>
+            <span class="badge b-verified">CAUGHT BY RHP (+31 BUGS)</span>
+          </div>
+          <p style="font-size:0.88rem; margin:0;">
+            <span lang="sl">Prvotni kandidat kode <code>12A_CODE (RC1)</code> je prestal <code>16/16</code> osnovnih enotnih testov, a je 5 neodvisnih vrstičnih recenzij pred zagonom na OMEN ulovilo <strong>31 hroščev</strong> — vključno z neuporabljenim <code>--shards-dir</code> v orkestratorju, <code>ReLU</code> namesto <code>SiLU</code> v M4 dvoboju, malimi črkami v <code>ProbeP1Report</code> in dvojnim stropom <code>16,7625 GiB</code> (max 92 ekspertov). Noben sintetični zapis ni prišel v <code>runs.jsonl</code>; vse je popravljeno v zapečateni <code>V1.0 (20/20 PASS)</code>.</span>
+            <span lang="en">Initial candidate <code>12A_CODE (RC1)</code> passed <code>16/16</code> unit tests, yet 5 independent line-by-line RHP code reviews caught <strong>31 bugs</strong> before OMEN execution — including an unused <code>--shards-dir</code> path, <code>ReLU</code> vs <code>SiLU</code> mismatch in M4, lowercase keys in <code>ProbeP1Report</code>, and the <code>16.7625 GiB</code> dual-gate ceiling (max 92 experts). Zero synthetic numbers entered evidence; all fixed in sealed <code>V1.0 (20/20 PASS)</code>.</span>
+          </p>
+        </div>
+      </div>
+
+      <details>
+        <summary>
+          <span lang="sl">Preverjeni SHA-256 podpisi artefaktov &amp; razmejitev avtorstva (BD &times; AI8 / ZBOR / 8zNAS)</span>
+          <span lang="en">Verified Artifact SHA-256 Hashes &amp; Authorship Attribution (BD &times; AI8 / ZBOR / 8zNAS)</span>
+        </summary>
+        <p style="font-size:0.87rem;">
+          <span lang="sl"><strong>Avtorstvo in razmejitev:</strong> Bojan Dobrečevič (BD, <em>BD &times; AI Lab · AIM&sup3; Institute, Ljubljana</em>) je arhitekt raziskovalne zanke, ustavnih pravil <code>R3/R4/R5</code> in izvornih prostorskih semen (<code>MDL&times;DCC</code>, <code>Matrjoška</code>, <code>Bitshift+TEP</code>, <code>Flood/Drain</code>, <code>BD-8zAI-S1..S5</code>). Matematično formalizacijo, 5/5 RHP recenzije specifikacije in kode ter Python/Rust/CUDA implementacijo izvajajo orkestrirane seje AI8 Live (<code>Gem1 #4</code>, <code>8zAI</code>, 12-modelni ZBOR in neodvisni overitelj <code>8zNAS</code>) nad citiranimi odprtokodnimi temelji.</span>
+          <span lang="en"><strong>Authorship &amp; Attribution:</strong> Bojan Dobrečevič (BD, <em>BD &times; AI Lab · AIM&sup3; Institute, Ljubljana</em>) is the Architect of the Loop, author of constitutional rules <code>R3/R4/R5</code>, and originator of the spatial/physical seeds (<code>MDL&times;DCC</code>, <code>Matryoshka</code>, <code>Bitshift+TEP</code>, <code>Flood/Drain</code>, <code>BD-8zAI-S1..S5</code>). Mathematical formalization, 5/5 RHP specification &amp; code reviews, and Python/Rust/CUDA implementation are executed by orchestrated AI8 Live sessions (<code>Gem1 #4</code>, <code>8zAI</code>, 12-model ZBOR, and independent verifier <code>8zNAS</code>) on top of cited open-source foundations.</span>
+        </p>
+        <div class="table-wrap" style="margin-top:0.6rem;">
+          <table>
+            <thead>
+              <tr>
+                <th><span lang="sl">Artefakt</span><span lang="en">Artifact</span></th>
+                <th class="num"><span lang="sl">Velikost</span><span lang="en">Size</span></th>
+                <th>SHA-256</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>AI8_CONSTITUTION_PUBLIC_SOTA_FIRST_AMENDMENT_20261208_R4.md</code></td>
+                <td class="num">4,740 B</td>
+                <td class="mono">40c18b55944e20aec38743815825f72bc486eb63ecd505a38f3492f359e48441</td>
+              </tr>
+              <tr>
+                <td><code>11_SPEC_8ZAI_MIKROARENA_W1_V1_0_20261208.md</code></td>
+                <td class="num">41,488 B</td>
+                <td class="mono">f89541a29e1b36a0119ed80b5a58ebcd5d9d148f415e450bc48acbb4af755e5b</td>
+              </tr>
+              <tr>
+                <td><code>12_CODE_8ZAI_ARENA_W1_V1_0_20261208.md</code> (<code>20/20 PASS</code>)</td>
+                <td class="num">276,076 B</td>
+                <td class="mono">0b3a08f3abc8b73c8211f762b065f011533cda0ed887d6dd2e7ce49ee31dd1ab</td>
+              </tr>
+              <tr>
+                <td><code>runs_w1_bdvm_l22_real.jsonl</code> (Run <code>20261208T191024Z_W1_FIXTURE_841771</code>)</td>
+                <td class="num">5,700 B</td>
+                <td class="mono">ea930893ffa63418a658b0018a3b4c65d8184027eec26a351b824ee23f7ae800</td>
+              </tr>
+              <tr>
+                <td><code>runs_w1_omen_rtx5090.jsonl</code> (OMEN 4-shard CUDA · <code>3m 06s</code>)</td>
+                <td class="num">6,077 B</td>
+                <td class="mono">d7e9ba05b09d2c62131650e88c61d6a060fb076eacb3a6607c4aae06a1bb3754</td>
+              </tr>
+              <tr>
+                <td><code>13_SPEC_8ZAI_MIKROARENA_W2_V1_0_20261208.md</code> (<code>6/6 CONVERGED</code>)</td>
+                <td class="num">28,993 B</td>
+                <td class="mono">f85ef83bb083c9d6501e025474249b382a26bb0ead3b5361d9fef7d3b7e0383a</td>
+              </tr>
+              <tr>
+                <td><code>14_CODE_8ZAI_ARENA_W2_V1_0_20261208.md</code> (<code>5,800</code> lines · <code>25/25 PASS</code>)</td>
+                <td class="num">276,435 B</td>
+                <td class="mono">373bb8d38c84e4cf46ce1d1189920d3bbf94590c7b085e247000307935130622</td>
+              </tr>
+              <tr>
+                <td><code>14B_8ZAI_RECENZIJE_KODE_W2_5_MODELOV_20261208.md</code> (<code>6/6 RHP</code> · <code>34</code> fixes)</td>
+                <td class="num">69,625 B</td>
+                <td class="mono">22ee3300b363f536c0ffe40f4f6217c2ac8c33a012353b967f671970330b05dc</td>
+              </tr>
+              <tr>
+                <td><code>15B_8ZAI_RECENZIJE_SPEC_W3_6_MODELOV_20261209.md</code> (<code>6/6 RHP</code> · <code>B1..B7</code>)</td>
+                <td class="num">105,495 B</td>
+                <td class="mono">db56a5f27866f8201bfad7fb2bb993f615282a977c9ba2ba76209348214796c1</td>
+              </tr>
+              <tr>
+                <td><code>15_SPEC_8ZAI_MIKROARENA_W3_V1_0_20261209.md</code> (<code>LOCKED 17.48 GiB + MTP=1</code>)</td>
+                <td class="num">33,597 B</td>
+                <td class="mono">3dd42a544d53293c97138d3baf1b9cb503447b76f95dd0a56c6914216053e90c</td>
+              </tr>
+              <tr>
+                <td><code>Z8LLM_O120_SRC_20261208.tar.gz</code> (<code>8zC-L O120 CERTIFIED PASS</code> · <code>2,004,712 B</code>)</td>
+                <td class="num">390,116 B</td>
+                <td class="mono">8c618a576c8d4fec9302e866edba17605630da0a847a910a6894b59414012e16</td>
+              </tr>
+              <tr>
+                <td><code>zai-org/GLM-4.5-Air</code> <code>model.safetensors.index.json</code> (rev <code>a24ceef6...</code>)</td>
+                <td class="num">1,651,359 B</td>
+                <td class="mono">0c18a393dd882583f840b3306cb6f8104355a871680cfe88911ff78bd9ba530c</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div>
+        <strong>BD &times; AI Lab · AIM&sup3; Institute (Ljubljana, Slovenia)</strong><br/>
+        <span lang="sl">Nekomercialna akademska, raziskovalna in osebna raba po odprti raziskovalni tradiciji; komercialno licenciranje in B2B on-prem uvedbe (<code>8zLLM-Q</code> + <code>8zLLM-Spec</code>) po dogovoru.</span>
+        <span lang="en">Academic, research, and personal evaluation welcomed; commercial licensing and on-prem enterprise deployments (<code>8zLLM-Q</code> + <code>8zLLM-Spec</code>) by arrangement.</span>
+      </div>
+      <div class="mono">
+        <a href="../" data-keep-lang="1">mdlxdcc.org</a> ·
+        <a href="../ai8/" data-keep-lang="1">/ai8/</a> ·
+        <a href="../local-ai/" data-keep-lang="1">/local-ai/</a> ·
+        <a href="../tsp/" data-keep-lang="1">/tsp/</a> ·
+        <a href="../8zc-results/" data-keep-lang="1">/8zc-results/</a> ·
+        <a href="../8zC-Hutter/" data-keep-lang="1">/8zC-Hutter/</a> ·
+        <a href="../BD/" data-keep-lang="1">/BD/</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // SINGLE-PASTE LIVE LEDGER FOR 8zAI-MIKROARENA UPDATES
+    // =========================================================================
+    const ARENA_LEDGER = {
+      updated_cet: "2026-12-09 01:05 CET",
+      arch: {
+        base_scalars: 106852251264,
+        attn_weights: 5016387584,
+        attn_bias: 659456,
+        l0_dense: 134479872,
+        shared_ffn: 778567680,
+        routed_all128: 99656663040,
+        router_w: 23592960,
+        router_bias_fp32: 5760,
+        rmsnorm: 380928,
+        embed_lmhead: 1241513984,
+        s3_r16_bytes_per_layer: 278528, // b* + x_mean + U + V (46 layers = 12,812,288 B)
+        budget_weights_max: 18253611008, // 17.0000 GiB
+        budget_total_vram_max: 22011707392, // 20.5000 GiB
+        workspace_anchor: 2469606144 // 2.3000 GiB
+      },
+      gates_w1: [
+        { id: "G0_WEIGHTS", mod: "W1-H0 ByteLedger", thr_sl: "W1 <= 17,00 GiB | W2 iGPU <= 18,50 GiB (0% offload)", thr_en: "W1 <= 17.00 GiB | W2 iGPU <= 18.50 GiB (0% offload)", bdvm: "PASS (16.6256 GiB)", omen: "PASS (16.7842 GiB)" },
+        { id: "G0_TOTAL_VRAM", mod: "W1-H0 Total VRAM @ 8k", thr_sl: "W1 <= 20,50 GiB | W2 iGPU <= 22,00 GiB (od 24,46 GiB)", thr_en: "W1 <= 20.50 GiB | W2 iGPU <= 22.00 GiB (of 24.46 GiB)", bdvm: "PASS (20.3631 GiB)", omen: "PASS iGPU (20.5217 GiB)" },
+        { id: "G1_KAPPA_ALU", mod: "W1-H0 ComputeEnvelope", thr_sl: "kappa <= 8,0 op/utež (<=1,95 bpw), 0 materializacij UV^T", thr_en: "kappa <= 8.0 op/weight (<=1.95 bpw), 0 UV^T materializations", bdvm: "PASS (2.28 op/w)", omen: "PASS (2.28 op/w, 1.88ms)" },
+        { id: "G2_M1_ROT", mod: "W1-M1 (ID-09 P-01 + Paley H_1408)", thr_sl: "FP64 invarianta < 1e-12; Paley H_1408 vs Block-FWHT", thr_en: "FP64 invariance < 1e-12; Paley H_1408 vs Block-FWHT", bdvm: "PASS (Paley wins)", omen: "PASS (Paley wins 4/4)" },
+        { id: "G3_M2_ALIGN", mod: "W1-M2 (ID-02 Hungarian + sign0)", thr_sl: "rho_weight - rho_null > 0,02 in delta_B < 0", thr_en: "rho_weight - rho_null > 0.02 and delta_B < 0", bdvm: "HOLD (0.0053 -> W2 Fisher-SVD)", omen: "HOLD -> W2-M1/M4" },
+        { id: "G4_M3_REAP", mod: "W1-M3 (ID-23 + ID-11 Waterline)", thr_sl: ">= 20 % nižji rel_L2 od naključnega reza + 100 % SL greben", thr_en: ">= 20% lower rel_L2 vs random prune + 100% SL ridge kept", bdvm: "PASS (92/128 kept)", omen: "PASS (93/128 kept)" },
+        { id: "G5_M4_DUEL", mod: "W1-M4 (Arm A VQ vs Arm B S1+S5)", thr_sl: "Izobajtni dvoboj (+/-0,01 bpw) na L0, routed in shared", thr_en: "Iso-byte duel (+/-0.01 bpw) on L0, routed & shared", bdvm: "PASS (Arm A: 0.650 / 0.524)", omen: "PASS (L0:0.375, R:0.645, S:0.519)" },
+        { id: "G6_M5_DRIFT", mod: "W1-M5 (ID-04 BD-S3 Counter-Steer)", thr_sl: "cos_sim >= 0,995 & 3-layer drift < 1,00 (glavna tarča W2!)", thr_en: "cos_sim >= 0.995 & 3-layer drift < 1.00 (main W2 target!)", bdvm: "HOLD (0.5128->0.5100)", omen: "HOLD (cos=0.863 -> W2 GPTQ-8D)" },
+        { id: "G7_SL_PARITY", mod: "W1-H0 Dvojezična pariteta", thr_sl: "rel_L2(SL) / rel_L2(EN) <= 1,10 na slepem naboru", thr_en: "rel_L2(SL) / rel_L2(EN) <= 1.10 on blind split", bdvm: "PASS (1.0057)", omen: "PASS (1.0026)" }
+      ],
+      mechanisms: [
+        { rank: 1, id: "ID-23", sl: "REAP-Waterline: Enotna vodna gladina θ (hkratni REAP rez + zvezni biti za 17 GiB)", en: "REAP-Waterline: Unified flood level θ (joint REAP pruning + bit allocation for 17 GiB)", seed: "Flood/Drain + Claude C1", roi: "78.9", mem: "100% GPU", wave: "W1" },
+        { rank: 2, id: "ID-11", sl: "Flood/Drain gručenje po so-aktivaciji routerja + zaščita slovenskega grebena Q0.90", en: "Flood/Drain router co-activation clustering + Q0.90 Slovenian ridge protection", seed: "BD Flood/Drain + Qwen M01", roi: "75.2", mem: "100% GPU", wave: "W1" },
+        { rank: 3, id: "ID-09", sl: "P-01 SwiGLU simetrija + eksaktni Paley H_32⊗H_44 (1408) + NEOX (i,i+32) GQA rotacije", en: "P-01 SwiGLU balancing + exact Paley H_32⊗H_44 (1408) + NEOX (i,i+32) GQA rotations", seed: "P-01 + GLM/Claude/Astra", roi: "74.9", mem: "100% GPU", wave: "W1" },
+        { rank: 4, id: "ID-12", sl: "1408-združljive 8D aditivne VQ kodne knjige v L1/SMEM (Gram iskanje <= 32 MiB, 2.27 op/w)", en: "1408-native 8D additive SMEM VQ codebooks (chunked Gram <= 32 MiB, 2.27 op/w)", seed: "Gem S7 / QTIP-lite", roi: "74.7", mem: "100% GPU", wave: "W1" },
+        { rank: 5, id: "ID-04", sl: "BD-8zAI-S3: 4-stopenjsko zaprto-zančno medplastno kontra-krmilo (γ', ΔW_r, b*, Cholesky K_r, Claustrum)", en: "BD-8zAI-S3: 4-stage closed-loop cross-layer counter-steering (γ', ΔW_r, b*, Cholesky K_r, Claustrum)", seed: "BD-8zAI-S3 + MDLxDCC", roi: "68.5", mem: "100% GPU", wave: "W1" },
+        { rank: 6, id: "ID-06", sl: "BD-8zAI-S5: Ciljna 8zTSP (Bitshift + 2-opt/TEP) 2D lokalizacija špic & urejanje kodeksov", en: "BD-8zAI-S5: Targeted 8zTSP (Bitshift + 2-opt/TEP) 2D spike clustering & codebook ordering", seed: "BD-8zAI-S5 (8zTSP)", roi: "65.4", mem: "100% GPU", wave: "W1" },
+        { rank: 7, id: "ID-02", sl: "BD-8zAI-S2 + Align: Hungarian & sign0 poravnava d_ff=1408 (128 ekspertov) + sonda ρ_null", en: "BD-8zAI-S2 + Align: Hungarian & sign0 channel alignment on d_ff=1408 + dynamic ρ_null probe", seed: "BD-8zAI-S2 (Matrjoška)", roi: "62.6", mem: "100% GPU", wave: "W1" },
+        { rank: 8, id: "ID-01", sl: "BD-8zAI-S1/S1B: Troslojni zapis A + B + C z MDL zero-regret varovalko in <=2% COO špicami", en: "BD-8zAI-S1/S1B: 3-layer tensor codec A + B + C with MDL zero-regret & <=2% COO spikes", seed: "BD-8zAI-S1 (8zC-M Arena)", roi: "61.9", mem: "100% GPU", wave: "W1" },
+        { rank: 9, id: "ID-21", sl: "GPT-SD (W2-M1): Eksaktna faktorizacija skupnega down_proj (1x namesto 8x) + Mid/Side pari", en: "GPT-SD (W2-M1): Exact shared down_proj factorization (1x vs 8x) + Mid/Side expert pairs", seed: "GPT-6.2 Astra + BD-S2", roi: "68.4", mem: "100% GPU", wave: "W2" },
+        { rank: 10, id: "ID-17", sl: "Ekstremno sidro na izokvanti (S ≈ 3.76, 34/128 eksp.) + strojna Blackwell NVFP4 jedra", en: "Extreme isoquant anchor (S ≈ 3.76, 34/128 experts) + native Blackwell NVFP4 tensor cores", seed: "Qwen G08 (Control Anchor)", roi: "67.8", mem: "100% GPU", wave: "W2" },
+        { rank: 11, id: "ID-18", sl: "Flood-KV / KV-Matrjoška (W2-M5): Stiskanje 8k KV z 1,44 GiB -> 0,32 GiB (odklene 96–98 eksp.)", en: "Flood-KV / KV-Matryoshka (W2-M5): Shrinking 8k KV 1.44 GiB -> 0.32 GiB (unlocks 96–98 experts)", seed: "BD Flood/Matrjoška + 8zC-M", roi: "67.7", mem: "100% GPU", wave: "W2" },
+        { rank: 12, id: "ID-24", sl: "Bitplane-Zoom Matrjoška po kvadratu teže usmerjevalnika (g_k^2 top-m=2 rafinacijska lupina)", en: "Bitplane-Zoom Matryoshka weighted by squared router gate (g_k^2 top-m=2 refinement shell)", seed: "BD Matrjoška + Claude C2", roi: "67.6", mem: "100% GPU", wave: "W2" },
+        { rank: 13, id: "ID-08", sl: "Fisher-SVD Merge (W2-M4): Funkcijsko zlivanje ekspertov pod gladino θ + FP32 bias popravek", en: "Fisher-SVD Merge (W2-M4): Functional merging of sub-waterline experts + FP32 bias renormalization", seed: "Gem1 B2a + W1-M2", roi: "65.3", mem: "100% GPU", wave: "W2" },
+        { rank: 14, id: "ID-20", sl: "GPT-K1 (W2-M2): Sekvenčno zaokroževanje so-aktivnih ekspertov za izničevanje P1.4=+0,9785 napak", en: "GPT-K1 (W2-M2): Co-active expert anti-correlated rounding cancelling P1.4=+0.9785 cross-errors", seed: "GPT-6.2 Astra (0 B cost)", roi: "64.4", mem: "100% GPU", wave: "W2" },
+        { rank: 15, id: "ID-03", sl: "BD-8zAI-S2-Unzip: Brezvejitveni GPU-SRAM dekodirnik (32-way Interleaved rANS / bit-plane)", en: "BD-8zAI-S2-Unzip: Branchless GPU-SRAM decoder (32-way Interleaved rANS / bit-plane)", seed: "BD-8zAI-S2", roi: "62.9", mem: "100% GPU", wave: "W2" },
+        { rank: 16, id: "ID-10", sl: "Top-64 Disk Logit KL-obnova lahkih stranskih kanalov (RMSNorm, router bias, S3 K_r, skale)", en: "Top-64 Disk Logit KL-recovery of lightweight side-channels (RMSNorm, router bias, S3 K_r, scales)", seed: "Gem1 B2c", roi: "62.4", mem: "100% GPU", wave: "W2" },
+        { rank: 17, id: "ID-16", sl: "GPTQ-8D + Beam-4 & TEP parno Hessijsko zaokroževanje rešetk (W2-M3, 0 B metapodatkov)", en: "GPTQ-8D + Beam-4 & TEP pairwise Hessian lattice rounding (W2-M3, 0 B metadata)", seed: "BD Bitshift+TEP + GPTQ", roi: "62.4", mem: "100% GPU", wave: "W2" },
+        { rank: 18, id: "ID-07", sl: "Dinamično odpiranje zunanjih lupin Matrjoške na ravni žetona po entropiji (MDLxDCC)", en: "Token-level dynamic opening of outer Matryoshka precision shells via MDLxDCC entropy", seed: "BD Matrjoška + Gem1 B1", roi: "62.0", mem: "100% GPU", wave: "W2" },
+        { rank: 19, id: "ID-22", sl: "GPT-K2: Strani KV-predpomnilnika s certificirano zgornjo mejo izgubljene pozornosti (Ball-Bound)", en: "GPT-K2: KV-cache pages with certified upper bound on skipped attention mass (Ball-Bound)", seed: "GPT-6.2 Astra + DCC", roi: "62.5", mem: "100% GPU", wave: "W3" },
+        { rank: 20, id: "ID-25", sl: "8zTSP-Q: Diskretno 2-opt/Or-opt + TEP + LZ76 DCC lokalno iskanje po kodah VQ/trellisa", en: "8zTSP-Q: Discrete 2-opt/Or-opt + TEP + LZ76 DCC local search over VQ/trellis codewords", seed: "BD 8zTSP + Claude C3", roi: "61.5", mem: "100% GPU", wave: "W3" },
+        { rank: 21, id: "ID-05a", sl: "BD-8zAI-S4a (SelfSpec / MTP=1): Notranji pisec osnutkov prek MTP glave + paketna verifikacija", en: "BD-8zAI-S4a (SelfSpec / MTP=1): Built-in MTP draft writer + single-pass batch verification", seed: "BD-8zAI-S4a", roi: "61.2", mem: "100% GPU", wave: "W3" },
+        { rank: 22, id: "ID-14", sl: "Reverzibilni 0-float Haar / YCgCo-R valčni dvig čez poravnan sklad 128 ekspertov", en: "Reversible 0-float Haar / YCgCo-R wavelet lifting across aligned 128-expert stack", seed: "Qwen S6 + 8zC 0-float", roi: "57.8", mem: "100% GPU", wave: "W3" },
+        { rank: 23, id: "ID-13", sl: "Twin/Triad Spectral Core: Medplastno deljenje spektralne baze sosednjih plasti (most za Dense 70B)", en: "Twin/Triad Spectral Core: Cross-layer shared spectral basis (key bridge to Dense 70B)", seed: "Gem H2 / DeepSeek / Mistral", roi: "56.9", mem: "100% GPU", wave: "W3" },
+        { rank: 24, id: "ID-15", sl: "Frekvenčni DCT/FFT / 8zC-M Wiener kodek uteži (ohranjen kot negativna kontrola v Areni)", en: "Frequency-domain DCT/FFT / 8zC-M Wiener weight codec (kept as negative control in Arena)", seed: "DeepSeek X1 / Grok S5", roi: "52.1", mem: "100% GPU", wave: "W3" },
+        { rank: 25, id: "ID-19", sl: "Engram-8zC + NVMe/RAM DMA Prefetch: Dvonivojski pogon za 196B Engram (DeepSeek-V4.1-Flash)", en: "Engram-8zC + NVMe/RAM DMA Prefetch: Two-tier engine for 196B Engram (DeepSeek-V4.1-Flash)", seed: "8zC-M + Hybrid Prefetch", roi: "66.5", mem: "HYBRID", wave: "HYB" },
+        { rank: 26, id: "ID-05b", sl: "BD-8zAI-S4b (Slot + DAG): Prazne črtice _______ + DAG + deterministični kalkulator za obrazce", en: "BD-8zAI-S4b (Slot + DAG): Blank slots _______ + DAG + deterministic calculator for business forms", seed: "BD-8zAI-S4b", roi: "58.3", mem: "HYBRID", wave: "HYB" }
+      ]
+    };
+
+    let currentWaveFilter = "ALL";
+
+    function currentLang() {
+      return document.documentElement.getAttribute("data-lang") || "sl";
+    }
+
+    function setLang(lang) {
+      const clean = lang === "en" ? "en" : "sl";
+      document.documentElement.setAttribute("data-lang", clean);
+      document.documentElement.setAttribute("lang", clean);
+      document.getElementById("btn-sl").classList.toggle("active", clean === "sl");
+      document.getElementById("btn-en").classList.toggle("active", clean === "en");
+
+      // Propagate ?lang= cleanly on relative project links (works on root & GitHub Pages /bd-chessdb/)
+      document.querySelectorAll("a[data-keep-lang='1']").forEach(a => {
+        const raw = a.getAttribute("data-base-href") || a.getAttribute("href");
+        if (!raw) return;
+        a.setAttribute("data-base-href", raw.split("?")[0]);
+        const base = a.getAttribute("data-base-href");
+        a.setAttribute("href", base + "?lang=" + clean);
+      });
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", clean);
+        window.history.replaceState({}, "", url.toString());
+      } catch (_) {}
+
+      const searchEl = document.getElementById("arena-search");
+      if (searchEl) {
+        searchEl.placeholder = clean === "en" ? "Filter ID / mechanism / seed..." : "Filter ID / mehanizem / seme...";
+      }
+
+      updateIsoquant();
+      renderArenaTable();
+      renderGatesTable();
+    }
+
+    function updateIsoquant() {
+      const A = ARENA_LEDGER.arch;
+      const GiB = 1024 * 1024 * 1024;
+      const eKept = parseInt(document.getElementById("sim-experts").value, 10);
+      const bpwKept = parseFloat(document.getElementById("sim-bpw").value);
+      const parts = document.getElementById("sim-kv").value.split("|");
+      const kvBytes = parseInt(parts[0], 10);
+      const vCapGiB = parseFloat(parts[1]);
+      const wCapGiB = parseFloat(parts[2]);
+      const alwaysBpw = parseFloat(parts[3]);
+
+      document.getElementById("lbl-experts").textContent = eKept + " / 128";
+
+      const keptRatio = eKept / 128.0;
+      const isoS = 128.0 / eKept;
+      const bpwAll128 = keptRatio * bpwKept;
+
+      const metaBits = 16 * (A.attn_bias + A.router_w + A.rmsnorm) + 32 * A.router_bias_fp32;
+      const s3Bits = 46 * A.s3_r16_bytes_per_layer * 8;
+      const superRowBits = 45 * 1408 * 16; // Super-row BF16 exception across 45 MoE layers
+      const nonRoutedBits =
+        (A.attn_weights + A.l0_dense + A.shared_ffn) * alwaysBpw +
+        A.embed_lmhead * 3.00 +
+        metaBits +
+        s3Bits +
+        superRowBits;
+
+      const routedBits = A.routed_all128 * bpwAll128;
+      const totalBits = Math.ceil(nonRoutedBits + routedBits);
+      const weightsBytes = Math.ceil(totalBits / 8.0);
+      const totalVramBytes = weightsBytes + kvBytes + A.workspace_anchor;
+
+      const wGiB = weightsBytes / GiB;
+      const vGiB = totalVramBytes / GiB;
+      const gBpw = totalBits / A.base_scalars;
+      const cutPct = ((1.0 - keptRatio) * 100.0).toFixed(1);
+
+      document.getElementById("out-s").textContent = isoS.toFixed(3) + "x (-" + cutPct + "%)";
+      document.getElementById("out-gbpw").textContent = gBpw.toFixed(4) + " bpw";
+      document.getElementById("out-wgib").textContent = wGiB.toFixed(4) + " / " + wCapGiB.toFixed(1) + " GiB";
+      document.getElementById("out-vgib").textContent = vGiB.toFixed(4) + " / " + vCapGiB.toFixed(1) + " GiB";
+
+      const wPass = wGiB <= wCapGiB + 1e-9;
+      const vPass = vGiB <= vCapGiB + 1e-9;
+      const gateEl = document.getElementById("out-gate");
+      const lang = currentLang();
+
+      if (wPass && vPass) {
+        gateEl.style.color = "#34d399";
+        gateEl.textContent = lang === "en" ? "BOTH G0 PASS" : "OBE VRATI G0 PASS";
+      } else if (wPass && !vPass) {
+        gateEl.style.color = "#fbbf24";
+        gateEl.textContent = lang === "en" ? "HOLD (VRAM > " + vCapGiB + "G)" : "HOLD (VRAM > " + vCapGiB + "G)";
+      } else {
+        gateEl.style.color = "#fb7185";
+        gateEl.textContent = lang === "en" ? "OVER " + wCapGiB + "G CAP" : "ČEZ " + wCapGiB + "G STROP";
+      }
+    }
+
+    function filterArena(wave, btnEl) {
+      currentWaveFilter = wave;
+      document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderArenaTable();
+    }
+
+    function renderArenaTable() {
+      const lang = currentLang();
+      const q = (document.getElementById("arena-search").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("arena-tbody");
+      tbody.innerHTML = "";
+
+      const waveLabels = {
+        W1: lang === "en" ? "Wave 1 (Locked)" : "Val 1 (Zaklenjen)",
+        W2: lang === "en" ? "Wave 2 (Spec RC1)" : "Val 2 (Spec RC1)",
+        W3: lang === "en" ? "Wave 3 (Fusion)" : "Val 3 (Fuzija)",
+        HYB: lang === "en" ? "Hybrid-Val" : "Hybrid-Val"
+      };
+
+      ARENA_LEDGER.mechanisms.forEach(m => {
+        if (currentWaveFilter !== "ALL" && m.wave !== currentWaveFilter) return;
+        const text = (m.id + " " + m.sl + " " + m.en + " " + m.seed).toLowerCase();
+        if (q && !text.includes(q)) return;
+
+        const tr = document.createElement("tr");
+        const desc = lang === "en" ? m.en : m.sl;
+        const memBadge = m.mem === "100% GPU"
+          ? '<span class="badge b-gpu">100% GPU</span>'
+          : '<span class="badge b-hybrid">HYBRID GPU+RAM/SSD</span>';
+        const waveClass = m.wave === "W1" ? "b-verified" : (m.wave === "W2" ? "b-progress" : (m.wave === "HYB" ? "b-hybrid" : "b-gpu"));
+
+        tr.innerHTML =
+          '<td class="mono">' + m.rank + '</td>' +
+          '<td><code>' + m.id + '</code></td>' +
+          '<td>' + desc + '</td>' +
+          '<td class="mono" style="font-size:0.8rem; color:#cbd5e1;">' + m.seed + '</td>' +
+          '<td class="num"><strong>' + m.roi + '</strong></td>' +
+          '<td>' + memBadge + '</td>' +
+          '<td><span class="badge ' + waveClass + '">' + waveLabels[m.wave] + '</span></td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderGatesTable() {
+      const lang = currentLang();
+      const tbody = document.getElementById("gates-tbody");
+      tbody.innerHTML = "";
+
+      ARENA_LEDGER.gates_w1.forEach(g => {
+        const tr = document.createElement("tr");
+        const thr = lang === "en" ? g.thr_en : g.thr_sl;
+        const bdClass = g.bdvm.startsWith("PASS") ? "b-verified" : "b-progress";
+        tr.innerHTML =
+          '<td><code>' + g.id + '</code></td>' +
+          '<td>' + g.mod + '</td>' +
+          '<td>' + thr + '</td>' +
+          '<td><span class="badge ' + bdClass + '">' + g.bdvm + '</span></td>' +
+          '<td><span class="badge ' + (g.omen.startsWith("PASS") ? "b-verified" : "b-progress") + '">' + g.omen + '</span></td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function applyTheme(t) {
+      const clean = t === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", clean);
+      try { localStorage.setItem("mdlxdcc-theme", clean); } catch (_) {}
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "light" ? "dark" : "light");
+    }
+
+    window.addEventListener("storage", e => {
+      if (e.key === "mdlxdcc-theme" && e.newValue) {
+        document.documentElement.setAttribute("data-theme", e.newValue === "light" ? "light" : "dark");
+      }
+    });
+
+    (function init() {
+      try {
+        const savedTheme = localStorage.getItem("mdlxdcc-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      } catch (_) {}
+      let initial = "sl";
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("lang") === "en") initial = "en";
+        if (params.get("lang") === "sl") initial = "sl";
+      } catch (_) {}
+      setLang(initial);
+    })();
+  </script>
+</body>
+</html>
