@@ -23,7 +23,7 @@ test('FIDE World Championship 2026 collection is wired into chess-lab Game libra
 
   const release = JSON.parse(fs.readFileSync(path.join(LAB, 'release.json'), 'utf8'));
   assert.ok(release.assets_sha256['Games/FIDE_WCC_2026.pgn'], 'Games/FIDE_WCC_2026.pgn must be in LAB release.json');
-  for (let n = 1; n <= 12; n++) {
+  for (let n = 1; n <= 13; n++) {
     const dt = (n === 5 || n === 6) ? '20261206' : (n === 11 ? '20261207' : '20261208');
     const key = `config/wcc2026-game${n}-cdb-trained-${dt}.json`;
     assert.ok(release.assets_sha256[key], `Trained WCC 2026 Game ${n} snapshot (${key}) must be in LAB release.json`);
@@ -31,7 +31,7 @@ test('FIDE World Championship 2026 collection is wired into chess-lab Game libra
 });
 
 test('All 12 trained WCC 2026 games have 0 unrated moves and calibrated cdb-stats-score/3 accuracy', () => {
-  for (let n = 1; n <= 12; n++) {
+  for (let n = 1; n <= 13; n++) {
     const dt = (n === 5 || n === 6) ? '20261206' : (n === 11 ? '20261207' : '20261208');
     const g = JSON.parse(fs.readFileSync(path.join(LAB, `config/wcc2026-game${n}-cdb-trained-${dt}.json`), 'utf8'));
     const s = Score.computeGameStatistics(Evidence.normalizeReviewEvidence({ moves: g.moves, evidence: g }, g.mainline_sha256));

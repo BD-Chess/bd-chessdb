@@ -168,7 +168,8 @@
       ['a8bc6de324a92b3e193050c95a6a47aa842ac4d1a775059f9a6aca08290f0ae8', { url: 'config/wcc2026-game9-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
       ['3d553b497fc6370c469ca3809598960cc93fc8443e7ea342acff1c7ea07b0e41', { url: 'config/wcc2026-game10-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
       ['59e53145ad82e4c591401c9363ba948aca7a165a986828e519ed2127cb8d1ac7', { url: 'config/wcc2026-game11-cdb-trained-20261207.json', datasetId: 'cdb-trained-20261207' }],
-      ['3a6e52a45e18b2613dfd4700c6f88b3bcab03f4b3ce6dd030402bd05b1e09cb8', { url: 'config/wcc2026-game12-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }]
+      ['3a6e52a45e18b2613dfd4700c6f88b3bcab03f4b3ce6dd030402bd05b1e09cb8', { url: 'config/wcc2026-game12-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }],
+      ['8bc2273c8251724df3f32859031733648fa5164d7d5da0203368d35ec4c256c3', { url: 'config/wcc2026-game13-cdb-trained-20261208.json', datasetId: 'cdb-trained-20261208' }]
     ]);
     let currentSnapshot = null;
     let selectedSource = null;
