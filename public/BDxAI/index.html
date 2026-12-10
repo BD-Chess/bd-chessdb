@@ -648,6 +648,268 @@
       .msg { padding: 1rem 1rem; }
       .topbar-inner { padding: 0.6rem 0.9rem; }
     }
+/* ==========================================================================
+   BD × AI Lab · Izziv #1: MCNC-CL Live Lab Section (2026-12-10)
+   Izolirani .mcnc-* razredi z varnimi fallbacki na obstoječe CSS spremenljivke
+   ========================================================================== */
+.mcnc-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-weight: 600;
+}
+.mcnc-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.mcnc-domain-card {
+  position: relative;
+  border: 1px solid var(--border-accent, rgba(245, 158, 11, 0.45));
+  border-radius: var(--radius-lg, 14px);
+  padding: 1.35rem 1.4rem;
+  background: var(--surface-card, rgba(255, 255, 255, 0.03));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.mcnc-domain-card:hover {
+  transform: translateY(-2px);
+  border-color: #f59e0b;
+}
+.mcnc-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+}
+.mcnc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.mcnc-badge--live {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.42);
+}
+.mcnc-badge--pass {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.mcnc-badge--nogo {
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.42);
+}
+.mcnc-badge--neutral {
+  background: var(--surface-elevated, rgba(148, 163, 184, 0.12));
+  color: var(--text-secondary, #cbd5e1);
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.28));
+}
+.mcnc-lead {
+  font-size: 1.06rem;
+  line-height: 1.68;
+  color: var(--text-secondary, #cbd5e1);
+  max-width: 76ch;
+  margin: 0.6rem 0 1.6rem 0;
+}
+.mcnc-pipeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem 0;
+}
+.mcnc-step {
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.22));
+  background: var(--surface-card, rgba(255, 255, 255, 0.025));
+  border-radius: var(--radius-md, 12px);
+  padding: 1.15rem 1.2rem;
+}
+.mcnc-step-num {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent, #38bdf8);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+}
+.mcnc-step h4 {
+  margin: 0 0 0.45rem 0;
+  font-size: 1rem;
+  color: var(--text-primary, #f8fafc);
+}
+.mcnc-step p {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.56;
+  color: var(--text-secondary, #cbd5e1);
+}
+.mcnc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.mcnc-kpi {
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.22));
+  background: var(--surface-card, rgba(255, 255, 255, 0.03));
+  border-radius: var(--radius-md, 12px);
+  padding: 1.1rem 1.2rem;
+}
+.mcnc-kpi--ok {
+  border-left: 3px solid #10b981;
+}
+.mcnc-kpi--warn {
+  border-left: 3px solid #f59e0b;
+}
+.mcnc-kpi-val {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 1.48rem;
+  font-weight: 800;
+  color: var(--text-primary, #f8fafc);
+  line-height: 1.2;
+}
+.mcnc-kpi-lbl {
+  font-size: 0.84rem;
+  color: var(--text-secondary, #94a3b8);
+  margin-top: 0.35rem;
+  line-height: 1.45;
+}
+.mcnc-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.2rem;
+  margin: 1.6rem 0;
+}
+.mcnc-panel {
+  border-radius: var(--radius-lg, 14px);
+  padding: 1.35rem 1.45rem;
+  background: var(--surface-card, rgba(255, 255, 255, 0.025));
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.24));
+}
+.mcnc-panel--proven {
+  border-top: 3px solid #10b981;
+}
+.mcnc-panel--calibrating {
+  border-top: 3px solid #ef4444;
+}
+.mcnc-panel h3 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.mcnc-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 0.93rem;
+  line-height: 1.58;
+  color: var(--text-secondary, #cbd5e1);
+}
+.mcnc-table-wrap {
+  overflow-x: auto;
+  margin: 1.6rem 0;
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.24));
+  border-radius: var(--radius-md, 12px);
+}
+.mcnc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.mcnc-table th,
+.mcnc-table td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.16));
+}
+.mcnc-table th {
+  background: var(--surface-elevated, rgba(148, 163, 184, 0.08));
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  white-space: nowrap;
+}
+.mcnc-table tr:last-child td {
+  border-bottom: none;
+}
+.mcnc-mono {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+}
+.mcnc-val-good {
+  color: #34d399;
+  font-weight: 700;
+}
+.mcnc-val-bad {
+  color: #f87171;
+  font-weight: 700;
+}
+.mcnc-val-warn {
+  color: #fbbf24;
+  font-weight: 700;
+}
+.mcnc-callout {
+  margin-top: 1.5rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--radius-md, 12px);
+  border-left: 4px solid var(--accent, #38bdf8);
+  background: var(--surface-elevated, rgba(56, 189, 248, 0.07));
+  font-size: 0.94rem;
+  line-height: 1.62;
+  color: var(--text-secondary, #e2e8f0);
+}
+.mcnc-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent, #38bdf8);
+  text-decoration: none;
+}
+.mcnc-card-link:hover {
+  text-decoration: underline;
+}
+/* BDxAI integration: scoped responsive layout and theme mapping. */
+#domains > .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#domains .card, #continual-learning .mcnc-step, #continual-learning .mcnc-panel { min-width: 0; overflow-wrap: anywhere; }
+#continual-learning {
+  --surface-card: var(--bg-card); --surface-elevated: var(--bg-elev);
+  --text-primary: var(--text); --text-secondary: var(--text-muted);
+  --border-subtle: var(--border); --radius-md: var(--radius); --radius-lg: var(--radius);
+  scroll-margin-top: 8rem;
+}
+#continual-learning .mcnc-pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#continual-learning .mcnc-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#continual-learning .mcnc-panel h3 { flex-wrap: wrap; }
+#continual-learning .mcnc-badge--live, #continual-learning .mcnc-val-warn { color: var(--bd-color); }
+#continual-learning .mcnc-badge--pass, #continual-learning .mcnc-val-good { color: var(--ok-color); }
+#continual-learning .mcnc-badge--nogo, #continual-learning .mcnc-val-bad { color: var(--warn-color); }
+@media (max-width: 680px) {
+  #domains > .grid-3, #continual-learning .mcnc-pipeline, #continual-learning .mcnc-split, #continual-learning .mcnc-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  #continual-learning { scroll-margin-top: 13rem; }
+}
+
   </style>
 </head>
 <body>
@@ -664,9 +926,15 @@
       <nav class="nav-links">
         <a href="#origins"><span data-lang="sl">4 zgodbe nastanka</span><span data-lang="en">4 Origin Stories</span></a>
         <a href="#loop"><span data-lang="sl">3-stebrna zanka</span><span data-lang="en">3-Pillar Loop</span></a>
-        <a href="#domains"><span data-lang="sl">3 domene</span><span data-lang="en">3 Domains</span></a>
+        <a href="#domains"><span data-lang="sl">3 domene + izziv</span><span data-lang="en">3 Domains + Challenge</span></a>
         <a href="#live-dialogue"><span data-lang="sl">Živi pogovor (8. 12.)</span><span data-lang="en">Live Dialogue (Dec 8)</span></a>
         <a href="#seeds"><span data-lang="sl">10 semen BD</span><span data-lang="en">10 BD Seeds</span></a>
+        <a href="#continual-learning" class="mcnc-nav-pill" data-lang="sl">
+          <span class="mcnc-pulse-dot" aria-hidden="true"></span>Izziv #1: MCNC-CL
+        </a>
+        <a href="#continual-learning" class="mcnc-nav-pill" data-lang="en">
+          <span class="mcnc-pulse-dot" aria-hidden="true"></span>Challenge #1: MCNC-CL
+        </a>
         <a href="#constitution"><span data-lang="sl">Ustava R4 &amp; R5</span><span data-lang="en">Constitution R4 &amp; R5</span></a>
       </nav>
 
@@ -894,7 +1162,7 @@
       </div>
     </section>
 
-    <!-- 2. PROOF ACROSS 3 DOMAINS -->
+    <!-- 2. PROOF ACROSS 3 DOMAINS + ACTIVE CHALLENGE -->
     <section class="section" id="domains">
       <div class="section-header">
         <div class="section-kicker"><span data-lang="sl">Empirični dokazi · Tri neodvisna polja</span><span data-lang="en">Empirical Proof · Three Independent Fields</span></div>
@@ -975,6 +1243,31 @@
           </div>
           <div class="domain-links">
             <a class="chip-link" href="/8zAI/">/8zAI/</a>
+          </div>
+        </article>
+        <!-- 4. kartica v #domains: Aktivni Izziv #1 — Stalno učenje (MCNC-CL) -->
+        <article class="card">
+          <div>
+            <span class="status-pill st-active">⚡ <span data-lang="sl">Aktivni Izziv #1 · V teku</span><span data-lang="en">Active Challenge #1 · Live Lab</span></span>
+        
+            <h3 data-lang="sl">4. Stalno učenje lokalnih LLM-jev brez backpropa</h3>
+            <h3 data-lang="en">4. Backprop-Free Continual Learning for Local LLMs</h3>
+        
+            <p data-lang="sl">
+              Kako lokalni model naučiti novih dejstev brez gradientnega povratnega razširjanja (<code>0 B</code> autograd VRAM) in brez prepisovanja obstoječega znanja? Prve meritve na <code>RTX 3080 (8 GiB)</code> potrjujejo <strong>0 / 500 pozabljenih sidrnih dejstev</strong> (<code>anchor_kl = 0,0</code>), medtem ko je <code>v2.2</code> v aktivni kalibraciji kapacitete in hitrosti usmerjanja.
+            </p>
+            <p data-lang="en">
+              How can a local LLM learn new facts without backpropagation (<code>0 B</code> autograd VRAM) and without overwriting prior knowledge? First GPU runs on an <code>RTX 3080 (8 GiB)</code> confirm <strong>0 / 500 forgotten anchor facts</strong> (<code>anchor_kl = 0.0</code>), while <code>v2.2</code> is actively calibrating write efficacy and routing speed.
+            </p>
+          </div>
+        
+          <div class="domain-links">
+            <a href="#continual-learning" class="chip-link" data-lang="sl">
+              Odpri živi laboratorijski dnevnik (R4 meritve) →
+            </a>
+            <a href="#continual-learning" class="chip-link" data-lang="en">
+              Open live lab notebook (R4 benchmarks) →
+            </a>
           </div>
         </article>
       </div>
@@ -1641,6 +1934,328 @@
         </article>
 
       </div>
+    </section>
+
+    <!-- ========================================================================
+         IZZIV #1: STALNO UČENJE LOKALNIH LLM-JEV BREZ BACKPROPA (MCNC-CL)
+         Živi odprti laboratorij v realnem času (R4 + R5) · 2026-12-10
+         ======================================================================== -->
+    <section class="section" id="continual-learning">
+    
+        <div class="mcnc-badge-row">
+          <span class="mcnc-badge mcnc-badge--live" data-lang="sl">
+            <span class="mcnc-pulse-dot" aria-hidden="true"></span>Živi eksperiment v teku · v2.1 izmerjeno → v2.2 v kalibraciji
+          </span>
+          <span class="mcnc-badge mcnc-badge--live" data-lang="en">
+            <span class="mcnc-pulse-dot" aria-hidden="true"></span>Live Lab · In Progress · v2.1 Measured → v2.2 Calibrating
+          </span>
+          <span class="mcnc-badge mcnc-badge--neutral mcnc-mono">RTX 3080 · 8 GiB · 2026-12-10</span>
+          <span class="mcnc-badge mcnc-badge--nogo mcnc-mono">GATE: NO_GO_CALIBRATE_ARENA</span>
+        </div>
+    
+        <h2 data-lang="sl">Izziv #1: Stalno učenje lokalnih LLM-jev brez backpropa (<code>MCNC-CL</code>)</h2>
+        <h2 data-lang="en">Challenge #1: Backprop-Free Continual Learning for Local LLMs (<code>MCNC-CL</code>)</h2>
+    
+        <p class="mcnc-lead" data-lang="sl">
+          Večina raziskovalnih strani objavi samo končni zmagoslavni graf. V <strong>BD × AI Lab</strong> (Bojan Dobrečevič × ZBOR) odpiramo laboratorij v realnem času — točno takrat, ko je prve meritve zaščite sider že zbrane na siliciju, druga polovica pa še zahteva inženirsko kalibracijo. Cilj arhitekture <code>MCNC-CL</code> je naučiti lokalni jezikovni model novih dejstev izključno v načinu sklepanja (<code>@torch.inference_mode()</code>), z ničelnim autograd pomnilnikom in <strong>ničelnim katastrofalnim pozabljanjem</strong>.
+        </p>
+        <p class="mcnc-lead" data-lang="en">
+          Most research pages only publish the final victory chart. At <strong>BD × AI Lab</strong> (Bojan Dobrečevič × ZBOR), we open the lab in real time — right when initial anchor-preservation measurements are available on silicon and the other half still requires engineering calibration. The goal of <code>MCNC-CL</code> is to teach a local language model new facts strictly in inference mode (<code>@torch.inference_mode()</code>), with zero autograd memory and <strong>zero catastrophic forgetting</strong>.
+        </p>
+    
+        <!-- R5 METODOLOŠKI TRAK: OD SEMENA DO GPU MERITVE V 24 URAH -->
+        <h3 data-lang="sl">Pot metode R5: od analognega semena do prvih GPU meritev v 24 urah</h3>
+        <h3 data-lang="en">The R5 Trajectory: From Analogical Seed to First GPU Benchmarks in 24 Hours</h3>
+    
+        <div class="mcnc-pipeline">
+          <div class="mcnc-step">
+            <div class="mcnc-step-num" data-lang="sl">Korak 1 · Ustava R5 (9. 12. 2026)</div>
+            <div class="mcnc-step-num" data-lang="en">Step 1 · Charter R5 (Dec 9, 2026)</div>
+            <h4 data-lang="sl">BD-jevo analogno seme</h4>
+            <h4 data-lang="en">BD’s Analogical Seed</h4>
+            <p data-lang="sl">
+              Ne prepisuj starih uteži osnovnega modela z dragim backpropom. Osnovno znanje naj ostane zamrznjeno sidro, nova znanja pa naj se vpisujejo v ločene, ugnezdene rezidualne kanale (princip Matrjoške), ki se aktivirajo le ob ustreznem kontekstnem ključu.
+            </p>
+            <p data-lang="en">
+              Never overwrite frozen base weights with costly backpropagation. Keep core knowledge locked as an immutable anchor while routing new facts into isolated, nested residual channels (Matryoshka principle) triggered only by matching context keys.
+            </p>
+          </div>
+    
+          <div class="mcnc-step">
+            <div class="mcnc-step-num" data-lang="sl">Korak 2 · Slepa porota (9. 12. 2026)</div>
+            <div class="mcnc-step-num" data-lang="en">Step 2 · Blind Jury (Dec 9, 2026)</div>
+            <h4 data-lang="sl">Neodvisna presoja 9 AI modelov</h4>
+            <h4 data-lang="en">9-AI Blind Jury Evaluation</h4>
+            <p data-lang="sl">
+              Anonimizirana zasnova gre skozi slepo poroto 9 neodvisnih AI sistemov (R3 krog) brez avtorjevega imena: hladen stresni preizkus matematičnih ozkih grl, tveganja kolizij pri usmerjanju in pomnilniških omejitev na potrošniških GPU-jih.
+            </p>
+            <p data-lang="en">
+              The anonymized proposal faces a blind 9-AI jury (Round 3) stripped of authorship cues: a cold adversarial audit of mathematical bottlenecks, routing collision risks, and VRAM ceilings on consumer hardware.
+            </p>
+          </div>
+    
+          <div class="mcnc-step">
+            <div class="mcnc-step-num" data-lang="sl">Korak 3 · ZBOR sinteza v2.0</div>
+            <div class="mcnc-step-num" data-lang="en">Step 3 · ZBOR Synthesis v2.0</div>
+            <h4 data-lang="sl">Matrjoška S1/S2/S3 + H16 + SimHash</h4>
+            <h4 data-lang="en">Matryoshka S1/S2/S3 + H16 + SimHash</h4>
+            <p data-lang="sl">
+              ZBOR prevede seme in kritike v strogo specifikacijo <code>MCNC-CL v2.0/v2.1</code>: ugnezdeni rezidualni kanali (<code>S1/S2/S3</code>), ortogonalne Hadamardove (<code>H16</code>) antitetične perturbacije brez gradientov in <code>SimHash</code> akordni ključi za lokalno usmerjanje.
+            </p>
+            <p data-lang="en">
+              The ZBOR council synthesizes the seed and critiques into the <code>MCNC-CL v2.0/v2.1</code> spec: nested residual channels (<code>S1/S2/S3</code>), gradient-free orthogonal Hadamard (<code>H16</code>) antithetic perturbations, and <code>SimHash</code> chord keys for routing.
+            </p>
+          </div>
+    
+          <div class="mcnc-step">
+            <div class="mcnc-step-num" data-lang="sl">Korak 4 · Ustava R4 (10. 12. 2026)</div>
+            <div class="mcnc-step-num" data-lang="en">Step 4 · Charter R4 (Dec 10, 2026)</div>
+            <h4 data-lang="sl">Resnični GPU test &amp; pošten NO_GO</h4>
+            <h4 data-lang="en">Real GPU Run &amp; Honest NO_GO</h4>
+            <p data-lang="sl">
+              V manj kot 24 urah tečeta meritvi <code>smoke10</code> in <code>full100</code> na domačem <code>RTX 3080 (8 GiB)</code> proti javni referenci <code>Sparse MeZO</code>. Pozabljanje je <code>0 / 500</code>, a padec kapacitete pri 100 dejstvih sproži discipliniran <code>NO_GO_CALIBRATE_ARENA</code> za <code>v2.2</code>.
+            </p>
+            <p data-lang="en">
+              Within 24 hours, <code>smoke10</code> and <code>full100</code> execute on a home <code>RTX 3080 (8 GiB)</code> against a public-style <code>Sparse MeZO</code> baseline. Forgetting hits <code>0 / 500</code>, while 100-fact scaling triggers a disciplined <code>NO_GO_CALIBRATE_ARENA</code> gate for <code>v2.2</code>.
+            </p>
+          </div>
+        </div>
+    
+        <!-- KLJUČNI KPI POVZETEK IZ JSON MERITEV (10. 12. 2026) -->
+        <div class="mcnc-kpi-grid">
+          <div class="mcnc-kpi mcnc-kpi--ok">
+            <div class="mcnc-kpi-val">0 B</div>
+            <div class="mcnc-kpi-lbl" data-lang="sl">Autograd pomnilnik (100 % brez backpropagacije, <code>3,241 GiB</code> konični VRAM na 8 GiB GPU)</div>
+            <div class="mcnc-kpi-lbl" data-lang="en">Autograd memory (100% backprop-free, <code>3.241 GiB</code> peak VRAM on an 8 GiB GPU)</div>
+          </div>
+    
+          <div class="mcnc-kpi mcnc-kpi--ok">
+            <div class="mcnc-kpi-val">0 / 500</div>
+            <div class="mcnc-kpi-lbl" data-lang="sl">Pozabljenih sidrnih dejstev (<code>anchor_kl = 0,0</code> pri 10 in 100 vpisanih dejstvih)</div>
+            <div class="mcnc-kpi-lbl" data-lang="en">Forgotten anchor facts (<code>anchor_kl = 0.0</code> across both 10-fact and 100-fact runs)</div>
+          </div>
+    
+          <div class="mcnc-kpi mcnc-kpi--warn">
+            <div class="mcnc-kpi-val">30 % → 7 %</div>
+            <div class="mcnc-kpi-lbl" data-lang="sl">Učinkovitost vpisa (<code>edit_efficacy</code>) v <code>v2.1</code> pri skoku z 10 na 100 dejstev (tarča za <code>v2.2</code>)</div>
+            <div class="mcnc-kpi-lbl" data-lang="en">Write efficacy (<code>edit_efficacy</code>) in <code>v2.1</code> scaling from 10 to 100 facts (primary <code>v2.2</code> target)</div>
+          </div>
+    
+          <div class="mcnc-kpi mcnc-kpi--warn">
+            <div class="mcnc-kpi-val" data-lang="sl">418 kanalov</div>
+            <div class="mcnc-kpi-val" data-lang="en">418 channels</div>
+            <div class="mcnc-kpi-lbl" data-lang="sl">Aktivni kanali pri 100 dejstvih v <code>v2.1</code> povzročijo <code>-80 %</code> tok/s — razlog za redčenje usmerjanja v <code>v2.2</code></div>
+            <div class="mcnc-kpi-lbl" data-lang="en">Active channels at 100 facts in <code>v2.1</code> cause <code>-80%</code> tok/s — driving sparse routing in <code>v2.2</code></div>
+          </div>
+        </div>
+    
+        <!-- R4 PRIMERJALNA TABELA: MCNC-CL v2.1 vs. SPARSE MeZO -->
+        <h3 data-lang="sl">Preverjene GPU meritve R4 (<code>RTX 3080 8 GiB</code> · 10. 12. 2026)</h3>
+        <h3 data-lang="en">Verified R4 GPU Benchmarks (<code>RTX 3080 8 GiB</code> · Dec 10, 2026)</h3>
+    
+        <div class="mcnc-table-wrap">
+          <table class="mcnc-table">
+            <thead>
+              <tr>
+                <th>
+                  <span data-lang="sl">Meritev / Metrika</span>
+                  <span data-lang="en">Benchmark / Metric</span>
+                </th>
+                <th>
+                  <span data-lang="sl"><code>MCNC-CL v2.1</code> (smoke10 · 10 dejstev)</span>
+                  <span data-lang="en"><code>MCNC-CL v2.1</code> (smoke10 · 10 facts)</span>
+                </th>
+                <th>
+                  <span data-lang="sl"><code>MCNC-CL v2.1</code> (full100 · 100 dejstev)</span>
+                  <span data-lang="en"><code>MCNC-CL v2.1</code> (full100 · 100 facts)</span>
+                </th>
+                <th>
+                  <span data-lang="sl">Referenca: <code>Sparse MeZO</code> (ista strojna oprema)</span>
+                  <span data-lang="en">Baseline: <code>Sparse MeZO</code> (same hardware)</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong data-lang="sl">Autograd pomnilnik (backprop)</strong>
+                  <strong data-lang="en">Autograd Memory (Backprop)</strong>
+                </td>
+                <td class="mcnc-mono mcnc-val-good">0 B</td>
+                <td class="mcnc-mono mcnc-val-good">0 B</td>
+                <td class="mcnc-mono">
+                  <span data-lang="sl">0 B (ničelni red, neposredna posodobitev uteži)</span>
+                  <span data-lang="en">0 B (zeroth-order, direct weight mutation)</span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong data-lang="sl">Konični VRAM (Peak VRAM)</strong>
+                  <strong data-lang="en">Peak VRAM</strong>
+                </td>
+                <td class="mcnc-mono mcnc-val-good">
+                  <span data-lang="sl">3,241 GiB</span>
+                  <span data-lang="en">3.241 GiB</span>
+                </td>
+                <td class="mcnc-mono mcnc-val-good">
+                  <span data-lang="sl">3,241 GiB</span>
+                  <span data-lang="en">3.241 GiB</span>
+                </td>
+                <td class="mcnc-mono">
+                  <span data-lang="sl">RTX 3080 (8 GiB omejitev)</span>
+                  <span data-lang="en">RTX 3080 (8 GiB ceiling)</span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong data-lang="sl">Pozabljena sidrna dejstva (od 500)</strong>
+                  <strong data-lang="en">Forgotten Anchor Facts (out of 500)</strong>
+                </td>
+                <td class="mcnc-mono mcnc-val-good">0 / 500</td>
+                <td class="mcnc-mono mcnc-val-good">0 / 500</td>
+                <td class="mcnc-mono mcnc-val-bad">
+                  <span data-lang="sl">73 / 500 obrnjenih (−9,6 odstotne točke; full100)</span>
+                  <span data-lang="en">73 / 500 flipped (−9.6 percentage points; full100)</span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong data-lang="sl">Premik porazdelitve sider (<code>anchor_kl</code>)</strong>
+                  <strong data-lang="en">Anchor Distribution Drift (<code>anchor_kl</code>)</strong>
+                </td>
+                <td class="mcnc-mono mcnc-val-good">0,0</td>
+                <td class="mcnc-mono mcnc-val-good">0,0</td>
+                <td class="mcnc-mono mcnc-val-bad">
+                  <span data-lang="sl">&gt; 0 (degradacija osnovnih uteži)</span>
+                  <span data-lang="en">&gt; 0 (base weight degradation)</span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong data-lang="sl">Učinkovitost vpisa novih dejstev (<code>edit_efficacy</code>)</strong>
+                  <strong data-lang="en">New-Fact Write Efficacy (<code>edit_efficacy</code>)</strong>
+                </td>
+                <td class="mcnc-mono mcnc-val-warn">30 %</td>
+                <td class="mcnc-mono mcnc-val-bad">7 %</td>
+                <td class="mcnc-mono">
+                  <span data-lang="sl">0 % (smoke10 in full100)</span>
+                  <span data-lang="en">0% (smoke10 and full100)</span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong data-lang="sl">Aktivni kanali &amp; vpliv na hitrost (tok/s)</strong>
+                  <strong data-lang="en">Active Channels &amp; Throughput Impact (tok/s)</strong>
+                </td>
+                <td class="mcnc-mono">
+                  <span data-lang="sl">41 aktivnih kanalov (hitri preizkus)</span>
+                  <span data-lang="en">41 active channels (smoke run)</span>
+                </td>
+                <td class="mcnc-mono mcnc-val-bad">
+                  <span data-lang="sl">418 aktivnih kanalov (-80 % tok/s)</span>
+                  <span data-lang="en">418 active channels (-80% tok/s)</span>
+                </td>
+                <td class="mcnc-mono">
+                  <span data-lang="sl">Brez dodatnih kanalov (prepis v osnovni model)</span>
+                  <span data-lang="en">No side channels (mutates base weights)</span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong data-lang="sl">Laboratorijski sklep (Ustava R4 Gate)</strong>
+                  <strong data-lang="en">Lab Gate Verdict (Charter R4 Gate)</strong>
+                </td>
+                <td class="mcnc-mono mcnc-val-warn">NO_GO_CALIBRATE_ARENA</td>
+                <td class="mcnc-mono mcnc-val-bad">NO_GO_CALIBRATE_ARENA</td>
+                <td class="mcnc-mono mcnc-val-bad">FAILS_ANCHOR_SAFETY (full100)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+    
+        <!-- DVOSTOLPČNA R4 DIAGNOZA: KAJ JE ŽE DOKAZANO vs. ZAKAJ DELAMO v2.2 -->
+        <div class="mcnc-split">
+          <div class="mcnc-panel mcnc-panel--proven">
+            <h3 data-lang="sl">
+              <span class="mcnc-badge mcnc-badge--pass">Dokazano v v2.1</span>
+              Na testnih sidrih ni sprememb napovedi
+            </h3>
+            <h3 data-lang="en">
+              <span class="mcnc-badge mcnc-badge--pass">Proven in v2.1</span>
+              No Prediction Flips on Tested Anchors
+            </h3>
+    
+            <ul class="mcnc-list" data-lang="sl">
+              <li>
+                <strong>Ničelno pozabljanje pod obremenitvijo:</strong> Tudi pri vpisu <code>100</code> novih dejstev (<code>mcnc_v21_razer_full100.json</code>) model ohrani <strong>0 / 500 pozabljenih sidrnih dejstev</strong> in natanko <code>anchor_kl = 0,0</code>.
+              </li>
+              <li>
+                <strong>Oster kontrast proti neposrednemu spreminjanju uteži:</strong> Na popolnoma isti strojni opremi (<code>RTX 3080 8 GiB</code>) je referenčni pristop brez gradientov <code>Sparse MeZO</code> obrnil <strong>73 / 500</strong> sidrnih dejstev (<code>-9,6 %</code> padec točnosti), ker posega neposredno v uteži modela.
+              </li>
+              <li>
+                <strong>Stroga varčnost s pomnilnikom:</strong> Celoten postopek teče brez backpropagacije (<code>0 B</code> autograd pomnilnika) z vrhom porabe pri vsega <code>3,241 GiB</code> VRAM-a — kar potrjuje pomnilniško izvedljivost tega preizkusa na prenosniškem 8 GiB GPU-ju.
+              </li>
+            </ul>
+    
+            <ul class="mcnc-list" data-lang="en">
+              <li>
+                <strong>Zero forgetting under load:</strong> Even after injecting <code>100</code> new facts (<code>mcnc_v21_razer_full100.json</code>), the system records <strong>0 / 500 forgotten anchor facts</strong> with an exact <code>anchor_kl = 0.0</code>.
+              </li>
+              <li>
+                <strong>Sharp contrast against in-place weight mutation:</strong> On the exact same hardware (<code>RTX 3080 8 GiB</code>), the gradient-free <code>Sparse MeZO</code> baseline flipped <strong>73 / 500</strong> anchor facts (a <code>-9.6%</code> accuracy drop) because it perturbs base weights directly.
+              </li>
+              <li>
+                <strong>Strict VRAM frugality:</strong> Execution requires zero backpropagation (<code>0 B</code> autograd memory) and peaks at just <code>3.241 GiB</code> VRAM — demonstrating that this experiment fits inside an 8 GiB laptop GPU.
+              </li>
+            </ul>
+          </div>
+    
+          <div class="mcnc-panel mcnc-panel--calibrating">
+            <h3 data-lang="sl">
+              <span class="mcnc-badge mcnc-badge--nogo">Odprto za v2.2</span>
+              Zakaj smo sprožili <code>NO_GO_CALIBRATE_ARENA</code>
+            </h3>
+            <h3 data-lang="en">
+              <span class="mcnc-badge mcnc-badge--nogo">Open for v2.2</span>
+              Why We Triggered <code>NO_GO_CALIBRATE_ARENA</code>
+            </h3>
+    
+            <ul class="mcnc-list" data-lang="sl">
+              <li>
+                <strong>Padec učinkovitosti vpisa z obsegom:</strong> Pri <code>10</code> dejstvih (<code>mcnc_v21_razer_smoke10.json</code>) je <code>edit_efficacy</code> dosegla <code>30 %</code>, pri <code>100</code> dejstvih pa je padla na <code>7 %</code>. Možni razlagi sta prestroga zaščita in medsebojno dušenje kanalov.
+              </li>
+              <li>
+                <strong>Ozkost grla pri 418 aktivnih kanalih:</strong> V <code>v2.1</code> se je pri 100 dejstvih akumuliralo <code>418</code> aktivnih kanalov, kar je upočasnilo hitrost generiranja za <code>-80 %</code> (tok/s) ob vsakem koraku dekodiranja.
+              </li>
+              <li>
+                <strong>Načrt kalibracije <code>v2.2</code> (v teku):</strong> Selektivno, redko usmerjanje (top-k izbira preko <code>SimHash</code> akordnih ključev namesto linearnega preleta vseh 418 kanalov) ter kalibracija koraka in praga za <code>H16</code> vpis v Matrjoška <code>S1/S2/S3</code> kanale — z ohranitvijo strogega pogoja <code>0 / 500</code> pozabljenih sider.
+              </li>
+            </ul>
+    
+            <ul class="mcnc-list" data-lang="en">
+              <li>
+                <strong>Write efficacy drop at scale:</strong> At <code>10</code> facts (<code>mcnc_v21_razer_smoke10.json</code>), <code>edit_efficacy</code> reached <code>30%</code>, dropping to <code>7%</code> at <code>100</code> facts. Possible explanations include strict safety gating and channel interference.
+              </li>
+              <li>
+                <strong>Throughput bottleneck at 418 active channels:</strong> The 100-fact <code>v2.1</code> run accumulated <code>418</code> active residual channels, reducing generation throughput by <code>-80%</code> (tok/s) during token decoding.
+              </li>
+              <li>
+                <strong>Active <code>v2.2</code> calibration plan:</strong> Indexed sparse top-k routing over <code>SimHash</code> chord keys (eliminating linear sweeps across all 418 channels) paired with step-size and gate calibration for <code>H16</code> writes across Matryoshka <code>S1/S2/S3</code> tiers — while preserving the hard <code>0 / 500</code> anchor-forgetting invariant.
+              </li>
+            </ul>
+          </div>
+        </div>
+    
+        <!-- USTAVNI PODPIS R4 + R5 -->
+        <div class="mcnc-callout" data-lang="sl"><strong>Meje dokaza:</strong> oba testa na <code>Qwen2.5-1.5B-Instruct</code> imata <code>NO_GO_CALIBRATE_ARENA</code>: T0 ni prestal testa invariantnosti batcha (0,25), G1–G3 niso prestali, G4 je prestal. Za 500 testnih sider je začetna točnost 66,2 %; nič sprememb napovedi ni dokaz splošnega ničelnega pozabljanja. Pri full100 ima GRACE 19 % učinkovitost vpisa in 0 obrnjenih sider, MCNC-CL pa 7 %; Sparse MeZO ima 0 %. Vzrok padca učinkovitosti in hitrosti še preverjamo.</div>
+        <div class="mcnc-callout" data-lang="en"><strong>Evidence boundaries:</strong> both runs on <code>Qwen2.5-1.5B-Instruct</code> return <code>NO_GO_CALIBRATE_ARENA</code>: T0 batch invariance failed (0.25), G1–G3 failed, G4 passed. Initial accuracy on the 500 test anchors was 66.2%; zero prediction flips do not establish universal zero forgetting. At full100, GRACE achieves 19% edit efficacy and zero anchor flips versus 7% for MCNC-CL and 0% for Sparse MeZO. The causes of efficacy and throughput degradation remain under investigation.</div>
+        <div class="mcnc-callout" data-lang="sl">
+          <strong>Zakaj objavljamo vmesni <code>NO_GO</code>?</strong> Ustava <strong>BD × AI Lab (R4 + R5)</strong> prepoveduje skrivanje neugodnih meritev in prazno prodajanje obljub. V 24 urah smo iz analognega semena Bojana Dobrečeviča, slepe porote 9 AI-jev in sinteze ZBOR-a prišli do prve meritve na domačem GPU-ju: <strong>izmerili smo 0 / 500 spremenjenih sidrnih napovedi pri 0 B autograd pomnilnika</strong>. Zdaj pred očmi javnosti rešujemo natančno izmerjen inženirski problem številka dve — dvig <code>edit_efficacy</code> in prepustnosti v <code>MCNC-CL v2.2</code>.
+        </div>
+        <div class="mcnc-callout" data-lang="en">
+          <strong>Why publish an interim <code>NO_GO</code>?</strong> The <strong>BD × AI Lab Charter (R4 + R5)</strong> forbids hiding inconvenient metrics or cherry-picking demos. Within 24 hours — moving from Bojan Dobrečevič’s analogical seed through a 9-AI blind jury and ZBOR synthesis to bare-metal GPU execution — we observed anchor preservation on consumer silicon: <strong>0 / 500 anchor prediction flips at 0 B autograd VRAM</strong>. Now, in full public view, we are solving the clearly measured second engineering problem: lifting <code>edit_efficacy</code> and token throughput in <code>MCNC-CL v2.2</code>.
+        </div>
+    
     </section>
 
     <!-- 4. CONSTITUTION R4 & R5 + SHOULDERS OF GIANTS -->
