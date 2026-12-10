@@ -256,7 +256,7 @@
     document.body.append(dialog);
     dialog.querySelector('button[type=button]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
-      dialog.querySelector('input').value = '';
+      dialog.querySelector('#trading-password-input').value = '';
       dialog.querySelector('.trading-shield-status').textContent = '';
     });
     dialog.querySelector('form').addEventListener('submit', unlockFromDialog);
@@ -267,7 +267,7 @@
     event.preventDefault();
     if (busy) return;
     const dialog = document.getElementById('trading-password-dialog');
-    const input = dialog.querySelector('input');
+    const input = dialog.querySelector('#trading-password-input');
     const status = dialog.querySelector('.trading-shield-status');
     const passphrase = input.value;
     if (!passphrase) return;
@@ -298,7 +298,7 @@
     const dialog = makeDialog();
     setLanguage(language);
     dialog.showModal();
-    setTimeout(() => dialog.querySelector('input').focus(), 0);
+    setTimeout(() => dialog.querySelector('#trading-password-input').focus(), 0);
   }
 
   async function resume() {

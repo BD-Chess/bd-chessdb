@@ -1,11 +1,11 @@
 /* BBSH owner-access bootstrap. Keeps the encrypted payload public and the owner secret out of source. */
 (()=>{'use strict';
-const VERSION='20260916-bbsh3';
+const VERSION='20261210-8zt-phase2-r2';
 const status=()=>document.getElementById('bbsh-loader-status');
 function fail(message,error){const el=status();if(el)el.textContent=message;console.error('BBSH owner-access bootstrap:',error||message)}
 
 async function installPublicStyles(){
-  const response=await fetch('./private-trading/BBSH.html?v='+VERSION,{cache:'no-store',credentials:'same-origin'});
+  const response=await fetch('/8zt/BBSH.html?v='+VERSION,{cache:'no-store',credentials:'same-origin'});
   if(!response.ok)throw new Error('style source HTTP '+response.status);
   const text=await response.text();
   const doc=new DOMParser().parseFromString(text,'text/html');
@@ -20,38 +20,13 @@ async function installPublicStyles(){
 }
 
 async function loadOwnerRuntime(){
-  const response=await fetch('../js/bd-owner-access-v1.js?v='+VERSION,{cache:'no-store',credentials:'same-origin'});
-  if(!response.ok)throw new Error('owner runtime HTTP '+response.status);
-  let source=await response.text();
-  const before=`if(u.kind==='document'){
-   const onload=()=>{showAssets();addLock();window.addEventListener('pageshow',e=>{if(e.persisted&&!saved())location.reload()});};
-   document.open();document.write(text);document.close();
-   if(document.readyState==='complete')onload();else window.addEventListener('load',onload,{once:true});
-   return;
-  }`;
-  const after=`if(u.kind==='document'){
-   const onload=()=>{showAssets();addLock();window.addEventListener('pageshow',e=>{if(e.persisted&&!saved())location.reload()});};
-   const full=/^\\s*<!doctype\\s+html/i.test(text)||/<html(?:\\s|>)/i.test(text)||/<head(?:\\s|>)/i.test(text);
-   if(full){
-    document.open();document.write(text);document.close();
-    if(document.readyState==='complete')onload();else window.addEventListener('load',onload,{once:true});
-   }else{
-    document.body.innerHTML=text;document.body.id='top';
-    await scripts(document.body);onload();
-   }
-   return;
-  }`;
-  if(!source.includes(before))throw new Error('owner runtime compatibility guard failed');
-  source=source.replace(before,after);
-  const runtime=document.createElement('script');
-  runtime.textContent=source;
-  document.body.appendChild(runtime);
+ await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('/js/bd-owner-access-v1.js',location.href);s.onload=resolve;s.onerror=()=>reject(new Error('owner runtime load failed'));document.body.appendChild(s);});
 }
 
 async function boot(){
  try{
   const [response]=await Promise.all([
-   fetch('./BBSH.pack.html?v='+VERSION,{cache:'no-store',credentials:'same-origin'}),
+   fetch('/8zt/BBSH.pack.html?v='+VERSION,{cache:'no-store',credentials:'same-origin'}),
    installPublicStyles()
   ]);
   if(!response.ok)throw new Error('payload HTTP '+response.status);

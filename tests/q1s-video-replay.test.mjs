@@ -4,18 +4,19 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {runInNewContext} from 'node:vm';
-import {upperBound,pathForDisplay,sampleAt,lineEnvelope,candlesForWindow,decodeVerified,loadVerified} from '../public/BD/q1s-video-arena/replay-core.mjs';
+import {upperBound,pathForDisplay,sampleAt,lineEnvelope,candlesForWindow,decodeVerified,loadVerified} from '../public/8ZT/1s-arena/replay-core.mjs';
 
 test('slash-insensitive hosting never self-redirects; no-slash document normalizes before relative assets',async()=>{
-  const html=await readFile(new URL('../public/BD/q1s-video-arena/index.html',import.meta.url),'utf8');
+  const html=await readFile(new URL('../public/8ZT/1s-arena/index.html',import.meta.url),'utf8');
   const redirects=await readFile(new URL('../public/_redirects',import.meta.url),'utf8');
   const rules=redirects.split('\n').filter(l=>/^\/bd\/trading\/1s-arena/.test(l));
-  assert.ok(rules.length>=2);assert.ok(rules.every(l=>!(/\s30[1278](?:\s|$)/.test(l))));
+  assert.ok(rules.length>=2);
+  for(const rule of rules){const [from,to,status]=rule.trim().split(/\s+/);assert.equal(status,'301!');assert.ok(to.startsWith('/8zt/1s-arena/'));assert.notEqual(from.toLowerCase().replace(/\/$/,''),to.toLowerCase().replace(/\/$/,''));}
   const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert.ok(html.indexOf('<script>')<html.indexOf('rel="stylesheet"'));
-  for(const pathname of ['/bd/trading/1s-arena','/bd/trading/1s-arena/','/BD/q1s-video-arena/']){
+  for(const pathname of ['/8zt/1s-arena','/8zt/1s-arena/','/bd/trading/1s-arena','/bd/trading/1s-arena/','/BD/q1s-video-arena/']){
     const calls=[];runInNewContext(script,{location:{pathname,search:'?trial=T063',hash:'#history'},history:{replaceState:(...args)=>calls.push(args)}});
-    if(pathname==='/bd/trading/1s-arena')assert.equal(calls[0][2],'/bd/trading/1s-arena/?trial=T063#history');
+    if(pathname==='/8zt/1s-arena'||pathname==='/bd/trading/1s-arena')assert.equal(calls[0][2],pathname+'/?trial=T063#history');
     else assert.equal(calls.length,0);
   }
 });
@@ -52,7 +53,7 @@ test('gzip and transparently decoded responses require exact hashes; altered byt
 });
 
 test('published index defaults to zero-fee B/C0, keeps exact outcome and every asset pin',async()=>{
-  const base=new URL('../public/BD/q1s-video-arena/',import.meta.url);
+  const base=new URL('../public/8ZT/1s-arena/',import.meta.url);
   const meta=JSON.parse(await readFile(new URL('replay-index.r1.json',base)));
   assert.equal(meta.mode,'HISTORICAL_READ_ONLY');assert.equal(meta.trials.length,9);
   assert.equal(new Set(meta.trials.map(x=>x.trial_id)).size,9);

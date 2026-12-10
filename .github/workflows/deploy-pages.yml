@@ -46,6 +46,8 @@ jobs:
           node --test integrations/ai8-news/extension/tests/*.test.mjs tests/test-ai8-news*.mjs
           node --test tests/test-news-source.mjs
           node --check public/news/news-hub.js
+      - name: Verify relocated trading replay and immutable data
+        run: node --test tests/q1s-video-replay.test.mjs
       - name: Prepare protected pages for browser password managers
         shell: bash
         run: |
@@ -53,7 +55,7 @@ jobs:
           node --check public/js/bd-password-manager.js
           node --check public/js/trading-password-shield.js
           node --check public/js/bd-owner-access-v1.js
-          node --check public/BD/BBSH-loader.js
+          node --check public/8ZT/BBSH-loader.js
           node --check public/BD/O/vault.js
           node --check public/WL/reader.js
           node --check public/WL/BD/reader.js
@@ -86,12 +88,12 @@ jobs:
               # BBSH.pack.html is an encrypted same-origin payload carrier. Its
               # runtime reference is intentionally inert because BBSH-loader.js
               # extracts only bd-access-data and loads the shared helper itself.
-              if p.as_posix() == 'public/BD/BBSH.pack.html':
+              if p.as_posix() == 'public/8ZT/BBSH.pack.html':
                   continue
               out = s
               n = 0
               for pat in patterns:
-                  out, k = pat.subn(replacement, out)
+                  out, k = pat.subn(lambda _match: replacement, out)
                   n += k
               if n:
                   p.write_text(out, encoding='utf-8')
@@ -101,12 +103,12 @@ jobs:
           if not changed:
               raise SystemExit('No BD_ACCESS_V1 pages found for owner-runtime inlining')
           print('Inlined owner runtime:', changed)
-          bbsh = Path('public/BD/BBSH.html').read_text(encoding='utf-8')
-          bbsh_loader = Path('public/BD/BBSH-loader.js').read_text(encoding='utf-8')
-          bbsh_pack = Path('public/BD/BBSH.pack.html').read_text(encoding='utf-8')
-          if './BBSH-loader.js?v=20260916-bbsh2' not in bbsh or 'bbsh-loader-status' not in bbsh:
+          bbsh = Path('public/8ZT/BBSH_legacy.html').read_text(encoding='utf-8')
+          bbsh_loader = Path('public/8ZT/BBSH-loader.js').read_text(encoding='utf-8')
+          bbsh_pack = Path('public/8ZT/BBSH.pack.html').read_text(encoding='utf-8')
+          if '/8zt/BBSH-loader.js' not in bbsh or 'bbsh-loader-status' not in bbsh:
               raise SystemExit('BBSH bootstrap page guard failed')
-          if 'BBSH.pack.html' not in bbsh_loader or '../js/bd-owner-access-v1.js' not in bbsh_loader:
+          if '/8zt/BBSH.pack.html?v=' not in bbsh_loader or '/8zt/BBSH.html?v=' not in bbsh_loader or '/js/bd-owner-access-v1.js' not in bbsh_loader:
               raise SystemExit('BBSH loader route guard failed')
           if '"schema":"BD_ACCESS_V1"' not in bbsh_pack or '"path":"BD/BBSH.html"' not in bbsh_pack:
               raise SystemExit('BBSH encrypted payload guard failed')
