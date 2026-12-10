@@ -46,12 +46,25 @@ const EXCHANGE_ID_MAP = Object.freeze({
 
 const SYMBOL_RE = /^[A-Za-z0-9_-]{2,32}$/;
 
-const INTERVAL_MAP = Object.freeze({
+// Canonical interval keys -> native exchange labels (null = not offered by that exchange; the
+// arena frontend then requests the nearest lower divisor and aggregates client-side).
+// OKX/Bitget >= 6h use the explicit UTC-aligned variants ("6Hutc", "12Hutc", "1Dutc").
+export const INTERVAL_MAP = Object.freeze({
   "1m": { binance: "1m", mexc: "Min1", coinbase: "ONE_MINUTE", okx: "1m", bybit: "1", bitget: "1m", bingx: "1m", hyperliquid: "1m", sec: 60 },
+  "3m": { binance: "3m", mexc: null, coinbase: null, okx: "3m", bybit: "3", bitget: "3m", bingx: "3m", hyperliquid: "3m", sec: 180 },
   "5m": { binance: "5m", mexc: "Min5", coinbase: "FIVE_MINUTE", okx: "5m", bybit: "5", bitget: "5m", bingx: "5m", hyperliquid: "5m", sec: 300 },
   "15m": { binance: "15m", mexc: "Min15", coinbase: "FIFTEEN_MINUTE", okx: "15m", bybit: "15", bitget: "15m", bingx: "15m", hyperliquid: "15m", sec: 900 },
+  "30m": { binance: "30m", mexc: "Min30", coinbase: "THIRTY_MINUTE", okx: "30m", bybit: "30", bitget: "30m", bingx: "30m", hyperliquid: "30m", sec: 1800 },
   "1h": { binance: "1h", mexc: "Min60", coinbase: "ONE_HOUR", okx: "1H", bybit: "60", bitget: "1H", bingx: "1h", hyperliquid: "1h", sec: 3600 },
+  "2h": { binance: "2h", mexc: null, coinbase: "TWO_HOUR", okx: "2H", bybit: "120", bitget: null, bingx: "2h", hyperliquid: "2h", sec: 7200 },
+  "4h": { binance: "4h", mexc: "Hour4", coinbase: null, okx: "4H", bybit: "240", bitget: "4H", bingx: "4h", hyperliquid: "4h", sec: 14400 },
+  "6h": { binance: "6h", mexc: null, coinbase: "SIX_HOUR", okx: "6Hutc", bybit: "360", bitget: "6Hutc", bingx: "6h", hyperliquid: null, sec: 21600 },
+  "8h": { binance: "8h", mexc: "Hour8", coinbase: null, okx: null, bybit: null, bitget: null, bingx: "8h", hyperliquid: "8h", sec: 28800 },
+  "12h": { binance: "12h", mexc: null, coinbase: null, okx: "12Hutc", bybit: "720", bitget: "12Hutc", bingx: "12h", hyperliquid: "12h", sec: 43200 },
+  "1d": { binance: "1d", mexc: "Day1", coinbase: "ONE_DAY", okx: "1Dutc", bybit: "D", bitget: "1Dutc", bingx: "1d", hyperliquid: "1d", sec: 86400 },
 });
+
+export const MAX_PROXY_LIMIT = 1000;
 
 function buildCorsHeaders(origin) {
   let allowOrigin = "*";
@@ -113,13 +126,14 @@ export function buildUpstreamRequest({ exchange, symbol, type = "klines", interv
   }
 
   const ivKey = String(interval || "1m").trim();
-  const iv = INTERVAL_MAP[ivKey];
-  if (!iv) {
+  const iv = Object.prototype.hasOwnProperty.call(INTERVAL_MAP, ivKey) ? INTERVAL_MAP[ivKey] : null;
+  if (!iv || (reqType === "klines" && !iv[exKey])) {
     throw new Error("Unsupported interval parameter.");
   }
 
   const parsedLimit = Number.parseInt(String(limit ?? 200), 10);
-  const clampedLimit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 300) : 200;
+  const maxLimit = exKey === "okx" ? 300 : exKey === "coinbase" ? 350 : MAX_PROXY_LIMIT;
+  const clampedLimit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), maxLimit) : 200;
   const encSym = encodeURIComponent(cleanSym);
 
   let url = "";
