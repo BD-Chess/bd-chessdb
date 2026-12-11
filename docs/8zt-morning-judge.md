@@ -22,7 +22,7 @@ Communication uses the origin-scoped BroadcastChannel `8ztrade-morning-judge-v1`
 
 Live data remains in memory. Selecting **Freeze snapshot for audit** stops the Judge's updates and allows manual completion; neither arena receives a freeze command. Frozen/manual reviews use the disclosed browser-local storage and can be exported. A second same-release tab is listed separately and cannot silently replace the selected source. Source age and event age are separate; frozen/background/stopped telemetry is marked stale.
 
-Already-open tabs from before deployment do not acquire the bridge retroactively. Preserve the running overnight test, export its results, and use manual import. The bridge is active after the arena's next ordinary load and unlock. A new arena tab starts its own session.
+Already-open tabs from before deployment do not acquire the bridge retroactively. Preserve the running overnight test, export its results, and use manual import. Native R1 Audit JSON and exported Judge source snapshots are accepted; use LEADERBOARD CSV for R2 because its session Audit JSON does not contain final open MTM. R1 export capital is explicitly derived from the ledger, and absent per-slot leverage/duration remain unknown. The bridge is active after the arena's next ordinary load and unlock. A new arena tab starts its own session.
 
 ## Files and validation
 
@@ -31,7 +31,7 @@ Already-open tabs from before deployment do not acquire the bridge retroactively
 - `public/8ZT/judge/arena-bridge.js`: passive ABI adapters and arena link.
 - `public/8ZT/r1/index.html`, `public/8ZT/r2/index.html`: one observer reference each; protected content unchanged.
 - `public/8ZT/index.html`: Judge link beside arena versions.
-- `tests/test_8zt_morning_judge_live.cjs`: 89 deterministic Node tests, including the original 51 mathematical/import tests.
+- `tests/test_8zt_morning_judge_live.cjs`: 93 deterministic Node tests, including the original 51 mathematical/import tests.
 
 Run from the repository root:
 
