@@ -1,0 +1,106 @@
+name: Nara projection repair candidate (not production)
+on:
+  push:
+    branches: [repair/nara-projection-20261211-r1]
+    paths: ['.github/workflows/nara-projection-repair-r1.yml']
+permissions:
+  contents: write
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild only derived Nara pages from frozen public records
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          import {loadRecords,validateLog,hash,logPage,monthStoryCount} from './scripts/nara-daily.mjs';
+          import {refreshIllustratedPages} from './scripts/nara-daily-batch.mjs';
+          const root=process.cwd(),date='2026-12-09',month=date.slice(0,7);
+          const {n,c,records}=loadRecords(root);
+          assert.equal(records[0].date,date,'unexpected latest date; reconcile instead');
+          const entry=c.records.find(e=>e.date===date);
+          const record=records.find(e=>e.date===date);
+          const logBytes=fs.readFileSync(path.join(n,entry.log_file),'utf8');
+          assert.equal(hash(logBytes),entry.log_sha256);
+          const log=validateLog(JSON.parse(logBytes));
+          assert.equal(log.title,record.title);
+          assert.equal(log.final_critic_line,record.critic_line);
+          const day=JSON.parse(fs.readFileSync(path.join(n,'daily/days',date+'.json'),'utf8'));
+          assert.equal(day.featured_instance,'S1');
+          const logPath=path.join(n,'Nara-AI-log.html'),archivePath=path.join(n,'Nara-AI-archive.html');
+          const oldLog=fs.readFileSync(logPath,'utf8');
+          const oldArchive=fs.readFileSync(archivePath,'utf8');
+          console.log(JSON.stringify(refreshIllustratedPages(root,month)));
+          const id='NARA-D-'+date;
+          const reader='Nara-AI-'+date+'-S1-story.html';
+          const readerBody=fs.readFileSync(path.join(n,reader),'utf8');
+          assert.ok(readerBody.includes(record.content_sha256)&&readerBody.includes(record.translation_sl.content_sha256),'reader content hashes');
+          assert.ok(readerBody.includes('living-cartoon-'+date+'.html'),'cartoon linkage');
+          assert.ok(readerBody.includes('moment-01-L-HD.webp'),'illustration linkage');
+          const daily=fs.readFileSync(path.join(n,'Nara-AI-daily.html'),'utf8');
+          assert.equal((daily.match(/class="notice daily-index-item"/g)||[]).length,records.length);
+          assert.ok(daily.includes('href="'+reader+'"'));
+          const monthly=fs.readFileSync(path.join(n,'Nara-AI-'+month+'.html'),'utf8');
+          assert.ok(monthly.includes('id="'+id+'"')&&monthly.includes(record.title));
+          const generated=logPage([log]);
+          const start=generated.indexOf('<details class="log-entry"');
+          const end=generated.lastIndexOf('</main>');
+          assert.ok(start>=0&&end>start);
+          assert.ok(!oldLog.includes('id="'+log.id+'"'));
+          const at=oldLog.indexOf('<details class="log-entry"');
+          assert.ok(at>=0);
+          fs.writeFileSync(logPath,oldLog.slice(0,at)+generated.slice(start,end)+'\n'+oldLog.slice(at));
+          // Retain every original archive section, only repair the December count
+          // and insert a source-bound link to the newly published selected reader.
+          const count=monthStoryCount(root,c.records,month);
+          const re=/(<li><a href="Nara-AI-2026-12\.html"><strong>2026-12<\/strong><br><span class="muted">)\d+( published stories<\/span>)/;
+          assert.ok(re.test(oldArchive));
+          let archive=oldArchive.replace(re,(_,a,b)=>a+count+b);
+          const anchor=archive.lastIndexOf('</main>');
+          assert.ok(anchor>=0);
+          if(!archive.includes('2026-12-09 · 1 eligible stories')){
+            archive=archive.slice(0,anchor)+'<section class="notice"><h2>2026-12-09 · 1 eligible stories</h2><ul><li>S1 · <a href="'+reader+'">THE FROST LINE</a> · featured</li></ul></section>'+archive.slice(anchor);
+          }
+          fs.writeFileSync(archivePath,archive);
+          const ip='public/site-search-index.json',index=JSON.parse(fs.readFileSync(ip,'utf8'));
+          assert.equal(index.total_pages,index.items.length);
+          const add=(url,title,section,text)=>{
+            if(!index.items.some(x=>x.url.toLowerCase().replace(/\.html$/,'')===url.toLowerCase().replace(/\.html$/,'')))index.items.unshift({title,url,section,text});
+          };
+          add('/Nara/'+reader,'Nara Daily 2026-12-09: THE FROST LINE','Nara Daily',record.title+' '+record.translation_sl.title+' '+record.deck+' '+record.translation_sl.deck);
+          add('/Nara/living-cartoon-'+date+'.html','Living Cartoon 2026-12-09: The Frost Line','Nara Living Cartoon',record.title+' '+record.translation_sl.title+' Animated comic / živi strip.');
+          add('/Nara/Nara-AI-daily.html','Illuminara Daily — Daily stories','Nara Daily','Illuminara Nara Daily dnevne zgodbe bilingual EN SL');
+          add('/Nara/Nara-AI-archive.html','Illuminara Daily — Archive','Nara Daily','Nightly archive arhiv zgodb');
+          add('/Nara/Nara-AI-log.html','Illuminara Daily — Editorial log','Nara Daily','Editorial log uredniški dnevnik');
+          index.total_pages=index.items.length;
+          fs.writeFileSync(ip,JSON.stringify(index,null,2)+'\n');
+          JS
+          git rm -- public/Nara-AI-2026-12.html public/Nara-AI-archive.html public/Nara-AI-daily.html public/Nara-AI-log.html
+          # Never commit raw records, artwork, ZIP or unrelated regenerated files.
+          git add -- public/Nara/Nara-AI-2026-12.html public/Nara/Nara-AI-archive.html public/Nara/Nara-AI-daily.html public/Nara/Nara-AI-log.html public/Nara/Nara-AI-2026-12-09-S1-story.html public/site-search-index.json
+          git diff --cached --stat
+          git diff --cached --check
+          git diff --quiet || { echo 'Unexpected unstaged generated files'; git diff --name-only; exit 1; }
+      - name: Unchanged acceptance gates
+        run: |
+          node --test tests/nara-rating-dialog.test.mjs tests/nara-reader-ratings.test.mjs tests/nara-responsive-artwork.test.mjs tests/nara-format-editions.test.mjs tests/nara-daily-resolution.test.mjs tests/nara-daily-lightbox.test.mjs tests/nara-instance-illustrations.test.mjs tests/nara-daily.test.mjs tests/nara-daily-illustrations.test.mjs tests/nara-daily-batch.test.mjs tests/nara-version-history.test.mjs tests/nara-main-pages-sl.test.mjs
+          python3 tests/check_site_search_freshness_test.py
+          node --test tests/start-site-search.test.cjs
+      - name: Seal tested repair on candidate branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'fix(nara): restore Dec 9 canonical projections and search index'
+          SEARCH_BASELINE="$(cat scripts/site-search-baseline.txt)"
+          [[ "$SEARCH_BASELINE" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --filter=blob:none --depth=1 origin "$SEARCH_BASELINE"
+          python3 scripts/check_site_search_freshness.py --base "$SEARCH_BASELINE" --head "$(git rev-parse HEAD)"
+          git push origin HEAD:refs/heads/repair/nara-projection-20261211-r1
