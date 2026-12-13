@@ -1017,291 +1017,70 @@ body[data-theme="light"] #dec10-breakthroughs {
     <div class="d10-header">
       <div class="d10-eyebrow">
         <span class="d10-pulse"></span>
-        <span lang="sl">ŽIVI LABORATORIJ · 10. DECEMBER 2026 (23:20 CET)</span>
-        <span lang="en">LIVE LAB UPDATE · DECEMBER 10, 2026 (23:20 CET)</span>
+        <span lang="sl">ŽIVI LABORATORIJ · 13. DECEMBER 2026</span>
+        <span lang="en">LIVE LAB UPDATE · DECEMBER 13, 2026</span>
       </div>
-      <h2 class="d10-title" lang="sl">Trije današnji preboji lokalne umetne inteligence na prenosnikih</h2>
-      <h2 class="d10-title" lang="en">Today’s Three Local AI Breakthroughs on Laptop Hardware</h2>
-      <p class="d10-subtitle" lang="sl">Kako na običajnih prenosnikih (OMEN RTX 5090 in starejši Razer RTX 3080 8 GB) poganjamo, popravljamo in učimo velike modele brez oblaka — z javno preverljivimi meritvami proti vodilnim svetovnim metodam (R4: Q4 GGUF in GRACE).</p>
-      <p class="d10-subtitle" lang="en">Running, fine-tuning, and teaching large AI models directly on consumer laptops (OMEN RTX 5090 and an older Razer RTX 3080 8 GB) with zero cloud dependency — benchmarked against public SOTA baselines first (R4: Q4 GGUF and GRACE).</p>
+      <h2 class="d10-title" lang="sl">Trije raziskovalni dosežki lokalne umetne inteligence na prenosnikih + 8z-Lingua</h2>
+      <h2 class="d10-title" lang="en">Three Local AI Research Milestones on Laptop Hardware + 8z-Lingua</h2>
+      <p class="d10-subtitle" lang="sl">Kako na prenosnikih poganjamo in prilagajamo modele brez oblaka: dokumentirane interne meritve, javne reference in jasno omejen obseg uspeha (R4).</p>
+      <p class="d10-subtitle" lang="en">Running and adapting models on laptops without cloud inference: documented internal measurements, public references and explicit limits on claims (R4).</p>
     </div>
 
     <div class="d10-grid">
-      <!-- KARTICA 1: GLM-4.5-Air (107B) 0-Byte PV-Tuning -->
-      <article class="d10-card">
-        <div class="d10-badges">
-          <span class="d10-badge d10-badge-ok" lang="sl">5,2× MANJ VRAM POTRJENO</span>
-          <span class="d10-badge d10-badge-ok" lang="en">5.2× LOWER VRAM VERIFIED</span>
-          <span class="d10-badge d10-badge-run"><span class="d10-pulse is-amber"></span><span lang="sl">NOČNI TEK V TEKU</span><span lang="en">OVERNIGHT RUN IN PROGRESS</span></span>
-          <span class="d10-badge d10-badge-hw">OMEN RTX 5090</span>
-        </div>
-
-        <h3 class="d10-card-title" lang="sl">GLM-4.5-Air (107B): Izboljšanje »pameti« modela brez enega samega dodatnega bajta</h3>
-        <h3 class="d10-card-title" lang="en">GLM-4.5-Air (107B): Sharpening Model Intelligence with Zero Extra Bytes</h3>
-
-        <p class="d10-lead" lang="sl">107-milijardni model smo že prej stisnili na ~1,5 bita (18,488 GiB), da sploh teče na prenosniku, a se pri tako ekstremnem stiskanju uteži rahlo »zameglijo«. Naš <strong>0-Byte PV-Tuning</strong> vsak sloj posebej fino uglasi proti originalu tako, da le pametneje preuredi izbire v obstoječi šifrantni tabeli — datoteka na disku se ne poveča niti za en bajt (<code>+0 B</code>). Prej je tak postopek na 128-ekspertnem sloju porabil 23,46 GiB VRAM in zrušil kartico; z obdelavo po koščkih (1 ekspert naenkrat) zdaj teče z le <strong>4,47–4,65 GiB VRAM</strong>.</p>
-        <p class="d10-lead" lang="en">We previously compressed this 107B model to ~1.5 bits (18.488 GiB) so it runs smoothly on a laptop, though extreme compression slightly blurs its weights. Our <strong>0-Byte PV-Tuning</strong> sharpens each layer against the original model by picking better entries inside the existing codebook — adding literally zero bytes (<code>+0 B</code>) on disk. Previously, tuning a 128-expert layer spiked to 23.46 GiB VRAM and crashed; chunking 1 expert at a time drops peak VRAM to just <strong>4.47–4.65 GiB</strong>.</p>
-
-        <div class="d10-metrics">
-          <div class="d10-metric">
-            <span class="d10-metric-val">+0 B (18,488 GiB)</span>
-            <span class="d10-metric-lbl" lang="sl">Ista velikost (&gt;3× manj od Q4)</span>
-            <span class="d10-metric-lbl" lang="en">Same file size (&gt;3× smaller than Q4)</span>
-          </div>
-          <div class="d10-metric">
-            <span class="d10-metric-val">23,46 → 4,47 GiB</span>
-            <span class="d10-metric-lbl" lang="sl">Peak VRAM pri tuningu (5,2× manj)</span>
-            <span class="d10-metric-lbl" lang="en">Tuning peak VRAM (5.2× lower)</span>
-          </div>
-          <div class="d10-metric">
-            <span class="d10-metric-val">−45,66 % → −19,72 %</span>
-            <span class="d10-metric-lbl" lang="sl">Padec napake na prvih 5 slojih</span>
-            <span class="d10-metric-lbl" lang="en">Error drop across first 5 layers</span>
-          </div>
-          <div class="d10-metric">
-            <span class="d10-metric-val">~47 tok/s</span>
-            <span class="d10-metric-lbl" lang="sl">Živa hitrost V1.3 (~21 GiB VRAM)</span>
-            <span class="d10-metric-lbl" lang="en">V1.3 live speed (~21 GiB VRAM)</span>
-          </div>
-        </div>
-
-        <details class="d10-details">
-          <summary>
-            <span lang="sl">Tehnične podrobnosti in primerjalna tabela (R4)</span>
-            <span lang="en">Technical details &amp; R4 comparison table</span>
-          </summary>
-          <div class="d10-details-body">
-            <div class="d10-table-wrap">
-              <table class="d10-table">
-                <thead>
-                  <tr>
-                    <th><span lang="sl">Format / Metoda (R4 vrstni red)</span><span lang="en">Format / Method (R4 order)</span></th>
-                    <th><span lang="sl">Velikost</span><span lang="en">Size</span></th>
-                    <th><span lang="sl">Status na 24 GB prenosniku</span><span lang="en">24 GB Laptop Status</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Javni SOTA: Q4 GGUF (4-bit)</strong></td>
-                    <td>~60–65 GB</td>
-                    <td><span lang="sl">Skoraj 3× prevelik za 24 GB VRAM</span><span lang="en">Nearly 3× too large for 24 GB VRAM</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>8zAI V1.3 (1,5-bit 8D VQ)</strong></td>
-                    <td><strong>18,488 GiB</strong></td>
-                    <td><span lang="sl">Teče v živo (~21 GiB VRAM, ~47 tok/s; &gt;3× manj od Q4)</span><span lang="en">Runs live (~21 GiB VRAM, ~47 tok/s; &gt;3× smaller than Q4)</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>8zAI V1.3 + 0-Byte PV-Tuning</strong></td>
-                    <td><strong>18,488 GiB (+0 B)</strong></td>
-                    <td><span lang="sl">Tuning v 4,47–4,65 GiB VRAM (prej 23,46 GiB OOM)</span><span lang="en">Tunes in 4.47–4.65 GiB VRAM (was 23.46 GiB OOM)</span></td>
-                  </tr>
-                  <tr>
-                    <td><span lang="sl">Sekundarna referenca: surov BF16</span><span lang="en">Secondary ref: raw BF16</span></td>
-                    <td>~214 GB</td>
-                    <td><span lang="sl">11,5× večji od 8zAI V1.3</span><span lang="en">11.5× larger than 8zAI V1.3</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <ul class="d10-tech-list" lang="sl">
-              <li><strong>Mehanizem razbitja:</strong> obdelava 1 eksperta naenkrat + <code>row_chunk=64</code> na 128-ekspertnih MoE slojih.</li>
-              <li><strong>Izhodiščna kakovost pred PV (V1.3):</strong> uradna <strong>CJVT 50,70 %</strong>, <strong>IFEval 51,39 %</strong>.</li>
-              <li><strong>Preverjen padec napake proti BF16 (prvih 5 od 46 slojev):</strong> <code>L00 -45,66 %</code>, <code>L01 -42,69 %</code>, <code>L02 -24,84 %</code>, <code>L03 -22,91 %</code>, <code>L04 -19,72 %</code>.</li>
-            </ul>
-            <ul class="d10-tech-list" lang="en">
-              <li><strong>Chunking schedule:</strong> 1 expert at a time + <code>row_chunk=64</code> across 128-expert MoE layers.</li>
-              <li><strong>Pre-PV baseline quality (V1.3):</strong> official <strong>CJVT 50.70%</strong>, <strong>IFEval 51.39%</strong>.</li>
-              <li><strong>Verified error drop vs. BF16 (first 5 of 46 layers):</strong> <code>L00 -45.66%</code>, <code>L01 -42.69%</code>, <code>L02 -24.84%</code>, <code>L03 -22.91%</code>, <code>L04 -19.72%</code>.</li>
-            </ul>
-            <div class="d10-honest" lang="sl">
-              <strong>Česa še NIMAMO izmerjenega:</strong> končne <code>CJVT / IFEval</code> ocene po zaključku vseh 46 slojev (nočni tek na OMEN RTX 5090 zaključi okoli <code>~03:30 CET</code>).
-            </div>
-            <div class="d10-honest" lang="en">
-              <strong>What is NOT measured yet:</strong> final end-to-end <code>CJVT / IFEval</code> score after all 46 layers complete (overnight run finishes around <code>~03:30 CET</code>).
-            </div>
-          </div>
-        </details>
-      </article>
-
-      <!-- KARTICA 2: Qwen4-35B-A3B Modularni model -->
-      <article class="d10-card">
-        <div class="d10-badges">
-          <span class="d10-badge d10-badge-ok" lang="sl">PAKET ZGRAJEN (g0 POTRJEN)</span>
-          <span class="d10-badge d10-badge-ok" lang="en">PACKAGE BUILT (g0 PASSED)</span>
-          <span class="d10-badge d10-badge-run"><span class="d10-pulse is-amber"></span><span lang="sl">INFERENCA V TEKU</span><span lang="en">INFERENCE IN PROGRESS</span></span>
-          <span class="d10-badge d10-badge-hw">OMEN RTX 5090</span>
-        </div>
-
-        <h3 class="d10-card-title" lang="sl">Qwen4-35B-A3B: Modularni razrez na »aktivne možgane« (GPU) in »hladno knjižnico« (RAM/SSD)</h3>
-        <h3 class="d10-card-title" lang="en">Qwen4-35B-A3B: Modular Split into “Active Brain” (GPU) and “Cold Library” (RAM/SSD)</h3>
-
-        <p class="d10-lead" lang="sl">Novi hibridni 35-milijardni model (Gated DeltaNet + redki eksperti + ogromna PLE spominska tabela) smo v le <strong>18 min 32 s</strong> pametno razdelili na dva nivoja. »Aktivni možgani« (vseh 40 slojev) zasedejo le <strong>8,57 GiB VRAM</strong> — kar je dovolj majhno celo za običajno 12–16 GB grafično kartico — medtem ko »hladna knjižnica« (128 PLE kosov, 9,835 GiB) mirno čaka v sistemskem RAM-u ali na SSD-ju in se bere le po potrebi.</p>
-        <p class="d10-lead" lang="en">In just <strong>18 min 32 s</strong>, we split this hybrid 35B architecture (Gated DeltaNet + sparse experts + massive PLE lookup tables) into two clean tiers. The “active brain” (all 40 layers) takes only <strong>8.57 GiB of GPU VRAM</strong> — small enough to fit on a mainstream 12–16 GB graphics card — while the “cold library” (128 PLE shards, 9.835 GiB) stays in system RAM or SSD and streams on demand.</p>
-
-        <div class="d10-metrics">
-          <div class="d10-metric">
-            <span class="d10-metric-val">8,57 GiB VRAM</span>
-            <span class="d10-metric-lbl" lang="sl">Aktivni GPU del (vseh 40/40 slojev)</span>
-            <span class="d10-metric-lbl" lang="en">Active GPU footprint (all 40/40 layers)</span>
-          </div>
-          <div class="d10-metric">
-            <span class="d10-metric-val">9,835 GiB</span>
-            <span class="d10-metric-lbl" lang="sl">Hladna knjižnica v RAM/SSD (128 PLE)</span>
-            <span class="d10-metric-lbl" lang="en">Cold RAM/SSD tier (128 PLE shards)</span>
-          </div>
-          <div class="d10-metric">
-            <span class="d10-metric-val">18,41 GiB (3,8×)</span>
-            <span class="d10-metric-lbl" lang="sl">Skupaj na disku (proti ~70 GB BF16)</span>
-            <span class="d10-metric-lbl" lang="en">Total package (3.8× smaller vs. ~70 GB BF16)</span>
-          </div>
-          <div class="d10-metric">
-            <span class="d10-metric-val">18 min 32 s</span>
-            <span class="d10-metric-lbl" lang="sl">Čas gradnje + preverba g0_passed</span>
-            <span class="d10-metric-lbl" lang="en">Build time + g0_passed integrity</span>
-          </div>
-        </div>
-
-        <details class="d10-details">
-          <summary>
-            <span lang="sl">Tehnične podrobnosti in primerjalna tabela (R4)</span>
-            <span lang="en">Technical details &amp; R4 comparison table</span>
-          </summary>
-          <div class="d10-details-body">
-            <div class="d10-table-wrap">
-              <table class="d10-table">
-                <thead>
-                  <tr>
-                    <th><span lang="sl">Nivo / Paket</span><span lang="en">Tier / Package</span></th>
-                    <th><span lang="sl">Velikost</span><span lang="en">Footprint</span></th>
-                    <th><span lang="sl">Vloga v arhitekturi</span><span lang="en">Architectural Role</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><span lang="sl">Javni monolitni pristop (Q4 / BF16)</span><span lang="en">Public monolithic approach (Q4 / BF16)</span></td>
-                    <td><span lang="sl">Vse v VRAM (~70 GB surov BF16)</span><span lang="en">All-in-VRAM (~70 GB raw BF16)</span></td>
-                    <td><span lang="sl">PLE tabele po nepotrebnem zapolnijo dragoceni GPU spomin</span><span lang="en">Massive PLE tables clog scarce GPU VRAM</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>8zAI GPU aktivni nivo (40/40 slojev)</strong></td>
-                    <td><strong>8,57 GiB</strong> (<code>9.198.305.438 B</code>)</td>
-                    <td><span lang="sl">Gated DeltaNet + redki eksperti stalno v VRAM (primerno za 12–16 GB GPU)</span><span lang="en">Gated DeltaNet + sparse experts resident in VRAM (fits 12–16 GB GPUs)</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>8zAI RAM/SSD modularni nivo</strong></td>
-                    <td><strong>9,835 GiB</strong> (128 PLE tabel)</td>
-                    <td><span lang="sl">Branje po potrebi iz sistemskega RAM-a ali NVMe SSD-ja</span><span lang="en">On-demand lookup from system RAM or NVMe SSD</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Skupaj 8zAI modularni paket</strong></td>
-                    <td><strong>18,41 GiB</strong></td>
-                    <td><span lang="sl">3,8× manjši od BF16; <code>g0_passed: true</code>, arhivirano na Google Drive in BD-VM</span><span lang="en">3.8× smaller than BF16; <code>g0_passed: true</code>, archived on Google Drive &amp; BD-VM</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="d10-honest" lang="sl">
-              <strong>Česa še NIMAMO izmerjenega:</strong> žive hitrosti generiranja (<code>tok/s</code>) z modularnim branjem PLE tabel in uradnega preizkusa kakovosti odgovorov (<code>CJVT / IFEval</code>).
-            </div>
-            <div class="d10-honest" lang="en">
-              <strong>What is NOT measured yet:</strong> live end-to-end generation throughput (<code>tok/s</code>) across the GPU + RAM/SSD boundary and official <code>CJVT / IFEval</code> quality scores.
-            </div>
-          </div>
-        </details>
-      </article>
-
-      <!-- KARTICA 3: MCNC-CL na Razer RTX 3080 (8 GB) -->
-      <article class="d10-card">
-        <div class="d10-badges">
-          <span class="d10-badge d10-badge-ok" lang="sl">v2.3 POTRJENO · PREMAGA GRACE</span>
-          <span class="d10-badge d10-badge-ok" lang="en">v2.3 VERIFIED · BEATS GRACE</span>
-          <span class="d10-badge d10-badge-run"><span class="d10-pulse"></span><span lang="sl">v2.4 V TEKU</span><span lang="en">v2.4 RUNNING</span></span>
-          <span class="d10-badge d10-badge-hw">Razer RTX 3080 (8 GB)</span>
-        </div>
-
-        <h3 class="d10-card-title" lang="sl">MCNC-CL: Učenje 100 novih dejstev brez backpropa in brez pozabljanja (premaga javni SOTA GRACE)</h3>
-        <h3 class="d10-card-title" lang="en">MCNC-CL: Teaching 100 New Facts with Zero Backprop &amp; Zero Forgetting (Beats Public SOTA GRACE)</h3>
-
-        <p class="d10-lead" lang="sl">Klasično doučevanje (backpropagation) zahteva desetine GB spomina in pogosto pokvari staro znanje modela. Naša metoda <strong>MCNC-CL</strong> na starejšem prenosniku Razer (RTX 3080 z le 8 GB VRAM) v model <code>Qwen2.5-1.5B</code> vpiše <strong>100 popolnoma novih dejstev hkrati z 0 bajti backprop spomina</strong>. Kot da v knjigo na pravo stran vložiš prozoren listek z novim podatkom, ne da bi prečrtal eno samo staro besedo — in s tem za <strong>2,78×</strong> premaga vodilno javno metodo <code>GRACE</code>.</p>
-        <p class="d10-lead" lang="en">Standard neural training (backpropagation) demands heavy memory for gradients and routinely overwrites old knowledge. Running on an older 8 GB Razer RTX 3080 laptop, <strong>MCNC-CL</strong> injects <strong>100 brand-new facts at once into <code>Qwen2.5-1.5B</code> using 0 bytes of backprop memory</strong>. Think of slipping a transparent note onto the exact page of a book without erasing a single existing word — beating the public SOTA method <code>GRACE</code> by <strong>2.78×</strong> in edit efficacy.</p>
-
-        <div class="d10-metrics">
-          <div class="d10-metric">
-            <span class="d10-metric-val">50 % vs. 18 %</span>
-            <span class="d10-metric-lbl" lang="sl">Uspešnost učenja (2,78× nad GRACE)</span>
-            <span class="d10-metric-lbl" lang="en">Edit efficacy (2.78× higher than GRACE)</span>
-          </div>
-          <div class="d10-metric">
-            <span class="d10-metric-val">0 / 500 (KL = 0,0)</span>
-            <span class="d10-metric-lbl" lang="sl">Nič pozabljanja na slepem testu</span>
-            <span class="d10-metric-lbl" lang="en">Zero forgetting on 500 blind prompts</span>
-          </div>
-          <div class="d10-metric">
-            <span class="d10-metric-val">0,2824 vs. 0,2639</span>
-            <span class="d10-metric-lbl" lang="sl">Pareto F1 (premaga GRACE_Best_Sweep)</span>
-            <span class="d10-metric-lbl" lang="en">Pareto F1 (beats GRACE_Best_Sweep)</span>
-          </div>
-          <div class="d10-metric">
-            <span class="d10-metric-val">3,92 GiB · 896 ms</span>
-            <span class="d10-metric-lbl" lang="sl">VRAM (0 B autograd) in čas/dejstvo</span>
-            <span class="d10-metric-lbl" lang="en">VRAM (0 B autograd) &amp; speed/fact</span>
-          </div>
-        </div>
-
-        <details class="d10-details">
-          <summary>
-            <span lang="sl">Tehnične podrobnosti in primerjalna tabela (R4)</span>
-            <span lang="en">Technical details &amp; R4 comparison table</span>
-          </summary>
-          <div class="d10-details-body">
-            <div class="d10-table-wrap">
-              <table class="d10-table">
-                <thead>
-                  <tr>
-                    <th><span lang="sl">Metrika (Qwen2.5-1.5B, RTX 3080 8 GB)</span><span lang="en">Metric (Qwen2.5-1.5B, RTX 3080 8 GB)</span></th>
-                    <th><strong>Javni SOTA: GRACE</strong></th>
-                    <th><strong>MCNC-CL v2.3 full100</strong></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><span lang="sl">Učinkovitost učenja (<code>edit_efficacy</code>, 100 dejstev)</span><span lang="en">Edit efficacy (<code>edit_efficacy</code>, 100 facts)</span></td>
-                    <td>18 % (<code>0,18</code>)</td>
-                    <td><strong>50 % (<code>0,50</code>) — 2,78× boljše</strong></td>
-                  </tr>
-                  <tr>
-                    <td><span lang="sl">Skupna ocena (<code>Pareto F1</code>)</span><span lang="en">Overall score (<code>Pareto F1</code>)</span></td>
-                    <td><code>0,2639</code> (Best Sweep)</td>
-                    <td><strong><code>0,2824</code> (POTRJENA zmaga)</strong></td>
-                  </tr>
-                  <tr>
-                    <td><span lang="sl">Pozabljanje (500 slepih kontrolnih vprašanj)</span><span lang="en">Forgetting (500 blind control prompts)</span></td>
-                    <td><span lang="sl">Lokalni adapter</span><span lang="en">Local adapter</span></td>
-                    <td><strong>0 / 500 napak (<code>KL = 0,0</code>)</strong></td>
-                  </tr>
-                  <tr>
-                    <td><span lang="sl">Hitrost vpisa na dejstvo</span><span lang="en">Ingestion latency per fact</span></td>
-                    <td>969 ms</td>
-                    <td><strong>896 ms</strong> (6,29× hitreje od 1-by-1)</td>
-                  </tr>
-                  <tr>
-                    <td><span lang="sl">Poraba VRAM / backprop spomin</span><span lang="en">Peak VRAM / backprop memory</span></td>
-                    <td>8 GB razred</td>
-                    <td><strong>3,92 GiB VRAM · 0 B autograd</strong></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="d10-honest" lang="sl">
-              <strong>Kaj še merimo zdaj (v2.4 v teku):</strong> na RTX 3080 teče <code>v2.4 full100</code> za širšo posplošitev na drugače ubesedena vprašanja (parafraza — zadnji prag za polni <code>4/4 GO</code>).
-            </div>
-            <div class="d10-honest" lang="en">
-              <strong>What is running right now (v2.4):</strong> <code>v2.4 full100</code> is active on the RTX 3080 targeting stronger paraphrase generalization — the final gate for a full <code>4/4 GO</code>.
-            </div>
-          </div>
-        </details>
-      </article>
+      <article class="d10-card"><div class="d10-badges"><span class="d10-badge d10-badge-hw">OMEN RTX 5090</span></div>
+<h3 class="d10-card-title" lang="sl">GLM-4.5-Air (107B): prilagajanje uteži brez dodatnega bajta</h3>
+<h3 class="d10-card-title" lang="en">GLM-4.5-Air (107B): adjusting weights with zero extra bytes</h3>
+<p class="d10-lead" lang="sl">Velik model lahko po stiskanju prilagodimo brez povečevanja datoteke. PV-Tuning izbira boljše zapise iz obstoječega šifranta; obdelava enega eksperta naenkrat je odpravila prejšnji OOM pri tuningu. Manjša lokalna napaka še ne pomeni boljše kakovosti odgovorov.</p>
+<p class="d10-lead" lang="en">A large compressed model can be adjusted without growing its weight file. PV-Tuning selects entries in the existing codebook; processing one expert at a time avoids the previous tuning OOM. Lower local error does not yet establish better answers.</p>
+<div class="d10-metrics"><div class="d10-metric"><span class="d10-metric-val">+0 B · 18.488 GiB</span><span class="d10-metric-lbl" lang="sl">Nespremenjena velikost uteži</span><span class="d10-metric-lbl" lang="en">Unchanged weight bytes</span></div>
+<div class="d10-metric"><span class="d10-metric-val">23.46 → 4.47–4.65 GiB</span><span class="d10-metric-lbl" lang="sl">VRAM pri tuningu</span><span class="d10-metric-lbl" lang="en">Tuning VRAM</span></div>
+<div class="d10-metric"><span class="d10-metric-val">47.50% / 51.39%</span><span class="d10-metric-lbl" lang="sl">IFEval strict: PV / LDLQ</span><span class="d10-metric-lbl" lang="en">IFEval strict: PV / LDLQ</span></div></div>
+<details class="d10-details"><summary><span lang="sl">Tehnične podrobnosti in omejitve (R4)</span><span lang="en">Technical details and limitations (R4)</span></summary><div class="d10-details-body"><p><strong>R4 baseline:</strong> Q4 GGUF (~60–65 GB, reported, no matched rerun here). Secondary BF16 size reference: ~214 GB ≈ 199.3 GiB; ~10.8× the compressed weight size. Both PV and LDLQ manifests report <code>19,851,359,582 B</code>, 46 base layers; 45 layer-file hashes changed.</p>
+<p lang="sl">Obdelava 1 eksperta, row_chunk=64. Poročani padec lokalne napake prvih petih slojev: L0 −45,66 %, L1 −42,69 %, L2 −24,84 %, L3 −22,91 %, L4 −19,72 %.</p>
+<p lang="en">One expert at a time, row_chunk=64. Reported local error reduction for first five layers: L0 −45.66%, L1 −42.69%, L2 −24.84%, L3 −22.91%, L4 −19.72%.</p>
+<div class="d10-honest" lang="sl">Uradno ponovno točkovanje 541 shranjenih odgovorov: PV strict 257/541 (47,50 %), loose 275/541 (50,83 %); LDLQ strict 278/541 (51,39 %), loose 289/541 (53,42 %). Razlika runtime kode ni izolirana. PV CJVT pokritost 1.794/3.639, manjka 1.845 zapisov v zadnjem pregledanem auditu. Izboljšanje končne kakovosti in polni R4 GO nista dokazana.</div>
+<div class="d10-honest" lang="en">Official rescoring of 541 saved responses: PV strict 257/541 (47.50%), loose 275/541 (50.83%); LDLQ strict 278/541 (51.39%), loose 289/541 (53.42%). Runtime-code differences are not isolated. PV CJVT coverage 1,794/3,639, with 1,845 items missing in the last reviewed audit. End-to-end quality improvement and full R4 GO are not established.</div>
+<p>Evidence: <code>RESULT_GPT1_OMEN_R4_IFEVAL_GOOGLE_RESCORE_PV_LDLQ_20261211_R1.md</code>; <code>AUDIT_GPT1_OMEN_R4_GLM45_AIR_PV_VS_LDLQ_20261211_R1.md</code>.</p></div></details></article>
+<article class="d10-card"><div class="d10-badges"><span class="d10-badge d10-badge-hw">OMEN RTX 5090 Laptop</span></div>
+<h3 class="d10-card-title" lang="sl">Qwen4-35B-A3B: aktivni GPU in modularna knjižnica</h3>
+<h3 class="d10-card-title" lang="en">Qwen4-35B-A3B: active GPU and modular library</h3>
+<p class="d10-lead" lang="sl">40 slojev je v aktivnem GPU paketu, velika PLE knjižnica pa v ločenem pomnilniškem nivoju. Prvi živi test na prenosniku je izvedel 64 korakov generiranja; trenutno preverjamo pravilnost in hitrost, ne le velikosti paketa.</p>
+<p class="d10-lead" lang="en">Forty layers form the active GPU package, while the large PLE library sits in a separate memory tier. The first laptop smoke test completed 64 generation steps; correctness and throughput remain under audit, beyond package size alone.</p>
+<div class="d10-metrics"><div class="d10-metric"><span class="d10-metric-val">8.57 GiB</span><span class="d10-metric-lbl" lang="sl">GPU del paketa (40 slojev)</span><span class="d10-metric-lbl" lang="en">GPU package (40 layers)</span></div>
+<div class="d10-metric"><span class="d10-metric-val">9.835 GiB</span><span class="d10-metric-lbl" lang="sl">PLE nivo v pripetem RAM-u</span><span class="d10-metric-lbl" lang="en">PLE tier in pinned RAM</span></div>
+<div class="d10-metric"><span class="d10-metric-val">3.76 tok/s</span><span class="d10-metric-lbl" lang="sl">64 korakov eager decode</span><span class="d10-metric-lbl" lang="en">64-step eager decode</span></div>
+<div class="d10-metric"><span class="d10-metric-val">9.4561 GiB</span><span class="d10-metric-lbl" lang="sl">Peak CUDA allocated</span><span class="d10-metric-lbl" lang="en">Peak CUDA allocated</span></div></div>
+<details class="d10-details"><summary><span lang="sl">Tehnične podrobnosti in omejitve (R4)</span><span lang="en">Technical details and limitations (R4)</span></summary><div class="d10-details-body"><p>Build: 18 min 32 s; <code>g0_passed: true</code>. GPU + PLE package ≈18.41 GiB; ~70 GB BF16 ≈3.54× larger (secondary size reference, not a matched Q4 runtime comparison).</p>
+<p>Smoke test (13 Dec): 64 steps / 17.0165 s; warm prefill 25.85 tok/s (16 tokens); peak CUDA reserved 9.4980 GiB; 0 NaN, 0 OOB, 0 KV overflow, 0 recorded CPU fallback calls. PLE RAM buffer 9.8350 GiB; SSD is an architectural option, not the measured path.</p>
+<div class="d10-honest" lang="sl">To je tehnični smoke test, ne potrditev kakovosti ali 100-% fizične GPU rezidence. Uporabljeni so bili surovi ID-ji drugega sloga tokenizatorja; Windows fallback guard je bil izključen. Pred CUDA Graph pospeševanjem: uradni tokenizator, pariteta izhodnih žetonov, audit fallbackov, PLE-Replay A/B in DXGI Local/NonLocalUsage.</div>
+<div class="d10-honest" lang="en">This is a technical smoke test, not a quality or 100% physical GPU residency certificate. Raw token IDs from a different tokenizer style were used; the Windows fallback guard was disabled. Before CUDA Graph optimization: official tokenizer, output-token parity, fallback audit, PLE-Replay A/B and DXGI Local/NonLocalUsage.</div>
+<p>Evidence: <code>OMEN_QWEN4_35B_V20_LIVE_SMOKE_20261213.md</code>; JSON SHA-256 <code>f1df5a03c6231170c21b35f3d07875463231c0e91118c9817d9a21be58aab3aa</code>; <code>QWEN4_V20_AUDIT_PLE_REPLAY_PATCH_20261213.md</code>.</p></div></details></article>
+<article class="d10-card"><div class="d10-badges"><span class="d10-badge d10-badge-hw">Razer RTX 3080 8 GB</span></div>
+<h3 class="d10-card-title" lang="sl">MCNC-CL RoSE: lokalni vpis dejstev brez backpropa</h3>
+<h3 class="d10-card-title" lang="en">MCNC-CL RoSE: local factual edits without backprop</h3>
+<p class="d10-lead" lang="sl">Namesto spreminjanja vseh uteži modelu dodamo naslovljene zapise, podobno kot listke v knjigi. V internem preizkusu v2.3 je bila metoda učinkovitejša od GRACE; v2.8 ohrani 65 % učinkovitost ob 300 slotih in brez zaznanih sprememb na 500 sidrnih pozivih.</p>
+<p class="d10-lead" lang="en">Rather than changing all model weights, we attach addressed records, like notes in a book. In the internal v2.3 test the method outperformed GRACE; v2.8 retains 65% efficacy with 300 slots and no detected changes on 500 anchor prompts.</p>
+<div class="d10-metrics"><div class="d10-metric"><span class="d10-metric-val">50% / 18%</span><span class="d10-metric-lbl" lang="sl">v2.3 / GRACE efficacy</span><span class="d10-metric-lbl" lang="en">v2.3 / GRACE efficacy</span></div>
+<div class="d10-metric"><span class="d10-metric-val">65.0%</span><span class="d10-metric-lbl" lang="sl">RoSE v2.8 efficacy</span><span class="d10-metric-lbl" lang="en">RoSE v2.8 efficacy</span></div>
+<div class="d10-metric"><span class="d10-metric-val">0/40 · 0/500</span><span class="d10-metric-lbl" lang="sl">Bleed · anchor flips</span><span class="d10-metric-lbl" lang="en">Bleed · anchor flips</span></div>
+<div class="d10-metric"><span class="d10-metric-val">2.908 GiB</span><span class="d10-metric-lbl" lang="sl">Peak VRAM v2.8</span><span class="d10-metric-lbl" lang="en">Peak VRAM v2.8</span></div></div>
+<details class="d10-details"><summary><span lang="sl">Tehnične podrobnosti in omejitve (R4)</span><span lang="en">Technical details and limitations (R4)</span></summary><div class="d10-details-body"><p>R4 baseline: GRACE local best sweep Pareto F1 0.2639; MCNC-CL v2.3 full100 0.2824 (reported matched internal test), efficacy 18% vs 50%; v2.3 0/500 anchor flips, KL=0. No claim of global SOTA or universal absence of forgetting.</p>
+<p>RoSE v2.8: Qwen2.5-1.5B-Instruct FP16, 0 B autograd; N=100 facts, 300 slots (3 separate ZCA keys per fact), 500 anchors. v2.6/v2.7/v2.8 efficacy 65%/20%/65%; unseen paraphrase 19% for all three. v2.8 anchor KL mean/max 0/0, flips 0/500; same-subject bleed 0/40.</p>
+<div class="d10-honest" lang="sl">V2.8 odpravi padec učinkovitosti v2.7, ne izboljša pa nevidenega parafraziranja. Raziskava v2.9 je naslednji korak; polni GO še ni dokazan.</div>
+<div class="d10-honest" lang="en">V2.8 reverses the v2.7 efficacy regression but does not improve unseen paraphrases. V2.9 is the next research step; full GO is not established.</div>
+<p>Evidence: <code>RAZER_L_LLM_MCNC_CL_ROSE_V28_MULTIKEY_20261213.md</code>; JSON SHA-256 <code>fae07055efceb14d69029766a5d32b02b0ed902f8cead5d01039f0be2c8a776d</code>.</p></div></details></article>
+<article class="d10-card"><div class="d10-badges"><span class="d10-badge d10-badge-hw">Razer RTX 3080 8 GB</span></div>
+<h3 class="d10-card-title" lang="sl">Bonus: 8z-Lingua — manj žetonov za prenos sporočil</h3>
+<h3 class="d10-card-title" lang="en">Bonus: 8z-Lingua — fewer tokens for message transfer</h3>
+<p class="d10-lead" lang="sl">Stisnjeni slovarski makri lahko zmanjšajo dolžino sporočila, ki ga obdeluje model. V prvem A/B/C preizkusu je zapis z makri bistveno krajši; razumljivost in splošni prenos znanja še nista dokazana.</p>
+<p class="d10-lead" lang="en">Compressed dictionary macros can shorten the message processed by a model. In an initial A/B/C test macro notation is substantially shorter; comprehension and general knowledge transfer are not established.</p>
+<div class="d10-metrics"><div class="d10-metric"><span class="d10-metric-val">86 / 1,078</span><span class="d10-metric-lbl" lang="sl">Makri / proza: žetoni</span><span class="d10-metric-lbl" lang="en">Macro / prose tokens</span></div>
+<div class="d10-metric"><span class="d10-metric-val">92.02%</span><span class="d10-metric-lbl" lang="sl">Manj žetonov proti prozi</span><span class="d10-metric-lbl" lang="en">Fewer tokens than prose</span></div>
+<div class="d10-metric"><span class="d10-metric-val">38.3×</span><span class="d10-metric-lbl" lang="sl">Base64 wire / makri</span><span class="d10-metric-lbl" lang="en">Base64 wire / macro</span></div></div>
+<details class="d10-details"><summary><span lang="sl">Tehnične podrobnosti in omejitve (R4)</span><span lang="en">Technical details and limitations (R4)</span></summary><div class="d10-details-body"><p>Qwen2.5-1.5B-Instruct FP16; N=32 same secrets/offsets/permutation. Prose 1,078 tokens; base64/zlib wire 3,296; BPE-Macro 86. Deranged audit delta_ll (REAL−DERANGED): prose +0.9157; base64 and macro +1.0339. Peak VRAM 2.902 GiB.</p>
+<div class="d10-honest" lang="sl">REAL Acc je 0 % pri vseh treh načinih; DTS 0/12. Log-verjetnostni signal ni dokaz pravilnega dekodiranja ali razumevanja. Prihranek velja za merjeni zapis, ne za celotni protokol s slovarjem in dekoderjem.</div>
+<div class="d10-honest" lang="en">REAL Acc is 0% in all three modes; DTS 0/12. Log-likelihood signal is not proof of correct decoding or understanding. Savings cover the measured representation, not the full protocol including dictionary and decoder.</div>
+<p>Evidence: <code>RAZER_L_LLM_8ZLINGUA_BPE_MACRO_AB_20261213.md</code>; JSON SHA-256 <code>560eb28704d83d676cf35adc4690f7c9c11074090f8c5ef001ece5045c4a648e</code>.</p></div></details></article>
     </div>
 
     <div class="d10-foot">
