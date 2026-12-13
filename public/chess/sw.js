@@ -1,6 +1,6 @@
 /* Generated from tools/chess-pwa/sw-runtime.js. CURRENT only. */
 'use strict';
-const RELEASE = "current-505c19dc6062c6e5";
+const RELEASE = "current-c1df95fe8c06d267";
 const PREFIX = "chessbest-chess-current-";
 const ASSETS = [
   "8zc-about.html",
@@ -93,6 +93,7 @@ const ASSETS = [
   "js/8zc-engine-registry.js",
   "js/8zc-engine-storage-ui.js",
   "js/8zc-eval-bar.js",
+  "js/8zc-evidence-mentor.js",
   "js/8zc-evidence.js",
   "js/8zc-gemini.js",
   "js/8zc-interface.js",
