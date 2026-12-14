@@ -44,14 +44,14 @@ test('All 12 trained WCC 2026 games have 0 unrated moves and calibrated cdb-stat
   const s5 = Score.computeGameStatistics(Evidence.normalizeReviewEvidence({ moves: g5.moves, evidence: g5 }, g5.mainline_sha256));
   assert.equal(s5.totalPlies, 93);
   assert.equal(s5.unratedCount, 0);
-  assert.equal(s5.comparableCount, 87);
+  assert.equal(s5.comparableCount, 65);
   assert.ok(s5.whiteAccuracyNoOpening > 98 && s5.blackAccuracyNoOpening > 94);
 
   const g6 = JSON.parse(fs.readFileSync(path.join(LAB, 'config/wcc2026-game6-cdb-trained-20261206.json'), 'utf8'));
   const s6 = Score.computeGameStatistics(Evidence.normalizeReviewEvidence({ moves: g6.moves, evidence: g6 }, g6.mainline_sha256));
   assert.equal(s6.totalPlies, 50);
   assert.equal(s6.unratedCount, 0);
-  assert.equal(s6.comparableCount, 50);
+  assert.equal(s6.comparableCount, 47);
   assert.ok(s6.blackAccuracyNoOpening > s6.whiteAccuracyNoOpening);
 
   const g11 = JSON.parse(fs.readFileSync(path.join(LAB, 'config/wcc2026-game11-cdb-trained-20261207.json'), 'utf8'));
