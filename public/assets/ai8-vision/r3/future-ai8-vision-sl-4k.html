@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BD × AI LAB · VIZIJA: OD TEAMWORK R7.1 DO FRONTIER SISTEMA AI8 — 4K</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070B14;
+      --bg-mid: #0E1629;
+      --amber: #F59E0B;
+      --gold: #FBBF24;
+      --emerald: #34D399;
+      --cyan: #22D3EE;
+      --violet: #A78BFA;
+      --text-main: #F8FAFC;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --card-bg: rgba(13, 22, 40, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-deep);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .poster {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      padding: 28px 42px 20px 42px;
+      background:
+        radial-gradient(circle at 10% 38%, rgba(52, 211, 153, 0.10) 0%, transparent 32%),
+        radial-gradient(circle at 38% 36%, rgba(34, 211, 238, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 68% 32%, rgba(167, 139, 250, 0.11) 0%, transparent 36%),
+        radial-gradient(circle at 90% 28%, rgba(245, 158, 11, 0.13) 0%, transparent 36%),
+        radial-gradient(circle at 50% 84%, rgba(34, 211, 238, 0.08) 0%, transparent 44%),
+        linear-gradient(135deg, #070B14 0%, #0B1222 52%, #0E1629 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Precision engineering blueprint dot-grid */
+    .poster::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
+      background-size: 24px 24px, 120px 120px, 120px 120px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blueprint-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: rgba(34, 211, 238, 0.28);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bc-tl { top: 14px; left: 14px; border-width: 1.5px 0 0 1.5px; }
+    .bc-tr { top: 14px; right: 14px; border-width: 1.5px 1.5px 0 0; }
+    .bc-bl { bottom: 14px; left: 14px; border-width: 0 0 1.5px 1.5px; }
+    .bc-br { bottom: 14px; right: 14px; border-width: 0 1.5px 1.5px 0; }
+
+    #connector-layer {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* HEADER */
+    .header {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .title {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 33.5px;
+      font-weight: 700;
+      letter-spacing: 0.012em;
+      color: #FFFFFF;
+      line-height: 1.1;
+      text-shadow: 0 0 28px rgba(34, 211, 238, 0.18);
+    }
+
+    .title .accent-x { color: var(--cyan); }
+    .title .accent-r7 { color: var(--emerald); }
+    .title .accent-ai8 {
+      background: linear-gradient(90deg, #22D3EE 0%, #A78BFA 50%, #FBBF24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 15.5px;
+      font-weight: 500;
+      color: #CBD5E1;
+      letter-spacing: 0.008em;
+    }
+
+    .title-underline {
+      margin-top: 3px;
+      width: 240px;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #34D399 0%, #22D3EE 45%, #A78BFA 75%, #F59E0B 100%);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.6);
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding-bottom: 6px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      color: #BAE6FD;
+    }
+
+    .meta-pill .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    /* 5 ASCENDING STEPS STAGE */
+    .steps-stage {
+      position: relative;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: 334px 334px 354px 348px 378px;
+      gap: 22px;
+      align-items: end;
+      height: 642px;
+      margin-top: 10px;
+    }
+
+    .step-card {
+      position: relative;
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 18px 17px 17px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    /* Physical ascending 5-step staircase heights (flat floor, rising roofline!) */
+    .step-1 {
+      height: 536px;
+      border: 1.6px solid rgba(52, 211, 153, 0.62);
+      background: linear-gradient(180deg, rgba(16, 46, 40, 0.50) 0%, rgba(12, 20, 36, 0.92) 38%);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), 0 0 26px rgba(52, 211, 153, 0.11), inset 0 1px 0 rgba(167, 243, 208, 0.18);
+    }
+    .step-2 {
+      height: 558px;
+      border: 1.6px solid rgba(34, 211, 238, 0.58);
+      background: linear-gradient(180deg, rgba(12, 42, 60, 0.50) 0%, rgba(12, 20, 36, 0.92) 38%);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), 0 0 26px rgba(34, 211, 238, 0.11), inset 0 1px 0 rgba(165, 243, 252, 0.18);
+    }
+    .step-3 {
+      height: 580px;
+      border: 1.6px solid rgba(56, 189, 248, 0.62);
+      background: linear-gradient(180deg, rgba(16, 40, 68, 0.55) 0%, rgba(12, 20, 36, 0.92) 40%);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), 0 0 28px rgba(34, 211, 238, 0.13), inset 0 1px 0 rgba(165, 243, 252, 0.18);
+    }
+    .step-4 {
+      height: 602px;
+      border: 1.6px solid rgba(167, 139, 250, 0.65);
+      background: linear-gradient(180deg, rgba(38, 25, 72, 0.55) 0%, rgba(12, 20, 36, 0.92) 42%);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), 0 0 30px rgba(167, 139, 250, 0.14), inset 0 1px 0 rgba(221, 214, 254, 0.20);
+    }
+    .step-5 {
+      height: 626px;
+      border: 1.8px solid rgba(245, 158, 11, 0.78);
+      background: linear-gradient(175deg, rgba(56, 36, 12, 0.62) 0%, rgba(15, 27, 48, 0.93) 48%, rgba(12, 34, 46, 0.92) 100%);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), 0 0 36px rgba(245, 158, 11, 0.18), inset 0 1px 0 rgba(254, 243, 199, 0.25);
+    }
+
+    /* Step Top Header & Number Pill */
+    .step-top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 11px;
+      border-radius: 9px;
+      line-height: 1.1;
+    }
+
+    .step-1 .step-num { background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.55); color: #6EE7B7; }
+    .step-2 .step-num { background: rgba(34, 211, 238, 0.16); border: 1px solid rgba(34, 211, 238, 0.55); color: #67E8F9; }
+    .step-3 .step-num { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.55); color: #7DD3FC; }
+    .step-4 .step-num { background: rgba(167, 139, 250, 0.18); border: 1px solid rgba(167, 139, 250, 0.58); color: #C4B5FD; }
+    .step-5 .step-num { background: rgba(245, 158, 11, 0.20); border: 1px solid rgba(245, 158, 11, 0.68); color: #FCD34D; }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.2px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .tag-emerald { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.6); color: #A7F3D0; }
+    .tag-cyan { background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(34, 211, 238, 0.55); color: #A5F3FC; }
+    .tag-teal { background: rgba(14, 165, 233, 0.16); border: 1px solid rgba(56, 189, 248, 0.55); color: #BAE6FD; }
+    .tag-violet { background: rgba(139, 92, 246, 0.18); border: 1px solid rgba(167, 139, 250, 0.6); color: #DDD6FE; }
+    .tag-amber { background: rgba(245, 158, 11, 0.20); border: 1px solid rgba(251, 191, 36, 0.72); color: #FDE68A; }
+
+    .step-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .step-1 .step-kicker { color: #34D399; }
+    .step-2 .step-kicker { color: #22D3EE; }
+    .step-3 .step-kicker { color: #38BDF8; }
+    .step-4 .step-kicker { color: #C4B5FD; }
+    .step-5 .step-kicker { color: #FBBF24; }
+
+    .step-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.22;
+      letter-spacing: 0.005em;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .step-desc {
+      font-size: 12.6px;
+      line-height: 1.46;
+      color: #E2E8F0;
+    }
+
+    .step-desc strong {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    /* Inner modular blocks inside Step Cards */
+    .block-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mod-pill {
+      border-radius: 10px;
+      padding: 8.5px 11px;
+      font-size: 11.8px;
+      line-height: 1.35;
+      background: rgba(7, 12, 22, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #CBD5E1;
+    }
+
+    .mod-pill > strong:first-child {
+      display: block;
+      font-size: 12.1px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .mod-pill b {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .mod-pill.emerald { background: rgba(16, 185, 129, 0.11); border-color: rgba(52, 211, 153, 0.45); color: #D1FAE5; }
+    .mod-pill.emerald > strong:first-child { color: #6EE7B7; }
+
+    .mod-pill.cyan { background: rgba(6, 182, 212, 0.11); border-color: rgba(34, 211, 238, 0.45); color: #E0F2FE; }
+    .mod-pill.cyan > strong:first-child { color: #67E8F9; }
+
+    .mod-pill.violet { background: rgba(139, 92, 246, 0.12); border-color: rgba(167, 139, 250, 0.48); color: #EDE9FE; }
+    .mod-pill.violet > strong:first-child { color: #C4B5FD; }
+
+    .mod-pill.amber { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.52); color: #FEF3C7; }
+    .mod-pill.amber > strong:first-child { color: #FCD34D; }
+
+    /* Arena grid inside Step 3 */
+    .arena-box {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(7, 12, 22, 0.74);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+    }
+
+    .arena-box-title {
+      font-size: 10.6px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6EE7B7;
+      margin-bottom: 6px;
+    }
+
+    .arena-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .arena-chip {
+      padding: 4.5px 6px;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11.2px;
+      font-weight: 700;
+      color: #ECFDF5;
+      text-align: center;
+    }
+
+    /* Hierarchy diagram inside Step 4 */
+    .hierarchy-box {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: rgba(18, 13, 36, 0.78);
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ctrl-header {
+      padding: 6.5px 10px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.18), rgba(167, 139, 250, 0.22));
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11.8px;
+      font-weight: 700;
+      color: #E0F2FE;
+      text-align: center;
+    }
+
+    .thinker-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5.5px;
+    }
+
+    .t-node {
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 11.2px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .t-node.v { background: rgba(167, 139, 250, 0.14); border: 1px solid rgba(167, 139, 250, 0.42); color: #EDE9FE; }
+    .t-node.e { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.42); color: #D1FAE5; }
+    .t-node.c { background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.42); color: #CFFAFE; }
+
+    /* Step bottom footer gate */
+    .step-foot {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11.3px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .step-1 .step-foot { background: rgba(16, 185, 129, 0.16); border: 1.2px solid rgba(52, 211, 153, 0.65); color: #A7F3D0; }
+    .step-2 .step-foot { background: rgba(6, 182, 212, 0.15); border: 1.2px solid rgba(34, 211, 238, 0.60); color: #A5F3FC; }
+    .step-3 .step-foot { background: rgba(14, 165, 233, 0.16); border: 1.2px solid rgba(56, 189, 248, 0.62); color: #BAE6FD; }
+    .step-4 .step-foot { background: rgba(139, 92, 246, 0.18); border: 1.2px solid rgba(167, 139, 250, 0.65); color: #DDD6FE; }
+    .step-5 .step-foot {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(34, 211, 238, 0.18));
+      border: 1.4px solid rgba(251, 191, 36, 0.8);
+      color: #FEF08A;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.2);
+    }
+
+    /* BOTTOM BAND — TWO CLOSED FLYWHEEL LOOPS */
+    .flywheel-band {
+      position: relative;
+      z-index: 6;
+      border-radius: 18px;
+      background: linear-gradient(90deg, rgba(16, 38, 36, 0.84) 0%, rgba(11, 20, 38, 0.92) 50%, rgba(28, 22, 54, 0.86) 100%);
+      border: 1.5px solid rgba(34, 211, 238, 0.46);
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.45),
+        0 0 28px rgba(34, 211, 238, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 13px 22px 15px 22px;
+      margin-top: 16px;
+    }
+
+    .flywheel-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .flywheel-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #E2E8F0;
+    }
+
+    .flywheel-title .em { color: #34D399; }
+    .flywheel-title .cy { color: #22D3EE; }
+    .flywheel-title .vi { color: #C4B5FD; }
+
+    .flywheel-grid {
+      display: grid;
+      grid-template-columns: 510px 1fr 510px;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .loop-card {
+      position: relative;
+      border-radius: 13px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .loop-card.projects {
+      background: rgba(10, 26, 26, 0.85);
+      border: 1.4px solid rgba(52, 211, 153, 0.62);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.12);
+    }
+
+    .loop-card.arch {
+      background: rgba(18, 16, 40, 0.85);
+      border: 1.4px solid rgba(167, 139, 250, 0.65);
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.14);
+    }
+
+    .loop-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+    }
+
+    .loop-card.projects .loop-ring {
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.20), rgba(7, 15, 22, 0.95));
+      border: 1.6px solid #34D399;
+      color: #6EE7B7;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.3);
+    }
+
+    .loop-card.arch .loop-ring {
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.22), rgba(14, 11, 28, 0.95));
+      border: 1.6px solid #A78BFA;
+      color: #DDD6FE;
+      box-shadow: 0 0 14px rgba(167, 139, 250, 0.32);
+    }
+
+    .loop-ring .lbl { font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .loop-ring .sym { font-size: 17px; line-height: 1; margin-top: 1px; }
+
+    .loop-text h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .loop-card.projects .loop-text h4 { color: #6EE7B7; }
+    .loop-card.arch .loop-text h4 { color: #C4B5FD; }
+
+    .loop-text p {
+      font-size: 11.7px;
+      line-height: 1.38;
+      color: #E2E8F0;
+    }
+
+    /* Central Coupled Exchange Hub */
+    .exchange-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 2px 6px;
+      position: relative;
+    }
+
+    .ex-rail {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11.6px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ex-rail.top {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1.2px solid rgba(52, 211, 153, 0.6);
+      color: #A7F3D0;
+    }
+
+    .ex-hub-core {
+      padding: 4.5px 16px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1.2px solid rgba(251, 191, 36, 0.65);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11.3px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #FDE68A;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.18);
+    }
+
+    .ex-rail.bot {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1.2px solid rgba(167, 139, 250, 0.62);
+      color: #DDD6FE;
+    }
+
+    /* DISCREET BOTTOM FOOTNOTE */
+    .footnote {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #94A3B8;
+      letter-spacing: 0.01em;
+    }
+
+    .footnote .fn-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, 0.75);
+      flex-shrink: 0;
+    }
+
+    .footnote strong {
+      color: #CBD5E1;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster" id="poster">
+    <div class="blueprint-corner bc-tl"></div>
+    <div class="blueprint-corner bc-tr"></div>
+    <div class="blueprint-corner bc-bl"></div>
+    <div class="blueprint-corner bc-br"></div>
+
+    <!-- Dynamic SVG Connector Overlay -->
+    <svg id="connector-layer" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow-emerald" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.4" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="glow-cyan" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.4" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="glow-violet" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.4" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="glow-amber" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.8" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+
+        <linearGradient id="horizon-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#34D399" stop-opacity="0.85" />
+          <stop offset="35%" stop-color="#22D3EE" stop-opacity="0.9" />
+          <stop offset="70%" stop-color="#A78BFA" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="1" />
+        </linearGradient>
+
+        <marker id="arrow-emerald" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#34D399" />
+        </marker>
+        <marker id="arrow-cyan" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#22D3EE" />
+        </marker>
+        <marker id="arrow-violet" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#A78BFA" />
+        </marker>
+        <marker id="arrow-amber" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#F59E0B" />
+        </marker>
+      </defs>
+      <g id="arrows-group"></g>
+    </svg>
+
+    <!-- TOP HEADER BANNER -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="title">
+          BD <span class="accent-x">×</span> AI LAB · VIZIJA: OD <span class="accent-r7">TEAMWORK R7.1</span> DO <span class="accent-ai8">FRONTIER SISTEMA AI8</span>
+        </h1>
+        <p class="subtitle">
+          Od današnjega laboratorija in API nadgradnje do nove frontier arhitekture z MDL × DCC in hierarhijo mislečih
+        </p>
+        <div class="title-underline"></div>
+      </div>
+      <div class="header-badges">
+        <div class="meta-pill"><span class="led"></span>MDL × DCC · ARHITEKTURNA VIZIJA AI8 · 4K</div>
+      </div>
+    </header>
+
+    <!-- 5 ASCENDING STEPS (LEFT TO RIGHT) -->
+    <main class="steps-stage" id="steps-stage">
+      <!-- STEP 01 -->
+      <article class="step-card step-1" id="step-1">
+        <div class="step-top">
+          <div class="step-meta-row">
+            <span class="step-num">01</span>
+            <span class="status-tag tag-emerald">● ŽE DELUJE V PRODUKCIJI</span>
+          </div>
+          <div class="step-kicker">DANES · DOKAZNI LABORATORIJ</div>
+          <h2 class="step-title">TEAMWORK R7.1 (ŽE DELUJE)</h2>
+          <p class="step-desc">
+            Delujoč <strong>4-mašinski dokazni laboratorij</strong> s strogo ločitvijo med generiranjem idej in deterministično verifikacijo:
+          </p>
+
+          <div class="block-list">
+            <div class="mod-pill emerald">
+              <strong>4-mašinska lokalna flota (0 €)</strong>
+              BD-VM (8 vodij) + OMEN RTX 5090 + Razer RTX 3080 + 8zNAS (0-Float / Fuzz)
+            </div>
+            <div class="mod-pill cyan">
+              <strong>Protokoli &amp; projektni spomin</strong>
+              R4 Public SOTA First · R5 Analogni prevod · GRAVEYARD_&lt;PROJEKT&gt; · VAULT / OOD
+            </div>
+            <div class="mod-pill violet">
+              <strong>Oblačni frontier obroč</strong>
+              JEDRO 6 (&gt;=2/3 Kvorum + Dokazani Veto) + Pogojni ZBOR 11+
+            </div>
+          </div>
+        </div>
+
+        <div class="step-foot">ŽIVI TEMELJ DOKAZOV ✓</div>
+      </article>
+
+      <!-- STEP 02 -->
+      <article class="step-card step-2" id="step-2">
+        <div class="step-top">
+          <div class="step-meta-row">
+            <span class="step-num">02</span>
+            <span class="status-tag tag-cyan">⚡ OB API PRORAČUNU</span>
+          </div>
+          <div class="step-kicker">NASLEDNJI KORAK · INŽENIRSKI POSPEŠEK</div>
+          <h2 class="step-title">100 % API-NATIVE ORKESTRACIJA</h2>
+          <p class="step-desc">
+            Neposredna inženirska nadgradnja današnjega <strong>R7.1</strong> na programske API klice tudi proti online frontier LLM-jem (ko bo proračun):
+          </p>
+
+          <div class="block-list">
+            <div class="mod-pill cyan">
+              <strong>Brez brskalniških zavihkov</strong>
+              Popolna odprava ročnega prenašanja konteksta — enoten avtomatski API cevovod.
+            </div>
+            <div class="mod-pill cyan">
+              <strong>Hitri vzporedni kvorumi</strong>
+              Sinhroni več-modelni pregledi specifikacij, kode in R4 obdukcij v sekundah.
+            </div>
+            <div class="mod-pill emerald">
+              <strong>Polna ponovljivost</strong>
+              Deterministični dnevniki klicev, verzij, semen in odločitev čez celoten cikel.
+            </div>
+          </div>
+        </div>
+
+        <div class="step-foot">24/7 AVTONOMNA HITROST &amp; SLEDLJIVOST</div>
+      </article>
+
+      <!-- STEP 03 -->
+      <article class="step-card step-3" id="step-3">
+        <div class="step-top">
+          <div class="step-meta-row">
+            <span class="step-num">03</span>
+            <span class="status-tag tag-teal">◈ MODULARNI DOKAZI</span>
+          </div>
+          <div class="step-kicker">JEDRNI GRADNIKI V PRAKSI</div>
+          <h2 class="step-title">DOKAZ JEDRNIH AI8 / SLIM GRADNIKOV</h2>
+          <p class="step-desc">
+            Preverjanje modularne inteligence in <strong>MDL × DCC</strong> nadzora pod strogimi R4 pogoji:
+          </p>
+
+          <div class="block-list">
+            <div class="mod-pill cyan">
+              <strong>Modularni modeli &amp; kartuše (LoRA + RHP)</strong>
+              Izmenljive domenske kartuše + trajno učenje brez pozabljanja.
+            </div>
+            <div class="mod-pill violet">
+              <strong>MDL × DCC nadzor sklepanja</strong>
+              Kompresijsko vodena selekcija hipotez in dinamična kontrola globine iskanja.
+            </div>
+          </div>
+
+          <div class="arena-box">
+            <div class="arena-box-title">Strogi R4 dokazi na realnih arenah</div>
+            <div class="arena-chips">
+              <div class="arena-chip">8zC</div>
+              <div class="arena-chip">8zH2</div>
+              <div class="arena-chip">8zTSP</div>
+              <div class="arena-chip">8zAI</div>
+              <div class="arena-chip">8zTrade</div>
+              <div class="arena-chip">ChessDCC</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-foot">PREVERJENI AI8 / SLIM GRADNIKI</div>
+      </article>
+
+      <!-- STEP 04 -->
+      <article class="step-card step-4" id="step-4">
+        <div class="step-top">
+          <div class="step-meta-row">
+            <span class="step-num">04</span>
+            <span class="status-tag tag-violet">❖ KOGNITIVNI SKOK</span>
+          </div>
+          <div class="step-kicker">MDL × DCC VEČNIVOJSKI UM</div>
+          <h2 class="step-title">HIERARHIJA MISLEČIH</h2>
+          <p class="step-desc">
+            Prehod iz enega monolitnega LLM-ja v <strong>enotno večnivojsko arhitekturo</strong> z notranjo delitvijo vlog:
+          </p>
+
+          <div class="hierarchy-box">
+            <div class="ctrl-header">KROVNI MDL × DCC KRMILNIK SKLEPANJA</div>
+            <div class="thinker-row">
+              <div class="t-node c">
+                <span>Specializirani misleci</span>
+                <small>Hipoteze &amp; R5 sinteza</small>
+              </div>
+              <div class="t-node v">
+                <span>Kritiki &amp; Kvorumski filtri</span>
+                <small>Iskanje protiprimerov</small>
+              </div>
+              <div class="t-node e">
+                <span>Deterministični revizorji</span>
+                <small>0-Float &amp; trda verifikacija</small>
+              </div>
+              <div class="t-node v">
+                <span>Aktivni negativni spomin</span>
+                <small>Rezanje slepih ulic</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-foot">ENOTNA VEČNIVOJSKA ARHITEKTURA</div>
+      </article>
+
+      <!-- STEP 05 -->
+      <article class="step-card step-5" id="step-5">
+        <div class="step-top">
+          <div class="step-meta-row">
+            <span class="step-num">05</span>
+            <span class="status-tag tag-amber">★ STRATEŠKO PARTNERSTVO</span>
+          </div>
+          <div class="step-kicker">CILJNI HORIZONT · SKALIRANJE</div>
+          <h2 class="step-title">FRONTIER SISTEM AI8</h2>
+          <p class="step-desc">
+            Nov frontier LLM/AI sistem po arhitekturi <strong>AI8</strong>, zasnovan, da preseže današnje monolitne modele:
+          </p>
+
+          <div class="block-list">
+            <div class="mod-pill amber">
+              <strong>Preverjeni dokazi → Industrijski obseg</strong>
+              Takšen obseg presega posameznika ali malo ekipo — današnji laboratorij gradi preverjene R4 dokaze kot temelj za strateško sodelovanje.
+            </div>
+            <div class="mod-pill cyan">
+              <strong>Strateški frontier partner</strong>
+              Skupni razvoj na ravni vodilnega frontier AI laboratorija (npr. evropski partner tipa <b>Mistral</b>).
+            </div>
+            <div class="mod-pill amber">
+              <strong>Človeški kompas (BD)</strong>
+              Človek ostaja kompas ciljev, vrednot in neobremenjenih <b>R5 semen</b>.
+            </div>
+          </div>
+        </div>
+
+        <div class="step-foot">NOVA GENERACIJA FRONTIER AI8 ★</div>
+      </article>
+    </main>
+
+    <!-- BOTTOM BAND OF TWO CLOSED LOOPS (BOLJŠI PROJEKTI <-> BOLJŠA ARHITEKTURA) -->
+    <section class="flywheel-band" id="flywheel-band">
+      <div class="flywheel-header">
+        <span class="flywheel-title">
+          DVOSMERNI VZTRAJNIK DVEH SKLENJENIH ZANK · <span class="em">BOLJŠI PROJEKTI</span> <span class="cy">⇄</span> <span class="vi">BOLJŠA ARHITEKTURA</span>
+        </span>
+      </div>
+
+      <div class="flywheel-grid">
+        <!-- LEFT LOOP: PROJECTS -->
+        <div class="loop-card projects" id="loop-projects">
+          <div class="loop-ring">
+            <span class="lbl">ZANKA 1</span>
+            <span class="sym">↻</span>
+          </div>
+          <div class="loop-text">
+            <h4>BOLJŠI PROJEKTI &amp; R4 DOKAZI</h4>
+            <p>Težke realne arene (8zC, 8zH2, 8zTSP, 8zAI, 8zTrade, ChessDCC) brez blefiranja testirajo meje, polnijo GRAVEYARD in kujejo preverjene SOTA preboje.</p>
+          </div>
+        </div>
+
+        <!-- CENTER COUPLED EXCHANGE -->
+        <div class="exchange-center" id="exchange-center">
+          <div class="ex-rail top" id="rail-top">
+            Trdi R4 dokazi, ozka grla &amp; selekcijski signal ──►
+          </div>
+          <div class="ex-hub-core">
+            MDL × DCC · ČLOVEŠKI KOMPAS (R5 SEMENA)
+          </div>
+          <div class="ex-rail bot" id="rail-bot">
+            ◄── Močnejša orkestracija, LoRA+RHP kartuše &amp; hierarhija mislečih
+          </div>
+        </div>
+
+        <!-- RIGHT LOOP: ARCHITECTURE -->
+        <div class="loop-card arch" id="loop-arch">
+          <div class="loop-ring">
+            <span class="lbl">ZANKA 2</span>
+            <span class="sym">↻</span>
+          </div>
+          <div class="loop-text">
+            <h4>BOLJŠA ARHITEKTURA (R7.1 → SLIM → AI8)</h4>
+            <p>Vsak dokazan gradnik (API kvorumi, modularne kartuše, trajno učenje, večnivojski um) se vgradi nazaj v živi laboratorij in gradi Frontier AI8.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCREET BOTTOM FOOTNOTE -->
+    <footer class="footnote">
+      <span class="fn-dot"></span>
+      <span>
+        <strong>Arhitekturna razvojna vizija</strong> — ne zagotovljena časovnica; prehod v korak 02 je odvisen od API proračuna, korak 05 pa od strateškega industrijskega partnerstva.
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    (function initVisionPoster() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const posterEl = document.getElementById('poster');
+      const group = document.getElementById('arrows-group');
+
+      function drawConnectors() {
+        posterEl.style.transform = 'none';
+        group.innerHTML = '';
+        const poster = posterEl.getBoundingClientRect();
+
+        function box(id) {
+          const r = document.getElementById(id).getBoundingClientRect();
+          return {
+            l: r.left - poster.left,
+            r: r.right - poster.left,
+            t: r.top - poster.top,
+            b: r.bottom - poster.top,
+            cx: (r.left + r.right) / 2 - poster.left,
+            cy: (r.top + r.bottom) / 2 - poster.top,
+            w: r.width,
+            h: r.height
+          };
+        }
+
+        function addPath(d, { stroke, width = 3, dash = null, markerEnd = null, markerStart = null, filter = null, opacity = 1 }) {
+          const p = document.createElementNS(svgNS, 'path');
+          p.setAttribute('d', d);
+          p.setAttribute('fill', 'none');
+          p.setAttribute('stroke', stroke);
+          p.setAttribute('stroke-width', width);
+          p.setAttribute('stroke-linecap', 'round');
+          p.setAttribute('stroke-linejoin', 'round');
+          p.setAttribute('opacity', opacity);
+          if (dash) p.setAttribute('stroke-dasharray', dash);
+          if (markerEnd) p.setAttribute('marker-end', `url(#${markerEnd})`);
+          if (markerStart) p.setAttribute('marker-start', `url(#${markerStart})`);
+          if (filter) p.setAttribute('filter', `url(#${filter})`);
+          group.appendChild(p);
+        }
+
+        function addDot(cx, cy, r, fill, filter = null) {
+          const c = document.createElementNS(svgNS, 'circle');
+          c.setAttribute('cx', cx);
+          c.setAttribute('cy', cy);
+          c.setAttribute('r', r);
+          c.setAttribute('fill', fill);
+          if (filter) c.setAttribute('filter', `url(#${filter})`);
+          group.appendChild(c);
+        }
+
+        const s1 = box('step-1');
+        const s2 = box('step-2');
+        const s3 = box('step-3');
+        const s4 = box('step-4');
+        const s5 = box('step-5');
+        const fw = box('flywheel-band');
+        const lp = box('loop-projects');
+        const la = box('loop-arch');
+        const rTop = box('rail-top');
+        const rBot = box('rail-bot');
+
+        // 1. Overarching glowing ascending horizon trajectory parallel 14px above all 5 step tops
+        addPath(`M ${s1.l + 24} ${s1.t - 14} L ${s5.l + 18} ${s5.t - 14}`, {
+          stroke: 'url(#horizon-grad)',
+          width: 2.8,
+          dash: '8 6',
+          markerEnd: 'arrow-amber',
+          filter: 'glow-cyan',
+          opacity: 0.88
+        });
+        addDot(s1.l + 24, s1.t - 14, 4, '#34D399', 'glow-emerald');
+
+        // 2. Step-to-Step forward progression arrows between the 5 cards (stepping slightly upward with the staircase!)
+        const transitions = [
+          { a: s1, b: s2, color: '#34D399', marker: 'arrow-emerald', filter: 'glow-emerald' },
+          { a: s2, b: s3, color: '#22D3EE', marker: 'arrow-cyan', filter: 'glow-cyan' },
+          { a: s3, b: s4, color: '#A78BFA', marker: 'arrow-violet', filter: 'glow-violet' },
+          { a: s4, b: s5, color: '#F59E0B', marker: 'arrow-amber', filter: 'glow-amber' }
+        ];
+
+        for (const t of transitions) {
+          const midY = (t.a.cy + t.b.cy) / 2;
+          addPath(`M ${t.a.r + 2} ${midY + 4} L ${t.b.l - 8} ${midY - 4}`, {
+            stroke: t.color,
+            width: 3.4,
+            markerEnd: t.marker,
+            filter: t.filter
+          });
+        }
+
+        // 3. Subtle vertical bidirectional taps between the 5 Steps floor and the Flywheel Band
+        const stepBoxes = [
+          { b: s1, color: '#34D399' },
+          { b: s2, color: '#22D3EE' },
+          { b: s3, color: '#38BDF8' },
+          { b: s4, color: '#A78BFA' },
+          { b: s5, color: '#F59E0B' }
+        ];
+        for (const item of stepBoxes) {
+          addPath(`M ${item.b.cx} ${item.b.b + 2} L ${item.b.cx} ${fw.t - 2}`, {
+            stroke: item.color,
+            width: 2.0,
+            dash: '3 4',
+            opacity: 0.65
+          });
+          addDot(item.b.cx, item.b.b + 2, 2.8, item.color);
+          addDot(item.b.cx, fw.t - 2, 2.8, item.color);
+        }
+
+        // 4. Closed-loop connectors inside the Flywheel Band (connecting Left Loop Card <-> Top/Bottom Rails <-> Right Loop Card)
+        addPath(`M ${lp.r + 4} ${rTop.cy} L ${rTop.l - 4} ${rTop.cy}`, {
+          stroke: '#34D399',
+          width: 2.8,
+          filter: 'glow-emerald'
+        });
+        addPath(`M ${rTop.r + 4} ${rTop.cy} L ${la.l - 9} ${rTop.cy}`, {
+          stroke: '#22D3EE',
+          width: 2.8,
+          markerEnd: 'arrow-cyan',
+          filter: 'glow-cyan'
+        });
+
+        addPath(`M ${la.l - 4} ${rBot.cy} L ${rBot.r + 4} ${rBot.cy}`, {
+          stroke: '#A78BFA',
+          width: 2.8,
+          filter: 'glow-violet'
+        });
+        addPath(`M ${rBot.l - 4} ${rBot.cy} L ${lp.r + 9} ${rBot.cy}`, {
+          stroke: '#34D399',
+          width: 2.8,
+          markerEnd: 'arrow-emerald',
+          filter: 'glow-emerald'
+        });
+      }
+
+      function fitToViewport() {
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        posterEl.style.transform = Math.abs(scale - 1) < 0.001 ? 'none' : `scale(${scale})`;
+      }
+
+      drawConnectors();
+      fitToViewport();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          drawConnectors();
+          fitToViewport();
+        });
+      }
+      window.addEventListener('resize', fitToViewport);
+    })();
+  </script>
+</body>
+</html>

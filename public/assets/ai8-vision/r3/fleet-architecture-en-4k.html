@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI8 LIVE · AUTONOMOUS 4-MACHINE + CLOUD RESEARCH FACTORY — 4K</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070B14;
+      --bg-mid: #0E1629;
+      --amber: #F59E0B;
+      --gold: #FBBF24;
+      --emerald: #34D399;
+      --cyan: #22D3EE;
+      --blue: #38BDF8;
+      --violet: #A78BFA;
+      --text-main: #F8FAFC;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --card-bg: rgba(13, 22, 40, 0.90);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-deep);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .poster {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      padding: 24px 42px 20px 42px;
+      background:
+        radial-gradient(circle at 14% 20%, rgba(245, 158, 11, 0.10) 0%, transparent 28%),
+        radial-gradient(circle at 14% 52%, rgba(56, 189, 248, 0.09) 0%, transparent 32%),
+        radial-gradient(circle at 14% 82%, rgba(167, 139, 250, 0.10) 0%, transparent 30%),
+        radial-gradient(circle at 50% 48%, rgba(52, 211, 153, 0.11) 0%, transparent 44%),
+        radial-gradient(circle at 86% 32%, rgba(245, 158, 11, 0.09) 0%, transparent 30%),
+        radial-gradient(circle at 86% 72%, rgba(56, 189, 248, 0.10) 0%, transparent 32%),
+        linear-gradient(135deg, #070B14 0%, #0B1222 52%, #0E1629 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Precision engineering blueprint dot-grid */
+    .poster::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
+      background-size: 24px 24px, 120px 120px, 120px 120px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blueprint-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: rgba(34, 211, 238, 0.28);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bc-tl { top: 14px; left: 14px; border-width: 1.5px 0 0 1.5px; }
+    .bc-tr { top: 14px; right: 14px; border-width: 1.5px 1.5px 0 0; }
+    .bc-bl { bottom: 14px; left: 14px; border-width: 0 0 1.5px 1.5px; }
+    .bc-br { bottom: 14px; right: 14px; border-width: 0 1.5px 1.5px 0; }
+
+    /* Subtle geometric '8' heritage watermark behind center */
+    .watermark-8 {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.045;
+    }
+
+    #connector-layer {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* HEADER */
+    .header {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .title {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 33.5px;
+      font-weight: 700;
+      letter-spacing: 0.014em;
+      color: #FFFFFF;
+      line-height: 1.08;
+      text-shadow: 0 0 28px rgba(34, 211, 238, 0.18);
+    }
+
+    .title .accent-ai8 { color: var(--cyan); }
+    .title .accent-factory {
+      background: linear-gradient(90deg, #34D399 0%, #22D3EE 55%, #A78BFA 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 14.8px;
+      font-weight: 500;
+      color: #CBD5E1;
+      letter-spacing: 0.008em;
+    }
+
+    .subtitle .dot {
+      color: var(--cyan);
+      margin: 0 6px;
+      font-weight: 700;
+    }
+
+    .title-underline {
+      margin-top: 3px;
+      width: 240px;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #F59E0B 0%, #34D399 35%, #22D3EE 70%, #A78BFA 100%);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.65);
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding-bottom: 6px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.3px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #A7F3D0;
+    }
+
+    .meta-pill .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* MAIN 3-COLUMN FLEET STAGE */
+    .fleet-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 446px 108px 728px 108px 446px;
+      align-items: stretch;
+      height: 782px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .col-left, .col-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .col-right {
+      justify-content: center;
+      gap: 44px;
+    }
+
+    .corridor {
+      position: relative;
+      z-index: 25;
+    }
+
+    /* SHARED NODE CARD BASE */
+    .node-card {
+      position: relative;
+      z-index: 6;
+      border-radius: 17px;
+      background: var(--card-bg);
+      padding: 15px 17px;
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.46),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .node-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      margin-bottom: 10px;
+    }
+
+    .node-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .node-titles h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+    }
+
+    .node-titles .hw-spec {
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-top: 2px;
+      letter-spacing: 0.01em;
+    }
+
+    /* CARD VARIANTS */
+    /* Top-Left: BD Human Compass (Amber) */
+    .card-bd {
+      background: linear-gradient(155deg, rgba(45, 29, 11, 0.72) 0%, rgba(14, 21, 37, 0.92) 100%);
+      border: 1.6px solid rgba(245, 158, 11, 0.72);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44), 0 0 22px rgba(245, 158, 11, 0.14);
+      padding: 13px 16px;
+    }
+    .card-bd .node-head { margin-bottom: 7px; padding-bottom: 8px; border-bottom-color: rgba(245, 158, 11, 0.25); }
+    .card-bd .node-icon { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.55); color: #FBBF24; width: 34px; height: 34px; }
+    .card-bd .node-titles h2 { font-size: 15.5px; color: #FEF3C7; }
+    .card-bd p { font-size: 12.1px; line-height: 1.38; color: #E2E8F0; }
+
+    /* Contact badge between BD & OMEN */
+    .contact-pill-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 36px;
+      position: relative;
+      z-index: 25;
+    }
+
+    .contact-pill {
+      padding: 4.5px 15px;
+      border-radius: 999px;
+      background: #14100A;
+      border: 1.3px solid rgba(245, 158, 11, 0.8);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.24), 0 4px 12px rgba(0, 0, 0, 0.75);
+      font-size: 11.4px;
+      font-weight: 700;
+      color: #FCD34D;
+      letter-spacing: 0.02em;
+    }
+
+    /* Middle-Left: 1. OMEN PC (Blue-Gold border glow) */
+    .card-omen {
+      background:
+        linear-gradient(rgba(13, 22, 40, 0.92), rgba(13, 22, 40, 0.92)) padding-box,
+        linear-gradient(135deg, #38BDF8 0%, #22D3EE 42%, #F59E0B 100%) border-box;
+      border: 1.8px solid transparent;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48), 0 0 26px rgba(34, 211, 238, 0.13);
+    }
+    .card-omen .node-icon { background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(245, 158, 11, 0.18)); border: 1px solid rgba(56, 189, 248, 0.55); color: #67E8F9; }
+    .card-omen .hw-spec { color: #FCD34D; }
+
+    .left-sync-gap {
+      height: 24px;
+    }
+
+    /* Bottom-Left: Cloud R4 Oversight (Violet) */
+    .card-cloud-r4 {
+      background: linear-gradient(160deg, rgba(35, 22, 66, 0.68) 0%, rgba(13, 20, 37, 0.94) 100%);
+      border: 1.6px solid rgba(167, 139, 250, 0.68);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.46), 0 0 24px rgba(167, 139, 250, 0.14);
+    }
+    .card-cloud-r4 .node-icon { background: rgba(167, 139, 250, 0.18); border: 1px solid rgba(167, 139, 250, 0.58); color: #C4B5FD; }
+    .card-cloud-r4 .hw-spec { color: #C4B5FD; }
+
+    /* Center Hub: 2. BD-VM (Large Emerald-Cyan Flagship Card) */
+    .card-bdvm {
+      position: relative;
+      z-index: 6;
+      background:
+        linear-gradient(180deg, rgba(13, 32, 46, 0.92) 0%, rgba(10, 19, 34, 0.95) 100%) padding-box,
+        linear-gradient(160deg, #34D399 0%, #22D3EE 55%, #38BDF8 100%) border-box;
+      border: 2px solid transparent;
+      border-radius: 20px;
+      padding: 18px 22px 18px 22px;
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.52),
+        0 0 38px rgba(34, 211, 238, 0.14),
+        inset 0 1px 0 rgba(167, 243, 208, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-bdvm .node-head {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.25);
+    }
+    .card-bdvm .node-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1.2px solid rgba(52, 211, 153, 0.6);
+      color: #6EE7B7;
+    }
+    .card-bdvm .node-titles h2 { font-size: 21px; }
+    .card-bdvm .hw-spec { font-size: 13px; color: #67E8F9; }
+
+    .bdvm-badge {
+      margin-left: auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #A7F3D0;
+      text-transform: uppercase;
+    }
+
+    /* Top-Right: 3. RAZER PC (Orange-Emerald gradient border) */
+    .card-razer {
+      background:
+        linear-gradient(rgba(13, 22, 40, 0.92), rgba(13, 22, 40, 0.92)) padding-box,
+        linear-gradient(135deg, #F59E0B 0%, #34D399 100%) border-box;
+      border: 1.8px solid transparent;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.46), 0 0 24px rgba(52, 211, 153, 0.12);
+    }
+    .card-razer .node-icon { background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(52, 211, 153, 0.18)); border: 1px solid rgba(245, 158, 11, 0.55); color: #FBBF24; }
+    .card-razer .hw-spec { color: #6EE7B7; }
+
+    /* Bottom-Right: 4. WORK PC (Electric Blue) */
+    .card-workpc {
+      background: linear-gradient(160deg, rgba(14, 34, 60, 0.74) 0%, rgba(12, 20, 36, 0.94) 100%);
+      border: 1.6px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.46), 0 0 24px rgba(56, 189, 248, 0.12);
+    }
+    .card-workpc .node-icon { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.55); color: #7DD3FC; }
+    .card-workpc .hw-spec { color: #7DD3FC; }
+
+    /* INNER FEATURE BLOCKS */
+    .sub-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7.5px;
+    }
+
+    .f-box {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(7, 12, 22, 0.64);
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      font-size: 11.7px;
+      line-height: 1.36;
+      color: #E2E8F0;
+    }
+
+    .f-box > strong:first-child {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .f-box.cyan { background: rgba(6, 182, 212, 0.11); border-color: rgba(34, 211, 238, 0.42); }
+    .f-box.cyan > strong:first-child { color: #67E8F9; }
+
+    .f-box.emerald { background: rgba(16, 185, 129, 0.11); border-color: rgba(52, 211, 153, 0.44); }
+    .f-box.emerald > strong:first-child { color: #6EE7B7; }
+
+    .f-box.amber { background: rgba(245, 158, 11, 0.11); border-color: rgba(245, 158, 11, 0.45); }
+    .f-box.amber > strong:first-child { color: #FCD34D; }
+
+    .f-box.violet { background: rgba(139, 92, 246, 0.12); border-color: rgba(167, 139, 250, 0.46); }
+    .f-box.violet > strong:first-child { color: #C4B5FD; }
+
+    .f-box.blue { background: rgba(14, 165, 233, 0.12); border-color: rgba(56, 189, 248, 0.46); }
+    .f-box.blue > strong:first-child { color: #7DD3FC; }
+
+    /* BD-VM Specific Sections */
+    .projects-container {
+      padding: 13px 15px 14px 15px;
+      border-radius: 13px;
+      background: rgba(7, 14, 26, 0.62);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #E2E8F0;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-label .dot-sm {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 6px var(--emerald);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .proj-pill {
+      padding: 9.5px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1.3px solid rgba(52, 211, 153, 0.58);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.12);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ECFDF5;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .proj-pill.nas-highlight {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.78);
+      color: #CFFAFE;
+    }
+
+    .internal-link-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #64748B;
+      font-size: 10.6px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .internal-link-bar::before,
+    .internal-link-bar::after {
+      content: '';
+      height: 1px;
+      width: 70px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.32), transparent);
+    }
+
+    .internal-link-bar span {
+      color: #94A3B8;
+    }
+
+    .bdvm-panel {
+      padding: 13px 16px;
+      border-radius: 13px;
+      font-size: 12.4px;
+      line-height: 1.45;
+      color: #E2E8F0;
+    }
+
+    .bdvm-panel strong.panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13.6px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bdvm-panel.nas-panel {
+      background: rgba(16, 185, 129, 0.13);
+      border: 1.4px solid rgba(52, 211, 153, 0.62);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.09);
+    }
+    .bdvm-panel.nas-panel strong.panel-title { color: #6EE7B7; }
+
+    .bdvm-panel.pw-panel {
+      background: rgba(14, 165, 233, 0.12);
+      border: 1.3px solid rgba(56, 189, 248, 0.52);
+    }
+    .bdvm-panel.pw-panel strong.panel-title { color: #7DD3FC; }
+
+    .cloud-ring-panel {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(95deg, rgba(6, 182, 212, 0.16) 0%, rgba(139, 92, 246, 0.19) 100%);
+      border: 1.5px solid rgba(34, 211, 238, 0.65);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.13);
+    }
+
+    .cloud-ring-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .cloud-ring-top strong {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13.8px;
+      font-weight: 700;
+      color: #67E8F9;
+    }
+
+    .quorum-chip {
+      padding: 3.5px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      font-size: 10.7px;
+      font-weight: 700;
+      color: #A7F3D0;
+    }
+
+    .core6-models {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13.2px;
+      font-weight: 700;
+      color: #FFFFFF;
+      padding: 7.5px 10px;
+      border-radius: 9px;
+      background: rgba(7, 11, 20, 0.66);
+      border: 1px solid rgba(34, 211, 238, 0.30);
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: 0.015em;
+    }
+
+    .core6-models .sep { color: var(--cyan); margin: 0 6px; }
+
+    .zbor11-line {
+      font-size: 11.9px;
+      line-height: 1.38;
+      color: #EDE9FE;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zbor11-line b {
+      color: #C4B5FD;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* CORRIDOR BRIDGE BADGES */
+    .bridge-badge {
+      position: absolute;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.4px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.22;
+      white-space: nowrap;
+      z-index: 30;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.78);
+    }
+
+    .bridge-badge.cyan { background: #081824; border: 1.2px solid rgba(34, 211, 238, 0.75); color: #67E8F9; }
+    .bridge-badge.violet { background: #140F26; border: 1.2px solid rgba(167, 139, 250, 0.78); color: #DDD6FE; }
+    .bridge-badge.emerald { background: #081C18; border: 1.2px solid rgba(52, 211, 153, 0.78); color: #6EE7B7; }
+    .bridge-badge.blue { background: #091929; border: 1.2px solid rgba(56, 189, 248, 0.78); color: #BAE6FD; }
+
+    /* BOTTOM 3 RELIABILITY PILLARS */
+    .pillars-row {
+      position: relative;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .pillar-card {
+      border-radius: 15px;
+      background: rgba(11, 19, 35, 0.90);
+      border: 1.4px solid rgba(148, 163, 184, 0.28);
+      padding: 13px 17px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .pillar-card.p1 { border-color: rgba(52, 211, 153, 0.48); }
+    .pillar-card.p2 { border-color: rgba(167, 139, 250, 0.48); }
+    .pillar-card.p3 { border-color: rgba(34, 211, 238, 0.48); }
+
+    .pillar-visual {
+      width: 56px;
+      height: 56px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pillar-card.p1 .pillar-visual { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.45); }
+    .pillar-card.p2 .pillar-visual { background: rgba(139, 92, 246, 0.13); border: 1px solid rgba(167, 139, 250, 0.48); }
+    .pillar-card.p3 .pillar-visual { background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(34, 211, 238, 0.48); }
+
+    .pillar-body h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13.8px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+    .pillar-card.p1 .pillar-body h3 { color: #6EE7B7; }
+    .pillar-card.p2 .pillar-body h3 { color: #C4B5FD; }
+    .pillar-card.p3 .pillar-body h3 { color: #67E8F9; }
+
+    .pillar-body p {
+      font-size: 11.7px;
+      line-height: 1.38;
+      color: #CBD5E1;
+    }
+
+    .pillar-body p b {
+      color: #F8FAFC;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster" id="poster">
+    <div class="blueprint-corner bc-tl"></div>
+    <div class="blueprint-corner bc-tr"></div>
+    <div class="blueprint-corner bc-bl"></div>
+    <div class="blueprint-corner bc-br"></div>
+
+    <!-- Subtle heritage '8' geometric watermark -->
+    <svg class="watermark-8" width="320" height="320" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="62" r="42" stroke="#22D3EE" stroke-width="5"/>
+      <circle cx="100" cy="138" r="48" stroke="#34D399" stroke-width="5"/>
+    </svg>
+
+    <!-- Dynamic SVG Connector Overlay -->
+    <svg id="connector-layer" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow-amber" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.2" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="glow-cyan" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.4" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="glow-emerald" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.4" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="glow-violet" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.4" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="glow-blue" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.4" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+
+        <marker id="arrow-amber" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#F59E0B" />
+        </marker>
+        <marker id="arrow-cyan" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#22D3EE" />
+        </marker>
+        <marker id="arrow-emerald" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#34D399" />
+        </marker>
+        <marker id="arrow-violet" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#A78BFA" />
+        </marker>
+        <marker id="arrow-blue" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#38BDF8" />
+        </marker>
+      </defs>
+      <g id="arrows-group"></g>
+    </svg>
+
+    <!-- TOP HEADER BANNER -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="title">
+          <span class="accent-ai8">AI8 LIVE</span> · AUTONOMOUS 4-MACHINE + CLOUD <span class="accent-factory">RESEARCH FACTORY</span>
+        </h1>
+        <p class="subtitle">
+          TEAMWORK R7.1 Production Fleet<span class="dot">·</span>4 Physical Machines<span class="dot">·</span>Local AI8 Lab (0 €)<span class="dot">·</span>CORE 6 &amp; Conditional ZBOR 11+<span class="dot">·</span>8zNAS Deterministic Audit
+        </p>
+        <div class="title-underline"></div>
+      </div>
+      <div class="header-badges">
+        <div class="meta-pill"><span class="led"></span>BD × AI LAB · R7.1 PRODUCTION FLEET · 4K</div>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN FLEET STAGE -->
+    <main class="fleet-stage">
+      <!-- LEFT COLUMN: BD + 1. OMEN PC + CLOUD R4 -->
+      <div class="col-left">
+        <!-- TOP-LEFT: BD -->
+        <article class="node-card card-bd" id="card-bd">
+          <div class="node-head">
+            <div class="node-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+              </svg>
+            </div>
+            <div class="node-titles">
+              <h2>BD · HUMAN COMPASS &amp; R5 SEED SOURCE</h2>
+            </div>
+          </div>
+          <p>Original unbiased seeds, strategic goals, <strong>VAULT / OOD</strong> boundaries, and final <strong>GO</strong></p>
+        </article>
+
+        <!-- CONTACT PILL ON VERTICAL CONNECTOR -->
+        <div class="contact-pill-wrap">
+          <div class="contact-pill" id="pill-contact">1 point of contact · 0 courier work</div>
+        </div>
+
+        <!-- MIDDLE-LEFT: 1. OMEN PC -->
+        <article class="node-card card-omen" id="card-omen">
+          <div class="node-head">
+            <div class="node-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <div class="node-titles">
+              <h2>1. OMEN PC</h2>
+              <div class="hw-spec">HP OMEN MAX 16 · RTX 5090 24 GB VRAM · 64 GB RAM</div>
+            </div>
+          </div>
+
+          <div class="sub-stack">
+            <div class="f-box amber">
+              <strong>Gem1 — Fleet Meta-Coordinator</strong>
+              4-band dynamic quota regulator and fleet-wide orchestration
+            </div>
+            <div class="f-box cyan">
+              <strong>Local AI8 Lab (&lt;= 21.5 GiB VRAM ceiling)</strong>
+              SLIM modular LLMs (Qwen4 · DeepSeek-V4 · Cvetka-27B · GaMS3-MoE), LoRA+RHP cartridges, and 8zC-GPU (CUDA sm_120)
+            </div>
+            <div class="f-box emerald">
+              <strong>Hardware Safeguards &amp; R4 Discipline</strong>
+              VRAM Guard · &lt;= 82 °C thermal ceiling · R4 Public SOTA First
+            </div>
+          </div>
+        </article>
+
+        <div class="left-sync-gap"></div>
+
+        <!-- BOTTOM-LEFT: CLOUD R4 OVERSIGHT & MEMORY -->
+        <article class="node-card card-cloud-r4" id="card-cloud">
+          <div class="node-head">
+            <div class="node-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+              </svg>
+            </div>
+            <div class="node-titles">
+              <h2>CLOUD R4 OVERSIGHT &amp; STRATEGIC MEMORY</h2>
+              <div class="hw-spec">Google Drive · AI8_LIVE (all 4 machines linked)</div>
+            </div>
+          </div>
+
+          <div class="sub-stack">
+            <div class="f-box violet">
+              <strong>Independent R4 Cloud Critique</strong>
+              Proof verification and independent cloud advisor (GD)
+            </div>
+            <div class="f-box violet">
+              <strong>Persistent Data Bridge (AI8_LIVE)</strong>
+              GRAVEYARD_&lt;PROJECT&gt;.md · SHA-256 manifests · synchronization across all 4 machines
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- LEFT CORRIDOR -->
+      <div class="corridor" id="corridor-left">
+        <div class="bridge-badge cyan" id="badge-omen-vm">SSH / tmux<br/>&amp; Quotas</div>
+        <div class="bridge-badge violet" id="badge-cloud-vm">AI8_LIVE<br/>Drive Bridge</div>
+      </div>
+
+      <!-- CENTER HUB: 2. BD-VM -->
+      <article class="card-bdvm" id="card-bdvm">
+        <div>
+          <div class="node-head">
+            <div class="node-icon">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+                <line x1="6" y1="6" x2="6.01" y2="6"/>
+                <line x1="6" y1="18" x2="6.01" y2="18"/>
+              </svg>
+            </div>
+            <div class="node-titles">
+              <h2>2. BD-VM</h2>
+              <div class="hw-spec">Ubuntu 24/7 — Main Research Factory · 8 vCPU · 60 GB RAM</div>
+            </div>
+            <div class="bdvm-badge">FACTORY CORE · 24/7</div>
+          </div>
+
+          <!-- LAYER 1: 8 ACTIVE PROJECT LEADS -->
+          <div class="projects-container">
+            <div class="section-label">
+              <span class="dot-sm"></span>
+              <span>8 active project leads in isolated workspaces (tmux mesh):</span>
+            </div>
+            <div class="projects-grid">
+              <div class="proj-pill">8zC</div>
+              <div class="proj-pill">8zH2</div>
+              <div class="proj-pill">8zTSP</div>
+              <div class="proj-pill">8zTSP-F</div>
+              <div class="proj-pill">8zAI</div>
+              <div class="proj-pill nas-highlight">8zNAS</div>
+              <div class="proj-pill">8zTrade</div>
+              <div class="proj-pill">ChessDCC</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="internal-link-bar"><span>⇅ Mandatory static, binary &amp; OOD verification</span></div>
+
+        <!-- LAYER 2: 8zNAS DETERMINISTIC AUDITOR -->
+        <div class="bdvm-panel nas-panel">
+          <strong class="panel-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            8zNAS Deterministic Auditor (100% zero LLM hallucination)
+          </strong>
+          <span><strong>rustc · clippy · objdump 0-Float · fuzz</strong> · independent <strong>SHA-256 / OOD</strong> verification of all candidates</span>
+        </div>
+
+        <div class="internal-link-bar"><span>⇅ Isolated web sessions &amp; project negative memory</span></div>
+
+        <!-- LAYER 3: PLAYWRIGHT ONLINE_FIRST & GRAVEYARD -->
+        <div class="bdvm-panel pw-panel">
+          <strong class="panel-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            ONLINE_FIRST Orchestration &amp; Project Negative Memory
+          </strong>
+          <span>Isolated web <strong>Playwright groups</strong> on BD-VM Chrome + per-project negative memory (<strong>GRAVEYARD_&lt;PROJECT&gt;.md</strong>, max 25 entries)</span>
+        </div>
+
+        <div class="internal-link-bar"><span>⇅ Multi-model quorum reviews &amp; conditional R5 expansion</span></div>
+
+        <!-- LAYER 4: CLOUD RING: CORE 6 + CONDITIONAL ZBOR 11+ -->
+        <div class="cloud-ring-panel">
+          <div class="cloud-ring-top">
+            <strong>CLOUD RING · CORE 6 FRONTIER (Google Drive connected)</strong>
+            <span class="quorum-chip">&gt;= 2/3 QUORUM + 1/6 PROVEN VETO</span>
+          </div>
+          <div class="core6-models">
+            Gemini<span class="sep">·</span>GPT-6.2<span class="sep">·</span>Claude<span class="sep">·</span>Mistral<span class="sep">·</span>GLM<span class="sep">·</span>DeepSeek
+          </div>
+          <div class="zbor11-line">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <b>+ Conditional Wider ZBOR 11+:</b>
+            <span>activated on fresh R5 seeds and pre-plateau (Grok · Qwen · Kimi · Meta AI · Nova ...)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- RIGHT CORRIDOR -->
+      <div class="corridor" id="corridor-right">
+        <div class="bridge-badge emerald" id="badge-vm-razer">SSH / Dedup<br/>&amp; Hutter 1GB</div>
+        <div class="bridge-badge blue" id="badge-vm-work">SSH / Win QA<br/>&amp; SHA-256</div>
+      </div>
+
+      <!-- RIGHT COLUMN: 3. RAZER PC + 4. WORK PC -->
+      <div class="col-right">
+        <!-- TOP-RIGHT: 3. RAZER PC -->
+        <article class="node-card card-razer" id="card-razer">
+          <div class="node-head">
+            <div class="node-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <rect x="9" y="9" width="6" height="6"/>
+                <path d="M15 2v2M9 2v2M20 15h2M20 9h2M15 20v2M9 20v2M2 15h2M2 9h2"/>
+              </svg>
+            </div>
+            <div class="node-titles">
+              <h2>3. RAZER PC</h2>
+              <div class="hw-spec">RTX 3080 8 GB VRAM · 16 CPU Threads · 32 GB RAM</div>
+            </div>
+          </div>
+
+          <div class="sub-stack">
+            <div class="f-box emerald">
+              <strong>GPU (&lt;= 7.2 GiB VRAM) · Semantic GRAVEYARD Dedup</strong>
+              Non-blocking duplicate pre-filter (0 €, instant fallback → BD-VM / Core 6)
+            </div>
+            <div class="f-box amber">
+              <strong>CPU (24/7) · Long Deterministic Runs</strong>
+              Deterministic long 1 GB Hutter Prize runs (Track B, &lt;= 10 GiB RAM) and independent SHA-256 verifications
+            </div>
+          </div>
+        </article>
+
+        <!-- BOTTOM-RIGHT: 4. WORK PC -->
+        <article class="node-card card-workpc" id="card-workpc">
+          <div class="node-head">
+            <div class="node-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5"/>
+                <line x1="12" y1="19" x2="20" y2="19"/>
+              </svg>
+            </div>
+            <div class="node-titles">
+              <h2>4. HP PC</h2>
+              <div class="hw-spec">Native Windows QA &amp; Benchmark Node · GemW</div>
+            </div>
+          </div>
+
+          <div class="sub-stack">
+            <div class="f-box blue">
+              <strong>Native Windows .exe &amp; Python Regressions</strong>
+              Independent regression runs (8zC Silesia 12/12, enwik7) in a clean Windows environment
+            </div>
+            <div class="f-box cyan">
+              <strong>Cross-OS SHA-256 Bit-Identity (Cross-OS QA)</strong>
+              Bit-exact output verification on a second OS — zero browser groups
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- BOTTOM 3 RELIABILITY PILLARS -->
+    <footer class="pillars-row">
+      <!-- PILLAR 1: 4-BAND QUOTA REGULATOR -->
+      <div class="pillar-card p1">
+        <div class="pillar-visual">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <path d="M5 26 A 13 13 0 0 1 11 14.5" stroke="#34D399" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M12.5 13.7 A 13 13 0 0 1 19 13" stroke="#FBBF24" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M20.8 13.3 A 13 13 0 0 1 26.5 16.5" stroke="#F97316" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M27.8 18 A 13 13 0 0 1 31 26" stroke="#FB7185" stroke-width="3.4" stroke-linecap="round"/>
+            <line x1="18" y1="26" x2="13" y2="17" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="18" cy="26" r="2.6" fill="#34D399"/>
+          </svg>
+        </div>
+        <div class="pillar-body">
+          <h3>4-BAND QUOTA REGULATOR (GREEN → RED)</h3>
+          <p><b>ONLINE_FIRST</b> discipline + maximum utilization of the local <b>0 € fleet</b> (OMEN + Razer + BD-VM + HP PC).</p>
+        </div>
+      </div>
+
+      <!-- PILLAR 2: COLLECTIVE MEMORY & VAULT -->
+      <div class="pillar-card p2">
+        <div class="pillar-visual">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <rect x="9" y="10" width="6" height="5" rx="1" stroke="#22D3EE"/>
+            <path d="M10.5 10V8.8a1.5 1.5 0 0 1 3 0V10" stroke="#22D3EE"/>
+          </svg>
+        </div>
+        <div class="pillar-body">
+          <h3>COLLECTIVE MEMORY &amp; VAULT / OOD</h3>
+          <p><b>GRAVEYARD_&lt;PROJECT&gt;.md</b> prevents repeating dead ends; locked <b>VAULT</b> guards against overfitting.</p>
+        </div>
+      </div>
+
+      <!-- PILLAR 3: 24/7 DETERMINISTIC CONTINUITY -->
+      <div class="pillar-card p3">
+        <div class="pillar-visual">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4" stroke="#34D399" stroke-width="2.4"/>
+          </svg>
+        </div>
+        <div class="pillar-body">
+          <h3>24/7 DETERMINISTIC CONTINUITY</h3>
+          <p><b>SSH / tmux</b> mesh, hardware thermal/VRAM guardrails (<b>&lt;= 82 °C, &lt;= 21.5 GiB</b>), and mandatory <b>cmp + SHA-256 == PASS</b>.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function initFleetPoster() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const posterEl = document.getElementById('poster');
+      const group = document.getElementById('arrows-group');
+
+      function drawConnectors() {
+        posterEl.style.transform = 'none';
+        group.innerHTML = '';
+        const poster = posterEl.getBoundingClientRect();
+
+        function box(id) {
+          const r = document.getElementById(id).getBoundingClientRect();
+          return {
+            l: r.left - poster.left,
+            r: r.right - poster.left,
+            t: r.top - poster.top,
+            b: r.bottom - poster.top,
+            cx: (r.left + r.right) / 2 - poster.left,
+            cy: (r.top + r.bottom) / 2 - poster.top,
+            w: r.width,
+            h: r.height
+          };
+        }
+
+        function addPath(d, { stroke, width = 3, dash = null, markerEnd = null, markerStart = null, filter = null, opacity = 1 }) {
+          const p = document.createElementNS(svgNS, 'path');
+          p.setAttribute('d', d);
+          p.setAttribute('fill', 'none');
+          p.setAttribute('stroke', stroke);
+          p.setAttribute('stroke-width', width);
+          p.setAttribute('stroke-linecap', 'round');
+          p.setAttribute('stroke-linejoin', 'round');
+          p.setAttribute('opacity', opacity);
+          if (dash) p.setAttribute('stroke-dasharray', dash);
+          if (markerEnd) p.setAttribute('marker-end', `url(#${markerEnd})`);
+          if (markerStart) p.setAttribute('marker-start', `url(#${markerStart})`);
+          if (filter) p.setAttribute('filter', `url(#${filter})`);
+          group.appendChild(p);
+        }
+
+        const cBd = box('card-bd');
+        const cOmen = box('card-omen');
+        const cCloud = box('card-cloud');
+        const cVm = box('card-bdvm');
+        const cRazer = box('card-razer');
+        const cWork = box('card-workpc');
+        const corL = box('corridor-left');
+        const corR = box('corridor-right');
+
+        function placeBadgeInCorridor(badgeId, corridorBox, targetY) {
+          const el = document.getElementById(badgeId);
+          el.style.top = `${targetY - corridorBox.t}px`;
+        }
+
+        // 1. BD -> 1. OMEN PC (Vertical Amber link behind z-index 25 contact pill)
+        addPath(`M ${cBd.cx} ${cBd.b + 2} L ${cOmen.cx} ${cOmen.t - 8}`, {
+          stroke: '#F59E0B',
+          width: 3.4,
+          markerEnd: 'arrow-amber',
+          filter: 'glow-amber'
+        });
+
+        // 2. 1. OMEN PC <-> CLOUD R4 / AI8_LIVE (Vertical Violet-Cyan sync link)
+        addPath(`M ${cOmen.cx} ${cOmen.b + 7} L ${cCloud.cx} ${cCloud.t - 7}`, {
+          stroke: '#A78BFA',
+          width: 2.8,
+          markerStart: 'arrow-cyan',
+          markerEnd: 'arrow-violet',
+          filter: 'glow-violet'
+        });
+
+        // 3. 1. OMEN PC <-> 2. BD-VM (Straight horizontal Cyan-Emerald bridge across Left Corridor)
+        const yOmenBridge = cOmen.cy;
+        addPath(`M ${cOmen.r + 7} ${yOmenBridge} L ${cVm.l - 8} ${yOmenBridge}`, {
+          stroke: '#22D3EE',
+          width: 3.4,
+          markerStart: 'arrow-cyan',
+          markerEnd: 'arrow-emerald',
+          filter: 'glow-cyan'
+        });
+        placeBadgeInCorridor('badge-omen-vm', corL, yOmenBridge);
+
+        // 4. CLOUD R4 / AI8_LIVE <-> 2. BD-VM (Clean straight horizontal Violet bridge)
+        const yCloudBridge = cCloud.cy;
+        addPath(`M ${cCloud.r + 7} ${yCloudBridge} L ${cVm.l - 8} ${yCloudBridge}`, {
+          stroke: '#A78BFA',
+          width: 3.4,
+          markerStart: 'arrow-violet',
+          markerEnd: 'arrow-violet',
+          filter: 'glow-violet'
+        });
+        placeBadgeInCorridor('badge-cloud-vm', corL, yCloudBridge);
+
+        // 5. 2. BD-VM <-> 3. RAZER PC (Clean straight horizontal Emerald bridge)
+        const yRazerBridge = cRazer.cy;
+        addPath(`M ${cVm.r + 8} ${yRazerBridge} L ${cRazer.l - 7} ${yRazerBridge}`, {
+          stroke: '#34D399',
+          width: 3.4,
+          markerStart: 'arrow-emerald',
+          markerEnd: 'arrow-emerald',
+          filter: 'glow-emerald'
+        });
+        placeBadgeInCorridor('badge-vm-razer', corR, yRazerBridge);
+
+        // 6. 2. BD-VM <-> 4. WORK PC (Clean straight horizontal Electric Blue bridge)
+        const yWorkBridge = cWork.cy;
+        addPath(`M ${cVm.r + 8} ${yWorkBridge} L ${cWork.l - 7} ${yWorkBridge}`, {
+          stroke: '#38BDF8',
+          width: 3.4,
+          markerStart: 'arrow-blue',
+          markerEnd: 'arrow-blue',
+          filter: 'glow-blue'
+        });
+        placeBadgeInCorridor('badge-vm-work', corR, yWorkBridge);
+      }
+
+      function fitToViewport() {
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        posterEl.style.transform = Math.abs(scale - 1) < 0.001 ? 'none' : `scale(${scale})`;
+      }
+
+      drawConnectors();
+      fitToViewport();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          drawConnectors();
+          fitToViewport();
+        });
+      }
+      window.addEventListener('resize', fitToViewport);
+    })();
+  </script>
+</body>
+</html>

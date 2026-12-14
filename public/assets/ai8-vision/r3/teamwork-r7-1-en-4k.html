@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BD × AI LAB · DEVELOPMENT CYCLE (TEAMWORK R7.1) — 4K</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070B14;
+      --bg-mid: #0E1629;
+      --amber: #F59E0B;
+      --gold: #FBBF24;
+      --emerald: #34D399;
+      --cyan: #22D3EE;
+      --violet: #A78BFA;
+      --rose: #FB7185;
+      --text-main: #F8FAFC;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --card-bg-strong: rgba(14, 23, 42, 0.90);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-deep);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .poster {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      padding: 26px 44px 22px 44px;
+      background:
+        radial-gradient(circle at 11% 45%, rgba(245, 158, 11, 0.10) 0%, transparent 34%),
+        radial-gradient(circle at 62% 30%, rgba(34, 211, 238, 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 70% 78%, rgba(52, 211, 153, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 42% 64%, rgba(167, 139, 250, 0.08) 0%, transparent 32%),
+        linear-gradient(135deg, #070B14 0%, #0B1222 52%, #0E1629 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Blueprint precision dot-grid */
+    .poster::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
+      background-size: 24px 24px, 120px 120px, 120px 120px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blueprint-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: rgba(34, 211, 238, 0.28);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bc-tl { top: 14px; left: 14px; border-width: 1.5px 0 0 1.5px; }
+    .bc-tr { top: 14px; right: 14px; border-width: 1.5px 1.5px 0 0; }
+    .bc-bl { bottom: 14px; left: 14px; border-width: 0 0 1.5px 1.5px; }
+    .bc-br { bottom: 14px; right: 14px; border-width: 0 1.5px 1.5px 0; }
+
+    /* SVG Connector Overlay */
+    #connector-layer {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* HEADER */
+    .header {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 5px;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 34.5px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      color: #FFFFFF;
+      line-height: 1.08;
+      text-shadow: 0 0 28px rgba(34, 211, 238, 0.18);
+    }
+
+    .title-accent {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .title-r7 {
+      color: #34D399;
+    }
+
+    .subtitle {
+      font-size: 14.8px;
+      font-weight: 500;
+      color: #CBD5E1;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle .dot {
+      color: var(--cyan);
+      margin: 0 6px;
+      font-weight: 700;
+    }
+
+    .title-underline {
+      margin-top: 4px;
+      width: 190px;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #22D3EE 0%, #34D399 65%, transparent 100%);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.7);
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding-bottom: 8px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.2px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #A7F3D0;
+    }
+
+    .meta-pill .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* MAIN CONTENT GRID */
+    .main-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      gap: 38px;
+      margin-top: 9px;
+      margin-bottom: 11px;
+      min-height: 0;
+    }
+
+    /* LEFT COLUMN — HUMAN COMPASS */
+    .left-column {
+      width: 346px;
+      flex-shrink: 0;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.09) 0%, rgba(13, 19, 33, 0.86) 40%, rgba(52, 211, 153, 0.06) 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      box-shadow:
+        0 0 36px rgba(245, 158, 11, 0.08),
+        inset 0 1px 0 rgba(254, 243, 199, 0.14);
+      padding: 15px 17px 17px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      z-index: 6;
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .col-header-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .col-header-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #FBBF24;
+      line-height: 1.2;
+    }
+
+    .col-header-sub {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 10.4px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: rgba(251, 191, 36, 0.78);
+      margin-top: 2px;
+    }
+
+    .amber-card {
+      background: rgba(16, 22, 37, 0.92);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: 13px;
+      padding: 12px 14px;
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.38),
+        0 0 16px rgba(245, 158, 11, 0.11),
+        inset 0 1px 0 rgba(254, 243, 199, 0.12);
+      position: relative;
+    }
+
+    .amber-card.plato-card {
+      background: linear-gradient(160deg, rgba(45, 29, 12, 0.82) 0%, rgba(16, 21, 35, 0.94) 100%);
+      border-color: rgba(245, 158, 11, 0.72);
+    }
+
+    .amber-card.go-card {
+      background: linear-gradient(155deg, rgba(16, 48, 40, 0.86) 0%, rgba(36, 29, 12, 0.86) 100%);
+      border: 1.6px solid rgba(52, 211, 153, 0.75);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.45),
+        0 0 22px rgba(52, 211, 153, 0.20),
+        inset 0 1px 0 rgba(167, 243, 208, 0.22);
+    }
+
+    .card-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9.8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FBBF24;
+      margin-bottom: 4px;
+    }
+
+    .card-kicker.go-kicker {
+      color: #6EE7B7;
+    }
+
+    .amber-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.22;
+      margin-bottom: 4px;
+    }
+
+    .amber-card p {
+      font-size: 12px;
+      line-height: 1.36;
+      color: #E2E8F0;
+    }
+
+    .left-top-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-top: 13px;
+    }
+
+    .left-spacer {
+      flex: 1;
+      min-height: 50px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+    }
+
+    .reseed-label {
+      font-size: 11.2px;
+      font-weight: 600;
+      color: #FBBF24;
+      background: #0F1524;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.16);
+    }
+
+    .left-bottom-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* MAIN CYAN AUTONOMOUS LOOP CONTAINER */
+    .autonomous-container {
+      flex: 1;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(14, 28, 50, 0.74) 0%, rgba(8, 15, 28, 0.88) 100%);
+      border: 1.5px solid rgba(34, 211, 238, 0.52);
+      box-shadow:
+        0 0 44px rgba(34, 211, 238, 0.10),
+        inset 0 1px 0 rgba(165, 243, 252, 0.16);
+      padding: 15px 24px 15px 24px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .container-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 11px;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.22);
+      position: relative;
+      z-index: 6;
+    }
+
+    .container-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.11);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
+    }
+
+    .container-badge .dot-cyan {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .container-badge .title-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #67E8F9;
+    }
+
+    .container-badge .sub-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: #E2E8F0;
+    }
+
+    .drive-memory-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.13);
+      border: 1px solid rgba(167, 139, 250, 0.52);
+      font-size: 11.6px;
+      font-weight: 600;
+      color: #DDD6FE;
+    }
+
+    .drive-memory-pill strong {
+      color: #C4B5FD;
+    }
+
+    /* 5-COLUMN PIPELINE */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: 318px 240px 240px 248px 255px;
+      gap: 24px;
+      align-items: start;
+      margin-top: 19px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .stage-card {
+      position: relative;
+      background: var(--card-bg-strong);
+      border: 1.5px solid rgba(56, 189, 248, 0.38);
+      border-radius: 15px;
+      padding: 15px 14px 14px 14px;
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.44),
+        0 0 20px rgba(34, 211, 238, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-card.stage-2 {
+      border-color: rgba(34, 211, 238, 0.52);
+      padding: 14px 14px 12px 14px;
+    }
+
+    .stage-card.stage-3,
+    .stage-card.stage-4,
+    .stage-card.stage-5,
+    .stage-card.stage-6 {
+      margin-top: 14px;
+      height: 290px;
+      justify-content: space-between;
+    }
+
+    .stage-card.stage-3,
+    .stage-card.stage-4 {
+      border-color: rgba(167, 139, 250, 0.45);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.44),
+        0 0 20px rgba(167, 139, 250, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .stage-card.stage-5 {
+      border-color: rgba(34, 211, 238, 0.48);
+    }
+
+    .stage-card.stage-6 {
+      border-color: rgba(52, 211, 153, 0.5);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.44),
+        0 0 22px rgba(52, 211, 153, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .stage-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15.8px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      padding-right: 52px;
+    }
+
+    .stage-title.full {
+      padding-right: 0;
+    }
+
+    /* Circular multi-round badge */
+    .loop-badge {
+      position: absolute;
+      top: -15px;
+      right: -11px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #1E293B 0%, #0B1222 100%);
+      border: 1.8px solid var(--cyan);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.42), inset 0 0 10px rgba(34, 211, 238, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 3px;
+      z-index: 10;
+    }
+
+    .loop-badge.violet {
+      border-color: var(--violet);
+      box-shadow: 0 0 16px rgba(167, 139, 250, 0.46), inset 0 0 10px rgba(167, 139, 250, 0.18);
+    }
+
+    .loop-badge span {
+      font-size: 9.8px;
+      font-weight: 700;
+      line-height: 1.14;
+      color: #F8FAFC;
+    }
+
+    .loop-badge .loop-sym {
+      font-size: 12.5px;
+      color: var(--cyan);
+      margin-top: 1px;
+    }
+
+    .loop-badge.violet .loop-sym {
+      color: #C4B5FD;
+    }
+
+    /* Stage 2 inner pills */
+    .s2-stack {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6.5px;
+    }
+
+    .pill {
+      border-radius: 9px;
+      padding: 6.8px 10px;
+      font-size: 11.2px;
+      line-height: 1.28;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .pill strong {
+      font-weight: 700;
+      display: block;
+      font-size: 11.8px;
+      margin-bottom: 1px;
+    }
+
+    .pill-emerald {
+      background: rgba(16, 185, 129, 0.13);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #D1FAE5;
+    }
+    .pill-emerald strong { color: #6EE7B7; }
+
+    .pill-emerald-guard {
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #CBD5E1;
+    }
+    .pill-emerald-guard strong { color: #34D399; }
+
+    .pill-violet-switch {
+      background: rgba(139, 92, 246, 0.14);
+      border: 1.2px dashed rgba(167, 139, 250, 0.68);
+      color: #EDE9FE;
+    }
+    .pill-violet-switch strong { color: #C4B5FD; }
+
+    .funnel-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 15px;
+      color: var(--cyan);
+    }
+
+    .pill-cyan {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: rgba(34, 211, 238, 0.62);
+      color: #CFFAFE;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7.5px 10px;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.14);
+    }
+    .pill-cyan strong {
+      color: #67E8F9;
+      font-size: 12px;
+    }
+
+    .model-strip {
+      margin-top: 6px;
+      padding: 5.5px 5px;
+      border-radius: 7px;
+      background: rgba(7, 11, 20, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 10.2px;
+      font-weight: 600;
+      color: #CBD5E1;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .model-strip .sep {
+      color: var(--cyan);
+      margin: 0 2.5px;
+    }
+
+    /* Stage 3 & 4 content */
+    .stage-body {
+      font-size: 12.5px;
+      line-height: 1.44;
+      color: #E2E8F0;
+      margin-top: 10px;
+    }
+
+    .stage-body .accent-violet { color: #C4B5FD; font-weight: 700; }
+    .stage-body .accent-cyan { color: #67E8F9; font-weight: 600; }
+    .stage-body .accent-emerald { color: #6EE7B7; font-weight: 600; }
+
+    .dual-gates {
+      display: flex;
+      flex-direction: column;
+      gap: 6.5px;
+    }
+
+    .veto-strip {
+      padding: 6.5px 7px;
+      border-radius: 8px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.52);
+      font-size: 10.7px;
+      font-weight: 700;
+      color: #FECDD3;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .veto-strip span {
+      display: block;
+      font-weight: 500;
+      font-size: 9.7px;
+      color: #FDA4AF;
+      margin-top: 1.5px;
+    }
+
+    .nas-box {
+      padding: 6.5px 8px;
+      border-radius: 8px;
+      background: rgba(52, 211, 153, 0.09);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      font-size: 10.6px;
+      font-weight: 700;
+      color: #A7F3D0;
+      text-align: center;
+      line-height: 1.28;
+    }
+
+    .nas-box span {
+      display: block;
+      font-weight: 500;
+      font-size: 9.8px;
+      color: #94A3B8;
+      margin-top: 1px;
+    }
+
+    .gate-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8.5px 8px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1.5px solid rgba(52, 211, 153, 0.68);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.20);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #A7F3D0;
+      letter-spacing: 0.005em;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .gate-badge .check {
+      color: #34D399;
+      font-size: 13px;
+    }
+
+    /* Stage 5 Arena pills */
+    .arena-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin: 13px 0 10px 0;
+    }
+
+    .arena-pill {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 9px;
+      background: rgba(34, 211, 238, 0.11);
+      border: 1px solid rgba(34, 211, 238, 0.46);
+      text-align: center;
+      font-size: 11.4px;
+      line-height: 1.25;
+      color: #E0F2FE;
+      font-weight: 600;
+    }
+
+    .arena-pill small {
+      display: block;
+      font-size: 9.8px;
+      font-weight: 500;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+
+    .arena-arrow {
+      color: var(--cyan);
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .arena-meta {
+      padding: 8.5px 8px;
+      border-radius: 9px;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      font-size: 11px;
+      font-weight: 600;
+      color: #CBD5E1;
+      text-align: center;
+      line-height: 1.38;
+    }
+
+    /* Stage 6 decision tags (4 outcomes!) */
+    .decision-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 5.5px;
+      margin-top: 6px;
+    }
+
+    .d-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5.5px 8px;
+      border-radius: 7px;
+      font-size: 10.4px;
+      font-weight: 700;
+      letter-spacing: 0.005em;
+      white-space: nowrap;
+    }
+
+    .d-chip.keep {
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.52);
+      color: #6EE7B7;
+    }
+
+    .d-chip.revert {
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.52);
+      color: #DDD6FE;
+    }
+
+    .d-chip.plato {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px dashed rgba(245, 158, 11, 0.65);
+      color: #FCD34D;
+    }
+
+    .d-chip.go {
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(52, 211, 153, 0.16));
+      border: 1px solid rgba(34, 211, 238, 0.62);
+      color: #A5F3FC;
+    }
+
+    /* Bottom Feedback Highways Space inside Cyan Container */
+    .highway-zone {
+      flex: 1;
+      position: relative;
+    }
+
+    .hw-pill {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5.5px 15px;
+      border-radius: 999px;
+      font-size: 12.1px;
+      font-weight: 700;
+      z-index: 30;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.68);
+    }
+
+    .hw-pill span.sub {
+      font-weight: 600;
+    }
+
+    .hw-bugfix {
+      background: #130E24;
+      border: 1.3px solid rgba(167, 139, 250, 0.75);
+      color: #C4B5FD;
+      font-size: 10.9px;
+      padding: 4.5px 13px;
+      box-shadow: 0 0 14px rgba(167, 139, 250, 0.24), 0 4px 12px rgba(0, 0, 0, 0.68);
+    }
+
+    .hw-bugfix .warn {
+      color: #FDA4AF;
+      font-weight: 700;
+    }
+
+    .hw-graveyard-node {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: #120E24;
+      border: 1.4px solid rgba(167, 139, 250, 0.82);
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.28), 0 4px 14px rgba(0, 0, 0, 0.7);
+      z-index: 32;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .hw-graveyard-node strong {
+      font-size: 10.8px;
+      color: #DDD6FE;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hw-graveyard-node small {
+      font-size: 9.6px;
+      font-weight: 600;
+      color: #A78BFA;
+      margin-top: 1px;
+    }
+
+    .hw-keep {
+      left: 345px;
+      background: #07151F;
+      border: 1.4px solid rgba(52, 211, 153, 0.75);
+      color: #6EE7B7;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.22), 0 4px 14px rgba(0, 0, 0, 0.68);
+    }
+    .hw-keep span.sub { color: #ECFDF5; }
+
+    .hw-revert {
+      left: 300px;
+      background: #110F24;
+      border: 1.4px solid rgba(167, 139, 250, 0.72);
+      color: #C4B5FD;
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.20), 0 4px 14px rgba(0, 0, 0, 0.68);
+    }
+    .hw-revert span.sub { color: #F3E8FF; }
+
+    .hw-plato {
+      left: 365px;
+      background: #16110A;
+      border: 1.4px dashed rgba(245, 158, 11, 0.78);
+      color: #FBBF24;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.20), 0 4px 14px rgba(0, 0, 0, 0.68);
+    }
+    .hw-plato span.sub { color: #FEF3C7; }
+
+    .hw-go {
+      left: 430px;
+      background: #07181B;
+      border: 1.5px solid rgba(34, 211, 238, 0.8);
+      color: #67E8F9;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.24), 0 4px 14px rgba(0, 0, 0, 0.68);
+    }
+    .hw-go span.sub { color: #CCFBF1; }
+
+    .hw-vault-pass {
+      left: 42px;
+      background: #071D18;
+      border: 1.4px solid rgba(52, 211, 153, 0.82);
+      color: #6EE7B7;
+      font-size: 11.4px;
+      padding: 5px 13px;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.25), 0 4px 12px rgba(0, 0, 0, 0.68);
+    }
+
+    .hw-vault-fail {
+      background: #1E0D14;
+      border: 1.3px dashed rgba(251, 113, 133, 0.82);
+      color: #FDA4AF;
+      font-size: 10.6px;
+      padding: 4px 11px;
+      box-shadow: 0 0 14px rgba(251, 113, 133, 0.22), 0 4px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    /* FOOTER — 3 TIERS OF INTELLIGENCE */
+    .footer {
+      position: relative;
+      z-index: 5;
+      border-radius: 15px;
+      background: rgba(11, 18, 34, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding: 9px 18px 11px 18px;
+    }
+
+    .footer-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11.2px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #94A3B8;
+      text-align: center;
+      margin-bottom: 7px;
+    }
+
+    .footer-pills {
+      display: grid;
+      grid-template-columns: 0.96fr 1.30fr 1.06fr;
+      gap: 13px;
+    }
+
+    .legend-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8.5px 12px;
+      border-radius: 10px;
+      font-size: 12.1px;
+      font-weight: 500;
+      color: #F1F5F9;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .legend-pill .dot-lg {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-pill.amber {
+      background: rgba(245, 158, 11, 0.11);
+      border: 1.2px solid rgba(245, 158, 11, 0.55);
+    }
+    .legend-pill.amber strong { color: #FBBF24; }
+    .legend-pill.amber .dot-lg { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+    .legend-pill.emerald {
+      background: rgba(52, 211, 153, 0.11);
+      border: 1.2px solid rgba(52, 211, 153, 0.55);
+    }
+    .legend-pill.emerald strong { color: #34D399; }
+    .legend-pill.emerald .dot-lg { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    .legend-pill.cyan-violet {
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.12) 0%, rgba(167, 139, 250, 0.14) 100%);
+      border: 1.2px solid rgba(34, 211, 238, 0.5);
+    }
+    .legend-pill.cyan-violet strong.c { color: #22D3EE; }
+    .legend-pill.cyan-violet strong.v { color: #C4B5FD; }
+    .legend-pill.cyan-violet .dot-lg {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 8px var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="poster" id="poster">
+    <div class="blueprint-corner bc-tl"></div>
+    <div class="blueprint-corner bc-tr"></div>
+    <div class="blueprint-corner bc-bl"></div>
+    <div class="blueprint-corner bc-br"></div>
+
+    <!-- Dynamic precision SVG connector overlay -->
+    <svg id="connector-layer" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow-amber" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="glow-cyan" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="glow-emerald" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.8" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="glow-violet" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="glow-rose" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feGaussianBlur stdDeviation="3.0" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        <marker id="arrow-amber" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#F59E0B" />
+        </marker>
+        <marker id="arrow-cyan" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#22D3EE" />
+        </marker>
+        <marker id="arrow-emerald" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#34D399" />
+        </marker>
+        <marker id="arrow-violet" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#A78BFA" />
+        </marker>
+        <marker id="arrow-rose" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#FB7185" />
+        </marker>
+      </defs>
+      <g id="arrows-group"></g>
+    </svg>
+
+    <!-- TOP HEADER BANNER -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="title">BD <span class="title-accent">×</span> AI LAB · DEVELOPMENT CYCLE (<span class="title-r7">TEAMWORK R7.1</span>)</h1>
+        <p class="subtitle">
+          Multi-Tier AI Teamwork<span class="dot">·</span>R4 Public SOTA First<span class="dot">·</span>R5 Analogical Translation<span class="dot">·</span>8zNAS Deterministic Audit<span class="dot">·</span>GRAVEYARD_&lt;PROJECT&gt; &amp; VAULT
+        </p>
+        <div class="title-underline"></div>
+      </div>
+      <div class="header-badges">
+        <div class="meta-pill"><span class="led"></span>TEAMWORK R7.1 PRODUCTION · 4-MACHINE FLEET</div>
+      </div>
+    </header>
+
+    <!-- MAIN ARCHITECTURE STAGE -->
+    <main class="main-stage">
+      <!-- LEFT COLUMN — HUMAN COMPASS -->
+      <section class="left-column" id="left-col">
+        <div>
+          <div class="col-header">
+            <div class="col-header-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+              </svg>
+            </div>
+            <div class="col-header-text">
+              HUMAN COMPASS · BD
+              <span class="col-header-sub">Goal &amp; Vault/OOD · Seeds · Plateau · GO</span>
+            </div>
+          </div>
+
+          <div class="left-top-stack">
+            <div class="amber-card" id="card-0">
+              <div class="card-kicker">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+                ANCHOR &amp; HOLDOUT VAULT
+              </div>
+              <h3>0. GOAL, R4 SOTA &amp; VAULT / OOD</h3>
+              <p>BD sets goal + R4 verifies public SOTA + locks holdout Vault (or 8zNAS + OOD for single targets)</p>
+            </div>
+
+            <div class="amber-card" id="card-1">
+              <div class="card-kicker">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22V12"/><path d="M12 12C12 7 7 4 3 5c0 5 3 8 9 7Z"/><path d="M12 12c0-5 5-8 9-7 0 5-3 8-9 7Z"/></svg>
+                LOOP ENTRY
+              </div>
+              <h3>1. INITIAL SEEDS (R5)</h3>
+              <p>BD provides unbiased seeds (automatically unlocks ZBOR 11+)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="left-spacer">
+          <div class="reseed-label">Fresh R5 seeds ↑</div>
+        </div>
+
+        <div class="left-bottom-stack">
+          <div class="amber-card plato-card" id="card-plato">
+            <div class="card-kicker">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              STALL RE-ENTRY
+            </div>
+            <h3>PLATEAU (3× heavy / 5× fast runs)</h3>
+            <p>R5 Analogical translation + GRAVEYARD_&lt;PROJECT&gt; → BD injects fresh seeds</p>
+          </div>
+
+          <div class="amber-card go-card" id="card-go">
+            <div class="card-kicker go-kicker">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
+              EXIT GATE · VICTORY
+            </div>
+            <h3>BD "GO" · RELEASE &amp; FREEZE</h3>
+            <p>Goal &amp; Public SOTA beaten + Blind VAULT / 8zNAS OOD PASS ✓ → Production</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN CENTER-RIGHT STAGE — AUTONOMOUS LOOP -->
+      <section class="autonomous-container" id="auto-container">
+        <div class="container-banner">
+          <div class="container-badge">
+            <span class="dot-cyan"></span>
+            <span class="title-text">AUTONOMOUS IMPROVEMENT LOOP (BD-VM · 8 LEADS)</span>
+            <span class="sub-text">· non-stop while progressing</span>
+          </div>
+          <div class="drive-memory-pill" id="drive-capsule">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <span>AI8_LIVE Memory:</span>
+            <strong>R4 SOTA + GRAVEYARD_&lt;PROJECT&gt;.md (max 25)</strong>
+          </div>
+        </div>
+
+        <div class="pipeline-grid">
+          <!-- CARD 2 -->
+          <article class="stage-card stage-2" id="card-2">
+            <div class="loop-badge">
+              <span>multi-<br/>round</span>
+              <span class="loop-sym">↻</span>
+            </div>
+            <h2 class="stage-title">2. IDEATION &amp; ELABORATION</h2>
+
+            <div class="s2-stack">
+              <div class="pill pill-emerald">
+                <strong>OMEN Top-3 Local (RTX 5090)</strong>
+                (10–100 rounds LOOP/AI8E + live synthesis)
+              </div>
+
+              <div class="pill pill-violet-switch">
+                <strong style="display:flex;align-items:center;gap:5px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  Wider ZBOR 11+ (Conditional)
+                </strong>
+                On R5 entry &amp; pre-plateau (2× heavy / 4× fast runs)
+              </div>
+
+              <div class="pill pill-emerald-guard">
+                <strong style="display:flex;align-items:center;gap:5px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                  Razer 3080 · Graveyard Dedup (0 €)
+                </strong>
+                Semantic filter (non-blocking fallback → BD-VM / Core 6)
+              </div>
+
+              <div class="funnel-arrow">
+                <svg width="24" height="15" viewBox="0 0 24 15" fill="none">
+                  <path d="M12 1V12.5M12 12.5L7.5 8M12 12.5L16.5 8" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="pill pill-cyan">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                </svg>
+                <div>
+                  <strong>CORE 6 + R4 Filter</strong>
+                  <span>(Google Drive synthesis)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="model-strip">
+              Gemini<span class="sep">·</span>GPT-6.2<span class="sep">·</span>Claude<span class="sep">·</span>Mistral<span class="sep">·</span>GLM<span class="sep">·</span>DeepSeek
+            </div>
+          </article>
+
+          <!-- CARD 3 -->
+          <article class="stage-card stage-3" id="card-3">
+            <div class="loop-badge violet">
+              <span>Spec ⇄<br/>Review</span>
+              <span class="loop-sym">↻</span>
+            </div>
+            <div>
+              <h2 class="stage-title">3. SPECIFICATION</h2>
+              <p class="stage-body">
+                Lead Writer (<span class="accent-cyan">Gemini / GPT</span>) <span class="accent-violet">⇄</span> <span class="accent-cyan">CORE 6</span> + <span class="accent-emerald">Local AI8</span> Review
+              </p>
+            </div>
+            <div class="dual-gates">
+              <div class="veto-strip">
+                1/6 PROVEN VETO · Invariants
+                <span>Counterexample required (0-Float · LOFO · Bug)</span>
+              </div>
+              <div class="gate-badge">
+                <span>&gt;= 2/3 QUORUM (min. 3) · Fast-Track</span>
+                <span class="check">✓</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 4 -->
+          <article class="stage-card stage-4" id="card-4">
+            <div class="loop-badge violet">
+              <span>Code ⇄<br/>Audit</span>
+              <span class="loop-sym">↻</span>
+            </div>
+            <div>
+              <h2 class="stage-title">4. CODING / BUILD</h2>
+              <p class="stage-body">
+                <span class="accent-cyan">Rust · C++/CUDA · 0-Float</span> · <span class="accent-cyan">CORE 6</span> Review + <span class="accent-emerald">8zNAS</span>
+              </p>
+            </div>
+            <div class="dual-gates">
+              <div class="nas-box">
+                8zNAS Deterministic Auditor
+                <span>(rustc · clippy · objdump 0-Float · fuzz)</span>
+              </div>
+              <div class="gate-badge">
+                <span>BUILD, 8zNAS &amp; UNIT TESTS PASS</span>
+                <span class="check">✓</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 5 -->
+          <article class="stage-card stage-5" id="card-5">
+            <div>
+              <h2 class="stage-title full">5. TESTING (ARENA)</h2>
+              <div class="arena-flow">
+                <div class="arena-pill">
+                  Mini-Arena
+                  <small>(fast proof)</small>
+                </div>
+                <span class="arena-arrow">→</span>
+                <div class="arena-pill">
+                  Full Proof Test
+                  <small>(Arena / Dev)</small>
+                </div>
+              </div>
+            </div>
+            <div class="arena-meta">
+              SHA-256 == PASS · Blind LOFO<br/>Tour / Bijection Verify (8zNAS)
+            </div>
+          </article>
+
+          <!-- CARD 6 -->
+          <article class="stage-card stage-6" id="card-6">
+            <div>
+              <h2 class="stage-title full">6. RESULT ANALYSIS</h2>
+              <p class="stage-body" style="margin-top: 8px; font-size: 12px;">
+                <span class="accent-cyan">CORE 6</span> + <span class="accent-emerald">Local</span> · Post-mortem vs. Baseline &amp; Public SOTA
+              </p>
+            </div>
+            <div class="decision-chips">
+              <div class="d-chip keep">● 1. KEEP (+ Fast 0-cost diff cleanup)</div>
+              <div class="d-chip revert">● 2. REVERT → GRAVEYARD_&lt;PROJECT&gt;</div>
+              <div class="d-chip plato">● 3. PLATEAU (3× / 5×) → R5 Translation</div>
+              <div class="d-chip go">● 4. SOTA → VAULT / 8zNAS OOD Gate</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- HIGHWAY LABELS ZONE (dynamically Y-positioned onto exact rails) -->
+        <div class="highway-zone" id="highway-zone">
+          <div class="hw-pill hw-bugfix" id="label-bugfix">
+            <span>↺ BUG FIX (max 2× · SHA-256 / Verify) ·</span>
+            <span class="warn">if &gt;2× → REVERT (IMPL_BLOCKED)</span>
+          </div>
+
+          <!-- Closed-loop Graveyard Sync Node on the vertical climb into Card 2 -->
+          <div class="hw-graveyard-node" id="node-graveyard">
+            <strong>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              GRAVEYARD_&lt;PROJECT&gt;.md
+            </strong>
+            <small>AI8_LIVE sync (max 25) → Dedup ↑</small>
+          </div>
+
+          <div class="hw-pill hw-keep" id="label-keep">
+            <span>1. PROGRESS = KEEP (+ Fast diff cleanup; full ablation on Mini-Arena / 3–5×) ──►</span>
+            <span class="sub">Report to BD &amp; next round</span>
+          </div>
+
+          <div class="hw-pill hw-revert" id="label-revert">
+            <span>2. NO PROGRESS (&lt; PLATEAU) = REVERT ──►</span>
+            <span class="sub">Log IDEA_FALSIFIED / IMPL_BLOCKED (pre-plateau unlocks ZBOR 11+)</span>
+          </div>
+
+          <div class="hw-pill hw-plato" id="label-plato">
+            <span>3. PLATEAU (3× heavy / 5× fast runs) ──►</span>
+            <span class="sub">R5 Analogical translation + GRAVEYARD_&lt;PROJECT&gt; summary</span>
+          </div>
+
+          <div class="hw-pill hw-go" id="label-go">
+            <span>4. GOAL &amp; PUBLIC SOTA BEATEN ──►</span>
+            <span class="sub">Evaluate in locked VAULT / 8zNAS OOD</span>
+          </div>
+
+          <div class="hw-pill hw-vault-pass" id="label-vault-pass">
+            <span>VAULT PASS ✓ ──► BD "GO"</span>
+          </div>
+
+          <div class="hw-pill hw-vault-fail" id="label-vault-fail">
+            <span>✗ VAULT FAIL (Overfit) ↑ → REVERT / PLATEAU</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM FOOTER STRIP -->
+    <footer class="footer">
+      <div class="footer-title">3 TIERS OF INTELLIGENCE · 4-MACHINE PRODUCTION FLEET (TEAMWORK R7.1)</div>
+      <div class="footer-pills">
+        <div class="legend-pill amber">
+          <span class="dot-lg"></span>
+          <span><strong>BD · Human Compass</strong> (Goal &amp; Vault/OOD, R5 seeds, Reports, Plateau, GO)</span>
+        </div>
+        <div class="legend-pill emerald">
+          <span class="dot-lg"></span>
+          <span><strong>0 € Local Fleet</strong> · BD-VM (8 leads) + OMEN 5090 (10–100×) + Razer (Dedup) + <strong>8zNAS (0-Float/Fuzz)</strong></span>
+        </div>
+        <div class="legend-pill cyan-violet">
+          <span class="dot-lg"></span>
+          <span><strong class="c">CORE 6 Frontier</strong> (Drive + &gt;=2/3 Quorum &amp; Proven Veto) + <strong class="v">Conditional ZBOR 11+</strong></span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function initPoster() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const posterEl = document.getElementById('poster');
+      const group = document.getElementById('arrows-group');
+
+      function drawConnectors() {
+        // Reset scale temporarily so getBoundingClientRect() measures exact 1920x1080 coordinates
+        posterEl.style.transform = 'none';
+        group.innerHTML = '';
+        const poster = posterEl.getBoundingClientRect();
+
+        function box(id) {
+          const r = document.getElementById(id).getBoundingClientRect();
+          return {
+            l: r.left - poster.left,
+            r: r.right - poster.left,
+            t: r.top - poster.top,
+            b: r.bottom - poster.top,
+            cx: (r.left + r.right) / 2 - poster.left,
+            cy: (r.top + r.bottom) / 2 - poster.top,
+            w: r.width,
+            h: r.height
+          };
+        }
+
+        function addPath(d, { stroke, width = 3, dash = null, markerEnd = null, filter = null, opacity = 1 }) {
+          const p = document.createElementNS(svgNS, 'path');
+          p.setAttribute('d', d);
+          p.setAttribute('fill', 'none');
+          p.setAttribute('stroke', stroke);
+          p.setAttribute('stroke-width', width);
+          p.setAttribute('stroke-linecap', 'round');
+          p.setAttribute('stroke-linejoin', 'round');
+          p.setAttribute('opacity', opacity);
+          if (dash) p.setAttribute('stroke-dasharray', dash);
+          if (markerEnd) p.setAttribute('marker-end', `url(#${markerEnd})`);
+          if (filter) p.setAttribute('filter', `url(#${filter})`);
+          group.appendChild(p);
+        }
+
+        const c0 = box('card-0');
+        const c1 = box('card-1');
+        const cPlato = box('card-plato');
+        const cGo = box('card-go');
+        const c2 = box('card-2');
+        const c3 = box('card-3');
+        const c4 = box('card-4');
+        const c5 = box('card-5');
+        const c6 = box('card-6');
+        const hwZone = box('highway-zone');
+
+        function placePillOnY(id, targetY, centerX = null) {
+          const el = document.getElementById(id);
+          const b = box(id);
+          el.style.top = `${targetY - hwZone.t - b.h / 2}px`;
+          if (centerX !== null) {
+            el.style.left = `${centerX - hwZone.l - b.w / 2}px`;
+          }
+        }
+
+        // 1. Card 0 -> Card 1 (vertical amber)
+        addPath(`M ${c0.cx} ${c0.b + 4} L ${c1.cx} ${c1.t - 8}`, {
+          stroke: '#F59E0B',
+          width: 3.2,
+          markerEnd: 'arrow-amber',
+          filter: 'glow-amber'
+        });
+
+        // 2. Card PLATEAU -> Card 1 (vertical amber return loop)
+        addPath(`M ${cPlato.cx} ${cPlato.t - 4} L ${c1.cx} ${c1.b + 9}`, {
+          stroke: '#F59E0B',
+          width: 3.2,
+          markerEnd: 'arrow-amber',
+          filter: 'glow-amber'
+        });
+
+        // 3. Card 1 -> Card 2 (strong glowing amber arrow into Autonomous Loop)
+        addPath(`M ${c1.r + 4} ${c1.cy} L ${c2.l - 10} ${c1.cy}`, {
+          stroke: '#F59E0B',
+          width: 4.4,
+          markerEnd: 'arrow-amber',
+          filter: 'glow-amber'
+        });
+
+        // 4. Horizontal Cyan pipeline arrows: 2->3, 3->4, 4->5, 5->6
+        const spineY = c3.cy;
+        for (const [a, b] of [[c2, c3], [c3, c4], [c4, c5], [c5, c6]]) {
+          addPath(`M ${a.r + 3} ${spineY} L ${b.l - 9} ${spineY}`, {
+            stroke: '#22D3EE',
+            width: 3.1,
+            markerEnd: 'arrow-cyan',
+            filter: 'glow-cyan'
+          });
+        }
+
+        // 5. Fast Bug-Fix Loop: Card 5 bottom -> down to yBug -> left to Card 4 bottom
+        const yBug = c5.b + 44;
+        const rBug = 14;
+        const bugStartX = c5.r - 22;
+        const bugEndX = c4.l + 22;
+        addPath([
+          `M ${bugStartX} ${c5.b + 3}`,
+          `L ${bugStartX} ${yBug - rBug}`,
+          `Q ${bugStartX} ${yBug} ${bugStartX - rBug} ${yBug}`,
+          `L ${bugEndX + rBug} ${yBug}`,
+          `Q ${bugEndX} ${yBug} ${bugEndX} ${yBug - rBug}`,
+          `L ${bugEndX} ${c4.b + 9}`
+        ].join(' '), {
+          stroke: '#A78BFA',
+          width: 2.8,
+          dash: '7 5',
+          markerEnd: 'arrow-violet',
+          filter: 'glow-violet'
+        });
+        placePillOnY('label-bugfix', yBug, (bugStartX + bugEndX) / 2);
+
+        // 6. Four Planar Return Highways from Card 6 bottom
+        const pin1X = c6.l + 40;
+        const pin2X = c6.l + 98;
+        const pin3X = c6.l + 156;
+        const pin4X = c6.l + 214;
+
+        const y3Plato = cPlato.cy;
+        const y4Go = cGo.cy;
+        const y1Keep = c2.b + 52;
+        const y2Revert = (y1Keep + y3Plato) / 2;
+        const r = 16;
+
+        // Highway 1: KEEP (Emerald) -> Card 2 right-bottom
+        const keepEndX = c2.cx + 72;
+        addPath([
+          `M ${pin1X} ${c6.b + 3}`,
+          `L ${pin1X} ${y1Keep - r}`,
+          `Q ${pin1X} ${y1Keep} ${pin1X - r} ${y1Keep}`,
+          `L ${keepEndX + r} ${y1Keep}`,
+          `Q ${keepEndX} ${y1Keep} ${keepEndX} ${y1Keep - r}`,
+          `L ${keepEndX} ${c2.b + 10}`
+        ].join(' '), {
+          stroke: '#34D399',
+          width: 3.8,
+          markerEnd: 'arrow-emerald',
+          filter: 'glow-emerald'
+        });
+        placePillOnY('label-keep', y1Keep);
+
+        // Highway 2: REVERT -> GRAVEYARD_<PROJECT>.md sync node -> Card 2 left-bottom
+        const revertEndX = c2.cx - 56;
+        addPath([
+          `M ${pin2X} ${c6.b + 3}`,
+          `L ${pin2X} ${y2Revert - r}`,
+          `Q ${pin2X} ${y2Revert} ${pin2X - r} ${y2Revert}`,
+          `L ${revertEndX + r} ${y2Revert}`,
+          `Q ${revertEndX} ${y2Revert} ${revertEndX} ${y2Revert - r}`,
+          `L ${revertEndX} ${c2.b + 10}`
+        ].join(' '), {
+          stroke: '#A78BFA',
+          width: 3.2,
+          markerEnd: 'arrow-violet',
+          filter: 'glow-violet'
+        });
+        placePillOnY('label-revert', y2Revert);
+        const gyCenterY = (c2.b + 14 + y2Revert - 10) / 2;
+        placePillOnY('node-graveyard', gyCenterY, revertEndX);
+
+        // Highway 3: PLATEAU 3x/5x (Amber dashed) -> straight into Card PLATEAU right edge
+        addPath([
+          `M ${pin3X} ${c6.b + 3}`,
+          `L ${pin3X} ${y3Plato - r}`,
+          `Q ${pin3X} ${y3Plato} ${pin3X - r} ${y3Plato}`,
+          `L ${cPlato.r + 10} ${y3Plato}`
+        ].join(' '), {
+          stroke: '#F59E0B',
+          width: 3.1,
+          dash: '10 7',
+          markerEnd: 'arrow-amber',
+          filter: 'glow-amber'
+        });
+        placePillOnY('label-plato', y3Plato);
+
+        // Highway 4: SOTA -> VAULT / 8zNAS OOD -> PASS straight into Card GO, FAIL branches UP into PLATEAU/REVERT
+        addPath([
+          `M ${pin4X} ${c6.b + 3}`,
+          `L ${pin4X} ${y4Go - r}`,
+          `Q ${pin4X} ${y4Go} ${pin4X - r} ${y4Go}`,
+          `L ${cGo.r + 10} ${y4Go}`
+        ].join(' '), {
+          stroke: '#22D3EE',
+          width: 3.6,
+          markerEnd: 'arrow-cyan',
+          filter: 'glow-cyan'
+        });
+        placePillOnY('label-go', y4Go);
+        placePillOnY('label-vault-pass', y4Go);
+
+        // Upward branch for VAULT FAIL (Overfit) from Highway 4 up to Highway 3
+        const splitX = hwZone.l + 325;
+        addPath([
+          `M ${splitX} ${y4Go}`,
+          `Q ${splitX - 24} ${y4Go} ${splitX - 24} ${y4Go - 22}`,
+          `L ${splitX - 24} ${y3Plato + 10}`
+        ].join(' '), {
+          stroke: '#FB7185',
+          width: 2.7,
+          dash: '6 5',
+          markerEnd: 'arrow-rose',
+          filter: 'glow-rose'
+        });
+        placePillOnY('label-vault-fail', (y3Plato + y4Go) / 2, splitX - 24);
+      }
+
+      function fitToViewport() {
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        posterEl.style.transform = Math.abs(scale - 1) < 0.001 ? 'none' : `scale(${scale})`;
+      }
+
+      drawConnectors();
+      fitToViewport();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          drawConnectors();
+          fitToViewport();
+        });
+      }
+      window.addEventListener('resize', fitToViewport);
+    })();
+  </script>
+</body>
+</html>

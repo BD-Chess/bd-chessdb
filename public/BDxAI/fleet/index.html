@@ -247,14 +247,15 @@ h1 em{
  background:#0b1415;
  overflow:hidden;
 }
-.visual-trigger img{
+.visual-trigger iframe{
  display:block;
  width:100%;
- height:auto;
  aspect-ratio:16/9;
- object-fit:contain;
+ border:0;
+ background:#070b14;
+ pointer-events:none;
 }
-.visual-trigger:hover img{filter:brightness(1.035)}
+.visual-trigger:hover iframe{filter:brightness(1.035)}
 .visual-trigger:disabled{cursor:default}
 .visual-fallback{
  min-height:300px;
@@ -540,20 +541,22 @@ dialog.lightbox::backdrop{background:#070c0d}
  justify-content:center;
  background:#080e0f;
 }
-.lightbox-stage img{
+.lightbox-stage iframe{
  display:block;
- width:100%;
- height:100%;
- object-fit:contain;
+ width:min(100%,calc((100dvh - 118px)*16/9));
+ aspect-ratio:16/9;
+ max-height:100%;
+ border:0;
+ background:#070b14;
  flex:none;
 }
 .lightbox-stage.zoom-100{display:block}
-.lightbox-stage.zoom-100 img{
- width:auto;
- height:auto;
+.lightbox-stage.zoom-100 iframe{
+ width:1920px;
+ height:1080px;
  max-width:none;
  max-height:none;
- object-fit:initial;
+ aspect-ratio:auto;
  margin:0 auto;
 }
 .lightbox-bottom{
@@ -709,44 +712,37 @@ html.dialog-open{overflow:hidden}
  </div>
 
  <figure class="visual-card" id="visualCard">
-  <button class="visual-trigger" id="visualTrigger" type="button"
-          aria-haspopup="dialog" aria-controls="imageDialog">
-   <img id="posterImage"
-        src="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
-        width="3840" height="2160"
-        alt="AI8 LIVE — four physical machines and cloud research ring"
-        decoding="async">
+  <button class="visual-trigger" id="visualTrigger" type="button" aria-haspopup="dialog" aria-controls="imageDialog">
+   <iframe id="posterImage"
+    src="../../assets/ai8-vision/r3/fleet-architecture-en-4k.html"
+    title="AI8 LIVE — four physical machines and cloud research ring"
+    loading="eager"
+    tabindex="-1"></iframe>
   </button>
 
   <div class="visual-fallback" id="visualFallback" hidden aria-live="polite">
    <div>
     <strong>
-     <span class="sl" lang="sl">4K prikaz trenutno ni na voljo.</span>
-     <span class="en" lang="en">The 4K visual is currently unavailable.</span>
+     <span class="sl" lang="sl">Vektorski prikaz trenutno ni na voljo.</span>
+     <span class="en" lang="en">The vector visual is currently unavailable.</span>
     </strong>
-    <span class="sl" lang="sl">
-     Preverite namestitev datoteke
-     fleet-architecture-sl-4k.webp oziroma fleet-architecture-en-4k.webp.
-    </span>
-    <span class="en" lang="en">
-     Check that fleet-architecture-sl-4k.webp or
-     fleet-architecture-en-4k.webp has been deployed.
-    </span>
+    <span class="sl" lang="sl">Preverite namestitev datotek fleet-architecture-sl-4k.html in fleet-architecture-en-4k.html.</span>
+    <span class="en" lang="en">Check that fleet-architecture-sl-4k.html and fleet-architecture-en-4k.html are deployed.</span>
    </div>
   </div>
 
   <figcaption class="visual-caption">
-   <div class="visual-caption-text">AI8 LIVE FLEET · 3840 × 2160 · WEBP</div>
+   <div class="visual-caption-text">AI8 LIVE FLEET · VECTOR HTML · SVG</div>
    <div class="visual-actions">
     <button class="action-button primary" id="zoomOpen" type="button">
-     <span class="sl" lang="sl">Povečaj 4K ↗</span>
-     <span class="en" lang="en">Zoom 4K ↗</span>
+     <span class="sl" lang="sl">Povečaj vektorsko ↗</span>
+     <span class="en" lang="en">Zoom vector ↗</span>
     </button>
     <a class="action-button" id="fullImageLink"
-       href="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
+       href="../../assets/ai8-vision/r3/fleet-architecture-en-4k.html"
        target="_blank" rel="noopener noreferrer">
-     <span class="sl" lang="sl">Odpri celo sliko ↗</span>
-     <span class="en" lang="en">Open full image ↗</span>
+     <span class="sl" lang="sl">Odpri vektorsko shemo ↗</span>
+     <span class="en" lang="en">Open vector diagram ↗</span>
     </a>
    </div>
   </figcaption>
@@ -1046,37 +1042,25 @@ html.dialog-open{overflow:hidden}
 </footer>
 </div>
 
-<dialog class="lightbox" id="imageDialog" aria-labelledby="lightboxTitle">
+<dialog class="lightbox" id="imageDialog" aria-label="AI8 LIVE fleet vector diagram">
  <div class="lightbox-layout">
   <div class="lightbox-toolbar">
-   <div class="lightbox-title" id="lightboxTitle">AI8 LIVE FLEET · 4K</div>
+   <div class="lightbox-title">AI8 LIVE FLEET · VECTOR HTML · SVG</div>
    <div class="lightbox-controls">
-    <button id="zoom100" type="button" aria-pressed="false">100%</button>
+    <button id="zoom100" type="button" aria-pressed="false">100 %</button>
     <button id="zoomFit" type="button" aria-pressed="true">Fit</button>
-    <a id="dialogFullImage"
-       href="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
-       target="_blank" rel="noopener noreferrer">
-     <span class="sl" lang="sl">Odpri celo sliko ↗</span>
-     <span class="en" lang="en">Open full image ↗</span>
+    <a id="dialogFullImage" href="../../assets/ai8-vision/r3/fleet-architecture-en-4k.html" target="_blank" rel="noopener noreferrer">
+     <span class="sl" lang="sl">Odpri vektorsko shemo ↗</span><span class="en" lang="en">Open vector diagram ↗</span>
     </a>
-    <button class="lightbox-close" id="closeDialog" type="button"
-            aria-label="Close image">×</button>
+    <button class="lightbox-close" id="closeDialog" type="button" aria-label="Close diagram">×</button>
    </div>
   </div>
-
   <div class="lightbox-stage" id="lightboxStage">
-   <img id="lightboxImage"
-        src="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
-        width="3840" height="2160"
-        alt="AI8 LIVE fleet architecture">
+   <iframe id="lightboxImage" src="about:blank" title="AI8 LIVE — four physical machines and cloud research ring"></iframe>
   </div>
-
   <div class="lightbox-bottom">
-   <a id="dialogFullImageBottom"
-      href="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
-      target="_blank" rel="noopener noreferrer">
-    <span class="sl" lang="sl">Odpri izvirno 4K sliko ↗</span>
-    <span class="en" lang="en">Open original 4K image ↗</span>
+   <a id="dialogFullImageBottom" href="../../assets/ai8-vision/r3/fleet-architecture-en-4k.html" target="_blank" rel="noopener noreferrer">
+    <span class="sl" lang="sl">Odpri samostojno vektorsko shemo ↗</span><span class="en" lang="en">Open standalone vector diagram ↗</span>
    </a>
   </div>
  </div>
@@ -1092,11 +1076,11 @@ const validLang=lang=>lang==='sl'||lang==='en';
 
 const images={
  sl:{
-  src:'../../assets/ai8-vision/r3/fleet-architecture-sl-4k.webp',
+  src:'../../assets/ai8-vision/r3/fleet-architecture-sl-4k.html',
   alt:'AI8 LIVE — štirje fizični stroji in oblačni raziskovalni obroč'
  },
  en:{
-  src:'../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp',
+  src:'../../assets/ai8-vision/r3/fleet-architecture-en-4k.html',
   alt:'AI8 LIVE — four physical machines and cloud research ring'
  }
 };
@@ -1118,7 +1102,7 @@ const closeButton=$('closeDialog');
 const themeButton=$('themeToggle');
 const themeMeta=document.querySelector('meta[name="theme-color"]');
 
-let assetAvailable=false;
+let assetAvailable=true;
 let returnFocus=null;
 
 function setAssetState(available){
@@ -1135,14 +1119,14 @@ function updateImage(lang){
  if(!item)return;
 
  if(image.getAttribute('src')!==item.src){
-  setAssetState(false);
   image.src=item.src;
  }
+ setAssetState(true);
 
- image.alt=item.alt;
+ image.title=item.alt;
  fullLink.href=item.src;
- dialogImage.src=item.src;
- dialogImage.alt=item.alt;
+ if(dialog.open||dialog.hasAttribute('open'))dialogImage.src=item.src;
+ dialogImage.title=item.alt;
  dialogFull.href=item.src;
  dialogFullBottom.href=item.src;
 }
@@ -1215,10 +1199,10 @@ function closeLightbox(){
 }
 
 function openLightbox(){
- if(!assetAvailable||!image.naturalWidth)return;
+ if(!assetAvailable)return;
 
  returnFocus=document.activeElement;
- dialogImage.src=image.currentSrc||image.src;
+ dialogImage.src=image.getAttribute('src')||image.src;
  setZoom('fit');
 
  if(typeof dialog.showModal==='function'){
@@ -1270,7 +1254,7 @@ image.addEventListener('error',()=>setAssetState(false));
 applyLanguage(validLang(root.dataset.lang)?root.dataset.lang:'en',false);
 applyTheme(root.dataset.theme,false);
 
-if(image.complete)setAssetState(image.naturalWidth>0);
+setAssetState(true);
 
 })();
 </script>
