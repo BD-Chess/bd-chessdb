@@ -1101,8 +1101,11 @@
                 };
             }
 
+            const autoContainer =
+                options.container || safeRead(document, "body") || undefined;
+
             if (safeRead(document, "readyState") !== "loading") {
-                return mount({ root, document });
+                return mount({ root, document, container: autoContainer });
             }
 
             if (pendingDocuments.has(document)) {
@@ -1135,7 +1138,7 @@
                     );
                 }
 
-                mount({ root, document });
+                mount({ root, document, container: autoContainer });
             };
 
             try {
