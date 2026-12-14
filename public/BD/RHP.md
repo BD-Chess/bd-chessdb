@@ -1,4 +1,9 @@
-# RHP — Resonance Hybrid Protocol
+# RHP — Research & Harvest Protocol
+
+> **Definition:** RHP is a protocol in which different language models explore multiple paths from the same starting idea. The harvest distills ideas, connections, objections, and knowledge worth developing further. When a claim can be tested, evidence from the Arena decides, not model consensus.
+>
+> **Resonance** is the phase in which distinct perspectives influence one another without premature convergence; **Harvest** selects what is worth developing or testing, but is not evidence or validation by itself.  
+> *Historical note:* an earlier v2.x branch used the name **Resonance Hybrid Protocol**. The current standalone candidate's existing `NOT_FIELD_VALIDATED` status remains unchanged.
 
 **Version:** `3.0-candidate R2`  
 **Date:** 2026-09-23  

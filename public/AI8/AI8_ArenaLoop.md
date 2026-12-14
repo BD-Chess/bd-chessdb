@@ -3741,7 +3741,7 @@ Return PASS/HOLD/FAIL against the frozen Replay Contract.
 | Candidate Card | strukturiran preverljiv predlog kot immutable artifact |
 | Bridge Card | strukturiran cross-domain prenos kot immutable artifact |
 | Representation Branch Card | razlog, predpostavke in pogodba novega prostora |
-| RHP | Resonance Hybrid Protocol: Seed → Bridge → Test → Result |
+| RHP | Research & Harvest Protocol: multi-path exploration → Resonance → Harvest → Arena test |
 | RHO | neodvisna večvlogna širitev reprezentacij in mehanizmov |
 | RHPr | retrieval-hardening pot Census → Absence/Lenses → Collision → Test |
 | Frontier specialist | zunanji model za ozko in lokalno preverljivo nalogo |

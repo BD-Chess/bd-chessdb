@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#101a1c">
+<meta name="description" content="AI8 LIVE research fleet: four physical machines and a coordinated cloud ring for continuous, deterministic and evidence-led research.">
+<link rel="canonical" href="https://www.mdlxdcc.org/BDxAI/fleet/">
+<title>BD × AI Lab · AI8 LIVE Research Fleet | MDL×DCC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101a1c'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23b7d9bb' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%2388cbc6' stroke-width='3'/%3E%3C/svg%3E">
+
+<script>
+(function(){
+'use strict';
+const root=document.documentElement;
+let lang='en';
+try{
+ const q=new URLSearchParams(location.search).get('lang');
+ if(q==='sl'||q==='en')lang=q;
+ else{
+  const saved=JSON.parse(localStorage.getItem('mdlxdcc-locale-v1')||'null');
+  if(saved&&(saved.lang==='sl'||saved.lang==='en'))lang=saved.lang;
+  else{
+   const legacy=localStorage.getItem('mdlxdcc-lang');
+   if(legacy==='sl'||legacy==='en')lang=legacy;
+  }
+ }
+}catch(_){}
+root.dataset.lang=lang;
+root.lang=lang;
+try{
+ const theme=localStorage.getItem('mdlxdcc-theme');
+ root.dataset.theme=theme==='light'?'light':'dark';
+}catch(_){root.dataset.theme='dark';}
+})();
+</script>
+
+<style>
+:root{
+ color-scheme:dark;
+ --bg:#101a1c;
+ --surface:#172527;
+ --ink:#edf0e7;
+ --muted:#a8b6b2;
+ --line:#35484a;
+ --accent:#b7d9bb;
+ --accent2:#88cbc6;
+ --shadow:0 24px 80px #0004;
+ --max:1220px;
+ font-family:'Avenir Next','Segoe UI',Arial,sans-serif;
+}
+:root[data-theme=light]{
+ color-scheme:light;
+ --bg:#f6f3ec;
+ --surface:#eeece3;
+ --ink:#203c38;
+ --muted:#5c7068;
+ --line:#c7d0c5;
+ --accent:#396846;
+ --accent2:#206d69;
+ --shadow:0 24px 80px #46564514;
+}
+
+*{box-sizing:border-box}
+html{
+ scroll-behavior:smooth;
+ scroll-padding-top:20px;
+ -webkit-text-size-adjust:100%;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--ink);
+ line-height:1.65;
+ -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{
+ outline:2px solid var(--accent2);
+ outline-offset:4px;
+}
+::selection{background:var(--accent);color:var(--bg)}
+.en,.sl{display:contents}
+html:not([data-lang=sl]) .sl,
+html[data-lang=sl] .en{display:none!important}
+[hidden]{display:none!important}
+
+.shell{
+ width:min(calc(100% - 48px),var(--max));
+ margin-inline:auto;
+}
+.skip-link{
+ position:absolute;
+ top:-100px;
+ left:15px;
+ z-index:100;
+ padding:12px;
+ background:var(--surface);
+}
+.skip-link:focus{top:12px}
+
+.topbar{
+ min-height:77px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:22px;
+ border-bottom:1px solid var(--line);
+}
+.brand{
+ font-size:1.36rem;
+ font-weight:650;
+ letter-spacing:-.075em;
+ white-space:nowrap;
+}
+.brand .cross{color:var(--accent)}
+.nav-right,.nav-links,.controls{
+ display:flex;
+ align-items:center;
+ gap:17px;
+}
+.nav-links a{
+ font-size:.83rem;
+ color:var(--muted);
+ transition:color .2s;
+}
+.nav-links a:hover{color:var(--accent)}
+.controls{gap:4px}
+.control{
+ min-width:39px;
+ min-height:40px;
+ padding:5px 9px;
+ border:1px solid transparent;
+ border-radius:9px;
+ background:transparent;
+ font-size:.73rem;
+}
+.control:hover,.control[aria-pressed=true]{
+ background:var(--surface);
+ border-color:var(--line);
+}
+.control[aria-pressed=true]{color:var(--accent)}
+.theme-control{font-size:1.15rem}
+
+.hero{padding:76px 0 45px}
+.eyebrow{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ color:var(--accent2);
+ font:500 .68rem/1.5 Consolas,monospace;
+ letter-spacing:.15em;
+ text-transform:uppercase;
+ margin-bottom:23px;
+}
+.eyebrow:before{
+ content:"";
+ width:25px;
+ height:1px;
+ background:var(--accent);
+ flex:none;
+}
+h1{
+ max-width:1050px;
+ font-size:clamp(2.6rem,6.2vw,5.25rem);
+ font-weight:450;
+ letter-spacing:-.065em;
+ line-height:1.07;
+ margin:0;
+}
+h1 em{
+ font-family:Georgia,'Times New Roman',serif;
+ color:var(--accent);
+ font-weight:400;
+}
+.lead{
+ max-width:900px;
+ margin:25px 0 0;
+ color:var(--muted);
+ font-size:1.08rem;
+ line-height:1.85;
+}
+.lead strong{color:var(--ink);font-weight:600}
+
+.fleet-strip{
+ display:flex;
+ flex-wrap:wrap;
+ gap:9px;
+ margin-top:27px;
+}
+.fleet-chip{
+ display:inline-flex;
+ align-items:center;
+ gap:9px;
+ padding:9px 13px;
+ border:1px solid var(--line);
+ border-radius:9px;
+ background:var(--surface);
+ font-size:.76rem;
+ color:var(--muted);
+}
+.fleet-chip strong{color:var(--ink);font-weight:600}
+.fleet-dot{
+ width:6px;
+ height:6px;
+ border-radius:50%;
+ background:var(--accent);
+ flex:none;
+}
+
+.section-heading{margin:0 0 19px}
+.section-kicker{
+ font:500 .65rem/1.5 Consolas,monospace;
+ letter-spacing:.13em;
+ text-transform:uppercase;
+ color:var(--accent2);
+}
+.section-heading h2{
+ font-size:clamp(1.5rem,3vw,2.25rem);
+ letter-spacing:-.045em;
+ font-weight:480;
+ line-height:1.2;
+ margin:8px 0;
+}
+.section-heading p{
+ color:var(--muted);
+ font-size:.87rem;
+ margin:5px 0 0;
+}
+
+.visual-section{padding:14px 0 62px}
+.visual-card{
+ margin:0;
+ overflow:hidden;
+ border:1px solid var(--line);
+ border-radius:17px;
+ background:var(--surface);
+ box-shadow:var(--shadow);
+}
+.visual-trigger{
+ display:block;
+ width:100%;
+ padding:0;
+ border:0;
+ background:#0b1415;
+ overflow:hidden;
+}
+.visual-trigger img{
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:16/9;
+ object-fit:contain;
+}
+.visual-trigger:hover img{filter:brightness(1.035)}
+.visual-trigger:disabled{cursor:default}
+.visual-fallback{
+ min-height:300px;
+ padding:45px 20px;
+ display:grid;
+ place-items:center;
+ text-align:center;
+ background:var(--surface);
+ color:var(--muted);
+}
+.visual-fallback strong{
+ display:block;
+ color:var(--ink);
+ margin-bottom:8px;
+}
+.visual-card.is-unavailable .visual-trigger{display:none}
+.visual-caption{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:18px;
+ padding:14px 18px;
+ flex-wrap:wrap;
+}
+.visual-caption-text{
+ font:500 .65rem/1.5 Consolas,monospace;
+ letter-spacing:.06em;
+ color:var(--muted);
+}
+.visual-actions{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ flex-wrap:wrap;
+}
+.action-button{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ min-height:42px;
+ padding:8px 15px;
+ border:1px solid var(--line);
+ border-radius:9px;
+ background:var(--bg);
+ color:var(--ink);
+ font-size:.75rem;
+ transition:border-color .2s,background .2s;
+}
+.action-button:hover{
+ border-color:var(--accent);
+ background:var(--surface);
+}
+.action-button.primary{
+ background:var(--accent);
+ border-color:var(--accent);
+ color:#14221b;
+ font-weight:600;
+}
+.action-button.primary:hover{filter:brightness(1.06)}
+.action-button:disabled{opacity:.4;cursor:not-allowed}
+.visual-actions a{color:var(--accent2)}
+
+.fleet-section,.pillars-section{
+ padding:55px 0;
+ border-top:1px solid var(--line);
+}
+.device-grid{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:13px;
+}
+.info-card{
+ min-width:0;
+ padding:20px;
+ border:1px solid var(--line);
+ border-radius:13px;
+ background:var(--surface);
+ transition:border-color .2s,transform .2s;
+}
+.info-card:hover{
+ border-color:var(--accent);
+ transform:translateY(-2px);
+}
+.card-number{
+ font:500 .72rem/1.5 Consolas,monospace;
+ color:var(--accent2);
+ letter-spacing:.08em;
+}
+.info-card h3{
+ font-size:.96rem;
+ line-height:1.35;
+ letter-spacing:-.025em;
+ font-weight:580;
+ margin:12px 0 9px;
+ overflow-wrap:anywhere;
+}
+.info-card p{
+ font-size:.78rem;
+ color:var(--muted);
+ line-height:1.75;
+ margin:0 0 10px;
+ overflow-wrap:anywhere;
+}
+.info-card p:last-child{margin-bottom:0}
+.info-card code{
+ font:inherit;
+ color:var(--accent2);
+ overflow-wrap:anywhere;
+}
+.info-card .card-note{
+ margin-top:12px;
+ padding-top:10px;
+ border-top:1px solid var(--line);
+ font:500 .67rem/1.6 Consolas,monospace;
+ letter-spacing:.025em;
+ color:var(--accent2);
+}
+
+.pillar-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:13px;
+}
+.pillar-card{
+ min-width:0;
+ padding:22px;
+ border:1px solid var(--line);
+ border-radius:13px;
+ background:var(--surface);
+}
+.pillar-card h3{
+ font-size:1rem;
+ font-weight:580;
+ line-height:1.4;
+ margin:12px 0 9px;
+ letter-spacing:-.025em;
+}
+.pillar-card p{
+ margin:0;
+ color:var(--muted);
+ font-size:.81rem;
+ line-height:1.8;
+ overflow-wrap:anywhere;
+}
+.pillar-card code{color:var(--accent2)}
+
+.cta-section{padding:36px 0 68px}
+.cta-panel{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:25px;
+ padding:25px 28px;
+ border:1px solid var(--line);
+ border-radius:15px;
+ background:linear-gradient(115deg,var(--surface),var(--bg));
+}
+.cta-panel h2{
+ font-size:1.3rem;
+ font-weight:500;
+ letter-spacing:-.035em;
+ margin:0;
+}
+.cta-panel p{
+ font-size:.79rem;
+ color:var(--muted);
+ margin:5px 0 0;
+}
+.cta-actions{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+.cta-link{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ min-height:48px;
+ padding:10px 19px;
+ background:var(--accent);
+ color:#14221b;
+ border:1px solid var(--accent);
+ border-radius:9px;
+ font-size:.79rem;
+ font-weight:650;
+ white-space:nowrap;
+ transition:transform .2s,filter .2s;
+}
+.cta-link.secondary{
+ background:transparent;
+ border-color:var(--line);
+ color:var(--ink);
+}
+.cta-link:hover{transform:translateY(-2px);filter:brightness(1.06)}
+
+.footer{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:20px;
+ border-top:1px solid var(--line);
+ padding:22px 0 max(25px,env(safe-area-inset-bottom));
+ font-size:.7rem;
+ color:var(--muted);
+}
+.footer a:hover{color:var(--accent)}
+
+dialog.lightbox{
+ position:fixed;
+ inset:0;
+ width:100vw;
+ height:100dvh;
+ max-width:none;
+ max-height:none;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:#070c0d;
+ color:#edf0e7;
+ overflow:hidden;
+}
+dialog.lightbox::backdrop{background:#070c0d}
+.lightbox-layout{
+ width:100%;
+ height:100%;
+ min-height:0;
+ display:flex;
+ flex-direction:column;
+}
+.lightbox-toolbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:max(12px,env(safe-area-inset-top)) 18px 12px;
+ border-bottom:1px solid #35484a;
+ background:#101a1c;
+}
+.lightbox-title{
+ font:500 .68rem/1.5 Consolas,monospace;
+ letter-spacing:.1em;
+ color:#a8b6b2;
+}
+.lightbox-controls{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ flex-wrap:wrap;
+}
+.lightbox-controls button,.lightbox-controls a{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-height:40px;
+ padding:7px 12px;
+ border:1px solid #35484a;
+ border-radius:8px;
+ background:#172527;
+ color:#edf0e7;
+ font-size:.72rem;
+}
+.lightbox-controls button[aria-pressed=true]{
+ border-color:#b7d9bb;
+ color:#b7d9bb;
+}
+.lightbox-controls button:hover,.lightbox-controls a:hover{
+ border-color:#b7d9bb;
+}
+.lightbox-close{
+ font-size:1.35rem!important;
+ min-width:42px;
+}
+.lightbox-stage{
+ flex:1;
+ min-height:0;
+ overflow:auto;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:#080e0f;
+}
+.lightbox-stage img{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ flex:none;
+}
+.lightbox-stage.zoom-100{display:block}
+.lightbox-stage.zoom-100 img{
+ width:auto;
+ height:auto;
+ max-width:none;
+ max-height:none;
+ object-fit:initial;
+ margin:0 auto;
+}
+.lightbox-bottom{
+ padding:10px 18px max(12px,env(safe-area-inset-bottom));
+ border-top:1px solid #35484a;
+ display:flex;
+ justify-content:center;
+}
+.lightbox-bottom a{
+ color:#b7d9bb;
+ font-size:.76rem;
+ text-decoration:underline;
+ text-underline-offset:4px;
+}
+html.dialog-open{overflow:hidden}
+
+@media(max-width:1100px){
+ .device-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero{padding-top:60px}
+}
+@media(max-width:850px){
+ .device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pillar-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .shell{width:calc(100% - 32px)}
+ .topbar{min-height:66px;gap:10px}
+ .brand{font-size:1.16rem}
+ .nav-right{gap:8px}
+ .nav-links{gap:10px}
+ .nav-links a{font-size:.7rem}
+ .controls{gap:1px}
+ .control{min-width:32px;min-height:38px;padding:5px}
+ .hero{padding:43px 0 32px}
+ .eyebrow{font-size:.59rem;letter-spacing:.1em}
+ h1{font-size:clamp(2.45rem,10vw,4.1rem)}
+ .lead{font-size:.94rem;line-height:1.8}
+ .fleet-strip{gap:7px}
+ .fleet-chip{font-size:.68rem;padding:8px 10px}
+ .visual-section{padding-bottom:38px}
+ .fleet-section,.pillars-section{padding:38px 0}
+ .visual-caption{align-items:flex-start}
+ .cta-panel{align-items:flex-start;flex-direction:column;padding:22px}
+ .cta-actions{width:100%}
+ .cta-link{white-space:normal}
+ .footer{align-items:flex-start;flex-direction:column;gap:8px}
+ .lightbox-toolbar{align-items:flex-start;flex-direction:column}
+ .lightbox-controls{width:100%}
+}
+@media(max-width:480px){
+ .device-grid{grid-template-columns:1fr}
+}
+@media(max-width:410px){
+ .nav-links{gap:7px}
+ .nav-links a{font-size:.65rem}
+ .brand{font-size:1.05rem}
+ .lightbox-title{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{
+  transition:none!important;
+  animation:none!important;
+ }
+}
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">
+ <span class="en" lang="en">Skip to content</span>
+ <span class="sl" lang="sl">Preskoči na vsebino</span>
+</a>
+
+<div class="shell">
+<header class="topbar">
+ <a class="brand" href="../../" aria-label="MDL×DCC home">
+  MDL<span class="cross">×</span>DCC
+ </a>
+
+ <div class="nav-right">
+  <nav class="nav-links" aria-label="Main navigation">
+   <a href="../">BD×AI</a>
+   <a href="../teamwork/">Teamwork</a>
+   <a href="../future/">
+    <span class="en" lang="en">Vision</span>
+    <span class="sl" lang="sl">Vizija</span>
+   </a>
+  </nav>
+
+  <div class="controls" role="group" aria-label="Language and appearance">
+   <button class="control language-button" type="button"
+           data-lang-choice="en" aria-pressed="true">EN</button>
+   <button class="control language-button" type="button"
+           data-lang-choice="sl" aria-pressed="false">SL</button>
+   <button class="control theme-control" id="themeToggle"
+           type="button" aria-label="Toggle theme"
+           aria-pressed="false">◐</button>
+  </div>
+ </div>
+</header>
+
+<main id="main">
+
+<section class="hero">
+ <div class="eyebrow">AI8 LAB · FLOTA / FLEET · AI8 LIVE</div>
+
+ <h1>
+  <span class="sl" lang="sl">Štirje stroji. En oblačni obroč. <em>Raziskovalna tovarna AI8.</em></span>
+  <span class="en" lang="en">Four machines. One cloud ring. <em>The AI8 research factory.</em></span>
+ </h1>
+
+ <p class="lead">
+  <span class="sl" lang="sl">
+   Lokalna strojna moč, 24/7 strežniško jedro, ločeno Windows QA
+   in usklajen oblačni ZBOR delujejo kot ena dokazno vodena
+   raziskovalna infrastruktura — od prvega semena do ponovljivega
+   rezultata. Ustvarjanje, izvedba in neodvisna verifikacija imajo
+   ločene naloge.
+  </span>
+  <span class="en" lang="en">
+   Local compute, a 24/7 server core, independent Windows QA and
+   a coordinated cloud council operate as one evidence-led research
+   infrastructure — from the first seed to a reproducible result.
+   Creation, execution and independent verification have separate roles.
+  </span>
+ </p>
+
+ <div class="fleet-strip" aria-label="AI8 research fleet">
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>OMEN</strong> RTX 5090</div>
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>BD-VM</strong> 24/7</div>
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>Razer</strong> RTX 3080</div>
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>WorkPC</strong> QA</div>
+  <div class="fleet-chip">
+   <span class="fleet-dot"></span><strong>Core 6</strong> +
+   <span class="sl" lang="sl">ZBOR 11+</span>
+   <span class="en" lang="en">11+ ZBOR</span>
+  </div>
+ </div>
+</section>
+
+<section class="visual-section" aria-labelledby="visualHeading">
+ <div class="section-heading">
+  <div class="section-kicker">01 / SYSTEM OVERVIEW</div>
+  <h2 id="visualHeading">
+   <span class="sl" lang="sl">Arhitektura štirih strojev in oblačnega obroča</span>
+   <span class="en" lang="en">Four-machine and cloud-ring architecture</span>
+  </h2>
+  <p>
+   <span class="sl" lang="sl">Celoten sistemski prikaz AI8 LIVE v izvirni ločljivosti 4K.</span>
+   <span class="en" lang="en">The complete AI8 LIVE system architecture in native 4K resolution.</span>
+  </p>
+ </div>
+
+ <figure class="visual-card" id="visualCard">
+  <button class="visual-trigger" id="visualTrigger" type="button"
+          aria-haspopup="dialog" aria-controls="imageDialog">
+   <img id="posterImage"
+        src="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
+        width="3840" height="2160"
+        alt="AI8 LIVE — four physical machines and cloud research ring"
+        decoding="async">
+  </button>
+
+  <div class="visual-fallback" id="visualFallback" hidden aria-live="polite">
+   <div>
+    <strong>
+     <span class="sl" lang="sl">4K prikaz trenutno ni na voljo.</span>
+     <span class="en" lang="en">The 4K visual is currently unavailable.</span>
+    </strong>
+    <span class="sl" lang="sl">
+     Preverite namestitev datoteke
+     fleet-architecture-sl-4k.webp oziroma fleet-architecture-en-4k.webp.
+    </span>
+    <span class="en" lang="en">
+     Check that fleet-architecture-sl-4k.webp or
+     fleet-architecture-en-4k.webp has been deployed.
+    </span>
+   </div>
+  </div>
+
+  <figcaption class="visual-caption">
+   <div class="visual-caption-text">AI8 LIVE FLEET · 3840 × 2160 · WEBP</div>
+   <div class="visual-actions">
+    <button class="action-button primary" id="zoomOpen" type="button">
+     <span class="sl" lang="sl">Povečaj 4K ↗</span>
+     <span class="en" lang="en">Zoom 4K ↗</span>
+    </button>
+    <a class="action-button" id="fullImageLink"
+       href="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
+       target="_blank" rel="noopener noreferrer">
+     <span class="sl" lang="sl">Odpri celo sliko ↗</span>
+     <span class="en" lang="en">Open full image ↗</span>
+    </a>
+   </div>
+  </figcaption>
+ </figure>
+</section>
+
+<section class="fleet-section" aria-labelledby="fleetHeading">
+ <div class="section-heading">
+  <div class="section-kicker">02 / PHYSICAL & CLOUD NODES</div>
+  <h2 id="fleetHeading">
+   <span class="sl" lang="sl">4 fizični stroji + oblačni obroč</span>
+   <span class="en" lang="en">4 physical machines + cloud ring</span>
+  </h2>
+  <p>
+   <span class="sl" lang="sl">Pet komplementarnih vozlišč z ločenimi nalogami in merljivimi omejitvami.</span>
+   <span class="en" lang="en">Five complementary nodes with separated responsibilities and measurable limits.</span>
+  </p>
+ </div>
+
+ <div class="device-grid">
+
+  <article class="info-card">
+   <div class="card-number">01 · LOCAL FRONTIER GPU</div>
+   <h3>OMEN PC</h3>
+   <p>
+    <span class="sl" lang="sl">
+     <strong>HP OMEN MAX 16</strong> · RTX 5090 · 24 GB VRAM ·
+     64 GB RAM. Trdi strop VRAM: ≤ 21,5 GiB. Meta-koordinator: Gem1.
+    </span>
+    <span class="en" lang="en">
+     <strong>HP OMEN MAX 16</strong> · RTX 5090 · 24 GB VRAM ·
+     64 GB RAM. Hard VRAM ceiling: ≤ 21.5 GiB. Meta-coordinator: Gem1.
+    </span>
+   </p>
+   <p>
+    <span class="sl" lang="sl">
+     Lokalni AI8 Lab SLIM LLM-ji:
+     <code>Qwen4</code>, <code>DeepSeek-V4</code>,
+     <code>Cvetka-27B</code> in <code>GaMS3-MoE</code>.
+     Vroče zamenljive <code>LoRA + RHP</code> kartuše,
+     <code>8zC-GPU</code> in <code>VRAM Guard ≤ 82 °C</code>.
+    </span>
+    <span class="en" lang="en">
+     Local AI8 Lab SLIM LLMs:
+     <code>Qwen4</code>, <code>DeepSeek-V4</code>,
+     <code>Cvetka-27B</code> and <code>GaMS3-MoE</code>.
+     Hot-swappable <code>LoRA + RHP</code> cartridges,
+     <code>8zC-GPU</code> and <code>VRAM Guard ≤ 82 °C</code>.
+    </span>
+   </p>
+   <div class="card-note">R4 · PUBLIC SOTA FIRST</div>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">02 · CONTINUOUS SERVER CORE</div>
+   <h3>BD-VM · UBUNTU 24/7</h3>
+   <p>
+    <span class="sl" lang="sl">
+     <strong>8 vCPU · 60 GB RAM.</strong>
+     Jedro tovarne: osem projektnih vodij v izoliranih
+     <code>tmux</code> prostorih:
+     <code>8zC</code>, <code>8zH2</code>, <code>8zTSP</code>,
+     <code>8zTSP-F</code>, <code>8zAI</code>, <code>8zNAS</code>,
+     <code>8zTrade</code> in <code>ChessDCC</code>.
+    </span>
+    <span class="en" lang="en">
+     <strong>8 vCPU · 60 GB RAM.</strong>
+     Factory core: eight project leads in isolated
+     <code>tmux</code> workspaces:
+     <code>8zC</code>, <code>8zH2</code>, <code>8zTSP</code>,
+     <code>8zTSP-F</code>, <code>8zAI</code>, <code>8zNAS</code>,
+     <code>8zTrade</code> and <code>ChessDCC</code>.
+    </span>
+   </p>
+   <p>
+    <span class="sl" lang="sl">
+     <code>8zNAS</code> je deterministični revizor brez
+     LLM-halucinacij. Izolirane spletne skupine Playwright;
+     največ 25 datotek <code>GRAVEYARD_&lt;PROJECT&gt;.md</code>.
+    </span>
+    <span class="en" lang="en">
+     <code>8zNAS</code> is the deterministic auditor without
+     LLM hallucinations. Isolated Playwright browser groups;
+     maximum 25 <code>GRAVEYARD_&lt;PROJECT&gt;.md</code> files.
+    </span>
+   </p>
+   <div class="card-note">SSH · TMUX · DETERMINISTIC AUDIT</div>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">03 · LOCAL PREFILTER & LONG RUNS</div>
+   <h3>RAZER PC</h3>
+   <p>
+    <span class="sl" lang="sl">
+     RTX 3080 · 8 GB VRAM · strop ≤ 7,2 GiB ·
+     16 CPU niti · 32 GB RAM.
+    </span>
+    <span class="en" lang="en">
+     RTX 3080 · 8 GB VRAM · ceiling ≤ 7.2 GiB ·
+     16 CPU threads · 32 GB RAM.
+    </span>
+   </p>
+   <p>
+    <span class="sl" lang="sl">
+     Ne-blokirajoči semantični GRAVEYARD pred-filter:
+     0 € na lokalni klic in takojšen fallback na BD-VM / Jedro 6.
+     Hkrati 24/7 izvaja dolge deterministične
+     1 GB Hutter Prize Tir B teke z RAM ≤ 10 GiB.
+    </span>
+    <span class="en" lang="en">
+     Non-blocking semantic GRAVEYARD prefilter:
+     €0 per local model call and immediate fallback to BD-VM / Core 6.
+     It also runs long deterministic 1 GB Hutter Prize Track B
+     jobs 24/7 within ≤ 10 GiB RAM.
+    </span>
+   </p>
+   <div class="card-note">NON-BLOCKING · IMMEDIATE FALLBACK</div>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">04 · NATIVE WINDOWS QA</div>
+   <h3>WORK PC</h3>
+   <p>
+    <span class="sl" lang="sl">
+     Nativno Windows QA in benchmark vozlišče GemW.
+     Neodvisni regresijski Windows <code>.exe</code> in Python teki
+     za <code>8zC</code>: Silesia 12/12 in <code>enwik7</code>.
+    </span>
+    <span class="en" lang="en">
+     Native Windows QA and benchmark node GemW.
+     Independent Windows <code>.exe</code> and Python regression
+     runs for <code>8zC</code>: Silesia 12/12 and <code>enwik7</code>.
+    </span>
+   </p>
+   <p>
+    <span class="sl" lang="sl">
+     Navzkrižna Windows/Linux bitna enakost s
+     <code>cmp</code> in <code>SHA-256</code> preverjanjem.
+     Brez brskalniških skupin.
+    </span>
+    <span class="en" lang="en">
+     Cross-OS Windows/Linux bit equality verified with
+     <code>cmp</code> and <code>SHA-256</code>.
+     No browser groups.
+    </span>
+   </p>
+   <div class="card-note">CROSS-OS · REGRESSION · BIT-EQUALITY</div>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">05 · CLOUD RING & R4 OVERSIGHT</div>
+   <h3>OBLAČNI OBROČ / CLOUD RING</h3>
+   <p>
+    <span class="sl" lang="sl">
+     <strong>Jedro 6 Frontier:</strong> Gemini, GPT-6.2, Claude,
+     Mistral, GLM in DeepSeek. Kvorum ≥ 2/3 ter 1/6 veto,
+     ki zahteva dokazan razlog oziroma konkreten protiprimer.
+    </span>
+    <span class="en" lang="en">
+     <strong>Core 6 Frontier:</strong> Gemini, GPT-6.2, Claude,
+     Mistral, GLM and DeepSeek. Quorum ≥ 2/3 and a 1/6 veto
+     requiring a demonstrated reason or concrete counterexample.
+    </span>
+   </p>
+   <p>
+    <span class="sl" lang="sl">
+     Pogojni širši ZBOR 11+ se aktivira ob svežih semenih R5
+     in pred platojem. Neodvisna oblačna kritika R4 in
+     sinhronizacija dokazov prek Google Drive <code>AI8_LIVE</code>.
+    </span>
+    <span class="en" lang="en">
+     Conditional Wider ZBOR 11+ activates on fresh R5 seeds
+     and before a plateau. Independent R4 cloud criticism and
+     evidence synchronization through Google Drive <code>AI8_LIVE</code>.
+    </span>
+   </p>
+   <div class="card-note">CORE 6 · CONDITIONAL ZBOR 11+ · R4</div>
+  </article>
+
+ </div>
+</section>
+
+<section class="pillars-section" aria-labelledby="pillarsHeading">
+ <div class="section-heading">
+  <div class="section-kicker">03 / FLEET GOVERNANCE</div>
+  <h2 id="pillarsHeading">
+   <span class="sl" lang="sl">3 sistemski stebri flote</span>
+   <span class="en" lang="en">3 systemic pillars of the fleet</span>
+  </h2>
+  <p>
+   <span class="sl" lang="sl">Nadzor kvot, kolektivno učenje iz napak in deterministična kontinuiteta.</span>
+   <span class="en" lang="en">Quota governance, collective learning from failures and deterministic continuity.</span>
+  </p>
+ </div>
+
+ <div class="pillar-grid">
+
+  <article class="pillar-card">
+   <div class="card-number">PILLAR 01 · QUOTA GOVERNANCE</div>
+   <h3>
+    <span class="sl" lang="sl">4-pasovni regulator kvot</span>
+    <span class="en" lang="en">Four-band quota regulator</span>
+   </h3>
+   <p>
+    <span class="sl" lang="sl">
+     Štirje pasovi od zelenega do rdečega uravnavajo porabo,
+     prioritete in eskalacijo. <code>ONLINE_FIRST</code> disciplina
+     varuje razpoložljive oblačne zmogljivosti, lokalna flota pa
+     zagotavlja pot izvedbe z 0 € stroška zunanjega modelnega klica.
+    </span>
+    <span class="en" lang="en">
+     Four bands from Green to Red regulate usage, priorities and
+     escalation. <code>ONLINE_FIRST</code> discipline protects
+     available cloud capacity, while the local fleet provides an
+     execution path with €0 external model-call cost.
+    </span>
+   </p>
+  </article>
+
+  <article class="pillar-card">
+   <div class="card-number">PILLAR 02 · COLLECTIVE NEGATIVE MEMORY</div>
+   <h3>
+    <span class="sl" lang="sl">Kolektivni negativni spomin &amp; VAULT / OOD</span>
+    <span class="en" lang="en">Collective negative memory &amp; VAULT / OOD</span>
+   </h3>
+   <p>
+    <span class="sl" lang="sl">
+     <code>GRAVEYARD_&lt;PROJECT&gt;.md</code> ohranja ovržene ideje,
+     napake in razloge za zavrnitev. Zaklenjeni <code>VAULT/OOD</code>
+     hrani neodvisne preizkuse in varuje pred preprileganjem,
+     ponavljanjem slepih ulic ter lažnimi zmagami.
+    </span>
+    <span class="en" lang="en">
+     <code>GRAVEYARD_&lt;PROJECT&gt;.md</code> preserves falsified
+     ideas, failures and rejection reasons. The locked
+     <code>VAULT/OOD</code> holds independent tests and protects
+     against overfitting, repeated dead ends and false wins.
+    </span>
+   </p>
+  </article>
+
+  <article class="pillar-card">
+   <div class="card-number">PILLAR 03 · DETERMINISTIC CONTINUITY</div>
+   <h3>
+    <span class="sl" lang="sl">24/7 deterministična kontinuiteta</span>
+    <span class="en" lang="en">24/7 deterministic continuity</span>
+   </h3>
+   <p>
+    <span class="sl" lang="sl">
+     SSH/tmux mreža ohranja izolirane procese in možnost nadaljevanja.
+     Strojni nadzor uveljavlja meje ≤ 82 °C in ≤ 21,5 GiB VRAM.
+     Vsak potrjeni prenos zahteva primerjavo <code>cmp</code> in
+     dokaz <code>SHA-256 == PASS</code>.
+    </span>
+    <span class="en" lang="en">
+     The SSH/tmux network preserves isolated processes and resumability.
+     Hardware monitoring enforces ≤ 82 °C and ≤ 21.5 GiB VRAM limits.
+     Every accepted transfer requires <code>cmp</code> comparison and
+     <code>SHA-256 == PASS</code> evidence.
+    </span>
+   </p>
+  </article>
+
+ </div>
+</section>
+
+<section class="cta-section" aria-labelledby="ctaHeading">
+ <div class="cta-panel">
+  <div>
+   <h2 id="ctaHeading">
+    <span class="sl" lang="sl">Od infrastrukture do skupnega razvoja.</span>
+    <span class="en" lang="en">From infrastructure to collaborative development.</span>
+   </h2>
+   <p>
+    <span class="sl" lang="sl">Oglej si današnji razvojni cikel in dolgoročno smer AI8.</span>
+    <span class="en" lang="en">Explore today's development cycle and the long-term direction of AI8.</span>
+   </p>
+  </div>
+  <div class="cta-actions">
+   <a class="cta-link" href="../teamwork/">
+    <span class="sl" lang="sl">Razvojni cikel TEAMWORK R7.1 ↗</span>
+    <span class="en" lang="en">TEAMWORK R7.1 development cycle ↗</span>
+   </a>
+   <a class="cta-link secondary" href="../future/">
+    <span class="sl" lang="sl">Vizija Frontier AI8 ↗</span>
+    <span class="en" lang="en">Frontier AI8 vision ↗</span>
+   </a>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="footer">
+ <span>BD × AI Lab · AI8 LIVE</span>
+ <a href="../"><span class="sl" lang="sl">Nazaj na BD×AI ↗</span><span class="en" lang="en">Back to BD×AI ↗</span></a>
+</footer>
+</div>
+
+<dialog class="lightbox" id="imageDialog" aria-labelledby="lightboxTitle">
+ <div class="lightbox-layout">
+  <div class="lightbox-toolbar">
+   <div class="lightbox-title" id="lightboxTitle">AI8 LIVE FLEET · 4K</div>
+   <div class="lightbox-controls">
+    <button id="zoom100" type="button" aria-pressed="false">100%</button>
+    <button id="zoomFit" type="button" aria-pressed="true">Fit</button>
+    <a id="dialogFullImage"
+       href="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
+       target="_blank" rel="noopener noreferrer">
+     <span class="sl" lang="sl">Odpri celo sliko ↗</span>
+     <span class="en" lang="en">Open full image ↗</span>
+    </a>
+    <button class="lightbox-close" id="closeDialog" type="button"
+            aria-label="Close image">×</button>
+   </div>
+  </div>
+
+  <div class="lightbox-stage" id="lightboxStage">
+   <img id="lightboxImage"
+        src="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
+        width="3840" height="2160"
+        alt="AI8 LIVE fleet architecture">
+  </div>
+
+  <div class="lightbox-bottom">
+   <a id="dialogFullImageBottom"
+      href="../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp"
+      target="_blank" rel="noopener noreferrer">
+    <span class="sl" lang="sl">Odpri izvirno 4K sliko ↗</span>
+    <span class="en" lang="en">Open original 4K image ↗</span>
+   </a>
+  </div>
+ </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+const root=document.documentElement;
+const $=id=>document.getElementById(id);
+const validLang=lang=>lang==='sl'||lang==='en';
+
+const images={
+ sl:{
+  src:'../../assets/ai8-vision/r3/fleet-architecture-sl-4k.webp',
+  alt:'AI8 LIVE — štirje fizični stroji in oblačni raziskovalni obroč'
+ },
+ en:{
+  src:'../../assets/ai8-vision/r3/fleet-architecture-en-4k.webp',
+  alt:'AI8 LIVE — four physical machines and cloud research ring'
+ }
+};
+
+const image=$('posterImage');
+const imageTrigger=$('visualTrigger');
+const visualCard=$('visualCard');
+const fallback=$('visualFallback');
+const fullLink=$('fullImageLink');
+const zoomOpen=$('zoomOpen');
+const dialog=$('imageDialog');
+const dialogImage=$('lightboxImage');
+const dialogFull=$('dialogFullImage');
+const dialogFullBottom=$('dialogFullImageBottom');
+const stage=$('lightboxStage');
+const zoom100=$('zoom100');
+const zoomFit=$('zoomFit');
+const closeButton=$('closeDialog');
+const themeButton=$('themeToggle');
+const themeMeta=document.querySelector('meta[name="theme-color"]');
+
+let assetAvailable=false;
+let returnFocus=null;
+
+function setAssetState(available){
+ assetAvailable=available;
+ visualCard.classList.toggle('is-unavailable',!available);
+ fallback.hidden=available;
+ imageTrigger.disabled=!available;
+ zoomOpen.disabled=!available;
+ fullLink.hidden=!available;
+}
+
+function updateImage(lang){
+ const item=images[lang];
+ if(!item)return;
+
+ if(image.getAttribute('src')!==item.src){
+  setAssetState(false);
+  image.src=item.src;
+ }
+
+ image.alt=item.alt;
+ fullLink.href=item.src;
+ dialogImage.src=item.src;
+ dialogImage.alt=item.alt;
+ dialogFull.href=item.src;
+ dialogFullBottom.href=item.src;
+}
+
+function applyLanguage(lang,manual){
+ if(!validLang(lang))return;
+
+ root.dataset.lang=lang;
+ root.lang=lang;
+
+ document.querySelectorAll('[data-lang-choice]').forEach(button=>{
+  button.setAttribute('aria-pressed',String(button.dataset.langChoice===lang));
+ });
+
+ if(manual){
+  try{
+   localStorage.setItem('mdlxdcc-lang',lang);
+   localStorage.setItem('mdlxdcc-locale-v1',JSON.stringify({
+    lang:lang,source:'manual',at:Date.now()
+   }));
+  }catch(_){}
+ }
+
+ updateImage(lang);
+ closeButton.setAttribute('aria-label',lang==='sl'?'Zapri sliko':'Close image');
+ themeButton.setAttribute('aria-label',lang==='sl'?'Preklopi temo':'Toggle theme');
+ fullLink.setAttribute('aria-label',lang==='sl'?'Odpri celo 4K sliko':'Open full 4K image');
+}
+
+function applyTheme(theme,save){
+ const value=theme==='light'?'light':'dark';
+ root.dataset.theme=value;
+ themeButton.setAttribute('aria-pressed',String(value==='light'));
+
+ if(themeMeta){
+  themeMeta.content=value==='light'?'#f6f3ec':'#101a1c';
+ }
+
+ if(save){
+  try{localStorage.setItem('mdlxdcc-theme',value);}catch(_){}
+ }
+}
+
+document.querySelectorAll('[data-lang-choice]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  applyLanguage(button.dataset.langChoice,true);
+ });
+});
+
+themeButton.addEventListener('click',()=>{
+ applyTheme(root.dataset.theme==='light'?'dark':'light',true);
+});
+
+function setZoom(mode){
+ const is100=mode==='100';
+ stage.classList.toggle('zoom-100',is100);
+ zoom100.setAttribute('aria-pressed',String(is100));
+ zoomFit.setAttribute('aria-pressed',String(!is100));
+ stage.scrollTop=0;
+ stage.scrollLeft=0;
+}
+
+function closeLightbox(){
+ if(typeof dialog.close==='function'&&dialog.open){
+  dialog.close();
+ }else{
+  dialog.removeAttribute('open');
+  root.classList.remove('dialog-open');
+ }
+}
+
+function openLightbox(){
+ if(!assetAvailable||!image.naturalWidth)return;
+
+ returnFocus=document.activeElement;
+ dialogImage.src=image.currentSrc||image.src;
+ setZoom('fit');
+
+ if(typeof dialog.showModal==='function'){
+  dialog.showModal();
+ }else{
+  dialog.setAttribute('open','');
+ }
+
+ root.classList.add('dialog-open');
+ closeButton.focus();
+}
+
+imageTrigger.addEventListener('click',openLightbox);
+zoomOpen.addEventListener('click',openLightbox);
+zoom100.addEventListener('click',()=>setZoom('100'));
+zoomFit.addEventListener('click',()=>setZoom('fit'));
+
+closeButton.addEventListener('click',closeLightbox);
+
+dialog.addEventListener('click',event=>{
+ if(event.target===dialog)closeLightbox();
+});
+
+dialog.addEventListener('cancel',event=>{
+ event.preventDefault();
+ closeLightbox();
+});
+
+dialog.addEventListener('close',()=>{
+ root.classList.remove('dialog-open');
+ setZoom('fit');
+
+ if(returnFocus&&typeof returnFocus.focus==='function'){
+  returnFocus.focus();
+ }
+ returnFocus=null;
+});
+
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&(dialog.open||dialog.hasAttribute('open'))){
+  event.preventDefault();
+  closeLightbox();
+ }
+});
+
+image.addEventListener('load',()=>setAssetState(true));
+image.addEventListener('error',()=>setAssetState(false));
+
+applyLanguage(validLang(root.dataset.lang)?root.dataset.lang:'en',false);
+applyTheme(root.dataset.theme,false);
+
+if(image.complete)setAssetState(image.naturalWidth>0);
+
+})();
+</script>
+</body>
+</html>

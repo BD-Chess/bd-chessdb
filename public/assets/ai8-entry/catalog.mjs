@@ -60,8 +60,8 @@ export const CURATED = [
     sl: 'AI Management of Mind & Memory. Vloge, spomin, delovni krogi in sled odločitev pri dolgotrajnem sodelovanju človeka z AI.',
     en: 'AI Management of Mind & Memory. Roles, memory, workflow rounds and decision trails for long-horizon human–AI collaboration.', related: ['ai8', 'rhp'] },
   { id: 'rhp', title: 'RHP', url: '/BD/BD_AIM3_RHP.html', group: 'lab', kind: 'research', mark: '?', featured: false,
-    sl: 'Resonance Hybrid Protocol. Najprej odpri prostor vprašanj, nato razvij pristop in preveri, kaj zdrži preizkus.',
-    en: 'Resonance Hybrid Protocol. Open the question space, develop an approach and test what survives.', related: ['aim3', 'ai8', 'who-are-we'] },
+    sl: 'RHP — protokol raziskovanja in žetve idej. Različni modeli raziščejo več poti iz iste zamisli; resonanca ohranja različne poglede, žetev izlušči ideje in ugovore za razvoj, Arena pa preskusi preizkusljive trditve.',
+    en: 'RHP — Research & Harvest Protocol. Different models explore multiple paths from one idea; Resonance preserves distinct views, Harvest distills ideas and objections for development, and the Arena tests testable claims.', related: ['aim3', 'ai8', 'who-are-we'] },
   { id: 'os', title: '8Z OS', url: '/OS/', group: 'tools', kind: 'research', mark: '▣', featured: false,
     sl: 'Poskusi z operacijskim sistemom in lokalno AI. Izvor projekta, zagonski poskusi in njihove meje.',
     en: 'Operating-system experiments and local AI. The project’s origin, bootable experiments and their boundaries.', related: ['ai8', 'compression'] },
@@ -102,7 +102,7 @@ export const GLOSSARY = [
   { id: 'dcc', term: 'DCC', sl: 'Dynamic Complexity Controller — povratne informacije usmerjajo, katero dejanje, predstavitev ali računanje dobi nadaljnji trud.', en: 'Dynamic Complexity Controller. Feedback steers which action, representation or computation receives further effort.' },
   { id: 'ai8', term: 'AI8', sl: 'Vztrajna raziskovalna arhitektura: ljudje, modeli, orodja, programi in spomin sodelujejo skozi preverljivo kontinuiteto.', en: 'A persistent research architecture: people, models, tools, programs and memory work together through verifiable continuity.' },
   { id: 'aim3', term: 'AIM³', sl: 'AI Management of Mind & Memory — praktični okvir vlog, spomina in delovnih krogov za sodelovanje človeka z AI.', en: 'AI Management of Mind & Memory. A practical framework of roles, memory and workflow rounds for human–AI collaboration.' },
-  { id: 'rhp', term: 'RHP', sl: 'Resonance Hybrid Protocol — odpiranje vprašanj, resonanca, preoblikovanje pristopa in preizkušanje pred izvedbo.', en: 'Resonance Hybrid Protocol. Question opening, resonance, reframing and testing before execution.' },
+  { id: 'rhp', term: 'RHP', sl: 'RHP — protokol raziskovanja in žetve idej: raziskovanje več poti, resonanca med različnimi pogledi, žetev idej in ugovorov ter empirični preizkus v Areni.', en: 'Research & Harvest Protocol — a multi-path exploration protocol with Resonance between distinct perspectives, Harvest of ideas and objections, and empirical testing in the Arena.' },
   { id: 'tsp', term: 'TSP', sl: 'Travelling Salesperson Problem — problem trgovskega potnika: najdi čim krajšo sklenjeno pot skozi vse izbrane točke.', en: 'Travelling Salesperson Problem. Find the shortest possible closed route through all selected points.' },
   { id: '8z', term: '8Z', sl: 'Družina projektov za stiskanje in podatkovne sisteme: matematični opisi, arhivi, zvok in genomska zaporedja.', en: 'A family of compression and data-system projects: mathematical descriptions, archives, audio and genomic sequences.' }
 ];
