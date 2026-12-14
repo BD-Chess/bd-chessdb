@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#101a1c">
+<meta name="description" content="BD × AI Lab — TEAMWORK R7.1. The four-machine production fleet, autonomous development cycle, deterministic verification and R4 evidence gates.">
+<link rel="canonical" href="https://www.mdlxdcc.org/BDxAI/teamwork/">
+<title>BD × AI Lab · TEAMWORK R7.1 — How We Work Today | MDL×DCC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101a1c'/%3E%3Cg fill='none' stroke='%23b7d9bb' stroke-width='2.4'%3E%3Ccircle cx='32' cy='32' r='16'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E">
+
+<script>
+(function(){
+'use strict';
+const root=document.documentElement;
+let lang='en';
+try{
+ const q=new URLSearchParams(location.search).get('lang');
+ if(q==='sl'||q==='en')lang=q;
+ else{
+  const saved=JSON.parse(localStorage.getItem('mdlxdcc-locale-v1')||'null');
+  if(saved&&(saved.lang==='sl'||saved.lang==='en'))lang=saved.lang;
+  else{
+   const legacy=localStorage.getItem('mdlxdcc-lang');
+   if(legacy==='sl'||legacy==='en')lang=legacy;
+  }
+ }
+}catch(_){}
+root.dataset.lang=lang;
+root.lang=lang;
+try{
+ const theme=localStorage.getItem('mdlxdcc-theme');
+ root.dataset.theme=theme==='light'?'light':'dark';
+}catch(_){root.dataset.theme='dark';}
+})();
+</script>
+
+<style>
+:root{color-scheme:dark;--bg:#101a1c;--surface:#172527;--ink:#edf0e7;--muted:#a8b6b2;--line:#35484a;--accent:#b7d9bb;--accent2:#88cbc6;--shadow:0 24px 80px #0004;--max:1220px;font-family:'Avenir Next','Segoe UI',Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f3ec;--surface:#eeece3;--ink:#203c38;--muted:#5c7068;--line:#c7d0c5;--accent:#396846;--accent2:#206d69;--shadow:0 24px 80px #46564514}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
+::selection{background:var(--accent);color:var(--bg)}
+.en,.sl{display:contents}
+html:not([data-lang=sl]) .sl,html[data-lang=sl] .en{display:none!important}
+[hidden]{display:none!important}
+.shell{width:min(calc(100% - 48px),var(--max));margin-inline:auto}
+.skip-link{position:absolute;top:-100px;left:15px;z-index:100;padding:12px;background:var(--surface)}
+.skip-link:focus{top:12px}
+
+.topbar{min-height:77px;display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid var(--line)}
+.brand{font-size:1.36rem;font-weight:650;letter-spacing:-.075em;white-space:nowrap}
+.brand .cross{color:var(--accent)}
+.nav-right,.nav-links,.controls{display:flex;align-items:center;gap:17px}
+.nav-links a{font-size:.83rem;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+.controls{gap:4px}
+.control{min-width:39px;min-height:40px;padding:5px 9px;border:1px solid transparent;border-radius:9px;background:transparent;font-size:.73rem}
+.control:hover,.control[aria-pressed=true]{background:var(--surface);border-color:var(--line)}
+.control[aria-pressed=true]{color:var(--accent)}
+.theme-control{font-size:1.15rem}
+
+.hero{padding:76px 0 45px}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--accent2);font:500 .68rem/1.5 Consolas,monospace;letter-spacing:.15em;text-transform:uppercase;margin-bottom:23px}
+.eyebrow:before{content:"";width:25px;height:1px;background:var(--accent);flex:none}
+h1{max-width:1000px;font-size:clamp(2.6rem,6.2vw,5.25rem);font-weight:450;letter-spacing:-.065em;line-height:1.07;margin:0}
+h1 em{font-family:Georgia,'Times New Roman',serif;color:var(--accent);font-weight:400}
+.lead{max-width:850px;margin:25px 0 0;color:var(--muted);font-size:1.08rem;line-height:1.85}
+.lead strong{color:var(--ink);font-weight:600}
+.fleet-strip{display:flex;flex-wrap:wrap;gap:9px;margin-top:27px}
+.fleet-chip{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:.76rem;color:var(--muted)}
+.fleet-chip strong{color:var(--ink);font-weight:600}
+.fleet-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+
+.section-heading{margin:0 0 19px}
+.section-kicker{font:500 .65rem/1.5 Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--accent2)}
+.section-heading h2{font-size:clamp(1.5rem,3vw,2.25rem);letter-spacing:-.045em;font-weight:480;line-height:1.2;margin:8px 0}
+.section-heading p{color:var(--muted);font-size:.87rem;margin:5px 0 0}
+
+.visual-section{padding:14px 0 62px}
+.visual-card{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:var(--shadow)}
+.visual-trigger{display:block;width:100%;padding:0;border:0;background:#0b1415;overflow:hidden}
+.visual-trigger img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.visual-trigger:hover img{filter:brightness(1.035)}
+.visual-fallback{min-height:300px;padding:45px 20px;display:grid;place-items:center;text-align:center;background:var(--surface);color:var(--muted)}
+.visual-fallback strong{display:block;color:var(--ink);margin-bottom:8px}
+.visual-card.is-unavailable .visual-trigger{display:none}
+.visual-caption{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 18px;flex-wrap:wrap}
+.visual-caption-text{font:500 .65rem/1.5 Consolas,monospace;letter-spacing:.06em;color:var(--muted)}
+.visual-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.action-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 15px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:.75rem;transition:border-color .2s,background .2s}
+.action-button:hover{border-color:var(--accent);background:var(--surface)}
+.action-button.primary{background:var(--accent);border-color:var(--accent);color:#14221b;font-weight:600}
+.action-button.primary:hover{filter:brightness(1.06)}
+.action-button:disabled{opacity:.4;cursor:not-allowed}
+.visual-actions a{color:var(--accent2)}
+
+.process-section,.safeguards-section{padding:55px 0;border-top:1px solid var(--line)}
+.step-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.info-card{min-width:0;padding:20px;border:1px solid var(--line);border-radius:13px;background:var(--surface);transition:border-color .2s,transform .2s}
+.info-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card-number{font:500 .72rem/1.5 Consolas,monospace;color:var(--accent2);letter-spacing:.08em}
+.info-card h3{font-size:.96rem;line-height:1.35;letter-spacing:-.025em;font-weight:580;margin:12px 0 9px}
+.info-card p{font-size:.78rem;color:var(--muted);line-height:1.75;margin:0;overflow-wrap:anywhere}
+.info-card code{font:inherit;color:var(--accent2)}
+.safeguard-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.safeguard-card{padding:19px 16px;border:1px solid var(--line);border-radius:13px;background:var(--surface);min-width:0}
+.safeguard-card h3{font-size:.88rem;line-height:1.4;margin:11px 0 8px;font-weight:600}
+.safeguard-card p{font-size:.75rem;line-height:1.75;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.safeguard-card .card-number{font-size:.67rem}
+
+.cta-section{padding:36px 0 68px}
+.cta-panel{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:25px 28px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(115deg,var(--surface),var(--bg))}
+.cta-panel h2{font-size:1.3rem;font-weight:500;letter-spacing:-.035em;margin:0}
+.cta-panel p{font-size:.79rem;color:var(--muted);margin:5px 0 0}
+.cta-link{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:10px 19px;background:var(--accent);color:#14221b;border-radius:9px;font-size:.79rem;font-weight:650;white-space:nowrap;transition:transform .2s,filter .2s}
+.cta-link:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);padding:22px 0 max(25px,env(safe-area-inset-bottom));font-size:.7rem;color:var(--muted)}
+.footer a:hover{color:var(--accent)}
+
+dialog.lightbox{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#070c0d;color:#edf0e7;overflow:hidden}
+dialog.lightbox::backdrop{background:#070c0d}
+.lightbox-layout{width:100%;height:100%;min-height:0;display:flex;flex-direction:column}
+.lightbox-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(12px,env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid #35484a;background:#101a1c}
+.lightbox-title{font:500 .68rem/1.5 Consolas,monospace;letter-spacing:.1em;color:#a8b6b2}
+.lightbox-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.lightbox-controls button,.lightbox-controls a{min-height:40px;padding:7px 12px;border:1px solid #35484a;border-radius:8px;background:#172527;color:#edf0e7;font-size:.72rem}
+.lightbox-controls button[aria-pressed=true]{border-color:#b7d9bb;color:#b7d9bb}
+.lightbox-controls button:hover,.lightbox-controls a:hover{border-color:#b7d9bb}
+.lightbox-close{font-size:1.35rem!important;min-width:42px}
+.lightbox-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:#080e0f}
+.lightbox-stage img{display:block;width:100%;height:100%;object-fit:contain;flex:none}
+.lightbox-stage.zoom-100{display:block}
+.lightbox-stage.zoom-100 img{width:auto;height:auto;max-width:none;max-height:none;object-fit:initial;margin:0 auto}
+.lightbox-bottom{padding:10px 18px max(12px,env(safe-area-inset-bottom));border-top:1px solid #35484a;display:flex;justify-content:center}
+.lightbox-bottom a{color:#b7d9bb;font-size:.76rem;text-decoration:underline;text-underline-offset:4px}
+html.dialog-open{overflow:hidden}
+
+@media(max-width:1000px){
+ .step-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .safeguard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero{padding-top:60px}
+}
+@media(max-width:700px){
+ .shell{width:calc(100% - 32px)}
+ .topbar{min-height:66px;gap:10px}
+ .brand{font-size:1.16rem}
+ .nav-right{gap:8px}
+ .nav-links{gap:10px}
+ .nav-links a{font-size:.7rem}
+ .controls{gap:1px}
+ .control{min-width:32px;min-height:38px;padding:5px}
+ .hero{padding:43px 0 32px}
+ .eyebrow{font-size:.59rem;letter-spacing:.1em}
+ h1{font-size:clamp(2.45rem,10vw,4.1rem)}
+ .lead{font-size:.94rem;line-height:1.8}
+ .fleet-strip{gap:7px}
+ .fleet-chip{font-size:.68rem;padding:8px 10px}
+ .visual-section{padding-bottom:38px}
+ .visual-caption{padding:12px}
+ .visual-actions{width:100%}
+ .action-button{flex:1;font-size:.68rem;padding-inline:9px}
+ .process-section,.safeguards-section{padding:38px 0}
+ .step-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .info-card{padding:15px}
+ .info-card h3{font-size:.86rem}
+ .info-card p{font-size:.72rem}
+ .safeguard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .safeguard-card{padding:15px 13px}
+ .safeguard-card h3{font-size:.81rem}
+ .safeguard-card p{font-size:.7rem}
+ .cta-panel{align-items:flex-start;flex-direction:column;padding:21px}
+ .cta-link{width:100%;white-space:normal;text-align:center}
+ .footer{font-size:.64rem;flex-wrap:wrap}
+ .lightbox-toolbar{padding-inline:9px}
+ .lightbox-title{font-size:.57rem}
+ .lightbox-controls button,.lightbox-controls a{font-size:.65rem;padding:7px 9px}
+}
+@media(max-width:410px){
+ .nav-links{gap:7px}
+ .nav-links a{font-size:.65rem}
+ .brand{font-size:1.05rem}
+ .step-grid,.safeguard-grid{grid-template-columns:1fr}
+ .lightbox-title{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">
+ <span class="en">Skip to content</span><span class="sl">Preskoči na vsebino</span>
+</a>
+
+<div class="shell">
+<header class="topbar">
+ <a class="brand" href="../../" aria-label="MDL×DCC home">MDL<span class="cross">×</span>DCC</a>
+ <div class="nav-right">
+  <nav class="nav-links" aria-label="Main navigation">
+   <a href="../">BD×AI</a>
+   <a href="../future/"><span class="en">Vision</span><span class="sl">Vizija</span></a>
+  </nav>
+  <div class="controls" aria-label="Language and appearance">
+   <button class="control language-button" type="button" data-lang-choice="en" aria-pressed="true">EN</button>
+   <button class="control language-button" type="button" data-lang-choice="sl" aria-pressed="false">SL</button>
+   <button class="control theme-control" id="themeToggle" type="button" aria-label="Toggle theme" aria-pressed="false">◐</button>
+  </div>
+ </div>
+</header>
+
+<main id="main">
+<section class="hero">
+ <div class="eyebrow">AI8 LAB · DANES / TODAY · TEAMWORK R7.1</div>
+
+ <h1>
+  <span class="sl">Kako delamo danes: razvojni cikel <em>TEAMWORK R7.1</em></span>
+  <span class="en">How we work today: the <em>TEAMWORK R7.1</em> development cycle</span>
+ </h1>
+
+ <p class="lead">
+  <span class="sl">
+   Današnji laboratorij deluje na štirih fizičnih strojih:
+   <strong>BD-VM z 8 projektnimi vodji, OMEN RTX 5090, Razer RTX 3080 in 8zNAS.</strong>
+   Generiranje hipotez, ustvarjalno raziskovanje in njihova deterministična verifikacija so strogo ločeni.
+   Modeli predlagajo in kritizirajo; neodvisni 8zNAS preverja kodo, invariantske pogoje, determinizem in dokazila.
+  </span>
+  <span class="en">
+   Today's laboratory operates across four physical machines:
+   <strong>BD-VM with 8 project leads, OMEN RTX 5090, Razer RTX 3080 and 8zNAS.</strong>
+   Hypothesis generation, creative exploration and deterministic verification are strictly separated.
+   Models propose and challenge; independent 8zNAS verifies code, invariants, determinism and evidence.
+  </span>
+ </p>
+
+ <div class="fleet-strip" aria-label="Four-machine production fleet">
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>BD-VM</strong> <span class="sl">8 vodij</span><span class="en">8 leads</span></div>
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>OMEN</strong> RTX 5090</div>
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>Razer</strong> RTX 3080</div>
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>8zNAS</strong> <span class="sl">Deterministični revizor</span><span class="en">Deterministic auditor</span></div>
+ </div>
+</section>
+
+<section class="visual-section" aria-labelledby="visualHeading">
+ <div class="section-heading">
+  <div class="section-kicker">01 / SYSTEM OVERVIEW</div>
+  <h2 id="visualHeading">
+   <span class="sl">Štirje stroji. Ena dokazna zanka.</span>
+   <span class="en">Four machines. One evidence loop.</span>
+  </h2>
+  <p>
+   <span class="sl">Celoten produkcijski prikaz TEAMWORK R7.1 v izvirni ločljivosti 4K.</span>
+   <span class="en">The complete TEAMWORK R7.1 production architecture in native 4K resolution.</span>
+  </p>
+ </div>
+
+ <figure class="visual-card" id="visualCard">
+  <button class="visual-trigger" id="visualTrigger" type="button" aria-haspopup="dialog" aria-controls="imageDialog">
+   <img id="posterImage"
+    data-default-src="../../assets/ai8-vision/r3/teamwork-r7-1-en-4k.webp"
+    width="3840" height="2160"
+    alt="TEAMWORK R7.1 four-machine production architecture">
+  </button>
+
+  <div class="visual-fallback" id="visualFallback" hidden>
+   <div>
+    <strong>
+     <span class="sl">4K prikaz trenutno ni na voljo.</span>
+     <span class="en">The 4K visual is currently unavailable.</span>
+    </strong>
+    <span class="sl">Preverite namestitev datoteke teamwork-r7-1-sl-4k.webp oziroma teamwork-r7-1-en-4k.webp.</span>
+    <span class="en">Check that teamwork-r7-1-sl-4k.webp or teamwork-r7-1-en-4k.webp is deployed.</span>
+   </div>
+  </div>
+
+  <figcaption class="visual-caption">
+   <div class="visual-caption-text">TEAMWORK R7.1 · 3840 × 2160 · WEBP</div>
+   <div class="visual-actions">
+    <button class="action-button primary" id="zoomOpen" type="button">
+     <span class="sl">Povečaj 4K ↗</span>
+     <span class="en">Zoom 4K ↗</span>
+    </button>
+    <a class="action-button" id="fullImageLink"
+       href="../../assets/ai8-vision/r3/teamwork-r7-1-en-4k.webp"
+       target="_blank" rel="noopener noreferrer">
+     <span class="sl">Odpri polno 4K sliko ↗</span>
+     <span class="en">Open full 4K image ↗</span>
+    </a>
+   </div>
+  </figcaption>
+ </figure>
+</section>
+
+<section class="process-section" aria-labelledby="processHeading">
+ <div class="section-heading">
+  <div class="section-kicker">02 / AUTONOMOUS IMPROVEMENT LOOP</div>
+  <h2 id="processHeading">
+   <span class="sl">Šest korakov avtonomne zanke · 0 → 6</span>
+   <span class="en">The six-step autonomous loop · 0 → 6</span>
+  </h2>
+  <p>
+   <span class="sl">Od človeškega cilja do neodvisnega dokazila in naslednjega kroga.</span>
+   <span class="en">From a human-defined goal to independent evidence and the next iteration.</span>
+  </p>
+ </div>
+
+ <div class="step-grid">
+  <article class="info-card">
+   <div class="card-number">00 · ANCHOR</div>
+   <h3><span class="sl">Cilj, R4 Public SOTA &amp; Vault/OOD</span><span class="en">Goal, R4 Public SOTA &amp; Vault/OOD</span></h3>
+   <p>
+    <span class="sl">BD določi merljiv cilj. Pred začetkom se preveri javni SOTA in zaklene neodvisni VAULT/OOD preizkus.</span>
+    <span class="en">BD defines a measurable goal. Public SOTA is checked and an independent VAULT/OOD test is locked before work begins.</span>
+   </p>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">01 · SEEDS</div>
+   <h3><span class="sl">Začetna semena R5</span><span class="en">Initial R5 seeds</span></h3>
+   <p>
+    <span class="sl">Sveže analogne ideje BD odprejo širši raziskovalni prostor in pogojni ZBOR 11+.</span>
+    <span class="en">Fresh analogical ideas from BD open a broader exploration space and conditional ZBOR 11+.</span>
+   </p>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">02 · EXPLORE</div>
+   <h3><span class="sl">Ideje, elaboracija &amp; projektni dedup</span><span class="en">Ideas, elaboration &amp; project dedup</span></h3>
+   <p>
+    <span class="sl">OMEN Top-3, sinteza Jedra 6 in Razerjev semantični GRAVEYARD dedup. ZBOR 11+ se vklopi ob svežih semenih in pred platojem.</span>
+    <span class="en">OMEN Top-3, CORE 6 synthesis and Razer semantic GRAVEYARD dedup. ZBOR 11+ activates on fresh seeds and before a plateau.</span>
+   </p>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">03 · SPECIFY</div>
+   <h3><span class="sl">Specifikacija in kvorumska vrata</span><span class="en">Specification and quorum gates</span></h3>
+   <p>
+    <span class="sl">≥ 2/3 razpoložljivih glasov, najmanj 3. Posamezni 1/6 veto velja samo ob dokazani kršitvi in konkretnem protiprimeru.</span>
+    <span class="en">≥ 2/3 of available votes, at least 3. An individual 1/6 veto is valid only with a demonstrated violation and a concrete counterexample.</span>
+   </p>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">04 · BUILD</div>
+   <h3><span class="sl">Kodiranje &amp; 8zNAS deterministična revizija</span><span class="en">Coding &amp; 8zNAS deterministic audit</span></h3>
+   <p>
+    <span class="sl">rustc, clippy, objdump, 0-Float analiza, fuzzing in neodvisni testi. LLM ni nadomestilo za deterministični revizor.</span>
+    <span class="en">rustc, clippy, objdump, 0-Float analysis, fuzzing and independent tests. An LLM is never a substitute for the deterministic auditor.</span>
+   </p>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">05 · ARENA</div>
+   <h3><span class="sl">Testiranje v Areni &amp; Bug-Fix</span><span class="en">Arena testing &amp; Bug-Fix</span></h3>
+   <p>
+    <span class="sl">Mini-Arena → polni dokazni test. SHA-256, slepi LOFO in Verify. Povratna zanka 5 → 4 je omejena na največ 2 popravka; nato IMPL_BLOCKED.</span>
+    <span class="en">Mini-Arena → full evidence test. SHA-256, blind LOFO and Verify. The 5 → 4 repair loop allows at most 2 fixes; otherwise IMPL_BLOCKED.</span>
+   </p>
+  </article>
+
+  <article class="info-card">
+   <div class="card-number">06 · DECIDE</div>
+   <h3><span class="sl">Analiza rezultatov in štiri izhodne poti</span><span class="en">Result analysis and four decision paths</span></h3>
+   <p>
+    <span class="sl">KEEP + hitra diff čistka; REVERT → GRAVEYARD_&lt;PROJEKT&gt;.md (max 25); PLATO 3×/5× → R5 prevod; SOTA → VAULT/OOD PASS → BD GO. VAULT FAIL → OVERFIT_REJECTED.</span>
+    <span class="en">KEEP + fast diff cleanup; REVERT → GRAVEYARD_&lt;PROJECT&gt;.md (max 25); PLATO 3×/5× → R5 translation; SOTA → VAULT/OOD PASS → BD GO. VAULT FAIL → OVERFIT_REJECTED.</span>
+   </p>
+  </article>
+ </div>
+</section>
+
+<section class="safeguards-section" aria-labelledby="safeguardsHeading">
+ <div class="section-heading">
+  <div class="section-kicker">03 / PRODUCTION INTEGRITY</div>
+  <h2 id="safeguardsHeading">
+   <span class="sl">Pet operativnih varovalk R7.1</span>
+   <span class="en">Five TEAMWORK R7.1 operational safeguards</span>
+  </h2>
+  <p>
+   <span class="sl">Pet konkretnih popravkov, ki zapirajo operativne luknje realne štiristopenjske flote.</span>
+   <span class="en">Five concrete protections that close the operational gaps of the real four-machine fleet.</span>
+  </p>
+ </div>
+
+ <div class="safeguard-grid">
+  <article class="safeguard-card">
+   <div class="card-number">01 · DUTY SEPARATION</div>
+   <h3><span class="sl">Ločitev dolžnosti</span><span class="en">Separation of duties</span></h3>
+   <p>
+    <span class="sl">8zNAS ostaja 100 % deterministični revizor. Razer izvaja samo semantični GRAVEYARD dedup; ob nedosegljivosti takojšen, ne-blokirajoč fallback na BD-VM/Jedro 6.</span>
+    <span class="en">8zNAS remains 100% deterministic. Razer performs semantic GRAVEYARD dedup only; if unavailable, an immediate non-blocking fallback goes to BD-VM/CORE 6.</span>
+   </p>
+  </article>
+
+  <article class="safeguard-card">
+   <div class="card-number">02 · QUORUM</div>
+   <h3><span class="sl">Odpornost kvoruma</span><span class="en">Quorum resilience</span></h3>
+   <p>
+    <span class="sl">≥ 2/3 razpoložljivih modelov, najmanj 3 glasovi. Veto 1/6 potrebuje ekspliciten dokaz ali protiprimer, ne zgolj pavšalnega dvoma.</span>
+    <span class="en">≥ 2/3 of available models, at least 3 votes. A 1/6 veto requires explicit evidence or a counterexample, not merely general doubt.</span>
+   </p>
+  </article>
+
+  <article class="safeguard-card">
+   <div class="card-number">03 · REPAIR BOUND</div>
+   <h3><span class="sl">Omejena Bug-Fix zanka</span><span class="en">Bounded Bug-Fix loop</span></h3>
+   <p>
+    <span class="sl">Največ 2 poskusa popravka. Neuspešna implementacija pomeni IMPL_BLOCKED; veljaven, vendar slab algoritem pomeni IDEA_FALSIFIED. Statusa se ne mešata.</span>
+    <span class="en">At most 2 repair attempts. Failed implementation means IMPL_BLOCKED; a valid but underperforming algorithm means IDEA_FALSIFIED. The statuses remain distinct.</span>
+   </p>
+  </article>
+
+  <article class="safeguard-card">
+   <div class="card-number">04 · NEGATIVE MEMORY</div>
+   <h3><span class="sl">GRAVEYARD &amp; PLATO</span><span class="en">GRAVEYARD &amp; PLATO</span></h3>
+   <p>
+    <span class="sl">Ločen projektni negativni spomin z največ 25 aktivnimi vnosi. PLATO pri 3× težkih ali 5× hitrih tekih. VAULT FAIL pomeni OVERFIT_REJECTED, nikoli GO.</span>
+    <span class="en">Separate project negative memory with at most 25 active entries. PLATO after 3 heavy or 5 fast runs. VAULT FAIL means OVERFIT_REJECTED, never GO.</span>
+   </p>
+  </article>
+
+  <article class="safeguard-card">
+   <div class="card-number">05 · VAULT &amp; DIFF</div>
+   <h3><span class="sl">Prilagodljiv VAULT in čistka</span><span class="en">Adaptive VAULT and cleanup</span></h3>
+   <p>
+    <span class="sl">Več-instančne domene uporabljajo zaklenjen skriti VAULT; enojne tarče 8zNAS + ločeno OOD instanco. Vsak KEEP dobi hitro diff čistko; polna ablacija je periodična.</span>
+    <span class="en">Multi-instance domains use a locked hidden VAULT; single-target tasks use 8zNAS plus a separate OOD instance. Every KEEP gets fast diff cleanup; full ablation is periodic.</span>
+   </p>
+  </article>
+ </div>
+</section>
+
+<section class="cta-section">
+ <div class="cta-panel">
+  <div>
+   <h2>
+    <span class="sl">Od današnjega laboratorija do frontier sistema.</span>
+    <span class="en">From today's laboratory to the frontier system.</span>
+   </h2>
+   <p>
+    <span class="sl">Naslednja stopnja: vizija arhitekture AI8.</span>
+    <span class="en">The next stage: the AI8 architecture vision.</span>
+   </p>
+  </div>
+  <a class="cta-link" href="../future/">
+   <span class="sl">Naslednja stran: Vizija frontier sistema AI8</span>
+   <span class="en">Next: Vision of the Frontier AI8 system</span>
+   <span aria-hidden="true">→</span>
+  </a>
+ </div>
+</section>
+</main>
+
+<footer class="footer">
+ <a href="../../">MDL×DCC</a>
+ <span>BD × AI Lab · TEAMWORK R7.1</span>
+ <a href="../future/"><span class="sl">Vizija →</span><span class="en">Vision →</span></a>
+</footer>
+</div>
+
+<dialog class="lightbox" id="imageDialog" aria-label="TEAMWORK R7.1 4K image">
+ <div class="lightbox-layout">
+  <div class="lightbox-toolbar">
+   <div class="lightbox-title">TEAMWORK R7.1 · 4K · 3840 × 2160</div>
+   <div class="lightbox-controls">
+    <button id="zoom100" type="button" aria-pressed="false">100 %</button>
+    <button id="zoomFit" type="button" aria-pressed="true">Fit</button>
+    <a id="dialogFullImage" href="../../assets/ai8-vision/r3/teamwork-r7-1-en-4k.webp" target="_blank" rel="noopener noreferrer">
+     <span class="sl">Polna 4K ↗</span><span class="en">Full 4K ↗</span>
+    </a>
+    <button class="lightbox-close" id="closeDialog" type="button" aria-label="Close image">×</button>
+   </div>
+  </div>
+  <div class="lightbox-stage" id="lightboxStage">
+   <img id="lightboxImage" data-default-src="../../assets/ai8-vision/r3/teamwork-r7-1-en-4k.webp" width="3840" height="2160" alt="TEAMWORK R7.1 production architecture">
+  </div>
+  <div class="lightbox-bottom">
+   <a id="dialogFullImageBottom" href="../../assets/ai8-vision/r3/teamwork-r7-1-en-4k.webp" target="_blank" rel="noopener noreferrer">
+    <span class="sl">Odpri izvirno 4K sliko ↗</span><span class="en">Open original 4K image ↗</span>
+   </a>
+  </div>
+ </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+const root=document.documentElement;
+const $=id=>document.getElementById(id);
+const validLang=lang=>lang==='sl'||lang==='en';
+
+const images={
+ sl:{
+  src:'../../assets/ai8-vision/r3/teamwork-r7-1-sl-4k.webp',
+  alt:'TEAMWORK R7.1 — štiristopenjska produkcijska flota in avtonomni razvojni cikel'
+ },
+ en:{
+  src:'../../assets/ai8-vision/r3/teamwork-r7-1-en-4k.webp',
+  alt:'TEAMWORK R7.1 — four-machine production fleet and autonomous development cycle'
+ }
+};
+
+const image=$('posterImage');
+const imageTrigger=$('visualTrigger');
+const visualCard=$('visualCard');
+const fallback=$('visualFallback');
+const fullLink=$('fullImageLink');
+const zoomOpen=$('zoomOpen');
+const dialog=$('imageDialog');
+const dialogImage=$('lightboxImage');
+const dialogFull=$('dialogFullImage');
+const dialogFullBottom=$('dialogFullImageBottom');
+const stage=$('lightboxStage');
+const zoom100=$('zoom100');
+const zoomFit=$('zoomFit');
+const closeButton=$('closeDialog');
+const themeButton=$('themeToggle');
+
+let assetAvailable=false;
+
+function setAssetState(available){
+ assetAvailable=available;
+ visualCard.classList.toggle('is-unavailable',!available);
+ fallback.hidden=available;
+ imageTrigger.disabled=!available;
+ zoomOpen.disabled=!available;
+ fullLink.hidden=!available;
+}
+
+function updateImage(lang){
+ const item=images[lang];
+ if(!item)return;
+ if(image.getAttribute('src')!==item.src){
+  setAssetState(false);
+  image.src=item.src;
+ }
+ image.alt=item.alt;
+ fullLink.href=item.src;
+ dialogImage.src=item.src;
+ dialogImage.alt=item.alt;
+ dialogFull.href=item.src;
+ dialogFullBottom.href=item.src;
+}
+
+function applyLanguage(lang,manual){
+ if(!validLang(lang))return;
+ root.dataset.lang=lang;
+ root.lang=lang;
+
+ document.querySelectorAll('[data-lang-choice]').forEach(button=>{
+  button.setAttribute('aria-pressed',String(button.dataset.langChoice===lang));
+ });
+
+ if(manual){
+  try{
+   localStorage.setItem('mdlxdcc-lang',lang);
+   localStorage.setItem('mdlxdcc-locale-v1',JSON.stringify({
+    lang:lang,source:'manual',at:Date.now()
+   }));
+  }catch(_){}
+ }
+ updateImage(lang);
+ closeButton.setAttribute('aria-label',lang==='sl'?'Zapri sliko':'Close image');
+ themeButton.setAttribute('aria-label',lang==='sl'?'Preklopi temo':'Toggle theme');
+}
+
+function applyTheme(theme,save){
+ const value=theme==='light'?'light':'dark';
+ root.dataset.theme=value;
+ themeButton.setAttribute('aria-pressed',String(value==='light'));
+ if(save){
+  try{localStorage.setItem('mdlxdcc-theme',value);}catch(_){}
+ }
+}
+
+document.querySelectorAll('[data-lang-choice]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  applyLanguage(button.dataset.langChoice,true);
+ });
+});
+
+themeButton.addEventListener('click',()=>{
+ applyTheme(root.dataset.theme==='light'?'dark':'light',true);
+});
+
+function setZoom(mode){
+ const is100=mode==='100';
+ stage.classList.toggle('zoom-100',is100);
+ zoom100.setAttribute('aria-pressed',String(is100));
+ zoomFit.setAttribute('aria-pressed',String(!is100));
+ stage.scrollTop=0;
+ stage.scrollLeft=0;
+}
+
+function openLightbox(){
+ if(!assetAvailable||!image.naturalWidth)return;
+ dialogImage.src=image.currentSrc||image.src;
+ setZoom('fit');
+ if(typeof dialog.showModal==='function')dialog.showModal();
+ else dialog.setAttribute('open','');
+ root.classList.add('dialog-open');
+ closeButton.focus();
+}
+
+imageTrigger.addEventListener('click',openLightbox);
+zoomOpen.addEventListener('click',openLightbox);
+zoom100.addEventListener('click',()=>setZoom('100'));
+zoomFit.addEventListener('click',()=>setZoom('fit'));
+
+closeButton.addEventListener('click',()=>{
+ if(typeof dialog.close==='function')dialog.close();
+ else dialog.removeAttribute('open');
+});
+
+dialog.addEventListener('click',event=>{
+ if(event.target===dialog){
+  if(typeof dialog.close==='function')dialog.close();
+  else dialog.removeAttribute('open');
+ }
+});
+
+dialog.addEventListener('close',()=>{
+ root.classList.remove('dialog-open');
+ setZoom('fit');
+});
+
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&(dialog.open||dialog.hasAttribute('open'))){
+  event.preventDefault();
+  if(typeof dialog.close==='function')dialog.close();
+  else dialog.removeAttribute('open');
+  root.classList.remove('dialog-open');
+ }
+});
+
+image.addEventListener('load',()=>setAssetState(true));
+image.addEventListener('error',()=>setAssetState(false));
+
+applyLanguage(validLang(root.dataset.lang)?root.dataset.lang:'en',false);
+applyTheme(root.dataset.theme,false);
+
+if(image.complete)setAssetState(image.naturalWidth>0);
+})();
+</script>
+</body>
+</html>

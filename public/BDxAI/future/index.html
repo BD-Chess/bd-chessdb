@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#101a1c">
+<meta name="description" content="From TEAMWORK R7.1 to Frontier AI8: the architectural vision for MDL × DCC, SLIM and a hierarchy of thinkers.">
+<link rel="canonical" href="https://www.mdlxdcc.org/BDxAI/future/">
+<title>BD × AI Lab · Vision: From TEAMWORK R7.1 to Frontier AI8 | MDL×DCC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101a1c'/%3E%3Cg fill='none' stroke='%23b7d9bb' stroke-width='2.4'%3E%3Ccircle cx='32' cy='32' r='16'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E">
+
+<script>
+(function(){
+'use strict';
+const root=document.documentElement;
+let lang='en';
+try{
+ const q=new URLSearchParams(location.search).get('lang');
+ if(q==='sl'||q==='en')lang=q;
+ else{
+  const saved=JSON.parse(localStorage.getItem('mdlxdcc-locale-v1')||'null');
+  if(saved&&(saved.lang==='sl'||saved.lang==='en'))lang=saved.lang;
+  else{
+   const legacy=localStorage.getItem('mdlxdcc-lang');
+   if(legacy==='sl'||legacy==='en')lang=legacy;
+  }
+ }
+}catch(_){}
+root.dataset.lang=lang;
+root.lang=lang;
+try{
+ const theme=localStorage.getItem('mdlxdcc-theme');
+ root.dataset.theme=theme==='light'?'light':'dark';
+}catch(_){root.dataset.theme='dark';}
+})();
+</script>
+
+<style>
+:root{color-scheme:dark;--bg:#101a1c;--surface:#172527;--ink:#edf0e7;--muted:#a8b6b2;--line:#35484a;--accent:#b7d9bb;--accent2:#88cbc6;--shadow:0 24px 80px #0004;--max:1220px;font-family:'Avenir Next','Segoe UI',Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f3ec;--surface:#eeece3;--ink:#203c38;--muted:#5c7068;--line:#c7d0c5;--accent:#396846;--accent2:#206d69;--shadow:0 24px 80px #46564514}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
+::selection{background:var(--accent);color:var(--bg)}
+.en,.sl{display:contents}
+html:not([data-lang=sl]) .sl,html[data-lang=sl] .en{display:none!important}
+[hidden]{display:none!important}
+.shell{width:min(calc(100% - 48px),var(--max));margin-inline:auto}
+
+.topbar{min-height:77px;display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid var(--line)}
+.brand{font-size:1.36rem;font-weight:650;letter-spacing:-.075em;white-space:nowrap}
+.brand .cross{color:var(--accent)}
+.nav-right,.nav-links,.controls{display:flex;align-items:center;gap:17px}
+.nav-links a{font-size:.83rem;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+.controls{gap:4px}
+.control{min-width:39px;min-height:40px;padding:5px 9px;border:1px solid transparent;border-radius:9px;background:transparent;font-size:.73rem}
+.control:hover,.control[aria-pressed=true]{background:var(--surface);border-color:var(--line)}
+.control[aria-pressed=true]{color:var(--accent)}
+.theme-control{font-size:1.15rem}
+
+.hero{padding:76px 0 42px}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--accent2);font:500 .68rem/1.5 Consolas,monospace;letter-spacing:.15em;text-transform:uppercase;margin-bottom:23px}
+.eyebrow:before{content:"";width:25px;height:1px;background:var(--accent);flex:none}
+h1{max-width:1000px;font-size:clamp(2.6rem,6.2vw,5.25rem);font-weight:450;letter-spacing:-.065em;line-height:1.07;margin:0}
+h1 em{font-family:Georgia,'Times New Roman',serif;color:var(--accent);font-weight:400}
+.lead{max-width:900px;margin:25px 0 0;color:var(--muted);font-size:1.08rem;line-height:1.85}
+.lead strong{color:var(--ink);font-weight:600}
+
+.section-heading{margin:0 0 19px}
+.section-kicker{font:500 .65rem/1.5 Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--accent2)}
+.section-heading h2{font-size:clamp(1.5rem,3vw,2.25rem);letter-spacing:-.045em;font-weight:480;line-height:1.2;margin:8px 0}
+.section-heading p{color:var(--muted);font-size:.87rem;margin:5px 0 0}
+
+.visual-section{padding:10px 0 57px}
+.visual-card{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:var(--shadow)}
+.visual-trigger{display:block;width:100%;padding:0;border:0;background:#0b1415;overflow:hidden}
+.visual-trigger img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.visual-trigger:hover img{filter:brightness(1.035)}
+.visual-fallback{min-height:300px;padding:45px 20px;display:grid;place-items:center;text-align:center;background:var(--surface);color:var(--muted)}
+.visual-fallback strong{display:block;color:var(--ink);margin-bottom:8px}
+.visual-card.is-unavailable .visual-trigger{display:none}
+.visual-caption{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 18px;flex-wrap:wrap}
+.visual-caption-text{font:500 .65rem/1.5 Consolas,monospace;letter-spacing:.06em;color:var(--muted)}
+.visual-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.action-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 15px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:.75rem;transition:border-color .2s,background .2s}
+.action-button:hover{border-color:var(--accent);background:var(--surface)}
+.action-button.primary{background:var(--accent);border-color:var(--accent);color:#14221b;font-weight:600}
+.action-button:disabled{opacity:.4;cursor:not-allowed}
+.visual-actions a{color:var(--accent2)}
+
+.stages-section{padding:53px 0;border-top:1px solid var(--line)}
+.stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stage-card{position:relative;min-width:0;padding:23px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;transition:border-color .2s,transform .2s}
+.stage-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.stage-card:before{content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent);opacity:.55}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stage-number{font:500 .76rem/1.5 Consolas,monospace;color:var(--accent2);letter-spacing:.1em}
+.stage-status{font:500 .59rem/1.5 Consolas,monospace;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:5px 9px}
+.stage-card h3{font-size:1.08rem;line-height:1.35;letter-spacing:-.025em;font-weight:590;margin:20px 0 11px}
+.stage-card p{font-size:.81rem;line-height:1.8;color:var(--muted);margin:0}
+.stage-card strong{color:var(--ink);font-weight:600}
+.stage-card .stage-foot{margin-top:17px;padding-top:12px;border-top:1px solid var(--line);font:500 .63rem/1.5 Consolas,monospace;color:var(--accent2)}
+
+.flywheel-section{padding:44px 0 48px;border-top:1px solid var(--line)}
+.flywheel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:15px}
+.flywheel-node{padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:center}
+.flywheel-node .node-kicker{font:500 .64rem/1.5 Consolas,monospace;color:var(--accent2);letter-spacing:.12em;text-transform:uppercase}
+.flywheel-node h3{font-size:1.2rem;line-height:1.35;letter-spacing:-.035em;font-weight:550;margin:12px 0 8px}
+.flywheel-node p{font-size:.78rem;line-height:1.7;color:var(--muted);margin:0}
+.flywheel-bridge{display:grid;place-items:center;font-size:2rem;color:var(--accent);padding:0 3px}
+.flywheel-note{margin-top:15px;text-align:center;font:500 .68rem/1.7 Consolas,monospace;color:var(--muted)}
+.vision-note{margin-top:22px;padding:16px 19px;border-left:2px solid var(--accent2);background:var(--surface);border-radius:0 9px 9px 0;color:var(--muted);font-size:.76rem;line-height:1.8}
+.vision-note strong{color:var(--ink)}
+
+.cta-section{padding:27px 0 68px}
+.cta-panel{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:25px 28px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(115deg,var(--surface),var(--bg))}
+.cta-links{display:flex;gap:9px;flex-wrap:wrap}
+.cta-link{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:9px 17px;background:var(--accent);color:#14221b;border-radius:9px;font-size:.77rem;font-weight:650;white-space:nowrap;transition:transform .2s}
+.cta-link:hover{transform:translateY(-2px)}
+.cta-link.secondary{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);padding:22px 0 max(25px,env(safe-area-inset-bottom));font-size:.7rem;color:var(--muted)}
+.footer a:hover{color:var(--accent)}
+
+dialog.lightbox{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#070c0d;color:#edf0e7;overflow:hidden}
+dialog.lightbox::backdrop{background:#070c0d}
+.lightbox-layout{width:100%;height:100%;min-height:0;display:flex;flex-direction:column}
+.lightbox-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(12px,env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid #35484a;background:#101a1c}
+.lightbox-title{font:500 .68rem/1.5 Consolas,monospace;letter-spacing:.1em;color:#a8b6b2}
+.lightbox-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.lightbox-controls button,.lightbox-controls a{min-height:40px;padding:7px 12px;border:1px solid #35484a;border-radius:8px;background:#172527;color:#edf0e7;font-size:.72rem}
+.lightbox-controls button[aria-pressed=true]{border-color:#b7d9bb;color:#b7d9bb}
+.lightbox-controls button:hover,.lightbox-controls a:hover{border-color:#b7d9bb}
+.lightbox-close{font-size:1.35rem!important;min-width:42px}
+.lightbox-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:#080e0f}
+.lightbox-stage img{display:block;width:100%;height:100%;object-fit:contain;flex:none}
+.lightbox-stage.zoom-100{display:block}
+.lightbox-stage.zoom-100 img{width:auto;height:auto;max-width:none;max-height:none;object-fit:initial;margin:0 auto}
+.lightbox-bottom{padding:10px 18px max(12px,env(safe-area-inset-bottom));border-top:1px solid #35484a;display:flex;justify-content:center}
+.lightbox-bottom a{color:#b7d9bb;font-size:.76rem;text-decoration:underline;text-underline-offset:4px}
+html.dialog-open{overflow:hidden}
+
+@media(max-width:1000px){
+ .stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .shell{width:calc(100% - 32px)}
+ .topbar{min-height:66px;gap:9px}
+ .brand{font-size:1.16rem}
+ .nav-right{gap:8px}
+ .nav-links{gap:10px}
+ .nav-links a{font-size:.69rem}
+ .controls{gap:1px}
+ .control{min-width:32px;min-height:38px;padding:5px}
+ .hero{padding:43px 0 33px}
+ .eyebrow{font-size:.59rem;letter-spacing:.1em}
+ h1{font-size:clamp(2.45rem,10vw,4.1rem)}
+ .lead{font-size:.94rem;line-height:1.8}
+ .visual-section{padding-bottom:38px}
+ .visual-caption{padding:12px}
+ .visual-actions{width:100%}
+ .action-button{flex:1;font-size:.68rem;padding-inline:9px}
+ .stages-section{padding:38px 0}
+ .stage-grid{grid-template-columns:1fr;gap:10px}
+ .stage-card{padding:19px}
+ .flywheel{grid-template-columns:1fr;gap:9px}
+ .flywheel-bridge{transform:rotate(90deg);font-size:1.6rem}
+ .flywheel-node{padding:20px}
+ .cta-panel{align-items:flex-start;flex-direction:column;padding:21px}
+ .cta-links{width:100%}
+ .cta-link{flex:1;white-space:normal;text-align:center}
+ .footer{font-size:.64rem;flex-wrap:wrap}
+ .lightbox-toolbar{padding-inline:9px}
+ .lightbox-title{display:none}
+ .lightbox-controls button,.lightbox-controls a{font-size:.65rem;padding:7px 9px}
+}
+@media(max-width:410px){
+ .nav-links{gap:7px}
+ .nav-links a{font-size:.65rem}
+ .brand{font-size:1.05rem}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+
+<body>
+<div class="shell">
+<header class="topbar">
+ <a class="brand" href="../../" aria-label="MDL×DCC home">MDL<span class="cross">×</span>DCC</a>
+ <div class="nav-right">
+  <nav class="nav-links" aria-label="Main navigation">
+   <a href="../teamwork/"><span class="en">Today</span><span class="sl">Danes</span></a>
+   <a href="../">BD×AI</a>
+  </nav>
+  <div class="controls" aria-label="Language and appearance">
+   <button class="control language-button" type="button" data-lang-choice="en" aria-pressed="true">EN</button>
+   <button class="control language-button" type="button" data-lang-choice="sl" aria-pressed="false">SL</button>
+   <button class="control theme-control" id="themeToggle" type="button" aria-label="Toggle theme" aria-pressed="false">◐</button>
+  </div>
+ </div>
+</header>
+
+<main id="main">
+<section class="hero">
+ <div class="eyebrow">AI8 LAB · VIZIJA / VISION · FRONTIER AI8</div>
+
+ <h1>
+  <span class="sl">Od TEAMWORK R7.1 do frontier sistema <em>AI8</em></span>
+  <span class="en">From TEAMWORK R7.1 to the <em>Frontier AI8 System</em></span>
+ </h1>
+
+ <p class="lead">
+  <span class="sl">
+   Današnji štirimašinski laboratorij in naslednji API-native korak gradita preverjene dokaze za novo generacijo AI-arhitekture:
+   <strong>MDL × DCC in večnivojsko hierarhijo mislečih.</strong>
+   Cilj je postopna gradnja na preverljivih rezultatih ter priprava temeljev za strateško industrijsko partnerstvo.
+  </span>
+  <span class="en">
+   Today's four-machine laboratory and the next API-native step are building verified evidence for a new generation of AI architecture:
+   <strong>MDL × DCC and a multi-level hierarchy of thinkers.</strong>
+   The aim is to build progressively on verifiable results and establish a foundation for strategic industrial partnership.
+  </span>
+ </p>
+</section>
+
+<section class="visual-section" aria-labelledby="visualHeading">
+ <div class="section-heading">
+  <div class="section-kicker">01 / ARCHITECTURAL DIRECTION</div>
+  <h2 id="visualHeading">
+   <span class="sl">Pet razvojnih stopnic do AI8</span>
+   <span class="en">Five architectural steps toward AI8</span>
+  </h2>
+  <p>
+   <span class="sl">Od delujoče današnje infrastrukture do dolgoročnega frontier sistema.</span>
+   <span class="en">From today's working infrastructure toward a long-term frontier system.</span>
+  </p>
+ </div>
+
+ <figure class="visual-card" id="visualCard">
+  <button class="visual-trigger" id="visualTrigger" type="button" aria-haspopup="dialog" aria-controls="imageDialog">
+   <img id="posterImage"
+    data-default-src="../../assets/ai8-vision/r3/future-ai8-vision-en-4k.webp"
+    width="3840" height="2160"
+    alt="Frontier AI8 architectural vision — five development stages">
+  </button>
+
+  <div class="visual-fallback" id="visualFallback" hidden>
+   <div>
+    <strong>
+     <span class="sl">4K prikaz trenutno ni na voljo.</span>
+     <span class="en">The 4K visual is currently unavailable.</span>
+    </strong>
+    <span class="sl">Preverite namestitev datoteke future-ai8-vision-sl-4k.webp oziroma future-ai8-vision-en-4k.webp.</span>
+    <span class="en">Check that future-ai8-vision-sl-4k.webp or future-ai8-vision-en-4k.webp is deployed.</span>
+   </div>
+  </div>
+
+  <figcaption class="visual-caption">
+   <div class="visual-caption-text">FRONTIER AI8 · 3840 × 2160 · WEBP</div>
+   <div class="visual-actions">
+    <button class="action-button primary" id="zoomOpen" type="button">
+     <span class="sl">Povečaj 4K ↗</span>
+     <span class="en">Zoom 4K ↗</span>
+    </button>
+    <a class="action-button" id="fullImageLink"
+       href="../../assets/ai8-vision/r3/future-ai8-vision-en-4k.webp"
+       target="_blank" rel="noopener noreferrer">
+     <span class="sl">Odpri polno 4K sliko ↗</span>
+     <span class="en">Open full 4K image ↗</span>
+    </a>
+   </div>
+  </figcaption>
+ </figure>
+</section>
+
+<section class="stages-section" aria-labelledby="stagesHeading">
+ <div class="section-heading">
+  <div class="section-kicker">02 / FIVE DEVELOPMENT STAGES</div>
+  <h2 id="stagesHeading">
+   <span class="sl">Od dokazov do nove arhitekture</span>
+   <span class="en">From verified evidence to a new architecture</span>
+  </h2>
+  <p>
+   <span class="sl">Stopnice so razvojne odvisnosti, ne obljubljena časovnica.</span>
+   <span class="en">These stages describe development dependencies, not a promised timeline.</span>
+  </p>
+ </div>
+
+ <div class="stage-grid">
+  <article class="stage-card">
+   <div class="stage-top">
+    <span class="stage-number">01</span>
+    <span class="stage-status"><span class="sl">Že deluje</span><span class="en">Already working</span></span>
+   </div>
+   <h3><span class="sl">Danes · TEAMWORK R7.1</span><span class="en">Today · TEAMWORK R7.1</span></h3>
+   <p>
+    <span class="sl">
+     Štirimašinski laboratorij: BD-VM (8 vodij), OMEN RTX 5090, Razer RTX 3080 in 8zNAS. R4 Public SOTA, R5 semena, projektni GRAVEYARD, kvorumska vrata in deterministična verifikacija.
+    </span>
+    <span class="en">
+     Four-machine laboratory: BD-VM (8 leads), OMEN RTX 5090, Razer RTX 3080 and 8zNAS. R4 Public SOTA, R5 seeds, project GRAVEYARD, quorum gates and deterministic verification.
+    </span>
+   </p>
+   <div class="stage-foot"><span class="sl">ŽIVI TEMELJ DOKAZOV</span><span class="en">LIVING FOUNDATION OF PROOFS</span></div>
+  </article>
+
+  <article class="stage-card">
+   <div class="stage-top">
+    <span class="stage-number">02</span>
+    <span class="stage-status"><span class="sl">Ob API proračunu</span><span class="en">Upon API budget</span></span>
+   </div>
+   <h3><span class="sl">100 % API-native orkestracija</span><span class="en">100% API-native orchestration</span></h3>
+   <p>
+    <span class="sl">
+     Naslednji inženirski pospešek: neposredno povezovanje modelov, orodij, specializiranih izvajalcev in determinističnih kontrol prek API-jev, ko bo na voljo odobren API proračun.
+    </span>
+    <span class="en">
+     The next engineering acceleration: direct orchestration of models, tools, specialized executors and deterministic controls through APIs, when an approved API budget is available.
+    </span>
+   </p>
+   <div class="stage-foot"><span class="sl">ODVISNO OD API PRORAČUNA</span><span class="en">API BUDGET DEPENDENCY</span></div>
+  </article>
+
+  <article class="stage-card">
+   <div class="stage-top">
+    <span class="stage-number">03</span>
+    <span class="stage-status"><span class="sl">Dokaz gradnikov</span><span class="en">Component proof</span></span>
+   </div>
+   <h3><span class="sl">Jedrni AI8 / SLIM gradniki</span><span class="en">Core AI8 / SLIM components</span></h3>
+   <p>
+    <span class="sl">
+     Empirična potrditev LoRA+RHP kartuš, učenja brez katastrofalnega pozabljanja, MDL × DCC in R4 aren: 8zC, 8zH2, 8zTSP, 8zAI, 8zTrade ter ChessDCC.
+    </span>
+    <span class="en">
+     Empirical validation of LoRA+RHP cartridges, learning without catastrophic forgetting, MDL × DCC and R4 arenas: 8zC, 8zH2, 8zTSP, 8zAI, 8zTrade and ChessDCC.
+    </span>
+   </p>
+   <div class="stage-foot"><span class="sl">DOKAZANI MODULI</span><span class="en">VERIFIED COMPONENTS</span></div>
+  </article>
+
+  <article class="stage-card">
+   <div class="stage-top">
+    <span class="stage-number">04</span>
+    <span class="stage-status"><span class="sl">Večnivojska arhitektura</span><span class="en">Multi-level architecture</span></span>
+   </div>
+   <h3><span class="sl">Hierarhija mislečih</span><span class="en">Hierarchy of thinkers</span></h3>
+   <p>
+    <span class="sl">
+     MDL × DCC večnivojski um: specializirani misleci, neodvisni kritiki, deterministični revizorji in aktivni negativni spomin. Vsaka raven ima jasno vlogo in preverljive meje.
+    </span>
+    <span class="en">
+     An MDL × DCC multi-level mind: specialized thinkers, independent critics, deterministic auditors and active negative memory. Every level has a defined role and verifiable boundaries.
+    </span>
+   </p>
+   <div class="stage-foot"><span class="sl">USKLAJENA HIERARHIJA</span><span class="en">COORDINATED HIERARCHY</span></div>
+  </article>
+
+  <article class="stage-card">
+   <div class="stage-top">
+    <span class="stage-number">05</span>
+    <span class="stage-status"><span class="sl">Strateško partnerstvo</span><span class="en">Strategic partnership</span></span>
+   </div>
+   <h3><span class="sl">Frontier sistem AI8</span><span class="en">Frontier AI8 system</span></h3>
+   <p>
+    <span class="sl">
+     Arhitektura in obseg, ki presegata zmogljivosti posameznika ali majhne ekipe. Preverjeni dokazi današnjega laboratorija so temelj za sodelovanje z vodilnim frontier AI laboratorijem, na primer evropskim partnerjem tipa Mistral. BD ostaja človeški kompas ciljev in R5 semen.
+    </span>
+    <span class="en">
+     An architecture and scale beyond the capacity of an individual or small team. Today's verified laboratory evidence forms the basis for collaboration with a leading frontier AI laboratory, for example a European partner of the Mistral type. BD remains the human compass for goals and R5 seeds.
+    </span>
+   </p>
+   <div class="stage-foot"><span class="sl">DOLGOROČNI RAZVOJNI CILJ</span><span class="en">LONG-TERM DEVELOPMENT GOAL</span></div>
+  </article>
+ </div>
+</section>
+
+<section class="flywheel-section" aria-labelledby="flywheelHeading">
+ <div class="section-heading">
+  <div class="section-kicker">03 / TWO CONNECTED FEEDBACK LOOPS</div>
+  <h2 id="flywheelHeading">
+   <span class="sl">Vztrajnik projektov in arhitekture</span>
+   <span class="en">The project and architecture flywheel</span>
+  </h2>
+  <p>
+   <span class="sl">Dve zanki se vzajemno izboljšujeta, ne da bi se njuni dokazni vlogi pomešali.</span>
+   <span class="en">Two loops improve one another without conflating their respective evidence roles.</span>
+  </p>
+ </div>
+
+ <div class="flywheel">
+  <article class="flywheel-node">
+   <div class="node-kicker">LOOP A · PROJECTS</div>
+   <h3><span class="sl">Boljši projekti &amp; močnejši R4 dokazi</span><span class="en">Better projects &amp; stronger R4 evidence</span></h3>
+   <p>
+    <span class="sl">Rezultati, meritve, slepi testi, javni SOTA in OOD preverjanje ustvarjajo preverjene gradnike in nova semena.</span>
+    <span class="en">Results, measurements, blind tests, public SOTA and OOD verification produce validated components and new seeds.</span>
+   </p>
+  </article>
+
+  <div class="flywheel-bridge" aria-hidden="true">↔</div>
+
+  <article class="flywheel-node">
+   <div class="node-kicker">LOOP B · ARCHITECTURE</div>
+   <h3><span class="sl">Boljša arhitektura R7.1 → SLIM → AI8</span><span class="en">Better architecture R7.1 → SLIM → AI8</span></h3>
+   <p>
+    <span class="sl">Boljša orkestracija, spomin, specializacija in revizija povečujejo sposobnost laboratorija za naslednji projekt.</span>
+    <span class="en">Better orchestration, memory, specialization and auditing increase the laboratory's capability for the next project.</span>
+   </p>
+  </article>
+ </div>
+
+ <div class="flywheel-note">
+  <span class="sl">BOLJŠI PROJEKTI &amp; DOKAZI ↔ BOLJŠA ARHITEKTURA → NOVI PROJEKTI</span>
+  <span class="en">BETTER PROJECTS &amp; EVIDENCE ↔ BETTER ARCHITECTURE → NEW PROJECTS</span>
+ </div>
+
+ <div class="vision-note">
+  <strong><span class="sl">Pomembna opomba:</span><span class="en">Important note:</span></strong>
+  <span class="sl">
+   To je arhitekturna razvojna vizija, ne zagotovljena časovnica. Prehod v korak 02 je odvisen od razpoložljivega in odobrenega API proračuna; korak 05 je odvisen od dejanskega strateškega partnerstva. Navedba Mistral je primer možnega tipa partnerja, ne trditev o obstoječem dogovoru.
+  </span>
+  <span class="en">
+   This is an architectural development vision, not a guaranteed timeline. Moving to step 02 depends on available and approved API budget; step 05 depends on an actual strategic partnership. Mistral is an example of a possible partner type, not a claim that an agreement already exists.
+  </span>
+ </div>
+</section>
+
+<section class="cta-section">
+ <div class="cta-panel">
+  <div>
+   <h2><span class="sl">Vizija ostaja povezana z današnjimi dokazi.</span><span class="en">The vision remains connected to today's evidence.</span></h2>
+  </div>
+  <div class="cta-links">
+   <a class="cta-link secondary" href="../teamwork/">
+    <span aria-hidden="true">←</span>
+    <span class="sl">Nazaj: Danes</span>
+    <span class="en">Back: Today</span>
+   </a>
+   <a class="cta-link" href="../../">
+    <span class="sl">BD × AI Lab</span>
+    <span class="en">BD × AI Lab</span>
+    <span aria-hidden="true">↗</span>
+   </a>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="footer">
+ <a href="../../">MDL×DCC</a>
+ <span>BD × AI Lab · FRONTIER AI8</span>
+ <a href="../teamwork/"><span class="sl">TEAMWORK R7.1 →</span><span class="en">TEAMWORK R7.1 →</span></a>
+</footer>
+</div>
+
+<dialog class="lightbox" id="imageDialog" aria-label="Frontier AI8 vision 4K image">
+ <div class="lightbox-layout">
+  <div class="lightbox-toolbar">
+   <div class="lightbox-title">FRONTIER AI8 · 4K · 3840 × 2160</div>
+   <div class="lightbox-controls">
+    <button id="zoom100" type="button" aria-pressed="false">100 %</button>
+    <button id="zoomFit" type="button" aria-pressed="true">Fit</button>
+    <a id="dialogFullImage" href="../../assets/ai8-vision/r3/future-ai8-vision-en-4k.webp" target="_blank" rel="noopener noreferrer">
+     <span class="sl">Polna 4K ↗</span><span class="en">Full 4K ↗</span>
+    </a>
+    <button class="lightbox-close" id="closeDialog" type="button" aria-label="Close image">×</button>
+   </div>
+  </div>
+  <div class="lightbox-stage" id="lightboxStage">
+   <img id="lightboxImage" data-default-src="../../assets/ai8-vision/r3/future-ai8-vision-en-4k.webp" width="3840" height="2160" alt="Frontier AI8 architecture vision">
+  </div>
+  <div class="lightbox-bottom">
+   <a id="dialogFullImageBottom" href="../../assets/ai8-vision/r3/future-ai8-vision-en-4k.webp" target="_blank" rel="noopener noreferrer">
+    <span class="sl">Odpri izvirno 4K sliko ↗</span><span class="en">Open original 4K image ↗</span>
+   </a>
+  </div>
+ </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+const root=document.documentElement;
+const $=id=>document.getElementById(id);
+const validLang=lang=>lang==='sl'||lang==='en';
+
+const images={
+ sl:{
+  src:'../../assets/ai8-vision/r3/future-ai8-vision-sl-4k.webp',
+  alt:'Vizija frontier sistema AI8 — pet razvojnih stopenj'
+ },
+ en:{
+  src:'../../assets/ai8-vision/r3/future-ai8-vision-en-4k.webp',
+  alt:'Frontier AI8 system vision — five development stages'
+ }
+};
+
+const image=$('posterImage');
+const imageTrigger=$('visualTrigger');
+const visualCard=$('visualCard');
+const fallback=$('visualFallback');
+const fullLink=$('fullImageLink');
+const zoomOpen=$('zoomOpen');
+const dialog=$('imageDialog');
+const dialogImage=$('lightboxImage');
+const dialogFull=$('dialogFullImage');
+const dialogFullBottom=$('dialogFullImageBottom');
+const stage=$('lightboxStage');
+const zoom100=$('zoom100');
+const zoomFit=$('zoomFit');
+const closeButton=$('closeDialog');
+const themeButton=$('themeToggle');
+
+let assetAvailable=false;
+
+function setAssetState(available){
+ assetAvailable=available;
+ visualCard.classList.toggle('is-unavailable',!available);
+ fallback.hidden=available;
+ imageTrigger.disabled=!available;
+ zoomOpen.disabled=!available;
+ fullLink.hidden=!available;
+}
+
+function updateImage(lang){
+ const item=images[lang];
+ if(!item)return;
+ if(image.getAttribute('src')!==item.src){
+  setAssetState(false);
+  image.src=item.src;
+ }
+ image.alt=item.alt;
+ fullLink.href=item.src;
+ dialogImage.src=item.src;
+ dialogImage.alt=item.alt;
+ dialogFull.href=item.src;
+ dialogFullBottom.href=item.src;
+}
+
+function applyLanguage(lang,manual){
+ if(!validLang(lang))return;
+ root.dataset.lang=lang;
+ root.lang=lang;
+
+ document.querySelectorAll('[data-lang-choice]').forEach(button=>{
+  button.setAttribute('aria-pressed',String(button.dataset.langChoice===lang));
+ });
+
+ if(manual){
+  try{
+   localStorage.setItem('mdlxdcc-lang',lang);
+   localStorage.setItem('mdlxdcc-locale-v1',JSON.stringify({
+    lang:lang,source:'manual',at:Date.now()
+   }));
+  }catch(_){}
+ }
+ updateImage(lang);
+ closeButton.setAttribute('aria-label',lang==='sl'?'Zapri sliko':'Close image');
+ themeButton.setAttribute('aria-label',lang==='sl'?'Preklopi temo':'Toggle theme');
+}
+
+function applyTheme(theme,save){
+ const value=theme==='light'?'light':'dark';
+ root.dataset.theme=value;
+ themeButton.setAttribute('aria-pressed',String(value==='light'));
+ if(save){
+  try{localStorage.setItem('mdlxdcc-theme',value);}catch(_){}
+ }
+}
+
+document.querySelectorAll('[data-lang-choice]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  applyLanguage(button.dataset.langChoice,true);
+ });
+});
+
+themeButton.addEventListener('click',()=>{
+ applyTheme(root.dataset.theme==='light'?'dark':'light',true);
+});
+
+function setZoom(mode){
+ const is100=mode==='100';
+ stage.classList.toggle('zoom-100',is100);
+ zoom100.setAttribute('aria-pressed',String(is100));
+ zoomFit.setAttribute('aria-pressed',String(!is100));
+ stage.scrollTop=0;
+ stage.scrollLeft=0;
+}
+
+function openLightbox(){
+ if(!assetAvailable||!image.naturalWidth)return;
+ dialogImage.src=image.currentSrc||image.src;
+ setZoom('fit');
+ if(typeof dialog.showModal==='function')dialog.showModal();
+ else dialog.setAttribute('open','');
+ root.classList.add('dialog-open');
+ closeButton.focus();
+}
+
+imageTrigger.addEventListener('click',openLightbox);
+zoomOpen.addEventListener('click',openLightbox);
+zoom100.addEventListener('click',()=>setZoom('100'));
+zoomFit.addEventListener('click',()=>setZoom('fit'));
+
+closeButton.addEventListener('click',()=>{
+ if(typeof dialog.close==='function')dialog.close();
+ else dialog.removeAttribute('open');
+});
+
+dialog.addEventListener('click',event=>{
+ if(event.target===dialog){
+  if(typeof dialog.close==='function')dialog.close();
+  else dialog.removeAttribute('open');
+ }
+});
+
+dialog.addEventListener('close',()=>{
+ root.classList.remove('dialog-open');
+ setZoom('fit');
+});
+
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&(dialog.open||dialog.hasAttribute('open'))){
+  event.preventDefault();
+  if(typeof dialog.close==='function')dialog.close();
+  else dialog.removeAttribute('open');
+  root.classList.remove('dialog-open');
+ }
+});
+
+image.addEventListener('load',()=>setAssetState(true));
+image.addEventListener('error',()=>setAssetState(false));
+
+applyLanguage(validLang(root.dataset.lang)?root.dataset.lang:'en',false);
+applyTheme(root.dataset.theme,false);
+
+if(image.complete)setAssetState(image.naturalWidth>0);
+})();
+</script>
+</body>
+</html>
