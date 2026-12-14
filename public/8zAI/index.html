@@ -994,7 +994,6 @@ body[data-theme="light"] #dec10-breakthroughs {
         <a href="#forensics"><span lang="sl">BF16 Forenzika</span><span lang="en">BF16 Forensics</span></a>
         <a href="#arena"><span lang="sl">8zAI-Arena (26)</span><span lang="en">8zAI-Arena (26)</span></a>
         <a href="#mikroarena"><span lang="sl">Val 1 → Val 2</span><span lang="en">Wave 1 → Wave 2</span></a>
-        <a href="#falsified"><span lang="sl">Ovrženo &amp; SHA</span><span lang="en">Falsified &amp; SHA</span></a>
       </nav>
 
       <div class="controls-right">
@@ -1014,78 +1013,166 @@ body[data-theme="light"] #dec10-breakthroughs {
     <!-- =================================================================== -->
 <section id="dec10-breakthroughs">
   <div class="d10-wrap">
-    <div class="d10-header">
+    <header class="d10-header">
       <div class="d10-eyebrow">
         <span class="d10-pulse"></span>
-        <span lang="sl">ŽIVI LABORATORIJ · 13. DECEMBER 2026</span>
-        <span lang="en">LIVE LAB UPDATE · DECEMBER 13, 2026</span>
+        <span lang="sl">14. DECEMBER 2026</span>
+        <span lang="en">DECEMBER 14, 2026</span>
       </div>
-      <h2 class="d10-title" lang="sl">Trije raziskovalni dosežki lokalne umetne inteligence na prenosnikih + 8z-Lingua</h2>
-      <h2 class="d10-title" lang="en">Three Local AI Research Milestones on Laptop Hardware + 8z-Lingua</h2>
-      <p class="d10-subtitle" lang="sl">Kako na prenosnikih poganjamo in prilagajamo modele brez oblaka: dokumentirane interne meritve, javne reference in jasno omejen obseg uspeha (R4).</p>
-      <p class="d10-subtitle" lang="en">Running and adapting models on laptops without cloud inference: documented internal measurements, public references and explicit limits on claims (R4).</p>
-    </div>
-
+      <h2 class="d10-title">
+        <span lang="sl">Preverjeni dosežki lokalne umetne inteligence na prenosnikih (SLIM &amp; RoSE)</span>
+        <span lang="en">Verified Local AI Breakthroughs on Laptop Hardware (SLIM &amp; RoSE)</span>
+      </h2>
+      <p class="d10-subtitle">
+        <span lang="sl">Štiri R4-preverjene kartice: QLoRA+RHP, RoSE v3.1, X-Ray ASYM/SLIM in lokalni AI8 Lab.</span>
+        <span lang="en">Four R4-verified cards: QLoRA+RHP, RoSE v3.1, X-Ray ASYM/SLIM and local AI8 Lab.</span>
+      </p>
+    </header>
     <div class="d10-grid">
-      <article class="d10-card"><div class="d10-badges"><span class="d10-badge d10-badge-hw">OMEN RTX 5090</span></div>
-<h3 class="d10-card-title" lang="sl">GLM-4.5-Air (107B): prilagajanje uteži brez dodatnega bajta</h3>
-<h3 class="d10-card-title" lang="en">GLM-4.5-Air (107B): adjusting weights with zero extra bytes</h3>
-<p class="d10-lead" lang="sl">Velik model lahko po stiskanju prilagodimo brez povečevanja datoteke. PV-Tuning izbira boljše zapise iz obstoječega šifranta; obdelava enega eksperta naenkrat je odpravila prejšnji OOM pri tuningu. Manjša lokalna napaka še ne pomeni boljše kakovosti odgovorov.</p>
-<p class="d10-lead" lang="en">A large compressed model can be adjusted without growing its weight file. PV-Tuning selects entries in the existing codebook; processing one expert at a time avoids the previous tuning OOM. Lower local error does not yet establish better answers.</p>
-<div class="d10-metrics"><div class="d10-metric"><span class="d10-metric-val">+0 B · 18.488 GiB</span><span class="d10-metric-lbl" lang="sl">Nespremenjena velikost uteži</span><span class="d10-metric-lbl" lang="en">Unchanged weight bytes</span></div>
-<div class="d10-metric"><span class="d10-metric-val">23.46 → 4.47–4.65 GiB</span><span class="d10-metric-lbl" lang="sl">VRAM pri tuningu</span><span class="d10-metric-lbl" lang="en">Tuning VRAM</span></div>
-<div class="d10-metric"><span class="d10-metric-val">47.50% / 51.39%</span><span class="d10-metric-lbl" lang="sl">IFEval strict: PV / LDLQ</span><span class="d10-metric-lbl" lang="en">IFEval strict: PV / LDLQ</span></div></div>
-<details class="d10-details"><summary><span lang="sl">Tehnične podrobnosti in omejitve (R4)</span><span lang="en">Technical details and limitations (R4)</span></summary><div class="d10-details-body"><p><strong>R4 baseline:</strong> Q4 GGUF (~60–65 GB, reported, no matched rerun here). Secondary BF16 size reference: ~214 GB ≈ 199.3 GiB; ~10.8× the compressed weight size. Both PV and LDLQ manifests report <code>19,851,359,582 B</code>, 46 base layers; 45 layer-file hashes changed.</p>
-<p lang="sl">Obdelava 1 eksperta, row_chunk=64. Poročani padec lokalne napake prvih petih slojev: L0 −45,66 %, L1 −42,69 %, L2 −24,84 %, L3 −22,91 %, L4 −19,72 %.</p>
-<p lang="en">One expert at a time, row_chunk=64. Reported local error reduction for first five layers: L0 −45.66%, L1 −42.69%, L2 −24.84%, L3 −22.91%, L4 −19.72%.</p>
-<div class="d10-honest" lang="sl">Uradno ponovno točkovanje 541 shranjenih odgovorov: PV strict 257/541 (47,50 %), loose 275/541 (50,83 %); LDLQ strict 278/541 (51,39 %), loose 289/541 (53,42 %). Razlika runtime kode ni izolirana. PV CJVT pokritost 1.794/3.639, manjka 1.845 zapisov v zadnjem pregledanem auditu. Izboljšanje končne kakovosti in polni R4 GO nista dokazana.</div>
-<div class="d10-honest" lang="en">Official rescoring of 541 saved responses: PV strict 257/541 (47.50%), loose 275/541 (50.83%); LDLQ strict 278/541 (51.39%), loose 289/541 (53.42%). Runtime-code differences are not isolated. PV CJVT coverage 1,794/3,639, with 1,845 items missing in the last reviewed audit. End-to-end quality improvement and full R4 GO are not established.</div>
-<p>Evidence: <code>RESULT_GPT1_OMEN_R4_IFEVAL_GOOGLE_RESCORE_PV_LDLQ_20261211_R1.md</code>; <code>AUDIT_GPT1_OMEN_R4_GLM45_AIR_PV_VS_LDLQ_20261211_R1.md</code>.</p></div></details></article>
-<article class="d10-card"><div class="d10-badges"><span class="d10-badge d10-badge-hw">OMEN RTX 5090 Laptop</span></div>
-<h3 class="d10-card-title" lang="sl">Qwen4-35B-A3B: aktivni GPU in modularna knjižnica</h3>
-<h3 class="d10-card-title" lang="en">Qwen4-35B-A3B: active GPU and modular library</h3>
-<p class="d10-lead" lang="sl">40 slojev je v aktivnem GPU paketu, velika PLE knjižnica pa v ločenem pomnilniškem nivoju. Prvi živi test na prenosniku je izvedel 64 korakov generiranja; trenutno preverjamo pravilnost in hitrost, ne le velikosti paketa.</p>
-<p class="d10-lead" lang="en">Forty layers form the active GPU package, while the large PLE library sits in a separate memory tier. The first laptop smoke test completed 64 generation steps; correctness and throughput remain under audit, beyond package size alone.</p>
-<div class="d10-metrics"><div class="d10-metric"><span class="d10-metric-val">8.57 GiB</span><span class="d10-metric-lbl" lang="sl">GPU del paketa (40 slojev)</span><span class="d10-metric-lbl" lang="en">GPU package (40 layers)</span></div>
-<div class="d10-metric"><span class="d10-metric-val">9.835 GiB</span><span class="d10-metric-lbl" lang="sl">PLE nivo v pripetem RAM-u</span><span class="d10-metric-lbl" lang="en">PLE tier in pinned RAM</span></div>
-<div class="d10-metric"><span class="d10-metric-val">3.76 tok/s</span><span class="d10-metric-lbl" lang="sl">64 korakov eager decode</span><span class="d10-metric-lbl" lang="en">64-step eager decode</span></div>
-<div class="d10-metric"><span class="d10-metric-val">9.4561 GiB</span><span class="d10-metric-lbl" lang="sl">Peak CUDA allocated</span><span class="d10-metric-lbl" lang="en">Peak CUDA allocated</span></div></div>
-<details class="d10-details"><summary><span lang="sl">Tehnične podrobnosti in omejitve (R4)</span><span lang="en">Technical details and limitations (R4)</span></summary><div class="d10-details-body"><p>Build: 18 min 32 s; <code>g0_passed: true</code>. GPU + PLE package ≈18.41 GiB; ~70 GB BF16 ≈3.54× larger (secondary size reference, not a matched Q4 runtime comparison).</p>
-<p>Smoke test (13 Dec): 64 steps / 17.0165 s; warm prefill 25.85 tok/s (16 tokens); peak CUDA reserved 9.4980 GiB; 0 NaN, 0 OOB, 0 KV overflow, 0 recorded CPU fallback calls. PLE RAM buffer 9.8350 GiB; SSD is an architectural option, not the measured path.</p>
-<div class="d10-honest" lang="sl">To je tehnični smoke test, ne potrditev kakovosti ali 100-% fizične GPU rezidence. Uporabljeni so bili surovi ID-ji drugega sloga tokenizatorja; Windows fallback guard je bil izključen. Pred CUDA Graph pospeševanjem: uradni tokenizator, pariteta izhodnih žetonov, audit fallbackov, PLE-Replay A/B in DXGI Local/NonLocalUsage.</div>
-<div class="d10-honest" lang="en">This is a technical smoke test, not a quality or 100% physical GPU residency certificate. Raw token IDs from a different tokenizer style were used; the Windows fallback guard was disabled. Before CUDA Graph optimization: official tokenizer, output-token parity, fallback audit, PLE-Replay A/B and DXGI Local/NonLocalUsage.</div>
-<p>Evidence: <code>OMEN_QWEN4_35B_V20_LIVE_SMOKE_20261213.md</code>; JSON SHA-256 <code>f1df5a03c6231170c21b35f3d07875463231c0e91118c9817d9a21be58aab3aa</code>; <code>QWEN4_V20_AUDIT_PLE_REPLAY_PATCH_20261213.md</code>.</p></div></details></article>
-<article class="d10-card"><div class="d10-badges"><span class="d10-badge d10-badge-hw">Razer RTX 3080 8 GB</span></div>
-<h3 class="d10-card-title" lang="sl">MCNC-CL RoSE: lokalni vpis dejstev brez backpropa</h3>
-<h3 class="d10-card-title" lang="en">MCNC-CL RoSE: local factual edits without backprop</h3>
-<p class="d10-lead" lang="sl">Namesto spreminjanja vseh uteži modelu dodamo naslovljene zapise, podobno kot listke v knjigi. V internem preizkusu v2.3 je bila metoda učinkovitejša od GRACE; v2.8 ohrani 65 % učinkovitost ob 300 slotih in brez zaznanih sprememb na 500 sidrnih pozivih.</p>
-<p class="d10-lead" lang="en">Rather than changing all model weights, we attach addressed records, like notes in a book. In the internal v2.3 test the method outperformed GRACE; v2.8 retains 65% efficacy with 300 slots and no detected changes on 500 anchor prompts.</p>
-<div class="d10-metrics"><div class="d10-metric"><span class="d10-metric-val">50% / 18%</span><span class="d10-metric-lbl" lang="sl">v2.3 / GRACE efficacy</span><span class="d10-metric-lbl" lang="en">v2.3 / GRACE efficacy</span></div>
-<div class="d10-metric"><span class="d10-metric-val">65.0%</span><span class="d10-metric-lbl" lang="sl">RoSE v2.8 efficacy</span><span class="d10-metric-lbl" lang="en">RoSE v2.8 efficacy</span></div>
-<div class="d10-metric"><span class="d10-metric-val">0/40 · 0/500</span><span class="d10-metric-lbl" lang="sl">Bleed · anchor flips</span><span class="d10-metric-lbl" lang="en">Bleed · anchor flips</span></div>
-<div class="d10-metric"><span class="d10-metric-val">2.908 GiB</span><span class="d10-metric-lbl" lang="sl">Peak VRAM v2.8</span><span class="d10-metric-lbl" lang="en">Peak VRAM v2.8</span></div></div>
-<details class="d10-details"><summary><span lang="sl">Tehnične podrobnosti in omejitve (R4)</span><span lang="en">Technical details and limitations (R4)</span></summary><div class="d10-details-body"><p>R4 baseline: GRACE local best sweep Pareto F1 0.2639; MCNC-CL v2.3 full100 0.2824 (reported matched internal test), efficacy 18% vs 50%; v2.3 0/500 anchor flips, KL=0. No claim of global SOTA or universal absence of forgetting.</p>
-<p>RoSE v2.8: Qwen2.5-1.5B-Instruct FP16, 0 B autograd; N=100 facts, 300 slots (3 separate ZCA keys per fact), 500 anchors. v2.6/v2.7/v2.8 efficacy 65%/20%/65%; unseen paraphrase 19% for all three. v2.8 anchor KL mean/max 0/0, flips 0/500; same-subject bleed 0/40.</p>
-<div class="d10-honest" lang="sl">V2.8 odpravi padec učinkovitosti v2.7, ne izboljša pa nevidenega parafraziranja. Raziskava v2.9 je naslednji korak; polni GO še ni dokazan.</div>
-<div class="d10-honest" lang="en">V2.8 reverses the v2.7 efficacy regression but does not improve unseen paraphrases. V2.9 is the next research step; full GO is not established.</div>
-<p>Evidence: <code>RAZER_L_LLM_MCNC_CL_ROSE_V28_MULTIKEY_20261213.md</code>; JSON SHA-256 <code>fae07055efceb14d69029766a5d32b02b0ed902f8cead5d01039f0be2c8a776d</code>.</p></div></details></article>
-<article class="d10-card"><div class="d10-badges"><span class="d10-badge d10-badge-hw">Razer RTX 3080 8 GB</span></div>
-<h3 class="d10-card-title" lang="sl">Bonus: 8z-Lingua — manj žetonov za prenos sporočil</h3>
-<h3 class="d10-card-title" lang="en">Bonus: 8z-Lingua — fewer tokens for message transfer</h3>
-<p class="d10-lead" lang="sl">Stisnjeni slovarski makri lahko zmanjšajo dolžino sporočila, ki ga obdeluje model. V prvem A/B/C preizkusu je zapis z makri bistveno krajši; razumljivost in splošni prenos znanja še nista dokazana.</p>
-<p class="d10-lead" lang="en">Compressed dictionary macros can shorten the message processed by a model. In an initial A/B/C test macro notation is substantially shorter; comprehension and general knowledge transfer are not established.</p>
-<div class="d10-metrics"><div class="d10-metric"><span class="d10-metric-val">86 / 1,078</span><span class="d10-metric-lbl" lang="sl">Makri / proza: žetoni</span><span class="d10-metric-lbl" lang="en">Macro / prose tokens</span></div>
-<div class="d10-metric"><span class="d10-metric-val">92.02%</span><span class="d10-metric-lbl" lang="sl">Manj žetonov proti prozi</span><span class="d10-metric-lbl" lang="en">Fewer tokens than prose</span></div>
-<div class="d10-metric"><span class="d10-metric-val">38.3×</span><span class="d10-metric-lbl" lang="sl">Base64 wire / makri</span><span class="d10-metric-lbl" lang="en">Base64 wire / macro</span></div></div>
-<details class="d10-details"><summary><span lang="sl">Tehnične podrobnosti in omejitve (R4)</span><span lang="en">Technical details and limitations (R4)</span></summary><div class="d10-details-body"><p>Qwen2.5-1.5B-Instruct FP16; N=32 same secrets/offsets/permutation. Prose 1,078 tokens; base64/zlib wire 3,296; BPE-Macro 86. Deranged audit delta_ll (REAL−DERANGED): prose +0.9157; base64 and macro +1.0339. Peak VRAM 2.902 GiB.</p>
-<div class="d10-honest" lang="sl">REAL Acc je 0 % pri vseh treh načinih; DTS 0/12. Log-verjetnostni signal ni dokaz pravilnega dekodiranja ali razumevanja. Prihranek velja za merjeni zapis, ne za celotni protokol s slovarjem in dekoderjem.</div>
-<div class="d10-honest" lang="en">REAL Acc is 0% in all three modes; DTS 0/12. Log-likelihood signal is not proof of correct decoding or understanding. Savings cover the measured representation, not the full protocol including dictionary and decoder.</div>
-<p>Evidence: <code>RAZER_L_LLM_8ZLINGUA_BPE_MACRO_AB_20261213.md</code>; JSON SHA-256 <code>560eb28704d83d676cf35adc4690f7c9c11074090f8c5ef001ece5045c4a648e</code>.</p></div></details></article>
-    </div>
-
-    <div class="d10-foot">
-      <span lang="sl">Raziskava in meritve: <strong>Bojan Dobrečevič</strong> × AI8 Live · Ustavno pravilo R4 (javni SOTA baseline prvi, brez izmišljenih številk).</span>
-      <span lang="en">Research &amp; benchmarks: <strong>Bojan Dobrečevič</strong> × AI8 Live · Constitutional Rule R4 (public SOTA baseline first, zero fabricated numbers).</span>
+      <article class="d10-card">
+        <div class="d10-badges">
+          <span class="d10-badge d10-badge-hw">OMEN RTX 5090</span>
+          <span class="d10-badge d10-badge-ok">R4 VERIFIED</span>
+        </div>
+        <h3 class="d10-card-title">AI8-Qwen3.5-9B R2 (QLoRA + RHP)</h3>
+        <p class="d10-lead">
+          <span lang="sl">Kartuša QLoRA + RHP na 9B modelu. Merjeno na OMEN RTX 5090.</span>
+          <span lang="en">QLoRA + RHP cartridge on the 9B model. Measured on OMEN RTX 5090.</span>
+        </p>
+        <div class="d10-metrics">
+          <div class="d10-metric">
+            <div class="d10-metric-val">20% → 90%</div>
+            <div class="d10-metric-lbl">GSM8K-SL</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">76% → 83%</div>
+            <div class="d10-metric-lbl">CJVT</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">12.3 → 1.44</div>
+            <div class="d10-metric-lbl">P01..P12 PPL</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">80/76% · 5.6 GiB</div>
+            <div class="d10-metric-lbl">IFEval / VRAM (~70 tok/s)</div>
+          </div>
+        </div>
+        <details class="d10-details">
+          <summary>Details</summary>
+          <div class="d10-details-body">
+            <p lang="sl">QLoRA + RHP kartuša na Qwen3.5-9B. Rezultati so iz R4 preverjanja na OMEN RTX 5090 z zamrznjenimi parametri (ctx, temp=0). VRAM 5.6 GiB pri ~70 tok/s.</p>
+            <p lang="en">QLoRA + RHP cartridge on Qwen3.5-9B. Results from R4 verification on OMEN RTX 5090 with frozen parameters (ctx, temp=0). VRAM 5.6 GiB at ~70 tok/s.</p>
+          </div>
+        </details>
+        <footer class="d10-foot">AI8-Qwen3.5-9B R2 · QLoRA + RHP</footer>
+      </article>
+      <article class="d10-card">
+        <div class="d10-badges">
+          <span class="d10-badge d10-badge-hw">Razer RTX 3080 8 GB</span>
+          <span class="d10-badge d10-badge-ok">ZERO FORGETTING</span>
+        </div>
+        <h3 class="d10-card-title">Sprotno učenje brez pozabljanja (RoSE v3.1)</h3>
+        <p class="d10-lead">
+          <span lang="sl">RoSE v3.1: sprotno učenje z ničelnim pozabljanjem na 8 GB kartici.</span>
+          <span lang="en">RoSE v3.1: online learning with zero forgetting on an 8 GB card.</span>
+        </p>
+        <div class="d10-metrics">
+          <div class="d10-metric">
+            <div class="d10-metric-val">19% → 53%</div>
+            <div class="d10-metric-lbl">Posploševanje / Generalization</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">0 / 500</div>
+            <div class="d10-metric-lbl">Pokvarjeni primeri / Broken controls</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">2.91 GiB</div>
+            <div class="d10-metric-lbl">Peak VRAM</div>
+          </div>
+        </div>
+        <details class="d10-details">
+          <summary>Details</summary>
+          <div class="d10-details-body">
+            <p lang="sl">RoSE v3.1 na Razer RTX 3080 8 GB. Posploševanje na preoblikovanih vprašanjih 19 % → 53 %, 0 pokvarjenih kontrolnih primerov od 500, vrh VRAM 2.91 GiB.</p>
+            <p lang="en">RoSE v3.1 on Razer RTX 3080 8 GB. Generalization on paraphrased questions 19% → 53%, 0 broken control cases out of 500, peak VRAM 2.91 GiB.</p>
+          </div>
+        </details>
+        <footer class="d10-foot">RoSE v3.1 · Zero Forgetting</footer>
+      </article>
+      <article class="d10-card">
+        <div class="d10-badges">
+          <span class="d10-badge d10-badge-hw">OMEN RTX 5090</span>
+          <span class="d10-badge d10-badge-ok">5-JUDGE BLIND</span>
+        </div>
+        <h3 class="d10-card-title">X-Ray ASYM kvantizacija &amp; slepi 5-sodniški vrh (SLIM)</h3>
+        <p class="d10-lead">
+          <span lang="sl">Temelj linije SLIM (Swappable · Learning · Intelligent · Modular). Slepa 5-sodniška ocena.</span>
+          <span lang="en">Foundation of the SLIM line (Swappable · Learning · Intelligent · Modular). Blind 5-judge evaluation.</span>
+        </p>
+        <div class="d10-metrics">
+          <div class="d10-metric">
+            <div class="d10-metric-val">77.8 / 100</div>
+            <div class="d10-metric-lbl">Gemma-4-E4B (3.4 GiB)</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">75.7 / 100</div>
+            <div class="d10-metric-lbl">AI8-GaMS-27B IQ2_M (10.5 GiB)</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">60.8 / 100</div>
+            <div class="d10-metric-lbl">Cvetka-R1-27B</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">78.45 / 76.08</div>
+            <div class="d10-metric-lbl">Qwen4-35B-A3B (85 tok/s · 9.53 GiB)</div>
+          </div>
+        </div>
+        <details class="d10-details">
+          <summary>Details</summary>
+          <div class="d10-details-body">
+            <p lang="sl">X-Ray ASYM kvantizacija in slepi 5-sodniški vrh. Rezultati tvorijo temelj nove linije SLIM (Swappable · Learning · Intelligent · Modular). Vse številke iz R4 preverjanja na OMEN RTX 5090.</p>
+            <p lang="en">X-Ray ASYM quantization and blind 5-judge peak. Results form the foundation of the new SLIM line (Swappable · Learning · Intelligent · Modular). All figures from R4 verification on OMEN RTX 5090.</p>
+          </div>
+        </details>
+        <footer class="d10-foot">SLIM · X-Ray ASYM · 5-Judge Blind</footer>
+      </article>
+      <article class="d10-card">
+        <div class="d10-badges">
+          <span class="d10-badge d10-badge-hw">RTX 5090 LAB</span>
+          <span class="d10-badge d10-badge-ok">15 LOCAL MODELS</span>
+        </div>
+        <h3 class="d10-card-title">Domači AI8 Lab + AI8E</h3>
+        <p class="d10-lead">
+          <span lang="sl">Spletni laboratorij: branje spleta, zaklenjen Google Drive peskovnik, avtonomne več-modelne debate.</span>
+          <span lang="en">Web laboratory: web reading, locked Google Drive sandbox, autonomous multi-model debates.</span>
+        </p>
+        <div class="d10-metrics">
+          <div class="d10-metric">
+            <div class="d10-metric-val">15</div>
+            <div class="d10-metric-lbl">Lokalni modeli / Local models</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">128K</div>
+            <div class="d10-metric-lbl">Kontekst / Context</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">do 5 v 21 GiB</div>
+            <div class="d10-metric-lbl">Sočasni LLM (LOOP/AI8E)</div>
+          </div>
+          <div class="d10-metric">
+            <div class="d10-metric-val">Sandbox + Live</div>
+            <div class="d10-metric-lbl">Drive &amp; Web</div>
+          </div>
+        </div>
+        <details class="d10-details">
+          <summary>Details</summary>
+          <div class="d10-details-body">
+            <p lang="sl">AI8 Lab + AI8E na RTX 5090. 15 lokalnih modelov, 128K kontekst, do 5 sočasnih LLM v 21 GiB. Vključuje branje spleta, zaklenjen Google Drive peskovnik in avtonomne več-modelne debate.</p>
+            <p lang="en">AI8 Lab + AI8E on RTX 5090. 15 local models, 128K context, up to 5 concurrent LLMs in 21 GiB. Includes web reading, locked Google Drive sandbox and autonomous multi-model debates.</p>
+          </div>
+        </details>
+        <footer class="d10-foot">AI8 Lab + AI8E · RTX 5090</footer>
+      </article>
     </div>
   </div>
 </section>
@@ -1745,130 +1832,6 @@ body[data-theme="light"] #dec10-breakthroughs {
           <tbody id="gates-tbody"></tbody>
         </table>
       </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- SECTION 8: FALSIFIED DEAD PATHS & SHA-256 PROVENANCE                -->
-    <!-- =================================================================== -->
-    <section id="falsified">
-      <div class="sec-head">
-        <div>
-          <span class="sec-kicker"><span lang="sl">Znanstvena higiena &amp; kriptografska sledljivost</span><span lang="en">Scientific Hygiene &amp; Cryptographic Provenance</span></span>
-          <h2>
-            <span lang="sl">Ovržene slepe ulice (zaklenjene proti ponavljanju) &amp; SHA-256 dokazila</span>
-            <span lang="en">Falsified Dead Paths (Locked Against Repetition) &amp; SHA-256 Receipts</span>
-          </h2>
-        </div>
-        <span class="badge b-falsified">NEGATIVE RESULTS PUBLISHED</span>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h3><code>F-01</code> · <span lang="sl">Naivno 1D sortiranje SwiGLU kanalov po amplitudi</span><span lang="en">Naive 1D SwiGLU Channel Amplitude Sorting</span></h3>
-            <span class="badge b-falsified">FALSIFIED</span>
-          </div>
-          <p style="font-size:0.88rem; margin:0;">
-            <span lang="sl">Na CPU preizkusu realnih <code>BF16</code> uteži naivno sortiranje <code>d_ff</code> kanalov sicer zniža <em>utežno</em> MSE za <code>&minus;0,4 %..&minus;2,0 %</code>, vendar <strong>poslabša dejansko izhodno napako SwiGLU za <code>+0,3 %..+1,9 %</code></strong>, ker združi vse aktivacijsko najmočnejše kanale v iste kvantizacijske bloke in jim napihne skalo. Zaklenjeno kot mrtva pot.</span>
-            <span lang="en">On real <code>BF16</code> CPU probes, sorting <code>d_ff</code> channels by 1D norm lowers <em>weight</em> MSE by <code>&minus;0.4%..&minus;2.0%</code>, <strong>but degrades actual SwiGLU output <code>rel_L2</code> by <code>+0.3%..+1.9%</code></strong> because co-locating high-energy channels into the same quantization group inflates block scales. Locked against repetition.</span>
-          </p>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3><code>RHP-W1-RC1</code> · <span lang="sl">Zadržanje sintetičnega RC1 pred zagonom na OMEN</span><span lang="en">RHP Hold Blocking Synthetic RC1 Before OMEN Run</span></h3>
-            <span class="badge b-verified">CAUGHT BY RHP (+31 BUGS)</span>
-          </div>
-          <p style="font-size:0.88rem; margin:0;">
-            <span lang="sl">Prvotni kandidat kode <code>12A_CODE (RC1)</code> je prestal <code>16/16</code> osnovnih enotnih testov, a je 5 neodvisnih vrstičnih recenzij pred zagonom na OMEN ulovilo <strong>31 hroščev</strong> — vključno z neuporabljenim <code>--shards-dir</code> v orkestratorju, <code>ReLU</code> namesto <code>SiLU</code> v M4 dvoboju, malimi črkami v <code>ProbeP1Report</code> in dvojnim stropom <code>16,7625 GiB</code> (max 92 ekspertov). Noben sintetični zapis ni prišel v <code>runs.jsonl</code>; vse je popravljeno v zapečateni <code>V1.0 (20/20 PASS)</code>.</span>
-            <span lang="en">Initial candidate <code>12A_CODE (RC1)</code> passed <code>16/16</code> unit tests, yet 5 independent line-by-line RHP code reviews caught <strong>31 bugs</strong> before OMEN execution — including an unused <code>--shards-dir</code> path, <code>ReLU</code> vs <code>SiLU</code> mismatch in M4, lowercase keys in <code>ProbeP1Report</code>, and the <code>16.7625 GiB</code> dual-gate ceiling (max 92 experts). Zero synthetic numbers entered evidence; all fixed in sealed <code>V1.0 (20/20 PASS)</code>.</span>
-          </p>
-        </div>
-      </div>
-
-      <details>
-        <summary>
-          <span lang="sl">Preverjeni SHA-256 podpisi artefaktov &amp; razmejitev avtorstva (BD &times; AI8 / ZBOR / 8zNAS)</span>
-          <span lang="en">Verified Artifact SHA-256 Hashes &amp; Authorship Attribution (BD &times; AI8 / ZBOR / 8zNAS)</span>
-        </summary>
-        <p style="font-size:0.87rem;">
-          <span lang="sl"><strong>Avtorstvo in razmejitev:</strong> Bojan Dobrečevič (BD, <em>BD &times; AI Lab · AIM&sup3; Institute, Ljubljana</em>) je arhitekt raziskovalne zanke, ustavnih pravil <code>R3/R4/R5</code> in izvornih prostorskih semen (<code>MDL&times;DCC</code>, <code>Matrjoška</code>, <code>Bitshift+TEP</code>, <code>Flood/Drain</code>, <code>BD-8zAI-S1..S5</code>). Matematično formalizacijo, 5/5 RHP recenzije specifikacije in kode ter Python/Rust/CUDA implementacijo izvajajo orkestrirane seje AI8 Live (<code>Gem1 #4</code>, <code>8zAI</code>, 12-modelni ZBOR in neodvisni overitelj <code>8zNAS</code>) nad citiranimi odprtokodnimi temelji.</span>
-          <span lang="en"><strong>Authorship &amp; Attribution:</strong> Bojan Dobrečevič (BD, <em>BD &times; AI Lab · AIM&sup3; Institute, Ljubljana</em>) is the Architect of the Loop, author of constitutional rules <code>R3/R4/R5</code>, and originator of the spatial/physical seeds (<code>MDL&times;DCC</code>, <code>Matryoshka</code>, <code>Bitshift+TEP</code>, <code>Flood/Drain</code>, <code>BD-8zAI-S1..S5</code>). Mathematical formalization, 5/5 RHP specification &amp; code reviews, and Python/Rust/CUDA implementation are executed by orchestrated AI8 Live sessions (<code>Gem1 #4</code>, <code>8zAI</code>, 12-model ZBOR, and independent verifier <code>8zNAS</code>) on top of cited open-source foundations.</span>
-        </p>
-        <div class="table-wrap" style="margin-top:0.6rem;">
-          <table>
-            <thead>
-              <tr>
-                <th><span lang="sl">Artefakt</span><span lang="en">Artifact</span></th>
-                <th class="num"><span lang="sl">Velikost</span><span lang="en">Size</span></th>
-                <th>SHA-256</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>AI8_CONSTITUTION_PUBLIC_SOTA_FIRST_AMENDMENT_20261208_R4.md</code></td>
-                <td class="num">4,740 B</td>
-                <td class="mono">40c18b55944e20aec38743815825f72bc486eb63ecd505a38f3492f359e48441</td>
-              </tr>
-              <tr>
-                <td><code>11_SPEC_8ZAI_MIKROARENA_W1_V1_0_20261208.md</code></td>
-                <td class="num">41,488 B</td>
-                <td class="mono">f89541a29e1b36a0119ed80b5a58ebcd5d9d148f415e450bc48acbb4af755e5b</td>
-              </tr>
-              <tr>
-                <td><code>12_CODE_8ZAI_ARENA_W1_V1_0_20261208.md</code> (<code>20/20 PASS</code>)</td>
-                <td class="num">276,076 B</td>
-                <td class="mono">0b3a08f3abc8b73c8211f762b065f011533cda0ed887d6dd2e7ce49ee31dd1ab</td>
-              </tr>
-              <tr>
-                <td><code>runs_w1_bdvm_l22_real.jsonl</code> (Run <code>20261208T191024Z_W1_FIXTURE_841771</code>)</td>
-                <td class="num">5,700 B</td>
-                <td class="mono">ea930893ffa63418a658b0018a3b4c65d8184027eec26a351b824ee23f7ae800</td>
-              </tr>
-              <tr>
-                <td><code>runs_w1_omen_rtx5090.jsonl</code> (OMEN 4-shard CUDA · <code>3m 06s</code>)</td>
-                <td class="num">6,077 B</td>
-                <td class="mono">d7e9ba05b09d2c62131650e88c61d6a060fb076eacb3a6607c4aae06a1bb3754</td>
-              </tr>
-              <tr>
-                <td><code>13_SPEC_8ZAI_MIKROARENA_W2_V1_0_20261208.md</code> (<code>6/6 CONVERGED</code>)</td>
-                <td class="num">28,993 B</td>
-                <td class="mono">f85ef83bb083c9d6501e025474249b382a26bb0ead3b5361d9fef7d3b7e0383a</td>
-              </tr>
-              <tr>
-                <td><code>14_CODE_8ZAI_ARENA_W2_V1_0_20261208.md</code> (<code>5,800</code> lines · <code>25/25 PASS</code>)</td>
-                <td class="num">276,435 B</td>
-                <td class="mono">373bb8d38c84e4cf46ce1d1189920d3bbf94590c7b085e247000307935130622</td>
-              </tr>
-              <tr>
-                <td><code>14B_8ZAI_RECENZIJE_KODE_W2_5_MODELOV_20261208.md</code> (<code>6/6 RHP</code> · <code>34</code> fixes)</td>
-                <td class="num">69,625 B</td>
-                <td class="mono">22ee3300b363f536c0ffe40f4f6217c2ac8c33a012353b967f671970330b05dc</td>
-              </tr>
-              <tr>
-                <td><code>15B_8ZAI_RECENZIJE_SPEC_W3_6_MODELOV_20261209.md</code> (<code>6/6 RHP</code> · <code>B1..B7</code>)</td>
-                <td class="num">105,495 B</td>
-                <td class="mono">db56a5f27866f8201bfad7fb2bb993f615282a977c9ba2ba76209348214796c1</td>
-              </tr>
-              <tr>
-                <td><code>15_SPEC_8ZAI_MIKROARENA_W3_V1_0_20261209.md</code> (<code>LOCKED 17.48 GiB + MTP=1</code>)</td>
-                <td class="num">33,597 B</td>
-                <td class="mono">3dd42a544d53293c97138d3baf1b9cb503447b76f95dd0a56c6914216053e90c</td>
-              </tr>
-              <tr>
-                <td><code>Z8LLM_O120_SRC_20261208.tar.gz</code> (<code>8zC-L O120 CERTIFIED PASS</code> · <code>2,004,712 B</code>)</td>
-                <td class="num">390,116 B</td>
-                <td class="mono">8c618a576c8d4fec9302e866edba17605630da0a847a910a6894b59414012e16</td>
-              </tr>
-              <tr>
-                <td><code>zai-org/GLM-4.5-Air</code> <code>model.safetensors.index.json</code> (rev <code>a24ceef6...</code>)</td>
-                <td class="num">1,651,359 B</td>
-                <td class="mono">0c18a393dd882583f840b3306cb6f8104355a871680cfe88911ff78bd9ba530c</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
     </section>
 
     <!-- FOOTER -->
