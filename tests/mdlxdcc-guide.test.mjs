@@ -178,7 +178,7 @@ test('landing preserves existing entry points and one persistent chat/frame; pub
  assert.equal((html.match(/id="guide-panel"/g)||[]).length,1);
  assert.equal((html.match(/id="guide-frame"/g)||[]).length,1);
  assert.match(html,/id="guide-provider-gpt"/);assert.match(html,/id="guide-provider-claude"/);
- assert.match(html,/id="ai8-vision-open"/);assert.match(html,/id="ai8-vision-dialog"/);
+ assert.match(html,/href="\.\/BDxAI\/teamwork\/"/);assert.match(html,/href="\.\/BDxAI\/future\/"/);
  assert.doesNotMatch(html,/<iframe[^>]+chatgpt\.com/);
  const manifest=JSON.parse(await readFile(new URL('../public/assets/mdlxdcc-guide/tour.json',import.meta.url),'utf8'));
  assert.equal(manifest.dwell_after_comment_seconds,60);
