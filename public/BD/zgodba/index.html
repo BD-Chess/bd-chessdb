@@ -19,10 +19,9 @@
   d.className += ' js';
   try {
     var th = localStorage.getItem('mdlxdcc-theme');
-    if (th === 'light' || th === 'dark') d.setAttribute('data-theme', th);
-    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) d.setAttribute('data-theme', 'light');
-    var fs = parseFloat(localStorage.getItem('bd-zgodba-fs'));
-    if (fs >= 0.85 && fs <= 1.4) d.style.setProperty('--scale', fs);
+    d.setAttribute('data-theme', th === 'light' ? 'light' : 'dark');
+    var fs = parseFloat(localStorage.getItem('mdlxdcc-font') || localStorage.getItem('bd-zgodba-fs'));
+    if (fs >= 0.8 && fs <= 1.5) d.style.setProperty('--scale', fs);
   } catch (e) {}
 })();
 </script>
@@ -629,9 +628,9 @@ footer{border-top:1px solid var(--line);margin-top:3rem;padding:1.4rem 0 3rem;co
 
   function scale(d) {
     var cur = parseFloat(getComputedStyle(root).getPropertyValue('--scale')) || 1;
-    var n = Math.min(1.4, Math.max(0.85, Math.round((cur + d) * 100) / 100));
+    var n = Math.min(1.5, Math.max(0.8, Math.round((cur + d) * 100) / 100));
     root.style.setProperty('--scale', n);
-    try { localStorage.setItem('bd-zgodba-fs', String(n)); } catch (e) {}
+    try { localStorage.setItem('mdlxdcc-font', String(n)); } catch (e) {}
   }
   document.getElementById('fs-up').addEventListener('click', function () { scale(0.08); });
   document.getElementById('fs-down').addEventListener('click', function () { scale(-0.08); });
