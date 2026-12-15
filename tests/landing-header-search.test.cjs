@@ -2,9 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'public/index.html'),'utf8');
 const data=JSON.parse(fs.readFileSync(path.join(root,'public/site-search-index.json'),'utf8'));
-// Since ee527fd8 the MDL×DCC brand toggles the Guide and the BD link opens Start.
+// Since ee527fd8 the MDL×DCC brand toggles the Guide; BD opens the story page and LAB opens Start.
 assert.match(html,/<button class="brand-home" id="guide-brand-toggle"/);
-assert.match(html,/<nav class="brand-sub"[^>]*><a href="\.\/Start\/index\.html">BD<\/a>/);
+assert.match(html,/<nav class="brand-sub"[^>]*><a href="\.\/BD\/zgodba\/">BD<\/a><span aria-hidden="true">×<\/span><button id="guide-toggle"[^>]*>AI<\/button><a href="\.\/Start\/index\.html">LAB<\/a><\/nav>/);
+assert.ok(fs.existsSync(path.join(root,'public/BD/zgodba/index.html')),'BD story page exists');
 // Search remains left of the menu; the book and settings stay inside the menu.
 assert.match(html,/<div class="utilities"><button class="utility search-utility" id="search-open"[^>]*>S<\/button><details class="main-menu"/);
 assert.match(html,/<div class="main-menu-actions"><a class="main-menu-action" id="book-link" href="\.\/knjiga\/"/);

@@ -174,7 +174,8 @@ test('GPT tour comment makes one short model call without tools or navigation', 
 test('landing preserves existing entry points and one persistent chat/frame; public tour excludes protected scenes', async () => {
  const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
  assert.match(html,/class="brand-home" id="guide-brand-toggle"/);
- assert.match(html,/<a href="\.\/Start\/index.html">BD<\/a>/);
+ assert.match(html,/<a href="\.\/BD\/zgodba\/">BD<\/a>/);
+ assert.match(html,/<a href="\.\/Start\/index.html">LAB<\/a>/);
  assert.equal((html.match(/id="guide-panel"/g)||[]).length,1);
  assert.equal((html.match(/id="guide-frame"/g)||[]).length,1);
  assert.match(html,/id="guide-provider-gpt"/);assert.match(html,/id="guide-provider-claude"/);

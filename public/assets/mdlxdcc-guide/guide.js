@@ -368,7 +368,7 @@ $('guide-account-action').addEventListener('click', () => account ? sendAuth('lo
 $('guide-auth-cancel').addEventListener('click', () => showAuth(false));
 $('guide-auth-mode').addEventListener('click', () => { authMode = authMode === 'login' ? 'register' : 'login'; $('guide-auth-error').hidden = true; updateAccount(); });
 $('guide-auth').addEventListener('submit', e => { e.preventDefault(); if (!authBusy) sendAuth(authMode, {email:$('guide-email').value, password:$('guide-password').value}); });
-$('guide-lab').addEventListener('click', () => $('ai8-vision-open').click());
+$('guide-lab')?.addEventListener('click', () => $('ai8-vision-open')?.click());
 $('guide-home').addEventListener('click', home);
 $('guide-form').addEventListener('submit', e => { e.preventDefault(); const text = input.value; input.value = ''; input.style.height = ''; submit(text); });
 input.addEventListener('input', () => { if (tour && !tour.paused) pauseTour(); input.style.height = ''; input.style.height = Math.min(input.scrollHeight, 140) + 'px'; });

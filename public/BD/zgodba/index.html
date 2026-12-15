@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="sl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaj pa, če bi poskusili drugače? · Bojan Dobrečevič · BD × AI Lab</title>
+<meta name="description" content="Zgodba Bojana Dobrečeviča in BD × AI Lab: kako s pomočjo umetne inteligence iz preprostih podob nastanejo preverljivi rezultati pri iskanju najkrajših poti (8zTSP), stiskanju podatkov (8zC) in lokalni umetni inteligenci (8zAI). Na kratko, več ali vse s številkami.">
+<meta name="author" content="Bojan Dobrečevič">
+<link rel="canonical" href="https://www.mdlxdcc.org/BD/zgodba/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kaj pa, če bi poskusili drugače? · BD × AI Lab">
+<meta property="og:description" content="Krajša pot čez Finsko na iPadu, fakultetni PDF na manj kot polovico in velik jezikovni model na prenosniku. Zgodba o tem, kako delam z AI in zakaj mu ne verjamem na besedo.">
+<meta property="og:url" content="https://www.mdlxdcc.org/BD/zgodba/">
+<meta property="og:locale" content="sl_SI">
+<meta name="theme-color" content="#0f1420">
+<script>
+(function () {
+  var d = document.documentElement;
+  d.className += ' js';
+  try {
+    var th = localStorage.getItem('mdlxdcc-theme');
+    if (th === 'light' || th === 'dark') d.setAttribute('data-theme', th);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) d.setAttribute('data-theme', 'light');
+    var fs = parseFloat(localStorage.getItem('bd-zgodba-fs'));
+    if (fs >= 0.85 && fs <= 1.4) d.style.setProperty('--scale', fs);
+  } catch (e) {}
+})();
+</script>
+<style>
+:root{
+  --scale:1;
+  --bg:#0f1420; --bg2:#151c2b; --card:#182134; --line:#27324a;
+  --text:#e6eaf2; --muted:#a3adc2; --accent:#5ec8ff; --accent2:#ffcf5c; --good:#6ee7a8;
+  --code-bg:#1f2a40; --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+[data-theme="light"]{
+  --bg:#f7f8fb; --bg2:#eef1f7; --card:#ffffff; --line:#dde3ee;
+  --text:#1a2233; --muted:#55617a; --accent:#0b6fb8; --accent2:#9a6a00; --good:#137a48;
+  --code-bg:#eef2f8; --shadow:0 4px 18px rgba(20,30,60,.08);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:7.5rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:calc(17px*var(--scale))/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+code{font:0.86em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code-bg);
+  padding:.08em .35em;border-radius:5px;overflow-wrap:anywhere}
+strong{font-weight:650}
+a code{padding:0 .15em;background:transparent;color:inherit}
+.wrap{max-width:780px;margin:0 auto;padding:0 1.1rem}
+
+/* sticky control bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);
+  border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding-top:.55rem;padding-bottom:.55rem}
+.home{font-weight:650;text-decoration:none;white-space:nowrap;font-size:.92em}
+.levels{display:flex;gap:.3rem;flex:1 1 auto;justify-content:center}
+.levels button,.tools button{font:inherit;font-size:.86em;cursor:pointer;border:1px solid var(--line);
+  background:var(--card);color:var(--text);border-radius:999px;padding:.38rem .8rem;line-height:1.2}
+.levels button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#06131f;font-weight:650}
+[data-theme="light"] .levels button[aria-selected="true"]{color:#fff}
+.levels button:focus-visible,.tools button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.tools{display:flex;gap:.3rem}
+.tools button{padding:.38rem .6rem}
+.readtime{width:100%;text-align:center;color:var(--muted);font-size:.8em;margin:-.15rem 0 0}
+@media (max-width:560px){
+  .levels{order:3;width:100%}
+  .levels button{flex:1;padding:.42rem .3rem}
+  .home{flex:1}
+}
+
+/* hero */
+.chapter{padding:1.2rem 0 .6rem}
+#uvod{padding-top:2.2rem}
+.kicker{letter-spacing:.12em;font-size:.78em;color:var(--muted);margin:0 0 .4rem}
+.kicker strong{font-weight:600}
+h1.hero-title{font-size:clamp(2rem,6vw,2.9rem);line-height:1.1;margin:.1rem 0 1rem;letter-spacing:-.01em}
+.principle{font-size:1.15em;border-left:4px solid var(--accent2);padding:.2rem 0 .2rem .9rem;margin:1.2rem 0}
+#uvod > ul:first-of-type{list-style:none;padding:0;display:grid;gap:.6rem}
+#uvod > ul:first-of-type li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;box-shadow:var(--shadow)}
+
+nav.toc{margin:1.4rem 0 .2rem;padding:.8rem 1rem;border:1px dashed var(--line);border-radius:12px;font-size:.92em}
+nav.toc span{color:var(--muted);margin-right:.35rem}
+nav.toc a{white-space:nowrap}
+nav.toc a + a::before{content:"·";color:var(--muted);margin:0 .45rem;display:inline-block}
+
+h2{font-size:1.65em;line-height:1.2;margin:2.4rem 0 .8rem;letter-spacing:-.005em}
+.chapter > h2:first-child{border-top:1px solid var(--line);padding-top:2rem;margin-top:1rem}
+h3{font-size:1.22em;margin:2rem 0 .6rem}
+h4{font-size:1.02em;margin:1.5rem 0 .35rem}
+h4.seed{color:var(--accent2)}
+p{margin:.6rem 0}
+p.cont{margin-left:1.5rem}
+p.bridge{color:var(--muted);font-size:1.02em;margin:1.8rem 0;text-align:center}
+p.cta a{font-weight:650}
+ul,ol{padding-left:1.35rem}
+li{margin:.4rem 0}
+
+/* tech drawers */
+details.tech{margin:1.4rem 0;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+details.tech > summary{cursor:pointer;padding:.75rem 1rem;font-weight:600;list-style:none;position:relative;padding-right:2.4rem}
+details.tech > summary::-webkit-details-marker{display:none}
+details.tech > summary::after{content:"+";position:absolute;right:1rem;top:.62rem;font-size:1.2em;color:var(--accent)}
+details.tech[open] > summary::after{content:"−"}
+.tech-body{padding:0 1rem 1rem;font-size:.93em}
+p.card-title{margin-top:1.2rem;color:var(--accent2)}
+table.card-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;
+  box-shadow:var(--shadow);margin:.4rem 0 1rem;font-size:.95em}
+table.card-table th{text-align:left;vertical-align:top;width:9.5em;padding:.55rem .7rem;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+table.card-table td{padding:.55rem .7rem;border-bottom:1px solid var(--line)}
+table.card-table tr:last-child th,table.card-table tr:last-child td{border-bottom:0}
+@media (max-width:560px){table.card-table th{width:auto;display:block;border-bottom:0;padding-bottom:0}
+  table.card-table td{display:block}}
+
+footer{border-top:1px solid var(--line);margin-top:3rem;padding:1.4rem 0 3rem;color:var(--muted);font-size:.9em}
+
+/* level visibility: only when JS is running; without JS everything is shown */
+.js [data-level="medium"],.js [data-level="long"]{display:none}
+.js body[data-view="srednja"] [data-level="medium"]{display:revert}
+.js body[data-view="daljsa"] [data-level="medium"],.js body[data-view="daljsa"] [data-level="long"]{display:revert}
+@media print{
+  .bar,nav.toc{display:none}
+  .js [data-level]{display:revert!important}
+  details.tech > .tech-body{display:block}
+  body{background:#fff;color:#000}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body data-view="kratka">
+<header class="bar">
+  <div class="wrap">
+    <a class="home" href="https://www.mdlxdcc.org/" rel="noopener">← MDL×DCC.org</a>
+    <div class="levels" role="tablist" aria-label="Dolžina besedila">
+      <button type="button" role="tab" id="lv-kratka" data-v="kratka" aria-selected="true">Kratka verzija</button>
+      <button type="button" role="tab" id="lv-srednja" data-v="srednja" aria-selected="false">Srednja verzija</button>
+      <button type="button" role="tab" id="lv-daljsa" data-v="daljsa" aria-selected="false">Daljša tehnična</button>
+    </div>
+    <div class="tools">
+      <button type="button" id="fs-down" aria-label="Manjša pisava">A−</button>
+      <button type="button" id="fs-up" aria-label="Večja pisava">A+</button>
+      <button type="button" id="theme" aria-label="Preklopi temo">Svetlo</button>
+    </div>
+    <p class="readtime" id="readtime" aria-live="polite"></p>
+  </div>
+</header>
+<main class="wrap" id="vsebina">
+<section class="chapter" id="uvod">
+<p class="kicker" data-level="short"><strong>BOJAN DOBREČEVIČ · BD × AI LAB</strong></p>
+<h1 class="hero-title" data-level="short">Kaj pa, če bi poskusili drugače?</h1>
+<p data-level="short">Nisem ne matematik ne programer. Sem pa radoveden. Ko mi umetna inteligenca razloži težak problem, si ga predstavljam po svoje: kot zemljevid, kot rusko matrjoško, kot gore in doline, ki jih zalije voda. AI-ji mi pomagajo te podobe spremeniti v matematiko, programe in preizkuse.</p>
+<p class="principle" data-level="short"><strong>In nobenemu ne verjamem na besedo. Verjamem meritvam.</strong></p>
+<ul data-level="short">
+<li><strong>Krajša pot skozi skoraj milijon in pol finskih lokacij.</strong> Na mojem iPadu, v spletnem brskalniku: rekord finskega tekmovanja iz leta 2020 je padel v 17 minutah, v eni uri pa je bila pot krajša tudi od rezultata finskih raziskovalcev iz leta 2026. → <a href="https://www.mdlxdcc.org/8zTSP/" rel="noopener">Preizkusi v živo</a></li>
+<li><strong>Fakultetni PDF z okoli 2 MB na 916.318 B</strong>, obnovljen do zadnjega bita.</li>
+<li><strong>Predelana različica modela, ki ima v izvirniku 284 milijard parametrov</strong>, teče na mojem prenosniku, brez interneta.</li>
+</ul>
+<nav class="toc" aria-label="Kazalo"><span>Skok na:</span><a href="#kako-delam">Kako delam z AI</a><a href="#tsp">8zTSP</a><a href="#kompresija">8zC &amp; 8zH</a><a href="#ai">8zAI &amp; 8zNAS</a><a href="#sahovnica">Od šahovnice do vesolja</a></nav>
+<h2 id="kako-vem" data-level="short">Kako vem, da me AI ne vleče za nos?</h2>
+<p data-level="short">To vprašanje slišim najpogosteje in je povsem pošteno. Zato se pri rezultatih zanašam na meritve, pri katerih je jasno, kako jih lahko preverimo.</p>
+<p data-level="short"><strong>Datoteko razpakiraj in primerjaj. Pot odpri in preveri. Model preizkusi na svojem vprašanju.</strong></p>
+<p data-level="short">Pot lahko preveriš že danes, kar v brskalniku. Pri datotekah in modelih to velja za tiste, za katere smo objavili dekodirnik oziroma model za prenos.</p>
+<p data-level="medium">Danes lahko vsak jezikovni model napiše prepričljiv spis o tem, kako je nekaj »revolucionarno«, tudi če ne deluje. Zato vsak rezultat pokažemo tako, da ga lahko preveriš:</p>
+<ol data-level="medium">
+<li><strong>Stiskanje podatkov (<code>8zC</code>).</strong> Program skrči fakultetni PDF z okoli 2 MB na 916.318 B in ga nato razširi nazaj. Če je vsaka črka, slika, pika in bajt enak izvirniku, lahko sam preverim, ali je bila datoteka res zmanjšana in obnovljena brez izgube. Velikost arhiva in obnova do zadnjega bita sta goli dejstvi.</li>
+<li><strong>Iskanje najkrajše poti (<code>8zTSP</code>).</strong> <a href="https://www.mdlxdcc.org/8zTSP/" rel="noopener">Odpri stran 8zTSP</a>, izberi si državo ali zemljevid in na svojem zaslonu glej, kako program sproti krajša pot. To je živi prikaz. Pravi dokaz finskega rezultata sta izvoz celotne poti in neodvisen preračun njene dolžine na izvirnem zemljevidu.</li>
+<li><strong>Lokalni AI modeli (<code>8zAI</code>).</strong> Ne gre za obljube v oblaku. Pri objavljenih lokalnih modelih priložimo povezavo za prenos in navodila za zagon: model preneseš na svoj računalnik, izklopiš internet in ga preizkusiš na svojih vprašanjih.</li>
+</ol>
+<p data-level="medium">Kot rezultat objavimo samo tisto, kar je preverjeno. Vse drugo je jasno označeno kot načrt ali raziskava.</p>
+<details data-level="tech" class="tech">
+<summary>Za tehnično radovedne: kako vsak rezultat preverimo v laboratoriju?</summary>
+<div class="tech-body">
+<p>Preden rezultat objavimo kot preverjen dosežek, mora skozi razvojni cikel <code>TEAMWORK R7.1</code>:</p>
+<ul>
+<li><strong>pri stiskanju:</strong> polno kodiranje, dekodiranje in kriptografska primerjava z izvirnikom (<code>cmp</code> + <code>SHA-256 == PASS</code>), tudi med operacijskima sistemoma Linux ↔ Windows;</li>
+<li><strong>pri iskanju poti:</strong> primerjava z drugimi programi pod enakimi pogoji, na enakih zemljevidih in v enakem času;</li>
+<li><strong>pri jezikovnih modelih:</strong> ocenjevanje, pri katerem sodniki ne vedo, čigav je odgovor, in poštena primerjava z najboljšimi javno dostopnimi rešitvami na istem računalniku (<code>R4</code>).</li>
+</ul>
+<p>Kar meritve ne potrdijo, gre v notranji arhiv neuspelih poskusov, da nobena ekipa ne ponavlja starih napak.</p>
+</div>
+</details>
+<p class="bridge" data-level="short"><em>Meritve povedo, ali nekaj deluje. Kako pa sploh pridemo do česa, kar je vredno izmeriti?</em></p>
+</section>
+<section class="chapter" id="kako-delam">
+<h2 data-level="short">Kako sploh delam z AI?</h2>
+<p data-level="short">Kako zmorem delati stvari, s katerimi se ukvarjajo raziskovalne ekipe? Sčasoma smo v <strong>BD × AI Lab</strong> razvili svoj način sodelovanja, ki je precej drugačen od »vprašaj chatbota in skopiraj odgovor«. Sloni na štirih pravilih:</p>
+<ol data-level="short">
+<li><strong>Na ramenih velikanov.</strong> Preden trdimo, da smo boljši, se pomerimo z najboljšo javno rešitvijo, ki jo najdemo.</li>
+<li><strong>Podobe v eno ali v obe smeri.</strong> Težak problem si s pomočjo AI-ja predstavim v podobi iz vsakdanjega sveta in ji dodam nekaj svojega. AI pa mojo zamisel prevede nazaj v matematiko in kodo.</li>
+<li><strong>Usmerjanje in most med projekti.</strong> Jaz zapiram slepe ulice in prenašam rešitve iz enega projekta v drugega.</li>
+<li><strong>Več modelov, ki si iščejo napake.</strong> Ne zanašam se na en sam model, o rezultatu pa odloča preverjanje.</li>
+</ol>
+<p data-level="medium"><strong>Podrobneje o štirih pravilih.</strong> Znanja in odprte kode, ki so ju ustvarili drugi, ne zavračamo: najprej ju preučimo in pošteno citiramo. Pravilo o primerjavi z najboljšimi smo utrdili prav zato, ker nam je na začetku kdaj manjkala dovolj stroga primerjava.</p>
+<p data-level="medium">Pri zemljevidih in stiskanju datotek lahko svoje zamisli AI-jem povem neposredno, ker zemljevide in škatle poznamo vsi. Pri notranjosti velikih jezikovnih modelov je drugače. Tam najprej prosim AI, da mi matematični problem približa s podobo, šele nato dodam svoje seme.</p>
+<p data-level="medium">Posamezen model pogosto vidi le tisti del problema, ki mu ga pokažem, in se rad zaljubi v zapleteno teorijo. Moja naloga je, da usmerjam pozornost tja, kjer je največ možnosti za napredek.</p>
+<p data-level="medium">Različne družine modelov neodvisno raziščejo več poti. Pri kodi, poteh in stiskanju odloča meritev. Pri kakovosti odgovorov, kjer ene pravilne številke ni, odločajo sodniki, ki ne vedo, čigav je odgovor. Te ocene vedno navedemo posebej.</p>
+<p data-level="medium">Za tako delo imamo nekaj svojih orodij. Več družin modelov sodeluje v raziskovalnih protokolih <strong>RHP</strong> (<em>Resonance Hybrid Protocol</em>) in <strong>ZBOR</strong>. <strong>8zNAS</strong> je bil prvotno naš iskalnik zgradb nevronskih mrež, danes pa je tudi naš strogi neodvisni revizor: skozenj mora vsak resen rezultat. Kjer v nadaljevanju piše »revizor 8zNAS«, je mišljena ta vloga.</p>
+<details data-level="tech" class="tech">
+<summary>Tehnični pregled delovnega cikla (TEAMWORK R7.1 in zgradba laboratorija)</summary>
+<div class="tech-body">
+<ul>
+<li><strong>Štirje računalniki, ena ekipa:</strong> glavni prenosnik (OMEN z RTX 5090, <code>24 GB</code>), strežnik z Linuxom (<code>BD-VM</code>), drugi prenosnik (<code>Razer</code> z RTX 3080, <code>8 GB</code>) in delovna postaja z Windows (<code>HP PC</code>) za navzkrižno preverjanje.</li>
+<li><strong>Temeljni pravili laboratorija:</strong> <code>R4</code> (najprej se primerjaj z najboljšo znano javno rešitvijo na isti strojni opremi, kadar je takšna primerjava mogoča) in <code>R5</code> (analogni prevod, človeška semena ter pošteno citiranje in nadgradnja dela velikanov).</li>
+<li><strong>Razvojni cikel <code>TEAMWORK R7.1</code>:</strong> vsak predlog gre skozi pregled več modelov, samodejno revizijo revizorja <strong><code>8zNAS</code></strong>, zaklenjen preizkus na nevidenih podatkih in natančno beleženje slepih ulic v notranji arhiv.</li>
+<li><a href="https://www.mdlxdcc.org/BDxAI/teamwork/" rel="noopener">Poglej shemo današnjega dela (<code>TEAMWORK R7.1</code>)</a> · <a href="https://www.mdlxdcc.org/BDxAI/future/" rel="noopener">Poglej vizijo prihodnosti (<code>AI8 Lab</code>)</a></li>
+</ul>
+</div>
+</details>
+<p class="bridge" data-level="short"><em>Najlažje ti to pokažem na zemljevidu.</em></p>
+</section>
+<section class="chapter" id="tsp">
+<h2 data-level="short">Kaj, če zemljevid pogledam drugače? (<code>8zTSP</code>)</h2>
+<p data-level="short"><strong>Na mojem iPadu, v spletnem brskalniku, smo skozi skoraj milijon in pol finskih lokacij v 17 minutah našli krajšo pot od zmagovalne poti tekmovanja iz leta 2020. V eni uri je bila pot krajša tudi od objavljenega enournega rezultata finskih raziskovalcev iz leta 2026.</strong></p>
+<ul data-level="short">
+<li><strong>Nikaragva:</strong> skozi približno 3.500 krajev smo v manj kot štirih sekundah našli točno najkrajšo pot.</li>
+<li><strong>Deset milijard točk:</strong> na enem prenosniku smo v manj kot 20 minutah sestavili krožno pot skozi deset milijard umetno ustvarjenih točk.</li>
+</ul>
+<p data-level="medium">Na Finskem je šlo za 1.437.195 lokacij in pot, dolgo skoraj 109 tisoč kilometrov. Gre za javni primer Univerze Vzhodne Finske (UEF), na katerem so leta 2020 tekmovali po vsem svetu, leta 2026 pa so finski raziskovalci objavili svoj enourni rezultat s programom LKH. Finska ni svetovni rekord: objavljena najboljša pot v študiji iz leta 2026 je še krajša. Je pa dokaz, da lahko navaden iPad v brskalniku prehiti rezultate, ki so jih dosegli na klasičnih računalnikih. Za pot po Nikaragvi obstaja matematični dokaz, da krajše ni. Tu ni šlo za to, kdo pride blizu. Dokaz velja za ta primer in njegovo predpisano merilo razdalje.</p>
+<p data-level="medium">Pri desetih milijardah točk smo v manj kot 25 minutah tudi preverili, da gre pot skozi vsako točko natanko enkrat. Z drugo nastavitvijo smo v manj kot eni uri našli še krajšo pot. Tu nismo dokazovali, da je najkrajša mogoča. Izziv je bil, ali je takšno pot sploh mogoče sestaviti, izboljšati in preveriti na enem samem prenosniku.</p>
+<h3 data-level="short">Kako se je začelo</h3>
+<p data-level="short">Začelo se je s preprostimi podobami.</p>
+<h4 class="seed" data-level="short">1 · Klobčič črt in stisljivost poti</h4>
+<p data-level="short">Slaba pot je klobčič črt, ki se križajo in skačejo sem in tja, dobra pa je na pogled bolj urejena. Ker sem se takrat ukvarjal s stiskanjem datotek, sem se vprašal: <strong>kaj, če mi to, kako dobro se pot da stisniti, pove, ali sem na sledi boljše poti?</strong></p>
+<p data-level="medium">Preizkusili smo. Pokazalo se je, da stisljivost lahko pomaga pri iskanju. Na koncu pa vedno odloča samo dejanska dolžina poti.</p>
+<h4 class="seed" data-level="short">2 · Pogled od daleč in od blizu</h4>
+<p data-level="short">Predstavljal sem si Google Maps. Od daleč vidiš, kako bi povezal pokrajine, od blizu pa, kje delaš ovinke. Hotel sem, da program zna gledati oboje hkrati.</p>
+<p data-level="medium">Od daleč se bližnji kraji zlijejo v skupine, od blizu vidiš ovinke znotraj vsake skupine. Iz te zamisli je zrasel naš način delitve velikih zemljevidov, pri katerem več jeder hkrati izboljšuje različne dele iste poti.</p>
+<h4 class="seed" data-level="medium">3 · Piramida in prepogibanje</h4>
+<p data-level="medium">Kaj, če ravni zemljevid prepognem ali ga razpnem čez piramido? S tem spremenim, katere točke se znajdejo blizu druga drugi. Krajev ne premikam, spremenim samo geometrijo pogleda. Na koncu pot vedno izmerim na izvirnem zemljevidu.</p>
+<h4 class="seed" data-level="medium">4 · Več dimenzij (3D in naprej)</h4>
+<p data-level="medium">Zakaj bi se ustavil pri dveh ali treh dimenzijah? Predlagal sem, naj program išče tudi v prostoru z dodatnimi dimenzijami, da lahko poleg osnovnega položaja upošteva še dodatne povezave med kraji. Cilj je isti: v bogatejšem prostoru lažje najdeš boljši vrstni red, končno dolžino pa vedno preveriš nazaj na pravem zemljevidu.</p>
+<h4 class="seed" data-level="short">5 · Netopir</h4>
+<p data-level="short">Kot netopir bi se vprašal: katere bližnje kraje slišim, čeprav jih trenutna pot obišče šele veliko pozneje?</p>
+<h4 class="seed" data-level="short">6 · Črna luknja</h4>
+<p data-level="short">Pri črni luknji me je zanimalo, kaj razkrije privlak: kateri odseki držijo skupaj in kje pot po nepotrebnem skače.</p>
+<p data-level="medium">Iz podob netopirja in črne luknje sta nastali merili, ki smo ju lahko preizkusili.</p>
+<h4 class="seed" data-level="medium">7 · Obračanje igralne plošče</h4>
+<p data-level="medium">Iz svoje igre Flip4M sem prenesel zamisel o obračanju plošče. Ko zemljevid pogledaš iz druge smeri, se pokažejo nove vrzeli.</p>
+<h4 class="seed" data-level="medium">8 · Magneti</h4>
+<p data-level="medium">Iz iste igre sem prenesel še magnete. Če si zamisliš privlak, se pokažejo skupine.</p>
+<h4 class="seed" data-level="medium">9 · Teren z grebeni in dolinami</h4>
+<p data-level="medium">Iz same gostote krajev sem naredil umetno pokrajino z grebeni in dolinami. Različni zemljevidi zahtevajo različne načine delitve: nekatere delitve so pomagale, na nepravilnem zemljevidu pa so izgubile.</p>
+<h4 class="seed" data-level="medium">10 · Trikotniki</h4>
+<p data-level="medium">Včasih že trije zaporedni kraji izdajo nepotreben ovinek.</p>
+<h4 class="seed" data-level="medium">11 · Vzorci smeri</h4>
+<p data-level="medium">Včasih ovinek razkrije šele vzorec smeri na daljšem odseku poti.</p>
+<h4 class="seed" data-level="medium">12 · Tanka ovira ali zid</h4>
+<p data-level="medium">Pri iskanju sem si iz kvantne fizike sposodil vprašanje: ko se zataknem, je pred mano tanka ovira, ki jo lahko prebijem z vztrajanjem, ali zid, ob katerem moram poskusiti drugje? Za to ne potrebujem kvantnega računalnika. Potrebujem način, da iz neuspelih poskusov razberem razliko.</p>
+<h4 class="seed" data-level="medium">13 · Kompas in krmilo (<code>MDL × DCC</code>) ter pravilo »Razvrsti, ne izloči«</h4>
+<p data-level="medium">Kako računalnik ve, kateri pogled mu pomaga? To je moja krovna zamisel <strong>MDL × DCC</strong>. <strong>MDL je moj kompas:</strong> iščem čim preprostejši opis, ki še pojasni, kar je pomembno, in sprašujem, ali smo našli dovolj uporabnega reda, da se dodatna zapletenost splača. <strong>DCC je krmilo:</strong> pomaga mi presoditi, kdaj vztrajati in kdaj zamenjati smer. Če napredujemo, nadaljujemo. Če se vrtimo v krogu, zamenjamo pogled ali poskusimo kaj drznejšega. Zamisli, ki na enem zemljevidu izgubi, ne zavržemo: na drugem zemljevidu se lahko izkaže.</p>
+<p class="bridge" data-level="medium"><em>To je poljudna skupna podoba, ne popolna matematična definicija obeh metod. Isti kompas in krmilo se pojavita tudi pri stiskanju datotek in na finančnih trgih.</em></p>
+<h4 class="seed" data-level="medium">Claudov dodatek: povratno učenje pogleda (<code>TEP</code>)</h4>
+<p data-level="medium">Claude je iz moje zamisli o pogledu od daleč in od blizu razvil še <strong>povratno učenje pogleda</strong> in obrnil puščico. Pri mojem pogledu zemljevid pomaga najti boljšo pot. Pri Claudovem pa <strong>dobra pot pomaga zgraditi boljši pogled na zemljevid za naslednji krog</strong>. To je njegov prispevek k moji zamisli.</p>
+<h3 data-level="medium">»Ampak danes imajo vsi AI.«</h3>
+<p data-level="medium">Seveda. Vprašanja o stiskanju poti, pogledu od daleč in od blizu, dodatnih dimenzijah in netopirju sem prinesel jaz. AI-ji so iz teh zamisli pomagali narediti programe, našli napake, predlagali svoje rešitve in pomagali izmeriti, katera zamisel res zdrži. <strong>Na iPadu poti ne računa jezikovni model. Računa jo <code>8zTSP</code>, hiter samostojen program, ki smo ga tako razvili.</strong></p>
+<p data-level="medium">Posamezne postopke poznamo iz starejših raziskav. V literaturi, ki smo jo pregledali, pa nismo našli prav te kombinacije: iz stisljivosti dobiti namig za iskanje, menjati način, kako program vidi zemljevid, in s povratnimi informacijami usmerjati naslednji korak. Rezultat finskega preizkusa je rezultat enega konkretnega programa, ne dokaz, da je zmagalo prav vsako seme.</p>
+<h3 data-level="medium">Od izleta do čipov, laserjev in dostave</h3>
+<p data-level="medium"><strong>Isti problem se pojavi, ko načrtuješ izlet po Istri, režeš kovino z laserjem, vrtaš elektronsko vezje, dostavljaš pakete ali načrtuješ čip: nekaj moraš obiskati ali povezati, vrstni red pa odloča, koliko časa, energije in denarja porabiš.</strong> Spodaj so možne uporabe, ne že izvedeni projekti.</p>
+<ul data-level="medium">
+<li><strong>Izlet.</strong> Zato sem naredil <a href="https://www.mdlxdcc.org/trip/new/" rel="noopener">TripOpti</a>. Vneseš kraje, ki bi jih rad obiskal, in program predlaga vrstni red. Manj vračanja po isti cesti, več časa za morje.</li>
+<li><strong>Vrtanje tiskanih vezij, laserski razrez in kmetijski droni.</strong> Tu pogosto ne iščemo poti po cestah, ampak med neposredno določenimi točkami: na ravnini skozi tisoče do več sto tisoč lukenj ali točk reza. Ker naš program teče neposredno v brskalniku na uporabnikovi napravi, brez dragega strežnika v ozadju, bi lahko deloval kot hiter dodatek v spletnih orodjih za industrijsko proizvodnjo ali na tablici na terenu. Pri laserskem razrezu štejeta tudi vrstni red rezov in segrevanje materiala, droni pa imajo svoje dodatne omejitve.</li>
+<li><strong>Dostava in zemljevidi.</strong> Predstavljaj si isti problem pri DHL-u ali FedExu. Kilometer, ki ga ni treba prevoziti, prihraniš jutri in pojutrišnjem. Googlovi ali Applovi zemljevidi ti povedo, kako priti do naslednjega postanka. Mene zanima, <strong>kateri postanek naj pride naslednji, če jih imaš petdeset</strong>. Koliko je tak program vreden na trgu, bo odvisno od prihranka, ki ga pokažemo na pravih dostavah z realnimi omejitvami.</li>
+<li><strong>Čipi.</strong> Tudi čip je zemljevid, le da ga ne vidiš brez mikroskopa. Če testne točke povežeš v boljšem vrstnem redu, lahko potrebuješ manj žice. Za prvi preizkus imamo konkreten <a href="https://www.math.uwaterloo.ca/tsp/vlsi/page11.html" rel="noopener">javni primer s skoraj 745.000 točkami iz zasnove čipov</a>. Na pravem čipu pa šteje, ali je končno ožičenje krajše in vezje še vedno izpolnjuje časovne zahteve.</li>
+<li><strong>Molekule, celice in veliki 3D posnetki.</strong> Pri <a href="https://www.olcf.ornl.gov/2024/05/13/breaking-benchmarks-frontier-supercomputer-sets-new-standard-in-molecular-simulation/" rel="noopener">simulaciji vode</a> so računali z več kot 466 milijardami atomov. <a href="https://research.google/pubs/a-connectomic-study-of-a-petascale-fragment-of-human-cerebral-cortex/" rel="noopener">En kubični milimeter možganov</a> je dal približno 1,4 milijona gigabajtov posnetkov. <a href="https://www.usgs.gov/media/images/3dep-pre-hurricane-maria-lidar-point-cloud" rel="noopener">En laserski zemljevid Portorika</a> ima več kot 116 milijard odbojev. Tu ne potrebujem ene krožne poti skozi vse atome ali pike. Zanima me, <strong>ali lahko z našim pogledom bolje razdelim delo med računalnike ali skupaj shranim točke, ki sodijo skupaj</strong>, da jih je lažje stisniti in prikazati. To je naraven izziv za <code>8zTSP</code> in <code>8zC</code> skupaj.</li>
+</ul>
+<h3 data-level="long">Z zemljevida med zvezde</h3>
+<p data-level="long">Na enem prenosniku smo že povezali deset milijard točk na ravnini. <strong>Zdaj želim to ponoviti v treh dimenzijah.</strong></p>
+<ul data-level="long">
+<li>Najprej se bomo lotili predelov ozvezdij in javnega izziva Univerze Waterloo <strong><code>Gaia2079471</code></strong> (<a href="https://www.math.uwaterloo.ca/tsp/star/gaia1_challenge.html" rel="noopener">izziv Gaia DR1</a>): 2,08 milijona zvezd iz vesoljske misije Gaia, kjer William Cook ponuja 50 USD za vsak prihranjeni parsek pod obstoječo potjo. Za 100 prihranjenih parsekov bi to pomenilo 5.000 USD. Izziv je izjemno zahteven: obstoječa pot je od dokazane spodnje meje oddaljena največ 213,4 parseka.</li>
+<li>Nato se na istem naboru pomerimo z <a href="https://www.math.uwaterloo.ca/tsp/star/gaia2.html" rel="noopener">objavljeno potjo ekipe Waterloo skozi 1,33 milijarde zvezd</a>: ne samo da gremo skozi vse, ampak <strong>po krajši poti</strong>.</li>
+<li>Waterloo je primerjalna proga, ne ciljna črta. Na prenosniku želim poskusiti z <strong>desetimi milijardami točk v 3D</strong> na simuliranem zemljevidu. Naslednji cilj je <strong>sto milijard na gruči računalnikov</strong>. In če <code>8zTSP</code> prilagodimo za superračunalnik? <strong>Tam me zanima bilijon (<code>10^12</code>).</strong></li>
+</ul>
+<details data-level="tech" class="tech">
+<summary>Tehnična pojasnila: kako deluje 8zTSP pod pokrovom</summary>
+<div class="tech-body">
+<ul>
+<li><strong>Ponovljivo računanje s celimi števili po natančno določenih pravilih (<code>0-Float</code>):</strong> jedro programa računa izključno s celoštevilsko aritmetiko. Napisano je v jeziku Rust (<code>#![forbid(unsafe_code)]</code>) in prevedeno v WebAssembly (<code>1W</code> enonitno in <code>8W</code> večnitno prek <code>SharedArrayBuffer</code>).</li>
+<li><strong>Majhna poraba pomnilnika:</strong> enourni tek za celotno Finsko (<code>fi1437195</code>, <code>1.437.195</code> točk) na iPadu Air 6 je porabil <strong><code>414,1 MiB</code></strong> delovnega pomnilnika. Najnovejši motor <code>V41/V43</code> porabo zniža na okoli <strong><code>339 MiB</code></strong>. Preizkušene naprave: <strong>iPad Air 6 (M2, Safari WebAssembly)</strong> in sodobni namizni brskalniki.</li>
+<li><strong>Zakaj lahko rezultat preveri vsak:</strong> vsaka pot je popolna permutacija vseh točk (<code>0..N-1</code>). Njeno pravilnost in dolžino lahko v nekaj sekundah neodvisno preveri vsak na izvirnem zemljevidu (<code>TSPLIB</code> / <code>EUC_2D</code>).</li>
+<li><strong>Merilo dolžine:</strong> primer <code>santa1437195</code> (<code>santa1437195_uef_2cm.tsp</code>) uporablja mrežo UEF z ločljivostjo 2 cm (<code>1 km = 50.000</code> enot). Vse dolžine v tabeli spodaj so merjene na tej mreži in so zato med seboj neposredno primerljive.</li>
+<li><strong>Enourna razvrstitev ločuje strojno opremo in število niti</strong> (pravilo <code>R4</code>): iPad v brskalniku (8 delavcev), nativni prenosnik OMEN (24 niti, <code>108.670,93 km</code> v eni uri, <code>522,9 MiB</code>) in enojedrne teke (<code>LKH 3.0.14</code> z enim jedrom: <code>108.835,78 km</code>; naše enojedrno jedro <code>V13</code>, ki teče v živo v brskalniku: <code>108.912,74 km</code>).</li>
+</ul>
+<p class="card-title"><strong>Kartica meritve · 8zTSP · Finski izziv</strong></p>
+<table class="card-table">
+<tr><th scope="row"><strong>Rezultat</strong></th><td>zaprta pot skozi <code>1.437.195</code> lokacij · <code>8zTSP</code> na iPadu Air 6 (M2, Safari WebAssembly, 8 delavcev, 1 ura): <strong><code>108.726,61 km</code></strong> (<code>414,1 MiB</code> pomnilnika)</td></tr>
+<tr><th scope="row"><strong>Druge naše meritve</strong></th><td><code>8zTSP</code> nativno (24 niti, 1 ura): <strong><code>108.670,93 km</code></strong> · <code>8zTSP</code> na iPadu (1 delavec, 1 ura): <strong><code>109.103,10 km</code></strong> · <code>8zTSP</code> na iPadu (10-urni tek, enote reševalnika <code>2 cm</code>): <strong><code>108.565,41 km</code></strong></td></tr>
+<tr><th scope="row"><strong>Primerjava</strong></th><td>enourni rezultat finskih raziskovalcev (UEF, LKH, 2026): <code>108.802,00 km</code> · zmagovalna pot tekmovanja 2020: <code>109.284,00 km</code> (iPad jo je prehitel v <code>17 min 20,6 s</code>) · objavljena najboljša pot v študiji 2026 (za kontekst): <code>108.416 km</code></td></tr>
+<tr><th scope="row"><strong>Pogoji</strong></th><td>spletni brskalnik ali nativni program, mreža UEF <code>2 cm</code>, ločeno po napravi in številu niti (<code>R4</code>)</td></tr>
+<tr><th scope="row"><strong>Stanje</strong></th><td>preverjeno; primerjava z izbranimi referencami, ne svetovni rekord</td></tr>
+<tr><th scope="row"><strong>Dokazilo</strong></th><td><a href="https://www.mdlxdcc.org/tsp/race" rel="noopener">Finski rezultat (iPad proti raziskovalcem)</a></td></tr>
+</table>
+</div>
+</details>
+<p class="cta" data-level="short">→ <a href="https://www.mdlxdcc.org/8zTSP/" rel="noopener">Preizkusi 8zTSP v brskalniku</a></p>
+<p data-level="long"><strong>Vse povezave:</strong> <a href="https://www.mdlxdcc.org/8zTSP/" rel="noopener">Preizkusi 8zTSP v brskalniku</a> · <a href="https://www.mdlxdcc.org/tsp/race" rel="noopener">Finski rezultat (iPad proti raziskovalcem)</a> · <a href="https://www.mdlxdcc.org/tsp/8ztsp/" rel="noopener">8zTSP in tehnične meritve</a> · <a href="https://www.mdlxdcc.org/tsp/8zrp/" rel="noopener">Semena in preizkusi</a> · <a href="https://www.mdlxdcc.org/crp/origin" rel="noopener">Izvorna zgodba</a> · <a href="https://www.mdlxdcc.org/trip/new/" rel="noopener">TripOpti za tvoj izlet</a></p>
+<p class="bridge" data-level="short"><em>Preden sem gledal zemljevide, sem stiskal datoteke. Pozneje sem vprašanje obrnil: kaj, če mi krajša pot pomaga najti tudi krajši zapis?</em></p>
+</section>
+<section class="chapter" id="kompresija">
+<h2 data-level="short">Kaj, če datoteke ne shraniš, ampak najdeš recept, kako jo znova sestaviti? (<code>8zC</code> &amp; <code>8zH</code>)</h2>
+<p data-level="short"><strong>Datoteke nismo gledali kot slep tok bajtov, ampak kot zgradbo, za katero lahko najdemo krajši recept. Vsak poskus pa smo neusmiljeno preverili z obnovo do zadnjega bita.</strong></p>
+<ul data-level="short">
+<li><strong>Fakultetni PDF z okoli 2 MB smo skrčili na 916.318 B</strong> in ga obnovili do zadnjega bita.</li>
+<li><strong>Silesia:</strong> na mednarodno uveljavljeni primerjalni zbirki smo pri <strong>vseh 12 datotekah</strong> dosegli manjše arhive kot uveljavljeni kompresor <code>zpaq</code> na najmočnejši nastavitvi.</li>
+<li><strong>Pizza&amp;Chili:</strong> na drugi takšni zbirki smo bili boljši od <code>zpaq</code> v skupnem seštevku šestih datotek.</li>
+<li><strong>7-Zip:</strong> na ločenem slepem preizkusu je bil <code>8zC</code> manjši pri <strong>3.185 od 3.188 datotek</strong>.</li>
+</ul>
+<ul data-level="medium">
+<li><strong>Kaj vsebujejo zbirke.</strong> Silesia vsebuje besedila, programe, medicinske slike, baze in knjige. Pizza&amp;Chili vsebuje velike datoteke besedil, kode in DNK, ki jih med razvojem sploh nismo uporabljali. Pri 7-Zipu smo primerjali z nastavitvijo Ultra.</li>
+<li><strong>PDF:</strong> zmanjšanje je <code>-54,73 %</code>, v dokumentu so ostale iste slike, pisave in besedilo. gre za eno konkretno datoteko, ne za obljubo enakega prihranka pri vseh PDF-jih. Objavljena različica je <code>8zC-PDF v11</code>. Novejša izvedba doseže <code>-55,55 %</code> proti izvirniku in je za <code>54,02 %</code> manjša od arhiva 7-Zip na najmočnejši nastavitvi <code>-mx=9</code>.</li>
+<li><strong>Sto megabajtov Wikipedije pod enajst megabajtov arhiva.</strong> Tu tekmuje naša raziskovalna veja <strong>8zH</strong> (<code>10,8–10,9 MB</code> arhiva na 100 MB Wikipedije). Številka pove velikost samega arhiva: program za razširjanje in vse, kar ta potrebuje, v njej niso všteti. Zato je ne primerjamo z javnimi lestvicami, kjer se šteje tudi program. Ne enačimo pa ga s celotnim paketom na uradni tekmi Hutter Prize, kjer na 1 GB Wikipedije šteje tudi kompresor, ločen dekodirnik pa se šteje dvakrat.</li>
+<li><strong>Enak rezultat do zadnjega bita na Windows, Linuxu in v brskalniku.</strong> Naše klasično jedro <strong>8zC-C</strong> računa samo s celimi števili, zato se arhiv, stisnjen na strežniku z Linuxom, na računalniku z Windows ali v brskalniku razpakira povsem enako na podprtih in preizkušenih napravah. Cilj je, da bo vsak lahko arhiv odprl brezplačno, z enim klikom v brskalniku.</li>
+</ul>
+<h3 data-level="short">Kako smo to zgradili: 14 semen, korak za korakom</h3>
+<p data-level="short">Vse skupaj ni nastalo iz enega »genialnega« algoritma, ampak iz dolge vrste preprostih človeških vprašanj. Tu so tri izmed njih.</p>
+<p data-level="medium">Teh vprašanj je štirinajst. Sadil sem jih eno za drugim pred naše AI modele, oni pa so jih spreminjali v matematiko, kodo in stroge preizkuse.</p>
+<h4 class="seed" data-level="short">1 · Število <code>π</code> (4. oktober 2024): shrani matematiko, ne bajtov — blokovna arena MDL (<code>8zC-C</code>)</h4>
+<p data-level="short">Gledal sem sliko in se vprašal: <em>kaj, če je del te slike že zapisan nekje med decimalkami števila <code>π</code>? Zakaj bi ga shranil še enkrat?</em></p>
+<p data-level="medium"><em>Lahko bi zapisal le, kje ga najdem.</em> Prvi odgovor AI-jev je bil učbeniški: naslov bo predolg, ne splača se. Moj odgovor je bil preprost: <strong>»Ne iščem cele slike v <code>π</code>. Iščem kos, kjer je krajše zapisati pravilo in razlike.«</strong> Če je to dražje od običajnega stiskanja, ta kos pustim pri miru. Samo število <code>π</code> na resničnih datotekah še ni premagalo najboljših kompresorjev.</p>
+<p data-level="short">Odgovor ni bil <code>π</code>, ampak pravilo, ki je postalo zlato pravilo celotnega projekta: <strong>blokovna arena MDL</strong>. Za vsak kos datoteke izbere najkrajši zapis med preizkušenimi možnostmi, skupaj z vsemi navodili za obnovo.</p>
+<h4 class="seed" data-level="medium">2 · Pospravi sobo, preden zapakiraš kovček — predkodiranje toka (<code>prep-for</code> → <code>8z-Pre</code>)</h4>
+<p data-level="medium">Kaj, če datoteko pred stiskanjem najprej »pospravimo«, tako da jo lahko pozneje natančno vrnemo v prvotno stanje, in s tem njeno zgradbo lažje vidijo obstoječi kompresorji in naš lastni <strong>8zC</strong>? Iz tega je najprej nastal most za uporabnike 7-Zipa (<em>7-Zip-Boost</em>), nato pa samostojen pripravljalni postopek brez tujih knjižnic za stiskanje.</p>
+<h4 class="seed" data-level="short">3 · Matrjoška (ruska babuška): večplastno odpiranje datotek (<code>8zC-PDF</code>)</h4>
+<p data-level="short">PDF je kot lesena matrjoška, poln manjših škatel. Zakaj bi vse stiskali na isti način? Datoteko odpremo lupino za lupino, vsakemu delu damo postopek, ki ga res razume, in na koncu vse sestavimo <strong>natanko tako, kot je bilo</strong>. Prav ta zamisel je prepolovila naš fakultetni PDF.</p>
+<p data-level="medium">V veliki škatli so slike, pisave, besedilo in še manjše zapakirane škatle. Enako velja za večje arhive. Podobne dele pred stiskanjem zložimo skupaj.</p>
+<h4 class="seed" data-level="medium">4 · Kar je izračunal program, izračunaj znova in stisni le ostanek (<code>P2-C</code> in Concorde)</h4>
+<p data-level="medium">Če neko tabelo ali zaporedje števil iz drugih delov datoteke vedno enako izračuna program, rezultata ni treba shranjevati še enkrat. Ob obnovi ga izračunamo znova in stisnemo samo dejanski ostanek. Zamisel je bila potrjena na 240 programih za Linux in na shranjenih stanjih optimizatorja Concorde.</p>
+<h4 class="seed" data-level="medium">5 · Ostanek prvega modela je novo vprašanje za drugega (zaporedno stiskanje ostankov, <code>8zC-L</code>)</h4>
+<p data-level="medium">Ko prvi kompresor pobere očitne vzorce, se večina ustavi. Jaz sem vprašal: <em>kaj pa, če tisto, kar prvemu uide, predamo povsem drugemu modelu kot novo uganko?</em> Zamisel se je rodila pri stiskanju zvoka (v primerjavi s <code>FLAC</code>). Danes živi v naši laboratorijski veji brez nevronskih mrež, ki na desetih megabajtih Wikipedije premaga <code>zpaq</code>.</p>
+<h4 class="seed" data-level="short">6 · Obrniti <code>8zTSP</code> nazaj v stiskanje: postavi sorodne vsebine skupaj</h4>
+<p data-level="short">Pri zemljevidih sem spraševal, ali stiskanje pomaga najti krajšo pot. Tu sem vprašanje obrnil: <em>kaj, če sorodne članke Wikipedije pred stiskanjem razporedim s programom za iskanje poti, tako da so si bližje?</em> Arhiv je postal manjši <strong>tudi potem, ko smo prišteli navodilo za obnovo prvotnega vrstnega reda</strong>.</p>
+<p data-level="medium">Tako lahko sorodne članke ali dele arhiva zložimo skupaj s potjo trgovskega potnika (<code>8zTSP</code>), kompresor pa lažje odkrije skupne vzorce.</p>
+<h4 class="seed" data-level="medium">7 · Razumi eno samo datoteko do zadnjega bajta in šele nato posploši (<code>data_endian</code> → <code>8zC-C</code>)</h4>
+<p data-level="medium">Nekoč sem ustavil ugibanje na slepo in rekel: <em>vzemite en sam program za Linux in mi povejte, zakaj je vsak posamezen bajt sploh tam.</em> Ko smo odkrili, kako informacije živijo v različnih predalih iste datoteke, smo to razširili na vse glavne družine podatkov (kodo, tabele, zvok, slike, besedilo), brez tujih knjižnic za stiskanje. Iz preučevanja te ene datoteke je zrasel <strong>8zC-C</strong> za različne vrste podatkov.</p>
+<h4 class="seed" data-level="medium">8 · Most iz biologije: zrcalna DNK (<code>8Z-FASTA</code> in <code>Bin→DNA</code>)</h4>
+<p data-level="medium">V genetiki se deli zapisa ne ponavljajo samo naprej, ampak tudi obratno in zrcalno (<code>A↔T</code>, <code>C↔G</code>). Vprašal sem se, ali lahko to uporabimo pri stiskanju genomov in celo preizkusimo, ali takšen pogled pomaga pri običajnih programskih datotekah. Na genomih je naš specializirani kompresor premagal 7-Zip pri <strong>44 od 50 genomov</strong>, na človeškem genomu <code>T2T</code> pa je prihranil skoraj <strong>90 megabajtov</strong>.</p>
+<h4 class="seed" data-level="medium">9 · Kompas in krmilo (<code>MDL × DCC</code>) ter pravilo »Razvrsti, ne izloči«</h4>
+<p data-level="medium">Nikoli prezgodaj ne vrzi stran nenavadnega specialista: poštena arena z enakim proračunom naj pokaže, kje zmaga. <strong>MDL</strong> je kompas: pove, kaj je res krajši zapis skupaj z vsemi popravki in navodili za obnovo. <strong>DCC</strong> je krmilo: pove, kam se še splača vlagati čas iskanja, da program ne zmrzne in ne tava v šumu.</p>
+<h4 class="seed" data-level="long">10 · Dvojna zmaga (prihranek na sekundo) in »Super ZIP« z odpiranjem z enim klikom v brskalniku</h4>
+<p data-level="long">Za podatkovne centre ne šteje samo manjši arhiv, ampak razmerje med prihranjenim prostorom in porabljenim časom obnove. Za navadne ljudi pa mora biti obnova brezplačna in mogoča z enim klikom kar v spletnem brskalniku, brez nameščanja programov in enaka do zadnjega bita na vsaki podprti napravi.</p>
+<h4 class="seed" data-level="long">11 · Počasna matematična superarena (<code>8zC-exp</code> / <code>8zC-M</code>) in zunanji matematični »podnapisi«</h4>
+<p data-level="long">Počasnega iskanja fraktalov, avtomatov in matematičnih formul ne mešaj v hiter vsakdanji kompresor. Naj ima svojo ločeno areno, kjer računalnik sme dolgo iskati kratek recept (ali zunanji matematični opis), človek pa recept pri odpiranju samo zažene. Zmaga pa samo takrat, ko premaga tudi naše najmočnejše klasične postopke.</p>
+<h4 class="seed" data-level="long">12 · Zajem recepta ob nastanku podatkov (<code>8zC-birth</code>) in povratni dodatki (<em>dodati, da bi dobil manj</em>)</h4>
+<p data-level="long">Zakaj bi pozneje ugibali, kako je simulacija narisala milijon števil, če si program recept lahko zapiše že v trenutku, ko datoteka nastane? In obratno: kompresorju začasno <em>dodamo</em> kratek namig ali mali slovar, da hitreje prepozna vzorec, ob odpiranju pa namig natančno izrežemo. Tudi tu šteje celoten račun: če je arhiv z namigom večji, zamisel izgubi.</p>
+<h4 class="seed" data-level="long">13 · Ustvarjanje in pomensko stiskanje (<em>napovej znano, shrani le popravke</em>)</h4>
+<p data-level="long">Raziskovalna smer za prihodnost. Pri ponavljajočih se šablonah in stavkih naj model iz ključnih besed napove osnutek, shrani pa samo razlike. Pri slikah in zvoku naj loči gladka ozadja od ostrih podrobnosti. Pri velikih zbirkah znanja pa raziskuj tudi pomensko stiskanje, ki ohrani dejstva natančna. Pri tem vedno ločimo brezizgubno stiskanje, kjer se datoteka vrne do zadnjega bita, od stiskanja z izgubo, ki ima drug namen in drugo merilo uspeha.</p>
+<h4 class="seed" data-level="long">14 · Sistem sodelovanja <code>BD × AI8</code> (več družin modelov in neodvisni revizor)</h4>
+<p data-level="long">Namesto odvisnosti od enega samega AI modela sodeluje več različnih družin v raziskovalnih protokolih (<strong>RHP</strong> in <strong>ZBOR</strong>). Iščejo si napake, vsak končni rezultat pa mora čez neodvisnega revizorja (<strong>8zNAS</strong>). Pri nas si nihče sam ne podeli potrdila.</p>
+<h3 data-level="medium">Kako je to izgledalo v praksi</h3>
+<p data-level="medium">Če bi kdo prebral samo seznam semen, bi lahko mislil, da sem na začetku stresel nekaj idej, vse drugo pa so naredili AI-ji sami. V resnici je bil velik del dela drugje: odločiti, kam se splača usmeriti naslednji teden raziskovanja.</p>
+<p data-level="medium">Ko smo pri zbirki Silesia premagali <code>zpaq</code>, nas je od močnejšega kompresorja <code>paq8px</code> še vedno ločilo skoraj devet megabajtov. Pogledali smo naravnost v številke: <strong>84 % vse razlike je ležalo v treh datotekah</strong> (<code>mozilla</code>, <code>samba</code>, <code>webster</code>). Tako smo vedeli, kam usmeriti delo.</p>
+<p data-level="medium">Podobno pri matematični areni <code>8zC-exp</code>: ko je matematični model premagal šele povprečni kompresor <code>xz</code>, sem rekel <em>stop</em>. Matematika mora tekmovati v isti areni z našimi najmočnejšimi klasičnimi kompresorji. Če premaga le slabšega, me ne zanima.</p>
+<h3 data-level="medium">Kje se to pozna v resničnem svetu in kam ciljamo?</h3>
+<p data-level="medium">Za domačega uporabnika je korist jasna že danes: manjši PDF-ji in manjši arhivi, jutri pa odpiranje z enim klikom v brskalniku. Pri resnem poslu se ne bomo pretepali z <code>zstd</code> na trgu, kjer šteje samo surova hitrost v gigabajtih na sekundo. Prava priložnost je tam, kjer <strong>vsak prihranjen megabajt ali ena sama pomnilniška napaka stane ogromno</strong>:</p>
+<ul data-level="medium">
+<li><strong>Veliki arhivi, podatkovni centri in telekomi.</strong> Ne bi jim obljubljal rezultatov z drugih datotek. Prinesel bi jim program in predlagal odprto tekmo na njihovih resničnih podatkih, pri kateri štejeta tako prihranek prostora kot čas obnove.</li>
+<li><strong>Sateliti, vesolje in industrijske naprave (posodobitve po zraku).</strong> Pošiljanje novih različic programov na satelite ali oddaljene senzorje po dragih, počasnih zvezah, kjer vsak prihranjen odstotek pomeni velik prihranek.</li>
+<li><strong>Varni, ponovljivi sistemi (Rust/WASM, kriptografija, preverljivi izračuni).</strong> Področja, kjer mora biti obnova bitno enaka na vsakem računalniku, z manjšo izpostavljenostjo določenim vrstam pomnilniških napak.</li>
+</ul>
+<p data-level="long"><strong>Naši naslednji cilji in tekmovanja:</strong></p>
+<ul data-level="long">
+<li><strong>Hutter Prize (sklad 500.000 €) ter lestvici LTCB in Silesia.</strong> Pri Wikipediji je naš naslednji mejnik <strong>100 MB spraviti pod 10 MB</strong> in <strong>1 GB pod 100 MB</strong> pod strogimi uradnimi pravili (<a href="https://www.hutter1.net/prize/hrules.htm" rel="noopener">pravila Hutter</a>, vključno s ceno kompresorja in strogim stropom <code>10 GB</code> delovnega pomnilnika pri <strong>8zH3</strong>). Pri tem smo realni: meja <code>100 MB</code> je naš vmesni mejnik, ne samodejno denarna nagrada, saj je objavljeni vstopni prag za nagrado pod <strong><code>99,42 MB</code></strong> (<a href="https://www.hutter1.net/prize/" rel="noopener">lestvica Hutter</a>).</li>
+<li><strong>Odprta koda in lastna tehnologija.</strong> Za posamezne javne lestvice in odprtokodne razpise (na primer <strong>NLnet Open Internet Stack</strong>) izberemo ustrezen način objave. Pri Hutterjevi nagradi moramo objaviti tudi izvorno kodo kompresorja in dekodirnika. Druge razvojne veje lahko ostanejo naša lastna tehnologija.</li>
+<li><strong>8zC-C V3 pod <code>paq8px</code> na Silesii 12/12</strong> ter <strong>8zC-exp</strong>, v katerem bodo naše najmočnejše klasične veje in matematika tekmovale ramo ob rami v eni sami areni.</li>
+</ul>
+<details data-level="tech" class="tech">
+<summary>Tehnične podrobnosti in preverjene številke (za radovedne in strokovnjake)</summary>
+<div class="tech-body">
+<ul>
+<li><strong>Silesia 12/12 (<code>211.938.580 B</code> surovo):</strong>
+<ul><li>Referenca <code>zpaq -m5</code>: <code>39.112.589 B</code> (naše okolje) · javna referenca <code>39.113.081 B</code>.</li><li><code>8zC-C V2.66</code>: <code>38.077.488 B</code>, to je <code>-1.035.593 B</code> pod <strong>javno</strong> referenco <code>zpaq -m5</code>; <code>12/12</code> <code>SHA-256 == PASS</code>.</li><li><code>8zC-C V2.73.2</code>: <code>37.420.142 B</code>, to je <code>-1.692.447 B</code> pod referenco <code>zpaq -m5</code> iz <strong>našega okolja</strong>; zmaga na vseh <code>12/12</code> datotekah.</li><li>Predkodirnik <code>8z-Pre V4</code>: <code>34.624.709 B</code> (<code>-4,49 MB</code> pod <code>zpaq -m5</code>). Predkodirnik in samostojni kompresor <code>8zC-C</code> pri primerjavah vedno navajamo ločeno.</li><li>Aktivni razvoj <strong><code>8zC-C V3</code></strong> (cilj: pod <code>paq8px_8 = 28.632.600 B</code> na vseh 12 datotekah): prvih <code>11/12</code> datotek je potrjenih pri <code>25.971.871 B</code> (revizor <code>8zNAS</code> in navzkrižno bitno ujemanje Linux ↔ izvorni Windows <code>HP PC</code>: <code>CROSS_HOST_BIT_EXACT = PASS</code>, <code>0-float</code> Q16.16, <code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS = 0</code>). <strong>Ta primerjava še ni veljavna:</strong> <code>paq8px</code> je seštet na 12 datotekah, V3 na 11. Veljavna bo pri 12/12 ali ob vsoti <code>paq8px</code> na istih 11 datotekah.</li></ul></li>
+<li><strong>Slepi korpusi in posebni preizkusi:</strong>
+<ul><li><strong>Pizza&amp;Chili</strong> (<code>6 × 50 MB</code>, sveže nevidene datoteke): zmaga nad <code>zpaq -m5</code> v skupnem seštevku, <code>6/6</code> <code>SHA-256 == PASS</code>.</li><li><strong>Slepi preizkus proti <code>7-Zip</code> Ultra:</strong> <code>8zC</code> manjši pri <strong><code>3.185 / 3.188</code></strong> datotekah.</li><li><strong><code>8zC-PDF</code> (matrjoška):</strong> fakultetni PDF (<code>~2 MB</code>) skrčen pod <code>1 MB</code>. Objavljena različica <code>v11</code>: <strong><code>916.318 B</code> (<code>-54,73 %</code>)</strong>. Novejša izvedba: <strong><code>-55,55 %</code></strong> proti izvirniku oziroma za <strong><code>54,02 %</code></strong> manj od <code>7z -mx=9</code>. Obnova bitno enaka (<code>x86_64 == wasm32</code>).</li><li><strong><code>8Z-FASTA</code> (genomi):</strong> zmaga nad <code>7-Zip</code> pri <strong><code>44/50</code></strong> genomih, <strong><code>-90 MB</code></strong> na človeškem genomu <code>T2T</code>.</li><li><strong><code>8zC-L O116</code></strong> (zaporedno stiskanje ostankov brez nevronskih mrež): <code>enwik7</code> (<code>10 MB</code>) = <code>2.032.575 B</code> (<code>-58.783 B</code> pod <code>zpaq -m5</code>).</li></ul></li>
+<li><strong>Wikipedija, veja 8zH:</strong>
+<ul><li><code>8zC-AI-H</code> (<code>enwik8</code>, <code>100 MB</code>, z razvrščanjem člankov z <code>8zTSP</code>): <strong><code>10.815.838 B</code></strong> (<code>10 MB</code> = <code>1.134.949 B</code>), skupaj z obnovo prvotnega vrstnega reda XML.</li><li><code>Tir B R2</code> (zapečateno): <strong><code>10.904.300 B</code></strong> (<code>-150.495 B</code> pod <code>brainfreeze</code> na istem profilu).</li><li><strong><code>8zH3</code> (Tir C: ponovljivo prelivanje med <code>RAM + NVMe</code>):</strong> aktivna <code>100 MB</code> arena <code>A/B/C</code> pod strogim decimalnim Hutterjevim stropom <strong><code>&lt;= 10.000.000.000 B</code></strong> (<code>10 GB</code>, ne <code>10 GiB</code>), z zahtevo bitne istovetnosti med <code>RAM-only</code> in <code>RAM+NVMe</code> ter <code>cmp + SHA-256 == PASS</code> po obnovi XML. <strong>Rezultata še ni.</strong></li></ul></li>
+</ul>
+<p class="cont">-</p>
+<ul>
+<li><strong><code>8zC-exp v0.2</code> (enotna arena MDL):</strong> zamrznjena specifikacija, v kateri vse klasične in super <code>8zC*</code> veje tekmujejo skupaj z matematičnimi generatorji in iskalniki na grafični kartici v enem samem izboru <code>MDL</code>. <strong>Pilot, ne dosežek:</strong> prvi pilot na izvršljivih datotekah ELF je bil <code>-5,9 %</code> do <code>-29 %</code> pod <code>xz -6</code>. Sledi tekma neposredno z najmočnejšim <code>8zC-C</code>.</li>
+<li><strong>Neodvisna overitev:</strong> vse objavljene številke gredo skozi revizorja <strong><code>8zNAS</code></strong> (<code>rustc + clippy + objdump + fuzz + SHA-256</code>) in razvojni cikel <strong><code>TEAMWORK R7.1</code></strong>.</li>
+</ul>
+<p class="card-title"><strong>Kartica meritve · 8zC-PDF · Fakultetni dokument</strong></p>
+<table class="card-table">
+<tr><th scope="row"><strong>Rezultat</strong></th><td><strong><code>916.318 B</code> (<code>-54,73 %</code>)</strong>, objavljena različica <code>v11</code></td></tr>
+<tr><th scope="row"><strong>Primerjava</strong></th><td>izvirni PDF <code>~2 MB</code> · novejša izvedba <code>-55,55 %</code> · za <code>54,02 %</code> manjši od <code>7z -mx=9</code></td></tr>
+<tr><th scope="row"><strong>Pogoji</strong></th><td>ena konkretna datoteka, obnova <code>x86_64 == wasm32</code></td></tr>
+<tr><th scope="row"><strong>Stanje</strong></th><td>preverjeno, obnova do zadnjega bita</td></tr>
+<tr><th scope="row"><strong>Dokazilo</strong></th><td><a href="https://www.mdlxdcc.org/8zc-results/" rel="noopener">8zC rezultati in primerjave</a></td></tr>
+</table>
+</div>
+</details>
+<p class="cta" data-level="short">→ <a href="https://www.mdlxdcc.org/8zc-results/" rel="noopener">8zC rezultati in primerjave</a></p>
+<p data-level="long"><strong>Vse povezave:</strong> <a href="https://www.mdlxdcc.org/8zc-results/" rel="noopener">8zC rezultati in primerjave</a> · <a href="https://www.mdlxdcc.org/8zc-story/" rel="noopener">8zC izvorna zgodba in kronologija semen</a> · <a href="https://www.mdlxdcc.org/8zC-Hutter/" rel="noopener">8zC-Hutter poligon (Wikipedija 10 MB / 100 MB / 1 GB)</a> · <a href="https://www.mdlxdcc.org/8zC/" rel="noopener">8zC pregledna stran projekta</a> · <a href="https://www.mdlxdcc.org/knjiga/" rel="noopener">Knjiga R6 s popisom semen</a></p>
+<p class="bridge" data-level="short"><em>Nato sem se vprašal: ali lahko podobno razmišljamo tudi o znanju, ki ga v sebi nosi umetna inteligenca?</em></p>
+</section>
+<section class="chapter" id="ai">
+<h2 data-level="short">Kaj, če velik AI spravim na svoj prenosnik in ga naučim novega brez pozabljanja? (<code>8zAI</code> &amp; <code>8zNAS</code>)</h2>
+<p data-level="short"><strong>Izkušnje iz stiskanja datotek smo prenesli v svet umetne inteligence.</strong></p>
+<ul data-level="short">
+<li><strong>Velik DeepSeek na mojem prenosniku.</strong> Izvirni <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash" rel="noopener">DeepSeek-V4 Flash</a> ima 284 milijard parametrov. Naša predelana različica teče na mojem prenosniku brez interneta, pri 17,3 GiB grafičnega in 39,4 GiB sistemskega pomnilnika.</li>
+<li><strong>Slovenska Cvetka po naši prilagoditvi bolje odgovarja.</strong> Trije sodniki, ki niso vedeli, katera različica je katera, so ji dali okoli <strong>77 namesto 66 točk</strong>.</li>
+<li><strong>Učenje brez pozabljanja je še raziskava.</strong> Prvi poskusi so obetavni, dokončani pa niso.</li>
+</ul>
+<ul data-level="medium">
+<li><strong>Hitrost DeepSeeka.</strong> Izvirni model domačemu prenosniku sploh ni namenjen. Naša različica piše s hitrostjo skoraj pet žetonov (delčkov besed) na sekundo.</li>
+<li><strong>Kako smo ocenili Cvetko.</strong> Na dvanajstih zahtevnih vprašanjih so trije sodniki primerjali Cvetko pred prilagoditvijo in po njej. Vsi trije so izbrali novo različico.</li>
+<li><strong>DeepSeek, podrobneje (<code>AI8-DeepSeek-V4 Flash SLIM</code>).</strong> Naša predelana različica <strong><code>K4</code></strong> je na našem slovenskem preizkusu sama zaključila vseh 12 odgovorov, brez prisilne prekinitve. Na našem preizkusu s štirimi sodniki, ki niso vedeli, čigav je odgovor, je dosegla <strong>približno 70 točk (<code>69,85/100</code>)</strong>, približno štiri točke več od prejšnje različice <code>K3</code> po enakem načinu seštevanja. To ni vnaprej posnet prikaz: odgovore izračuna moj prenosnik brez interneta.</li>
+<li><strong>Cvetka, zakaj mi to pomeni največ.</strong> Ta rezultat kaže, da modela ne znamo le pognati lokalno, ampak ga znamo tudi izboljšati pri nalogah, ki smo jih preizkusili.</li>
+<li><strong>Slovenščina tudi na manjšem prenosniku (8 GB grafične kartice).</strong> Na drugem prenosniku (Razer) poganjamo našo prilagoditev slovenskega modela <a href="https://huggingface.co/cjvt/GaMS3-12B-Instruct" rel="noopener">GaMS3-12B</a>, ki so ga razvili na CJVT. Pri zahtevni izbiri med predlogoma <em>s/z</em> in <em>k/h</em> smo uspešnost dvignili z <strong>1/10 na 10/10</strong>. Izboljšava izhaja iz natančnega koraka preverjanja in omejenega drugega kroga, ne iz novega učenja samega modela. Ker naš strožji splošni prag še ni v celoti presežen, je še nismo razglasili za različico za redno uporabo.</li>
+<li><strong>Pet lokalnih modelov za eno mizo (<code>AI8 Lab</code> / <code>AI8E</code>).</strong> Na istem prenosniku smo petim lokalnim modelom zastavili resnično raziskovalno vprašanje iz projekta 8zC: <em>kdaj se splača shraniti matematiko namesto bajtov?</em> Izpeljali so celotno raziskovalno razpravo v <strong>50 potezah</strong>, si iskali napake in pripravili načrt preverjanja, ki ga je pet sodnikov nato ocenilo, ne da bi vedeli, čigav je.</li>
+<li><strong>Prvi delujoči koraki proti stalnemu učenju (<code>RoSE</code>) in razmišljanju v ozadju (<code>8zMind</code>).</strong> Trajni spomin brez pozabljanja je naš raziskovalni cilj, še ne dokončan dokaz. Pri poskusih <code>RoSE</code> na malem modelu je ena različica pravilno odgovorila na <strong>53 od 100 novih preoblikovanih vprašanj</strong>, ne da bi pri <strong>500 izbranih kontrolnih vprašanjih</strong> spremenila odgovor. To še ne pomeni, da je vseh 500 odgovorov pravilnih ali da model nikoli ne pozabi. Pri projektu <strong><code>8zMind v0.1</code></strong> je revizor <code>8zNAS</code> ponovil vseh <strong>31/31</strong> testov na procesorju z nadomestkom modela. To je preverjen prototip krmilnega ogrodja, še ne dokaz, da živ jezikovni model že samostojno razmišlja in se uči v ozadju.</li>
+</ul>
+<h3 data-level="short">Kako smo to zgradili: moja semena v <code>8zAI</code> in <code>8zNAS</code></h3>
+<p data-level="short">Pri notranjosti umetne inteligence mi je AI nevidni problem najprej prevedel v podobo iz resničnega sveta, jaz pa sem vanjo posadil svoja semena.</p>
+<h4 class="seed" data-level="short">1 · Gore, doline, poplava in spuščanje vode (<code>8zNAS</code>)</h4>
+<p data-level="short">AI mi je iskanje najboljše zgradbe nevronske mreže opisal kot pokrajino z <strong>gorami in dolinami</strong>. Jaz sem si zamislil <strong>poplavo in postopno spuščanje vode</strong>: voda, ki odteka, sama razkrije najgloblje doline in skrite prehode med njimi.</p>
+<p data-level="medium">Pokaže tudi, na katere visoke grebene se ne splača plezati na slepo. Iz te podobe je zrasel naš pristop usmerjenega iskanja zgradb (<strong>8zNAS</strong>). Različne zamisli si najprej prislužijo mesto z majhnimi preizkusi, šele najbolj obetavne dobijo čas za težji test.</p>
+<h4 class="seed" data-level="short">2 · Fotoaparat z zamenljivimi objektivi (<code>AI8 SLIM</code>)</h4>
+<p data-level="short">Za portret in za zvezde ne nataknem istega objektiva. Zakaj bi moral AI za vsako vprašanje v dragocenem grafičnem pomnilniku držati vse svoje specialiste hkrati?</p>
+<p data-level="medium">Jedro modela naj bo vedno pri roki, druge specialiste pa držimo v običajnem pomnilniku ali jih pripravimo za posamezno vrsto dela. Isto vprašanje sem si prej postavil pri stiskanju datotek: zakaj bi vse bajte obravnaval enako? Pri tem mi ni cilj skrčiti modela samo zaradi lepe številke na škatli. Na prenosniku imam 24 GB grafičnega pomnilnika in iz njega želim iztisniti <strong>največ pameti in hitrosti</strong>, hkrati pa pustiti dovolj rezerve, da računalnik zraven normalno deluje.</p>
+<h4 class="seed" data-level="short">3 · Steklena maketa: podpis izvora, cev v cevi in akord (<code>RoSE</code>, učenje brez pozabljanja)</h4>
+<p data-level="short">Kako modelu dodam novo pravilo, ne da bi pokvaril tisto, kar že zna? AI mi je ta problem prevedel v <strong>stekleno maketo</strong> s cevmi, ki mora ostati cela. Vanjo sem prinesel <strong>tri ločena semena</strong>: vsaka cev dobi svoj <strong>tresljaj</strong>, da vemo, od kod je prišla voda; za izjemo naredimo <strong>cev v cevi</strong>; prava cev pa se odpre šele, ko se hkrati ujame več znakov, kot note v <strong>akordu</strong>.</p>
+<ul data-level="medium">
+<li><strong>Podpis izvora (poseben tresljaj za vsako cev).</strong> Ko se tokovi zgoraj in spodaj zmešajo, kako spodaj še vedno veš, iz katere zgornje cevi je prišla voda?</li>
+<li><strong>Cev v cevi (matrjoška).</strong> Splošna, širša cev za splošno pravilo in tanjša cev v njej za izjemo.</li>
+<li><strong>Akord.</strong> Prava cev se ne odpre ob eni sami besedi.</li>
+</ul>
+<p data-level="medium">Iz teh treh semen so nastali naši poskusi <strong><code>RoSE</code></strong> za vpisovanje znanja brez klasičnega dragega učenja na grafičnih karticah.</p>
+<h4 class="seed" data-level="medium">4 · Dogovorimo se za okrajšave (<code>8z-Lingua</code>)</h4>
+<p data-level="medium">Ko se več AI modelov pogovarja med seboj, si pošiljajo dolge eseje in po nepotrebnem trošijo prostor in čas. Predlagal sem lasten zgoščeni jezik <strong>8z-Lingua</strong>: kratke dogovorjene oznake za dejstvo, domnevo, ugovor ali popravek. Pri tem velja strogo pravilo: če besedilo le zapakiraš in ga pred branjem spet razširiš, nisi naredil nič. Zmaga šele, ko model neposredno razume krajši zapis brez izgube pomena.</p>
+<h4 class="seed" data-level="medium">5 · En model za eno mizo ni dovolj (<code>AI8 Evolving</code>, <code>AI8 Live</code> in <code>RHP</code>)</h4>
+<p data-level="medium">En model naj predlaga, drugi naj išče luknje, tretji naj sestavi najcenejši preizkus. Tako sta nastali dve polovici, ki se dopolnjujeta: <strong>AI8 Evolving</strong> za raziskovanje novih zamisli in <strong>AI8 Live</strong> za vodenje naših aktivnih projektov. Cilj je sklenjen krog: <em>Live prinese težavo iz prakse → Evolving prek protokola <strong>RHP</strong> predlaga rešitve → arena izmeri, kaj deluje → Live uporabi samo tisto, kar je zdržalo.</em></p>
+<h4 class="seed" data-level="medium">6 · Zakaj AI razmišlja samo takrat, ko ga nekaj vprašaš? (<code>8zMind</code>)</h4>
+<p data-level="medium">Običajen jezikovni model računa samo takrat, ko mu zastavimo nalogo. Mene zanima, kako bi lahko raziskovalno delo nadaljeval tudi med najinimi pogovori. V najnovejšem projektu <strong>8zMind</strong> raziskujemo lokalni AI, ki v ozadju tiho razmišlja v ciklih budnosti in »spanja« (utrjevanja). V trajni spomin (<code>RoSE</code>) se pri tem prototipu sme zapisati samo tisto, kar potrdi ustrezen zunanji matematični ali programski preizkus. Tako zmanjšamo nevarnost, da bi model ponavljal in utrjeval lastne napake.</p>
+<h3 data-level="medium">Poštena mera (<code>R4</code>): kaj res šteje?</h3>
+<p data-level="medium">Pri velikih modelih je zelo lahko napisati lep oglas: vzameš neoptimiziran surov izvirnik in se pohvališ, da si ga skrčil štirikrat. Tega pri nas <strong>ne delamo</strong>. Vedno se primerjamo z <strong>najboljšimi javnimi različicami, ki si jih lahko vsak prenese</strong>, in to na istem prenosniku.</p>
+<ul data-level="medium">
+<li>Pri <strong>GLM-4.5-Air</strong> (naša meritev 106,85 milijarde parametrov, uradno navedeno kot 106B, od tega 12 milijard aktivnih) smo na zbirki slovenskih nalog na prenosniku občutno presegli primerjano javno stisnjeno različico, ob celo manjši porabi grafičnega pomnilnika. Pošteno smo izmerili tudi, kje je bil manjši javni Qwen še boljši.</li>
+<li>Pri <strong>DeepSeek-V4 Flash SLIM</strong> smo se na istem prenosniku pomerili z javnim paketom <code>teamblobfish/DeepSeek-V4-Flash-GGUF IQ1_S-XL</code>, ki si ga lahko prenese vsak. Na našem slovenskem preizkusu z 12 vprašanji je naša različica <code>K4</code> sama zaključila vseh 12 odgovorov in dosegla <code>69,85/100</code>, javni paket pa je zaključil 8 od 12 odgovorov in dosegel <code>33,48/100</code>.</li>
+<li>Delo pa še ni končano. Dokler DeepSeek na preizkusu kakovosti in hitrosti brez imen ne preseže naših najboljših manjših lokalnih modelov (<code>Qwen4</code> in <code>Cvetka</code>), naše merilo ni izpolnjeno.</li>
+</ul>
+<h3 data-level="medium">Kje se to pozna in kakšna je velika vizija?</h3>
+<ul data-level="medium">
+<li><strong>Zame in za prijatelje:</strong> odpreš svoj osebni ali službeni dokument, vprašaš v lepi slovenščini in dobiš uporaben odgovor, ne da bi en sam stavek zapustil tvoj računalnik.</li>
+<li><strong>Za podjetja, odvetnike, klinike, banke in telekome (<code>AI8 Sovereign Workstation</code>):</strong> umetna inteligenca, ki deluje na lastni opremi podjetja, brez pošiljanja zaupnih pogodb, zdravstvenih zapisov ali tehničnih navodil zunanjim ponudnikom. Prvi korak je vedno konkreten preizkus na eni resnični nalogi podjetja. Naslednji korak je <strong><code>8zLLM-Spec</code></strong>, s katerim si ekipa pomočnika prilagodi na lastnem znanju in ga preveri na nevidenih vprašanjih.</li>
+<li><strong>Za raziskovalce in manjša podjetja brez strežniške sobe:</strong> če zmogljiv lokalni AI iz razreda strežniške opreme za okoli <strong>15.000 €</strong> spravimo na prenosnik ali delovno postajo za okoli <strong>4.000 €</strong>, ne govorimo o nekaj odstotkih prihranka. Govorimo o tem, kdo si takšno tehnologijo sploh lahko privošči. <em>(To je ilustracija priložnosti. Dejanski prihranek bomo trdili šele, ko bomo na obeh izmerili primerljivo kakovost in hitrost.)</em></li>
+</ul>
+<ul data-level="long">
+<li><strong>Prihodnost na evropskih in svetovnih raziskovalnih prizoriščih.</strong> Za slovenske modele ciljamo na javni preizkus na <strong>SloBENCH / PoVeJMo</strong>, za računalniško moč na evropsko superračunalniško mrežo <strong>SLAIF / EuroHPC</strong>. Dolgoročno se naši izzivi ujemajo tudi z objavljenimi javnimi raziskovalnimi pozivi za leto 2027, na primer z evropskim izzivom za varno stalno učenje <strong><a href="https://eic.ec.europa.eu/eic-funding-opportunities/eic-pathfinder/eic-pathfinder-challenges-2027/safe-and-controlled-continual-learning-open-world-reliable-ai-agents-clowai_en" rel="noopener">EIC Pathfinder CLOWAI 2027</a></strong> in z napovedanim svetovnim izzivom <strong><a href="https://arcprize.org/blog/arc-prize-2026-results-analysis" rel="noopener">ARC-AGI-4</a></strong> (predviden začetek v prvem četrtletju 2027). To so priložnosti za prihodnje prijave, ne že dogovorjeno sodelovanje.</li>
+</ul>
+<p data-level="long"><strong>Moj naslednji veliki korak</strong> sega še dlje. Če danes znamo predelano različico modela, ki ima v izvirniku 284 milijard parametrov, spraviti na prenosnik s 24 GB grafičnega pomnilnika, kaj lahko z istim pristopom naredimo z velikani, ki danes zasedajo stotine gigabajtov ali več kot terabajt? Dolgoročno pa želim zgraditi novo lastno arhitekturo <strong>AI8</strong> z <code>MDL × DCC</code> in hierarhijo mislečih, bodisi v razširjeni ekipi bodisi v sodelovanju z močnim evropskim AI partnerjem.</p>
+<details data-level="tech" class="tech">
+<summary>Tehnične podrobnosti in preverjene številke (za radovedne in strokovnjake)</summary>
+<div class="tech-body">
+<ul>
+<li><strong><code>AI8-DeepSeek-V4 Flash SLIM</code></strong> (<code>K4_NATIVE_FP4_ACT_REAP71</code>, 284B/13B MoE na prenosniku OMEN z RTX 5090, <code>24 GB</code>)
+<ul><li>Pravi 256-ekspertni aktivacijski <code>REAP71</code> plast za plastjo (<code>32</code> dialogov / <code>6.963</code> žetonov v <code>4</code> domenah, programsko preverjeno <code>ZERO_LEAK_VERIFIED</code>): zajeta masa REAP je skočila s <code>71,23 %</code> (<code>K3</code>) na <strong><code>88,08 %</code></strong> (<code>+16,85</code> odstotne točke; v srednjih plasteh sklepanja <code>L12–L25</code> do <strong><code>+37,2</code> odstotne točke</strong>).</li><li>Polnih <code>12Q</code>, vsi odgovori zaključeni sami (naravni <code>EOS</code>, brez umetnega rezanja): <strong><code>12/12</code></strong>, <code>15.070</code> žetonov, povprečno <strong><code>4,81</code> žetona na sekundo</strong> (vrh <code>5,06</code>, <code>12×+</code> hitreje od naših prvih tekov v Pythonu), vršni grafični pomnilnik <strong><code>17,32 GiB</code></strong> (<code>&lt;= 21,5 GiB</code>), sistemski pomnilnik <strong><code>39,40 GiB</code></strong>, grafični procesor <strong><code>64,5 °C</code></strong>.</li><li><strong>Zaključeno ocenjevanje s štirimi spletnimi sodniki, ki niso vedeli, čigav je odgovor</strong> (<code>ChatGPT 70,17 · Claude 59,67 · Mistral 65,58 · Grok 84,00</code>; ocene so razpršene): <strong><code>69,85 / 100</code></strong> (<code>11Q = 69,82</code>), <strong><code>+3,75</code> točke</strong> nad <code>K3</code> po isti formuli (<code>66,10</code>).</li><li><strong>Poštena primerjava z javnim paketom na istem prenosniku (<code>R4</code>):</strong> <code>AI8-DS4 SLIM K4</code> (velikost <code>54,9 GiB</code>, <code>39,40 GiB</code> sistemskega pomnilnika, <code>17,32 GiB</code> grafičnega pomnilnika po meritvi CUDA, <code>12/12</code> naravnih zaključkov, <strong><code>69,85 / 100</code></strong>) proti <code>teamblobfish/DeepSeek-V4-Flash-GGUF IQ1_S-XL</code> (velikost <code>61,54 GB</code>, <code>48,01 GiB</code> sistemskega pomnilnika, <code>14,60 GiB</code> grafičnega pomnilnika po izpisu <code>nvidia-smi</code>, <code>8/12</code> zaključkov, <strong><code>33,48 / 100</code></strong>), oba na našem slepem slovenskem preizkusu <code>12Q</code>. Grafični pomnilnik je bil pri obeh izmerjen z drugim orodjem, zato ga ne primerjamo neposredno.</li><li><strong>Reference iz prejšnjega kroga ocenjevanja, ne iz istega dvoboja:</strong> <code>AI8-Cvetka-R1-27B R2</code> (<code>70,84</code>) in javni <code>Qwen4 UD-Q4_K_M</code> (<code>73,93</code>). Vzporedno preverjamo javne predelave GGUF na istem prenosniku (<code>R4</code>).</li></ul></li>
+<li><strong><code>AI8-Cvetka-R1-27B</code> in <code>AI8-GaMS3-12B</code>:</strong>
+<ul><li>Preizkus s tremi sodniki brez imen, <code>12Q</code>, Cvetka pred prilagoditvijo in po njej: <strong><code>~77</code> proti <code>~66</code></strong> (3/3 sodniki za novo različico). To je drug krog z drugačnim seštevanjem kot <code>70,84</code> zgoraj.</li><li><code>GaMS3-12B</code> na Razerju (<code>8 GiB</code> grafičnega pomnilnika): predloga <em>s/z</em> in <em>k/h</em> z <code>1/10</code> na <code>10/10</code> s preverjanjem in omejenim drugim krogom (splošni prag še odprt).</li></ul></li>
+<li><strong><code>RoSE</code></strong> (raziskovalna smer stalnega učenja brez vzvratnega širjenja, <code>0 B</code> backprop):
+<ul><li>Na poskusnem modelu: <code>53/100</code> novih preoblikovanih vprašanj brez spremembe odgovora pri <code>500</code> izbranih kontrolah (<code>0/500</code> sprememb odgovora). V novejšem <strong><code>MCNC-CL RoSE v3.1</code></strong> (<code>L6→L31</code>): <code>100 %</code> vpis in <code>0/100</code> premikov sider. Naslednji korak so zunanji mednarodni testi <code>CounterFact</code>, <code>zsRE</code> in <code>MQuAKE</code>.</li></ul></li>
+<li><strong><code>8zMind v0.1</code></strong> (<code>Continuous-Thinking Local LLM</code>):
+<ul><li>Revizor <strong><code>8zNAS</code></strong> je v načinu <code>CPU_ZERO_GPU</code> (z nadomestkom modela <code>MockAdapter</code>) neodvisno ponovil <strong><code>31/31 PASS</code></strong> (<code>6,73 s</code>), potrdil bitno ponovljivost stanja (<code>canonical_state_sha256 == EXACT MATCH</code>), varno izolacijo oraklja <code>G4</code> in varovalko <code>GPU_GUARD</code>. To je potrjen ponovljiv prototip krmiljenja. Naslednji korak je priklop na žive lokalne modele.</li></ul></li>
+<li><strong>Lokalni <code>AI8 Lab</code> (5 modelov × 50 potez):</strong> pet lokalnih modelov na enem prenosniku je izpeljalo celotno razpravo v 50 potezah, sledilo je ocenjevanje petih sodnikov brez imen.</li>
+</ul>
+<p class="card-title"><strong>Kartica meritve · 8zAI · DeepSeek-V4 Flash SLIM K4</strong></p>
+<table class="card-table">
+<tr><th scope="row"><strong>Rezultat</strong></th><td><strong><code>17,32 GiB</code></strong> grafičnega + <strong><code>39,40 GiB</code></strong> sistemskega pomnilnika · <strong><code>4,81</code></strong> žetona na sekundo · <strong><code>69,85/100</code></strong></td></tr>
+<tr><th scope="row"><strong>Primerjava</strong></th><td>javni paket <code>teamblobfish/DeepSeek-V4-Flash-GGUF IQ1_S-XL</code> na istem prenosniku: <code>8/12</code> zaključkov, <code>33,48/100</code> · naša prejšnja različica <code>K3</code> po isti formuli: <code>66,10</code> · referenci iz prejšnjega kroga: <code>Cvetka R2</code> <code>70,84</code>, javni <code>Qwen4</code> <code>73,93</code></td></tr>
+<tr><th scope="row"><strong>Pogoji</strong></th><td>predelana različica modela, ki ima v izvirniku 284 milijard parametrov · OMEN RTX 5090 · brez interneta · <code>12Q</code> slovenski preizkus</td></tr>
+<tr><th scope="row"><strong>Stanje</strong></th><td>vseh 12 odgovorov zaključenih brez prisilne prekinitve; razpon sodnikov 59,67–84,00</td></tr>
+<tr><th scope="row"><strong>Dokazilo</strong></th><td><a href="https://www.mdlxdcc.org/ai8/model-results" rel="noopener">AI8 rezultati modelov in primerjave</a></td></tr>
+</table>
+</div>
+</details>
+<p class="cta" data-level="short">→ <a href="https://www.mdlxdcc.org/ai8/model-results" rel="noopener">AI8 rezultati modelov in primerjave</a></p>
+<p data-level="long"><strong>Vse povezave:</strong> <a href="https://www.mdlxdcc.org/ai8/model-results" rel="noopener">AI8 rezultati modelov in primerjave</a> · <a href="https://www.mdlxdcc.org/8zAI/" rel="noopener">8zAI pregled projekta</a> · <a href="https://www.mdlxdcc.org/8zLLM/" rel="noopener">8zLLM raziskave in lokalni modeli</a> · <a href="https://www.mdlxdcc.org/8zNAS/" rel="noopener">8zNAS iskanje arhitektur in revizija</a> · <a href="https://www.mdlxdcc.org/AI8E/" rel="noopener">AI8 Evolving (raziskovalna veja)</a> · <a href="https://www.mdlxdcc.org/BDxAI/teamwork/" rel="noopener">Kako delamo danes (<code>TEAMWORK R7.1</code>)</a> · <a href="https://www.mdlxdcc.org/BDxAI/future/" rel="noopener">Vizija prihodnosti (<code>AI8 Lab</code>)</a> · <a href="https://www.mdlxdcc.org/knjiga/" rel="noopener">Knjiga BD × AI Lab</a></p>
+<p class="bridge" data-level="short"><em>To so tri zgodbe s trdimi številkami. Ena pa je starejša od vseh: sedel sem pred šahovnico in se spraševal, zakaj mi računalnik pove najboljšo potezo, ne zna pa mi pokazati, zakaj.</em></p>
+</section>
+<section class="chapter" id="sahovnica">
+<h2 data-level="short">Od šahovnice do vesolja · Kaj vse še delam z AI?</h2>
+<p data-level="medium">Preden smo na iPadu skrajšali pot čez Finsko ali spravili DeepSeek na moj prenosnik, sem že gradil ChessBest. Stiskanje podatkov, najkrajše poti in lokalni AI so tri zgodbe, ki jih lahko pokažem s trdimi številkami, niso pa ves moj laboratorij. Če bi hotel prijatelju v nekaj minutah pokazati, kaj vse lahko nastane, ko se človek in AI naučita delati skupaj, bi začel pri šahovnici, končal pa nekje pri Soncu in vprašanju, kaj je zavest.</p>
+<h3 data-level="short">Orodja in igre, ki jih lahko odpreš sam</h3>
+<ul data-level="short">
+<li><strong>ChessBest: ne povej mi le, katera poteza je najboljša. Pokaži mi, zakaj.</strong> Če me vprašaš, katera spletna stran je najboljša za analizo partij in učenje šaha, bom izbral svojo: <a href="https://chessbest.org/" rel="noopener">ChessBest.org</a>.</li>
+</ul>
+<p class="cont" data-level="medium">Ne zato, ker bi sam napisal močnejši šahovski program od Stockfisha, ampak zato, ker pri analizi nočem videti samo suhe številke in ene priporočene poteze. Želim odpreti svojo partijo, primerjati več potez, odigrati nadaljevanja in videti, kje se ocena drži in kje je položaj še živ. <strong>Za učenje je »zakaj bi bila moja poteza slabša?« veliko bolj zanimivo vprašanje kot »kaj predlaga računalnik?«</strong> Prav na šahovnici je zrasel tudi naš občutek za dinamično krmiljenje (<code>DCC</code>), ki danes povezuje skoraj vse moje projekte. Vzemi eno svojo partijo in primerjaj.</p>
+<ul data-level="short">
+<li><strong>Flip4M: kaj, če sredi igre obrneš ploščo?</strong> <a href="https://chessbest.org/f4m/" rel="noopener">Flip4M lahko igraš v brskalniku.</a> Moja velika stava je, da bi v takšni igri človek s pravim občutkom za obliko plošče lahko premagal celo superračunalnik.</li>
+</ul>
+<p class="cont" data-level="medium">Na prvi pogled je to igra štiri v vrsto. Potem obrneš ploščo in žetoni padejo drugam, ali pa jih premakne magnet. Kar je bilo pred sekundo skoraj zmaga, lahko postane past. Moja stava ni razglašena zmaga, ampak dvoboj, ki bi ga rad priredil.</p>
+<ul data-level="short">
+<li><strong>8zSudoku: ne vpiši mi številke. Pokaži mi, kaj naj opazim.</strong> Razvijam <a href="https://www.mdlxdcc.org/S/" rel="noopener">Sudoku z DCC</a>, ki ne reši samo mreže, ampak pokaže, kako med reševanjem prepoznaš dober naslednji korak.</li>
+</ul>
+<p class="cont" data-level="medium">Rešitev znam pogledati tudi na zadnji strani knjige. Dober učitelj pa mi pomaga videti, zakaj naj najprej pogledam v določen kvadrat in kako bom naslednjič sam opazil isti vzorec. Zanima me tudi, kdaj moraš zamenjati pristop. <a href="https://www.mdlxdcc.org/BD/BD_Sudoku_Phase0.html" rel="noopener">V raziskovalnem prikazu</a> lahko reševanje spremljaš korak za korakom.</p>
+<h3 data-level="short">Zgodbe, ki jih ne pišem čisto sam</h3>
+<ul data-level="short">
+<li><strong>Nara in Illuminara Daily.</strong> Pri <a href="https://www.mdlxdcc.org/Nara/" rel="noopener">Nari in Illuminari</a> sem postavil značaj glavne junakinje in pravila njenega sveta, del pripovedovanja pa prepustil AI-ju.</li>
+</ul>
+<p class="cont" data-level="medium">Pri <strong>Illuminara Daily</strong> tako skoraj vsak dan nastane nova zgodba, nekatere tudi z animiranimi ilustracijami, ne da bi moral sam napisati vsak prizor. Najbolj me zanima, ali bo junakinja ostala prepoznavna in zvesta sebi tudi takrat, ko jo AI postavi pred odločitev, ki je jaz nisem predvidel. <a href="https://www.mdlxdcc.org/Nara/Nara-AI-2026-12.html" rel="noopener">Odpri decembrske zgodbe</a>.</p>
+<h3 data-level="short">In še: trgi, delavnica, vesolje in velika vprašanja</h3>
+<p data-level="short">Isti način dela preizkušam tudi na finančnih trgih, pri napravah za delavnico, pri zamislih za vesolje in pri vprašanjih o zavesti in fiziki.</p>
+<ul data-level="medium">
+<li><strong>8zTrade: isti kompas na finančnih trgih.</strong> Isti krovni princip <strong><code>MDL × DCC</code></strong>, ki v <code>8zTSP</code> in <code>8zC</code> loči pravi vzorec od šuma, raziskovalno preizkušam tudi na eni najbolj neprizanesljivih aren: na gibanju finančnih trgov. Ne obljubljam hitrih zaslužkov ali »čarobnega robota«. V lastnem laboratoriju (<code>BackLab</code>) na zgodovinskih tržnih zlomih preverjam predvsem, ali zna krmilnik pravočasno prepoznati spremembo tržnega režima. Zaščita kapitala je cilj preverjanja, ne ugotovljen rezultat. To je raziskovalni laboratorij tveganja, ne finančni nasvet. <a href="https://www.mdlxdcc.org/8zt/bd_8z_dcc_trading" rel="noopener">Več o 8zTrade</a>.</li>
+<li><strong>DGTE in HTH: fizični mehanizmi.</strong> Ne ostajam samo pri programih. Pri <strong>DGTE</strong> raziskujem, kako bi iz temperaturnih razlik, vzgona in gravitacije sestavil uporaben cikel; energijo vedno dobi iz temperaturne razlike, nikoli iz nič. Pri <strong>HTH</strong> raziskujem, kako bi s tokom vode stiskal zrak in napravo prilagodil terenu. Ne zanimajo me le lepe risbe, ampak <strong>kateri prvi preprost poskus v delavnici bi pokazal, ali mehanizem po upoštevanju vseh izgub res kaj pridobi</strong>.</li>
+<li><strong>SORA: orbitalni pospeševalnik ob Soncu.</strong> Zakaj bi morala majhna vesoljska sonda s seboj nositi vse gorivo in pogon, če bi del tega dela lahko opravila infrastruktura ob Soncu? To je inženirski koncept, ki mora najprej skozi stroge simulacije. Če bi prestal fizikalni in inženirski račun, bi z njim nekoč potrkal tudi na vrata vesoljskih agencij; sodelovanje danes ne poteka. <a href="https://www.mdlxdcc.org/c/BD_DeepTech_Outreach.htm" rel="noopener">SORA, DGTE in druge inženirske zamisli</a>.</li>
+<li><strong>Velika temeljna vprašanja (<code>CFH</code> in <code>8zToE / AC-WFP</code>).</strong> <strong>CFH</strong> je moja hipoteza polja zavesti: <em>kaj, če za razlago izkustva ne zadostuje samo opis računske obdelave?</em> <strong>8zToE / AC-WFP</strong> obrne običajno začetno vprašanje fizike: <em>kaj, če najprej vzamemo celoto in šele iz nje poskusimo razložiti, kako se pojavijo deli, prostor, čas in snov?</em> To sta moji raziskovalni hipotezi, ne že dokazana zakona narave. Tudi tu me zanima predvsem, kakšno novo vprašanje lahko postavim in kako bi lahko odgovor preverili. <a href="https://www.mdlxdcc.org/c/consciousness-research.html" rel="noopener">Raziskovanje zavesti (CFH)</a> · <a href="https://www.mdlxdcc.org/crp/ToE.html" rel="noopener">8zToE / AC-WFP</a>.</li>
+</ul>
+<h3 data-level="medium">Mostovi med projekti</h3>
+<p data-level="medium">Moja največja skrita prednost je, da poznam vse svoje projekte. Rešitev, ki jo ena raziskovalna ekipa vidi samo kot izboljšavo svojega programa, lahko jaz prepoznam kot zametek rešitve na povsem drugem področju:</p>
+<ul data-level="medium">
+<li><strong>Iz Flip4M v 8zTSP:</strong> obračanje plošče in magneti sta postala nova pogleda na zemljevid (semeni 7 in 8 pri <code>8zTSP</code>).</li>
+<li><strong>Iz 8zC v 8zTSP:</strong> vprašanje, ali se dobra pot tudi kratko opiše (seme 1 pri <code>8zTSP</code>), in skupni kompas <code>MDL × DCC</code> (seme 13).</li>
+<li><strong>Iz 8zTSP v 8zC:</strong> sorodne vsebine zložene skupaj s potjo trgovskega potnika (seme 6 pri <code>8zC</code>).</li>
+<li><strong>Iz 8zAI v 8zC in 8zH:</strong> naše ponovljivo učenje brez nevronskega vzvratnega širjenja iz projekta <strong>8zAI</strong> zdaj selimo v novi kontekstni mešalnik <strong>8zC-C V3</strong>. Izkušnje, kako pri lokalnih jezikovnih modelih varčno prelivati podatke med delovnim pomnilnikom in hitrim diskom, pa napajajo novo vejo <strong>8zH3</strong> za Wikipedijo.</li>
+</ul>
+<h3 data-level="short">In tisto, kar vse skupaj povezuje</h3>
+<p data-level="short"><strong>Najpomembnejši rezultat zame ni noben posamezen program, ampak način dela.</strong> Včasih jaz prinesem zamisel in AI mi pomaga iz nje narediti nekaj, kar lahko preizkusimo. Drugič mi AI pokaže gore in doline, jaz pa predlagam, da jih poplavimo. Ko nekaj odkrijemo na enem področju, nam pogosto pomaga tudi na drugem. Zato gradim <strong>AI8</strong>, moj najpomembnejši projekt: sistem, v katerem ljudje in različni AI-ji nadaljujejo delo drug za drugim in se nobena dobra zamisel ne izgubi.</p>
+<p data-level="medium">Pri AI8 ne gre samo za to, da bi en model odgovoril bolje od drugega. Želim zgraditi živ raziskovalni sistem, v katerem vsak ve, kdo je prinesel zamisel, kaj smo že preizkusili, zakaj nekaj ni delovalo in kaj je naslednje vprašanje. Zamenjaš model ali računalnik, pa ti ni treba začeti znova. <a href="https://www.mdlxdcc.org/ai8/" rel="noopener">Arhitektura AI8</a>.</p>
+<p data-level="short">In najlepše pri vsem tem je, da mi še zdaleč ni zmanjkalo vprašanj.</p>
+<details data-level="tech" class="tech">
+<summary>Tehnični pregled dodatnih projektov in stanje preverjenosti</summary>
+<div class="tech-body">
+<ul>
+<li><strong>Žive javne aplikacije (preizkusiš jih lahko takoj v brskalniku):</strong>
+<ul><li><code>ChessBest</code> (<code>https://chessbest.org/</code>): analiza partij s Stockfishom in dinamiko položajev <code>DCC</code>, primerjava več različic in učenje iz napak.</li><li><code>Flip4M</code> (<code>https://chessbest.org/f4m/</code>): štiri v vrsto z vrtenjem plošče, gravitacijo in magneti (neposredni navdih za več pogledov v <code>8zTSP</code>).</li><li><code>8zSudoku</code> (<code>https://www.mdlxdcc.org/S/</code>): učno usmerjen reševalnik s koraki <code>DCC</code>.</li><li><code>Nara / Illuminara Daily</code> (<code>https://www.mdlxdcc.org/Nara/</code>): skoraj vsakodnevno pripovedovanje s ciljem ohranjanja doslednosti značaja, nekatere zgodbe z animiranimi ilustracijami.</li></ul></li>
+<li><strong>Raziskovalni laboratoriji in inženirski koncepti (v aktivnem preverjanju, brez javnih trditev o končani potrditvi):</strong>
+<ul><li><code>8zTrade</code> (<code>BackLab R8</code>): natančno ponavljanje zgodovinskih tržnih zlomov in ponovljivo testiranje pravil za zaščito kapitala.</li><li><code>DGTE</code>, <code>HTH</code>, <code>SORA</code>: fizikalni in inženirski koncepti v fazi simulacij in načrtovanja prvih delavniških preizkusov.</li><li><code>CFH</code> in <code>8zToE / AC-WFP</code>: konceptualne hipoteze na meji fizike in raziskovanja zavesti, strogo ločene od izmerjenih rezultatov <code>8zC</code>, <code>8zTSP</code> in <code>8zAI</code>.</li></ul></li>
+</ul>
+</div>
+</details>
+<p data-level="long"><strong>Pregled celotnega sveta BD × AI Lab:</strong></p>
+<ul data-level="long">
+<li><a href="https://www.mdlxdcc.org/index-atlas.html" rel="noopener">Zemljevid vseh mojih zamisli in projektov (Atlas)</a></li>
+<li><a href="https://chessbest.org/" rel="noopener">ChessBest.org</a> · <a href="https://chessbest.org/f4m/" rel="noopener">Flip4M</a> · <a href="https://www.mdlxdcc.org/S/" rel="noopener">8zSudoku</a></li>
+<li><a href="https://www.mdlxdcc.org/Nara/" rel="noopener">Nara &amp; Illuminara Daily</a> · <a href="https://www.mdlxdcc.org/8zt/bd_8z_dcc_trading" rel="noopener">8zTrade</a></li>
+<li><a href="https://www.mdlxdcc.org/c/BD_DeepTech_Outreach.htm" rel="noopener">Inženirske zamisli (SORA, DGTE, HTH)</a> · <a href="https://www.mdlxdcc.org/ai8/" rel="noopener">Arhitektura AI8</a></li>
+<li><a href="https://www.mdlxdcc.org/c/consciousness-research.html" rel="noopener">Raziskovanje zavesti (CFH)</a> · <a href="https://www.mdlxdcc.org/crp/ToE.html" rel="noopener">8zToE / AC-WFP</a></li>
+</ul>
+</section>
+<footer>
+  <p>Bojan Dobrečevič · BD × AI Lab · Ljubljana, december 2026.</p>
+  <p><a href="https://www.mdlxdcc.org/" rel="noopener">MDL×DCC.org</a> · <a href="https://www.mdlxdcc.org/index-atlas.html" rel="noopener">Atlas vseh projektov</a> · <a href="https://www.mdlxdcc.org/BDxAI/teamwork/" rel="noopener">Kako delamo danes</a></p>
+</footer>
+</main>
+<script>
+(function () {
+  var body = document.body, root = document.documentElement;
+  var views = ['kratka', 'srednja', 'daljsa'];
+  var tabs = document.querySelectorAll('.levels button');
+  var drawers = document.querySelectorAll('details[data-level="tech"]');
+  var minutes = { kratka: 'Branje: približno 7 minut', srednja: 'Branje: približno 25 minut', daljsa: 'Vse s številkami: približno 35 minut' };
+
+  function anchorEl() {
+    var nodes = document.querySelectorAll('main h1, main h2, main h3, main h4, main p, main li, main details');
+    for (var i = 0; i < nodes.length; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      if (r.height > 0 && r.bottom > 110) return { el: nodes[i], top: r.top };
+    }
+    return null;
+  }
+
+  function setView(v, opts) {
+    if (views.indexOf(v) < 0) v = 'kratka';
+    opts = opts || {};
+    var a = opts.keep ? anchorEl() : null;
+    body.setAttribute('data-view', v);
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-v') === v ? 'true' : 'false');
+      tabs[i].tabIndex = tabs[i].getAttribute('data-v') === v ? 0 : -1;
+    }
+    for (var j = 0; j < drawers.length; j++) drawers[j].open = (v === 'daljsa');
+    document.getElementById('readtime').textContent = minutes[v];
+    if (opts.push) {
+      try {
+        var u = new URL(window.location.href);
+        u.searchParams.set('v', v);
+        u.hash = '';
+        history.replaceState(null, '', u.pathname + u.search);
+      } catch (e) {}
+    }
+    if (a && a.el && a.el.getBoundingClientRect().height > 0) {
+      var delta = a.el.getBoundingClientRect().top - a.top;
+      window.scrollBy(0, delta);
+    }
+  }
+
+  function fromUrl() {
+    var v = null;
+    try { v = new URL(window.location.href).searchParams.get('v'); } catch (e) {}
+    if (!v) {
+      var m = /(?:^#|[#&])v=(kratka|srednja|daljsa)/.exec(window.location.hash);
+      if (m) v = m[1];
+    }
+    return v || 'kratka';
+  }
+
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener('click', function () { setView(this.getAttribute('data-v'), { keep: true, push: true }); });
+    tabs[i].addEventListener('keydown', function (e) {
+      var k = views.indexOf(this.getAttribute('data-v'));
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var n = views[(k + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
+        setView(n, { keep: true, push: true });
+        document.querySelector('.levels button[data-v="' + n + '"]').focus();
+      }
+    });
+  }
+
+  // jump links: if a target is hidden at this level, widen the view
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var t = document.getElementById(a.getAttribute('href').slice(1));
+    if (t && t.getBoundingClientRect().height === 0) setView('daljsa', { push: true });
+  });
+
+  var themeBtn = document.getElementById('theme');
+  function themeLabel() { themeBtn.textContent = root.getAttribute('data-theme') === 'light' ? 'Temno' : 'Svetlo'; }
+  themeBtn.addEventListener('click', function () {
+    var n = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', n);
+    try { localStorage.setItem('mdlxdcc-theme', n); } catch (e) {}
+    themeLabel();
+  });
+  themeLabel();
+
+  function scale(d) {
+    var cur = parseFloat(getComputedStyle(root).getPropertyValue('--scale')) || 1;
+    var n = Math.min(1.4, Math.max(0.85, Math.round((cur + d) * 100) / 100));
+    root.style.setProperty('--scale', n);
+    try { localStorage.setItem('bd-zgodba-fs', String(n)); } catch (e) {}
+  }
+  document.getElementById('fs-up').addEventListener('click', function () { scale(0.08); });
+  document.getElementById('fs-down').addEventListener('click', function () { scale(-0.08); });
+
+  window.addEventListener('hashchange', function () {
+    if (/v=/.test(window.location.hash)) setView(fromUrl());
+  });
+  window.addEventListener('beforeprint', function () { for (var j = 0; j < drawers.length; j++) drawers[j].open = true; });
+
+  setView(fromUrl());
+})();
+</script>
+</body>
+</html>
