@@ -76,8 +76,11 @@ export function renderResponsiveIllustration(image,lang='en'){
  const data=' data-nara-responsive="'+RESPONSIVE_VERSION+'" data-nara-story="'+esc(image.story_id)+'" data-nara-moment="'+esc(image.moment_id)+'" data-nara-variants="'+esc(JSON.stringify(image.variants))+'"';
  const picture='<picture class="nara-responsive-picture"><source media="(orientation: portrait)" srcset="'+esc(p.src)+'" width="'+p.width+'" height="'+p.height+'"><img src="'+esc(l.src)+'"'+data+' data-nara-image-hd="'+esc(image.src)+'" alt="'+alt+'" width="'+l.width+'" height="'+l.height+'" loading="lazy" decoding="async"></picture>';
  const fullscreenLabel=lang==='sl'?'Celozaslonsko':'Fullscreen';
- if(image.video_src){
-  const video='<video class="daily-scene-video" autoplay loop muted playsinline preload="metadata" poster="'+esc(l.src)+'" width="'+l.width+'" height="'+l.height+'"><source src="'+esc(image.video_src)+'" type="video/mp4"></video>';
+ if(image.video_src||image.video_src_p){
+  const vL=image.video_src||image.video_src_p,vP=image.video_src_p||'';
+  const dualAttrs=' data-video-l="'+esc(vL)+'" data-poster-l="'+esc(l.src)+'" data-width-l="'+l.width+'" data-height-l="'+l.height+'"'+(vP?' data-video-p="'+esc(vP)+'" data-poster-p="'+esc(p.src)+'" data-width-p="'+p.width+'" data-height-p="'+p.height+'"':'');
+  const sources=(vP?'<source media="(orientation: portrait)" src="'+esc(vP)+'" type="video/mp4">':'')+'<source src="'+esc(vL)+'" type="video/mp4">';
+  const video='<video class="daily-scene-video" autoplay loop muted playsinline preload="metadata" poster="'+esc(l.src)+'" width="'+l.width+'" height="'+l.height+'"'+dualAttrs+'>'+sources+'</video>';
   const motionLabel=lang==='sl'?'Animacija':'Animated',stillLabel=lang==='sl'?'HD slika':'HD Still';
   const controls='<span class="daily-figure-controls"><button type="button" data-media-switch="motion" aria-pressed="true">'+motionLabel+'</button><button type="button" data-media-switch="still" aria-pressed="false">'+stillLabel+'</button><button type="button" data-media-fullscreen="1">'+fullscreenLabel+'</button></span>';
   return '<figure class="daily-scene-figure"><div class="daily-media-stage" data-media-mode="motion">'+video+picture+'</div><figcaption class="daily-figure-bar"><span class="daily-figure-caption">'+alt+'</span>'+controls+'</figcaption><span class="nara-inline-error" role="status" hidden></span></figure>';

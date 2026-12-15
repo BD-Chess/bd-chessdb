@@ -135,9 +135,12 @@ export function loadIllustrations(root,record,translation=null,{nonBlocking=fals
       }
     }
     const withMotion=m.images.map((image,idx)=>{
-      const rel=`assets/video/daily/${record.date}/M0${idx+1}_L_loop.mp4`;
-      const abs=path.join(base,rel);
-      const video=fs.existsSync(abs)&&fs.statSync(abs).isFile()?{video_src:rel}:{};
+      const relL=`assets/video/daily/${record.date}/M0${idx+1}_L_loop.mp4`;
+      const relP=`assets/video/daily/${record.date}/M0${idx+1}_P_loop.mp4`;
+      const absL=path.join(base,relL),absP=path.join(base,relP);
+      const hasL=fs.existsSync(absL)&&fs.statSync(absL).isFile();
+      const hasP=fs.existsSync(absP)&&fs.statSync(absP).isFile();
+      const video={...(hasL?{video_src:relL}:{}),...(hasP?{video_src_p:relP}:{})};
       return v4?{...image,responsive:true,story_id:m.story_id,...video}:{...image,...video};
     });
     return withMotion;
