@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="sl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<title>Poslovne priložnosti, tekmovanja in ugled · BD × AI Lab</title>
+<meta name="description" content="AI8 Playbook – poslovne priložnosti, raziskovalna tekmovanja, razpisi in strateške usmeritve.">
+<script>
+(function () {
+    "use strict";
+
+    var root = document.documentElement;
+    var theme = "dark";
+    var font = 100;
+
+    try {
+        var savedTheme = localStorage.getItem("mdlxdcc-theme");
+        var savedFont = localStorage.getItem("mdlxdcc-font");
+
+        if (savedTheme === "light" || savedTheme === "dark") {
+            theme = savedTheme;
+        }
+
+        if (savedFont !== null) {
+            var rawFont = String(savedFont).trim();
+
+            if (/^\d+(?:\.\d+)?%?$/.test(rawFont)) {
+                var parsed = parseFloat(rawFont);
+
+                if (Number.isFinite(parsed)) {
+                    // Accept both legacy scaling factors (1.1)
+                    // and percentage representations (110 / 110%).
+                    if (
+                        parsed >= 0.5 &&
+                        parsed <= 2 &&
+                        rawFont.indexOf("%") === -1
+                    ) {
+                        parsed *= 100;
+                    }
+
+                    font = Math.max(
+                        85,
+                        Math.min(150, Math.round(parsed))
+                    );
+                }
+            }
+        }
+    } catch (error) {
+        // Storage may be disabled. Defaults remain usable.
+    }
+
+    root.setAttribute("data-theme", theme);
+    root.setAttribute("data-font", String(font));
+    root.style.fontSize = String(font) + "%";
+}());
+</script>
+<style>
+:root {
+    color-scheme: dark;
+
+    --bg: #0f1420;
+    --bg2: #151c2b;
+    --card: #182134;
+    --line: #27324a;
+    --text: #e6eaf2;
+    --muted: #a3adc2;
+    --accent: #5ec8ff;
+    --accent2: #ffcf5c;
+    --good: #6ee7a8;
+    --code-bg: #1f2a40;
+
+    --bar-height: 65px;
+    --page-width: 1180px;
+    --radius: 14px;
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f7f8fb;
+    --bg2: #eef1f7;
+    --card: #ffffff;
+    --line: #dde3ee;
+    --text: #1a2233;
+    --muted: #55617a;
+    --accent: #0b6fb8;
+    --accent2: #9a6a00;
+    --good: #137a48;
+    --code-bg: #eef2f8;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 100%;
+    scroll-padding-top: calc(var(--bar-height) + 1rem);
+}
+
+body {
+    margin: 0;
+    min-width: 0;
+    background: var(--bg);
+    color: var(--text);
+
+    font-family:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    font-size: 1rem;
+    line-height: 1.75;
+
+    overflow-wrap: anywhere;
+    word-break: normal;
+    -webkit-text-size-adjust: 100%;
+}
+
+button,
+summary {
+    font: inherit;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    overflow-wrap: anywhere;
+}
+
+a:hover {
+    color: var(--accent2);
+}
+
+button:focus-visible,
+summary:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+::selection {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+
+/* Accessibility */
+
+.skip-link {
+    position: fixed;
+    left: 1rem;
+    top: -10rem;
+    z-index: 1000;
+
+    padding: 0.65rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+}
+
+.skip-link:focus {
+    top: 0.5rem;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+
+/* Sticky top bar */
+
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    background: var(--bg2);
+    border-bottom: 1px solid var(--line);
+}
+
+.bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+
+    max-width: var(--page-width);
+    min-width: 0;
+    margin: 0 auto;
+    padding: 0.65rem 1.25rem;
+}
+
+.brand {
+    min-width: 0;
+    color: var(--text);
+    font-weight: 750;
+    font-size: 0.92rem;
+    letter-spacing: 0.025em;
+    text-decoration: none;
+}
+
+.brand small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.bar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.control,
+.toc-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+
+    padding: 0.35rem 0.65rem;
+
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 650;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.control:not(:disabled):hover,
+.toc-toggle:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.font-indicator {
+    min-width: 3rem;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    text-align: center;
+}
+
+
+/* Sticky, collapsible table of contents */
+
+.toc {
+    min-width: 0;
+}
+
+.toc-toggle {
+    cursor: pointer;
+    list-style: none;
+}
+
+.toc-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.toc-toggle::after {
+    content: "▾";
+    font-size: 0.7em;
+    color: var(--accent);
+}
+
+.toc[open] .toc-toggle::after {
+    content: "▴";
+}
+
+.toc-panel {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: max(
+        0.75rem,
+        calc((100% - var(--page-width)) / 2 + 1rem)
+    );
+
+    width: 30rem;
+    max-width: calc(100vw - 1.5rem);
+    max-height: 72vh;
+    max-height: min(
+        72dvh,
+        calc(100dvh - var(--bar-height) - 1rem)
+    );
+
+    padding: 0.75rem;
+
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.24);
+}
+
+.toc-caption {
+    margin: 0.25rem 0.5rem 0.65rem;
+
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.toc-panel a {
+    display: block;
+    min-width: 0;
+
+    padding: 0.42rem 0.6rem;
+
+    border-radius: 6px;
+
+    font-size: 0.86rem;
+    line-height: 1.5;
+    text-decoration: none;
+    color: var(--text);
+}
+
+.toc-panel a:hover,
+.toc-panel a:focus-visible {
+    background: var(--bg2);
+    color: var(--accent);
+}
+
+.toc-panel .toc-home,
+.toc-panel .toc-calendar {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.toc-panel .toc-calendar {
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.toc-panel .toc-level-0 {
+    font-weight: 700;
+}
+
+.toc-panel .toc-level-1 {
+    padding-left: 1.25rem;
+}
+
+.toc-panel .toc-level-2 {
+    padding-left: 1.85rem;
+    color: var(--muted);
+}
+
+.toc-panel .toc-level-3 {
+    padding-left: 2.45rem;
+    color: var(--muted);
+}
+
+.toc-panel .toc-level-4 {
+    padding-left: 3rem;
+    color: var(--muted);
+}
+
+
+/* Main page layout */
+
+.page {
+    width: 100%;
+    max-width: var(--page-width);
+    min-width: 0;
+
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+}
+
+.hero,
+.calendar-section,
+.document-body {
+    min-width: 0;
+
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+
+    padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+.hero {
+    position: relative;
+    margin-bottom: 1.5rem;
+    border-top: 3px solid var(--accent);
+}
+
+.hero-eyebrow,
+.section-eyebrow {
+    margin-bottom: 0.55rem;
+
+    color: var(--accent);
+    font-size: 0.76rem;
+    font-weight: 750;
+
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.hero-title {
+    margin: 0 0 0.75rem;
+
+    font-size: clamp(1.7rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+}
+
+.hero-subtitle {
+    margin: 0 0 1.4rem;
+
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.hero-source {
+    min-width: 0;
+    margin-top: 1.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--line);
+}
+
+.metadata-field {
+    margin: 0.35rem 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+}
+
+.metadata-field strong {
+    color: var(--text);
+}
+
+.document-body {
+    margin-top: 1.5rem;
+}
+
+
+/* Original headings and paragraphs */
+
+.document-heading {
+    color: var(--text);
+    font-weight: 750;
+    line-height: 1.35;
+    scroll-margin-top: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+h1.document-heading {
+    margin: 1rem 0;
+    color: var(--accent);
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+h2.document-heading {
+    margin: 2.75rem 0 1.1rem;
+    padding-top: 1.35rem;
+
+    border-top: 1px solid var(--line);
+
+    color: var(--accent);
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+}
+
+h3.document-heading {
+    margin: 2rem 0 0.8rem;
+    color: var(--accent2);
+    font-size: 1.25rem;
+}
+
+h4.document-heading {
+    margin: 1.6rem 0 0.65rem;
+    color: var(--text);
+    font-size: 1.1rem;
+}
+
+h5.document-heading,
+h6.document-heading {
+    margin: 1.4rem 0 0.55rem;
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+.document-body > .document-heading:first-child,
+.hero-source > .document-heading:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.source-paragraph {
+    margin: 0.8rem 0 1.1rem;
+    white-space: pre-wrap;
+}
+
+strong {
+    font-weight: 750;
+}
+
+hr {
+    height: 1px;
+    margin: 1.75rem 0;
+    background: var(--line);
+    border: 0;
+}
+
+
+/* Lists: source markers are preserved explicitly */
+
+.source-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.8rem 0 1.2rem;
+}
+
+.source-list li {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.65rem;
+
+    margin: 0.45rem 0;
+    padding-left: min(
+        calc(var(--indent, 0) * 0.28rem),
+        2rem
+    );
+
+    min-width: 0;
+}
+
+.list-marker {
+    color: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.list-content {
+    min-width: 0;
+    white-space: pre-wrap;
+}
+
+.ordered-list .list-marker {
+    min-width: 1.5rem;
+}
+
+
+/* Responsive tables */
+
+.table-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    margin: 1.2rem 0 1.5rem;
+
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+
+    -webkit-overflow-scrolling: touch;
+    scrollbar-color: var(--muted) var(--bg2);
+    scrollbar-width: thin;
+}
+
+table {
+    width: 100%;
+    min-width: 100%;
+
+    border-collapse: collapse;
+
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+th,
+td {
+    min-width: 7rem;
+    max-width: 28rem;
+
+    padding: 0.75rem 0.9rem;
+
+    vertical-align: top;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+th {
+    background: var(--code-bg);
+    color: var(--accent);
+    font-weight: 750;
+}
+
+td {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+th:last-child,
+td:last-child {
+    border-right: 0;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:nth-child(even) {
+    background: var(--card);
+}
+
+tbody tr:hover {
+    background: var(--code-bg);
+}
+
+tr:target,
+.source-paragraph:target,
+.source-list:target {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+
+/* Inline code and source code */
+
+code {
+    padding: 0.12em 0.3em;
+
+    background: var(--code-bg);
+    border-radius: 4px;
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-size: 0.87em;
+    overflow-wrap: anywhere;
+}
+
+.code-block {
+    margin: 1.15rem 0;
+
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+
+    min-width: 0;
+}
+
+.code-language {
+    padding: 0.45rem 0.8rem;
+    border-bottom: 1px solid var(--line);
+
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+pre {
+    max-width: 100%;
+    margin: 0;
+    padding: 1rem;
+
+    overflow-x: auto;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+pre code {
+    padding: 0;
+    background: transparent;
+}
+
+
+/* Derived deadline calendar */
+
+.calendar-section {
+    margin: 1.5rem 0;
+    border-top: 3px solid var(--accent2);
+}
+
+.calendar-section h2 {
+    margin: 0 0 0.65rem;
+    color: var(--text);
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    line-height: 1.3;
+}
+
+.calendar-note {
+    max-width: 85ch;
+    margin: 0.45rem 0 0.85rem;
+
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.calendar-count {
+    margin: 0.6rem 0 1rem;
+
+    color: var(--good);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 19rem), 1fr)
+    );
+
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.deadline-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+
+    min-width: 0;
+    padding: 1rem;
+
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent2);
+    border-radius: 10px;
+}
+
+.deadline-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.deadline-date {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.25rem 0.5rem;
+
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+
+    color: var(--accent2);
+    font-size: 0.84rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.deadline-context {
+    color: var(--muted);
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+.deadline-description {
+    min-width: 0;
+    color: var(--text);
+
+    font-size: 0.88rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+
+.source-link {
+    margin-top: auto;
+    padding-top: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 650;
+}
+
+
+/* Footer */
+
+.footer {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 1.25rem 2rem;
+
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.footer a {
+    color: var(--muted);
+}
+
+.footer-divider {
+    height: 1px;
+    margin-bottom: 1rem;
+    background: var(--line);
+}
+
+
+/* Mobile */
+
+@media (max-width: 680px) {
+    .bar-inner {
+        padding: 0.5rem 0.7rem;
+        gap: 0.45rem;
+    }
+
+    .brand {
+        font-size: 0.82rem;
+    }
+
+    .brand small {
+        display: none;
+    }
+
+    .bar-actions {
+        gap: 0.25rem;
+    }
+
+    .control,
+    .toc-toggle {
+        min-width: 2.3rem;
+        min-height: 2.5rem;
+        padding: 0.35rem 0.45rem;
+        font-size: 0.78rem;
+    }
+
+    .font-indicator {
+        display: none;
+    }
+
+    .page {
+        padding: 0.9rem 0.65rem 2rem;
+    }
+
+    .hero,
+    .calendar-section,
+    .document-body {
+        padding: 1rem;
+        border-radius: 10px;
+    }
+
+    .hero-title {
+        font-size: clamp(1.5rem, 6vw, 2rem);
+    }
+
+    .hero-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .toc-panel {
+        left: 0.65rem;
+        right: 0.65rem;
+
+        width: auto;
+        max-width: none;
+    }
+
+    .calendar-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .deadline-card {
+        padding: 0.85rem;
+    }
+
+    th,
+    td {
+        min-width: 7rem;
+        max-width: 18rem;
+        padding: 0.6rem;
+    }
+
+    .source-list li {
+        gap: 0.45rem;
+        padding-left: min(
+            calc(var(--indent, 0) * 0.2rem),
+            1rem
+        );
+    }
+
+    .footer {
+        padding: 0 0.8rem 1.5rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .bar-inner {
+        justify-content: flex-start;
+    }
+
+    .brand {
+        flex-basis: 100%;
+    }
+
+    .bar-actions {
+        width: 100%;
+    }
+
+    .hero,
+    .calendar-section,
+    .document-body {
+        padding: 0.85rem;
+    }
+
+    .toc-panel a {
+        font-size: 0.82rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+
+/* Print */
+
+@media print {
+    :root,
+    [data-theme="dark"],
+    [data-theme="light"] {
+        color-scheme: light;
+
+        --bg: #ffffff;
+        --bg2: #f5f5f5;
+        --card: #ffffff;
+        --line: #cccccc;
+        --text: #111111;
+        --muted: #444444;
+        --accent: #174e85;
+        --accent2: #765400;
+        --good: #17653c;
+        --code-bg: #f2f2f2;
+    }
+
+    html {
+        font-size: 100% !important;
+    }
+
+    body {
+        background: #ffffff;
+        font-size: 10pt;
+    }
+
+    .bar,
+    .skip-link,
+    .footer,
+    .source-link {
+        display: none !important;
+    }
+
+    .page {
+        max-width: none;
+        padding: 0;
+    }
+
+    .hero,
+    .calendar-section,
+    .document-body {
+        border: 0;
+        padding: 0;
+        margin: 0 0 1rem;
+    }
+
+    .calendar-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .deadline-card {
+        break-inside: avoid;
+    }
+
+    .document-heading {
+        break-after: avoid;
+    }
+
+    .table-wrap {
+        overflow: visible;
+    }
+
+    table {
+        table-layout: fixed;
+        font-size: 8pt;
+    }
+
+    th,
+    td {
+        min-width: 0;
+        max-width: none;
+        padding: 0.3rem;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr {
+        break-inside: avoid;
+    }
+}
+</style>
+</head>
+<body id="vrh">
+<a class="skip-link" href="#vsebina">Preskoči na vsebino</a>
+<header class="bar" id="top-bar">
+<div class="bar-inner">
+<a class="brand" href="#vrh">BD × AI Lab<small>AI8 · Strateške priložnosti</small></a>
+<div class="bar-actions">
+<button class="control" id="theme-toggle" type="button" aria-label="Preklopi na svetlo temo" aria-pressed="false">☀ Svetlo</button>
+<button class="control" id="font-down" type="button" aria-label="Zmanjšaj pisavo" title="Zmanjšaj pisavo">A−</button>
+<button class="control" id="font-up" type="button" aria-label="Povečaj pisavo" title="Povečaj pisavo">A+</button>
+<span class="font-indicator" id="font-indicator" aria-live="polite">100%</span>
+<details class="toc" id="kazalo">
+<summary class="toc-toggle">Kazalo</summary>
+<nav class="toc-panel" aria-label="Kazalo dokumenta">
+<div class="toc-caption">Poglavja dokumenta</div>
+<a class="toc-home" href="#vrh">Na vrh strani</a>
+<a class="toc-calendar" href="#koledar-rokov">Koledar rokov</a>
+<a class="toc-entry toc-level-0" href="#poglavje-1-izvrsni-povzetek-matrika-konsenza-4-modeli-chatgpt-gemini-claude-grok">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok)</a>
+<a class="toc-entry toc-level-1" href="#poglavje-1-1-matrika-konsenza-3-4-4-modeli-visoka-zanesljivost">1.1 Matrika konsenza (3–4/4 modeli — visoka zanesljivost)</a>
+<a class="toc-entry toc-level-1" href="#poglavje-1-2-kje-se-modeli-razhajajo-kdo-je-prinesel-kaj">1.2 Kje se modeli razhajajo &amp; Kdo je prinesel kaj</a>
+<a class="toc-entry toc-level-1" href="#poglavje-1-3-kriticna-preverba-dejstev-r4-fact-check-opozorila">1.3 Kritična preverba dejstev (R4 Fact-Check &amp; Opozorila)</a>
+<a class="toc-entry toc-level-0" href="#poglavje-2-analiza-po-3-produktih-skupna-znamka-bd-ai-lab">2. Analiza po 3 produktih + skupna znamka BD × AI Lab</a>
+<a class="toc-entry toc-level-1" href="#poglavje-2-1-druzina-8zc-8zc-c-v3-8zh2-h3-8zc-exp-gpu-llm">2.1 Družina 8zC* (8zC-C V3, 8zH2/H3, 8zC-exp / GPU-LLM)</a>
+<a class="toc-entry toc-level-1" href="#poglavje-2-2-druzina-8ztsp-8ztsp-f-1-437m-tock-wasm-8ztsp">2.2 Družina 8zTSP* (8zTSP-F 1.437M točk WASM, 8zTSP)</a>
+<a class="toc-entry toc-level-1" href="#poglavje-2-3-ekosistem-8zai-ai8-slim-rose-v3-1-8zmind-rhp-teamwork-8ztrade-chessdcc">2.3 Ekosistem 8zAI* (AI8 SLIM, RoSE v3.1, 8zMind/RHP/TEAMWORK, 8zTrade/ChessDCC)</a>
+<a class="toc-entry toc-level-1" href="#poglavje-2-4-skupna-znamka-bd-ai-lab">2.4 Skupna znamka BD × AI Lab</a>
+<a class="toc-entry toc-level-0" href="#poglavje-3-unikatni-biseri-posameznih-modelov-najdbe-zgolj-1-modela">3. Unikatni biseri posameznih modelov (Najdbe zgolj 1 modela)</a>
+<a class="toc-entry toc-level-0" href="#poglavje-4-glavna-tveganja-in-slepe-pege">4. Glavna tveganja in slepe pege</a>
+<a class="toc-entry toc-level-0" href="#poglavje-5-top-10-najhitrejsih-zmag-30-90-dni-dec-2026-mar-2027">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</a>
+<a class="toc-entry toc-level-0" href="#poglavje-6-top-5-velikih-strateskih-stav-6-18-mesecev-2027-sredina-2028">6. TOP 5 velikih strateških stav (6–18 mesecev: 2027 – sredina 2028)</a>
+<a class="toc-entry toc-level-0" href="#poglavje-7-kaj-ne-poceti-5-smrtonosnih-pasti-za-solo-ustanovitelja">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</a>
+</nav>
+</details>
+</div>
+</div>
+</header>
+<main class="page" id="vsebina">
+<header class="hero">
+<div class="hero-eyebrow">BD × AI Lab · AI8</div>
+<h1 class="hero-title">Poslovne priložnosti, tekmovanja in ugled</h1>
+<p class="hero-subtitle">AI8 Business · Competitions · Prestige Playbook</p>
+<div class="hero-source"><p class="source-paragraph" id="vir-3">AI8_BUSINESS_COMPETITIONS_PRESTIGE_PLAYBOOK_20261215.md</p>
+
+<div class="metadata-field" id="vir-5">Datum sinteze: 2026-12-15</div>
+
+<div class="metadata-field" id="vir-7">Protokol: RHP / R4 (Slepi ZBOR 4 modelov: peer_exposure=NONE — ChatGPT, Gemini Carbon, Claude, Grok)</div>
+
+<div class="metadata-field" id="vir-9">Naročnik: BD (BD × AI Lab, Slovenija / EU — samostojni ustanovitelj + 4-mašinski avtonomni laboratorij AI8 Live)</div>
+
+<div class="metadata-field" id="vir-11">Vloga: Glavni urednik &amp; RHP-sintetizator (Gem2)</div></div>
+</header>
+<section id="koledar-rokov" class="calendar-section" aria-labelledby="calendar-title"><div class="section-eyebrow">2026–2027</div><h2 id="calendar-title">Koledar rokov</h2><p class="calendar-note">Samodejni izvleček rokov in časovnih navedb iz dokumenta. Navedbe so ohranjene v izvirni obliki in niso neodvisno preverjene. Letnica, četrtletje ali obdobje brez natančnega datuma ne pomeni potrjenega končnega roka.</p><div class="calendar-count">57 časovnih navedb</div><div class="calendar-grid"><article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026</span><span class="deadline-date">2027</span><span class="deadline-date">26. 3. 2027</span><span class="deadline-date">dec 2026</span></div><div class="deadline-context">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok) / 1.1 Matrika konsenza (3–4/4 modeli — visoka zanesljivost)</div><div class="deadline-description">Najhitrejši globalni viralni preboj: Zaprta / zamujena tekmovanja · Show HN + javni WASM demo 8zTSP-F (fi1437195 — 1,437M točk v brskalniku na iPhonu/iPadu v ~339 MiB RAM) (4/4).: UEF Santa 2020, ARC Prize 2026, IEEE DCC 2027 (glavni rok za članke) in DIMACS 13 (ni TSP) so za redni vstop zaključeni (4/4). · Vsi 4 modeli ga postavljajo na #1 ali #2 vseh kratkoročnih akcij: takojšnje razumevanje, ničelni strošek strežnika, vizualni šok na mobilnem Safariju in neposredna vstopnica do Waterloo/UEF ter B2B SDK strank.: DCC 2027 poteka 23.–26. 3. 2027 (roki za članke okt/dec 2026 mimo); ARC 2026 zaključen nov/dec 2026; UEF 2020 je samo še benchmark; DIMACS 13 pokriva Network Flows 2.0, ne TSP.</div><a class="source-link" href="#vir-28-row-5">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">29. 9. 2027</span></div><div class="deadline-context">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok) / 1.2 Kje se modeli razhajajo &amp; Kdo je prinesel kaj</div><div class="deadline-description">[ChatGPT] najde EIC Pathfinder Challenge 2027 — CLOWAI (Safe and Controlled Continual Learning, do 4 M€, rok 29. 9. 2027, dovoljuje single-entity prijavo!), ki je dobesedno pisan za RoSE v3.1 + 8zMind.</div><a class="source-link" href="#vir-52">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">18. 11. 2027</span><span class="deadline-date">3. 1. 2027</span></div><div class="deadline-context">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok) / 1.2 Kje se modeli razhajajo &amp; Kdo je prinesel kaj</div><div class="deadline-description">[Gemini] najde EIC Pre-Accelerator — WIDERA (HORIZON-WIDERA-2027-01-WIDENING-01, 500k–1 M€, 70 % grant za en sam slovenski MSP brez zahodnoevropske konkurence, rok 18. 11. 2027) in takojšnji NLnet Open Internet Stack (do 50.000 €, rok 3. 1. 2027).</div><a class="source-link" href="#vir-54">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">2026</span></div><div class="deadline-context">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok) / 1.2 Kje se modeli razhajajo &amp; Kdo je prinesel kaj</div><div class="deadline-description">Slovenski razpis SK75: [ChatGPT] iz uradne strani StartupPlus dokaže, da se SK75 od leta 2023 ne izvaja več (in je bil konvertibilno posojilo, ne subvencija). [Gemini] ga je napačno uvrstil v aktivni paket SPS 2027, medtem ko [Claude] pravilno ugotovi, da aktualnega razpisa za 2026/27 ne najde.</div><a class="source-link" href="#vir-58">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">okt 2026</span><span class="deadline-date">oktobra 2026</span><span class="deadline-date">15. 12. 2026</span><span class="deadline-date">oktober 2027</span></div><div class="deadline-context">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok) / 1.3 Kritična preverba dejstev (R4 Fact-Check &amp; Opozorila)</div><div class="deadline-description">[Grok] — Napaka v TOP 10 (#5): Grok je v TOP 10 najhitrejših zmag za naslednjih 30–90 dni uvrstil &quot;DCC 2027 abstract/prispevek (rok okt 2026)&quot;, čeprav je v lastnem besedilu ugotovil, da je bil rok oktobra 2026 (na današnji dan 15. 12. 2026 že več kot 2 meseca zamujen!). Relevanten je le še morebitni DCC 2027 Poster/Demo (če je odprt) ali DCC 2028 (oktober 2027).</div><a class="source-link" href="#vir-101">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">1. 4. 2027</span><span class="deadline-date">31. 12.</span></div><div class="deadline-context">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok) / 1.3 Kritična preverba dejstev (R4 Fact-Check &amp; Opozorila)</div><div class="deadline-description">[ChatGPT] — Kritična past pri razpisu STEP Zahod (30 M€, rok 1. 4. 2027): Razpis je res odprt, a zahteva najmanj 3 zaposlene na dan 31. 12. 2025 — solo ustanovitelj ni upravičen kot prijavitelj (možno le kot zunanji podizvajalec).</div><a class="source-link" href="#vir-105">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">4. 1. 2027</span></div><div class="deadline-context">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok) / 1.3 Kritična preverba dejstev (R4 Fact-Check &amp; Opozorila)</div><div class="deadline-description">[ChatGPT] — Omejitvi pri Hello Tomorrow (200.000 €, rok 4. 1. 2027): Nagrada 200k € ni nepovratni grant, temveč equity investicija, pravila pa zahtevajo ekipo vsaj 2 človeških oseb (plus nejasen status odprtosti prijav na strani).</div><a class="source-link" href="#vir-107">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">1. 6. 2026</span><span class="deadline-date">3. 1. 2027</span><span class="deadline-date">2026</span></div><div class="deadline-context">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok) / 1.3 Kritična preverba dejstev (R4 Fact-Check &amp; Opozorila)</div><div class="deadline-description">[Claude vs. Gemini] — NLnet status: Claude je zapisal, da je status novega kroga NLnet po zaprtju NGI0 Commons (1. 6. 2026) NEZNAN, medtem ko je [Gemini] našel točen aktivni razpis NLnet Open Internet Stack (Restack &amp; CodeSupply) z rokom 3. 1. 2027 ob 12:00 CET (<a href="https://nlnet.nl/news/2026/20261103-call.html" target="_blank" rel="noopener noreferrer">nlnet.nl/news/2026/20261103-call.html</a>).</div><a class="source-link" href="#vir-109">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">26. 3. 2027</span><span class="deadline-date">dec 2026</span><span class="deadline-date">jan 2027</span><span class="deadline-date">okt 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.1 Družina 8zC* (8zC-C V3, 8zH2/H3, 8zC-exp / GPU-LLM)</div><div class="deadline-description">IEEE Data Compression Conference (DCC): DCC 2027 (Snowbird, Utah, 23.–26. 3. 2027) ima glavni rok za članke že zaprt (okt/dec 2026; preveriti le morebitni Poster/Demo rok v jan 2027, sicer ciljati arXiv zdaj + DCC 2028 z rokom okt 2027).</div><a class="source-link" href="#vir-199">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026–2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.1 Družina 8zC* (8zC-C V3, 8zH2/H3, 8zC-exp / GPU-LLM)</div><div class="deadline-description">(4) EU / slovenski razpisi &amp; strateška partnerstva (2026–2027)</div><a class="source-link" href="#vir-217">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026</span><span class="deadline-date">3. 1. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.1 Družina 8zC* (8zC-C V3, 8zH2/H3, 8zC-exp / GPU-LLM)</div><div class="deadline-description">NLnet Foundation — Open Internet Stack (Restack &amp; CodeSupply) (<a href="https://nlnet.nl/news/2026/20261103-call.html" target="_blank" rel="noopener noreferrer">nlnet.nl/news/2026/20261103-call.html</a>): ODPRTO ZDAJ, rok 3. 1. 2027 ob 12:00 CET (naslednji rezi na 2–3 mesece). 5.000–50.000 € (do 150.000 € za nadaljnje) 100 % nepovratne donacije brez konzorcija in birokracije (odprto za posameznike ali s.p./d.o.o.). Idealno za odprtokodni 0-float Rust/WASM dekompresor in varno distribucijo binarnih paketov (software supply chain), medtem ko 8zC-exp ostane zaprt.</div><a class="source-link" href="#vir-219">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026</span><span class="deadline-date">21. 1. 2027</span><span class="deadline-date">28. 1. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.2 Družina 8zTSP* (8zTSP-F 1.437M točk WASM, 8zTSP)</div><div class="deadline-description">Kaggle Santa 2026 — The Elf Calculator (<a href="https://kaggle.com/competitions/santa-2026" target="_blank" rel="noopener noreferrer">kaggle.com/competitions/santa-2026</a>) — ODPRTO ZDAJ: Nagradni sklad 50.000 USD (1.: $12k, 2.: $10k, 3.: $10k, 4.: $8k; Rudolph $10k za najdaljše vodstvo je že praktično oddan). Rok za ekipe 21. 1. 2027, končna oddaja 28. 1. 2027 ob 23:59 UTC (~5.970 ekip). Pozor: Letos to ni geometrijski TSP, temveč diskretno iskanje najkrajših aritmetičnih programov (1.000 ugank, zmanjšanje z 1.490.379 korakov). Ocena: Srednja za medaljo/prestiž, če se splošni 0-float Rust diskretni iskalnik prilagodi v 2–3 dneh.</div><a class="source-link" href="#vir-230">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">2026</span><span class="deadline-date">16. 12. 2026</span><span class="deadline-date">16. 1. 2027</span><span class="deadline-date">24. 2.</span><span class="deadline-date">26. 3. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.2 Družina 8zTSP* (8zTSP-F 1.437M točk WASM, 8zTSP)</div><div class="deadline-description">CVRPLib VRPTW Best Known Solution (BKS) Challenge 2027 (PUC-Rio) — PRIHAJAJOČE: Brez denarne nagrade, a vrhunski OR certifikat/prestiž (1.000–10.000 strank; leta 2026 19 ekip in 1.932 izboljšanih BKS). Roki: Registracije od 16. 12. 2026, predhodna evalvacija algoritmov 16. 1. 2027 (zahteva deterministični enonitni Linux x86-64 za dano seme — pisano na kožo 0-float Rustu!), tekmovanje 24. 2. – 26. 3. 2027. Manjka: VRPTW sloj (vozila, kapacitete, časovna okna).</div><a class="source-link" href="#vir-238">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">11. 1. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.3 Ekosistem 8zAI* (AI8 SLIM, RoSE v3.1, 8zMind/RHP/TEAMWORK, 8zTrade/ChessDCC)</div><div class="deadline-description">Open Agentic Web Challenge (<a href="https://devpost.com" target="_blank" rel="noopener noreferrer">devpost.com</a>, Cognizant + partnerji) — ODPRTO ZDAJ: Sklad 10.000 USD (1.: $5.000, 2.: $3.000, 3.: $2.000), rok 11. 1. 2027 ob 17:00 CET. Ocenjuje žirija; primerno za javni demo AI8 Live / RHP protokola, a samo, če priprava vzame manj kot nekaj dni.</div><a class="source-link" href="#vir-281">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">novembra 2026</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.3 Ekosistem 8zAI* (AI8 SLIM, RoSE v3.1, 8zMind/RHP/TEAMWORK, 8zTrade/ChessDCC)</div><div class="deadline-description">SloBENCH (<a href="https://slobench.cjvt.si" target="_blank" rel="noopener noreferrer">slobench.cjvt.si</a>, osvežen novembra 2026) &amp; Slovenska LLM Arena / PoVeJMo (<a href="https://arena.cjvt.si" target="_blank" rel="noopener noreferrer">arena.cjvt.si</a> / <a href="https://gams.povejmo.si" target="_blank" rel="noopener noreferrer">gams.povejmo.si</a>, UL FRI / dr. Simon Krek, kjer GaMS3-12B dosega &gt;60 % zmag proti GPT-4o): Takojšnja prijava AI8-Cvetka-R1-27B in AI8-GaMS3-12B SLIM (dokaz enake ali višje kakovosti ob bistveno manjšem pomnilniku) prinese #1 medijski in akademski status v Sloveniji v 48 urah.</div><a class="source-link" href="#vir-295">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">31. 7.</span><span class="deadline-date">6. 8. 2027</span><span class="deadline-date">31. 12. 2026</span><span class="deadline-date">14. 1. 2027</span><span class="deadline-date">22. 1. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.3 Ekosistem 8zAI* (AI8 SLIM, RoSE v3.1, 8zMind/RHP/TEAMWORK, 8zTrade/ChessDCC)</div><div class="deadline-description">ICML 2027 (<a href="https://icml.cc/Conferences/2027/Dates" target="_blank" rel="noopener noreferrer">icml.cc/Conferences/2027/Dates</a>, 31. 7. – 6. 8. 2027): ROK TIK PRED VRATI! OpenReview profil priporočen do 31. 12. 2026, povzetek 14. 1. 2027, celoten članek 22. 1. 2027 (delavnice 5.–6. 8. 2027, roki spomladi; alternativa: ICLR 2027 / NeurIPS 2027 delavnice CLEA). RoSE v3.1 / MCNC-CL (0 B backprop) je vroča tema za Oral nagrade, a nujno zahteva evalvacijo na standardnih bazah (CounterFact, zsRE, MQuAKE) proti ROME, MEMIT, AlphaEdit, WISE!</div><a class="source-link" href="#vir-297">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">29. 9. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.3 Ekosistem 8zAI* (AI8 SLIM, RoSE v3.1, 8zMind/RHP/TEAMWORK, 8zTrade/ChessDCC)</div><div class="deadline-description">EIC Pathfinder Challenges 2027 — CLOWAI (Safe and Controlled Continual Learning in Open World for Reliable AI Agents) (<a href="https://eic.ec.europa.eu" target="_blank" rel="noopener noreferrer">eic.ec.europa.eu</a>): NAJBOLJŠE VSEBINSKO UJEMANJE V EVROPI! Do 4.000.000 € (100 % grant, TRL 1–4, skupni proračun izzivov 82 M€), rok 29. 9. 2027. Za razliko od Pathfinder Open dovoljuje prijavo enega samega pravnega subjekta, še močnejša pa je prijava v vitkem tandemu z IJS ali UL FRI (RoSE v3.1 + 8zMind + RHP rollback + MDL detekcija novosti).</div><a class="source-link" href="#vir-317">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026</span><span class="deadline-date">6. 4. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.3 Ekosistem 8zAI* (AI8 SLIM, RoSE v3.1, 8zMind/RHP/TEAMWORK, 8zTrade/ChessDCC)</div><div class="deadline-description">EuroHPC AI Factories: Brezplačni SLAIF Fast Lane (do 50.000 GPU-ur) takoj + razpis za programski sklad AI tovarn HORIZON-JU-EUROHPC-2026-AIFSW-15 (~20 M€ sklada, rok 6. 4. 2027 — kot tehnični MSP partner ob SLAIF/IZUM/IJS/ARNES).</div><a class="source-link" href="#vir-319">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026</span><span class="deadline-date">31. 12. 2026</span><span class="deadline-date">Q1 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.3 Ekosistem 8zAI* (AI8 SLIM, RoSE v3.1, 8zMind/RHP/TEAMWORK, 8zTrade/ChessDCC)</div><div class="deadline-description">ARIS — Podpora inovacijskim projektom UI &amp; JR RRI 2026/2 (<a href="https://aris-rs.si" target="_blank" rel="noopener noreferrer">aris-rs.si</a>): Predvidena objava do 31. 12. 2026 (prijave Q1 2027), idealno v tandemu z UL FRI (CJVT / PoVeJMo) ali IJS.</div><a class="source-link" href="#vir-321">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">19. 5. 2027</span><span class="deadline-date">4. 12. 2026</span><span class="deadline-date">15. 3. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.4 Skupna znamka BD × AI Lab</div><div class="deadline-description">PODIM 2027 (<a href="https://podim.org" target="_blank" rel="noopener noreferrer">podim.org</a>, Maribor, 17.–19. 5. 2027): Prijave odprte od 4. 12. 2026, rok 15. 3. 2027 (sprotno ocenjevanje za izbor 150 startupov; nagrada za pitch zmagovalca je londonski poslovni program, predvsem pa neposreden B2B dostop do korporacij in investitorjev).</div><a class="source-link" href="#vir-327">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">4. 1. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.4 Skupna znamka BD × AI Lab</div><div class="deadline-description">Hello Tomorrow Global Challenge (<a href="https://hello-tomorrow.org" target="_blank" rel="noopener noreferrer">hello-tomorrow.org</a>, rok 4. 1. 2027, 200.000 € equity): Preskočiti za solo ustanovitelja (zahteva</div><a class="source-link" href="#vir-329">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">5. 5. 2027</span><span class="deadline-date">18. 11. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.4 Skupna znamka BD × AI Lab</div><div class="deadline-description">EIC Pre-Accelerator — WIDERA (HORIZON-WIDERA-2027-01-WIDENING-01): 500.000 € – 1.000.000 € (lump-sum, 70 % grant za 24 mesecev, TRL 4–6, proračun 40 M€ za ~60 projektov). Odprtje 5. 5. 2027, rok 18. 11. 2027 ob 17:00 CET. Prijavi se en sam slovenski MSP brez konzorcija in brez konkurence iz zahodne Evrope, vključuje Fast-Track v EIC Accelerator!</div><a class="source-link" href="#vir-340">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">20. 1.</span><span class="deadline-date">17. 3.</span><span class="deadline-date">1. 9.</span><span class="deadline-date">4. 11. 2027</span><span class="deadline-date">2. 2. 2027</span></div><div class="deadline-context">2. Analiza po 3 produktih + skupna znamka BD × AI Lab / 2.4 Skupna znamka BD × AI Lab</div><div class="deadline-description">EIC Accelerator Open 2027 (proračun 428 M€ Open + 150 M€ Challenges; do 2,5 M€ grant + 0,5–10 M€ equity; roki polnih prijav: 20. 1., 17. 3., 1. 9., 4. 11. 2027; kratka prijava kadarkoli — uporabna kot zgodnji strokovni test, a pozor: po 3 zavrnitvah sledi blokada!) ter Horizon Europe Cluster 4 (HORIZON-CL4-2027-02-DIGITAL-EMERGING-52-two-stage, 1. faza 2. 2. 2027 — izključno kot vitki MSP partner).</div><a class="source-link" href="#vir-346">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">29. 9. 2027</span></div><div class="deadline-context">3. Unikatni biseri posameznih modelov (Najdbe zgolj 1 modela)</div><div class="deadline-description">[ChatGPT] — EIC Pathfinder Challenge 2027 CLOWAI (do 4 M€, rok 29. 9. 2027, single-applicant dovoljen): Edini model, ki je odkril specifični razpis Safe and Controlled Continual Learning in Open World for Reliable AI Agents, ki se 1-na-1 ujema z RoSE v3.1 (anchor retention), 8zMind (dolgoročni spomin), RHP (sledljivost/rollback) in MDL detekcijo novosti — ter hkrati razkril past pri razpisu STEP Zahod (pogoj</div><a class="source-link" href="#vir-350">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">18. 11. 2027</span><span class="deadline-date">3. 1. 2027</span></div><div class="deadline-context">3. Unikatni biseri posameznih modelov (Najdbe zgolj 1 modela)</div><div class="deadline-description">[Gemini] — EIC Pre-Accelerator Widening (0,5–1 M€ za en slovenski MSP brez konzorcija, rok 18. 11. 2027) + NLnet Open Internet Stack (50k €, rok 3. 1. 2027) + Takojšnje B2B tržne niše brez predelave produktov: Edini model, ki je našel aktivni januarski rok za NLnet Restack/CodeSupply, Widening Pre-Accelerator, ESA Spark/OSIP vesoljski kanal za Slovenijo ter dve izjemni B2B niši, kjer se obstoječa koda prodaja takoj: ZK-Rollupi / zkVM blockchaini za 0-float 8zC-C in CAM / CNC laserski razrez / PCB vrtanje vezij za čisti 2D Evklidski WASM 8zTSP-F.</div><a class="source-link" href="#vir-355">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026</span><span class="deadline-date">6. 4. 2027</span></div><div class="deadline-context">3. Unikatni biseri posameznih modelov (Najdbe zgolj 1 modela)</div><div class="deadline-description">[Grok] — Razpis za programski sklad AI Tovarn HORIZON-JU-EUROHPC-2026-AIFSW-15 (~20 M€, rok 6. 4. 2027) &amp; ARIS &quot;ERC perspektiva&quot;: Edini model, ki je izpostavil namenski aprilski EuroHPC razpis za AI Factories Software Stack, kjer lahko AI8 SLIM / RoSE vstopi kot specializiran programski modul ob slovenskem konzorciju SLAIF.</div><a class="source-link" href="#vir-365">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span></div><div class="deadline-context">4. Glavna tveganja in slepe pege</div><div class="deadline-description">Pravni vakuum za razpise (d.o.o. in število zaposlenih): Skoraj vsi razpisi (SPS P2, EuroHPC Fast Lane za MSP, EIC Pre-Accelerator, Cascade Funding, SPS vavčerji) zahtevajo registrirano pravno osebo (MSP / d.o.o.), nekateri pa specifično starost podjetja (okno ustanovitve za P2 2027!) ali vsaj 1–3 zaposlene (V9 vavčer zahteva 1 zaposlenega, STEP Zahod 3 zaposlene). Brez pravočasno urejenega d.o.o. so vrata do 72k–1M € zaprta.</div><a class="source-link" href="#vir-379">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026</span><span class="deadline-date">3. januar 2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">URL &amp; Rok: <a href="https://nlnet.nl/news/2026/20261103-call.html" target="_blank" rel="noopener noreferrer">https://nlnet.nl/news/2026/20261103-call.html</a> | 3. januar 2027 ob 12:00 CET (19 dni!).</div><a class="source-link" href="#vir-389">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">Januar 2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">URL &amp; Rok: Javni GitHub/Cloudflare Pages URL + <a href="https://news.ycombinator.com" target="_blank" rel="noopener noreferrer">news.ycombinator.com</a> | Januar 2027 (torek–četrtek ob 15:00 CET) + e-pošta prof. Williamu Cooku (<a href="https://math.uwaterloo.ca/tsp/" target="_blank" rel="noopener noreferrer">math.uwaterloo.ca/tsp/</a>) in prof. Pasiju Fräntiju (<a href="https://cs.uef.fi/sipu/santa/" target="_blank" rel="noopener noreferrer">cs.uef.fi/sipu/santa/</a>).</div><a class="source-link" href="#vir-397">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">Januar 2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">URL &amp; Rok: <a href="https://slaif.si" target="_blank" rel="noopener noreferrer">https://slaif.si</a> (support@slaif.si) / EuroHPC AI Factories Access | Takoj / Januar 2027 (Playground odobritev v ~2 delovnih dneh).</div><a class="source-link" href="#vir-405">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">Januar 2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">URL &amp; Rok: <a href="https://slobench.cjvt.si" target="_blank" rel="noopener noreferrer">https://slobench.cjvt.si</a> in <a href="https://arena.cjvt.si" target="_blank" rel="noopener noreferrer">https://arena.cjvt.si</a> (<a href="https://gams.povejmo.si" target="_blank" rel="noopener noreferrer">gams.povejmo.si</a>) | Januar 2027.</div><a class="source-link" href="#vir-413">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">Februar 2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">URL &amp; Rok: <a href="https://reddit.com/r/LocalLLaMA" target="_blank" rel="noopener noreferrer">reddit.com/r/LocalLLaMA</a> + <a href="https://huggingface.co" target="_blank" rel="noopener noreferrer">huggingface.co</a> | Januar / Februar 2027.</div><a class="source-link" href="#vir-422">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">Februar 2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">URL &amp; Rok: <a href="https://mattmahoney.net/dc/text.html" target="_blank" rel="noopener noreferrer">https://mattmahoney.net/dc/text.html</a> &amp; <a href="https://mattmahoney.net/dc/silesia.html" target="_blank" rel="noopener noreferrer">https://mattmahoney.net/dc/silesia.html</a> | Januar – Februar 2027.</div><a class="source-link" href="#vir-430">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">Pravna priprava in prijava na SPS P2 2027 — 72.000 € nepovratne subvencije (100 % kritje)</div><a class="source-link" href="#vir-440">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">Februar 2027</span><span class="deadline-date">Marec 2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">URL &amp; Rok: <a href="https://www.podjetniskisklad.si" target="_blank" rel="noopener noreferrer">https://www.podjetniskisklad.si</a> | Februar 2027 (Start-up trening za +7 točk!) / Marec 2027 (rok prijave).</div><a class="source-link" href="#vir-442">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">Znanstvena prioriteta (arXiv) + Oddaja članka/posterja na ICML 2027 (RoSE v3.1) ali GECCO 2027 (8zTSP-F)</div><a class="source-link" href="#vir-448">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026</span><span class="deadline-date">21. 1. 2027</span><span class="deadline-date">28. 1. 2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">Kaggle Santa 2026 (<a href="https://www.kaggle.com/competitions/santa-2026" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/competitions/santa-2026</a>): vpis ekip do 21. 1. 2027, končna oddaja 28. 1. 2027 ob 23:59 UTC.</div><a class="source-link" href="#vir-464">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">Prijava na PODIM 2027 + Prvi plačljivi B2B SDK pilot (8zC ali 8zCAM-Route)</div><a class="source-link" href="#vir-473">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">15. marec 2027</span><span class="deadline-date">19. 5. 2027</span></div><div class="deadline-context">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</div><div class="deadline-description">URL &amp; Rok: <a href="https://podim.org" target="_blank" rel="noopener noreferrer">https://podim.org</a> | 15. marec 2027 (sprotna selekcija; konferenca 17.–19. 5. 2027 v Mariboru).</div><a class="source-link" href="#vir-475">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">29. 9. 2027</span><span class="deadline-date">18. 11. 2027</span></div><div class="deadline-context">6. TOP 5 velikih strateških stav (6–18 mesecev: 2027 – sredina 2028)</div><div class="deadline-description">Dvojni veliki EU met za enega prijavitelja / vitek tandem: EIC Pathfinder CLOWAI (do 4 M€, rok 29. 9. 2027) + EIC Pre-Accelerator Widening (0,5–1 M€, rok 18. 11. 2027)</div><a class="source-link" href="#vir-483">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">Septembra 2027</span><span class="deadline-date">novembra 2027</span></div><div class="deadline-context">6. TOP 5 velikih strateških stav (6–18 mesecev: 2027 – sredina 2028)</div><div class="deadline-description">Strategija: Prve 4 mesece 2027 uporabiti za zunanje dokaze (LTCB, SloBENCH, arXiv, 2 plačljiva pilota) in vključiti SPS Vavčer V7 (do 9.999 € za pomoč pri EIC prijavi). Septembra 2027 oddati znanstveno prijavo RoSE v3.1 + 8zMind + RHP na CLOWAI (samostojno ali v tandemu z IJS/UL FRI), novembra 2027 pa komercialno deep-tech prijavo na HORIZON-WIDERA-2027-01-WIDENING-01, kjer slovenski MSP ne tekmuje z zahodno Evropo.</div><a class="source-link" href="#vir-485">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">december 2026</span><span class="deadline-date">november 2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Operativni koledar kritičnih rokov (december 2026 – november 2027)</div><a class="source-link" href="#vir-539">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 16. 12. 2026 · Rok / Dogodek: Odprtje registracij CVRPLib VRPTW BKS 2027 · Produkt / Akcija: 8zTSP* (samo če dodamo VRPTW sloj)</div><a class="source-link" href="#vir-540-row-1">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 31. 12. 2026 · Rok / Dogodek: Priporočena OpenReview registracija za ICML 2027 + predvidena objava ARIS RRI / UI · Produkt / Akcija: RoSE v3.1 / BD × AI Lab</div><a class="source-link" href="#vir-540-row-2">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">03. 01. 2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 03. 01. 2027 (12:00 CET) · Rok / Dogodek: NLnet Open Internet Stack (Restack / CodeSupply) — do 50.000 € · Produkt / Akcija: 8zC-C / 8zTSP odprto jedro</div><a class="source-link" href="#vir-540-row-3">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">11. 01. 2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 11. 01. 2027 (17:00 CET) · Rok / Dogodek: Open Agentic Web Challenge ($10.000) · Produkt / Akcija: AI8 Live / RHP (opcijsko)</div><a class="source-link" href="#vir-540-row-4">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">14. 1.</span><span class="deadline-date">22. 1.</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 14. / 22. 01. 2027 · Rok / Dogodek: ICML 2027 Abstract (14. 1.) &amp; Full Paper (22. 1.) · Produkt / Akcija: RoSE v3.1 / MCNC-CL</div><a class="source-link" href="#vir-540-row-5">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">16. 01. 2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 16. 01. 2027 · Rok / Dogodek: Predhodna evalvacija algoritmov CVRPLib VRPTW · Produkt / Akcija: 8zTSP* (opcijsko)</div><a class="source-link" href="#vir-540-row-6">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">18. 1.</span><span class="deadline-date">25. 1.</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 18. / 25. 01. 2027 · Rok / Dogodek: GECCO 2027 Krakov Abstract (18. 1.) &amp; Full/Poster Paper (25. 1.) · Produkt / Akcija: 8zTSP-F</div><a class="source-link" href="#vir-540-row-7">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2026</span><span class="deadline-date">21. 1.</span><span class="deadline-date">28. 1.</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 21. / 28. 01. 2027 · Rok / Dogodek: Kaggle Santa 2026 vpis ekip (21. 1.) &amp; končna oddaja (28. 1., $50k) · Produkt / Akcija: AI8 diskretni Rust iskalnik</div><a class="source-link" href="#vir-540-row-8">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: Feb / Mar 2027 · Rok / Dogodek: SPS P2 2027 Start-up trening (+7 točk) &amp; oddaja vloge (72.000 €) · Produkt / Akcija: BD × AI Lab (d.o.o.)</div><a class="source-link" href="#vir-540-row-9">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">25. 02. 2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 25. 02. 2027 · Rok / Dogodek: EIC Pathfinder Open Stage 1 (samo kot MSP partner v konzorciju) · Produkt / Akcija: 8zC / 8zAI</div><a class="source-link" href="#vir-540-row-10">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027</span><span class="deadline-date">19. 5. 2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 15. 03. 2027 · Rok / Dogodek: PODIM 2027 uradni rok prijav (konferenca 17.–19. 5. 2027) · Produkt / Akcija: BD × AI Lab B2B</div><a class="source-link" href="#vir-540-row-11">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">2027 Q1</span><span class="deadline-date">1. 9.</span><span class="deadline-date">4. 11. 2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 17. 03. 2027 · Rok / Dogodek: EIC Accelerator 2027 Q1 cut-off (naslednja: 1. 9. in 4. 11. 2027) · Produkt / Akcija: BD × AI Lab</div><a class="source-link" href="#vir-540-row-12">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">06. 04. 2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 06. 04. 2027 · Rok / Dogodek: EuroHPC AI Factories Software Stack (AIFSW-15, ~20 M€) · Produkt / Akcija: 8zAI + SLAIF konzorcij</div><a class="source-link" href="#vir-540-row-13">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">18. 11.</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 05. 05. – 18. 11. 2027 · Rok / Dogodek: EIC Pre-Accelerator Widening (500k–1 M€, single-MSP, rok 18. 11. ob 17:00) · Produkt / Akcija: BD × AI Lab</div><a class="source-link" href="#vir-540-row-14">V izvirnem besedilu</a></article>
+<article class="deadline-card"><div class="deadline-dates"><span class="deadline-date">29. 09. 2027</span></div><div class="deadline-context">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</div><div class="deadline-description">Datum: 29. 09. 2027 · Rok / Dogodek: EIC Pathfinder Challenge CLOWAI (do 4 M€, continual learning) · Produkt / Akcija: RoSE v3.1 + 8zMind</div><a class="source-link" href="#vir-540-row-15">V izvirnem besedilu</a></article></div></section>
+<article class="document-body" aria-label="Izvirna vsebina dokumenta">
+<h2 class="document-heading heading-level-2" id="poglavje-1-izvrsni-povzetek-matrika-konsenza-4-modeli-chatgpt-gemini-claude-grok">1. Izvršni povzetek &amp; Matrika konsenza (4 modeli: ChatGPT, Gemini, Claude, Grok)</h2>
+
+<p class="source-paragraph" id="vir-15">Slepa sinteza štirih neodvisnih raziskav kaže izjemno visoko konvergenco pri temeljnih strateških stebrih in hkrati razkriva kritične operativne pasti, ki bi jih en sam model spregledal. Vsi štirje modeli potrjujejo, da BD × AI Lab ne potrebuje 50-članske prodajne ekipe ali treh ločenih podjetij, temveč eno krovno raziskovalno-tehnološko identiteto z modelom prestižni javni dokaz/rekord 
+→ dvojno licenciranje / B2B SDK 
+→ ciljno nepovratno financiranje.</p>
+
+<h3 class="document-heading heading-level-3" id="poglavje-1-1-matrika-konsenza-3-4-4-modeli-visoka-zanesljivost">1.1 Matrika konsenza (3–4/4 modeli — visoka zanesljivost)</h3>
+
+<div class="table-wrap" id="vir-20" tabindex="0" role="region" aria-label="Podatkovna tabela; po potrebi se pomaknite vodoravno"><table><thead><tr><th scope="col">Področje</th><th scope="col">Konsenz (3–4/4)</th><th scope="col">Preverjeno dejstvo / Prag (2026-12-15)</th></tr></thead><tbody><tr id="vir-20-row-1"><td>Glavna denarna tarča za 8zC*</td><td>Hutter Prize (<a href="https://prize.hutter1.net" target="_blank" rel="noopener noreferrer">prize.hutter1.net</a>) je edino resno, stalno odprto denarno tekmovanje za brezizgubno stiskanje (4/4).</td><td>Sklad 500.000 € (izplačano do zdaj 85.485 €), min. nagrada 5.000 € (za </td></tr></tbody></table></div>
+
+<p class="source-paragraph" id="vir-22">≥1% izboljšave). Uradni rekord (24. 7. 2026, Vladimir Ivanov, fx2-cmix-T): 100.424.672 B na enwik9 (1 GB). Uradni prag za 
+−1%: 
+&lt;99.420.425 B. Pogoj: 1 CPU jedro, brez GPU, 
+≲50 h, 
+&lt;10 GB RAM, 
+&lt;100 GB začasnega diska, OSI odprta koda in 30 dni verifikacije.</p>
+
+<div class="table-wrap" id="vir-28" tabindex="0" role="region" aria-label="Podatkovna tabela; po potrebi se pomaknite vodoravno"><table><thead><tr><th scope="col">Najhitrejši globalni viralni preboj</th><th scope="col">Show HN + javni WASM demo 8zTSP-F (fi1437195 — 1,437M točk v brskalniku na iPhonu/iPadu v ~339 MiB RAM) (4/4).</th><th scope="col">Vsi 4 modeli ga postavljajo na #1 ali #2 vseh kratkoročnih akcij: takojšnje razumevanje, ničelni strošek strežnika, vizualni šok na mobilnem Safariju in neposredna vstopnica do Waterloo/UEF ter B2B SDK strank.</th></tr></thead><tbody><tr id="vir-28-row-1"><td>B2B arhitektura za solo ustanovitelja</td><td>SDK / OEM &amp; Dvojno licenciranje (AGPLv3 + komercialna licenca) namesto gradnje polnega logističnega VRP SaaS-a ali svetovanja na uro (4/4).</td><td>Čisti Evklidski TSP se v klasični cestni logistiki (DHL/Pošta) ne prodaja brez VRP (časovna okna, kapacitete, OSRM graf), počasen CM kodek pa ne tekmuje z zstd/OpenZL na splošnem spletu — prodajata se determinizem (0-float, forbid(unsafe)) in ničelni strežniški strošek (client-side WASM).</td></tr>
+<tr id="vir-28-row-2"><td>Lokalna AI komercializacija (8zAI*)</td><td>&quot;AI8 Sovereign Workstation / Box&quot; za regulirane EU trge (odvetniki, notarji, zdravstvo, farmacija, javna uprava, obramba) (4/4).</td><td>100 % offline pogon na enem prenosniku/delovni postaji + sprotno učenje RoSE v3.1 brez oblaka. Distribucija prek IT integratorjev ali letnih licenc.</td></tr>
+<tr id="vir-28-row-3"><td>Takojšnja računalniška infrastruktura</td><td>SLAIF (Slovenian AI Factory) / EuroHPC (<a href="https://slaif.si" target="_blank" rel="noopener noreferrer">slaif.si</a>) za brezplačne GPU ure (4/4).</td><td>Playground (dostop v ~2 dneh) in Fast Lane (do 50.000 GPU-ur za do 3 mesece) brezplačno za inovativna MSP — takojšnja razbremenitev domačih 4 mašin pri enwik9, 8zC-exp in RoSE evalvacijah.</td></tr>
+<tr id="vir-28-row-4"><td>Nacionalni AI prestiž &amp; akademija</td><td>SloBENCH (<a href="https://slobench.cjvt.si" target="_blank" rel="noopener noreferrer">slobench.cjvt.si</a>) &amp; Slovenska LLM Arena / PoVeJMo (<a href="https://arena.cjvt.si" target="_blank" rel="noopener noreferrer">arena.cjvt.si</a>) kot vstopnica do UL FRI in IJS (4/4).</td><td>Uvrstitev AI8-Cvetka-R1-27B in AI8-GaMS3-12B SLIM na slovenske lestvice takoj odpre partnerstvo z UL FRI (CJVT) in IJS za ARIS in EU konzorcije.</td></tr>
+<tr id="vir-28-row-5"><td>Zaprta / zamujena tekmovanja</td><td>UEF Santa 2020, ARC Prize 2026, IEEE DCC 2027 (glavni rok za članke) in DIMACS 13 (ni TSP) so za redni vstop zaključeni (4/4).</td><td>DCC 2027 poteka 23.–26. 3. 2027 (roki za članke okt/dec 2026 mimo); ARC 2026 zaključen nov/dec 2026; UEF 2020 je samo še benchmark; DIMACS 13 pokriva Network Flows 2.0, ne TSP.</td></tr></tbody></table></div>
+
+<h3 class="document-heading heading-level-3" id="poglavje-1-2-kje-se-modeli-razhajajo-kdo-je-prinesel-kaj">1.2 Kje se modeli razhajajo &amp; Kdo je prinesel kaj</h3>
+
+<p class="source-paragraph" id="vir-36">Dejanski prag za Hutter Prize (100,4 MB vs. ~88–92 MB): [Gemini] in [Grok] računata predvsem na uradni priznani rekord Ivanova (100.424.672 B), čeprav [Grok] omeni pending vnose pod 90–93 MB. [ChatGPT] in [Claude] pa izpostavita kritično dejstvo z LTCB (8. 12. 2026): Riley Leff je že objavil cmix-neif-brainfreeze z 88.866.386 B arhiva oz. 92.377.889 B po Hutterjevem obračunu. Če komisija potrdi brainfreeze, pade prag za nagrado na 
+&lt;
+91.454.110
+ B
+&lt;91.454.110 B (po Hutter obračunu [ChatGPT]) oz. 
+&lt;
+87
+,
+98
+ MB
+&lt;87,98 MB (če bi štel goli arhiv [Claude]).</p>
+
+<p class="source-paragraph" id="vir-48">Tržna pozicija 8zTSP* (Logistični VRP vs. Industrijski CAM/CNC/PCB): [ChatGPT], [Claude] in [Grok] vidijo komercializacijo v razširitvi 8zTSP v VRP motor za kurirje in dostavo. [Gemini] temu ostro nasprotuje kot kratkoročni poti in najde takojšnjo B2B tržno nišo za čisti 2D Evklidski WASM TSP brez kakršnekoli VRP predelave: EDA/PCB vrtanje vezij (100k–2M izvrtin), CNC/laserski razrez pločevine in 3D tisk (G-code) ter kmetijski droni na iPadih.</p>
+
+<p class="source-paragraph" id="vir-50">EU razpisna strategija (Pathfinder CLOWAI vs. Pre-Accelerator Widening vs. NLnet):</p>
+
+<p class="source-paragraph" id="vir-52">[ChatGPT] najde EIC Pathfinder Challenge 2027 — CLOWAI (Safe and Controlled Continual Learning, do 4 M€, rok 29. 9. 2027, dovoljuje single-entity prijavo!), ki je dobesedno pisan za RoSE v3.1 + 8zMind.</p>
+
+<p class="source-paragraph" id="vir-54">[Gemini] najde EIC Pre-Accelerator — WIDERA (HORIZON-WIDERA-2027-01-WIDENING-01, 500k–1 M€, 70 % grant za en sam slovenski MSP brez zahodnoevropske konkurence, rok 18. 11. 2027) in takojšnji NLnet Open Internet Stack (do 50.000 €, rok 3. 1. 2027).</p>
+
+<p class="source-paragraph" id="vir-56">[Claude] doda taktična SPS vavčerja V7 (do 9.999,99 € za pripravo EIC prijave) in V9 (do 5.000 € za prototip) ter Waterloo denarno nagrado Gaia2079471 (do $5.000).</p>
+
+<p class="source-paragraph" id="vir-58">Slovenski razpis SK75: [ChatGPT] iz uradne strani StartupPlus dokaže, da se SK75 od leta 2023 ne izvaja več (in je bil konvertibilno posojilo, ne subvencija). [Gemini] ga je napačno uvrstil v aktivni paket SPS 2027, medtem ko [Claude] pravilno ugotovi, da aktualnega razpisa za 2026/27 ne najde.</p>
+
+<h3 class="document-heading heading-level-3" id="poglavje-1-3-kriticna-preverba-dejstev-r4-fact-check-opozorila">1.3 Kritična preverba dejstev (R4 Fact-Check &amp; Opozorila)</h3>
+
+<p class="source-paragraph" id="vir-62">KRITIČNO TEHNIČNO OPOZORILO — 10 GiB vs 10 GB pri Hutterju [ChatGPT, Claude]: Naš interni brif navaja strop &lt;= 10 GiB RAM za oba procesa. Pravila Hutter Prize pišejo 10 GB RAM (
+10
+⋅
+10
+9
+ B
+10⋅10
+9
+ B), medtem ko je 10 GiB 
+=
+10
+,
+737
+⋅
+10
+9
+ B
+=10,737⋅10
+9
+ B (+737 MB več!). Če komisija meri strogo v decimalnih GB, naša konfiguracija 10 GiB pade na diskvalifikaciji. Ukrep: Strop v 8zH3 takoj zakleniti na 
+≤
+10.000.000.000
+ B
+≤10.000.000.000 B (
+∼
+9
+,
+31
+ GiB
+∼9,31 GiB).</p>
+
+<p class="source-paragraph" id="vir-93">KRITIČNO OPOZORILO — Kanoničnost enwik8_reg_b20.xml in <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> primerjava [Claude, ChatGPT]:</p>
+
+<p class="source-paragraph" id="vir-95">Ime enwik8_reg_b20.xml nakazuje predprocesiran/regulariziran XML. Pred vsako javno objavo je nujno preveriti, ali se končni dekodirani izhod ujema s kanoničnim enwik8 (MD5: a1fa5ffddb56f4953e226637dabbb36a), in jasno označiti, da je rezultat 11.054.795 B za brainfreeze na 100 MB naša lastna meritev.</p>
+
+<p class="source-paragraph" id="vir-97">Pri AI8-DeepSeek-V4 Flash SLIM (284B skupno / 13B aktivnih, izid 24. 4. 2026) primerjava &quot;14× hitreje od uradnega Pythona&quot; za skupnost r/LocalLLaMA ne zadošča — na enem RTX 3090 <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> dosega ~10–11 tok/s [Claude]. Pred objavo je obvezna meritev proti <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> --n-cpu-moe / ik_llama.cpp na identičnem prenosniku in z isto kvantizacijo!</p>
+
+<p class="source-paragraph" id="vir-99">POPRAVEK ZASTARELIH / NAPAČNIH NAVEDB MODELOV:</p>
+
+<p class="source-paragraph" id="vir-101">[Grok] — Napaka v TOP 10 (#5): Grok je v TOP 10 najhitrejših zmag za naslednjih 30–90 dni uvrstil &quot;DCC 2027 abstract/prispevek (rok okt 2026)&quot;, čeprav je v lastnem besedilu ugotovil, da je bil rok oktobra 2026 (na današnji dan 15. 12. 2026 že več kot 2 meseca zamujen!). Relevanten je le še morebitni DCC 2027 Poster/Demo (če je odprt) ali DCC 2028 (oktober 2027).</p>
+
+<p class="source-paragraph" id="vir-103">[Gemini] — Napaka pri LTCB vrstnem redu in SK75: Gemini je pri branju LTCB tabele spregledal decembrski vnos cmix-neif-brainfreeze (~88,87 MB arhiv / ~92,38 MB Hutter) in navedel starejši vrh okoli 106,9 MB (altxs), prav tako pa je navedel ukinjeni SK75 kot aktiven za 2027. Velja preverba [ChatGPT] + [Claude]: vrh LTCB je že pod 90 MB arhiva, SK75 pa je ukinjen od 2023.</p>
+
+<p class="source-paragraph" id="vir-105">[ChatGPT] — Kritična past pri razpisu STEP Zahod (30 M€, rok 1. 4. 2027): Razpis je res odprt, a zahteva najmanj 3 zaposlene na dan 31. 12. 2025 — solo ustanovitelj ni upravičen kot prijavitelj (možno le kot zunanji podizvajalec).</p>
+
+<p class="source-paragraph" id="vir-107">[ChatGPT] — Omejitvi pri Hello Tomorrow (200.000 €, rok 4. 1. 2027): Nagrada 200k € ni nepovratni grant, temveč equity investicija, pravila pa zahtevajo ekipo vsaj 2 človeških oseb (plus nejasen status odprtosti prijav na strani).</p>
+
+<p class="source-paragraph" id="vir-109">[Claude vs. Gemini] — NLnet status: Claude je zapisal, da je status novega kroga NLnet po zaprtju NGI0 Commons (1. 6. 2026) NEZNAN, medtem ko je [Gemini] našel točen aktivni razpis NLnet Open Internet Stack (Restack &amp; CodeSupply) z rokom 3. 1. 2027 ob 12:00 CET (<a href="https://nlnet.nl/news/2026/20261103-call.html" target="_blank" rel="noopener noreferrer">nlnet.nl/news/2026/20261103-call.html</a>).</p>
+
+<h2 class="document-heading heading-level-2" id="poglavje-2-analiza-po-3-produktih-skupna-znamka-bd-ai-lab">2. Analiza po 3 produktih + skupna znamka BD × AI Lab</h2>
+
+<h3 class="document-heading heading-level-3" id="poglavje-2-1-druzina-8zc-8zc-c-v3-8zh2-h3-8zc-exp-gpu-llm">2.1 Družina 8zC* (8zC-C V3, 8zH2/H3, 8zC-exp / GPU-LLM)</h3>
+
+<p class="source-paragraph" id="vir-113">(1) Tekmovanja z denarnimi nagradami (2025–2027)</p>
+
+<p class="source-paragraph" id="vir-115">Hutter Prize for Lossless Compression of Human Knowledge (<a href="https://prize.hutter1.net" target="_blank" rel="noopener noreferrer">prize.hutter1.net</a>) — ODPRTO / STALNO</p>
+
+<p class="source-paragraph" id="vir-117">Organizator &amp; sklad: Marcus Hutter, Matt Mahoney, Jim Bowery; skupni sklad 500.000 € (osnova se ne zmanjšuje; izplačano 85.485 €), formula 
+𝑁
+=
+500.000
+€
+×
+(
+1
+−
+𝑆
+/
+𝐿
+)
+N=500.000€×(1−S/L), min. prag 1 % izboljšave = 5.000 €.</p>
+
+<p class="source-paragraph" id="vir-132">Točen prag: Uradni priznani rekord L (24. 7. 2026, Vladimir Ivanov, fx2-cmix-T) = 100.424.672 B (za 
+−
+1
+%
+−1% je treba priti pod 99.420.425 B). Vendar na LTCB od 8. 12. 2026 čaka kandidat cmix-neif-brainfreeze (Riley Leff) z 92.377.889 B po Hutter obračunu (88.866.386 B goli arhiv pri 9.690 MB RAM). Če brainfreeze postane uradni L, pade prag za nagrado na 
+&lt;
+91.454.110
+ B
+&lt;91.454.110 B (razvojni cilj: 
+&lt;
+90
+ MB
+&lt;90 MB oz. 
+&lt;
+87
+,
+98
+ MB
+&lt;87,98 MB).</p>
+
+<p class="source-paragraph" id="vir-152">Strogi pogoji: enwik9 (1.000.000.000 B), 1 CPU jedro, brez GPU, časovno okno 
+70.000
+/
+𝑇
+70.000/T ur glede na Geekbench 5 enojedrni rezultat (
+≈
+49
+–
+50
+ h
+≈49–50 h oz. min. 
+∼
+5
+,
+7
+ KB/s
+∼5,7 KB/s), 
+≤
+10
+ GB
+≤10 GB (
+10
+9
+10
+9
+) RAM, 
+≤
+100
+ GB
+≤100 GB začasnega diska (kjer je deterministično 8zH3 RAM+NVMe prelivanje neposredno dovoljeno!), obvezna objava dokumentirane kode pod OSI odprtokodno licenco + 30 dni javnega preverjanja.</p>
+
+<p class="source-paragraph" id="vir-183">Finančna simulacija: Dosežek 88,0 MB pred potrditvijo brainfreeze prinese ~61.900 €; dosežek 90,0 MB po potrditvi brainfreeze prinese ~12.870 € (pri 87,5 MB pa ~7.700–26.000 € glede na končni priznani L brainfreeze).</p>
+
+<p class="source-paragraph" id="vir-185">Realna ocena možnosti: Srednja do visoka (6–12 mesecev) — tehnično edina prvovrstna denarna tarča za 8zH3, a strogo binarna glede RAM/časovnih omejitev in IP odločitve.</p>
+
+<p class="source-paragraph" id="vir-187">CLIC (Challenge on Learned Image/Data Compression) (<a href="https://compression.cc" target="_blank" rel="noopener noreferrer">compression.cc</a>, ETH Zürich / PCS / IEEE) — CIKLIČNO (2026/2027): Nagradni sklad ~7.000 USD (~1.000 $ na stezo), fokus na slikah/videu v Dockerju. Ocena: Nizka smiselnost (prenizka nagrada za prilagajanje formata).</p>
+
+<p class="source-paragraph" id="vir-189">GDCC (Global Data Compression Competition, UAB + Huawei): 4. izdaja (~77.500 €) zaključena aprila/junija 2025; v 2026/2027 ni potrjene aktivne izdaje. Drugega denarnega sklada za tekstovno/binarno brezizgubno stiskanje ni.</p>
+
+<p class="source-paragraph" id="vir-191">(2) Prestiž, slava in svetovne lestvice</p>
+
+<p class="source-paragraph" id="vir-193">Large Text Compression Benchmark — LTCB (<a href="https://mattmahoney.net/dc/text.html" target="_blank" rel="noopener noreferrer">mattmahoney.net/dc/text.html</a>, posodobljeno 8./9. 12. 2026): Najvplivnejša svetovna lestvica; dovoljuje tudi GPU in velik RAM (kjer lahko nastopi 8zC-GPU-LLM), rangira po enwik9 + velikost dekompresorja. Za Top 15 je prag &lt; 97.617.144 B (fractal-zip na #14; Tufa Labs je že pri 105,38 MB dobil medijsko pokritost).</p>
+
+<p class="source-paragraph" id="vir-195">Silesia Open Source Compression Benchmark (<a href="https://mattmahoney.net/dc/silesia.html" target="_blank" rel="noopener noreferrer">mattmahoney.net/dc/silesia.html</a>, posodobljeno 10. 10. / 10. 12. 2026): Kralj mešanega korpusa je paq8px v218. Uvrstitev 8zC-C V3 nad zpaq -m5 z 0-float in #![forbid(unsafe_code)] je zgodovinski inženirski mejnik (pogoj: javna izvorna koda, licenca poljubna).</p>
+
+<p class="source-paragraph" id="vir-197">lzbench (razmerje velikost/hitrost na Silesia), <a href="https://Encode.su" target="_blank" rel="noopener noreferrer">Encode.su</a> (svetovno središče avtorjev zstd, LZ4, cmix, paq8px, Oodle), Hacker News (Show HN), Lobsters, r/rust in r/DataCompression.</p>
+
+<p class="source-paragraph" id="vir-199">IEEE Data Compression Conference (DCC): DCC 2027 (Snowbird, Utah, 23.–26. 3. 2027) ima glavni rok za članke že zaprt (okt/dec 2026; preveriti le morebitni Poster/Demo rok v jan 2027, sicer ciljati arXiv zdaj + DCC 2028 z rokom okt 2027).</p>
+
+<p class="source-paragraph" id="vir-201">ENA OBJAVA ZA MAKSIMALEN ODMEV:</p>
+
+<p class="source-paragraph" id="vir-203">Show HN / <a href="https://Encode.su" target="_blank" rel="noopener noreferrer">Encode.su</a> + WASM Demo: &quot;Zero-Float, #![forbid(unsafe_code)] Rust Compressor: Bit-Exact across Windows, Linux, and WebAssembly — beating xz -6 by 24–29% on ELF binaries and zpaq -m5 on Silesia&quot; (oz. vpis 8zH3 na LTCB enwik9 pod bitno identičnostjo). Klasični C++ CM kompresorji zaradi FPU/SIMD razlik med arhitekturami pogosto sploh niso deterministično dekompresibilni.</p>
+
+<p class="source-paragraph" id="vir-205">(3) B2B / komercialne priložnosti za 1 človeka + AI ekipo</p>
+
+<p class="source-paragraph" id="vir-207">Splošni trg kupuje hitrost (zstd / Metin OpenZL pri 340 MB/s stiskanja in 1200 MB/s razširjanja), kjer CM kodeki ne tekmujejo. Plačajo pa niše, kjer en sam C++ memory-safety hrošč ali floating-point odstopanje zruši konsenz, certifikat ali satelitski prenos:</p>
+
+<p class="source-paragraph" id="vir-209">ZK-Rollupi, Layer-1 Blockchaini in Deterministični zkVM-ji (Solana, Polkadot/Substrate, Cosmos, RISC Zero, Succinct SP1): Zahtevajo 100 % bitno identično dekompresijo stanja na x86_64, ARM64 in WASM32, plavajoča vejica pa je v zkVM prepovedana/ekstremno draga; 24–29 % prihranka na L1 calldata/blob podatkih neposredno prihrani stotisoče EUR gas stroškov.</p>
+
+<p class="source-paragraph" id="vir-211">OTA firmware posodobitve za vesolje (CubeSat / ESA), obrambo, avtomobilizem in industrijski embedded (Siemens, Bosch, Kontron): Prenos ELF/ARM binark čez satelitske ali nizkopasovne zveze (Iridium, LoRa, taktični radio) — 25 % manjši paket = 25 % manj energije in časa, #![forbid(unsafe_code)] pa neposredno izpolnjuje EU Cyber Resilience Act (CRA) in CISA/NSA Memory Safety zahteve.</p>
+
+<p class="source-paragraph" id="vir-213">Distribucija programske opreme &amp; ponovljive gradnje (JFrog, Canonical, SUSE) ter dolgoročni hladni/znanstveni arhivi (CERN, genomika/FASTA, finančne/medicinske revizijske sledi z WASM dekompresorjem čez 20 let).</p>
+
+<p class="source-paragraph" id="vir-215">Poslovni model: Dual-Licensing (AGPLv3 za javno jedro/lestvice + komercialna OEM SDK licenca 8zC Enterprise SDK), medtem ko najmočnejši asimetrični iskalnik 8zC-exp ostane zaprta poslovna skrivnost. Cena: Compression Audit / Pilot na podatkih kupca (3.000–10.000 €), letna B2B SDK licenca (15.000–50.000 €/leto brez 24/7 podpore). Precedens: RAD Game Tools / Oodle.</p>
+
+<p class="source-paragraph" id="vir-217">(4) EU / slovenski razpisi &amp; strateška partnerstva (2026–2027)</p>
+
+<p class="source-paragraph" id="vir-219">NLnet Foundation — Open Internet Stack (Restack &amp; CodeSupply) (<a href="https://nlnet.nl/news/2026/20261103-call.html" target="_blank" rel="noopener noreferrer">nlnet.nl/news/2026/20261103-call.html</a>): ODPRTO ZDAJ, rok 3. 1. 2027 ob 12:00 CET (naslednji rezi na 2–3 mesece). 5.000–50.000 € (do 150.000 € za nadaljnje) 100 % nepovratne donacije brez konzorcija in birokracije (odprto za posameznike ali s.p./d.o.o.). Idealno za odprtokodni 0-float Rust/WASM dekompresor in varno distribucijo binarnih paketov (software supply chain), medtem ko 8zC-exp ostane zaprt.</p>
+
+<p class="source-paragraph" id="vir-221">ESA Spark Funding / OSIP &amp; Slovenska pisarna za vesolje (MGTS): Slovenija je od 1. 1. 2025 polnopravna članica ESA; stalni pozivi (50.000–200.000 €) za slovenska mikro podjetja za satelitsko telemetrijo in on-board payload/firmware compression.</p>
+
+<p class="source-paragraph" id="vir-223">SPS P2 2027 (72.000 €, feb/mar 2027), ARIS JR RRI 2026/2 (predvidena objava 31. 12. 2026) ter raziskovalna validacija z UL FRI / IJS in uporaba SLAIF GPU ur za 8zC-GPU-LLM.</p>
+
+<h3 class="document-heading heading-level-3" id="poglavje-2-2-druzina-8ztsp-8ztsp-f-1-437m-tock-wasm-8ztsp">2.2 Družina 8zTSP* (8zTSP-F 1.437M točk WASM, 8zTSP)</h3>
+
+<p class="source-paragraph" id="vir-226">(1) Tekmovanja z denarnimi nagradami (2025–2027)</p>
+
+<p class="source-paragraph" id="vir-228">Waterloo Gaia2079471 Star TSP Challenge (<a href="https://math.uwaterloo.ca/tsp/" target="_blank" rel="noopener noreferrer">math.uwaterloo.ca/tsp/</a>) — ODPRTO: Denarna nagrada 50 USD na vsak prihranjeni parsek (do 5.000 USD). Trenutna najboljša tura je do 213,4 parseka nad optimumom, velikost 2.079.471 zvezd pa je natanko v skali 8zTSP-F (~339 MiB). Ocena: Nizka verjetnost proti večmesečnim LKH tekom, a skoraj ničeln strošek preizkusa na domačih 4 mašinah. (Waterloo Mona Lisa 100K ponuja 1.000 USD, a je vrzel le še 0,0019 % / 111 enot — nerealno).</p>
+
+<p class="source-paragraph" id="vir-230">Kaggle Santa 2026 — The Elf Calculator (<a href="https://kaggle.com/competitions/santa-2026" target="_blank" rel="noopener noreferrer">kaggle.com/competitions/santa-2026</a>) — ODPRTO ZDAJ: Nagradni sklad 50.000 USD (1.: $12k, 2.: $10k, 3.: $10k, 4.: $8k; Rudolph $10k za najdaljše vodstvo je že praktično oddan). Rok za ekipe 21. 1. 2027, končna oddaja 28. 1. 2027 ob 23:59 UTC (~5.970 ekip). Pozor: Letos to ni geometrijski TSP, temveč diskretno iskanje najkrajših aritmetičnih programov (1.000 ugank, zmanjšanje z 1.490.379 korakov). Ocena: Srednja za medaljo/prestiž, če se splošni 0-float Rust diskretni iskalnik prilagodi v 2–3 dneh.</p>
+
+<p class="source-paragraph" id="vir-232">Topcoder Marathon Match Tournament 2026–2027 (<a href="https://topcoder.com/marathon-match-tournament/overview" target="_blank" rel="noopener noreferrer">topcoder.com/marathon-match-tournament/overview</a>) — AKTIVNO: Sklad 9.500 USD v finalu (1. mesto: $6.000), kvalifikacije 1. 6. 2026 – 31. 3. 2027. AtCoder Heuristic Contest (AHC) (<a href="https://atcoder.jp" target="_blank" rel="noopener noreferrer">atcoder.jp</a>): 2–3 tekme mesečno v Rustu, nagrade ~1.000–5.000 USD v jenih/bonih (pogosto omejene na rezidente Japonske, globalno za rating).</p>
+
+<p class="source-paragraph" id="vir-234">Zaprto / Ni za vstop: ROADEF/EURO Challenge 2026 (35.000 € sklada — kvalifikacije potekle 14. 9. 2026, finale 15. 1. 2027 le za kvalificirane, tema pretoki); UEF Santa Claus 2020 (fi1437195 — zaprto 1. 12. 2020, brez denarja); DIMACS 13 (jan 2027, brez denarja, tema Network Flows 2.0).</p>
+
+<p class="source-paragraph" id="vir-236">(2) Prestiž, slava in svetovne lestvice</p>
+
+<p class="source-paragraph" id="vir-238">CVRPLib VRPTW Best Known Solution (BKS) Challenge 2027 (PUC-Rio) — PRIHAJAJOČE: Brez denarne nagrade, a vrhunski OR certifikat/prestiž (1.000–10.000 strank; leta 2026 19 ekip in 1.932 izboljšanih BKS). Roki: Registracije od 16. 12. 2026, predhodna evalvacija algoritmov 16. 1. 2027 (zahteva deterministični enonitni Linux x86-64 za dano seme — pisano na kožo 0-float Rustu!), tekmovanje 24. 2. – 26. 3. 2027. Manjka: VRPTW sloj (vozila, kapacitete, časovna okna).</p>
+
+<p class="source-paragraph" id="vir-240">University of Waterloo TSP Page (<a href="https://math.uwaterloo.ca/tsp/" target="_blank" rel="noopener noreferrer">math.uwaterloo.ca/tsp/</a>, prof. William Cook): Svetovni tempelj TSP-ja. Tarče: World TSP (1.904.711 točk, rekord Yuichi Nagata z dne 17. 10. 2025: 7.515.755.912 m, le -44 m pod Helsgaunom) in Gaia DR2 3D TSP (1.331.906.450 zvezd, 4.961.937.077 parsekov, 
+≤
+0
+,
+38
+%
+≤0,38% od optimuma) — reševanje 1,33 milijarde 3D točk na enem samem prenosniku ali skok na 10 milijard točk je svetovni znanstveni podvig.</p>
+
+<p class="source-paragraph" id="vir-248">UEF Santa Claus Benchmark (<a href="https://cs.uef.fi/sipu/santa/" target="_blank" rel="noopener noreferrer">cs.uef.fi/sipu/santa/</a>, prof. Pasi Fränti &amp; Jimi Tuononen, aktivne objave še septembra 2026; referenca 1h teka ~109.284 km) in GECCO 2027 (<a href="https://gecco-2027.sigevo.org" target="_blank" rel="noopener noreferrer">gecco-2027.sigevo.org</a>, Krakov, Poljska, 12.–16. 7. 2027 — objava tekmovanj 8. 1. 2027, povzetki 18. 1. 2027, članki / Poster-Only v ACM Digital Library 25. 1. 2027).</p>
+
+<p class="source-paragraph" id="vir-250">ENA OBJAVA ZA MAKSIMALEN ODMEV (Absolutni #1 celotnega brifa):</p>
+
+<p class="source-paragraph" id="vir-252">Show HN + nič-klikovni mobilni demo: &quot;Solving the 1.44M-point Finland TSP (fi1437195) in 339 MiB RAM directly inside mobile Safari on an iPhone/iPad — 0-Float Rust + Dual WebAssembly (1W+8W)&quot;, opremljeno s SHA-256 datoteko ture, verifikacijsko skripto in pošteno primerjavo proti LKH ob istem časovnem budžetu.</p>
+
+<p class="source-paragraph" id="vir-254">(3) B2B / komercialne priložnosti za 1 človeka + AI ekipo</p>
+
+<p class="source-paragraph" id="vir-256">Google Route Optimization API, PTV in Vroom zaračunavajo po številu pošiljk na strežniku, medtem ko client-side WASM prinaša 0 € strežniškega stroška in 100 % GDPR zasebnost (koordinate nikoli ne zapustijo brskalnika). Dva komercialna tira:</p>
+
+<p class="source-paragraph" id="vir-258">Tir 1 (TAKOJŠNJA PRODAJA BREZ VRP PREDELAVE — čisti 2D/3D Evklidski TSP):</p>
+
+<p class="source-paragraph" id="vir-260">EDA / PCB vrtanje tiskanih vezij, CNC / Fiber Laser razrez in 3D tisk (G-code toolpath): Spletni konfiguratorji za izračun cene laserskega razreza in CAM orodja (KiCad ekosistemi, izdelava vezij s 100.000 do 2.000.000 vias izvrtinami) danes plačujejo drage AWS strežnike za optimizacijo hoda glave. Z WASM modulom 8zCAM-Route se 500.000 rezov optimizira v strankinem brskalniku za 0 € oblaka.</p>
+
+<p class="source-paragraph" id="vir-262">Offline AgTech droni &amp; skladiščni Order Picking na iPadih: Točkovno škropljenje stotisočev rastlin iz ortofota sredi polja brez signala (PWA na tablici) ter komisioniranje v mega-skladiščih.</p>
+
+<p class="source-paragraph" id="vir-264">Multiplayer RTS / logistične simulacije: 0-float preprečuje desync med ARM Mac in x86 PC igralci.</p>
+
+<p class="source-paragraph" id="vir-266">Tir 2 (SREDNJEROČNO Z VRP RAZŠIRITVIJO + OSRM): Beli-label WASM/Native VRP SDK za obstoječe logistične SaaS ponudnike (PTV, ORTEC, Verso/Vroom, HERE, TomTom) in regionalni piloti (Pošta Slovenije, DPD Slovenija), plus lahki prosumer TripOpti Pro (19–299 €/leto).</p>
+
+<p class="source-paragraph" id="vir-268">Poslovni model: Client-Side WASM / Rust NPM SDK (&quot;Zero-Server Routing Engine&quot;) — 490 €/mesec ali 9.900–50.000 €/leto OEM/enterprise licenca na domeno/aplikacijo (B2B pilot: 3.000–15.000 €).</p>
+
+<p class="source-paragraph" id="vir-270">(4) EU / slovenski razpisi &amp; strateška partnerstva (2026–2027)</p>
+
+<p class="source-paragraph" id="vir-272">Horizon Europe FSTP / Cascade Funding (<a href="https://cascadefunding.eu" target="_blank" rel="noopener noreferrer">cascadefunding.eu</a>): Stalno odprti kratki pozivi (2–10 strani, brez konzorcijev, 40.000–100.000 € lump-sum za en MSP) na področjih Smart Manufacturing (laserski/CNC toolpath), Robotics in AgTech (droni).</p>
+
+<p class="source-paragraph" id="vir-274">Akademska validacija &amp; HPC: Neposredno partnerstvo s prof. Pasijem Fräntijem (UEF), prof. Williamom Cookom (Waterloo) ter UL FRI / UL FMF / IJS; splošni EuroHPC razpisi za milijardni 3D Gaia TSP; kasneje Eureka/Eurostars z industrijskim CAM/VPR partnerjem.</p>
+
+<h3 class="document-heading heading-level-3" id="poglavje-2-3-ekosistem-8zai-ai8-slim-rose-v3-1-8zmind-rhp-teamwork-8ztrade-chessdcc">2.3 Ekosistem 8zAI* (AI8 SLIM, RoSE v3.1, 8zMind/RHP/TEAMWORK, 8zTrade/ChessDCC)</h3>
+
+<p class="source-paragraph" id="vir-277">(1) Tekmovanja z denarnimi nagradami (2025–2027)</p>
+
+<p class="source-paragraph" id="vir-279">ARC Prize 2027 (ARC-AGI-3 &amp; ARC-AGI-4 / Paper Track) (<a href="https://arcprize.org" target="_blank" rel="noopener noreferrer">arcprize.org</a> / Kaggle) — PRIHAJA SPOMLADI / Q1 2027: Cikel 2026 (&gt;2 M$ sklada) se je zaključil novembra/decembra 2026 (Yi-Chia Chen je 8. 12. 2026 osvojil 275k $ na ARC-AGI-2 z 91,25 %), toda interaktivni ARC-AGI-3 Grand Prize (700.000 USD + 150.000 USD rollover) je ostal neosvojen in prehaja v cikel 2027, napovedan je tudi ARC-AGI-4 in Paper Track (450.000 USD sklada v 2026) za arhitekturne preboje. Zahteva offline izvajanje pod strogim računskim stropom (~0,42 $/nalogo) in sprotno interaktivno adaptacijo brez pozabljanja. Ocena: Visoko strateško ujemanje za kombinacijo MDL (8zC-exp) + RoSE v3.1 + 8zMind (lokalna različica brez spletnih API-jev!).</p>
+
+<p class="source-paragraph" id="vir-281">Open Agentic Web Challenge (<a href="https://devpost.com" target="_blank" rel="noopener noreferrer">devpost.com</a>, Cognizant + partnerji) — ODPRTO ZDAJ: Sklad 10.000 USD (1.: $5.000, 2.: $3.000, 3.: $2.000), rok 11. 1. 2027 ob 17:00 CET. Ocenjuje žirija; primerno za javni demo AI8 Live / RHP protokola, a samo, če priprava vzame manj kot nekaj dni.</p>
+
+<p class="source-paragraph" id="vir-283">AIMO (AI Mathematical Olympiad — Proof Track 2027) (<a href="https://aimoprize.com/updates" target="_blank" rel="noopener noreferrer">aimoprize.com/updates</a>, XTX Markets, 10 M$ krovni sklad): Naslednja faza pričakovana v Q1 2027 (offline Kaggle zvezek 
+≤
+5
+ h
+≤5 h GPU / 
+≤
+9
+ h
+≤9 h CPU). AI8 SLIM daje hitrostno prednost pri inferenci, a tekmuje proti ekipam s stotinami H100 za predhodno učenje (Ocena: Srednja).</p>
+
+<p class="source-paragraph" id="vir-293">(2) Prestiž, slava in svetovne lestvice</p>
+
+<p class="source-paragraph" id="vir-295">SloBENCH (<a href="https://slobench.cjvt.si" target="_blank" rel="noopener noreferrer">slobench.cjvt.si</a>, osvežen novembra 2026) &amp; Slovenska LLM Arena / PoVeJMo (<a href="https://arena.cjvt.si" target="_blank" rel="noopener noreferrer">arena.cjvt.si</a> / <a href="https://gams.povejmo.si" target="_blank" rel="noopener noreferrer">gams.povejmo.si</a>, UL FRI / dr. Simon Krek, kjer GaMS3-12B dosega &gt;60 % zmag proti GPT-4o): Takojšnja prijava AI8-Cvetka-R1-27B in AI8-GaMS3-12B SLIM (dokaz enake ali višje kakovosti ob bistveno manjšem pomnilniku) prinese #1 medijski in akademski status v Sloveniji v 48 urah.</p>
+
+<p class="source-paragraph" id="vir-297">ICML 2027 (<a href="https://icml.cc/Conferences/2027/Dates" target="_blank" rel="noopener noreferrer">icml.cc/Conferences/2027/Dates</a>, 31. 7. – 6. 8. 2027): ROK TIK PRED VRATI! OpenReview profil priporočen do 31. 12. 2026, povzetek 14. 1. 2027, celoten članek 22. 1. 2027 (delavnice 5.–6. 8. 2027, roki spomladi; alternativa: ICLR 2027 / NeurIPS 2027 delavnice CLEA). RoSE v3.1 / MCNC-CL (0 B backprop) je vroča tema za Oral nagrade, a nujno zahteva evalvacijo na standardnih bazah (CounterFact, zsRE, MQuAKE) proti ROME, MEMIT, AlphaEdit, WISE!</p>
+
+<p class="source-paragraph" id="vir-299">r/LocalLLaMA (&gt;500k inženirjev), Hugging Face, Hacker News in MLPerf Client v2.5 (<a href="https://mlcommons.org" target="_blank" rel="noopener noreferrer">mlcommons.org</a>, izšel decembra 2026 za lokalne PC MoE meritve) + lasten javni indeks AI8 Local Intelligence Efficiency Index (VRAM/RAM, TTFT, tok/s, W/odgovor, retencija).</p>
+
+<p class="source-paragraph" id="vir-301">ENA OBJAVA ZA MAKSIMALEN ODMEV:</p>
+
+<p class="source-paragraph" id="vir-303">Neobdelan video (nvidia-smi + htop + izklopljen Wi-Fi) na r/LocalLLaMA &amp; HN: &quot;Running a 55 GiB Frontier MoE (DeepSeek-V4 Flash SLIM) completely offline on a single 24 GB VRAM laptop with custom Rust AVX2+FMA CPU-MoE + Blackwell sm_120 Triton — benchmarked head-to-head against <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> --n-cpu-moe — PLUS zero-backprop instant fact injection (RoSE v3.1) with 0% catastrophic forgetting.&quot;</p>
+
+<p class="source-paragraph" id="vir-305">(3) B2B / komercialne priložnosti za 1 človeka + AI ekipo</p>
+
+<p class="source-paragraph" id="vir-307">&quot;AI8 Sovereign Workstation / Box&quot; (Air-Gapped Enterprise SDK): Za odvetniške pisarne, notarje, zasebne klinike (administracija, ne medicinska diagnostika!), farmacevtske dobavitelje (Lek/Novartis/Krka), računovodstva, občine in obrambo v Sloveniji in DACH regiji. Zaradi EU AI Acta (2026) in NIS2 dokumenti ne smejo v oblak, stranke pa nočejo plačati 150.000 € za H100 strežnik. Ena tiha delovna postaja (~4.500 € HW) poganja AI8-Cvetka / DeepSeek-V4 SLIM, RoSE v3.1 pa v sekundi vpiše nove interne tarife ali zakonodajo brez GPU treninga (opomba: za polno GDPR skladnost poskrbi IT integrator z nadzorom dostopa in šifriranjem diska).</p>
+
+<p class="source-paragraph" id="vir-309">OEM licenciranje AI8 SLIM Rust CPU-MoE + sm_120 Triton pogona proizvajalcem Linux/AI prenosnikov in delovnih postaj (System76, Tuxedo Computers, XMG/Schenker) ter evropskim AI laboratorijem (Mistral AI — šele z merljivim dokazom hitrejše/varčnejše lokalne inference njihovih modelov) in slovenskim integratorjem, ki že uvajajo GaMS (Better, Semantika, Špica, XLAB).</p>
+
+<p class="source-paragraph" id="vir-311">8zTrade (Deterministični 0-float Rust/WASM kripto backtester &amp; tick-replay): Nišna B2B/prosumer licenca za kvantitativne trgovce in kripto sklade, kjer Python backtesterji trpijo za floating-point driftom, WASM pa omogoča bitno-eksaktno forenzično revizijo vsakega ticka.</p>
+
+<p class="source-paragraph" id="vir-313">Poslovni model: Standardiziran binarni/Docker paket AI8 Sovereign Licence po 5.000–12.000 €/leto na lokacijo (org. licence do 40.000 €/leto, B2B piloti 5.000–20.000 €), prodajan prek IT integratorjev (ki zadržijo ~30 % marže za namestitev in 1. linijo podpore).</p>
+
+<p class="source-paragraph" id="vir-315">(4) EU / slovenski razpisi &amp; strateška partnerstva (2026–2027)</p>
+
+<p class="source-paragraph" id="vir-317">EIC Pathfinder Challenges 2027 — CLOWAI (Safe and Controlled Continual Learning in Open World for Reliable AI Agents) (<a href="https://eic.ec.europa.eu" target="_blank" rel="noopener noreferrer">eic.ec.europa.eu</a>): NAJBOLJŠE VSEBINSKO UJEMANJE V EVROPI! Do 4.000.000 € (100 % grant, TRL 1–4, skupni proračun izzivov 82 M€), rok 29. 9. 2027. Za razliko od Pathfinder Open dovoljuje prijavo enega samega pravnega subjekta, še močnejša pa je prijava v vitkem tandemu z IJS ali UL FRI (RoSE v3.1 + 8zMind + RHP rollback + MDL detekcija novosti).</p>
+
+<p class="source-paragraph" id="vir-319">EuroHPC AI Factories: Brezplačni SLAIF Fast Lane (do 50.000 GPU-ur) takoj + razpis za programski sklad AI tovarn HORIZON-JU-EUROHPC-2026-AIFSW-15 (~20 M€ sklada, rok 6. 4. 2027 — kot tehnični MSP partner ob SLAIF/IZUM/IJS/ARNES).</p>
+
+<p class="source-paragraph" id="vir-321">ARIS — Podpora inovacijskim projektom UI &amp; JR RRI 2026/2 (<a href="https://aris-rs.si" target="_blank" rel="noopener noreferrer">aris-rs.si</a>): Predvidena objava do 31. 12. 2026 (prijave Q1 2027), idealno v tandemu z UL FRI (CJVT / PoVeJMo) ali IJS.</p>
+
+<h3 class="document-heading heading-level-3" id="poglavje-2-4-skupna-znamka-bd-ai-lab">2.4 Skupna znamka BD × AI Lab</h3>
+
+<p class="source-paragraph" id="vir-325">(1) Podjetniška tekmovanja &amp; konference:</p>
+
+<p class="source-paragraph" id="vir-327">PODIM 2027 (<a href="https://podim.org" target="_blank" rel="noopener noreferrer">podim.org</a>, Maribor, 17.–19. 5. 2027): Prijave odprte od 4. 12. 2026, rok 15. 3. 2027 (sprotno ocenjevanje za izbor 150 startupov; nagrada za pitch zmagovalca je londonski poslovni program, predvsem pa neposreden B2B dostop do korporacij in investitorjev).</p>
+
+<p class="source-paragraph" id="vir-329">Hello Tomorrow Global Challenge (<a href="https://hello-tomorrow.org" target="_blank" rel="noopener noreferrer">hello-tomorrow.org</a>, rok 4. 1. 2027, 200.000 € equity): Preskočiti za solo ustanovitelja (zahteva 
+≥
+2
+≥2 človeka v ekipi, gre za lastniško investicijo, nejasen status prijav).</p>
+
+<p class="source-paragraph" id="vir-334">(2) Prestiž &amp; krovni narativ: &quot;One Human. Four Machines. An Autonomous European Bellard-Style Lab for Deterministic 0-Float Computing &amp; Sovereign Local AI.&quot; Rdeča nit, ki intelektualno poveže vse tri produkte v eno neprebojno zgodbo: MDL kompresija (8zC) = kombinatorična optimizacija (8zTSP) = lokalna inteligenca brez pozabljanja (8zAI). Javni ugled graditi na zunanjih rekordih in demotih, ne na internem številu agentov.</p>
+
+<p class="source-paragraph" id="vir-336">(3) Krovni poslovni model: Eno samo pravno podjetje (d.o.o.) s 3 SDK produktnimi linijami. Ciljna matematika finančne svobode za 1 človeka: 6–10 letnih B2B SDK licenc po 10.000 € + 4 plačljivi piloti po 5.000 € = 80.000–120.000 € ARR z &gt;90 % maržo in minimalnim operativnim bremenom.</p>
+
+<p class="source-paragraph" id="vir-338">(4) Krovni EU &amp; slovenski razpisi za podjetje BD × AI Lab:</p>
+
+<p class="source-paragraph" id="vir-340">EIC Pre-Accelerator — WIDERA (HORIZON-WIDERA-2027-01-WIDENING-01): 500.000 € – 1.000.000 € (lump-sum, 70 % grant za 24 mesecev, TRL 4–6, proračun 40 M€ za ~60 projektov). Odprtje 5. 5. 2027, rok 18. 11. 2027 ob 17:00 CET. Prijavi se en sam slovenski MSP brez konzorcija in brez konkurence iz zahodne Evrope, vključuje Fast-Track v EIC Accelerator!</p>
+
+<p class="source-paragraph" id="vir-342">SPS P2 2027 (<a href="https://podjetniskisklad.si" target="_blank" rel="noopener noreferrer">podjetniskisklad.si</a>): 72.000 € nepovratne subvencije (100 % kritje v 3 tranšah: 12k + 21k + 39k €; del potrjenega 153,69 M€ paketa SPS za 2027). Objava predvidoma februar/marec 2027. Kritično: d.o.o. mora pasti v okno ustanovitve (pri P2 2026 je bilo to 1. 1. 2025 – 28. 2. 2026), udeležba na predhodnem Start-up treningu pa prinese +7/100 točk, kar odloča o zmagi!</p>
+
+<p class="source-paragraph" id="vir-344">SPS Vavčerji: V7 (do 9.999,99 €, 60 % sofinanciranje za pripravo EIC prijave) in V9 (do 5.000 €, 60 % za prototip; zahteva vpis v startup register in vsaj 1 zaposlenega).</p>
+
+<p class="source-paragraph" id="vir-346">EIC Accelerator Open 2027 (proračun 428 M€ Open + 150 M€ Challenges; do 2,5 M€ grant + 0,5–10 M€ equity; roki polnih prijav: 20. 1., 17. 3., 1. 9., 4. 11. 2027; kratka prijava kadarkoli — uporabna kot zgodnji strokovni test, a pozor: po 3 zavrnitvah sledi blokada!) ter Horizon Europe Cluster 4 (HORIZON-CL4-2027-02-DIGITAL-EMERGING-52-two-stage, 1. faza 2. 2. 2027 — izključno kot vitki MSP partner).</p>
+
+<h2 class="document-heading heading-level-2" id="poglavje-3-unikatni-biseri-posameznih-modelov-najdbe-zgolj-1-modela">3. Unikatni biseri posameznih modelov (Najdbe zgolj 1 modela)</h2>
+
+<p class="source-paragraph" id="vir-350">[ChatGPT] — EIC Pathfinder Challenge 2027 CLOWAI (do 4 M€, rok 29. 9. 2027, single-applicant dovoljen): Edini model, ki je odkril specifični razpis Safe and Controlled Continual Learning in Open World for Reliable AI Agents, ki se 1-na-1 ujema z RoSE v3.1 (anchor retention), 8zMind (dolgoročni spomin), RHP (sledljivost/rollback) in MDL detekcijo novosti — ter hkrati razkril past pri razpisu STEP Zahod (pogoj 
+≥
+3
+≥3 zaposleni na 31. 12. 2025) in prihajajoči CVRPLib VRPTW BKS Challenge 2027 (evalvacija 16. 1. 2027).</p>
+
+<p class="source-paragraph" id="vir-355">[Gemini] — EIC Pre-Accelerator Widening (0,5–1 M€ za en slovenski MSP brez konzorcija, rok 18. 11. 2027) + NLnet Open Internet Stack (50k €, rok 3. 1. 2027) + Takojšnje B2B tržne niše brez predelave produktov: Edini model, ki je našel aktivni januarski rok za NLnet Restack/CodeSupply, Widening Pre-Accelerator, ESA Spark/OSIP vesoljski kanal za Slovenijo ter dve izjemni B2B niši, kjer se obstoječa koda prodaja takoj: ZK-Rollupi / zkVM blockchaini za 0-float 8zC-C in CAM / CNC laserski razrez / PCB vrtanje vezij za čisti 2D Evklidski WASM 8zTSP-F.</p>
+
+<p class="source-paragraph" id="vir-357">[Claude] — Forenzična R4 zaščita pred javno diskvalifikacijo + Waterloo Gaia2079471 ($5.000) + SPS V7/V9 vavčerji: Edini model, ki je preveril kanonični MD5 za enwik8 (a1fa5ffddb56f4953e226637dabbb36a), opozoril na usodno razliko med 10 GiB in 10 GB (
+10
+9
+ B
+10
+9
+ B) pri Hutterju (skupaj s ChatGPT), našel <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> --n-cpu-moe referenco (10–11 tok/s na RTX 3090 za DeepSeek-V4 Flash, 284B/13B), odkril denarno nagrado $50/parsek na Waterloo Gaia2079471 in poimensko navedel slovenske GaMS integratorje (Better, Semantika, Špica, XLAB).</p>
+
+<p class="source-paragraph" id="vir-365">[Grok] — Razpis za programski sklad AI Tovarn HORIZON-JU-EUROHPC-2026-AIFSW-15 (~20 M€, rok 6. 4. 2027) &amp; ARIS &quot;ERC perspektiva&quot;: Edini model, ki je izpostavil namenski aprilski EuroHPC razpis za AI Factories Software Stack, kjer lahko AI8 SLIM / RoSE vstopi kot specializiran programski modul ob slovenskem konzorciju SLAIF.</p>
+
+<h2 class="document-heading heading-level-2" id="poglavje-4-glavna-tveganja-in-slepe-pege">4. Glavna tveganja in slepe pege</h2>
+
+<p class="source-paragraph" id="vir-369">Paradona Hutterjeve odprte kode proti B2B IP vrednosti: Izplačilo Hutterjeve nagrade (npr. 5.000–15.000 € za 1–3 % izboljšave) zahteva objavo celotne dokumentirane izvorne kode pod OSI licenco (MIT/Apache/GPL). Brez stroge arhitekturne ločitve bi za 7.500 € korporacijam brezplačno podarili najgloblje trike 8zC družine. Rešitev: Jasna ločnica med odprtim formatom/8zH eksperimentom, AGPLv3 dvojno licenco pri 8zC-C V3 in 100 % zaprtim asimetričnim GPU iskalnikom 8zC-exp.</p>
+
+<p class="source-paragraph" id="vir-371">Tehnična diskvalifikacija ali javni &quot;backlash&quot; na HN / r/LocalLLaMA:</p>
+
+<p class="source-paragraph" id="vir-373">Strop 10 GiB namesto 10.000.000.000 B ali prekoračitev ~49-urnega enojedrnega CPU limita na Hutterjevem testnem stroju;</p>
+
+<p class="source-paragraph" id="vir-375">Objava rezultata na modificiranem enwik8_reg_b20.xml brez jasne oznake ali brez bitnega ujemanja s kanoničnim enwik8;</p>
+
+<p class="source-paragraph" id="vir-377">Objava AI8 SLIM s trditvijo &quot;14× hitreje od Pythona&quot; brez poštene tabele proti <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> --n-cpu-moe / ik_llama.cpp, ali objava RoSE v3.1 brez zunanjih CounterFact / zsRE / MQuAKE benchmarkov. Skupnost takšno pomanjkljivost kaznuje v eni uri.</p>
+
+<p class="source-paragraph" id="vir-379">Pravni vakuum za razpise (d.o.o. in število zaposlenih): Skoraj vsi razpisi (SPS P2, EuroHPC Fast Lane za MSP, EIC Pre-Accelerator, Cascade Funding, SPS vavčerji) zahtevajo registrirano pravno osebo (MSP / d.o.o.), nekateri pa specifično starost podjetja (okno ustanovitve za P2 2027!) ali vsaj 1–3 zaposlene (V9 vavčer zahteva 1 zaposlenega, STEP Zahod 3 zaposlene). Brez pravočasno urejenega d.o.o. so vrata do 72k–1M € zaprta.</p>
+
+<p class="source-paragraph" id="vir-381">Tržna vrzel med golim algoritmom in B2B nakupom: Čisti TSP brez VRP omejitev v cestni logistiki nima kupca, prav tako samo lokalni tek LLM-ja brez upravljanja dostopov še ne pomeni avtomatične GDPR certifikacije za bolnišnico. Zato je začetek v čistih tehničnih nišah (CAM/PCB WASM SDK, zkVM/OTA Rust crate, prodaja prek obstoječih IT integratorjev) bistveno varnejši.</p>
+
+<h2 class="document-heading heading-level-2" id="poglavje-5-top-10-najhitrejsih-zmag-30-90-dni-dec-2026-mar-2027">5. TOP 10 najhitrejših zmag (30–90 dni: dec. 2026 – mar. 2027)</h2>
+
+<p class="source-paragraph" id="vir-385">Razvrščeno strogo po razmerju Učinek (slava / denar / vzvod) ÷ Napor:</p>
+
+<p class="source-paragraph" id="vir-387">Prijava na NLnet Open Internet Stack (Restack &amp; CodeSupply) — do 50.000 € nepovratno</p>
+
+<p class="source-paragraph" id="vir-389">URL &amp; Rok: <a href="https://nlnet.nl/news/2026/20261103-call.html" target="_blank" rel="noopener noreferrer">https://nlnet.nl/news/2026/20261103-call.html</a> | 3. januar 2027 ob 12:00 CET (19 dni!).</p>
+
+<p class="source-paragraph" id="vir-391">Zakaj #1: Najvišji denarni izkupiček na uro dela v Evropi (kratka spletna prijava, brez konzorcija, odprto tudi za posameznike pred ustanovitvijo d.o.o.).</p>
+
+<p class="source-paragraph" id="vir-393">Kaj še manjka: 1 dan za spis prijave odprtokodnega #![forbid(unsafe_code)] 0-Float Rust/WASM kompresijskega jedra/dekompresorja za varno distribucijo binarnih paketov (software supply chain), medtem ko 8zC-exp ostane zaprt.</p>
+
+<p class="source-paragraph" id="vir-395">Viralni Show HN + javni mobilni WASM dirkalnik 8zTSP-F (fi1437195 na iPhonu/iPadu v 339 MiB RAM)</p>
+
+<p class="source-paragraph" id="vir-397">URL &amp; Rok: Javni GitHub/Cloudflare Pages URL + <a href="https://news.ycombinator.com" target="_blank" rel="noopener noreferrer">news.ycombinator.com</a> | Januar 2027 (torek–četrtek ob 15:00 CET) + e-pošta prof. Williamu Cooku (<a href="https://math.uwaterloo.ca/tsp/" target="_blank" rel="noopener noreferrer">math.uwaterloo.ca/tsp/</a>) in prof. Pasiju Fräntiju (<a href="https://cs.uef.fi/sipu/santa/" target="_blank" rel="noopener noreferrer">cs.uef.fi/sipu/santa/</a>).</p>
+
+<p class="source-paragraph" id="vir-399">Zakaj #2: Konsenz 4/4 modelov za največji takojšnji globalni šok in B2B inbound povpraševanje.</p>
+
+<p class="source-paragraph" id="vir-401">Kaj še manjka: Statična stran z enim gumbom &quot;Run 1.44M Finland TSP in Browser&quot;, datoteka ture s SHA-256, verifikacijska skripta, pošten stolpec &quot;8zTSP-F vs. LKH pri enakem času (180s / 60m)&quot; in B2B obrazec za WASM SDK.</p>
+
+<p class="source-paragraph" id="vir-403">Brezplačni superračunalniški GPU dostop prek SLAIF Playground &amp; Fast Lane (do 50.000 GPU-ur)</p>
+
+<p class="source-paragraph" id="vir-405">URL &amp; Rok: <a href="https://slaif.si" target="_blank" rel="noopener noreferrer">https://slaif.si</a> (support@slaif.si) / EuroHPC AI Factories Access | Takoj / Januar 2027 (Playground odobritev v ~2 delovnih dneh).</p>
+
+<p class="source-paragraph" id="vir-407">Zakaj #3: Vrednost 50.000–100.000 € oblačnega računanja za RoSE, AI8 SLIM in 8zC-GPU-LLM skoraj brez birokracije.</p>
+
+<p class="source-paragraph" id="vir-409">Kaj še manjka: Kratek opis R&amp;D projekta in ureditev/potrditev statusa inovativnega MSP.</p>
+
+<p class="source-paragraph" id="vir-411">Osvojitev slovenskega vrha: AI8-Cvetka-R1-27B in AI8-GaMS3-12B SLIM na SloBENCH &amp; PoVeJMo Areni</p>
+
+<p class="source-paragraph" id="vir-413">URL &amp; Rok: <a href="https://slobench.cjvt.si" target="_blank" rel="noopener noreferrer">https://slobench.cjvt.si</a> in <a href="https://arena.cjvt.si" target="_blank" rel="noopener noreferrer">https://arena.cjvt.si</a> (<a href="https://gams.povejmo.si" target="_blank" rel="noopener noreferrer">gams.povejmo.si</a>) | Januar 2027.</p>
+
+<p class="source-paragraph" id="vir-415">Zakaj #4: Takojšnja prepoznavnost v Sloveniji in &quot;darilo&quot; ekipi UL FRI (dr. Simon Krek) ter IJS pred objavo ARIS UI razpisa.</p>
+
+<p class="source-paragraph" id="vir-417">Kaj še manjka: Zagon uradnih evalvacijskih skript ter meritev &quot;enaka/višja kakovost kot GaMS3-12B ob X-krat manjšem pomnilniku in lokalnem teku&quot;.</p>
+
+<p class="source-paragraph" id="vir-419">Interna benchmark validacija proti <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> 
+→ Viralna objava AI8 SLIM + RoSE v3.1 na r/LocalLLaMA &amp; Hugging Face</p>
+
+<p class="source-paragraph" id="vir-422">URL &amp; Rok: <a href="https://reddit.com/r/LocalLLaMA" target="_blank" rel="noopener noreferrer">reddit.com/r/LocalLLaMA</a> + <a href="https://huggingface.co" target="_blank" rel="noopener noreferrer">huggingface.co</a> | Januar / Februar 2027.</p>
+
+<p class="source-paragraph" id="vir-424">Zakaj #5: Neposreden doseg &gt;500.000 lokalnih AI inženirjev in B2B kupcev za AI8 Sovereign Workstation.</p>
+
+<p class="source-paragraph" id="vir-426">Kaj še manjka: Obvezna head-to-head meritev AI8-DeepSeek-V4 Flash SLIM proti <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> --n-cpu-moe / ik_llama.cpp na istem prenosniku z isto kvantizacijo + 90-sekundni neobdelan video (nvidia-smi, htop, Wi-Fi OFF) + zunanji CounterFact/zsRE test za RoSE v3.1.</p>
+
+<p class="source-paragraph" id="vir-428">Hutter predpolet &amp; Uvrstitev 8zC* na LTCB in Silesia Benchmark (+ CROSS_HOST_BIT_EXACT dokaz za WASM)</p>
+
+<p class="source-paragraph" id="vir-430">URL &amp; Rok: <a href="https://mattmahoney.net/dc/text.html" target="_blank" rel="noopener noreferrer">https://mattmahoney.net/dc/text.html</a> &amp; <a href="https://mattmahoney.net/dc/silesia.html" target="_blank" rel="noopener noreferrer">https://mattmahoney.net/dc/silesia.html</a> | Januar – Februar 2027.</p>
+
+<p class="source-paragraph" id="vir-432">Zakaj #6: Odloči o realnem napadu na 500k € Hutter sklad in postavi 8zC ob Fabricea Bellarda na LTCB.</p>
+
+<p class="source-paragraph" id="vir-434">Kaj še manjka: Preveriti kanonični MD5 enwik8/enwik9, zakleniti RAM strop 8zH3 na strogo 
+≤
+10.000.000.000
+ B
+≤10.000.000.000 B na 1 CPU jedru, potrditi WASM bitno identičnost (poleg Win11/Linux) in določiti, kateri CLI/dekompresor gre javno na GitHub.</p>
+
+<p class="source-paragraph" id="vir-440">Pravna priprava in prijava na SPS P2 2027 — 72.000 € nepovratne subvencije (100 % kritje)</p>
+
+<p class="source-paragraph" id="vir-442">URL &amp; Rok: <a href="https://www.podjetniskisklad.si" target="_blank" rel="noopener noreferrer">https://www.podjetniskisklad.si</a> | Februar 2027 (Start-up trening za +7 točk!) / Marec 2027 (rok prijave).</p>
+
+<p class="source-paragraph" id="vir-444">Zakaj #7: Najboljši slovenski zagonski kapital brez oddaje lastniškega deleža (12k + 21k + 39k €).</p>
+
+<p class="source-paragraph" id="vir-446">Kaj še manjka: Preverba oz. pravočasna ustanovitev d.o.o. znotraj razpisnega okna upravičenosti in obvezna udeležba na februarskem predhodnem Start-up treningu.</p>
+
+<p class="source-paragraph" id="vir-448">Znanstvena prioriteta (arXiv) + Oddaja članka/posterja na ICML 2027 (RoSE v3.1) ali GECCO 2027 (8zTSP-F)</p>
+
+<p class="source-paragraph" id="vir-450">URL &amp; Rok:</p>
+
+<p class="source-paragraph" id="vir-452">ICML 2027 (<a href="https://icml.cc/Conferences/2027/Dates" target="_blank" rel="noopener noreferrer">https://icml.cc/Conferences/2027/Dates</a>): OpenReview profil 31. 12. 2026, povzetek 14. 1. 2027, članek 22. 1. 2027 (če je pretesno: arXiv januarja + spomladanske ICML/ICLR delavnice).</p>
+
+<p class="source-paragraph" id="vir-454">GECCO 2027 Krakov (<a href="https://gecco-2027.sigevo.org" target="_blank" rel="noopener noreferrer">https://gecco-2027.sigevo.org</a>): povzetek 18. 1. 2027, članek ali Poster-Only 25. 1. 2027.</p>
+
+<p class="source-paragraph" id="vir-456">Kaj še manjka: Standardna primerjalna tabela v LaTeX predlogi (CounterFact, zsRE, MQuAKE proti ROME/MEMIT/AlphaEdit za RoSE oz. RAM/čas skalabilnost proti LKH za 8zTSP-F).</p>
+
+<p class="source-paragraph" id="vir-458">Poceni stranski strel na denarni nagradi: Waterloo Gaia2079471 ($5.000) &amp; Kaggle Santa 2026 ($50.000)</p>
+
+<p class="source-paragraph" id="vir-460">URL &amp; Rok:</p>
+
+<p class="source-paragraph" id="vir-462">Waterloo Star TSP (<a href="https://www.math.uwaterloo.ca/tsp/" target="_blank" rel="noopener noreferrer">https://www.math.uwaterloo.ca/tsp/</a>): stalno odprto ($50/prihranjeni parsek, 2,08M zvezd).</p>
+
+<p class="source-paragraph" id="vir-464">Kaggle Santa 2026 (<a href="https://www.kaggle.com/competitions/santa-2026" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/competitions/santa-2026</a>): vpis ekip do 21. 1. 2027, končna oddaja 28. 1. 2027 ob 23:59 UTC.</p>
+
+<p class="source-paragraph" id="vir-466">Kaj še manjka: Za Gaia2079471 le TSPLIB 3D bralnik in tek na domačih mašinah; za Kaggle Santa vstopiti samo, če prilagoditev Rust diskretnega iskalnika vzame 
+≤
+3
+–
+5
+≤3–5 dni.</p>
+
+<p class="source-paragraph" id="vir-473">Prijava na PODIM 2027 + Prvi plačljivi B2B SDK pilot (8zC ali 8zCAM-Route)</p>
+
+<p class="source-paragraph" id="vir-475">URL &amp; Rok: <a href="https://podim.org" target="_blank" rel="noopener noreferrer">https://podim.org</a> | 15. marec 2027 (sprotna selekcija; konferenca 17.–19. 5. 2027 v Mariboru).</p>
+
+<p class="source-paragraph" id="vir-477">Zakaj #10: Neposreden stik s prvimi B2B kupci in industrijskimi partnerji brez gradnje prodajnega oddelka.</p>
+
+<p class="source-paragraph" id="vir-479">Kaj še manjka: 2-stranski B2B one-pager + pitch deck z jasnim SDK cenikom (pilot 3.000–10.000 €).</p>
+
+<h2 class="document-heading heading-level-2" id="poglavje-6-top-5-velikih-strateskih-stav-6-18-mesecev-2027-sredina-2028">6. TOP 5 velikih strateških stav (6–18 mesecev: 2027 – sredina 2028)</h2>
+
+<p class="source-paragraph" id="vir-483">Dvojni veliki EU met za enega prijavitelja / vitek tandem: EIC Pathfinder CLOWAI (do 4 M€, rok 29. 9. 2027) + EIC Pre-Accelerator Widening (0,5–1 M€, rok 18. 11. 2027)</p>
+
+<p class="source-paragraph" id="vir-485">Strategija: Prve 4 mesece 2027 uporabiti za zunanje dokaze (LTCB, SloBENCH, arXiv, 2 plačljiva pilota) in vključiti SPS Vavčer V7 (do 9.999 € za pomoč pri EIC prijavi). Septembra 2027 oddati znanstveno prijavo RoSE v3.1 + 8zMind + RHP na CLOWAI (samostojno ali v tandemu z IJS/UL FRI), novembra 2027 pa komercialno deep-tech prijavo na HORIZON-WIDERA-2027-01-WIDENING-01, kjer slovenski MSP ne tekmuje z zahodno Evropo.</p>
+
+<p class="source-paragraph" id="vir-487">Komercialni &quot;AI8 Sovereign Workstation&quot; (100.000 €+ ARR v Sloveniji in DACH prek IT integratorjev)</p>
+
+<p class="source-paragraph" id="vir-489">Strategija: Zapakirati AI8 SLIM (lokalni 55 GiB MoE na eni 24 GB VRAM delovni postaji) + RoSE v3.1 (sprotni vpis internega znanja brez GPU treninga in pozabljanja) + slovenske/nemške modele v standardiziran Air-Gapped Enterprise paket. Deset letnih licenc po 10.000 € prek partnerjev (Better, Semantika, XLAB, DACH integratorji, Linux OEM proizvajalci prenosnikov) prinese popolno finančno neodvisnost laboratorija.</p>
+
+<p class="source-paragraph" id="vir-491">Kvalificiran napad na Hutter Prize (enwik9 &lt; 90 MB / &lt; 87,98 MB) + Komercialni 8zC Enterprise SDK (zkVM / Satelitski OTA)</p>
+
+<p class="source-paragraph" id="vir-493">Strategija: Z 8zH3 (pod strogim stropom 
+≤
+10
+10
+ B
+≤10
+10
+ B RAM in NVMe prelivanjem) napasti svetovni rekord na 1 GB enwik9 (10.000–60.000 € nagrade glede na status brainfreeze + globalne naslovnice), nato pa val slave takoj pretvoriti v komercialne 0-float, #![forbid(unsafe_code)] Rust/WASM SDK licence za ZK-blockchain protokole, ESA satelitski firmware in ponovljive gradnje (ob strogo zaprtem 8zC-exp).</p>
+
+<p class="source-paragraph" id="vir-502">Client-Side WASM Optimizacijski SDK (8zCAM-Route za CNC/PCB/AgTech 
+→ VRP SDK) &amp; Milijardni 3D Gaia TSP</p>
+
+<p class="source-paragraph" id="vir-505">Strategija: Najprej monetizirati čisti 2D/3D WASM rešilec kot Zero-Server Routing Engine vtičnik/NPM paket za spletne CNC/laserske konfiguratorje, EDA/PCB vrtanje in AgTech drone (490 €/mesec oz. 10k–50k €/leto OEM), vzporedno pa z EuroHPC/domačo floto napasti Waterloo Gaia DR2 (1,33 milijarde zvezd) / 10-milijardni 3D TSP za svetovni znanstveni sloves in po potrebi dodati VRPTW modul za CVRPLib / regionalne logistične SaaS partnerje.</p>
+
+<p class="source-paragraph" id="vir-507">ARC Prize 2027 (ARC-AGI-3 / ARC-AGI-4, &gt;700.000 USD sklad) &amp; AI8 Live kot referenčni avtonomni R&amp;D sistem</p>
+
+<p class="source-paragraph" id="vir-509">Strategija: Združiti MDL matematične generatorje (8zC-exp), RoSE v3.1 test-time adaptacijo brez pozabljanja in lokalno 8zMind orkestracijo v tekmovalni offline sistem za spomladanski ARC Prize 2027 (vključno s Paper Trackom). Vsak dosežen rekord v kompresiji, TSP in AI hkrati utrjuje krovno meta-zgodbo BD × AI Lab: en človek + avtonomni 4-mašinski AI laboratorij lahko serijsko premika svetovne SOTA meje.</p>
+
+<h2 class="document-heading heading-level-2" id="poglavje-7-kaj-ne-poceti-5-smrtonosnih-pasti-za-solo-ustanovitelja">7. Kaj NE početi — 5 smrtonosnih pasti za solo ustanovitelja</h2>
+
+<p class="source-paragraph" id="vir-513">NE gradite polnega logističnega VRP SaaS-a za tovornjake/kurirje in NE prodajajte svojega časa kot &quot;custom AI svetovalec&quot;.</p>
+
+<p class="source-paragraph" id="vir-515">Zakaj: Cestna logistika zahteva integracije s SAP/ERP, promet v živo, sindikalne odmore šoferjev in 24/7 telefonsko podporo (18-mesečni prodajni cikel), ročno čiščenje PDF-jev za lokalna podjetja po 3.000 € pa bo v enem mesecu ustavilo AI8 Live R&amp;D. Prodajajte izključno čisti računski motor / SDK licenco, integracijo in podporo strankam pa prepustite IT partnerjem.</p>
+
+<p class="source-paragraph" id="vir-517">NE odprite izvorne kode za Hutter Prize brez predhodne IP karantene.</p>
+
+<p class="source-paragraph" id="vir-519">Zakaj: Hutter zahteva OSI odprtokodno objavo pred izplačilom. Če za 5.500 € nagrade odprete ključne algoritme, ki bi jih sicer licencirali kot B2B SDK za 25.000 €/leto, ste naredili komercialni samomor. Odprite le specifični 8zH tekmovalni kodek ali varni dekompresor (AGPLv3 dual-license za 8zC-C), asimetrični 8zC-exp GPU iskalnik pa zadržite 100 % zaprt.</p>
+
+<p class="source-paragraph" id="vir-521">NE vstopajte kot koordinator v velike Horizon Europe konzorcije (5–12 partnerjev) in NE prijavljajte se na razpise z neizpolnjenimi pravnimi pogoji.</p>
+
+<p class="source-paragraph" id="vir-523">Zakaj: Koordinacija 70-stranske konzorcijske prijave požre 6 mesecev življenja, prijava na STEP Zahod (zahteva 
+≥
+3
+≥3 zaposlene na 31. 12. 2025), ukinjeni SK75, Hello Tomorrow (
+≥
+2
+≥2 osebi) ali zamujeni DCC 2027 / ROADEF 2026 pa prinese takojšnjo formalno zavrnitev. Ciljajte single-applicant razpise (NLnet, SPS P2, EIC Pre-Accelerator, CLOWAI, Cascade Funding), v konzorcijih (ARIS, EuroHPC AIFSW) pa bodite le vitki tehnični MSP partner ob UL FRI / IJS.</p>
+
+<p class="source-paragraph" id="vir-531">NE objavljajte na Hacker News, <a href="https://Encode.su" target="_blank" rel="noopener noreferrer">Encode.su</a> ali r/LocalLLaMA z nepoštenimi ali nepreverjenimi primerjavami.</p>
+
+<p class="source-paragraph" id="vir-533">Zakaj: Primerjava AI8 SLIM samo s počasnim Pythonom namesto z <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> --n-cpu-moe, trditev o rekordu na enwik8_reg_b20.xml brez MD5 preverbe kanoničnega enwik8, ali zamolčanje razlike do LKH pri TSP-ju bo na HN/r/LocalLLaMA raztrgana v 30 minutah in bo trajno poškodovala kredibilnost znamke BD × AI Lab. Najprej neizprosna R4 samokritika, šele nato objava.</p>
+
+<p class="source-paragraph" id="vir-535">NE razpršite ognja na 6+ projektov in 3 podjetja hkrati.</p>
+
+<p class="source-paragraph" id="vir-537">Zakaj: Hkratno potiskanje 8zC, 8zTSP, AI8 SLIM, RoSE, 8zTrade, ChessDCC in 8z-Lingua na trg vodi v paralizo. Eno podjetje, ena krovna znamka (BD × AI Lab), zaporedni 30-dnevni sprinti — v vsakem oknu izstrelite natanko en dokončan javni izstrelek (Teden 1–3: NLnet prijava + 8zTSP-F WASM demo + SLAIF; Teden 4–8: SloBENCH + <a href="https://llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a> meritev / r/LocalLLaMA + LTCB/Hutter predpolet).</p>
+
+<p class="source-paragraph" id="vir-539">Operativni koledar kritičnih rokov (december 2026 – november 2027)</p>
+
+<div class="table-wrap" id="vir-540" tabindex="0" role="region" aria-label="Podatkovna tabela; po potrebi se pomaknite vodoravno"><table><thead><tr><th scope="col">Datum</th><th scope="col">Rok / Dogodek</th><th scope="col">Produkt / Akcija</th></tr></thead><tbody><tr id="vir-540-row-1"><td>16. 12. 2026</td><td>Odprtje registracij CVRPLib VRPTW BKS 2027</td><td>8zTSP* (samo če dodamo VRPTW sloj)</td></tr>
+<tr id="vir-540-row-2"><td>31. 12. 2026</td><td>Priporočena OpenReview registracija za ICML 2027 + predvidena objava ARIS RRI / UI</td><td>RoSE v3.1 / BD × AI Lab</td></tr>
+<tr id="vir-540-row-3"><td>03. 01. 2027 (12:00 CET)</td><td>NLnet Open Internet Stack (Restack / CodeSupply) — do 50.000 €</td><td>8zC-C / 8zTSP odprto jedro</td></tr>
+<tr id="vir-540-row-4"><td>11. 01. 2027 (17:00 CET)</td><td>Open Agentic Web Challenge ($10.000)</td><td>AI8 Live / RHP (opcijsko)</td></tr>
+<tr id="vir-540-row-5"><td>14. / 22. 01. 2027</td><td>ICML 2027 Abstract (14. 1.) &amp; Full Paper (22. 1.)</td><td>RoSE v3.1 / MCNC-CL</td></tr>
+<tr id="vir-540-row-6"><td>16. 01. 2027</td><td>Predhodna evalvacija algoritmov CVRPLib VRPTW</td><td>8zTSP* (opcijsko)</td></tr>
+<tr id="vir-540-row-7"><td>18. / 25. 01. 2027</td><td>GECCO 2027 Krakov Abstract (18. 1.) &amp; Full/Poster Paper (25. 1.)</td><td>8zTSP-F</td></tr>
+<tr id="vir-540-row-8"><td>21. / 28. 01. 2027</td><td>Kaggle Santa 2026 vpis ekip (21. 1.) &amp; končna oddaja (28. 1., $50k)</td><td>AI8 diskretni Rust iskalnik</td></tr>
+<tr id="vir-540-row-9"><td>Feb / Mar 2027</td><td>SPS P2 2027 Start-up trening (+7 točk) &amp; oddaja vloge (72.000 €)</td><td>BD × AI Lab (d.o.o.)</td></tr>
+<tr id="vir-540-row-10"><td>25. 02. 2027</td><td>EIC Pathfinder Open Stage 1 (samo kot MSP partner v konzorciju)</td><td>8zC / 8zAI</td></tr>
+<tr id="vir-540-row-11"><td>15. 03. 2027</td><td>PODIM 2027 uradni rok prijav (konferenca 17.–19. 5. 2027)</td><td>BD × AI Lab B2B</td></tr>
+<tr id="vir-540-row-12"><td>17. 03. 2027</td><td>EIC Accelerator 2027 Q1 cut-off (naslednja: 1. 9. in 4. 11. 2027)</td><td>BD × AI Lab</td></tr>
+<tr id="vir-540-row-13"><td>06. 04. 2027</td><td>EuroHPC AI Factories Software Stack (AIFSW-15, ~20 M€)</td><td>8zAI + SLAIF konzorcij</td></tr>
+<tr id="vir-540-row-14"><td>05. 05. – 18. 11. 2027</td><td>EIC Pre-Accelerator Widening (500k–1 M€, single-MSP, rok 18. 11. ob 17:00)</td><td>BD × AI Lab</td></tr>
+<tr id="vir-540-row-15"><td>29. 09. 2027</td><td>EIC Pathfinder Challenge CLOWAI (do 4 M€, continual learning)</td><td>RoSE v3.1 + 8zMind</td></tr></tbody></table></div>
+</article>
+</main>
+<footer class="footer">
+<div class="footer-divider"></div>
+<div>BD × AI Lab · AI8</div>
+<a href="https://www.mdlxdcc.org/" target="_blank" rel="noopener noreferrer">MDLxDCC.org</a>
+ · 
+<a href="#vrh">Na vrh strani</a>
+</footer>
+<script>
+(function () {
+    "use strict";
+
+    var root = document.documentElement;
+
+    var themeButton = document.getElementById("theme-toggle");
+    var fontDown = document.getElementById("font-down");
+    var fontUp = document.getElementById("font-up");
+    var fontIndicator = document.getElementById("font-indicator");
+
+    var bar = document.getElementById("top-bar");
+    var toc = document.getElementById("kazalo");
+
+    var FONT_MIN = 85;
+    var FONT_MAX = 150;
+    var FONT_STEP = 5;
+
+    function safeStore(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (error) {
+            // The page still functions without persistent storage.
+        }
+    }
+
+    function getTheme() {
+        return root.getAttribute("data-theme") === "light"
+            ? "light"
+            : "dark";
+    }
+
+    function getFont() {
+        var value = parseInt(
+            root.getAttribute("data-font"),
+            10
+        );
+
+        if (!Number.isFinite(value)) {
+            value = 100;
+        }
+
+        return Math.max(
+            FONT_MIN,
+            Math.min(FONT_MAX, value)
+        );
+    }
+
+    function updateBarHeight() {
+        if (!bar) {
+            return;
+        }
+
+        var height = Math.ceil(
+            bar.getBoundingClientRect().height
+        );
+
+        root.style.setProperty(
+            "--bar-height",
+            String(height) + "px"
+        );
+    }
+
+    function refreshControls() {
+        var theme = getTheme();
+        var font = getFont();
+
+        if (themeButton) {
+            themeButton.textContent = (
+                theme === "dark"
+                    ? "☀ Svetlo"
+                    : "☾ Temno"
+            );
+
+            themeButton.setAttribute(
+                "aria-label",
+                theme === "dark"
+                    ? "Preklopi na svetlo temo"
+                    : "Preklopi na temno temo"
+            );
+
+            themeButton.setAttribute(
+                "aria-pressed",
+                theme === "light" ? "true" : "false"
+            );
+        }
+
+        if (fontIndicator) {
+            fontIndicator.textContent = String(font) + "%";
+        }
+
+        if (fontDown) {
+            fontDown.disabled = font <= FONT_MIN;
+        }
+
+        if (fontUp) {
+            fontUp.disabled = font >= FONT_MAX;
+        }
+
+        updateBarHeight();
+    }
+
+    function setTheme(theme) {
+        if (theme !== "light" && theme !== "dark") {
+            return;
+        }
+
+        root.setAttribute("data-theme", theme);
+        safeStore("mdlxdcc-theme", theme);
+        refreshControls();
+    }
+
+    function setFont(font) {
+        font = Math.max(
+            FONT_MIN,
+            Math.min(FONT_MAX, Math.round(font))
+        );
+
+        root.setAttribute("data-font", String(font));
+        root.style.fontSize = String(font) + "%";
+
+        safeStore("mdlxdcc-font", String(font));
+        refreshControls();
+    }
+
+    if (themeButton) {
+        themeButton.addEventListener("click", function () {
+            setTheme(
+                getTheme() === "dark" ? "light" : "dark"
+            );
+        });
+    }
+
+    if (fontDown) {
+        fontDown.addEventListener("click", function () {
+            setFont(getFont() - FONT_STEP);
+        });
+    }
+
+    if (fontUp) {
+        fontUp.addEventListener("click", function () {
+            setFont(getFont() + FONT_STEP);
+        });
+    }
+
+    if (toc) {
+        var tocLinks = toc.querySelectorAll('a[href^="#"]');
+
+        Array.prototype.forEach.call(
+            tocLinks,
+            function (link) {
+                link.addEventListener("click", function () {
+                    toc.open = false;
+                    updateBarHeight();
+                });
+            }
+        );
+
+        document.addEventListener("click", function (event) {
+            if (toc.open && !toc.contains(event.target)) {
+                toc.open = false;
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && toc.open) {
+                toc.open = false;
+
+                var summary = toc.querySelector("summary");
+
+                if (summary) {
+                    summary.focus();
+                }
+            }
+        });
+    }
+
+    // Keep preferences synchronized across same-origin tabs.
+
+    window.addEventListener("storage", function (event) {
+        if (event.key === "mdlxdcc-theme") {
+            if (
+                event.newValue === "light" ||
+                event.newValue === "dark"
+            ) {
+                root.setAttribute(
+                    "data-theme",
+                    event.newValue
+                );
+
+                refreshControls();
+            }
+        }
+
+        if (event.key === "mdlxdcc-font") {
+            var value = parseFloat(event.newValue);
+
+            if (Number.isFinite(value)) {
+                if (value >= 0.5 && value <= 2) {
+                    value *= 100;
+                }
+
+                value = Math.max(
+                    FONT_MIN,
+                    Math.min(FONT_MAX, Math.round(value))
+                );
+
+                root.setAttribute(
+                    "data-font",
+                    String(value)
+                );
+
+                root.style.fontSize = String(value) + "%";
+
+                refreshControls();
+            }
+        }
+    });
+
+    window.addEventListener("resize", updateBarHeight);
+
+    if (bar && typeof ResizeObserver !== "undefined") {
+        var observer = new ResizeObserver(updateBarHeight);
+        observer.observe(bar);
+    }
+
+    refreshControls();
+}());
+</script>
+</body>
+</html>
