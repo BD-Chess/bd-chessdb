@@ -649,7 +649,75 @@ function acceptBest(data, worker) {
     render();
   }
 }
+let wakeLockSentinel = null, wakeVideo = null, wakeVideoTimer = null, wakeMode = 'off', wakeWanted = false;
+function stopWakeFallback() {
+  if (wakeVideoTimer) { clearInterval(wakeVideoTimer); wakeVideoTimer = null; }
+  if (wakeVideo) {
+    try { wakeVideo.pause(); wakeVideo.srcObject?.getTracks?.().forEach(t => t.stop()); wakeVideo.srcObject = null; wakeVideo.remove(); } catch {}
+    wakeVideo = null;
+  }
+}
+function startWakeFallback() {
+  if (!wakeWanted || wakeVideo) return Boolean(wakeVideo);
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 16; canvas.height = 16;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || typeof canvas.captureStream !== 'function') return false;
+    let tick = 0;
+    const paint = () => { ctx.fillStyle = (tick++ & 1) ? '#010101' : '#000000'; ctx.fillRect(0, 0, 16, 16); };
+    paint();
+    const stream = canvas.captureStream(1);
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.loop = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;right:0;z-index:-1';
+    v.srcObject = stream;
+    document.body.appendChild(v);
+    wakeVideo = v;
+    wakeVideoTimer = setInterval(paint, 4000);
+    const p = v.play();
+    if (p && typeof p.catch === 'function') p.catch(() => { stopWakeFallback(); });
+    wakeMode = 'video-fallback';
+    if (runRecord) runRecord.wakeLock = wakeMode;
+    return true;
+  } catch { stopWakeFallback(); return false; }
+}
+async function acquireWakeLock() {
+  wakeWanted = true;
+  if (wakeLockSentinel && !wakeLockSentinel.released) {
+    if (runRecord) runRecord.wakeLock = 'screen';
+    return;
+  }
+  if ('wakeLock' in navigator && typeof navigator.wakeLock?.request === 'function') {
+    try {
+      const s = await navigator.wakeLock.request('screen');
+      if (!wakeWanted) { s.release().catch(() => {}); return; }
+      wakeLockSentinel = s; wakeMode = 'screen'; stopWakeFallback();
+      if (runRecord) runRecord.wakeLock = wakeMode;
+      s.addEventListener('release', () => {
+        if (wakeLockSentinel === s) wakeLockSentinel = null;
+        if (wakeWanted && active && document.visibilityState === 'visible') acquireWakeLock();
+      });
+      return;
+    } catch {}
+  }
+  if (wakeWanted) startWakeFallback();
+}
+function releaseWakeLock() {
+  wakeWanted = false;
+  const s = wakeLockSentinel; wakeLockSentinel = null;
+  if (s) s.release().catch(() => {});
+  stopWakeFallback();
+  wakeMode = 'off';
+}
+document.addEventListener('visibilitychange', () => {
+  if (active && document.visibilityState === 'visible') acquireWakeLock();
+});
+window.addEventListener('pagehide', releaseWakeLock);
+
 function finish(...key) {
+  releaseWakeLock();
   if (runRecord?.passMode === 'stateful') {
     const count = runRecord.topology === 'shared workers' ? 1 : runRecord.workers;
     for (let i=0;i<count;i++) runRecord.handoffs[i] ??= {worker:i,mode:'stateful',
@@ -822,7 +890,7 @@ function ingestPulseEvent(rec, rawEv, worker) {
   }
 }
   shareNotice = null; shareFallbackFile = null;
-  active = true; best = Infinity; tour = null; started = performance.now(); shownElapsed = 0;
+  active = true; acquireWakeLock(); best = Infinity; tour = null; started = performance.now(); shownElapsed = 0;
   runRecord = { schema: '8ztsp-web-run-v1', name: mapName, inputSha256: inputHash, cities: coords.length / 2, seconds, seed,
     renderIntervalMs: Number($('refresh').value), renderChanges: [], renderChangesDropped: 0,
     wasmSha256: loaderState.metrics?.[sharedThreads ? 'shared' : 'serial']?.sha256 ?? null,
@@ -937,7 +1005,7 @@ async function startRival({ seconds, seed, options }) {
   const profile = engineChoice.competition ? 'competition' : 'default';
   clearReplay();
   tour = null; best = Infinity; shownElapsed = 0; started = performance.now();
-  active = true;
+  active = true; acquireWakeLock();
   shareNotice = null; shareFallbackFile = null;
   const token = ++generation;
   runRecord = {
@@ -1102,7 +1170,12 @@ $('collection').onchange = safely(() => {
   return first ? loadExample(first.value) : undefined;
 });
 $('generate').onclick = safely(generate);
-$('run').onclick = safely(() => start());
+$('run').onclick = () => {
+  acquireWakeLock();
+  safely(async () => {
+    try { await start(); } catch (err) { if (!active) releaseWakeLock(); throw err; }
+  })();
+};
 $('stop').onclick = stop;
 $('file').onchange = safely(async () => {
   const file = $('file').files[0]; if (!file) return;
