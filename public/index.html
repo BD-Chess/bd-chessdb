@@ -383,17 +383,18 @@ html.search-open{overflow:hidden}dialog{width:min(660px,calc(100% - 28px));max-h
 .tool-link:hover,.tool-link:focus-visible{color:var(--accent);font-weight:600}
 @media(max-width:700px){.hero-click-hint{display:none}}
 /* LANDING_TOOLTIP_BALLOONS_20261209_R1 */
-.tool-link.has-tip{position:relative}
-.tool-link .tip-balloon{display:none}
+.tool-link.has-tip,.lab-intro-link.has-tip{position:relative}
+.tool-link .tip-balloon,.lab-intro-link .tip-balloon{display:none}
 @media(hover:hover) and (pointer:fine){
-  .tool-link.has-tip .tip-balloon{
+  .tool-link.has-tip .tip-balloon,
+  .lab-intro-link.has-tip .tip-balloon{
     display:block;
     position:absolute;
     left:50%;
     bottom:calc(100% + 11px);
     transform:translate(-50%,6px);
     width:max-content;
-    max-width:min(310px,78vw);
+    max-width:min(340px,82vw);
     padding:10px 13px;
     border:1px solid color-mix(in srgb,var(--accent) 46%,var(--line));
     border-radius:12px;
@@ -413,11 +414,13 @@ html.search-open{overflow:hidden}dialog{width:min(660px,calc(100% - 28px));max-h
     z-index:60;
     transition:opacity .16s ease,transform .18s ease,visibility .16s ease;
   }
-  :root[data-theme=light] .tool-link.has-tip .tip-balloon{
+  :root[data-theme=light] .tool-link.has-tip .tip-balloon,
+  :root[data-theme=light] .lab-intro-link.has-tip .tip-balloon{
     background:#fbfaf5;
     box-shadow:0 14px 32px rgba(24,44,38,.16);
   }
-  .tool-link.has-tip .tip-balloon::after{
+  .tool-link.has-tip .tip-balloon::after,
+  .lab-intro-link.has-tip .tip-balloon::after{
     content:'';
     position:absolute;
     left:50%;
@@ -429,20 +432,25 @@ html.search-open{overflow:hidden}dialog{width:min(660px,calc(100% - 28px));max-h
     border-bottom:1px solid color-mix(in srgb,var(--accent) 46%,var(--line));
     transform:translate(-50%,-50%) rotate(45deg);
   }
-  :root[data-theme=light] .tool-link.has-tip .tip-balloon::after{background:#fbfaf5}
-  .tool-link.has-tip .tip-title{
+  :root[data-theme=light] .tool-link.has-tip .tip-balloon::after,
+  :root[data-theme=light] .lab-intro-link.has-tip .tip-balloon::after{background:#fbfaf5}
+  .tool-link.has-tip .tip-title,
+  .lab-intro-link.has-tip .tip-title{
     display:block;
     font:600 .74rem/1.3 Consolas,monospace;
     letter-spacing:.04em;
     color:var(--accent);
     margin-bottom:4px;
   }
-  .tool-link.has-tip .tip-body{
+  .tool-link.has-tip .tip-body,
+  .lab-intro-link.has-tip .tip-body{
     display:block;
     color:color-mix(in srgb,var(--ink) 84%,var(--muted));
   }
   .tool-link.has-tip:hover .tip-balloon,
-  .tool-link.has-tip:focus-visible .tip-balloon{
+  .tool-link.has-tip:focus-visible .tip-balloon,
+  .lab-intro-link.has-tip:hover .tip-balloon,
+  .lab-intro-link.has-tip:focus-visible .tip-balloon{
     opacity:1;
     visibility:visible;
     transform:translate(-50%,0);
@@ -875,6 +883,10 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
 /* HOME_TSP_COMPACT_20261120: one TSP entry; existing media and other studies retained. */
 .lab-intro{border-top:1px solid var(--line);padding:25px 0}
 .lab-intro p{font-size:.94rem;line-height:1.8;color:var(--muted);margin:0;max-width:65ch}
+.lab-intro-link{display:inline-block;color:inherit;text-decoration:none;border-bottom:1px dashed color-mix(in srgb,var(--accent) 40%,transparent);padding-bottom:1px;transition:color .16s ease,border-color .16s ease}
+.lab-intro-link .arrow{display:inline-block;margin-left:5px;color:var(--accent);font-size:.82em;opacity:.75;transition:transform .16s ease,opacity .16s ease}
+.lab-intro-link:hover,.lab-intro-link:focus-visible{color:var(--ink);border-bottom-color:var(--accent)}
+.lab-intro-link:hover .arrow,.lab-intro-link:focus-visible .arrow{opacity:1;transform:translate(2px,-2px)}
 .hero-study[data-hero-kind="tsp"]{min-height:0}
 .tsp-hero-media{display:block;aspect-ratio:1200/698;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);text-decoration:none;cursor:pointer}
 .tsp-hero-media:before{display:none}
@@ -1068,7 +1080,7 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
 </figure></section>
 <!-- Lab introduction; TSP details are linked from the compact hero above. -->
 <section class="lab-intro" aria-label="BD × AI Lab">
-<p><span class="en" lang="en">BD × AI Lab connects BD and AI in the development of ideas, research and working tools. Explore projects, try a tool or follow how an idea becomes a result.</span><span class="sl" lang="sl">BD × AI Lab povezuje BD in AI pri razvoju idej, raziskav in delujočih orodij. Razišči projekte, preizkusi orodje ali spremljaj, kako ideja postane rezultat.</span></p>
+<p><span class="en" lang="en"><a class="lab-intro-link has-tip" href="./BD/story/">BD × AI Lab connects BD and AI in the development of ideas, research and working tools. Explore projects, try a tool or follow how an idea becomes a result.<span class="arrow" aria-hidden="true">↗︎</span><span class="tip-balloon" role="tooltip"><span class="tip-title">BD × AI Lab · Full Story ↗︎</span><span class="tip-body">Click to explore the BD × AI Lab story — how ideas, analogies, and AI turn into verified results.</span></span></a></span><span class="sl" lang="sl"><a class="lab-intro-link has-tip" href="./BD/zgodba/">BD × AI Lab povezuje BD in AI pri razvoju idej, raziskav in delujočih orodij. Razišči projekte, preizkusi orodje ali spremljaj, kako ideja postane rezultat.<span class="arrow" aria-hidden="true">↗︎</span><span class="tip-balloon" role="tooltip"><span class="tip-title">BD × AI Lab · Celotna zgodba ↗︎</span><span class="tip-body">Klikni za ogled strani BD zgodba — kako ideje, analogije in AI skupaj ustvarijo preverjene rezultate.</span></span></a></span></p>
 </section>
 <!-- LANDING_COMPRESSED_LINKS_20260917 -->
 <!-- LANDING_TOE_SEARCH_20260917 -->
