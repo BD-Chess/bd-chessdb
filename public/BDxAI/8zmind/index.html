@@ -42,26 +42,63 @@
       "use strict";
 
       var root = document.documentElement;
-      var lang = "en";
+
+      var LOCALE_KEY = "mdlxdcc-locale-v1";   /* JSON {lang} */
+      var LANG_KEY = "mdlxdcc-lang";          /* "sl" | "en" */
+      var THEME_KEY = "mdlxdcc-theme";
+
+      var lang = null;
       var theme = "dark";
 
+      function normalize(value) {
+        if (typeof value !== "string") {
+          return null;
+        }
+        value = value.replace(/^\s+|\s+$/g, "").toLowerCase();
+        return value === "sl" || value === "en" ? value : null;
+      }
+
+      /* 1 · ?lang=sl|en has the highest priority. */
       try {
-        var rawLocale = localStorage.getItem("mdlxdcc-locale-v1");
-
-        if (rawLocale) {
-          var locale = JSON.parse(rawLocale);
-
-          if (locale && (locale.lang === "sl" || locale.lang === "en")) {
-            lang = locale.lang;
-          }
+        var match = /[?&]lang=([^&#]*)/.exec(window.location.search);
+        if (match) {
+          lang = normalize(decodeURIComponent(match[1]));
         }
       } catch (error) {
-        /* Retain English if storage is unavailable or malformed. */
+        /* Ignore malformed URL encoding. */
+      }
+
+      /* 2 · Shared JSON locale. */
+      if (!lang) {
+        try {
+          var rawLocale = localStorage.getItem(LOCALE_KEY);
+          if (rawLocale) {
+            var locale = JSON.parse(rawLocale);
+            if (locale && typeof locale === "object") {
+              lang = normalize(locale.lang);
+            }
+          }
+        } catch (error) {
+          /* Storage unavailable or malformed. */
+        }
+      }
+
+      /* 3 · Plain-string language key. */
+      if (!lang) {
+        try {
+          lang = normalize(localStorage.getItem(LANG_KEY));
+        } catch (error) {
+          /* Storage unavailable. */
+        }
+      }
+
+      /* 4 · Default. */
+      if (!lang) {
+        lang = "en";
       }
 
       try {
-        var savedTheme = localStorage.getItem("mdlxdcc-theme");
-
+        var savedTheme = localStorage.getItem(THEME_KEY);
         if (savedTheme === "light" || savedTheme === "dark") {
           theme = savedTheme;
         }
@@ -70,8 +107,8 @@
       }
 
       root.lang = lang;
-      root.dataset.lang = lang;
-      root.dataset.theme = theme;
+      root.setAttribute("data-lang", lang);
+      root.setAttribute("data-theme", theme);
 
       document.title = lang === "sl"
         ? "8zMind · Neprekinjeno lokalno mišljenje | BD × AI Lab"
@@ -301,12 +338,12 @@
 
     /* =========================================================
        03 · LANGUAGE SYSTEM
+       =========================================================
+       .en / .sl are plain inline <span> elements. No
+       display:contents: WebKit does not reliably repaint or
+       expose to accessibility the children of display:contents
+       boxes when they are toggled. Hiding uses display:none only.
        ========================================================= */
-
-    .en,
-    .sl {
-      display:contents;
-    }
 
     html:not([data-lang=sl]) .sl,
     html[data-lang=sl] .en {
@@ -2295,6 +2332,7 @@
 
               <a class="button"
                  href="./8zMind_Architecture_v3_Vector.svg"
+                 data-diagram-href
                  target="_blank"
                  rel="noopener noreferrer">
 
@@ -2309,7 +2347,9 @@
 
               <a class="button"
                  href="./8zMind_Architecture_v3_Vector.svg"
-                 download="8zMind_Architecture_v3_Vector.svg">
+                 download="8zMind_Architecture_v3_Vector.svg"
+                 data-diagram-href
+                 data-diagram-download>
 
                 <svg aria-hidden="true" focusable="false">
                   <use href="#icon-download"/>
@@ -2327,6 +2367,7 @@
           <a class="diagram-frame"
              id="diagram-link"
              href="./8zMind_Architecture_v3_Vector.svg"
+             data-diagram-href
              target="_blank"
              rel="noopener noreferrer"
              aria-label="Open the 8zMind architecture diagram"
@@ -2335,6 +2376,7 @@
 
             <img class="architecture-image"
                  src="./8zMind_Architecture_v3_Vector.svg"
+                 data-diagram-src
                  width="1920"
                  height="1080"
                  decoding="async"
@@ -2354,7 +2396,7 @@
               </span>
 
               <span class="sl">
-                Vektorski diagram · Tehnične oznake v angleščini ·
+                Vektorski diagram · Tehnične oznake v slovenščini ·
                 Dvojezična pojasnila spodaj.
               </span>
 
@@ -4742,6 +4784,7 @@
 
         <a class="button"
            href="./8zMind_Architecture_v3_Vector.svg"
+           data-diagram-href
            target="_blank"
            rel="noopener noreferrer">
 
@@ -4776,6 +4819,7 @@
       <img class="modal-image"
            id="modal-image"
            src="./8zMind_Architecture_v3_Vector.svg"
+           data-diagram-src
            width="1920"
            height="1080"
            decoding="async"
@@ -4814,8 +4858,14 @@
 
       var root = document.documentElement;
 
-      var LOCALE_KEY = "mdlxdcc-locale-v1";
+      var LOCALE_KEY = "mdlxdcc-locale-v1";   /* JSON {lang} */
+      var LANG_KEY = "mdlxdcc-lang";          /* "sl" | "en" */
       var THEME_KEY = "mdlxdcc-theme";
+
+      var DIAGRAM_FILES = {
+        en: "8zMind_Architecture_v3_Vector.svg",
+        sl: "8zMind_Architecture_v3_Vector_SL.svg"
+      };
 
       var pageTitles = {
         en: "8zMind · Continuous-Thinking Local LLM | BD × AI Lab",
@@ -4834,39 +4884,177 @@
          LANGUAGE AND THEME
          ===================================================== */
 
+      /* NodeList.forEach-free iteration (older iOS WebKit safe). */
+
+      function each(list, callback) {
+        Array.prototype.forEach.call(list, callback);
+      }
+
+      function normalizeLanguage(value) {
+
+        if (typeof value !== "string") {
+          return null;
+        }
+
+        value = value.replace(/^\s+|\s+$/g, "").toLowerCase();
+
+        return value === "sl" || value === "en" ? value : null;
+
+      }
+
+      function readUrlLanguage() {
+
+        try {
+
+          var match = /[?&]lang=([^&#]*)/.exec(window.location.search);
+
+          return match
+            ? normalizeLanguage(decodeURIComponent(match[1]))
+            : null;
+
+        } catch (error) {
+          return null;
+        }
+
+      }
+
+      function readStoredLanguage() {
+
+        var lang = null;
+
+        try {
+
+          var raw = localStorage.getItem(LOCALE_KEY);
+
+          if (raw) {
+
+            var locale = JSON.parse(raw);
+
+            if (locale && typeof locale === "object") {
+              lang = normalizeLanguage(locale.lang);
+            }
+
+          }
+
+        } catch (error) {
+          /* Storage unavailable or malformed. */
+        }
+
+        if (!lang) {
+
+          try {
+            lang = normalizeLanguage(localStorage.getItem(LANG_KEY));
+          } catch (error) {
+            /* Storage unavailable. */
+          }
+
+        }
+
+        return lang;
+
+      }
+
+      /* Priority: ?lang= → mdlxdcc-locale-v1 → mdlxdcc-lang → en. */
+
+      function resolveInitialLanguage() {
+
+        return readUrlLanguage() ||
+          readStoredLanguage() ||
+          normalizeLanguage(root.getAttribute("data-lang")) ||
+          "en";
+
+      }
+
+      /* Keep an existing ?lang= in step, so reload shows the same language. */
+
+      function syncUrlLanguage(lang) {
+
+        try {
+
+          if (!/[?&]lang=/.test(window.location.search)) {
+            return;
+          }
+
+          if (readUrlLanguage() === lang) {
+            return;
+          }
+
+          var url = new URL(window.location.href);
+
+          url.searchParams.set("lang", lang);
+
+          history.replaceState(history.state, "", url.toString());
+
+        } catch (error) {
+          /* URL sync is optional (e.g. Safari replaceState rate limit). */
+        }
+
+      }
+
       function updateLanguageAccessibility(lang) {
 
-        var ariaElements = document.querySelectorAll(
-          "[data-aria-en][data-aria-sl]"
+        each(
+          document.querySelectorAll("[data-aria-en][data-aria-sl]"),
+          function (element) {
+
+            var label = element.getAttribute("data-aria-" + lang);
+
+            if (label && element.getAttribute("aria-label") !== label) {
+              element.setAttribute("aria-label", label);
+            }
+
+          }
         );
 
-        ariaElements.forEach(function (element) {
+        each(
+          document.querySelectorAll("img[data-alt-en][data-alt-sl]"),
+          function (element) {
 
-          var label = element.getAttribute("data-aria-" + lang);
+            var alt = element.getAttribute("data-alt-" + lang);
 
-          if (label) {
-            element.setAttribute("aria-label", label);
+            if (alt !== null && element.getAttribute("alt") !== alt) {
+              element.setAttribute("alt", alt);
+            }
+
           }
+        );
 
+      }
+
+      function updateDiagramFiles(lang) {
+
+        var file = DIAGRAM_FILES[lang] || DIAGRAM_FILES.en;
+        var href = "./" + file;
+
+        each(document.querySelectorAll("[data-diagram-href]"), function (element) {
+          if (element.getAttribute("href") !== href) {
+            element.setAttribute("href", href);
+          }
         });
 
-        var imageElements = document.querySelectorAll(
-          "img[data-alt-en][data-alt-sl]"
-        );
-
-        imageElements.forEach(function (element) {
-
-          var alt = element.getAttribute("data-alt-" + lang);
-
-          if (alt !== null) {
-            element.alt = alt;
+        each(document.querySelectorAll("[data-diagram-download]"), function (element) {
+          if (element.getAttribute("download") !== file) {
+            element.setAttribute("download", file);
           }
+        });
 
+        each(document.querySelectorAll("img[data-diagram-src]"), function (image) {
+          if (image.getAttribute("src") !== href) {
+            image.setAttribute("src", href);
+          }
         });
 
       }
 
+      /* Writes BOTH keys, each in its own try (Safari private mode). */
+
       function persistLanguage(lang) {
+
+        lang = normalizeLanguage(lang);
+
+        if (!lang) {
+          return;
+        }
 
         try {
 
@@ -4893,12 +5081,23 @@
 
           }
 
-          locale.lang = lang;
+          if (locale.lang !== lang || !raw) {
 
-          localStorage.setItem(
-            LOCALE_KEY,
-            JSON.stringify(locale)
-          );
+            locale.lang = lang;
+
+            localStorage.setItem(LOCALE_KEY, JSON.stringify(locale));
+
+          }
+
+        } catch (error) {
+          /* Language switching remains available without storage. */
+        }
+
+        try {
+
+          if (localStorage.getItem(LANG_KEY) !== lang) {
+            localStorage.setItem(LANG_KEY, lang);
+          }
 
         } catch (error) {
           /* Language switching remains available without storage. */
@@ -4906,14 +5105,20 @@
 
       }
 
+      /* Synchronous style/layout flush after the lang flip (WebKit). */
+
+      function forceRepaint() {
+        void root.offsetHeight;
+      }
+
       function setLanguage(lang, persist) {
 
-        if (lang !== "en" && lang !== "sl") {
-          lang = "en";
-        }
+        lang = normalizeLanguage(lang) || "en";
+
+        var changed = root.getAttribute("data-lang") !== lang;
 
         root.lang = lang;
-        root.dataset.lang = lang;
+        root.setAttribute("data-lang", lang);
 
         document.title = pageTitles[lang];
 
@@ -4922,22 +5127,28 @@
         );
 
         if (description) {
-          description.content = pageDescriptions[lang];
+          description.setAttribute("content", pageDescriptions[lang]);
         }
 
-        languageButtons.forEach(function (button) {
+        each(languageButtons, function (button) {
 
           button.setAttribute(
             "aria-pressed",
-            String(button.dataset.setLang === lang)
+            String(button.getAttribute("data-set-lang") === lang)
           );
 
         });
 
         updateLanguageAccessibility(lang);
+        updateDiagramFiles(lang);
+        syncUrlLanguage(lang);
 
         if (persist) {
           persistLanguage(lang);
+        }
+
+        if (changed) {
+          forceRepaint();
         }
 
         if (dialogIsOpen()) {
@@ -4977,10 +5188,10 @@
 
       }
 
-      languageButtons.forEach(function (button) {
+      each(languageButtons, function (button) {
 
         button.addEventListener("click", function () {
-          setLanguage(button.dataset.setLang, true);
+          setLanguage(button.getAttribute("data-set-lang"), true);
         });
 
       });
@@ -4997,20 +5208,43 @@
 
       window.addEventListener("storage", function (event) {
 
-        if (event.key === LOCALE_KEY || event.key === null) {
+        var key = event.key;
 
-          try {
+        if (key === LOCALE_KEY || key === LANG_KEY || key === null) {
 
-            var raw = localStorage.getItem(LOCALE_KEY);
-            var locale = raw ? JSON.parse(raw) : null;
+          var next = null;
 
-            setLanguage(
-              locale && locale.lang === "sl" ? "sl" : "en",
-              false
-            );
+          if (key === LOCALE_KEY && event.newValue) {
 
-          } catch (error) {
-            setLanguage("en", false);
+            try {
+
+              var locale = JSON.parse(event.newValue);
+
+              if (locale && typeof locale === "object") {
+                next = normalizeLanguage(locale.lang);
+              }
+
+            } catch (error) {
+              /* Fall back to stored values below. */
+            }
+
+          } else if (key === LANG_KEY) {
+            next = normalizeLanguage(event.newValue);
+          }
+
+          if (!next) {
+            next = readStoredLanguage() || "en";
+          }
+
+          if (next !== root.getAttribute("data-lang")) {
+            setLanguage(next, false);
+          }
+
+          /* Heal the mirror key when another page wrote only one key.
+             Writes happen only on change, so tabs converge without loops. */
+
+          if (key !== null && event.newValue !== null) {
+            persistLanguage(next);
           }
 
         }
@@ -5514,7 +5748,7 @@
          FINAL INITIALIZATION
          ===================================================== */
 
-      setLanguage(root.dataset.lang, false);
+      setLanguage(resolveInitialLanguage(), false);
       setTheme(root.dataset.theme, false);
 
     }());
