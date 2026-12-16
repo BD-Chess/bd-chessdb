@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>What if we tried it differently? · Bojan Dobrečevič · BD × AI Lab</title>
+<meta content="The story of Bojan Dobrečevič and BD × AI Lab: how AI helps turn simple images into verifiable results in shortest-route search (8zTSP), data compression (8zC) and local AI (8zAI). In brief, in more depth, or in full with the numbers." name="description"/>
+<meta content="Bojan Dobrečevič" name="author"/>
+<link href="https://www.mdlxdcc.org/BD/zgodba/" rel="canonical"/>
+<meta content="article" property="og:type"/>
+<meta content="What if we tried it differently? · BD × AI Lab" property="og:title"/>
+<meta content="A shorter route across Finland on an iPad, a university PDF cut to less than half its size, and a large language model running on a laptop. The story of how I work with AI, and why I never take its word for it." property="og:description"/>
+<meta content="https://www.mdlxdcc.org/BD/zgodba/" property="og:url"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="#0f1420" name="theme-color"/>
+<script>
+(function () {
+  var d = document.documentElement;
+  d.className += ' js';
+  try {
+    var th = localStorage.getItem('mdlxdcc-theme');
+    d.setAttribute('data-theme', th === 'light' ? 'light' : 'dark');
+    var fs = parseFloat(localStorage.getItem('mdlxdcc-font') || localStorage.getItem('bd-zgodba-fs'));
+    if (fs >= 0.8 && fs <= 1.5) d.style.setProperty('--scale', fs);
+  } catch (e) {}
+})();
+</script>
+<style>
+:root{
+  --scale:1;
+  --bg:#0f1420; --bg2:#151c2b; --card:#182134; --line:#27324a;
+  --text:#e6eaf2; --muted:#a3adc2; --accent:#5ec8ff; --accent2:#ffcf5c; --good:#6ee7a8;
+  --code-bg:#1f2a40; --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+[data-theme="light"]{
+  --bg:#f7f8fb; --bg2:#eef1f7; --card:#ffffff; --line:#dde3ee;
+  --text:#1a2233; --muted:#55617a; --accent:#0b6fb8; --accent2:#9a6a00; --good:#137a48;
+  --code-bg:#eef2f8; --shadow:0 4px 18px rgba(20,30,60,.08);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:7.5rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:calc(17px*var(--scale))/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+code{font:0.86em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code-bg);
+  padding:.08em .35em;border-radius:5px;overflow-wrap:anywhere}
+strong{font-weight:650}
+a code{padding:0 .15em;background:transparent;color:inherit}
+.wrap{max-width:780px;margin:0 auto;padding:0 1.1rem}
+
+/* sticky control bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);
+  border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding-top:.55rem;padding-bottom:.55rem}
+.home{font-weight:650;text-decoration:none;white-space:nowrap;font-size:.92em}
+.levels{display:flex;gap:.3rem;flex:1 1 auto;justify-content:center}
+.levels button,.tools button{font:inherit;font-size:.86em;cursor:pointer;border:1px solid var(--line);
+  background:var(--card);color:var(--text);border-radius:999px;padding:.38rem .8rem;line-height:1.2}
+.levels button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#06131f;font-weight:650}
+[data-theme="light"] .levels button[aria-selected="true"]{color:#fff}
+.levels button:focus-visible,.tools button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.tools{display:flex;gap:.3rem;align-items:center}
+.tools button{padding:.38rem .6rem}
+/* language switch, styled to match the header buttons */
+.tools .lang-link{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:.86em;font-weight:600;
+  line-height:1.2;padding:.38rem .6rem;border:1px solid var(--line);border-radius:999px;background:var(--card);
+  color:var(--text);text-decoration:none;white-space:nowrap;cursor:pointer}
+.tools .lang-link:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.tools .lang-link:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.readtime{width:100%;text-align:center;color:var(--muted);font-size:.8em;margin:-.15rem 0 0}
+@media (max-width:560px){
+  .levels{order:3;width:100%}
+  .levels button{flex:1;padding:.42rem .3rem}
+  .home{flex:1}
+}
+
+/* hero */
+.chapter{padding:1.2rem 0 .6rem}
+#uvod{padding-top:2.2rem}
+.kicker{letter-spacing:.12em;font-size:.78em;color:var(--muted);margin:0 0 .4rem}
+.kicker strong{font-weight:600}
+h1.hero-title{font-size:clamp(2rem,6vw,2.9rem);line-height:1.1;margin:.1rem 0 1rem;letter-spacing:-.01em}
+.principle{font-size:1.15em;border-left:4px solid var(--accent2);padding:.2rem 0 .2rem .9rem;margin:1.2rem 0}
+#uvod > ul:first-of-type{list-style:none;padding:0;display:grid;gap:.6rem}
+#uvod > ul:first-of-type li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;box-shadow:var(--shadow)}
+
+nav.toc{margin:1.4rem 0 .2rem;padding:.8rem 1rem;border:1px dashed var(--line);border-radius:12px;font-size:.92em}
+nav.toc span{color:var(--muted);margin-right:.35rem}
+nav.toc a{white-space:nowrap}
+nav.toc a + a::before{content:"·";color:var(--muted);margin:0 .45rem;display:inline-block}
+
+h2{font-size:1.65em;line-height:1.2;margin:2.4rem 0 .8rem;letter-spacing:-.005em}
+.chapter > h2:first-child{border-top:1px solid var(--line);padding-top:2rem;margin-top:1rem}
+h3{font-size:1.22em;margin:2rem 0 .6rem}
+h4{font-size:1.02em;margin:1.5rem 0 .35rem}
+h4.seed{color:var(--accent2)}
+p{margin:.6rem 0}
+p.cont{margin-left:1.5rem}
+p.bridge{color:var(--muted);font-size:1.02em;margin:1.8rem 0;text-align:center}
+p.cta a{font-weight:650}
+ul,ol{padding-left:1.35rem}
+li{margin:.4rem 0}
+
+
+/* BD_STORY_2LEVEL */
+.more{margin:1rem 0;padding:0 0 0 .85rem;border:0;border-left:1px solid var(--line);min-width:0;max-width:100%;background:transparent;overflow-wrap:anywhere}
+.more-l2{margin:.85rem 0 .25rem;border-left-color:var(--line)}
+.more > summary{display:flex;align-items:baseline;gap:.45em;cursor:pointer;list-style:none;padding:.35rem 0;font-weight:600;color:var(--accent);line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.more > summary::-webkit-details-marker{display:none}
+.more > summary::marker{content:""}
+.more > summary::before{content:"▸";flex:none;color:var(--accent);width:1em}
+.more[open] > summary::before{content:"▾"}
+.more-body{padding:.1rem 0 .25rem;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.more-l2 > summary{font-size:.94em}
+.tech-body{padding:0;font-size:.93em;min-width:0}
+.more-context::before{content:attr(data-context);display:block;color:var(--muted);font-size:.85em;font-weight:600;margin:.9rem 0 .25rem;overflow-wrap:anywhere}
+.more table.card-table{table-layout:fixed;max-width:100%;overflow-wrap:anywhere}
+@media (max-width:560px){
+  .bar .wrap,.levels,.tools{min-width:0}
+  .levels{flex-wrap:wrap}
+  .levels button{min-width:0;overflow-wrap:anywhere}
+  .home,nav.toc a{white-space:normal;overflow-wrap:anywhere}
+  .more{padding-left:.6rem}
+  .more-body p.cont{margin-left:0}
+  table.card-table th,table.card-table td{min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
+
+p.card-title{margin-top:1.2rem;color:var(--accent2)}
+table.card-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;
+  box-shadow:var(--shadow);margin:.4rem 0 1rem;font-size:.95em}
+table.card-table th{text-align:left;vertical-align:top;width:9.5em;padding:.55rem .7rem;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+table.card-table td{padding:.55rem .7rem;border-bottom:1px solid var(--line)}
+table.card-table tr:last-child th,table.card-table tr:last-child td{border-bottom:0}
+@media (max-width:560px){table.card-table th{width:auto;display:block;border-bottom:0;padding-bottom:0}
+  table.card-table td{display:block}}
+
+footer{border-top:1px solid var(--line);margin-top:3rem;padding:1.4rem 0 3rem;color:var(--muted);font-size:.9em}
+button.pop-btn{display:inline;background:none;border:0;margin:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;font-weight:600;cursor:pointer}
+button.pop-btn:hover{opacity:.85}
+.pop-box{margin:.55rem 0 .25rem;padding:.7rem .9rem;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;font-size:.92em;line-height:1.5;color:var(--ink)}
+.pop-box p{margin:.25rem 0}
+.pop-box .pop-note{color:var(--muted);font-size:.92em;margin-top:.4rem}
+.pop-table-wrap{overflow-x:auto;margin:.45rem 0 .25rem}
+table.pop-table{width:100%;border-collapse:collapse;font-size:.93em}
+table.pop-table th,table.pop-table td{padding:.42rem .55rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.pop-table thead th{color:var(--muted);font-weight:600;white-space:nowrap}
+table.pop-table td.num,table.pop-table th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.pop-table tbody tr:last-child td,table.pop-table tbody tr:last-child th{border-bottom:0}
+table.pop-table tr.rec-row td,table.pop-table tr.rec-row th{color:var(--ink)}
+table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
+
+@media print{
+  .bar,nav.toc{display:none}
+
+  body{background:#fff;color:#000}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="bar">
+<div class="wrap">
+<a class="home" href="https://www.mdlxdcc.org/" rel="noopener">← MDL×DCC.org</a>
+<div aria-label="Text length" class="levels" role="tablist">
+<button aria-selected="true" data-v="kratka" id="lv-kratka" role="tab" type="button">Short</button>
+<button aria-selected="false" data-v="srednja" id="lv-srednja" role="tab" type="button">Medium</button>
+<button aria-selected="false" data-v="daljsa" id="lv-daljsa" role="tab" type="button">Full technical</button>
+</div>
+<div class="tools">
+<button aria-label="Smaller text" id="fs-down" type="button">A−</button>
+<button aria-label="Larger text" id="fs-up" type="button">A+</button>
+<button aria-label="Toggle theme" id="theme" type="button">Light</button>
+<a aria-label="Slovenian version" class="lang-link" href="../zgodba/" hreflang="sl" lang="sl">SL</a>
+</div>
+<p aria-live="polite" class="readtime" id="readtime"></p>
+</div>
+</header>
+<main id="vsebina" class="wrap">
+<section class="chapter" id="uvod">
+<p class="kicker" data-level="short"><strong>BOJAN DOBREČEVIČ · BD × AI LAB</strong></p>
+<h1 class="hero-title" data-level="short">What if we tried it differently?</h1>
+<p data-level="short">I'm neither a mathematician nor a programmer. But I'm curious, and I have a lot of ideas. When I run into a hard problem, artificial intelligence (AI) explains it to me, when needed, through a simple image — hills and valleys, say, or a glass model full of pipes. I give it my ideas (seeds) — water flooding and draining away, a Russian matryoshka doll, a new way of reading a map — and the AI translates them into advanced mathematics and builds a computer program.</p>
+<p class="principle" data-level="short"><strong>And I don't take anyone's word for it. I trust measurements.</strong></p>
+<ul data-level="short">
+<li><strong>A shorter route through <a href="https://cs.uef.fi/sipu/santa/" rel="noopener" target="_blank">nearly one and a half million Finnish locations</a>.</strong> On my iPad, in a web browser: the record from the 2020 Finnish competition fell in 17 minutes, and within an hour the route was also shorter than the result published by Finnish researchers in 2026 <button aria-controls="pop-finland" aria-expanded="false" class="pop-btn" type="button">(table)</button>. → <a href="https://www.mdlxdcc.org/8zTSP/" rel="noopener">Try it live</a><div class="pop-box" hidden="" id="pop-finland"><p><strong>Finland (1,437,195 locations · one-hour results, best per variant):</strong></p><div class="pop-table-wrap"><table class="pop-table"><thead><tr><th scope="col">Date</th><th scope="col">Run</th><th class="num" scope="col">Tour length</th></tr></thead><tbody><tr class="rec-row"><td class="num">5 Dec 2026</td><td><strong>8zTSP native with MDL and DCC</strong> · 24 threads, 2 + 58 min (UEF 2 cm grid)</td><td class="num"><strong>108,670.93 km</strong></td></tr><tr class="rec-row"><td class="num">7 Dec 2026</td><td><strong>8zTSP Web with MDL and DCC (R9h/V13)</strong> · iPad Air 6 (M2), 8 workers, single pass</td><td class="num"><strong>108,726.61 km</strong></td></tr><tr><td class="num">2026</td><td>LKH · 2026 study, <a href="https://cs.uef.fi/sipu/pub/How-to-Init-TSP.pdf#page=14" rel="noopener" target="_blank">table 13</a></td><td class="num">108,802 km</td></tr><tr><td class="num">23 Nov 2026</td><td>LKH 3.0.14, competition settings · Razer, 1 instance</td><td class="num">108,865.65 km</td></tr><tr><td class="num">7 Dec 2026</td><td><strong>8zTSP native with MDL and DCC (V13)</strong> · 1 thread, single pass (UEF 2 cm grid)</td><td class="num"><strong>108,912.74 km</strong></td></tr><tr><td class="num">7 Dec 2026</td><td><strong>8zTSP Web with MDL and DCC (R9h/V13)</strong> · iPad Air 6 (M2), 1 worker, single pass</td><td class="num"><strong>109,103.10 km</strong></td></tr><tr><td class="num">2020</td><td>LKH · <a href="https://www.frontiersin.org/journals/robotics-and-ai/articles/10.3389/frobt.2021.689908/full" rel="noopener" target="_blank">winning entry, 2020 competition</a></td><td class="num">109,284 km</td></tr></tbody></table></div><p class="pop-note">On the iPad (7 Dec 2026, 8 workers), the 109,284 km mark fell at 15 min 45.1 s (WASM peak 414.1 MiB). Every tour passed independent verification of the full permutation and the exact length on the original UEF coordinates. <a href="https://www.mdlxdcc.org/tsp/race" rel="noopener">All past runs and details →</a></p></div></li>
+<li><strong>We compress well-known file collections better than the best classical codecs.</strong> Across all 12 files of the global <a href="https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia" rel="noopener" target="_blank">Silesia</a> benchmark corpus (<code>211.9 MB → 37.47 MB</code>), our <code>8zC</code> beats <code>zpaq -m5</code>; and the research branch <code>8zC-AI</code> shrinks 100 MB of Wikipedia XML (<a href="https://www.hutter1.net/prize/" rel="noopener" target="_blank"><code>enwik8</code>, Hutter</a>) to an archive under 11 MB — all restored down to the last bit, which, comparing archive size alone, is smaller than the world's leading codecs <button aria-controls="pop-enwik8" aria-expanded="false" class="pop-btn" type="button">(list)</button>.<div class="pop-box" hidden="" id="pop-enwik8"><p><strong>100 MB of Wikipedia (<code>enwik8</code>, archive size <code>S2</code>):</strong> our <code>8zC-AI</code> (<code>10.81 MB</code> at ~25 GB RAM, or <code>10.91 MB</code> at ≤10 GB RAM, <code>SHA-256 == PASS</code>) is smaller than every one of these leading codecs: <code>cmix-neif-brainfreeze</code> (11.05 MB), <code>fractal-zip</code> (12.30 MB), <code>Ex-Girlfriend 2.0</code> (12.31 MB, <code>stock -c</code> on OMEN), <code>cmix-neif 2.0</code> (12.41 MB, <code>stock -c</code> on OMEN), <code>cmix v21 -t</code> (14.62 MB), <code>nncp v3.2</code> (14.92 MB), <code>phda9 1.8</code> (15.01 MB), <code>starlit (2021)</code> (15.22 MB) and <code>paq8px_v206fix1 -12L</code> (15.85 MB).</p><p class="pop-note">Note: the comparison covers the compressed archive alone (<code>S2</code>) on the 100 MB <code>enwik8</code> (public LTCB references and direct measurements on our OMEN laptop); for <code>8zC-AI</code>, the full self-extracting package (<code>S1+S2</code>) is <code>11.44 MB</code> (vs <code>15.34 MB</code> for <code>brainfreeze</code>). Work on the official 1 GB Hutter Prize contest is still under way.</p></div></li>
+<li><strong>A reworked version of an AI model that has 284 billion parameters in its original form (<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash" rel="noopener" target="_blank"><code>DeepSeek-V4 Flash</code></a>)</strong> runs on my laptop (24 GB VRAM), with no internet connection. <em>(Running the full original version in dedicated graphics memory takes around 180–192 GB of VRAM — and workstations and servers with that much dedicated VRAM start above €40,000 today.)</em></li>
+</ul>
+<nav aria-label="Contents" class="toc"><span>Jump to:</span><a href="#kako-delam">How I work with AI</a><a href="#tsp">8zTSP</a><a href="#kompresija">8zC &amp; 8zC-AI</a><a href="#ai">8zAI &amp; 8zNAS</a><a href="#sahovnica">From chessboard to cosmos</a><a href="../knjiga/?ed=en">Book: BD × AI Lab</a></nav>
+<h2 data-level="short" id="kako-vem">How do I know AI isn't fooling me?</h2>
+<p data-level="short">I hear this question a lot — and of course I've asked it myself. That's why I believe nothing that happens inside an AI conversation: only measurements in the actual program count.</p>
+<p data-level="short"><strong>Unpack the file and compare it. Open the route and check it. Test the AI model on your own question.</strong></p>
+<p data-level="short">You can check the route today, right in your browser. For files and models, the same goes for those where we have published a decoder or a downloadable model.</p>
+<details class="more more-l1" data-bd-generated="1" data-tier="srednja"><summary data-bd-generated="1">More: How you can check the results</summary><div class="more-body" data-bd-generated="1"><div class="more-context" data-bd-generated="1" data-context="How do I know AI isn't fooling me?"><p data-level="medium">Today any language model can write a convincing essay about how something is "revolutionary", even when it doesn't work. That's why we present every result in a form you can verify:</p><ol data-level="medium">
+<li><strong>Data compression (<code>8zC</code>).</strong> The program shrinks a university PDF from about 2 MB to 916,318 B and then expands it back. If every letter, image, dot and byte matches the original, I can check for myself whether the file really was reduced and restored without loss. The archive size and bit-exact restoration are plain facts.</li>
+<li><strong>Shortest-route search (<code>8zTSP</code>).</strong> <a href="https://www.mdlxdcc.org/8zTSP/" rel="noopener">Open the 8zTSP page</a>, pick a country or a map, and watch on your own screen as the program shortens the route in real time. That is the live demo. The real proof of the Finnish result is an export of the complete route and an independent recalculation of its length on the original map.</li>
+<li><strong>Local AI models (<code>8zAI</code>).</strong> These aren't promises in the cloud. For published local models we include a download link and instructions for running them: download the model to your computer, switch off the internet and test it on your own questions.</li>
+</ol><p data-level="medium">We publish as results only what has been verified. Everything else is clearly labelled as a plan or as research.</p></div><details class="more more-l2 tech" data-level="tech" data-tier="daljsa">
+<summary>For the technically curious: how do we verify each result in the lab?</summary>
+<div class="more-body" data-bd-generated="1"><div class="tech-body">
+<p>Before we publish a result as a verified achievement, it has to pass the <code>TEAMWORK R7.1</code> development cycle:</p>
+<ul>
+<li><strong>in compression:</strong> full encoding, decoding and cryptographic comparison with the original (<code>cmp</code> + <code>SHA-256 == PASS</code>), including across Linux ↔ Windows;</li>
+<li><strong>in route-finding:</strong> comparison with other programs under identical conditions, on the same maps and within the same time;</li>
+<li><strong>in language models:</strong> blind evaluation, in which the judges don't know whose answer they are scoring, and a fair comparison with the best publicly available solutions on the same computer (<code>R4</code>).</li>
+</ul>
+<p>Whatever the measurements don't confirm goes into an internal archive of failed experiments, so that no team repeats old mistakes.</p>
+</div></div>
+</details></div></details><p class="bridge" data-level="short"><em>Measurements tell us whether something works. But how do we arrive at anything worth measuring in the first place?</em></p>
+</section>
+<section class="chapter" id="kako-delam">
+<h2 data-level="short">How do I actually work with AI?</h2>
+<p data-level="short">How can one person take on the kind of work usually done by research teams? Over time, we at <strong>BD × AI Lab</strong> have developed our own way of collaborating, one that is quite different from "ask a chatbot and copy the answer." It rests on four rules:</p>
+<ol data-level="short">
+<li><strong>On the shoulders of giants.</strong> Before we claim to be better, we measure ourselves against the best public solution we can find.</li>
+<li><strong>Images, one way or both ways.</strong> With AI's help, I picture a hard problem as an image from everyday life and add something of my own to it. The AI then translates my idea back into mathematics and code.</li>
+<li><strong>Steering, and a bridge between projects.</strong> I close off dead ends and carry solutions from one project into another.</li>
+<li><strong>Several models hunting for each other's mistakes.</strong> I never rely on a single model, and verification decides the result.</li>
+</ol>
+<details class="more more-l1" data-bd-generated="1" data-tier="srednja"><summary data-bd-generated="1">More: The four rules and our research tools</summary><div class="more-body" data-bd-generated="1"><div class="more-context" data-bd-generated="1" data-context="How do I actually work with AI?"><p data-level="medium"><strong>The four rules in more detail.</strong> We don't reject knowledge or open-source code created by others: we study it first and cite it fairly. We tightened the rule about comparing ourselves with the best precisely because, early on, our comparisons were sometimes not strict enough.</p><p data-level="medium">With maps and file compression, I can tell the AIs my ideas directly, because everyone knows maps and boxes. The inner workings of large language models are different. There, I first ask the AI to bring the mathematical problem closer to me through an image, and only then do I add my own seed.</p><p data-level="medium">A single model often sees only the part of the problem I show it, and it tends to fall in love with an elaborate theory. My job is to steer attention to where the chances of progress are greatest.</p><p data-level="medium">Different families of models explore several paths independently. For code, routes and compression, measurement decides. For answer quality, where there is no single correct number, the verdict comes from judges who don't know whose answer they are scoring. We always report those scores separately.</p><p data-level="medium">We have a few tools of our own for this kind of work. Several model families collaborate within the research protocols <strong>RHP</strong> (<em>a protocol for research and harvesting ideas</em>) and <strong>ZBOR</strong>. <strong>8zNAS</strong> started out as our search engine for neural network architectures; today it is also our strict independent auditor, and every serious result has to pass through it. Wherever "the 8zNAS auditor" appears below, this is the role meant.</p></div><details class="more more-l2 tech" data-level="tech" data-tier="daljsa">
+<summary>Technical overview of the work cycle (TEAMWORK R7.1 and the lab's setup)</summary>
+<div class="more-body" data-bd-generated="1"><div class="tech-body">
+<ul>
+<li><strong>Four computers, one team:</strong> the main laptop (OMEN with an RTX 5090, <code>24 GB</code>), a Linux server (<code>BD-VM</code>), a second laptop (<code>Razer</code> with an RTX 3080, <code>8 GB</code>) and a Windows workstation (<code>HP PC</code>) for cross-checking.</li>
+<li><strong>The lab's two founding rules:</strong> <code>R4</code> (first compare against the best known public solution on the same hardware, whenever such a comparison is possible) and <code>R5</code> (analogical translation, human seeds, and fair citation and extension of the work of giants).</li>
+<li><strong>The <code>TEAMWORK R7.1</code> development cycle:</strong> every proposal goes through review by several models, an automated audit by the <strong><code>8zNAS</code></strong> auditor, a locked test on unseen data, and precise logging of dead ends in an internal archive.</li>
+<li><a href="https://www.mdlxdcc.org/BDxAI/teamwork/" rel="noopener">See the diagram of how we work today (<code>TEAMWORK R7.1</code>)</a> · <a href="https://www.mdlxdcc.org/BDxAI/future/" rel="noopener">See the vision for the future (<code>AI8 Lab</code>)</a></li>
+</ul>
+</div></div>
+</details></div></details><p class="bridge" data-level="short"><em>The easiest way to show you is on a map.</em></p>
+</section>
+<section class="chapter" id="tsp">
+<h2 data-level="short">What if I look at the map differently? (<code>8zTSP</code>)</h2>
+<p data-level="short"><strong>On my iPad, in a web browser, we found a route through nearly one and a half million Finnish locations in 17 minutes that was shorter than the winning route of the 2020 competition. Within an hour, the route was also shorter than the one-hour result published by Finnish researchers in 2026.</strong></p>
+<ul data-level="short">
+<li><strong>Nicaragua:</strong> through roughly 3,500 places, we found the exact shortest route in under four seconds.</li>
+<li><strong>Ten billion points:</strong> on a single laptop, we built a round trip through ten billion artificially generated points in under 20 minutes.</li>
+</ul>
+<h3 data-level="short">How it started</h3>
+<p data-level="short">It started with simple images.</p>
+<h4 class="seed" data-level="short">1 · A tangle of lines and route compressibility</h4>
+<p data-level="short">A bad route is a tangle of lines that cross and jump back and forth; a good one looks tidier. Since I was working on file compression at the time, I asked myself: <strong>what if how well a route compresses tells me whether I'm on the trail of a better one?</strong></p>
+<h4 class="seed" data-level="short">2 · The view from afar and up close</h4>
+<p data-level="short">I pictured Google Maps. From afar, you see how you'd connect whole regions; up close, you see where you're taking detours. I wanted the program to be able to look at both at once.</p>
+<h4 class="seed" data-level="short">5 · The bat</h4>
+<p data-level="short">Like a bat, I would ask: which nearby places can I hear, even though the current route only visits them much later?</p>
+<h4 class="seed" data-level="short">6 · The black hole</h4>
+<p data-level="short">With the black hole, I wanted to know what gravitational pull reveals: which segments hold together, and where the route jumps around needlessly.</p>
+<details class="more more-l1" data-bd-generated="1" data-tier="srednja"><summary data-bd-generated="1">More: Other seeds and real-world uses of the route</summary><div class="more-body" data-bd-generated="1"><div class="more-context" data-bd-generated="1" data-context="What if I look at the map differently? (8zTSP)"><p data-level="medium">The Finland instance covered 1,437,195 locations and a route almost 109,000 kilometers long. It is a public instance from the University of Eastern Finland (UEF) that drew competitors from around the world in 2020; in 2026, Finnish researchers published their own one-hour result using the LKH program. Finland is not a world record: the best route published in the 2026 study is shorter still. But it is proof that an ordinary iPad in a browser can outpace results achieved on conventional computers. For the Nicaragua route, there is a mathematical proof that no shorter route exists. This was not about who gets close. The proof holds for this instance and its prescribed distance metric.</p><p data-level="medium">With ten billion points, we also verified in under 25 minutes that the route passes through every point exactly once. With a different setting, we found an even shorter route in under an hour. Here we were not proving that it is the shortest possible. The challenge was whether such a route could be built, improved and verified on a single laptop at all.</p></div><div class="more-context" data-bd-generated="1" data-context="1 · A tangle of lines and route compressibility"><p data-level="medium">We tested it. Compressibility turned out to help the search. In the end, though, only the actual length of the route decides.</p></div><div class="more-context" data-bd-generated="1" data-context="2 · Looking from afar and up close"><p data-level="medium">From afar, nearby places merge into clusters; up close, you see the detours inside each cluster. This idea grew into our way of partitioning large maps, in which several cores improve different parts of the same route at the same time.</p><h4 class="seed" data-level="medium">3 · The pyramid and the fold</h4><p data-level="medium">What if I fold the flat map, or stretch it over a pyramid? That changes which points end up close to each other. I don't move any places; I only change the geometry of the view. In the end, I always measure the route on the original map.</p><h4 class="seed" data-level="medium">4 · More dimensions (3D and beyond)</h4><p data-level="medium">Why stop at two or three dimensions? I suggested that the program also search in a space with extra dimensions, so that beyond basic position it can account for additional connections between places. The goal is the same: in a richer space it is easier to find a better order, but the final length is always checked back on the real map.</p></div><div class="more-context" data-bd-generated="1" data-context="6 · Black hole"><p data-level="medium">The images of the bat and the black hole gave rise to two measures we could test.</p><h4 class="seed" data-level="medium">7 · Flipping the game board</h4><p data-level="medium">From my game Flip4M, I carried over the idea of flipping the board. Look at the map from another direction and new gaps appear.</p><h4 class="seed" data-level="medium">8 · Magnets</h4><p data-level="medium">From the same game, I also borrowed magnets. Imagine a pull between places, and clusters emerge.</p><h4 class="seed" data-level="medium">9 · Terrain with ridges and valleys</h4><p data-level="medium">From the density of places alone, I built an artificial landscape of ridges and valleys. Different maps call for different ways of partitioning: some partitions helped, but lost on an irregular map.</p><h4 class="seed" data-level="medium">10 · Triangles</h4><p data-level="medium">Sometimes just three consecutive places give away an unnecessary detour.</p><h4 class="seed" data-level="medium">11 · Direction patterns</h4><p data-level="medium">Sometimes a detour shows itself only in the pattern of directions over a longer stretch of the route.</p><h4 class="seed" data-level="medium">12 · A thin barrier or a wall</h4><p data-level="medium">For the search, I borrowed a question from quantum physics: when I get stuck, is there a thin barrier in front of me that I can break through by persisting, or a wall that means I should try somewhere else? I don't need a quantum computer for that. I need a way to read the difference from failed attempts.</p><h4 class="seed" data-level="medium">13 · Compass and helm (<code>MDL × DCC</code>) and the “Rank, don't eliminate” rule</h4><p data-level="medium">How does the computer know which view helps it? That is my overarching idea, <strong>MDL × DCC</strong>. <strong>MDL is my compass:</strong> I look for the simplest description that still explains what matters, and ask whether we have found enough useful order for the extra complexity to pay off. <strong>DCC is the helm:</strong> it helps me judge when to persist and when to change course. If we are making progress, we keep going. If we are going in circles, we change the view or try something bolder. We don't throw away an idea that loses on one map: it may prove itself on another.</p><p class="bridge" data-level="medium"><em>This is a simplified shared picture for general readers, not a complete mathematical definition of either method. The same compass and helm also show up in file compression and in financial markets.</em></p><h4 class="seed" data-level="medium">Claude's addition: feedback learning of the view (<code>TEP</code>)</h4><p data-level="medium">Building on my idea of the view from afar and up close, Claude developed <strong>feedback learning of the view</strong> and reversed the arrow. In my version, the map helps find a better route. In Claude's, <strong>a good route helps build a better view of the map for the next round</strong>. That is its contribution to my idea.</p><h3 data-level="medium">“But everyone has AI these days.”</h3><p data-level="medium">Of course. I brought the questions about route compression, the view from afar and up close, extra dimensions and the bat. The AIs helped turn those ideas into programs, found bugs, proposed their own solutions and helped measure which idea really holds up. <strong>On the iPad, the route is not computed by a language model. It is computed by <code>8zTSP</code>, a fast standalone program we developed this way.</strong></p><p data-level="medium">The individual techniques are known from earlier research. But in the literature we reviewed, we did not find this exact combination: drawing a search hint from compressibility, changing how the program sees the map, and using feedback to steer the next step. The Finland result is the result of one specific program, not proof that every single seed won.</p><h3 data-level="medium">From day trips to chips, lasers and delivery</h3><p data-level="medium"><strong>The same problem appears when you plan a trip around Istria, cut metal with a laser, drill a circuit board, deliver parcels or design a chip: you have to visit or connect a set of things, and the order decides how much time, energy and money you spend.</strong> Below are possible applications, not completed projects.</p><ul data-level="medium">
+<li><strong>Day trips.</strong> That's why I built <a href="https://www.mdlxdcc.org/trip/new/" rel="noopener">TripOpti</a>. Enter the places you'd like to visit and the program suggests an order. Less backtracking along the same road, more time at the sea.</li>
+<li><strong>Circuit board drilling, laser cutting and agricultural drones.</strong> Here we are often not routing along roads but between directly defined points: on a plane, through thousands to hundreds of thousands of holes or cut points. Because our program runs directly in the browser on the user's device, with no expensive back-end server, it could serve as a fast add-on in web tools for industrial manufacturing or on a tablet in the field. In laser cutting, the order of cuts and the heating of the material also matter, and drones have their own additional constraints.</li>
+<li><strong>Delivery and maps.</strong> Picture the same problem at DHL or FedEx. A kilometer you don't have to drive is saved tomorrow and the day after. Google or Apple Maps tell you how to get to the next stop. What interests me is <strong>which stop should come next when you have fifty</strong>. What such a program is worth on the market will depend on the savings we can demonstrate on real deliveries with real-world constraints.</li>
+<li><strong>Chips.</strong> A chip is a map too, just one you can't see without a microscope. Connect the test points in a better order and you may need less wire. For a first test, we have a concrete <a href="https://www.math.uwaterloo.ca/tsp/vlsi/page11.html" rel="noopener">public instance with nearly 745,000 points from chip design</a>. On a real chip, though, what counts is whether the final wiring is shorter and the circuit still meets its timing requirements.</li>
+<li><strong>Molecules, cells and huge 3D scans.</strong> A <a href="https://www.olcf.ornl.gov/2024/05/13/breaking-benchmarks-frontier-supercomputer-sets-new-standard-in-molecular-simulation/" rel="noopener">water simulation</a> was computed with more than 466 billion atoms. <a href="https://research.google/pubs/a-connectomic-study-of-a-petascale-fragment-of-human-cerebral-cortex/" rel="noopener">One cubic millimeter of brain</a> yielded about 1.4 million gigabytes of imagery. <a href="https://www.usgs.gov/media/images/3dep-pre-hurricane-maria-lidar-point-cloud" rel="noopener">A single laser map of Puerto Rico</a> holds more than 116 billion returns. Here I don't need a single loop through all the atoms or dots. What interests me is <strong>whether our way of seeing can divide work among computers more effectively, or store together the points that belong together</strong>, so they are easier to compress and display. That is a natural challenge for <code>8zTSP</code> and <code>8zC</code> together.</li>
+</ul></div><details class="more more-l2 tech" data-level="tech" data-tier="daljsa">
+<summary>Technical notes: how 8zTSP works under the hood</summary>
+<div class="more-body" data-bd-generated="1"><h3 data-level="long">From the map to the stars</h3><p data-level="long">On a single laptop, we have already connected ten billion points on a plane. <strong>Now I want to repeat that in three dimensions.</strong></p><ul data-level="long">
+<li>First, we will take on constellation regions and the University of Waterloo's public challenge <strong><code>Gaia2079471</code></strong> (<a href="https://www.math.uwaterloo.ca/tsp/star/gaia1_challenge.html" rel="noopener">Gaia DR1 challenge</a>): 2.08 million stars from the Gaia space mission, where William Cook offers $50 for every parsec saved below the existing tour. Saving 100 parsecs would mean $5,000. The challenge is extremely hard: the existing tour is at most 213.4 parsecs from the proven lower bound.</li>
+<li>Next, on the same star catalog, we will take on the <a href="https://www.math.uwaterloo.ca/tsp/star/gaia2.html" rel="noopener">Waterloo team's published tour through 1.33 billion stars</a>: not just passing through them all, but doing it <strong>along a shorter route</strong>.</li>
+<li>Waterloo is a benchmark track, not the finish line. On a laptop, I want to try <strong>ten billion points in 3D</strong> on a simulated map. The next goal is <strong>a hundred billion on a computer cluster</strong>. And if we adapt <code>8zTSP</code> for a supercomputer? <strong>There, I'm interested in a trillion (<code>10^12</code>).</strong></li>
+</ul><div class="tech-body">
+<ul>
+<li><strong>Reproducible integer computation under precisely defined rules (<code>0-Float</code>):</strong> the program's core computes exclusively with integer arithmetic. It is written in Rust (<code>#![forbid(unsafe_code)]</code>) and compiled to WebAssembly (<code>1W</code> single-threaded and <code>8W</code> multi-threaded via <code>SharedArrayBuffer</code>).</li>
+
+<li><strong>Small memory footprint:</strong> the one-hour run for all of Finland (<code>fi1437195</code>, <code>1,437,195</code> points) on an iPad Air 6 used <strong><code>414.1 MiB</code></strong> of working memory. The latest engine, <code>V41/V43</code>, brings that down to around <strong><code>339 MiB</code></strong>. Devices tested: <strong>iPad Air 6 (M2, Safari WebAssembly)</strong> and modern desktop browsers.</li>
+<li><strong>Why anyone can verify the result:</strong> every route is a complete permutation of all points (<code>0..N-1</code>). Anyone can independently verify its validity and length within seconds on the original map (<code>TSPLIB</code> / <code>EUC_2D</code>).</li>
+<li><strong>Length metric:</strong> the <code>santa1437195</code> instance (<code>santa1437195_uef_2cm.tsp</code>) uses the UEF grid at 2 cm resolution (<code>1 km = 50,000</code> units). All lengths in the table below are measured on this grid and are therefore directly comparable.</li>
+<li><strong>The one-hour ranking separates hardware and thread count</strong> (rule <code>R4</code>): iPad in the browser (8 workers), native OMEN laptop (24 threads, <code>108,670.93 km</code> in one hour, <code>522.9 MiB</code>) and single-core runs (<code>LKH 3.0.14</code> on one core: <code>108,835.78 km</code>; our single-core <code>V13</code> engine, running live in the browser: <code>108,912.74 km</code>).</li>
+</ul>
+<p class="card-title"><strong>Measurement card · 8zTSP · Finland challenge</strong></p>
+<table class="card-table">
+<tr><th scope="row"><strong>Result</strong></th><td>closed tour through <code>1,437,195</code> locations · <code>8zTSP</code> on iPad Air 6 (M2, Safari WebAssembly, 8 workers, 1 hour): <strong><code>108,726.61 km</code></strong> (<code>414.1 MiB</code> of memory)</td></tr>
+<tr><th scope="row"><strong>Our other measurements</strong></th><td><code>8zTSP</code> native (24 threads, 1 hour): <strong><code>108,670.93 km</code></strong> · <code>8zTSP</code> on iPad (1 worker, 1 hour): <strong><code>109,103.10 km</code></strong> · <code>8zTSP</code> on iPad (10-hour run, solver units <code>2 cm</code>): <strong><code>108,565.41 km</code></strong></td></tr>
+<tr><th scope="row"><strong>Comparison</strong></th><td>one-hour result by Finnish researchers (UEF, LKH, 2026): <code>108,802.00 km</code> · winning route of the 2020 competition: <code>109,284.00 km</code> (the iPad beat it in <code>17 min 20.6 s</code>) · best published route in the 2026 study (for context): <code>108,416 km</code></td></tr>
+<tr><th scope="row"><strong>Conditions</strong></th><td>web browser or native program, UEF <code>2 cm</code> grid, separated by device and thread count (<code>R4</code>)</td></tr>
+<tr><th scope="row"><strong>Status</strong></th><td>verified; a comparison against selected references, not a world record</td></tr>
+<tr><th scope="row"><strong>Evidence</strong></th><td><a href="https://www.mdlxdcc.org/tsp/race" rel="noopener">Finland result (iPad vs. researchers)</a></td></tr>
+</table>
+</div><p data-level="long"><strong>All links:</strong> <a href="https://www.mdlxdcc.org/8zTSP/" rel="noopener">Try 8zTSP in your browser</a> · <a href="https://www.mdlxdcc.org/tsp/race" rel="noopener">Finland result (iPad vs. researchers)</a> · <a href="https://www.mdlxdcc.org/tsp/8ztsp/" rel="noopener">8zTSP and technical measurements</a> · <a href="https://www.mdlxdcc.org/tsp/8zrp/" rel="noopener">Seeds and experiments</a> · <a href="https://www.mdlxdcc.org/crp/origin" rel="noopener">Origin story</a> · <a href="https://www.mdlxdcc.org/trip/new/" rel="noopener">TripOpti for your trip</a></p></div>
+</details></div></details>
+<details class="more more-l1" data-bd-generated="1" data-tier="srednja"><summary data-bd-generated="1">More: Competitions, grants &amp; open opportunities</summary><div class="more-body" data-bd-generated="1"><div class="more-context" data-bd-generated="1" data-context="8zTSP — competitions, grants and practical opportunities"><ul data-level="medium">
+<li><strong><a href="https://cs.uef.fi/sipu/santa/" rel="noopener" target="_blank">UEF Santa TSP Finland challenge</a> (1,437,195 locations):</strong> our main public track in the browser — where anyone can independently verify the exported route on the University of Eastern Finland grid.</li>
+<li><strong>University of Waterloo 3D star challenges:</strong> <strong><a href="https://www.math.uwaterloo.ca/tsp/star/gaia1_challenge.html" rel="noopener" target="_blank">Gaia2079471</a></strong> (2.08 million stars, $50 for every parsec saved) and <strong><a href="https://www.math.uwaterloo.ca/tsp/star/gaia2.html" rel="noopener" target="_blank">Gaia 1.33 billion stars</a></strong>.</li>
+<li><strong><a href="https://nlnet.nl/propose/" rel="noopener" target="_blank">NLnet Foundation</a>:</strong> public funding (up to €50,000) for open web and computational building blocks.</li>
+<li><strong>Immediate industrial use in the browser (WASM):</strong> sequence optimization for printed circuit board (PCB) drilling, laser cutting, 3D printing (G-code) and agricultural drones — directly on the device or on a tablet in the field, with no expensive back-end server.</li>
+</ul><p data-level="medium"><em>Note: these are open public competitions, funding calls and directions for possible collaboration, not partnerships already signed or funding already received.</em></p></div></div></details><p class="cta" data-level="short">→ <a href="https://www.mdlxdcc.org/8zTSP/" rel="noopener">Try 8zTSP in your browser</a></p>
+<p class="bridge" data-level="short"><em>Before I looked at maps, I compressed files. Later I turned the question around: what if a shorter route can also help me find a shorter encoding?</em></p>
+</section>
+<section class="chapter" id="kompresija">
+<h2 data-level="short">What if, instead of storing a file, you found the recipe to rebuild it? (<code>8zC</code> &amp; <code>8zC-AI</code>)</h2>
+<p data-level="short"><strong>We stopped treating a file as a blind stream of bytes. We treated it as a structure that might have a shorter recipe. Then we checked every attempt without mercy, by restoring the file down to the last bit.</strong></p>
+<ul data-level="short">
+<li><strong>Silesia (12/12):</strong> on an internationally recognized benchmark corpus (<code>211.9 MB → 37.47 MB</code>), we produced smaller archives than the established compressor <code>zpaq</code> at its strongest setting (<code>-m5</code>) on <strong>all 12 files</strong>.</li>
+<li><strong>100 MB of Wikipedia XML (<code>enwik8</code>) in under 11 MB of archive:</strong> our research branch <strong>8zC-AI</strong> compresses 100 MB of Wikipedia into a <code>10.8–10.9 MB</code> archive and restores it down to the last bit.</li>
+<li><strong>Pizza&amp;Chili:</strong> on a second global benchmark corpus, we beat <code>zpaq</code> on the combined total of six files.</li>
+<li><strong>7-Zip:</strong> in a separate blind test, <code>8zC</code> produced the smaller archive on <strong>3,185 of 3,188 files</strong>.</li>
+<li><strong>An everyday example (PDF):</strong> we shrank a university PDF of about 2 MB to <strong>916,318 B</strong> and restored it down to the last bit.</li>
+</ul>
+<h3 data-level="short">How we built it: 14 seeds, one step at a time</h3>
+<p data-level="short">None of this came from a single "genius" algorithm. It came from a long run of simple human questions. Here are three of them.</p>
+<h4 class="seed" data-level="short">1 · The number <code>π</code> (4 October 2024): store the math, not the bytes — the MDL block arena (<code>8zC-C</code>)</h4>
+<p data-level="short">I was looking at an image and asked myself: <em>what if part of this image is already written somewhere in the decimals of <code>π</code>? Why store it a second time?</em></p>
+<p data-level="short">The answer turned out not to be <code>π</code>. It was a rule that became the golden rule of the whole project: the <strong>MDL block arena</strong>. For every piece of a file, it picks the shortest encoding among the options tested, with all the restore instructions counted in.</p>
+<h4 class="seed" data-level="short">3 · The matryoshka (Russian nesting doll): opening files layer by layer (<code>8zC-PDF</code>)</h4>
+<p data-level="short">A PDF is like a wooden matryoshka, full of smaller boxes. Why compress them all the same way? We open the file shell by shell and give each part a method that actually understands it. At the end we put everything back together <strong>exactly as it was</strong>. That one idea cut our university PDF in half.</p>
+<h4 class="seed" data-level="short">6 · Turning <code>8zTSP</code> back toward compression: put related content side by side</h4>
+<p data-level="short">With maps, I had asked whether compression helps find a shorter route. Here I turned the question around: <em>what if I used a route-finding program to put related Wikipedia articles next to each other before compressing them?</em> The archive got smaller <strong>even after we added the instructions for restoring the original order</strong>.</p>
+<details class="more more-l1" data-bd-generated="1" data-tier="srednja"><summary data-bd-generated="1">More: Other seeds and smaller files</summary><div class="more-body" data-bd-generated="1"><div class="more-context" data-bd-generated="1" data-context="What if you don't store the file, but find the recipe to rebuild it? (8zC &amp; 8zC-AI)"><ul data-level="medium">
+<li><strong>What the corpora contain.</strong> Silesia holds texts, programs, medical images, databases and books. Pizza&amp;Chili holds large files of text, code and DNA that we never touched during development. For 7-Zip, we compared against the Ultra setting.</li>
+<li><strong>PDF:</strong> the reduction is <code>-54.73%</code>, and the document keeps the same images, fonts and text. This is one specific file, not a promise of the same savings on every PDF. The published version is <code>8zC-PDF v11</code>. A newer build reaches <code>-55.55%</code> against the original and is <code>54.02%</code> smaller than a 7-Zip archive at its strongest setting, <code>-mx=9</code>.</li>
+<li><strong>A hundred megabytes of Wikipedia in under eleven megabytes of archive.</strong> This is where our research branch <strong>8zC-AI</strong> competes (a <code>10.8–10.9 MB</code> archive for 100 MB of Wikipedia). The figure is the size of the archive alone. It leaves out the decompressor and everything the decompressor needs. That is why we don't compare it with public leaderboards that also count the program. Nor do we equate it with the full package in the official Hutter Prize contest, which uses 1 GB of Wikipedia, counts the compressor too, and counts a separate decoder twice.</li>
+<li><strong>Bit-identical results on Windows, Linux and in the browser.</strong> Our classic core, <strong>8zC-C</strong>, uses integer arithmetic only. An archive compressed on a Linux server therefore unpacks identically on a Windows computer or in a browser, on supported and tested devices. The goal is for anyone to open an archive for free, with one click in the browser.</li>
+</ul></div><div class="more-context" data-bd-generated="1" data-context="How we built it: 14 seeds, step by step"><p data-level="medium">There are fourteen of these questions. I planted them one after another in front of our AI models, and the models turned them into math, code and rigorous tests.</p></div><div class="more-context" data-bd-generated="1" data-context="1 · The number π (4 October 2024): store mathematics, not bytes — MDL block arena (8zC-C)"><p data-level="medium"><em>I could just write down where to find it.</em> The AIs first gave the textbook answer: the address would be too long, so it isn't worth it. My reply was simple: <strong>"I'm not looking for the whole image in <code>π</code>. I'm looking for a piece where writing down the rule and the differences is shorter."</strong> If that costs more than ordinary compression, I leave that piece alone. On real files, <code>π</code> itself has not yet beaten the best compressors.</p></div><h4 class="seed" data-level="medium">2 · Tidy the room before you pack the suitcase — stream precoding (<code>prep-for</code> → <code>8z-Pre</code>)</h4><p data-level="medium">What if we first "tidy up" a file before compressing it, in a way we can later undo exactly? Its structure would then be easier to see, both for existing compressors and for our own <strong>8zC</strong>. The idea first became a bridge for 7-Zip users (<em>7-Zip-Boost</em>). Later it became a standalone preparation step that uses no third-party compression libraries.</p><div class="more-context" data-bd-generated="1" data-context="3 · Matryoshka (Russian nesting doll): multi-layer file unpacking (8zC-PDF)"><p data-level="medium">Inside the big box are images, fonts, text and still smaller packed boxes. Larger archives work the same way. Before compressing, we group similar parts together.</p><h4 class="seed" data-level="medium">4 · If a program computed it, compute it again and compress only the remainder (<code>P2-C</code> and Concorde)</h4><p data-level="medium">Sometimes a program always produces the same table or number sequence from other parts of the file. Then the result doesn't need to be stored a second time. On restore, we compute it again and compress only the actual remainder. The idea was confirmed on 240 Linux programs and on saved states of the Concorde optimizer.</p><h4 class="seed" data-level="medium">5 · What the first model leaves over is a new question for the second (sequential residual compression, <code>8zC-L</code>)</h4><p data-level="medium">Once the first compressor has picked up the obvious patterns, most compression stops there. I asked: <em>what if whatever slips past the first one goes to a completely different model as a new puzzle?</em> The idea was born in audio compression (benchmarked against <code>FLAC</code>). Today it lives on in our lab branch, which uses no neural networks and beats <code>zpaq</code> on ten megabytes of Wikipedia.</p></div><div class="more-context" data-bd-generated="1" data-context="6 · Turning 8zTSP back into compression: put related content together"><p data-level="medium">A traveling-salesman route (<code>8zTSP</code>) can put related articles or parts of an archive side by side. That makes it easier for the compressor to find the patterns they share.</p><h4 class="seed" data-level="medium">7 · Understand a single file down to the last byte, and only then generalize (<code>data_endian</code> → <code>8zC-C</code>)</h4><p data-level="medium">At one point I stopped the blind guessing and said: <em>take one single Linux program and tell me why every byte in it is there at all.</em> We found out how information lives in different drawers of the same file. Then we extended that to all the major data families (code, tables, audio, images, text), with no third-party compression libraries. Studying that one file grew into <strong>8zC-C</strong>, which handles many kinds of data.</p><h4 class="seed" data-level="medium">8 · A bridge from biology: mirrored DNA (<code>8Z-FASTA</code> and <code>Bin→DNA</code>)</h4><p data-level="medium">In genetics, stretches of the code repeat not only forward but also in reverse and as mirror images (<code>A↔T</code>, <code>C↔G</code>). I wondered whether we could use this to compress genomes, and even test whether the same view helps with ordinary program files. Our specialized compressor beat 7-Zip on <strong>44 of 50 genomes</strong> and saved almost <strong>90 megabytes</strong> on the <code>T2T</code> human genome.</p><h4 class="seed" data-level="medium">9 · Compass and rudder (<code>MDL × DCC</code>) and the rule "Rank, don't eliminate"</h4><p data-level="medium">Never throw out an unusual specialist too early. Let a fair arena with an equal budget show where it wins. <strong>MDL</strong> is the compass: it tells us which encoding is really shorter once every correction and restore instruction is counted. <strong>DCC</strong> is the rudder: it tells us where search time is still worth spending, so the program neither freezes nor wanders off into noise.</p></div><h3 data-level="medium">What this looked like in practice</h3><p data-level="medium">If you read only the list of seeds, you might think I tossed out a few ideas at the start and the AIs did everything else on their own. In reality, much of the work lay elsewhere: deciding where the next week of research was worth aiming.</p><p data-level="medium">After we beat <code>zpaq</code> on the Silesia corpus, we were still almost nine megabytes behind the stronger compressor <code>paq8px</code>. We looked straight at the numbers: <strong>84% of the whole gap sat in just three files</strong> (<code>mozilla</code>, <code>samba</code>, <code>webster</code>). That told us where to aim the work.</p><p data-level="medium">The same went for the <code>8zC-exp</code> math arena. When the mathematical model had beaten only the middling compressor <code>xz</code>, I said <em>stop</em>. Math has to compete in the same arena as our strongest classical compressors. If it only beats a weaker one, I'm not interested.</p><h3 data-level="medium">Where does this matter in the real world, and where are we aiming?</h3><p data-level="medium">For home users the benefit is already clear: smaller PDFs and smaller archives today, and one-click opening in the browser tomorrow. In serious business, we won't pick a fight with <code>zstd</code> in a market where only raw speed in gigabytes per second counts. The real opportunity lies where <strong>every megabyte saved, or a single memory error, costs a fortune</strong>:</p><ul data-level="medium">
+<li><strong>Large archives, data centers and telecoms.</strong> I wouldn't promise them results measured on other files. I'd bring them the program and propose an open contest on their own real data, scored on both space saved and restore time.</li>
+<li><strong>Satellites, space and industrial devices (over-the-air updates).</strong> These systems receive new software versions over expensive, slow links to satellites or remote sensors. There, every percent saved adds up to big savings.</li>
+<li><strong>Secure, reproducible systems (Rust/WASM, cryptography, verifiable computation).</strong> These are fields where a restore must be bit-identical on every computer and where reduced exposure to certain classes of memory errors matters.</li>
+</ul><details class="more more-l2 tech" data-level="tech" data-tier="daljsa">
+<summary>Technical details and verified figures (for the curious and for experts)</summary>
+<div class="more-body" data-bd-generated="1"><h4 class="seed" data-level="long">10 · A double win (savings per second) and a "Super ZIP" that opens with one click in the browser</h4><p data-level="long">For data centers, a smaller archive is not enough on its own. What counts is how much space is saved for the time a restore takes. For ordinary people, a restore must be free and take one click right in the web browser. It must need no software installation and be bit-identical on every supported device.</p><h4 class="seed" data-level="long">11 · The slow math super-arena (<code>8zC-exp</code> / <code>8zC-M</code>) and external math "subtitles"</h4><p data-level="long">Don't mix the slow search for fractals, automata and mathematical formulas into a fast everyday compressor. Give it a separate arena of its own. There the computer may spend a long time searching for a short recipe (or an external mathematical description), and the user just runs the recipe when opening the file. It counts as a win only when it also beats our strongest classical methods.</p><h4 class="seed" data-level="long">12 · Capturing the recipe when the data is born (<code>8zC-birth</code>) and reversible add-ons (<em>add something to end up with less</em>)</h4><p data-level="long">Why guess afterwards how a simulation produced a million numbers? The program can record the recipe the moment the file is created. It also works the other way round: we temporarily <em>add</em> a short hint or a small dictionary so the compressor spots a pattern sooner. On opening, we cut the hint back out exactly. Here too the full accounting counts: if the archive with the hint is larger, the idea loses.</p><h4 class="seed" data-level="long">13 · Generative and semantic compression (<em>predict what is known, store only the corrections</em>)</h4><p data-level="long">This is a research direction for the future. For recurring templates and sentences, a model would predict a draft from keywords and store only the differences. For images and audio, it would separate smooth backgrounds from sharp detail. For large knowledge collections, we would also explore semantic compression that keeps the facts exact. Throughout, we keep two things apart. Lossless compression returns the file down to the last bit. Lossy compression serves a different purpose and is judged by a different yardstick.</p><h4 class="seed" data-level="long">14 · The <code>BD × AI8</code> collaboration system (several model families and an independent auditor)</h4><p data-level="long">We don't rely on a single AI model. Several different families work together under research protocols (<strong>RHP</strong> and <strong>ZBOR</strong>). They hunt for each other's mistakes, and every final result has to pass an independent auditor (<strong>8zNAS</strong>). Here, nobody signs off on their own work.</p><p data-level="long"><strong>Our next goals and competitions:</strong></p><ul data-level="long">
+<li><strong>The Hutter Prize (€500,000 fund) and the LTCB and Silesia leaderboards.</strong> For Wikipedia, our next milestones are getting <strong>100 MB under 10 MB</strong> and <strong>1 GB under 100 MB</strong> under strict official rules (<a href="https://www.hutter1.net/prize/hrules.htm" rel="noopener">Hutter rules</a>). Those rules include the cost of the compressor, and for <strong>8zC-AI (Track C)</strong> a strict <code>10 GB</code> cap on working memory. We're realistic about it. The <code>100 MB</code> line is an interim milestone, not an automatic cash prize, because the published entry threshold for the prize is below <strong><code>99.42 MB</code></strong> (<a href="https://www.hutter1.net/prize/" rel="noopener">Hutter leaderboard</a>).</li>
+
+<li><strong>Open source and proprietary technology.</strong> For individual public leaderboards and open-source funding calls (for example <strong>NLnet Open Internet Stack</strong>), we choose the appropriate way to publish. For the Hutter Prize, we must also publish the source code of the compressor and the decoder. Other development branches can remain our proprietary technology.</li>
+<li><strong>8zC-C V3 below <code>paq8px</code> on Silesia 12/12</strong>, and <strong>8zC-exp</strong>, where our strongest classical branches and the math will compete side by side in a single arena.</li>
+</ul><div class="tech-body">
+<ul>
+<li><strong>Silesia 12/12 (<code>211,938,580 B</code> raw):</strong>
+<ul><li><code>zpaq -m5</code> reference: <code>39,112,589 B</code> (our environment) · public reference <code>39,113,081 B</code>.</li><li><code>8zC-C V2.66</code>: <code>38,077,488 B</code>, i.e. <code>-1,035,593 B</code> below the <strong>public</strong> <code>zpaq -m5</code> reference; <code>12/12</code> <code>SHA-256 == PASS</code>.</li><li><code>8zC-C V2.73.2</code>: <code>37,420,142 B</code>, i.e. <code>-1,692,447 B</code> below the <code>zpaq -m5</code> reference from <strong>our environment</strong>; wins on all <code>12/12</code> files.</li><li><code>8z-Pre V4</code> precoder: <code>34,624,709 B</code> (<code>-4.49 MB</code> below <code>zpaq -m5</code>). In comparisons, we always report the precoder and the standalone <code>8zC-C</code> compressor separately.</li><li>Active development of <strong><code>8zC-C V3</code></strong> (target: below <code>paq8px_8 = 28,632,600 B</code> on all 12 files): the first <code>11/12</code> files are confirmed at <code>25,971,871 B</code> (<code>8zNAS</code> auditor and cross-host bit-exact match Linux ↔ native Windows <code>HP PC</code>: <code>CROSS_HOST_BIT_EXACT = PASS</code>, <code>0-float</code> Q16.16, <code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS = 0</code>). <strong>This comparison is not valid yet:</strong> <code>paq8px</code> is summed over 12 files, V3 over 11. It becomes valid at 12/12, or once <code>paq8px</code> is summed over the same 11 files.</li></ul></li>
+<li><strong>Blind corpora and special tests:</strong>
+<ul><li><strong>Pizza&amp;Chili</strong> (<code>6 × 50 MB</code>, fresh, unseen files): beats <code>zpaq -m5</code> on the combined total, <code>6/6</code> <code>SHA-256 == PASS</code>.</li><li><strong>Blind test against <code>7-Zip</code> Ultra:</strong> <code>8zC</code> smaller on <strong><code>3,185 / 3,188</code></strong> files.</li><li><strong><code>8zC-PDF</code> (matryoshka):</strong> university PDF (<code>~2 MB</code>) shrunk below <code>1 MB</code>. Published version <code>v11</code>: <strong><code>916,318 B</code> (<code>-54.73%</code>)</strong>. Newer build: <strong><code>-55.55%</code></strong> against the original, or <strong><code>54.02%</code></strong> smaller than <code>7z -mx=9</code>. Bit-identical restore (<code>x86_64 == wasm32</code>).</li><li><strong><code>8Z-FASTA</code> (genomes):</strong> beats <code>7-Zip</code> on <strong><code>44/50</code></strong> genomes, <strong><code>-90 MB</code></strong> on the <code>T2T</code> human genome.</li><li><strong><code>8zC-L O116</code></strong> (sequential residual compression without neural networks): <code>enwik7</code> (<code>10 MB</code>) = <code>2,032,575 B</code> (<code>-58,783 B</code> below <code>zpaq -m5</code>).</li></ul></li>
+<li><strong>Wikipedia, 8zC-AI branch:</strong>
+<ul><li><code>8zC-AI-H</code> (<code>enwik8</code>, <code>100 MB</code>, with article ordering by <code>8zTSP</code>): <strong><code>10,815,838 B</code></strong> (<code>10 MB</code> = <code>1,134,949 B</code>), including restoration of the original XML order.</li><li><code>Track B R2</code> (sealed): <strong><code>10,904,300 B</code></strong> (<code>-150,495 B</code> below <code>brainfreeze</code> on the same profile).</li><li><strong><code>8zC-AI</code> (Track C: reproducible spilling between <code>RAM + NVMe</code>):</strong> an active <code>100 MB</code> <code>A/B/C</code> arena under the strict decimal Hutter cap of <strong><code>&lt;= 10,000,000,000 B</code></strong> (<code>10 GB</code>, not <code>10 GiB</code>). It requires bit-identity between <code>RAM-only</code> and <code>RAM+NVMe</code>, and <code>cmp + SHA-256 == PASS</code> after the XML is restored. <strong>No result yet.</strong></li></ul></li>
+</ul>
+<p class="cont">-</p>
+<ul>
+<li><strong><code>8zC-exp v0.2</code> (unified MDL arena):</strong> a frozen specification in which all classical and super <code>8zC*</code> branches compete alongside mathematical generators and GPU searchers in one single <code>MDL</code> selection. <strong>A pilot, not an achievement:</strong> the first pilot on ELF executables came in <code>-5.9%</code> to <code>-29%</code> below <code>xz -6</code>. Next up is a head-to-head contest with the strongest <code>8zC-C</code>.</li>
+<li><strong>Independent verification:</strong> every published figure passes through the <strong><code>8zNAS</code></strong> auditor (<code>rustc + clippy + objdump + fuzz + SHA-256</code>) and the <strong><code>TEAMWORK R7.1</code></strong> development cycle.</li>
+</ul>
+<p class="card-title"><strong>Measurement card · 8zC-PDF · University document</strong></p>
+<table class="card-table">
+<tr><th scope="row"><strong>Result</strong></th><td><strong><code>916,318 B</code> (<code>-54.73%</code>)</strong>, published version <code>v11</code></td></tr>
+<tr><th scope="row"><strong>Comparison</strong></th><td>original PDF <code>~2 MB</code> · newer build <code>-55.55%</code> · <code>54.02%</code> smaller than <code>7z -mx=9</code></td></tr>
+<tr><th scope="row"><strong>Conditions</strong></th><td>one specific file, restore <code>x86_64 == wasm32</code></td></tr>
+<tr><th scope="row"><strong>Status</strong></th><td>verified, restored down to the last bit</td></tr>
+<tr><th scope="row"><strong>Evidence</strong></th><td><a href="https://www.mdlxdcc.org/8zc-results/" rel="noopener">8zC results and comparisons</a></td></tr>
+</table>
+</div><p data-level="long"><strong>All links:</strong> <a href="https://www.mdlxdcc.org/8zc-results/" rel="noopener">8zC results and comparisons</a> · <a href="https://www.mdlxdcc.org/8zc-story/" rel="noopener">8zC origin story and seed timeline</a> · <a href="https://www.mdlxdcc.org/8zC-Hutter/" rel="noopener">8zC-Hutter proving ground (Wikipedia 10 MB / 100 MB / 1 GB)</a> · <a href="https://www.mdlxdcc.org/8zC/" rel="noopener">8zC project overview</a> · <a href="https://www.mdlxdcc.org/knjiga/" rel="noopener">Book R6 with the full list of seeds</a></p></div>
+</details></div></details>
+<details class="more more-l1" data-bd-generated="1" data-tier="srednja"><summary data-bd-generated="1">More: Competitions, grants &amp; open opportunities</summary><div class="more-body" data-bd-generated="1"><div class="more-context" data-bd-generated="1" data-context="8zC &amp; 8zC-AI — competitions, grants and practical opportunities"><ul data-level="medium">
+<li><strong><a href="https://www.hutter1.net/prize/" rel="noopener" target="_blank">Hutter Prize</a> (€500,000 fund):</strong> the world's leading cash competition for losslessly compressing 1 GB of Wikipedia (<code>enwik9</code>) under strict memory and time limits.</li>
+<li><strong><a href="https://mattmahoney.net/dc/text.html" rel="noopener" target="_blank">Large Text Compression Benchmark (LTCB)</a> and <a href="https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia" rel="noopener" target="_blank">Silesia Corpus</a>:</strong> the two most important independent global leaderboards for comparing compressors.</li>
+<li><strong><a href="https://nlnet.nl/propose/" rel="noopener" target="_blank">NLnet Foundation</a> and <a href="https://slaif.si/" rel="noopener" target="_blank">SLAIF / EuroHPC</a>:</strong> funding for open software building blocks and access to supercomputing resources for the toughest compression tests.</li>
+<li><strong>Practical opportunities:</strong> large archives and data centers; software updates over narrow links (satellites, remote sensors); and secure, bit-reproducible Rust/WASM systems (<code>0-Float</code>) whose archives open directly in the browser.</li>
+</ul><p data-level="medium"><em>Note: these are open public competitions, funding calls and possible directions for collaboration, not partnerships already signed or funding already received.</em></p></div></div></details><p class="cta" data-level="short">→ <a href="https://www.mdlxdcc.org/8zc-results/" rel="noopener">8zC results and comparisons</a></p>
+
+<p class="bridge" data-level="short"><em>Then I asked myself: could we think the same way about the knowledge an artificial intelligence carries inside it?</em></p>
+</section>
+<section class="chapter" id="ai">
+<h2 data-level="short">What if I put a big AI on my own laptop and taught it new things without forgetting? (<code>8zAI</code> &amp; <code>8zNAS</code>)</h2>
+<p data-level="short"><strong>We carried what we learned from file compression into artificial intelligence.</strong></p>
+<ul data-level="short">
+<li><strong>A big DeepSeek on my laptop.</strong> The original <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash" rel="noopener">DeepSeek-V4 Flash</a> has 284 billion parameters. Our reworked version runs on my laptop with no internet connection, using 17.3 GiB of graphics memory and 39.4 GiB of system memory.</li>
+<li><strong>After our tuning, the Slovenian model Cvetka gives better answers.</strong> Three judges who didn't know which version was which gave it around <strong>77 points instead of 66</strong>.</li>
+<li><strong>Learning without forgetting is still research.</strong> The first experiments are promising, but they aren't finished.</li>
+</ul>
+<h3 data-level="short">How we built it: my seeds in <code>8zAI</code> and <code>8zNAS</code></h3>
+<p data-level="short">For the inner workings of AI, the AI first turned an invisible problem into a picture from the real world, and then I planted my seeds in that picture.</p>
+<h4 class="seed" data-level="short">1 · Mountains, valleys, a flood and receding water (<code>8zNAS</code>)</h4>
+<p data-level="short">The AI described the search for the best neural-network architecture as a landscape of <strong>mountains and valleys</strong>. I pictured a <strong>flood, with the water slowly going down</strong>: as it drains away, the water itself reveals the deepest valleys and the hidden passes between them.</p>
+<h4 class="seed" data-level="short">2 · A camera with interchangeable lenses (<code>AI8 SLIM</code>)</h4>
+<p data-level="short">I don't use the same lens for a portrait and for the stars. So why should an AI keep every one of its specialists in precious graphics memory at once, for every question?</p>
+<h4 class="seed" data-level="short">3 · The glass model: a source signature, a pipe within a pipe, and a chord (<code>RoSE</code>, learning without forgetting)</h4>
+<p data-level="short">How do I add a new rule to a model without breaking what it already knows? The AI turned this problem into a <strong>glass model</strong> made of pipes, which has to stay intact. I added <strong>three separate seeds</strong> to it. Each pipe gets its own <strong>vibration</strong>, so we know where the water came from. An exception gets a <strong>pipe within a pipe</strong>. And the right pipe opens only when several signals arrive at once, like the notes of a <strong>chord</strong>.</p>
+<details class="more more-l1" data-bd-generated="1" data-tier="srednja"><summary data-bd-generated="1">More: DeepSeek, RoSE and other seeds</summary><div class="more-body" data-bd-generated="1"><div class="more-context" data-bd-generated="1" data-context="What if I fit a large AI on my laptop and teach it new things without forgetting? (8zAI &amp; 8zNAS)"><ul data-level="medium">
+<li><strong>DeepSeek's speed.</strong> The original model was never meant for a home laptop. Our version writes at almost five tokens (pieces of words) per second.</li>
+<li><strong>How we scored Cvetka.</strong> Three judges compared Cvetka before and after tuning on twelve hard questions. All three picked the new version.</li>
+<li><strong>DeepSeek in more detail (<code>AI8-DeepSeek-V4 Flash SLIM</code>).</strong> On our Slovenian test, our reworked version <strong><code>K4</code></strong> finished all 12 answers on its own, without being cut off. Four judges who didn't know whose answer was whose scored it at <strong>about 70 points (<code>69.85/100</code>)</strong>. That is roughly four points more than the previous version, <code>K3</code>, scored the same way. This isn't a pre-recorded demo: my laptop computes the answers with no internet connection.</li>
+<li><strong>Why Cvetka matters most to me.</strong> This result shows that we can do more than run a model locally. We can also make it better at the tasks we tested.</li>
+<li><strong>Slovenian on a smaller laptop too (8 GB graphics card).</strong> On a second laptop (a Razer), we run our tuned version of the Slovenian model <a href="https://huggingface.co/cjvt/GaMS3-12B-Instruct" rel="noopener">GaMS3-12B</a>, which was developed at CJVT. On the tricky choice between the prepositions <em>s/z</em> and <em>k/h</em>, we raised accuracy from <strong>1/10 to 10/10</strong>. The gain comes from a precise checking step and a limited second pass, not from retraining the model itself. Our stricter general threshold hasn't been fully met yet, so we haven't declared this version ready for everyday use.</li>
+<li><strong>Five local models at one table (<code>AI8 Lab</code> / <code>AI8E</code>).</strong> On the same laptop, we gave five local models a real research question from the 8zC project: <em>when is it worth storing the math instead of the bytes?</em> They held a full research debate over <strong>50 moves</strong>, looked for each other's mistakes and drew up a plan for checking the results. Five judges then scored that plan without knowing who wrote it.</li>
+<li><strong>First working steps toward continual learning (<code>RoSE</code>) and background thinking (<code>8zMind</code>).</strong> Lasting memory without forgetting is our research goal. It is not yet proven. In <code>RoSE</code> experiments on a small model, one variant correctly answered <strong>53 of 100 new reworded questions</strong> without changing its answer on any of <strong>500 selected control questions</strong>. That doesn't mean all 500 answers are correct, or that the model never forgets. In the <strong><code>8zMind v0.1</code></strong> project, the <code>8zNAS</code> auditor reran all <strong>31/31</strong> tests on a CPU, using a stand-in for the model. This verifies a prototype of the control framework. It doesn't yet prove that a live language model is thinking and learning in the background on its own.</li>
+</ul></div><div class="more-context" data-bd-generated="1" data-context="1 · Mountains, valleys, flood and draining water (8zNAS)"><p data-level="medium">The receding water also shows which high ridges aren't worth climbing blindly. This picture led to our guided approach to architecture search (<strong>8zNAS</strong>). Each idea first has to earn its place in small trials, and only the most promising ones get time for a harder test.</p></div><div class="more-context" data-bd-generated="1" data-context="2 · A camera with interchangeable lenses (AI8 SLIM)"><p data-level="medium">The core of the model should always be at hand. The other specialists stay in ordinary memory, or get loaded for a particular kind of work. I had asked myself the same question about file compression: why treat every byte the same? I'm not trying to shrink the model just to put a nice number on the box. My laptop has 24 GB of graphics memory, and I want to get <strong>as much intelligence and speed</strong> out of it as I can, while leaving enough headroom for the computer to keep working normally.</p></div><div class="more-context" data-bd-generated="1" data-context="3 · The glass model: origin signature, pipe-in-pipe and chord (RoSE, learning without forgetting)"><ul data-level="medium">
+<li><strong>Source signature (a distinct vibration for each pipe).</strong> Once the flows from above mix together further down, how can you still tell which upper pipe the water came from?</li>
+<li><strong>Pipe within a pipe (a matryoshka).</strong> A wider pipe carries the general rule, and a thinner pipe inside it carries the exception.</li>
+<li><strong>Chord.</strong> The right pipe doesn't open for a single word.</li>
+</ul><p data-level="medium">These three seeds grew into our <strong><code>RoSE</code></strong> experiments, which write new knowledge into a model without conventional, expensive GPU training.</p><h4 class="seed" data-level="medium">4 · Let's agree on abbreviations (<code>8z-Lingua</code>)</h4><p data-level="medium">When several AI models talk to each other, they send long essays back and forth and waste space and time. I proposed a compressed language of our own, <strong>8z-Lingua</strong>, with short agreed tags that mark a fact, an assumption, an objection or a correction. One strict rule applies: if you only pack the text and unpack it again before reading, you've gained nothing. 8z-Lingua succeeds only when the model understands the shorter form directly, without losing any meaning.</p><h4 class="seed" data-level="medium">5 · One model at the table isn't enough (<code>AI8 Evolving</code>, <code>AI8 Live</code> and <code>RHP</code>)</h4><p data-level="medium">One model proposes, another looks for holes, and a third designs the cheapest possible test. This led to two halves that complement each other: <strong>AI8 Evolving</strong> explores new ideas, and <strong>AI8 Live</strong> runs our active projects. The goal is a closed loop: <em>Live brings in a problem from practice → Evolving proposes solutions through the <strong>RHP</strong> protocol → the arena measures what works → Live uses only what held up.</em></p><h4 class="seed" data-level="medium">6 · Why does AI think only when you ask it something? (<code>8zMind</code>)</h4><p data-level="medium">An ordinary language model computes only when we give it a task. I want to know how research could keep going between our conversations too. In our newest project, <strong>8zMind</strong>, we're exploring a local AI that thinks quietly in the background, in cycles of being awake and “sleeping” (consolidating). In this prototype, something can be written to lasting memory (<code>RoSE</code>) only after it passes a suitable external test in math or code. That lowers the risk of the model repeating its own mistakes and reinforcing them.</p><h3 data-level="medium">A fair yardstick (<code>R4</code>): what really counts?</h3><p data-level="medium">With large models it's very easy to write a slick ad: take a raw, unoptimized original and boast that you shrank it fourfold. We <strong>don't do that</strong>. We always measure ourselves against <strong>the best public versions that anyone can download</strong>, on the same laptop.</p><ul data-level="medium">
+<li>With <strong>GLM-4.5-Air</strong> (106.85 billion parameters by our measurement, officially listed as 106B, of which 12 billion are active), we clearly beat the public compressed version we compared it with on a set of Slovenian tasks on the laptop, while using even less graphics memory. We also measured honestly where the smaller public Qwen model still did better.</li>
+<li>With <strong>DeepSeek-V4 Flash SLIM</strong>, we went head to head on the same laptop with the public package <code>teamblobfish/DeepSeek-V4-Flash-GGUF IQ1_S-XL</code>, which anyone can download. On our 12-question Slovenian test, our <code>K4</code> version finished all 12 answers on its own and scored <code>69.85/100</code>. The public package finished 8 of 12 answers and scored <code>33.48/100</code>.</li>
+<li>The work isn't finished, though. Our yardstick is met only when DeepSeek beats our best smaller local models (<code>Qwen4</code> and <code>Cvetka</code>) on a blind test of quality and speed.</li>
+
+</ul><h3 data-level="medium">Where does this make a difference, and what's the big vision?</h3><ul data-level="medium">
+<li><strong>For me and my friends:</strong> you open a personal or work document, ask a question in good Slovenian and get a useful answer, without a single sentence leaving your computer.</li>
+<li><strong>For companies, law firms, clinics, banks and telecoms (<code>AI8 Sovereign Workstation</code>):</strong> AI that runs on the company's own hardware, so confidential contracts, medical records and technical manuals never go to outside providers. The first step is always a concrete trial on one real company task. The next is <strong><code>8zLLM-Spec</code></strong>, which lets a team tailor the assistant to its own knowledge and test it on questions it hasn't seen before.</li>
+<li><strong>For researchers and smaller companies without a server room:</strong> if we can bring powerful local AI that today needs server-class hardware costing around <strong>€15,000</strong> onto a laptop or workstation costing around <strong>€4,000</strong>, that's not a saving of a few percent. It decides who can afford this technology at all. <em>(This only illustrates the opportunity. We will claim actual savings once we have measured comparable quality and speed on both.)</em></li>
+</ul></div><details class="more more-l2 tech" data-level="tech" data-tier="daljsa">
+<summary>Technical details and verified figures (for the curious and for experts)</summary>
+<div class="more-body" data-bd-generated="1"><ul data-level="long">
+<li><strong>Looking ahead to European and global research venues.</strong> For our Slovenian models, we're aiming for a public test on <strong>SloBENCH / PoVeJMo</strong>. For computing power, we're looking to the European supercomputing network <strong>SLAIF / EuroHPC</strong>. In the longer term, our challenges also line up with public research calls already published for 2027, such as the European challenge on safe continual learning, <strong><a href="https://eic.ec.europa.eu/eic-funding-opportunities/eic-pathfinder/eic-pathfinder-challenges-2027/safe-and-controlled-continual-learning-open-world-reliable-ai-agents-clowai_en" rel="noopener">EIC Pathfinder CLOWAI 2027</a></strong>, and the announced global challenge <strong><a href="https://arcprize.org/blog/arc-prize-2026-results-analysis" rel="noopener">ARC-AGI-4</a></strong> (expected to start in the first quarter of 2027). These are opportunities for future applications, not collaborations that have already been agreed.</li>
+</ul><p data-level="long"><strong>My next big step</strong> reaches even further. Today we can fit a reworked version of a model with 284 billion parameters in its original form onto a laptop with 24 GB of graphics memory. What could the same approach do for the giants that now take up hundreds of gigabytes, or more than a terabyte? In the long run, I want to build a new architecture of our own, <strong>AI8</strong>, based on <code>MDL × DCC</code> and a hierarchy of thinkers, either with a larger team or together with a strong European AI partner.</p><div class="tech-body">
+<ul>
+<li><strong><code>AI8-DeepSeek-V4 Flash SLIM</code></strong> (<code>K4_NATIVE_FP4_ACT_REAP71</code>, 284B/13B MoE on an OMEN laptop with an RTX 5090, <code>24 GB</code>)
+<ul><li>True 256-expert activation-based <code>REAP71</code>, layer by layer (<code>32</code> dialogues / <code>6,963</code> tokens across <code>4</code> domains, programmatically verified <code>ZERO_LEAK_VERIFIED</code>): captured REAP mass rose from <code>71.23%</code> (<code>K3</code>) to <strong><code>88.08%</code></strong> (<code>+16.85</code> percentage points, and up to <strong><code>+37.2</code> percentage points</strong> in the middle reasoning layers <code>L12–L25</code>).</li><li>Full <code>12Q</code> run, every answer finished on its own (natural <code>EOS</code>, no artificial truncation): <strong><code>12/12</code></strong>, <code>15,070</code> tokens, an average of <strong><code>4.81</code> tokens per second</strong> (peak <code>5.06</code>, more than <code>12×</code> faster than our first Python runs), peak graphics memory <strong><code>17.32 GiB</code></strong> (<code>&lt;= 21.5 GiB</code>), system memory <strong><code>39.40 GiB</code></strong>, GPU at <strong><code>64.5 °C</code></strong>.</li><li><strong>Completed scoring by four online judges who didn't know whose answer was whose</strong> (<code>ChatGPT 70.17 · Claude 59.67 · Mistral 65.58 · Grok 84.00</code>; the scores vary widely): <strong><code>69.85 / 100</code></strong> (<code>11Q = 69.82</code>), <strong><code>+3.75</code> points</strong> over <code>K3</code> under the same formula (<code>66.10</code>).</li><li><strong>Fair comparison with a public package on the same laptop (<code>R4</code>):</strong> <code>AI8-DS4 SLIM K4</code> (size <code>54.9 GiB</code>, <code>39.40 GiB</code> of system memory, <code>17.32 GiB</code> of graphics memory measured via CUDA, <code>12/12</code> natural completions, <strong><code>69.85 / 100</code></strong>) versus <code>teamblobfish/DeepSeek-V4-Flash-GGUF IQ1_S-XL</code> (size <code>61.54 GB</code>, <code>48.01 GiB</code> of system memory, <code>14.60 GiB</code> of graphics memory according to <code>nvidia-smi</code>, <code>8/12</code> completions, <strong><code>33.48 / 100</code></strong>), both on our blind Slovenian <code>12Q</code> test. Graphics memory was measured with a different tool for each, so we don't compare those figures directly.</li><li><strong>References from an earlier scoring round, not from this head-to-head:</strong> <code>AI8-Cvetka-R1-27B R2</code> (<code>70.84</code>) and the public <code>Qwen4 UD-Q4_K_M</code> (<code>73.93</code>). In parallel, we're testing public GGUF conversions on the same laptop (<code>R4</code>).</li></ul></li>
+<li><strong><code>AI8-Cvetka-R1-27B</code> and <code>AI8-GaMS3-12B</code>:</strong>
+<ul><li>Test with three blind judges, <code>12Q</code>, Cvetka before and after tuning: <strong><code>~77</code> versus <code>~66</code></strong> (3/3 judges preferred the new version). This was a separate round, scored differently from the <code>70.84</code> above.</li><li><code>GaMS3-12B</code> on the Razer (<code>8 GiB</code> of graphics memory): the prepositions <em>s/z</em> and <em>k/h</em> went from <code>1/10</code> to <code>10/10</code> with a checking step and a limited second pass (the general threshold is still open).</li></ul></li>
+<li><strong><code>RoSE</code></strong> (a research track for continual learning without backpropagation, <code>0 B</code> backprop):
+<ul><li>On the test model: <code>53/100</code> new reworded questions answered correctly, with no answer changes across <code>500</code> selected controls (<code>0/500</code> changed answers). In the newer <strong><code>MCNC-CL RoSE v3.1</code></strong> (<code>L6→L31</code>): <code>100%</code> successful writes and <code>0/100</code> anchor shifts. The next step is the external international benchmarks <code>CounterFact</code>, <code>zsRE</code> and <code>MQuAKE</code>.</li></ul></li>
+<li><strong><code>8zMind v0.1</code></strong> (<code>Continuous-Thinking Local LLM</code>):
+<ul><li>Running in <code>CPU_ZERO_GPU</code> mode (with the <code>MockAdapter</code> stand-in model), the <strong><code>8zNAS</code></strong> auditor independently reproduced <strong><code>31/31 PASS</code></strong> (<code>6.73 s</code>). It confirmed bit-exact reproducibility of the state (<code>canonical_state_sha256 == EXACT MATCH</code>), safe isolation of the <code>G4</code> oracle, and the <code>GPU_GUARD</code> safeguard. This is a confirmed, reproducible control prototype. The next step is connecting it to live local models.</li></ul></li>
+<li><strong>Local <code>AI8 Lab</code> (5 models × 50 moves):</strong> five local models on one laptop held a full debate over 50 moves, which five blind judges then scored.</li>
+</ul>
+<p class="card-title"><strong>Measurement card · 8zAI · DeepSeek-V4 Flash SLIM K4</strong></p>
+<table class="card-table">
+<tr><th scope="row"><strong>Result</strong></th><td><strong><code>17.32 GiB</code></strong> of graphics memory + <strong><code>39.40 GiB</code></strong> of system memory · <strong><code>4.81</code></strong> tokens per second · <strong><code>69.85/100</code></strong></td></tr>
+<tr><th scope="row"><strong>Comparison</strong></th><td>public package <code>teamblobfish/DeepSeek-V4-Flash-GGUF IQ1_S-XL</code> on the same laptop: <code>8/12</code> completions, <code>33.48/100</code> · our previous version <code>K3</code>, same formula: <code>66.10</code> · references from an earlier round: <code>Cvetka R2</code> <code>70.84</code>, public <code>Qwen4</code> <code>73.93</code></td></tr>
+<tr><th scope="row"><strong>Conditions</strong></th><td>reworked version of a model with 284 billion parameters in its original form · OMEN RTX 5090 · no internet connection · <code>12Q</code> Slovenian test</td></tr>
+<tr><th scope="row"><strong>Status</strong></th><td>all 12 answers finished without being cut off; judges' scores ranged from 59.67 to 84.00</td></tr>
+<tr><th scope="row"><strong>Evidence</strong></th><td><a href="https://www.mdlxdcc.org/ai8/model-results" rel="noopener">AI8 model results and comparisons</a></td></tr>
+</table>
+</div><p data-level="long"><strong>All links:</strong> <a href="https://www.mdlxdcc.org/ai8/model-results" rel="noopener">AI8 model results and comparisons</a> · <a href="https://www.mdlxdcc.org/8zAI/" rel="noopener">8zAI project overview</a> · <a href="https://www.mdlxdcc.org/8zLLM/" rel="noopener">8zLLM research and local models</a> · <a href="https://www.mdlxdcc.org/8zNAS/" rel="noopener">8zNAS architecture search and audit</a> · <a href="https://www.mdlxdcc.org/AI8E/" rel="noopener">AI8 Evolving (research branch)</a> · <a href="https://www.mdlxdcc.org/BDxAI/teamwork/" rel="noopener">How we work today (<code>TEAMWORK R7.1</code>)</a> · <a href="https://www.mdlxdcc.org/BDxAI/future/" rel="noopener">A vision of the future (<code>AI8 Lab</code>)</a> · <a href="https://www.mdlxdcc.org/knjiga/" rel="noopener">The BD × AI Lab book</a></p></div>
+</details></div></details>
+<details class="more more-l1" data-bd-generated="1" data-tier="srednja"><summary data-bd-generated="1">More: Competitions, grants &amp; open opportunities</summary><div class="more-body" data-bd-generated="1"><div class="more-context" data-bd-generated="1" data-context="8zAI &amp; 8zNAS — competitions, grants and practical opportunities"><ul data-level="medium">
+<li><strong><a href="https://slobench.cjvt.si/" rel="noopener" target="_blank">SloBENCH</a> and the <a href="https://arena.cjvt.si/" rel="noopener" target="_blank">Slovenian LLM Arena (PoVeJMo)</a>:</strong> the main public leaderboards for evaluating Slovenian language models (<code>Cvetka</code>, <code>GaMS3-12B</code> and the local <code>DeepSeek-V4 Flash SLIM</code>).</li>
+
+<li><strong><a href="https://eic.ec.europa.eu/eic-funding-opportunities/eic-pathfinder/eic-pathfinder-challenges-2027/safe-and-controlled-continual-learning-open-world-reliable-ai-agents-clowai_en" rel="noopener" target="_blank">EIC Pathfinder Challenge 2027 — CLOWAI</a>:</strong> a European research call on safe, controlled continual learning in AI systems, and a direct fit for our research projects <code>RoSE</code> and <code>8zMind</code>.</li>
+<li><strong><a href="https://slaif.si/" rel="noopener" target="_blank">SLAIF / EuroHPC (Slovenian AI Factory)</a> and the <a href="https://arcprize.org/" rel="noopener" target="_blank">ARC Prize</a>:</strong> access to public supercomputer GPU hours in Slovenia, and future global tests of reasoning.</li>
+<li><strong>Sovereign local AI for companies (100% cloud-free):</strong> local workstations for settings that handle confidential documents (law, healthcare, banking, industry), where no data ever leaves the computer.</li>
+</ul><p data-level="medium"><em>Note: these are open public competitions, calls and possible directions for collaboration, not partnerships we have signed or funding we have received.</em></p></div></div></details><p class="cta" data-level="short">→ <a href="https://www.mdlxdcc.org/ai8/model-results" rel="noopener">AI8 model results and comparisons</a></p>
+<p class="bridge" data-level="short"><em>Those are three stories backed by hard numbers. But one story is older than all of them: I sat in front of a chessboard and wondered why the computer could tell me the best move but couldn't show me why.</em></p>
+</section>
+<section class="chapter" id="sahovnica">
+<h2 data-level="short">From the chessboard to the cosmos · What else am I doing with AI?</h2>
+<h3 data-level="short">Tools and games you can open yourself</h3>
+<ul data-level="short">
+<li><strong>ChessBest: don't just tell me which move is best. Show me why.</strong> If you ask me which website is best for analyzing games and learning chess, I'll pick my own: <a href="https://chessbest.org/" rel="noopener">ChessBest.org</a>.</li>
+</ul>
+<ul data-level="short">
+<li><strong>Flip4M: what if you flip the board mid-game?</strong> <a href="https://chessbest.org/f4m/" rel="noopener">You can play Flip4M in your browser.</a> My big bet is that in a game like this, a human with a real feel for the shape of the board could beat even a supercomputer.</li>
+</ul>
+<ul data-level="short">
+<li><strong>8zSudoku: don't fill in the number for me. Show me what to notice.</strong> I'm developing a <a href="https://www.mdlxdcc.org/S/" rel="noopener">Sudoku with DCC</a> that doesn't just solve the grid but shows you how to spot a good next step while you're solving.</li>
+</ul>
+<h3 data-level="short">Stories I don't write entirely on my own</h3>
+<ul data-level="short">
+<li><strong>Nara and Illuminara Daily.</strong> For <a href="https://www.mdlxdcc.org/Nara/" rel="noopener">Nara and Illuminara</a>, I defined the heroine's character and the rules of her world, then handed part of the storytelling to AI.</li>
+</ul>
+<h3 data-level="short">And more: markets, the workshop, space and the big questions</h3>
+<p data-level="short">I'm testing the same way of working on financial markets, on workshop devices, on ideas for space, and on questions about consciousness and physics.</p>
+<h3 data-level="short">And what ties it all together</h3>
+<p data-level="short"><strong>For me, the most important result isn't any single program but the way of working.</strong> Sometimes I bring an idea and AI helps me turn it into something we can test. Other times AI shows me the mountains and valleys, and I suggest we flood them. When we discover something in one field, it often helps us in another. That's why I'm building <strong>AI8</strong>, my most important project: a system in which people and different AIs pick up the work from one another and no good idea gets lost.</p>
+<details class="more more-l1" data-bd-generated="1" data-tier="srednja"><summary data-bd-generated="1">More: Games, inventions and research bridges</summary><div class="more-body" data-bd-generated="1"><div class="more-context" data-bd-generated="1" data-context="From chessboard to cosmos · What else do I build with AI?"><p data-level="medium">Before we shortened the route across Finland on an iPad or got DeepSeek running on my laptop, I was already building ChessBest. Data compression, shortest routes and local AI are three stories I can back with hard numbers, but they aren't my whole lab. If I wanted to show a friend, in a few minutes, everything that can emerge when a human and AI learn to work together, I'd start at the chessboard and finish somewhere near the Sun and the question of what consciousness is.</p></div><div class="more-context" data-bd-generated="1" data-context="ChessBest: don't just tell me the best move. Show me why."><p class="cont" data-level="medium">Not because I wrote a stronger chess engine than Stockfish, but because when I analyze, I don't want to see only a dry number and a single recommended move. I want to open my own game, compare several moves, play out the continuations and see where the evaluation holds and where the position is still alive. <strong>For learning, "why would my move be worse?" is a far more interesting question than "what does the computer suggest?"</strong> It was on the chessboard, too, that our feel for dynamic control (<code>DCC</code>, the Dynamic Complexity Controller) took shape, and today it links almost all of my projects. Take one of your own games and compare.</p></div><div class="more-context" data-bd-generated="1" data-context="Flip4M: what if you flip the board mid-game?"><p class="cont" data-level="medium">At first glance, it's a game of four-in-a-row. Then you flip the board and the pieces fall somewhere else, or a magnet moves them. What was almost a win a second ago can turn into a trap. My bet isn't a declared victory but a match I'd like to stage.</p></div><div class="more-context" data-bd-generated="1" data-context="8zSudoku: don't fill in the digit. Show me what to notice."><p class="cont" data-level="medium">I can find the solution at the back of the book, too. A good teacher, though, helps me see why I should look at a particular box first and how I'll spot the same pattern on my own next time. I'm also interested in when you need to switch approaches. <a href="https://www.mdlxdcc.org/BD/BD_Sudoku_Phase0.html" rel="noopener">In the research demo</a>, you can follow the solve step by step.</p></div><div class="more-context" data-bd-generated="1" data-context="Nara and Illuminara Daily."><p class="cont" data-level="medium">With <strong>Illuminara Daily</strong>, a new story appears almost every day, some with animated illustrations, without my having to write every scene myself. What interests me most is whether the heroine stays recognizable and true to herself even when AI puts her in front of a decision I didn't foresee. <a href="https://www.mdlxdcc.org/Nara/Nara-AI-2026-12.html" rel="noopener">Open the December stories</a>.</p></div><div class="more-context" data-bd-generated="1" data-context="And more: markets, workshop, cosmos and the big questions"><ul data-level="medium">
+<li><strong>8zTrade: the same compass on financial markets.</strong> The same overarching <strong><code>MDL × DCC</code></strong> principle that separates real patterns from noise in <code>8zTSP</code> and <code>8zC</code> is something I'm also testing, as research, in one of the most unforgiving arenas there is: the movement of financial markets. I'm not promising quick profits or a "magic robot." In my own lab (<code>BackLab</code>), I mainly use historical market crashes to check whether the controller can recognize a shift in market regime in time. Capital protection is the goal of the testing, not an established result. This is a risk research lab, not financial advice. <a href="https://www.mdlxdcc.org/8zt/bd_8z_dcc_trading" rel="noopener">More about 8zTrade</a>.</li>
+<li><strong>DGTE and HTH: physical mechanisms.</strong> I don't stop at software. With <strong>DGTE</strong>, I'm exploring how to assemble a useful cycle from temperature differences, buoyancy and gravity; it always draws its energy from a temperature difference, never from nothing. With <strong>HTH</strong>, I'm exploring how to compress air using flowing water and adapt the device to the terrain. I'm not interested only in pretty drawings, but in <strong>which first simple workshop experiment would show whether the mechanism really gains anything once all losses are accounted for</strong>.</li>
+<li><strong>SORA: an orbital accelerator near the Sun.</strong> Why should a small space probe carry all its fuel and propulsion with it if part of that work could be done by infrastructure near the Sun? This is an engineering concept that first has to pass rigorous simulations. If it survived the physics and engineering math, I would one day take it to the space agencies as well; no collaboration is under way today. <a href="https://www.mdlxdcc.org/c/BD_DeepTech_Outreach.htm" rel="noopener">SORA, DGTE and other engineering ideas</a>.</li>
+<li><strong>The big fundamental questions (<code>CFH</code> and <code>8zToE / AC-WFP</code>).</strong> <strong>CFH</strong> is my consciousness field hypothesis: <em>what if a description of computational processing alone isn't enough to explain experience?</em> <strong>8zToE / AC-WFP</strong> flips physics' usual starting question: <em>what if we take the whole first, and only then try to explain from it how parts, space, time and matter emerge?</em> These are my research hypotheses, not proven laws of nature. Here, too, what interests me most is what new question I can ask and how the answer could be tested. <a href="https://www.mdlxdcc.org/c/consciousness-research.html" rel="noopener">Consciousness research (CFH)</a> · <a href="https://www.mdlxdcc.org/crp/ToE.html" rel="noopener">8zToE / AC-WFP</a>.</li>
+</ul><h3 data-level="medium">Bridges between projects</h3><p data-level="medium">My biggest hidden advantage is that I know all of my projects. A solution that one research team sees only as an improvement to its own program, I can recognize as the seed of a solution in an entirely different field:</p><ul data-level="medium">
+<li><strong>From Flip4M to 8zTSP:</strong> flipping the board and the magnets became new views of the map (seeds 7 and 8 in <code>8zTSP</code>).</li>
+<li><strong>From 8zC to 8zTSP:</strong> the question of whether a good route can also be described briefly (seed 1 in <code>8zTSP</code>), and the shared <code>MDL × DCC</code> compass (seed 13).</li>
+<li><strong>From 8zTSP to 8zC:</strong> related content arranged together along a traveling-salesman route (seed 6 in <code>8zC</code>).</li>
+<li><strong>From 8zAI to 8zC and 8zC-AI:</strong> we're now moving our reproducible learning without neural backpropagation from the <strong>8zAI</strong> project into the new context mixer <strong>8zC-C V3</strong>. Meanwhile, what we've learned about efficiently shuttling data between working memory and a fast disk for local language models is feeding our <strong>8zC-AI</strong> research branch for Wikipedia.</li>
+</ul></div><div class="more-context" data-bd-generated="1" data-context="And what ties it all together"><p data-level="medium">AI8 isn't just about one model answering better than another. I want to build a living research system in which everyone knows who brought an idea, what we've already tested, why something didn't work and what the next question is. Swap the model or the computer, and you don't have to start over. <a href="https://www.mdlxdcc.org/ai8/" rel="noopener">AI8 architecture</a>.</p></div><details class="more more-l2 tech" data-level="tech" data-tier="daljsa">
+<summary>Technical overview of additional projects and verification status</summary>
+<div class="more-body" data-bd-generated="1"><div class="tech-body">
+<ul>
+<li><strong>Live public apps (you can try them right away in your browser):</strong>
+<ul><li><code>ChessBest</code> (<code>https://chessbest.org/</code>): game analysis with Stockfish and <code>DCC</code> position dynamics, comparison of multiple lines and learning from mistakes.</li><li><code>Flip4M</code> (<code>https://chessbest.org/f4m/</code>): four-in-a-row with board rotation, gravity and magnets (the direct inspiration for multiple views in <code>8zTSP</code>).</li><li><code>8zSudoku</code> (<code>https://www.mdlxdcc.org/S/</code>): a learning-oriented solver with <code>DCC</code> steps.</li><li><code>Nara / Illuminara Daily</code> (<code>https://www.mdlxdcc.org/Nara/</code>): near-daily storytelling aimed at keeping the character consistent, some stories with animated illustrations.</li></ul></li>
+<li><strong>Research labs and engineering concepts (under active verification, with no public claims of completed validation):</strong>
+<ul><li><code>8zTrade</code> (<code>BackLab R8</code>): precise replay of historical market crashes and reproducible testing of capital-protection rules.</li><li><code>DGTE</code>, <code>HTH</code>, <code>SORA</code>: physics and engineering concepts at the simulation stage, with first workshop tests being planned.</li><li><code>CFH</code> and <code>8zToE / AC-WFP</code>: conceptual hypotheses at the boundary of physics and consciousness research, kept strictly separate from the measured results of <code>8zC</code>, <code>8zTSP</code> and <code>8zAI</code>.</li></ul></li>
+</ul>
+</div><p data-level="long"><strong>An overview of the whole BD × AI Lab world:</strong></p><ul data-level="long">
+<li><a href="https://www.mdlxdcc.org/index-atlas.html" rel="noopener">A map of all my ideas and projects (Atlas)</a></li>
+<li><a href="https://chessbest.org/" rel="noopener">ChessBest.org</a> · <a href="https://chessbest.org/f4m/" rel="noopener">Flip4M</a> · <a href="https://www.mdlxdcc.org/S/" rel="noopener">8zSudoku</a></li>
+<li><a href="https://www.mdlxdcc.org/Nara/" rel="noopener">Nara &amp; Illuminara Daily</a> · <a href="https://www.mdlxdcc.org/8zt/bd_8z_dcc_trading" rel="noopener">8zTrade</a></li>
+<li><a href="https://www.mdlxdcc.org/c/BD_DeepTech_Outreach.htm" rel="noopener">Engineering ideas (SORA, DGTE, HTH)</a> · <a href="https://www.mdlxdcc.org/ai8/" rel="noopener">AI8 architecture</a></li>
+<li><a href="https://www.mdlxdcc.org/c/consciousness-research.html" rel="noopener">Consciousness research (CFH)</a> · <a href="https://www.mdlxdcc.org/crp/ToE.html" rel="noopener">8zToE / AC-WFP</a></li>
+</ul></div>
+</details></div></details><p data-level="short">And the best part of it all is that I'm nowhere near running out of questions.</p>
+</section>
+<footer>
+<p>Bojan Dobrečevič · BD × AI Lab · Ljubljana, December 2026.</p>
+<p><a href="https://www.mdlxdcc.org/" rel="noopener">MDL×DCC.org</a> · <a href="https://www.mdlxdcc.org/index-atlas.html" rel="noopener">Atlas of all projects</a> · <a href="https://www.mdlxdcc.org/BDxAI/teamwork/" rel="noopener">How we work today</a> · <a href="../knjiga/?ed=en">Book: BD × AI Lab (PDF &amp; EPUB)</a> · <a href="../zgodba/">Slovenska verzija</a></p>
+</footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement, body = document.body;
+  var views = ['kratka', 'srednja', 'daljsa'];
+  var tabs = Array.from(document.querySelectorAll('.levels button'));
+  var drawers = Array.from(document.querySelectorAll('details.more-l1, details.more-l2, details.tech'));
+  var minutes = {kratka:'Reading time: about 7 minutes', srednja:'Reading time: about 25 minutes', daljsa:'Everything, with the numbers: about 35 minutes'};
+
+  function setView(v) {
+    if (views.indexOf(v) < 0) v = 'kratka';
+    body.setAttribute('data-view', v);
+    tabs.forEach(function (b) {
+      var selected = b.getAttribute('data-v') === v;
+      b.setAttribute('aria-selected', String(selected));
+      b.tabIndex = selected ? 0 : -1;
+    });
+    drawers.forEach(function (d) {
+      d.open = v === 'daljsa' || (v === 'srednja' && d.dataset.tier === 'srednja');
+    });
+    document.getElementById('readtime').textContent = minutes[v];
+  }
+
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () {setView(b.dataset.v);});
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var n = views[(views.indexOf(b.dataset.v) + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
+      setView(n);
+      tabs.find(function (t) {return t.dataset.v === n;}).focus();
+    });
+  });
+
+  // Native details toggles are never intercepted or reset.
+  function revealHash(hash) {
+    if (!hash || hash === '#') return;
+    var t;
+    try {
+      t = document.getElementById(decodeURIComponent(hash.slice(1)));
+    } catch(e) {
+      return;
+    }
+    for (var p = t && t.parentElement; p; p = p.parentElement) {
+      if (p.matches('details.more')) p.open = true;
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) revealHash(a.hash);
+  });
+
+  window.addEventListener('hashchange', function(){
+    revealHash(location.hash);
+  });
+
+  var themeBtn = document.getElementById('theme');
+
+  function themeLabel(){
+    themeBtn.textContent = root.getAttribute('data-theme') === 'light' ? 'Dark' : 'Light';
+  }
+
+  themeBtn.addEventListener('click', function(){
+    var n = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', n);
+    try {
+      localStorage.setItem('mdlxdcc-theme', n);
+    } catch(e) {}
+    themeLabel();
+  });
+
+  themeLabel();
+
+  function scale(d){
+    var cur = parseFloat(getComputedStyle(root).getPropertyValue('--scale')) || 1;
+    var n = Math.min(1.5, Math.max(0.8, Math.round((cur+d)*100)/100));
+    root.style.setProperty('--scale', n);
+    try {
+      localStorage.setItem('mdlxdcc-font', String(n));
+    } catch(e) {}
+  }
+
+  document.getElementById('fs-up').addEventListener('click', function(){
+    scale(0.08);
+  });
+
+  document.getElementById('fs-down').addEventListener('click', function(){
+    scale(-0.08);
+  });
+
+  var saved = null;
+
+  window.addEventListener('beforeprint', function(){
+    if (saved === null) saved = drawers.map(function(d){return d.open;});
+    drawers.forEach(function(d){d.open = true;});
+  });
+
+  window.addEventListener('afterprint', function(){
+    if (saved !== null) drawers.forEach(function(d,i){d.open = saved[i];});
+    saved = null;
+  });
+
+  document.querySelectorAll('button.pop-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var box = document.getElementById(b.getAttribute('aria-controls'));
+      if (!box) return;
+      var open = box.hasAttribute('hidden');
+      if (open) box.removeAttribute('hidden'); else box.setAttribute('hidden', '');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  setView('kratka');
+})();
+</script>
+</body>
+</html>

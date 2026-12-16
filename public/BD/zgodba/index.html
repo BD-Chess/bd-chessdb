@@ -8,6 +8,8 @@
 <meta content="Zgodba Bojana Dobrečeviča in BD × AI Lab: kako s pomočjo umetne inteligence iz preprostih podob nastanejo preverljivi rezultati pri iskanju najkrajših poti (8zTSP), stiskanju podatkov (8zC) in lokalni umetni inteligenci (8zAI). Na kratko, več ali vse s številkami." name="description"/>
 <meta content="Bojan Dobrečevič" name="author"/>
 <link href="https://www.mdlxdcc.org/BD/zgodba/" rel="canonical"/>
+<link href="https://www.mdlxdcc.org/BD/zgodba/" hreflang="sl" rel="alternate"/>
+<link href="https://www.mdlxdcc.org/BD/story/" hreflang="en" rel="alternate"/>
 <meta content="article" property="og:type"/>
 <meta content="Kaj pa, če bi poskusili drugače? · BD × AI Lab" property="og:title"/>
 <meta content="Krajša pot čez Finsko na iPadu, fakultetni PDF na manj kot polovico in velik jezikovni model na prenosniku. Zgodba o tem, kako delam z AI in zakaj mu ne verjamem na besedo." property="og:description"/>
@@ -64,6 +66,9 @@ a code{padding:0 .15em;background:transparent;color:inherit}
 .levels button:focus-visible,.tools button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 .tools{display:flex;gap:.3rem}
 .tools button{padding:.38rem .6rem}
+.tools .lang-link{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:.86em;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:.38rem .65rem;line-height:1.2;text-decoration:none}
+.tools .lang-link:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.tools .lang-link:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 .readtime{width:100%;text-align:center;color:var(--muted);font-size:.8em;margin:-.15rem 0 0}
 @media (max-width:560px){
   .levels{order:3;width:100%}
@@ -167,6 +172,7 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 <button aria-label="Manjša pisava" id="fs-down" type="button">A−</button>
 <button aria-label="Večja pisava" id="fs-up" type="button">A+</button>
 <button aria-label="Preklopi temo" id="theme" type="button">Svetlo</button>
+<a aria-label="English version" class="lang-link" href="../story/" hreflang="en" lang="en">EN</a>
 </div>
 <p aria-live="polite" class="readtime" id="readtime"></p>
 </div>
@@ -182,7 +188,7 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 <li><strong>Znane zbirke datotek stisnemo bolje od najboljših klasičnih kodekov.</strong> Na vseh 12 datotekah svetovne primerjalne zbirke <a href="https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia" target="_blank" rel="noopener">Silesia</a> (<code>211,9 MB → 37,47 MB</code>) naš <code>8zC</code> premaga <code>zpaq -m5</code>; raziskovalna veja <code>8zC-AI</code> pa 100 MB XML Wikipedije (<a href="https://www.hutter1.net/prize/" target="_blank" rel="noopener"><code>enwik8</code>, Hutter</a>) skrči pod 11 MB arhiva — vse obnovljeno do zadnjega bita, kar je pri primerjavi samega arhiva manj od vodilnih svetovnih kodekov <button aria-controls="pop-enwik8" aria-expanded="false" class="pop-btn" type="button">(seznam)</button>.<div class="pop-box" hidden id="pop-enwik8"><p><strong>100 MB Wikipedije (<code>enwik8</code>, velikost arhiva <code>S2</code>):</strong> naš <code>8zC-AI</code> (<code>10,81 MB</code> pri ~25 GB RAM oz. <code>10,91 MB</code> pri &le;10 GB RAM, <code>SHA-256 == PASS</code>) je manjši od vseh teh vodilnih kodekov: <code>cmix-neif-brainfreeze</code> (11,05 MB), <code>fractal-zip</code> (12,30 MB), <code>Ex-Girlfriend 2.0</code> (12,31 MB, <code>stock -c</code> na OMEN), <code>cmix-neif 2.0</code> (12,41 MB, <code>stock -c</code> na OMEN), <code>cmix v21 -t</code> (14,62 MB), <code>nncp v3.2</code> (14,92 MB), <code>phda9 1.8</code> (15,01 MB), <code>starlit (2021)</code> (15,22 MB) in <code>paq8px_v206fix1 -12L</code> (15,85 MB).</p><p class="pop-note">Opomba: primerjava velja za sam stisnjen arhiv (<code>S2</code>) na 100 MB <code>enwik8</code> (javne LTCB reference in neposredne meritve na našem prenosniku OMEN); pri <code>8zC-AI</code> je celotni samorazširljivi paket (<code>S1+S2</code>) <code>11,44 MB</code> (proti <code>15,34 MB</code> pri <code>brainfreeze</code>). Za uradno 1 GB tekmo Hutter Prize delo še poteka.</p></div></li>
 <li><strong>Predelana različica AI modela, ki ima v izvirniku 284 milijard parametrov (<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash" target="_blank" rel="noopener"><code>DeepSeek-V4 Flash</code></a>)</strong>, teče na mojem prenosniku (24 GB VRAM), brez interneta. <em>(Polna izvirna različica za tek v namenskem grafičnem pomnilniku zahteva okoli 180–192 GB VRAM — delovne postaje in strežniki s tolikšnim namenskim VRAM-om pa se danes začnejo nad 40.000 €.)</em></li>
 </ul>
-<nav aria-label="Kazalo" class="toc"><span>Skok na:</span><a href="#kako-delam">Kako delam z AI</a><a href="#tsp">8zTSP</a><a href="#kompresija">8zC &amp; 8zC-AI</a><a href="#ai">8zAI &amp; 8zNAS</a><a href="#sahovnica">Od šahovnice do vesolja</a></nav>
+<nav aria-label="Kazalo" class="toc"><span>Skok na:</span><a href="#kako-delam">Kako delam z AI</a><a href="#tsp">8zTSP</a><a href="#kompresija">8zC &amp; 8zC-AI</a><a href="#ai">8zAI &amp; 8zNAS</a><a href="#sahovnica">Od šahovnice do vesolja</a><a href="../knjiga/">Knjiga BD × AI Lab</a></nav>
 <h2 data-level="short" id="kako-vem">Kako vem, da me AI ne vleče za nos?</h2>
 <p data-level="short">To vprašanje slišim pogosto — in seveda sem si ga zastavljal tudi sam. Zato ničemur ne verjamem znotraj AI pogovora: veljajo le meritve v dejanskem programu.</p>
 <p data-level="short"><strong>Datoteko razpakiraj in primerjaj. Pot odpri in preveri. AI model preizkusi na svojem vprašanju.</strong></p>
@@ -585,7 +591,7 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 </section>
 <footer>
 <p>Bojan Dobrečevič · BD × AI Lab · Ljubljana, december 2026.</p>
-<p><a href="https://www.mdlxdcc.org/" rel="noopener">MDL×DCC.org</a> · <a href="https://www.mdlxdcc.org/index-atlas.html" rel="noopener">Atlas vseh projektov</a> · <a href="https://www.mdlxdcc.org/BDxAI/teamwork/" rel="noopener">Kako delamo danes</a></p>
+<p><a href="https://www.mdlxdcc.org/" rel="noopener">MDL×DCC.org</a> · <a href="https://www.mdlxdcc.org/index-atlas.html" rel="noopener">Atlas vseh projektov</a> · <a href="https://www.mdlxdcc.org/BDxAI/teamwork/" rel="noopener">Kako delamo danes</a> · <a href="../knjiga/">Knjiga BD × AI Lab (PDF &amp; EPUB)</a> · <a href="../story/">English version</a></p>
 </footer>
 </main>
 <script>
