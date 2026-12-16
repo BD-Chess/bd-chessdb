@@ -1,0 +1,5524 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+
+  <title>8zMind · Continuous-Thinking Local LLM | BD × AI Lab</title>
+
+  <meta name="description"
+        content="8zMind — the BD × AI Lab architecture for continuous local AI cognition, deterministic regulation, verified discoveries and living memory.">
+
+  <!--
+    BD × AI LAB / 8zMind
+    Architecture overview · 2026-12-16
+
+    Destination:
+      BDxAI/8zmind/index.html
+
+    Companion asset:
+      8zMind_Architecture_v3_Vector.svg
+
+    Source filename:
+      BDXAI_8ZMIND_INDEX.html
+
+    Design:
+      BDxAI/future visual system.
+
+    No external scripts, fonts, stylesheets, CDNs or analytics.
+
+    R4 evidence boundary:
+      Quantitative results and implementation statuses are reproduced
+      from the supplied project specification. This page does not
+      constitute an independent execution or benchmark verification.
+
+    The SVG is the only separate visual asset required by this page.
+  -->
+
+  <!-- Restore preferences before first paint. -->
+  <script>
+    (function () {
+      "use strict";
+
+      var root = document.documentElement;
+      var lang = "en";
+      var theme = "dark";
+
+      try {
+        var rawLocale = localStorage.getItem("mdlxdcc-locale-v1");
+
+        if (rawLocale) {
+          var locale = JSON.parse(rawLocale);
+
+          if (locale && (locale.lang === "sl" || locale.lang === "en")) {
+            lang = locale.lang;
+          }
+        }
+      } catch (error) {
+        /* Retain English if storage is unavailable or malformed. */
+      }
+
+      try {
+        var savedTheme = localStorage.getItem("mdlxdcc-theme");
+
+        if (savedTheme === "light" || savedTheme === "dark") {
+          theme = savedTheme;
+        }
+      } catch (error) {
+        /* Retain dark mode if storage is unavailable. */
+      }
+
+      root.lang = lang;
+      root.dataset.lang = lang;
+      root.dataset.theme = theme;
+
+      document.title = lang === "sl"
+        ? "8zMind · Neprekinjeno lokalno mišljenje | BD × AI Lab"
+        : "8zMind · Continuous-Thinking Local LLM | BD × AI Lab";
+    }());
+  </script>
+
+  <style>
+
+    /* =========================================================
+       01 · BDxAI DESIGN SYSTEM
+       ========================================================= */
+
+    :root{
+      color-scheme:dark;
+      --bg:#101a1c;
+      --surface:#172527;
+      --ink:#edf0e7;
+      --muted:#a8b6b2;
+      --line:#35484a;
+      --accent:#b7d9bb;
+      --accent2:#88cbc6;
+      --shadow:0 24px 80px #0004;
+      --max:1220px;
+      font-family:'Avenir Next','Segoe UI',Arial,sans-serif
+    }
+
+    :root[data-theme=light]{
+      color-scheme:light;
+      --bg:#f6f3ec;
+      --surface:#eeece3;
+      --ink:#203c38;
+      --muted:#5c7068;
+      --line:#c7d0c5;
+      --accent:#396846;
+      --accent2:#206d69;
+      --shadow:0 24px 80px #46564514
+    }
+
+    :root {
+      --radius:18px;
+      --radius-small:10px;
+
+      --built-ink:#a9e3b4;
+      --built-bg:#203d30;
+      --built-line:#507b60;
+
+      --proven-ink:#b8d7ff;
+      --proven-bg:#24364a;
+      --proven-line:#526f91;
+
+      --build-ink:#f2d394;
+      --build-bg:#3e3425;
+      --build-line:#887047;
+
+      --planned-ink:#d8c6f5;
+      --planned-bg:#30293e;
+      --planned-line:#78658e;
+
+      --target-ink:#9edfd7;
+      --target-bg:#203a3b;
+      --target-line:#507f80;
+
+      --danger:#e8a4a8;
+    }
+
+    :root[data-theme=light] {
+      --built-ink:#285b36;
+      --built-bg:#e0ebdc;
+      --built-line:#9db99c;
+
+      --proven-ink:#345780;
+      --proven-bg:#e2e9f1;
+      --proven-line:#a2b5cb;
+
+      --build-ink:#76551f;
+      --build-bg:#f0e5cf;
+      --build-line:#c7af7e;
+
+      --planned-ink:#624785;
+      --planned-bg:#ece5f2;
+      --planned-line:#b6a4ca;
+
+      --target-ink:#286662;
+      --target-bg:#dcece7;
+      --target-line:#90b9ad;
+
+      --danger:#a34b51;
+    }
+
+    /* =========================================================
+       02 · RESET AND ACCESSIBILITY
+       ========================================================= */
+
+    *,
+    *::before,
+    *::after {
+      box-sizing:border-box;
+    }
+
+    html {
+      scroll-behavior:smooth;
+      scroll-padding-top:24px;
+      -webkit-text-size-adjust:100%;
+    }
+
+    body {
+      margin:0;
+      min-width:0;
+      background:var(--bg);
+      color:var(--ink);
+      font-size:16px;
+      line-height:1.7;
+    }
+
+    img {
+      display:block;
+      max-width:100%;
+      height:auto;
+    }
+
+    button,
+    input {
+      font:inherit;
+    }
+
+    button {
+      cursor:pointer;
+    }
+
+    button:disabled {
+      cursor:default;
+      opacity:.45;
+    }
+
+    a {
+      color:var(--accent2);
+      text-decoration-thickness:1px;
+      text-underline-offset:4px;
+    }
+
+    a:hover {
+      color:var(--accent);
+    }
+
+    a,
+    button,
+    summary {
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    :focus-visible {
+      outline:2px solid var(--accent2);
+      outline-offset:4px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p,
+    figure {
+      margin:0;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height:1.2;
+      letter-spacing:-.025em;
+    }
+
+    p,
+    li,
+    td,
+    th,
+    summary,
+    a,
+    code {
+      overflow-wrap:anywhere;
+    }
+
+    code,
+    .mono {
+      font-family:ui-monospace,'Cascadia Mono',Consolas,
+                  'Liberation Mono',monospace;
+      font-variant-numeric:tabular-nums;
+      font-size:.9em;
+    }
+
+    ::selection {
+      background:var(--accent);
+      color:var(--bg);
+    }
+
+    .visually-hidden {
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+
+    .skip-link {
+      position:fixed;
+      z-index:100;
+      top:12px;
+      left:12px;
+      transform:translateY(-200%);
+      padding:10px 16px;
+      border-radius:8px;
+      background:var(--accent);
+      color:var(--bg);
+      font-weight:700;
+    }
+
+    .skip-link:focus {
+      transform:translateY(0);
+    }
+
+    [hidden] {
+      display:none!important;
+    }
+
+    /* =========================================================
+       03 · LANGUAGE SYSTEM
+       ========================================================= */
+
+    .en,
+    .sl {
+      display:contents;
+    }
+
+    html:not([data-lang=sl]) .sl,
+    html[data-lang=sl] .en {
+      display:none!important;
+    }
+
+    /* =========================================================
+       04 · SHARED LAYOUT
+       ========================================================= */
+
+    .wrap {
+      width:calc(100% - 64px);
+      max-width:var(--max);
+      margin-inline:auto;
+      min-width:0;
+    }
+
+    .section {
+      padding:56px 0;
+      border-top:1px solid var(--line);
+    }
+
+    .section-head {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,.8fr);
+      align-items:end;
+      gap:28px;
+      margin-bottom:28px;
+    }
+
+    .section-head > * {
+      min-width:0;
+    }
+
+    .section-head h2 {
+      font-size:clamp(28px,4vw,40px);
+      font-weight:650;
+    }
+
+    .section-head p {
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    .eyebrow {
+      display:block;
+      margin-bottom:12px;
+      color:var(--accent2);
+      font-size:11px;
+      font-weight:750;
+      letter-spacing:.15em;
+      line-height:1.5;
+      text-transform:uppercase;
+    }
+
+    .muted {
+      color:var(--muted);
+    }
+
+    .small {
+      font-size:13px;
+    }
+
+    .panel {
+      min-width:0;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:var(--surface);
+    }
+
+    .button {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      min-height:42px;
+      min-width:0;
+      padding:9px 15px;
+      border:1px solid var(--line);
+      border-radius:var(--radius-small);
+      background:var(--surface);
+      color:var(--ink);
+      font-size:13px;
+      font-weight:650;
+      line-height:1.4;
+      text-align:center;
+      text-decoration:none;
+      transition:border-color .15s,background-color .15s;
+    }
+
+    .button:hover:not(:disabled) {
+      border-color:var(--accent2);
+      color:var(--ink);
+    }
+
+    .button.primary {
+      border-color:var(--accent);
+      background:var(--accent);
+      color:var(--bg);
+    }
+
+    .button.primary:hover:not(:disabled) {
+      border-color:var(--accent2);
+      background:var(--accent2);
+      color:var(--bg);
+    }
+
+    .button svg {
+      width:17px;
+      height:17px;
+      flex:0 0 17px;
+    }
+
+    /* =========================================================
+       05 · TOPBAR
+       ========================================================= */
+
+    .topbar {
+      border-bottom:1px solid var(--line);
+      background:var(--bg);
+    }
+
+    .topbar-inner {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:12px 24px;
+      min-height:78px;
+      padding-block:14px;
+    }
+
+    .brand {
+      display:inline-flex;
+      flex:0 0 auto;
+      flex-direction:column;
+      justify-content:center;
+      color:var(--ink);
+      text-decoration:none;
+      line-height:1.2;
+    }
+
+    .brand-name {
+      font-size:23px;
+      font-weight:750;
+      letter-spacing:-.065em;
+    }
+
+    .brand-sub {
+      margin-top:5px;
+      color:var(--muted);
+      font-size:9px;
+      font-weight:650;
+      letter-spacing:.15em;
+    }
+
+    .nav {
+      display:flex;
+      flex:1 1 400px;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:5px 19px;
+      min-width:0;
+    }
+
+    .nav a {
+      display:inline-flex;
+      align-items:center;
+      min-height:34px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:550;
+      text-decoration:none;
+    }
+
+    .nav a:hover {
+      color:var(--accent);
+    }
+
+    .preferences {
+      display:flex;
+      flex:0 1 auto;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:9px;
+      min-width:0;
+    }
+
+    .toggle {
+      display:inline-flex;
+      flex-wrap:nowrap;
+      gap:2px;
+      padding:3px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:var(--surface);
+    }
+
+    .toggle button {
+      min-width:36px;
+      min-height:32px;
+      padding:5px 10px;
+      border:1px solid transparent;
+      border-radius:7px;
+      background:transparent;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+      line-height:1.2;
+      white-space:nowrap;
+    }
+
+    .toggle button:hover {
+      color:var(--ink);
+    }
+
+    .toggle button[aria-pressed=true] {
+      border-color:var(--accent);
+      background:var(--accent);
+      color:var(--bg);
+    }
+
+    /* =========================================================
+       06 · HERO
+       ========================================================= */
+
+    .hero {
+      padding:78px 0 54px;
+    }
+
+    .hero-grid {
+      display:grid;
+      grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr);
+      gap:44px;
+      align-items:center;
+    }
+
+    .hero-grid > * {
+      min-width:0;
+    }
+
+    .hero h1 {
+      max-width:850px;
+      font-size:clamp(38px,5.1vw,68px);
+      font-weight:650;
+      letter-spacing:-.05em;
+      line-height:1.08;
+    }
+
+    .hero h1 .project-name {
+      color:var(--accent);
+    }
+
+    .hero-lead {
+      max-width:760px;
+      margin-top:24px;
+      color:var(--muted);
+      font-size:clamp(16px,1.7vw,19px);
+      line-height:1.8;
+    }
+
+    .hero-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:28px;
+    }
+
+    .hero-spec {
+      padding:25px;
+      box-shadow:var(--shadow);
+    }
+
+    .hero-spec h2 {
+      margin-bottom:7px;
+      color:var(--accent);
+      font-size:23px;
+      font-weight:650;
+    }
+
+    .hero-spec > p {
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .spec-list {
+      display:grid;
+      margin:22px 0 0;
+    }
+
+    .spec-list > div {
+      display:grid;
+      grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+      align-items:baseline;
+      gap:12px;
+      padding:13px 0;
+      border-top:1px solid var(--line);
+    }
+
+    .spec-list dt {
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .spec-list dd {
+      min-width:0;
+      margin:0;
+      color:var(--ink);
+      font-size:14px;
+      font-weight:650;
+      text-align:right;
+      overflow-wrap:anywhere;
+    }
+
+    .spec-list dd small {
+      display:block;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:400;
+    }
+
+    .hero-spec .badge {
+      margin-top:16px;
+    }
+
+    .principle-strip {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:1px;
+      margin-top:38px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:var(--line);
+    }
+
+    .principle {
+      min-width:0;
+      padding:23px 24px;
+      background:var(--surface);
+    }
+
+    .principle strong {
+      display:block;
+      margin-bottom:5px;
+      color:var(--accent);
+      font-size:16px;
+      line-height:1.4;
+    }
+
+    .principle p {
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    /* =========================================================
+       07 · STATUS BADGES
+       ========================================================= */
+
+    .badge {
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      max-width:100%;
+      padding:6px 10px;
+      border:1px solid;
+      border-radius:7px;
+      font-size:10px;
+      font-weight:750;
+      letter-spacing:.025em;
+      line-height:1.45;
+      overflow-wrap:anywhere;
+    }
+
+    .badge::before {
+      content:"";
+      display:block;
+      flex:0 0 6px;
+      width:6px;
+      height:6px;
+      border-radius:50%;
+      background:currentColor;
+    }
+
+    .badge.built {
+      border-color:var(--built-line);
+      background:var(--built-bg);
+      color:var(--built-ink);
+    }
+
+    .badge.proven {
+      border-color:var(--proven-line);
+      background:var(--proven-bg);
+      color:var(--proven-ink);
+    }
+
+    .badge.in-build {
+      border-color:var(--build-line);
+      background:var(--build-bg);
+      color:var(--build-ink);
+    }
+
+    .badge.planned {
+      border-color:var(--planned-line);
+      border-style:dashed;
+      background:var(--planned-bg);
+      color:var(--planned-ink);
+    }
+
+    .badge.target {
+      border-color:var(--target-line);
+      background:var(--target-bg);
+      color:var(--target-ink);
+    }
+
+    /* =========================================================
+       08 · ARCHITECTURE VIEWER
+       ========================================================= */
+
+    .architecture-figure {
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .figure-toolbar {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding:17px 20px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .figure-toolbar > * {
+      min-width:0;
+    }
+
+    .figure-label strong {
+      display:block;
+      font-size:15px;
+      font-weight:650;
+    }
+
+    .figure-label span {
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .viewer-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .diagram-frame {
+      position:relative;
+      display:block;
+      width:100%;
+      min-width:0;
+      padding:0;
+      border:0;
+      border-radius:0;
+      background:#0b1018;
+      color:#edf0e7;
+      text-decoration:none;
+    }
+
+    .diagram-frame:hover {
+      color:#edf0e7;
+    }
+
+    .diagram-frame:focus-visible {
+      outline-offset:-4px;
+    }
+
+    .architecture-image {
+      width:100%;
+      height:auto;
+      aspect-ratio:16/9;
+      object-fit:contain;
+    }
+
+    .figure-caption {
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:8px 24px;
+      padding:15px 20px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.6;
+    }
+
+    /* =========================================================
+       09 · INTERACTIVE BLOCK CARDS
+       ========================================================= */
+
+    .block-header {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin:37px 0 18px;
+    }
+
+    .block-header h3 {
+      font-size:23px;
+      font-weight:650;
+    }
+
+    .block-tools {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .block-grid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      align-items:start;
+      gap:14px;
+    }
+
+    .block-card {
+      min-width:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:var(--surface);
+      transition:border-color .15s;
+    }
+
+    .block-card:hover,
+    .block-card[open] {
+      border-color:var(--accent2);
+    }
+
+    .block-card summary {
+      position:relative;
+      display:grid;
+      grid-template-columns:36px minmax(0,1fr) 18px;
+      align-items:start;
+      gap:12px;
+      min-height:104px;
+      padding:20px 17px;
+      list-style:none;
+      cursor:pointer;
+      user-select:none;
+    }
+
+    .block-card summary::-webkit-details-marker {
+      display:none;
+    }
+
+    .block-card summary::marker {
+      content:"";
+    }
+
+    .block-card summary:focus-visible {
+      outline-offset:-4px;
+      border-radius:14px;
+    }
+
+    .block-icon {
+      display:grid;
+      place-items:center;
+      width:36px;
+      height:36px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:var(--bg);
+      color:var(--accent2);
+    }
+
+    .block-icon svg {
+      width:21px;
+      height:21px;
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.65;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+
+    .block-title {
+      display:block;
+      color:var(--ink);
+      font-size:16px;
+      font-weight:700;
+      line-height:1.4;
+    }
+
+    .block-subtitle {
+      display:block;
+      margin-top:5px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .chevron {
+      width:16px;
+      height:16px;
+      margin-top:10px;
+      color:var(--accent2);
+      transition:transform .15s;
+    }
+
+    .block-card[open] .chevron {
+      transform:rotate(180deg);
+    }
+
+    .block-content {
+      padding:0 20px 22px;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.75;
+    }
+
+    .block-content > p,
+    .block-content > ul,
+    .block-content > ol,
+    .block-content > .mini-flow,
+    .block-content > .evidence-note {
+      margin-top:13px;
+    }
+
+    .block-content > :first-child {
+      margin-top:0;
+    }
+
+    .block-content strong {
+      color:var(--ink);
+    }
+
+    .block-content ul,
+    .block-content ol {
+      padding-left:20px;
+      margin-bottom:0;
+    }
+
+    .block-content li + li {
+      margin-top:7px;
+    }
+
+    .block-card.planned-card {
+      border-style:dashed;
+      border-color:var(--planned-line);
+    }
+
+    /* =========================================================
+       10 · INLINE ARCHITECTURE FLOWS
+       ========================================================= */
+
+    .mini-flow {
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      gap:7px;
+      padding:13px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:var(--bg);
+    }
+
+    .flow-node {
+      min-width:0;
+      padding:10px 8px;
+      border:1px solid var(--line);
+      border-radius:7px;
+      color:var(--ink);
+      font-size:12px;
+      font-weight:650;
+      line-height:1.45;
+      text-align:center;
+      overflow-wrap:anywhere;
+    }
+
+    .flow-node.green {
+      border-color:var(--built-line);
+      color:var(--built-ink);
+    }
+
+    .flow-node.purple {
+      border-color:var(--planned-line);
+      color:var(--planned-ink);
+    }
+
+    .flow-node.red {
+      border-color:var(--danger);
+      color:var(--danger);
+    }
+
+    .flow-arrow {
+      color:var(--accent2);
+      font-size:18px;
+      line-height:1;
+      text-align:center;
+    }
+
+    .flow-branches {
+      position:relative;
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px;
+      padding-top:14px;
+    }
+
+    .flow-branches::before {
+      content:"";
+      position:absolute;
+      top:0;
+      left:25%;
+      right:25%;
+      height:12px;
+      border-top:1px solid var(--accent2);
+      border-left:1px solid var(--accent2);
+      border-right:1px solid var(--accent2);
+    }
+
+    .flow-branches > .flow-node {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .loop-caption {
+      color:var(--accent2);
+      font-size:11px;
+      text-align:center;
+    }
+
+    .evidence-note {
+      padding:12px 14px;
+      border-left:2px solid var(--accent2);
+      border-radius:0 7px 7px 0;
+      background:var(--bg);
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.7;
+    }
+
+    /* =========================================================
+       11 · MATURITY TABLE
+       ========================================================= */
+
+    .maturity-panel {
+      overflow:hidden;
+    }
+
+    .maturity-table {
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed;
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    .maturity-table col:nth-child(1) {
+      width:24%;
+    }
+
+    .maturity-table col:nth-child(2) {
+      width:48%;
+    }
+
+    .maturity-table col:nth-child(3) {
+      width:28%;
+    }
+
+    .maturity-table th,
+    .maturity-table td {
+      padding:22px 20px;
+      vertical-align:top;
+      text-align:left;
+      overflow-wrap:anywhere;
+    }
+
+    .maturity-table thead {
+      background:var(--bg);
+    }
+
+    .maturity-table thead th {
+      padding-top:16px;
+      padding-bottom:16px;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:750;
+      letter-spacing:.1em;
+      text-transform:uppercase;
+    }
+
+    .maturity-table tbody tr {
+      border-top:1px solid var(--line);
+    }
+
+    .maturity-table tbody th {
+      color:var(--ink);
+      font-size:15px;
+      font-weight:700;
+    }
+
+    .maturity-table td {
+      color:var(--muted);
+    }
+
+    .maturity-table td strong {
+      color:var(--ink);
+    }
+
+    .maturity-table td p + p {
+      margin-top:8px;
+    }
+
+    .maturity-table .status-detail {
+      display:block;
+      margin-top:10px;
+      font-size:12px;
+      line-height:1.6;
+    }
+
+    .maturity-table .mobile-label {
+      display:none;
+    }
+
+    .status-legend {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:19px;
+    }
+
+    .r4-note {
+      margin-top:23px;
+      padding:20px 22px;
+      border:1px solid var(--line);
+      border-left:3px solid var(--accent2);
+      border-radius:10px;
+      background:var(--surface);
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .r4-note strong {
+      display:block;
+      margin-bottom:5px;
+      color:var(--accent);
+      font-size:15px;
+    }
+
+    /* =========================================================
+       12 · RESEARCH OBJECTIVE
+       ========================================================= */
+
+    .research-panel {
+      display:grid;
+      grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+      gap:30px;
+      padding:32px;
+    }
+
+    .research-panel > * {
+      min-width:0;
+    }
+
+    .research-panel h3 {
+      margin-bottom:16px;
+      color:var(--accent);
+      font-size:clamp(23px,3vw,31px);
+      font-weight:650;
+    }
+
+    .research-panel p {
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    .research-panel p + p {
+      margin-top:12px;
+    }
+
+    .research-checks {
+      display:grid;
+      gap:10px;
+      align-content:start;
+    }
+
+    .research-check {
+      display:grid;
+      grid-template-columns:25px minmax(0,1fr);
+      gap:11px;
+      align-items:start;
+      padding:13px 15px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:var(--bg);
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .research-check .number {
+      display:grid;
+      place-items:center;
+      width:23px;
+      height:23px;
+      border:1px solid var(--line);
+      border-radius:50%;
+      color:var(--accent2);
+      font-size:10px;
+      font-weight:700;
+    }
+
+    /* =========================================================
+       13 · FOOTER
+       ========================================================= */
+
+    .footer {
+      padding:30px 0 35px;
+      border-top:1px solid var(--line);
+    }
+
+    .footer-inner {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+    }
+
+    .footer-brand {
+      color:var(--accent);
+      font-size:15px;
+      font-weight:700;
+    }
+
+    .footer-meta {
+      margin-top:5px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .footer-links {
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px 20px;
+      font-size:13px;
+    }
+
+    /* =========================================================
+       14 · FULLSCREEN-STYLE SVG MODAL
+       ========================================================= */
+
+    html.viewer-open {
+      overflow:hidden;
+    }
+
+    .viewer-dialog {
+      position:fixed;
+      inset:0;
+      width:calc(100% - 32px);
+      max-width:none;
+      height:calc(100% - 32px);
+      max-height:none;
+      height:calc(100dvh - 32px);
+      margin:auto;
+      padding:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:var(--surface);
+      color:var(--ink);
+      box-shadow:var(--shadow);
+    }
+
+    .viewer-dialog:not([open]) {
+      display:none;
+    }
+
+    .viewer-dialog[open] {
+      display:flex;
+      flex-direction:column;
+    }
+
+    .viewer-dialog::backdrop {
+      background:rgba(0,0,0,.82);
+    }
+
+    .modal-toolbar {
+      display:flex;
+      flex:0 0 auto;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:13px 17px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .modal-title {
+      min-width:0;
+    }
+
+    .modal-title h2 {
+      font-size:17px;
+      font-weight:700;
+    }
+
+    .modal-title p {
+      margin-top:4px;
+      color:var(--muted);
+      font-size:11px;
+      line-height:1.4;
+    }
+
+    .modal-controls {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:7px;
+      min-width:0;
+    }
+
+    .modal-controls .button {
+      min-height:36px;
+      padding:7px 12px;
+      font-size:12px;
+    }
+
+    .zoom-level {
+      min-width:45px;
+      color:var(--muted);
+      font-family:ui-monospace,monospace;
+      font-size:12px;
+      text-align:center;
+    }
+
+    .modal-viewport {
+      position:relative;
+      flex:1 1 auto;
+      min-width:0;
+      min-height:0;
+      overflow:auto;
+      padding:12px;
+      background:#0b1018;
+      overscroll-behavior:contain;
+      scrollbar-color:#526975 #0b1018;
+      touch-action:pan-x pan-y pinch-zoom;
+    }
+
+    .modal-image {
+      display:block;
+      width:100%;
+      max-width:none;
+      height:auto;
+      margin-inline:auto;
+      aspect-ratio:16/9;
+      object-fit:contain;
+    }
+
+    .modal-caption {
+      flex:0 0 auto;
+      padding:10px 17px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    /* =========================================================
+       15 · RESPONSIVE LAYOUT
+       ========================================================= */
+
+    @media (max-width:1050px) {
+
+      .topbar-inner {
+        gap:10px 20px;
+      }
+
+      .nav {
+        flex-basis:calc(100% - 180px);
+      }
+
+      .hero-grid {
+        gap:26px;
+      }
+
+      .block-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+
+      .maturity-table th,
+      .maturity-table td {
+        padding:19px 15px;
+      }
+
+    }
+
+    @media (max-width:760px) {
+
+      .wrap {
+        width:calc(100% - 36px);
+      }
+
+      .hero {
+        padding:48px 0 35px;
+      }
+
+      .hero-grid,
+      .section-head,
+      .research-panel {
+        grid-template-columns:minmax(0,1fr);
+      }
+
+      .hero-grid {
+        gap:27px;
+      }
+
+      .section-head {
+        gap:12px;
+      }
+
+      .section {
+        padding:38px 0;
+      }
+
+      .topbar-inner {
+        justify-content:space-between;
+      }
+
+      .brand {
+        order:0;
+      }
+
+      .preferences {
+        order:1;
+      }
+
+      .nav {
+        order:2;
+        flex:1 1 100%;
+        gap:2px 16px;
+        padding-top:7px;
+        border-top:1px solid var(--line);
+      }
+
+      .nav a {
+        min-height:32px;
+        font-size:12px;
+      }
+
+      .principle-strip {
+        grid-template-columns:minmax(0,1fr);
+        margin-top:25px;
+      }
+
+      .principle {
+        padding:18px 20px;
+      }
+
+      .research-panel {
+        gap:23px;
+        padding:22px;
+      }
+
+      .figure-toolbar,
+      .figure-caption {
+        padding:14px;
+      }
+
+      /* Keep the table readable without horizontal scrolling. */
+
+      .maturity-table,
+      .maturity-table tbody,
+      .maturity-table tr,
+      .maturity-table th,
+      .maturity-table td {
+        display:block;
+        width:100%;
+      }
+
+      .maturity-table colgroup {
+        display:none;
+      }
+
+      .maturity-table thead {
+        position:absolute;
+        width:1px;
+        height:1px;
+        padding:0;
+        margin:-1px;
+        overflow:hidden;
+        clip:rect(0,0,0,0);
+        white-space:nowrap;
+      }
+
+      .maturity-table tbody tr {
+        padding:20px;
+      }
+
+      .maturity-table tbody tr:first-child {
+        border-top:0;
+      }
+
+      .maturity-table tbody th,
+      .maturity-table tbody td {
+        padding:0;
+      }
+
+      .maturity-table tbody th {
+        margin-bottom:13px;
+        color:var(--accent);
+        font-size:18px;
+      }
+
+      .maturity-table tbody td + td {
+        margin-top:16px;
+        padding-top:15px;
+        border-top:1px solid var(--line);
+      }
+
+      .maturity-table .mobile-label {
+        display:block;
+        margin-bottom:8px;
+        color:var(--muted);
+        font-size:10px;
+        font-weight:750;
+        letter-spacing:.12em;
+        text-transform:uppercase;
+      }
+
+    }
+
+    @media (max-width:520px) {
+
+      .wrap {
+        width:calc(100% - 28px);
+      }
+
+      .topbar-inner {
+        gap:12px;
+        padding-block:13px;
+      }
+
+      .brand-name {
+        font-size:21px;
+      }
+
+      .brand-sub {
+        font-size:8px;
+      }
+
+      .preferences {
+        flex-basis:100%;
+        justify-content:flex-start;
+        gap:8px;
+      }
+
+      .toggle button {
+        min-height:34px;
+        padding:5px 11px;
+      }
+
+      .hero h1 {
+        font-size:clamp(34px,10vw,48px);
+      }
+
+      .hero-lead {
+        margin-top:18px;
+        font-size:16px;
+      }
+
+      .hero-spec {
+        padding:19px;
+      }
+
+      .hero-actions {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+      }
+
+      .block-grid {
+        grid-template-columns:minmax(0,1fr);
+      }
+
+      .block-card summary {
+        min-height:0;
+      }
+
+      .block-header {
+        margin-top:29px;
+      }
+
+      .figure-toolbar {
+        align-items:stretch;
+      }
+
+      .viewer-actions {
+        width:100%;
+      }
+
+      .viewer-actions .button {
+        flex:1 1 105px;
+      }
+
+      .figure-caption {
+        font-size:11px;
+      }
+
+      .r4-note {
+        padding:16px;
+      }
+
+      .maturity-table tbody tr {
+        padding:17px;
+      }
+
+      .viewer-dialog {
+        width:100%;
+        height:100%;
+        height:100dvh;
+        border-radius:0;
+        border:0;
+      }
+
+      .modal-toolbar {
+        padding:12px;
+      }
+
+      .modal-controls {
+        width:100%;
+      }
+
+      .modal-controls .button {
+        min-width:36px;
+        padding:7px 10px;
+      }
+
+      .modal-viewport {
+        padding:6px;
+      }
+
+      .modal-caption {
+        padding:9px 12px;
+        font-size:11px;
+      }
+
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior:auto!important;
+        transition:none!important;
+        animation:none!important;
+      }
+
+    }
+
+    /* =========================================================
+       16 · PRINT
+       ========================================================= */
+
+    @media print {
+
+      :root,
+      :root[data-theme=dark],
+      :root[data-theme=light] {
+        color-scheme:light;
+        --bg:#fff;
+        --surface:#fff;
+        --ink:#172624;
+        --muted:#435451;
+        --line:#cbd2ce;
+        --accent:#254c35;
+        --accent2:#285f5a;
+        --shadow:none;
+      }
+
+      .wrap {
+        width:100%;
+        max-width:none;
+      }
+
+      .topbar,
+      .hero-actions,
+      .viewer-actions,
+      .block-tools,
+      .viewer-dialog,
+      .footer-links,
+      .skip-link {
+        display:none!important;
+      }
+
+      .hero {
+        padding:15px 0 25px;
+      }
+
+      .section {
+        padding:25px 0;
+      }
+
+      .panel,
+      .block-card,
+      .architecture-figure,
+      .maturity-table tr {
+        break-inside:avoid;
+      }
+
+      .hero-grid,
+      .section-head,
+      .research-panel {
+        grid-template-columns:minmax(0,1fr);
+      }
+
+      .block-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+
+      .architecture-image,
+      .badge {
+        print-color-adjust:exact;
+        -webkit-print-color-adjust:exact;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- =======================================================
+       ACCESSIBILITY / SHARED VECTOR SYMBOLS
+       ======================================================= -->
+
+  <a class="skip-link" href="#main">
+    <span class="en">Skip to content</span>
+    <span class="sl">Preskoči na vsebino</span>
+  </a>
+
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="0"
+       height="0"
+       aria-hidden="true"
+       focusable="false"
+       style="position:absolute;overflow:hidden">
+
+    <defs>
+
+      <symbol id="icon-expand" viewBox="0 0 24 24">
+        <path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="icon-external" viewBox="0 0 24 24">
+        <path d="M13 5h6v6M19 5l-9 9M19 13v6H5V5h6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="icon-chevron" viewBox="0 0 24 24">
+        <path d="M6 9l6 6 6-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="icon-chip" viewBox="0 0 24 24">
+        <rect x="6" y="6" width="12" height="12" rx="2"/>
+        <rect x="9" y="9" width="6" height="6" rx="1"/>
+        <path d="M9 3v3M15 3v3M9 18v3M15 18v3
+                 M3 9h3M3 15h3M18 9h3M18 15h3"/>
+      </symbol>
+
+      <symbol id="icon-threads" viewBox="0 0 24 24">
+        <circle cx="4" cy="5" r="2"/>
+        <circle cx="9.3" cy="5" r="2"/>
+        <circle cx="14.7" cy="5" r="2"/>
+        <circle cx="20" cy="5" r="2"/>
+        <path d="M4 7v7M9.3 7v7M14.7 7v7M20 7v7
+                 M2 14h20M12 14v7"/>
+      </symbol>
+
+      <symbol id="icon-cycle" viewBox="0 0 24 24">
+        <path d="M20 8A8 8 0 0 0 6 5L3 8
+                 M3 3v5h5
+                 M4 16a8 8 0 0 0 14 3l3-3
+                 M16 16h5v5"/>
+      </symbol>
+
+      <symbol id="icon-complexity" viewBox="0 0 24 24">
+        <path d="M3 3v18h18M5 18c4 0 4-13 9-13s3 13 8 13"/>
+        <path d="M14 5v16" stroke-dasharray="2 3"/>
+      </symbol>
+
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 2l9 4v6c0 5-4 8-9 10
+                 -5-2-9-5-9-10V6z"/>
+        <path d="M8 12l3 3 5-6"/>
+      </symbol>
+
+      <symbol id="icon-branch" viewBox="0 0 24 24">
+        <path d="M12 3v7M12 10H5v7M12 10h7v7"/>
+        <circle cx="12" cy="3" r="1.5"/>
+        <circle cx="5" cy="19" r="2"/>
+        <circle cx="19" cy="19" r="2"/>
+      </symbol>
+
+      <symbol id="icon-memory" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="5" rx="8" ry="3"/>
+        <path d="M4 5v14c0 2 4 3 8 3s8-1 8-3V5
+                 M4 12c0 2 4 3 8 3s8-1 8-3"/>
+      </symbol>
+
+      <symbol id="icon-seed" viewBox="0 0 24 24">
+        <path d="M12 22v-9
+                 M12 14C4 14 3 8 3 4c6 0 10 4 9 10
+                 M12 17c0-7 4-11 9-11 0 7-3 11-9 11"/>
+      </symbol>
+
+      <symbol id="icon-latent" viewBox="0 0 24 24">
+        <circle cx="4" cy="12" r="2.5"/>
+        <circle cx="12" cy="12" r="2.5"/>
+        <circle cx="20" cy="12" r="2.5"/>
+        <path d="M6.5 12h3M14.5 12h3
+                 M20 9c0-10-16-10-16 0"
+              stroke-dasharray="3 2"/>
+      </symbol>
+
+    </defs>
+
+  </svg>
+
+  <!-- =======================================================
+       TOPBAR
+       ======================================================= -->
+
+  <header class="topbar">
+
+    <div class="wrap topbar-inner">
+
+      <a class="brand"
+         href="../../index.html"
+         aria-label="MDL × DCC — Home">
+
+        <span class="brand-name">MDL×DCC</span>
+        <span class="brand-sub">BD × AI LAB</span>
+
+      </a>
+
+      <nav class="nav"
+           aria-label="Main navigation"
+           data-aria-en="Main navigation"
+           data-aria-sl="Glavna navigacija">
+
+        <a href="../../index.html">
+          <span class="en">Home</span>
+          <span class="sl">Domov</span>
+        </a>
+
+        <a href="../fleet/">
+          <span class="en">AI Fleet</span>
+          <span class="sl">Flota AI</span>
+        </a>
+
+        <a href="../teamwork/">
+          <span class="en">Teamwork</span>
+          <span class="sl">Sodelovanje</span>
+        </a>
+
+        <a href="../future/">
+          <span class="en">Future</span>
+          <span class="sl">Prihodnost</span>
+        </a>
+
+        <a href="../../BD/zgodba/">
+          <span class="en">BD's Story</span>
+          <span class="sl">BD-jeva zgodba</span>
+        </a>
+
+      </nav>
+
+      <div class="preferences">
+
+        <div class="toggle"
+             role="group"
+             aria-label="Language"
+             data-aria-en="Language"
+             data-aria-sl="Jezik">
+
+          <button type="button"
+                  data-set-lang="sl"
+                  lang="sl"
+                  aria-label="Slovenščina"
+                  aria-pressed="false">
+            SL
+          </button>
+
+          <button type="button"
+                  data-set-lang="en"
+                  lang="en"
+                  aria-label="English"
+                  aria-pressed="true">
+            EN
+          </button>
+
+        </div>
+
+        <div class="toggle"
+             role="group"
+             aria-label="Color theme"
+             data-aria-en="Color theme"
+             data-aria-sl="Barvna tema">
+
+          <button type="button"
+                  data-set-theme="dark"
+                  aria-pressed="true">
+
+            <span class="en">Dark</span>
+            <span class="sl">Temno</span>
+
+          </button>
+
+          <button type="button"
+                  data-set-theme="light"
+                  aria-pressed="false">
+
+            <span class="en">Light</span>
+            <span class="sl">Svetlo</span>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </header>
+
+  <main id="main">
+
+    <!-- =====================================================
+         HERO
+         ===================================================== -->
+
+    <section class="hero" aria-labelledby="hero-title">
+
+      <div class="wrap">
+
+        <div class="hero-grid">
+
+          <div>
+
+            <span class="eyebrow">
+              BD × AI LAB · AI8 · 8zMind
+            </span>
+
+            <h1 id="hero-title">
+
+              <span class="project-name">8zMind</span>
+              <span aria-hidden="true"> · </span>
+
+              <span class="en">
+                Continuous-Thinking Local LLM
+              </span>
+
+              <span class="sl">
+                Neprekinjeno lokalno mišljenje
+              </span>
+
+            </h1>
+
+            <p class="hero-lead">
+
+              <span class="en">
+                What if a local language model could continue exploring,
+                testing and connecting ideas between conversations?
+                8zMind investigates an architecture in which interaction,
+                incubation, verification and memory consolidation become
+                parts of one continuous cognitive process.
+              </span>
+
+              <span class="sl">
+                Kaj, če bi lokalni jezikovni model tudi med pogovori
+                raziskoval, preverjal in povezoval zamisli?
+                Z 8zMind raziskujemo arhitekturo, v kateri postanejo
+                pogovor, zorenje zamisli, preverjanje in utrjevanje
+                pomnilnika deli neprekinjenega miselnega procesa.
+              </span>
+
+            </p>
+
+            <p class="hero-lead">
+
+              <span class="en">
+                The foundation is the AI8 O1 substrate built around
+                Qwen3.5-9B and Gated DeltaNet's O(1) recurrent state.
+                The goal is to investigate persistent local computation
+                without mistaking architectural potential for a
+                demonstrated cognitive capability.
+              </span>
+
+              <span class="sl">
+                Osnova je substrat AI8 O1, zasnovan okoli modela
+                Qwen3.5-9B in rekurentnega stanja Gated DeltaNet O(1).
+                Cilj je raziskati trajno lokalno računanje, ne da bi
+                zamenjevali potencial arhitekture z že dokazano
+                miselno sposobnostjo.
+              </span>
+
+            </p>
+
+            <div class="hero-actions">
+
+              <a class="button primary" href="#architecture">
+
+                <span class="en">Explore the architecture</span>
+                <span class="sl">Razišči arhitekturo</span>
+
+              </a>
+
+              <a class="button" href="#maturity">
+
+                <span class="en">What already works?</span>
+                <span class="sl">Kaj že deluje?</span>
+
+              </a>
+
+            </div>
+
+          </div>
+
+          <aside class="panel hero-spec"
+                 aria-labelledby="substrate-title">
+
+            <span class="eyebrow">
+
+              <span class="en">Local execution substrate</span>
+              <span class="sl">Lokalni izvajalni substrat</span>
+
+            </span>
+
+            <h2 id="substrate-title">AI8 O1 Substrate</h2>
+
+            <p>Qwen3.5-9B · Gated DeltaNet O(1) State</p>
+
+            <dl class="spec-list">
+
+              <div>
+
+                <dt>
+                  <span class="en">Pilot hardware</span>
+                  <span class="sl">Pilotna strojna oprema</span>
+                </dt>
+
+                <dd>OMEN · RTX 5090</dd>
+
+              </div>
+
+              <div>
+
+                <dt>Code Gate</dt>
+
+                <dd class="mono">
+                  ≤ 19.14 GiB
+                  <small>19,600 MiB</small>
+                </dd>
+
+              </div>
+
+              <div>
+
+                <dt>Host Gate</dt>
+
+                <dd class="mono">≤ 21.5 GiB</dd>
+
+              </div>
+
+              <div>
+
+                <dt>GPUGuard Dead-man</dt>
+
+                <dd class="mono">
+                  3s
+                  <small>
+                    <span class="en">target &lt;1s</span>
+                    <span class="sl">cilj &lt;1s</span>
+                  </small>
+                </dd>
+
+              </div>
+
+              <div>
+
+                <dt>
+                  <span class="en">Recovery mechanism</span>
+                  <span class="sl">Obnova stanja</span>
+                </dt>
+
+                <dd>WAL Checkpoint</dd>
+
+              </div>
+
+            </dl>
+
+            <span class="badge in-build"
+                  title="IN BUILD · NOT YET RUN">
+
+              <span class="en">IN BUILD · NOT YET RUN</span>
+              <span class="sl">V IZDELAVI · ŠE NI ZAGNANO</span>
+
+            </span>
+
+          </aside>
+
+        </div>
+
+        <div class="principle-strip">
+
+          <div class="principle">
+
+            <strong>
+              <span class="en">Continuous exploration</span>
+              <span class="sl">Neprekinjeno raziskovanje</span>
+            </strong>
+
+            <p>
+              <span class="en">
+                Specialized roles and an idle-time incubation cycle.
+              </span>
+              <span class="sl">
+                Specializirane vloge in zorenje zamisli v času mirovanja.
+              </span>
+            </p>
+
+          </div>
+
+          <div class="principle">
+
+            <strong>
+              <span class="en">Reality before conviction</span>
+              <span class="sl">Resničnost pred prepričanjem</span>
+            </strong>
+
+            <p>
+              <span class="en">
+                External verification before a discovery is presented
+                as verified.
+              </span>
+              <span class="sl">
+                Zunanje preverjanje, preden je odkritje predstavljeno
+                kot potrjeno.
+              </span>
+            </p>
+
+          </div>
+
+          <div class="principle">
+
+            <strong>
+              <span class="en">Living, selective memory</span>
+              <span class="sl">Živ, selektiven pomnilnik</span>
+            </strong>
+
+            <p>
+              <span class="en">
+                Consolidation, active forgetting and recoverable
+                research seeds.
+              </span>
+              <span class="sl">
+                Utrjevanje znanja, aktivno pozabljanje in ponovno
+                uporabna raziskovalna semena.
+              </span>
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =====================================================
+         ARCHITECTURE DIAGRAM
+         ===================================================== -->
+
+    <section class="section"
+             id="architecture"
+             aria-labelledby="architecture-title">
+
+      <div class="wrap">
+
+        <div class="section-head">
+
+          <div>
+
+            <span class="eyebrow">
+              01 /
+              <span class="en">System architecture</span>
+              <span class="sl">Arhitektura sistema</span>
+            </span>
+
+            <h2 id="architecture-title">
+
+              <span class="en">Inside 8zMind</span>
+              <span class="sl">V notranjosti 8zMind</span>
+
+            </h2>
+
+          </div>
+
+          <p>
+
+            <span class="en">
+              From fresh external input through exploration and
+              complexity regulation to verified discoveries,
+              memory consolidation and renewed research.
+            </span>
+
+            <span class="sl">
+              Od svežih zunanjih vhodov prek raziskovanja in uravnavanja
+              kompleksnosti do preverjenih odkritij, utrjevanja
+              pomnilnika in novih raziskovalnih poti.
+            </span>
+
+          </p>
+
+        </div>
+
+        <figure class="panel architecture-figure">
+
+          <div class="figure-toolbar">
+
+            <div class="figure-label">
+
+              <strong>8zMind Architecture · v3</strong>
+
+              <span>
+                SVG · 1920 × 1080 · 16:9
+              </span>
+
+            </div>
+
+            <div class="viewer-actions">
+
+              <button type="button"
+                      class="button primary"
+                      data-open-viewer
+                      hidden>
+
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-expand"/>
+                </svg>
+
+                <span class="en">Enlarge</span>
+                <span class="sl">Povečaj</span>
+
+              </button>
+
+              <a class="button"
+                 href="./8zMind_Architecture_v3_Vector.svg"
+                 target="_blank"
+                 rel="noopener noreferrer">
+
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-external"/>
+                </svg>
+
+                <span class="en">Open SVG</span>
+                <span class="sl">Odpri SVG</span>
+
+              </a>
+
+              <a class="button"
+                 href="./8zMind_Architecture_v3_Vector.svg"
+                 download="8zMind_Architecture_v3_Vector.svg">
+
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-download"/>
+                </svg>
+
+                <span class="en">Download</span>
+                <span class="sl">Prenesi</span>
+
+              </a>
+
+            </div>
+
+          </div>
+
+          <a class="diagram-frame"
+             id="diagram-link"
+             href="./8zMind_Architecture_v3_Vector.svg"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="Open the 8zMind architecture diagram"
+             data-aria-en="Open the 8zMind architecture diagram"
+             data-aria-sl="Odpri diagram arhitekture 8zMind">
+
+            <img class="architecture-image"
+                 src="./8zMind_Architecture_v3_Vector.svg"
+                 width="1920"
+                 height="1080"
+                 decoding="async"
+                 alt="8zMind architecture: O1 substrate, WAKE–REM–NREM cycle, four micro-threads, 8z-Lingua Bus, Dynamic Complexity Controller, G4 verification, independent Eureka and RoSE branches, and Graveyard seed recycling."
+                 data-alt-en="8zMind architecture: O1 substrate, WAKE–REM–NREM cycle, four micro-threads, 8z-Lingua Bus, Dynamic Complexity Controller, G4 verification, independent Eureka and RoSE branches, and Graveyard seed recycling."
+                 data-alt-sl="Arhitektura 8zMind: substrat O1, cikel WAKE–REM–NREM, štiri mikroniti, vodilo 8z-Lingua, dinamični krmilnik kompleksnosti, preverjanje G4, ločeni veji Eureka in RoSE ter vračanje raziskovalnih semen iz Graveyarda.">
+
+          </a>
+
+          <figcaption class="figure-caption">
+
+            <span>
+
+              <span class="en">
+                Vector diagram · Technical labels in English ·
+                Bilingual explanations below.
+              </span>
+
+              <span class="sl">
+                Vektorski diagram · Tehnične oznake v angleščini ·
+                Dvojezična pojasnila spodaj.
+              </span>
+
+            </span>
+
+            <span>
+
+              <span class="en">
+                Built, standalone-proven, in-build and planned
+                components are explicitly distinguished.
+              </span>
+
+              <span class="sl">
+                Izdelane, samostojno preverjene, nastajajoče in
+                načrtovane komponente so jasno ločene.
+              </span>
+
+            </span>
+
+          </figcaption>
+
+        </figure>
+
+        <!-- =================================================
+             INTERACTIVE ARCHITECTURE CARDS
+             ================================================= -->
+
+        <div class="block-header">
+
+          <h3 id="components-title">
+
+            <span class="en">Explore the building blocks</span>
+            <span class="sl">Spoznaj gradnike sistema</span>
+
+          </h3>
+
+          <div class="block-tools">
+
+            <button type="button"
+                    class="button"
+                    id="expand-all"
+                    hidden>
+
+              <span class="en">Expand all</span>
+              <span class="sl">Razpri vse</span>
+
+            </button>
+
+            <button type="button"
+                    class="button"
+                    id="collapse-all"
+                    hidden>
+
+              <span class="en">Collapse all</span>
+              <span class="sl">Strni vse</span>
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="block-grid"
+             id="architecture-blocks"
+             aria-labelledby="components-title">
+
+          <!-- ===============================================
+               BLOCK 01 · O1 SUBSTRATE
+               =============================================== -->
+
+          <details class="block-card" id="block-substrate">
+
+            <summary>
+
+              <span class="block-icon">
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-chip"/>
+                </svg>
+              </span>
+
+              <span>
+
+                <span class="block-title">
+                  AI8 O1 Substrate
+                </span>
+
+                <span class="block-subtitle">
+                  Qwen3.5-9B · Gated DeltaNet
+                </span>
+
+              </span>
+
+              <svg class="chevron"
+                   aria-hidden="true"
+                   focusable="false">
+                <use href="#icon-chevron"/>
+              </svg>
+
+            </summary>
+
+            <div class="block-content">
+
+              <p>
+
+                <span class="en">
+                  The local execution substrate maintains a recurrent
+                  state for the Gated DeltaNet components. Its state
+                  size does not grow with sequence length in the same
+                  way as a conventional attention KV cache.
+                </span>
+
+                <span class="sl">
+                  Lokalni izvajalni substrat vzdržuje rekurentno stanje
+                  komponent Gated DeltaNet. Velikost tega stanja z
+                  dolžino zaporedja ne narašča na enak način kot
+                  predpomnilnik KV pri običajnem mehanizmu pozornosti.
+                </span>
+
+              </p>
+
+              <p class="evidence-note">
+
+                <span class="en">
+                  O(1) describes the recurrent state mechanism.
+                  It does not imply constant total model memory,
+                  unlimited context or constant-cost reasoning.
+                </span>
+
+                <span class="sl">
+                  Oznaka O(1) opisuje mehanizem rekurentnega stanja.
+                  Ne pomeni konstantne skupne porabe pomnilnika modela,
+                  neomejenega konteksta ali mišljenja s konstantnim
+                  računskim stroškom.
+                </span>
+
+              </p>
+
+              <p>
+                <strong>RTX 5090:</strong><br>
+                <span class="mono">
+                  Code Gate ≤ 19.14 GiB (19,600 MiB)<br>
+                  Host ≤ 21.5 GiB
+                </span>
+              </p>
+
+              <p>
+
+                <strong>LIVE USER INTERRUPT</strong><br>
+
+                GPUGuard · Dead-man 3s
+                (<span class="en">target</span><span class="sl">cilj</span>
+                &lt;1s) · WAL Checkpoint
+
+              </p>
+
+              <p>
+
+                <span class="en">
+                  The intended priority is immediate user interaction
+                  over background work, with checkpoint-based recovery.
+                  The integrated GPU pilot has not yet been run.
+                </span>
+
+                <span class="sl">
+                  Predvidena prednost je neposreden odziv uporabniku
+                  pred delom v ozadju, z obnovo iz kontrolnih točk.
+                  Integrirani pilot na GPU še ni bil zagnan.
+                </span>
+
+              </p>
+
+            </div>
+
+          </details>
+
+          <!-- ===============================================
+               BLOCK 02 · FOUR MICRO-THREADS
+               =============================================== -->
+
+          <details class="block-card" id="block-threads">
+
+            <summary>
+
+              <span class="block-icon">
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-threads"/>
+                </svg>
+              </span>
+
+              <span>
+
+                <span class="block-title">
+
+                  <span class="en">Four micro-threads</span>
+                  <span class="sl">Štiri mikroniti</span>
+
+                </span>
+
+                <span class="block-subtitle">
+                  8z-Lingua Bus
+                </span>
+
+              </span>
+
+              <svg class="chevron"
+                   aria-hidden="true"
+                   focusable="false">
+                <use href="#icon-chevron"/>
+              </svg>
+
+            </summary>
+
+            <div class="block-content">
+
+              <ul>
+
+                <li>
+
+                  <strong>Explorer</strong> —
+
+                  <span class="en">
+                    explores alternatives and generates hypotheses.
+                  </span>
+
+                  <span class="sl">
+                    raziskuje možnosti in oblikuje hipoteze.
+                  </span>
+
+                </li>
+
+                <li>
+
+                  <strong>Falsifier</strong> —
+
+                  <span class="en">
+                    searches for contradictions, counterexamples
+                    and weaknesses.
+                  </span>
+
+                  <span class="sl">
+                    išče protislovja, protiprimere in šibke točke.
+                  </span>
+
+                </li>
+
+                <li>
+
+                  <strong>Dreamer</strong>
+                  (<code>CROSS_DOMAIN_DREAMER</code>) —
+
+                  <span class="en">
+                    connects distant domains and incubates
+                    unconventional combinations.
+                  </span>
+
+                  <span class="sl">
+                    povezuje oddaljena področja in razvija
+                    nekonvencionalne kombinacije.
+                  </span>
+
+                </li>
+
+                <li>
+
+                  <strong>Compressor</strong> —
+
+                  <span class="en">
+                    distills relevant structure and reduces redundancy.
+                  </span>
+
+                  <span class="sl">
+                    izlušči pomembno strukturo in zmanjšuje odvečnost.
+                  </span>
+
+                </li>
+
+              </ul>
+
+              <p>
+
+                <strong>
+                  8z-Lingua Bus (Compact Macros + Delta Ops)
+                </strong>
+
+              </p>
+
+              <p>
+
+                <span class="en">
+                  A compact internal communication layer intended
+                  to exchange structured information and state
+                  changes rather than repeatedly reconstructing
+                  long natural-language messages.
+                </span>
+
+                <span class="sl">
+                  Zgoščeno notranje komunikacijsko vodilo, namenjeno
+                  izmenjavi strukturiranih informacij in sprememb
+                  stanja namesto ponavljajočega sestavljanja dolgih
+                  sporočil v naravnem jeziku.
+                </span>
+
+              </p>
+
+            </div>
+
+          </details>
+
+          <!-- ===============================================
+               BLOCK 03 · BIOLOGICAL RHYTHM
+               =============================================== -->
+
+          <details class="block-card" id="block-rhythm">
+
+            <summary>
+
+              <span class="block-icon">
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-cycle"/>
+                </svg>
+              </span>
+
+              <span>
+
+                <span class="block-title">
+
+                  <span class="en">Biological rhythm</span>
+                  <span class="sl">Biološki ritem</span>
+
+                </span>
+
+                <span class="block-subtitle">
+                  WAKE → REM → NREM → WAKE
+                </span>
+
+              </span>
+
+              <svg class="chevron"
+                   aria-hidden="true"
+                   focusable="false">
+                <use href="#icon-chevron"/>
+              </svg>
+
+            </summary>
+
+            <div class="block-content">
+
+              <div class="mini-flow">
+
+                <div class="flow-node green">
+
+                  WAKE<br>
+
+                  <span class="en">Interactive Focus</span>
+                  <span class="sl">Interaktivna osredotočenost</span>
+
+                </div>
+
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+
+                <div class="flow-node purple">
+
+                  REM<br>
+
+                  <span class="en">Idle Incubation &amp; Collision</span>
+                  <span class="sl">Zorenje in trki zamisli v mirovanju</span>
+
+                </div>
+
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+
+                <div class="flow-node">
+
+                  NREM<br>
+
+                  <span class="en">Compression &amp; Pruning</span>
+                  <span class="sl">Zgoščevanje in obrezovanje</span>
+
+                </div>
+
+                <div class="loop-caption">
+
+                  ↻
+                  <span class="en">Return to WAKE</span>
+                  <span class="sl">Vrnitev v WAKE</span>
+
+                </div>
+
+              </div>
+
+              <p>
+
+                <span class="en">
+                  WAKE prioritizes interaction with the user.
+                  REM creates room for idle-time exploration and
+                  collisions between ideas. NREM consolidates
+                  relevant structure and removes unnecessary material.
+                </span>
+
+                <span class="sl">
+                  WAKE daje prednost pogovoru z uporabnikom.
+                  REM omogoča raziskovanje v času mirovanja in trke
+                  med zamislimi. NREM utrjuje pomembno strukturo
+                  ter odstranjuje nepotrebno gradivo.
+                </span>
+
+              </p>
+
+              <p class="evidence-note">
+
+                <span class="en">
+                  Biological sleep is an architectural inspiration,
+                  not evidence that the system experiences sleep
+                  or dreams.
+                </span>
+
+                <span class="sl">
+                  Biološko spanje je navdih za arhitekturo, ne dokaz,
+                  da sistem doživlja spanje ali sanje.
+                </span>
+
+              </p>
+
+            </div>
+
+          </details>
+
+          <!-- ===============================================
+               BLOCK 04 · DYNAMIC COMPLEXITY CONTROLLER
+               =============================================== -->
+
+          <details class="block-card" id="block-dcc">
+
+            <summary>
+
+              <span class="block-icon">
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-complexity"/>
+                </svg>
+              </span>
+
+              <span>
+
+                <span class="block-title">
+                  DCC
+                </span>
+
+                <span class="block-subtitle">
+                  Dynamic Complexity Controller
+                </span>
+
+              </span>
+
+              <svg class="chevron"
+                   aria-hidden="true"
+                   focusable="false">
+                <use href="#icon-chevron"/>
+              </svg>
+
+            </summary>
+
+            <div class="block-content">
+
+              <p>
+
+                <strong>DCC — Dynamic Complexity Controller</strong>
+
+              </p>
+
+              <p>
+
+                <span class="en">
+                  The controller regulates computational complexity
+                  with the aim of avoiding excessive repetition
+                  on one side and unstructured noise on the other.
+                </span>
+
+                <span class="sl">
+                  Krmilnik uravnava kompleksnost računskega procesa
+                  z namenom izogibanja pretiranemu ponavljanju na
+                  eni strani in nestrukturiranemu šumu na drugi.
+                </span>
+
+              </p>
+
+              <p>
+
+                <strong>
+
+                  <span class="en">Conceptual model: Ψ(h)</span>
+                  <span class="sl">Konceptualni model: Ψ(h)</span>
+
+                </strong>
+
+              </p>
+
+              <svg xmlns="http://www.w3.org/2000/svg"
+                   viewBox="0 0 320 135"
+                   width="320"
+                   height="135"
+                   role="img"
+                   aria-label="Illustrative complexity curve, with seizure at low entropy, edge of chaos in the middle and noise at high entropy."
+                   data-aria-en="Illustrative complexity curve, with seizure at low entropy, edge of chaos in the middle and noise at high entropy."
+                   data-aria-sl="Ponazoritvena krivulja kompleksnosti: zakrčenost pri nizki entropiji, rob kaosa na sredini in šum pri visoki entropiji."
+                   style="display:block;width:100%;height:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)">
+
+                <rect x="126"
+                      y="15"
+                      width="68"
+                      height="77"
+                      rx="5"
+                      fill="var(--accent2)"
+                      opacity=".09"/>
+
+                <path d="M20 16V94H301"
+                      fill="none"
+                      stroke="var(--line)"
+                      stroke-width="1.5"/>
+
+                <path d="M25 89
+                         C69 89 94 28 160 24
+                         C226 28 251 89 296 89"
+                      fill="none"
+                      stroke="var(--accent2)"
+                      stroke-width="2.6"
+                      stroke-linecap="round"/>
+
+                <path d="M160 24V94"
+                      fill="none"
+                      stroke="var(--accent)"
+                      stroke-dasharray="3 4"/>
+
+                <circle cx="160"
+                        cy="24"
+                        r="3.5"
+                        fill="var(--accent)"/>
+
+                <g font-family="system-ui,sans-serif"
+                   font-size="10">
+
+                  <text x="28" y="29" fill="var(--muted)">
+                    Ψ(h)
+                  </text>
+
+                  <text x="20" y="110" fill="var(--danger)">
+                    Seizure
+                  </text>
+
+                  <text x="20" y="123" fill="var(--muted)">
+                    h→0
+                  </text>
+
+                  <text x="160"
+                        y="110"
+                        text-anchor="middle"
+                        fill="var(--accent)">
+                    Edge of Chaos
+                  </text>
+
+                  <text x="300"
+                        y="110"
+                        text-anchor="end"
+                        fill="var(--muted)">
+                    Noise
+                  </text>
+
+                  <text x="300"
+                        y="123"
+                        text-anchor="end"
+                        fill="var(--muted)">
+                    h→1
+                  </text>
+
+                </g>
+
+              </svg>
+
+              <p class="small">
+
+                <span class="en">
+                  Illustrative conceptual curve, not empirical
+                  measurements or the implemented transfer function.
+                </span>
+
+                <span class="sl">
+                  Ponazoritvena konceptualna krivulja, ne empirične
+                  meritve ali dejanska prenosna funkcija kode.
+                </span>
+
+              </p>
+
+              <p>
+
+                <strong>
+
+                  <span class="en">Implemented code core</span>
+                  <span class="sl">Implementirano jedro kode</span>
+
+                </strong>
+
+              </p>
+
+              <div class="mini-flow">
+
+                <div class="flow-node mono">LZ76 · 0..10000 bp</div>
+
+                <div class="flow-node mono">2000 SCATTER</div>
+
+                <div class="flow-node mono">8500 TIGHTEN</div>
+
+              </div>
+
+              <p>
+
+                <span class="en">
+                  The actual core uses LZ76-based complexity
+                  measurement and discrete thresholds.
+                  The conceptual Ψ(h) curve is separate from
+                  this implemented mechanism.
+                </span>
+
+                <span class="sl">
+                  Dejansko jedro uporablja merjenje kompleksnosti
+                  na osnovi LZ76 in diskretne pragove.
+                  Konceptualna krivulja Ψ(h) je ločena od tega
+                  implementiranega mehanizma.
+                </span>
+
+              </p>
+
+              <p class="evidence-note">
+
+                <span class="en">
+                  The original biological inspiration was the
+                  claustrum. We will return to the name
+                  <strong>Digital Claustrum Controller</strong>
+                  only if and when empirical evidence justifies
+                  that interpretation. Until then, the official
+                  name is <strong>Dynamic Complexity Controller</strong>.
+                </span>
+
+                <span class="sl">
+                  Prvotni biološki navdih je bil klavstrum.
+                  K imenu <strong>Digital Claustrum Controller</strong>
+                  se bomo vrnili šele, ko oziroma če bodo takšno
+                  razlago upravičili empirični dokazi. Do takrat je
+                  uradno ime
+                  <strong>Dynamic Complexity Controller</strong>.
+                </span>
+
+              </p>
+
+            </div>
+
+          </details>
+
+          <!-- ===============================================
+               BLOCK 05 · EXOGENOUS ORACLE
+               =============================================== -->
+
+          <details class="block-card" id="block-oracle">
+
+            <summary>
+
+              <span class="block-icon">
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-shield"/>
+                </svg>
+              </span>
+
+              <span>
+
+                <span class="block-title">
+                  G4 Exogenous Oracle
+                </span>
+
+                <span class="block-subtitle">
+                  Reality Tether
+                </span>
+
+              </span>
+
+              <svg class="chevron"
+                   aria-hidden="true"
+                   focusable="false">
+                <use href="#icon-chevron"/>
+              </svg>
+
+            </summary>
+
+            <div class="block-content">
+
+              <p>
+
+                <strong>
+                  Python Sandbox · Math / Safe-DSL · SHA-256
+                </strong>
+
+              </p>
+
+              <p>
+
+                <span class="en">
+                  A language model's confidence is not evidence.
+                  G4 is intended to tether internally generated
+                  claims to an external verification mechanism.
+                </span>
+
+                <span class="sl">
+                  Prepričanost jezikovnega modela ni dokaz.
+                  G4 je namenjen povezovanju notranje ustvarjenih
+                  trditev z zunanjim mehanizmom preverjanja.
+                </span>
+
+              </p>
+
+              <ul>
+
+                <li>
+
+                  <span class="en">
+                    Mathematical and executable checks where applicable.
+                  </span>
+
+                  <span class="sl">
+                    Matematična in izvedljiva preverjanja, kjer so mogoča.
+                  </span>
+
+                </li>
+
+                <li>
+
+                  <span class="en">
+                    Restricted execution through a sandbox and
+                    a safe domain-specific language.
+                  </span>
+
+                  <span class="sl">
+                    Omejeno izvajanje v izoliranem okolju in varnem
+                    namenskem jeziku.
+                  </span>
+
+                </li>
+
+                <li>
+
+                  <span class="en">
+                    SHA-256 identifiers for evidence integrity
+                    and reproducibility.
+                  </span>
+
+                  <span class="sl">
+                    Identifikatorji SHA-256 za celovitost dokaznega
+                    gradiva in ponovljivost.
+                  </span>
+
+                </li>
+
+              </ul>
+
+              <p class="evidence-note">
+
+                <span class="en">
+                  SHA-256 establishes content identity, not truth.
+                  G4 PASS is valid only within the scope of the
+                  actual verification performed. Unsupported
+                  claims remain unverified.
+                </span>
+
+                <span class="sl">
+                  SHA-256 potrjuje istovetnost vsebine, ne njene
+                  resničnosti. G4 PASS velja samo v obsegu dejansko
+                  izvedenega preverjanja. Nepodprte trditve
+                  ostanejo nepreverjene.
+                </span>
+
+              </p>
+
+            </div>
+
+          </details>
+
+          <!-- ===============================================
+               BLOCK 06 · NREM + CMA
+               =============================================== -->
+
+          <details class="block-card" id="block-cma">
+
+            <summary>
+
+              <span class="block-icon">
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-branch"/>
+                </svg>
+              </span>
+
+              <span>
+
+                <span class="block-title">
+                  NREM + CMA (m_sham)
+                </span>
+
+                <span class="block-subtitle">
+
+                  <span class="en">Independent output branches</span>
+                  <span class="sl">Neodvisni izhodni veji</span>
+
+                </span>
+
+              </span>
+
+              <svg class="chevron"
+                   aria-hidden="true"
+                   focusable="false">
+                <use href="#icon-chevron"/>
+              </svg>
+
+            </summary>
+
+            <div class="block-content">
+
+              <p>
+
+                <span class="en">
+                  Material that passes G4 enters the NREM + CMA
+                  consolidation path, incorporating the
+                  <code>m_sham</code> mechanism. The architecture
+                  then separates verified delivery from the
+                  living-memory update.
+                </span>
+
+                <span class="sl">
+                  Gradivo, ki uspešno prestane G4, vstopi v pot
+                  utrjevanja NREM + CMA z mehanizmom
+                  <code>m_sham</code>. Arhitektura nato loči
+                  posredovanje preverjenega odkritja od
+                  posodobitve živega pomnilnika.
+                </span>
+
+              </p>
+
+              <div class="mini-flow">
+
+                <div class="flow-node green">G4 PASS</div>
+
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+
+                <div class="flow-node">NREM + CMA (m_sham)</div>
+
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+
+                <div class="flow-branches">
+
+                  <div class="flow-node green">
+                    Verified Eureka → User
+                  </div>
+
+                  <div class="flow-node purple">
+                    MCNC-CL RoSE v3.1
+                  </div>
+
+                </div>
+
+              </div>
+
+              <p>
+
+                <strong>
+
+                  <span class="en">Branch A: Verified Eureka → User</span>
+                  <span class="sl">Veja A: Verified Eureka → User</span>
+
+                </strong>
+
+                <br>
+
+                <span class="en">
+                  Delivers a verified discovery directly to the user.
+                  It does not pass through RoSE.
+                </span>
+
+                <span class="sl">
+                  Preverjeno odkritje posreduje neposredno uporabniku.
+                  Ne poteka skozi RoSE.
+                </span>
+
+              </p>
+
+              <p>
+
+                <strong>
+
+                  <span class="en">Branch B: Living Memory</span>
+                  <span class="sl">Veja B: Živi pomnilnik</span>
+
+                </strong>
+
+                <br>
+
+                <span class="en">
+                  Independently routes selected material toward
+                  MCNC-CL RoSE v3.1 for memory consolidation.
+                </span>
+
+                <span class="sl">
+                  Neodvisno usmerja izbrano gradivo v
+                  MCNC-CL RoSE v3.1 za utrjevanje pomnilnika.
+                </span>
+
+              </p>
+
+              <p class="evidence-note">
+
+                <span class="en">
+                  A successful RoSE write is not a prerequisite
+                  for verified Eureka delivery.
+                  Integrated live behavior remains to be demonstrated.
+                </span>
+
+                <span class="sl">
+                  Uspešen zapis v RoSE ni pogoj za posredovanje
+                  preverjenega odkritja Eureka.
+                  Celovito delovanje v živo je treba še dokazati.
+                </span>
+
+              </p>
+
+            </div>
+
+          </details>
+
+          <!-- ===============================================
+               BLOCK 07 · ROSE LIVING MEMORY
+               =============================================== -->
+
+          <details class="block-card" id="block-rose">
+
+            <summary>
+
+              <span class="block-icon">
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-memory"/>
+                </svg>
+              </span>
+
+              <span>
+
+                <span class="block-title">
+                  MCNC-CL RoSE v3.1
+                </span>
+
+                <span class="block-subtitle">
+
+                  <span class="en">Living Memory</span>
+                  <span class="sl">Živi pomnilnik</span>
+
+                </span>
+
+              </span>
+
+              <svg class="chevron"
+                   aria-hidden="true"
+                   focusable="false">
+                <use href="#icon-chevron"/>
+              </svg>
+
+            </summary>
+
+            <div class="block-content">
+
+              <p>
+
+                <span class="en">
+                  RoSE is the living-memory component investigated
+                  for incorporating selected knowledge without
+                  conventional backpropagation.
+                </span>
+
+                <span class="sl">
+                  RoSE je komponenta živega pomnilnika, ki jo
+                  raziskujemo za vključevanje izbranega znanja
+                  brez običajnega vzvratnega razširjanja gradientov.
+                </span>
+
+              </p>
+
+              <p>
+
+                <strong>
+
+                  <span class="en">Automatic layer scaling</span>
+                  <span class="sl">Samodejno prilagajanje plasti</span>
+
+                </strong>
+
+              </p>
+
+              <ul class="mono">
+
+                <li>1.5B · L4→L26</li>
+                <li>Qwen3.5-9B · L6→L31</li>
+                <li>27B · L63</li>
+
+              </ul>
+
+              <p>
+
+                <strong>
+
+                  <span class="en">Reported standalone results</span>
+                  <span class="sl">Poročani samostojni rezultati</span>
+
+                </strong>
+
+              </p>
+
+              <ul class="mono">
+
+                <li>0 B Backprop</li>
+
+                <li>
+                  ~4.2s / 40
+                  <span class="en">facts</span>
+                  <span class="sl">dejstev</span>
+                </li>
+
+                <li>
+                  ~0.1s/<span class="en">fact</span><span class="sl">dejstvo</span>
+                </li>
+
+                <li>0/100 flips (9B, N=40)</li>
+
+                <li>0/500 flips (1.5B)</li>
+
+              </ul>
+
+              <p>
+
+                <span class="badge proven"
+                      title="PROVEN STANDALONE · LIVE BRIDGE PENDING">
+
+                  <span class="en">
+                    PROVEN STANDALONE · LIVE BRIDGE PENDING
+                  </span>
+
+                  <span class="sl">
+                    SAMOSTOJNO PREVERJENO · ŽIVA POVEZAVA ŠE ČAKA
+                  </span>
+
+                </span>
+
+              </p>
+
+              <p class="evidence-note">
+
+                <span class="en">
+                  Zero observed flips in the stated tests does not
+                  establish a universal zero-flip guarantee.
+                  Standalone RoSE results do not establish that
+                  the integrated 8zMind live bridge works.
+                </span>
+
+                <span class="sl">
+                  Nič opaženih preobratov v navedenih testih
+                  ne pomeni splošnega jamstva, da preobratov
+                  ne more biti. Samostojni rezultati RoSE
+                  ne dokazujejo delovanja integrirane žive
+                  povezave z 8zMind.
+                </span>
+
+              </p>
+
+            </div>
+
+          </details>
+
+          <!-- ===============================================
+               BLOCK 08 · ACTIVE FORGETTING
+               =============================================== -->
+
+          <details class="block-card" id="block-graveyard">
+
+            <summary>
+
+              <span class="block-icon">
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-seed"/>
+                </svg>
+              </span>
+
+              <span>
+
+                <span class="block-title">
+                  Active Forgetting &amp; Graveyard
+                </span>
+
+                <span class="block-subtitle">
+
+                  <span class="en">Prune · Preserve · Revisit</span>
+                  <span class="sl">Obreži · Ohrani · Ponovno razišči</span>
+
+                </span>
+
+              </span>
+
+              <svg class="chevron"
+                   aria-hidden="true"
+                   focusable="false">
+                <use href="#icon-chevron"/>
+              </svg>
+
+            </summary>
+
+            <div class="block-content">
+
+              <p>
+
+                <span class="en">
+                  Failed checks, redundant structures and
+                  unsuitable material can leave the active
+                  cognitive path through the FAIL / Noise Drain.
+                </span>
+
+                <span class="sl">
+                  Neuspešna preverjanja, odvečne strukture in
+                  neustrezno gradivo lahko zapustijo aktivno
+                  miselno pot skozi odtok FAIL / Noise Drain.
+                </span>
+
+              </p>
+
+              <div class="mini-flow">
+
+                <div class="flow-node">G4 / NREM</div>
+
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+
+                <div class="flow-node red">FAIL / Noise Drain</div>
+
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+
+                <div class="flow-node red">
+                  ACTIVE FORGETTING &amp; GRAVEYARD
+                </div>
+
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+
+                <div class="loop-caption">GRAVEYARD Seeds</div>
+
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+
+                <div class="flow-node green">
+                  FRESH EXTERNAL INFLOW
+                </div>
+
+              </div>
+
+              <p>
+
+                <span class="en">
+                  Active forgetting does not require every rejected
+                  idea to be permanently erased. Recoverable research
+                  seeds can be preserved in the Graveyard and revisited
+                  when new evidence or new cross-domain connections
+                  become available.
+                </span>
+
+                <span class="sl">
+                  Aktivno pozabljanje ne zahteva trajnega izbrisa
+                  vsake zavrnjene zamisli. Uporabna raziskovalna
+                  semena se lahko ohranijo v Graveyardu in ponovno
+                  raziščejo, ko se pojavijo novi dokazi ali nove
+                  povezave med področji.
+                </span>
+
+              </p>
+
+              <p class="evidence-note">
+
+                <strong>
+
+                  <span class="en">Return direction</span>
+                  <span class="sl">Smer povratne povezave</span>
+
+                </strong>
+
+                <br>
+
+                GRAVEYARD → FRESH EXTERNAL INFLOW
+
+                <br>
+
+                <span class="en">
+                  A recycled seed is a research candidate,
+                  not automatically verified knowledge.
+                </span>
+
+                <span class="sl">
+                  Ponovno uporabljeno seme je raziskovalni kandidat,
+                  ne samodejno potrjeno znanje.
+                </span>
+
+              </p>
+
+            </div>
+
+          </details>
+
+          <!-- ===============================================
+               BLOCK 09 · STAGE 3
+               =============================================== -->
+
+          <details class="block-card planned-card"
+                   id="block-latent">
+
+            <summary>
+
+              <span class="block-icon">
+                <svg aria-hidden="true" focusable="false">
+                  <use href="#icon-latent"/>
+                </svg>
+              </span>
+
+              <span>
+
+                <span class="block-title">
+                  Semi-Transparent Latent Loop
+                </span>
+
+                <span class="block-subtitle">
+                  Stage 3 · COCONUT / Huginn
+                </span>
+
+              </span>
+
+              <svg class="chevron"
+                   aria-hidden="true"
+                   focusable="false">
+                <use href="#icon-chevron"/>
+              </svg>
+
+            </summary>
+
+            <div class="block-content">
+
+              <p>
+
+                <span class="badge planned"
+                      title="PLANNED · STAGE 3">
+
+                  <span class="en">PLANNED · STAGE 3</span>
+                  <span class="sl">NAČRTOVANO · STOPNJA 3</span>
+
+                </span>
+
+              </p>
+
+              <p>
+
+                <span class="en">
+                  Stage 3 investigates the possibility of recurring
+                  computation in latent representation space,
+                  reducing dependence on explicitly generated
+                  natural-language intermediate steps.
+                </span>
+
+                <span class="sl">
+                  Stopnja 3 raziskuje možnost ponavljajočega se
+                  računanja v prostoru latentnih predstavitev,
+                  z manjšo odvisnostjo od izrecno ustvarjenih
+                  vmesnih korakov v naravnem jeziku.
+                </span>
+
+              </p>
+
+              <p>
+
+                <span class="en">
+                  COCONUT and Huginn are research references for
+                  this direction. Their mention does not imply
+                  that either system has already been integrated
+                  into 8zMind.
+                </span>
+
+                <span class="sl">
+                  COCONUT in Huginn sta raziskovalni izhodišči za
+                  to smer. Njuna omemba ne pomeni, da je kateri
+                  od teh sistemov že vključen v 8zMind.
+                </span>
+
+              </p>
+
+              <p class="evidence-note">
+
+                <span class="en">
+                  Semi-transparent latent computation is a planned
+                  research direction, not a completed module or
+                  a demonstrated performance advantage.
+                </span>
+
+                <span class="sl">
+                  Polprosojno latentno računanje je načrtovana
+                  raziskovalna smer, ne dokončan modul ali
+                  dokazana prednost v zmogljivosti.
+                </span>
+
+              </p>
+
+            </div>
+
+          </details>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =====================================================
+         MATURITY AND EVIDENCE
+         ===================================================== -->
+
+    <section class="section"
+             id="maturity"
+             aria-labelledby="maturity-title">
+
+      <div class="wrap">
+
+        <div class="section-head">
+
+          <div>
+
+            <span class="eyebrow">
+              02 / R4 ·
+              <span class="en">Evidence &amp; maturity</span>
+              <span class="sl">Dokazi in zrelost</span>
+            </span>
+
+            <h2 id="maturity-title">
+
+              <span class="en">What already works?</span>
+              <span class="sl">Kaj že deluje?</span>
+
+            </h2>
+
+          </div>
+
+          <p>
+
+            <span class="en">
+              A clear distinction between implemented and tested
+              components, standalone results, work in progress,
+              planned research and unachieved acceptance targets.
+            </span>
+
+            <span class="sl">
+              Jasna ločnica med izdelanimi in preverjenimi
+              komponentami, samostojnimi rezultati, delom v
+              izdelavi, načrtovanimi raziskavami ter še
+              nedoseženimi cilji sprejemnih preizkusov.
+            </span>
+
+          </p>
+
+        </div>
+
+        <div class="panel maturity-panel">
+
+          <table class="maturity-table" role="table">
+
+            <caption class="visually-hidden">
+
+              <span class="en">
+                Implementation maturity of the 8zMind architecture
+              </span>
+
+              <span class="sl">
+                Stopnje zrelosti arhitekture 8zMind
+              </span>
+
+            </caption>
+
+            <colgroup>
+              <col>
+              <col>
+              <col>
+            </colgroup>
+
+            <thead role="rowgroup">
+
+              <tr role="row">
+
+                <th scope="col" role="columnheader">
+
+                  <span class="en">Component</span>
+                  <span class="sl">Komponenta</span>
+
+                </th>
+
+                <th scope="col" role="columnheader">
+
+                  <span class="en">Evidence and scope</span>
+                  <span class="sl">Dokazi in obseg</span>
+
+                </th>
+
+                <th scope="col" role="columnheader">
+
+                  <span class="en">Status</span>
+                  <span class="sl">Stanje</span>
+
+                </th>
+
+              </tr>
+
+            </thead>
+
+            <tbody role="rowgroup">
+
+              <!-- STAGE 1 CORE -->
+
+              <tr role="row">
+
+                <th scope="row" role="rowheader">
+
+                  Stage 1 Core
+
+                  <br>
+
+                  <span class="small muted">
+                    v0.1 / v0.2
+                  </span>
+
+                </th>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Evidence and scope</span>
+                    <span class="sl">Dokazi in obseg</span>
+
+                  </span>
+
+                  <p class="mono">
+
+                    <strong>
+                      v0.1: 31/31<br>
+                      v0.2: 55/55<br>
+                      8zNAS PASS
+                    </strong>
+
+                  </p>
+
+                  <p>
+
+                    <span class="en">
+                      Reported verification of the deterministic
+                      CPU core. These results do not establish
+                      end-to-end live GPU integration.
+                    </span>
+
+                    <span class="sl">
+                      Poročano preverjanje determinističnega jedra
+                      na CPU. Ti rezultati ne dokazujejo
+                      celovite integracije v živo na GPU.
+                    </span>
+
+                  </p>
+
+                </td>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Status</span>
+                    <span class="sl">Stanje</span>
+
+                  </span>
+
+                  <span class="badge built"
+                        title="BUILT · CPU VERIFIED">
+
+                    <span class="en">BUILT · CPU VERIFIED</span>
+                    <span class="sl">IZDELANO · PREVERJENO NA CPU</span>
+
+                  </span>
+
+                  <span class="status-detail">
+
+                    <span class="en">
+                      Verified scope: CPU core.
+                    </span>
+
+                    <span class="sl">
+                      Preverjeni obseg: jedro na CPU.
+                    </span>
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+              <!-- ROSE -->
+
+              <tr role="row">
+
+                <th scope="row" role="rowheader">
+
+                  MCNC-CL RoSE v3.1
+
+                  <br>
+
+                  <span class="small muted">
+
+                    <span class="en">Living Memory</span>
+                    <span class="sl">Živi pomnilnik</span>
+
+                  </span>
+
+                </th>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Evidence and scope</span>
+                    <span class="sl">Dokazi in obseg</span>
+
+                  </span>
+
+                  <p class="mono">
+
+                    <strong>
+                      L6→L31 (Qwen3.5-9B)<br>
+                      0 B Backprop
+                    </strong>
+
+                  </p>
+
+                  <p class="mono">
+
+                    ~4.2s / 40
+                    <span class="en">facts</span>
+                    <span class="sl">dejstev</span>
+
+                    <br>
+
+                    (~0.1s/<span class="en">fact</span><span class="sl">dejstvo</span>)
+
+                    <br>
+
+                    0/100 flips (9B, N=40)<br>
+                    0/500 flips (1.5B)
+
+                  </p>
+
+                  <p>
+
+                    <span class="en">
+                      Reported standalone results.
+                      The integrated live bridge is still pending.
+                    </span>
+
+                    <span class="sl">
+                      Poročani samostojni rezultati.
+                      Integrirana živa povezava še čaka na izvedbo
+                      in preverjanje.
+                    </span>
+
+                  </p>
+
+                </td>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Status</span>
+                    <span class="sl">Stanje</span>
+
+                  </span>
+
+                  <span class="badge proven"
+                        title="PROVEN STANDALONE · LIVE BRIDGE PENDING">
+
+                    <span class="en">
+                      PROVEN STANDALONE · LIVE BRIDGE PENDING
+                    </span>
+
+                    <span class="sl">
+                      SAMOSTOJNO PREVERJENO · ŽIVA POVEZAVA ŠE ČAKA
+                    </span>
+
+                  </span>
+
+                  <span class="status-detail">
+
+                    <span class="en">
+                      Standalone evidence only.
+                    </span>
+
+                    <span class="sl">
+                      Dokazi veljajo za samostojno delovanje.
+                    </span>
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+              <!-- OMEN PILOT -->
+
+              <tr role="row">
+
+                <th scope="row" role="rowheader">
+
+                  OMEN RTX 5090
+
+                  <br>
+
+                  <span class="small muted">v0.3 Pilot</span>
+
+                </th>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Evidence and scope</span>
+                    <span class="sl">Dokazi in obseg</span>
+
+                  </span>
+
+                  <p class="mono">
+
+                    <strong>
+                      Code Gate ≤ 19.14 GiB<br>
+                      19,600 MiB<br>
+                      Host ≤ 21.5 GiB
+                    </strong>
+
+                  </p>
+
+                  <p class="mono">
+
+                    GPUGuard · Dead-man 3s<br>
+
+                    <span class="en">target &lt;1s</span>
+                    <span class="sl">cilj &lt;1s</span>
+
+                    <br>
+
+                    WAL Checkpoint
+
+                  </p>
+
+                  <p>
+
+                    <span class="en">
+                      Prescribed memory limits, interrupt
+                      requirements and recovery mechanism.
+                      The limits and response times are pilot
+                      acceptance conditions, not measured
+                      integrated results.
+                    </span>
+
+                    <span class="sl">
+                      Predpisane pomnilniške omejitve, zahteve
+                      za prekinitev in mehanizem obnove.
+                      Omejitve in odzivni časi so pogoji
+                      sprejemnega preizkusa pilota, ne
+                      izmerjeni rezultati celotnega sistema.
+                    </span>
+
+                  </p>
+
+                </td>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Status</span>
+                    <span class="sl">Stanje</span>
+
+                  </span>
+
+                  <span class="badge in-build"
+                        title="IN BUILD · NOT YET RUN">
+
+                    <span class="en">IN BUILD · NOT YET RUN</span>
+                    <span class="sl">V IZDELAVI · ŠE NI ZAGNANO</span>
+
+                  </span>
+
+                  <span class="status-detail">
+
+                    <span class="en">
+                      Integrated live execution remains unverified.
+                    </span>
+
+                    <span class="sl">
+                      Integrirano izvajanje v živo še ni preverjeno.
+                    </span>
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+              <!-- STAGE 3 -->
+
+              <tr role="row">
+
+                <th scope="row" role="rowheader">
+
+                  Stage 3
+
+                  <br>
+
+                  <span class="small muted">
+                    Semi-Transparent Latent Loop
+                  </span>
+
+                </th>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Evidence and scope</span>
+                    <span class="sl">Dokazi in obseg</span>
+
+                  </span>
+
+                  <p><strong>COCONUT / Huginn</strong></p>
+
+                  <p>
+
+                    <span class="en">
+                      Planned exploration of recurrent latent
+                      computation, with observability and
+                      verification requirements.
+                    </span>
+
+                    <span class="sl">
+                      Načrtovano raziskovanje ponavljajočega se
+                      latentnega računanja z zahtevami po
+                      opazljivosti in preverljivosti.
+                    </span>
+
+                  </p>
+
+                </td>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Status</span>
+                    <span class="sl">Stanje</span>
+
+                  </span>
+
+                  <span class="badge planned"
+                        title="PLANNED · STAGE 3">
+
+                    <span class="en">PLANNED · STAGE 3</span>
+                    <span class="sl">NAČRTOVANO · STOPNJA 3</span>
+
+                  </span>
+
+                  <span class="status-detail">
+
+                    <span class="en">Research direction, not a result.</span>
+                    <span class="sl">Raziskovalna smer, ne rezultat.</span>
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+              <!-- R4 GATE -->
+
+              <tr role="row">
+
+                <th scope="row" role="rowheader">
+
+                  R4 Gate
+
+                  <br>
+
+                  <span class="small muted">
+
+                    <span class="en">Research acceptance</span>
+                    <span class="sl">Sprejemni preizkus raziskave</span>
+
+                  </span>
+
+                </th>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Evidence and scope</span>
+                    <span class="sl">Dokazi in obseg</span>
+
+                  </span>
+
+                  <p>
+
+                    <strong>
+
+                      <span class="en">
+                        Beat Equal-Compute Reactive LLM
+                        &amp; Sleep-Time SOTA
+                      </span>
+
+                      <span class="sl">
+                        Preseči reaktivni LLM pri enakem računskem
+                        proračunu in najboljše primerljive metode
+                        računanja v času mirovanja.
+                      </span>
+
+                    </strong>
+
+                  </p>
+
+                  <p>
+
+                    <span class="en">
+                      Comparative research target requiring
+                      controlled experiments under matched
+                      computational budgets.
+                    </span>
+
+                    <span class="sl">
+                      Primerjalni raziskovalni cilj, ki zahteva
+                      nadzorovane poskuse pri izenačenih
+                      računskih proračunih.
+                    </span>
+
+                  </p>
+
+                </td>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Status</span>
+                    <span class="sl">Stanje</span>
+
+                  </span>
+
+                  <span class="badge target" title="TARGET GATE">
+
+                    <span class="en">TARGET GATE</span>
+                    <span class="sl">CILJNI SPREJEMNI PREIZKUS</span>
+
+                  </span>
+
+                  <span class="status-detail">
+
+                    <span class="en">
+                      Superiority has not yet been established.
+                    </span>
+
+                    <span class="sl">
+                      Prednost še ni dokazana.
+                    </span>
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- STATUS LEGEND -->
+
+        <div class="status-legend"
+             aria-label="Implementation status legend"
+             data-aria-en="Implementation status legend"
+             data-aria-sl="Legenda stopenj zrelosti">
+
+          <span class="badge built"
+                title="BUILT · CPU VERIFIED">
+
+            <span class="en">BUILT · CPU VERIFIED</span>
+            <span class="sl">IZDELANO · PREVERJENO NA CPU</span>
+
+          </span>
+
+          <span class="badge proven"
+                title="PROVEN STANDALONE · LIVE BRIDGE PENDING">
+
+            <span class="en">
+              PROVEN STANDALONE · LIVE BRIDGE PENDING
+            </span>
+
+            <span class="sl">
+              SAMOSTOJNO PREVERJENO · ŽIVA POVEZAVA ŠE ČAKA
+            </span>
+
+          </span>
+
+          <span class="badge in-build"
+                title="IN BUILD · NOT YET RUN">
+
+            <span class="en">IN BUILD · NOT YET RUN</span>
+            <span class="sl">V IZDELAVI · ŠE NI ZAGNANO</span>
+
+          </span>
+
+          <span class="badge planned"
+                title="PLANNED · STAGE 3">
+
+            <span class="en">PLANNED · STAGE 3</span>
+            <span class="sl">NAČRTOVANO · STOPNJA 3</span>
+
+          </span>
+
+          <span class="badge target" title="TARGET GATE">
+
+            <span class="en">TARGET GATE</span>
+            <span class="sl">CILJNI SPREJEMNI PREIZKUS</span>
+
+          </span>
+
+        </div>
+
+        <aside class="r4-note">
+
+          <strong>
+
+            <span class="en">R4 · Evidence boundaries</span>
+            <span class="sl">R4 · Meje dokazov</span>
+
+          </strong>
+
+          <p>
+
+            <span class="en">
+              The architecture diagram describes the intended
+              system, including components at different maturity
+              levels. The reported test counts and RoSE results
+              refer to their stated experimental scopes.
+              This page reproduces the project specification;
+              it is not an independent benchmark report.
+              A CPU test pass, a standalone memory result or
+              a planned memory budget must not be interpreted
+              as proof of the complete system running successfully.
+            </span>
+
+            <span class="sl">
+              Diagram opisuje predvideni sistem, ki vključuje
+              komponente na različnih stopnjah zrelosti.
+              Navedeno število uspešnih testov in rezultati RoSE
+              veljajo v okviru pripadajočih poskusov.
+              Ta stran povzema projektno specifikacijo in ni
+              neodvisno poročilo o meritvah.
+              Uspešen test na CPU, samostojni rezultat pomnilnika
+              ali načrtovani pomnilniški proračun še niso dokaz
+              uspešnega delovanja celotnega sistema.
+            </span>
+
+          </p>
+
+        </aside>
+
+      </div>
+
+    </section>
+
+    <!-- =====================================================
+         RESEARCH TARGET
+         ===================================================== -->
+
+    <section class="section"
+             id="research"
+             aria-labelledby="research-title">
+
+      <div class="wrap">
+
+        <div class="section-head">
+
+          <div>
+
+            <span class="eyebrow">
+              03 /
+              <span class="en">Research objective</span>
+              <span class="sl">Raziskovalni cilj</span>
+            </span>
+
+            <h2 id="research-title">
+
+              <span class="en">The experiment that matters</span>
+              <span class="sl">Poskus, ki odloča</span>
+
+            </h2>
+
+          </div>
+
+          <p>
+
+            <span class="en">
+              More computation is not automatically better cognition.
+              The architecture must demonstrate that its organization
+              of computation produces useful advantages.
+            </span>
+
+            <span class="sl">
+              Več računanja še ne pomeni boljšega mišljenja.
+              Arhitektura mora pokazati, da način organiziranja
+              računanja prinaša uporabne prednosti.
+            </span>
+
+          </p>
+
+        </div>
+
+        <div class="panel research-panel">
+
+          <div>
+
+            <span class="eyebrow">R4 Gate</span>
+
+            <h3>
+
+              <span class="en">
+                Beat Equal-Compute Reactive LLM &amp; Sleep-Time SOTA
+              </span>
+
+              <span class="sl">
+                Preseči reaktivni LLM pri enakem računskem proračunu
+                in najboljše primerljive metode računanja v mirovanju.
+              </span>
+
+            </h3>
+
+            <p>
+
+              <span class="en">
+                The central research question is whether continuous
+                exploration, complexity regulation, external
+                verification and selective memory can produce
+                better outcomes than a purely reactive model
+                given an equivalent computational budget.
+              </span>
+
+              <span class="sl">
+                Osrednje raziskovalno vprašanje je, ali lahko
+                neprekinjeno raziskovanje, uravnavanje kompleksnosti,
+                zunanje preverjanje in selektivni pomnilnik
+                dosežejo boljše rezultate od izključno reaktivnega
+                modela z enakovrednim računskim proračunom.
+              </span>
+
+            </p>
+
+            <p>
+
+              <span class="en">
+                A second comparison must address existing
+                sleep-time computation methods. Relevant baselines
+                and evaluation protocols must be established
+                before drawing a superiority claim.
+              </span>
+
+              <span class="sl">
+                Druga primerjava mora zajeti obstoječe metode
+                računanja v času mirovanja. Pred trditvijo o
+                prednosti je treba določiti ustrezne primerjalne
+                sisteme in protokole vrednotenja.
+              </span>
+
+            </p>
+
+            <p>
+
+              <span class="badge target" title="TARGET GATE">
+
+                <span class="en">TARGET GATE</span>
+                <span class="sl">CILJNI SPREJEMNI PREIZKUS</span>
+
+              </span>
+
+            </p>
+
+          </div>
+
+          <div class="research-checks">
+
+            <div class="research-check">
+
+              <span class="number" aria-hidden="true">01</span>
+
+              <span>
+
+                <strong>
+
+                  <span class="en">Equal computational budget</span>
+                  <span class="sl">Enakovreden računski proračun</span>
+
+                </strong>
+
+                <br>
+
+                <span class="en">
+                  Account for foreground and background computation.
+                </span>
+
+                <span class="sl">
+                  Upoštevati računanje v ospredju in ozadju.
+                </span>
+
+              </span>
+
+            </div>
+
+            <div class="research-check">
+
+              <span class="number" aria-hidden="true">02</span>
+
+              <span>
+
+                <strong>
+
+                  <span class="en">Controlled comparisons</span>
+                  <span class="sl">Nadzorovane primerjave</span>
+
+                </strong>
+
+                <br>
+
+                <span class="en">
+                  Use comparable tasks, information access
+                  and evaluation criteria.
+                </span>
+
+                <span class="sl">
+                  Uporabiti primerljive naloge, dostop do
+                  informacij in merila vrednotenja.
+                </span>
+
+              </span>
+
+            </div>
+
+            <div class="research-check">
+
+              <span class="number" aria-hidden="true">03</span>
+
+              <span>
+
+                <strong>
+
+                  <span class="en">Verification and safety</span>
+                  <span class="sl">Preverjanje in varnost</span>
+
+                </strong>
+
+                <br>
+
+                <span class="en">
+                  Measure correctness, interruption behavior,
+                  resource limits and recovery.
+                </span>
+
+                <span class="sl">
+                  Meriti pravilnost, obnašanje pri prekinitvi,
+                  omejitve virov in obnovo stanja.
+                </span>
+
+              </span>
+
+            </div>
+
+            <div class="research-check">
+
+              <span class="number" aria-hidden="true">04</span>
+
+              <span>
+
+                <strong>
+
+                  <span class="en">Reproducible evidence</span>
+                  <span class="sl">Ponovljivi dokazi</span>
+
+                </strong>
+
+                <br>
+
+                <span class="en">
+                  Preserve successful, negative and inconclusive
+                  results without silently discarding them.
+                </span>
+
+                <span class="sl">
+                  Ohraniti uspešne, negativne in neodločilne
+                  rezultate brez njihovega tihega izločanja.
+                </span>
+
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- =======================================================
+       FOOTER
+       ======================================================= -->
+
+  <footer class="footer">
+
+    <div class="wrap footer-inner">
+
+      <div>
+
+        <div class="footer-brand">
+          BD × AI LAB · MDL×DCC
+        </div>
+
+        <p class="footer-meta">
+
+          8zMind ·
+          <span class="en">Architecture overview</span>
+          <span class="sl">Pregled arhitekture</span>
+          · 2026-12-16
+
+        </p>
+
+        <p class="footer-meta">
+
+          <span class="en">
+            Research architecture · Evidence before claims.
+          </span>
+
+          <span class="sl">
+            Raziskovalna arhitektura · Dokazi pred trditvami.
+          </span>
+
+        </p>
+
+      </div>
+
+      <nav class="footer-links"
+           aria-label="Related pages"
+           data-aria-en="Related pages"
+           data-aria-sl="Sorodne strani">
+
+        <a href="../../index.html">
+
+          <span class="en">Home</span>
+          <span class="sl">Domov</span>
+
+        </a>
+
+        <a href="../fleet/">
+
+          <span class="en">AI Fleet</span>
+          <span class="sl">Flota AI</span>
+
+        </a>
+
+        <a href="../teamwork/">
+
+          <span class="en">Teamwork</span>
+          <span class="sl">Sodelovanje</span>
+
+        </a>
+
+        <a href="../future/">
+
+          <span class="en">Future</span>
+          <span class="sl">Prihodnost</span>
+
+        </a>
+
+        <a href="../../BD/zgodba/">
+
+          <span class="en">BD's Story</span>
+          <span class="sl">BD-jeva zgodba</span>
+
+        </a>
+
+      </nav>
+
+    </div>
+
+  </footer>
+
+  <!-- =======================================================
+       FULLSCREEN-STYLE ARCHITECTURE VIEWER
+       ======================================================= -->
+
+  <dialog class="viewer-dialog"
+          id="architecture-dialog"
+          aria-labelledby="viewer-title"
+          aria-describedby="viewer-description">
+
+    <div class="modal-toolbar">
+
+      <div class="modal-title">
+
+        <h2 id="viewer-title">
+          8zMind Architecture · v3
+        </h2>
+
+        <p id="viewer-description">
+
+          <span class="en">
+            Vector diagram · Zoom and scroll to inspect details.
+          </span>
+
+          <span class="sl">
+            Vektorski diagram · Povečaj in se pomikaj za ogled podrobnosti.
+          </span>
+
+        </p>
+
+      </div>
+
+      <div class="modal-controls">
+
+        <button type="button"
+                class="button"
+                id="zoom-out"
+                aria-label="Zoom out"
+                data-aria-en="Zoom out"
+                data-aria-sl="Pomanjšaj">
+
+          −
+
+        </button>
+
+        <output class="zoom-level"
+                id="zoom-level"
+                aria-live="polite">
+
+          100%
+
+        </output>
+
+        <button type="button"
+                class="button"
+                id="zoom-in"
+                aria-label="Zoom in"
+                data-aria-en="Zoom in"
+                data-aria-sl="Povečaj">
+
+          +
+
+        </button>
+
+        <button type="button"
+                class="button"
+                id="zoom-fit">
+
+          <span class="en">Fit</span>
+          <span class="sl">Prilagodi</span>
+
+        </button>
+
+        <a class="button"
+           href="./8zMind_Architecture_v3_Vector.svg"
+           target="_blank"
+           rel="noopener noreferrer">
+
+          <span class="en">Open SVG</span>
+          <span class="sl">Odpri SVG</span>
+
+        </a>
+
+        <button type="button"
+                class="button primary"
+                id="close-viewer"
+                autofocus>
+
+          <span class="en">Close</span>
+          <span class="sl">Zapri</span>
+
+          <span aria-hidden="true">×</span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="modal-viewport"
+         id="modal-viewport"
+         tabindex="0"
+         aria-label="Scrollable architecture diagram"
+         data-aria-en="Scrollable architecture diagram"
+         data-aria-sl="Diagram arhitekture s pomikanjem">
+
+      <img class="modal-image"
+           id="modal-image"
+           src="./8zMind_Architecture_v3_Vector.svg"
+           width="1920"
+           height="1080"
+           decoding="async"
+           alt="Enlarged vector diagram of the 8zMind architecture."
+           data-alt-en="Enlarged vector diagram of the 8zMind architecture."
+           data-alt-sl="Povečan vektorski diagram arhitekture 8zMind.">
+
+    </div>
+
+    <div class="modal-caption">
+
+      <span class="en">
+        Use + and − to zoom. Fit restores the complete diagram.
+        Scroll to inspect enlarged details. Press Esc to close.
+        Zoom percentages are relative to the fitted diagram.
+      </span>
+
+      <span class="sl">
+        Za povečavo uporabi + in −. Prilagodi obnovi pogled
+        celotnega diagrama. Za ogled povečanih podrobnosti se
+        pomikaj po diagramu. Esc zapre pregledovalnik.
+        Odstotki povečave so podani glede na prilagojeni pogled.
+      </span>
+
+    </div>
+
+  </dialog>
+
+  <!-- =======================================================
+       STANDALONE JAVASCRIPT
+       ======================================================= -->
+
+  <script>
+    (function () {
+      "use strict";
+
+      var root = document.documentElement;
+
+      var LOCALE_KEY = "mdlxdcc-locale-v1";
+      var THEME_KEY = "mdlxdcc-theme";
+
+      var pageTitles = {
+        en: "8zMind · Continuous-Thinking Local LLM | BD × AI Lab",
+        sl: "8zMind · Neprekinjeno lokalno mišljenje | BD × AI Lab"
+      };
+
+      var pageDescriptions = {
+        en: "8zMind — the BD × AI Lab architecture for continuous local AI cognition, deterministic regulation, verified discoveries and living memory.",
+        sl: "8zMind — arhitektura BD × AI Lab za neprekinjeno lokalno mišljenje AI, deterministično uravnavanje, preverjena odkritja in živi pomnilnik."
+      };
+
+      var languageButtons = document.querySelectorAll("[data-set-lang]");
+      var themeButtons = document.querySelectorAll("[data-set-theme]");
+
+      /* =====================================================
+         LANGUAGE AND THEME
+         ===================================================== */
+
+      function updateLanguageAccessibility(lang) {
+
+        var ariaElements = document.querySelectorAll(
+          "[data-aria-en][data-aria-sl]"
+        );
+
+        ariaElements.forEach(function (element) {
+
+          var label = element.getAttribute("data-aria-" + lang);
+
+          if (label) {
+            element.setAttribute("aria-label", label);
+          }
+
+        });
+
+        var imageElements = document.querySelectorAll(
+          "img[data-alt-en][data-alt-sl]"
+        );
+
+        imageElements.forEach(function (element) {
+
+          var alt = element.getAttribute("data-alt-" + lang);
+
+          if (alt !== null) {
+            element.alt = alt;
+          }
+
+        });
+
+      }
+
+      function persistLanguage(lang) {
+
+        try {
+
+          var locale = {};
+          var raw = localStorage.getItem(LOCALE_KEY);
+
+          if (raw) {
+
+            try {
+
+              var parsed = JSON.parse(raw);
+
+              if (
+                parsed &&
+                typeof parsed === "object" &&
+                !Array.isArray(parsed)
+              ) {
+                locale = parsed;
+              }
+
+            } catch (error) {
+              /* Replace malformed locale data with valid JSON. */
+            }
+
+          }
+
+          locale.lang = lang;
+
+          localStorage.setItem(
+            LOCALE_KEY,
+            JSON.stringify(locale)
+          );
+
+        } catch (error) {
+          /* Language switching remains available without storage. */
+        }
+
+      }
+
+      function setLanguage(lang, persist) {
+
+        if (lang !== "en" && lang !== "sl") {
+          lang = "en";
+        }
+
+        root.lang = lang;
+        root.dataset.lang = lang;
+
+        document.title = pageTitles[lang];
+
+        var description = document.querySelector(
+          'meta[name="description"]'
+        );
+
+        if (description) {
+          description.content = pageDescriptions[lang];
+        }
+
+        languageButtons.forEach(function (button) {
+
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.setLang === lang)
+          );
+
+        });
+
+        updateLanguageAccessibility(lang);
+
+        if (persist) {
+          persistLanguage(lang);
+        }
+
+        if (dialogIsOpen()) {
+          requestAnimationFrame(function () {
+            applyZoom(true);
+          });
+        }
+
+      }
+
+      function setTheme(theme, persist) {
+
+        if (theme !== "light" && theme !== "dark") {
+          theme = "dark";
+        }
+
+        root.dataset.theme = theme;
+
+        themeButtons.forEach(function (button) {
+
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.setTheme === theme)
+          );
+
+        });
+
+        if (persist) {
+
+          try {
+            localStorage.setItem(THEME_KEY, theme);
+          } catch (error) {
+            /* Theme switching remains available without storage. */
+          }
+
+        }
+
+      }
+
+      languageButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+          setLanguage(button.dataset.setLang, true);
+        });
+
+      });
+
+      themeButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+          setTheme(button.dataset.setTheme, true);
+        });
+
+      });
+
+      /* Synchronize preferences changed in another same-origin tab. */
+
+      window.addEventListener("storage", function (event) {
+
+        if (event.key === LOCALE_KEY || event.key === null) {
+
+          try {
+
+            var raw = localStorage.getItem(LOCALE_KEY);
+            var locale = raw ? JSON.parse(raw) : null;
+
+            setLanguage(
+              locale && locale.lang === "sl" ? "sl" : "en",
+              false
+            );
+
+          } catch (error) {
+            setLanguage("en", false);
+          }
+
+        }
+
+        if (event.key === THEME_KEY || event.key === null) {
+
+          try {
+
+            setTheme(
+              localStorage.getItem(THEME_KEY) === "light"
+                ? "light"
+                : "dark",
+              false
+            );
+
+          } catch (error) {
+            setTheme("dark", false);
+          }
+
+        }
+
+      });
+
+      /* =====================================================
+         ARCHITECTURE CARDS
+         ===================================================== */
+
+      var cards = Array.from(
+        document.querySelectorAll("#architecture-blocks details")
+      );
+
+      var expandAll = document.getElementById("expand-all");
+      var collapseAll = document.getElementById("collapse-all");
+
+      function updateCardControls() {
+
+        expandAll.disabled = cards.every(function (card) {
+          return card.open;
+        });
+
+        collapseAll.disabled = cards.every(function (card) {
+          return !card.open;
+        });
+
+      }
+
+      expandAll.hidden = false;
+      collapseAll.hidden = false;
+
+      expandAll.addEventListener("click", function () {
+
+        cards.forEach(function (card) {
+          card.open = true;
+        });
+
+        updateCardControls();
+
+      });
+
+      collapseAll.addEventListener("click", function () {
+
+        cards.forEach(function (card) {
+          card.open = false;
+        });
+
+        updateCardControls();
+
+      });
+
+      cards.forEach(function (card) {
+
+        card.addEventListener("toggle", updateCardControls);
+
+      });
+
+      updateCardControls();
+
+      /* Reveal an architecture card when linked directly by ID. */
+
+      function revealLinkedCard() {
+
+        var hash = window.location.hash;
+
+        if (!hash || hash.length < 2) {
+          return;
+        }
+
+        var id;
+
+        try {
+          id = decodeURIComponent(hash.slice(1));
+        } catch (error) {
+          return;
+        }
+
+        var target = document.getElementById(id);
+
+        if (
+          target &&
+          target.tagName === "DETAILS" &&
+          target.classList.contains("block-card")
+        ) {
+
+          target.open = true;
+          updateCardControls();
+
+        }
+
+      }
+
+      window.addEventListener("hashchange", revealLinkedCard);
+
+      revealLinkedCard();
+
+      /* =====================================================
+         MODAL VIEWER
+         ===================================================== */
+
+      var dialog = document.getElementById("architecture-dialog");
+      var viewport = document.getElementById("modal-viewport");
+      var modalImage = document.getElementById("modal-image");
+
+      var diagramLink = document.getElementById("diagram-link");
+
+      var openButtons = document.querySelectorAll("[data-open-viewer]");
+
+      var closeButton = document.getElementById("close-viewer");
+
+      var zoomIn = document.getElementById("zoom-in");
+      var zoomOut = document.getElementById("zoom-out");
+      var zoomFit = document.getElementById("zoom-fit");
+      var zoomLevel = document.getElementById("zoom-level");
+
+      var supportsDialog = Boolean(
+        dialog &&
+        typeof dialog.showModal === "function" &&
+        typeof dialog.close === "function"
+      );
+
+      var zoom = 1;
+      var minZoom = 1;
+      var maxZoom = 8;
+      var zoomStep = 1.5;
+
+      var aspectRatio = 1920 / 1080;
+      var previousFocus = null;
+
+      function dialogIsOpen() {
+        return Boolean(dialog && dialog.open);
+      }
+
+      function fittedWidth() {
+
+        var style = window.getComputedStyle(viewport);
+
+        var horizontalPadding =
+          (parseFloat(style.paddingLeft) || 0) +
+          (parseFloat(style.paddingRight) || 0);
+
+        var verticalPadding =
+          (parseFloat(style.paddingTop) || 0) +
+          (parseFloat(style.paddingBottom) || 0);
+
+        var availableWidth = Math.max(
+          1,
+          viewport.clientWidth - horizontalPadding
+        );
+
+        var availableHeight = Math.max(
+          1,
+          viewport.clientHeight - verticalPadding
+        );
+
+        return Math.max(
+          1,
+          Math.min(
+            availableWidth,
+            availableHeight * aspectRatio
+          )
+        );
+
+      }
+
+      function applyZoom(preserveCenter) {
+
+        if (!dialogIsOpen()) {
+          return;
+        }
+
+        var oldWidth = modalImage.offsetWidth || 1;
+        var oldHeight = modalImage.offsetHeight || 1;
+
+        var oldImageLeft = modalImage.offsetLeft;
+        var oldImageTop = modalImage.offsetTop;
+
+        var centerX =
+          (
+            viewport.scrollLeft +
+            viewport.clientWidth / 2 -
+            oldImageLeft
+          ) / oldWidth;
+
+        var centerY =
+          (
+            viewport.scrollTop +
+            viewport.clientHeight / 2 -
+            oldImageTop
+          ) / oldHeight;
+
+        centerX = Math.max(0, Math.min(1, centerX));
+        centerY = Math.max(0, Math.min(1, centerY));
+
+        var newWidth = fittedWidth() * zoom;
+
+        modalImage.style.width =
+          Math.max(1, Math.floor(newWidth)) + "px";
+
+        if (preserveCenter && zoom > 1) {
+
+          viewport.scrollLeft =
+            modalImage.offsetLeft +
+            centerX * modalImage.offsetWidth -
+            viewport.clientWidth / 2;
+
+          viewport.scrollTop =
+            modalImage.offsetTop +
+            centerY * modalImage.offsetHeight -
+            viewport.clientHeight / 2;
+
+        } else {
+
+          viewport.scrollLeft = 0;
+          viewport.scrollTop = 0;
+
+        }
+
+        zoomLevel.textContent = Math.round(zoom * 100) + "%";
+
+        zoomOut.disabled = zoom <= minZoom;
+        zoomFit.disabled = zoom === 1;
+        zoomIn.disabled = zoom >= maxZoom;
+
+      }
+
+      function setZoom(nextZoom) {
+
+        if (!Number.isFinite(nextZoom)) {
+          return;
+        }
+
+        zoom = Math.max(
+          minZoom,
+          Math.min(maxZoom, nextZoom)
+        );
+
+        if (zoom < 1.00001) {
+          zoom = 1;
+        }
+
+        applyZoom(true);
+
+      }
+
+      function openViewer() {
+
+        if (!supportsDialog) {
+          return false;
+        }
+
+        if (dialogIsOpen()) {
+          return true;
+        }
+
+        previousFocus = document.activeElement;
+        zoom = 1;
+
+        try {
+
+          dialog.showModal();
+
+        } catch (error) {
+
+          previousFocus = null;
+          return false;
+
+        }
+
+        root.classList.add("viewer-open");
+
+        applyZoom(false);
+
+        requestAnimationFrame(function () {
+
+          if (dialogIsOpen()) {
+            applyZoom(false);
+          }
+
+        });
+
+        closeButton.focus();
+
+        return true;
+
+      }
+
+      function closeViewer() {
+
+        if (dialogIsOpen()) {
+          dialog.close();
+        }
+
+      }
+
+      if (supportsDialog) {
+
+        openButtons.forEach(function (button) {
+
+          button.hidden = false;
+
+          button.addEventListener("click", function () {
+
+            if (!openViewer()) {
+
+              window.location.href = diagramLink.href;
+
+            }
+
+          });
+
+        });
+
+        diagramLink.addEventListener("click", function (event) {
+
+          /* Preserve normal browser gestures and modified clicks. */
+
+          if (
+            event.button !== 0 ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+
+          if (openViewer()) {
+            event.preventDefault();
+          }
+
+        });
+
+        closeButton.addEventListener("click", closeViewer);
+
+        zoomIn.addEventListener("click", function () {
+          setZoom(zoom * zoomStep);
+        });
+
+        zoomOut.addEventListener("click", function () {
+          setZoom(zoom / zoomStep);
+        });
+
+        zoomFit.addEventListener("click", function () {
+          setZoom(1);
+        });
+
+        dialog.addEventListener("close", function () {
+
+          root.classList.remove("viewer-open");
+
+          zoom = 1;
+
+          modalImage.style.width = "";
+
+          viewport.scrollLeft = 0;
+          viewport.scrollTop = 0;
+
+          if (
+            previousFocus &&
+            typeof previousFocus.focus === "function" &&
+            document.contains(previousFocus)
+          ) {
+
+            previousFocus.focus();
+
+          }
+
+          previousFocus = null;
+
+        });
+
+        dialog.addEventListener("click", function (event) {
+
+          /* Close only when the actual dialog backdrop is clicked. */
+
+          if (event.target !== dialog) {
+            return;
+          }
+
+          var rect = dialog.getBoundingClientRect();
+
+          var outside =
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom;
+
+          if (outside) {
+            closeViewer();
+          }
+
+        });
+
+        dialog.addEventListener("keydown", function (event) {
+
+          if (
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey
+          ) {
+            return;
+          }
+
+          if (event.key === "+" || event.key === "=") {
+
+            event.preventDefault();
+            setZoom(zoom * zoomStep);
+
+          } else if (event.key === "-") {
+
+            event.preventDefault();
+            setZoom(zoom / zoomStep);
+
+          } else if (event.key === "0") {
+
+            event.preventDefault();
+            setZoom(1);
+
+          }
+
+          /* Native dialog behavior handles Escape and focus trapping. */
+
+        });
+
+        window.addEventListener("resize", function () {
+
+          if (dialogIsOpen()) {
+            applyZoom(true);
+          }
+
+        });
+
+        modalImage.addEventListener("load", function () {
+
+          if (dialogIsOpen()) {
+            applyZoom(false);
+          }
+
+        });
+
+      }
+
+      /* =====================================================
+         PRINT COMPLETE ARCHITECTURE CARD CONTENT
+         ===================================================== */
+
+      var printCardState = null;
+
+      window.addEventListener("beforeprint", function () {
+
+        if (printCardState !== null) {
+          return;
+        }
+
+        printCardState = cards.map(function (card) {
+          return card.open;
+        });
+
+        cards.forEach(function (card) {
+          card.open = true;
+        });
+
+      });
+
+      window.addEventListener("afterprint", function () {
+
+        if (printCardState === null) {
+          return;
+        }
+
+        cards.forEach(function (card, index) {
+          card.open = printCardState[index];
+        });
+
+        printCardState = null;
+
+        updateCardControls();
+
+      });
+
+      /* =====================================================
+         FINAL INITIALIZATION
+         ===================================================== */
+
+      setLanguage(root.dataset.lang, false);
+      setTheme(root.dataset.theme, false);
+
+    }());
+  </script>
+
+</body>
+</html>

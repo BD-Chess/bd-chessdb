@@ -78,7 +78,7 @@ try {
 
 .ai8-vision-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:14px;
 }
 
@@ -188,6 +188,7 @@ try {
   }
 
   .ai8-vision-grid{
+    grid-template-columns:1fr;
     gap:10px;
   }
 
@@ -1153,6 +1154,35 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
    <span class="ai8-vision-arrow" aria-hidden="true">↗</span>
   </a>
 
+  <!-- 8zMIND ARCHITECTURE -->
+  <a class="ai8-vision-card" href="./BDxAI/8zmind/" aria-label="8zMind continuous-thinking local LLM architecture">
+   <span class="ai8-vision-icon" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+     <circle cx="16" cy="16" r="11.2" stroke="currentColor" stroke-width="1.5"/>
+     <path d="M9.5 16c1.8-4.2 4.6-4.2 6.5 0s4.7 4.2 6.5 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+     <circle cx="11" cy="11" r="1.4" fill="currentColor"/>
+     <circle cx="21" cy="11" r="1.4" fill="currentColor"/>
+     <circle cx="16" cy="22" r="1.4" fill="currentColor"/>
+    </svg>
+   </span>
+
+   <span class="ai8-vision-copy">
+    <span class="ai8-vision-kicker">AI8 LAB · ARHITEKTURA / ARCHITECTURE · 8zMIND</span>
+
+    <strong>
+     <span class="sl" lang="sl">8zMind · Neprekinjeno misleči lokalni AI.</span>
+     <span class="en" lang="en">8zMind · Continuous-thinking local AI.</span>
+    </strong>
+
+    <small>
+     <span class="sl" lang="sl">Dynamic Complexity Controller (DCC), stalno učenje RoSE brez pozabljanja in lokalni RTX 5090 pilot.</span>
+     <span class="en" lang="en">Dynamic Complexity Controller (DCC), continual RoSE learning without forgetting, and a local RTX 5090 pilot.</span>
+    </small>
+   </span>
+
+   <span class="ai8-vision-arrow" aria-hidden="true">↗</span>
+  </a>
+
   <!-- FRONTIER AI8 VISION -->
   <a class="ai8-vision-card" href="./BDxAI/future/">
    <span class="ai8-vision-icon" aria-hidden="true">
@@ -1302,6 +1332,7 @@ const seed=[
 ['BDxAI/','BD × AI Lab — How We Work','bdxai bd x ai bd ai how we work kako delamo methodology origins seeds live dialogue 8zos pi','Four origin stories, our 3-pillar human + AI Choir + Arena method, and the raw 24h breakthrough dialogue.','Štiri zgodbe nastanka, 3-stebrna metoda BD × AI in pristni živi pogovor za 24-urnim prebojem.'],
 ['BDxAI/fleet/','AI8 Research Fleet · 4 Machines + Cloud','fleet flota ai8 live omen bd-vm razer hp pc hppc 8znas zbor 4k diagram','Four physical machines and a cloud ring connected into one continuous AI8 research factory.','Štirje fizični stroji in oblačni obroč, povezani v neprekinjeno raziskovalno tovarno AI8.'],
 ['BDxAI/teamwork/','TEAMWORK R7.1 · How We Work Today','teamwork r7.1 r7 development cycle razvojni cikel kako delamo danes 8znas graveyard vault','How BD × AI Lab works today: 6-step autonomous loop, deterministic 8zNAS audit, GRAVEYARD and VAULT/OOD.','Kako delamo danes: 6-koračna avtonomna zanka, deterministični revizor 8zNAS, GRAVEYARD in VAULT/OOD.'],
+['BDxAI/8zmind/','8zMind · Continuous-Thinking Local AI','8zmind mind dcc dynamic complexity controller rose continual learning rtx 5090 architecture','8zMind v3 architecture: Dynamic Complexity Controller (DCC), continual RoSE learning, and RTX 5090 pilot.','Arhitektura 8zMind v3: Dynamic Complexity Controller (DCC), stalno učenje RoSE in lokalni RTX 5090 pilot.'],
 ['BDxAI/future/','AI8 Vision · From R7.1 to Frontier AI8','future vision vizija prihodnost frontier ai8 mdl dcc hierarchy thinkers','Five architectural steps from TEAMWORK R7.1 toward a Frontier AI8 system built on MDL × DCC.','Pet razvojnih stopnic od TEAMWORK R7.1 do frontier sistema AI8 na osnovi MDL × DCC.'],
 ['8zAI/','8zAI — Extreme LLM Compression','8zai 8z ai local ai localai llm compression glm 4.5 air qwen triton vram','Compressing 107B workstation LLMs toward 20 GiB laptop VRAM with custom Triton kernels.','Stiskanje 107B modelov proti 20 GiB VRAM na prenosniku z lastnimi Triton jedri.'],
 ['local-ai/','Local AI — 24 GB Laptop AI','local ai localai 8zllm gams qwen deepseek omen laptop llm','Local AI benchmarks and private workstation models on laptop GPUs.','Lokalni AI testi in zasebni modeli na prenosnih GPU-jih.'],
@@ -1343,7 +1374,7 @@ return new URL(path+u.search+u.hash,BASE).href;
 function key(raw){try{const u=new URL(raw,BASE),p=u.pathname.replace(/\/index\.html$/i,'/').replace(/\/+$/,''),origin=u.origin===new URL(BASE).origin?'':u.origin+'|';return origin+(p||'/');}catch(_){return '';}}
 let pages=seed.map((p,i)=>({url:new URL(p[0],BASE).href,title:p[1],aliases:p[2],description:p[3],sl:p[4],channel:p[5]||'',priority:320-i}));
 let indexState='idle',indexPromise=null;
-const PRIVATE=Object.freeze({bbsh:'BD/BBSH.html',o:'BD/O/index.html',osebno:'BD/O/index.html',bd:'BD/O/index.html',jaz:'BD/O/index.html',me:'BD/O/index.html',personal:'BD/O/index.html',sef:'BD/O/sef.html',sejf:'BD/O/sef.html',vault:'BD/O/sef.html',secret:'BD/O/sef.html'}),PUBLIC_DIRECT=Object.freeze({wl:'WL/',wakelab:'WL/','wake lab':'WL/',wake:'WL/',bl:'AI8/browser-loop.html',loops:'AI8/browser-loops.html',ai:'AI8/KDOSVA.html',kdosva:'AI8/KDOSVA.html','kdo sva':'AI8/KDOSVA.html',df:'Nara/dualframe-lab/',dualfram:'Nara/dualframe-lab/',dualframe:'Nara/dualframe-lab/','dualframe ai':'Nara/dualframe-lab/',start:'Start/index.html','bd start':'Start/index.html',zacetna:'Start/index.html','zacetna stran':'Start/index.html',home:'https://193.77.159.220/','dom':'https://193.77.159.220/','domaca':'https://193.77.159.220/','domaca stran':'https://193.77.159.220/',toe:'crp/ToE.html','wf toe':'crp/ToE.html',wftoe:'crp/ToE.html','8z os':'OS/index.html',os:'OS/index.html','8zos':'OS/index.html','8zcontrol':'index-todo.html','8z control':'index-todo.html',control:'index-todo.html',now:'index-todo.html','ai8 state':'AI8/AI8-state.html','ai8-state':'AI8/AI8-state.html',state:'AI8/AI8-state.html',rad:'8zTSP/rad.html','8ztsp rad':'8zTSP/rad.html',bdxai:'BDxAI/','bd x ai':'BDxAI/','bd ai':'BDxAI/','how we work':'BDxAI/','kako delamo':'BDxAI/','8zai':'8zAI/','8z ai':'8zAI/','local ai':'local-ai/',localai:'local-ai/','8zc':'8zC-results/','8zc story':'8zc-story/','8zc wasm':'8zC/','8zh':'8zC-Hutter/','8zh2':'8zC-Hutter/','8ztsp':'tsp/',tsp:'tsp/',race:'tsp/race',ai8:'AI8/',ai8e:'AI8E/'}),STORE='mdlxdcc-search-history-v1';
+const PRIVATE=Object.freeze({bbsh:'BD/BBSH.html',o:'BD/O/index.html',osebno:'BD/O/index.html',bd:'BD/O/index.html',jaz:'BD/O/index.html',me:'BD/O/index.html',personal:'BD/O/index.html',sef:'BD/O/sef.html',sejf:'BD/O/sef.html',vault:'BD/O/sef.html',secret:'BD/O/sef.html'}),PUBLIC_DIRECT=Object.freeze({wl:'WL/',wakelab:'WL/','wake lab':'WL/',wake:'WL/',bl:'AI8/browser-loop.html',loops:'AI8/browser-loops.html',ai:'AI8/KDOSVA.html',kdosva:'AI8/KDOSVA.html','kdo sva':'AI8/KDOSVA.html',df:'Nara/dualframe-lab/',dualfram:'Nara/dualframe-lab/',dualframe:'Nara/dualframe-lab/','dualframe ai':'Nara/dualframe-lab/',start:'Start/index.html','bd start':'Start/index.html',zacetna:'Start/index.html','zacetna stran':'Start/index.html',home:'https://193.77.159.220/','dom':'https://193.77.159.220/','domaca':'https://193.77.159.220/','domaca stran':'https://193.77.159.220/',toe:'crp/ToE.html','wf toe':'crp/ToE.html',wftoe:'crp/ToE.html','8z os':'OS/index.html',os:'OS/index.html','8zos':'OS/index.html','8zcontrol':'index-todo.html','8z control':'index-todo.html',control:'index-todo.html',now:'index-todo.html','ai8 state':'AI8/AI8-state.html','ai8-state':'AI8/AI8-state.html',state:'AI8/AI8-state.html',rad:'8zTSP/rad.html','8ztsp rad':'8zTSP/rad.html',bdxai:'BDxAI/','bd x ai':'BDxAI/','bd ai':'BDxAI/','how we work':'BDxAI/','kako delamo':'BDxAI/','8zai':'8zAI/','8z ai':'8zAI/','local ai':'local-ai/',localai:'local-ai/','8zc':'8zC-results/','8zc story':'8zc-story/','8zc wasm':'8zC/','8zh':'8zC-Hutter/','8zh2':'8zC-Hutter/','8ztsp':'tsp/',tsp:'tsp/',race:'tsp/race',ai8:'AI8/',ai8e:'AI8E/','8zmind':'BDxAI/8zmind/',mind:'BDxAI/8zmind/'}),STORE='mdlxdcc-search-history-v1';
 let history=[];try{const h=JSON.parse(read(STORE,'[]'));if(Array.isArray(h))history=h.filter(x=>typeof x==='string'&&x.trim()&&x.length<=120&&!PRIVATE[norm(x)]).slice(0,12);}catch(_){}
 const dialog=$('#search-dialog'),input=$('#search-input'),list=$('#search-results'),status=$('#search-status');let results=[],active=-1,returnFocus=null;
 async function loadIndex(){if(indexPromise)return indexPromise;indexState='loading';render();
