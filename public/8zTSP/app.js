@@ -133,7 +133,8 @@ let generation = 0, best = Infinity, started = 0, timer, active = false, runReco
 let mapName = '', inputHash = '', lastDraw = 0, preset = '', tab = 'nu', statusKey = ['wasm'], mapMeta = null;
 function canUseFinlandProfile(workers, passMode) {
   return R9H_PREVIEW && engineChoice?.value === '8ztsp' &&
-    (workers === 1 || (workers === 8 && canShare)) && passMode === 'one' &&
+    (workers === 1 || (workers === 8 && canShare)) &&
+    (passMode === 'one' || (passMode === 'stateful' && workers === 8 && canShare)) &&
     tab === 'nu' && $('example').value === FINLAND && mapMeta?.id === FINLAND &&
     inputHash === finlandExample.sha256 && coords.length / 2 === finlandExample.cities;
 }
@@ -826,7 +827,7 @@ async function start(options = {}) {
     if (workers === 1 && passMode === 'one') {
       phaseProfile = !useFinlandProfile ? 'r9h-solo'
         : finlandLateLk.checked ? 'r9h-finland-solo-late-lk' : 'r9h-finland-solo';
-    } else if (workers === 8 && sharedThreads && passMode === 'one') {
+    } else if (workers === 8 && sharedThreads && (passMode === 'one' || (passMode === 'stateful' && useFinlandProfile))) {
       phaseProfile = useFinlandProfile ? 'r9h-finland-shared' : 'r9h-one';
     }
     else if (workers === 8 && sharedThreads && passMode === 'stateful') phaseProfile = 'r9h-preserve';

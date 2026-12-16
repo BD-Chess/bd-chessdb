@@ -95,7 +95,7 @@ self.onmessage = async ({data}) => {
       }
       const finlandSolo = data.phaseProfile === 'r9h-finland-solo' || data.phaseProfile === 'r9h-finland-solo-late-lk';
       const finlandShared = data.phaseProfile === 'r9h-finland-shared';
-      if ((finlandSolo || finlandShared) && (!data.r9hAssets || cities !== 1437195 || data.twoPass ||
+      if ((finlandSolo || finlandShared) && (!data.r9hAssets || cities !== 1437195 || (!finlandShared && data.twoPass) ||
           (finlandShared ? data.sharedThreads !== 8 : threaded))) {
         throw Error('The experimental Finland profile requires the Finland map, one pass, and one worker or eight shared workers');
       }
