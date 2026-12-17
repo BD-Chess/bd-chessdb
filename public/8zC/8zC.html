@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Suvereni večformatni kodek 8zC v2.0.0 (.8zc 8ZWX\x01 + 8ZWP\x01 FMT_WIKI_XML=20 Hutter Prize MediaWiki/XML + 8zWRT + 8zTSP Lehmer pogon: enwik9 1 GB 190,03 MB / 5,26x, enwik8 100 MB 22,13 MB / 4,52x, enwik7 10 MB 2,43 MB / 4,11x + 8ZCN\x06/\x05 &lt;1,698 MB + 8ZCC\x01/\x02 kohortni DAG arhiv 8zC×8zTSP z naključnim dostopom O(1) &lt;1,680 MB + 8ZTJ/8ZTM + v4/v3/v2/v1: FMT_F32_ULP_V1=19 + FMT_WAV_V6 v1.8 + X64CausalSubset v2 + Deep-Bt4 + 0 floatov v dekoderju): v brskalniku stisnite eno ali več datotek do 256 MiB v suvereni format .8zc ali .8zc.zip ter obnovite izvirnike s 100 % preverjeno SHA-256.">
+  <link rel="canonical" href="https://www.mdlxdcc.org/8zC/8zC.html">
+  <title>Kodek 8zC · v2.35 Web WASM &amp; Native (enwik7 2,198 MB · Silesia 42,84 MB · 8ZWX + 8ZCC)</title>
+  <link rel="stylesheet" href="/8zC/style.css">
+  <script defer src="/8zC/app.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="/8zC/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>8zC</a>
+    <div class="mast-links"><span class="release" id="release-tag">v2.35 Web WASM + Native (.8zc + 8ZAR + 8ZWX + 8ZCC) · 2026-12-05</span><button id="theme" type="button">☀ Light</button><span class="languages"><button type="button" data-lang="en">EN</button> | <button type="button" data-lang="sl">SL</button></span><a href="/8zC/" id="hub-link">← 8zC Središče</a><a href="/8zC/results/" id="results-link">Rezultati</a><a href="/8zC/Hutter/" id="hutter-link">Hutter</a><a href="/8zC/DNA/" id="dna-link">DNA</a><a href="/8zC/K/" id="knowledge-link">Znanje (K)</a><a href="/8zC/story/" id="story-link">Zgodba</a></div>
+  </header>
+  <main>
+<h1>Kodek 8zC</h1>
+    <p class="intro">Stisnite eno ali več datotek hkrati v naš 100 % suvereni večravninski format <strong>.8zc</strong> (<code>8ZWX\x01</code> Hutter MediaWiki/XML pogon: <strong>enwik9 1 GB → 190,03 MB</strong> [5,26×], <strong>enwik8 100 MB → 22,13 MB</strong> [−2,70 MB pod <code>xz -9e</code>], <strong>enwik7 10 MB → 2,43 MB</strong> [−290 KB pod <code>xz -9e</code>] + <code>8ZCN\x06</code>/<code>\x05</code> z vzvratnim branjem <code>v1..v4</code>, 33-datotečni korpus <strong>1,698 MB</strong> samostojno in <strong>1,679 MB</strong> v kohortnem arhivu <code>.8zcc</code> · <strong>16/33</strong> proti <code>paq8px -8</code> · <strong>350/350</strong> na slepem korpusu proti <code>7z</code>) ali v <code>.8zc.zip</code> ter samodejno obnovite izvirnike. Vse teče 100 % lokalno v vašem brskalniku (Rust + WebAssembly). <strong>1 GB: nativna meritev; spletni demo: do 256 MiB na obnovljeno datoteko.</strong></p>
+    <p class="hint"><span id="author-credit">Ideje, raziskovalne povezave in arhitektura · Bojan Dobrečevič (BD). Skupni razvoj in preverjanje · BD × AI Lab.</span> <a id="origin-link" href="/8zC/story/">Izvor in celotna zgodba BD × AI Lab</a></p>
+    <p class="hint" id="native-records-20261204"><strong>Posodobitev 2026-12-05 — <code>8zC V2.35</code> v živo v brskalniku (<code>decoder.wasm</code> 3,08 MB, 17 ABI izvozov, &le;215 MiB WASM heap) &amp; neodvisno potrjeni nativni rekordi (čisti Rust, 0 floatov, <code>#![forbid(unsafe_code)]</code>, <code>SHA-256 == PASS</code>):</strong> <code>8zC V2.35</code> <strong>enwik7 = 2.197.553 B</strong> (<strong>prvič pod 2,20 MB</strong>, <code>4,551×</code>, dec <code>25,45 s</code>) · <strong>Silesia 12/12 = 42.844.455 B</strong> (<code>4,947×</code>, <code>12/12 SHA-256 == PASS</code>) · <code>8zC V2.19</code> <strong>enwik8 = 22.293.541 B</strong> (<code>4,486×</code>), <strong>enwik9 = 192.664.614 B</strong> (<code>5,190×</code>), <strong>FASTQ 68 MB = 7.537.164 B</strong> (<code>9,025×</code>) · F1 raziskovalni poligon (<a href="/8zC/Hutter/">/8zC-Hutter/</a>): <code>8zH2 v2.62 P-10M-1a</code> 10 MB <code>enwik7</code> <strong>1.148.649 B</strong> S2 (<code>−6.401 B</code> pod <code>Ex-Girlfriend 2.0</code>) in <code>8zLLM O68</code> (izoliran S2 brez uteži): <code>enwik7 = 2.325.830 B</code>, <code>enwik6 = 246.850 B</code>, <code>EVAL_1MB = 265.720 B</code>.</p>
+    <div class="controls-bar">
+      <fieldset id="modes">
+        <legend class="sr-only">Izberite postopek</legend>
+        <label><input type="radio" name="mode" value="encode" checked><span>Stisni datoteke</span></label>
+        <label><input type="radio" name="mode" value="decode"><span>Obnovi izvirnike</span></label>
+      </fieldset>
+      <fieldset id="enc-formats">
+        <legend class="sr-only">Format izhoda</legend>
+        <label><input type="radio" name="encfmt" value="native" checked><span>Format .8zc (suveren)</span></label>
+        <label><input type="radio" name="encfmt" value="zip"><span>Format .8zc.zip</span></label>
+      </fieldset>
+      <fieldset id="enc-levels">
+        <legend class="sr-only">Stopnja stiskanja .8zc</legend>
+        <label><input type="radio" name="enclvl" value="ultra" checked><span>Ultra (v2.0.0 &lt;1,698 MB)</span></label>
+        <label><input type="radio" name="enclvl" value="max"><span>Max (v1.5 Optimal)</span></label>
+        <label><input type="radio" name="enclvl" value="fast"><span>Hitro (Fast)</span></label>
+      </fieldset>
+    </div>
+    <section class="panel" aria-labelledby="input-heading">
+      <div class="panel-head">
+        <h2 id="input-heading">Vhodne datoteke (6 družin formatov)</h2>
+        <span class="hint" id="samples-caption">1-klik vzorci:</span>
+      </div>
+      <div class="sample-chips" id="sample-chips" role="group" aria-label="Vzorčne datoteke / Sample files"></div>
+      <input type="file" id="file" multiple hidden>
+      <button type="button" id="choose" class="drop" aria-describedby="limits">
+        <span class="file-icon" id="file-icon" aria-hidden="true">8zC</span>
+        <span id="filename">Izberite eno ali več datotek</span>
+        <span id="filehint" class="hint">ali jih povlecite sem (lahko tudi mešano: navadne datoteke ter arhive *.8zc in *.8zc.zip hkrati!)</span>
+      </button>
+      <div class="action-row">
+        <span id="limits" class="limits">1–100 datotek · do 256 MiB / datoteko (1 GiB skupaj)</span>
+        <div class="btn-group">
+          <button type="button" id="compare-btn" class="secondary"><span id="compare-label">Primerjaj kompresije</span></button>
+          <button type="button" id="start" class="primary" disabled><span id="start-label">Stisni</span> <span aria-hidden="true">→</span></button>
+          <button type="button" id="cancel" class="secondary" hidden>Prekliči</button>
+        </div>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section id="result" class="panel output" aria-labelledby="result-heading" hidden>
+      <div class="output-top">
+        <div><h2 id="result-heading">Obnovljena datoteka</h2><p id="output-name"></p></div>
+        <a id="download" class="primary"><span id="save-label">Shrani ZIP</span> <span aria-hidden="true">↓</span></a>
+      </div>
+      <div id="digest-row" hidden><span>SHA-256</span><code id="digest"></code></div>
+    </section>
+    <section id="batch-result" class="panel output batch-section" aria-labelledby="batch-heading" hidden>
+      <div class="output-top">
+        <div>
+          <h2 id="batch-heading">Paketna obdelava zaključena</h2>
+          <p id="batch-summary" class="hint"></p>
+        </div>
+        <a id="download-all" class="primary"><span id="save-all-label">Shrani vse (.zip)</span> <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="table-wrap batch-table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th scope="col" id="th-b-file">Datoteka</th>
+              <th scope="col" id="th-b-op">Postopek</th>
+              <th scope="col" id="th-b-in">Vhod</th>
+              <th scope="col" id="th-b-base">Čisti ZIP</th>
+              <th scope="col" id="th-b-out">Izhod 8zC</th>
+              <th scope="col" id="th-b-save">Prihranek / SHA-256</th>
+              <th scope="col" id="th-b-dl">Prenos</th>
+            </tr>
+          </thead>
+          <tbody id="batch-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="compare-panel" class="panel compare-section" aria-labelledby="compare-heading" hidden>
+      <div class="output-top">
+        <div>
+          <h2 id="compare-heading">Primerjava kompresij (Čisti kodek proti 8zC)</h2>
+          <p id="compare-sub" class="hint">Živi večformatni preizkus v brskalniku (Rust + WebAssembly Cycle 13 R6 v9) in preverjene referenčne matrike s 100 % bitno točno obnovo SHA-256.</p>
+        </div>
+      </div>
+      <div id="live-compare-box" class="live-box" hidden>
+        <p id="reference-note" class="hint">Prva vrstica meri trenutno datoteko v brskalniku; velikost neposrednega ZIP je ocenjena iz brskalniškega Deflate in ovojnice ZIP. Druge vrstice so zabeležene meritve zunanjih kodekov za isti SHA-256. Referenčni matriki spodaj prikazujeta te zunanje meritve.</p>
+        <h3 id="live-compare-title">Živi izid v vašem brskalniku</h3>
+        <div class="table-wrap">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th scope="col" id="th-live-codec">Kodek / stopnja</th>
+                <th scope="col" id="th-live-raw">Surovo</th>
+                <th scope="col" id="th-live-base">Čisti kodek</th>
+                <th scope="col" id="th-live-8zc">8zC + kodek</th>
+                <th scope="col" id="th-live-save">Prihranek</th>
+              </tr>
+            </thead>
+            <tbody id="live-compare-body"></tbody>
+          </table>
+        </div>
+        <p id="live-verify-line" class="verify-line"></p>
+      </div>
+      <div class="matrix-box">
+        <div class="panel-head matrix-head">
+          <h3 id="v4-matrix-title">Cycle 13 R6 (v9) · 7 večformatnih vzorcev (PE64 · WASM · CSV · JSONL · WAV · BMP · Auto-DCC)</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th scope="col" id="th-v4-file">Vzorec in družina formata</th>
+                <th scope="col" id="th-v4-raw">Surovo</th>
+                <th scope="col" id="th-v4-zip">Čisti ZIP → 8zC v9 + ZIP</th>
+                <th scope="col" id="th-v4-7z">Čisti 7z → 8zC v9 + 7z</th>
+                <th scope="col" id="th-v4-nat">Suvereni .8zc (v2.0.0)</th>
+                <th scope="col" id="th-v4-try">Živi preizkus</th>
+              </tr>
+            </thead>
+            <tbody id="v4-matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="matrix-box">
+        <div class="panel-head matrix-head">
+          <h3 id="matrix-title">Cycle 13 R6 (v9) + v2.0.0 Native · Referenčna matrika 5 datotek ELF64 (.zip · .7z · .8zc · .paq · .cmix)</h3>
+          <button type="button" id="run-sample-live" class="chip-btn">Zaženi 00_data_endian.elf v živo →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th scope="col" id="th-m-file">Vzorčni ELF (prevajalnik)</th>
+                <th scope="col" id="th-m-raw">Surovo</th>
+                <th scope="col" id="th-m-zip">Čisti ZIP → 8zC v9 + ZIP</th>
+                <th scope="col" id="th-m-7z">Čisti 7z → 8zC v9 + 7z</th>
+                <th scope="col" id="th-m-nat">Suvereni .8zc (v2.0.0)</th>
+                <th scope="col" id="th-m-paq">Čisti PAQ8PX → 8zC + PAQ</th>
+                <th scope="col" id="th-m-cmix">Čisti cmix v21 → 8zC + cmix</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="finland-8zc-heading">
+      <div class="panel-head">
+        <h2 id="finland-8zc-heading">8zC × 8zTSP · Finski trojček / Finland Trifecta (1.437.195 mest)</h2>
+        <a href="/tsp/race#finland-razer-mdl-dcc">108.766,90 km iPad rekord →</a>
+      </div>
+      <p class="hint">Samostojna brezizgubna kompresija finskega rekorda <code>8ztsp-run_2-58m_2024-11-26.json</code> (10.427.189 B) in izvornega zemljevida <code>santa1437195_uef_2cm.tsp</code> (35.152.838 B) — 100 % 1-na-1 brez zunanjih datotek, s <code>SHA-256 == PASS</code> in <code>0</code> plavajočimi vejicami v dekoderju:</p>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th scope="col">Datoteka (samostojno stiskanje 1-na-1)</th>
+              <th scope="col">Surovo</th>
+              <th scope="col">Najboljši splošni kodek</th>
+              <th scope="col">Izhod 8zC</th>
+              <th scope="col">Informacijska metrika</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Dokaz ture · Samostojni <code>.json.8zc</code></strong> (brez zemljevida, <code>H(Π)</code>)</td>
+              <td>10.427.189 B</td>
+              <td>4.389.859 B (<code>.bz2</code>) / 4.463.209 B (<code>.7z</code>)</td>
+              <td><strong>3.422.865 B</strong></td>
+              <td>Tura = <code>3.415.524 B</code> (<strong>+5,40 B</strong> nad <code>log₂(N!)/8</code>) + 7.341 B meta (<strong>32,8 %</strong>)</td>
+            </tr>
+            <tr>
+              <td><strong>2. Izvorni zemljevid · Samostojni <code>.tsp.8zc</code></strong> (<code>FMT_TSP_MAP</code>: 2D Morton trie + <code>gcd=50</code>)</td>
+              <td>35.152.838 B</td>
+              <td>10.640.088 B (<code>.xz</code>) / 15.241.902 B (<code>.gz</code>)</td>
+              <td><strong>5.947.751 B</strong></td>
+              <td>Koord. = <code>14,09 b/mesto</code> + ID = <code>19,01 b/mesto</code> (<strong>16,9 % · −44,1 %</strong> pod <code>xz -9e</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Opomba (eksperimentalni ko-referenčni način <code>--tsp-ref</code>, <code>H(Π | M)</code>): če kodeku kot referenco priložimo še izvorni zemljevid <code>.tsp</code> (zaklenjen s 32-bajtnim SHA-256), se isti 10,43 MB dokaz ture z geometrijskim modelom <code>Bitshift k-NN₃₂</code> skrči na <strong>184.850 B</strong> (zapis ture <code>177.478 B</code> = <strong>0,9879 bita/mesto</strong>, 56,4× manj).</p>
+    </section>
+    <section class="panel" aria-labelledby="cohort-8zc-heading">
+      <div class="panel-head">
+        <h2 id="cohort-8zc-heading">8zC v2.0.0 · Hutter Prize MediaWiki/XML pogon (<code>FMT_WIKI_XML = 20</code> · <code>enwik9 190,03 MB</code>), preboj pod 1,698 MB in kohortni DAG arhiv (<code>8ZCC\x01</code>)</h2>
+        <span class="badge" id="cohort-badge">enwik9 5,26× (1,520 bpc) · O(1) naključni dostop · 0 floatov</span>
+      </div>
+      <p class="hint" id="cohort-intro">Arhitektura <code>z8c_core v2.0.0</code> združuje novi štiristopenjski Hutter Prize MediaWiki/XML pogon <strong><code>FMT_WIKI_XML = 20</code></strong> (<code>8ZWX\x01</code> + <code>8ZWP\x01</code>: stolpčni XML razcepnik + <code>pipe-trick</code> zlagalnik + <code>8zTSP</code> tematska razvrstitev člankov s Fenwick-Lehmerjevo kodo + <code>16.471</code>-žetonski <code>8zWRT</code> slovar z <code>0 B</code> zunanjega slovarja in <code>64 MiB</code> <code>EMODE_LZ_MIX6</code> oknom: <strong><code>enwik7</code> 10 MB → <code>2.430.473 B</code></strong> [<code>4,11×</code> v <code>7,39 s</code>, <code>−290 KB</code> pod <code>xz -9e</code>], <strong><code>enwik8</code> 100 MB → <code>22.132.973 B</code></strong> [<code>4,52× · 1,7706 bpc</code> v <code>62,3 s</code>, <strong>−6,49 MB</strong> pod <code>v1.9.1</code> in <strong>−2,70 MB</strong> pod <code>xz -9e</code>], ter celotni <strong><code>enwik9</code> 1.000.000.000 B → <code>190.025.091 B</code></strong> [<strong>5,26× · 1,5202 bpc</strong> v <code>273,1 s</code>, <code>Max</code> <code>194,33 MB</code> z obnovo <code>1 GB</code> v <code>23,3 s</code> = <code>40,9 MiB/s</code>, <strong>−24,2 MB</strong> pod <code>xz -9e</code>!]) s prebojem pod <strong>1,698 MB</strong> na 33-datotečnem korpusu (<strong>1.697.932 B</strong> samostojni <code>Ultra</code>; <strong>1.679.205 B</strong> v kohortnem arhivu <code>8ZCC\x01</code> <code>Ultra</code> in <strong>1.913.201 B</strong> v <code>Max</code> ter <strong>350/350 (100 %)</strong> zmagami na slepem korpusu proti <code>7z -mx=9</code>!):</p>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th scope="col" id="th-c-cohort">Strukturna kohorta (33-datotečni korpus · 8 blokov O(1))</th>
+              <th scope="col" id="th-c-raw">Surovo</th>
+              <th scope="col" id="th-c-indiv">Posamični 8zC (Max / Ultra)</th>
+              <th scope="col" id="th-c-8zcc">Kohortni arhiv 8ZCC\x01 (Max / Ultra)</th>
+              <th scope="col" id="th-c-gain">Prihranek kohorte in preboji v2.0.0</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Izvršljive knjižnice PE64</strong> (<code>PeBinary</code> · 5 datotek)</td>
+              <td>1.275.408 B</td>
+              <td>371.934 B / <strong>338.203 B</strong></td>
+              <td>338.950 B / <strong>330.807 B</strong></td>
+              <td><strong>−32.984 B (Max) / −7.396 B (Ultra)</strong> · <code>X64CausalSubset v2</code> (<code>7z.exe 159.491 B</code>, <code>aadauth.dll 113.728 B</code>, <code>win32.dll 64.638 B</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>2. Izvršljivi programi ELF64</strong> (<code>ElfBinary</code> · 5 datotek)</td>
+              <td>4.364.642 B</td>
+              <td>896.624 B / <strong>821.240 B</strong></td>
+              <td>882.270 B / <strong>811.926 B</strong></td>
+              <td><strong>−14.354 B (Max) / −9.314 B (Ultra)</strong> · <code>01_jwtui.elf</code> <strong>678.211 B</strong> (premaguje <code>paq8px -8</code> in <code>cmix v21</code>!) · <code>00_data_endian.elf</code> <strong>8.890 B</strong></td>
+            </tr>
+            <tr>
+              <td><strong>3. Moduli WebAssembly</strong> (<code>WasmModule</code> · 3 datoteke)</td>
+              <td>1.358.222 B</td>
+              <td>307.490 B / <strong>265.416 B</strong></td>
+              <td>299.513 B / <strong>263.479 B</strong></td>
+              <td><strong>−7.977 B (Max) / −1.937 B (Ultra)</strong> · <code>UltraSelectiveDAG_8zTSP</code> + <code>FMT_WASM_V11_CTX</code> · <code>8zTSP</code> razdalja <strong>−28,66 %</strong></td>
+            </tr>
+            <tr>
+              <td><strong>4. Tabelarični in strukturirani dnevniki</strong> (<code>TextStructured</code> · 8 datotek CSV/TSV/JSONL)</td>
+              <td>2.355.245 B</td>
+              <td>23.124 B / <strong>22.188 B</strong></td>
+              <td>21.696 B / <strong>21.696 B</strong></td>
+              <td><strong>−1.428 B (Max) / −492 B (Ultra)</strong> · <code>UltraSelectiveV14_8zTSP</code> · <code>8zTSP</code> razdalja <strong>−25,16 %</strong></td>
+            </tr>
+            <tr>
+              <td><strong>5. Tenzorji Float32, zvok WAV in slike</strong> (<code>FMT_F32_ULP_V1</code> · <code>WAV_V6 v1.8</code> · <code>BMP+PPM</code> · <code>IntSeries</code> · 12 datotek)</td>
+              <td>5.750.185 B</td>
+              <td>373.853 B / <strong>250.885 B</strong></td>
+              <td>370.144 B / <strong>250.669 B</strong></td>
+              <td><code>float32_tensor.bin</code> <strong>12.773 B (−74,9 %)</strong> · <code>ring09.wav</code> <strong>93.923 B (−36,1 %)</strong> · <code>sample.autodcc</code> <strong>216 B</strong></td>
+            </tr>
+            <tr>
+              <td><strong>SKUPAJ · Celoten 33-datotečni korpus v enem arhivu <code>.8zcc</code></strong> (vključno s <code>629 B</code> imenikom <code>O(1)</code>)</td>
+              <td><strong>15.103.702 B</strong></td>
+              <td>2.019.151 B / <strong>1.697.932 B</strong></td>
+              <td>1.913.201 B / <strong>1.679.205 B</strong></td>
+              <td><strong>−112.708 B</strong> samostojni preboj (<code>&lt; 1,698 MB</code>) · <strong>1.679.205 B</strong> kohortni <code>Ultra</code> (<code>&lt; 1,680 MB</code>) · <strong>350/350</strong> proti <code>7z</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <noscript>Za uporabo kodeka vklopite JavaScript.</noscript>
+  </main>
+  <footer>8zC v2.0.0 Native (<code>8ZWX\x01</code> + <code>8ZWP\x01</code> + <code>8ZCN\x06</code>/<code>\x05</code> + <code>8ZCC\x01</code>/<code>\x02</code> + <code>8ZTJ</code>/<code>8ZTM</code> + <code>v1..v4</code> · FMT_WIKI_XML=20 + FMT_F32_ULP_V1=19 + FMT_COHORT_ARCHIVE=18 + FMT_8ZTSP_JSON=16 + FMT_TSP_MAP=17 + MdlFormulaDagV2 + X64CausalSubset v2 + Deep-Bt4 + FMT_WASM_V11_CTX + MIX7 + B1+B2 + FMT_WAV_V6 v1.8 TapBand LAR/LTP/DitherRC + FMT_M03_PAL_BZZ + Zero-Float LUTs) + Cycle 13 R6 (v9) <span aria-hidden="true">/</span> Rust <code>z8c_core v2.0.0</code> + WebAssembly <span aria-hidden="true">/</span> <a href="/8zC/THIRD-PARTY-NOTICES.txt" id="licenses-link">Licence knjižnic</a></footer>
+</body>
+</html>

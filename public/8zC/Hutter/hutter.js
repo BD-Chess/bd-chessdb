@@ -27,7 +27,7 @@ function selectLanguage(lang, persist) {
   }
   for (const link of document.querySelectorAll("a[href]")) {
     const url = new URL(link.href, location.href);
-    if (url.origin === location.origin && ["/8zc/", "/8zc-story/", "/8zc-results/", "/8zc-hutter/"].includes(url.pathname.toLowerCase())) {
+    if (url.origin === location.origin && ["/8zc/", "/8zc/8zc.html", "/8zc/story/", "/8zc/results/", "/8zc/hutter/", "/8zc/dna/", "/8zc/k/"].includes(url.pathname.toLowerCase())) {
       url.searchParams.set("lang", language);
       link.href = url.href;
     }
@@ -79,7 +79,7 @@ updateMastHeight();
 if ("ResizeObserver" in window && mast) new ResizeObserver(updateMastHeight).observe(mast);
 window.addEventListener("resize", updateMastHeight);
 
-fetch("/8zC-Hutter/hutter-data.json", { cache: "no-store" })
+fetch("/8zC/Hutter/hutter-data.json", { cache: "no-store" })
   .then((r) => (r.ok ? r.json() : null))
   .then((data) => {
     if (!data) return;

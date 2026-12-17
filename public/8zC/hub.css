@@ -1,0 +1,1923 @@
+/* ==========================================================================
+   8zC — FOUR PILLARS / COMPRESSED UX
+   File: 11_8zc_redesign_hub.css
+   Production: /8zC/hub.css
+
+   BD × AI Lab
+   Design contract: 8zC-HUB-DESIGN-R2
+   Date: 2026-12-17
+   Architecture: GPT × Gemini
+
+   CSP: style-src 'self'
+   Dependencies: existing /8zC/style.css
+   Load order: style.css -> hub.css
+
+   No external fonts, imports, inline styles or JavaScript dependencies.
+   Preserve existing WASM IDs, controls, events and hidden states.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01. DESIGN TOKENS
+   ========================================================================== */
+
+#zc-hub-20261217.zc-hub,
+#wasm-live-demo.zc-demo-shell {
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --gold: #f59e0b;
+    --violet: #a78bfa;
+
+    --zc-bg: #04070e;
+    --zc-surface: #0c1727;
+    --zc-surface-raised: #101e30;
+    --zc-surface-soft: #08111e;
+
+    --zc-text: #e2e8f0;
+    --zc-heading: #f1f5f9;
+    --zc-muted: #a3b2c5;
+    --zc-subtle: #8899af;
+
+    --zc-border: rgba(148, 163, 184, 0.18);
+    --zc-border-strong: rgba(148, 163, 184, 0.32);
+
+    --zc-cyan-soft: rgba(34, 211, 238, 0.075);
+    --zc-green-soft: rgba(52, 211, 153, 0.075);
+    --zc-gold-soft: rgba(245, 158, 11, 0.075);
+    --zc-violet-soft: rgba(167, 139, 250, 0.075);
+
+    --zc-radius-sm: 8px;
+    --zc-radius-md: 12px;
+    --zc-radius-lg: 18px;
+    --zc-radius-xl: 24px;
+
+    --zc-space-1: 4px;
+    --zc-space-2: 8px;
+    --zc-space-3: 12px;
+    --zc-space-4: 16px;
+    --zc-space-5: 24px;
+    --zc-space-6: 32px;
+    --zc-space-7: 48px;
+    --zc-space-8: 64px;
+
+    --zc-max-width: 1440px;
+
+    --zc-font:
+        "Inter",
+        "Segoe UI",
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+
+    --zc-mono:
+        "IBM Plex Mono",
+        "Cascadia Code",
+        "SFMono-Regular",
+        Consolas,
+        monospace;
+
+    --zc-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.14);
+
+    --zc-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
+    --zc-transition: 180ms;
+}
+
+
+/* ==========================================================================
+   02. INTERNATIONALIZATION — CANONICAL CONTRACT
+   ========================================================================== */
+
+html[lang="sl"] .l-en {
+    display: none !important;
+}
+
+html[lang="en"] .l-sl {
+    display: none !important;
+}
+
+
+/* ==========================================================================
+   03. PAGE INTEGRATION / LEGACY GRID BRIDGE
+
+   The existing style.css constrains direct children of main to 860px.
+   Allow only the new hub and WASM shell to span that grid.
+   Do not modify the legacy main grid itself.
+   ========================================================================== */
+
+html:not([data-theme="light"]):has(#zc-hub-20261217.zc-hub) {
+    background: #04070e;
+}
+
+html:not([data-theme="light"]):has(#zc-hub-20261217.zc-hub) body {
+    background: #04070e;
+}
+
+main > #zc-hub-20261217.zc-hub,
+main > #wasm-live-demo.zc-demo-shell {
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-width: 0;
+}
+
+
+/* ==========================================================================
+   04. ROOT / SCOPED FOUNDATION
+   ========================================================================== */
+
+#zc-hub-20261217.zc-hub {
+    box-sizing: border-box;
+    isolation: isolate;
+    width: 100%;
+    max-width: var(--zc-max-width);
+    min-width: 0;
+
+    margin-inline: auto;
+    padding: clamp(16px, 3.2vw, 48px);
+
+    background: var(--zc-bg);
+    color: var(--zc-text);
+    color-scheme: dark;
+
+    font-family: var(--zc-font);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.65;
+
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+#zc-hub-20261217.zc-hub *,
+#zc-hub-20261217.zc-hub *::before,
+#zc-hub-20261217.zc-hub *::after {
+    box-sizing: border-box;
+}
+
+#zc-hub-20261217 :where(
+    .zc-hero,
+    .zc-pillar-grid,
+    .zc-spectrum,
+    .zc-nav-matrix
+) {
+    min-width: 0;
+    margin-block-end: clamp(32px, 5vw, 72px);
+}
+
+#zc-hub-20261217 :where(
+    .zc-hero-copy,
+    .zc-hero-media,
+    .zc-card,
+    .zc-spectrum-copy,
+    .zc-spectrum-media,
+    .zc-link-tile
+) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================================================
+   05. HERO — SPLIT 60/40
+   ========================================================================== */
+
+#zc-hub-20261217 .zc-hero {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+
+    gap: clamp(24px, 5vw, 72px);
+    padding-block: clamp(24px, 5vw, 72px);
+
+    border-bottom: 1px solid var(--zc-border);
+}
+
+#zc-hub-20261217 .zc-hero-copy {
+    position: relative;
+    min-width: 0;
+}
+
+#zc-hub-20261217 .zc-eyebrow {
+    display: block;
+
+    margin: 0 0 var(--zc-space-4);
+
+    color: var(--cyan);
+
+    font-family: var(--zc-mono);
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+#zc-hub-20261217 .zc-hero-copy :where(h1, h2) {
+    max-width: 19ch;
+    margin: 0;
+
+    color: var(--zc-heading);
+
+    font-size: clamp(2.5rem, 5.2vw, 5rem);
+    font-weight: 720;
+    line-height: 1.04;
+    letter-spacing: -0.055em;
+
+    text-wrap: balance;
+}
+
+#zc-hub-20261217 .zc-lead {
+    max-width: 58ch;
+    margin-block: 20px 24px;
+
+    color: var(--zc-muted);
+
+    font-size: clamp(1rem, 1.3vw, 1.18rem);
+    line-height: 1.7;
+}
+
+#zc-hub-20261217 .zc-hero-media {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0;
+    padding: clamp(8px, 1.4vw, 18px);
+
+    background:
+        radial-gradient(
+            ellipse at 50% 40%,
+            rgba(34, 211, 238, 0.065),
+            transparent 74%
+        ),
+        var(--zc-surface-soft);
+
+    border: 1px solid var(--zc-border);
+    border-radius: var(--zc-radius-xl);
+    box-shadow: var(--zc-shadow);
+}
+
+#zc-hub-20261217 .zc-hero-media img {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+
+    object-fit: contain;
+    border-radius: var(--zc-radius-md);
+}
+
+#zc-hub-20261217 .zc-hero-media figcaption {
+    padding: 10px 6px 2px;
+
+    color: var(--zc-subtle);
+
+    font-size: 0.76rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+
+/* ==========================================================================
+   06. CALLS TO ACTION
+   ========================================================================== */
+
+#zc-hub-20261217 .zc-cta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: var(--zc-space-3);
+    margin-block-start: var(--zc-space-5);
+}
+
+#zc-hub-20261217 .zc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--zc-space-2);
+
+    min-width: 0;
+    min-height: 46px;
+    padding: 11px 20px;
+
+    border: 1px solid var(--zc-border-strong);
+    border-radius: var(--zc-radius-sm);
+
+    background: var(--zc-surface);
+    color: var(--zc-text);
+
+    font: inherit;
+    font-size: 0.87rem;
+    font-weight: 650;
+    line-height: 1.4;
+
+    text-align: center;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background-color var(--zc-transition) var(--zc-ease),
+        border-color var(--zc-transition) var(--zc-ease),
+        color var(--zc-transition) var(--zc-ease),
+        transform var(--zc-transition) var(--zc-ease);
+}
+
+#zc-hub-20261217 .zc-btn--primary {
+    border-color: var(--cyan);
+    background: var(--cyan);
+    color: #042029;
+}
+
+#zc-hub-20261217 .zc-btn--ghost {
+    background: transparent;
+    border-color: var(--zc-border-strong);
+    color: var(--zc-text);
+}
+
+@media (hover: hover) {
+    #zc-hub-20261217 .zc-btn:hover {
+        transform: translateY(-1px);
+        border-color: var(--cyan);
+    }
+
+    #zc-hub-20261217 .zc-btn--primary:hover {
+        background: #67e8f9;
+        border-color: #67e8f9;
+    }
+
+    #zc-hub-20261217 .zc-btn--ghost:hover {
+        background: var(--zc-cyan-soft);
+        color: var(--cyan);
+    }
+}
+
+#zc-hub-20261217 .zc-btn:active {
+    transform: translateY(0);
+}
+
+
+/* ==========================================================================
+   07. FOUR PILLARS — RESPONSIVE 2 × 2 GRID
+   ========================================================================== */
+
+#zc-hub-20261217 .zc-pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+
+    gap: clamp(16px, 2.3vw, 32px);
+}
+
+#zc-hub-20261217 .zc-card {
+    --zc-card-accent: var(--cyan);
+    --zc-card-tint: var(--zc-cyan-soft);
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--zc-space-4);
+    min-width: 0;
+
+    padding: clamp(20px, 2.6vw, 34px);
+
+    background:
+        linear-gradient(
+            155deg,
+            var(--zc-card-tint),
+            transparent 180px
+        ),
+        var(--zc-surface);
+
+    border: 1px solid var(--zc-border);
+    border-radius: var(--zc-radius-lg);
+
+    box-shadow: var(--zc-shadow);
+
+    transition:
+        border-color var(--zc-transition) var(--zc-ease),
+        box-shadow var(--zc-transition) var(--zc-ease);
+}
+
+/* Pillar identity modifiers. */
+
+#zc-hub-20261217 .zc-card--cyan {
+    --zc-card-accent: var(--cyan);
+    --zc-card-tint: var(--zc-cyan-soft);
+}
+
+#zc-hub-20261217 .zc-card--violet {
+    --zc-card-accent: var(--violet);
+    --zc-card-tint: var(--zc-violet-soft);
+}
+
+#zc-hub-20261217 .zc-card--emerald {
+    --zc-card-accent: var(--green);
+    --zc-card-tint: var(--zc-green-soft);
+}
+
+#zc-hub-20261217 .zc-card--gold {
+    --zc-card-accent: var(--gold);
+    --zc-card-tint: var(--zc-gold-soft);
+}
+
+/* Small architectural signature, not a neon frame. */
+
+#zc-hub-20261217 .zc-card::before {
+    position: absolute;
+    top: 0;
+    left: clamp(20px, 2.6vw, 34px);
+
+    width: 48px;
+    height: 2px;
+
+    background: var(--zc-card-accent);
+
+    border-radius: 0 0 2px 2px;
+
+    content: "";
+    pointer-events: none;
+}
+
+#zc-hub-20261217 .zc-card:focus-within {
+    border-color: var(--zc-border-strong);
+}
+
+@media (hover: hover) {
+    #zc-hub-20261217 .zc-card:hover {
+        border-color: var(--zc-border-strong);
+    }
+}
+
+#zc-hub-20261217 .zc-card-head {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--zc-space-2);
+    min-width: 0;
+}
+
+#zc-hub-20261217 .zc-card-head :where(h2, h3) {
+    margin: 0;
+
+    color: var(--zc-card-accent);
+
+    font-size: clamp(1.6rem, 2.5vw, 2.35rem);
+    font-weight: 730;
+    line-height: 1.15;
+    letter-spacing: -0.045em;
+}
+
+#zc-hub-20261217 .zc-card-head p {
+    margin: 0;
+
+    color: var(--zc-muted);
+
+    font-size: 0.91rem;
+    line-height: 1.55;
+}
+
+#zc-hub-20261217 .zc-card > p {
+    margin: 0;
+    color: var(--zc-muted);
+}
+
+
+/* ==========================================================================
+   08. METRICS / COMPRESSED SIGNALS
+   ========================================================================== */
+
+#zc-hub-20261217 .zc-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: var(--zc-space-2);
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+#zc-hub-20261217 .zc-metric {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+
+    color: var(--zc-card-accent, var(--cyan));
+
+    font-family: var(--zc-mono);
+    font-size: 0.76rem;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+#zc-hub-20261217 .zc-metric :where(strong, b) {
+    font-weight: 750;
+}
+
+#zc-hub-20261217 .zc-metric small {
+    color: var(--zc-muted);
+    font-family: var(--zc-font);
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+#zc-hub-20261217 .zc-pill {
+    --zc-pill-accent: var(--zc-card-accent, var(--cyan));
+    --zc-pill-tint: var(--zc-card-tint, var(--zc-cyan-soft));
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 28px;
+
+    padding: 5px 10px;
+
+    background: var(--zc-pill-tint);
+    color: var(--zc-pill-accent);
+
+    border: 1px solid var(--zc-border);
+    border-radius: 999px;
+
+    font-family: var(--zc-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#zc-hub-20261217 .zc-pill--cyan {
+    --zc-pill-accent: var(--cyan);
+    --zc-pill-tint: var(--zc-cyan-soft);
+}
+
+#zc-hub-20261217 .zc-pill--emerald {
+    --zc-pill-accent: var(--green);
+    --zc-pill-tint: var(--zc-green-soft);
+}
+
+#zc-hub-20261217 .zc-pill--gold {
+    --zc-pill-accent: var(--gold);
+    --zc-pill-tint: var(--zc-gold-soft);
+}
+
+#zc-hub-20261217 .zc-pill--gpl {
+    --zc-pill-accent: #fbbf24;
+    --zc-pill-tint: rgba(245, 158, 11, 0.09);
+
+    border-color: rgba(245, 158, 11, 0.4);
+}
+
+
+/* ==========================================================================
+   09. COMPRESSED TEXT — NATIVE DETAILS / SUMMARY
+
+   Default:
+   - native keyboard and screen-reader behavior
+   - no JavaScript
+   - no arbitrary max-height
+   - no clipping of long research content
+
+   Progressive enhancement:
+   - animated intrinsic height where supported
+   - simple opening animation elsewhere
+   ========================================================================== */
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+) {
+    min-width: 0;
+    max-width: 100%;
+
+    background: var(--zc-surface-soft);
+
+    border: 1px solid var(--zc-border);
+    border-radius: var(--zc-radius-md);
+
+    transition:
+        background-color var(--zc-transition) var(--zc-ease),
+        border-color var(--zc-transition) var(--zc-ease);
+}
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+) + details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+) {
+    margin-block-start: 2px;
+}
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+)[open] {
+    background: var(--zc-surface);
+    border-color: var(--zc-border-strong);
+}
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+) > summary,
+#zc-hub-20261217 summary.zc-drawer-head {
+    position: relative;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 8px 12px;
+    min-width: 0;
+    min-height: 48px;
+
+    padding: 12px 44px 12px 15px;
+
+    color: var(--zc-text);
+
+    border-radius: calc(var(--zc-radius-md) - 1px);
+
+    font-size: 0.84rem;
+    font-weight: 650;
+    line-height: 1.45;
+
+    list-style: none;
+    cursor: pointer;
+
+    overflow-wrap: anywhere;
+
+    transition:
+        background-color var(--zc-transition) var(--zc-ease),
+        color var(--zc-transition) var(--zc-ease);
+}
+
+/* Remove native marker only on the custom drawer summaries. */
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+) > summary::-webkit-details-marker,
+#zc-hub-20261217 summary.zc-drawer-head::-webkit-details-marker {
+    display: none;
+}
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+) > summary::marker,
+#zc-hub-20261217 summary.zc-drawer-head::marker {
+    content: "";
+}
+
+/* Decorative CSS chevron. No extra HTML or image required. */
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+) > summary::after,
+#zc-hub-20261217 summary.zc-drawer-head::after {
+    position: absolute;
+
+    top: 50%;
+    right: 18px;
+
+    width: 8px;
+    height: 8px;
+
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+
+    color: var(--zc-subtle);
+
+    content: "";
+
+    transform: translateY(-70%) rotate(45deg);
+    transform-origin: center;
+
+    transition:
+        transform 220ms var(--zc-ease),
+        color var(--zc-transition) var(--zc-ease);
+
+    pointer-events: none;
+}
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+)[open] > summary::after {
+    color: var(--zc-card-accent, var(--cyan));
+    transform: translateY(-25%) rotate(225deg);
+}
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+)[open] > summary {
+    color: var(--zc-card-accent, var(--cyan));
+
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+}
+
+#zc-hub-20261217 .zc-drawer-head > .zc-pill {
+    margin-inline-start: auto;
+    font-size: 0.65rem;
+    min-height: 24px;
+}
+
+@media (hover: hover) {
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    ) > summary:hover {
+        background: rgba(148, 163, 184, 0.045);
+    }
+}
+
+/* Expanded technical content. */
+
+#zc-hub-20261217 .zc-drawer-body {
+    min-width: 0;
+
+    padding: 16px;
+
+    border-top: 1px solid var(--zc-border);
+
+    color: var(--zc-muted);
+
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.75;
+
+    overflow-wrap: anywhere;
+}
+
+#zc-hub-20261217 .zc-drawer-body > :first-child {
+    margin-block-start: 0;
+}
+
+#zc-hub-20261217 .zc-drawer-body > :last-child {
+    margin-block-end: 0;
+}
+
+#zc-hub-20261217 .zc-drawer-body :where(h3, h4, h5) {
+    margin: 18px 0 8px;
+
+    color: var(--zc-heading);
+
+    font-size: 0.9rem;
+    font-weight: 680;
+    line-height: 1.45;
+}
+
+#zc-hub-20261217 .zc-drawer-body p {
+    margin: 0 0 12px;
+}
+
+#zc-hub-20261217 .zc-drawer-body :where(ul, ol) {
+    margin: 10px 0;
+    padding-inline-start: 20px;
+}
+
+#zc-hub-20261217 .zc-drawer-body li + li {
+    margin-block-start: 5px;
+}
+
+#zc-hub-20261217 .zc-drawer-body :where(strong, b) {
+    color: var(--zc-text);
+    font-weight: 650;
+}
+
+#zc-hub-20261217 .zc-drawer-body a {
+    color: var(--cyan);
+
+    text-decoration: underline;
+    text-decoration-color: rgba(34, 211, 238, 0.5);
+    text-underline-offset: 3px;
+
+    overflow-wrap: anywhere;
+}
+
+#zc-hub-20261217 .zc-drawer-body code {
+    padding: 2px 5px;
+
+    background: rgba(148, 163, 184, 0.07);
+    color: var(--zc-text);
+
+    border-radius: 4px;
+
+    font-family: var(--zc-mono);
+    font-size: 0.9em;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#zc-hub-20261217 .zc-drawer-body pre {
+    max-width: 100%;
+
+    margin: 12px 0;
+    padding: 14px;
+
+    overflow-x: auto;
+
+    background: var(--zc-bg);
+
+    border: 1px solid var(--zc-border);
+    border-radius: var(--zc-radius-sm);
+
+    font-family: var(--zc-mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+}
+
+#zc-hub-20261217 .zc-drawer-body pre code {
+    padding: 0;
+    background: transparent;
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
+/* Subdrawers remain visually quieter than the main drawers. */
+
+#zc-hub-20261217 .zc-drawer-body details.zc-drawer {
+    margin-block-start: 12px;
+    box-shadow: none;
+}
+
+/* Universal opening fallback.
+   Closing remains native on older browsers. */
+
+@keyframes zc-hub-drawer-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+)[open] > .zc-drawer-body {
+    animation: zc-hub-drawer-enter 200ms var(--zc-ease);
+}
+
+/* Smooth open AND close in browsers supporting intrinsic sizing
+   and the native details-content pseudo-element. */
+
+@supports (interpolate-size: allow-keywords)
+    and selector(details::details-content) {
+
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    ) {
+        interpolate-size: allow-keywords;
+    }
+
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    )::details-content {
+        block-size: 0;
+        opacity: 0;
+
+        overflow: clip;
+
+        transition:
+            block-size 240ms var(--zc-ease),
+            opacity 180ms var(--zc-ease),
+            content-visibility 240ms allow-discrete;
+    }
+
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    )[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+    }
+
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    )[open] > .zc-drawer-body {
+        animation: none;
+    }
+}
+
+
+/* ==========================================================================
+   10. GPL-3.0 COMPARISON ARENA
+
+   Licensing boundary must remain visible while the drawer is closed.
+   The actual GPL label belongs in the HTML, not generated CSS content.
+   ========================================================================== */
+
+#zc-hub-20261217 details.zc-drawer--gpl-arena {
+    --zc-card-accent: #fbbf24;
+    --zc-card-tint: var(--zc-gold-soft);
+
+    background: rgba(245, 158, 11, 0.035);
+
+    border-color: rgba(245, 158, 11, 0.34);
+    border-inline-start: 3px solid #d97706;
+}
+
+#zc-hub-20261217 details.zc-drawer--gpl-arena > summary {
+    color: #fbbf24;
+}
+
+#zc-hub-20261217 details.zc-drawer--gpl-arena > summary::after {
+    color: #fbbf24;
+}
+
+#zc-hub-20261217 details.zc-drawer--gpl-arena[open] {
+    background:
+        linear-gradient(
+            rgba(245, 158, 11, 0.035),
+            rgba(245, 158, 11, 0.035)
+        ),
+        var(--zc-surface-soft);
+
+    border-color: rgba(245, 158, 11, 0.5);
+}
+
+#zc-hub-20261217 details.zc-drawer--gpl-arena .zc-drawer-body {
+    border-top-color: rgba(245, 158, 11, 0.2);
+}
+
+
+/* ==========================================================================
+   11. KEY / VALUE RESEARCH LISTS
+   ========================================================================== */
+
+#zc-hub-20261217 .zc-kv-list {
+    display: grid;
+
+    gap: 0;
+    min-width: 0;
+
+    margin: 8px 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+#zc-hub-20261217 .zc-kv-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: baseline;
+
+    gap: 8px 16px;
+    min-width: 0;
+
+    padding: 11px 0;
+
+    border-bottom: 1px solid var(--zc-border);
+
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+#zc-hub-20261217 .zc-kv-row:first-child {
+    padding-block-start: 4px;
+}
+
+#zc-hub-20261217 .zc-kv-row:last-child {
+    padding-block-end: 4px;
+    border-bottom: 0;
+}
+
+#zc-hub-20261217 .zc-kv-row > * {
+    min-width: 0;
+    margin: 0;
+
+    overflow-wrap: anywhere;
+}
+
+#zc-hub-20261217 .zc-kv-row > :first-child {
+    color: var(--zc-text);
+    font-weight: 580;
+}
+
+#zc-hub-20261217 .zc-kv-row > :nth-child(2) {
+    color: var(--zc-muted);
+
+    font-family: var(--zc-mono);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+
+    text-align: end;
+}
+
+#zc-hub-20261217 .zc-kv-row > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+}
+
+
+/* ==========================================================================
+   12. COMPRESSION SPECTRUM
+   ========================================================================== */
+
+#zc-hub-20261217 .zc-spectrum {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+
+    gap: clamp(20px, 3vw, 40px);
+
+    padding: clamp(20px, 3.5vw, 48px);
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(52, 211, 153, 0.04),
+            transparent 72%
+        ),
+        var(--zc-surface-soft);
+
+    border: 1px solid var(--zc-border);
+    border-radius: var(--zc-radius-xl);
+}
+
+#zc-hub-20261217 .zc-spectrum-copy {
+    width: 100%;
+    max-width: 76ch;
+
+    margin-inline: auto;
+
+    text-align: center;
+}
+
+#zc-hub-20261217 .zc-spectrum-copy :where(h2, h3) {
+    margin: 0 0 12px;
+
+    color: var(--zc-heading);
+
+    font-size: clamp(1.45rem, 2.7vw, 2.2rem);
+    font-weight: 680;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+
+    text-wrap: balance;
+}
+
+#zc-hub-20261217 .zc-spectrum-copy p {
+    margin: 0;
+
+    color: var(--zc-muted);
+
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+#zc-hub-20261217 .zc-spectrum-copy > .zc-drawer {
+    margin-block-start: 20px;
+    text-align: start;
+}
+
+#zc-hub-20261217 .zc-spectrum-media {
+    width: 100%;
+    max-width: 1180px;
+
+    margin: 0 auto;
+}
+
+#zc-hub-20261217 .zc-spectrum-media img {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+
+    background: var(--zc-bg);
+
+    border: 1px solid var(--zc-border);
+    border-radius: var(--zc-radius-md);
+
+    object-fit: contain;
+}
+
+#zc-hub-20261217 .zc-spectrum-media figcaption {
+    margin-block-start: 12px;
+
+    color: var(--zc-subtle);
+
+    font-size: 0.76rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+
+/* ==========================================================================
+   13. ECOSYSTEM NAVIGATION — SEVEN DESTINATIONS
+
+   Preserve DOM order:
+   results / Hutter / DNA / Knowledge / story / foundations / BD × AI
+   Supports direct tiles and grouped tiles.
+   ========================================================================== */
+
+#zc-hub-20261217 .zc-nav-matrix {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 12px;
+    min-width: 0;
+
+    padding-block: 8px;
+}
+
+#zc-hub-20261217 .zc-nav-matrix > :where(h2, h3, p) {
+    grid-column: 1 / -1;
+
+    margin: 0 0 8px;
+}
+
+#zc-hub-20261217 .zc-nav-matrix > :where(h2, h3) {
+    color: var(--zc-heading);
+
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+    font-weight: 680;
+    letter-spacing: -0.025em;
+}
+
+#zc-hub-20261217 .zc-nav-matrix > p {
+    color: var(--zc-muted);
+    font-size: 0.85rem;
+}
+
+#zc-hub-20261217 .zc-link-tile {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 7px;
+    min-width: 0;
+    min-height: 100px;
+
+    padding: 18px 34px 18px 18px;
+
+    background: var(--zc-surface);
+    color: var(--zc-text);
+
+    border: 1px solid var(--zc-border);
+    border-radius: var(--zc-radius-md);
+
+    text-decoration: none;
+
+    transition:
+        background-color var(--zc-transition) var(--zc-ease),
+        border-color var(--zc-transition) var(--zc-ease),
+        transform var(--zc-transition) var(--zc-ease);
+}
+
+#zc-hub-20261217 a.zc-link-tile::after {
+    position: absolute;
+
+    top: 21px;
+    right: 17px;
+
+    width: 7px;
+    height: 7px;
+
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+
+    color: var(--zc-subtle);
+
+    content: "";
+    transform: rotate(45deg);
+
+    transition:
+        color var(--zc-transition) var(--zc-ease),
+        translate var(--zc-transition) var(--zc-ease);
+
+    pointer-events: none;
+}
+
+#zc-hub-20261217 .zc-link-tile :where(h3, h4, strong) {
+    margin: 0;
+
+    color: var(--zc-heading);
+
+    font-size: 0.95rem;
+    font-weight: 650;
+    line-height: 1.45;
+}
+
+#zc-hub-20261217 .zc-link-path {
+    display: block;
+
+    color: var(--cyan);
+
+    font-family: var(--zc-mono);
+    font-size: 0.72rem;
+    font-weight: 550;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+#zc-hub-20261217 .zc-link-desc {
+    display: block;
+
+    margin: 0;
+
+    color: var(--zc-muted);
+
+    font-size: 0.78rem;
+    font-weight: 400;
+    line-height: 1.55;
+}
+
+@media (hover: hover) {
+    #zc-hub-20261217 .zc-link-tile:hover {
+        background: var(--zc-surface-raised);
+        border-color: rgba(34, 211, 238, 0.4);
+
+        transform: translateY(-2px);
+    }
+
+    #zc-hub-20261217 a.zc-link-tile:hover::after {
+        color: var(--cyan);
+        translate: 2px 0;
+    }
+}
+
+
+/* ==========================================================================
+   14. LIVE WASM LABORATORY — PROTECTED INTEGRATION
+
+   Only the outer shell and limited visual properties of existing
+   controls-bar / panel are adjusted.
+
+   DO NOT override:
+   - [hidden] behavior
+   - disabled states
+   - radio/input visibility
+   - upload/drop event targets
+   - mode selection logic
+   - panel display modes
+   - output or verification IDs
+   - existing WASM JS behavior
+   ========================================================================== */
+
+#wasm-live-demo.zc-demo-shell {
+    position: relative;
+
+    width: 100%;
+    max-width: var(--zc-max-width);
+    min-width: 0;
+
+    margin: clamp(32px, 5vw, 72px) auto 24px;
+    padding: clamp(16px, 3vw, 40px);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(52, 211, 153, 0.035),
+            transparent 160px
+        ),
+        var(--zc-surface);
+
+    color: var(--ink, var(--zc-text));
+    color-scheme: dark;
+
+    border: 1px solid var(--zc-border);
+    border-top-color: rgba(52, 211, 153, 0.42);
+    border-radius: var(--zc-radius-xl);
+
+    box-shadow: var(--zc-shadow);
+
+    scroll-margin-top: 32px;
+}
+
+#wasm-live-demo.zc-demo-shell::before {
+    position: absolute;
+
+    top: 0;
+    left: clamp(16px, 3vw, 40px);
+
+    width: 64px;
+    height: 2px;
+
+    background: var(--green);
+
+    border-radius: 0 0 2px 2px;
+
+    content: "";
+    pointer-events: none;
+}
+
+/* Style only headings belonging directly to the new wrapper. */
+
+#wasm-live-demo.zc-demo-shell > :where(h2, h3) {
+    margin: 0 0 16px;
+
+    color: var(--zc-heading);
+
+    font-family: var(--zc-font);
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 680;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+}
+
+#wasm-live-demo.zc-demo-shell > p {
+    margin: 0 0 20px;
+
+    color: var(--zc-muted);
+
+    font-size: 0.88rem;
+    line-height: 1.65;
+}
+
+/* Existing controls retain their original semantics and layout. */
+
+#wasm-live-demo.zc-demo-shell .controls-bar {
+    min-width: 0;
+    max-width: 100%;
+
+    padding-block-end: 16px;
+
+    border-bottom: 1px solid var(--zc-border);
+
+    gap: 10px;
+}
+
+/* Prevent fieldset intrinsic sizing from overflowing mobile screens. */
+
+#wasm-live-demo.zc-demo-shell .controls-bar > fieldset {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+
+/* Gentle visual harmonization; never change panel display. */
+
+#wasm-live-demo.zc-demo-shell .panel {
+    min-width: 0;
+    max-width: 100%;
+
+    border-color: var(--zc-border);
+    border-radius: var(--zc-radius-md);
+}
+
+/* Dark panels only. Legacy light mode remains independently functional. */
+
+html:not([data-theme="light"])
+#wasm-live-demo.zc-demo-shell .panel {
+    background: #0a1422;
+}
+
+/* Preserve the legacy theme switch for the functional laboratory. */
+
+html[data-theme="light"] #wasm-live-demo.zc-demo-shell {
+    background: #f0f3eb;
+    color: #162b23;
+    color-scheme: light;
+
+    border-color: #c9d2c3;
+    border-top-color: #57936a;
+
+    box-shadow: none;
+}
+
+html[data-theme="light"]
+#wasm-live-demo.zc-demo-shell > :where(h2, h3) {
+    color: #162b23;
+}
+
+html[data-theme="light"]
+#wasm-live-demo.zc-demo-shell > p {
+    color: #506253;
+}
+
+html[data-theme="light"]
+#wasm-live-demo.zc-demo-shell .controls-bar,
+html[data-theme="light"]
+#wasm-live-demo.zc-demo-shell .panel {
+    border-color: #c9d2c3;
+}
+
+html[data-theme="light"]
+#wasm-live-demo.zc-demo-shell .panel {
+    background: #fcfdf9;
+}
+
+/* Existing scrollable comparison tables must remain contained. */
+
+#wasm-live-demo.zc-demo-shell .table-wrap {
+    min-width: 0;
+    max-width: 100%;
+
+    overflow-x: auto;
+}
+
+
+/* ==========================================================================
+   15. ACCESSIBILITY / KEYBOARD FOCUS
+
+   No generic page-wide outline suppression.
+   Preserve the original WASM focus indicators.
+   ========================================================================== */
+
+#zc-hub-20261217 :where(
+    .zc-btn,
+    .zc-link-tile,
+    .zc-drawer-head,
+    .zc-drawer-body a
+):focus-visible,
+#zc-hub-20261217 details:is(
+    .zc-drawer,
+    .zc-drawer--gpl-arena
+) > summary:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 4px;
+}
+
+#zc-hub-20261217 details.zc-drawer--gpl-arena > summary:focus-visible {
+    outline-color: #fbbf24;
+}
+
+#zc-hub-20261217 .zc-drawer-body ::selection,
+#zc-hub-20261217 .zc-hero-copy ::selection {
+    background: rgba(34, 211, 238, 0.23);
+    color: var(--zc-heading);
+}
+
+/* Respect native hidden states even when components use flex/grid. */
+
+#zc-hub-20261217 [hidden],
+#wasm-live-demo.zc-demo-shell [hidden] {
+    display: none !important;
+}
+
+
+/* ==========================================================================
+   16. RESPONSIVE — TABLET / COMPACT DESKTOP
+   ========================================================================== */
+
+@media (max-width: 1100px) {
+
+    #zc-hub-20261217.zc-hub {
+        padding: clamp(16px, 2.8vw, 32px);
+    }
+
+    #zc-hub-20261217 .zc-hero {
+        grid-template-columns:
+            minmax(0, 1.15fr)
+            minmax(0, 1fr);
+
+        gap: 28px;
+    }
+
+    #zc-hub-20261217 .zc-nav-matrix {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #zc-hub-20261217 .zc-card {
+        padding: 22px;
+    }
+}
+
+
+/* ==========================================================================
+   17. RESPONSIVE — TABLET / MOBILE LANDSCAPE
+   ========================================================================== */
+
+@media (max-width: 800px) {
+
+    #zc-hub-20261217 .zc-hero {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 28px;
+        padding-block: 24px 32px;
+    }
+
+    #zc-hub-20261217 .zc-hero-copy :where(h1, h2) {
+        max-width: 22ch;
+
+        font-size: clamp(2.35rem, 7vw, 3.8rem);
+    }
+
+    #zc-hub-20261217 .zc-hero-media {
+        width: 100%;
+        max-width: 680px;
+
+        margin-inline: auto;
+    }
+
+    #zc-hub-20261217 .zc-pillar-grid {
+        gap: 16px;
+    }
+
+    #zc-hub-20261217 .zc-card {
+        padding: 20px;
+    }
+
+    #zc-hub-20261217 .zc-nav-matrix {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #zc-hub-20261217 .zc-kv-row {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 4px;
+    }
+
+    #zc-hub-20261217 .zc-kv-row > :nth-child(2) {
+        text-align: start;
+    }
+}
+
+
+/* ==========================================================================
+   18. RESPONSIVE — PHONE PORTRAIT
+   ========================================================================== */
+
+@media (max-width: 600px) {
+
+    #zc-hub-20261217.zc-hub {
+        padding: 12px;
+
+        font-size: 14px;
+    }
+
+    #zc-hub-20261217 .zc-hero {
+        gap: 24px;
+        padding-block-start: 18px;
+    }
+
+    #zc-hub-20261217 .zc-eyebrow {
+        margin-block-end: 12px;
+
+        font-size: 0.67rem;
+        letter-spacing: 0.08em;
+    }
+
+    #zc-hub-20261217 .zc-hero-copy :where(h1, h2) {
+        font-size: clamp(2rem, 8.5vw, 3rem);
+        letter-spacing: -0.045em;
+    }
+
+    #zc-hub-20261217 .zc-lead {
+        margin-block: 16px 20px;
+
+        font-size: 0.94rem;
+        line-height: 1.65;
+    }
+
+    #zc-hub-20261217 .zc-hero-media {
+        padding: 7px;
+
+        border-radius: var(--zc-radius-lg);
+    }
+
+    #zc-hub-20261217 .zc-pillar-grid {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 16px;
+    }
+
+    #zc-hub-20261217 .zc-card {
+        padding: 20px;
+
+        border-radius: var(--zc-radius-md);
+    }
+
+    #zc-hub-20261217 .zc-card-head :where(h2, h3) {
+        font-size: 1.8rem;
+    }
+
+    #zc-hub-20261217 .zc-cta-row {
+        gap: 8px;
+    }
+
+    #zc-hub-20261217 .zc-btn {
+        flex: 1 1 140px;
+
+        min-height: 48px;
+        padding: 11px 13px;
+
+        font-size: 0.82rem;
+    }
+
+    #zc-hub-20261217 .zc-metrics {
+        gap: 6px;
+    }
+
+    #zc-hub-20261217 .zc-pill {
+        padding: 5px 8px;
+
+        font-size: 0.68rem;
+    }
+
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    ) > summary,
+    #zc-hub-20261217 summary.zc-drawer-head {
+        min-height: 48px;
+        padding: 12px 36px 12px 12px;
+
+        font-size: 0.81rem;
+    }
+
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    ) > summary::after,
+    #zc-hub-20261217 summary.zc-drawer-head::after {
+        right: 14px;
+    }
+
+    #zc-hub-20261217 .zc-drawer-head > .zc-pill {
+        margin-inline-start: 0;
+    }
+
+    #zc-hub-20261217 .zc-drawer-body {
+        padding: 14px;
+
+        font-size: 0.82rem;
+    }
+
+    #zc-hub-20261217 .zc-kv-row {
+        padding-block: 10px;
+    }
+
+    #zc-hub-20261217 .zc-spectrum {
+        gap: 16px;
+        padding: 16px;
+
+        border-radius: var(--zc-radius-lg);
+    }
+
+    #zc-hub-20261217 .zc-spectrum-copy {
+        text-align: start;
+    }
+
+    #zc-hub-20261217 .zc-spectrum-copy :where(h2, h3) {
+        font-size: 1.4rem;
+    }
+
+    #zc-hub-20261217 .zc-spectrum-media img {
+        border-radius: var(--zc-radius-sm);
+    }
+
+    #zc-hub-20261217 .zc-nav-matrix {
+        gap: 8px;
+    }
+
+    #zc-hub-20261217 .zc-link-tile {
+        min-height: 94px;
+        padding: 14px 26px 14px 12px;
+    }
+
+    #zc-hub-20261217 a.zc-link-tile::after {
+        top: 17px;
+        right: 11px;
+    }
+
+    #zc-hub-20261217 .zc-link-path {
+        font-size: 0.68rem;
+    }
+
+    #zc-hub-20261217 .zc-link-desc {
+        font-size: 0.73rem;
+    }
+
+    #wasm-live-demo.zc-demo-shell {
+        margin-block-start: 32px;
+        padding: 14px;
+
+        border-radius: var(--zc-radius-lg);
+
+        scroll-margin-top: 16px;
+    }
+
+    #wasm-live-demo.zc-demo-shell .controls-bar {
+        gap: 8px;
+    }
+}
+
+
+/* ==========================================================================
+   19. RESPONSIVE — NARROW PHONES
+   ========================================================================== */
+
+@media (max-width: 380px) {
+
+    #zc-hub-20261217.zc-hub {
+        padding: 8px;
+    }
+
+    #zc-hub-20261217 .zc-card {
+        padding: 15px;
+    }
+
+    #zc-hub-20261217 .zc-nav-matrix {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #zc-hub-20261217 .zc-link-tile {
+        min-height: 76px;
+    }
+
+    #zc-hub-20261217 .zc-btn {
+        flex-basis: 100%;
+    }
+
+    #zc-hub-20261217 .zc-drawer-body {
+        padding: 12px;
+    }
+
+    #wasm-live-demo.zc-demo-shell {
+        padding: 10px;
+    }
+}
+
+
+/* ==========================================================================
+   20. REDUCED MOTION
+
+   Disable only animations introduced by this redesign.
+   Do not interfere with existing WASM progress behavior.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #zc-hub-20261217 :where(
+        .zc-card,
+        .zc-btn,
+        .zc-link-tile,
+        .zc-drawer,
+        .zc-drawer--gpl-arena,
+        .zc-drawer-head,
+        .zc-drawer-body
+    ),
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    ) > summary,
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    ) > summary::after,
+    #zc-hub-20261217 summary.zc-drawer-head::after,
+    #zc-hub-20261217 a.zc-link-tile::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    #zc-hub-20261217 :where(
+        .zc-btn,
+        .zc-link-tile
+    ):hover {
+        transform: none;
+    }
+
+    #zc-hub-20261217 a.zc-link-tile:hover::after {
+        translate: none;
+    }
+
+    @supports selector(details::details-content) {
+
+        #zc-hub-20261217 details:is(
+            .zc-drawer,
+            .zc-drawer--gpl-arena
+        )::details-content {
+            transition: none !important;
+        }
+    }
+}
+
+
+/* ==========================================================================
+   21. FORCED COLORS / HIGH-CONTRAST SYSTEM MODES
+   ========================================================================== */
+
+@media (forced-colors: active) {
+
+    #zc-hub-20261217 :where(
+        .zc-card,
+        .zc-btn,
+        .zc-pill,
+        .zc-drawer,
+        .zc-drawer--gpl-arena,
+        .zc-link-tile,
+        .zc-spectrum,
+        .zc-hero-media
+    ),
+    #wasm-live-demo.zc-demo-shell {
+        border-color: CanvasText;
+        box-shadow: none;
+    }
+
+    #zc-hub-20261217 .zc-card::before,
+    #wasm-live-demo.zc-demo-shell::before {
+        background: Highlight;
+    }
+
+    #zc-hub-20261217 :where(
+        .zc-btn,
+        .zc-link-tile,
+        .zc-drawer-head
+    ):focus-visible,
+    #zc-hub-20261217 details:is(
+        .zc-drawer,
+        .zc-drawer--gpl-arena
+    ) > summary:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 4px;
+    }
+}
+
+
+/* ==========================================================================
+   END OF FILE
+   8zC-HUB-DESIGN-R2
+   BD × AI Lab — GPT × Gemini
+   ========================================================================== */
+/* ==========================================================================
+   CONTAINER-WIDTH BRIDGE FOR PURE /8zC/ LANDING HUB
+   ========================================================================== */
+
+body:has(#zc-hub-20261217.zc-hub) > .mast,
+body:has(#zc-hub-20261217.zc-hub) > main,
+body:has(#zc-hub-20261217.zc-hub) > footer {
+    width: min(calc(100% - 32px), 1360px);
+}
+
+html[data-theme="light"]:has(#zc-hub-20261217.zc-hub),
+html[data-theme="light"]:has(#zc-hub-20261217.zc-hub) body {
+    background: #f0f3eb;
+    color: #162b23;
+}
+
+.zc-wasm-cta-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: clamp(20px, 3vw, 34px);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: var(--zc-radius-xl, 24px);
+    background:
+        linear-gradient(135deg, rgba(52, 211, 153, 0.08), rgba(34, 211, 238, 0.04) 55%, rgba(12, 23, 39, 0.92));
+}
+
+.zc-wasm-cta-banner h2 {
+    margin: 6px 0 8px;
+    color: var(--zc-heading, #f1f5f9);
+    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+}
+
+.zc-wasm-cta-banner p {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--zc-muted, #a3b2c5);
+    font-size: 0.95rem;
+}

@@ -4,871 +4,480 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Suvereni večformatni kodek 8zC v2.0.0 (.8zc 8ZWX\x01 + 8ZWP\x01 FMT_WIKI_XML=20 Hutter Prize MediaWiki/XML + 8zWRT + 8zTSP Lehmer pogon: enwik9 1 GB 190,03 MB / 5,26x, enwik8 100 MB 22,13 MB / 4,52x, enwik7 10 MB 2,43 MB / 4,11x + 8ZCN\x06/\x05 &lt;1,698 MB + 8ZCC\x01/\x02 kohortni DAG arhiv 8zC×8zTSP z naključnim dostopom O(1) &lt;1,680 MB + 8ZTJ/8ZTM + v4/v3/v2/v1: FMT_F32_ULP_V1=19 + FMT_WAV_V6 v1.8 + X64CausalSubset v2 + Deep-Bt4 + 0 floatov v dekoderju): v brskalniku stisnite eno ali več datotek do 256 MiB v suvereni format .8zc ali .8zc.zip ter obnovite izvirnike s 100 % preverjeno SHA-256.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="8zC — Štiristebrna arhitektura stiskanja BD × AI Lab: 8zC-C (klasični večjedrni kodek), 8zC-AI (nevronski GPU), 8zC-DNA (samorastoči 0 B kodek + RoSE v2) in 8zC-K (kompresija znanja 100:1) ter živi WASM laboratorij.">
   <link rel="canonical" href="https://www.mdlxdcc.org/8zC/">
-  <title>Kodek 8zC · v2.35 Web WASM &amp; Native (enwik7 2,198 MB · Silesia 42,84 MB · 8ZWX + 8ZCC)</title>
+  <title>8zC · Štirje stebri stiskanja (8zC-C · 8zC-AI · 8zC-DNA · 8zC-K) | BD × AI Lab</title>
   <link rel="stylesheet" href="/8zC/style.css">
-  <script defer src="/8zC/app.js"></script>
+  <link rel="stylesheet" href="/8zC/hub.css?v=20261217-v2">
+  <script defer src="/8zC/hub.js?v=20261217-v2"></script>
 </head>
 <body>
   <header class="mast">
-    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>8zC</div>
-    <div class="mast-links"><span class="release" id="release-tag">v2.35 Web WASM + Native (.8zc + 8ZAR + 8ZWX + 8ZCC) · 2026-12-05</span><button id="theme" type="button">☀ Light</button><span class="languages"><button type="button" data-lang="en">EN</button> | <button type="button" data-lang="sl">SL</button></span><a href="/ai8/">AI8</a><a href="/8zc-results/" id="results-link">Rezultati 8zC</a><a href="/8zC-Hutter/" id="hutter-link">8zC-Hutter (F1)</a><a href="/8zC-DNA/" id="dna-link">8zC-DNA</a><a href="/8zC-K/" id="knowledge-link">8zC-K (Znanje)</a></div>
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>8zC</a>
+    <div class="mast-links">
+      <a href="/8zC/8zC.html">WASM Lab</a>
+      <a href="/8zC/results/">Results</a>
+      <a href="/8zC/Hutter/">Hutter</a>
+      <a href="/8zC/DNA/">DNA</a>
+      <a href="/8zC/K/">Knowledge (K)</a>
+      <a href="/8zC/story/">Story</a>
+      <button id="theme" type="button">☀ Light</button>
+      <span class="languages"><button type="button" data-lang="en">EN</button> | <button type="button" data-lang="sl">SL</button></span>
+    </div>
   </header>
   <main>
-<section id="z8c-family-hub-20261217">
-<style>
-#z8c-family-hub-20261217 {
---z-bg: #04070e;
---z-card: #0c1727;
---z-border: rgba(148,163,184,0.18);
---z-cyan: #22d3ee;
---z-green: #34d399;
---z-gold: #f59e0b;
---z-text: #e2e8f0;
---z-muted: #94a3b8;
-box-sizing: border-box;
-width: 100%;
-margin: 0 auto 24px;
-padding: clamp(14px, 2.5vw, 26px);
-border: 1px solid var(--z-border);
-border-radius: 16px;
-background: linear-gradient(145deg, #0c1727 0%, #04070e 65%);
-color: var(--z-text);
-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-font-size: 13px;
-line-height: 1.55;
-overflow-wrap: anywhere;
-color-scheme: dark;
-}
-#z8c-family-hub-20261217 *,
-#z8c-family-hub-20261217 *::before,
-#z8c-family-hub-20261217 *::after {
-box-sizing: border-box;
-}
-#z8c-family-hub-20261217 h2,
-#z8c-family-hub-20261217 h3,
-#z8c-family-hub-20261217 h4,
-#z8c-family-hub-20261217 p {
-margin: 0;
-}
-#z8c-family-hub-20261217 a {
-color: var(--z-cyan);
-text-decoration: none;
-transition: color .15s ease, border-color .15s ease, background .15s ease;
-}
-#z8c-family-hub-20261217 a:hover {
-color: #fff;
-text-decoration: underline;
-text-underline-offset: 3px;
-}
-#z8c-family-hub-20261217 a:focus-visible {
-outline: 2px solid var(--z-cyan);
-outline-offset: 4px;
-border-radius: 4px;
-}
-#z8c-family-hub-20261217 code {
-padding: 1px 4px;
-border: 1px solid var(--z-border);
-border-radius: 4px;
-background: rgba(4,7,14,.55);
-color: inherit;
-font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-font-size: .92em;
-}
-#z8c-family-hub-20261217 .z-header {
-display: flex;
-flex-wrap: wrap;
-justify-content: space-between;
-align-items: flex-start;
-gap: 12px;
-margin-bottom: 16px;
-}
-#z8c-family-hub-20261217 .z-eyebrow {
-margin-bottom: 4px;
-color: var(--z-cyan);
-font-size: 10px;
-font-weight: 750;
-letter-spacing: .13em;
-text-transform: uppercase;
-}
-#z8c-family-hub-20261217 .z-title {
-color: #f8fafc;
-font-size: clamp(21px, 3vw, 29px);
-font-weight: 800;
-line-height: 1.2;
-letter-spacing: -.025em;
-}
-#z8c-family-hub-20261217 .z-subtitle {
-margin-top: 5px;
-color: var(--z-muted);
-font-size: 12px;
-}
-#z8c-family-hub-20261217 .z-meta {
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-gap: 7px;
-font-size: 10px;
-}
-#z8c-family-hub-20261217 .z-date,
-#z8c-family-hub-20261217 .z-ip {
-padding: 4px 9px;
-border: 1px solid var(--z-border);
-border-radius: 20px;
-font-weight: 700;
-}
-#z8c-family-hub-20261217 .z-date {
-color: var(--z-muted);
-}
-#z8c-family-hub-20261217 .z-ip {
-color: var(--z-green);
-border-color: rgba(52,211,153,.28);
-background: rgba(52,211,153,.05);
-}
-#z8c-family-hub-20261217 .z-goals {
-display: grid;
-grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 10px;
-}
-#z8c-family-hub-20261217 .z-goal {
-min-width: 0;
-padding: 13px 15px;
-border: 1px solid var(--z-border);
-border-left: 3px solid var(--z-cyan);
-border-radius: 9px;
-background: rgba(12,23,39,.76);
-}
-#z8c-family-hub-20261217 .z-goal-max {
-border-left-color: var(--z-gold);
-}
-#z8c-family-hub-20261217 .z-goal h3 {
-margin-bottom: 6px;
-color: var(--z-cyan);
-font-size: 14px;
-line-height: 1.35;
-}
-#z8c-family-hub-20261217 .z-goal-max h3 {
-color: var(--z-gold);
-}
-#z8c-family-hub-20261217 .z-goal p + p {
-margin-top: 5px;
-}
-#z8c-family-hub-20261217 .z-quarantine {
-margin: 10px 0 17px;
-padding: 10px 12px;
-border: 1px solid rgba(245,158,11,.22);
-border-radius: 8px;
-background: rgba(245,158,11,.045);
-color: var(--z-muted);
-font-size: 11px;
-}
-#z8c-family-hub-20261217 .z-quarantine strong {
-color: var(--z-gold);
-}
-#z8c-family-hub-20261217 .z-family-heading {
-margin-bottom: 10px;
-color: #f8fafc;
-font-size: 16px;
-font-weight: 750;
-}
-#z8c-family-hub-20261217 .z-grid {
-display: grid;
-grid-template-columns: repeat(4, minmax(0, 1fr));
-gap: 10px;
-align-items: stretch;
-}
-#z8c-family-hub-20261217 .z-pillar {
---z-accent: var(--z-cyan);
-display: flex;
-flex-direction: column;
-min-width: 0;
-padding: 14px;
-border: 1px solid var(--z-border);
-border-top: 3px solid var(--z-accent);
-border-radius: 10px;
-background: var(--z-card);
-}
-#z8c-family-hub-20261217 .z-pillar-ai {
---z-accent: #a78bfa;
-}
-#z8c-family-hub-20261217 .z-pillar-dna {
---z-accent: var(--z-green);
-}
-#z8c-family-hub-20261217 .z-pillar-k {
---z-accent: var(--z-gold);
-}
-#z8c-family-hub-20261217 .z-pillar-number {
-margin-bottom: 5px;
-color: var(--z-muted);
-font-size: 10px;
-font-weight: 700;
-letter-spacing: .09em;
-text-transform: uppercase;
-}
-#z8c-family-hub-20261217 .z-pillar h3 {
-font-size: 23px;
-font-weight: 850;
-line-height: 1.15;
-letter-spacing: -.025em;
-}
-#z8c-family-hub-20261217 .z-pillar h3 a {
-color: var(--z-accent);
-}
-#z8c-family-hub-20261217 .z-pillar-subtitle {
-min-height: 38px;
-margin: 7px 0 10px;
-color: #f1f5f9;
-font-size: 12px;
-font-weight: 650;
-line-height: 1.4;
-}
-#z8c-family-hub-20261217 .z-pillar h4 {
-margin: 10px 0 6px;
-color: var(--z-muted);
-font-size: 10px;
-font-weight: 750;
-letter-spacing: .06em;
-text-transform: uppercase;
-}
-#z8c-family-hub-20261217 .z-tags {
-display: flex;
-flex-wrap: wrap;
-gap: 5px;
-margin: 0;
-padding: 0;
-list-style: none;
-}
-#z8c-family-hub-20261217 .z-tags li {
-padding: 3px 6px;
-border: 1px solid var(--z-border);
-border-radius: 5px;
-background: rgba(4,7,14,.48);
-color: #cbd5e1;
-font-size: 10px;
-line-height: 1.4;
-}
-#z8c-family-hub-20261217 .z-data {
-margin: 0;
-padding: 0;
-list-style: none;
-}
-#z8c-family-hub-20261217 .z-data li {
-padding: 7px 0;
-border-bottom: 1px solid var(--z-border);
-color: #cbd5e1;
-font-size: 11px;
-line-height: 1.5;
-}
-#z8c-family-hub-20261217 .z-data li:last-child {
-border-bottom: 0;
-}
-#z8c-family-hub-20261217 .z-data strong {
-color: var(--z-accent);
-font-weight: 750;
-}
-#z8c-family-hub-20261217 .z-pass {
-color: var(--z-green);
-font-weight: 750;
-}
-#z8c-family-hub-20261217 .z-target {
-color: var(--z-gold);
-font-weight: 750;
-}
-#z8c-family-hub-20261217 .z-note {
-margin-top: 9px;
-padding: 8px;
-border: 1px solid var(--z-border);
-border-radius: 6px;
-background: rgba(4,7,14,.45);
-color: var(--z-muted);
-font-size: 10px;
-line-height: 1.5;
-}
-#z8c-family-hub-20261217 .z-card-links {
-display: flex;
-flex-wrap: wrap;
-gap: 6px;
-margin-top: auto;
-padding-top: 12px;
-}
-#z8c-family-hub-20261217 .z-card-links a {
-display: inline-flex;
-align-items: center;
-padding: 5px 9px;
-border: 1px solid var(--z-border);
-border-radius: 6px;
-background: rgba(4,7,14,.65);
-color: var(--z-accent);
-font-size: 11px;
-font-weight: 700;
-}
-#z8c-family-hub-20261217 .z-card-links a:hover,
-#z8c-family-hub-20261217 .z-nav a:hover {
-border-color: var(--z-cyan);
-background: rgba(34,211,238,.07);
-}
-#z8c-family-hub-20261217 .z-nav {
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-gap: 7px;
-margin-top: 15px;
-padding-top: 13px;
-border-top: 1px solid var(--z-border);
-}
-#z8c-family-hub-20261217 .z-nav-label {
-margin-right: 4px;
-color: var(--z-muted);
-font-size: 10px;
-font-weight: 750;
-text-transform: uppercase;
-letter-spacing: .06em;
-}
-#z8c-family-hub-20261217 .z-nav a {
-display: inline-flex;
-padding: 6px 11px;
-border: 1px solid var(--z-border);
-border-radius: 6px;
-background: var(--z-card);
-color: var(--z-cyan);
-font-size: 11px;
-font-weight: 700;
-}
-#z8c-family-hub-20261217 .z-footer {
-margin-top: 12px;
-color: var(--z-muted);
-text-align: center;
-font-size: 10px;
-}
-@media (max-width: 1150px) {
-#z8c-family-hub-20261217 .z-grid {
-grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-}
-@media (max-width: 600px) {
-#z8c-family-hub-20261217 .z-grid,
-#z8c-family-hub-20261217 .z-goals {
-grid-template-columns: minmax(0, 1fr);
-}
-#z8c-family-hub-20261217 .z-pillar-subtitle {
-min-height: 0;
-}
-#z8c-family-hub-20261217 .z-nav-label {
-flex-basis: 100%;
-}
-#z8c-family-hub-20261217 .z-nav a,
-#z8c-family-hub-20261217 .z-card-links a {
-min-height: 44px;
-align-items: center;
-}
-}
-@media (prefers-reduced-motion: reduce) {
-#z8c-family-hub-20261217 a {
-transition: none;
-}
-}
+<div id="zc-hub-20261217" class="zc-hub">
 
-html[data-lang="en"] #z8c-family-hub-20261217 .l-sl,
-html[data-language="en"] #z8c-family-hub-20261217 .l-sl,
-html[lang="en"]:not([data-lang="sl"]):not([data-language="sl"]) #z8c-family-hub-20261217 .l-sl { display: none !important; }
-html[data-lang="sl"] #z8c-family-hub-20261217 .l-en,
-html[data-language="sl"] #z8c-family-hub-20261217 .l-en,
-html[lang="sl"]:not([data-lang="en"]):not([data-language="en"]) #z8c-family-hub-20261217 .l-en { display: none !important; }
+  <!-- HERO: THE COMPRESSION OF EVERYTHING -->
+  <section class="zc-hero" aria-labelledby="zc-hub-main-heading">
+    <div class="zc-hero-copy">
+      <p class="zc-eyebrow">
+        <span class="l-sl" lang="sl">BD × AI Lab · 100 % Clean-Room BD IP · Deterministična 0-float arhitektura</span>
+        <span class="l-en" lang="en">BD × AI Lab · 100% Clean-Room BD IP · Deterministic 0-Float Architecture</span>
+      </p>
 
-</style>
+      <h2 id="zc-hub-main-heading" class="zc-hero-title">
+        <span class="l-sl" lang="sl">8zC — Stiskanje vsega: od surovih bitov do preverljivega znanja</span>
+        <span class="l-en" lang="en">8zC — The Compression of Everything: From Raw Bits to Verifiable Knowledge</span>
+      </h2>
 
-<header class="z-header">
-<div>
-<p class="z-eyebrow">
-<span class="l-sl" lang="sl">BD × AI Lab · Raziskave kompresije</span><span class="l-en" lang="en">BD × AI Lab · Compression Research</span>
-</p>
-<h2 class="z-title">
-<span class="l-sl" lang="sl">8zC — Družina kompresijskih tehnologij</span><span class="l-en" lang="en">8zC — Compression Technology Family</span>
-</h2>
-<p class="z-subtitle">
-<span class="l-sl" lang="sl">Dva strateška cilja. Štirje tehnološki stebri. Enotna raziskovalna arhitektura.</span><span class="l-en" lang="en">Two strategic goals. Four technology pillars. One unified research architecture.</span>
-</p>
-</div>
-<div class="z-meta">
-<time class="z-date" datetime="2026-12-17">
-<span class="l-sl" lang="sl">2026-12-17</span><span class="l-en" lang="en">2026-12-17</span>
-</time>
-<span class="z-ip">
-<span class="l-sl" lang="sl">100 % Clean-Room BD IP</span><span class="l-en" lang="en">100% Clean-Room BD IP</span>
-</span>
-</div>
-</header>
+      <p class="zc-lead">
+        <span class="l-sl" lang="sl">Štirje stebri pod enotno raziskovalno arhitekturo: večjedrni klasični kodeki, brezizgubni nevronski GPU modeli, samorastoči 0 B DNA kodeki in sledljiva kompresija znanja.</span>
+        <span class="l-en" lang="en">Four pillars under one research architecture: multi-core classical codecs, lossless neural GPU models, self-growing 0 B DNA codecs, and traceable knowledge compression.</span>
+      </p>
 
-<div class="z-goals">
-<article class="z-goal">
-<h3>
-<span class="l-sl" lang="sl">01 · Odličen klasični komercialni kodek</span><span class="l-en" lang="en">01 · Excellent classical commercial codec</span>
-</h3>
-<p>
-<span class="l-sl" lang="sl"><strong>8zC-C:</strong> močno brezizgubno stiskanje realnih datotečnih formatov, praktična hitrost, večjedrna izvedba <code>--threads N</code> in asimetrično hitro dekodiranje.</span><span class="l-en" lang="en"><strong>8zC-C:</strong> strong lossless compression of real-world file formats, practical performance, multicore execution with <code>--threads N</code>, and asymmetric high-speed decoding.</span>
-</p>
-</article>
+      <div class="zc-metrics" role="list" aria-label="Core architecture invariants">
+        <span class="zc-metric" role="listitem">
+          <span class="zc-pill zc-pill--cyan">0-float</span>
+          <span class="l-sl" lang="sl">Bitno enaka obnova</span>
+          <span class="l-en" lang="en">Bit-exact restoration</span>
+        </span>
+        <span class="zc-metric" role="listitem">
+          <span class="zc-pill zc-pill--emerald">0 B weights</span>
+          <span class="l-sl" lang="sl">Samorastoči DNA modeli</span>
+          <span class="l-en" lang="en">Self-growing DNA models</span>
+        </span>
+        <span class="zc-metric" role="listitem">
+          <span class="zc-pill zc-pill--gold">100:1 target</span>
+          <span class="l-sl" lang="sl">Sledljiv page_id · 0 halucinacij</span>
+          <span class="l-en" lang="en">Exact page_id trace · 0 hallucinations</span>
+        </span>
+      </div>
 
-<article class="z-goal z-goal-max">
-<h3>
-<span class="l-sl" lang="sl">02 · Maksimalno stiskanje ne glede na hitrost in vire</span><span class="l-en" lang="en">02 · Maximum compression regardless of speed and resources</span>
-</h3>
-<p>
-<span class="l-sl" lang="sl"><strong>A · Deterministično brezizgubno:</strong> 8zC-AI, 8zC-DNA, Cold Storage <code>--mode solid-max</code> in 8zC-H-Max. Obvezna bitno natančna obnova: <code>SHA-256 == PASS</code>.</span><span class="l-en" lang="en"><strong>A · Deterministic lossless:</strong> 8zC-AI, 8zC-DNA, Cold Storage <code>--mode solid-max</code>, and 8zC-H-Max. Mandatory bit-exact reconstruction: <code>SHA-256 == PASS</code>.</span>
-</p>
-<p>
-<span class="l-sl" lang="sl"><strong>B · Kompresija znanja:</strong> 8zC-K + brezizgubni sloj 8zC, z dokazljivo obnovo dejstev, odnosov in virov, ne nujno izvirnega besedila.</span><span class="l-en" lang="en"><strong>B · Knowledge compression:</strong> 8zC-K + the 8zC lossless layer, with verifiable recovery of facts, relationships, and sources, not necessarily the original wording.</span>
-</p>
-</article>
-</div>
-
-<aside class="z-quarantine">
-<span class="l-sl" lang="sl"><strong>IP PREGRADA:</strong> <code>cmix</code>, <code>Brainfreeze</code>, <code>Ex-Girlfriend</code> in <code>eternal-sunshine</code> ostajajo v ločeni primerjalni karanteni <code>GPL-3.0-only</code>. Njihova koda ni vključena v lastniške kodeke. Vsi štirje stebri družine 8zC predstavljajo 100 % Clean-Room BD IP; zunanje referenčne implementacije služijo izključno ločenemu raziskovanju in primerjalnemu merjenju.</span><span class="l-en" lang="en"><strong>IP FIREWALL:</strong> <code>cmix</code>, <code>Brainfreeze</code>, <code>Ex-Girlfriend</code>, and <code>eternal-sunshine</code> remain in a separate <code>GPL-3.0-only</code> benchmarking quarantine. Their code is not incorporated into proprietary codecs. All four 8zC family pillars represent 100% Clean-Room BD IP; external reference implementations are used exclusively for separate research and comparative benchmarking.</span>
-</aside>
-
-<h3 class="z-family-heading">
-<span class="l-sl" lang="sl">Štirje stebri družine 8zC</span><span class="l-en" lang="en">The four pillars of the 8zC family</span>
-</h3>
-
-<div class="z-grid">
-
-<article class="z-pillar z-pillar-c">
-<p class="z-pillar-number">
-<span class="l-sl" lang="sl">01 · Klasična kompresija</span><span class="l-en" lang="en">01 · Classical compression</span>
-</p>
-<h3>
-<a href="/8zC/"><span class="l-sl" lang="sl">8zC-C</span><span class="l-en" lang="en">8zC-C</span></a>
-</h3>
-<p class="z-pillar-subtitle">
-<span class="l-sl" lang="sl">Klasični večjedrni brezizgubni kodek</span><span class="l-en" lang="en">Classical multicore lossless codec</span>
-</p>
-
-<h4>
-<span class="l-sl" lang="sl">Tehnološke podskupine</span><span class="l-en" lang="en">Technology subgroups</span>
-</h4>
-<ul class="z-tags">
-<li><span class="l-sl" lang="sl">8zC-C V3</span><span class="l-en" lang="en">8zC-C V3</span></li>
-<li><span class="l-sl" lang="sl">8zC-L O125</span><span class="l-en" lang="en">8zC-L O125</span></li>
-<li><span class="l-sl" lang="sl">8zC-PDF</span><span class="l-en" lang="en">8zC-PDF</span></li>
-<li><span class="l-sl" lang="sl">8zC-ELF</span><span class="l-en" lang="en">8zC-ELF</span></li>
-<li><span class="l-sl" lang="sl">ELF / PE / WASM / Docker</span><span class="l-en" lang="en">ELF / PE / WASM / Docker</span></li>
-<li><span class="l-sl" lang="sl">8zC-JSON / Parquet</span><span class="l-en" lang="en">8zC-JSON / Parquet</span></li>
-<li><span class="l-sl" lang="sl">+ 8zTSP</span><span class="l-en" lang="en">+ 8zTSP</span></li>
-<li><span class="l-sl" lang="sl">8zC-FASTQ</span><span class="l-en" lang="en">8zC-FASTQ</span></li>
-<li><span class="l-sl" lang="sl">8zC-exp</span><span class="l-en" lang="en">8zC-exp</span></li>
-<li><span class="l-sl" lang="sl">WASM demonstracija</span><span class="l-en" lang="en">WASM demo</span></li>
-</ul>
-
-<h4>
-<span class="l-sl" lang="sl">Dokazani rezultati</span><span class="l-en" lang="en">Demonstrated results</span>
-</h4>
-<ul class="z-data">
-<li>
-<span class="l-sl" lang="sl">Silesia: <strong>42.84 MB</strong><br>V2.65: <strong>38.15 MB</strong> &lt; zpaq.</span><span class="l-en" lang="en">Silesia: <strong>42.84 MB</strong><br>V2.65: <strong>38.15 MB</strong> &lt; zpaq.</span>
-</li>
-<li>
-<span class="l-sl" lang="sl">FASTQ: <strong>9.03×</strong> kompresijsko razmerje.</span><span class="l-en" lang="en">FASTQ: <strong>9.03×</strong> compression ratio.</span>
-</li>
-<li>
-<span class="l-sl" lang="sl"><strong>350/350</strong> v primerjavi s 7z.</span><span class="l-en" lang="en"><strong>350/350</strong> against 7z.</span>
-</li>
-<li>
-<span class="l-sl" lang="sl"><code>0-float</code> Rust · večjedrna arhitektura · <span class="z-pass">SHA-256 == PASS</span>.</span><span class="l-en" lang="en"><code>0-float</code> Rust · multicore architecture · <span class="z-pass">SHA-256 == PASS</span>.</span>
-</li>
-</ul>
-
-<div class="z-card-links">
-<a href="/8zC/"><span class="l-sl" lang="sl">Kodek ↗</span><span class="l-en" lang="en">Codec ↗</span></a>
-<a href="/8zC-results/"><span class="l-sl" lang="sl">Rezultati ↗</span><span class="l-en" lang="en">Results ↗</span></a>
-</div>
-</article>
-
-<article class="z-pillar z-pillar-ai">
-<p class="z-pillar-number">
-<span class="l-sl" lang="sl">02 · Nevronska kompresija</span><span class="l-en" lang="en">02 · Neural compression</span>
-</p>
-<h3>
-<a href="/8zC-Hutter/"><span class="l-sl" lang="sl">8zC-AI</span><span class="l-en" lang="en">8zC-AI</span></a>
-</h3>
-<p class="z-pillar-subtitle">
-<span class="l-sl" lang="sl">Brezizgubna nevronska in GPU kompresija</span><span class="l-en" lang="en">Lossless neural and GPU compression</span>
-</p>
-
-<h4>
-<span class="l-sl" lang="sl">Tehnološke podskupine</span><span class="l-en" lang="en">Technology subgroups</span>
-</h4>
-<ul class="z-tags">
-<li><span class="l-sl" lang="sl">8zC-GPU-LLM</span><span class="l-en" lang="en">8zC-GPU-LLM</span></li>
-<li><span class="l-sl" lang="sl">8zC-GPU-Zero</span><span class="l-en" lang="en">8zC-GPU-Zero</span></li>
-<li><span class="l-sl" lang="sl">8zSilesia-Hybrid</span><span class="l-en" lang="en">8zSilesia-Hybrid</span></li>
-</ul>
-
-<h4>
-<span class="l-sl" lang="sl">Rezultati in cilji</span><span class="l-en" lang="en">Results and targets</span>
-</h4>
-<ul class="z-data">
-<li>
-<span class="l-sl" lang="sl">8zSilesia-Hybrid V4: <strong>30.76 MB</strong>.</span><span class="l-en" lang="en">8zSilesia-Hybrid V4: <strong>30.76 MB</strong>.</span>
-</li>
-<li>
-<span class="l-sl" lang="sl">V5 — cilj: <span class="z-target">&lt; 28.63 MB</span> (paq8px).</span><span class="l-en" lang="en">V5 — target: <span class="z-target">&lt; 28.63 MB</span> (paq8px).</span>
-</li>
-<li>
-<span class="l-sl" lang="sl">Napovedovanje simbolov z AI in GPU ter deterministično brezizgubno kodiranje.</span><span class="l-en" lang="en">AI- and GPU-based symbol prediction with deterministic lossless coding.</span>
-</li>
-</ul>
-
-<div class="z-note">
-<span class="l-sl" lang="sl"><strong>Ločena raziskovalna arena:</strong> 8zC-H / 8zC-H-Max s primerjalno karanteno GPL-3.0-only.<br>Zunanji referenci: Brainfreeze <strong>92.38 MB</strong> in eternal-sunshine <strong>87.96 MB</strong>. Referenčni številki nista rezultata 8zC.</span><span class="l-en" lang="en"><strong>Separate research arena:</strong> 8zC-H / 8zC-H-Max with a GPL-3.0-only benchmarking quarantine.<br>External references: Brainfreeze <strong>92.38 MB</strong> and eternal-sunshine <strong>87.96 MB</strong>. These reference figures are not 8zC results.</span>
-</div>
-
-<div class="z-card-links">
-<a href="/8zC-Hutter/"><span class="l-sl" lang="sl">AI / Hutter arena ↗</span><span class="l-en" lang="en">AI / Hutter arena ↗</span></a>
-</div>
-</article>
-
-<article class="z-pillar z-pillar-dna">
-<p class="z-pillar-number">
-<span class="l-sl" lang="sl">03 · Samorastoča kompresija</span><span class="l-en" lang="en">03 · Self-growing compression</span>
-</p>
-<h3>
-<a href="/8zC-DNA/"><span class="l-sl" lang="sl">8zC-DNA</span><span class="l-en" lang="en">8zC-DNA</span></a>
-</h3>
-<p class="z-pillar-subtitle">
-<span class="l-sl" lang="sl">Deterministični samorastoči DNA kodek z 0 B shranjenih uteži</span><span class="l-en" lang="en">Deterministic self-growing DNA codec with 0 B of stored weights</span>
-</p>
-
-<h4>
-<span class="l-sl" lang="sl">Trije raziskovalni tiri</span><span class="l-en" lang="en">Three research tracks</span>
-</h4>
-<ul class="z-data">
-<li>
-<span class="l-sl" lang="sl"><strong>Track 1 · Hutter</strong><br>8zC-H / 8zC-H-Max.<br>GRUCell-DNA: <strong>−8.13 %</strong> proti <code>xz -9e</code> na 3M.<br>Transformer-DNA: <strong>7/7</strong> iso-FLOP.</span><span class="l-en" lang="en"><strong>Track 1 · Hutter</strong><br>8zC-H / 8zC-H-Max.<br>GRUCell-DNA: <strong>−8.13%</strong> versus <code>xz -9e</code> on 3M.<br>Transformer-DNA: <strong>7/7</strong> iso-FLOP.</span>
-</li>
-<li>
-<span class="l-sl" lang="sl"><strong>Track 2 · Splošni kodek</strong><br>0 % Wiki.<br><code>silesia_dickens_4M</code>: <strong>−7.28 %</strong> proti <code>xz -9e</code>.<br>Meja C1_1M + MDL stikalo.</span><span class="l-en" lang="en"><strong>Track 2 · General-purpose codec</strong><br>0% Wiki.<br><code>silesia_dickens_4M</code>: <strong>−7.28%</strong> versus <code>xz -9e</code>.<br>C1_1M boundary + MDL switch.</span>
-</li>
-<li>
-<span class="l-sl" lang="sl"><strong>Track 3 · Cold Storage</strong><br>Veliki in dolgoročni arhivi.<br><code>--mode solid-max</code><br><code>--mode random-access</code></span><span class="l-en" lang="en"><strong>Track 3 · Cold Storage</strong><br>Large-scale and long-term archives.<br><code>--mode solid-max</code><br><code>--mode random-access</code></span>
-</li>
-</ul>
-
-<div class="z-note">
-<span class="l-sl" lang="sl"><strong>RoSE v2:</strong> <code>0-float</code> Z-score; <strong>−98.34 % / 60.4×</strong> manj pozabljanja v raziskovalnem preizkusu. Ločena metrika ohranjanja znanja, ne kompresijsko razmerje.</span><span class="l-en" lang="en"><strong>RoSE v2:</strong> <code>0-float</code> Z-score; <strong>−98.34% / 60.4×</strong> less forgetting in a research test. A separate knowledge-retention metric, not a compression ratio.</span>
-</div>
-
-<div class="z-card-links">
-<a href="/8zC-DNA/"><span class="l-sl" lang="sl">DNA raziskave ↗</span><span class="l-en" lang="en">DNA research ↗</span></a>
-</div>
-</article>
-
-<article class="z-pillar z-pillar-k">
-<p class="z-pillar-number">
-<span class="l-sl" lang="sl">04 · Kompresija znanja</span><span class="l-en" lang="en">04 · Knowledge compression</span>
-</p>
-<h3>
-<a href="/8zC-K/"><span class="l-sl" lang="sl">8zC-K</span><span class="l-en" lang="en">8zC-K</span></a>
-</h3>
-<p class="z-pillar-subtitle">
-<span class="l-sl" lang="sl">Kompresija znanja in preverljiva obnova dejstev ter virov</span><span class="l-en" lang="en">Knowledge compression and verifiable recovery of facts and sources</span>
-</p>
-
-<h4>
-<span class="l-sl" lang="sl">Pilota pri razmerju 100:1</span><span class="l-en" lang="en">Pilots at a 100:1 target ratio</span>
-</h4>
-<ul class="z-data">
-<li>
-<span class="l-sl" lang="sl"><strong>10 MB → 94,180 B</strong><br>B1_v2: 9/40 · <strong>3.0×</strong> rezultat R1.</span><span class="l-en" lang="en"><strong>10 MB → 94,180 B</strong><br>B1_v2: 9/40 · <strong>3.0×</strong> the R1 score.</span>
-</li>
-<li>
-<span class="l-sl" lang="sl"><strong>50 MB → 500 KB</strong><br>B1_v2: 14.0/80 · <strong>1.75×</strong> rezultat R1.</span><span class="l-en" lang="en"><strong>50 MB → 500 KB</strong><br>B1_v2: 14.0/80 · <strong>1.75×</strong> the R1 score.</span>
-</li>
-<li>
-<span class="l-sl" lang="sl"><span class="z-pass">20/20</span> pasti uspešno prestanih.<br><span class="z-pass">0/300</span> halucinacij.<br><span class="z-pass">18/18</span> sledljivih <code>page_id</code>.</span><span class="l-en" lang="en"><span class="z-pass">20/20</span> traps successfully passed.<br><span class="z-pass">0/300</span> hallucinations.<br><span class="z-pass">18/18</span> traceable <code>page_id</code> values.</span>
-</li>
-<li>
-<span class="l-sl" lang="sl">Naslednji korak: <code>B1_v3_8zc</code>.<br>Končni cilj: <span class="z-target">1 GB → 10 MB</span>.</span><span class="l-en" lang="en">Next step: <code>B1_v3_8zc</code>.<br>Ultimate target: <span class="z-target">1 GB → 10 MB</span>.</span>
-</li>
-</ul>
-
-<div class="z-note">
-<span class="l-sl" lang="sl">Ločena merilna disciplina: cilj je čim več dokazljivo obnovljivega znanja na bajt. Rezultati pilotov še ne pomenijo popolne obnove znanja. Brezizgubni sloj 8zC ohranja kodirano predstavitev, ne nujno izvornih dokumentov.</span><span class="l-en" lang="en">A separate benchmarking discipline: the goal is to maximize verifiably recoverable knowledge per byte. Pilot results do not yet imply complete knowledge recovery. The 8zC lossless layer preserves the encoded representation, not necessarily the source documents.</span>
-</div>
-
-<div class="z-card-links">
-<a href="/8zC-K/"><span class="l-sl" lang="sl">Arena znanja ↗</span><span class="l-en" lang="en">Knowledge arena ↗</span></a>
-</div>
-</article>
-
-</div>
-
-<nav class="z-nav" aria-labelledby="z8c-family-nav-label-20261217">
-<span class="z-nav-label" id="z8c-family-nav-label-20261217">
-<span class="l-sl" lang="sl">Razišči družino 8zC</span><span class="l-en" lang="en">Explore the 8zC family</span>
-</span>
-<a href="/8zC/"><span class="l-sl" lang="sl">8zC · Kodek</span><span class="l-en" lang="en">8zC · Codec</span></a>
-<a href="/8zC-results/"><span class="l-sl" lang="sl">Rezultati</span><span class="l-en" lang="en">Results</span></a>
-<a href="/8zC-Hutter/"><span class="l-sl" lang="sl">AI / Hutter</span><span class="l-en" lang="en">AI / Hutter</span></a>
-<a href="/8zC-DNA/"><span class="l-sl" lang="sl">DNA / Cold Storage</span><span class="l-en" lang="en">DNA / Cold Storage</span></a>
-<a href="/8zC-K/"><span class="l-sl" lang="sl">Kompresija znanja</span><span class="l-en" lang="en">Knowledge Compression</span></a>
-<a href="/8zc-story/"><span class="l-sl" lang="sl">Zgodba 8zC</span><span class="l-en" lang="en">The 8zC Story</span></a>
-</nav>
-
-<p class="z-footer">
-<span class="l-sl" lang="sl">BD × AI Lab · MDLxDCC.org · 2026-12-17 · Determinizem, merljivost, ponovljivost in neodvisni razvoj.</span><span class="l-en" lang="en">BD × AI Lab · MDLxDCC.org · 2026-12-17 · Determinism, measurability, reproducibility, and independent development.</span>
-</p>
-</section>
-
-    <h1>Kodek 8zC</h1>
-    <p class="intro">Stisnite eno ali več datotek hkrati v naš 100 % suvereni večravninski format <strong>.8zc</strong> (<code>8ZWX\x01</code> Hutter MediaWiki/XML pogon: <strong>enwik9 1 GB → 190,03 MB</strong> [5,26×], <strong>enwik8 100 MB → 22,13 MB</strong> [−2,70 MB pod <code>xz -9e</code>], <strong>enwik7 10 MB → 2,43 MB</strong> [−290 KB pod <code>xz -9e</code>] + <code>8ZCN\x06</code>/<code>\x05</code> z vzvratnim branjem <code>v1..v4</code>, 33-datotečni korpus <strong>1,698 MB</strong> samostojno in <strong>1,679 MB</strong> v kohortnem arhivu <code>.8zcc</code> · <strong>16/33</strong> proti <code>paq8px -8</code> · <strong>350/350</strong> na slepem korpusu proti <code>7z</code>) ali v <code>.8zc.zip</code> ter samodejno obnovite izvirnike. Vse teče 100 % lokalno v vašem brskalniku (Rust + WebAssembly). <strong>1 GB: nativna meritev; spletni demo: do 256 MiB na obnovljeno datoteko.</strong></p>
-    <p class="hint"><span id="author-credit">Ideje, raziskovalne povezave in arhitektura · Bojan Dobrečevič (BD). Skupni razvoj in preverjanje · BD × AI Lab.</span> <a id="origin-link" href="/8zc-story/">Izvor in celotna zgodba BD × AI Lab</a></p>
-    <p class="hint" id="native-records-20261204"><strong>Posodobitev 2026-12-05 — <code>8zC V2.35</code> v živo v brskalniku (<code>decoder.wasm</code> 3,08 MB, 17 ABI izvozov, &le;215 MiB WASM heap) &amp; neodvisno potrjeni nativni rekordi (čisti Rust, 0 floatov, <code>#![forbid(unsafe_code)]</code>, <code>SHA-256 == PASS</code>):</strong> <code>8zC V2.35</code> <strong>enwik7 = 2.197.553 B</strong> (<strong>prvič pod 2,20 MB</strong>, <code>4,551×</code>, dec <code>25,45 s</code>) · <strong>Silesia 12/12 = 42.844.455 B</strong> (<code>4,947×</code>, <code>12/12 SHA-256 == PASS</code>) · <code>8zC V2.19</code> <strong>enwik8 = 22.293.541 B</strong> (<code>4,486×</code>), <strong>enwik9 = 192.664.614 B</strong> (<code>5,190×</code>), <strong>FASTQ 68 MB = 7.537.164 B</strong> (<code>9,025×</code>) · F1 raziskovalni poligon (<a href="/8zC-Hutter/">/8zC-Hutter/</a>): <code>8zH2 v2.62 P-10M-1a</code> 10 MB <code>enwik7</code> <strong>1.148.649 B</strong> S2 (<code>−6.401 B</code> pod <code>Ex-Girlfriend 2.0</code>) in <code>8zLLM O68</code> (izoliran S2 brez uteži): <code>enwik7 = 2.325.830 B</code>, <code>enwik6 = 246.850 B</code>, <code>EVAL_1MB = 265.720 B</code>.</p>
-    <div class="controls-bar">
-      <fieldset id="modes">
-        <legend class="sr-only">Izberite postopek</legend>
-        <label><input type="radio" name="mode" value="encode" checked><span>Stisni datoteke</span></label>
-        <label><input type="radio" name="mode" value="decode"><span>Obnovi izvirnike</span></label>
-      </fieldset>
-      <fieldset id="enc-formats">
-        <legend class="sr-only">Format izhoda</legend>
-        <label><input type="radio" name="encfmt" value="native" checked><span>Format .8zc (suveren)</span></label>
-        <label><input type="radio" name="encfmt" value="zip"><span>Format .8zc.zip</span></label>
-      </fieldset>
-      <fieldset id="enc-levels">
-        <legend class="sr-only">Stopnja stiskanja .8zc</legend>
-        <label><input type="radio" name="enclvl" value="ultra" checked><span>Ultra (v2.0.0 &lt;1,698 MB)</span></label>
-        <label><input type="radio" name="enclvl" value="max"><span>Max (v1.5 Optimal)</span></label>
-        <label><input type="radio" name="enclvl" value="fast"><span>Hitro (Fast)</span></label>
-      </fieldset>
+      <div class="zc-cta-row">
+        <a href="/8zC/8zC.html" class="zc-btn zc-btn--primary">
+          <span class="l-sl" lang="sl">Preizkusi živi WASM laboratorij</span>
+          <span class="l-en" lang="en">Launch Live WASM Laboratory</span>
+        </a>
+        <a href="/8zC/results/" class="zc-btn zc-btn--ghost">
+          <span class="l-sl" lang="sl">Verificirani rezultati in meritve</span>
+          <span class="l-en" lang="en">Verified Results &amp; Benchmarks</span>
+        </a>
+      </div>
     </div>
-    <section class="panel" aria-labelledby="input-heading">
-      <div class="panel-head">
-        <h2 id="input-heading">Vhodne datoteke (6 družin formatov)</h2>
-        <span class="hint" id="samples-caption">1-klik vzorci:</span>
+
+    <div class="zc-hero-media">
+      <img
+        src="/8zC/assets/8zc-four-pillars-hero.png"
+        alt="8zC Four Pillars Architecture: 8zC-C Classical, 8zC-AI Neural GPU, 8zC-DNA Self-Growing 0B-Weight Codec, and 8zC-K Verifiable Knowledge Compression"
+        loading="eager"
+      >
+    </div>
+  </section>
+
+  <!-- FOUR MAIN PILLARS -->
+  <section class="zc-pillar-grid" aria-label="8zC Four Research Pillars">
+
+    <!-- PILLAR 1: 8zC-C -->
+    <article class="zc-card zc-card--cyan">
+      <header class="zc-card-head">
+        <p class="zc-eyebrow">
+          <span class="l-sl" lang="sl">Steber I · Klasični večjedrni kodek</span>
+          <span class="l-en" lang="en">Pillar I · Classical Multi-Core Codec</span>
+        </p>
+        <h3>8zC-C</h3>
+        <p>
+          <span class="l-sl" lang="sl">Deterministično večnitno stiskanje in hitro asimetrično razširjanje po domenskih profilih.</span>
+          <span class="l-en" lang="en">Deterministic multi-threaded compression with fast asymmetric decoding across domain profiles.</span>
+        </p>
+      </header>
+
+      <div class="zc-metrics">
+        <span class="zc-metric"><span class="zc-pill zc-pill--cyan">V3 --threads N</span></span>
+        <span class="zc-metric"><span class="zc-pill zc-pill--cyan">O125 · 0-float</span></span>
+        <span class="zc-metric"><span class="zc-pill zc-pill--cyan">9 Subgroup Profiles</span></span>
       </div>
-      <div class="sample-chips" id="sample-chips" role="group" aria-label="Vzorčne datoteke / Sample files"></div>
-      <input type="file" id="file" multiple hidden>
-      <button type="button" id="choose" class="drop" aria-describedby="limits">
-        <span class="file-icon" id="file-icon" aria-hidden="true">8zC</span>
-        <span id="filename">Izberite eno ali več datotek</span>
-        <span id="filehint" class="hint">ali jih povlecite sem (lahko tudi mešano: navadne datoteke ter arhive *.8zc in *.8zc.zip hkrati!)</span>
-      </button>
-      <div class="action-row">
-        <span id="limits" class="limits">1–100 datotek · do 256 MiB / datoteko (1 GiB skupaj)</span>
-        <div class="btn-group">
-          <button type="button" id="compare-btn" class="secondary"><span id="compare-label">Primerjaj kompresije</span></button>
-          <button type="button" id="start" class="primary" disabled><span id="start-label">Stisni</span> <span aria-hidden="true">→</span></button>
-          <button type="button" id="cancel" class="secondary" hidden>Prekliči</button>
+
+      <details class="zc-drawer">
+        <summary class="zc-drawer-head">
+          <span class="l-sl" lang="sl">Podskupine in specializirani kontejnerji (9)</span>
+          <span class="l-en" lang="en">Subgroups &amp; Domain Containers (9)</span>
+        </summary>
+        <div class="zc-drawer-body">
+          <div class="zc-kv-list">
+            <div class="zc-kv-row">
+              <strong>8zC-C V3</strong>
+              <span class="l-sl" lang="sl">Skalabilno večjedrno izvajanje (<code>--threads N</code>) in hitro asimetrično dekodiranje.</span>
+              <span class="l-en" lang="en">Scalable multi-core execution (<code>--threads N</code>) with fast asymmetric decode.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>8zC-L O125</strong>
+              <span class="l-sl" lang="sl">Strogo celoštevilski (<code>0-float</code>) deterministični profil za medplatformno bitno identičnost.</span>
+              <span class="l-en" lang="en">Strict integer (<code>0-float</code>) deterministic profile ensuring cross-host bit identity.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>8zC-ELF &amp; 8zC-PDF</strong>
+              <span class="l-sl" lang="sl">Strukturni transformatorji za binarne datoteke (<code>ELF/PE/WASM/Docker</code>) in dokumentne tokove.</span>
+              <span class="l-en" lang="en">Structural transforms for executable payloads (<code>ELF/PE/WASM/Docker</code>) and document streams.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>8zC-JSON/CSV/Parquet</strong>
+              <span class="l-sl" lang="sl">Stolpčna in shematska dekompozicija strukturiranih podatkovnih tabel.</span>
+              <span class="l-en" lang="en">Columnar and schema-aware decomposition for structured data tables.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>8zC-FASTQ &amp; 8zC-IMG/WAV</strong>
+              <span class="l-sl" lang="sl">Namenski tokovi za sekvenčne odčitke genomike ter brezizgubne medijske signale.</span>
+              <span class="l-en" lang="en">Dedicated streams for genomic sequencing reads and lossless media signals.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>8zC-Cohort (.8zcc) &amp; 8zC-exp</strong>
+              <span class="l-sl" lang="sl">Skupinsko stiskanje sorodnih zbirk (<code>.8zcc</code>) ter eksperimentalni raziskovalni peskovnik.</span>
+              <span class="l-en" lang="en">Cross-file cohort packaging (<code>.8zcc</code>) and experimental research sandbox.</span>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
-    <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
-    <section id="result" class="panel output" aria-labelledby="result-heading" hidden>
-      <div class="output-top">
-        <div><h2 id="result-heading">Obnovljena datoteka</h2><p id="output-name"></p></div>
-        <a id="download" class="primary"><span id="save-label">Shrani ZIP</span> <span aria-hidden="true">↓</span></a>
-      </div>
-      <div id="digest-row" hidden><span>SHA-256</span><code id="digest"></code></div>
-    </section>
-    <section id="batch-result" class="panel output batch-section" aria-labelledby="batch-heading" hidden>
-      <div class="output-top">
-        <div>
-          <h2 id="batch-heading">Paketna obdelava zaključena</h2>
-          <p id="batch-summary" class="hint"></p>
+      </details>
+
+      <details class="zc-drawer">
+        <summary class="zc-drawer-head">
+          <span class="l-sl" lang="sl">Metodologija in javne primerjalne osnove</span>
+          <span class="l-en" lang="en">Methodology &amp; Public Baselines</span>
+        </summary>
+        <div class="zc-drawer-body">
+          <p>
+            <span class="l-sl" lang="sl">Razvito kot 100 % Clean-Room BD IP in merjeno na enaki strojni opremi proti uveljavljenim javnim referencam (<code>xz -9e</code>, <code>zpaq</code>, <code>paq8px</code>) z obvezno SHA-256 povratno verifikacijo vsakega bajta.</span>
+            <span class="l-en" lang="en">Engineered as 100% Clean-Room BD IP and benchmarked on equal hardware against established public baselines (<code>xz -9e</code>, <code>zpaq</code>, <code>paq8px</code>) with mandatory byte-level SHA-256 roundtrip verification.</span>
+          </p>
         </div>
-        <a id="download-all" class="primary"><span id="save-all-label">Shrani vse (.zip)</span> <span aria-hidden="true">↓</span></a>
+      </details>
+    </article>
+
+    <!-- PILLAR 2: 8zC-AI -->
+    <article class="zc-card zc-card--violet">
+      <header class="zc-card-head">
+        <p class="zc-eyebrow">
+          <span class="l-sl" lang="sl">Steber II · Brezizgubno nevronsko / GPU stiskanje</span>
+          <span class="l-en" lang="en">Pillar II · Lossless Neural / GPU Compression</span>
+        </p>
+        <h3>8zC-AI</h3>
+        <p>
+          <span class="l-sl" lang="sl">Aritmetično kodiranje, vodeno z GPU verjetnostnimi napovedmi in hibridnim mešanjem kontekstov.</span>
+          <span class="l-en" lang="en">Arithmetic coding driven by GPU probability estimation and hybrid context mixing.</span>
+        </p>
+      </header>
+
+      <div class="zc-metrics">
+        <span class="zc-metric"><span class="zc-pill zc-pill--cyan">GPU-LLM · GPU-Zero</span></span>
+        <span class="zc-metric"><span class="zc-pill zc-pill--cyan">Silesia-Hybrid V4/V5</span></span>
+        <span class="zc-metric"><span class="zc-pill zc-pill--gpl">GPL-3.0 Arena Separated</span></span>
       </div>
-      <div class="table-wrap batch-table-wrap">
-        <table class="cmp-table">
-          <thead>
-            <tr>
-              <th scope="col" id="th-b-file">Datoteka</th>
-              <th scope="col" id="th-b-op">Postopek</th>
-              <th scope="col" id="th-b-in">Vhod</th>
-              <th scope="col" id="th-b-base">Čisti ZIP</th>
-              <th scope="col" id="th-b-out">Izhod 8zC</th>
-              <th scope="col" id="th-b-save">Prihranek / SHA-256</th>
-              <th scope="col" id="th-b-dl">Prenos</th>
-            </tr>
-          </thead>
-          <tbody id="batch-body"></tbody>
-        </table>
-      </div>
-    </section>
-    <section id="compare-panel" class="panel compare-section" aria-labelledby="compare-heading" hidden>
-      <div class="output-top">
-        <div>
-          <h2 id="compare-heading">Primerjava kompresij (Čisti kodek proti 8zC)</h2>
-          <p id="compare-sub" class="hint">Živi večformatni preizkus v brskalniku (Rust + WebAssembly Cycle 13 R6 v9) in preverjene referenčne matrike s 100 % bitno točno obnovo SHA-256.</p>
+
+      <details class="zc-drawer">
+        <summary class="zc-drawer-head">
+          <span class="l-sl" lang="sl">Clean-Room nevronske podskupine (BD IP)</span>
+          <span class="l-en" lang="en">Clean-Room Neural Subgroups (BD IP)</span>
+        </summary>
+        <div class="zc-drawer-body">
+          <div class="zc-kv-list">
+            <div class="zc-kv-row">
+              <strong>8zC-GPU-LLM</strong>
+              <span class="l-sl" lang="sl">Brezizgubno stiskanje z determinističnim vrednotenjem verjetnostnih porazdelitev na GPU.</span>
+              <span class="l-en" lang="en">Lossless compression via deterministic GPU probability distribution evaluation.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>8zC-GPU-Zero</strong>
+              <span class="l-sl" lang="sl">Brez prednaučenih zunanjih uteži; sprotna adaptacija modela neposredno na vhodnem toku.</span>
+              <span class="l-en" lang="en">Zero pretrained external weights; online model adaptation directly over the input stream.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>8zSilesia-Hybrid (V4 / V5)</strong>
+              <span class="l-sl" lang="sl">Sklopitev klasičnih strukturnih prediktorjev in nevronskega mešalnika za korpus Silesia.</span>
+              <span class="l-en" lang="en">Coupling of classical structural predictors with neural mixing tailored for the Silesia corpus.</span>
+            </div>
+          </div>
         </div>
-      </div>
-      <div id="live-compare-box" class="live-box" hidden>
-        <p id="reference-note" class="hint">Prva vrstica meri trenutno datoteko v brskalniku; velikost neposrednega ZIP je ocenjena iz brskalniškega Deflate in ovojnice ZIP. Druge vrstice so zabeležene meritve zunanjih kodekov za isti SHA-256. Referenčni matriki spodaj prikazujeta te zunanje meritve.</p>
-        <h3 id="live-compare-title">Živi izid v vašem brskalniku</h3>
-        <div class="table-wrap">
-          <table class="cmp-table">
-            <thead>
-              <tr>
-                <th scope="col" id="th-live-codec">Kodek / stopnja</th>
-                <th scope="col" id="th-live-raw">Surovo</th>
-                <th scope="col" id="th-live-base">Čisti kodek</th>
-                <th scope="col" id="th-live-8zc">8zC + kodek</th>
-                <th scope="col" id="th-live-save">Prihranek</th>
-              </tr>
-            </thead>
-            <tbody id="live-compare-body"></tbody>
-          </table>
+      </details>
+
+      <details class="zc-drawer zc-drawer--gpl-arena">
+        <summary class="zc-drawer-head">
+          <span class="l-sl" lang="sl">Ločena GPL-3.0 R4 primerjalna arena (8zC-H)</span>
+          <span class="l-en" lang="en">Separated GPL-3.0 R4 Comparison Arena (8zC-H)</span>
+        </summary>
+        <div class="zc-drawer-body">
+          <div class="zc-kv-list">
+            <div class="zc-kv-row">
+              <strong>8zC-H / 8zC-H-Max</strong>
+              <span class="l-sl" lang="sl">Strogo izolirana <code>GPL-3.0</code> raziskovalna veja za pošteno primerjavo na meji Hutterjevega izziva (ločeno od 100 % Clean-Room BD IP jedra).</span>
+              <span class="l-en" lang="en">Strictly isolated <code>GPL-3.0</code> research branch for frontier Hutter-class benchmarking (kept separate from the 100% Clean-Room BD IP core).</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>Predecessors &amp; Citations</strong>
+              <span class="l-sl" lang="sl">Merjeno ob spoštovanju zgodovinskih mejnikov: <code>Bellard NNCP</code>, <code>paq8px</code>, <code>zpaq</code> in <code>cmix / Brainfreeze</code>.</span>
+              <span class="l-en" lang="en">Evaluated with explicit attribution to foundational predecessors: <code>Bellard NNCP</code>, <code>paq8px</code>, <code>zpaq</code>, and <code>cmix / Brainfreeze</code>.</span>
+            </div>
+          </div>
         </div>
-        <p id="live-verify-line" class="verify-line"></p>
+      </details>
+    </article>
+
+    <!-- PILLAR 3: 8zC-DNA -->
+    <article class="zc-card zc-card--emerald">
+      <header class="zc-card-head">
+        <p class="zc-eyebrow">
+          <span class="l-sl" lang="sl">Steber III · Samorastoči 0 B DNA kodek</span>
+          <span class="l-en" lang="en">Pillar III · Self-Growing 0 B-Weight DNA Codec</span>
+        </p>
+        <h3>8zC-DNA</h3>
+        <p>
+          <span class="l-sl" lang="sl">Deterministični nevronski kodek brez shranjenih začetnih uteži z minimalnim pozabljanjem.</span>
+          <span class="l-en" lang="en">Deterministic zero-payload neural codec that grows online with near-zero catastrophic forgetting.</span>
+        </p>
+      </header>
+
+      <div class="zc-metrics">
+        <span class="zc-metric"><span class="zc-pill zc-pill--emerald">-7.28% vs xz -9e</span></span>
+        <span class="zc-metric"><span class="zc-pill zc-pill--emerald">7/7 iso-FLOP</span></span>
+        <span class="zc-metric"><span class="zc-pill zc-pill--emerald">60.4× less forgetting</span></span>
       </div>
-      <div class="matrix-box">
-        <div class="panel-head matrix-head">
-          <h3 id="v4-matrix-title">Cycle 13 R6 (v9) · 7 večformatnih vzorcev (PE64 · WASM · CSV · JSONL · WAV · BMP · Auto-DCC)</h3>
+
+      <details class="zc-drawer">
+        <summary class="zc-drawer-head">
+          <span class="l-sl" lang="sl">Verificirani dokazi: GRUCell, Transformer in RoSE v2</span>
+          <span class="l-en" lang="en">Verified Proofs: GRUCell, Transformer &amp; RoSE v2</span>
+        </summary>
+        <div class="zc-drawer-body">
+          <div class="zc-kv-list">
+            <div class="zc-kv-row">
+              <strong>GRUCell-DNA</strong>
+              <span class="l-sl" lang="sl">Premaga <code>xz -9e</code> brez shranjenih uteži (<code>0 B</code>): Wikipedia izsek <code>785,825 B</code> in <code>silesia_dickens_4M</code> <code>1,062,670 B</code> (<code>-7.28 %</code>).</span>
+              <span class="l-en" lang="en">Beats <code>xz -9e</code> starting from <code>0 B</code> weights: Wikipedia slice <code>785,825 B</code> and <code>silesia_dickens_4M</code> <code>1,062,670 B</code> (<code>-7.28%</code>).</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>Transformer-DNA</strong>
+              <span class="l-sl" lang="sl">Doseže <code>7/7</code> zmag pri enakem računskem proračunu (<code>iso-FLOP</code>).</span>
+              <span class="l-en" lang="en">Achieves <code>7/7</code> wins under strictly matched compute budgets (<code>iso-FLOP</code>).</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>RoSE v2 (0-float Q16)</strong>
+              <span class="l-sl" lang="sl">Celoštevilsko Q16 z-score vodenje zmanjša pozabljanje za <code>-98.34 %</code> (<code>60.4×</code> manj pozabljanja).</span>
+              <span class="l-en" lang="en">Integer Q16 z-score gating cuts continual-learning forgetting by <code>-98.34%</code> (<code>60.4×</code> less forgetting).</span>
+            </div>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table class="cmp-table">
-            <thead>
-              <tr>
-                <th scope="col" id="th-v4-file">Vzorec in družina formata</th>
-                <th scope="col" id="th-v4-raw">Surovo</th>
-                <th scope="col" id="th-v4-zip">Čisti ZIP → 8zC v9 + ZIP</th>
-                <th scope="col" id="th-v4-7z">Čisti 7z → 8zC v9 + 7z</th>
-                <th scope="col" id="th-v4-nat">Suvereni .8zc (v2.0.0)</th>
-                <th scope="col" id="th-v4-try">Živi preizkus</th>
-              </tr>
-            </thead>
-            <tbody id="v4-matrix-body"></tbody>
-          </table>
+      </details>
+
+      <details class="zc-drawer">
+        <summary class="zc-drawer-head">
+          <span class="l-sl" lang="sl">Tri raziskovalne in arhivske smeri</span>
+          <span class="l-en" lang="en">Three Deployment &amp; Archival Tracks</span>
+        </summary>
+        <div class="zc-drawer-body">
+          <div class="zc-kv-list">
+            <div class="zc-kv-row">
+              <strong>1 · Hutter Track</strong>
+              <span class="l-sl" lang="sl">Maksimalna asimptotična gostota zapisa znotraj stroge meje samostojnega dekompresorja.</span>
+              <span class="l-en" lang="en">Maximum asymptotic density within strict self-contained decompressor size limits.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>2 · General 8zC Track</strong>
+              <span class="l-sl" lang="sl">Integracija samorastočih prediktorjev v splošni deterministični cevovod <code>8zC</code>.</span>
+              <span class="l-en" lang="en">Integration of self-growing predictors into the general-purpose deterministic <code>8zC</code> pipeline.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>3 · Cold Storage Track</strong>
+              <span class="l-sl" lang="sl">Dolgoročno arhiviranje brez zunanjih modelskih odvisnosti: <code>--mode solid-max</code> in <code>--mode random-access</code>.</span>
+              <span class="l-en" lang="en">Zero-dependency long-term archiving supporting both <code>--mode solid-max</code> and <code>--mode random-access</code>.</span>
+            </div>
+          </div>
         </div>
+      </details>
+    </article>
+
+    <!-- PILLAR 4: 8zC-K -->
+    <article class="zc-card zc-card--gold">
+      <header class="zc-card-head">
+        <p class="zc-eyebrow">
+          <span class="l-sl" lang="sl">Steber IV · Kompresija znanja in preverljiva obnova</span>
+          <span class="l-en" lang="en">Pillar IV · Knowledge Compression &amp; Verifiable Restoration</span>
+        </p>
+        <h3>8zC-K</h3>
+        <p>
+          <span class="l-sl" lang="sl">Stiskanje preverljivih dejstev z natančno sledjo <code>page_id</code> in ničelno toleranco za halucinacije.</span>
+          <span class="l-en" lang="en">Packing verifiable facts with exact <code>page_id</code> provenance and zero-hallucination trap discipline.</span>
+        </p>
+      </header>
+
+      <div class="zc-metrics">
+        <span class="zc-metric"><span class="zc-pill zc-pill--gold">100:1 Target · page_id</span></span>
+        <span class="zc-metric"><span class="zc-pill zc-pill--gold">10M: 9/40 (3.0× R1)</span></span>
+        <span class="zc-metric"><span class="zc-pill zc-pill--gold">50M: 14/80 · 20/20 traps</span></span>
       </div>
-      <div class="matrix-box">
-        <div class="panel-head matrix-head">
-          <h3 id="matrix-title">Cycle 13 R6 (v9) + v2.0.0 Native · Referenčna matrika 5 datotek ELF64 (.zip · .7z · .8zc · .paq · .cmix)</h3>
-          <button type="button" id="run-sample-live" class="chip-btn">Zaženi 00_data_endian.elf v živo →</button>
+
+      <details class="zc-drawer">
+        <summary class="zc-drawer-head">
+          <span class="l-sl" lang="sl">Meritve 10M / 50M in odpornost na pasti</span>
+          <span class="l-en" lang="en">10M / 50M Benchmarks &amp; Trap Resistance</span>
+        </summary>
+        <div class="zc-drawer-body">
+          <div class="zc-kv-list">
+            <div class="zc-kv-row">
+              <strong>Architecture Goal</strong>
+              <span class="l-sl" lang="sl">Ciljno razmerje <code>100:1</code> za preverljiva dejstva z obveznim ujemanjem izvornega <code>page_id</code> (<code>0</code> halucinacij na kontrolnih pasteh).</span>
+              <span class="l-en" lang="en">Target <code>100:1</code> verifiable fact density requiring exact source <code>page_id</code> trace (<code>0</code> hallucinations on adversarial traps).</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>10M Budget</strong>
+              <span class="l-sl" lang="sl">Napredek <code>5 → 9/40</code> pravilno obnovljenih odgovorov (<code>3.0×</code> nad <code>R1</code> osnovo) ob <code>10/10</code> prestanih pasteh.</span>
+              <span class="l-en" lang="en">Progression from <code>5 → 9/40</code> verified answers (<code>3.0×</code> over <code>R1</code> baseline) while passing <code>10/10</code> hallucination traps.</span>
+            </div>
+            <div class="zc-kv-row">
+              <strong>50M Budget</strong>
+              <span class="l-sl" lang="sl"><code>14/80</code> preverjenih odgovorov (<code>1.75×</code> nad <code>R1</code>) in <code>20/20</code> prestanih pasti, potrjeno na dveh neodvisnih bralcih (<code>Qwen4-35B</code> in <code>Gemma-4-E4B</code>).</span>
+              <span class="l-en" lang="en"><code>14/80</code> verified answers (<code>1.75×</code> over <code>R1</code>) and <code>20/20</code> traps passed, confirmed across two independent readers (<code>Qwen4-35B</code> &amp; <code>Gemma-4-E4B</code>).</span>
+            </div>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table class="cmp-table">
-            <thead>
-              <tr>
-                <th scope="col" id="th-m-file">Vzorčni ELF (prevajalnik)</th>
-                <th scope="col" id="th-m-raw">Surovo</th>
-                <th scope="col" id="th-m-zip">Čisti ZIP → 8zC v9 + ZIP</th>
-                <th scope="col" id="th-m-7z">Čisti 7z → 8zC v9 + 7z</th>
-                <th scope="col" id="th-m-nat">Suvereni .8zc (v2.0.0)</th>
-                <th scope="col" id="th-m-paq">Čisti PAQ8PX → 8zC + PAQ</th>
-                <th scope="col" id="th-m-cmix">Čisti cmix v21 → 8zC + cmix</th>
-              </tr>
-            </thead>
-            <tbody id="matrix-body"></tbody>
-          </table>
+      </details>
+
+      <details class="zc-drawer">
+        <summary class="zc-drawer-head">
+          <span class="l-sl" lang="sl">Naslednji korak: dvostopenjski B1_v3_8zc</span>
+          <span class="l-en" lang="en">Next Stage: Two-Stage B1_v3_8zc Coupling</span>
+        </summary>
+        <div class="zc-drawer-body">
+          <p>
+            <span class="l-sl" lang="sl">Dvostopenjski cevovod <code>B1_v3_8zc</code> združi semantično ekstrakcijo dejstev z brezizgubnim binarnim stiskanjem <code>8zC</code>, kar v enak bajtni proračun stisne za <code>+46.6 %</code> oziroma <code>+39.7 %</code> več člankov.</span>
+            <span class="l-en" lang="en">The two-stage <code>B1_v3_8zc</code> pipeline couples semantic fact extraction with lossless <code>8zC</code> byte coding, packing <code>+46.6%</code> / <code>+39.7%</code> more source articles into the same byte budget.</span>
+          </p>
         </div>
-      </div>
-    </section>
-    <section class="panel" aria-labelledby="finland-8zc-heading">
-      <div class="panel-head">
-        <h2 id="finland-8zc-heading">8zC × 8zTSP · Finski trojček / Finland Trifecta (1.437.195 mest)</h2>
-        <a href="/tsp/race#finland-razer-mdl-dcc">108.766,90 km iPad rekord →</a>
-      </div>
-      <p class="hint">Samostojna brezizgubna kompresija finskega rekorda <code>8ztsp-run_2-58m_2024-11-26.json</code> (10.427.189 B) in izvornega zemljevida <code>santa1437195_uef_2cm.tsp</code> (35.152.838 B) — 100 % 1-na-1 brez zunanjih datotek, s <code>SHA-256 == PASS</code> in <code>0</code> plavajočimi vejicami v dekoderju:</p>
-      <div class="table-wrap">
-        <table class="cmp-table">
-          <thead>
-            <tr>
-              <th scope="col">Datoteka (samostojno stiskanje 1-na-1)</th>
-              <th scope="col">Surovo</th>
-              <th scope="col">Najboljši splošni kodek</th>
-              <th scope="col">Izhod 8zC</th>
-              <th scope="col">Informacijska metrika</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>1. Dokaz ture · Samostojni <code>.json.8zc</code></strong> (brez zemljevida, <code>H(Π)</code>)</td>
-              <td>10.427.189 B</td>
-              <td>4.389.859 B (<code>.bz2</code>) / 4.463.209 B (<code>.7z</code>)</td>
-              <td><strong>3.422.865 B</strong></td>
-              <td>Tura = <code>3.415.524 B</code> (<strong>+5,40 B</strong> nad <code>log₂(N!)/8</code>) + 7.341 B meta (<strong>32,8 %</strong>)</td>
-            </tr>
-            <tr>
-              <td><strong>2. Izvorni zemljevid · Samostojni <code>.tsp.8zc</code></strong> (<code>FMT_TSP_MAP</code>: 2D Morton trie + <code>gcd=50</code>)</td>
-              <td>35.152.838 B</td>
-              <td>10.640.088 B (<code>.xz</code>) / 15.241.902 B (<code>.gz</code>)</td>
-              <td><strong>5.947.751 B</strong></td>
-              <td>Koord. = <code>14,09 b/mesto</code> + ID = <code>19,01 b/mesto</code> (<strong>16,9 % · −44,1 %</strong> pod <code>xz -9e</code>)</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="hint">Opomba (eksperimentalni ko-referenčni način <code>--tsp-ref</code>, <code>H(Π | M)</code>): če kodeku kot referenco priložimo še izvorni zemljevid <code>.tsp</code> (zaklenjen s 32-bajtnim SHA-256), se isti 10,43 MB dokaz ture z geometrijskim modelom <code>Bitshift k-NN₃₂</code> skrči na <strong>184.850 B</strong> (zapis ture <code>177.478 B</code> = <strong>0,9879 bita/mesto</strong>, 56,4× manj).</p>
-    </section>
-    <section class="panel" aria-labelledby="cohort-8zc-heading">
-      <div class="panel-head">
-        <h2 id="cohort-8zc-heading">8zC v2.0.0 · Hutter Prize MediaWiki/XML pogon (<code>FMT_WIKI_XML = 20</code> · <code>enwik9 190,03 MB</code>), preboj pod 1,698 MB in kohortni DAG arhiv (<code>8ZCC\x01</code>)</h2>
-        <span class="badge" id="cohort-badge">enwik9 5,26× (1,520 bpc) · O(1) naključni dostop · 0 floatov</span>
-      </div>
-      <p class="hint" id="cohort-intro">Arhitektura <code>z8c_core v2.0.0</code> združuje novi štiristopenjski Hutter Prize MediaWiki/XML pogon <strong><code>FMT_WIKI_XML = 20</code></strong> (<code>8ZWX\x01</code> + <code>8ZWP\x01</code>: stolpčni XML razcepnik + <code>pipe-trick</code> zlagalnik + <code>8zTSP</code> tematska razvrstitev člankov s Fenwick-Lehmerjevo kodo + <code>16.471</code>-žetonski <code>8zWRT</code> slovar z <code>0 B</code> zunanjega slovarja in <code>64 MiB</code> <code>EMODE_LZ_MIX6</code> oknom: <strong><code>enwik7</code> 10 MB → <code>2.430.473 B</code></strong> [<code>4,11×</code> v <code>7,39 s</code>, <code>−290 KB</code> pod <code>xz -9e</code>], <strong><code>enwik8</code> 100 MB → <code>22.132.973 B</code></strong> [<code>4,52× · 1,7706 bpc</code> v <code>62,3 s</code>, <strong>−6,49 MB</strong> pod <code>v1.9.1</code> in <strong>−2,70 MB</strong> pod <code>xz -9e</code>], ter celotni <strong><code>enwik9</code> 1.000.000.000 B → <code>190.025.091 B</code></strong> [<strong>5,26× · 1,5202 bpc</strong> v <code>273,1 s</code>, <code>Max</code> <code>194,33 MB</code> z obnovo <code>1 GB</code> v <code>23,3 s</code> = <code>40,9 MiB/s</code>, <strong>−24,2 MB</strong> pod <code>xz -9e</code>!]) s prebojem pod <strong>1,698 MB</strong> na 33-datotečnem korpusu (<strong>1.697.932 B</strong> samostojni <code>Ultra</code>; <strong>1.679.205 B</strong> v kohortnem arhivu <code>8ZCC\x01</code> <code>Ultra</code> in <strong>1.913.201 B</strong> v <code>Max</code> ter <strong>350/350 (100 %)</strong> zmagami na slepem korpusu proti <code>7z -mx=9</code>!):</p>
-      <div class="table-wrap">
-        <table class="cmp-table">
-          <thead>
-            <tr>
-              <th scope="col" id="th-c-cohort">Strukturna kohorta (33-datotečni korpus · 8 blokov O(1))</th>
-              <th scope="col" id="th-c-raw">Surovo</th>
-              <th scope="col" id="th-c-indiv">Posamični 8zC (Max / Ultra)</th>
-              <th scope="col" id="th-c-8zcc">Kohortni arhiv 8ZCC\x01 (Max / Ultra)</th>
-              <th scope="col" id="th-c-gain">Prihranek kohorte in preboji v2.0.0</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>1. Izvršljive knjižnice PE64</strong> (<code>PeBinary</code> · 5 datotek)</td>
-              <td>1.275.408 B</td>
-              <td>371.934 B / <strong>338.203 B</strong></td>
-              <td>338.950 B / <strong>330.807 B</strong></td>
-              <td><strong>−32.984 B (Max) / −7.396 B (Ultra)</strong> · <code>X64CausalSubset v2</code> (<code>7z.exe 159.491 B</code>, <code>aadauth.dll 113.728 B</code>, <code>win32.dll 64.638 B</code>)</td>
-            </tr>
-            <tr>
-              <td><strong>2. Izvršljivi programi ELF64</strong> (<code>ElfBinary</code> · 5 datotek)</td>
-              <td>4.364.642 B</td>
-              <td>896.624 B / <strong>821.240 B</strong></td>
-              <td>882.270 B / <strong>811.926 B</strong></td>
-              <td><strong>−14.354 B (Max) / −9.314 B (Ultra)</strong> · <code>01_jwtui.elf</code> <strong>678.211 B</strong> (premaguje <code>paq8px -8</code> in <code>cmix v21</code>!) · <code>00_data_endian.elf</code> <strong>8.890 B</strong></td>
-            </tr>
-            <tr>
-              <td><strong>3. Moduli WebAssembly</strong> (<code>WasmModule</code> · 3 datoteke)</td>
-              <td>1.358.222 B</td>
-              <td>307.490 B / <strong>265.416 B</strong></td>
-              <td>299.513 B / <strong>263.479 B</strong></td>
-              <td><strong>−7.977 B (Max) / −1.937 B (Ultra)</strong> · <code>UltraSelectiveDAG_8zTSP</code> + <code>FMT_WASM_V11_CTX</code> · <code>8zTSP</code> razdalja <strong>−28,66 %</strong></td>
-            </tr>
-            <tr>
-              <td><strong>4. Tabelarični in strukturirani dnevniki</strong> (<code>TextStructured</code> · 8 datotek CSV/TSV/JSONL)</td>
-              <td>2.355.245 B</td>
-              <td>23.124 B / <strong>22.188 B</strong></td>
-              <td>21.696 B / <strong>21.696 B</strong></td>
-              <td><strong>−1.428 B (Max) / −492 B (Ultra)</strong> · <code>UltraSelectiveV14_8zTSP</code> · <code>8zTSP</code> razdalja <strong>−25,16 %</strong></td>
-            </tr>
-            <tr>
-              <td><strong>5. Tenzorji Float32, zvok WAV in slike</strong> (<code>FMT_F32_ULP_V1</code> · <code>WAV_V6 v1.8</code> · <code>BMP+PPM</code> · <code>IntSeries</code> · 12 datotek)</td>
-              <td>5.750.185 B</td>
-              <td>373.853 B / <strong>250.885 B</strong></td>
-              <td>370.144 B / <strong>250.669 B</strong></td>
-              <td><code>float32_tensor.bin</code> <strong>12.773 B (−74,9 %)</strong> · <code>ring09.wav</code> <strong>93.923 B (−36,1 %)</strong> · <code>sample.autodcc</code> <strong>216 B</strong></td>
-            </tr>
-            <tr>
-              <td><strong>SKUPAJ · Celoten 33-datotečni korpus v enem arhivu <code>.8zcc</code></strong> (vključno s <code>629 B</code> imenikom <code>O(1)</code>)</td>
-              <td><strong>15.103.702 B</strong></td>
-              <td>2.019.151 B / <strong>1.697.932 B</strong></td>
-              <td>1.913.201 B / <strong>1.679.205 B</strong></td>
-              <td><strong>−112.708 B</strong> samostojni preboj (<code>&lt; 1,698 MB</code>) · <strong>1.679.205 B</strong> kohortni <code>Ultra</code> (<code>&lt; 1,680 MB</code>) · <strong>350/350</strong> proti <code>7z</code></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-    <noscript>Za uporabo kodeka vklopite JavaScript.</noscript>
+      </details>
+    </article>
+
+  </section>
+
+  <!-- COMPRESSION SPECTRUM -->
+  <section class="zc-spectrum" aria-labelledby="zc-spectrum-heading">
+    <div class="zc-spectrum-copy">
+      <p class="zc-eyebrow">
+        <span class="l-sl" lang="sl">Enotni kontinuum · Bitna natančnost ↔ Semantična sledljivost</span>
+        <span class="l-en" lang="en">Unified Continuum · Bit-Exactness ↔ Semantic Traceability</span>
+      </p>
+      <h3 id="zc-spectrum-heading">
+        <span class="l-sl" lang="sl">Spekter kompresije 8zC</span>
+        <span class="l-en" lang="en">The 8zC Compression Spectrum</span>
+      </h3>
+      <p>
+        <span class="l-sl" lang="sl">Od hitrega večjedrnega kodiranja (<code>8zC-C</code>) in asimptotičnih nevronskih modelov (<code>8zC-AI</code>, <code>8zC-DNA</code>) do preverljive obnove dejstev s sledljivim izvorom (<code>8zC-K</code>).</span>
+        <span class="l-en" lang="en">Spanning fast multi-core byte coding (<code>8zC-C</code>) and asymptotic neural predictors (<code>8zC-AI</code>, <code>8zC-DNA</code>) through source-traceable fact restoration (<code>8zC-K</code>).</span>
+      </p>
+    </div>
+
+    <div class="zc-spectrum-media">
+      <img
+        src="/8zC/assets/8zc-compression-spectrum.png"
+        alt="8zC Compression Spectrum mapping speed, lossless bit density, self-growing 0B-weight DNA codecs, and verifiable 100:1 knowledge restoration"
+        loading="lazy"
+      >
+    </div>
+  </section>
+
+  <!-- ECOSYSTEM NAVIGATION MATRIX (7 COMPANION PAGES) -->
+  <nav class="zc-nav-matrix" aria-label="8zC Companion Research Portals">
+
+    <a href="/8zC/results/" class="zc-link-tile">
+      <span class="zc-link-path">/8zC/results/</span>
+      <span class="zc-link-desc">
+        <span class="l-sl" lang="sl">Rezultati in meritve · Silesia, enwik in medplatformna SHA-256 verifikacija</span>
+        <span class="l-en" lang="en">Results &amp; Benchmarks · Silesia, enwik, and cross-host SHA-256 verification</span>
+      </span>
+    </a>
+
+    <a href="/8zC/Hutter/" class="zc-link-tile">
+      <span class="zc-link-path">/8zC/Hutter/</span>
+      <span class="zc-link-desc">
+        <span class="l-sl" lang="sl">Hutterjeva meja · Asimptotično stiskanje Wikipedije pod strogimi omejitvami</span>
+        <span class="l-en" lang="en">Hutter Frontier · Asymptotic Wikipedia compression under strict resource caps</span>
+      </span>
+    </a>
+
+    <a href="/8zC/DNA/" class="zc-link-tile">
+      <span class="zc-link-path">/8zC/DNA/</span>
+      <span class="zc-link-desc">
+        <span class="l-sl" lang="sl">8zC-DNA portal · Samorastoči 0 B kodeki, GRUCell/Transformer-DNA in RoSE v2</span>
+        <span class="l-en" lang="en">8zC-DNA Portal · Self-growing 0 B codecs, GRUCell/Transformer-DNA &amp; RoSE v2</span>
+      </span>
+    </a>
+
+    <a href="/8zC/K/" class="zc-link-tile">
+      <span class="zc-link-path">/8zC/K/</span>
+      <span class="zc-link-desc">
+        <span class="l-sl" lang="sl">8zC-K portal · Kompresija znanja, page_id sledljivost in preizkusi pasti</span>
+        <span class="l-en" lang="en">8zC-K Portal · Knowledge compression, exact page_id trace &amp; trap audits</span>
+      </span>
+    </a>
+
+    <a href="/8zC/story/" class="zc-link-tile">
+      <span class="zc-link-path">/8zC/story/</span>
+      <span class="zc-link-desc">
+        <span class="l-sl" lang="sl">Zgodba 8zC · Od prvih semenskih idej do deterministične družine kodekov</span>
+        <span class="l-en" lang="en">The 8zC Story · From first-principles seeds to a deterministic codec family</span>
+      </span>
+    </a>
+
+    <a href="/8Z/8Z_compression.html" class="zc-link-tile">
+      <span class="zc-link-path">/8Z/8Z_compression.html</span>
+      <span class="zc-link-desc">
+        <span class="l-sl" lang="sl">Temelji 8Z · Izvorna matematična zasnova, MDL × DCC in zgodnji eksperimenti</span>
+        <span class="l-en" lang="en">8Z Foundations · Original mathematical framing, MDL × DCC &amp; early experiments</span>
+      </span>
+    </a>
+
+    <a href="/BDxAI/" class="zc-link-tile">
+      <span class="zc-link-path">/BDxAI/</span>
+      <span class="zc-link-desc">
+        <span class="l-sl" lang="sl">BD × AI Lab · Metodologija sodelovanja človek–AI in krovni raziskovalni ekosistem</span>
+        <span class="l-en" lang="en">BD × AI Lab · Human-AI research methodology and umbrella project ecosystem</span>
+      </span>
+    </a>
+
+  </nav>
+
+  <!-- LIVE WASM LABORATORY CTA -->
+  <section id="wasm-live-demo" class="zc-wasm-cta-banner" aria-labelledby="zc-wasm-heading">
+    <div>
+      <p class="zc-eyebrow">
+        <span class="l-sl" lang="sl">Lokalno izvajanje v brskalniku · Rust + WebAssembly · 0 prenosa na strežnik</span>
+        <span class="l-en" lang="en">Local Browser Execution · Rust + WebAssembly · Zero Server Upload</span>
+      </p>
+      <h2 id="zc-wasm-heading">
+        <span class="l-sl" lang="sl">Živi 8zC WASM laboratorij (8zC.html)</span>
+        <span class="l-en" lang="en">Live 8zC WASM Laboratory (8zC.html)</span>
+      </h2>
+      <p>
+        <span class="l-sl" lang="sl">Stisnite in obnovite datoteke v suverenem formatu <code>.8zc</code> s 100 % preverjanjem <code>SHA-256</code> neposredno na svoji napravi (1 GB: nativna meritev; spletni demo: do 256 MiB na obnovljeno datoteko).</span>
+        <span class="l-en" lang="en">Compress and restore files in the sovereign <code>.8zc</code> format with 100% <code>SHA-256</code> verification directly on your device (1 GB: native benchmark; web demo: up to 256 MiB per restored file).</span>
+      </p>
+    </div>
+    <a href="/8zC/8zC.html" class="zc-btn zc-btn--primary">
+      <span class="l-sl" lang="sl">Odpri živi WASM kodek →</span>
+      <span class="l-en" lang="en">Open Live WASM Codec →</span>
+    </a>
+  </section>
+</div>
+
   </main>
-  <footer>8zC v2.0.0 Native (<code>8ZWX\x01</code> + <code>8ZWP\x01</code> + <code>8ZCN\x06</code>/<code>\x05</code> + <code>8ZCC\x01</code>/<code>\x02</code> + <code>8ZTJ</code>/<code>8ZTM</code> + <code>v1..v4</code> · FMT_WIKI_XML=20 + FMT_F32_ULP_V1=19 + FMT_COHORT_ARCHIVE=18 + FMT_8ZTSP_JSON=16 + FMT_TSP_MAP=17 + MdlFormulaDagV2 + X64CausalSubset v2 + Deep-Bt4 + FMT_WASM_V11_CTX + MIX7 + B1+B2 + FMT_WAV_V6 v1.8 TapBand LAR/LTP/DitherRC + FMT_M03_PAL_BZZ + Zero-Float LUTs) + Cycle 13 R6 (v9) <span aria-hidden="true">/</span> Rust <code>z8c_core v2.0.0</code> + WebAssembly <span aria-hidden="true">/</span> <a href="/8zC/THIRD-PARTY-NOTICES.txt" id="licenses-link">Licence knjižnic</a></footer>
+  <footer>BD × AI Lab · MDL×DCC.org · 8zC Four-Pillar Compression Family <span aria-hidden="true">/</span> <a href="/8zC/8zC.html">Live WASM Codec</a> <span aria-hidden="true">/</span> <a href="/8Z/8Z_compression.html">8Z Foundations</a> <span aria-hidden="true">/</span> <a href="/8zC/THIRD-PARTY-NOTICES.txt">Notices</a></footer>
 </body>
 </html>

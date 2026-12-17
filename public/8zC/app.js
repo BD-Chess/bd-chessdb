@@ -800,10 +800,10 @@ function setLanguage(lang) {
   );
 
   byId("results-link").textContent = t("Rezultati 8zC");
-  byId("results-link").href = "/8zc-results/?lang=" + lang;
+  byId("results-link").href = "/8zC/results/?lang=" + lang;
   byId("author-credit").textContent = t("Ideje, raziskovalne povezave in arhitektura · Bojan Dobrečevič (BD). Skupni razvoj in preverjanje · BD × AI Lab.");
   byId("origin-link").textContent = t("Izvor in celotna zgodba BD × AI Lab");
-  byId("origin-link").href = "/8zc-story/?lang=" + lang;
+  byId("origin-link").href = "/8zC/story/?lang=" + lang;
   byId("reference-note").textContent = t("Prva vrstica meri trenutno datoteko v brskalniku; velikost neposrednega ZIP je ocenjena iz brskalniškega Deflate in ovojnice ZIP. Druge vrstice so zabeležene meritve zunanjih kodekov za isti SHA-256. Referenčni matriki spodaj prikazujeta te zunanje meritve.");
   document.querySelector("h1").textContent = t("Kodek 8zC");
   document.querySelector(".intro").textContent = t(
