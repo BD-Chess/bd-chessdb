@@ -198,6 +198,868 @@ footer{padding:6px 0 28px;color:var(--muted);font-size:calc(13px*var(--fs))}
 <p class="news"><span class="l-en" lang="en"><b>New in the demo, 19 Nov 2026.</b> The demo now runs a new build of 8zTSP with the same kernel as our race candidate. The maps sit in a menu with two levels that opens with »Selected 10«, Croatia and Croatia HARD-25K are new maps, and every map is drawn with north up, in the demo and in the pictures. <a href="/8zTSP/">Open the demo</a> (password; access on request).</span><span class="l-sl" lang="sl"><b>Novo v demu, 19. nov. 2026.</b> Demo zdaj poganja novo gradnjo 8zTSP z istim jedrom, kot ga ima naš kandidat za dirko. Zemljevidi so v meniju na dveh ravneh, ki se odpre z »Izbranih 10«, Hrvaška in Hrvaška HARD-25K sta nova zemljevida, vsak zemljevid pa je narisan s severom zgoraj, v demu in na slikah. <a href="/8zTSP/">Odpri demo</a> (z geslom; dostop na prošnjo).</span></p>
 <p class="h1x"><span class="l-en" lang="en"><a href="/8zTSP/#req-h">Tell us (form on the demo page)</a></span><span class="l-sl" lang="sl"><a href="/8zTSP/#req-h">Povejte nam (obrazec na strani demo)</a></span></p>
 <p class="news" id="finland-ipad-news"><span class="l-en" lang="en"><b>Finland, 23–27 Nov 2026.</b> On an iPad Air 6 (M2) with 8 workers in Safari/WebAssembly, 8zTSP Web (R9d, 2 + 58 min with state carried over, 27 Nov) reached a new verified one-hour record of <b>108,746.69 km</b> through all 1,437,195 locations (-0.492% vs 2020, crossing 109,284 km after 17 min 20.6 s; 5,437,295,822 units = 108,745.92 km in 2 cm solver units) — <b>55.31 km shorter</b> than the 2026 one-hour LKH result (108,802 km), <b>52.42 km shorter</b> than our Razer laptop’s <b>108,799.11 km</b> tour, and <b>20.21 km shorter</b> than our 26 Nov iPad run (108,766.90 km). <a href="/tsp/race.html#finland-razer-mdl-dcc">All benchmark results and settings</a> · <a href="/tsp/race.html#finland-ipad">iPad details</a>.</span><span class="l-sl" lang="sl"><b>Finska, 23.–27. nov. 2026.</b> Na iPadu Air 6 (M2) z 8 delavci v brskalniku Safari/WebAssembly je 8zTSP Web (R9d, 2 + 58 min z ohranjenim stanjem, 27. nov.) dosegel nov preverjen enourni rekord <b>108.746,69 km</b> skozi vseh 1.437.195 lokacij (-0,492 % pod letom 2020, mejo 109.284 km je prečkal po 17 min 20,6 s; 5.437.295.822 enot = 108.745,92 km v 2 cm enotah reševalnika) — kar je <b>55,31 km manj</b> od enournega rezultata LKH iz leta 2026 (108.802 km), <b>52,42 km manj</b> od naše ture na prenosniku Razer (<b>108.799,11 km</b>) in <b>20,21 km manj</b> od teka z dne 26. nov. (108.766,90 km). <a href="/tsp/race.html#finland-razer-mdl-dcc">Vsi rezultati in nastavitve</a> · <a href="/tsp/race.html#finland-ipad">Podrobnosti z iPada</a>.</span></p>
+<section id="gaia-v55-20261217" aria-labelledby="gaia-v55-heading-20261217">
+  <style>
+    #gaia-v55-20261217 {
+      --bg-deep: #04070e;
+      --bg-card: #0c1727;
+      --bg-panel: #08101c;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --gold: #f59e0b;
+      --text-main: #e2e8f0;
+      --text-bright: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      padding: 3rem 1.25rem;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+
+    #gaia-v55-20261217 *,
+    #gaia-v55-20261217 *::before,
+    #gaia-v55-20261217 *::after {
+      box-sizing: border-box;
+    }
+
+    #gaia-v55-20261217 .gv55-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    #gaia-v55-20261217 .gv55-intro {
+      background: linear-gradient(180deg, rgba(12, 23, 39, 0.92) 0%, rgba(8, 16, 28, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+    }
+
+    #gaia-v55-20261217 .gv55-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+    }
+
+    #gaia-v55-20261217 .gv55-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.68rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      color: var(--text-bright);
+    }
+
+    #gaia-v55-20261217 .gv55-pill-cyan {
+      border-color: rgba(34, 211, 238, 0.4);
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    #gaia-v55-20261217 .gv55-pill-green {
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    #gaia-v55-20261217 .gv55-pill-gold {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    #gaia-v55-20261217 .gv55-title {
+      margin: 0 0 0.85rem 0;
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      line-height: 1.25;
+      color: var(--text-bright);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    #gaia-v55-20261217 .gv55-lead {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.02rem;
+      color: var(--text-main);
+    }
+
+    #gaia-v55-20261217 .gv55-sublead {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    #gaia-v55-20261217 .gv55-link {
+      color: var(--cyan);
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(34, 211, 238, 0.5);
+    }
+
+    #gaia-v55-20261217 .gv55-link:hover,
+    #gaia-v55-20261217 .gv55-link:focus {
+      color: var(--text-bright);
+      border-bottom-style: solid;
+    }
+
+    #gaia-v55-20261217 .gv55-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #gaia-v55-20261217 .gv55-card-gaia {
+      border-top: 3px solid var(--cyan);
+    }
+
+    #gaia-v55-20261217 .gv55-card-mobile {
+      border-top: 3px solid var(--green);
+    }
+
+    #gaia-v55-20261217 .gv55-card-header {
+      margin-bottom: 1.35rem;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    #gaia-v55-20261217 .gv55-card-title {
+      margin: 0.55rem 0 0.5rem 0;
+      font-size: clamp(1.22rem, 2.1vw, 1.55rem);
+      line-height: 1.3;
+      color: var(--text-bright);
+      font-weight: 700;
+    }
+
+    #gaia-v55-20261217 .gv55-card-desc {
+      margin: 0;
+      color: var(--text-main);
+      font-size: 0.96rem;
+    }
+
+    #gaia-v55-20261217 .gv55-author-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.35rem;
+    }
+
+    #gaia-v55-20261217 .gv55-author-headline {
+      margin: 0 0 0.55rem 0;
+      font-size: 0.93rem;
+      color: var(--text-bright);
+    }
+
+    #gaia-v55-20261217 .gv55-author-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    #gaia-v55-20261217 .gv55-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.4rem;
+    }
+
+    #gaia-v55-20261217 .gv55-kpi {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.95rem 1.1rem;
+    }
+
+    #gaia-v55-20261217 .gv55-kpi-label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    #gaia-v55-20261217 .gv55-kpi-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    #gaia-v55-20261217 .gv55-kpi-val.is-cyan {
+      color: var(--cyan);
+    }
+
+    #gaia-v55-20261217 .gv55-kpi-val.is-green {
+      color: var(--green);
+    }
+
+    #gaia-v55-20261217 .gv55-kpi-val.is-gold {
+      color: var(--gold);
+    }
+
+    #gaia-v55-20261217 .gv55-kpi-note {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    #gaia-v55-20261217 .gv55-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--bg-panel);
+      margin-bottom: 1.35rem;
+    }
+
+    #gaia-v55-20261217 table.gv55-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+      min-width: 660px;
+    }
+
+    #gaia-v55-20261217 .gv55-table th {
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-bright);
+      font-weight: 600;
+      padding: 0.78rem 0.95rem;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    #gaia-v55-20261217 .gv55-table td {
+      padding: 0.75rem 0.95rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    #gaia-v55-20261217 .gv55-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    #gaia-v55-20261217 .gv55-table tr.gv55-highlight-row td {
+      background: rgba(52, 211, 153, 0.07);
+    }
+
+    #gaia-v55-20261217 .gv55-mono {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+    }
+
+    #gaia-v55-20261217 .gv55-gain {
+      color: var(--green);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    #gaia-v55-20261217 .gv55-accent-cyan {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    #gaia-v55-20261217 .gv55-accent-gold {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    #gaia-v55-20261217 .gv55-controls {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin: 0 0 1.25rem 0;
+    }
+
+    #gaia-v55-20261217 .gv55-scope-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    #gaia-v55-20261217 .gv55-scope-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+
+    #gaia-v55-20261217 .gv55-scope-verified {
+      border-left: 3px solid var(--green);
+    }
+
+    #gaia-v55-20261217 .gv55-scope-next {
+      border-left: 3px solid var(--gold);
+    }
+
+    #gaia-v55-20261217 .gv55-scope-heading {
+      margin: 0 0 0.4rem 0;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    #gaia-v55-20261217 .gv55-scope-verified .gv55-scope-heading {
+      color: var(--green);
+    }
+
+    #gaia-v55-20261217 .gv55-scope-next .gv55-scope-heading {
+      color: var(--gold);
+    }
+
+    #gaia-v55-20261217 .gv55-scope-text {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--text-main);
+    }
+
+    #gaia-v55-20261217 .gv55-prov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.7rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.84rem;
+    }
+
+    #gaia-v55-20261217 .gv55-prov-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    #gaia-v55-20261217 .gv55-prov-key {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    #gaia-v55-20261217 .gv55-prov-val {
+      color: var(--text-bright);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 680px) {
+      #gaia-v55-20261217 {
+        padding: 2rem 0.85rem;
+      }
+
+      #gaia-v55-20261217 .gv55-intro,
+      #gaia-v55-20261217 .gv55-card {
+        padding: 1.3rem 1.15rem;
+      }
+    }
+  </style>
+
+  <div class="gv55-wrap">
+    <!-- UVOD ZA ŠIRŠE BRALCE / LAYMAN-FRIENDLY JOURNAL INTRO -->
+    <header class="gv55-intro">
+      <div class="gv55-meta-bar">
+        <span class="gv55-pill gv55-pill-cyan">
+          <span class="l-sl" lang="sl">Javni laboratorijski dnevnik &middot; 2026-12-17</span><span class="l-en" lang="en">Public Lab Journal &middot; 2026-12-17</span>
+        </span>
+        <span class="gv55-pill">
+          <span class="l-sl" lang="sl">BD &times; AI Lab</span><span class="l-en" lang="en">BD &times; AI Lab</span>
+        </span>
+        <span class="gv55-pill gv55-pill-gold">
+          <span class="l-sl" lang="sl">Izhodiščna linija: R4</span><span class="l-en" lang="en">Baseline Lineage: R4</span>
+        </span>
+      </div>
+
+      <h2 id="gaia-v55-heading-20261217" class="gv55-title">
+        <span class="l-sl" lang="sl">Dva ločena mejnika dne 2026-12-17: 3D poti med pravimi zvezdami ESA Gaia DR3 in mobilni brskalniški rekord na Finskem</span><span class="l-en" lang="en">Two Distinct Milestones on 2026-12-17: 3D Tours Across Real ESA Gaia DR3 Stars and a Mobile Browser Record on Finland</span>
+      </h2>
+
+      <p class="gv55-lead">
+        <span class="l-sl" lang="sl">Problem trgovskega potnika (TSP) vpraša preprosto stvar: kako obiskati veliko točk natanko enkrat po čim krajši skupni poti in se vrniti na izhodišče? V dveh popolnoma ločenih poskusih smo preverili, kaj se zgodi, ko prostor razdelimo pametneje med resničnimi zvezdami naše galaksije v 3D prostoru, in kaj zmore običajen telefon neposredno v spletnem brskalniku pri iskanju poti med 1,44 milijona resničnih naslovov na Finskem.</span><span class="l-en" lang="en">The Traveling Salesman Problem (TSP) asks a straightforward question: how do you visit a large set of points exactly once along the shortest possible closed loop? In two strictly separate experiments, we tested what happens when 3D space is partitioned more evenly across real stars in our galaxy, and what an everyday phone running inside a web browser can achieve across 1.44 million real addresses in Finland.</span>
+      </p>
+
+      <p class="gv55-sublead">
+        <span class="l-sl" lang="sl">Spodaj sta objavljena dva neodvisna raziskovalna zapisa javnega laboratorija <a class="gv55-link" href="https://www.mdlxdcc.org/">BD &times; AI Lab</a>: brez prodaje ali trženja, z vidnim avtorstvom, ponovljivimi številkami ter jasnim ločevanjem med tem, kar je preverjeno danes, in tem, kar ostaja naslednji inženirski korak.</span><span class="l-en" lang="en">Below are two independent research records from the <a class="gv55-link" href="https://www.mdlxdcc.org/">BD &times; AI Lab</a> public journal: nothing is being sold, authorship and provenance are explicit, and every measurement separates what is verified today from what remains the next engineering challenge.</span>
+      </p>
+    </header>
+
+    <!-- KARTICA A: PRAVE ZVEZDE ESA GAIA DR3 3D (POPOLNOMA LOČENA ZGODBA A) -->
+    <article class="gv55-card gv55-card-gaia" aria-labelledby="gv55-story-a-title">
+      <div class="gv55-card-header">
+        <div class="gv55-meta-bar">
+          <span class="gv55-pill gv55-pill-cyan">
+            <span class="l-sl" lang="sl">Zgodba A &middot; ESA Gaia DR3 3D</span><span class="l-en" lang="en">Story A &middot; ESA Gaia DR3 3D</span>
+          </span>
+          <span class="gv55-pill">
+            <span class="l-sl" lang="sl">Datum: 2026-12-17</span><span class="l-en" lang="en">Date: 2026-12-17</span>
+          </span>
+          <span class="gv55-pill gv55-pill-green">
+            <span class="l-sl" lang="sl">Neodvisni verifikator: PASS</span><span class="l-en" lang="en">Independent Verifier: PASS</span>
+          </span>
+        </div>
+
+        <h3 id="gv55-story-a-title" class="gv55-card-title">
+          <span class="l-sl" lang="sl">Prave zvezde v 3D (ESA Gaia DR3): celice z enakim številom zvezd (<code class="gv55-mono">median-split</code>) proti geometrijski mreži (<code class="gv55-mono">octree</code>)</span><span class="l-en" lang="en">Real Stars in 3D (ESA Gaia DR3): Equal-Count <code class="gv55-mono">median-split</code> Cells vs. Geometric <code class="gv55-mono">octree</code></span>
+        </h3>
+
+        <p class="gv55-card-desc">
+          <span class="l-sl" lang="sl">Zvezde v galaksiji niso razporejene enakomerno &mdash; v gostih zvezdnih območjih se klasična geometrijska delitev kock na osem enakih delov (<code class="gv55-mono">octree</code>) drobi v neenakomerne kose z dragimi mejnimi šivi. Namesto rezanja prostora na enake prostornine metoda <code class="gv55-mono">median-split</code> reže prostor po mediani koordinat, dokler vsak list ne vsebuje <code class="gv55-mono">&le; 3.000</code> zvezd. Ob izenačenem času izvajanja (vključno z gradnjo piramide) to opazno zmanjša šive med celicami in skrajša skupno 3D pot v parsekih (<code class="gv55-mono">pc</code>).</span><span class="l-en" lang="en">Stars in our galaxy are strongly clustered rather than uniformly spaced: a standard geometric <code class="gv55-mono">octree</code> slices volume into equal cubes, producing unbalanced cells and costly boundary transitions. Instead of equal-volume boxes, <code class="gv55-mono">median-split</code> bisects along coordinate medians until each leaf holds <code class="gv55-mono">&le; 3,000</code> stars. Under matched wall-clock time (including pyramid build), this cuts inter-cell boundary seams and shortens total 3D tour length measured in parsecs (<code class="gv55-mono">pc</code>).</span>
+        </p>
+      </div>
+
+      <div class="gv55-author-box">
+        <p class="gv55-author-headline">
+          <span class="l-sl" lang="sl"><strong>Avtorstvo:</strong> <code class="gv55-mono">Google.com AI Mode with BD and GPT (GD)</code></span><span class="l-en" lang="en"><strong>Authorship:</strong> <code class="gv55-mono">Google.com AI Mode with BD and GPT (GD)</code></span>
+        </p>
+        <ul class="gv55-author-list">
+          <li>
+            <span class="l-sl" lang="sl"><strong>BD (seme / izhodiščna ideja):</strong> osnovna večnivojska arhitektura približevanja in oddaljevanja (<code class="gv55-mono">zoom in/out</code>).</span><span class="l-en" lang="en"><strong>BD (seed):</strong> base multi-scale <code class="gv55-mono">zoom in/out</code> pyramid concept.</span>
+          </li>
+          <li>
+            <span class="l-sl" lang="sl"><strong>GPT (GD):</strong> prenos metode v 3D neenakomeren zvezdni prostor in čista ločitev ene spremenljivke (<code class="gv55-mono">1-var separation</code>).</span><span class="l-en" lang="en"><strong>GPT (GD):</strong> transfer into 3D non-uniform stellar space and strict <code class="gv55-mono">1-var</code> experimental separation.</span>
+          </li>
+          <li>
+            <span class="l-sl" lang="sl"><strong>Google AI Mode:</strong> celice z izenačenim številom zvezd (<code class="gv55-mono">median-split</code>, <code class="gv55-mono">&le; 3.000</code> zvezd na list).</span><span class="l-en" lang="en"><strong>Google AI Mode:</strong> equal-count <code class="gv55-mono">median-split</code> leaf cells (<code class="gv55-mono">&le; 3,000</code> stars/leaf).</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="gv55-kpi-grid">
+        <div class="gv55-kpi">
+          <span class="gv55-kpi-label">
+            <span class="l-sl" lang="sl">S1 prihranek dolžine (50.000 zvezd)</span><span class="l-en" lang="en">S1 Tour Reduction (50,000 stars)</span>
+          </span>
+          <span class="gv55-kpi-val is-green">
+            <span class="l-sl" lang="sl">-1.70 %</span><span class="l-en" lang="en">-1.70 %</span>
+          </span>
+          <span class="gv55-kpi-note">
+            <span class="l-sl" lang="sl">2,483,474.61 &rarr; 2,441,295.09 pc</span><span class="l-en" lang="en">2,483,474.61 &rarr; 2,441,295.09 pc</span>
+          </span>
+        </div>
+
+        <div class="gv55-kpi">
+          <span class="gv55-kpi-label">
+            <span class="l-sl" lang="sl">S3 prihranek na skali (200.000 zvezd)</span><span class="l-en" lang="en">S3 Scale Reduction (200,000 stars)</span>
+          </span>
+          <span class="gv55-kpi-val is-cyan">
+            <span class="l-sl" lang="sl">-13,863 pc (-0.28 %)</span><span class="l-en" lang="en">-13,863 pc (-0.28 %)</span>
+          </span>
+          <span class="gv55-kpi-note">
+            <span class="l-sl" lang="sl">4,942,811.64 &rarr; 4,928,948.26 pc</span><span class="l-en" lang="en">4,942,811.64 &rarr; 4,928,948.26 pc</span>
+          </span>
+        </div>
+
+        <div class="gv55-kpi">
+          <span class="gv55-kpi-label">
+            <span class="l-sl" lang="sl">Medcelični šivi pri S3</span><span class="l-en" lang="en">Inter-Cell Seams on S3</span>
+          </span>
+          <span class="gv55-kpi-val is-green">
+            <span class="l-sl" lang="sl">2.59 % &rarr; 0.92 %</span><span class="l-en" lang="en">2.59 % &rarr; 0.92 %</span>
+          </span>
+          <span class="gv55-kpi-note">
+            <span class="l-sl" lang="sl">Skoraj 3&times; manj (918 proti 3.162 povezavam)</span><span class="l-en" lang="en">Cut nearly 3&times; (918 vs. 3,162 edges)</span>
+          </span>
+        </div>
+
+        <div class="gv55-kpi">
+          <span class="gv55-kpi-label">
+            <span class="l-sl" lang="sl">Poraba pomnilnika (S3, 200k)</span><span class="l-en" lang="en">Peak Memory Footprint (S3, 200k)</span>
+          </span>
+          <span class="gv55-kpi-val">
+            <span class="l-sl" lang="sl">17.38 MiB RAM</span><span class="l-en" lang="en">17.38 MiB RAM</span>
+          </span>
+          <span class="gv55-kpi-note">
+            <span class="l-sl" lang="sl">5.73 MiB (S1) &middot; 5.69 MiB (S2)</span><span class="l-en" lang="en">5.73 MiB (S1) &middot; 5.69 MiB (S2)</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="gv55-table-wrap">
+        <table class="gv55-table">
+          <thead>
+            <tr>
+              <th>
+                <span class="l-sl" lang="sl">Disjunktni vzorec Gaia DR3</span><span class="l-en" lang="en">Disjoint Gaia DR3 Sample</span>
+              </th>
+              <th>
+                <span class="l-sl" lang="sl">Št. zvezd</span><span class="l-en" lang="en">Stars</span>
+              </th>
+              <th>
+                <span class="l-sl" lang="sl">Geometrijski <code class="gv55-mono">octree</code></span><span class="l-en" lang="en">Geometric <code class="gv55-mono">octree</code></span>
+              </th>
+              <th>
+                <span class="l-sl" lang="sl">Enakoštevilčni <code class="gv55-mono">median-split</code></span><span class="l-en" lang="en">Equal-Count <code class="gv55-mono">median-split</code></span>
+              </th>
+              <th>
+                <span class="l-sl" lang="sl">Razlika (<code class="gv55-mono">&Delta;</code>)</span><span class="l-en" lang="en">Delta (<code class="gv55-mono">&Delta;</code>)</span>
+              </th>
+              <th>
+                <span class="l-sl" lang="sl">Medcelični šivi (<code class="gv55-mono">seams</code>)</span><span class="l-en" lang="en">Inter-Cell Seams</span>
+              </th>
+              <th>
+                <span class="l-sl" lang="sl">RAM / Verifikator</span><span class="l-en" lang="en">RAM / Verifier</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="l-sl" lang="sl"><strong>S1</strong> (primarni 3D vzorec)</span><span class="l-en" lang="en"><strong>S1</strong> (primary 3D sample)</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">50.000</span><span class="l-en" lang="en">50,000</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">2,483,474.61 pc</span><span class="l-en" lang="en">2,483,474.61 pc</span>
+              </td>
+              <td class="gv55-mono gv55-accent-cyan">
+                <span class="l-sl" lang="sl">2,441,295.09 pc</span><span class="l-en" lang="en">2,441,295.09 pc</span>
+              </td>
+              <td class="gv55-gain">
+                <span class="l-sl" lang="sl">-1.70 %</span><span class="l-en" lang="en">-1.70 %</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">3.45 % &rarr; 1.47 %</span><span class="l-en" lang="en">3.45 % &rarr; 1.47 %</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">5.73 MiB &middot; PASS</span><span class="l-en" lang="en">5.73 MiB &middot; PASS</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="l-sl" lang="sl"><strong>S2</strong> (disjunktni OOD preizkus)</span><span class="l-en" lang="en"><strong>S2</strong> (disjoint OOD sample)</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">50.000</span><span class="l-en" lang="en">50,000</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">2,054,432.88 pc</span><span class="l-en" lang="en">2,054,432.88 pc</span>
+              </td>
+              <td class="gv55-mono gv55-accent-cyan">
+                <span class="l-sl" lang="sl">2,044,382.08 pc</span><span class="l-en" lang="en">2,044,382.08 pc</span>
+              </td>
+              <td class="gv55-gain">
+                <span class="l-sl" lang="sl">-0.49 %</span><span class="l-en" lang="en">-0.49 %</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">2.81 % &rarr; 1.43 %</span><span class="l-en" lang="en">2.81 % &rarr; 1.43 %</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">5.69 MiB &middot; PASS</span><span class="l-en" lang="en">5.69 MiB &middot; PASS</span>
+              </td>
+            </tr>
+            <tr class="gv55-highlight-row">
+              <td>
+                <span class="l-sl" lang="sl"><strong>S3</strong> (disjunktna skala)</span><span class="l-en" lang="en"><strong>S3</strong> (disjoint scale sample)</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">200.000</span><span class="l-en" lang="en">200,000</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">4,942,811.64 pc</span><span class="l-en" lang="en">4,942,811.64 pc</span>
+              </td>
+              <td class="gv55-mono gv55-accent-cyan">
+                <span class="l-sl" lang="sl">4,928,948.26 pc</span><span class="l-en" lang="en">4,928,948.26 pc</span>
+              </td>
+              <td class="gv55-gain">
+                <span class="l-sl" lang="sl">-0.28 % (-13,863 pc)</span><span class="l-en" lang="en">-0.28 % (-13,863 pc)</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">2.59 % &rarr; 0.92 % (3.162 &rarr; 918)</span><span class="l-en" lang="en">2.59 % &rarr; 0.92 % (3,162 &rarr; 918)</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">17.38 MiB &middot; PASS</span><span class="l-en" lang="en">17.38 MiB &middot; PASS</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="gv55-controls">
+        <span class="l-sl" lang="sl"><strong>Metodološki pogoji (R4 kontrola):</strong> trije neodvisni, medsebojno disjunktni resnični 3D vzorci iz kataloga ESA Gaia DR3 (<code class="gv55-mono">parallax &gt; 0.1</code>, <code class="gv55-mono">parallax_over_error &gt; 10</code>); izenačen realni čas izvajanja (wall-clock), ki vključuje gradnjo prostorske piramide; brez uteževanja gostote in brez MDL ustavljanja; ločen neodvisni verifikator (<code class="gv55-mono">PASS</code>) potrdi natančno bijekcijo vseh točk in znova preračuna 3D evklidsko dolžino.</span><span class="l-en" lang="en"><strong>Experimental Controls (R4 Discipline):</strong> three independent, mutually disjoint real 3D stellar samples from ESA Gaia DR3 (<code class="gv55-mono">parallax &gt; 0.1</code>, <code class="gv55-mono">parallax_over_error &gt; 10</code>); matched wall-clock time including pyramid construction; no density weighting and no MDL stopping; a separate standalone verifier (<code class="gv55-mono">PASS</code>) confirms exact tour bijection and recomputes 3D Euclidean length from raw coordinates.</span>
+      </p>
+
+      <div class="gv55-scope-grid">
+        <div class="gv55-scope-box gv55-scope-verified">
+          <h4 class="gv55-scope-heading">
+            <span class="l-sl" lang="sl">Preverjeno jedro danes</span><span class="l-en" lang="en">Verified Core Today</span>
+          </h4>
+          <p class="gv55-scope-text">
+            <span class="l-sl" lang="sl">Stroga 1-spremenljivčna primerjava na treh disjunktnih vzorcih pravih zvezd ESA Gaia DR3 do <strong>200.000 zvezd</strong> z neodvisno preverjeno bijekcijo (<code class="gv55-mono">PASS</code>) in porabo le <code class="gv55-mono">17.38 MiB</code> RAM-a pri 200.000 zvezdah.</span><span class="l-en" lang="en">Clean 1-variable separation across three disjoint real ESA Gaia DR3 samples up to <strong>200,000 stars</strong>, independently verified (<code class="gv55-mono">PASS</code>) within a <code class="gv55-mono">17.38 MiB</code> RAM footprint at the 200,000-star scale.</span>
+          </p>
+        </div>
+
+        <div class="gv55-scope-box gv55-scope-next">
+          <h4 class="gv55-scope-heading">
+            <span class="l-sl" lang="sl">Pošten obseg &middot; Naslednji korak</span><span class="l-en" lang="en">Honest Scope &middot; Next Challenge</span>
+          </h4>
+          <p class="gv55-scope-text">
+            <span class="l-sl" lang="sl">Ti rezultati pokrivajo preverjene realne vzorce do <strong>200.000 zvezd</strong> &mdash; ne še celotnega kataloga. Skaliranje arhitekture na red velikosti <strong>2 milijardi (<code class="gv55-mono">2 &times; 10&#8313;</code>) zvezd</strong> je naslednji odprti inženirski izziv.</span><span class="l-en" lang="en">These measurements establish verified real Gaia DR3 performance up to <strong>200,000 stars</strong> &mdash; not the full catalog yet. Scaling the pipeline toward <strong>2 billion (<code class="gv55-mono">2 &times; 10&#8313;</code>) stars</strong> is the next open engineering challenge.</span>
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- KARTICA B: MOBILNI BRSKALNIŠKI REKORD V55 NA FINSKEM (POPOLNOMA LOČENA ZGODBA B) -->
+    <article class="gv55-card gv55-card-mobile" aria-labelledby="gv55-story-b-title">
+      <div class="gv55-card-header">
+        <div class="gv55-meta-bar">
+          <span class="gv55-pill gv55-pill-green">
+            <span class="l-sl" lang="sl">Zgodba B &middot; Mobilni brskalniški rekord</span><span class="l-en" lang="en">Story B &middot; Mobile Browser Record</span>
+          </span>
+          <span class="gv55-pill">
+            <span class="l-sl" lang="sl">8zTSP-F V55 &middot; fi1437195</span><span class="l-en" lang="en">8zTSP-F V55 &middot; fi1437195</span>
+          </span>
+          <span class="gv55-pill gv55-pill-gold">
+            <span class="l-sl" lang="sl">iPhone 60m: 108,722.13 km (-4.48 km proti iPad V13)</span><span class="l-en" lang="en">iPhone 60m: 108,722.13 km (-4.48 km vs. iPad V13)</span>
+          </span>
+        </div>
+
+        <h3 id="gv55-story-b-title" class="gv55-card-title">
+          <span class="l-sl" lang="sl">Ločen 2D mejnik v mobilnem brskalniku: <code class="gv55-mono">8zTSP-F V55</code> na <code class="gv55-mono">fi1437195</code> (1,437,195 finskih naslovov)</span><span class="l-en" lang="en">Separate 2D Mobile Browser Record: <code class="gv55-mono">8zTSP-F V55</code> on <code class="gv55-mono">fi1437195</code> (1,437,195 Finnish Addresses)</span>
+        </h3>
+
+        <p class="gv55-card-desc">
+          <span class="l-sl" lang="sl">Neodvisno od 3D zvezdnih testov je reševalnik <code class="gv55-mono">8zTSP-F V55</code> v enournem proračunu (<code class="gv55-mono">3600 s</code>) neposredno v mobilnem brskalniku na instanci <code class="gv55-mono">santa1437195_uef_2cm.tsp</code> dosegel nov enourni mobilni rekord na telefonu iPhone: <strong><code class="gv55-mono">108,722.13 km</code></strong> (<code class="gv55-mono">5,436,106,697</code> celoštevilskih enot po <code class="gv55-mono">2 cm</code>), s čimer je za <strong><code class="gv55-mono">-4.48 km</code></strong> izboljšal naš prejšnji enourni rekord na tablici iPad (<code class="gv55-mono">V13 = 108,726.61 km</code>).</span><span class="l-en" lang="en">Completely separate from the 3D stellar benchmark, <code class="gv55-mono">8zTSP-F V55</code> running locally inside a mobile web browser for one hour (<code class="gv55-mono">3600 s</code>) on <code class="gv55-mono">santa1437195_uef_2cm.tsp</code> set a new 1-hour mobile record on iPhone at <strong><code class="gv55-mono">108,722.13 km</code></strong> (<code class="gv55-mono">5,436,106,697</code> integer units of <code class="gv55-mono">2 cm</code>), beating our previous iPad 1-hour record (<code class="gv55-mono">V13 = 108,726.61 km</code>) by <strong><code class="gv55-mono">-4.48 km</code></strong>.</span>
+        </p>
+      </div>
+
+      <div class="gv55-kpi-grid">
+        <div class="gv55-kpi">
+          <span class="gv55-kpi-label">
+            <span class="l-sl" lang="sl">Novi 1h mobilni rekord (iPhone 60m)</span><span class="l-en" lang="en">New 1h Mobile Record (iPhone 60m)</span>
+          </span>
+          <span class="gv55-kpi-val is-green">
+            <span class="l-sl" lang="sl">108,722.13 km</span><span class="l-en" lang="en">108,722.13 km</span>
+          </span>
+          <span class="gv55-kpi-note">
+            <span class="l-sl" lang="sl">5,436,106,697 enot po 2 cm</span><span class="l-en" lang="en">5,436,106,697 units of 2 cm</span>
+          </span>
+        </div>
+
+        <div class="gv55-kpi">
+          <span class="gv55-kpi-label">
+            <span class="l-sl" lang="sl">Napredek proti iPad V13 (1h)</span><span class="l-en" lang="en">Gain vs. Previous iPad V13 (1h)</span>
+          </span>
+          <span class="gv55-kpi-val is-gold">
+            <span class="l-sl" lang="sl">-4.48 km</span><span class="l-en" lang="en">-4.48 km</span>
+          </span>
+          <span class="gv55-kpi-note">
+            <span class="l-sl" lang="sl">Prejšnji rekord V13: 108,726.61 km</span><span class="l-en" lang="en">Previous V13 record: 108,726.61 km</span>
+          </span>
+        </div>
+
+        <div class="gv55-kpi">
+          <span class="gv55-kpi-label">
+            <span class="l-sl" lang="sl">Velikost naloge (Finska)</span><span class="l-en" lang="en">Benchmark Instance (Finland)</span>
+          </span>
+          <span class="gv55-kpi-val">
+            <span class="l-sl" lang="sl">1,437,195 točk</span><span class="l-en" lang="en">1,437,195 nodes</span>
+          </span>
+          <span class="gv55-kpi-note">
+            <span class="l-sl" lang="sl">santa1437195_uef_2cm.tsp</span><span class="l-en" lang="en">santa1437195_uef_2cm.tsp</span>
+          </span>
+        </div>
+
+        <div class="gv55-kpi">
+          <span class="gv55-kpi-label">
+            <span class="l-sl" lang="sl">Brskalniški WASM odtis</span><span class="l-en" lang="en">Browser WASM Heap</span>
+          </span>
+          <span class="gv55-kpi-val is-cyan">
+            <span class="l-sl" lang="sl">403.19 MiB</span><span class="l-en" lang="en">403.19 MiB</span>
+          </span>
+          <span class="gv55-kpi-note">
+            <span class="l-sl" lang="sl">8W shared WASM &middot; 3600 s</span><span class="l-en" lang="en">8W shared WASM &middot; 3600 s</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="gv55-prov-grid" aria-label="V55 Provenance">
+        <div class="gv55-prov-item">
+          <span class="gv55-prov-key">
+            <span class="l-sl" lang="sl">Reševalnik / Različica</span><span class="l-en" lang="en">Solver / App Version</span>
+          </span>
+          <span class="gv55-prov-val">
+            <span class="l-sl" lang="sl">8zTSP-F V55 (appVersion 0.2.16)</span><span class="l-en" lang="en">8zTSP-F V55 (appVersion 0.2.16)</span>
+          </span>
+        </div>
+        <div class="gv55-prov-item">
+          <span class="gv55-prov-key">
+            <span class="l-sl" lang="sl">Izvajalni profil</span><span class="l-en" lang="en">Runtime Profile</span>
+          </span>
+          <span class="gv55-prov-val">
+            <span class="l-sl" lang="sl">8W shared WASM &middot; r9h-finland-shared</span><span class="l-en" lang="en">8W shared WASM &middot; r9h-finland-shared</span>
+          </span>
+        </div>
+        <div class="gv55-prov-item">
+          <span class="gv55-prov-key">
+            <span class="l-sl" lang="sl">Datoteka naloge</span><span class="l-en" lang="en">Dataset File</span>
+          </span>
+          <span class="gv55-prov-val">
+            <span class="l-sl" lang="sl">santa1437195_uef_2cm.tsp</span><span class="l-en" lang="en">santa1437195_uef_2cm.tsp</span>
+          </span>
+        </div>
+        <div class="gv55-prov-item">
+          <span class="gv55-prov-key">
+            <span class="l-sl" lang="sl">Determinizem in proračun</span><span class="l-en" lang="en">Determinism &amp; Budget</span>
+          </span>
+          <span class="gv55-prov-val">
+            <span class="l-sl" lang="sl">seed = 1 &middot; 3600 s &middot; wakeLock = screen</span><span class="l-en" lang="en">seed = 1 &middot; 3600 s &middot; wakeLock = screen</span>
+          </span>
+        </div>
+        <div class="gv55-prov-item">
+          <span class="gv55-prov-key">
+            <span class="l-sl" lang="sl">Pomnilnik (WASM Heap)</span><span class="l-en" lang="en">Memory (WASM Heap)</span>
+          </span>
+          <span class="gv55-prov-val">
+            <span class="l-sl" lang="sl">403.19 MiB</span><span class="l-en" lang="en">403.19 MiB</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="gv55-table-wrap">
+        <table class="gv55-table">
+          <thead>
+            <tr>
+              <th>
+                <span class="l-sl" lang="sl">Naprava in profil teka</span><span class="l-en" lang="en">Device &amp; Run Schedule</span>
+              </th>
+              <th>
+                <span class="l-sl" lang="sl">Različica</span><span class="l-en" lang="en">Build</span>
+              </th>
+              <th>
+                <span class="l-sl" lang="sl">Dolžina poti (km)</span><span class="l-en" lang="en">Tour Length (km)</span>
+              </th>
+              <th>
+                <span class="l-sl" lang="sl">Natančne enote (2 cm) / Primerjava</span><span class="l-en" lang="en">Exact Units (2 cm) / Comparison</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="gv55-highlight-row">
+              <td>
+                <span class="l-sl" lang="sl"><strong>iPhone 60m</strong> (3600 s, enotni tek)</span><span class="l-en" lang="en"><strong>iPhone 60m</strong> (3600 s, single-stage run)</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">8zTSP-F V55</span><span class="l-en" lang="en">8zTSP-F V55</span>
+              </td>
+              <td class="gv55-gain">
+                <span class="l-sl" lang="sl">108,722.13 km</span><span class="l-en" lang="en">108,722.13 km</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">5,436,106,697 enot &middot; <strong>-4.48 km</strong> proti iPad V13</span><span class="l-en" lang="en">5,436,106,697 units &middot; <strong>-4.48 km</strong> vs. iPad V13</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="l-sl" lang="sl"><strong>iPad 60m (prejšnji 1h rekord)</strong></span><span class="l-en" lang="en"><strong>iPad 60m (previous 1h record)</strong></span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">V13 (referenca)</span><span class="l-en" lang="en">V13 (baseline)</span>
+              </td>
+              <td class="gv55-mono gv55-accent-gold">
+                <span class="l-sl" lang="sl">108,726.61 km</span><span class="l-en" lang="en">108,726.61 km</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">Prejšnja 1-urna mobilna referenca (0.00 km)</span><span class="l-en" lang="en">Previous 1-hour mobile reference (0.00 km)</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="l-sl" lang="sl"><strong>iPhone 2+58m</strong> (dvofazni 1h razpored)</span><span class="l-en" lang="en"><strong>iPhone 2+58m</strong> (two-stage 1h schedule)</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">8zTSP-F V55</span><span class="l-en" lang="en">8zTSP-F V55</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">108,754.72 km</span><span class="l-en" lang="en">108,754.72 km</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">+28.11 km proti iPad V13 (+32.59 km proti iPhone 60m)</span><span class="l-en" lang="en">+28.11 km vs. iPad V13 (+32.59 km vs. iPhone 60m)</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="l-sl" lang="sl"><strong>iPad 2+58m</strong> (dvofazni 1h razpored)</span><span class="l-en" lang="en"><strong>iPad 2+58m</strong> (two-stage 1h schedule)</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">8zTSP-F V55</span><span class="l-en" lang="en">8zTSP-F V55</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">108,765.98 km</span><span class="l-en" lang="en">108,765.98 km</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">+39.37 km proti iPad V13</span><span class="l-en" lang="en">+39.37 km vs. iPad V13</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="l-sl" lang="sl"><strong>iPad 60m</strong> (3600 s, enotni tek V55)</span><span class="l-en" lang="en"><strong>iPad 60m</strong> (3600 s, single-stage V55)</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">8zTSP-F V55</span><span class="l-en" lang="en">8zTSP-F V55</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">108,811.63 km</span><span class="l-en" lang="en">108,811.63 km</span>
+              </td>
+              <td class="gv55-mono">
+                <span class="l-sl" lang="sl">+85.02 km proti iPad V13</span><span class="l-en" lang="en">+85.02 km vs. iPad V13</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="gv55-scope-grid">
+        <div class="gv55-scope-box gv55-scope-verified">
+          <h4 class="gv55-scope-heading">
+            <span class="l-sl" lang="sl">Preverjeno jedro danes</span><span class="l-en" lang="en">Verified Core Today</span>
+          </h4>
+          <p class="gv55-scope-text">
+            <span class="l-sl" lang="sl">Popolnoma lokalni 1-urni izračun v brskalniku na telefonu iPhone (<code class="gv55-mono">seed = 1</code>, <code class="gv55-mono">403.19 MiB</code> WASM heap, <code class="gv55-mono">8W shared</code>) na vseh <code class="gv55-mono">1,437,195</code> finskih točkah pri <strong><code class="gv55-mono">108,722.13 km</code></strong>, brez strežniške pomoči.</span><span class="l-en" lang="en">Fully local 1-hour mobile browser execution on iPhone (<code class="gv55-mono">seed = 1</code>, <code class="gv55-mono">403.19 MiB</code> WASM heap, <code class="gv55-mono">8W shared</code>) across all <code class="gv55-mono">1,437,195</code> Finnish nodes reaching <strong><code class="gv55-mono">108,722.13 km</code></strong> with zero server offload.</span>
+          </p>
+        </div>
+
+        <div class="gv55-scope-box gv55-scope-next">
+          <h4 class="gv55-scope-heading">
+            <span class="l-sl" lang="sl">Pošten obseg &middot; Naslednji korak</span><span class="l-en" lang="en">Honest Scope &middot; Next Challenge</span>
+          </h4>
+          <p class="gv55-scope-text">
+            <span class="l-sl" lang="sl">Razpored <code class="gv55-mono">V55</code> se je na iPhonu (<code class="gv55-mono">60m</code>) odrezal bolje kot na iPadu (<code class="gv55-mono">108,765.98 km</code> pri <code class="gv55-mono">2+58m</code> in <code class="gv55-mono">108,811.63 km</code> pri <code class="gv55-mono">60m</code>), zato je naslednji korak uglasitev časovnih faz med različnimi mobilnimi jedri in termičnimi profili.</span><span class="l-en" lang="en">Because the <code class="gv55-mono">V55</code> schedule favored iPhone <code class="gv55-mono">60m</code> while trailing V13 on iPad (<code class="gv55-mono">108,765.98 km</code> at <code class="gv55-mono">2+58m</code> and <code class="gv55-mono">108,811.63 km</code> at <code class="gv55-mono">60m</code>), the next step is calibrating phase budgets across differing mobile core and thermal profiles.</span>
+          </p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
 <section class="nu" id="finland-trifecta-8zc" aria-labelledby="fin-tri-h">
 <p class="nu-k">8zTSP × 8zC · SANTA1437195 · <span class="l-en" lang="en">FINLAND TRIFECTA</span><span class="l-sl" lang="sl">FINSKI TROJČEK</span></p>
 <h2 class="nu-h" id="fin-tri-h"><span class="l-en" lang="en">Record <span class="c">108,746.69 km</span> tour, standalone <span class="c">.json.8zc</span> proof (<span class="c">3.42 MB</span>) &amp; <span class="c">.tsp.8zc</span> map (<span class="c">5.95 MB</span>)</span><span class="l-sl" lang="sl">Rekordna tura <span class="c">108.746,69 km</span>, samostojni dokaz <span class="c">.json.8zc</span> (<span class="c">3,42 MB</span>) in zemljevid <span class="c">.tsp.8zc</span> (<span class="c">5,95 MB</span>)</span></h2>

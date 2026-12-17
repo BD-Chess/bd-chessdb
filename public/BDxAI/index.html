@@ -2256,7 +2256,647 @@ body[data-theme="light"] #dec10-breakthroughs {
          IZZIV #1: STALNO UČENJE LOKALNIH LLM-JEV BREZ BACKPROPA (MCNC-CL)
          Živi odprti laboratorij v realnem času (R4 + R5) · 2026-12-10
          ======================================================================== -->
-<section class="section" id="dec10-breakthroughs">
+<section id="lab-journal-20261217">
+  <style>
+    #lab-journal-20261217{
+      --lj-bg:#04070e;
+      --lj-panel:#0c1727;
+      --lj-panel-2:#0a1220;
+      --lj-line:rgba(34,211,238,.16);
+      --lj-text:#dbe7f3;
+      --lj-muted:#8ea4bd;
+      --lj-cyan:#22d3ee;
+      --lj-green:#34d399;
+      --lj-amber:#f59e0b;
+      box-sizing:border-box;
+      margin:0 auto;
+      max-width:1120px;
+      padding:clamp(18px,3vw,40px);
+      color:var(--lj-text);
+      background:
+        radial-gradient(1200px 500px at 15% -10%, rgba(34,211,238,.10), transparent 60%),
+        radial-gradient(900px 480px at 100% 0%, rgba(52,211,153,.07), transparent 55%),
+        var(--lj-bg);
+      border:1px solid #14243a;
+      border-radius:18px;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      font-size:16px;
+      line-height:1.65;
+      -webkit-font-smoothing:antialiased;
+    }
+    #lab-journal-20261217 *{box-sizing:border-box;}
+    #lab-journal-20261217 h2,
+    #lab-journal-20261217 h3,
+    #lab-journal-20261217 h4,
+    #lab-journal-20261217 p,
+    #lab-journal-20261217 ul,
+    #lab-journal-20261217 li{margin:0;}
+    #lab-journal-20261217 a{color:var(--lj-cyan);text-decoration:none;border-bottom:1px solid rgba(34,211,238,.35);}
+    #lab-journal-20261217 a:hover{color:#eaf9ff;border-bottom-color:var(--lj-cyan);}
+    #lab-journal-20261217 a:focus-visible{outline:2px solid var(--lj-cyan);outline-offset:3px;border-radius:4px;}
+    #lab-journal-20261217 code{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+      font-size:.9em;
+      color:#9df3ff;
+      background:rgba(34,211,238,.10);
+      border:1px solid rgba(34,211,238,.16);
+      border-radius:4px;
+      padding:.05em .32em;
+      white-space:nowrap;
+    }
+    #lab-journal-20261217 .lj-head{
+      padding-bottom:18px;
+      border-bottom:1px solid #14243a;
+    }
+    #lab-journal-20261217 .lj-kicker{
+      display:block;
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      color:var(--lj-cyan);
+      margin-bottom:10px;
+    }
+    #lab-journal-20261217 .lj-title{
+      font-size:clamp(22px,3.4vw,32px);
+      line-height:1.25;
+      font-weight:650;
+      letter-spacing:-.01em;
+      color:#f2f9ff;
+    }
+    #lab-journal-20261217 .lj-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:14px;
+    }
+    #lab-journal-20261217 .lj-badge{
+      display:inline-block;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:12px;
+      color:var(--lj-muted);
+      background:var(--lj-panel-2);
+      border:1px solid #16273d;
+      border-radius:999px;
+      padding:3px 11px;
+    }
+    #lab-journal-20261217 .lj-badge--cyan{color:#9df3ff;border-color:rgba(34,211,238,.35);}
+    #lab-journal-20261217 .lj-badge--green{color:#a7f3d0;border-color:rgba(52,211,153,.35);}
+    #lab-journal-20261217 .lj-badge--amber{color:#fcd9a3;border-color:rgba(245,158,11,.35);}
+    #lab-journal-20261217 .lj-lede{
+      margin-top:22px;
+      max-width:74ch;
+      color:#cfdded;
+    }
+    #lab-journal-20261217 .lj-lede + .lj-lede{margin-top:12px;}
+    #lab-journal-20261217 .lj-legend{
+      margin-top:16px;
+      font-size:14px;
+      color:var(--lj-muted);
+      padding:12px 14px;
+      background:var(--lj-panel-2);
+      border:1px solid #14243a;
+      border-left:3px solid var(--lj-cyan);
+      border-radius:10px;
+    }
+    #lab-journal-20261217 .lj-section-label{
+      display:block;
+      margin:34px 0 12px;
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      color:var(--lj-muted);
+    }
+    #lab-journal-20261217 .lj-chain{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:12px;
+      list-style:none;
+      padding:0;
+    }
+    #lab-journal-20261217 .lj-chain-step{
+      position:relative;
+      padding:14px 14px 14px 16px;
+      background:linear-gradient(180deg,rgba(12,23,39,.95),rgba(10,18,32,.95));
+      border:1px solid #14243a;
+      border-radius:12px;
+    }
+    #lab-journal-20261217 .lj-chain-step::before{
+      content:"";
+      position:absolute;
+      left:0;top:12px;bottom:12px;
+      width:3px;
+      border-radius:3px;
+      background:var(--lj-cyan);
+    }
+    #lab-journal-20261217 .lj-chain-num{
+      display:block;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:11px;
+      letter-spacing:.14em;
+      color:var(--lj-cyan);
+      margin-bottom:6px;
+    }
+    #lab-journal-20261217 .lj-chain-step strong{
+      display:block;
+      color:#f2f9ff;
+      font-weight:600;
+      font-size:15px;
+      margin-bottom:4px;
+    }
+    #lab-journal-20261217 .lj-chain-step span.lj-chain-text{
+      font-size:14px;
+      color:#b9cadb;
+    }
+    #lab-journal-20261217 .lj-nav{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      list-style:none;
+      padding:0;
+      margin-top:6px;
+    }
+    #lab-journal-20261217 .lj-nav a{
+      display:inline-block;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:13px;
+      padding:6px 12px;
+      border-radius:999px;
+      background:var(--lj-panel);
+      border:1px solid rgba(34,211,238,.28);
+      color:#9df3ff;
+    }
+    #lab-journal-20261217 .lj-nav a:hover{
+      background:rgba(34,211,238,.12);
+      border-color:var(--lj-cyan);
+    }
+    #lab-journal-20261217 .lj-card{
+      margin-top:16px;
+      background:linear-gradient(180deg,rgba(12,23,39,.98),rgba(9,17,29,.98));
+      border:1px solid #14243a;
+      border-radius:14px;
+      padding:clamp(14px,2.2vw,22px);
+    }
+    #lab-journal-20261217 .lj-card-head{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:baseline;
+      gap:10px;
+      padding-bottom:12px;
+      border-bottom:1px dashed #1b2d45;
+    }
+    #lab-journal-20261217 .lj-card-index{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:12px;
+      color:var(--lj-amber);
+      border:1px solid rgba(245,158,11,.35);
+      border-radius:6px;
+      padding:1px 7px;
+    }
+    #lab-journal-20261217 .lj-card-title{
+      font-size:clamp(16px,2.2vw,19px);
+      font-weight:640;
+      color:#f2f9ff;
+      line-height:1.35;
+    }
+    #lab-journal-20261217 .lj-card-path{
+      font-size:13px;
+      color:var(--lj-muted);
+    }
+    #lab-journal-20261217 .lj-split{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    #lab-journal-20261217 .lj-pane{
+      padding:14px;
+      border-radius:11px;
+      background:var(--lj-panel-2);
+      border:1px solid #16273d;
+    }
+    #lab-journal-20261217 .lj-pane--core{border-left:3px solid var(--lj-green);}
+    #lab-journal-20261217 .lj-pane--next{border-left:3px solid var(--lj-amber);}
+    #lab-journal-20261217 .lj-pane-h{
+      font-size:13px;
+      letter-spacing:.04em;
+      font-weight:650;
+      margin-bottom:10px;
+    }
+    #lab-journal-20261217 .lj-pane--core .lj-pane-h{color:#a7f3d0;}
+    #lab-journal-20261217 .lj-pane--next .lj-pane-h{color:#fcd9a3;}
+    #lab-journal-20261217 .lj-list{
+      list-style:none;
+      padding:0;
+      display:grid;
+      gap:9px;
+      font-size:14.5px;
+      color:#c8d7e6;
+    }
+    #lab-journal-20261217 .lj-list li{
+      position:relative;
+      padding-left:15px;
+    }
+    #lab-journal-20261217 .lj-list li::before{
+      content:"";
+      position:absolute;
+      left:0;
+      top:.62em;
+      width:5px;
+      height:5px;
+      border-radius:50%;
+      background:rgba(34,211,238,.75);
+    }
+    #lab-journal-20261217 .lj-pane--core .lj-list li::before{background:rgba(52,211,153,.85);}
+    #lab-journal-20261217 .lj-pane--next .lj-list li::before{background:rgba(245,158,11,.85);}
+    #lab-journal-20261217 .lj-list strong{color:#f2f9ff;font-weight:600;}
+    #lab-journal-20261217 .lj-card--mini{
+      border-color:rgba(245,158,11,.28);
+      background:linear-gradient(180deg,rgba(22,18,8,.55),rgba(10,17,29,.98));
+    }
+    #lab-journal-20261217 .lj-foot{
+      margin-top:30px;
+      padding-top:16px;
+      border-top:1px solid #14243a;
+      font-size:13px;
+      color:var(--lj-muted);
+      display:grid;
+      gap:8px;
+    }
+    #lab-journal-20261217 .lj-foot strong{color:#cfdded;font-weight:600;}
+    #lab-journal-20261217 .lj-foot-links{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px 14px;
+      font-size:13px;
+    }
+    @media (max-width:760px){
+      #lab-journal-20261217 .lj-split{grid-template-columns:1fr;}
+    }
+    @media (prefers-reduced-motion:no-preference){
+      #lab-journal-20261217 a{transition:color .15s ease,border-color .15s ease,background .15s ease;}
+    }
+  </style>
+
+  <header class="lj-head">
+    <span class="lj-kicker">
+      <span data-lang="sl">Javni laboratorijski dnevnik</span>
+      <span data-lang="en">Public lab journal</span>
+    </span>
+    <h2 class="lj-title">
+      <span data-lang="sl">BD × AI Lab, zapis delovnega dne 2026-12-17</span>
+      <span data-lang="en">BD × AI Lab, working-day record 2026-12-17</span>
+    </h2>
+    <div class="lj-meta">
+      <span class="lj-badge lj-badge--cyan"><span data-lang="sl">Datum</span><span data-lang="en">Date</span>: 2026-12-17</span>
+      <span class="lj-badge"><span data-lang="sl">Avtorstvo</span><span data-lang="en">Authorship</span>: BD × AI Lab, Bojan Dobrecevic</span>
+      <span class="lj-badge lj-badge--green"><span data-lang="sl">Osnove</span><span data-lang="en">Bases</span>: R4</span>
+      <span class="lj-badge lj-badge--amber"><span data-lang="sl">Preverba</span><span data-lang="en">Verification</span>: SHA-256 / cmp</span>
+    </div>
+  </header>
+
+  <p class="lj-lede">
+    <span data-lang="sl">Ta zapis ni objava izdelka in ni napoved. Je javni dnevnik enega delovnega dne enega laboratorija: kaj je bilo 17. decembra 2026 dejansko izmerjeno, proti čemu je bilo izmerjeno in kje se meritve nehajo. Vse številke spodaj izhajajo iz javnih osnov R4 in jih je mogoče preveriti z dvema preprostima orodjema: SHA-256 za prstne odtise datotek in cmp za primerjavo bajt za bajt.</span>
+    <span data-lang="en">This entry is not a product announcement and not a forecast. It is the public diary of one working day in one laboratory: what was actually measured on 17 December 2026, what it was measured against, and where the measurements stop. Every number below comes from the public bases R4 and can be checked with two plain tools: SHA-256 for file fingerprints and cmp for byte-for-byte comparison.</span>
+  </p>
+  <p class="lj-lede">
+    <span data-lang="sl">Vse štiri raziskovalne smeri poganja ista odprta metoda. Ne deluje zato, ker bi bila pametnejša od drugih, ampak zato, ker je ponovljiva: vsak korak pusti za seboj sled, ki jo lahko nekdo drug ponovi brez nas.</span>
+    <span data-lang="en">All four research directions are driven by the same open method. It does not work because it is cleverer than the alternatives, but because it is repeatable: every step leaves a trail that someone else can replay without us.</span>
+  </p>
+
+  <div class="lj-legend">
+    <span data-lang="sl"><strong>Kako brati ta dnevnik:</strong> vsaka smer ima dva stolpca. Levi, <strong>Preverjeno jedro danes</strong>, vsebuje samo meritve, ki so bile izvedene in shranjene z dne 2026-12-17. Desni, <strong>Naslednji korak</strong>, pove, kaj še ni narejeno in katere meje ostajajo odprte.</span>
+    <span data-lang="en"><strong>How to read this journal:</strong> each direction has two columns. The left one, <strong>Verified core today</strong>, holds only measurements that were run and stored on 2026-12-17. The right one, <strong>Next step</strong>, states what has not been done yet and which limits remain open.</span>
+  </div>
+
+  <span class="lj-section-label">
+    <span data-lang="sl">Ena metoda, štiri smeri</span>
+    <span data-lang="en">One method, four directions</span>
+  </span>
+
+  <ol class="lj-chain">
+    <li class="lj-chain-step">
+      <span class="lj-chain-num">01</span>
+      <strong><span data-lang="sl">BD-jevo seme</span><span data-lang="en">BD's seed</span></strong>
+      <span class="lj-chain-text">
+        <span data-lang="sl">Izhodiščni model ni nastavljen na končni rezultat, ampak na ponovljivo izhodišče.</span>
+        <span data-lang="en">The starting model is tuned for a reproducible starting point, not for a target result.</span>
+      </span>
+    </li>
+    <li class="lj-chain-step">
+      <span class="lj-chain-num">02</span>
+      <strong><span data-lang="sl">RHP &amp; ZBOR</span><span data-lang="en">RHP &amp; ZBOR</span></strong>
+      <span class="lj-chain-text">
+        <span data-lang="sl">Ista naloga se izvede v več neodvisnih izvedbah, ki se med seboj ne usklajujejo vnaprej.</span>
+        <span data-lang="en">The same task runs in several independent implementations that do not coordinate in advance.</span>
+      </span>
+    </li>
+    <li class="lj-chain-step">
+      <span class="lj-chain-num">03</span>
+      <strong><span data-lang="sl">Arena 1-var A/B</span><span data-lang="en">Arena 1-var A/B</span></strong>
+      <span class="lj-chain-text">
+        <span data-lang="sl">Vsaka sprememba se preizkusi kot ena sama spremenljivka proti kontrolni izvedbi, brez paketnih posplošitev.</span>
+        <span data-lang="en">Every change is tested as a single variable against a control run, with no bundled generalisations.</span>
+      </span>
+    </li>
+    <li class="lj-chain-step">
+      <span class="lj-chain-num">04</span>
+      <strong><span data-lang="sl">Neodvisna deterministična preverba 8zNAS</span><span data-lang="en">Independent deterministic check 8zNAS</span></strong>
+      <span class="lj-chain-text">
+        <span data-lang="sl">Rezultat potrdi ločen, determinističen preverjevalnik. Če se bajti ne ujemajo, rezultat ne obstaja.</span>
+        <span data-lang="en">A separate deterministic verifier confirms the result. If the bytes do not match, the result does not exist.</span>
+      </span>
+    </li>
+  </ol>
+
+  <span class="lj-section-label">
+    <span data-lang="sl">Javne poti</span>
+    <span data-lang="en">Public paths</span>
+  </span>
+  <ul class="lj-nav">
+    <li><a href="/8zC-Hutter/">/8zC-Hutter/</a></li>
+    <li><a href="/8zC-K/">/8zC-K/</a></li>
+    <li><a href="/8zAI/">/8zAI/</a></li>
+    <li><a href="/tsp/">/tsp/</a></li>
+    <li><a href="/BDxAI/8zmind/">/BDxAI/8zmind/</a></li>
+  </ul>
+
+  <article class="lj-card">
+    <div class="lj-card-head">
+      <span class="lj-card-index">01</span>
+      <h3 class="lj-card-title">
+        <span data-lang="sl">8zC-Hutter: stiskanje jezika in pomnilnika</span>
+        <span data-lang="en">8zC-Hutter: compressing language and memory</span>
+      </h3>
+      <span class="lj-card-path"><a href="/8zC-Hutter/">/8zC-Hutter/</a> · <code>8zC-Hutter</code></span>
+    </div>
+    <div class="lj-split">
+      <div class="lj-pane lj-pane--core">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Preverjeno jedro danes (2026-12-17)</span>
+          <span data-lang="en">Verified core today (2026-12-17)</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>DNK-kodek</strong> (<code>GRUCell-DNA</code>): <code>785.825 B</code> proti <code>xz -9e</code> <code>855.392 B</code>, torej <code>-8.13 %</code>; vseh <code>8/8</code> zagonskih zaporedij ima <code>max_cdf_diff == 0</code>.</li>
+            <li><strong>Transformer-DNA</strong>: <code>7/7</code> zmag pri enakem številu FLOP-ov, <code>-10.307 B</code>.</li>
+            <li><strong>CausalByteMemory</strong>: več kot <code>53 %</code> manj pozabljanja pri enakem proračunu.</li>
+            <li><strong>BITLSTM32</strong>: <code>-1.000 B</code> na <code>1 MB</code> in <code>-12.137 B</code> na <code>5.25 MB</code>.</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>DNA codec</strong> (<code>GRUCell-DNA</code>): <code>785.825 B</code> against <code>xz -9e</code> <code>855.392 B</code>, that is <code>-8.13 %</code>; all <code>8/8</code> seed sequences show <code>max_cdf_diff == 0</code>.</li>
+            <li><strong>Transformer-DNA</strong>: <code>7/7</code> wins at equal FLOP budget, <code>-10.307 B</code>.</li>
+            <li><strong>CausalByteMemory</strong>: more than <code>53 %</code> less forgetting at the same budget.</li>
+            <li><strong>BITLSTM32</strong>: <code>-1.000 B</code> on <code>1 MB</code> and <code>-12.137 B</code> on <code>5.25 MB</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lj-pane lj-pane--next">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Naslednji korak</span>
+          <span data-lang="en">Next step</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>Poštena meja:</strong> meritve <code>BITLSTM32</code> so na kratkih rezinah. Za <code>3 MB</code> ostaja merilo <code>Brainfreeze v1.0</code> s <code>401.324 B</code> in ta dan ni preseženo.</li>
+            <li><strong>Naslednji korak:</strong> podaljšati rezine na polne korpuse in ponoviti A/B, z objavljenimi izpisi <code>SHA-256</code> in <code>cmp</code>.</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>Honest limit:</strong> <code>BITLSTM32</code> figures come from short slices. At <code>3 MB</code> the reference stays <code>Brainfreeze v1.0</code> at <code>401.324 B</code>, and it was not beaten on this day.</li>
+            <li><strong>Next step:</strong> extend the slices to full corpora and repeat the A/B, publishing the <code>SHA-256</code> and <code>cmp</code> output.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="lj-card">
+    <div class="lj-card-head">
+      <span class="lj-card-index">02</span>
+      <h3 class="lj-card-title">
+        <span data-lang="sl">8zC-K: znanje v razmerju 100:1</span>
+        <span data-lang="en">8zC-K: knowledge at 100:1</span>
+      </h3>
+      <span class="lj-card-path"><a href="/8zC-K/">/8zC-K/</a> · <code>8zC-K</code> Knowledge <code>100:1</code></span>
+    </div>
+    <div class="lj-split">
+      <div class="lj-pane lj-pane--core">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Preverjeno jedro danes (2026-12-17)</span>
+          <span data-lang="en">Verified core today (2026-12-17)</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>B1_v2</strong>: <code>9.0 / 40 (22.5 %)</code> v nastavitvi Full, kar je <code>3.0×</code> nad izhodiščem <code>R1</code> (<code>3.0 / 40</code>).</li>
+            <li><strong>Sledljivost:</strong> <code>14/14</code> odgovorov ima sled <code>page_id</code>, halucinacij je <code>0/300</code>.</li>
+            <li><strong>Zavrnitev pasti:</strong> <code>100 %</code> pri stiskanju <code>9.42 MB → 94.18 KB</code>.</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>B1_v2</strong>: <code>9.0 / 40 (22.5 %)</code> in the Full setting, which is <code>3.0×</code> above the <code>R1</code> baseline (<code>3.0 / 40</code>).</li>
+            <li><strong>Traceability:</strong> <code>14/14</code> answers carry a <code>page_id</code> trace, hallucinations <code>0/300</code>.</li>
+            <li><strong>Trap refusal:</strong> <code>100 %</code> while compressing <code>9.42 MB → 94.18 KB</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lj-pane lj-pane--next">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Naslednji korak</span>
+          <span data-lang="en">Next step</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>Poštena meja:</strong> cilj ni dosežen. Rezultat <code>100:1</code> je danes dokazan na <code>9.42 MB</code>, ne na knjižnici.</li>
+            <li><strong>Naslednji korak:</strong> ponoviti preskus na <code>50 MB → 500 KB</code>; končni cilj <code>1 GB → 10 MB</code> ostaja odprt.</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>Honest limit:</strong> the target is not reached. The <code>100:1</code> result is proven today on <code>9.42 MB</code>, not on a library.</li>
+            <li><strong>Next step:</strong> repeat the test at <code>50 MB → 500 KB</code>; the final goal of <code>1 GB → 10 MB</code> remains open.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="lj-card">
+    <div class="lj-card-head">
+      <span class="lj-card-index">03</span>
+      <h3 class="lj-card-title">
+        <span data-lang="sl">8zAI in 8zMind: lokalno sklepanje na lastni strojni opremi</span>
+        <span data-lang="en">8zAI and 8zMind: local inference on owned hardware</span>
+      </h3>
+      <span class="lj-card-path"><a href="/8zAI/">/8zAI/</a> · <a href="/BDxAI/8zmind/">/BDxAI/8zmind/</a> · <code>8zAI</code>, <code>8zMind</code></span>
+    </div>
+    <div class="lj-split">
+      <div class="lj-pane lj-pane--core">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Preverjeno jedro danes (2026-12-17)</span>
+          <span data-lang="en">Verified core today (2026-12-17)</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>#5 VRAM-ZBOR Phase 2</strong>: <code>#1 Trojček</code> <code>5.855 / 7.200</code> in <code>#2 Dvojček</code> <code>5.811 / 7.200</code>, oba znotraj <code>&le; 21.5 GiB</code> VRAM.</li>
+            <li><strong>Razer Dvojček Q4</strong>: <code>5.19 GiB</code>, <code>50.13 tok/s</code>, <code>79.2 %</code> na CJVT.</li>
+            <li><strong>RoSE v2</strong>: <code>8.585 / 12.800</code> proti Base <code>5.275</code>; <code>-53.6 %</code> žetonov proti <code>top-8 RAG</code> (<code>10.201</code>); pasti <code>0/4</code>.</li>
+            <li><strong>8zMind v0.3 GATE-V3-A</strong>: <code>117/117</code> testov, <code>0-Float AST</code>, <code>258/258</code> veriga potrdil.</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>#5 VRAM-ZBOR Phase 2</strong>: <code>#1 Trojček</code> <code>5.855 / 7.200</code> and <code>#2 Dvojček</code> <code>5.811 / 7.200</code>, both inside <code>&le; 21.5 GiB</code> of VRAM.</li>
+            <li><strong>Razer Dvojček Q4</strong>: <code>5.19 GiB</code>, <code>50.13 tok/s</code>, <code>79.2 %</code> on CJVT.</li>
+            <li><strong>RoSE v2</strong>: <code>8.585 / 12.800</code> against Base <code>5.275</code>; <code>-53.6 %</code> tokens against <code>top-8 RAG</code> (<code>10.201</code>); traps <code>0/4</code>.</li>
+            <li><strong>8zMind v0.3 GATE-V3-A</strong>: <code>117/117</code> tests, <code>0-Float AST</code>, <code>258/258</code> confirmation chain.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lj-pane lj-pane--next">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Naslednji korak</span>
+          <span data-lang="en">Next step</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>Poštena meja:</strong> vse navedeno so laboratorijske meritve, ne terenske. Živi pilot še ni izveden.</li>
+            <li><strong>Naslednji korak:</strong> živi pilot <code>OL01..OL08</code> na RTX 5090, z enakimi merili in objavljenimi izpisi.</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>Honest limit:</strong> everything above is a laboratory measurement, not a field one. The live pilot has not run yet.</li>
+            <li><strong>Next step:</strong> live pilot <code>OL01..OL08</code> on an RTX 5090, with the same criteria and published output.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="lj-card">
+    <div class="lj-card-head">
+      <span class="lj-card-index">04</span>
+      <h3 class="lj-card-title">
+        <span data-lang="sl">8zTSP: razvrščanje prostora na resničnih zvezdah</span>
+        <span data-lang="en">8zTSP: ordering space on real stars</span>
+      </h3>
+      <span class="lj-card-path"><a href="/tsp/">/tsp/</a> · <code>8zTSP</code></span>
+    </div>
+    <div class="lj-split">
+      <div class="lj-pane lj-pane--core">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Preverjeno jedro danes (2026-12-17)</span>
+          <span data-lang="en">Verified core today (2026-12-17)</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>Podatki:</strong> prave zvezde ESA Gaia DR3, vzorci <code>S1..S3</code> do <code>200.000</code> zvezd.</li>
+            <li><strong>Rezultat:</strong> <code>median-split</code> premaga <code>octree</code> do <code>-1.70 %</code>, šivi so skoraj <code>3×</code> nižji.</li>
+            <li><strong>Avtorstvo:</strong> Google.com AI Mode with BD and GPT (GD).</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>Data:</strong> real ESA Gaia DR3 stars, samples <code>S1..S3</code> up to <code>200.000</code> stars.</li>
+            <li><strong>Result:</strong> <code>median-split</code> beats <code>octree</code> by up to <code>-1.70 %</code>, seams almost <code>3×</code> lower.</li>
+            <li><strong>Authorship:</strong> Google.com AI Mode with BD and GPT (GD).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lj-pane lj-pane--next">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Naslednji korak</span>
+          <span data-lang="en">Next step</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>Poštena meja:</strong> vse meritve so na vzorcih do <code>200.000</code> zvezd; rezultatov na večjem obsegu še ni.</li>
+            <li><strong>Naslednji izziv:</strong> <code>2 milijardi</code> zvezd. Rezultata na tem obsegu ne napovedujemo, ker ga še ni.</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>Honest limit:</strong> all measurements are on samples up to <code>200.000</code> stars; no larger-scale result exists yet.</li>
+            <li><strong>Next challenge:</strong> <code>2 billion</code> stars. We do not forecast a result at that scale, because there is none yet.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="lj-card lj-card--mini">
+    <div class="lj-card-head">
+      <span class="lj-card-index">+</span>
+      <h3 class="lj-card-title">
+        <span data-lang="sl">Ločena kartica: mobilni rekord 8zTSP-F V55</span>
+        <span data-lang="en">Separate card: mobile record 8zTSP-F V55</span>
+      </h3>
+      <span class="lj-card-path"><a href="/tsp/">/tsp/</a> · <code>8zTSP-F V55</code></span>
+    </div>
+    <div class="lj-split">
+      <div class="lj-pane lj-pane--core">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Preverjeno jedro danes (2026-12-17)</span>
+          <span data-lang="en">Verified core today (2026-12-17)</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>Naprava:</strong> <code>iPhone</code>, <code>60 min</code> hoje, opravljenih <code>108,722.13 km</code> na zvezdnem zemljevidu.</li>
+            <li><strong>Razlika:</strong> <code>-4.48 km</code> pred prejšnjim rekordom <code>V13 iPad</code>.</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>Device:</strong> <code>iPhone</code>, <code>60 min</code> walk, <code>108,722.13 km</code> covered on the star map.</li>
+            <li><strong>Margin:</strong> <code>-4.48 km</code> ahead of the previous record, <code>V13 iPad</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lj-pane lj-pane--next">
+        <h4 class="lj-pane-h">
+          <span data-lang="sl">Naslednji korak</span>
+          <span data-lang="en">Next step</span>
+        </h4>
+        <div data-lang="sl">
+          <ul class="lj-list">
+            <li><strong>Poštena meja:</strong> to je ločena kartica in ni del poteka zvezd Gaia. Rekord velja za eno napravo in eno pot hoje.</li>
+            <li><strong>Naslednji korak:</strong> ponoviti pot z objavljenim izpisom <code>SHA-256</code> in <code>cmp</code>, da bo rekord preverljiv brez nas.</li>
+          </ul>
+        </div>
+        <div data-lang="en">
+          <ul class="lj-list">
+            <li><strong>Honest limit:</strong> this is a separate card and not part of the Gaia star pipeline. The record holds for one device and one walking route.</li>
+            <li><strong>Next step:</strong> repeat the route with published <code>SHA-256</code> and <code>cmp</code> output, so the record can be checked without us.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <footer class="lj-foot">
+    <span>
+      <span data-lang="sl"><strong>Avtorstvo:</strong> BD × AI Lab, Bojan Dobrecevic. <strong>Datum zapisa:</strong> 2026-12-17.</span>
+      <span data-lang="en"><strong>Authorship:</strong> BD × AI Lab, Bojan Dobrecevic. <strong>Record date:</strong> 2026-12-17.</span>
+    </span>
+    <span>
+      <span data-lang="sl">Vsi rezultati se naslanjajo na javne osnove R4. Vsak navedek je preverljiv z <code>SHA-256</code> prstnim odtisom in <code>cmp</code> primerjavo; kjer meja ni bila dosežena, je to zapisano v stolpcu Naslednji korak.</span>
+      <span data-lang="en">All results rest on the public R4 bases. Every claim can be checked with a <code>SHA-256</code> fingerprint and a <code>cmp</code> comparison; wherever a limit was not reached, it is written in the Next step column.</span>
+    </span>
+    <span class="lj-foot-links">
+      <a href="/8zC-Hutter/">/8zC-Hutter/</a>
+      <a href="/8zC-K/">/8zC-K/</a>
+      <a href="/8zAI/">/8zAI/</a>
+      <a href="/tsp/">/tsp/</a>
+      <a href="/BDxAI/8zmind/">/BDxAI/8zmind/</a>
+    </span>
+  </footer>
+</section>
+
+    <section class="section" id="dec10-breakthroughs">
   <div class="d10-wrap">
     <div class="d10-header">
       <div class="d10-eyebrow">

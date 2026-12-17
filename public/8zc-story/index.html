@@ -1251,7 +1251,725 @@ pub fn decompress_pdf_bytes(cpdf: &amp;[u8]) -&gt; Result&lt;Vec&lt;u8&gt;, Stri
         </section>
       </article>
     </div>
-    </main>
+    
+<section class="chapter" id="journal-20261217">
+  <style>
+    #journal-20261217,
+    #journal-20261217 * { box-sizing: border-box; }
+
+    #journal-20261217 {
+      --j-bg: #070a0f;
+      --j-panel: #0d131c;
+      --j-panel-2: #111a26;
+      --j-line: #1e2a3a;
+      --j-line-soft: #17212e;
+      --j-ink: #e6edf5;
+      --j-dim: #9fb0c4;
+      --j-faint: #72859c;
+      --j-acc: #4fd1c5;
+      --j-acc-2: #7aa2ff;
+      --j-warn: #f2b544;
+      --j-ok: #5fd48a;
+      --j-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+      display: block;
+      margin: 0 auto;
+      max-width: 1120px;
+      padding: 2.25rem 1.25rem 2.75rem;
+      background:
+        radial-gradient(1100px 380px at 8% -12%, rgba(79, 209, 197, 0.10), transparent 62%),
+        radial-gradient(900px 340px at 92% -6%, rgba(122, 162, 255, 0.09), transparent 62%),
+        var(--j-bg);
+      color: var(--j-ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      border-top: 1px solid var(--j-line);
+      border-bottom: 1px solid var(--j-line);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* i18n visibility controlled by host html[data-language] */
+
+    #journal-20261217 .j-head {
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--j-line-soft);
+      margin-bottom: 1.75rem;
+    }
+    #journal-20261217 .j-kicker {
+      margin: 0 0 0.5rem;
+      font-family: var(--j-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--j-acc);
+    }
+    #journal-20261217 h2 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(1.5rem, 3.4vw, 2.15rem);
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      font-weight: 650;
+      color: #f3f7fc;
+    }
+    #journal-20261217 h3 {
+      margin: 0 0 0.55rem;
+      font-size: 1.02rem;
+      letter-spacing: 0.01em;
+      font-weight: 620;
+      color: #eef4fa;
+    }
+    #journal-20261217 h4 {
+      margin: 0 0 0.5rem;
+      font-family: var(--j-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--j-dim);
+      font-weight: 600;
+    }
+    #journal-20261217 p { margin: 0 0 0.85rem; color: var(--j-ink); }
+    #journal-20261217 p:last-child { margin-bottom: 0; }
+    #journal-20261217 .j-byline {
+      margin: 0;
+      font-family: var(--j-mono);
+      font-size: 0.78rem;
+      color: var(--j-faint);
+    }
+    #journal-20261217 .j-lede { color: #cfdae8; }
+    #journal-20261217 .j-mono,
+    #journal-20261217 code,
+    #journal-20261217 .j-v {
+      font-family: var(--j-mono);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    #journal-20261217 .j-card {
+      background: linear-gradient(180deg, var(--j-panel-2), var(--j-panel));
+      border: 1px solid var(--j-line);
+      border-radius: 14px;
+      padding: 1.05rem 1.15rem 1.15rem;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -32px rgba(0, 0, 0, 0.9);
+    }
+    #journal-20261217 .j-lede-card { margin-bottom: 1.5rem; }
+
+    #journal-20261217 .j-loop {
+      list-style: none;
+      margin: 0 0 1.75rem;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+    #journal-20261217 .j-loop li {
+      position: relative;
+      background: var(--j-panel);
+      border: 1px solid var(--j-line);
+      border-left: 2px solid var(--j-acc);
+      border-radius: 10px;
+      padding: 0.75rem 0.85rem;
+      font-size: 0.86rem;
+      color: #c8d5e4;
+      line-height: 1.45;
+    }
+    #journal-20261217 .j-loop .j-step {
+      display: block;
+      font-family: var(--j-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      color: var(--j-acc);
+      margin-bottom: 0.3rem;
+    }
+
+    #journal-20261217 .j-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.75rem;
+    }
+    #journal-20261217 .j-grid > article { display: flex; flex-direction: column; }
+    #journal-20261217 .j-tag {
+      display: inline-block;
+      margin-bottom: 0.55rem;
+      padding: 0.12rem 0.5rem;
+      border: 1px solid rgba(79, 209, 197, 0.35);
+      border-radius: 999px;
+      font-family: var(--j-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--j-acc);
+      background: rgba(79, 209, 197, 0.07);
+    }
+    #journal-20261217 .j-metrics {
+      list-style: none;
+      margin: 0.55rem 0 0.85rem;
+      padding: 0;
+      border-top: 1px solid var(--j-line-soft);
+    }
+    #journal-20261217 .j-metrics li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.36rem 0;
+      border-bottom: 1px solid var(--j-line-soft);
+      font-size: 0.855rem;
+      color: var(--j-dim);
+    }
+    #journal-20261217 .j-metrics li:last-child { border-bottom: 0; }
+    #journal-20261217 .j-metrics .j-l { flex: 1 1 auto; }
+    #journal-20261217 .j-metrics .j-v {
+      flex: 0 0 auto;
+      text-align: right;
+      color: #f1f6fb;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    #journal-20261217 .j-note {
+      margin-top: auto;
+      padding-top: 0.7rem;
+      border-top: 1px dashed var(--j-line);
+      font-size: 0.82rem;
+      color: var(--j-faint);
+      line-height: 1.5;
+    }
+    #journal-20261217 .j-note strong { color: var(--j-warn); font-weight: 600; }
+
+    #journal-20261217 .j-block {
+      margin-bottom: 1.75rem;
+      padding-top: 0.25rem;
+    }
+    #journal-20261217 .j-block > h3 { margin-bottom: 0.35rem; }
+    #journal-20261217 .j-block > p { color: var(--j-dim); font-size: 0.9rem; }
+
+    #journal-20261217 .j-tablewrap {
+      overflow-x: auto;
+      border: 1px solid var(--j-line);
+      border-radius: 12px;
+      background: var(--j-panel);
+      -webkit-overflow-scrolling: touch;
+    }
+    #journal-20261217 table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    #journal-20261217 thead th {
+      text-align: left;
+      padding: 0.7rem 0.8rem;
+      font-family: var(--j-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--j-dim);
+      background: #0a1119;
+      border-bottom: 1px solid var(--j-line);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    #journal-20261217 tbody td {
+      padding: 0.65rem 0.8rem;
+      border-bottom: 1px solid var(--j-line-soft);
+      color: #c6d3e2;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    #journal-20261217 tbody tr:last-child td { border-bottom: 0; }
+    #journal-20261217 tbody th {
+      text-align: left;
+      padding: 0.65rem 0.8rem;
+      border-bottom: 1px solid var(--j-line-soft);
+      color: #eef4fa;
+      font-weight: 600;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    #journal-20261217 tbody tr:nth-child(even) td,
+    #journal-20261217 tbody tr:nth-child(even) th { background: rgba(255, 255, 255, 0.016); }
+    #journal-20261217 .j-num {
+      font-family: var(--j-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.79rem;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    #journal-20261217 .j-win { color: var(--j-ok); font-weight: 600; }
+
+    #journal-20261217 pre {
+      margin: 0.6rem 0 0.9rem;
+      padding: 0.85rem 0.95rem;
+      background: #060a10;
+      border: 1px solid var(--j-line);
+      border-left: 2px solid var(--j-acc-2);
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--j-mono);
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: #a9c2dd;
+      white-space: pre;
+    }
+    #journal-20261217 pre .j-c { color: #5b728a; }
+
+    #journal-20261217 .j-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    #journal-20261217 .j-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    #journal-20261217 .j-list li {
+      position: relative;
+      padding: 0.34rem 0 0.34rem 1.15rem;
+      font-size: 0.85rem;
+      color: #c6d3e2;
+      border-bottom: 1px solid var(--j-line-soft);
+      line-height: 1.45;
+    }
+    #journal-20261217 .j-list li:last-child { border-bottom: 0; }
+    #journal-20261217 .j-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.72rem;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--j-dim);
+    }
+    #journal-20261217 .j-list.j-ok li::before { background: var(--j-ok); }
+    #journal-20261217 .j-list.j-next li::before { background: var(--j-warn); }
+
+    #journal-20261217 .j-foot {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--j-line);
+      font-size: 0.78rem;
+      color: var(--j-faint);
+      line-height: 1.6;
+    }
+    #journal-20261217 .j-foot p { color: var(--j-faint); font-size: 0.78rem; margin: 0 0 0.35rem; }
+    #journal-20261217 .j-foot .j-sign {
+      font-family: var(--j-mono);
+      color: var(--j-dim);
+      letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 900px) {
+      #journal-20261217 .j-loop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #journal-20261217 .j-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      #journal-20261217 { padding: 1.5rem 0.9rem 2rem; font-size: 15px; }
+      #journal-20261217 .j-loop { grid-template-columns: 1fr; }
+      #journal-20261217 .j-split { grid-template-columns: 1fr; }
+      #journal-20261217 .j-metrics li { flex-direction: column; gap: 0.1rem; }
+      #journal-20261217 .j-metrics .j-v { text-align: left; white-space: normal; }
+    }
+  </style>
+
+  <header class="j-head">
+    <p class="j-kicker">
+      <span lang="sl">Dnevnik laboratorija &middot; 17. december 2026</span>
+      <span lang="en">Lab journal &middot; 17 December 2026</span>
+    </p>
+    <h2>
+      <span lang="sl">Eno seme, &scaron;tiri tokovi, ena preverba</span>
+      <span lang="en">One seed, four tracks, one verification</span>
+    </h2>
+    <p class="j-byline">
+      <span lang="sl">BD &times; AI Lab &middot; objavljeno 2026-12-17</span>
+      <span lang="en">BD &times; AI Lab &middot; published 2026-12-17</span>
+    </p>
+  </header>
+
+  <div class="j-card j-lede-card">
+    <h3>
+      <span lang="sl">Kaj je danes nastalo in zakaj je to mogo&ccedil;e preveriti</span>
+      <span lang="en">What was produced today and why it can be checked</span>
+    </h3>
+    <p class="j-lede">
+      <span lang="sl">Vsak dana&scaron;nji rezultat se je za&ccedil;el na istem mestu: pri &ccedil;love&scaron;kem semenu. BD pove, kaj je treba dokazati, ne pa, kaj naj rezultat poka&zcaron;e. Sledi slepi ve&ccedil;modelni pregled RHP &amp; ZBOR, kjer ocenjevalci ne vidijo, kdo je kaj naredil. Nato Arena: ena spremenljivka na poskus, A proti B. Na koncu neodvisna deterministi&ccaron;na preverba 8zNAS: SHA-256, AST in slepi izpiti.</span>
+      <span lang="en">Every result from today started in the same place: a human seed. BD states what must be proven, not what the answer should be. Then comes the blind multi-model review, RHP &amp; ZBOR, where reviewers cannot see who produced what. Then the Arena: one variable per run, A against B. Finally the independent 8zNAS deterministic verification: SHA-256, AST and blind exams.</span>
+    </p>
+    <p class="j-lede">
+      <span lang="sl">Zakaj tako zaporedje? Ker meritev brez slepega pregleda in brez ponovljive preverbe ni dokaz, ampak samo trditev. Zato so vsi &scaron;tirje tokovi zapisani po istem redu, z istimi pravili in z javnimi osnovami, s katerimi se primerjamo.</span>
+      <span lang="en">Why that order? Because a measurement without blind review and without reproducible verification is not evidence, only a claim. That is why all four tracks below are written in the same order, under the same rules, against public baselines.</span>
+    </p>
+  </div>
+
+  <ol class="j-loop">
+    <li>
+      <span class="j-step">01</span>
+      <span lang="sl">BD-jevo seme: vpra&scaron;anje in meja poskusa, zapisana pred meritvijo.</span>
+      <span lang="en">BD's seed: the question and the limit of the run, written before measuring.</span>
+    </li>
+    <li>
+      <span class="j-step">02</span>
+      <span lang="sl">RHP &amp; ZBOR: slepi ve&ccaron;modelni pregled brez imen avtorjev.</span>
+      <span lang="en">RHP &amp; ZBOR: blind multi-model review with author names hidden.</span>
+    </li>
+    <li>
+      <span class="j-step">03</span>
+      <span lang="sl">Arena: 1-var A/B testi, ena sprememba na poskus, brez paketnih izbolj&scaron;av.</span>
+      <span lang="en">Arena: 1-var A/B tests, one change per run, no bundled improvements.</span>
+    </li>
+    <li>
+      <span class="j-step">04</span>
+      <span lang="sl">8zNAS: SHA-256, AST in slepi izpiti, izvedeni brez vpogleda v rezultat.</span>
+      <span lang="en">8zNAS: SHA-256, AST and blind exams, run without looking at the result.</span>
+    </li>
+  </ol>
+
+  <div class="j-grid">
+
+    <article class="j-card">
+      <span class="j-tag">
+        <span lang="sl">kompresija</span>
+        <span lang="en">compression</span>
+      </span>
+      <h3>
+        <span lang="sl">8zC-Hutter: DNK-kodek in BITLSTM32</span>
+        <span lang="en">8zC-Hutter: DNA codec and BITLSTM32</span>
+      </h3>
+      <ul class="j-metrics">
+        <li>
+          <span class="j-l"><span lang="sl">GRUCell-DNA, samostojno</span><span lang="en">GRUCell-DNA, standalone</span></span>
+          <span class="j-v">785.825 B</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">xz -9e, referenca</span><span lang="en">xz -9e, baseline</span></span>
+          <span class="j-v">855.392 B</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Razlika proti xz -9e</span><span lang="en">Delta against xz -9e</span></span>
+          <span class="j-v j-win">-8.13 %</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Bloki z max_cdf_diff == 0</span><span lang="en">Blocks with max_cdf_diff == 0</span></span>
+          <span class="j-v">8/8</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Transformer-DNA, iso-FLOP</span><span lang="en">Transformer-DNA, iso-FLOP</span></span>
+          <span class="j-v">7/7 blokov, -10.307 B</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">CausalByteMemory, manj pozabljanja</span><span lang="en">CausalByteMemory, less forgetting</span></span>
+          <span class="j-v">&gt; 53 %</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">BITLSTM32, enwik6 1 MB</span><span lang="en">BITLSTM32, enwik6 1 MB</span></span>
+          <span class="j-v">-1.000 B</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">BITLSTM32, 5.25 MB</span><span lang="en">BITLSTM32, 5.25 MB</span></span>
+          <span class="j-v">-12.137 B (-1.878 %)</span>
+        </li>
+      </ul>
+      <p class="j-note">
+        <span lang="sl"><strong>Po&scaron;teno:</strong> to so kratki rezini, ne 1 GB enwik9. Brainfreeze v1.0 s 401.324 B na 3 MB ostaja dale&ccaron; spredaj in tega ne zakrivamo.</span>
+        <span lang="en"><strong>Stated plainly:</strong> these are short slices, not 1 GB enwik9. Brainfreeze v1.0 at 401.324 B on 3 MB remains far ahead, and we do not hide that.</span>
+      </p>
+    </article>
+
+    <article class="j-card">
+      <span class="j-tag">
+        <span lang="sl">znanje</span>
+        <span lang="en">knowledge</span>
+      </span>
+      <h3>
+        <span lang="sl">8zC-K: kompresija znanja 100:1</span>
+        <span lang="en">8zC-K: knowledge compression at 100:1</span>
+      </h3>
+      <ul class="j-metrics">
+        <li>
+          <span class="j-l"><span lang="sl">Vhod proti izhodu</span><span lang="en">Input against output</span></span>
+          <span class="j-v">9.422.682 B &rarr; 94.180 B</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Razmerje</span><span lang="en">Ratio</span></span>
+          <span class="j-v">100:1</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">B1_v2, Full</span><span lang="en">B1_v2, Full</span></span>
+          <span class="j-v j-win">9.0 / 40 (22.5 %)</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">R1 extractive, Full</span><span lang="en">R1 extractive, Full</span></span>
+          <span class="j-v">3.0 / 40</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">B1_v2 proti R1 extractive</span><span lang="en">B1_v2 against R1 extractive</span></span>
+          <span class="j-v">3.0&times;</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">To&ccaron;na sled page_id</span><span lang="en">Exact page_id trace</span></span>
+          <span class="j-v">14/14</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Halucinacije, 6 ponovitev</span><span lang="en">Hallucinations, 6 runs</span></span>
+          <span class="j-v j-win">0/300</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Zavrnitev pasti</span><span lang="en">Trap rejection</span></span>
+          <span class="j-v j-win">100 %</span>
+        </li>
+      </ul>
+      <p class="j-note">
+        <span lang="sl"><strong>Naslednji korak:</strong> 50 MB &rarr; 500 KB pri N = 100. To ni dose&zcaron;ek 1 GB &rarr; 10 MB in se tako tudi ne pi&scaron;e.</span>
+        <span lang="en"><strong>Next step:</strong> 50 MB &rarr; 500 KB at N = 100. That is not a 1 GB &rarr; 10 MB result, and it is not written as one.</span>
+      </p>
+    </article>
+
+    <article class="j-card">
+      <span class="j-tag">
+        <span lang="sl">infrastruktura</span>
+        <span lang="en">infrastructure</span>
+      </span>
+      <h3>
+        <span lang="sl">8zAI: VRAM-ZBOR, RoSE v2 in 8zMind</span>
+        <span lang="en">8zAI: VRAM-ZBOR, RoSE v2 and 8zMind</span>
+      </h3>
+      <ul class="j-metrics">
+        <li>
+          <span class="j-l"><span lang="sl">#5 VRAM-ZBOR Phase 2, zgornja meja</span><span lang="en">#5 VRAM-ZBOR Phase 2, upper bound</span></span>
+          <span class="j-v">&lt;= 21.5 GiB VRAM</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">#1 Troj&ccaron;ek</span><span lang="en">#1 Triple</span></span>
+          <span class="j-v j-win">5.855 / 7.200</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">#2 Dvoj&ccaron;ek</span><span lang="en">#2 Pair</span></span>
+          <span class="j-v j-win">5.811 / 7.200</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">4-5 modelov, izpad</span><span lang="en">4-5 models, fall-off</span></span>
+          <span class="j-v">75.33 / 68.24</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Razer Dvoj&ccaron;ek Q4</span><span lang="en">Razer Pair Q4</span></span>
+          <span class="j-v">5.19 GiB &middot; 50.13 tok/s &middot; 79.2 % CJVT</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">RoSE v2, prora&ccaron;un</span><span lang="en">RoSE v2, budget</span></span>
+          <span class="j-v">8.585 / 12.800 (Base 5.275)</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">RoSE v2, &zcaron;etoni proti top-8 RAG</span><span lang="en">RoSE v2, tokens against top-8 RAG</span></span>
+          <span class="j-v">-53.6 % (10.201)</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">RoSE v2, pasti</span><span lang="en">RoSE v2, traps</span></span>
+          <span class="j-v j-win">0/4</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">8zMind v0.3, GATE-V3-A</span><span lang="en">8zMind v0.3, GATE-V3-A</span></span>
+          <span class="j-v">117/117 &middot; 0-Float AST &middot; 258/258</span>
+        </li>
+      </ul>
+      <p class="j-note">
+        <span lang="sl"><strong>Odprto:</strong> pri 4-5 modelih rezultat pade na 75.33 / 68.24. Dokler to ni dvignjeno, Phase 2 ni zaklju&ccaron;ena.</span>
+        <span lang="en"><strong>Open:</strong> with 4-5 models the score drops to 75.33 / 68.24. Until that is raised, Phase 2 is not closed.</span>
+      </p>
+    </article>
+
+    <article class="j-card">
+      <span class="j-tag">
+        <span lang="sl">vesolje</span>
+        <span lang="en">space</span>
+      </span>
+      <h3>
+        <span lang="sl">8zTSP: prave zvezde ESA Gaia DR3</span>
+        <span lang="en">8zTSP: real ESA Gaia DR3 stars</span>
+      </h3>
+      <ul class="j-metrics">
+        <li>
+          <span class="j-l"><span lang="sl">Vir</span><span lang="en">Source</span></span>
+          <span class="j-v">ESA Gaia DR3, S1..S3</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Obseg</span><span lang="en">Scale</span></span>
+          <span class="j-v">do 200.000 zvezd</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">median-split proti octree</span><span lang="en">median-split against octree</span></span>
+          <span class="j-v j-win">do -1.70 %</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">&Scaron;ivi</span><span lang="en">Seams</span></span>
+          <span class="j-v">skoraj 3&times; manj</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Mobilni rekord 8zTSP-F V55</span><span lang="en">Mobile record 8zTSP-F V55</span></span>
+          <span class="j-v">iPhone 60m = 108,722.13 km</span>
+        </li>
+        <li>
+          <span class="j-l"><span lang="sl">Proti V13 iPad</span><span lang="en">Against V13 iPad</span></span>
+          <span class="j-v j-win">-4.48 km</span>
+        </li>
+      </ul>
+      <p class="j-note">
+        <span lang="sl"><strong>Avtorstvo:</strong> Google.com AI Mode with BD and GPT (GD). <strong>Naslednji izziv:</strong> 2 milijardi zvezd.</span>
+        <span lang="en"><strong>Authorship:</strong> Google.com AI Mode with BD and GPT (GD). <strong>Next challenge:</strong> 2 billion stars.</span>
+      </p>
+    </article>
+
+  </div>
+
+  <div class="j-block">
+    <h3>
+      <span lang="sl">Javne osnove: s &ccaron;im se primerjamo</span>
+      <span lang="en">Public baselines: what we compare against</span>
+    </h3>
+    <p>
+      <span lang="sl">Tabela navaja samo tiste osnove, ki so v dana&scaron;njem poro&ccaron;ilu res uporabljene. Kjer javna osnova nima neposredno primerljive objave, je to zapisano in ne izmi&scaron;ljeno.</span>
+      <span lang="en">The table lists only the baselines actually used in today's report. Where a public baseline has no directly comparable published value, that is stated rather than invented.</span>
+    </p>
+    <div class="j-tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span lang="sl">Javna osnova</span><span lang="en">Public baseline</span></th>
+            <th><span lang="sl">Kaj meri</span><span lang="en">What it measures</span></th>
+            <th><span lang="sl">Vrednost osnove</span><span lang="en">Baseline value</span></th>
+            <th><span lang="sl">Na&scaron; rezultat 2026-12-17</span><span lang="en">Our result 2026-12-17</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">xz -9e</th>
+            <td><span lang="sl">brezizgubna kompresija, trda referenca</span><span lang="en">lossless compression, hard reference</span></td>
+            <td><span lang="sl" class="j-num">855.392 B</span><span lang="en" class="j-num">855.392 B</span></td>
+            <td><span lang="sl" class="j-num">785.825 B &middot; <span class="j-win">-8.13 %</span></span><span lang="en" class="j-num">785.825 B &middot; <span class="j-win">-8.13 %</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row">Brainfreeze v1.0</th>
+            <td><span lang="sl">mo&ccaron;na javna referenca na 3 MB</span><span lang="en">strong public reference on 3 MB</span></td>
+            <td><span lang="sl" class="j-num">401.324 B</span><span lang="en" class="j-num">401.324 B</span></td>
+            <td><span lang="sl" class="j-num">BITLSTM32 -1.000 B na 1 MB, -12.137 B na 5.25 MB</span><span lang="en" class="j-num">BITLSTM32 -1.000 B on 1 MB, -12.137 B on 5.25 MB</span></td>
+          </tr>
+          <tr>
+            <th scope="row">NNCP</th>
+            <td><span lang="sl">javni nevronski kompresor</span><span lang="en">public neural compressor</span></td>
+            <td><span lang="sl">ni neposredno primerljive objave v tem poro&ccaron;ilu</span><span lang="en">no directly comparable published value in this report</span></td>
+            <td><span lang="sl">naveden kot okvir, brez &scaron;tevilke</span><span lang="en">cited as a frame, without a number</span></td>
+          </tr>
+          <tr>
+            <th scope="row">R1 extractive</th>
+            <td><span lang="sl">izvle&ccaron;ni baseline za sledenje</span><span lang="en">extractive baseline for trace and grounding</span></td>
+            <td><span lang="sl" class="j-num">3.0 / 40</span><span lang="en" class="j-num">3.0 / 40</span></td>
+            <td><span lang="sl" class="j-num">B1_v2 9.0 / 40 (22.5 %) &middot; <span class="j-win">3.0&times;</span></span><span lang="en" class="j-num">B1_v2 9.0 / 40 (22.5 %) &middot; <span class="j-win">3.0&times;</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row">octree</th>
+            <td><span lang="sl">prostorska indeksacija</span><span lang="en">spatial indexing</span></td>
+            <td><span lang="sl">referen&ccaron;ni &ccaron;asi in &scaron;ivi, ki jih premaga median-split</span><span lang="en">reference times and seams beaten by median-split</span></td>
+            <td><span lang="sl" class="j-num">do <span class="j-win">-1.70 %</span>, ~3&times; manj &scaron;ivov</span><span lang="en" class="j-num">up to <span class="j-win">-1.70 %</span>, ~3&times; fewer seams</span></td>
+          </tr>
+          <tr>
+            <th scope="row">top-8 RAG</th>
+            <td><span lang="sl">poraba &zcaron;etonov pri iskanju</span><span lang="en">token cost at retrieval</span></td>
+            <td><span lang="sl" class="j-num">10.201</span><span lang="en" class="j-num">10.201</span></td>
+            <td><span lang="sl" class="j-num">RoSE v2 8.585 / 12.800 &middot; <span class="j-win">-53.6 %</span></span><span lang="en" class="j-num">RoSE v2 8.585 / 12.800 &middot; <span class="j-win">-53.6 %</span></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="j-block">
+    <h3>
+      <span lang="sl">Kako preverimo: SHA-256, cmp, AST, slepi izpiti</span>
+      <span lang="en">How we verify: SHA-256, cmp, AST, blind exams</span>
+    </h3>
+    <p>
+      <span lang="sl">Preverba 8zNAS ne pogleda rezultata, ampak artefakt. Vsak izhod ima lastno vrednost SHA-256 v manifestu, bitno enakost preveri cmp, strukturo pa AST. Kdor trdi, da je nekaj bolj&scaron;e, mora pokazati isti postopek.</span>
+      <span lang="en">8zNAS verification does not read the result, it reads the artefact. Every output carries its own SHA-256 value in the manifest, cmp checks bit equality, and AST checks structure. Anyone claiming something is better has to show the same procedure.</span>
+    </p>
+    <pre><span class="j-c"># vrednost iz manifesta se mora ujemati / digest must match the manifest</span>
+sha256sum &lt;artefakt&gt;
+
+<span class="j-c"># 0 = bitno identi&ccaron;no referenci / 0 = bit-identical to the reference</span>
+cmp -s &lt;izhod&gt; &lt;referenca&gt;</pre>
+    <div class="j-split">
+      <div class="j-card">
+        <h4>
+          <span lang="sl">Preverjeno danes</span>
+          <span lang="en">Verified today</span>
+        </h4>
+        <ul class="j-list j-ok">
+          <li>
+            <span lang="sl">8zC-Hutter: 8/8 blokov z max_cdf_diff == 0, kodek se obna&scaron;a identi&ccaron;no.</span>
+            <span lang="en">8zC-Hutter: 8/8 blocks with max_cdf_diff == 0, the codec behaves identically.</span>
+          </li>
+          <li>
+            <span lang="sl">8zC-K: 14/14 to&ccaron;na sled page_id, 0/300 halucinacij, 100 % zavrnitev pasti.</span>
+            <span lang="en">8zC-K: 14/14 exact page_id trace, 0/300 hallucinations, 100 % trap rejection.</span>
+          </li>
+          <li>
+            <span lang="sl">8zAI: #5 VRAM-ZBOR Phase 2 znotraj &lt;= 21.5 GiB, 8zMind v0.3 brez Float v AST.</span>
+            <span lang="en">8zAI: #5 VRAM-ZBOR Phase 2 within &lt;= 21.5 GiB, 8zMind v0.3 with no Float in AST.</span>
+          </li>
+          <li>
+            <span lang="sl">8zTSP: median-split do -1.70 % proti octree in skoraj 3&times; manj &scaron;ivov, na realnih zvezdah Gaia DR3.</span>
+            <span lang="en">8zTSP: median-split up to -1.70 % against octree and nearly 3&times; fewer seams, on real Gaia DR3 stars.</span>
+          </li>
+          <li>
+            <span lang="sl">8zTSP-F V55: mobilni rekord 108,722.13 km, -4.48 km pred V13 iPad.</span>
+            <span lang="en">8zTSP-F V55: mobile record 108,722.13 km, -4.48 km ahead of the V13 iPad.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="j-card">
+        <h4>
+          <span lang="sl">Naslednji korak</span>
+          <span lang="en">Next step</span>
+        </h4>
+        <ul class="j-list j-next">
+          <li>
+            <span lang="sl">8zC-Hutter: dalj&scaron;i presek. Enwik9 ni dokazan, Brainfreeze v1.0 ostaja spredaj.</span>
+            <span lang="en">8zC-Hutter: a longer slice. Enwik9 is not proven, Brainfreeze v1.0 stays ahead.</span>
+          </li>
+          <li>
+            <span lang="sl">8zC-K: 50 MB &rarr; 500 KB pri N = 100, ne 1 GB &rarr; 10 MB.</span>
+            <span lang="en">8zC-K: 50 MB &rarr; 500 KB at N = 100, not 1 GB &rarr; 10 MB.</span>
+          </li>
+          <li>
+            <span lang="sl">8zAI: dvigniti 4-5 modelov z 75.33 / 68.24, preden se Phase 2 zaklju&ccaron;i.</span>
+            <span lang="en">8zAI: raise the 4-5 model case from 75.33 / 68.24 before Phase 2 closes.</span>
+          </li>
+          <li>
+            <span lang="sl">8zTSP: 2 milijardi zvezd, z istim slepim pregledom in isto preverbo.</span>
+            <span lang="en">8zTSP: 2 billion stars, under the same blind review and the same verification.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer class="j-foot">
+    <p class="j-sign">
+      <span lang="sl">Avtorstvo: BD &times; AI Lab &middot; 2026-12-17</span>
+      <span lang="en">Authorship: BD &times; AI Lab &middot; 2026-12-17</span>
+    </p>
+    <p>
+      <span lang="sl">Tok 8zTSP z zvezdami ESA Gaia DR3: Google.com AI Mode with BD and GPT (GD). Vse ostale meritve so iz lastnih poskusov, vsaka z javno osnovo iz tabele zgoraj.</span>
+      <span lang="en">The 8zTSP track with ESA Gaia DR3 stars: Google.com AI Mode with BD and GPT (GD). All other measurements come from our own runs, each against a public baseline from the table above.</span>
+    </p>
+    <p>
+      <span lang="sl">Kar je ozna&ccaron;eno kot preverjeno, je bilo preverjeno danes. Kar je ozna&ccaron;eno kot naslednji korak, &scaron;e ni rezultat.</span>
+      <span lang="en">What is marked verified was verified today. What is marked next step is not yet a result.</span>
+    </p>
+  </footer>
+</section>
+</main>
   <footer class="shell footer">
     <div><span lang="sl">BD × AI Lab · 8Z raziskave</span><span lang="en">BD × AI Lab · 8Z research</span><br><span lang="sl">Uredniška sinteza GPT · 25. november 2026</span><span lang="en">Editorial synthesis by GPT · 25 November 2026</span></div>
     <nav aria-label="Povezave v nogi" data-aria-sl="Povezave v nogi" data-aria-en="Footer links"><a href="/">MDL×DCC</a><a href="/8zC/"><span lang="sl">Kodek</span><span lang="en">Codec</span></a><a href="/8zc-results/"><span lang="sl">Rezultati</span><span lang="en">Results</span></a><a href="#story-title"><span lang="sl">Na začetek ↑</span><span lang="en">Back to top ↑</span></a></nav>
