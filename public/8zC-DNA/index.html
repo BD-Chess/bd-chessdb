@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="sl" data-lang="sl" data-title-sl="8zC-DNA — kodek, ki raste iz podatkov | BD × AI Lab" data-title-en="8zC-DNA — a codec that grows from its data | BD × AI Lab">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8zC-DNA — kodek, ki raste iz podatkov | BD × AI Lab</title>
+<meta name="description" content="8zC-DNA (2026-12-17): kodek z 0 B prednaučenih uteži, ki svoje znanje zgradi iz podatkov, ki jih stiska. Trije tiri na istem DNA jedru, deterministična obnova cmp + SHA-256 == PASS. / A codec with 0 B of pre-trained weights that builds its knowledge from the data it compresses.">
+<meta name="author" content="BD × AI Lab">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.mdlxdcc.org/8zC-DNA/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="8zC-DNA — BD × AI Lab">
+<meta property="og:description" content="0 B pre-trained weights · max_cdf_diff == 0 · cmp + SHA-256 == PASS · three tracks on one DNA core.">
+<meta property="og:url" content="https://www.mdlxdcc.org/8zC-DNA/">
+<meta name="theme-color" content="#04070e">
+<script>
+(function(){try{var q=new URLSearchParams(location.search).get('lang');var s=null;try{s=localStorage.getItem('mdlxdcc-lang');}catch(e){}var l=(q==='sl'||q==='en')?q:((s==='sl'||s==='en')?s:'sl');document.documentElement.setAttribute('data-lang',l);document.documentElement.setAttribute('lang',l);}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#04070e;
+  --card:#0c1727;
+  --card-2:#0a1320;
+  --border:rgba(148,163,184,0.18);
+  --border-strong:rgba(148,163,184,0.32);
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --dim:#64748b;
+  --cyan:#22d3ee;
+  --green:#34d399;
+  --gold:#f59e0b;
+  --red:#f87171;
+  --radius:14px;
+  --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.62;
+  background-image:radial-gradient(1200px 600px at 85% -10%,rgba(34,211,238,0.07),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(52,211,153,0.05),transparent 60%);}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+code{background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.16);padding:.05em .35em;border-radius:5px;color:#a5f3fc;white-space:nowrap}
+
+/* i18n contract */
+.l-en{display:none}
+html[data-lang="en"] .l-sl{display:none}
+html[data-lang="en"] .l-en{display:inline}
+html[data-lang="sl"] .l-sl{display:inline}
+html[data-lang="sl"] .l-en{display:none}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:100;background:var(--card);padding:8px 12px;border:1px solid var(--cyan);border-radius:8px}
+
+/* header / nav */
+.site-head{position:sticky;top:0;z-index:50;background:rgba(4,7,14,0.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.head-row{display:flex;align-items:center;gap:16px;min-height:62px;flex-wrap:wrap;padding:8px 0}
+.brand{font-weight:700;color:var(--text);letter-spacing:.01em;white-space:nowrap}
+.brand b{color:var(--cyan)}
+.pillars{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1}
+.pillars .grp{display:flex;gap:4px;padding:3px;border:1px solid var(--border);border-radius:11px;background:rgba(12,23,39,0.6)}
+.pillars a{display:inline-block;padding:5px 10px;border-radius:8px;color:var(--muted);font-family:var(--mono);font-size:.82rem;white-space:nowrap}
+.pillars a:hover{color:var(--text);background:rgba(148,163,184,0.08);text-decoration:none}
+.pillars a[aria-current="page"]{color:var(--bg);background:var(--cyan);font-weight:700}
+.lang{display:inline-flex;border:1px solid var(--border-strong);border-radius:9px;overflow:hidden;flex:none}
+.lang button{background:transparent;color:var(--muted);border:0;padding:6px 11px;font:600 .8rem var(--mono);cursor:pointer}
+.lang button+button{border-left:1px solid var(--border)}
+.lang button[aria-pressed="true"]{background:rgba(34,211,238,0.14);color:var(--cyan)}
+
+/* hero */
+.hero{padding:64px 0 36px}
+.eyebrow{font-family:var(--mono);font-size:.8rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.eyebrow .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:middle}
+h1{font-size:clamp(2.2rem,5.6vw,3.6rem);line-height:1.08;margin:.3em 0 .25em;letter-spacing:-.02em}
+h1 .accent{color:var(--cyan)}
+.lede{font-size:1.14rem;color:#cbd5e1;max-width:780px;margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.badge{font-family:var(--mono);font-size:.8rem;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);white-space:nowrap}
+.badge.g{border-color:rgba(52,211,153,0.35);color:var(--green)}
+.badge.c{border-color:rgba(34,211,238,0.35);color:var(--cyan)}
+.badge.y{border-color:rgba(245,158,11,0.35);color:var(--gold)}
+
+/* sections */
+section{padding:30px 0}
+h2{font-size:clamp(1.45rem,3vw,1.9rem);margin:0 0 .5em;letter-spacing:-.01em}
+h2 .num{font-family:var(--mono);color:var(--dim);font-size:.7em;margin-right:.5em;font-weight:500}
+h3{font-size:1.12rem;margin:0 0 .45em}
+p{margin:.5em 0 .9em}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+
+.seed{position:relative;border-left:3px solid var(--gold);background:linear-gradient(90deg,rgba(245,158,11,0.07),var(--card) 45%)}
+.seed .tag{font-family:var(--mono);font-size:.78rem;color:var(--gold);text-transform:uppercase;letter-spacing:.08em}
+.seed blockquote{margin:.5em 0 0;font-size:clamp(1.15rem,2.4vw,1.45rem);line-height:1.45;font-style:italic;color:#f8fafc}
+
+.track{border-top:3px solid var(--cyan)}
+.track.t2{border-top-color:var(--green)}
+.track.t3{border-top-color:var(--gold)}
+.track .k{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.track .big{font-family:var(--mono);font-size:1.5rem;font-weight:700;margin:.2em 0}
+.track.t1 .big{color:var(--cyan)}
+.track.t2 .big{color:var(--green)}
+.track.t3 .big{color:var(--gold)}
+
+.detail{margin-top:18px}
+.detail-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px}
+.pill{font-family:var(--mono);font-size:.74rem;padding:3px 9px;border-radius:999px;border:1px solid var(--border)}
+.pill.ok{color:var(--green);border-color:rgba(52,211,153,0.35)}
+.pill.wip{color:var(--gold);border-color:rgba(245,158,11,0.35)}
+
+.tbl-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:560px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--card-2);color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+th.n{text-align:right}
+tr.ours td{background:rgba(34,211,238,0.05)}
+.pos{color:var(--green)}
+.neg{color:var(--red)}
+
+.bars{margin:14px 0 4px;display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;font-size:.85rem}
+.bar .lbl{font-family:var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .track-bg{height:12px;background:rgba(148,163,184,0.08);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px;background:var(--dim)}
+.bar .fill.c{background:var(--cyan)}
+.bar .fill.g{background:var(--green)}
+.bar .fill.r{background:var(--red)}
+.bar .val{font-family:var(--mono);text-align:right;color:var(--text)}
+@media (max-width:560px){.bar{grid-template-columns:96px 1fr 84px}.bar .val{font-size:.78rem}}
+
+.note{border:1px dashed var(--border-strong);border-radius:10px;padding:12px 14px;background:rgba(12,23,39,0.55);font-size:.93rem}
+.note.r4{border-color:rgba(245,158,11,0.45)}
+.note .h{font-family:var(--mono);font-size:.76rem;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:4px}
+
+.metric{background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.metric .v{font-family:var(--mono);font-size:1.6rem;font-weight:700;line-height:1.2}
+.metric .v.c{color:var(--cyan)}.metric .v.g{color:var(--green)}.metric .v.y{color:var(--gold)}
+.metric .d{color:var(--muted);font-size:.88rem;margin-top:4px}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.flow .st{font-family:var(--mono);font-size:.85rem;padding:6px 11px;border-radius:8px;background:var(--card-2);border:1px solid var(--border)}
+.flow .ar{color:var(--dim)}
+
+ul.clean{list-style:none;padding:0;margin:.4em 0}
+ul.clean li{padding:6px 0 6px 22px;position:relative;border-bottom:1px solid rgba(148,163,184,0.08)}
+ul.clean li:last-child{border-bottom:0}
+ul.clean li::before{content:"";position:absolute;left:4px;top:15px;width:7px;height:7px;border-radius:2px;background:var(--cyan)}
+
+dl.gloss{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:0}
+dl.gloss dt{font-family:var(--mono);color:var(--cyan);font-size:.88rem}
+dl.gloss dd{margin:0;color:#cbd5e1;font-size:.93rem}
+@media (max-width:640px){dl.gloss{grid-template-columns:1fr}dl.gloss dd{margin-bottom:8px}}
+
+/* footer */
+.site-foot{margin-top:40px;border-top:1px solid var(--border);background:rgba(12,23,39,0.4);padding:28px 0 40px}
+.foot-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.foot-meta{font-size:.85rem;color:var(--muted);margin-top:16px}
+.foot-meta .mono{color:var(--text)}
+</style>
+</head>
+<body data-lang="sl">
+<a class="skip" href="#main"><span class="l-sl" lang="sl">Preskoči na vsebino</span><span class="l-en" lang="en">Skip to content</span></a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/">BD <b>×</b> AI Lab</a>
+    <nav class="pillars" aria-label="8zC">
+      <span class="grp">
+        <a href="/8zC/">8zC</a>
+        <a href="/8zC-Hutter/">8zC-Hutter</a>
+        <a href="/8zC-DNA/" aria-current="page">8zC-DNA</a>
+        <a href="/8zC-K/">8zC-K</a>
+      </span>
+      <span class="grp">
+        <a href="/8zC-results/"><span class="l-sl" lang="sl">Rezultati</span><span class="l-en" lang="en">Results</span></a>
+        <a href="/8zc-story/"><span class="l-sl" lang="sl">Zgodba</span><span class="l-en" lang="en">Story</span></a>
+      </span>
+    </nav>
+    <div class="lang" role="group" aria-label="Jezik / Language">
+      <button type="button" data-set-lang="sl" aria-pressed="true">SL</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <div class="wrap hero">
+    <div class="eyebrow"><span class="dot" aria-hidden="true"></span>8zC · DNA · 2026-12-17 · Clean-Room BD IP</div>
+    <h1>8zC-<span class="accent">DNA</span></h1>
+    <p class="lede">
+      <span class="l-sl" lang="sl">Kodek, ki ne prinese nobenega vnaprej naučenega znanja. Dobi le pravila, kako rasti, model pa zgradi sproti iz podatkov, ki jih stiska. Dekoder ponovi natanko isto rast in obnovi izvorne bajte bit za bitom.</span>
+      <span class="l-en" lang="en">A codec that ships no pre-learned knowledge. It receives only the rules for how to grow and builds its model on the fly from the data it is compressing. The decoder repeats exactly the same growth and restores the original bytes bit for bit.</span>
+    </p>
+    <div class="badges">
+      <span class="badge g"><span class="l-sl" lang="sl">0 B prednaučenih uteži</span><span class="l-en" lang="en">0 B pre-trained weights</span></span>
+      <span class="badge c">max_cdf_diff == 0</span>
+      <span class="badge c">cmp + SHA-256 == PASS</span>
+      <span class="badge y"><span class="l-sl" lang="sl">3 tiri · 1 DNA jedro</span><span class="l-en" lang="en">3 tracks · 1 DNA core</span></span>
+      <span class="badge">100% Clean-Room BD IP</span>
+    </div>
+  </div>
+
+  <!-- SEED -->
+  <section class="wrap" aria-labelledby="seed-h">
+    <div class="card seed">
+      <span class="tag" id="seed-h"><span class="l-sl" lang="sl">BD-jevo seme</span><span class="l-en" lang="en">BD's Seed</span></span>
+      <blockquote>
+        <span class="l-sl" lang="sl">»Kaj če kodek dobi samo pravila za rast, svoje znanje pa si zgradi iz podatkov, ki jih ravno stiska?«</span>
+        <span class="l-en" lang="en">"What if a codec receives only the rules for growth, and builds its knowledge from the very data it is compressing?"</span>
+      </blockquote>
+      <p class="muted small" style="margin-top:12px">
+        <span class="l-sl" lang="sl">Ta stran opisuje, kaj je iz tega semena nastalo, kako smo preverjali rezultate in kje so meje.</span>
+        <span class="l-en" lang="en">This page describes what grew from this seed, how the results were verified, and where the limits are.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- PRINCIPLE -->
+  <section class="wrap" aria-labelledby="p-h">
+    <h2 id="p-h"><span class="num">01</span><span class="l-sl" lang="sl">Načelo: <code>0 B</code> prednaučenih uteži</span><span class="l-en" lang="en">Principle: <code>0 B</code> of pre-trained weights</span></h2>
+    <p class="muted">
+      <span class="l-sl" lang="sl">Številni nevronski kompresorji nosijo s seboj model, naučen na velikih zbirkah besedila. 8zC-DNA tega ne počne: arhiv in program skupaj vsebujeta vse, kar je potrebno za obnovo, in nobene datoteke z naučenimi utežmi.</span>
+      <span class="l-en" lang="en">Many neural compressors ship a model trained on large text collections. 8zC-DNA does not: the archive plus the program contain everything needed for restoration, and no file of learned weights.</span>
+    </p>
+    <div class="grid g3">
+      <div class="card">
+        <h3><span class="l-sl" lang="sl">1 · Rast namesto znanja</span><span class="l-en" lang="en">1 · Growth instead of knowledge</span></h3>
+        <p class="small">
+          <span class="l-sl" lang="sl">»DNA« so pravila, ki določajo, kako se model sproti razvija med branjem podatkov. Kodirnik in dekoder začneta v istem stanju in rasteta po istih pravilih.</span>
+          <span class="l-en" lang="en">The "DNA" is the set of rules that decides how the model develops while reading the data. Encoder and decoder start from the same state and grow by the same rules.</span>
+        </p>
+      </div>
+      <div class="card">
+        <h3><span class="l-sl" lang="sl">2 · Bitno enake napovedi</span><span class="l-en" lang="en">2 · Bit-identical predictions</span></h3>
+        <p class="small">
+          <span class="l-sl" lang="sl">Verjetnosti so zapisane v celoštevilski obliki (Q15 CDF). Merimo največjo razliko med CDF kodirnika in dekoderja; pogoj je <code>max_cdf_diff == 0</code>. Že en drugačen bit bi pokvaril obnovo.</span>
+          <span class="l-en" lang="en">Probabilities are kept in integer form (Q15 CDF). We measure the largest difference between encoder and decoder CDFs; the requirement is <code>max_cdf_diff == 0</code>. A single differing bit would break restoration.</span>
+        </p>
+      </div>
+      <div class="card">
+        <h3><span class="l-sl" lang="sl">3 · Obnova v praznem imeniku</span><span class="l-en" lang="en">3 · Restore in an empty directory</span></h3>
+        <p class="small">
+          <span class="l-sl" lang="sl">Dekompresija teče v praznem imeniku samo z arhivom in kodo. Rezultat primerjamo z izvirnikom bajt za bajtom in prek zgoščene vrednosti: <code>cmp + SHA-256 == PASS</code>.</span>
+          <span class="l-en" lang="en">Decompression runs in an empty directory with only the archive and the code. The output is compared to the original byte by byte and by hash: <code>cmp + SHA-256 == PASS</code>.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRACKS OVERVIEW -->
+  <section class="wrap" aria-labelledby="t-h">
+    <h2 id="t-h"><span class="num">02</span><span class="l-sl" lang="sl">Trije tiri na istem DNA jedru</span><span class="l-en" lang="en">Three tracks on one DNA core</span></h2>
+    <p class="muted">
+      <span class="l-sl" lang="sl">Isto jedro preizkušamo na treh vrstah nalog. Vse velikosti naših rezultatov vključujejo tudi velikost kode, kjer je navedeno.</span>
+      <span class="l-en" lang="en">The same core is tested on three kinds of tasks. Where stated, our result sizes include the size of the code.</span>
+    </p>
+    <div class="grid g3">
+      <a class="card track t1" href="#track1" style="color:inherit;text-decoration:none">
+        <div class="k">Track 1 · 8zC-H / 8zC-H-Max</div>
+        <div class="big">−8.13%</div>
+        <div class="small muted"><span class="l-sl" lang="sl">Wikipedia, nevidenih 3M, proti <code>xz -9e</code></span><span class="l-en" lang="en">Wikipedia, unseen 3M, vs <code>xz -9e</code></span></div>
+      </a>
+      <a class="card track t2" href="#track2" style="color:inherit;text-decoration:none">
+        <div class="k">Track 2 · <span class="l-sl" lang="sl">splošni 8zC-DNA</span><span class="l-en" lang="en">general 8zC-DNA</span></div>
+        <div class="big">−7.28% / −8.03%</div>
+        <div class="small muted"><span class="l-sl" lang="sl">proza brez Wikipedie, proti <code>xz -9e</code> / <code>zstd -19</code></span><span class="l-en" lang="en">non-Wikipedia prose, vs <code>xz -9e</code> / <code>zstd -19</code></span></div>
+      </a>
+      <a class="card track t3" href="#track3" style="color:inherit;text-decoration:none">
+        <div class="k">Track 3 · Cold Storage</div>
+        <div class="big">G0..G4</div>
+        <div class="small muted"><span class="l-sl" lang="sl">večgeneracijski arhivi — naslednji korak v Areni</span><span class="l-en" lang="en">multi-generation archives — next step in the Arena</span></div>
+      </a>
+    </div>
+
+    <!-- TRACK 1 -->
+    <article class="card detail" id="track1">
+      <div class="detail-head">
+        <h3 style="margin:0">Track 1 — <code>8zC-H</code> / <code>8zC-H-Max</code></h3>
+        <span class="pill">Wikipedia &amp; No Limits Arena</span>
+        <span class="pill ok">8/8 Q15 CDF max_cdf_diff == 0 · cmp + SHA-256 == PASS</span>
+      </div>
+      <p>
+        <span class="l-sl" lang="sl">Model <code>GRUCell-DNA D</code> začne z <code>0 B</code> uteži in se uči med stiskanjem. Preizkus je na delih Wikipedije, ki jih model ni videl med razvojem. Velikost je skupna: arhiv + koda.</span>
+        <span class="l-en" lang="en">The <code>GRUCell-DNA D</code> model starts from <code>0 B</code> of weights and learns while compressing. The test uses Wikipedia slices that the model did not see during development. Size is the total: archive + code.</span>
+      </p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th><span class="l-sl" lang="sl">Podatki</span><span class="l-en" lang="en">Data</span></th>
+            <th><span class="l-sl" lang="sl">Sistem</span><span class="l-en" lang="en">System</span></th>
+            <th class="n"><span class="l-sl" lang="sl">Velikost</span><span class="l-en" lang="en">Size</span></th>
+            <th class="n"><span class="l-sl" lang="sl">Razlika</span><span class="l-en" lang="en">Delta</span></th>
+          </tr></thead>
+          <tbody>
+            <tr class="ours"><td><span class="l-sl" lang="sl">nevidenih 3M</span><span class="l-en" lang="en">unseen 3M</span></td><td><code>GRUCell-DNA D</code> <span class="muted small">(741,167 B + 44,658 B <span class="l-sl" lang="sl">koda</span><span class="l-en" lang="en">code</span>)</span></td><td class="n">785,825 B</td><td class="n pos">−8.13%</td></tr>
+            <tr><td><span class="l-sl" lang="sl">nevidenih 3M</span><span class="l-en" lang="en">unseen 3M</span></td><td><code>xz -9e</code></td><td class="n">855,392 B</td><td class="n muted">—</td></tr>
+            <tr class="ours"><td>4M</td><td><code>GRUCell-DNA D</code></td><td class="n">1,099,115 B</td><td class="n pos">−2.75%</td></tr>
+            <tr><td>4M</td><td><code>xz -9e</code></td><td class="n">1,130,184 B</td><td class="n muted">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bars" aria-hidden="true">
+        <div class="bar"><span class="lbl">D · 3M</span><span class="track-bg"><span class="fill c" style="width:91.9%;display:block"></span></span><span class="val">785,825</span></div>
+        <div class="bar"><span class="lbl">xz -9e · 3M</span><span class="track-bg"><span class="fill" style="width:100%;display:block"></span></span><span class="val">855,392</span></div>
+        <div class="bar"><span class="lbl">D · 4M</span><span class="track-bg"><span class="fill c" style="width:97.25%;display:block"></span></span><span class="val">1,099,115</span></div>
+        <div class="bar"><span class="lbl">xz -9e · 4M</span><span class="track-bg"><span class="fill" style="width:100%;display:block"></span></span><span class="val">1,130,184</span></div>
+      </div>
+      <p class="small muted"><span class="l-sl" lang="sl">Krajši stolpec pomeni manjši arhiv.</span><span class="l-en" lang="en">A shorter bar means a smaller archive.</span></p>
+      <h3 style="margin-top:16px"><code>Transformer-DNA T_D</code></h3>
+      <p>
+        <span class="l-sl" lang="sl">Ista ideja na arhitekturi Transformer: <code>T_D</code>, ki raste po DNA pravilih, smo primerjali s fiksno različico <code>T_D_fix</code> pri enakem računskem proračunu (iso-FLOP). <code>T_D</code> je bil boljši na <strong>7/7</strong> blokih, skupaj <code>−10,307 B</code>, z razmerjem <code>26×</code> bajtov/FLOP.</span>
+        <span class="l-en" lang="en">The same idea on a Transformer: <code>T_D</code>, growing by the DNA rules, was compared with a fixed variant <code>T_D_fix</code> at equal compute (iso-FLOP). <code>T_D</code> was better on <strong>7/7</strong> blocks, <code>−10,307 B</code> in total, with a <code>26×</code> bytes/FLOP ratio.</span>
+      </p>
+    </article>
+
+    <!-- TRACK 2 -->
+    <article class="card detail" id="track2">
+      <div class="detail-head">
+        <h3 style="margin:0">Track 2 — <span class="l-sl" lang="sl">splošni</span><span class="l-en" lang="en">general</span> <code>8zC-DNA</code></h3>
+        <span class="pill"><span class="l-sl" lang="sl">0% Wikipedije</span><span class="l-en" lang="en">0% Wikipedia</span></span>
+        <span class="pill ok">8/8 CDF max_diff=0 · cmp + SHA-256 == PASS</span>
+      </div>
+      <p>
+        <span class="l-sl" lang="sl">Ključno vprašanje: ali jedro deluje samo na Wikipediji? Za odgovor smo uporabili <code>silesia_dickens_4M.bin</code> — <code>4 MB</code> angleške proze iz korpusa Silesia, brez Wikipedije. Velikost vključuje polno DNA kodo.</span>
+        <span class="l-en" lang="en">The key question: does the core only work on Wikipedia? To answer it we used <code>silesia_dickens_4M.bin</code> — <code>4 MB</code> of English prose from the Silesia corpus, with no Wikipedia. The size includes the full DNA code.</span>
+      </p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th><span class="l-sl" lang="sl">Sistem</span><span class="l-en" lang="en">System</span></th>
+            <th class="n"><span class="l-sl" lang="sl">Velikost</span><span class="l-en" lang="en">Size</span></th>
+            <th class="n"><span class="l-sl" lang="sl">8zC-DNA proti njemu</span><span class="l-en" lang="en">8zC-DNA vs it</span></th>
+          </tr></thead>
+          <tbody>
+            <tr class="ours"><td><code>GRUCell-DNA D</code> <span class="muted small">(1,034,203 B + 28,467 B <span class="l-sl" lang="sl">DNA koda</span><span class="l-en" lang="en">DNA code</span>)</span></td><td class="n">1,062,670 B</td><td class="n muted">—</td></tr>
+            <tr><td><code>xz -9e</code></td><td class="n">1,146,100 B</td><td class="n pos">−7.28%</td></tr>
+            <tr><td><code>zstd -19</code></td><td class="n">1,155,457 B</td><td class="n pos">−8.03%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bars" aria-hidden="true">
+        <div class="bar"><span class="lbl">8zC-DNA D</span><span class="track-bg"><span class="fill g" style="width:91.97%;display:block"></span></span><span class="val">1,062,670</span></div>
+        <div class="bar"><span class="lbl">xz -9e</span><span class="track-bg"><span class="fill" style="width:99.19%;display:block"></span></span><span class="val">1,146,100</span></div>
+        <div class="bar"><span class="lbl">zstd -19</span><span class="track-bg"><span class="fill" style="width:100%;display:block"></span></span><span class="val">1,155,457</span></div>
+      </div>
+      <div class="note r4" style="margin-top:14px">
+        <span class="h"><span class="l-sl" lang="sl">R4 — kje ne zmagamo</span><span class="l-en" lang="en">R4 — where we do not win</span></span>
+        <span class="l-sl" lang="sl">Na kratkem vzorcu <code>C1_1M</code> (<code>1 MB</code>) je DNA model slabši: <code>273,822 B</code> proti <code>xz -9e</code> <code>194,460 B</code> (<span class="neg">+40.8%</span>). Model, ki začne iz nič, potrebuje dovolj podatkov, da se rast izplača. Zato splošni 8zC uporablja <strong>MDL stikalo</strong>: za vsak vhod izbere krajši opis, namesto da bi vedno uporabil DNA model.</span>
+        <span class="l-en" lang="en">On the short sample <code>C1_1M</code> (<code>1 MB</code>) the DNA model is worse: <code>273,822 B</code> vs <code>xz -9e</code> <code>194,460 B</code> (<span class="neg">+40.8%</span>). A model that starts from nothing needs enough data for growth to pay off. That is why general 8zC uses an <strong>MDL switch</strong>: for each input it picks the shorter description instead of always using the DNA model.</span>
+        <div class="bars" aria-hidden="true" style="margin-top:10px">
+          <div class="bar"><span class="lbl">D · C1_1M</span><span class="track-bg"><span class="fill r" style="width:100%;display:block"></span></span><span class="val">273,822</span></div>
+          <div class="bar"><span class="lbl">xz -9e · C1_1M</span><span class="track-bg"><span class="fill" style="width:71.02%;display:block"></span></span><span class="val">194,460</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- TRACK 3 -->
+    <article class="card detail" id="track3">
+      <div class="detail-head">
+        <h3 style="margin:0">Track 3 — <code>8zC-DNA Cold Storage</code></h3>
+        <span class="pill wip"><span class="l-sl" lang="sl">naslednji korak v Areni · rezultat 8zC-DNA še ni objavljen</span><span class="l-en" lang="en">next step in the Arena · 8zC-DNA result not yet published</span></span>
+      </div>
+      <p>
+        <span class="l-sl" lang="sl">Arhivi, ki se s časom dopolnjujejo — npr. zaporedne različice istih dokumentov. Preizkusni niz ima <code>5</code> generacij <code>G0..G4</code>, skupaj <code>3.19 MB</code>. Model, ki se je učil na starejših generacijah, lahko novejše opiše zelo poceni.</span>
+        <span class="l-en" lang="en">Archives that grow over time — e.g. successive versions of the same documents. The test set has <code>5</code> generations <code>G0..G4</code>, <code>3.19 MB</code> in total. A model that has learned from older generations can describe newer ones very cheaply.</span>
+      </p>
+      <div class="flow" aria-hidden="true">
+        <span class="st">G0</span><span class="ar">→</span><span class="st">G1</span><span class="ar">→</span><span class="st">G2</span><span class="ar">→</span><span class="st">G3</span><span class="ar">→</span><span class="st">G4</span>
+      </div>
+      <div class="grid g2" style="margin-top:10px">
+        <div class="metric">
+          <div class="v y" style="font-size:1.15rem">--mode solid-max</div>
+          <div class="d"><span class="l-sl" lang="sl">Vse generacije v enem toku — cilj je največje razmerje stiskanja.</span><span class="l-en" lang="en">All generations in one stream — the goal is maximum compression ratio.</span></div>
+        </div>
+        <div class="metric">
+          <div class="v c" style="font-size:1.15rem">--mode random-access</div>
+          <div class="d"><span class="l-sl" lang="sl">Obnova ene same datoteke v <code>O(1)</code> prek shranjenega stanja modela <code>DNA-Checkpoint</code>, brez dekodiranja vsega pred njo.</span><span class="l-en" lang="en">Restore a single file in <code>O(1)</code> via a stored model state <code>DNA-Checkpoint</code>, without decoding everything before it.</span></div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th><span class="l-sl" lang="sl">Referenca (G0..G4, 3.19 MB)</span><span class="l-en" lang="en">Reference (G0..G4, 3.19 MB)</span></th>
+            <th class="n"><span class="l-sl" lang="sl">Velikost</span><span class="l-en" lang="en">Size</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code>zpaq -m5</code></td><td class="n">580,363 B</td></tr>
+            <tr><td><code>zstd --train</code></td><td class="n">1,347,928 B</td></tr>
+            <tr class="ours"><td><code>8zC-DNA</code> (solid-max / random-access)</td><td class="n muted"><span class="l-sl" lang="sl">v teku</span><span class="l-en" lang="en">in progress</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">
+        <span class="l-sl" lang="sl">Referenčne vrednosti so postavljene vnaprej, da bo rezultat primerljiv, ko bo na voljo.</span>
+        <span class="l-en" lang="en">Reference values are fixed in advance so the result will be comparable once it is available.</span>
+      </p>
+    </article>
+  </section>
+
+  <!-- CONTINUAL LEARNING -->
+  <section class="wrap" aria-labelledby="c-h">
+    <h2 id="c-h"><span class="num">03</span><span class="l-sl" lang="sl">Stalno učenje: <code>RoSE v2</code></span><span class="l-en" lang="en">Continual learning: <code>RoSE v2</code></span></h2>
+    <p>
+      <span class="l-sl" lang="sl">Model, ki se uči sproti, ima znano težavo: ko preide na nove podatke, pozabi stare. <code>RoSE v2</code> to rešuje z domenskim sprožilcem, ki brez oznak zazna, da so podatki drugačni, in vklopi novega eksperta. Sprožilec dela samo s celimi števili (<code>0-float</code>, Q16 Z-score), zato ostane determinističen.</span>
+      <span class="l-en" lang="en">A model that learns on the fly has a known problem: when it moves to new data, it forgets the old. <code>RoSE v2</code> addresses this with a domain trigger that detects, without labels, that the data has changed and switches on a new expert. The trigger uses integers only (<code>0-float</code>, Q16 Z-score), so it stays deterministic.</span>
+    </p>
+    <div class="flow" aria-label="Wiki 4M → C1_500K (Dec 2026) → Old_0">
+      <span class="st">Wiki 4M</span><span class="ar">→</span><span class="st">C1_500K (Dec 2026)</span><span class="ar">→</span><span class="st">Old_0</span>
+    </div>
+    <p class="small muted">
+      <span class="l-sl" lang="sl">Model se najprej uči na Wikipediji, nato na novejšem besedilu, nato ga preverimo na starih podatkih. Pozabljanje merimo kot povečanje bitov na bajt (bpb) na <code>Old_0</code>.</span>
+      <span class="l-en" lang="en">The model first learns on Wikipedia, then on newer text, then is checked on old data. Forgetting is measured as the increase in bits per byte (bpb) on <code>Old_0</code>.</span>
+    </p>
+    <div class="grid g4" style="margin-top:12px">
+      <div class="metric">
+        <div class="v c">z = +10.72 σ</div>
+        <div class="d"><span class="l-sl" lang="sl">sprožitev <code>Expert_5</code> pri <code>cos = 0.9603</code></span><span class="l-en" lang="en">triggers <code>Expert_5</code> at <code>cos = 0.9603</code></span></div>
+      </div>
+      <div class="metric">
+        <div class="v g">−98.34%</div>
+        <div class="d"><span class="l-sl" lang="sl">pozabljanja na <code>Old_0</code>, Mem OFF: <code>+1.7267 → +0.0286 bpb</code> (60.4× manj)</span><span class="l-en" lang="en">forgetting on <code>Old_0</code>, Mem OFF: <code>+1.7267 → +0.0286 bpb</code> (60.4× less)</span></div>
+      </div>
+      <div class="metric">
+        <div class="v g">−87.04%</div>
+        <div class="d"><span class="l-sl" lang="sl">pozabljanja z Mem ON (7.7× manj)</span><span class="l-en" lang="en">forgetting with Mem ON (7.7× less)</span></div>
+      </div>
+      <div class="metric">
+        <div class="v y">92.87%</div>
+        <div class="d"><span class="l-sl" lang="sl">samodejnega usmerjanja nazaj v Wiki eksperte</span><span class="l-en" lang="en">automatic routing back to the Wiki experts</span></div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px">
+      <span class="badge g">9/9 CDF max_diff=0</span>
+      <span class="badge c">4.5 MB cmp + SHA-256 == PASS</span>
+    </p>
+    <div class="note r4">
+      <span class="h"><span class="l-sl" lang="sl">R4 — odprta težava</span><span class="l-en" lang="en">R4 — open issue</span></span>
+      <span class="l-sl" lang="sl">Sprožilec se je enkrat sprožil po nepotrebnem: na bloku <code>B4</code> (<code>z = +3.51</code>, <code>cos = 0.9978</code>), kjer se domena ni zamenjala. Naslednji test zaostri pogoj na <code>z &gt; 5.0 ∧ cos &lt; 0.985</code>. Ta test še ni izveden.</span>
+      <span class="l-en" lang="en">The trigger fired once without need: on block <code>B4</code> (<code>z = +3.51</code>, <code>cos = 0.9978</code>), where the domain had not changed. The next test tightens the condition to <code>z &gt; 5.0 ∧ cos &lt; 0.985</code>. That test has not been run yet.</span>
+    </div>
+  </section>
+
+  <!-- HOW TO READ -->
+  <section class="wrap" aria-labelledby="g-h">
+    <h2 id="g-h"><span class="num">04</span><span class="l-sl" lang="sl">Kako brati številke</span><span class="l-en" lang="en">How to read the numbers</span></h2>
+    <div class="card">
+      <dl class="gloss">
+        <dt>B</dt>
+        <dd><span class="l-sl" lang="sl">bajti; manj je bolje. Naši rezultati vključujejo kodo, kjer je to navedeno.</span><span class="l-en" lang="en">bytes; lower is better. Our results include the code where stated.</span></dd>
+        <dt>−x%</dt>
+        <dd><span class="l-sl" lang="sl">za koliko je 8zC-DNA manjši od primerjanega orodja.</span><span class="l-en" lang="en">how much smaller 8zC-DNA is than the compared tool.</span></dd>
+        <dt>bpb</dt>
+        <dd><span class="l-sl" lang="sl">biti na bajt; povprečna cena enega znaka. Pri pozabljanju merimo, za koliko se poveča.</span><span class="l-en" lang="en">bits per byte; the average cost of one character. For forgetting we measure how much it increases.</span></dd>
+        <dt>Q15 / Q16</dt>
+        <dd><span class="l-sl" lang="sl">celoštevilski zapis z nepomično vejico; enak rezultat na vsakem računalniku.</span><span class="l-en" lang="en">fixed-point integer format; the same result on every machine.</span></dd>
+        <dt>CDF</dt>
+        <dd><span class="l-sl" lang="sl">porazdelitev verjetnosti, ki jo aritmetični kodirnik pretvori v bite.</span><span class="l-en" lang="en">the probability distribution the arithmetic coder turns into bits.</span></dd>
+        <dt>MDL</dt>
+        <dd><span class="l-sl" lang="sl">Minimum Description Length — od možnih opisov podatkov izberemo najkrajšega, vštevši opis samega modela.</span><span class="l-en" lang="en">Minimum Description Length — of the possible descriptions of the data, choose the shortest, counting the description of the model itself.</span></dd>
+        <dt>iso-FLOP</dt>
+        <dd><span class="l-sl" lang="sl">primerjava pri enakem številu računskih operacij.</span><span class="l-en" lang="en">comparison at an equal number of compute operations.</span></dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- PREDECESSORS -->
+  <section class="wrap" aria-labelledby="r-h">
+    <h2 id="r-h"><span class="num">05</span><span class="l-sl" lang="sl">Predhodniki in priznanje (R4)</span><span class="l-en" lang="en">Predecessors and acknowledgement (R4)</span></h2>
+    <p>
+      <span class="l-sl" lang="sl">Nevronsko stiskanje s sprotnim učenjem ima dolgo zgodovino. Na tem delu gradimo in z njim primerjamo:</span>
+      <span class="l-en" lang="en">Neural compression with online learning has a long history. We build on this work and compare against it:</span>
+    </p>
+    <div class="card">
+      <ul class="clean">
+        <li><a href="https://bellard.org/nncp/" rel="noopener">NNCP</a> — Fabrice Bellard</li>
+        <li><a href="https://github.com/byronknoll/cmix" rel="noopener">cmix</a></li>
+        <li><a href="https://github.com/hxim/paq8px" rel="noopener">paq8px</a></li>
+        <li>Brainfreeze v1.0 — <span class="mono">92.38 MB</span></li>
+        <li>eternal-sunshine 1.0 — <span class="mono">87.96 MB</span></li>
+      </ul>
+    </div>
+    <div class="note r4" style="margin-top:14px">
+      <span class="h">GPL-3.0-only</span>
+      <span class="l-sl" lang="sl">Ti sistemi so za nas zunanje primerjalne točke. Njihova koda pod licenco <code>GPL-3.0-only</code> je ločena v raziskovalni primerjalni karanteni in ni del 8zC. Štirje stebri — <code>8zC</code>, <code>8zC-Hutter</code>, <code>8zC-DNA</code>, <code>8zC-K</code> — so 100% Clean-Room BD IP.</span>
+      <span class="l-en" lang="en">These systems are external reference points for us. Their <code>GPL-3.0-only</code> code is kept separate in a research comparison quarantine and is not part of 8zC. The four pillars — <code>8zC</code>, <code>8zC-Hutter</code>, <code>8zC-DNA</code>, <code>8zC-K</code> — are 100% Clean-Room BD IP.</span>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <a class="brand" href="/">BD <b>×</b> AI Lab</a>
+      <nav class="pillars" aria-label="8zC footer">
+        <span class="grp">
+          <a href="/8zC/">8zC</a>
+          <a href="/8zC-Hutter/">8zC-Hutter</a>
+          <a href="/8zC-DNA/" aria-current="page">8zC-DNA</a>
+          <a href="/8zC-K/">8zC-K</a>
+        </span>
+        <span class="grp">
+          <a href="/8zC-results/"><span class="l-sl" lang="sl">Rezultati</span><span class="l-en" lang="en">Results</span></a>
+          <a href="/8zc-story/"><span class="l-sl" lang="sl">Zgodba</span><span class="l-en" lang="en">Story</span></a>
+        </span>
+      </nav>
+      <div class="lang" role="group" aria-label="Jezik / Language">
+        <button type="button" data-set-lang="sl" aria-pressed="true">SL</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <div class="foot-meta">
+      <span class="mono">8zC-DNA</span> · <span class="mono">2026-12-17</span> · 100% Clean-Room BD IP ·
+      <span class="l-sl" lang="sl">Seme: BD. Gradnja in preverjanje: BD × AI Lab.</span>
+      <span class="l-en" lang="en">Seed: BD. Building and verification: BD × AI Lab.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'mdlxdcc-lang';
+  var root = document.documentElement;
+
+  function valid(l) { return l === 'sl' || l === 'en'; }
+
+  function locale() {
+    try { return window.MDLxDCCLocale || null; } catch (e) { return null; }
+  }
+
+  function initial() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('lang');
+      if (valid(q)) return q;
+    } catch (e) {}
+    try {
+      var L = locale();
+      if (L && typeof L.get === 'function') {
+        var g = L.get();
+        if (valid(g)) return g;
+      }
+    } catch (e) {}
+    try {
+      var s = window.localStorage.getItem(KEY);
+      if (valid(s)) return s;
+    } catch (e) {}
+    var a = root.getAttribute('data-lang');
+    return valid(a) ? a : 'sl';
+  }
+
+  function apply(l) {
+    if (!valid(l)) l = 'sl';
+    root.setAttribute('data-lang', l);
+    root.setAttribute('lang', l);
+    if (document.body) document.body.setAttribute('data-lang', l);
+    var t = root.getAttribute('data-title-' + l);
+    if (t) document.title = t;
+    var btns = document.querySelectorAll('[data-set-lang]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-set-lang') === l ? 'true' : 'false');
+    }
+  }
+
+  var busy = false;
+  function setLang(l) {
+    if (!valid(l) || busy) return;
+    busy = true;
+    apply(l);
+    try { window.localStorage.setItem(KEY, l); } catch (e) {}
+    try {
+      var L = locale();
+      if (L && typeof L.set === 'function') L.set(l);
+    } catch (e) {}
+    busy = false;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-set-lang]') : null;
+    if (!el) return;
+    ev.preventDefault();
+    setLang(el.getAttribute('data-set-lang'));
+  });
+
+  window.addEventListener('storage', function (ev) {
+    if (ev.key === KEY && valid(ev.newValue)) apply(ev.newValue);
+  });
+
+  apply(initial());
+})();
+</script>
+</body>
+</html>
