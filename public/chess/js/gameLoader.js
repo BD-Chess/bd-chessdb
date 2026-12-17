@@ -6,6 +6,7 @@ import { updateBoard } from './evalOverlay.js';
 
 export function setupGameLoader() {
  const gameBuckets = [
+   { name: 'FIDE World Championship 2026', file: 'FIDE_WCC_2026.pgn' },
    { name: 'Openings - Top Lines',  files: [
      'TopLines/c4_top_43_moves.pgn',
      'TopLines/d4_top_22_moves.pgn',

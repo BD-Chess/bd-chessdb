@@ -46,7 +46,7 @@ function chessBestGameResumeCursor(meta, pgn, headers, history, ChessCtor) {
 function initAll() {
   if (window.ChessLabReady) return window.ChessLabReady;
   window.ChessLabReady = (async () => {
-    if (!window.ChessLabStorage) throw new Error('CURRENT storage migration could not be loaded. Reload to retry.');
+    if (!window.ChessLabStorage) throw new Error('LAB storage migration could not be loaded. Reload to retry.');
     await window.ChessLabStorage.ready;
     initAllCore();
   })();
@@ -103,6 +103,7 @@ function initAllCore() {
     dccOnly: false,      // hide raw ChessDB scores, show only DCC view
     simSpeed: 1000,      // ms per move (0 = max speed, no board update)
     showSimEval: true,
+    cdbStartOn: true, cdbStartMoves: 8, cdbStartMode: 'random_main',
     simGames: 5,         // games per simulation run
     dccTakeover: 'auto',  // when DCC takes over: 'auto' or number of half-moves
     opponentModel: 'realistic', // v0.6.0: 'perfect', 'realistic', 'weak'
@@ -137,6 +138,7 @@ function initAllCore() {
   const labListeners = new Set();
   const sourceObservations = new Map();
   const labSnapshots = new Map();
+  try { for (const item of JSON.parse(localStorage.getItem(window.ChessDataGuard?.key('ChessBest:CURRENT:v2:data-positions') || 'ChessBest:CURRENT:v2:data-positions') || '[]')) { window.ChessEvidence.validate(item); labSnapshots.set(item.payload.fen, item); } } catch (_) {}
   const acknowledgedAutoPauses = new Set();
   let offlineEvidence = null;
 
@@ -188,6 +190,7 @@ function initAllCore() {
   }
   function writeLocal(key, value) {
     try {
+      window.ChessDataGuard?.assertWritable();
       // Do not overwrite an unreadable durable value with a session default.
       localStorage.getItem(key);
       if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
@@ -337,6 +340,7 @@ function initAllCore() {
   ------------------------------------------------------------------*/
   const gameBuckets = [
     { name: 'ChessBest Top Picks', files: ['ChessBest_Top_Picks.pgn', 'ChessBest_Top_Picks_TCEC.pgn'], topPicks: true },
+    { name: 'FIDE World Championship 2026', file: 'FIDE_WCC_2026.pgn' },
     { name: 'Openings - Top Lines',  files: [
       'TopLines/c4_top_43_moves.pgn',
       'TopLines/d4_top_22_moves.pgn',
@@ -536,6 +540,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
   // One atomic record owns the complete PGN + workspace/curated cursor. Legacy plain-PGN games
   // and the separate legacy marker remain readable; new saves never update
   // that pair partially. The old marker is ignored for an envelope, even null.
+  const MAX_STUDY_PGN_BYTES = 2000000;
   const savedGameRecord = readLocal(STORAGE_KEY_GAME);
   let savedGame = savedGameRecord, savedTopPick = null, savedResume;
   let gameEnvelope = false, gameRecordCorrupt = false;
@@ -554,7 +559,14 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       catch (error) { console.warn('Invalid Top Pick resume marker', error); }
     }
     try {
-      if (!game.load_pgn(validateStudyPGN(savedGame).pgn())) throw Error('Invalid saved PGN');
+      const savedProbe = savedGame === '' ? new Chess() : validateStudyPGN(savedGame, { allowEmptyMoves: true });
+      if (!savedProbe.history().length) {
+        // chess.js rejects a legal headers-only PGN. A zero-move workspace is
+        // restored from its validated root, retaining source headers/comments.
+        if (!game.load(savedProbe.fen())) throw Error('Invalid saved root');
+        const parsed = window.ChessStudy.parsePGN(Chess, savedGame);
+        for (const [name, value] of Object.entries(parsed.headers)) game.header(name,value);
+      } else if (!game.load_pgn(savedProbe.pgn())) throw Error('Invalid saved PGN');
       lastLoadedPGN = savedGame;
       if (savedTopPick) {
           restoreTopPickCursor = chessBestTopPickResumeCursor(
@@ -645,7 +657,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
   let prevHighlight = [];
   let divergedIndex = -1;  // NEW: index of divergence from PGN history
   let lastAction = null;
-  let showEval      = true;
+  let showEval      = !window.ChessDataGuard?.restoredPaused;
   let evalBarVisible = true;
   // per‐move “in book” flags parsed from PGN comments
   let bookFlags = [];
@@ -718,7 +730,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
   let engineCards = null, evalHistoryFingerprint=null, linkedCard=null;
   const cardControlCache=new Map();
   function cacheCardControls(){if(engineCards)for(const source of ['SF','RLE','LC0','BER'])cardControlCache.set(source,engineCards.state(source));}
-  let analysisActivity = null, activityPositionKey = null, probeActivity = null, probeSerial = 0, interactiveStopped = false;
+  let analysisActivity = null, activityPositionKey = null, probeActivity = null, probeSerial = 0, interactiveStopped = !!window.ChessDataGuard?.restoredPaused;
   const canAnalyzeInteractive = () => !document.hidden && !offlineEvidence && showEval && !simRunning && !replayRunning && !playState.assistanceLocked;
   const refreshAnalysisActivity = () => analysisActivity?.refresh();
   function stopInteractiveProbe() {
@@ -932,7 +944,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       const at = new Date().toISOString();
       return observe(cached.text, at, at, true, new Date(cached.time).toISOString());
     }
-    const pendingKey = key + (simRunning ? ':sim:' + activityEpoch : ':normal') + (requestOptions.signal ? ':bounded:' + (requestOptions.timeoutMs || 0) : '') + (requestOptions.force ? ':refresh' : '');
+    const pendingKey = key + (simRunning ? ':sim:' + activityEpoch : ':normal') + (requestOptions.signal ? ':bounded:' + (requestOptions.timeoutMs || 0) : '') + (requestOptions.force ? ':refresh' : '') + (requestOptions.requestBudget ? ':prefix:'+requestOptions.requestBudget.id : '');
     if (requestPending.has(pendingKey)) return requestPending.get(pendingKey);
     const unhurried = simRunning, requestEpoch = activityEpoch;
     const pending = (async () => {
@@ -947,6 +959,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       if (requestOptions.signal?.aborted) controller.abort();
       const timer = setTimeout(abortRequest, Math.max(1, requestOptions.timeoutMs || 15000));
       try {
+        requestOptions.requestBudget?.take();
         const base = source === 'proxy' && action === 'queryall'
           ? '/.netlify/functions/queryall?'
           : `https://www.chessdb.cn/cdb.php?action=${action}&`;
@@ -954,7 +967,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
         if (!response.ok) throw new Error(`ChessDB HTTP ${response.status}`);
         const text = (await response.text()).trim();
         // Unknown, rate limited and error responses are deliberately not persisted.
-        if (/^(move:|score:|eval:|checkmate|stalemate)/.test(text) && (!evalCache[key] || evalCache[key].time <= requestStartedMs)) {
+        if (!controller.signal.aborted && /^(move:|score:|eval:|checkmate|stalemate)/.test(text) && (!evalCache[key] || evalCache[key].time <= requestStartedMs)) {
           evalCache[key] = { time: Date.now(), text };
           persistEvalCache();
         }
@@ -962,7 +975,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
         return observe(text, startedAt, at, false, at);
       } catch (err) {
         console.warn(`ChessDB ${action} unavailable:`, err.name);
-        return observe('', startedAt, new Date().toISOString(), false, null, err.name);
+        return observe('', startedAt, new Date().toISOString(), false, null, requestOptions.requestBudget ? (err.name==='AbortError' ? 'CDB timeout' : err.message) : err.name);
       } finally { clearTimeout(timer); requestOptions.signal?.removeEventListener('abort', abortRequest); simRequests.delete(controller); requestPending.delete(pendingKey); }
     })();
     requestPending.set(pendingKey, pending);
@@ -991,8 +1004,9 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     const legal = DCC.legalMoves(Chess, fen, moves);
     const observations = [0, 1].map(learn => sourceObservations.get(`queryall:${learn}:${fen}`));
     const unavailable = observations.every(record => !record || !!record.metadata?.error);
-    return { fen, moves: legal, provider: 'CDB', reason: legal.length ? 'CDB evaluated candidates' :
-      unavailable ? 'CDB network/provider unavailable' : 'CDB no usable database evaluation' };
+    const preparationError = options.requestBudget && observations.map(record=>record?.metadata?.error).filter(Boolean).join('; ');
+    return { fen, moves: legal, provider: 'CDB', source:settings.evalMode, observedAt:new Date().toISOString(), reason: legal.length ? 'CDB evaluated candidates' :
+      preparationError || (unavailable ? 'CDB network/provider unavailable' : 'CDB no usable database evaluation') };
   }
   async function runLocalSF(fen, { nodes, depth = nodes == null ? settings.sfAnalysisDepth : undefined, dcc = false, cancelled = () => false, onInfo } = {}) {
     if (localController) localController.abort();
@@ -1092,7 +1106,8 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       analysis, analysisSources, boardAnalysisProvider: activeAnalysisFen === fen ? activeAnalysisProvider : null,
       evidence: analysisSources.DCC?.receipt.provider === 'CDB' ? labSnapshots.get(fen) || null : null, lastDecision,
       assistanceLocked: !!playState.assistanceLocked, simRunning,
-      evidenceMode: offlineEvidence ? 'offline' : 'live' };
+      evidenceMode: offlineEvidence ? 'offline' : 'live',
+      evidenceCoverage:offlineEvidence?{...offlineEvidence.provider.stats(),captured:offlineEvidence.snapshot.payload.records.filter(r=>['moves','pv','score'].includes(r.kind)).length,dropped:offlineEvidence.snapshot.payload.droppedRecords||0,snapshotId:offlineEvidence.snapshot.id}:null };
   }
   // Review reads the complete loaded main line. getLabContext() deliberately
   // describes only the current cursor, which can be midway through a game.
@@ -1119,7 +1134,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       try {
         // The immutable source is parsed once, not on every navigation/save.
         if (reviewSourceCache?.pgn !== lastLoadedPGN) {
-          const original = validateStudyPGN(lastLoadedPGN);
+          const original = validateStudyPGN(lastLoadedPGN, { allowEmptyMoves: true });
           reviewSourceCache = { pgn: lastLoadedPGN, startFen: original.header().FEN || new Chess().fen(),
             line: original.history() };
         }
@@ -1197,45 +1212,225 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     workspace.reset(); window._skipDivergedReset = false;
     updateBoard(true); showOpening(); refreshPlayUi();
   }
-  function validateStudyPGN(text) {
-    if (String(text).length > 2000000) throw new Error('PGN is too large for one study (2 MB maximum).');
+  function utf8ByteLength(text) {
+    const str = String(text ?? '');
+    if (typeof TextEncoder === 'function') {
+      return new TextEncoder().encode(str).length;
+    }
+    if (typeof Blob === 'function') {
+      return new Blob([str]).size;
+    }
+    return str.length;
+  }
+
+  function normalizeImportedPgn(rawText) {
+    let text = String(rawText ?? '');
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    text = text.replace(/\r\n?/g, '\n');
+
+    let out = '';
+    let inBrace = false;
+    let inLineComment = false;
+    let inTag = false;
+    let inTagQuote = false;
+    let atLineStart = true;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inLineComment) {
+        out += ch;
+        if (ch === '\n') {
+          inLineComment = false;
+          atLineStart = true;
+        }
+        continue;
+      }
+      if (inBrace) {
+        out += ch;
+        if (ch === '}') inBrace = false;
+        atLineStart = (ch === '\n');
+        continue;
+      }
+      if (inTag) {
+        out += ch;
+        if (inTagQuote) {
+          if (ch === '\\' && i + 1 < text.length) {
+            out += text[++i];
+            continue;
+          }
+          if (ch === '"') inTagQuote = false;
+        } else {
+          if (ch === '"') inTagQuote = true;
+          else if (ch === ']') {
+            inTag = false;
+            // Permit another header tag after optional whitespace on the same line.
+            atLineStart = true;
+          }
+          else if (ch === '\n') { inTag = false; atLineStart = true; }
+        }
+        continue;
+      }
+      if (ch === '[' && atLineStart) {
+        inTag = true;
+        inTagQuote = false;
+        atLineStart = false;
+        out += ch;
+        continue;
+      }
+      if (ch === '{') {
+        inBrace = true;
+        atLineStart = false;
+        out += ch;
+        continue;
+      }
+      if (ch === ';') {
+        inLineComment = true;
+        atLineStart = false;
+        out += ch;
+        continue;
+      }
+      if (ch === '\u200B') {
+        // P3: strip only proven-invalid U+200B in syntactic movetext;
+        // headers, brace/line comments and ZWJ/ZWNJ (U+200C/U+200D/U+2060) stay intact.
+        continue;
+      }
+      out += ch;
+      if (ch === '\n') atLineStart = true;
+      else if (ch !== ' ' && ch !== '\t') atLineStart = false;
+    }
+    return out.trim();
+  }
+
+  function loadProbePgnStrict(probe, pgnText) {
+    if (typeof probe.load_pgn === 'function') {
+      return probe.load_pgn(pgnText) === true;
+    }
+    if (typeof probe.loadPgn === 'function') {
+      const res = probe.loadPgn(pgnText);
+      return res === true;
+    }
+    throw new Error('Chess PGN loader is unavailable.');
+  }
+
+  function prepareValidatedStudyPGN(text, options = {}) {
+    const raw = String(text ?? '');
+    if (raw.length > MAX_STUDY_PGN_BYTES || utf8ByteLength(raw) > MAX_STUDY_PGN_BYTES) {
+      throw new Error('PGN is too large for one study (2 MB maximum).');
+    }
+    const normalizedText = normalizeImportedPgn(raw);
+    if (!normalizedText) {
+      throw new Error('PGN is empty.');
+    }
+    const allowEmptyMoves = Boolean(options.allowEmptyMoves || options.library || options.archive);
+
     if (window.ChessStudy) {
-      const parsed = window.ChessStudy.parsePGN(Chess, text);
+      const parsed = window.ChessStudy.parsePGN(Chess, normalizedText);
       let node = parsed.nodes.root;
-      while (node.children.length) node = parsed.nodes[node.children[0]];
+      let mainlinePlies = 0;
+      while (node.children.length) {
+        node = parsed.nodes[node.children[0]];
+        mainlinePlies += 1;
+      }
+      if (!allowEmptyMoves && mainlinePlies === 0) {
+        throw new Error('PGN contains no chess moves.');
+      }
       const clean = window.ChessStudy.pathPGN(Chess, parsed, node.id);
       const probe = new Chess(parsed.rootFen);
-      if (clean && !probe.load_pgn(clean)) throw new Error('Invalid PGN main line.');
+      if (clean && !loadProbePgnStrict(probe, clean)) {
+        throw new Error('Invalid PGN main line.');
+      }
+      if (!allowEmptyMoves && probe.history().length === 0) {
+        throw new Error('PGN contains no chess moves.');
+      }
       // pathPGN describes a selected Study path with an unfinished result.
       // Here the entire source main line was validated, so retain its result.
       probe.header('Result', parsed.result);
-      return probe;
+      return { probe, normalizedText };
     }
+
     const probe = new Chess();
-    if (!probe.load_pgn(makeLoadablePgn(text))) throw new Error('Invalid PGN.');
-    return probe;
+    if (!loadProbePgnStrict(probe, makeLoadablePgn(normalizedText))) {
+      throw new Error('Invalid PGN.');
+    }
+    if (!allowEmptyMoves && probe.history().length === 0) {
+      throw new Error('PGN contains no chess moves.');
+    }
+    return { probe, normalizedText };
   }
+
+  function validateStudyPGN(text, options = {}) {
+    return prepareValidatedStudyPGN(text, options).probe;
+  }
+
   function showGameLoadProblem(error) {
     if (studyUI?.showLoadProblem) studyUI.showLoadProblem(error);
     else updateSimStatus((error?.message || String(error)) + ' Your current game was kept.');
   }
+
+  function handleLoadStudyOutcome(outcome) {
+    if (!outcome || typeof outcome !== 'object') {
+      if (outcome === false) {
+        showGameLoadProblem(new Error('Could not load the selected PGN.'));
+      }
+      return;
+    }
+    if (outcome.ok === true) {
+      if (outcome.completionError) {
+        const err = new Error(
+          'The study was saved, but opening it on the board did not complete: ' +
+          (outcome.completionError?.message || String(outcome.completionError))
+        );
+        err.code = 'OPEN_FAILED_AFTER_SAVE';
+        showGameLoadProblem(err);
+      } else if (!outcome.loaded) {
+        const err = new Error('The study was saved, but the board did not switch to it.');
+        err.code = outcome.code || 'SAVED_NOT_OPENED';
+        showGameLoadProblem(err);
+      }
+      return;
+    }
+
+    const code = String(outcome.code || 'IMPORT_FAILED');
+    if (code === 'CANCELLED') return;
+    if (outcome.uiHandled) return;
+
+    if (code === 'CAPACITY' || code === 'QUOTA' || code === 'PENDING_ACTION') {
+      const defaultMsg = code === 'CAPACITY'
+        ? 'Study capacity limit reached. A pending draft/recovery action is available in Study Manager.'
+        : code === 'QUOTA'
+          ? 'Browser storage quota reached. Check Study Manager for pending draft or recovery options.'
+          : 'A previous study import action is pending in Study Manager.';
+      const err = new Error(outcome.message || defaultMsg);
+      err.code = code;
+      showGameLoadProblem(err);
+      return;
+    }
+
+    const err = new Error(outcome.message || ('Could not import PGN (' + code + ').'));
+    err.code = code;
+    showGameLoadProblem(err);
+  }
+
   let studyLoadRequest = 0;
-  async function loadStudyPGN(text, title = 'Imported study', options = {}, onLoaded) {
-    const probe = validateStudyPGN(text);
-    if (playState.active || simRunning || replayRunning) throw new Error('Pause the current activity before loading a study.');
+
+  async function loadStudyPGNWithOutcome(text, title = 'Imported study', options = {}, onLoaded) {
+    const { probe, normalizedText } = prepareValidatedStudyPGN(text, options);
+    if (playState.active || simRunning || replayRunning) {
+      throw new Error('Pause the current activity before loading a study.');
+    }
     const request = ++studyLoadRequest, originFen = game.fen(), epoch = activityEpoch;
     const originMoves = JSON.stringify(game.history());
     let loaded = false;
     const openCommitted = () => {
       if (request !== studyLoadRequest || epoch !== activityEpoch || game.fen() !== originFen ||
-          JSON.stringify(game.history()) !== originMoves || playState.active || simRunning || replayRunning) {
+        JSON.stringify(game.history()) !== originMoves || playState.active || simRunning || replayRunning) {
         throw new Error('The workspace changed while saving. Open the saved Study when ready; the current position was kept.');
       }
       game.load(probe.header().FEN || new Chess().fen());
-      Object.entries(probe.header()).forEach(([k,v]) => game.header(k,v));
+      Object.entries(probe.header()).forEach(([k, v]) => game.header(k, v));
       probe.history({ verbose: true }).forEach(m => DCC.play(game, normalizeUci(m)));
-      lastLoadedPGN = text; activeTopPickPGN = options.topPick ? text : null;
-      lastDecision = null; divergedIndex = -1; bookFlags = extractBookFlags(text);
+      lastLoadedPGN = normalizedText; activeTopPickPGN = options.topPick ? normalizedText : null;
+      lastDecision = null; divergedIndex = -1; bookFlags = extractBookFlags(normalizedText);
       workspace.reset(); window._skipDivergedReset = false;
       updateBoard(true); showOpening();
       document.getElementById('gameTitle').textContent = title;
@@ -1246,22 +1441,70 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     // source records. Opening them must not be blocked by mutable Study
     // capacity or an unrelated pending Study draft.
     if (options.archive || options.library) openCommitted();
-    else {
-      if (!studyUI) throw new Error('Study storage is unavailable. The current game was kept.');
-      await studyUI.importPGN(text, { onCommitted: openCommitted });
+    if (options.archive || options.library) {
+      return { ok: true, loaded: true, saved: false, code: 'OK', completionError: null, rawResult: null };
     }
-    return loaded;
+    if (!studyUI) throw new Error('Study storage is unavailable. The current game was kept.');
+    const rawResult = await studyUI.importPGN(normalizedText, { onCommitted: openCommitted });
+    if (rawResult && typeof rawResult === 'object') {
+      if (rawResult.ok === true) {
+        if (rawResult.completionError) {
+          return {
+            ok: true,
+            loaded: false,
+            saved: true,
+            code: 'OPEN_FAILED_AFTER_SAVE',
+            message: rawResult.completionError?.message || String(rawResult.completionError),
+            completionError: rawResult.completionError,
+            rawResult
+          };
+        }
+        return {
+          ok: true,
+          loaded,
+          saved: true,
+          code: loaded ? 'OK' : 'SAVED_NOT_OPENED',
+          completionError: null,
+          rawResult
+        };
+      }
+      const code = String(rawResult.code || 'IMPORT_FAILED');
+      return {
+        ok: false,
+        loaded: false,
+        saved: Boolean(rawResult.saved || rawResult.pendingDraft || rawResult.pendingOperationId),
+        code,
+        message: rawResult.message || rawResult.error?.message || '',
+        completionError: rawResult.completionError || null,
+        uiHandled: Boolean(rawResult.uiHandled || rawResult.pendingOperationId),
+        rawResult
+      };
+    }
+    return {
+      ok: loaded,
+      loaded,
+      saved: loaded,
+      code: loaded ? 'OK' : 'IMPORT_FAILED',
+      message: loaded ? '' : 'Could not load the selected PGN.',
+      completionError: null,
+      rawResult: rawResult ?? null
+    };
   }
+
+  async function loadStudyPGN(text, title = 'Imported study', options = {}, onLoaded) {
+    const outcome = await loadStudyPGNWithOutcome(text, title, options, onLoaded);
+    return Boolean(outcome.loaded);
+  }
+
   function restoreEvidence(snapshot) {
     window.ChessEvidence.validate(snapshot);
     const payload = snapshot.payload;
     pauseLab();
+    stopInteractiveAnalysis();invalidateDCCAnalysis();
     offlineEvidence = { snapshot, provider: window.ChessEvidence.replay(snapshot) };
     analysisMemo.clear(); analysisPending.clear();
-    if (payload.settings) Object.assign(settings, payload.settings);
-    navigateStudy({ startFen: payload.fen, fen: payload.fen, moves: [] });
     labSnapshots.set(payload.fen, snapshot);
-    applySettings();
+    updateBoard(false);
     updateSimStatus('Offline evidence: only recorded source answers are available. Use Evidence → Return to live to reconnect.');
   }
   function resumeLiveEvidence() {
@@ -1901,16 +2144,52 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       ['W','B'].forEach(col=>{
         const mv=p[`i${col}`]>=0 ? p[col.toLowerCase()] : null;
         const td=document.createElement('td');
-        td.textContent=mv?mv.san:'';
         td.className='move';
         if(mv){
-          td.dataset.historyPly = String(p[`i${col}`]);
-          workspace.decorate(td, p[`i${col}`], mv);
-          td.onclick=()=>jumpTo(p[`i${col}`]);
-          td.setAttribute('role', 'button'); td.tabIndex = 0;
-          td.setAttribute('aria-label', `Go to ${mv.san} at ply ${p[`i${col}`] + 1}`);
-          td.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); td.click(); } };
-          if (p[`i${col}`] === cur) td.classList.add('current');
+          const plyIdx = p[`i${col}`];
+          td.dataset.historyPly = String(plyIdx);
+          workspace.decorate(td, plyIdx, mv);
+          const jumpBtn = document.createElement('button');
+          jumpBtn.type = 'button';
+          jumpBtn.className = 'move-jump-btn';
+          jumpBtn.textContent = mv.san;
+          jumpBtn.setAttribute('aria-label', `Go to ${mv.san} at ply ${plyIdx + 1}`);
+          jumpBtn.onclick = () => jumpTo(plyIdx);
+          if (plyIdx === cur) td.classList.add('current');
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'move-review-info-btn';
+          infoBtn.textContent = 'ⓘ';
+          infoBtn.setAttribute('aria-label', `Review hint for ${mv.san} at ply ${plyIdx + 1}`);
+          let hoverTimer = null;
+          const populateHint = () => {
+            const movesList = fullHistory.map(m => (m.from || '') + (m.to || '') + (m.promotion || ''));
+            const gk = window.ChessGameReview?.hashText
+              ? window.ChessGameReview.hashText(movesList.join(' '))
+              : (window.ChessSha256?.sha256 ? window.ChessSha256.sha256(movesList.join(' ')) : 'current-game');
+            window.ChessGameStatsEvidence?.getGameSnapshot?.({ gameKey: gk, totalPlies: fullHistory.length })
+              .then(snap => {
+                const stats = window.ChessGameStatsScore?.computeGameStatistics?.(snap);
+                const entry = stats?.perPly?.[plyIdx];
+                if (!entry) return;
+                infoBtn.title = entry.category === 'COMPARABLE'
+                  ? (window.ChessGameStatsScore?.formatComparableEntry
+                      ? window.ChessGameStatsScore.formatComparableEntry(mv.san, entry)
+                      : `${mv.san} · #${entry.relativeRank} · −${entry.lossCp} cp · ${entry.points}/100`)
+                  : `${mv.san} · ${entry.category}`;
+              }).catch(() => {});
+          };
+          infoBtn.addEventListener('mouseenter', () => {
+            clearTimeout(hoverTimer);
+            hoverTimer = setTimeout(populateHint, 260);
+          });
+          infoBtn.addEventListener('focus', populateHint);
+          infoBtn.addEventListener('mouseleave', () => clearTimeout(hoverTimer));
+          infoBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            window.ChessReviewUI?.openAt?.(plyIdx);
+          });
+          td.append(jumpBtn, infoBtn);
 		  if (
 		    divergedIndex >= 0 &&
 		    // only highlight once current history index ≥ divergence index
@@ -2168,14 +2447,14 @@ function startEvalRetry() {
   /* ------------------------------------------------------------------
      12. JUMP TO MOVE & NAV BUTTONS
   ------------------------------------------------------------------*/
-function jumpTo(i){
+function jumpTo(i, { preserveTiming = false } = {}){
   if (playState.active || replayRunning) return;
   if (simRunning) pauseSimulation('Paused at the selected move. Open Sim to choose engines and continue.');
   const headers = game.header();
   game.load(headers.FEN || new Chess().fen());
   Object.entries(headers).forEach(([k,v]) => game.header(k,v));
   fullHistory.forEach((m,idx)=>{ if(idx<=i) game.move(m.san); });
-  workspace.history();
+  if (!preserveTiming) workspace.history();
   lastAction = 'history';
   updateBoard(false);
 }
@@ -2223,7 +2502,9 @@ function jumpTo(i){
         for (const uci of (line || '').split(/\s+/).filter(Boolean)) if (!DCC.play(probe, uci)) throw new Error('Illegal move: ' + uci);
         lastLoadedPGN = null; bookFlags = [];
       } else {
-        await loadStudyPGN(value); return;
+        const outcome = await loadStudyPGNWithOutcome(value);
+        handleLoadStudyOutcome(outcome);
+        return;
       }
       game.load_pgn(probe.pgn());
       if (!probe.history().length) game.load(probe.fen());
@@ -2401,20 +2682,51 @@ function jumpTo(i){
     } catch (error) { updateSimStatus(error.message); }
   };
 
-  document.getElementById('btnLoad').onclick = () =>
-    document.getElementById('filePGN').click();
+  function readPgnFileText(file) {
+    if (typeof file.text === 'function') {
+      return file.text();
+    }
+    return new Promise((resolve, reject) => {
+      try {
+        const reader = new FileReader();
+        reader.onload = evt => resolve(String(evt.target.result ?? ''));
+        reader.onerror = () => reject(new Error('Could not read the selected PGN file.'));
+        reader.onabort = () => reject(new Error('Reading the selected PGN file was cancelled.'));
+        reader.readAsText(file);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
 
-	document.getElementById('filePGN').onchange = e => {
-	  const file = e.target.files[0];
-	  if (!file) return;
-	  const reader = new FileReader();
-      reader.onload = async evt => {
-        try { await loadStudyPGN(String(evt.target.result), file.name); }
-        catch (error) { showGameLoadProblem(error); }
-      };
-	  reader.readAsText(file);
-	  e.target.value = '';
-	};
+  const btnLoadEl = document.getElementById('btnLoad');
+  const filePgnEl = document.getElementById('filePGN');
+
+  if (btnLoadEl && filePgnEl) {
+    btnLoadEl.onclick = () => {
+      filePgnEl.value = '';
+      filePgnEl.click();
+    };
+
+    filePgnEl.onchange = async e => {
+      const input = e.target;
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      try {
+        if (typeof file.size === 'number' && file.size > MAX_STUDY_PGN_BYTES) {
+          throw new Error('PGN file is too large for one study (2 MB maximum).');
+        }
+        const rawText = await readPgnFileText(file);
+        const outcome = await loadStudyPGNWithOutcome(rawText, file.name);
+        handleLoadStudyOutcome(outcome);
+      } catch (error) {
+        showGameLoadProblem(error);
+      } finally {
+        input.value = '';
+      }
+    };
+  }
+
 
 
   /* ------------------------------------------------------------------
@@ -2473,6 +2785,7 @@ function jumpTo(i){
         return;
       }
 	  showEval = !showEval;
+      if(showEval)window.ChessDataGuard?.resume();
 	  positionEval.render();
 	  // cancel any pending retries when hiding
 	  if (!showEval && evalRetryTimer) clearInterval(evalRetryTimer);
@@ -2769,7 +3082,28 @@ function jumpTo(i){
         button.disabled=offlineEvidence||!showEval||simRunning||replayRunning||playState.assistanceLocked;}
       syncSFAnalysisControl();
     }});
-  const labHost = { Chess, mount: document.body, getContext: getLabContext, canAnalyze:canAnalyzeInteractive,
+  const labHost = {
+    canRestoreData: () => {
+      if(workspace.pendingData?.())throw Error('A workspace review is still pending. Keep this tab open and retry after it finishes.');
+      if (playState.active || simRunning || replayRunning || tournamentRunner?.busy() || engineCards?.isAllRunning() || deepUI?.isRunning?.())
+        throw Error('Pause the current game, simulation and analysis before loading DATA.');
+    },
+    prepareData: async () => {
+      window.ChessDataGuard?.assertWritable();
+      if (playState.active && playState.mode === 'lichess') throw Error('End the live Lichess session before Save DATA.');
+      stopInteractiveAnalysis(); pauseLab('data');
+      if (tournamentRunner?.busy()) await tournamentRunner.pause('Paused for Save DATA');
+      await tournamentRunner?.settled();
+      workspace.pause(); await workspace.dataReady?.(); await studyUI?.dataSnapshot();
+      const language=window.ChessLanguage?.getLanguage();
+      if(language)localStorage.setItem(window.ChessDataGuard?.key('ChessBest:CURRENT:v2:language') || 'ChessBest:CURRENT:v2:language',language);
+      if (!persistGame() || !persistSettings()) throw Error('Game/settings could not be saved. Existing bytes were retained.');
+      persistEvalCache();
+    },
+    dataStores: () => ({ evidence: researchUI?.store, sim: simStore }),
+    dataMemory: async () => ({ pending: (await studyUI?.dataSnapshot())?.pending || null,
+      evidence: await researchUI?.store.dataSnapshot(), positions: [...labSnapshots.values()] }),
+    Chess, mount: document.body, getContext: getLabContext, canAnalyze:canAnalyzeInteractive,
     getAnalysisActivity:interactiveAnalysisSnapshot,stopAnalysis:stopInteractiveAnalysis,
     saveBeforeUpdate: () => {
       const gameSaved = persistGame(), settingsSaved = persistSettings();
@@ -2966,7 +3300,13 @@ function jumpTo(i){
   if (lastLoadedPGN) bookFlags = extractBookFlags(lastLoadedPGN);
   // Do not overwrite a saved cursor with a transient end-of-line boot state.
   updateBoard(true, restoreGameCursor === null);
-  if (restoreGameCursor !== null) jumpTo(restoreGameCursor - 1);
+  if (restoreGameCursor !== null) {
+    const restoredData = !!window.ChessDataGuard?.restoredPaused;
+    jumpTo(restoreGameCursor - 1, { preserveTiming: restoredData });
+    // DATA timing belongs to the displayed cursor, not the transient full-line
+    // boot position. Read it after navigation, before any history-clock rewrite.
+    if (restoredData) { workspace.restoreSavedTiming(); workspace.render(); }
+  }
   if (restoreTopPickCursor !== null) {
     document.getElementById('gameTitle').textContent = chessBestTopPickTitle(
       game.header().ChessBestTitle, 'ChessBest Top Pick');
@@ -4292,13 +4632,14 @@ async function launchFromSimModal() {
     window.dispatchEvent(new CustomEvent('chess-sim-collections', { detail: collections }));
     renderSimStats();
   }
-  function openTournamentUI() {
+  function openTournamentUI(openingSource) {
     tournamentUI?.open({ currentGameTitle: document.getElementById('gameTitle').textContent,
+      openingSource: openingSource || (fullHistory.length || game.history().length || game.fen() !== new Chess().fen() ? 'current' : undefined),
       collections: openingCollections.map(c => ({ id: c.id, label: c.label, count: c.games.length })) });
     refreshSimArchive().catch(error => updateSimStatus(error.message));
   }
   async function startTournament(config) {
-    if (playState.active || replayRunning || simRunning) throw new Error('Pause the current activity first.');
+    if (playState.active || replayRunning || simRunning || tournamentRunner?.busy()) throw new Error('Pause the current activity first.');
     const T = window.ChessTournament;
     let extracted;
     if (config.openingSource === 'collection') {
@@ -4306,15 +4647,16 @@ async function launchFromSimModal() {
       if (!collection?.games.length) throw new Error('This collection has not loaded or has no games. Choose another collection.');
       extracted = T.extractOpenings(Chess, collection.games.map(g => g.pgn).join('\n\n'), {
         mode: config.openingMode === 'moves' ? 'fullmoves' : 'auto', fullmoves: config.openingMoves || 9 });
-    } else extracted = T.extractOpenings(Chess, '', { mode: 'current', currentFen: game.fen(), currentPgn: game.pgn() });
+    } else if (config.openingSource === 'cdb') extracted = {openings:[],rejected:[],duplicates:0};
+    else extracted = T.extractOpenings(Chess, '', { mode: 'current', currentFen: game.fen(), currentPgn: game.pgn() });
     extracted.openings = extracted.openings.filter(opening => !new Chess(opening.startFen).game_over());
-    if (!extracted.openings.length) throw new Error('No playable orthodox positions in this selection. Chess960 and finished games are excluded.');
+    if (config.openingSource !== 'cdb' && !extracted.openings.length) throw new Error('No playable orthodox positions in this selection. Chess960 and finished games are excluded.');
     if (config.format === 'duel' && config.white === config.black) throw new Error('Choose two different engines for a paired duel.');
-    if (Number(config.openingCount) > extracted.openings.length) throw new Error(`Only ${extracted.openings.length} unique playable openings are available. Lower the opening count.`);
+    if (config.openingSource !== 'cdb' && Number(config.openingCount) > extracted.openings.length) throw new Error(`Only ${extracted.openings.length} unique playable openings are available. Lower the opening count.`);
     // Freeze the source selection for repeatable paired games.
     config.openingReport = { available: extracted.openings.length, rejected: extracted.rejected.length, duplicates: extracted.duplicates };
     if (workspace.isHuman()) workspace.stop();
-    deepUI?.stop?.(); engineCards?.stopAll('simulation');
+    stopInteractiveAnalysis();
     offlineEvidence = null; invalidateDCCAnalysis();
     return tournamentRunner.start(config, extracted.openings);
   }
@@ -4344,13 +4686,20 @@ async function launchFromSimModal() {
       simRunning = false; simAbort = false; showEval = true;
       workspace.stop(); setBoardThinking(false); refreshPlayUi(); updateBoard(false);
       renderSimStats();
-      updateSimStatus(`${event?.name || 'Simulation'}: ${event?.state || 'paused'}${run ? ` · ${run.result} · ${run.reason || ''}` : ''}`);
+      updateSimStatus(`${event?.name || 'Simulation'}: ${event?.state || 'paused'}${run ? ` · ${run.result} · ${run.reason || ''}` : event?.reason ? ' · '+event.reason : ''}`);
       refreshSimArchive().catch(error => updateSimStatus(error.message));
     };
     tournamentRunner = window.ChessSimRunner.create({ Chess, SIM, Tournament: window.ChessTournament,
       SF, Engine: window.ChessDeepEngine, DCC, game, workspace, store: simStore,
       getCDB: cachedFetchChessDB, getPV: fetchPV, getScore: fetchScore, settings: () => ({ ...settings }),
       callbacks: {
+        preparing(value) {
+          simRunning=true; simAbort=false;
+          const message=value.requestedPlies ? `CDB start · ${value.actualPlies/2}/${value.requestedPlies/2} moves` : 'Preparing simulation…';
+          tournamentUI?.setStatus(message); updateSimStatus(message); refreshPlayUi();
+        },
+        prepared(opening) { const message=window.ChessCDBStart.status(opening); tournamentUI?.setStatus(message); updateSimStatus(message); },
+        preparationEnd(_ok,reason) { simRunning=false; simAbort=false; refreshPlayUi(); tournamentUI?.setStatus(reason); updateSimStatus(reason); },
         started(run) {
           activityEpoch++; invalidateDCCAnalysis(); simSession = run; simRunning = true; simAbort = false; showEval = false;
           evalBarVisible = settings.showSimEval !== false;
@@ -4360,6 +4709,7 @@ async function launchFromSimModal() {
           bookFlags = Array(game.history().length).fill(true); window._skipDivergedReset = false;
           updateBoard(true); refreshPlayUi();
           document.getElementById('gameTitle').textContent = `${run.eventName} · ${SIM.label(run.white)} vs ${SIM.label(run.black)}`;
+          if(run.opening?.cdbStart)updateSimStatus(window.ChessCDBStart.status(run.opening));
         },
         thinking(run, policy, side) { setBoardThinking(true); updateSimStatus(`${side === 'w' ? 'White' : 'Black'} · ${SIM.label(policy)} · thinking…`); },
         decision(decision) {
@@ -4386,6 +4736,9 @@ async function launchFromSimModal() {
       } });
     tournamentUI = window.ChessTournamentUI.create({
       onStart: startTournament,
+      getPreferences: () => ({cdbStartOn:settings.cdbStartOn,cdbStartMoves:settings.cdbStartMoves,cdbStartMode:settings.cdbStartMode}),
+      onPreferences(value) { Object.assign(settings,value); if(!persistSettings())throw Error('Simulation preferences could not be saved.'); },
+      onCancelStart: () => { if(tournamentRunner.isPreparing())return tournamentRunner.pause('CDB start cancelled'); },
       onPause: () => tournamentRunner.pause(),
       onResume: async id => { if (playState.active || replayRunning) throw new Error('Stop the current activity first.'); deepUI?.stop?.(); engineCards?.stopAll('simulation'); await tournamentRunner.resume(id); },
       onOpenGame: openArchivedGame, onExport: exportTournament,
@@ -4400,7 +4753,7 @@ async function launchFromSimModal() {
     window.addEventListener('chess-sim-open-game', event => openArchivedGame(event.detail.id).catch(error => updateSimStatus(error.message)));
     const useOpening = document.createElement('button'); useOpening.type = 'button'; useOpening.className = 'btn';
     useOpening.id = 'btnUseTournamentOpening'; useOpening.textContent = 'Use position in Sim / tournament'; useOpening.title = 'Use the displayed position as a paired opening';
-    useOpening.onclick = () => { panel.classList.remove('open'); openTournamentUI(); }; document.getElementById('popularGamesPanel').appendChild(useOpening);
+    useOpening.onclick = () => { panel.classList.remove('open'); openTournamentUI('current'); }; document.getElementById('popularGamesPanel').appendChild(useOpening);
     window.addEventListener('pagehide', () => {
       try { tournamentRunner.checkpoint(); }
       catch (error) { updateSimStatus(`Checkpoint unavailable: ${error.message}`); }

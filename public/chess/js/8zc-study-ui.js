@@ -1,7 +1,7 @@
 /* Saved variations and pinned evidence. Main-board navigation is always explicit. */
 (function (root) {
   'use strict';
-  const KEY = 'ChessBest:CURRENT:v2:studies';
+  const KEY = (globalThis.ChessDataGuard?.key('ChessBest:CURRENT:v2:studies') || 'ChessBest:CURRENT:v2:studies');
   function providerLabel(receipt = {}) {
     const mode = receipt.engineMode, id = String(receipt.engineId || receipt.engine?.id || '');
     const provider = receipt.provider;
@@ -91,7 +91,7 @@
         if (S.bytes(text) > S.MAX) throw Error('Draft too large');
         draftStorage.setItem(DRAFT_KEY, text);
         if (draftStorage.getItem(DRAFT_KEY) !== text) throw Error('Draft readback failed');
-        draftNotice = 'Pending work is retained for reload in this CURRENT workspace. Export it for a separate backup.';
+        draftNotice = 'Pending work is retained for reload in this LAB workspace. Export it for a separate backup.';
       } catch (_) { draftNotice = 'Pending work is in memory only. Export it before closing or reloading this tab.'; }
     }
     try {
@@ -99,7 +99,7 @@
       if (saved && S.bytes(saved) <= S.MAX) {
         const draft = JSON.parse(saved);
         if (draft && typeof draft.id === 'string' && ['append', 'import', 'record', 'recordAnnotated', 'line', 'annotatePath', 'undo'].includes(draft.type)) {
-          pending = draft; saveDraft(); loadWarning = 'Pending Study work from this CURRENT workspace is available in Manage Studies.';
+          pending = draft; saveDraft(); loadWarning = 'Pending Study work from this LAB workspace is available in Manage Studies.';
         }
       }
     } catch (_) { loadWarning = 'A pending draft could not be read. Existing Studies were not changed.'; }
@@ -189,7 +189,7 @@
       const count = state.studies.length, needed = pendingSlots();
       heading.textContent = count >= S.LIMIT ? 'Studies full — ' + count + ' / ' + S.LIMIT : 'Manage Studies — ' + count + ' / ' + S.LIMIT;
       tabs.hidden = true;
-      body.append(el('p', '', 'Export keeps a copy; it does not remove Studies or free slots. Removal affects only CURRENT Studies. Pinned A/B, the workspace game, SIM, Evidence, Library and settings are retained.'));
+      body.append(el('p', '', 'Export keeps a copy; it does not remove Studies or free slots. Removal affects only LAB Studies. Pinned A/B, the workspace game, SIM, Evidence, Library and settings are retained.'));
       if (pending) body.append(el('p', 'chess-study-hint', 'Pending action: ' + pending.type + ' · needs ' + needed + ' free slot(s). ' + draftNotice));
       if (deferredNotice) body.append(el('p', 'chess-study-hint', deferredNotice));
       const actions = el('div', 'chess-study-toolbar');
@@ -212,7 +212,7 @@
       const removals = el('div', 'chess-study-toolbar'); removals.append(remove, all); body.append(removals);
       if (confirmation) {
         const c = confirmation, box = el('section', 'chess-capacity-confirm'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Confirm Study removal');
-        box.append(el('p', '', 'Remove exactly ' + c.ids.length + ' selected CURRENT Study record(s)? ' + (c.noRecovery ? 'No recovery copy could be verified. Export first. A download alone does not prove you saved a backup.' : 'A verified local undo snapshot will be required. It replaces the previous removal snapshot.')));
+        box.append(el('p', '', 'Remove exactly ' + c.ids.length + ' selected LAB Study record(s)? ' + (c.noRecovery ? 'No recovery copy could be verified. Export first. A download alone does not prove you saved a backup.' : 'A verified local undo snapshot will be required. It replaces the previous removal snapshot.')));
         box.append(button('Cancel removal', () => { confirmation = null; render(); }), button(c.noRecovery ? 'Remove without recovery' : 'Confirm removal', () => removeStudies(c.ids, c.revision, !!c.noRecovery), 'chess-study-danger')); body.append(box);
       }
       const footer = el('div', 'chess-study-toolbar'), resume = button('Continue pending action', resumePending, 'chess-study-primary');
@@ -481,7 +481,7 @@
     if (host.onChange) unsubscribe = host.onChange(ctx => { if (!pending) guard(() => recordPosition(ctx)); });
     const onStorage = e => { if (e.key === KEY && !busy) { if (visible && !capacity) { message('Studies changed in another tab. Reopen to review; stale edits will not overwrite them.'); } else { refresh(); if (visible) { confirmation = null; render(); message('Studies changed in another tab. Review before removing.'); } } } };
     root.addEventListener('storage', onStorage);
-    return { open, close, preview, pin, showLoadProblem, manage: showManager, resumePending, cancelPending, refresh, getPending: () => pending && clone(pending), captureContext, recordPosition: ctx => guard(() => recordPosition(ctx)), importPGN, importJSON, exportPGN, exportWorkspacePGN, exportJSON, newStudy, annotatePath, saveLine,
+    return { async dataSnapshot() { await recordQueue; if (busy || queuedRecords) throw Error('Study saving is still active. Try Save DATA again.'); return { pending: pending && clone(pending) }; }, open, close, preview, pin, showLoadProblem, manage: showManager, resumePending, cancelPending, refresh, getPending: () => pending && clone(pending), captureContext, recordPosition: ctx => guard(() => recordPosition(ctx)), importPGN, importJSON, exportPGN, exportWorkspacePGN, exportJSON, newStudy, annotatePath, saveLine,
       getStudy: () => current(), getComparison: () => JSON.parse(JSON.stringify(state.comparison)),
       destroy() { destroyed = true; committedEffects.clear(); root.removeEventListener('storage', onStorage); unsubscribe?.(); document.removeEventListener('keydown', keys, true); overlay.remove(); } };
   }

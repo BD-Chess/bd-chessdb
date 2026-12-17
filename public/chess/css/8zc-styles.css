@@ -1,6 +1,9 @@
 
 
 /* Base & Layout */
+:root {
+  color-scheme: only light;
+}
 body, button, td, th, .overlay {
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   margin: 0;
@@ -1342,6 +1345,7 @@ body.light-theme #btnSim { background: #f1ead4 !important; color: #735500 !impor
 #simSwapEngines { width: 100%; margin: 9px 0; background: var(--ui-raised); color: var(--ui-text); }
 .sim-decision { border: 1px solid var(--ui-border); border-radius: 7px; background: var(--ui-inset); padding: 11px; font-size: 11px; line-height: 1.6; margin-bottom: 10px; overflow-wrap: anywhere; }
 .sim-decision strong { display: block; color: var(--ui-accent); margin-bottom: 4px; }
+#simDecisionPanel .btn { background: var(--ui-raised); color: var(--ui-text); border-color: var(--ui-border); }
 .sim-decision div:last-child { color: var(--ui-muted); }
 .sim-experiments { font-size: 11px; line-height: 1.6; color: var(--ui-text); }
 .sim-experiments summary { cursor: pointer; padding: 8px; color: var(--ui-accent); }
@@ -1701,7 +1705,6 @@ body.app-mobile .desktop-analysis-action{display:none!important}
 body.app-mobile .analysis-status-row{display:none!important}
 
 body:not(.app-mobile) .desktop-control-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;width:100%;min-width:0}
-body[data-channel="current"]:not(.app-mobile) .desktop-control-stack{scroll-margin-block:4px}
 body:not(.app-mobile) .desktop-nav-row{
   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.35fr) minmax(0,1fr) minmax(0,1fr);
   gap:6px;width:100%;margin:0!important
@@ -1775,3 +1778,18 @@ body::-webkit-scrollbar-thumb:hover, body *::-webkit-scrollbar-thumb:hover { bac
 .analysis-stop-action[hidden]{display:none!important}
 .analysis-stop-action:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
 .has-analysis-activity::after{content:"";display:inline-block;width:6px;height:6px;margin-inline-start:4px;border-radius:50%;background:var(--ui-accent);vertical-align:middle}
+
+/* P5A DATA preview */
+.chess-data-dialog{box-sizing:border-box;width:min(48rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--panel-bg,#19251f);color:var(--text-color,#e8eee9);border:1px solid #718879;border-radius:12px;padding:18px;font:14px/1.45 system-ui}
+.chess-data-dialog::backdrop{background:#07100bd9}
+.chess-data-dialog h2{margin:0 0 12px;font-size:20px}
+.chess-data-dialog table{width:100%;border-collapse:collapse;font-size:12px}
+.chess-data-dialog th,.chess-data-dialog td{padding:6px 4px;border-bottom:1px solid #73887966;text-align:start;overflow-wrap:anywhere}
+.chess-data-dialog dd{margin:0 0 8px;overflow-wrap:anywhere}
+.chess-data-dialog dt{font-weight:bold}
+.chess-data-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chess-data-actions .btn{white-space:normal;min-height:40px}
+body.light-theme .chess-data-dialog,body[data-theme="light"] .chess-data-dialog{background:#f7faf7;color:#18231d}
+#workspaceDataActions{flex-wrap:wrap}
+
+body.app-mobile.app-preview-desktop .chess-data-dialog{top:max(12px,calc(var(--app-screen-top,0px) + 43px))!important;max-height:min(788px,calc(100dvh - max(12px,calc(var(--app-screen-top,0px) + 43px)) - 12px))!important}

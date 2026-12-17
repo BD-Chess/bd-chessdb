@@ -1,7 +1,7 @@
 /* Analysis-lab presentation only. Chess state and cancellation belong to utils. */
 (function (root) {
   'use strict';
-  const STORAGE_KEY = 'ChessBest:CURRENT:v2:layout';
+  const STORAGE_KEY = (globalThis.ChessDataGuard?.key('ChessBest:CURRENT:v2:layout') || 'ChessBest:CURRENT:v2:layout');
   const defaults = Object.freeze({ focusMode: 'auto', workspaceWidth: 0, compact: false,
     pauseOnDisagreement: false, pauseOnSwing: false, pauseSwingCp: 50, pauseOnMissing: false });
   const fields = {
@@ -239,23 +239,13 @@
     if (!tabs || !display) return;
     if (library && library.parentElement !== display) display.appendChild(library);
     library?.classList.add('desktop-workspace-panel');
-    const revealNavigation = () => root.requestAnimationFrame?.(() => {
-      // Explicit navigation can change the document height (notably Library).
-      // Keep the toolbar reachable after layout settles; analysis updates never
-      // invoke this path. CURRENT has a shorter header without channel links.
-      if (document.body.classList.contains('app-mobile') || byId('settingsPanel')?.classList.contains('open')) return;
-      const stack = tabs.closest('.desktop-control-stack'), rect = stack?.getBoundingClientRect();
-      if (rect && (rect.top < 0 || rect.bottom > root.innerHeight)) {
-        stack.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-      }
-    });
-    for (const tab of tabs.querySelectorAll('[data-desktop-view]')) tab.addEventListener('click', () => { setDesktopView(tab.dataset.desktopView); revealNavigation(); });
+    for (const tab of tabs.querySelectorAll('[data-desktop-view]')) tab.addEventListener('click', () => setDesktopView(tab.dataset.desktopView));
     document.addEventListener('chess:library-loaded', event => {
       if (event.detail?.view === 'review') desktopScroll.review = 0;
       setDesktopView(event.detail?.view === 'review' ? 'review' : 'moves', { preserveFocus: true });
     });
     const games = byId('btnGames');
-    if (games) games.onclick = () => { setDesktopView('library', { preserveFocus: true }); revealNavigation(); };
+    if (games) games.onclick = () => setDesktopView('library', { preserveFocus: true });
     const closeGames = byId('btnCloseGames');
     if (closeGames) closeGames.onclick = () => setDesktopView('moves');
     library?.addEventListener('keydown', event => {
@@ -273,7 +263,6 @@
       const index = Math.max(0, ordered.findIndex(tab => tab.dataset.desktopView === desktopView));
       const target = event.key === 'Home' ? 0 : event.key === 'End' ? ordered.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + ordered.length) % ordered.length;
       setDesktopView(ordered[target].dataset.desktopView);
-      revealNavigation();
     });
     byId('btnDesktopDccReplay')?.addEventListener('click', () => byId('btnReplay')?.click());
     byId('btnDesktopDccAnalysis')?.addEventListener('click', () => byId('btnViewToggle')?.click());

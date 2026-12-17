@@ -82,7 +82,7 @@ def put(path, data, check):
 
 def build(channel, check):
     base, route, name, short_name = CHANNELS[channel]
-    icon_version = digest((base / 'icons/ChessBest.ico').read_bytes())[:12] if channel == 'LAB' else None
+    icon_version = digest((base / 'icons/ChessBest.ico').read_bytes())[:12] if (base / 'icons/ChessBest.ico').is_file() else None
     metadata = manifest(name, short_name, icon_version)
     put(base / 'manifest.webmanifest', json_bytes(metadata), check)
     pwa_template = 'lab-pwa.js' if channel == 'LAB' else 'pwa.js'
@@ -108,8 +108,7 @@ def build(channel, check):
               + 'const RELEASE = ' + json.dumps(version) + ';\n'
               + 'const PREFIX = ' + json.dumps(prefix) + ';\n'
               + 'const ASSETS = ' + json.dumps(list(assets), indent=2) + ';\n')
-    if channel == 'LAB':
-        header += 'const ASSET_HASHES = ' + json.dumps(assets, sort_keys=True) + ';\n'
+    header += 'const ASSET_HASHES = ' + json.dumps(assets, sort_keys=True) + ';\n'
     worker = (header + (TEMPLATES / 'sw-runtime.js').read_text()).encode()
     put(base / 'sw.js', worker, check)
     release = {

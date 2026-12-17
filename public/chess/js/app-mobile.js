@@ -26,7 +26,7 @@
       (node.id==='appTabs'||node.tagName==='DIALOG'?screen:content).append(node);
     }
     doc.body.append(stage);
-    const choices=['375','390','402','430'],select=byId('appPreviewWidth'),key='ChessBest:CURRENT:v2:preview-width';
+    const choices=['375','390','402','430'],select=byId('appPreviewWidth'),key=(globalThis.ChessDataGuard?.key('ChessBest:CURRENT:v2:preview-width') || 'ChessBest:CURRENT:v2:preview-width');
     let saved;try{saved=root.localStorage.getItem(key);}catch(_){}
     const requested=new URLSearchParams(root.location.search).get('width');
     select.value=choices.includes(requested)?requested:choices.includes(saved)?saved:'402';
@@ -48,12 +48,12 @@
     if (previewTools) previewTools.hidden = !desktopPreview;
   };
   syncPresentationLinks();
-  if (desktopPreview) doc.title = 'ChessBest APP preview · CURRENT';
+  if (desktopPreview) doc.title = 'ChessBest APP preview · LAB';
   doc.dispatchEvent(new CustomEvent('chess:mobile-ready', { detail: { native, phone, appMode, desktopPreview } }));
   const views = new Set(['board', 'moves', 'review', 'deep', 'dcc']);
   const scroll = { moves: 0, dcc: 0 };
   let current = 'board', host = null, miniBoard = null, lastFen = '', movesPly = null, activity = {};
-  const TOP_LINE_KEY = 'ChessBest:CURRENT:v2:showTopLine';
+  const TOP_LINE_KEY = (globalThis.ChessDataGuard?.key('ChessBest:CURRENT:v2:showTopLine') || 'ChessBest:CURRENT:v2:showTopLine');
   let showTopLine = false;
   let lang = root.ChessLanguage?.getLanguage() || 'en';
   doc.addEventListener('chess:language',event=>{lang=event.detail.lang;if(host){updatePosition();updateActivity({});}});
@@ -327,7 +327,7 @@
     Promise.resolve(root.ChessLabReady || root.ChessLabStorage?.ready).then(() => {
       init();
     }).catch(() => {
-      byId('appPositionName').textContent = 'CURRENT storage is unavailable';
+      byId('appPositionName').textContent = 'LAB storage is unavailable';
     });
   };
   if (doc.readyState === 'complete') boot();

@@ -13,8 +13,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
   const PREFIX = 'ChessBest:CURRENT:v2:';
-  const KEYS = Object.freeze(Object.fromEntries(['settings', 'game', 'eval-cache', 'top-pick', 'timing', 'layout', 'studies', 'studies-recovery', 'evidence-fallback', 'evidence-legacy-fallback', 'sim-fallback', 'sim-legacy-fallback', 'sim-checkpoint', 'sim-legacy-checkpoint', 'sim-lease', 'lichess-token', 'anthropic-token', 'migration', 'sim-fallback-origin'].map(name => [name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), PREFIX + name])));
-  const DATABASES = Object.freeze({ evidence: PREFIX + 'evidence', sim: PREFIX + 'sim' });
+  const KEYS = Object.freeze(Object.fromEntries(['settings', 'game', 'eval-cache', 'top-pick', 'timing', 'layout', 'studies', 'studies-recovery', 'evidence-fallback', 'evidence-legacy-fallback', 'sim-fallback', 'sim-legacy-fallback', 'sim-checkpoint', 'sim-legacy-checkpoint', 'sim-lease', 'lichess-token', 'anthropic-token', 'migration', 'sim-fallback-origin'].map(name => [name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), (root.ChessDataGuard?.key(PREFIX + name) || PREFIX + name)])));
+  const DATABASES = Object.freeze({ evidence: root.ChessDataGuard?.key(PREFIX + 'evidence') || PREFIX + 'evidence', sim: root.ChessDataGuard?.key(PREFIX + 'sim') || PREFIX + 'sim' });
   const LOCAL = Object.freeze([
     ['chessLabSettings-v8', KEYS.settings, 'chessBestSettings'], ['chessLabGame-v8', KEYS.game, 'chessBestGame'],
     ['chessLabEvalCache-v8', KEYS.evalCache], ['chessLabTopPickCursor-v1', KEYS.topPick],
@@ -60,7 +60,7 @@
         result = value === null ? 'absent' : 'copied';
         if (value !== null) {
           // Persist intent first. A crash after the copy but before its receipt
-          // must not misclassify this copied fallback as pre-existing CURRENT data.
+          // must not misclassify this copied fallback as pre-existing LAB data.
           journal.local[target] = 'copying'; writeJournal(journal);
           if (target === KEYS.simFallback) {
             storage.setItem(KEYS.simFallbackOrigin, 'legacy-copy');
@@ -180,7 +180,7 @@
         target = await openExisting(spec.name);
         if (target) {
           const currentRecords = await all(target, spec.stores);
-          // A pre-existing, intentionally empty CURRENT database is valid state.
+          // A pre-existing, intentionally empty LAB database is valid state.
           // Never refill it from CURRENT. Successful receipts also prevent
           // deleted records returning after any subsequent reload.
           if (spec.stores.every(name => currentRecords[name].length === 0) && !journal.startedDatabases?.[spec.name]) {
@@ -263,7 +263,7 @@
             }
             for (const [source, target, fallback] of LOCAL) {
               const spec = SPECS.find(item => item.fallback === target);
-              // Retain a legacy fallback separately when LAB already has a
+              // Retain a legacy fallback separately when CURRENT already has a
               // deliberately empty archive; do not reactivate deleted records.
               const destination = spec && journal.emptyArchives?.[spec.name] && storage.getItem(target) === null ? spec.retainedFallback : target;
               copyLocal(journal, fallback && storage.getItem(source) === null ? fallback : source, destination);
@@ -308,7 +308,11 @@
       }
       panel.querySelector('.lab-storage-error').textContent = current.error;
     }
-    const ready = attempt();
+    const ready = (async () => {
+      if (root.ChessDataGuard) await root.ChessDataGuard.ready;
+      if (root.ChessDataGuard?.epoch) { current = { ...current, phase: 'ready', complete: true }; return status(); }
+      return attempt();
+    })();
     // ready remains the initial immutable boot gate. Retry success reloads the
     // app so every consumer obtains the same verified ready gate again.
     ready.catch(() => {});

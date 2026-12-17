@@ -4,12 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ChessBest.org — DCC Analysis Lab</title>
+  <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#16382b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ChessBest">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" href="icons/ChessBest.ico?v=2d606fada1cf">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2d606fada1cf">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=2d606fada1cf">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2d606fada1cf">
 
   <!-- ── SEO / Social / AI-readability ── -->
   <meta name="description" content="Explore chess with ChessDB evaluations, DCC lookahead, measured line coverage, a searchable game library, and live play. An experimental analysis layer from BD × AI Lab.">
@@ -34,11 +38,11 @@
   <meta name="twitter:image" content="https://www.mdlxdcc.org/og-image.png">
 
   <link rel="stylesheet" href="css/chessboard-1.0.0.min.css">
-  <link rel="stylesheet" href="css/8zc-styles.css?v=20261017-p4-fix-r1">
+  <link rel="stylesheet" href="css/8zc-styles.css?v=20261217-forcedark-r1">
   <link rel="stylesheet" href="css/8zc-study.css?v=20260927-w0r2">
   <link rel="stylesheet" href="css/8zc-review.css?v=20261012-review4">
   <link rel="stylesheet" href="css/8zc-deep.css?v=20261018-mobile-each-r1">
-  <link rel="stylesheet" href="css/engine-storage.css?v=20261013-r12">
+  <link rel="stylesheet" href="css/engine-storage.css?v=20261020-p5bc-r1">
   <link rel="stylesheet" href="css/8zc-research.css?v=20260913-lab1">
 
 
@@ -81,9 +85,14 @@
   </script>
   <!-- CURRENT install/update actions. -->
   <style id="chess-pwa-style">
+
     #chessPwaNotice{margin:0;padding:8px 16px;color:#f4eed7;background:#493714;font:600 14px/1.4 system-ui,sans-serif;text-align:center}
     body.light-theme #chessPwaNotice{color:#513700;background:#ffecb2}
-    .chess-pwa-action{font:600 12px/1.4 system-ui,sans-serif;color:var(--ui-accent);background:transparent;border:1px solid currentColor;border-radius:6px;padding:5px 9px;cursor:pointer;min-height:34px}
+    .chess-pwa-action{display:inline-flex;align-items:center;gap:6px;font:600 12px/1.4 system-ui,sans-serif;color:var(--ui-accent);background:transparent;border:1px solid currentColor;border-radius:6px;padding:5px 9px;cursor:pointer;min-height:34px}
+    .chess-pwa-action[hidden]{display:none}
+    .brand-mark.chessbest-brand-mark{height:auto;aspect-ratio:1;object-fit:contain;background:transparent;border-radius:0}
+    .app-brand-name .app-brand-icon{display:inline-block;vertical-align:middle;width:26px;height:26px;margin-right:6px}
+    .chess-pwa-action img{width:24px;height:24px;flex:0 0 auto}
     .chess-pwa-action:hover{color:var(--ui-text)}
     .chess-pwa-hint{padding:7px 11px;border:1px solid var(--ui-border);border-radius:8px;color:var(--ui-text);background:var(--ui-surface);font:12px/1.5 system-ui,sans-serif;max-width:280px}
     .header-nav{flex-wrap:wrap}
@@ -97,7 +106,7 @@
   <a class="skip-link" href="#main">Skip to chess board</a>
   <header class="app-header">
     <div class="brand-line">
-      <div class="brand-mark" aria-hidden="true">8z</div>
+      <img class="brand-mark chessbest-brand-mark" src="icons/icon-192.png?v=2d606fada1cf" width="48" height="48" alt="" aria-hidden="true">
       <div class="brand-copy">
         <h1 id="pageTitle">
           <span class="brand-title">ChessBest.org</span>
@@ -111,7 +120,7 @@
         <a href="8zc-help.html">Help <span aria-hidden="true">↗</span></a>
         <a href="8zc-help.html#dcc">How DCC works</a>
         <span class="desktop-language" role="group" aria-label="Language"><button type="button" data-app-lang="en">EN</button><button type="button" data-app-lang="sl">SL</button></span>
-        <button id="chessPwaInstall" class="chess-pwa-action" type="button" aria-controls="chessPwaHint">Install ChessBest</button>
+        <button id="chessPwaInstall" class="chess-pwa-action" type="button" aria-controls="chessPwaHint"><img src="icons/icon-192.png?v=2d606fada1cf" width="24" height="24" alt="" aria-hidden="true"><span>Install ChessBest</span></button>
         <button id="chessPwaUpdate" class="chess-pwa-action" type="button" hidden>Update ready · reload</button>
       </nav>
       <span id="chessPwaHint" class="chess-pwa-hint" role="status" hidden></span>
@@ -125,7 +134,7 @@
   <div class="app-web-nav app-utility-row">
     <div class="app-language" role="group" aria-label="Language"><button type="button" data-app-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">|</span><button type="button" data-app-lang="sl" aria-pressed="false">SL</button></div>
   </div>
-  <div class="app-brand-name" aria-label="ChessBest.org">ChessBest.org <a class="bd-lab-home" href="https://www.mdlxdcc.org/index.html" target="_top" aria-label="BD × AI Lab — MDLxDCC.org homepage">BD × AI Lab</a></div>
+  <div class="app-brand-name" aria-label="ChessBest.org"><img class="app-brand-icon" src="icons/icon-192.png?v=2d606fada1cf" width="26" height="26" alt="" aria-hidden="true">ChessBest.org <a class="bd-lab-home" href="https://www.mdlxdcc.org/index.html" target="_top" aria-label="BD × AI Lab — MDLxDCC.org homepage">BD × AI Lab</a></div>
   <header class="app-mobile-header"><button type="button" id="appGames" aria-label="Game library" title="Game library">▤</button><div class="app-mobile-title"><strong id="appGameName">ChessBest</strong><small id="appPositionName">Analysis board</small></div><button type="button" id="appNew" aria-label="New game" title="New game">＋</button><button type="button" id="appMore" aria-label="More tools" title="More tools">⋯</button></header>
   <div id="appActivity" class="app-activity" hidden><span id="appActivityText">Simulation running</span><button type="button" id="appPause">Pause</button></div>
   <div id="appClocks" class="app-clocks" aria-label="Player clocks and local game controls"></div>
@@ -536,6 +545,12 @@
         <input type="file" id="filePGN" accept=".pgn,.txt" style="display:none">
       </div>
 
+      <div class="btn-group" id="workspaceDataActions">
+        <button type="button" class="btn btn-pgn" id="btnSaveData" title="Save all workspace data to a backup file." aria-label="Save all workspace data to a backup file.">Save DATA</button>
+        <button type="button" class="btn btn-pgn" id="btnLoadData" title="Preview and restore workspace data from a backup file." aria-label="Preview and restore workspace data from a backup file.">Load DATA</button>
+        <input type="file" id="fileData" accept=".json,application/json" hidden>
+      </div>
+
       <!-- ---------- ROW 3  Games | Theme | Settings ---------- -->
       <div class="btn-group bottom-controls">
         <button class="btn btn-nav" id="btnGames" aria-controls="popularGamesPanel" aria-expanded="false">Game library</button>
@@ -715,6 +730,16 @@
     <p class="setting-note">Player timers are on by default; timestamps can be enabled separately in Settings. A local clock reaching zero pauses the study game. You can continue without a limit.</p>
     <div class="dialog-actions"><button class="btn" id="humanCancel">Cancel</button><button class="btn btn-new" id="humanStart">Start from this position</button></div>
   </dialog>
+  <dialog id="gameAccuracyDialog" class="study-dialog" aria-labelledby="gameAccuracyTitle">
+    <h2 id="gameAccuracyTitle">Game Accuracy — Utežena CDB metodologija (cdb-stats-score/3)</h2>
+    <p>Za vsako primerljivo potezo (v centipionih, z vsaj eno drugo primerljivo alternativo v istem korenu in istem viru) se eval pretvori v pričakovani delež zmage <code>Win%(cp) = 100 / (1 + exp(-0.00368208 · cp))</code> in izračuna izguba <code>ΔWin% = max(0, Win%(best_cp) - Win%(played_cp))</code>. Poteze z zanemarljivo razliko (<code>loss_cp ≤ 5</code> ali <code>ΔWin% ≤ 0.5 %</code>) dobijo efektivni rang <code>#1</code> in polnih <code>100/100</code> točk; sicer so točke utežene po efektivnem CDB rangu <code>r_eff</code> in kakovosti poteze: <code>points = 100 · exp(-λ(r_eff) · (ΔWin% - 0.5)^1.25)</code>. Pri 0 primerljivih potezah prikaže <code>—</code>.</p>
+    <ul>
+      <li><strong>Pas enakovrednosti (šum globine):</strong> <code>27.Qe3</code> (surovi rang <code>#10</code>, <code>−1 cp</code>) ali <code>35...Qf7</code> (<code>#2</code>, <code>−1 cp</code>) → efektivni <code>#1</code> · <code>100/100</code></li>
+      <li><strong>Praktična top izbira v dobljeni poziciji:</strong> <code>48...Rg6</code> · <code>#3</code> · <code>−155 cp</code> (<code>−2.1 % Win</code> pri +9.5 → +8.0) → <code>93.2/100</code></li>
+      <li><strong>Varovalka proti napakam na #2 in globokih rangih:</strong> <code>34...b5?</code> (<code>#2</code>, <code>−346 cp</code>, <code>−27.6 % Win</code>) → <code>9.6/100</code>; <code>31...Qd2</code> (<code>#9</code>, <code>−234 cp</code>) → <code>4.4/100</code></li>
+    </ul>
+    <div class="dialog-actions"><button type="button" class="btn" id="gameAccuracyClose">Zapri</button></div>
+  </dialog>
   <aside id="geminiPanel" class="gemini-panel" hidden role="dialog" aria-modal="false" aria-labelledby="geminiTitle">
     <div class="gemini-header"><div><strong id="geminiTitle">✦ Gemini</strong><small>Chess &amp; DCC companion</small></div><div><button type="button" id="geminiClear" title="Start a new chat">Clear</button><button type="button" id="geminiClose" aria-label="Close Gemini">×</button></div></div>
     <p class="gemini-note">Each question shares the current board and available CDB/DCC analysis with Gemini.</p>
@@ -731,24 +756,30 @@
   <script src="js/chessboard-1.0.0.min.js"></script>
   <script>
 </script>
+  <script src="js/8zc-data-core.js?v=20261020-p5bc-r1"></script>
+  <script src="js/8zc-data.js?v=20261020-p5bc-r1"></script>
   <script src="js/8zc-lab-storage.js?v=20260927-w0r2"></script>
   <!-- DCC-enhanced utils -->
   <script src="js/8zc-dcc-core.js?v=20260913-lab1"></script>
+  <script src="js/8zc-evidence-mentor.js?v=20261214-p1"></script>
   <script src="js/8zc-sim-core.js?v=20260926-sim2"></script>
   <script src="js/8zc-time-core.js?v=20260926-sim2"></script>
   <script src="js/8zc-eval-bar.js?v=20261017-p4-fix-r1"></script>
   <script src="js/8zc-workspace.js?v=20260927-w0r2"></script>
-  <script src="js/8zc-evidence-mentor.js?v=20261213-em1"></script>
   <script src="js/8zc-gemini.js?v=20261213-em1"></script>
   <script src="js/8zc-study-core.js?v=20260913-game-title2"></script>
   <script src="js/8zc-study-store.js?v=20260927-w0r3"></script>
   <script src="js/8zc-study-ui.js?v=20260927-w0r3"></script>
-  <script src="js/8zc-review-core.js?v=20261012-review4"></script>
-  <script src="js/8zc-review-presentation.js?v=20261012-review4"></script>
+  <script src="js/8zc-review-core.js?v=20261020-top-picks"></script>
+  <script src="js/8zc-game-stats-score.js?v=20261205-v3"></script>
+  <script src="js/8zc-game-stats-evidence.js?v=20261206-open-train2"></script>
+  <script src="js/8zc-game-stats-ui.js?v=20261208-wcc12"></script>
+  <script src="js/8zc-review-registry.js?v=20261020-top-picks"></script>
+  <script src="js/8zc-review-presentation.js?v=20261020-top-picks"></script>
   <script src="js/8zc-deep-engine.js?v=20261013-r9"></script>
   <script src="js/8zc-sha256.js?v=20261013-r12"></script>
   <script src="js/8zc-engine-assets-manifest.js?v=20261013-r12"></script>
-  <script src="js/8zc-engine-assets.js?v=20261013-r14"></script>
+  <script src="js/8zc-engine-assets.js?v=20261020-p5bc-r1"></script>
   <script src="js/8zc-sf-provider.js?v=20260926-sim2"></script>
   <script src="js/8zc-engine-registry.js?v=20261013-r8"></script>
   <script src="js/8zc-engine-memory.js?v=20261013-r14"></script>
@@ -757,23 +788,25 @@
   <script src="js/8zc-engine-cards.js?v=20261013-r14"></script>
   <script src="js/8zc-analysis-activity.js?v=20261016-p3-r1"></script>
   <script src="js/8zc-analysis-controls.js?v=20261013-r13"></script>
-  <script src="js/8zc-evidence.js?v=20260927-w0r2"></script>
+  <script src="js/8zc-evidence.js?v=20261020-p5bc-r1"></script>
   <script src="js/8zc-benchmark.js?v=20260913-lab1"></script>
-  <script src="js/8zc-research-ui.js?v=20260913-lab1"></script>
+  <script src="js/8zc-research-ui.js?v=20261020-p5bc-r1"></script>
   <script src="js/8zc-tournament-core.js?v=20260926-sim2"></script>
   <script src="js/8zc-sim-store.js?v=20260927-w0r2"></script>
+  <script src="js/8zc-cdb-start.js?v=20261019-r1"></script>
   <script src="js/8zc-sim-runner.js?v=20260927-w0r2"></script>
   <script src="js/8zc-tournament-ui.js?v=20260928-sim1"></script>
-  <script src="js/8zc-utils.js?v=20261017-p4-fix-r1"></script>
+  <script src="js/8zc-utils.js?v=20261206-open-train2"></script>
   <script src="js/8zc-new-ui.js?v=20261002-library3"></script>
-  <script src="js/8zc-review-ui.js?v=20261012-review4"></script>
+  <script src="js/8zc-review-ui.js?v=20261020-top-picks"></script>
   <script src="js/8zc-lab-layout.js?v=20261013-settings-r1"></script>
   <script src="pwa.js"></script>
-  <script src="js/8zc-engine-storage-ui.js?v=20261013-r14"></script>
-<script src="js/8zc-language.js?v=20261018-mobile-each-r1"></script>
+  <script src="js/8zc-engine-storage-ui.js?v=20261020-p5bc-r1"></script>
+<script src="js/8zc-language.js?v=20261206-wcc2026"></script>
   <script src="js/8zc-interface.js?v=20261017-p4-r1"></script>
   <script src="js/app-mobile.js?v=20261013-r9"></script>
 
+  <script src="js/8zc-data-ui.js?v=20261018-p5a-r1"></script>
 </body>
 </html>
 
