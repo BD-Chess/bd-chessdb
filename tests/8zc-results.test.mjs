@@ -13,7 +13,7 @@ const workerSource = read('public/8zC/worker.js');
 const plain = (html) => html.replace(/<[^>]*>/g, '').replace(/[\u202f\u00a0]/g, '');
 
 test('published v9 rows match frozen evidence and add up to their totals', () => {
-  const html = read('public/8zC-results/index.html');
+  const html = read('public/8zC/results/index.html');
   for (const [cohort, expectedRows] of Object.entries(fixture.cohorts)) {
     const table = html.match(new RegExp(`<table data-benchmark-cohort="${cohort}">([\\s\\S]*?)</table>`))?.[1];
     assert.ok(table, cohort);

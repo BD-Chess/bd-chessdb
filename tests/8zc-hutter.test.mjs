@@ -6,9 +6,9 @@ const root = new URL('../', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), 'utf8');
 
 test('8zC-Hutter page, hutter-data.json, redirects, headers and 8zC-results F1 banner are valid and CSP-safe', () => {
-  const hutterHtml = read('public/8zC-Hutter/index.html');
-  const hutterData = JSON.parse(read('public/8zC-Hutter/hutter-data.json'));
-  const resultsHtml = read('public/8zC-results/index.html');
+  const hutterHtml = read('public/8zC/Hutter/index.html');
+  const hutterData = JSON.parse(read('public/8zC/Hutter/hutter-data.json'));
+  const resultsHtml = read('public/8zC/results/index.html');
   const headers = read('public/_headers');
   const redirects = read('public/_redirects');
 
@@ -23,9 +23,9 @@ test('8zC-Hutter page, hutter-data.json, redirects, headers and 8zC-results F1 b
   assert.match(hutterHtml, /<span lang="sl">/);
   assert.match(hutterHtml, /<span lang="en">/);
 
-  // Verify 8zC-results top F1 banner links to /8zC-Hutter/
+  // Verify 8zC/results top F1 banner links to /8zC/Hutter/
   assert.match(resultsHtml, /id="hutter-f1-banner"/);
-  assert.match(resultsHtml, /href="\/8zC-Hutter\/"/);
+  assert.match(resultsHtml, /href="\/8zC\/Hutter\/"/);
 
   // Verify hutter-data.json schema and key runs
   assert.equal(hutterData.project, '8zC-Hutter');
@@ -33,15 +33,15 @@ test('8zC-Hutter page, hutter-data.json, redirects, headers and 8zC-results F1 b
   assert.ok(hutterData.enwik6_matrix_1mb.runs.length >= 10);
 
   // Verify redirects and headers
-  assert.match(headers, /\/8zC-Hutter\/\*/);
-  assert.match(redirects, /\/8zc-hutter\/ \/8zC-Hutter\/index\.html 200!/);
-  assert.match(redirects, /\/8zHutter \/8zC-Hutter\/ 301!/);
-  assert.match(redirects, /\/8zhutter \/8zC-Hutter\/ 301!/);
+  assert.match(headers, /\/8zC\/Hutter\/\*/);
+  assert.match(redirects, /\/8zc-hutter\/ \/8zC\/Hutter\/ 301!/);
+  assert.match(redirects, /\/8zHutter \/8zC\/Hutter\/ 301!/);
+  assert.match(redirects, /\/8zhutter \/8zC\/Hutter\/ 301!/);
 });
 
 test('BD’s bilingual ideas are linked from the Hutter navigation and the R4 story update', () => {
-  const page = read('public/8zC-Hutter/index.html');
-  const story = read('public/8zc-story/index.html');
+  const page = read('public/8zC/Hutter/index.html');
+  const story = read('public/8zC/story/index.html');
   const ideas = page.match(/<section id="bd-origin-ideas"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(ideas);
   assert.match(page, /<nav class="section-links"[^>]*>[\s\S]*?<a href="#bd-origin-ideas">/);
@@ -52,16 +52,16 @@ test('BD’s bilingual ideas are linked from the Hutter navigation and the R4 st
     assert.match(entry, /<span lang="sl">/);
     assert.match(entry, /<span lang="en">/);
   }
-  assert.match(ideas, /href="\/8zc-story\/"/);
+  assert.match(ideas, /href="\/8zC\/story\/"/);
   assert.match(story, /id="story-r4-update"/);
   for (const lang of ['sl', 'en']) {
-    assert.ok(story.includes(`href="/8zC-Hutter/?lang=${lang}#bd-origin-ideas"`));
+    assert.ok(story.includes(`href="/8zC/Hutter/?lang=${lang}#bd-origin-ideas"`));
   }
 });
 
 test('awarded, submitted and archive-only scores use distinct accounting', () => {
-  const page = read('public/8zC-Hutter/index.html');
-  const data = read('public/8zC-Hutter/hutter-data.json');
+  const page = read('public/8zC/Hutter/index.html');
+  const data = read('public/8zC/Hutter/hutter-data.json');
   const { track_a: prize, track_b: research } = JSON.parse(data).tracks;
   assert.equal(prize.world_record_enwik9_B, 100424672);
   assert.equal(prize.world_record_s1_B + prize.world_record_s2_B, prize.world_record_enwik9_B);
@@ -77,8 +77,8 @@ test('awarded, submitted and archive-only scores use distinct accounting', () =>
 });
 
 test('roadmap and verified benchmark tables expose the requested controls', () => {
-  const page = read('public/8zC-Hutter/index.html');
-  const script = read('public/8zC-Hutter/hutter.js');
+  const page = read('public/8zC/Hutter/index.html');
+  const script = read('public/8zC/Hutter/hutter.js');
   const roadmap = page.match(/<section id="planned-roadmap"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(roadmap);
   const entries = [...roadmap.matchAll(/<li>([\s\S]*?)<\/li>/g)];
@@ -98,7 +98,7 @@ test('roadmap and verified benchmark tables expose the requested controls', () =
 
 test('sortable benchmark columns order numbers and keep missing values last', async () => {
   const { runInNewContext } = await import('node:vm');
-  const source = read('public/8zC-Hutter/hutter.js');
+  const source = read('public/8zC/Hutter/hutter.js');
   const sorting = source.slice(source.indexOf("for (const table of document.querySelectorAll('.sortable-results'))"));
   const button = { dataset: { sortColumn: '1' }, closest: () => header,
     addEventListener: (_event, handler) => { button.click = handler; } };
@@ -117,8 +117,8 @@ test('sortable benchmark columns order numbers and keep missing values last', as
 });
 
 test('2026-12-02 1 MB enwik6 world record (114,205 B) is consistently published in HTML and JSON', () => {
-  const page = read('public/8zC-Hutter/index.html');
-  const data = JSON.parse(read('public/8zC-Hutter/hutter-data.json'));
+  const page = read('public/8zC/Hutter/index.html');
+  const data = JSON.parse(read('public/8zC/Hutter/hutter-data.json'));
   const wr = data.tracks.track_b.enwik6_v23_1mb_world_record_20261202;
 
   assert.equal(data.tracks.track_b.enwik6_best_s2_B, 114205);
@@ -141,7 +141,7 @@ test('2026-12-02 1 MB enwik6 world record (114,205 B) is consistently published 
 });
 
 test('8zc-story R9 chapter covers 1 MB breakthrough and 8z-Pre cleanly without internal host paths', () => {
-  const story = read('public/8zc-story/index.html');
+  const story = read('public/8zC/story/index.html');
   assert.match(story, /id="story-r9-update"/);
   const ch15 = story.match(/<section id="r9-breakthrough"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(ch15, 'chapter 15 (#r9-breakthrough) must exist');
@@ -150,14 +150,14 @@ test('8zc-story R9 chapter covers 1 MB breakthrough and 8z-Pre cleanly without i
   assert.match(ch15, /114\.205 B/);
   assert.match(ch15, /114,205 B/);
   assert.match(ch15, /8z-Pre/);
-  assert.match(ch15, /href="\/8zC-Hutter\/"/);
-  assert.match(ch15, /href="\/8zc-results\/"/);
+  assert.match(ch15, /href="\/8zC\/Hutter\/"/);
+  assert.match(ch15, /href="\/8zC\/results\/"/);
   assert.doesNotMatch(ch15, /\/home\/|ts-bd01|BD-Omen|bd-home-razer|195\.88\.|175[.,]137|2[.,]36×|512[.,]5|\+940|\+384|\+102/i);
 });
 
 test('2026-12-03 R4 10 MB/100 MB/1 GB records are published cleanly without internal host names', () => {
-  const page = read('public/8zC-Hutter/index.html');
-  const rawJson = read('public/8zC-Hutter/hutter-data.json');
+  const page = read('public/8zC/Hutter/index.html');
+  const rawJson = read('public/8zC/Hutter/hutter-data.json');
   const data = JSON.parse(rawJson);
   const tb = data.tracks.track_b;
 
@@ -193,8 +193,8 @@ test('2026-12-03 R4 10 MB/100 MB/1 GB records are published cleanly without inte
 });
 
 test('2026-12-04 R15 records and /8zC/ web demo boundary labels are cleanly published', () => {
-  const hutter = read('public/8zC-Hutter/index.html');
-  const data = JSON.parse(read('public/8zC-Hutter/hutter-data.json'));
+  const hutter = read('public/8zC/Hutter/index.html');
+  const data = JSON.parse(read('public/8zC/Hutter/hutter-data.json'));
   const tb = data.tracks.track_b;
 
   assert.equal(tb.enwik7_best_s2_B, 1133174);
@@ -208,7 +208,7 @@ test('2026-12-04 R15 records and /8zC/ web demo boundary labels are cleanly publ
   assert.match(hutter, /data-sort-value="199642784">199\.642\.784</);
   assert.match(hutter, /44\.836\.175/);
 
-  const page8zc = read('public/8zC/index.html');
+  const page8zc = read('public/8zC/8zC.html');
   const app8zc = read('public/8zC/app.js');
   assert.match(page8zc, /1 GB: nativna meritev; spletni demo: do 256 MiB na obnovljeno datoteko\./);
   assert.match(app8zc, /1 GB: native benchmark; web demo: up to 256 MiB per restored file\./);
