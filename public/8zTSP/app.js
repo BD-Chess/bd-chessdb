@@ -28,7 +28,7 @@ import { suggestSplit, alignSplit, fromFirst, fromSecond, validSplit, minimumPar
 import { createRunFile, downloadRunFile } from './run-export.mjs';
 import { mountPassChoice, presetFromHash, FINLAND, COPY as PASS_COPY } from './pass-mode.mjs';
 import * as engineBuilds from './engine-build.mjs';
-import { FINLAND_LKH, mountEngineChoice, RIVALS } from './rivals/choice.mjs';
+import { FINLAND_LKH, isGaia3D, mountEngineChoice, RIVALS } from './rivals/choice.mjs';
 const $ = id => document.getElementById(id);
 const ENGINE_BUILD = R9H_PREVIEW ? engineBuilds.R9H_BUILD : engineBuilds.ENGINE_BUILD;
 const root = document.documentElement;
@@ -117,6 +117,7 @@ function fillMaps(collectionId) {
     const item = examples.find(e => e.id === x.id); const option = new Option(item.id, item.id); option.disabled = !deviceAllows(item); select.append(option);
   }
   $('collection').value = c.id;
+  document.dispatchEvent(new CustomEvent('8ztsp:choice-rendered'));
 }
 function showMap(value) {   // both selects on a map; a map that is in Selected 10 and in its home collection stays where it was chosen
   const holds = c => c && (c.maps.includes(value) || (value?.startsWith(SOON) && c.soon?.includes(value.slice(SOON.length))));
@@ -799,6 +800,7 @@ async function load(value, which, metadata = null, verifiedHash = null, resetFin
   });
 }
 async function start(options = {}) {
+  if (isGaia3D(engineChoice?.value)) return;
   unlocked();
   if (active || loading || !coords.length) throw new Message('loadFirst');
   const seconds = options.seconds ?? number('seconds', RUN_LIMITS.minSeconds, RUN_LIMITS.maxSeconds);
@@ -1162,7 +1164,10 @@ function choose(which) {
 $('p-nu').onclick = () => { choose('nu'); safely(() => loadExample())(); };
 $('p-rnd').onclick = () => choose('rnd');
 $('p-file').onclick = () => choose('file');
-$('example').onchange = safely(() => loadExample($('example').value));
+$('example').onchange = safely(() => {
+  if (String($('example').value).startsWith('gaia3d:')) return;
+  return loadExample($('example').value);
+});
 $('collection').onchange = safely(() => {
   const collection = $('collection').value;
   fillMaps(collection);
@@ -1247,7 +1252,7 @@ $('mapExpand').onclick = async () => {
 $('mapClose').onclick = () => closeMap();
 document.addEventListener('fullscreenchange', expandedControls);
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && mapView.classList.contains('map-window')) closeMap(); });
-window.MDLxDCCLocale?.subscribe(() => render());
+window.MDLxDCCLocale?.subscribe(() => { render(); document.dispatchEvent(new CustomEvent('8ztsp:lang')); });
 // The same QA hook as in R1/R2/R3: it drives the same UI and worker path.
 window.tsp8zLab = { load, loadExample, showMap, start, stop, loadNu, generate, cores, reportedCores, limits: RUN_LIMITS, get reference() { return referenceRaw; },
   get retentionStats() { return { history: runRecord?.history.length ?? 0, historyReceived: runRecord?.historyReceived ?? 0, historyDropped: runRecord?.historyDropped ?? 0,
@@ -1306,9 +1311,22 @@ syncTimeFields('preset');
 controls(); render();
 try {
   await initializeWasm();
-  engineChoice = mountEngineChoice($('twoPassHint'), () => { applyWorkerChoice(coords.length / 2); controls(); render(); },
+  engineChoice = mountEngineChoice($('twoPassHint'), () => { if (isGaia3D(engineChoice?.value)) return; applyWorkerChoice(coords.length / 2); controls(); render(); },
     ENGINE_BUILD);
   controls(); render();
+  import('./gaia3d/gaia3d-controller.mjs')
+    .then(m => {
+      window.tsp8zGaia3D = m.mountGaia3D({
+        engineSelect: $('tsp-engine'),
+        librarySelect: $('example'),
+        startButton: $('run'),
+        stopButton: $('stop'),
+        stage2d: mapView,
+        getLang: () => (lang() === 'en' ? 'en' : 'sl'),
+        isRunActive: () => Boolean(active),
+      });
+    })
+    .catch(err => console.warn('[gaia3d] staging fallback', err));
   const query = new URLSearchParams(location.search);
   const linkedSolver = query.get('solver');
   if (Object.hasOwn(RIVALS, linkedSolver) || linkedSolver === FINLAND_LKH) {

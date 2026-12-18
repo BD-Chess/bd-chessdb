@@ -56,6 +56,9 @@ export function mountEngineChoice(anchor, change, engineBuild) {
         hint.textContent = sl ? 'Izberi zemljevid EUC_2D z ' + size + ' mesti.'
           : 'Choose an EUC_2D map with ' + size + ' cities.';
       }
+      document.dispatchEvent(new CustomEvent('8ztsp:choice-rendered'));
     },
   };
 }
+
+export const isGaia3D = (id) => id === 'gaia3d' || String(id).startsWith('gaia3d:');
