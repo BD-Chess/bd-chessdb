@@ -94,8 +94,9 @@ test('shipped JSON matches the schema the page reads', () => {
     assert.ok(META.models.some(m => m.model_id === 'amazon-ergo' && m.n_sources >= 5 && m.overall_rank));
     assert.ok(!META.models.some(m => ['ergo','ergo-1.0','amazon-ergo-1.0'].includes(m.model_id)));
   }
-  if (CAPS.latest === '2026-12-17') {
+  if (CAPS.latest === '2026-12-18') {
     assert.ok(CAPS.captures.some(c => c.date === '2026-12-07'), 'R6 preserved');
+    assert.ok(!CAPS.captures.some(c => c.date === '2026-12-17'), '2026-12-18 replaces 2026-12-17 by owner request');
     assert.deepEqual(META.capture_scope, SRC.capture_scope);
     assert.equal(META.capture_scope.source_probes.source_rechecked_with_one_success, 35);
     assert.equal(META.capture_scope.refreshed_boards_count, 59);
@@ -107,7 +108,7 @@ test('shipped JSON matches the schema the page reads', () => {
     assert.equal(META.ranking[0], 'gpt-6.3-astra');
     assert.equal(META.models.find(m => m.model_id === 'gpt-6.3-astra').overall, 92.2);
   }
-  assert.ok(CAPS.captures.some(c => c.date === '2026-11-20'), 'the R3 capture is archived');
+  assert.ok(!CAPS.captures.some(c => c.date === '2026-11-20'), 'R3 (2026-11-20) removed by owner request — too close to 2026-11-24');
   assert.ok(!CAPS.captures.some(c => c.date === '2026-11-23'), 'R5 replaces the November 23 public capture by owner request');
   if (CAPS.latest === '2026-11-24') {
     const astra = META.models.find(m => m.model_id === 'gpt-6.2-astra');
