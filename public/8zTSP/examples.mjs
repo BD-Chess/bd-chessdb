@@ -64,12 +64,13 @@ export const collections = [
     "id": "rd-sets",
     "rdOnly": true,
     "names": {
-      "en": "Nabor A & Nabor B",
-      "sl": "Nabor A in Nabor B"
+      "en": "Nabor A, B & C",
+      "sl": "Nabor A, B in C"
     },
     "maps": [
       "nabor_a_244",
-      "nabor_b_2004"
+      "nabor_b_2004",
+      "nabor_c_10004"
     ]
   },
   {
@@ -2254,6 +2255,7 @@ export const examples = [
     "cities": 244,
     "sha256": "ad26bb9adff923c40ea5645fee25023edef7909578f468d93dec8928db63871c",
     "bytes": 3202,
+    "optimum": 24400,
     "credit": "BD × AI Lab · 2D TSP"
   },
   {
@@ -2273,6 +2275,27 @@ export const examples = [
     "cities": 2004,
     "sha256": "c1620f38a5c3cafef82a7ef9a93cc92a5d720daeb525e8c22b33be95333ca7da",
     "bytes": 28745,
+    "optimum": 200400,
+    "credit": "BD × AI Lab · 2D TSP"
+  },
+  {
+    "id": "nabor_c_10004",
+    "rdOnly": true,
+    "names": {
+      "en": "Nabor C · 10.004 mest",
+      "sl": "Nabor C · 10.004 mest"
+    },
+    "exactLabel": {
+      "en": "Nabor C · 10.004 mest",
+      "sl": "Nabor C · 10.004 mest"
+    },
+    "group": "hard",
+    "unit": null,
+    "path": "./examples/nabor_c_10004.tsp",
+    "cities": 10004,
+    "sha256": "33af4a18282bd45cb11e6713d7b93313a5507769df95f0425fbdff8ff3d91c04",
+    "bytes": 151429,
+    "optimum": 1000400,
     "credit": "BD × AI Lab · 2D TSP"
   }
 ];
