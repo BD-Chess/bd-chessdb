@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="sl" data-lang="sl" data-theme="dark" data-nojs>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>H × AI — Odprta delavnica za reševanje težkih problemov z AI</title>
+  <meta name="description" content="Odprta delavnica in 5-koračni protokol H × AI za reševanje težkih problemov s katerimkoli modelom umetne inteligence (ChatGPT, Gemini, Claude, Mistral, DeepSeek ali lokalni LLM).">
+  <link rel="canonical" href="https://www.mdlxdcc.org/HxAI/">
+  <link rel="alternate" hreflang="sl" href="https://www.mdlxdcc.org/HxAI/">
+  <link rel="alternate" hreflang="en" href="https://www.mdlxdcc.org/HxAI/?lang=en">
+  <link rel="alternate" type="text/plain" hreflang="sl" href="https://www.mdlxdcc.org/HxAI/protocol.txt" title="Protokol H × AI (SL)">
+  <link rel="alternate" type="text/plain" hreflang="en" href="https://www.mdlxdcc.org/HxAI/protocol-en.txt" title="H × AI Protocol (EN)">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.removeAttribute('data-nojs');
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qLang = (params.get('lang') || '').toLowerCase();
+        var hashLang = window.location.hash === '#en' ? 'en' : '';
+        var lang = (qLang === 'en' || hashLang === 'en') ? 'en' : 'sl';
+        root.setAttribute('data-lang', lang);
+        root.setAttribute('lang', lang);
+        if (lang === 'en') {
+          document.title = 'H × AI — Open Workshop for Solving Hard Problems with AI';
+        }
+      } catch (e) {}
+      try {
+        var savedTheme = localStorage.getItem('mdlxdcc-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          root.setAttribute('data-theme', savedTheme);
+        }
+      } catch (e) {}
+      try {
+        var rawScale = parseFloat(localStorage.getItem('mdlxdcc-font'));
+        if (!isNaN(rawScale)) {
+          if (rawScale > 10 && rawScale <= 32) rawScale = rawScale / 16;
+          else if (rawScale > 50 && rawScale <= 200) rawScale = rawScale / 100;
+          if (rawScale >= 0.75 && rawScale <= 1.6) {
+            root.style.setProperty('--scale', String(Math.round(rawScale * 100) / 100));
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0f1420;
+      --bg2: #151c2b;
+      --card: #182134;
+      --line: #27324a;
+      --text: #e6eaf2;
+      --muted: #a3adc2;
+      --accent: #5ec8ff;
+      --accent2: #ffcf5c;
+      --good: #6ee7a8;
+      --code-bg: #1f2a40;
+      --btn-fg: #07131f;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      --scale: 1;
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f7f8fb;
+      --bg2: #eef1f7;
+      --card: #ffffff;
+      --line: #dde3ee;
+      --text: #1a2233;
+      --muted: #55617a;
+      --accent: #0b6fb8;
+      --accent2: #9a6a00;
+      --good: #137a48;
+      --code-bg: #eef2f8;
+      --btn-fg: #ffffff;
+      --shadow: 0 8px 24px rgba(26, 34, 51, 0.07);
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: calc(16px * var(--scale, 1));
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Language switching (works both with JS and without JS via #en / #sl anchor) */
+    html:not([data-nojs])[data-lang="sl"] .t-en,
+    html:not([data-nojs])[data-lang="en"] .t-sl {
+      display: none !important;
+    }
+    @supports selector(:has(*)) {
+      html[data-nojs]:not(:has(#en:target)) .t-en,
+      html[data-nojs]:has(#en:target) .t-sl {
+        display: none !important;
+      }
+    }
+    @supports not selector(:has(*)) {
+      html[data-nojs] .t-en {
+        display: none !important;
+      }
+    }
+
+    .lang-anchor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover, a:focus-visible {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      padding: 0.12em 0.38em;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+    }
+
+    /* 1. Sticky Topbar (fixed px chrome so 390px screens stay crisp at any --scale) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .home-link {
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 5px 6px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .home-link:hover, .home-link:focus-visible {
+      color: var(--text);
+      background: var(--card);
+      text-decoration: none;
+    }
+
+    .topbar-sep {
+      color: var(--line);
+      user-select: none;
+    }
+
+    .topbar-title {
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .topbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      appearance: none;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .tool-btn:hover, .tool-btn:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .lang-link {
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      line-height: 1.2;
+      transition: background 0.15s, color 0.15s;
+    }
+    .lang-link:hover, .lang-link:focus-visible {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .lang-link + .lang-link {
+      border-left: 1px solid var(--line);
+    }
+
+    html[data-lang="sl"] .lang-link[data-set-lang="sl"],
+    html[data-lang="en"] .lang-link[data-set-lang="en"] {
+      background: var(--accent);
+      color: var(--btn-fg);
+    }
+
+    @media (max-width: 430px) {
+      .topbar-inner {
+        padding: 7px 10px;
+        gap: 5px;
+      }
+      .topbar-left {
+        gap: 5px;
+      }
+      .home-link {
+        padding: 4px 4px;
+        font-size: 12px;
+      }
+      .topbar-title {
+        font-size: 12.5px;
+      }
+      .topbar-tools {
+        gap: 4px;
+      }
+      .tool-btn {
+        padding: 5px 6.5px;
+        font-size: 12px;
+      }
+      .lang-link {
+        padding: 5px 6.5px;
+        font-size: 12px;
+      }
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 1.75rem 1.15rem 3.5rem;
+    }
+
+    /* 2. Hero Workshop */
+    .hero {
+      margin-bottom: 2.6rem;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(1.65rem, 4.2vw, 2.35rem);
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-sub {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 68ch;
+    }
+
+    .workshop-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .field-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+
+    .field-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .field-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .problem-textarea {
+      width: 100%;
+      min-height: 6.4rem;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.8rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .problem-textarea::placeholder {
+      color: var(--muted);
+      opacity: 0.82;
+    }
+    .problem-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(94, 200, 255, 0.16);
+    }
+
+    .chips-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      margin-top: 0.65rem;
+    }
+
+    .chips-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-right: 0.15rem;
+    }
+
+    .chip-btn {
+      appearance: none;
+      background: var(--bg2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .chip-btn:hover, .chip-btn:focus-visible {
+      color: var(--text);
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .btn-primary, .btn-secondary {
+      appearance: none;
+      border-radius: 10px;
+      padding: 0.74rem 1.15rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: transform 0.08s, filter 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--btn-fg);
+      border: 1px solid var(--accent);
+      flex: 1 1 230px;
+    }
+    .btn-primary:hover, .btn-primary:focus-visible {
+      filter: brightness(1.07);
+      outline: none;
+    }
+    .btn-primary:active, .btn-secondary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      flex: 1 1 220px;
+    }
+    .btn-secondary:hover, .btn-secondary:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .copy-feedback {
+      margin-top: 0.65rem;
+      min-height: 1.35rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--good);
+    }
+    .copy-feedback:empty {
+      display: none;
+    }
+
+    .plain-links {
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Live Prompt Preview */
+    .preview-box {
+      margin-top: 1.05rem;
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.5rem 0.85rem;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--line);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .preview-status {
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.78rem;
+    }
+    .preview-status.has-problem {
+      color: var(--good);
+    }
+
+    .prompt-pre {
+      margin: 0;
+      padding: 0.9rem 0.95rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.82rem;
+      line-height: 1.52;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 23rem;
+      overflow-y: auto;
+    }
+
+    /* Section Headings */
+    .section-block {
+      margin-top: 2.6rem;
+    }
+
+    .section-head {
+      margin-bottom: 1.05rem;
+    }
+
+    .section-head h2 {
+      margin: 0.15rem 0 0;
+      font-size: clamp(1.3rem, 3vw, 1.6rem);
+      line-height: 1.25;
+    }
+
+    /* 3. Five Steps Grid */
+    .steps-list {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .step-card.step-seed {
+      border-color: var(--accent2);
+    }
+
+    .step-num {
+      width: 2.05rem;
+      height: 2.05rem;
+      border-radius: 8px;
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.08rem;
+    }
+
+    .step-card.step-seed .step-num {
+      color: var(--accent2);
+      border-color: var(--accent2);
+    }
+
+    .step-body h3 {
+      margin: 0 0 0.28rem;
+      font-size: 1.02rem;
+      line-height: 1.32;
+    }
+
+    .step-badge {
+      display: inline-block;
+      margin-left: 0.4rem;
+      padding: 0.08rem 0.48rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      color: var(--accent2);
+      border: 1px solid var(--accent2);
+      vertical-align: middle;
+    }
+
+    .step-body p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .step-body p strong {
+      color: var(--text);
+    }
+
+    /* 4. Real Example in Three Moves */
+    .example-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 740px) {
+      .example-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .move-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .move-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .move-card:nth-child(3) .move-tag {
+      color: var(--good);
+    }
+
+    .move-card p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+    .move-card p strong, .move-card p em {
+      color: var(--text);
+    }
+
+    .more-link {
+      margin: 0.85rem 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* 5. Multi-Model Collapsible (<details>) */
+    .details-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+    }
+
+    .details-card summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .details-card summary::-webkit-details-marker {
+      display: none;
+    }
+    .details-card summary::after {
+      content: "+";
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--accent);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .details-card[open] summary::after {
+      content: "−";
+    }
+
+    .details-body {
+      margin-top: 0.8rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+    .details-body p {
+      margin: 0 0 0.55rem;
+    }
+    .details-body p:last-child {
+      margin-bottom: 0;
+    }
+    .details-body strong {
+      color: var(--text);
+    }
+
+    /* 6. Closing & Relay Baton */
+    .baton-card {
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--good);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .baton-card h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+    }
+
+    .baton-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 3rem;
+      padding-top: 1.3rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <span id="sl" class="lang-anchor" aria-hidden="true"></span>
+  <span id="en" class="lang-anchor" aria-hidden="true"></span>
+
+  <!-- 1. LEPLJIVA ZGORNJA VRSTICA -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="home-link" href="/">← MDL×DCC.org</a>
+        <span class="topbar-sep" aria-hidden="true">·</span>
+        <span class="topbar-title">H × AI</span>
+      </div>
+      <div class="topbar-tools" role="toolbar" aria-label="Nastavitve prikaza / Display settings">
+        <button type="button" id="font-dec" class="tool-btn" title="Zmanjšaj pisavo / Decrease text size" aria-label="A minus">A−</button>
+        <button type="button" id="font-inc" class="tool-btn" title="Povečaj pisavo / Increase text size" aria-label="A plus">A+</button>
+        <button type="button" id="theme-toggle" class="tool-btn" title="Preklopi temo / Toggle theme">
+          <span class="t-sl" data-theme-label-sl>Svetlo</span>
+          <span class="t-en" data-theme-label-en>Light</span>
+        </button>
+        <div class="lang-switch" role="group" aria-label="Jezik / Language">
+          <a href="#sl" class="lang-link" data-set-lang="sl">SL</a>
+          <a href="#en" class="lang-link" data-set-lang="en">EN</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 2. HERO DELAVNICA -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="kicker">
+        <span class="t-sl">PROTOKOL H × AI · ODPRTA DELAVNICA</span>
+        <span class="t-en">H × AI PROTOCOL · OPEN WORKSHOP</span>
+      </div>
+
+      <h1 id="hero-heading">
+        <span class="t-sl">»Kateri težek problem bi rad rešil?«</span>
+        <span class="t-en">“What hard problem would you like to solve?”</span>
+      </h1>
+
+      <p class="hero-sub">
+        <span class="t-sl">Vpiši svoj problem in kopiraj poziv v ChatGPT, Gemini, Claude ali katerikoli drug AI. Model te bo vodil po petih korakih — od preproste podobe in tvojega semena do najmanjšega poštenega preizkusa.</span>
+        <span class="t-en">Describe your problem and copy the prompt into ChatGPT, Gemini, Claude, or any other AI. The model will guide you through five steps — from a plain-language analogy and your own seed idea to the smallest honest test.</span>
+      </p>
+
+      <div class="workshop-card">
+        <div class="field-header">
+          <label for="problem-input" class="field-label">
+            <span class="t-sl">Tvoj problem, cilj ali omejitve</span>
+            <span class="t-en">Your problem, goal, or constraints</span>
+          </label>
+          <span class="field-hint">
+            <span class="t-sl">Brez prijave · deluje v vsakem AI klepetu</span>
+            <span class="t-en">No sign-in · works in any AI chat</span>
+          </span>
+        </div>
+
+        <textarea
+          id="problem-input"
+          class="problem-textarea"
+          rows="4"
+          placeholder="Na kratko opiši svoj problem, cilj in glavne omejitve (npr. čas, strošek, pomnilnik, natančnost) … ali pusti prazno in te bo AI vprašal v 1. koraku."
+          data-ph-sl="Na kratko opiši svoj problem, cilj in glavne omejitve (npr. čas, strošek, pomnilnik, natančnost) … ali pusti prazno in te bo AI vprašal v 1. koraku."
+          data-ph-en="Briefly describe your problem, goal, and hard constraints (e.g., time, cost, memory, accuracy) … or leave blank and your AI will ask you in Step 1."
+        ></textarea>
+
+        <div class="chips-row">
+          <span class="chips-label">
+            <span class="t-sl">Hitri začetek:</span>
+            <span class="t-en">Quick start:</span>
+          </span>
+          <button type="button" class="chip-btn" data-chip="clear">
+            <span class="t-sl">Moj delovni ali raziskovalni problem (počisti)</span>
+            <span class="t-en">My work or research problem (clear)</span>
+          </button>
+          <button type="button" class="chip-btn" data-chip="speed">
+            <span class="t-sl">Kako pohitriti ali zmanjšati …</span>
+            <span class="t-en">How to speed up or shrink …</span>
+          </button>
+          <button type="button" class="chip-btn" data-chip="pattern">
+            <span class="t-sl">Kako najti vzorec v …</span>
+            <span class="t-en">How to find a pattern in …</span>
+          </button>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="copy-full" class="btn-primary">
+            <span class="t-sl">Kopiraj poziv za moj AI</span>
+            <span class="t-en">Copy prompt for my AI</span>
+          </button>
+          <button type="button" id="copy-short" class="btn-secondary">
+            <span class="t-sl">Kopiraj kratek poziv s povezavo</span>
+            <span class="t-en">Copy short prompt with link</span>
+          </button>
+        </div>
+
+        <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></div>
+
+        <div class="plain-links">
+          <span class="t-sl">Čisto besedilo:</span>
+          <span class="t-en">Plain text:</span>
+          <a href="protocol.txt">protocol.txt (SL)</a>
+          <span aria-hidden="true">·</span>
+          <a href="protocol-en.txt">protocol-en.txt (EN)</a>
+        </div>
+
+        <div class="preview-box">
+          <div class="preview-bar">
+            <span>
+              <span class="t-sl">Živi predogled samostojnega poziva</span>
+              <span class="t-en">Live preview of standalone prompt</span>
+            </span>
+            <span id="preview-status" class="preview-status">
+              <span class="t-sl" data-status-sl>Posodablja se sproti ob tipkanju</span>
+              <span class="t-en" data-status-en>Updates live as you type</span>
+            </span>
+          </div>
+
+          <pre id="prompt-sl" class="prompt-pre t-sl">PROTOKOL H × AI — SODELOVANJE ČLOVEKA IN UMETNE INTELIGENCE
+Vir: https://www.mdlxdcc.org/HxAI/
+
+MOJ PROBLEM:
+[Vpiši svoj problem tukaj — ali pusti to vrstico nespremenjeno, pa te bo AI v KORAKU 1 najprej sam vprašal po problemu.]
+
+TVOJA VLOGA IN STROGA PRAVILA:
+Vodi me skozi zgornji problem kot enakovreden, stvaren raziskovalni sopotnik po 5 korakih protokola H × AI.
+- STROGA ZAPOREDNOST: Izvajaj korake strogo po vrsti (KORAK 1 → KORAK 2 → KORAK 3 [USTAVI SE IN POČAKAJ!] → KORAK 4 → KORAK 5). Nikoli ne preskakuj korakov.
+- PREPOVED HITENJA: V KORAKU 1 in KORAKU 2 NE SMEŠ predlagati nobene rešitve, algoritma, orodja ali namiga za rešitev.
+- BREZ LASKANJA IN IZMIŠLJEVANJA: Brez praznih pohval (»odlično vprašanje«, »briljantna ideja«). Jasno ločuj preverjena dejstva, sklepanje, hipoteze in neznanke. Nikoli si ne izmišljuj meritev, virov ali rezultatov.
+
+KORAK 1 — RAZČISTIVA PROBLEM (BREZ REŠITVE!)
+- Če pod »MOJ PROBLEM« še ni konkretnega opisa (ali piše privzeto besedilo v oglatih oklepajih), me v 2–3 kratkih stavkih vprašaj: kaj želim rešiti, kaj bi pomenil uspeh in kakšne so glavne omejitve — ter počakaj na moj odgovor.
+- Ko problem poznaš, kratko in jasno povzemi: (1) cilj, (2) merilo uspeha (kako bova izmerila, da sva uspela) in (3) trde omejitve. Če manjka ključen podatek, postavi največ 2 kratki vprašanji. NE predlagaj rešitve. Počakaj na mojo potrditev, preden greva na KORAK 2.
+
+KORAK 2 — PREPROSTA PODOBA IN NJENA OMEJITEV (BREZ REŠITVE!)
+- Ko potrdim KORAK 1, prevedi jedro problema iz strokovnega žargona v preprosto vsakdanjo podobo ali fizično analogijo (npr. cevi in ventili, zemljevid, steklena maketa, promet), da problem zagledam z neobremenjenimi očmi.
+- OBVEZNO NA GLAS ZAPIŠI OMEJITEV: Jasno povej, katero pomembno tehnično ali fizikalno omejitev ta analogija skrije ali poenostavi.
+- Še vedno NE SMEŠ predlagati nobene rešitve! Na koncu istega sporočila odpri KORAK 3 in se ustavi.
+
+KORAK 3 — PROSTOR ZA MOJE SEME [USTAVI SE IN POČAKAJ!]
+- Zastavi mi odprto vprašanje: »Kaj pa, če bi poskusili drugače? Ko gledaš to podobo in njeno omejitev — kakšna je tvoja prva, neobremenjena zamisel (tvoje seme)?«
+- TU SE POPOLNOMA USTAVI IN POČAKAJ NA MOJ ODGOVOR. Ne ponujaj svojih zamisli, seznamov možnosti ali skritih namigov, preden jaz ne povem svojega semena.
+
+KORAK 4 — NAZAJ V STROKO, KRITIČNA ANALIZA IN NAJMANJŠI POŠTEN PREIZKUS
+- Šele ko zapišem svoje seme, naredi štiri stvari:
+  1. Prevod v stroko: prevedi moje seme v natančen tehnični, matematični, inženirski ali izvedbeni načrt.
+  2. Kritična analiza (kje se lahko zlomi?): pošteno in brez olepševanja pokaži najšibkejše točke, robne primere in možne napake moje zamisli.
+  3. Primerjava z najboljšo znano rešitvijo (R4): povej, kaj je trenutno najboljša znana javna rešitev ali standard (`R4`) za ta problem in kako se moje seme od nje razlikuje (če `R4` ne poznaš zanesljivo, to označi kot NEZNANO).
+  4. Najmanjši pošten preizkus: predlagaj najkrajši, ponovljiv preizkus z jasnim merilom uspeha/padca proti `R4`, ki lahko idejo hitro potrdi ali ovrže.
+
+KORAK 5 — DOKAZ ODLOČI
+- Odloča izključno izmerjen rezultat preizkusa — ne občutek in ne tvoja samozavest.
+- Če preizkus uspe: pomagaj načrtovati naslednji, strožji korak razvoja.
+- Če preizkus pade: brez olepševanja in brez izgovorov zapiši, kaj točno sva se iz neuspeha naučila, ter mi pomagaj postaviti boljše vprašanje ali novo seme.
+- Več modelov (`RHP` / `fRHP`) predlagaj šele takrat, ko ena seja ni več dovolj ali je treba resno hipotezo preveriti brez slepih peg enega modela.
+
+ZAČETEK: Izvedi izključno KORAK 1 in počakaj na moj odgovor.</pre>
+
+          <pre id="prompt-en" class="prompt-pre t-en">H × AI PROTOCOL — HUMAN × ARTIFICIAL INTELLIGENCE COLLABORATION
+Source: https://www.mdlxdcc.org/HxAI/?lang=en
+
+MY PROBLEM:
+[Enter your problem here — or leave this line unchanged and the AI will ask you for your problem first in STEP 1.]
+
+YOUR ROLE AND STRICT OPERATING RULES:
+Guide me through the problem above as an equal, candid research partner following the 5 steps of the H × AI protocol.
+- STRICT SEQUENCE: Execute the steps strictly in order (STEP 1 → STEP 2 → STEP 3 [STOP AND WAIT!] → STEP 4 → STEP 5). Never skip steps.
+- NO RUSHING TO SOLUTIONS: In STEP 1 and STEP 2, you are FORBIDDEN from suggesting any solution, algorithm, tool, or hint toward a solution.
+- NO FLATTERY OR FABRICATION: Skip empty praise (“great question”, “brilliant idea”). Clearly separate verified facts, inference, hypotheses, and unknowns. Never invent measurements, citations, or test results.
+
+STEP 1 — CLARIFY THE PROBLEM (NO SOLUTION YET!)
+- If “MY PROBLEM” above has no concrete description yet (or still contains the bracketed default instruction), ask me in 2–3 short sentences what hard problem I want to solve, what success would look like, and what my main constraints are — then wait for my reply.
+- Once the problem is stated, concisely summarize: (1) the goal, (2) the success metric (how we will measure whether we succeeded), and (3) the hard constraints. Ask at most 2 brief clarifying questions if something vital is missing. Do NOT propose any solution. Wait for my confirmation before moving to STEP 2.
+
+STEP 2 — PLAIN-LANGUAGE ANALOGY AND ITS LIMITATION (NO SOLUTION YET!)
+- Once I confirm STEP 1, translate the core of the problem out of technical jargon into a plain, everyday physical analogy (e.g., pipes and valves, a map, a glass scale model, traffic flow) so I can see the problem with fresh eyes.
+- STATE THE HIDDEN LIMITATION OUT LOUD: Explicitly name which crucial technical or physical constraint this analogy hides or oversimplifies.
+- Still propose ZERO solutions! At the end of the same message, open STEP 3 and stop.
+
+STEP 3 — SPACE FOR MY SEED IDEA [STOP AND WAIT!]
+- Ask me the open question: “What if we tried this differently? Looking at this analogy and what it hides — what is your first, unburdened idea (your seed)?”
+- STOP COMPLETELY HERE AND WAIT FOR MY REPLY. Do not offer your own ideas, menus of options, or disguised hints before I share my seed first.
+
+STEP 4 — BACK TO DOMAIN RIGOR, CRITICAL ANALYSIS, AND SMALLEST HONEST TEST
+- Only after I share my seed idea, do four things:
+  1. Domain translation: translate my seed back into precise math, engineering, code, or domain-specific execution.
+  2. Critical analysis (where can it break?): honestly and plainly expose the weakest points, edge cases, and failure modes of my idea.
+  3. Comparison against the best known solution (R4): identify the strongest existing public baseline or standard approach (`R4`) for this problem and show how my seed differs from it (if you are not certain of `R4`, mark it explicitly as UNKNOWN rather than guessing).
+  4. Smallest honest test: design the shortest, cheapest reproducible test with a clear pass/fail metric against `R4` capable of quickly falsifying or confirming the idea.
+
+STEP 5 — EVIDENCE DECIDES
+- Only measured test results decide — never gut feeling and never your confidence.
+- If the test succeeds: help design the next, stricter validation step.
+- If the test fails: without sugarcoating or making excuses for a failed hypothesis, record concisely what we learned from the failure and help frame a sharper question or a new seed.
+- Suggest adding multiple models (`RHP` / `fRHP`) only when a single session is no longer enough or a serious hypothesis needs independent stress-testing free of one model’s blind spots.
+
+START NOW: Execute ONLY STEP 1 and wait for my reply.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PET KORAKOV PROTOKOLA H × AI -->
+    <section class="section-block" aria-labelledby="steps-heading">
+      <div class="section-head">
+        <div class="kicker">
+          <span class="t-sl">KAKO POTEKA VODENJE</span>
+          <span class="t-en">HOW THE PROTOCOL WORKS</span>
+        </div>
+        <h2 id="steps-heading">
+          <span class="t-sl">Pet korakov protokola H × AI</span>
+          <span class="t-en">The five steps of the H × AI protocol</span>
+        </h2>
+      </div>
+
+      <div class="steps-list">
+        <article class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>
+              <span class="t-sl">Razčistita problem</span>
+              <span class="t-en">Clarify the problem</span>
+            </h3>
+            <p>
+              <span class="t-sl"><strong>Kaj želiš doseči? Kako bova vedela, da sva uspela?</strong> Jasno merilo uspeha in resnične omejitve postavita na mizo še pred kakršnokoli rešitvijo.</span>
+              <span class="t-en"><strong>What do you want to achieve? How will we know we succeeded?</strong> Put a clear success metric and real constraints on the table before touching any solution.</span>
+            </p>
+          </div>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>
+              <span class="t-sl">Preprosta podoba — BREZ rešitve</span>
+              <span class="t-en">Plain-language analogy — NO solution yet</span>
+            </h3>
+            <p>
+              <span class="t-sl">AI prevede problem v vsakdanjo analogijo (voda, zemljevid, steklena maketa …) in <strong>na glas pove, katero pomembno omejitev analogija skrije</strong>. Ne sme še predlagati rešitve!</span>
+              <span class="t-en">The AI translates the problem into an everyday analogy (water flow, a map, a glass scale model…) and <strong>states out loud which crucial constraint the analogy hides</strong>. It must not suggest a solution yet!</span>
+            </p>
+          </div>
+        </article>
+
+        <article class="step-card step-seed">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>
+              <span class="t-sl">Prostor za tvoje seme <span class="step-badge">AI počaka</span></span>
+              <span class="t-en">Space for your seed idea <span class="step-badge">AI waits</span></span>
+            </h3>
+            <p>
+              <span class="t-sl">AI vpraša: <strong>»Kaj pa, če bi poskusili drugače?«</strong> in <strong>POČAKA</strong>. To je korak, ki ga običajen klepet skoraj vedno preskoči — človekova neobremenjena zamisel pride prva.</span>
+              <span class="t-en">The AI asks: <strong>“What if we tried this differently?”</strong> and <strong>WAITS</strong>. This is the step ordinary AI chat almost always skips — the human’s unburdened idea comes first.</span>
+            </p>
+          </div>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>
+              <span class="t-sl">Nazaj v stroko + najmanjši pošten preizkus</span>
+              <span class="t-en">Back to domain rigor + smallest honest test</span>
+            </h3>
+            <p>
+              <span class="t-sl">AI tvoje seme prevede v matematiko, inženirstvo ali kodo, pošteno pokaže, <strong>kje bi se lahko zlomilo</strong>, in predlaga najmanjši pošten preizkus proti najboljši obstoječi javni rešitvi (<code>R4</code>).</span>
+              <span class="t-en">The AI translates your seed into math, engineering, or code, honestly points out <strong>where it could break</strong>, and proposes the smallest honest test against the best existing public solution (<code>R4</code>).</span>
+            </p>
+          </div>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h3>
+              <span class="t-sl">Dokaz odloči</span>
+              <span class="t-en">Evidence decides</span>
+            </h3>
+            <p>
+              <span class="t-sl">Ne odloča občutek in ne samozavest AI-ja, ampak <strong>izmerjen rezultat</strong>. Če preizkus uspe, idejo razvijeta. Če pade, zapišeta, kaj sta se naučila, in se vrneta z boljšim vprašanjem. Več modelov (<code>RHP</code> / <code>fRHP</code>) dodata šele, ko ena seja ni več dovolj.</span>
+              <span class="t-en">Neither gut feeling nor AI confidence decides — only the <strong>measured result</strong> does. If the test succeeds, develop the idea. If it fails, record what you learned and return with a sharper question. Add multiple models (<code>RHP</code> / <code>fRHP</code>) only when a single session is no longer enough.</span>
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. EN RESNIČEN PRIMER V TREH POTEZAH -->
+    <section class="section-block" aria-labelledby="example-heading">
+      <div class="section-head">
+        <div class="kicker">
+          <span class="t-sl">EN RESNIČEN PRIMER V TREH POTEZAH</span>
+          <span class="t-en">ONE REAL EXAMPLE IN THREE MOVES</span>
+        </div>
+        <h2 id="example-heading">
+          <span class="t-sl">Kako to zgleda v praksi?</span>
+          <span class="t-en">How does this look in practice?</span>
+        </h2>
+      </div>
+
+      <div class="example-grid">
+        <article class="move-card">
+          <div class="move-tag">
+            <span class="t-sl">1. Težava</span>
+            <span class="t-en">1. The problem</span>
+          </div>
+          <p>
+            <span class="t-sl">Kako spraviti ogromen jezikovni model (<code>284</code> milijard parametrov) na domač prenosnik z omejenim grafičnim pomnilnikom, brez da se sesuje njegova kakovost?</span>
+            <span class="t-en">How do you fit a massive language model (<code>284</code> billion parameters) onto a home laptop with limited graphics memory without collapsing its output quality?</span>
+          </p>
+        </article>
+
+        <article class="move-card">
+          <div class="move-tag">
+            <span class="t-sl">2. Preprosta podoba (brez rešitve)</span>
+            <span class="t-en">2. Plain analogy (no solution)</span>
+          </div>
+          <p>
+            <span class="t-sl">AI je problem prevedel v <strong>stekleno maketo z neštetimi cevmi in ventili</strong> — večina cevi pri vsakem posameznem vprašanju sploh ne potrebuje polnega pretoka, ampak sistem na slepo polni vse. <em>(In na glas dodal omejitev: napačno zapiranje ventilov lahko uniči logiko odgovora.)</em></span>
+            <span class="t-en">The AI translated the problem into a <strong>glass model filled with countless pipes and valves</strong> — for any single question, most pipes never need full flow, yet the system blindly fills them all. <em>(And stated the hidden limit out loud: closing the wrong valves can destroy the logic of the answer.)</em></span>
+          </p>
+        </article>
+
+        <article class="move-card">
+          <div class="move-tag">
+            <span class="t-sl">3. Človekovo seme → meritev</span>
+            <span class="t-en">3. Human seed → measurement</span>
+          </div>
+          <p>
+            <span class="t-sl">Človekovo vprašanje: <em>»Kaj pa, če ne odpremo vseh cevi naenkrat, ampak za vsako vprašanje odpremo le tanke cevke, ki skupaj zaigrajo pravi akord?«</em> AI je zamisel prevedel v tehnično rešitev in test: predelana različica je stekla na prenosniku brez interneta, merilo pa so bili neodvisni preizkusi, ne lepa razlaga.</span>
+            <span class="t-en">The human’s question: <em>“What if we don’t open all the pipes at once, but for each question open only thin tubes that play the right chord together?”</em> The AI translated the seed into an engineering build and test: the adapted model ran offline on the laptop, judged by independent benchmarks rather than a pretty explanation.</span>
+          </p>
+        </article>
+      </div>
+
+      <p class="more-link">
+        <span class="t-sl">Želiš videti več resničnih primerov in meritev? → <a href="/BD/zgodba/">Zgodba BD × AI Lab</a></span>
+        <span class="t-en">Want to see more real examples and measurements? → <a href="/BD/story/">The BD × AI Lab Story</a></span>
+      </p>
+    </section>
+
+    <!-- 5. KDAJ DODATI VEČ MODELOV (RHP / fRHP) -->
+    <section class="section-block" aria-label="RHP / fRHP">
+      <details class="details-card">
+        <summary>
+          <span class="t-sl">Kdaj dodati več modelov (RHP / fRHP)?</span>
+          <span class="t-en">When should you add multiple models (RHP / fRHP)?</span>
+        </summary>
+        <div class="details-body">
+          <p>
+            <span class="t-sl"><strong>Začni z 1 klepetom!</strong> Za večino problemov sta en človek, en AI model in en pošten preizkus najhitrejša pot do prvega preboja.</span>
+            <span class="t-en"><strong>Start with 1 chat!</strong> For most problems, one human, one AI model, and one honest test are the fastest path to a real breakthrough.</span>
+          </p>
+          <p>
+            <span class="t-sl">Šele ko se zatakneš ali želiš preveriti resno hipotezo brez slepih peg enega samega modela, vključi več neodvisnih oči.</span>
+            <span class="t-en">Only when you get stuck or want to stress-test a serious hypothesis without a single model’s blind spots should you bring in independent eyes.</span>
+          </p>
+          <p>
+            <span class="t-sl">Pri <strong><code>RHP</code></strong> daš isto seme, iste omejitve in isto merilo uspeha več različnim modelom (npr. Gemini + ChatGPT + Claude + Mistral), pri <strong><code>fRHP</code></strong> pa 11 izoliranim strokovnim in kritičnim vlogam.</span>
+            <span class="t-en">With <strong><code>RHP</code></strong>, you hand the exact same seed, constraints, and metric independently to multiple distinct models (e.g., Gemini + ChatGPT + Claude + Mistral); with <strong><code>fRHP</code></strong>, to 11 isolated specialist and adversarial roles.</span>
+          </p>
+          <p>
+            <span class="t-sl">Pusti, da si brez prilagajanja neodvisno poiščejo napake, skrite predpostavke in protiprimere — na koncu pa nikoli ne odloča glasovanje modelov, ampak spet <strong>izmerjen preizkus</strong>.</span>
+            <span class="t-en">Let them independently hunt for flaws, hidden assumptions, and counterexamples without groupthink — and in the end, majority vote never decides; the <strong>measured test</strong> decides.</span>
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 6. KRATEK ZAKLJUČEK IN PREDAJA ŠTAFETE -->
+    <section class="section-block" aria-labelledby="baton-heading">
+      <div class="baton-card">
+        <h2 id="baton-heading">
+          <span class="t-sl">Prvi preizkus zate</span>
+          <span class="t-en">Your first test</span>
+        </h2>
+        <p>
+          <span class="t-sl">Ta stran ne potrebuje nas. Če z njeno pomočjo na svojem problemu prideš od nejasne težave do enega konkretnega, preverljivega preizkusa, se je štafeta <code>H × AI</code> že prenesla naprej.</span>
+          <span class="t-en">This page doesn’t need us. If it helps you move on your own problem from a vague difficulty to one concrete, verifiable test, the <code>H × AI</code> baton has already been passed on.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- NOGA -->
+    <footer class="site-footer">
+      <div>
+        <span class="t-sl">H × AI · Odprti protokol · BD × AI Lab</span>
+        <span class="t-en">H × AI · Open Protocol · BD × AI Lab</span>
+      </div>
+      <nav class="footer-links" aria-label="Povezave / Links">
+        <a href="/">MDL×DCC.org</a>
+        <a class="t-sl" href="/BD/zgodba/">Zgodba BD × AI Lab</a>
+        <a class="t-en" href="/BD/story/">BD × AI Lab Story</a>
+        <a href="/BDxAI/teamwork/">Teamwork</a>
+      </nav>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var textarea = document.getElementById('problem-input');
+      var preSL = document.getElementById('prompt-sl');
+      var preEN = document.getElementById('prompt-en');
+      var copyFullBtn = document.getElementById('copy-full');
+      var copyShortBtn = document.getElementById('copy-short');
+      var feedbackEl = document.getElementById('copy-feedback');
+      var previewStatusEl = document.getElementById('preview-status');
+      var statusSL = previewStatusEl.querySelector('[data-status-sl]');
+      var statusEN = previewStatusEl.querySelector('[data-status-en]');
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeLabelSL = themeBtn.querySelector('[data-theme-label-sl]');
+      var themeLabelEN = themeBtn.querySelector('[data-theme-label-en]');
+      var fontDecBtn = document.getElementById('font-dec');
+      var fontIncBtn = document.getElementById('font-inc');
+
+      var DEFAULT_SL = '[Vpiši svoj problem tukaj — ali pusti to vrstico nespremenjeno, pa te bo AI v KORAKU 1 najprej sam vprašal po problemu.]';
+      var DEFAULT_EN = '[Enter your problem here — or leave this line unchanged and the AI will ask you for your problem first in STEP 1.]';
+
+      var tplSL = preSL.textContent;
+      var tplEN = preEN.textContent;
+
+      var CHIPS = {
+        speed: {
+          sl: 'Imam proces ali sistem [opiši sistem], ki je prepočasen ali porabi preveč virov. Rad bi ga pohitril ali zmanjšal porabo vsaj za [cilj], ne da bi padla kakovost pri [glavna omejitev].',
+          en: 'I have a process or system [describe system] that is too slow or uses too many resources. I want to speed it up or cut resource use by at least [target] without losing quality on [hard constraint].'
+        },
+        pattern: {
+          sl: 'Imam podatke ali zaporedja [opiši podatke], kjer sumim, da obstaja skrit vzorec ali krajši zapis, a običajne metode odpovedo pri [omejitev]. Rad bi našel preverljivo pravilnost.',
+          en: 'I have data or sequences [describe data] where I suspect a hidden pattern or shorter representation, but standard methods fail on [constraint]. I want to find a testable regularity.'
+        }
+      };
+
+      function getLang() {
+        return root.getAttribute('data-lang') === 'en' ? 'en' : 'sl';
+      }
+
+      function updateThemeButton() {
+        var isLight = root.getAttribute('data-theme') === 'light';
+        themeLabelSL.textContent = isLight ? 'Temno' : 'Svetlo';
+        themeLabelEN.textContent = isLight ? 'Dark' : 'Light';
+      }
+
+      function updatePrompts() {
+        var val = (textarea.value || '').trim();
+        preSL.textContent = tplSL.replace(DEFAULT_SL, val || DEFAULT_SL);
+        preEN.textContent = tplEN.replace(DEFAULT_EN, val || DEFAULT_EN);
+
+        if (val) {
+          previewStatusEl.classList.add('has-problem');
+          statusSL.textContent = 'Tvoj problem je vstavljen v poziv';
+          statusEN.textContent = 'Your problem is inserted in the prompt';
+        } else {
+          previewStatusEl.classList.remove('has-problem');
+          statusSL.textContent = 'Posodablja se sproti ob tipkanju';
+          statusEN.textContent = 'Updates live as you type';
+        }
+      }
+
+      function setLang(lang, updateUrl) {
+        var target = lang === 'en' ? 'en' : 'sl';
+        var prev = getLang();
+        root.setAttribute('data-lang', target);
+        root.setAttribute('lang', target);
+
+        textarea.setAttribute(
+          'placeholder',
+          textarea.getAttribute(target === 'en' ? 'data-ph-en' : 'data-ph-sl') || ''
+        );
+
+        document.title = target === 'en'
+          ? 'H × AI — Open Workshop for Solving Hard Problems with AI'
+          : 'H × AI — Odprta delavnica za reševanje težkih problemov z AI';
+
+        if (prev !== target) {
+          var currentVal = textarea.value;
+          Object.keys(CHIPS).forEach(function (key) {
+            if (currentVal === CHIPS[key][prev]) {
+              textarea.value = CHIPS[key][target];
+            }
+          });
+          feedbackEl.textContent = '';
+          updatePrompts();
+        }
+
+        if (updateUrl && window.history && window.history.replaceState) {
+          try {
+            var url = new URL(window.location.href);
+            url.hash = '';
+            if (target === 'en') {
+              url.searchParams.set('lang', 'en');
+            } else {
+              url.searchParams.delete('lang');
+            }
+            window.history.replaceState(null, '', url.pathname + url.search);
+          } catch (e) {}
+        }
+      }
+
+      var feedbackTimer = null;
+      function showFeedback(msg) {
+        feedbackEl.textContent = msg;
+        if (feedbackTimer) clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(function () {
+          feedbackEl.textContent = '';
+        }, 5000);
+      }
+
+      function copyText(text, onSuccess) {
+        function fallbackCopy() {
+          var helper = document.createElement('textarea');
+          helper.value = text;
+          helper.setAttribute('readonly', '');
+          helper.style.position = 'fixed';
+          helper.style.top = '0';
+          helper.style.left = '-9999px';
+          document.body.appendChild(helper);
+          helper.focus();
+          helper.select();
+          var ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(helper);
+          if (ok) onSuccess();
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(onSuccess, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      textarea.addEventListener('input', updatePrompts);
+
+      document.querySelectorAll('[data-chip]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var type = btn.getAttribute('data-chip');
+          var lang = getLang();
+          if (type === 'clear') {
+            textarea.value = '';
+          } else if (CHIPS[type]) {
+            textarea.value = CHIPS[type][lang];
+          }
+          updatePrompts();
+          textarea.focus();
+        });
+      });
+
+      copyFullBtn.addEventListener('click', function () {
+        var lang = getLang();
+        var text = lang === 'en' ? preEN.textContent : preSL.textContent;
+        copyText(text, function () {
+          showFeedback(
+            lang === 'en'
+              ? '✓ Copied! Now paste it into your AI.'
+              : '✓ Kopirano! Zdaj prilepi v svoj AI.'
+          );
+        });
+      });
+
+      copyShortBtn.addEventListener('click', function () {
+        var lang = getLang();
+        var val = (textarea.value || '').trim();
+        var shortPrompt;
+        if (lang === 'en') {
+          shortPrompt = val
+            ? 'Use the H × AI protocol at https://www.mdlxdcc.org/HxAI/?lang=en (https://www.mdlxdcc.org/HxAI/protocol-en.txt) and guide me step by step — do not skip steps, and pause in Step 3 to wait for my seed idea. My problem: ' + val
+            : 'Use the H × AI protocol at https://www.mdlxdcc.org/HxAI/?lang=en (https://www.mdlxdcc.org/HxAI/protocol-en.txt) and guide me step by step — do not skip steps, and pause in Step 3 to wait for my seed idea. Start with Step 1 and ask me for my problem.';
+        } else {
+          shortPrompt = val
+            ? 'Uporabi protokol H × AI na https://www.mdlxdcc.org/HxAI/ (https://www.mdlxdcc.org/HxAI/protocol.txt) in me vodi korak za korakom — ne preskakuj korakov in v 3. koraku počakaj na moje seme. Moj problem: ' + val
+            : 'Uporabi protokol H × AI na https://www.mdlxdcc.org/HxAI/ (https://www.mdlxdcc.org/HxAI/protocol.txt) in me vodi korak za korakom — ne preskakuj korakov in v 3. koraku počakaj na moje seme. Začni s 1. korakom in me vprašaj po mojem problemu.';
+        }
+        copyText(shortPrompt, function () {
+          showFeedback(
+            lang === 'en'
+              ? '✓ Copied! Now paste it into your web-enabled AI.'
+              : '✓ Kopirano! Zdaj prilepi v svoj AI.'
+          );
+        });
+      });
+
+      document.querySelectorAll('[data-set-lang]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          setLang(link.getAttribute('data-set-lang'), true);
+        });
+      });
+
+      themeBtn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        updateThemeButton();
+        try {
+          localStorage.setItem('mdlxdcc-theme', next);
+        } catch (e) {}
+      });
+
+      function getScale() {
+        var current = parseFloat(root.style.getPropertyValue('--scale'));
+        return isNaN(current) ? 1 : current;
+      }
+
+      function setScale(val) {
+        var clamped = Math.min(1.35, Math.max(0.85, Math.round(val * 100) / 100));
+        root.style.setProperty('--scale', String(clamped));
+        try {
+          localStorage.setItem('mdlxdcc-font', String(clamped));
+        } catch (e) {}
+      }
+
+      fontDecBtn.addEventListener('click', function () {
+        setScale(getScale() - 0.08);
+      });
+
+      fontIncBtn.addEventListener('click', function () {
+        setScale(getScale() + 0.08);
+      });
+
+      updateThemeButton();
+      setLang(getLang(), false);
+      updatePrompts();
+    })();
+  </script>
+</body>
+</html>
