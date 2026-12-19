@@ -595,6 +595,35 @@
       height:20px;
     }
 
+    .puzzle-actions {
+      display:grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+      gap:10px;
+    }
+
+    .animate-button { background:transparent; }
+    .animate-button[hidden], .tour-animation circle[hidden] { display:none; }
+    .animate-button .l-sl, .animate-button .l-en { pointer-events:none; }
+
+    .tour-animation {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:3;
+      pointer-events:none;
+      color:#ffbf69;
+    }
+
+    .puzzle-3d .tour-animation { color:#6ee7f9; }
+    .puzzle-card.is-animating .points-image { opacity:1; transition:none; }
+    .puzzle-card.is-animating .tour-image { opacity:0; transition:none; }
+    .tour-animation[hidden] { display:none; }
+
+    @media (max-width:560px) {
+      .puzzle-actions { grid-template-columns: minmax(0, 1fr); }
+    }
+
     .puzzle-hint {
       max-width:700px;
       margin:22px auto 0;
@@ -1399,10 +1428,18 @@
                    alt="The proven shortest closed tour through all 256 points, with total length 25,600."
                    data-alt-en="The proven shortest closed tour through all 256 points, with total length 25,600."
                    data-alt-sl="Dokazano najkrajša zaprta tura skozi vseh 256 točk s skupno dolžino 25.600.">
+              <svg class="tour-animation" viewBox="0 0 682 418" aria-hidden="true" focusable="false" hidden>
+                <path d="M 46.02 83.77 L 65.97 70.87 L 95.65 78.74 L 125.58 86.68 L 145.04 73.75 L 115.23 65.91 L 85.66 58.14 L 105.1 45.58 L 134.56 53.25 L 164.25 60.98 L 194.18 68.77 L 175.09 81.64 L 155.75 94.68 L 186.15 102.74 L 205.37 89.6 L 224.34 76.63 L 243.07 63.83 L 261.56 51.19 L 291.72 58.9 L 273.35 71.64 L 254.75 84.55 L 235.9 97.62 L 216.81 110.87 L 247.71 119.06 L 266.68 105.71 L 285.4 92.53 L 303.88 79.52 L 322.12 66.68 L 352.76 74.52 L 334.65 87.46 L 316.3 100.57 L 297.71 113.86 L 278.87 127.32 L 310.28 135.65 L 341.94 144.05 L 373.87 152.52 L 392.31 138.72 L 410.5 125.11 L 442.41 133.42 L 424.36 147.14 L 406.07 161.05 L 387.52 175.15 L 368.72 189.45 L 349.67 203.94 L 317.04 195.05 L 336.25 180.68 L 355.19 166.5 L 323.12 157.92 L 323.19 203.96 L 355.08 212.68 L 336.24 227.09 L 317.15 241.69 L 297.8 256.5 L 278.17 271.51 L 310.89 280.8 L 343.89 290.18 L 377.17 299.63 L 396.36 284.23 L 363.22 274.91 L 330.37 265.66 L 349.58 250.73 L 368.53 236 L 387.23 221.47 L 419.65 230.34 L 452.34 239.29 L 470.49 224.71 L 437.94 215.89 L 405.67 207.14 L 423.86 193 L 456 201.63 L 488.4 210.34 L 521.06 219.11 L 503.3 233.61 L 485.3 248.3 L 518.54 257.4 L 536.39 242.58 L 554 227.96 L 587.22 236.88 L 620.71 245.88 L 637.77 231.22 L 604.44 222.34 L 571.38 213.54 L 538.59 204.81 L 506.07 196.15 L 523.5 182.16 L 540.7 168.35 L 508.73 159.98 L 491.39 173.68 L 473.81 187.56 L 441.82 179.05 L 459.53 165.28 L 477.02 151.69 L 494.27 138.27 L 511.31 125.04 L 480.12 117.02 L 462.95 130.15 L 445.56 143.46 L 427.94 156.94 L 410.08 170.6 L 391.99 184.44 L 373.66 198.46 L 341.91 189.86 L 341.87 235.15 L 373.44 243.9 L 391.68 229.65 L 409.67 215.59 L 441.23 224.17 L 423.37 238.35 L 405.27 252.71 L 437.37 261.6 L 455.32 247.12 L 473.04 232.82 L 490.52 218.72 L 507.78 204.8 L 539.57 213.3 L 522.46 227.33 L 505.11 241.55 L 487.54 255.96 L 469.72 270.56 L 502.35 279.6 L 520.02 264.87 L 537.45 250.34 L 570.05 259.21 L 552.76 273.86 L 535.25 288.71 L 568.42 297.89 L 601.87 307.16 L 584.42 322.46 L 566.73 337.98 L 548.8 353.72 L 514.87 344.06 L 532.97 328.46 L 550.82 313.07 L 517.49 303.76 L 499.49 319.01 L 481.24 334.48 L 462.73 350.17 L 443.96 366.08 L 410.3 356.32 L 429.22 340.54 L 447.88 324.99 L 466.29 309.65 L 484.44 294.52 L 451.67 285.36 L 433.37 300.37 L 414.81 315.58 L 396 331 L 376.93 346.64 L 343.84 337.04 L 363.06 321.54 L 382.02 306.24 L 349.5 296.99 L 330.4 312.15 L 311.03 327.53 L 278.5 318.09 L 298.01 302.85 L 317.25 287.81 L 336.24 272.97 L 368.35 282.03 L 400.72 291.16 L 419.17 276.28 L 386.93 267.27 L 354.97 258.34 L 323.26 249.48 L 323.33 294.49 L 354.86 303.48 L 336.23 318.34 L 317.36 333.4 L 298.23 348.66 L 266.29 339.29 L 234.62 330.01 L 214.95 345.22 L 246.76 354.64 L 278.83 364.13 L 311.17 373.71 L 330.43 358.1 L 349.42 342.71 L 368.16 327.53 L 386.64 312.55 L 418.7 321.7 L 400.35 336.8 L 381.75 352.11 L 414.36 361.58 L 432.81 346.14 L 451.01 330.92 L 483.59 340.21 L 516.45 349.59 L 534.11 334.31 L 501.41 325.06 L 468.97 315.89 L 486.69 301.07 L 518.98 310.12 L 551.54 319.24 L 584.37 328.44 L 617.47 337.71 L 634.36 322.6 L 601.41 313.45 L 568.73 304.37 L 536.32 295.37 L 504.17 286.44 L 521.42 272.01 L 538.45 257.76 L 506.84 249.13 L 489.67 263.26 L 472.28 277.58 L 454.66 292.09 L 436.8 306.8 L 404.88 297.77 L 422.88 283.19 L 440.64 268.8 L 458.18 254.59 L 475.48 240.57 L 444.36 232.08 L 426.93 245.99 L 409.26 260.08 L 391.37 274.36 L 373.23 288.82 L 341.84 279.95 L 310.69 271.14 L 279.8 262.41 L 298.32 248.29 L 316.61 234.35 L 286.21 225.9 L 267.8 239.73 L 249.15 253.74 L 230.26 267.94 L 261.03 276.72 L 292.05 285.57 L 291.81 240.69 L 310.56 226.48 L 310.42 181.32 L 279.18 172.85 L 297.91 159.16 L 316.4 145.65 L 285.67 137.47 L 267.06 150.87 L 248.2 164.45 L 229.08 178.21 L 260.2 186.72 L 291.56 195.3 L 291.32 149.41 L 259.77 140.97 L 240.42 154.8 L 220.81 168.81 L 189.26 160.21 L 209.01 146.31 L 228.49 132.6 L 197.46 124.29 L 177.85 137.9 L 157.98 151.68 L 126.95 143.22 L 146.95 129.55 L 166.68 116.06 L 136.15 107.89 L 105.86 99.78 L 75.82 91.74 Z" fill="none" stroke="currentColor"
+                      stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                      vector-effect="non-scaling-stroke"/>
+                <circle r="5" fill="#f2faff" stroke="currentColor"
+                        stroke-width="1.5" vector-effect="non-scaling-stroke" hidden/>
+              </svg>
             </div>
           </div>
 
           <div class="puzzle-controls">
+            <div class="puzzle-actions">
             <button class="reveal-button"
                     type="button"
                     aria-pressed="false"
@@ -1439,6 +1476,14 @@
                 <span class="l-sl" lang="sl">Skrij turo</span>
               </span>
             </button>
+            <button type="button" class="reveal-button animate-button" aria-controls="puzzle-3d-visual" hidden>
+              <svg class="reveal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M8 5l11 7-11 7z" stroke-linejoin="round"/>
+              </svg>
+              <span class="l-en" lang="en">Animate the tour</span>
+              <span class="l-sl" lang="sl">Animiraj pot</span>
+            </button>
+            </div>
           </div>
         </figure>
 
@@ -1493,10 +1538,18 @@
                    alt="The proven shortest closed tour through all 244 points, with total length 24,400."
                    data-alt-en="The proven shortest closed tour through all 244 points, with total length 24,400."
                    data-alt-sl="Dokazano najkrajša zaprta tura skozi vseh 244 točk s skupno dolžino 24.400.">
+              <svg class="tour-animation" viewBox="-120 -120 2140 2240" aria-hidden="true" focusable="false" hidden>
+                <path d="M 300 1300 L 400 1300 L 500 1300 L 600 1300 L 600 1200 L 500 1200 L 400 1200 L 300 1200 L 200 1200 L 200 1300 L 100 1300 L 100 1200 L 0 1200 L 0 1100 L 100 1100 L 200 1100 L 300 1100 L 300 1000 L 400 1000 L 400 1100 L 500 1100 L 600 1100 L 700 1100 L 800 1100 L 900 1100 L 1000 1100 L 1000 1200 L 900 1200 L 800 1200 L 700 1200 L 700 1300 L 800 1300 L 900 1300 L 1000 1300 L 1100 1300 L 1100 1200 L 1200 1200 L 1300 1200 L 1400 1200 L 1400 1100 L 1300 1100 L 1200 1100 L 1100 1100 L 1100 1000 L 1000 1000 L 900 1000 L 900 900 L 800 900 L 800 1000 L 700 1000 L 600 1000 L 500 1000 L 500 900 L 400 900 L 400 800 L 300 800 L 300 700 L 200 700 L 200 600 L 300 600 L 400 600 L 400 700 L 500 700 L 500 800 L 600 800 L 600 900 L 700 900 L 700 800 L 800 800 L 900 800 L 900 700 L 800 700 L 700 700 L 600 700 L 600 600 L 500 600 L 500 500 L 400 500 L 400 400 L 500 400 L 500 300 L 600 300 L 600 200 L 700 200 L 800 200 L 800 300 L 700 300 L 700 400 L 600 400 L 600 500 L 700 500 L 700 600 L 800 600 L 900 600 L 900 500 L 800 500 L 800 400 L 900 400 L 900 300 L 1000 300 L 1000 200 L 1100 200 L 1100 100 L 1200 100 L 1300 100 L 1300 0 L 1400 0 L 1400 100 L 1500 100 L 1500 200 L 1400 200 L 1300 200 L 1200 200 L 1200 300 L 1100 300 L 1100 400 L 1000 400 L 1000 500 L 1100 500 L 1100 600 L 1000 600 L 1000 700 L 1100 700 L 1200 700 L 1200 600 L 1300 600 L 1300 500 L 1200 500 L 1200 400 L 1300 400 L 1300 300 L 1400 300 L 1400 400 L 1400 500 L 1500 500 L 1600 500 L 1600 400 L 1700 400 L 1700 500 L 1800 500 L 1800 600 L 1900 600 L 1900 700 L 1900 800 L 1800 800 L 1800 700 L 1700 700 L 1700 600 L 1600 600 L 1600 700 L 1500 700 L 1500 600 L 1400 600 L 1400 700 L 1400 800 L 1500 800 L 1600 800 L 1700 800 L 1700 900 L 1600 900 L 1500 900 L 1400 900 L 1300 900 L 1300 800 L 1200 800 L 1100 800 L 1000 800 L 1000 900 L 1100 900 L 1200 900 L 1200 1000 L 1300 1000 L 1400 1000 L 1500 1000 L 1500 1100 L 1600 1100 L 1600 1000 L 1700 1000 L 1700 1100 L 1700 1200 L 1600 1200 L 1500 1200 L 1500 1300 L 1400 1300 L 1300 1300 L 1200 1300 L 1200 1400 L 1300 1400 L 1400 1400 L 1400 1500 L 1300 1500 L 1200 1500 L 1200 1600 L 1300 1600 L 1300 1700 L 1300 1800 L 1200 1800 L 1200 1700 L 1100 1700 L 1100 1600 L 1000 1600 L 900 1600 L 800 1600 L 800 1700 L 900 1700 L 1000 1700 L 1000 1800 L 900 1800 L 800 1800 L 800 1900 L 700 1900 L 700 2000 L 600 2000 L 600 1900 L 500 1900 L 500 1800 L 600 1800 L 700 1800 L 700 1700 L 600 1700 L 500 1700 L 500 1600 L 600 1600 L 700 1600 L 700 1500 L 800 1500 L 900 1500 L 1000 1500 L 1100 1500 L 1100 1400 L 1000 1400 L 900 1400 L 800 1400 L 700 1400 L 600 1400 L 500 1400 L 400 1400 L 400 1500 L 300 1500 L 300 1600 L 200 1600 L 200 1500 L 200 1400 L 300 1400 Z" fill="none" stroke="currentColor"
+                      stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                      vector-effect="non-scaling-stroke"/>
+                <circle r="24" fill="#f2faff" stroke="currentColor"
+                        stroke-width="1.5" vector-effect="non-scaling-stroke" hidden/>
+              </svg>
             </div>
           </div>
 
           <div class="puzzle-controls">
+            <div class="puzzle-actions">
             <button class="reveal-button"
                     type="button"
                     aria-pressed="false"
@@ -1533,6 +1586,14 @@
                 <span class="l-sl" lang="sl">Skrij turo</span>
               </span>
             </button>
+            <button type="button" class="reveal-button animate-button" aria-controls="puzzle-2d-visual" hidden>
+              <svg class="reveal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M8 5l11 7-11 7z" stroke-linejoin="round"/>
+              </svg>
+              <span class="l-en" lang="en">Animate the tour</span>
+              <span class="l-sl" lang="sl">Animiraj pot</span>
+            </button>
+            </div>
           </div>
         </figure>
       </div>
@@ -2273,6 +2334,81 @@
         document.querySelectorAll("[data-puzzle]")
       );
 
+      const states = new WeakMap();
+      const labels = {
+        idle: ["Animate the tour", "Animiraj pot"],
+        running: ["Pause", "Premor"],
+        paused: ["Continue", "Nadaljuj"],
+        done: ["Replay the tour", "Predvajaj znova"]
+      };
+      const duration = 18000;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+      function setMode(card, mode) {
+        const s = states.get(card);
+        s.mode = mode;
+        const names = labels[mode];
+        s.animate.querySelector(".l-en").textContent = names[0];
+        s.animate.querySelector(".l-sl").textContent = names[1];
+      }
+      function clearAnimation(card) {
+        const s = states.get(card);
+        cancelAnimationFrame(s.frame);
+        s.frame = 0;
+        s.overlay.hidden = true;
+        s.overlay.setAttribute("hidden", "");
+        card.classList.remove("is-animating");
+        setMode(card, "idle");
+      }
+      function animateCard(card) {
+        const s = states.get(card);
+        if (s.mode === "running") {
+          cancelAnimationFrame(s.frame);
+          setMode(card, "paused");
+          return;
+        }
+        if (reduced.matches) {
+          clearAnimation(card);
+          card.classList.add("is-revealed");
+          syncPuzzle(card);
+          return;
+        }
+        const resuming = s.mode === "paused";
+        if (!resuming) {
+          s.elapsed = 0;
+          card.classList.add("is-animating");
+          card.classList.remove("is-revealed");
+          s.overlay.removeAttribute("hidden");
+          s.head.removeAttribute("hidden");
+          s.length = s.path.getTotalLength();
+          s.path.style.strokeDasharray = s.length + " " + s.length;
+          drawTour(s, 0);
+          syncPuzzle(card);
+        }
+        setMode(card, "running");
+        let started;
+        const previous = s.elapsed;
+        function tick(time) {
+          if (started === undefined) started = time;
+          s.elapsed = Math.min(duration, previous + time - started);
+          drawTour(s, s.elapsed / duration);
+          if (s.elapsed < duration) {
+            s.frame = requestAnimationFrame(tick);
+          } else {
+            s.head.setAttribute("hidden", "");
+            s.frame = 0;
+            setMode(card, "done");
+          }
+        }
+        s.frame = requestAnimationFrame(tick);
+      }
+      function drawTour(s, fraction) {
+        const distance = s.length * fraction;
+        s.path.style.strokeDashoffset = s.length - distance;
+        const point = s.path.getPointAtLength(distance);
+        s.head.setAttribute("cx", point.x);
+        s.head.setAttribute("cy", point.y);
+      }
+
       function syncPuzzle(card) {
         const button = card.querySelector(".reveal-button");
         const points = card.querySelector(".points-image");
@@ -2302,7 +2438,18 @@
       puzzles.forEach(function (card) {
         const button = card.querySelector(".reveal-button");
 
+        const animate = card.querySelector(".animate-button");
+        const overlay = card.querySelector(".tour-animation");
+        states.set(card, {
+          animate, overlay,
+          path: overlay.querySelector("path"),
+          head: overlay.querySelector("circle"),
+          mode: "idle", elapsed: 0, frame: 0
+        });
+        animate.hidden = false;
+        animate.addEventListener("click", function () { animateCard(card); });
         button.addEventListener("click", function () {
+          clearAnimation(card);
           card.classList.toggle("is-revealed");
           syncPuzzle(card);
         });
