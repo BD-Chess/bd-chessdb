@@ -64,8 +64,8 @@ export const collections = [
     "id": "rd-sets",
     "rdOnly": true,
     "names": {
-      "en": "Nabor A, B, C & D",
-      "sl": "Nabor A, B, C in D"
+      "en": "π Set A–D",
+      "sl": "Nabor π A–D"
     },
     "maps": [
       "nabor_a_244",
@@ -2243,12 +2243,12 @@ export const examples = [
     "id": "nabor_a_244",
     "rdOnly": true,
     "names": {
-      "en": "Nabor A · 244 mest",
-      "sl": "Nabor A · 244 mest"
+      "en": "π Set A · 244 cities",
+      "sl": "Nabor π A · 244 mest"
     },
     "exactLabel": {
-      "en": "Nabor A · 244 mest",
-      "sl": "Nabor A · 244 mest"
+      "en": "π Set A · 244 cities",
+      "sl": "Nabor π A · 244 mest"
     },
     "group": "hard",
     "unit": null,
@@ -2263,12 +2263,12 @@ export const examples = [
     "id": "nabor_b_3500",
     "rdOnly": true,
     "names": {
-      "en": "Nabor B · 3.500 mest",
-      "sl": "Nabor B · 3.500 mest"
+      "en": "π Set B · 3,500 cities",
+      "sl": "Nabor π B · 3.500 mest"
     },
     "exactLabel": {
-      "en": "Nabor B · 3.500 mest",
-      "sl": "Nabor B · 3.500 mest"
+      "en": "π Set B · 3,500 cities",
+      "sl": "Nabor π B · 3.500 mest"
     },
     "group": "hard",
     "unit": null,
@@ -2283,12 +2283,12 @@ export const examples = [
     "id": "nabor_c_10004",
     "rdOnly": true,
     "names": {
-      "en": "Nabor C · 10.004 mest",
-      "sl": "Nabor C · 10.004 mest"
+      "en": "π Set C · 10,004 cities",
+      "sl": "Nabor π C · 10.004 mest"
     },
     "exactLabel": {
-      "en": "Nabor C · 10.004 mest",
-      "sl": "Nabor C · 10.004 mest"
+      "en": "π Set C · 10,004 cities",
+      "sl": "Nabor π C · 10.004 mest"
     },
     "group": "hard",
     "unit": null,
@@ -2303,12 +2303,12 @@ export const examples = [
     "id": "nabor_d_14942",
     "rdOnly": true,
     "names": {
-      "en": "Nabor D · 14.942 mest",
-      "sl": "Nabor D · 14.942 mest"
+      "en": "π Set D · 14,942 cities",
+      "sl": "Nabor π D · 14.942 mest"
     },
     "exactLabel": {
-      "en": "Nabor D · 14.942 mest",
-      "sl": "Nabor D · 14.942 mest"
+      "en": "π Set D · 14,942 cities",
+      "sl": "Nabor π D · 14.942 mest"
     },
     "group": "hard",
     "unit": null,
