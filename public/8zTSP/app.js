@@ -54,6 +54,16 @@ $('refinement').closest('label').after(mdlDccLabel);
 const preferMdlDcc = { small: false, large: true };
 const mdlDccSize = () => largeMap() ? 'large' : 'small';
 mdlDcc.onchange = () => { preferMdlDcc[mdlDccSize()] = mdlDcc.checked; };
+const searchProfile = document.createElement('select');
+searchProfile.id = 'searchProfile';
+searchProfile.add(new Option('Samodejno', 'auto'));
+searchProfile.add(new Option('Običajni', 'standard'));
+const searchProfileLabel = document.createElement('label');
+searchProfileLabel.className = 'check';
+const searchProfileName = document.createElement('span');
+searchProfileLabel.append(searchProfileName, searchProfile);
+mdlDccLabel.after(searchProfileLabel);
+const canChooseSearchProfile = (mode) => R9H_PREVIEW && mapMeta?.id === 'nabor_d_14942' && mode === 'one';
 const finlandProfile = document.createElement('input');
 finlandProfile.type = 'checkbox';
 finlandProfile.id = 'finlandSolo';
@@ -62,7 +72,7 @@ finlandProfileLabel.className = 'check';
 finlandProfileLabel.hidden = true;
 const finlandProfileName = document.createElement('span');
 finlandProfileLabel.append(finlandProfile, finlandProfileName);
-mdlDccLabel.after(finlandProfileLabel);
+searchProfileLabel.after(finlandProfileLabel);
 const finlandLateLk = document.createElement('input');
 finlandLateLk.type = 'checkbox';
 finlandLateLk.id = 'finlandLateLk';
@@ -497,6 +507,10 @@ function render() {
   mdlDccLabel.title = lang() === 'sl'
     ? 'Prilagodljiva izbira iskanja. Privzeto vključena nad 12.000 lokacijami, ročno nastavljiva pri vseh velikostih.'
     : 'Adaptive search. On by default above 12,000 locations; manually adjustable at any size.';
+  const slProfile = lang() === 'sl';
+  searchProfileName.textContent = slProfile ? 'Profil iskanja' : 'Search profile';
+  searchProfile.options[0].text = slProfile ? 'Samodejno' : 'Automatic';
+  searchProfile.options[1].text = slProfile ? 'Običajni' : 'Standard';
   renderWasmMemory();
   const rival = selectedRival();
   const finland = tab === 'nu' && mapMeta?.id === FINLAND && $('example').value === FINLAND;
@@ -616,6 +630,8 @@ function controls() {
   mdlDccLabel.hidden = !!rival;
   mdlDcc.disabled = active || !!loading || !ready || !!rival;
   mdlDcc.checked = preferMdlDcc[mdlDccSize()];
+  searchProfileLabel.hidden = !!rival || !canChooseSearchProfile(passChoice?.value);
+  searchProfile.disabled = searchProfileLabel.hidden || active || !!loading || !ready;
   ['file', 'count', 'seed', 'generate', 'seconds', 'workers', 'refinement', 'twoPass', 'reference', 'collection', 'example', 'p-nu', 'p-rnd', 'p-file'].forEach(id => $(id).disabled = active || !ready);
   if (engineChoice) {
     $('passChoice').hidden = !!rival;
@@ -826,8 +842,9 @@ async function start(options = {}) {
   const useMdlDcc = options.mdlDcc ?? mdlDcc.checked;
   const passMode = options.passMode ?? (options.twoPass === undefined ? passChoice.value : options.twoPass ? passChoice.value === 'stateful' ? 'stateful' : 'restart' : 'one');
   if (!['one','restart','stateful'].includes(passMode) || (passMode === 'stateful' && coords.length/2 <= 12000)) throw Error(PASS_COPY[lang()].large);
+  const forceStandard = canChooseSearchProfile(passMode) && searchProfile.value === 'standard';
   let phaseProfile = passMode === 'stateful' ? 'preserve' : undefined;
-  if (R9H_PREVIEW && largeMap()) {
+  if (R9H_PREVIEW && largeMap() && !forceStandard) {
     const useFinlandProfile = finlandProfile.checked && canUseFinlandProfile(workers, passMode);
     if (workers === 1 && passMode === 'one') {
       phaseProfile = !useFinlandProfile ? 'r9h-solo'
@@ -901,7 +918,7 @@ function ingestPulseEvent(rec, rawEv, worker) {
     renderIntervalMs: Number($('refresh').value), renderChanges: [], renderChangesDropped: 0,
     wasmSha256: loaderState.metrics?.[sharedThreads ? 'shared' : 'serial']?.sha256 ?? null,
     workers, deviceCores: reportedCores, workerLimit: cores, topology, requestedTopology: execution, poolWorkersCreated: 0, workersTerminated: 0,
-    engineRevision: ENGINE_BUILD.engineRevision, webVersion: ENGINE_BUILD.webVersion, appVersion: engineBuilds.WEB_APP_VERSION, passMode, phaseProfile: phaseProfile ?? null, metric: text.match(/EDGE_WEIGHT_TYPE\s*:\s*(\w+)/)?.[1] || null, handoffs: [],
+    engineRevision: ENGINE_BUILD.engineRevision, webVersion: ENGINE_BUILD.webVersion, appVersion: engineBuilds.WEB_APP_VERSION, passMode, phaseProfile: phaseProfile ?? null, searchProfile: phaseProfile ?? 'standard', searchProfileSelection: forceStandard ? 'standard' : 'auto', metric: text.match(/EDGE_WEIGHT_TYPE\s*:\s*(\w+)/)?.[1] || null, handoffs: [],
     refinement, mdlDcc: useMdlDcc, twoPass: plan.enabled, passPlan: plan, passEvents: [], passBudgets: [], currentPass: plan.enabled ? 1 : null, reference, unit: mapMeta?.unit ?? null, optimum: mapMeta?.optimum || null, stopAtOptimum: !!mapMeta?.optimum && (options.stopAtOptimum ?? $('stopOptimum').checked),
     optimumReached: null, example: mapMeta?.id || null, maxSteps: options.maxSteps || 0, passes: options.passes || 0,
     history: [], historyReceived: 0, historyDropped: 0, pulseTrace: [], pulseSummary: createEmptyPulseSummary(), results: [], firstReach: null, tour: null, userAgent: navigator.userAgent, page: 'mdlxdcc.org/8zTSP/' };
