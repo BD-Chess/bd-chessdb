@@ -1,0 +1,2322 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#04070e">
+  <meta name="description" content="Explore the BD × AI Lab π-mazes: synthetic 2D and 3D travelling salesman benchmarks with mathematically proven optimal tours.">
+  <link rel="canonical" href="https://www.mdlxdcc.org/tsp/pi/">
+  <title>π-Mazes · BD × AI Lab · TSP</title>
+
+  <!--
+    Target: public/tsp/pi/index.html
+    Standalone HTML5, CSS and JavaScript.
+    No external dependencies or private resources.
+    Benchmark figures and image paths supplied by BD.
+    Independent source, image and browser verification not performed.
+    No repository changes or deployment performed.
+  -->
+
+  <script>
+    (function () {
+      "use strict";
+
+      const root = document.documentElement;
+      const localeKey = "mdlxdcc-locale-v1";
+      const langKey = "mdlxdcc-lang";
+
+      function normalize(value) {
+        if (typeof value !== "string") return null;
+        const clean = value.trim().toLowerCase();
+        if (clean === "sl" || clean === "en") return clean;
+
+        try {
+          const parsed = JSON.parse(value);
+          if (typeof parsed === "string") {
+            return parsed === "sl" || parsed === "en" ? parsed : null;
+          }
+          if (parsed && typeof parsed === "object") {
+            const lang = parsed.lang || parsed.locale;
+            return lang === "sl" || lang === "en" ? lang : null;
+          }
+        } catch (_) {}
+
+        return null;
+      }
+
+      function readStorage(key) {
+        try {
+          return normalize(localStorage.getItem(key));
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function readCookie(key) {
+        try {
+          const prefix = key + "=";
+          for (const entry of document.cookie.split(";")) {
+            const item = entry.trim();
+            if (item.startsWith(prefix)) {
+              return normalize(
+                decodeURIComponent(item.slice(prefix.length))
+              );
+            }
+          }
+        } catch (_) {}
+
+        return null;
+      }
+
+      function persist(lang) {
+        const payload = JSON.stringify({ lang: lang, source: "manual", at: Date.now() });
+        const secure = location.protocol === "https:" ? "; Secure" : "";
+        const dom = /^(www\.)?mdlxdcc\.org$/i.test(location.hostname) ? "; Domain=mdlxdcc.org" : "";
+        try { localStorage.setItem(localeKey, payload); } catch (_) {}
+        try { localStorage.setItem(langKey, lang); } catch (_) {}
+        try { document.cookie = "mdlxdcc_locale=" + encodeURIComponent(payload) + "; Path=/; Max-Age=31536000; SameSite=Lax" + dom + secure; } catch (_) {}
+        try { document.cookie = langKey + "=" + encodeURIComponent(lang) + "; Path=/; Max-Age=31536000; SameSite=Lax" + dom + secure; } catch (_) {}
+      }
+
+      function sync() {
+        const lang = root.dataset.lang;
+
+        document.title = lang === "sl"
+          ? "π-labirinti · BD × AI Lab · TSP"
+          : "π-Mazes · BD × AI Lab · TSP";
+
+        document.querySelectorAll("[data-set-lang]").forEach(button => {
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.setLang === lang)
+          );
+        });
+
+        document.querySelectorAll("[data-alt-en][data-alt-sl]")
+          .forEach(img => {
+            img.alt = lang === "sl"
+              ? img.dataset.altSl
+              : img.dataset.altEn;
+          });
+
+        document.querySelectorAll("[data-label-en][data-label-sl]")
+          .forEach(element => {
+            element.setAttribute(
+              "aria-label",
+              lang === "sl"
+                ? element.dataset.labelSl
+                : element.dataset.labelEn
+            );
+          });
+
+        document.querySelectorAll("[data-locale-link]")
+          .forEach(link => {
+            const url = new URL(link.href, location.href);
+            url.searchParams.set("lang", lang);
+            link.href = url.href;
+          });
+
+        document.dispatchEvent(
+          new CustomEvent("mdlxdcc:localechange", {
+            detail: { lang: lang }
+          })
+        );
+      }
+
+      function set(lang, save = true) {
+        const valid = normalize(lang);
+        if (!valid) return root.dataset.lang;
+
+        root.lang = valid;
+        root.dataset.lang = valid;
+
+        if (save) persist(valid);
+
+        sync();
+        return valid;
+      }
+
+      const query = normalize(
+        new URLSearchParams(location.search).get("lang")
+      );
+
+      const initial =
+        query ||
+        readStorage(localeKey) ||
+        readStorage(langKey) ||
+        readCookie(localeKey) ||
+        readCookie(langKey) ||
+        "en";
+
+      root.lang = initial;
+      root.dataset.lang = initial;
+
+      if (query) persist(query);
+
+      window.MDLxDCCLocale = Object.freeze({
+        get: function () {
+          return root.dataset.lang;
+        },
+        set: set,
+        sync: sync
+      });
+
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("[data-set-lang]")
+          .forEach(button => {
+            button.addEventListener("click", function () {
+              set(button.dataset.setLang);
+
+              try {
+                const url = new URL(location.href);
+                url.searchParams.set("lang", button.dataset.setLang);
+                history.replaceState(history.state, "", url);
+              } catch (_) {}
+            });
+          });
+
+        sync();
+      });
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg:#04070e;
+      --card:#0c1727;
+      --panel:#0a1120;
+      --line:rgba(148,163,184,.18);
+      --text:#e7eef9;
+      --muted:#9daec4;
+      --cyan:#22d3ee;
+      --gold:#f59e0b;
+      --green:#34d399;
+
+      --font:Inter,"Segoe UI",system-ui,sans-serif;
+      --mono:ui-monospace,Consolas,monospace;
+      --radius:18px;
+      --max-width:1080px;
+
+      color-scheme:dark;
+    }
+
+    html:not([data-lang=sl]) .l-sl,
+    html[data-lang=sl] .l-en {
+      display:none!important;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing:border-box;
+    }
+
+    html {
+      scroll-behavior:smooth;
+      scroll-padding-top:110px;
+      overflow-x:hidden;
+    }
+
+    body {
+      margin:0;
+      min-width:0;
+      overflow-x:hidden;
+      background:var(--bg);
+      color:var(--text);
+      font-family:var(--font);
+      font-size:16px;
+      line-height:1.7;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    button {
+      font:inherit;
+    }
+
+    a {
+      color:var(--cyan);
+      text-decoration:none;
+    }
+
+    a:hover {
+      text-decoration:underline;
+      text-underline-offset:4px;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline:2px solid var(--cyan);
+      outline-offset:4px;
+    }
+
+    img {
+      display:block;
+      max-width:100%;
+    }
+
+    h1,
+    h2,
+    h3,
+    p,
+    figure {
+      margin:0;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height:1.2;
+      text-wrap:balance;
+    }
+
+    p + p {
+      margin-top:1rem;
+    }
+
+    strong {
+      font-weight:650;
+    }
+
+    .wrap {
+      width:100%;
+      max-width:var(--max-width);
+      margin-inline:auto;
+      padding-inline:24px;
+    }
+
+    .skip-link {
+      position:fixed;
+      top:8px;
+      left:8px;
+      z-index:100;
+      padding:12px 18px;
+      border-radius:8px;
+      background:var(--cyan);
+      color:var(--bg);
+      transform:translateY(-150%);
+    }
+
+    .skip-link:focus {
+      transform:translateY(0);
+    }
+
+    /* Navigation */
+
+    .topbar {
+      position:sticky;
+      top:0;
+      z-index:50;
+      border-bottom:1px solid var(--line);
+      background:var(--bg);
+    }
+
+    .nav-inner {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      min-height:68px;
+      padding-block:8px;
+    }
+
+    .brand {
+      display:inline-flex;
+      align-items:center;
+      min-height:44px;
+      color:var(--text);
+      font-family:var(--mono);
+      font-size:.78rem;
+      font-weight:700;
+      letter-spacing:.035em;
+      white-space:nowrap;
+    }
+
+    .brand-pi {
+      margin-right:10px;
+      color:var(--cyan);
+      font-family:var(--font);
+      font-size:1.55rem;
+      line-height:1;
+    }
+
+    .nav-links,
+    .locale-switch {
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .nav-links {
+      margin-left:auto;
+    }
+
+    .nav-links a {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:44px;
+      padding-inline:10px;
+      color:var(--muted);
+      font-size:.86rem;
+      font-weight:600;
+      white-space:nowrap;
+    }
+
+    .nav-links a:hover {
+      color:var(--cyan);
+    }
+
+    .locale-switch {
+      gap:4px;
+      flex-shrink:0;
+    }
+
+    .locale-button {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:44px;
+      min-height:44px;
+      padding:0 10px;
+      border:1px solid var(--line);
+      border-radius:8px;
+      background:var(--panel);
+      color:var(--muted);
+      font-family:var(--mono);
+      font-size:.78rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .locale-button[aria-pressed="true"] {
+      border-color:var(--cyan);
+      background:rgba(34,211,238,.1);
+      color:var(--cyan);
+    }
+
+    /* Section 1 — The puzzles */
+
+    .hero {
+      padding-top:clamp(36px,6vw,76px);
+      padding-bottom:clamp(42px,6vw,72px);
+    }
+
+    .hero-copy {
+      max-width:850px;
+      margin-inline:auto;
+      margin-bottom:30px;
+      text-align:center;
+    }
+
+    .eyebrow {
+      display:block;
+      margin-bottom:14px;
+      color:var(--cyan);
+      font-family:var(--mono);
+      font-size:.72rem;
+      font-weight:700;
+      letter-spacing:.13em;
+      line-height:1.5;
+      text-transform:uppercase;
+    }
+
+    h1 {
+      font-size:clamp(2.15rem,5.6vw,4rem);
+      font-weight:750;
+      letter-spacing:-.045em;
+    }
+
+    .subtitle {
+      max-width:720px;
+      margin:18px auto 0;
+      color:var(--muted);
+      font-size:clamp(1rem,2vw,1.15rem);
+      line-height:1.65;
+    }
+
+    .puzzle-grid {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      align-items:stretch;
+      gap:18px;
+    }
+
+    .puzzle-card {
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:var(--card);
+    }
+
+    .puzzle-header {
+      padding:20px 20px 16px;
+    }
+
+    .puzzle-kicker {
+      margin-bottom:8px;
+      color:var(--cyan);
+      font-family:var(--mono);
+      font-size:.7rem;
+      font-weight:700;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+
+    .puzzle-card h2 {
+      font-size:clamp(1.25rem,2.4vw,1.55rem);
+      letter-spacing:-.025em;
+    }
+
+    .puzzle-meta {
+      margin-top:8px;
+      color:var(--muted);
+      font-size:.86rem;
+    }
+
+    .puzzle-meta strong {
+      color:var(--green);
+      font-family:var(--mono);
+    }
+
+    .puzzle-stage {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex:1;
+      min-width:0;
+      padding:0 12px;
+      background:var(--panel);
+      border-block:1px solid var(--line);
+    }
+
+    .puzzle-visual {
+      position:relative;
+      isolation:isolate;
+      width:100%;
+      overflow:hidden;
+      background:var(--panel);
+    }
+
+    .puzzle-3d {
+      aspect-ratio:682 / 418;
+    }
+
+    .puzzle-2d {
+      aspect-ratio:682 / 500;
+    }
+
+    .puzzle-visual img {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      pointer-events:none;
+      transition:opacity .35s ease;
+    }
+
+    .points-image {
+      z-index:1;
+      opacity:1;
+    }
+
+    .tour-image {
+      z-index:2;
+      opacity:0;
+    }
+
+    .puzzle-card.is-revealed .points-image {
+      opacity:0;
+    }
+
+    .puzzle-card.is-revealed .tour-image {
+      opacity:1;
+    }
+
+    .puzzle-controls {
+      padding:16px 20px 20px;
+    }
+
+    .reveal-button {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      width:100%;
+      min-height:52px;
+      padding:12px 16px;
+      border:1px solid rgba(34,211,238,.45);
+      border-radius:10px;
+      background:rgba(34,211,238,.075);
+      color:var(--cyan);
+      font-size:.92rem;
+      font-weight:700;
+      line-height:1.4;
+      text-align:center;
+      cursor:pointer;
+      transition:
+        background .2s ease,
+        border-color .2s ease,
+        color .2s ease;
+    }
+
+    .reveal-button:hover {
+      border-color:var(--cyan);
+      background:rgba(34,211,238,.15);
+    }
+
+    .reveal-button[aria-pressed="true"] {
+      border-color:rgba(52,211,153,.5);
+      background:rgba(52,211,153,.08);
+      color:var(--green);
+    }
+
+    .reveal-button .hide-label,
+    .reveal-button[aria-pressed="true"] .show-label {
+      display:none;
+    }
+
+    .reveal-button[aria-pressed="true"] .hide-label {
+      display:inline;
+    }
+
+    .reveal-icon {
+      flex-shrink:0;
+      width:20px;
+      height:20px;
+    }
+
+    .puzzle-hint {
+      max-width:700px;
+      margin:22px auto 0;
+      color:var(--muted);
+      font-size:.86rem;
+      text-align:center;
+    }
+
+    .noscript-note {
+      margin-top:16px;
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    /* Shared editorial sections */
+
+    .story-section {
+      padding-block:clamp(38px,6vw,68px);
+      border-top:1px solid var(--line);
+    }
+
+    .section-heading {
+      max-width:820px;
+      margin-bottom:24px;
+    }
+
+    .section-heading h2 {
+      font-size:clamp(1.65rem,3.8vw,2.55rem);
+      font-weight:720;
+      letter-spacing:-.035em;
+    }
+
+    .section-heading p {
+      margin-top:14px;
+      color:var(--muted);
+    }
+
+    .prose {
+      max-width:850px;
+      color:var(--muted);
+    }
+
+    .prose strong {
+      color:var(--text);
+    }
+
+    .mono {
+      font-family:var(--mono);
+      font-variant-numeric:tabular-nums;
+    }
+
+    .cyan {
+      color:var(--cyan);
+    }
+
+    .green {
+      color:var(--green);
+    }
+
+    .gold {
+      color:var(--gold);
+    }
+
+    /* Section 2 — Construction and proof */
+
+    .mechanism-grid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px;
+      margin-block:28px;
+    }
+
+    .mechanism-card {
+      min-width:0;
+      padding:22px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:var(--card);
+    }
+
+    .mechanism-symbol {
+      display:block;
+      margin-bottom:14px;
+      color:var(--cyan);
+      font-family:var(--mono);
+      font-size:1.75rem;
+      font-weight:700;
+      line-height:1.3;
+    }
+
+    .mechanism-card h3 {
+      margin-bottom:10px;
+      font-size:1.04rem;
+    }
+
+    .mechanism-card p {
+      color:var(--muted);
+      font-size:.9rem;
+      line-height:1.65;
+    }
+
+    .proof-panel {
+      display:grid;
+      grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+      align-items:center;
+      gap:28px;
+      padding:clamp(20px,4vw,34px);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:var(--panel);
+    }
+
+    .proof-equation {
+      padding:20px 10px;
+      text-align:center;
+    }
+
+    .proof-equation .bound {
+      display:block;
+      color:var(--muted);
+      font-family:var(--mono);
+      font-size:clamp(1rem,2.6vw,1.4rem);
+    }
+
+    .proof-equation .optimum {
+      display:block;
+      margin-top:8px;
+      color:var(--green);
+      font-family:var(--mono);
+      font-size:clamp(1.55rem,3.5vw,2.4rem);
+      font-weight:700;
+      letter-spacing:-.045em;
+    }
+
+    .proof-equation small {
+      display:block;
+      margin-top:10px;
+      color:var(--muted);
+      font-size:.78rem;
+    }
+
+    .proof-copy h3 {
+      margin-bottom:12px;
+      font-size:1.18rem;
+    }
+
+    .proof-copy p {
+      color:var(--muted);
+      font-size:.94rem;
+    }
+
+    .integrity-note {
+      margin-top:20px;
+      padding:12px 0 12px 16px;
+      border-left:2px solid var(--gold);
+      color:var(--muted);
+      font-size:.88rem;
+    }
+
+    .integrity-note strong {
+      color:var(--text);
+    }
+
+    /* Section 3 — C / D reversal */
+
+    .comparison-grid {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px;
+      margin-top:28px;
+    }
+
+    .comparison-card {
+      min-width:0;
+      padding:24px;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:var(--card);
+    }
+
+    .comparison-card h3 {
+      margin-bottom:8px;
+      font-size:1.45rem;
+    }
+
+    .comparison-meta {
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    .target-value {
+      display:block;
+      margin-top:20px;
+      color:var(--green);
+      font-family:var(--mono);
+      font-size:clamp(1.55rem,3.4vw,2.1rem);
+      font-weight:700;
+      line-height:1.3;
+      letter-spacing:-.04em;
+    }
+
+    .target-label {
+      color:var(--muted);
+      font-size:.76rem;
+    }
+
+    .result-list {
+      margin-top:22px;
+      border-top:1px solid var(--line);
+    }
+
+    .result-row {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      align-items:center;
+      gap:12px;
+      padding-block:17px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .result-engine {
+      font-size:.98rem;
+      font-weight:700;
+    }
+
+    .result-status {
+      display:block;
+      margin-top:3px;
+      color:var(--muted);
+      font-size:.8rem;
+      line-height:1.5;
+    }
+
+    .result-number {
+      font-family:var(--mono);
+      font-size:clamp(.95rem,2.4vw,1.3rem);
+      font-weight:700;
+      text-align:right;
+      white-space:nowrap;
+    }
+
+    .comparison-verdict {
+      margin-top:18px;
+      color:var(--text);
+      font-size:.88rem;
+      font-weight:600;
+    }
+
+    .phone-result {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      align-items:center;
+      gap:22px;
+      margin-top:18px;
+      padding:24px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:var(--panel);
+    }
+
+    .phone-result h3 {
+      margin-bottom:8px;
+      font-size:1.08rem;
+    }
+
+    .phone-result p {
+      max-width:700px;
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    .phone-time {
+      color:var(--cyan);
+      font-family:var(--mono);
+      font-size:clamp(1.45rem,3.5vw,2rem);
+      font-weight:700;
+      letter-spacing:-.04em;
+      text-align:right;
+      white-space:nowrap;
+    }
+
+    .phone-time small {
+      display:block;
+      color:var(--muted);
+      font-family:var(--font);
+      font-size:.75rem;
+      font-weight:400;
+      letter-spacing:0;
+    }
+
+    .comparison-caution {
+      margin-top:22px;
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    .comparison-caution strong {
+      color:var(--text);
+    }
+
+    .future-grid {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;
+      margin-top:30px;
+    }
+
+    .future-card {
+      padding:22px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:var(--panel);
+    }
+
+    .future-dimension {
+      display:block;
+      margin-bottom:12px;
+      color:var(--cyan);
+      font-family:var(--mono);
+      font-size:1.5rem;
+      font-weight:700;
+    }
+
+    .future-card h3 {
+      margin-bottom:8px;
+      font-size:1.05rem;
+    }
+
+    .future-card p {
+      color:var(--muted);
+      font-size:.88rem;
+    }
+
+    /* Section 4 — Live playground */
+
+    .live-panel {
+      padding:clamp(20px,4vw,36px);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:var(--card);
+    }
+
+    .synthetic-label {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:20px;
+      color:var(--gold);
+      font-family:var(--mono);
+      font-size:.72rem;
+      font-weight:700;
+      letter-spacing:.045em;
+      line-height:1.5;
+      text-transform:uppercase;
+    }
+
+    .synthetic-label::before {
+      content:"";
+      flex-shrink:0;
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:var(--gold);
+    }
+
+    .dataset-table {
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed;
+      font-variant-numeric:tabular-nums;
+    }
+
+    .dataset-table caption {
+      padding-bottom:16px;
+      color:var(--muted);
+      font-size:.86rem;
+      text-align:left;
+      caption-side:top;
+    }
+
+    .dataset-table th,
+    .dataset-table td {
+      padding:17px 12px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+      overflow-wrap:anywhere;
+    }
+
+    .dataset-table thead th {
+      color:var(--muted);
+      font-size:.76rem;
+      font-weight:600;
+      line-height:1.4;
+    }
+
+    .dataset-table tbody th {
+      color:var(--text);
+      font-size:.95rem;
+      font-weight:650;
+      line-height:1.5;
+    }
+
+    .dataset-table th:first-child {
+      width:40%;
+      padding-left:0;
+    }
+
+    .dataset-table th:nth-child(2) {
+      width:25%;
+    }
+
+    .dataset-table th:last-child {
+      width:35%;
+    }
+
+    .dataset-table td:nth-child(2),
+    .dataset-table td:nth-child(3),
+    .dataset-table thead th:nth-child(2),
+    .dataset-table thead th:nth-child(3) {
+      text-align:right;
+    }
+
+    .dataset-table td:last-child,
+    .dataset-table th:last-child {
+      padding-right:0;
+    }
+
+    .dataset-table td {
+      font-family:var(--mono);
+      font-size:clamp(.82rem,2.3vw,1.05rem);
+    }
+
+    .dataset-table td:last-child {
+      color:var(--green);
+      font-weight:700;
+    }
+
+    .live-action {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:16px;
+      margin-top:30px;
+      text-align:center;
+    }
+
+    .cta {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:56px;
+      max-width:100%;
+      padding:14px 28px;
+      border:1px solid var(--cyan);
+      border-radius:12px;
+      background:var(--cyan);
+      color:var(--bg);
+      font-size:1rem;
+      font-weight:750;
+      line-height:1.4;
+      text-align:center;
+      transition:
+        background .2s ease,
+        border-color .2s ease;
+    }
+
+    .cta:hover {
+      border-color:#67e8f9;
+      background:#67e8f9;
+      text-decoration:none;
+    }
+
+    .live-action p {
+      max-width:620px;
+      color:var(--muted);
+      font-size:.88rem;
+    }
+
+    /* Footer */
+
+    .footer {
+      padding-block:28px 40px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:.8rem;
+    }
+
+    .footer-inner {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:12px 24px;
+    }
+
+    .footer-brand {
+      color:var(--text);
+      font-family:var(--mono);
+      font-size:.76rem;
+      font-weight:700;
+    }
+
+    .footer-links {
+      display:flex;
+      flex-wrap:wrap;
+      gap:0 18px;
+    }
+
+    .footer-links a {
+      display:inline-flex;
+      align-items:center;
+      min-height:44px;
+      color:var(--muted);
+    }
+
+    .footer-links a:hover {
+      color:var(--cyan);
+    }
+
+    /* Responsive layout */
+
+    @media (max-width:760px) {
+      .wrap {
+        padding-inline:18px;
+      }
+
+      .nav-inner {
+        display:grid;
+        grid-template-columns:minmax(0,1fr) auto;
+        gap:0 8px;
+        min-height:0;
+        padding-block:5px;
+      }
+
+      .brand {
+        grid-column:1;
+        grid-row:1;
+      }
+
+      .locale-switch {
+        grid-column:2;
+        grid-row:1;
+      }
+
+      .nav-links {
+        grid-column:1 / -1;
+        grid-row:2;
+        justify-content:flex-start;
+        margin-left:0;
+        gap:6px;
+      }
+
+      .nav-links a {
+        padding-inline:10px;
+      }
+
+      .puzzle-grid,
+      .comparison-grid,
+      .mechanism-grid,
+      .future-grid {
+        grid-template-columns:minmax(0,1fr);
+      }
+
+      .proof-panel {
+        grid-template-columns:minmax(0,1fr);
+        gap:10px;
+      }
+
+      .proof-equation {
+        padding:10px 0 18px;
+        border-bottom:1px solid var(--line);
+      }
+
+      .phone-result {
+        grid-template-columns:minmax(0,1fr);
+        gap:16px;
+      }
+
+      .phone-time {
+        text-align:left;
+      }
+
+      .hero-copy {
+        margin-bottom:24px;
+      }
+
+      .puzzle-stage {
+        padding-inline:0;
+      }
+
+      .mechanism-grid {
+        gap:12px;
+      }
+
+      .mechanism-card {
+        padding:20px;
+      }
+    }
+
+    @media (max-width:420px) {
+      .wrap {
+        padding-inline:14px;
+      }
+
+      .brand {
+        font-size:.7rem;
+        letter-spacing:0;
+      }
+
+      .brand-pi {
+        margin-right:7px;
+      }
+
+      .puzzle-header,
+      .puzzle-controls {
+        padding-inline:16px;
+      }
+
+      .comparison-card,
+      .phone-result {
+        padding:18px;
+      }
+
+      .dataset-table th,
+      .dataset-table td {
+        padding:14px 6px;
+      }
+
+      .dataset-table tbody th {
+        font-size:.82rem;
+      }
+
+      .dataset-table thead th {
+        font-size:.7rem;
+      }
+
+      .live-panel {
+        padding:16px;
+      }
+
+      .cta {
+        width:100%;
+        padding-inline:14px;
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      html {
+        scroll-behavior:auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition:none!important;
+        animation:none!important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">
+    <span class="l-en" lang="en">Skip to content</span>
+    <span class="l-sl" lang="sl">Preskoči na vsebino</span>
+  </a>
+
+  <header class="topbar">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-pi" aria-hidden="true">π</span>
+        BD × AI LAB · TSP
+      </a>
+
+      <nav class="nav-links"
+           aria-label="Main navigation"
+           data-label-en="Main navigation"
+           data-label-sl="Glavna navigacija">
+        <a href="/tsp/">TSP</a>
+        <a href="/tsp/8ztsp/">8zTSP</a>
+
+        <a class="l-en" lang="en" href="/BD/story/">
+          Story
+        </a>
+        <a class="l-sl" lang="sl" href="/BD/zgodba/">
+          Zgodba
+        </a>
+      </nav>
+
+      <div class="locale-switch"
+           role="group"
+           aria-label="Language"
+           data-label-en="Language"
+           data-label-sl="Jezik">
+        <button class="locale-button"
+                type="button"
+                data-set-lang="en"
+                lang="en"
+                aria-label="English"
+                aria-pressed="true">EN</button>
+
+        <button class="locale-button"
+                type="button"
+                data-set-lang="sl"
+                lang="sl"
+                aria-label="Slovenščina"
+                aria-pressed="false">SL</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- 01 / THE PUZZLES -->
+
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="eyebrow">
+          <span class="l-en" lang="en">
+            π-MAZES · GEOMETRY × OPTIMIZATION
+          </span>
+          <span class="l-sl" lang="sl">
+            π-LABIRINTI · GEOMETRIJA × OPTIMIZACIJA
+          </span>
+        </span>
+
+        <h1 id="hero-title">
+          <span class="l-en" lang="en">
+            How would you connect them?
+          </span>
+          <span class="l-sl" lang="sl">
+            Kako bi jih povezal?
+          </span>
+        </h1>
+
+        <p class="subtitle">
+          <span class="l-en" lang="en">
+            π-mazes: synthetic 2D and 3D benchmarks whose
+            shortest tour is known by construction.
+          </span>
+          <span class="l-sl" lang="sl">
+            π-labirinti: sintetični 2D in 3D preizkusi,
+            pri katerih je najkrajša pot znana že iz konstrukcije.
+          </span>
+        </p>
+      </div>
+
+      <div class="puzzle-grid">
+
+        <!-- Main 3D puzzle -->
+
+        <figure class="puzzle-card" data-puzzle>
+          <figcaption class="puzzle-header">
+            <div class="puzzle-kicker">
+              <span class="l-en" lang="en">Main puzzle · 3D</span>
+              <span class="l-sl" lang="sl">Glavna uganka · 3D</span>
+            </div>
+
+            <h2>
+              <span class="l-en" lang="en">256 points in space</span>
+              <span class="l-sl" lang="sl">256 točk v prostoru</span>
+            </h2>
+
+            <p class="puzzle-meta">
+              <span class="l-en" lang="en">
+                π 3D Set S · Proven optimum
+                <strong>25,600</strong>
+              </span>
+              <span class="l-sl" lang="sl">
+                Nabor π 3D S · Dokazani optimum
+                <strong>25.600</strong>
+              </span>
+            </p>
+          </figcaption>
+
+          <div class="puzzle-stage">
+            <div class="puzzle-visual puzzle-3d"
+                 id="puzzle-3d-visual">
+
+              <img class="points-image"
+                   src="./pi3d-256-points.png"
+                   width="682"
+                   height="418"
+                   loading="eager"
+                   fetchpriority="high"
+                   decoding="async"
+                   aria-hidden="false"
+                   alt="256 disconnected points in a synthetic three-dimensional π-maze."
+                   data-alt-en="256 disconnected points in a synthetic three-dimensional π-maze."
+                   data-alt-sl="256 nepovezanih točk v sintetičnem tridimenzionalnem π-labirintu.">
+
+              <img class="tour-image"
+                   src="./pi3d-256-tour.png"
+                   width="682"
+                   height="418"
+                   loading="eager"
+                   decoding="async"
+                   aria-hidden="true"
+                   alt="The proven shortest closed tour through all 256 points, with total length 25,600."
+                   data-alt-en="The proven shortest closed tour through all 256 points, with total length 25,600."
+                   data-alt-sl="Dokazano najkrajša zaprta tura skozi vseh 256 točk s skupno dolžino 25.600.">
+            </div>
+          </div>
+
+          <div class="puzzle-controls">
+            <button class="reveal-button"
+                    type="button"
+                    aria-pressed="false"
+                    aria-controls="puzzle-3d-visual"
+                    aria-label="Show the shortest tour — 3D puzzle"
+                    data-dimension="3D">
+
+              <svg class="reveal-icon"
+                   viewBox="0 0 24 24"
+                   fill="none"
+                   stroke="currentColor"
+                   stroke-width="1.7"
+                   stroke-linecap="round"
+                   stroke-linejoin="round"
+                   aria-hidden="true">
+                <path d="M5 5h14v14H5zM5 5l14 14"/>
+                <circle cx="5" cy="5" r="2" fill="currentColor"/>
+                <circle cx="19" cy="5" r="2" fill="currentColor"/>
+                <circle cx="19" cy="19" r="2" fill="currentColor"/>
+                <circle cx="5" cy="19" r="2" fill="currentColor"/>
+              </svg>
+
+              <span class="show-label">
+                <span class="l-en" lang="en">
+                  Show the shortest tour
+                </span>
+                <span class="l-sl" lang="sl">
+                  Pokaži najkrajšo turo
+                </span>
+              </span>
+
+              <span class="hide-label">
+                <span class="l-en" lang="en">Hide the tour</span>
+                <span class="l-sl" lang="sl">Skrij turo</span>
+              </span>
+            </button>
+          </div>
+        </figure>
+
+        <!-- Additional 2D puzzle -->
+
+        <figure class="puzzle-card" data-puzzle>
+          <figcaption class="puzzle-header">
+            <div class="puzzle-kicker">
+              <span class="l-en" lang="en">Second puzzle · 2D</span>
+              <span class="l-sl" lang="sl">Druga uganka · 2D</span>
+            </div>
+
+            <h2>
+              <span class="l-en" lang="en">244 points on a plane</span>
+              <span class="l-sl" lang="sl">244 točk v ravnini</span>
+            </h2>
+
+            <p class="puzzle-meta">
+              <span class="l-en" lang="en">
+                Synthetic π-maze · Proven optimum
+                <strong>24,400</strong>
+              </span>
+              <span class="l-sl" lang="sl">
+                Sintetični π-labirint · Dokazani optimum
+                <strong>24.400</strong>
+              </span>
+            </p>
+          </figcaption>
+
+          <div class="puzzle-stage">
+            <div class="puzzle-visual puzzle-2d"
+                 id="puzzle-2d-visual">
+
+              <img class="points-image"
+                   src="./pi2d-244-points.svg"
+                   width="682"
+                   height="500"
+                   loading="eager"
+                   decoding="async"
+                   aria-hidden="false"
+                   alt="244 disconnected points arranged in a synthetic two-dimensional π-maze."
+                   data-alt-en="244 disconnected points arranged in a synthetic two-dimensional π-maze."
+                   data-alt-sl="244 nepovezanih točk v sintetičnem dvodimenzionalnem π-labirintu.">
+
+              <img class="tour-image"
+                   src="./pi2d-244-tour.svg"
+                   width="682"
+                   height="500"
+                   loading="eager"
+                   decoding="async"
+                   aria-hidden="true"
+                   alt="The proven shortest closed tour through all 244 points, with total length 24,400."
+                   data-alt-en="The proven shortest closed tour through all 244 points, with total length 24,400."
+                   data-alt-sl="Dokazano najkrajša zaprta tura skozi vseh 244 točk s skupno dolžino 24.400.">
+            </div>
+          </div>
+
+          <div class="puzzle-controls">
+            <button class="reveal-button"
+                    type="button"
+                    aria-pressed="false"
+                    aria-controls="puzzle-2d-visual"
+                    aria-label="Show the shortest tour — 2D puzzle"
+                    data-dimension="2D">
+
+              <svg class="reveal-icon"
+                   viewBox="0 0 24 24"
+                   fill="none"
+                   stroke="currentColor"
+                   stroke-width="1.7"
+                   stroke-linecap="round"
+                   stroke-linejoin="round"
+                   aria-hidden="true">
+                <path d="M5 5h14v14H5zM5 5l14 14"/>
+                <circle cx="5" cy="5" r="2" fill="currentColor"/>
+                <circle cx="19" cy="5" r="2" fill="currentColor"/>
+                <circle cx="19" cy="19" r="2" fill="currentColor"/>
+                <circle cx="5" cy="19" r="2" fill="currentColor"/>
+              </svg>
+
+              <span class="show-label">
+                <span class="l-en" lang="en">
+                  Show the shortest tour
+                </span>
+                <span class="l-sl" lang="sl">
+                  Pokaži najkrajšo turo
+                </span>
+              </span>
+
+              <span class="hide-label">
+                <span class="l-en" lang="en">Hide the tour</span>
+                <span class="l-sl" lang="sl">Skrij turo</span>
+              </span>
+            </button>
+          </div>
+        </figure>
+      </div>
+
+      <p class="puzzle-hint">
+        <span class="l-en" lang="en">
+          One closed tour. Every point visited exactly once.
+          Return to the starting point. How short can you make it?
+        </span>
+        <span class="l-sl" lang="sl">
+          Ena zaprta tura. Vsako točko obišči natanko enkrat.
+          Vrni se na začetek. Kako kratka je lahko?
+        </span>
+      </p>
+
+      <noscript>
+        <style>
+          .reveal-button,
+          .locale-switch {
+            display:none!important;
+          }
+        </style>
+        <div class="noscript-note">
+          <span class="l-en" lang="en">
+            Enable JavaScript for interactive tour reveals.
+            Alternatively, view the
+            <a href="./pi3d-256-tour.png">3D solution</a>
+            or the
+            <a href="./pi2d-244-tour.svg">2D solution</a>.
+          </span>
+          <span class="l-sl" lang="sl">
+            Za interaktivno razkrivanje tur omogoči JavaScript.
+            Lahko pa odpreš
+            <a href="./pi3d-256-tour.png">3D rešitev</a>
+            ali
+            <a href="./pi2d-244-tour.svg">2D rešitev</a>.
+          </span>
+        </div>
+      </noscript>
+    </section>
+
+    <!-- 02 / ORIGIN AND MATHEMATICAL CONSTRUCTION -->
+
+    <section class="wrap story-section"
+             aria-labelledby="construction-title">
+
+      <div class="section-heading">
+        <span class="eyebrow">
+          <span class="l-en" lang="en">02 / The idea</span>
+          <span class="l-sl" lang="sl">02 / Zamisel</span>
+        </span>
+
+        <h2 id="construction-title">
+          <span class="l-en" lang="en">
+            From π to a benchmark with a known answer
+          </span>
+          <span class="l-sl" lang="sl">
+            Od π do preizkusa z znanim odgovorom
+          </span>
+        </h2>
+      </div>
+
+      <div class="prose">
+        <p>
+          <span class="l-en" lang="en">
+            It began with an old question from Bojan Dobrečevič
+            (BD): what role could π play in data compression?
+            From that question, BD and GD developed a different
+            kind of testing ground — one for algorithms that
+            search for the shortest possible tour.
+          </span>
+          <span class="l-sl" lang="sl">
+            Začelo se je s starim vprašanjem Bojana Dobrečeviča
+            (BD): kakšno vlogo bi lahko imel π pri stiskanju
+            podatkov? Iz tega vprašanja sta BD in GD razvila
+            drugačen raziskovalni poligon — za algoritme,
+            ki iščejo najkrajšo možno turo.
+          </span>
+        </p>
+
+        <p>
+          <span class="l-en" lang="en">
+            <strong>The digits of π determine the shape of the maze.</strong>
+            The geometric construction, rather than the digits
+            themselves, guarantees an exactly known optimum.
+            This gives us a precise reference against which
+            different search strategies can be tested.
+          </span>
+          <span class="l-sl" lang="sl">
+            <strong>Števke π določajo obliko labirinta.</strong>
+            Geometrijska konstrukcija, ne števke same,
+            zagotovi točno znani optimum. Tako dobimo natančno
+            referenco, s katero lahko primerjamo različne
+            iskalne strategije.
+          </span>
+        </p>
+      </div>
+
+      <div class="mechanism-grid">
+
+        <article class="mechanism-card">
+          <span class="mechanism-symbol" aria-hidden="true">π</span>
+          <h3>
+            <span class="l-en" lang="en">Shape from digits</span>
+            <span class="l-sl" lang="sl">Oblika iz števk</span>
+          </h3>
+          <p>
+            <span class="l-en" lang="en">
+              A deterministic source of digits guides the
+              geometric construction of the maze.
+            </span>
+            <span class="l-sl" lang="sl">
+              Deterministični vir števk usmerja geometrijsko
+              konstrukcijo labirinta.
+            </span>
+          </p>
+        </article>
+
+        <article class="mechanism-card">
+          <span class="mechanism-symbol" aria-hidden="true">≥ 100</span>
+          <h3>
+            <span class="l-en" lang="en">A geometric guarantee</span>
+            <span class="l-sl" lang="sl">Geometrijsko jamstvo</span>
+          </h3>
+          <p>
+            <span class="l-en" lang="en">
+              In the first three 3D sets, S, M and L,
+              every pair of distinct points is separated
+              by at least 100 units.
+            </span>
+            <span class="l-sl" lang="sl">
+              V prvih treh 3D naborih, S, M in L,
+              je razdalja med vsakima različnima točkama
+              najmanj 100 enot.
+            </span>
+          </p>
+        </article>
+
+        <article class="mechanism-card">
+          <span class="mechanism-symbol" aria-hidden="true">(x,y,z)</span>
+          <h3>
+            <span class="l-en" lang="en">No solution supplied</span>
+            <span class="l-sl" lang="sl">Brez podane rešitve</span>
+          </h3>
+          <p>
+            <span class="l-en" lang="en">
+              The search engine receives only shuffled
+              coordinates. The constructed optimal tour
+              is not supplied to the engine.
+            </span>
+            <span class="l-sl" lang="sl">
+              Iskalni motor dobi samo premešane koordinate.
+              Konstruirane optimalne ture motorju ne podamo.
+            </span>
+          </p>
+        </article>
+      </div>
+
+      <div class="proof-panel">
+        <div class="proof-equation">
+          <span class="bound">L(T) ≥ N × 100</span>
+          <span class="optimum">L* = 100N</span>
+          <small>
+            <span class="l-en" lang="en">
+              Exact optimum for π 3D sets S, M and L
+            </span>
+            <span class="l-sl" lang="sl">
+              Točni optimum za nabore π 3D S, M in L
+            </span>
+          </small>
+        </div>
+
+        <div class="proof-copy">
+          <h3>
+            <span class="l-en" lang="en">
+              Why the optimum is proven
+            </span>
+            <span class="l-sl" lang="sl">
+              Zakaj je optimum dokazan
+            </span>
+          </h3>
+
+          <p>
+            <span class="l-en" lang="en">
+              A closed TSP tour through N distinct points
+              contains exactly N edges. If every possible
+              edge is at least 100 units long, no tour can
+              be shorter than 100N.
+            </span>
+            <span class="l-sl" lang="sl">
+              Zaprta TSP-tura skozi N različnih točk
+              vsebuje natanko N povezav. Če vsaka možna
+              povezava meri najmanj 100 enot, nobena tura
+              ne more biti krajša od 100N.
+            </span>
+          </p>
+
+          <p>
+            <span class="l-en" lang="en">
+              Our construction provides a closed tour in which
+              <strong>all N edges measure exactly 100 units.</strong>
+              It reaches the lower bound, proving optimality.
+            </span>
+            <span class="l-sl" lang="sl">
+              Naša konstrukcija zagotovi zaprto turo, v kateri
+              <strong>vseh N povezav meri natanko 100 enot.</strong>
+              S tem doseže spodnjo mejo in dokaže optimalnost.
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <aside class="integrity-note">
+        <span class="l-en" lang="en">
+          <strong>Our contribution:</strong> the particular
+          π-driven constructions and their use in our research
+          playground. We make no claim of worldwide priority
+          for TSP benchmarks with known optima.
+        </span>
+        <span class="l-sl" lang="sl">
+          <strong>Naš prispevek:</strong> konkretne konstrukcije,
+          vodene s števkami π, in njihova uporaba na našem
+          raziskovalnem poligonu. Ne trdimo, da smo prvi na
+          svetu razvili TSP-preizkuse z znanim optimumom.
+        </span>
+      </aside>
+    </section>
+
+    <!-- 03 / WHY IT MATTERS -->
+
+    <section class="wrap story-section"
+             aria-labelledby="benchmark-title">
+
+      <div class="section-heading">
+        <span class="eyebrow">
+          <span class="l-en" lang="en">03 / The C–D reversal</span>
+          <span class="l-sl" lang="sl">03 / Obrat C–D</span>
+        </span>
+
+        <h2 id="benchmark-title">
+          <span class="l-en" lang="en">
+            More than a beautiful picture
+          </span>
+          <span class="l-sl" lang="sl">
+            Več kot le lepa slika
+          </span>
+        </h2>
+
+        <p>
+          <span class="l-en" lang="en">
+            Two synthetic 2D instances. The same proven optimal
+            length. Two different outcomes. With one worker
+            (1W), the relative success of 8zTSP and LKH reversed.
+          </span>
+          <span class="l-sl" lang="sl">
+            Dva sintetična 2D primera. Enaka dokazana optimalna
+            dolžina. Dva različna izida. Pri enem delavcu (1W)
+            se je vrstni red uspešnosti motorjev 8zTSP in LKH
+            obrnil.
+          </span>
+        </p>
+      </div>
+
+      <div class="comparison-grid">
+
+        <!-- Set C -->
+
+        <article class="comparison-card">
+          <h3>
+            <span class="l-en" lang="en">π Set C</span>
+            <span class="l-sl" lang="sl">Nabor π C</span>
+          </h3>
+
+          <p class="comparison-meta">
+            <span class="l-en" lang="en">
+              10,004 points · 2D · 1 worker
+            </span>
+            <span class="l-sl" lang="sl">
+              10.004 točk · 2D · 1 delavec
+            </span>
+          </p>
+
+          <span class="target-value">
+            <span class="l-en" lang="en">1,000,400</span>
+            <span class="l-sl" lang="sl">1.000.400</span>
+          </span>
+
+          <span class="target-label">
+            <span class="l-en" lang="en">Proven optimum</span>
+            <span class="l-sl" lang="sl">Dokazani optimum</span>
+          </span>
+
+          <div class="result-list">
+            <div class="result-row">
+              <div>
+                <span class="result-engine">8zTSP · 1W</span>
+                <span class="result-status">
+                  <span class="l-en" lang="en">
+                    Optimum reached
+                  </span>
+                  <span class="l-sl" lang="sl">
+                    Dosežen optimum
+                  </span>
+                </span>
+              </div>
+
+              <span class="result-number green">≈ 57 s</span>
+            </div>
+
+            <div class="result-row">
+              <div>
+                <span class="result-engine">LKH · 1W</span>
+                <span class="result-status">
+                  <span class="l-en" lang="en">
+                    Optimum not reached within limit
+                  </span>
+                  <span class="l-sl" lang="sl">
+                    Optimum v časovni omejitvi ni dosežen
+                  </span>
+                </span>
+              </div>
+
+              <span class="result-number gold">600 s</span>
+            </div>
+          </div>
+
+          <p class="comparison-verdict">
+            <span class="l-en" lang="en">
+              In this comparison, 8zTSP reached the optimum;
+              LKH did not.
+            </span>
+            <span class="l-sl" lang="sl">
+              V tej primerjavi je 8zTSP dosegel optimum,
+              LKH pa ne.
+            </span>
+          </p>
+        </article>
+
+        <!-- Set D -->
+
+        <article class="comparison-card">
+          <h3>
+            <span class="l-en" lang="en">π Set D</span>
+            <span class="l-sl" lang="sl">Nabor π D</span>
+          </h3>
+
+          <p class="comparison-meta">
+            <span class="l-en" lang="en">
+              14,942 points · 2D · 1 worker
+            </span>
+            <span class="l-sl" lang="sl">
+              14.942 točk · 2D · 1 delavec
+            </span>
+          </p>
+
+          <span class="target-value">
+            <span class="l-en" lang="en">1,000,400</span>
+            <span class="l-sl" lang="sl">1.000.400</span>
+          </span>
+
+          <span class="target-label">
+            <span class="l-en" lang="en">Proven optimum</span>
+            <span class="l-sl" lang="sl">Dokazani optimum</span>
+          </span>
+
+          <div class="result-list">
+            <div class="result-row">
+              <div>
+                <span class="result-engine">LKH · 1W</span>
+                <span class="result-status">
+                  <span class="l-en" lang="en">
+                    Optimum reached
+                  </span>
+                  <span class="l-sl" lang="sl">
+                    Dosežen optimum
+                  </span>
+                </span>
+              </div>
+
+              <span class="result-number green">
+                <span class="l-en" lang="en">202.01 s</span>
+                <span class="l-sl" lang="sl">202,01 s</span>
+              </span>
+            </div>
+
+            <div class="result-row">
+              <div>
+                <span class="result-engine">8zTSP · 1W</span>
+                <span class="result-status">
+                  <span class="l-en" lang="en">
+                    Best tour: 1,000,688
+                  </span>
+                  <span class="l-sl" lang="sl">
+                    Najboljša tura: 1.000.688
+                  </span>
+                </span>
+              </div>
+
+              <span class="result-number gold">+288</span>
+            </div>
+          </div>
+
+          <p class="comparison-verdict">
+            <span class="l-en" lang="en">
+              Here the outcome reversed: LKH reached the
+              optimum, while our best 1W tour did not.
+            </span>
+            <span class="l-sl" lang="sl">
+              Tu se je izid obrnil: LKH je dosegel optimum,
+              naša najboljša 1W-tura pa ne.
+            </span>
+          </p>
+        </article>
+      </div>
+
+      <aside class="phone-result">
+        <div>
+          <h3>
+            <span class="l-en" lang="en">
+              Set D · The same iPhone · 8 browser workers
+            </span>
+            <span class="l-sl" lang="sl">
+              Nabor D · Isti iPhone · 8 brskalniških delavcev
+            </span>
+          </h3>
+
+          <p>
+            <span class="l-en" lang="en">
+              With eight browser workers, 8zTSP reached
+              the proven optimum of <strong>1,000,400</strong>.
+              This was a wall-clock time win on the phone
+              against the reported LKH 1W result, not a
+              victory under equal worker counts.
+            </span>
+            <span class="l-sl" lang="sl">
+              Z osmimi brskalniškimi delavci je 8zTSP dosegel
+              dokazani optimum <strong>1.000.400</strong>.
+              To je bila zmaga v času na telefonu glede na
+              navedeni rezultat LKH 1W, ne zmaga pri enakem
+              številu delavcev.
+            </span>
+          </p>
+        </div>
+
+        <div class="phone-time">
+          <span class="l-en" lang="en">157.15 s</span>
+          <span class="l-sl" lang="sl">157,15 s</span>
+          <small>8zTSP · 8W</small>
+        </div>
+      </aside>
+
+      <p class="comparison-caution">
+        <span class="l-en" lang="en">
+          <strong>Two specific run comparisons, not a general
+          ranking of engines.</strong> The reversal illustrates
+          why different geometric structures deserve separate
+          tests. A known optimum allows us to measure the
+          remaining error directly, without treating another
+          engine's best result as mathematical ground truth.
+        </span>
+        <span class="l-sl" lang="sl">
+          <strong>Dve konkretni primerjavi tekov, ne splošna
+          razvrstitev motorjev.</strong> Obrat pokaže, zakaj
+          različne geometrijske strukture zaslužijo ločene
+          preizkuse. Znani optimum nam omogoča neposredno
+          merjenje preostale napake, ne da bi najboljši
+          rezultat drugega motorja obravnavali kot
+          matematično resnico.
+        </span>
+      </p>
+
+      <div class="future-grid">
+        <article class="future-card">
+          <span class="future-dimension">2D</span>
+          <h3>
+            <span class="l-en" lang="en">
+              Navigation and routing engines
+            </span>
+            <span class="l-sl" lang="sl">
+              Navigacijski motorji in načrtovanje poti
+            </span>
+          </h3>
+
+          <p>
+            <span class="l-en" lang="en">
+              Larger synthetic planar instances could help
+              investigate search strategies, spatial
+              decomposition and scalability against known
+              optimal solutions. They complement, rather than
+              replace, real-world road-network tests.
+            </span>
+            <span class="l-sl" lang="sl">
+              Večji sintetični ravninski primeri bi lahko
+              pomagali raziskovati iskalne strategije,
+              prostorsko razčlenjevanje in skaliranje ob
+              znanih optimalnih rešitvah. Dopolnjujejo,
+              ne nadomeščajo preizkusov na resničnih
+              cestnih omrežjih.
+            </span>
+          </p>
+        </article>
+
+        <article class="future-card">
+          <span class="future-dimension">3D</span>
+          <h3>
+            <span class="l-en" lang="en">
+              Synthetic star-field simulations
+            </span>
+            <span class="l-sl" lang="sl">
+              Sintetične simulacije zvezdnih polj
+            </span>
+          </h3>
+
+          <p>
+            <span class="l-en" lang="en">
+              Larger three-dimensional constructions are a
+              research goal for testing spatial search,
+              memory use and parallel optimization in
+              synthetic star-like point clouds.
+            </span>
+            <span class="l-sl" lang="sl">
+              Večje tridimenzionalne konstrukcije so
+              raziskovalni cilj za preizkušanje prostorskega
+              iskanja, porabe pomnilnika in vzporedne
+              optimizacije v sintetičnih oblakih točk,
+              podobnih zvezdnim poljem.
+            </span>
+          </p>
+        </article>
+      </div>
+
+      <aside class="integrity-note">
+        <span class="l-en" lang="en">
+          <strong>Synthetic does not mean astronomical.</strong>
+          The π datasets are not ESA Gaia observations.
+          Larger future scales are research objectives,
+          not measured achievements reported on this page.
+        </span>
+        <span class="l-sl" lang="sl">
+          <strong>Sintetično ne pomeni astronomsko.</strong>
+          π-nabori niso opazovalni podatki ESA Gaia.
+          Večje prihodnje skale so raziskovalni cilji,
+          ne že izmerjeni dosežki, predstavljeni na tej strani.
+        </span>
+      </aside>
+    </section>
+
+    <!-- 04 / LIVE PLAYGROUND -->
+
+    <section class="wrap story-section"
+             aria-labelledby="live-title">
+
+      <div class="section-heading">
+        <span class="eyebrow">
+          <span class="l-en" lang="en">04 / Your turn</span>
+          <span class="l-sl" lang="sl">04 / Zdaj si na vrsti</span>
+        </span>
+
+        <h2 id="live-title">
+          <span class="l-en" lang="en">Try in Gaia 3D</span>
+          <span class="l-sl" lang="sl">Preizkusi v Gaia 3D</span>
+        </h2>
+
+        <p>
+          <span class="l-en" lang="en">
+            Move from the picture to the interactive research
+            playground. Choose one of three synthetic 3D
+            π datasets and see how closely a search engine
+            can approach its proven optimum.
+          </span>
+          <span class="l-sl" lang="sl">
+            Od slike do interaktivnega raziskovalnega poligona.
+            Izberi enega od treh sintetičnih 3D π-naborov
+            in preveri, kako blizu dokazanemu optimumu
+            se lahko približa iskalni motor.
+          </span>
+        </p>
+      </div>
+
+      <div class="live-panel">
+
+        <div class="synthetic-label">
+          <span class="l-en" lang="en">
+            Synthetic π datasets · Not ESA Gaia data
+          </span>
+          <span class="l-sl" lang="sl">
+            Sintetični π-nabori · Niso podatki ESA Gaia
+          </span>
+        </div>
+
+        <table class="dataset-table">
+          <caption>
+            <span class="l-en" lang="en">
+              Three 3D benchmark instances with proven
+              optimal closed-tour lengths.
+            </span>
+            <span class="l-sl" lang="sl">
+              Trije 3D preizkusni nabori z dokazanimi
+              optimalnimi dolžinami zaprtih tur.
+            </span>
+          </caption>
+
+          <thead>
+            <tr>
+              <th scope="col">
+                <span class="l-en" lang="en">Dataset</span>
+                <span class="l-sl" lang="sl">Nabor</span>
+              </th>
+
+              <th scope="col">
+                <span class="l-en" lang="en">Points</span>
+                <span class="l-sl" lang="sl">Točke</span>
+              </th>
+
+              <th scope="col">
+                <span class="l-en" lang="en">Proven optimum</span>
+                <span class="l-sl" lang="sl">Dokazani optimum</span>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <th scope="row">
+                <span class="l-en" lang="en">π 3D Set S</span>
+                <span class="l-sl" lang="sl">Nabor π 3D S</span>
+              </th>
+              <td>256</td>
+              <td>
+                <span class="l-en" lang="en">25,600</span>
+                <span class="l-sl" lang="sl">25.600</span>
+              </td>
+            </tr>
+
+            <tr>
+              <th scope="row">
+                <span class="l-en" lang="en">π 3D Set M</span>
+                <span class="l-sl" lang="sl">Nabor π 3D M</span>
+              </th>
+              <td>
+                <span class="l-en" lang="en">4,096</span>
+                <span class="l-sl" lang="sl">4.096</span>
+              </td>
+              <td>
+                <span class="l-en" lang="en">409,600</span>
+                <span class="l-sl" lang="sl">409.600</span>
+              </td>
+            </tr>
+
+            <tr>
+              <th scope="row">
+                <span class="l-en" lang="en">π 3D Set L</span>
+                <span class="l-sl" lang="sl">Nabor π 3D L</span>
+              </th>
+              <td>
+                <span class="l-en" lang="en">32,768</span>
+                <span class="l-sl" lang="sl">32.768</span>
+              </td>
+              <td>
+                <span class="l-en" lang="en">3,276,800</span>
+                <span class="l-sl" lang="sl">3.276.800</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="live-action">
+          <a class="cta"
+             href="https://www.mdlxdcc.org/8zTSP/rad.html?mode=gaia"
+             data-locale-link>
+            <span class="l-en" lang="en">Try in Gaia 3D →</span>
+            <span class="l-sl" lang="sl">Preizkusi v Gaia 3D →</span>
+          </a>
+
+          <p>
+            <span class="l-en" lang="en">
+              In Gaia 3D, select a π 3D set from the
+              synthetic datasets. Start with S, then explore
+              M and L. The optimum is known.
+              Finding it is the challenge.
+            </span>
+            <span class="l-sl" lang="sl">
+              V Gaia 3D med sintetičnimi nabori izberi
+              nabor π 3D. Začni z naborom S, nato razišči
+              M in L. Optimum je znan.
+              Izziv je, kako ga najti.
+            </span>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <div class="footer-brand">
+          BD × AI LAB · MDL×DCC
+        </div>
+        <div>
+          <span class="l-en" lang="en">
+            π-mazes · BD &amp; GD · 2026
+          </span>
+          <span class="l-sl" lang="sl">
+            π-labirinti · BD &amp; GD · 2026
+          </span>
+        </div>
+      </div>
+
+      <nav class="footer-links"
+           aria-label="Related pages"
+           data-label-en="Related pages"
+           data-label-sl="Sorodne strani">
+
+        <a href="/tsp/">TSP</a>
+        <a href="/tsp/8ztsp/">8zTSP</a>
+
+        <a class="l-en" lang="en" href="/BD/story/">
+          Story
+        </a>
+        <a class="l-sl" lang="sl" href="/BD/zgodba/">
+          Zgodba
+        </a>
+
+        <a href="/8zTSP/rad.html?mode=gaia"
+           data-locale-link>
+          Gaia 3D
+        </a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const puzzles = Array.from(
+        document.querySelectorAll("[data-puzzle]")
+      );
+
+      function syncPuzzle(card) {
+        const button = card.querySelector(".reveal-button");
+        const points = card.querySelector(".points-image");
+        const tour = card.querySelector(".tour-image");
+        const revealed = card.classList.contains("is-revealed");
+        const lang = document.documentElement.dataset.lang;
+        const dimension = button.dataset.dimension;
+
+        button.setAttribute("aria-pressed", String(revealed));
+        points.setAttribute("aria-hidden", String(revealed));
+        tour.setAttribute("aria-hidden", String(!revealed));
+
+        const action = lang === "sl"
+          ? (revealed ? "Skrij turo" : "Pokaži najkrajšo turo")
+          : (revealed ? "Hide the tour" : "Show the shortest tour");
+
+        const context = lang === "sl"
+          ? dimension + " uganka"
+          : dimension + " puzzle";
+
+        button.setAttribute(
+          "aria-label",
+          action + " — " + context
+        );
+      }
+
+      puzzles.forEach(function (card) {
+        const button = card.querySelector(".reveal-button");
+
+        button.addEventListener("click", function () {
+          card.classList.toggle("is-revealed");
+          syncPuzzle(card);
+        });
+
+        syncPuzzle(card);
+      });
+
+      document.addEventListener(
+        "mdlxdcc:localechange",
+        function () {
+          puzzles.forEach(syncPuzzle);
+        }
+      );
+    })();
+  </script>
+</body>
+</html>
