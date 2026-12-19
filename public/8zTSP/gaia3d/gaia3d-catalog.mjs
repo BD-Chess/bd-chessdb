@@ -54,12 +54,49 @@ const wRun = (label, engine, seconds, claim, extra = {}) =>
 
 export const SECTIONS = deepFreeze([
   { id: 'live', title: tx('Živi 3D preizkus · Gaia DR3', 'Live 3D run · Gaia DR3') },
+  { id: 'pi3d', title: tx('Nabori π 3D · sintetično', 'π 3D sets · synthetic') },
   { id: 'waterloo', title: tx('Waterloo benchmark · Gaia DR1', 'Waterloo benchmark · Gaia DR1') },
   { id: 'replay', title: tx('Preverjeni posnetki · Gaia DR3', 'Verified replays · Gaia DR3') },
   { id: 'synthetic', title: tx('Sintetični stresni test', 'Synthetic stress test') }
 ]);
 
 export const DATASETS = deepFreeze([
+  {
+    id: 'pi3d-s', section: 'pi3d', mode: 'live', stage: null,
+    name: tx('Nabor π 3D S · 256 točk', 'π 3D Set S · 256 points'),
+    note: tx('Sintetični 3D labirint iz števk π, ne podatki ESA Gaia.', 'Synthetic 3D maze from the digits of π, not ESA Gaia data.'),
+    source: 'BD × AI Lab', points: 256, metric: 'euc3d', unit: null, runSeconds: 10,
+    optimum: 25600,
+    file: file('Pi-3D-S-256.tsp', {
+      format: 'tsplib-euc3d', bytes: 4021,
+      sha256Raw: 'fd417d478217cdef16305ee70b6c55cc037afbe7ec61f9c6089fe8879875fa1c'
+    }),
+    tour: null
+  },
+  {
+    id: 'pi3d-m', section: 'pi3d', mode: 'live', stage: null,
+    name: tx('Nabor π 3D M · 4.096 točk', 'π 3D Set M · 4,096 points'),
+    note: tx('Sintetični 3D labirint iz števk π, ne podatki ESA Gaia.', 'Synthetic 3D maze from the digits of π, not ESA Gaia data.'),
+    source: 'BD × AI Lab', points: 4096, metric: 'euc3d', unit: null, runSeconds: 30,
+    optimum: 409600,
+    file: file('Pi-3D-M-4096.tsp', {
+      format: 'tsplib-euc3d', bytes: 73544,
+      sha256Raw: '5fa44b2abe2cd2411f0b3e24b362d61d721a89e729b5b17abd8fe2410630c061'
+    }),
+    tour: null
+  },
+  {
+    id: 'pi3d-l', section: 'pi3d', mode: 'live', stage: null,
+    name: tx('Nabor π 3D L · 32.768 točk', 'π 3D Set L · 32,768 points'),
+    note: tx('Sintetični 3D labirint iz števk π, ne podatki ESA Gaia.', 'Synthetic 3D maze from the digits of π, not ESA Gaia data.'),
+    source: 'BD × AI Lab', points: 32768, metric: 'euc3d', unit: null, runSeconds: 60,
+    optimum: 3276800,
+    file: file('Pi-3D-L-32768.tsp', {
+      format: 'tsplib-euc3d', bytes: 654095,
+      sha256Raw: '9076524dd218082e180287a74c366a0871e2a400a699642f755cdf75de1b6f69'
+    }),
+    tour: null
+  },
   {
     ...DR3, id: 'dr3-50k', section: 'live', mode: 'live', stage: 'S1',
     name: tx('Gaia DR3 · 50k', 'Gaia DR3 · 50k'),

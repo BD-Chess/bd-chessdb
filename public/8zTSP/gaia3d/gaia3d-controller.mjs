@@ -4,10 +4,14 @@ import {
 } from './gaia3d-catalog.mjs';
 import { createGaiaView } from './gaia3d-view.mjs';
 
+const showPi3d = /\/rad\.html$/i.test(globalThis.location?.pathname || '');
+const visibleDatasets = DATASETS.filter((d) => showPi3d || d.section !== 'pi3d');
+
 const TXT = {
   sl: {
     title: 'Gaia 3D', canvas: 'Vrtljiv 3D pogled zvezd. Puščice vrtijo, + in − približata, 0 ponastavi.',
-    pick: '— izberi zvezdni nabor —', group: 'Gaia 3D · zvezde', local: 'Lokalna datoteka (.xyz / .tsp)',
+    pick: '— izberi 3D nabor —', group: 'Gaia 3D · knjižnica',
+    optimum: 'Dokazani optimum', tspDownload: 'Prenesi .tsp', local: 'Lokalna datoteka (.xyz / .tsp)',
     localNote: 'Datoteka ostane v tej napravi; nič se ne pošlje na strežnik.',
     load: 'Naloži', replay: 'Naloži in predvajaj', again: 'Predvajaj znova', run: 'Zaženi', stop: 'Ustavi',
     import: 'Uvozi datoteko', choose: 'Izberi', chosen: 'Izbrano', showAll: 'Pokaži vse nabore',
@@ -42,7 +46,8 @@ const TXT = {
   },
   en: {
     title: 'Gaia 3D', canvas: 'Rotatable 3D star view. Arrows rotate, + and − zoom, 0 resets.',
-    pick: '— choose a star set —', group: 'Gaia 3D · stars', local: 'Local file (.xyz / .tsp)',
+    pick: '— choose a 3D set —', group: 'Gaia 3D · library',
+    optimum: 'Proven optimum', tspDownload: 'Download .tsp', local: 'Local file (.xyz / .tsp)',
     localNote: 'The file stays on this device; nothing is sent to the server.',
     load: 'Load', replay: 'Load and play', again: 'Play again', run: 'Run', stop: 'Stop',
     import: 'Import file', choose: 'Choose', chosen: 'Chosen', showAll: 'Show all sets',
@@ -202,7 +207,7 @@ export function mountGaia3D(bridge) {
     group.label = t('group');
     group.replaceChildren(
       new Option(t('pick'), PREFIX),
-      ...DATASETS.map((d) => new Option(loc(d.warning) ? `${loc(d.name)} · ${loc(d.warning)}` : loc(d.name), PREFIX + d.id)),
+      ...visibleDatasets.map((d) => new Option(loc(d.warning) ? `${loc(d.name)} · ${loc(d.warning)}` : loc(d.name), PREFIX + d.id)),
 
       new Option(t('local'), PREFIX + LOCAL_ID)
     );
@@ -350,7 +355,7 @@ export function mountGaia3D(bridge) {
     if (!isLoadable(ds)) { say(ds?.mode === 'external' ? 'm_external' : ds?.mode === 'info' ? 'm_info' : 'm_locked'); return; }
     send('load', {
       url: ds.file.url, bytes: ds.file.bytes, sha256Gz: ds.file.sha256Gz, sha256Raw: ds.file.sha256Raw,
-      points: ds.points, metric: ds.metric, mode: ds.mode
+      points: ds.points, metric: ds.metric, mode: ds.mode, format: ds.file.format
     });
   }
   function startSolve() {
@@ -411,13 +416,15 @@ export function mountGaia3D(bridge) {
       row(t('points'), num(ds.points)),
       row(t('metric'), metric && loc(metric.label)),
       row(t('unit'), ds.unit),
+      row(t('optimum'), withUnit(ds.optimum, ds.unit, 0)),
+      ds.file?.format === 'tsplib-euc3d' && row(t('tspDownload'), link(ds.file.url, loc(ds.name))),
       ds.file && row(t('size'), ds.file.bytes ? `${num(ds.file.bytes / 1024)} KB` : null),
       row(t('hashData'), hash(ds.file?.sha256Raw || ds.sourceSha256)),
       ds.mode === 'live' && row(t('engine'), ENGINE_VERSION),
       ds.tour && row(t('engine'), ds.tour.engine),
       ds.tour && row(t('length'), withUnit(ds.tour.length, ds.unit, 3)),
       ds.tour && row(t('hashTour'), hash(ds.tour.sha256)),
-      !ds.reference && row(t('status'), badge(certState(ds.tour))));
+      !ds.reference && !Number.isFinite(ds.optimum) && row(t('status'), badge(certState(ds.tour))));
   }
 
   function waterlooBlock(ds) {
@@ -546,12 +553,14 @@ export function mountGaia3D(bridge) {
 
         row(t('metric'), loc(METRICS[result.metric].label)),
         row(t('length'), withUnit(result.length, current()?.unit, METRICS[result.metric].rounded ? 0 : 3)),
+        Number.isFinite(current()?.optimum) && result.metric === current().metric && row(t('optimum'), num(current().optimum)),
+        Number.isFinite(current()?.optimum) && result.metric === current().metric && row(t('gap'), num(result.length - current().optimum)),
         row(t('hashTour'), hash(result.hash)),
         row(t('engine'), ENGINE_VERSION),
         row(t('status'), h('span', { class: 'g3d-badge g3d-none' }, t('localRun')))))] : []));
     library.replaceChildren(
-      ...SECTIONS.map((sec) => h('section', null,
-        h('h3', null, loc(sec.title)), DATASETS.filter((d) => d.section === sec.id).map(card))),
+      ...SECTIONS.filter((sec) => showPi3d || sec.id !== 'pi3d').map((sec) => h('section', null,
+        h('h3', null, loc(sec.title)), visibleDatasets.filter((d) => d.section === sec.id).map(card))),
       h('section', null, h('h3', null, t('local')), localCard()));
   }
 

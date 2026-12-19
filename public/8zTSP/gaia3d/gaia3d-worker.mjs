@@ -107,6 +107,15 @@ async function load(m) {
   const hash = await sha256(bytes);
   if (hash !== m.sha256Raw) throw fail('hash', 'raw');
   if (stop) throw CANCEL;
+  if (m.format === 'tsplib-euc3d') {
+    if (m.mode !== 'live' || m.metric !== 'euc3d') throw fail('format', 'TSPLIB catalog mode');
+    const file = new File([bytes], 'catalog.tsp');
+    const parsed = await readCoordinates({ ...m, file });
+    if (parsed.n !== m.points || !parsed.isTsp) throw fail('count', String(parsed.n));
+    data = { n: parsed.n, xyz: parsed.xyz, metric: m.metric };
+    sendPoints(m, { ...data, tour: null }, hash);
+    return;
+  }
   const g = decodeG3D(bytes.buffer);
   if (g.nSource !== m.points) throw fail('count', String(g.nSource));
   if (m.mode === 'live') {
@@ -120,7 +129,7 @@ async function load(m) {
   sendPoints(m, g, hash);
 }
 
-async function parse(m) {
+async function readCoordinates(m) {
   const isTsp = /\.tsp$/i.test(m.file.name);
   if (!isTsp && !/\.xyz$/i.test(m.file.name)) throw fail('ext');
   let cap = 1 << 16, xyz = new Float64Array(cap * 3);
@@ -182,7 +191,11 @@ async function parse(m) {
   takeLine(tail + decoder.decode());
   if (n < 8) throw fail('few');
   if (isTsp && dim && dim !== n) throw fail('count', `${dim} / ${n}`);
-  xyz = xyz.slice(0, n * 3);
+  return { n, xyz: xyz.slice(0, n * 3), isTsp };
+}
+
+async function parse(m) {
+  const { n, xyz, isTsp } = await readCoordinates(m);
   const metric = isTsp ? 'euc3d' : 'raw-f64';
 
   const hash = await sha256(new Uint8Array(xyz.buffer));
