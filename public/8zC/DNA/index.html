@@ -374,42 +374,120 @@ dl.gloss dd{margin:0;color:#cbd5e1;font-size:.93rem}
     <article class="card detail" id="track3">
       <div class="detail-head">
         <h3 style="margin:0">Track 3 — <code>8zC-DNA Cold Storage</code></h3>
-        <span class="pill ok">0-Float CERTIFIED PASS · 316/316 Windows→Linux</span>
+        <span class="pill ok">0-Float CERTIFIED PASS &middot; 5-Gen Cohort + G0..G4 E18</span>
       </div>
       <p>
-        <span class="l-sl" lang="sl">Arhivi, ki se s časom dopolnjujejo — npr. zaporedne različice istih dokumentov. Preizkusni niz ima <code>5</code> generacij <code>G0..G4</code>, skupaj <code>3.19 MB</code>. Model, ki se je učil na starejših generacijah, lahko novejše opiše zelo poceni.</span>
-        <span class="l-en" lang="en">Archives that grow over time — e.g. successive versions of the same documents. The test set has <code>5</code> generations <code>G0..G4</code>, <code>3.19 MB</code> in total. A model that has learned from older generations can describe newer ones very cheaply.</span>
+        <span class="l-sl" lang="sl">Arhivi, ki se s časom dopolnjujejo — npr. zaporedne različice istega projekta. Spodaj <strong>strogo ločujemo</strong> tri načine delovanja na <code>5</code>-generacijskem nizu <code>Cohort .8zcc</code> (<code>240</code> datotek, <code>54.843.615 B</code> / <code>52,30 MiB</code>, <code>HP PC v3_multicore_r11</code>, <code>8zNAS WAVE13 CERTIFIED PASS</code>): najgostejši solidni arhiv, najgostejši naključni dostop ter najhitrejši naključni dostop.</span>
+        <span class="l-en" lang="en">Archives that grow over time — e.g. successive versions of the same project. Below we <strong>strictly separate</strong> three operating modes on the <code>5</code>-generation <code>Cohort .8zcc</code> benchmark (<code>240</code> files, <code>54,843,615 B</code> / <code>52.30 MiB</code>, <code>HP PC v3_multicore_r11</code>, <code>8zNAS WAVE13 CERTIFIED PASS</code>): densest solid archive, densest random access, and fastest random access.</span>
       </p>
       <div class="flow" aria-hidden="true">
-        <span class="st">G0</span><span class="ar">→</span><span class="st">G1</span><span class="ar">→</span><span class="st">G2</span><span class="ar">→</span><span class="st">G3</span><span class="ar">→</span><span class="st">G4</span>
+        <span class="st">Gen 1</span><span class="ar">→</span><span class="st">Gen 2</span><span class="ar">→</span><span class="st">Gen 3</span><span class="ar">→</span><span class="st">Gen 4</span><span class="ar">→</span><span class="st">Gen 5</span>
       </div>
       <div class="grid g2" style="margin-top:10px">
         <div class="metric">
-          <div class="v y" style="font-size:1.15rem">--mode solid-max</div>
-          <div class="d"><span class="l-sl" lang="sl">Vse generacije v enem toku — cilj je največje razmerje stiskanja.</span><span class="l-en" lang="en">All generations in one stream — the goal is maximum compression ratio.</span></div>
+          <div class="v y" style="font-size:1.15rem"><code>--storage solid-max</code> (<code>71,73&times;</code>)</div>
+          <div class="d"><span class="l-sl" lang="sl">Vse generacije v enem toku (<code>764.619 B</code>, <code>dna-e19 8T</code>) — cilj je največja gostota brez posameznega naključnega dostopa.</span><span class="l-en" lang="en">All generations in one stream (<code>764,619 B</code>, <code>dna-e19 8T</code>) — maximum density, no single-file random access.</span></div>
         </div>
         <div class="metric">
-          <div class="v c" style="font-size:1.15rem">--mode random-access</div>
-          <div class="d"><span class="l-sl" lang="sl">Obnova ene same datoteke v <code>O(1)</code> prek shranjenega stanja modela <code>DNA-Checkpoint</code>, brez dekodiranja vsega pred njo.</span><span class="l-en" lang="en">Restore a single file in <code>O(1)</code> via a stored model state <code>DNA-Checkpoint</code>, without decoding everything before it.</span></div>
+          <div class="v c" style="font-size:1.15rem"><code>--storage random-access</code> (<code>51,87&times;</code> / <code>38,62&times;</code>)</div>
+          <div class="d"><span class="l-sl" lang="sl">Dva ločena profila za obnovo ene datoteke: <code>dna-e19 8T</code> (<code>51,87&times;</code>, <code>1.662 ms</code>) ali <code>asym 12T</code> (<code>38,62&times;</code>, <code>32 ms</code>).</span><span class="l-en" lang="en">Two separate single-file restore profiles: <code>dna-e19 8T</code> (<code>51.87&times;</code>, <code>1,662 ms</code>) or <code>asym 12T</code> (<code>38.62&times;</code>, <code>32 ms</code>).</span></div>
         </div>
       </div>
+
+      <h4 style="margin:14px 0 6px; font-size:0.98rem;">
+        <span class="l-sl" lang="sl">A. 5-generacijski <code>Cohort .8zcc</code> (<code>240</code> datotek, <code>54.843.615 B</code>) — strogo ločeni načini</span>
+        <span class="l-en" lang="en">A. 5-generation <code>Cohort .8zcc</code> (<code>240</code> files, <code>54,843,615 B</code>) — strictly separated modes</span>
+      </h4>
       <div class="tbl-wrap">
         <table>
           <thead><tr>
-            <th><span class="l-sl" lang="sl">Referenca (G0..G4, 3.19 MB)</span><span class="l-en" lang="en">Reference (G0..G4, 3.19 MB)</span></th>
-            <th class="n"><span class="l-sl" lang="sl">Velikost</span><span class="l-en" lang="en">Size</span></th>
+            <th><span class="l-sl" lang="sl">Način / referenca</span><span class="l-en">Mode / baseline</span></th>
+            <th class="n"><span class="l-sl" lang="sl">Velikost</span><span class="l-en">Size</span></th>
+            <th class="n"><span class="l-sl" lang="sl">Razmerje</span><span class="l-en">Ratio</span></th>
+            <th class="n"><span class="l-sl" lang="sl">vs solid <code>tar.xz</code></span><span class="l-en">vs solid <code>tar.xz</code></span></th>
+            <th><span class="l-sl" lang="sl"><code>cohort-extract</code> (<code>gen5/src/lib.rs</code>)</span><span class="l-en"><code>cohort-extract</code> (<code>gen5/src/lib.rs</code>)</span></th>
+            <th class="n">Peak RSS</th>
           </tr></thead>
           <tbody>
-            <tr><td><code>zpaq -m5</code></td><td class="n">580,363 B</td></tr>
-            <tr><td><code>zstd --train</code></td><td class="n">1,347,928 B</td></tr>
-            <tr class="ours"><td><code>8zC-DNA</code> <code>--mode solid-max</code> <span class="muted small">(0-Float CERTIFIED PASS · 446,899 B + dekoder / decoder)</span></td><td class="n">488,337 B <span class="pos">(−15.86% vs zpaq -m5)</span></td></tr>
-            <tr><td><code>8zC-DNA</code> <code>--mode random-access</code> <span class="muted small">(ločeni vsebnik / separate container)</span></td><td class="n">738,622 B</td></tr>
+            <tr class="ours">
+              <td><code>--storage solid-max --mode dna-e19 8T</code></td>
+              <td class="n">764.619 B</td>
+              <td class="n"><strong>71,73&times;</strong></td>
+              <td class="n"><span class="pos">&minus;42,88%</span></td>
+              <td><span class="l-sl" lang="sl">Solidni tok (brez naključnega dostopa)</span><span class="l-en">Solid stream (no random access)</span></td>
+              <td class="n">506,7 MiB</td>
+            </tr>
+            <tr class="ours">
+              <td><code>--storage random-access --mode dna-e19 8T</code></td>
+              <td class="n">1.057.417 B</td>
+              <td class="n"><strong>51,87&times;</strong></td>
+              <td class="n"><span class="pos">&minus;21,01%</span></td>
+              <td><code>1.662 ms</code> &middot; <code>4,07%</code> (<code>43.111 B</code>)</td>
+              <td class="n">2.348,7 MiB</td>
+            </tr>
+            <tr>
+              <td><code>--storage random-access --mode asym 12T</code></td>
+              <td class="n">1.420.264 B</td>
+              <td class="n"><strong>38,62&times;</strong></td>
+              <td class="n">+6,10%</td>
+              <td><strong><code>32 ms</code></strong> &middot; <code>3,11%</code> (<code>44.255 B</code>)</td>
+              <td class="n">278,6 MiB</td>
+            </tr>
+            <tr>
+              <td><span class="l-sl" lang="sl">Solid <code>tar + xz -9e</code> (<code>Gen 1..5</code>)</span><span class="l-en">Solid <code>tar + xz -9e</code> (<code>Gen 1..5</code>)</span></td>
+              <td class="n">1.338.668 B</td>
+              <td class="n">40,97&times;</td>
+              <td class="n">0,00%</td>
+              <td><span class="l-sl" lang="sl">Solidni tar</span><span class="l-en">Solid tar</span></td>
+              <td class="n">&mdash;</td>
+            </tr>
+            <tr>
+              <td><span class="l-sl" lang="sl">Neodvisno <code>5&times; tar + xz -9e</code></span><span class="l-en">Independent <code>5&times; tar + xz -9e</code></span></td>
+              <td class="n">6.617.548 B</td>
+              <td class="n">8,29&times;</td>
+              <td class="n">+394,34%</td>
+              <td><span class="l-sl" lang="sl">Po generacijah</span><span class="l-en">Per generation</span></td>
+              <td class="n">&mdash;</td>
+            </tr>
+            <tr>
+              <td><span class="l-sl" lang="sl">Solid <code>tar + zstd -19 12T</code></span><span class="l-en">Solid <code>tar + zstd -19 12T</code></span></td>
+              <td class="n">7.673.339 B</td>
+              <td class="n">7,15&times;</td>
+              <td class="n">+473,21%</td>
+              <td><span class="l-sl" lang="sl">Solidni tar</span><span class="l-en">Solid tar</span></td>
+              <td class="n">&mdash;</td>
+            </tr>
           </tbody>
         </table>
       </div>
       <p class="small muted">
-        <span class="l-sl" lang="sl">Ločeni notranji revizor <code>8zNAS</code> je potrdil deterministično <code>0-Float</code> izvedbo med delovno postajo Windows in strežnikom Linux (<code>316/316</code> bit-identičnih prenosov <code>G0..G4</code>). Solidni paket doseže <code>446,899 B</code> za sam arhiv oziroma <code>488,337 B</code> skupaj s samostojnim dekoderjem (<code>−15.86%</code> proti <code>zpaq -m5</code>). To strogo ločujemo od naključnega dostopa (<code>738,622 B</code>), kjer je ena preizkušena pozna datoteka (<code>G4/src/041_abnahme_paket.py</code>) zahtevala <code>61,054 B</code> (<code>8.27%</code> arhiva) v <code>1.93 s</code> na Linuxu in <code>1.97 s</code> na Windows — iz tega posameznega preizkusa izrecno ne posplošujemo na celoten arhiv.</span>
-        <span class="l-en" lang="en">The separate internal auditor <code>8zNAS</code> certified the deterministic <code>0-Float</code> build across a Windows workstation and a Linux server (<code>316/316</code> bit-exact roundtrips on <code>G0..G4</code>). The solid package reaches <code>446,899 B</code> for the archive alone and <code>488,337 B</code> bundled with the standalone decoder (<code>−15.86%</code> vs <code>zpaq -m5</code>). This solid-archive result is strictly separated from the random-access container (<code>738,622 B</code>), where one tested late file (<code>G4/src/041_abnahme_paket.py</code>) read <code>61,054 B</code> (<code>8.27%</code> of the archive) in <code>1.93 s</code> on a Linux server and <code>1.97 s</code> on a Windows workstation — we explicitly do not generalize from a single file measurement.</span>
+        <span class="l-sl" lang="sl"><strong>Strogo R4 pojasnilo:</strong> vrednosti <code>51,87&times;</code> (<code>dna-e19 8T</code>, obnova <code>1.662 ms</code>) in <code>32 ms</code> (<code>asym 12T</code>, <code>38,62&times;</code>) sta <strong>dva ločena teka</strong> in ju ne združujemo. Bitna identičnost <code>1T == 4T == 8T</code> na <code>random-access --mode dna-e19</code>: <code>1.057.417 B</code> (<code>SHA-256: A6A84383...5924</code>); <code>cohort-verify</code>: <code>240/240 PASS</code>. Celovitost kode (<code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS = 0</code>, <code>298/298</code> testov) je neodvisno potrdil <code>8zNAS</code>.</span>
+        <span class="l-en" lang="en"><strong>Strict R4 clarification:</strong> <code>51.87&times;</code> (<code>dna-e19 8T</code>, <code>1,662 ms</code> extract) and <code>32 ms</code> (<code>asym 12T</code>, <code>38.62&times;</code>) are <strong>two separate runs</strong> and are never combined. Bit-exact <code>1T == 4T == 8T</code> on <code>random-access --mode dna-e19</code>: <code>1,057,417 B</code> (<code>SHA-256: A6A84383...5924</code>); <code>cohort-verify</code>: <code>240/240 PASS</code>. Code cleanliness (<code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS = 0</code>, <code>298/298</code> tests) was independently certified by <code>8zNAS</code>.</span>
+      </p>
+
+      <h4 style="margin:14px 0 6px; font-size:0.98rem;">
+        <span class="l-sl" lang="sl">B. Samostojni <code>Cold Storage E18</code> (<code>G0..G4</code>, <code>316</code> datotek, <code>3.194.945 B</code>, <code>8zNAS CERTIFIED PASS</code>)</span>
+        <span class="l-en" lang="en">B. Standalone <code>Cold Storage E18</code> (<code>G0..G4</code>, <code>316</code> files, <code>3,194,945 B</code>, <code>8zNAS CERTIFIED PASS</code>)</span>
+      </h4>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th><span class="l-sl" lang="sl">Referenca (<code>G0..G4</code>, <code>3,19 MB</code>)</span><span class="l-en">Reference (<code>G0..G4</code>, <code>3.19 MB</code>)</span></th>
+            <th class="n"><span class="l-sl" lang="sl">Velikost</span><span class="l-en">Size</span></th>
+            <th class="n"><span class="l-sl" lang="sl">vs <code>zpaq -m5</code></span><span class="l-en">vs <code>zpaq -m5</code></span></th>
+            <th><span class="l-sl" lang="sl">Obnova / opomba</span><span class="l-en">Restore / note</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code>zpaq -m5</code></td><td class="n">580.363 B</td><td class="n">0,00%</td><td><span class="l-sl" lang="sl">Zunanja referenca</span><span class="l-en">External baseline</span></td></tr>
+            <tr><td><code>zstd --train</code></td><td class="n">1.347.928 B</td><td class="n">+132,26%</td><td><span class="l-sl" lang="sl">Zunanja referenca</span><span class="l-en">External baseline</span></td></tr>
+            <tr class="ours"><td><code>E18 --mode solid-max</code> (<code>.8zcs18</code>)</td><td class="n"><strong>285.471 B</strong></td><td class="n"><span class="pos">&minus;50,81%</span></td><td><code>316/316 PASS</code> &middot; <code>11,19&times;</code> &middot; <code>0-Float</code></td></tr>
+            <tr><td><code>E18 --mode random-access</code> (<code>.8zra18</code>)</td><td class="n"><strong>414.823 B</strong></td><td class="n"><span class="pos">&minus;28,52%</span></td><td><code>single-ra</code>: <code>18.576 B</code> (<code>4,47%</code>), <code>1,51 s</code>, <code>316/316 PASS</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">
+        <span class="l-sl" lang="sl">Prenos znanja v <code>E18</code> (<code>std</code>-only Rust, <code>0 B</code> zunanjih uteži, <code>FP_INSNS = 0</code>): neprekinjeni tok <code>G0&rarr;G4</code> prihrani <code>&minus;21,97%</code> proti ponastavitvi po generacijah, na <code>40</code> povsem novih datotekah <code>G4</code> pa <code>&minus;23,50%</code>.</span>
+        <span class="l-en" lang="en">Transfer learning in <code>E18</code> (<code>std</code>-only Rust, <code>0 B</code> external weights, <code>FP_INSNS = 0</code>): continuous <code>G0&rarr;G4</code> saves <code>&minus;21.97%</code> vs per-generation resets, and <code>&minus;23.50%</code> on <code>40</code> brand-new <code>G4</code> files.</span>
       </p>
     </article>
   </section>
@@ -481,6 +559,36 @@ dl.gloss dd{margin:0;color:#cbd5e1;font-size:.93rem}
   </section>
 
   <!-- PREDECESSORS -->
+    <section class="wrap" id="dna-silesia-e20-20261219" aria-labelledby="e20-h">
+    <h2 id="e20-h"><span class="num">04B</span><span class="l-sl" lang="sl"><code>E19</code> in <code>E20 Range64</code> na polnem <code>Silesia 12/12</code></span><span class="l-en" lang="en"><code>E19</code> and <code>E20 Range64</code> on Full <code>Silesia 12/12</code></span></h2>
+    <p>
+      <span class="l-sl" lang="sl">Korak <code>E20 Range64</code> (<code>8zc_dna_r72_range64.rs</code>) zamenja <code>unit = range &gt;&gt; 16</code> z natančnim 64-bitnim intervalom <code>mul_high</code> pri <strong><code>0 B</code> dodatnega RAM-a</strong> (<code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS = 0</code>, <code>206/206</code> testov). Na vseh <code>12</code> datotekah korpusa Silesia (<code>211.938.580 B</code>) premaga tako <code>E19</code> (<code>12/12</code>) kot <code>xz -9e</code> (<code>12/12</code>, <code>&minus;7.316.563 B</code>).</span>
+      <span class="l-en" lang="en">Step <code>E20 Range64</code> (<code>8zc_dna_r72_range64.rs</code>) replaces <code>unit = range &gt;&gt; 16</code> with an exact 64-bit <code>mul_high</code> interval at <strong><code>0 B</code> extra RAM</strong> (<code>#![forbid(unsafe_code)]</code>, <code>FP_INSNS = 0</code>, <code>206/206</code> tests). On all <code>12</code> Silesia files (<code>211,938,580 B</code>), it beats both <code>E19</code> (<code>12/12</code>) and <code>xz -9e</code> (<code>12/12</code>, <code>&minus;7,316,563 B</code>).</span>
+    </p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th><span class="l-sl" lang="sl">Različica (<code>Silesia 12/12</code>, <code>211.938.580 B</code>)</span><span class="l-en" lang="en">Version (<code>Silesia 12/12</code>, <code>211,938,580 B</code>)</span></th>
+          <th class="n"><span class="l-sl" lang="sl">Skupaj (B)</span><span class="l-en" lang="en">Total (B)</span></th>
+          <th class="n">bpb</th>
+          <th class="n"><span class="l-sl" lang="sl">vs <code>xz -9e</code></span><span class="l-en" lang="en">vs <code>xz -9e</code></span></th>
+          <th class="n"><span class="l-sl" lang="sl">vs <code>zpaq -m5</code></span><span class="l-en" lang="en">vs <code>zpaq -m5</code></span></th>
+          <th><span class="l-sl" lang="sl">Status revizije</span><span class="l-en" lang="en">Audit status</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td><code>xz -9e</code></td><td class="n">48.456.004</td><td class="n">1,8291</td><td class="n">0,00%</td><td class="n">+23,89%</td><td><span class="l-sl" lang="sl">Zunanja referenca</span><span class="l-en" lang="en">External baseline</span></td></tr>
+          <tr><td><code>zpaq -m5</code></td><td class="n">39.112.589</td><td class="n">1,4764</td><td class="n">&minus;19,28%</td><td class="n">0,00%</td><td><span class="l-sl" lang="sl">Zunanja referenca</span><span class="l-en" lang="en">External baseline</span></td></tr>
+          <tr><td><code>8zC-DNA E19</code> (<code>r70.rs</code>)</td><td class="n">41.262.513</td><td class="n">1,5575</td><td class="n"><span class="pos">&minus;14,85%</span></td><td class="n">+5,50%</td><td><strong><code>8zNAS CERTIFIED PASS</code></strong></td></tr>
+          <tr class="ours"><td><code>8zC-DNA E20 Range64</code> (<code>r72_range64.rs</code>)</td><td class="n"><strong>41.139.441</strong></td><td class="n"><strong>1,5529</strong></td><td class="n"><span class="pos"><strong>&minus;15,10%</strong></span></td><td class="n">+5,18%</td><td><span class="l-sl" lang="sl"><code>AI8-SEED</code> 12/12 PASS (<code>8zNAS</code> v teku)</span><span class="l-en" lang="en"><code>AI8-SEED</code> 12/12 PASS (<code>8zNAS</code> pending)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">
+      <span class="l-sl" lang="sl"><code>E20</code> prihrani <code>&minus;123.072 B</code> (<code>&minus;0,30%</code>) proti <code>E19</code> pri <code>Peak MaxRSS = 505.204 KiB</code> (<code>493,36 MiB</code>, <code>Swaps = 0</code>); na <code>xml</code> doseže <code>315.524 B</code> (<code>&minus;3,49%</code> pod <code>zpaq -m5</code>). Certifikacija pri <code>8zNAS</code> je v teku (<code>ORDER_8ZNAS_CERTIFY_E20_E21_AND_HP_R14_20261219.md</code>) — pred zaključkom revizije naj oznaka <em>(<code>8zNAS</code> v teku)</em> ostane vidna.</span>
+      <span class="l-en" lang="en"><code>E20</code> saves <code>&minus;123,072 B</code> (<code>&minus;0.30%</code>) over <code>E19</code> at <code>Peak MaxRSS = 505,204 KiB</code> (<code>493.36 MiB</code>, <code>Swaps = 0</code>); on <code>xml</code> it reaches <code>315,524 B</code> (<code>&minus;3.49%</code> below <code>zpaq -m5</code>). Independent <code>8zNAS</code> certification is in progress (<code>ORDER_8ZNAS_CERTIFY_E20_E21_AND_HP_R14_20261219.md</code>) — keep the <em>(<code>8zNAS</code> pending)</em> label visible until audit completion.</span>
+    </p>
+  </section>
+
   <section class="wrap" aria-labelledby="r-h">
     <h2 id="r-h"><span class="num">05</span><span class="l-sl" lang="sl">Predhodniki in priznanje (R4)</span><span class="l-en" lang="en">Predecessors and acknowledgement (R4)</span></h2>
     <p>
