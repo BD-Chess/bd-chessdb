@@ -61,6 +61,18 @@ export const defaultCollectionId = "selected";
 export const collections = [
   {"id": "country-benchmarks", "names": {"en": "Finland and Slovenia benchmarks", "sl": "Finska in Slovenija · testi"}, "maps": ["si6035_gurs_20261115", "si580522_gurs_hisne_stevilke_20261122", "si1103575_gurs_vsi_naslovi_20261122", "santa1437195_uef_2cm"]},
   {
+    "id": "rd-sets",
+    "rdOnly": true,
+    "names": {
+      "en": "Nabor A & Nabor B",
+      "sl": "Nabor A in Nabor B"
+    },
+    "maps": [
+      "nabor_a_244",
+      "nabor_b_2004"
+    ]
+  },
+  {
     "id": "selected",
     "names": {
       "en": "Selected 10",
@@ -2224,6 +2236,44 @@ export const examples = [
       "sl": "Preizkusni zemljevid z 24.857 točkami: 11.325 resničnih krajev Hrvaške (naselja, vasi in deli naselij, noben kraj ni premaknjen; 46 % točk) in 13.532 umetnih točk (54 %) v 68 majhnih otokih, narisanih v Jadranskem morju; vsak otok je trikotnik s središčno točko in tremi kraki po objavljeni razporeditvi Hougardyja in Zhonga. Zračne razdalje v celih metrih v ploščinsko točni projekciji, ne ceste. Zemljevid ne trdi ničesar o svoji najkrajši poti ali o tem, kako se na njem odrežejo drugi programi."
     },
     "provenance": "./examples/world/hard25k_a3s_24857_20261118_provenance.json"
+  },
+  {
+    "id": "nabor_a_244",
+    "rdOnly": true,
+    "names": {
+      "en": "Nabor A · 244 mest",
+      "sl": "Nabor A · 244 mest"
+    },
+    "exactLabel": {
+      "en": "Nabor A · 244 mest",
+      "sl": "Nabor A · 244 mest"
+    },
+    "group": "hard",
+    "unit": null,
+    "path": "./examples/nabor_a_244.tsp",
+    "cities": 244,
+    "sha256": "ad26bb9adff923c40ea5645fee25023edef7909578f468d93dec8928db63871c",
+    "bytes": 3202,
+    "credit": "BD × AI Lab · 2D TSP"
+  },
+  {
+    "id": "nabor_b_2004",
+    "rdOnly": true,
+    "names": {
+      "en": "Nabor B · 2.004 mest",
+      "sl": "Nabor B · 2.004 mest"
+    },
+    "exactLabel": {
+      "en": "Nabor B · 2.004 mest",
+      "sl": "Nabor B · 2.004 mest"
+    },
+    "group": "hard",
+    "unit": null,
+    "path": "./examples/nabor_b_2004.tsp",
+    "cities": 2004,
+    "sha256": "c1620f38a5c3cafef82a7ef9a93cc92a5d720daeb525e8c22b33be95333ca7da",
+    "bytes": 28745,
+    "credit": "BD × AI Lab · 2D TSP"
   }
 ];
 
@@ -2231,6 +2281,7 @@ export const DESKTOP_ONLY_CITIES = 300000;
 export const desktopOnly = item => item.cities > DESKTOP_ONLY_CITIES;
 export function exampleLabel(item, language='en') {
   const lang=language.startsWith('sl')?'sl':'en';
+  if(item.exactLabel)return item.exactLabel[lang]||item.exactLabel.en;
   const count=item.cities.toLocaleString(lang==='sl'?'sl-SI':'en-US',{useGrouping:'always'});
   const middle=item.generator||item.id===defaultExampleId?'':item.collectionNames?item.collectionNames[lang]:item.kind==='continent'?(lang==='sl'?'celina':'continent'):exampleGroups.find(g=>g.id===item.group).names[lang];
   // R53: the menu has collections now (»Hard instances« is one of them), so the hard-instance tag is gone.

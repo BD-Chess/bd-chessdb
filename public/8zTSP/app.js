@@ -104,11 +104,12 @@ function applyWorkerChoice(cities) {
 // R53 (BD 18 Nov, K's brief R52): two selects, the collection, then its map (inside a collection from the smallest map to the
 // largest, ties by id; examples.mjs holds the order); entries that are not ready yet stand in their collection, marked »(soon)« |
 // »(kmalu)«, and cannot be chosen; render() writes the labels in the page's language
+const visibleCollections = collections.filter(c => !c.rdOnly || RD_ACCESS);
 const SOON = 'soon:';
 const soonOf = value => value?.startsWith(SOON) ? soon.find(s => s.id === value.slice(SOON.length)) : null;
-const collectionOf = value => collections.find(c => c.maps.includes(value) || (value?.startsWith(SOON) && c.soon?.includes(value.slice(SOON.length))));
+const collectionOf = value => visibleCollections.find(c => c.maps.includes(value) || (value?.startsWith(SOON) && c.soon?.includes(value.slice(SOON.length))));
 function fillMaps(collectionId) {
-  const c = collections.find(x => x.id === collectionId) || collections[0], select = $('example');
+  const c = visibleCollections.find(x => x.id === collectionId) || visibleCollections[0], select = $('example');
   select.replaceChildren();
   const entries = [...c.maps.map(id => ({id, n: examples.find(e => e.id === id).cities, later: false})), ...(c.soon || []).map(id => ({id, n: soon.find(s => s.id === id).cities, later: true}))]
     .sort((a, b) => a.n - b.n || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));   // Addendum A: a »(soon)« entry stands in its size place
@@ -121,12 +122,12 @@ function fillMaps(collectionId) {
 }
 function showMap(value) {   // both selects on a map; a map that is in Selected 10 and in its home collection stays where it was chosen
   const holds = c => c && (c.maps.includes(value) || (value?.startsWith(SOON) && c.soon?.includes(value.slice(SOON.length))));
-  const current = collections.find(x => x.id === $('collection').value);
+  const current = visibleCollections.find(x => x.id === $('collection').value);
   const c = holds(current) ? current : collectionOf(value); if (!c) return;
   if ($('collection').value !== c.id || ![...$('example').options].some(o => o.value === value)) fillMaps(c.id);
   $('example').value = value;
 }
-for (const c of collections) $('collection').add(new Option(c.id, c.id));
+for (const c of visibleCollections) $('collection').add(new Option(c.id, c.id));
 fillMaps(defaultCollectionId);
 $('example').value = DEFAULT_EXAMPLE;
 let text = '', coords = new Float64Array(), tour = null, pool = [], loading = null, rejectLoading = null, extent = null, view = null;   // B: view = north-up display coordinates or null
@@ -384,7 +385,7 @@ function credits() {   // the source line under the examples and, for Slovenia, 
     mapCredit.append(`${t('mapData')}: `, link(item.source, t('gurs')), ' · ', link(item.licenceUrl, item.licence));
   } else {   // R1f-i: the map's own source, its licence and further credits (e.g. Natural Earth), also under the map
     const label = item.generator ? t('dimacs') : !item.credit || item.credit === 'National TSP collection, University of Waterloo' ? t('waterloo') : item.credit;
-    const links = [link(item.source, label), ...(item.licence ? [link(item.licenceUrl, item.licence)] : []), ...(item.links || []).map(x => link(x.href, x.text[lang()] || x.text.en))];
+    const links = [...(item.source ? [link(item.source, label)] : [document.createTextNode(label)]), ...(item.licence ? [link(item.licenceUrl, item.licence)] : []), ...(item.links || []).map(x => link(x.href, x.text[lang()] || x.text.en))];
     links.forEach((a, i) => credit.append(...(i ? [' · ', a] : [a])));
     if (item.licence || item.links?.length) { mapCredit.append(`${t('mapData')}: `); links.forEach((a, i) => mapCredit.append(...(i ? [' · ', a.cloneNode(true)] : [a.cloneNode(true)]))); }
     const description = item.descriptions?.[lang()] || item.description;
