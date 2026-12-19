@@ -69,7 +69,7 @@ export const collections = [
     },
     "maps": [
       "nabor_a_244",
-      "nabor_b_2004",
+      "nabor_b_3500",
       "nabor_c_10004",
       "nabor_d_14942"
     ]
@@ -2260,23 +2260,23 @@ export const examples = [
     "credit": "BD × AI Lab · 2D TSP"
   },
   {
-    "id": "nabor_b_2004",
+    "id": "nabor_b_3500",
     "rdOnly": true,
     "names": {
-      "en": "Nabor B · 2.004 mest",
-      "sl": "Nabor B · 2.004 mest"
+      "en": "Nabor B · 3.500 mest",
+      "sl": "Nabor B · 3.500 mest"
     },
     "exactLabel": {
-      "en": "Nabor B · 2.004 mest",
-      "sl": "Nabor B · 2.004 mest"
+      "en": "Nabor B · 3.500 mest",
+      "sl": "Nabor B · 3.500 mest"
     },
     "group": "hard",
     "unit": null,
-    "path": "./examples/nabor_b_2004.tsp",
-    "cities": 2004,
-    "sha256": "c1620f38a5c3cafef82a7ef9a93cc92a5d720daeb525e8c22b33be95333ca7da",
-    "bytes": 28745,
-    "optimum": 200400,
+    "path": "./examples/nabor_b_3500.tsp",
+    "cities": 3500,
+    "sha256": "45a71c3d2fa27cde55c31d609ec290e6025261e304621a6e3be694ef404c4e8c",
+    "bytes": 52452,
+    "optimum": 350000,
     "credit": "BD × AI Lab · 2D TSP"
   },
   {
