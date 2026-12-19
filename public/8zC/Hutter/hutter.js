@@ -82,9 +82,9 @@ window.addEventListener("resize", updateMastHeight);
 fetch("/8zC/Hutter/hutter-data.json", { cache: "no-store" })
   .then((r) => (r.ok ? r.json() : null))
   .then((data) => {
-    if (!data) return;
-    const stamp = document.getElementById("live-data-timestamp");
-    if (stamp && data.updated_utc) stamp.textContent = data.updated_utc;
+    if (!data || !data.updated_utc) return;
+    const stamps = document.querySelectorAll("[data-live-timestamp], #live-data-timestamp");
+    for (const stamp of stamps) stamp.textContent = data.updated_utc;
   })
   .catch(() => {});
 
