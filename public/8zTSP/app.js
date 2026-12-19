@@ -50,8 +50,10 @@ const mdlDccName = document.createElement('span');
 mdlDccName.textContent = 'MDL×DCC';
 mdlDccLabel.append(mdlDcc, mdlDccName);
 $('refinement').closest('label').after(mdlDccLabel);
-let preferMdlDcc = true;
-mdlDcc.onchange = () => { preferMdlDcc = mdlDcc.checked; };
+// Keep independent manual choices so small and large maps retain their own defaults.
+const preferMdlDcc = { small: false, large: true };
+const mdlDccSize = () => largeMap() ? 'large' : 'small';
+mdlDcc.onchange = () => { preferMdlDcc[mdlDccSize()] = mdlDcc.checked; };
 const finlandProfile = document.createElement('input');
 finlandProfile.type = 'checkbox';
 finlandProfile.id = 'finlandSolo';
@@ -493,8 +495,8 @@ function recordWasmMemory(worker, bytes) {
 
 function render() {
   mdlDccLabel.title = lang() === 'sl'
-    ? 'Prilagodljiva izbira iskanja za zemljevide z več kot 12.000 lokacijami.'
-    : 'Adaptive search for maps with more than 12,000 locations.';
+    ? 'Prilagodljiva izbira iskanja. Privzeto vključena nad 12.000 lokacijami, ročno nastavljiva pri vseh velikostih.'
+    : 'Adaptive search. On by default above 12,000 locations; manually adjustable at any size.';
   renderWasmMemory();
   const rival = selectedRival();
   const finland = tab === 'nu' && mapMeta?.id === FINLAND && $('example').value === FINLAND;
@@ -612,8 +614,8 @@ function controls() {
   }
   $('stop').disabled = !active && !loading;
   mdlDccLabel.hidden = !!rival;
-  mdlDcc.disabled = active || !!loading || !ready || !!rival || !largeMap();
-  mdlDcc.checked = largeMap() && preferMdlDcc;
+  mdlDcc.disabled = active || !!loading || !ready || !!rival;
+  mdlDcc.checked = preferMdlDcc[mdlDccSize()];
   ['file', 'count', 'seed', 'generate', 'seconds', 'workers', 'refinement', 'twoPass', 'reference', 'collection', 'example', 'p-nu', 'p-rnd', 'p-file'].forEach(id => $(id).disabled = active || !ready);
   if (engineChoice) {
     $('passChoice').hidden = !!rival;
@@ -821,7 +823,7 @@ async function start(options = {}) {
   const topology = workers === 1 ? 'single worker' : sharedThreads ? 'shared workers' : 'separate workers';
   const reference = options.reference ?? (referenceRaw || null);
   const refinement = options.refinement ?? $('refinement').checked;
-  const useMdlDcc = largeMap() && (options.mdlDcc ?? mdlDcc.checked);
+  const useMdlDcc = options.mdlDcc ?? mdlDcc.checked;
   const passMode = options.passMode ?? (options.twoPass === undefined ? passChoice.value : options.twoPass ? passChoice.value === 'stateful' ? 'stateful' : 'restart' : 'one');
   if (!['one','restart','stateful'].includes(passMode) || (passMode === 'stateful' && coords.length/2 <= 12000)) throw Error(PASS_COPY[lang()].large);
   let phaseProfile = passMode === 'stateful' ? 'preserve' : undefined;
