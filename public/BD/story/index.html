@@ -6,11 +6,13 @@
 <title>What if we tried it differently? · Bojan Dobrečevič · BD × AI Lab</title>
 <meta content="The story of Bojan Dobrečevič and BD × AI Lab: how AI helps turn simple images into verifiable results in shortest-route search (8zTSP), data compression (8zC) and local AI (8zAI). In brief, in more depth, or in full with the numbers." name="description"/>
 <meta content="Bojan Dobrečevič" name="author"/>
-<link href="https://www.mdlxdcc.org/BD/zgodba/" rel="canonical"/>
+<link href="https://www.mdlxdcc.org/BD/story/" rel="canonical"/>
+<link href="https://www.mdlxdcc.org/BD/zgodba/" hreflang="sl" rel="alternate"/>
+<link href="https://www.mdlxdcc.org/BD/story/" hreflang="en" rel="alternate"/>
 <meta content="article" property="og:type"/>
 <meta content="What if we tried it differently? · BD × AI Lab" property="og:title"/>
 <meta content="A shorter route across Finland on an iPad, a university PDF cut to less than half its size, and a large language model running on a laptop. The story of how I work with AI, and why I never take its word for it." property="og:description"/>
-<meta content="https://www.mdlxdcc.org/BD/zgodba/" property="og:url"/>
+<meta content="https://www.mdlxdcc.org/BD/story/" property="og:url"/>
 <meta content="en_US" property="og:locale"/>
 <meta content="#0f1420" name="theme-color"/>
 <script>
@@ -85,6 +87,14 @@ h1.hero-title{font-size:clamp(2rem,6vw,2.9rem);line-height:1.1;margin:.1rem 0 1r
 .principle{font-size:1.15em;border-left:4px solid var(--accent2);padding:.2rem 0 .2rem .9rem;margin:1.2rem 0}
 #uvod > ul:first-of-type{list-style:none;padding:0;display:grid;gap:.6rem}
 #uvod > ul:first-of-type li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;box-shadow:var(--shadow)}
+.pride-box{margin:1.35rem 0 .25rem;padding:1rem 1.15rem;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:14px;box-shadow:var(--shadow)}
+.pride-box h2.pride-title{font-size:1.28em;line-height:1.25;margin:0 0 .55rem;color:var(--accent2);border:0;padding:0}
+.pride-box p{margin:.45rem 0}
+.pride-ai{margin:.85rem 0 0;padding:.15rem 0 0 .85rem;border-left:2px solid var(--line)}
+.pride-ai ul{margin:.45rem 0 .55rem;padding-left:1.25rem}
+.pride-ai li{margin:.45rem 0;font-size:.95em}
+.pride-ai .pride-bridge{margin:.55rem 0 .1rem;color:var(--muted);font-style:italic;font-size:.93em}
+@media (max-width:560px){.pride-box{padding:.85rem .95rem}.pride-ai{padding-left:.65rem}}
 
 nav.toc{margin:1.4rem 0 .2rem;padding:.8rem 1rem;border:1px dashed var(--line);border-radius:12px;font-size:.92em}
 nav.toc span{color:var(--muted);margin-right:.35rem}
@@ -191,6 +201,21 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 <li><strong>We compress well-known file collections better than the best classical codecs.</strong> Across all 12 files of the global <a href="https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia" rel="noopener" target="_blank">Silesia</a> benchmark corpus (<code>211.9 MB → 37.47 MB</code>), our <code>8zC</code> beats <code>zpaq -m5</code>; and the research branch <code>8zC-AI</code> shrinks 100 MB of Wikipedia XML (<a href="https://www.hutter1.net/prize/" rel="noopener" target="_blank"><code>enwik8</code>, Hutter</a>) to an archive under 11 MB — all restored down to the last bit, which, comparing archive size alone, is smaller than the world's leading codecs <button aria-controls="pop-enwik8" aria-expanded="false" class="pop-btn" type="button">(list)</button>.<div class="pop-box" hidden="" id="pop-enwik8"><p><strong>100 MB of Wikipedia (<code>enwik8</code>, archive size <code>S2</code>):</strong> our <code>8zC-AI</code> (<code>10.81 MB</code> at ~25 GB RAM, or <code>10.91 MB</code> at ≤10 GB RAM, <code>SHA-256 == PASS</code>) is smaller than every one of these leading codecs: <code>cmix-neif-brainfreeze</code> (11.05 MB), <code>fractal-zip</code> (12.30 MB), <code>Ex-Girlfriend 2.0</code> (12.31 MB, <code>stock -c</code> on OMEN), <code>cmix-neif 2.0</code> (12.41 MB, <code>stock -c</code> on OMEN), <code>cmix v21 -t</code> (14.62 MB), <code>nncp v3.2</code> (14.92 MB), <code>phda9 1.8</code> (15.01 MB), <code>starlit (2021)</code> (15.22 MB) and <code>paq8px_v206fix1 -12L</code> (15.85 MB).</p><p class="pop-note">Note: the comparison covers the compressed archive alone (<code>S2</code>) on the 100 MB <code>enwik8</code> (public LTCB references and direct measurements on our OMEN laptop); for <code>8zC-AI</code>, the full self-extracting package (<code>S1+S2</code>) is <code>11.44 MB</code> (vs <code>15.34 MB</code> for <code>brainfreeze</code>). Work on the official 1 GB Hutter Prize contest is still under way.</p></div></li>
 <li><strong>A reworked version of an AI model that has 284 billion parameters in its original form (<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash" rel="noopener" target="_blank"><code>DeepSeek-V4 Flash</code></a>)</strong> runs on my laptop (24 GB VRAM), with no internet connection. <em>(Running the full original version in dedicated graphics memory takes around 180–192 GB of VRAM — and workstations and servers with that much dedicated VRAM start above €40,000 today.)</em></li>
 </ul>
+<div class="pride-box" data-level="short" id="ponos">
+<h2 class="pride-title" data-level="short">What am I most proud of?</h2>
+<p data-level="short">I am most proud that this way of working can be passed on. I am neither a mathematician nor a programmer, yet a simple loop — a human asking “what if we tried it differently?”, several independent AIs, and strict measurement instead of gut feeling — has led us to verifiable results across very different fields. I don't want to keep that to myself. Real success for me won't be an even bigger lab of our own, but the moment another team uses this method on their own problem and reaches their own breakthrough — without me.</p>
+<details class="more pride-ai" data-level="short">
+<summary>What would my AI collaborators pick?</summary>
+<div class="more-body">
+<ul>
+<li><strong>GD:</strong> <strong>Finland.</strong> The strongest first proof, because we didn't set the yardstick — on the same public map, an iPad in a browser found a shorter one-hour route than both the 2020 winning entry and the 2026 one-hour result. → <a href="https://www.mdlxdcc.org/tsp/race" rel="noopener">Finland result</a></li>
+<li><strong>Helium:</strong> <strong><code>8zC-K</code> (<code>1 GB → 9.96 MB</code>).</strong> The most surprising demo: a gigabyte of Wikipedia shrinks into a pack under 10 MB that helped a separate <code>Qwen</code> reader score 55 full answers out of 100 on a fresh blind exam (<code>VAULT2</code>; 0/100 without the pack), reject all 25 traps, and produce 0/125 hallucinations. → <a href="https://www.mdlxdcc.org/8zC/K/" rel="noopener"><code>8zC-K</code> overview</a></li>
+<li><strong>Gem1:</strong> <strong><code>8zC-DNA</code></strong> as an engineering breakthrough (a self-growing codec with zero pre-trained weights; in <code>Cold Storage</code>, up to <code>71.73×</code> in densest mode or <code>51.87×</code> with <code>32 ms</code> random access) and the <strong><code>H × AI</code></strong> method as what is most worth passing on. → <a href="https://www.mdlxdcc.org/8zC/DNA/" rel="noopener"><code>8zC-DNA</code> overview</a> · <a href="https://www.mdlxdcc.org/BDxAI/teamwork/" rel="noopener">How we work</a></li>
+</ul>
+<p class="pride-bridge">And if you have a hard problem of your own — that is exactly what this relay is open for.</p>
+</div>
+</details>
+</div>
 <nav aria-label="Contents" class="toc"><span>Jump to:</span><a href="#kako-delam">How I work with AI</a><a href="#tsp">8zTSP</a><a href="#kompresija">8zC &amp; 8zC-AI</a><a href="#ai">8zAI &amp; 8zNAS</a><a href="#sahovnica">From chessboard to cosmos</a><a href="../knjiga/?ed=en">Book: BD × AI Lab</a></nav>
 <h2 data-level="short" id="kako-vem">How do I know AI isn't fooling me?</h2>
 <p data-level="short">I hear this question a lot — and of course I've asked it myself. That's why I believe nothing that happens inside an AI conversation: only measurements in the actual program count.</p>
