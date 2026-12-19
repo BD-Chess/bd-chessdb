@@ -4,13 +4,13 @@ import {
 } from './gaia3d-catalog.mjs';
 import { createGaiaView } from './gaia3d-view.mjs';
 
-const showPi3d = /\/rad\.html$/i.test(globalThis.location?.pathname || '');
+const showPi3d = /\/rad(?:\.html)?$/i.test(globalThis.location?.pathname || '');
 const visibleDatasets = DATASETS.filter((d) => showPi3d || d.section !== 'pi3d');
 
 const TXT = {
   sl: {
-    title: 'Gaia 3D', canvas: 'Vrtljiv 3D pogled zvezd. Puščice vrtijo, + in − približata, 0 ponastavi.',
-    pick: '— izberi 3D nabor —', group: 'Gaia 3D · knjižnica',
+    title: '8zTSP-Gaia · 3D', canvas: 'Vrtljiv 3D pogled zvezd. Puščice vrtijo, + in − približata, 0 ponastavi.',
+    pick: '— izberi 3D nabor —', group: '8zTSP-Gaia · knjižnica',
     optimum: 'Dokazani optimum', tspDownload: 'Prenesi .tsp', local: 'Lokalna datoteka (.xyz / .tsp)',
     localNote: 'Datoteka ostane v tej napravi; nič se ne pošlje na strežnik.',
     load: 'Naloži', replay: 'Naloži in predvajaj', again: 'Predvajaj znova', run: 'Zaženi', stop: 'Ustavi',
@@ -32,7 +32,7 @@ const TXT = {
     m_selected: 'Nabor je izbran. Podatki se še niso prenesli.',
     m_locked: 'Nalaganje je zaklenjeno: v katalogu manjka SHA-256.',
     m_busy2d: 'Teče 2D tek. Najprej ga ustavi ali počakaj, da se konča.',
-    m_busy3d: 'Teče Gaia 3D. Najprej ga ustavi ali počakaj, da se konča.',
+    m_busy3d: 'Teče 8zTSP-Gaia. Najprej ga ustavi ali počakaj, da se konča.',
     m_loaded: (n) => `Naloženo: ${n} točk.`, m_viewOnly: (n) => `Naloženo: ${n} točk. Zagon v brskalniku je omejen, na voljo je ogled.`,
     m_cancelled: 'Preklicano.', m_external: 'Ta nabor uvozi iz lastne kopije.', m_info: 'Ta nabor je samo informativen.',
 
@@ -45,8 +45,8 @@ const TXT = {
     e_internal: 'Nepričakovana napaka v 3D motorju. 2D ni prizadet.'
   },
   en: {
-    title: 'Gaia 3D', canvas: 'Rotatable 3D star view. Arrows rotate, + and − zoom, 0 resets.',
-    pick: '— choose a 3D set —', group: 'Gaia 3D · library',
+    title: '8zTSP-Gaia · 3D', canvas: 'Rotatable 3D star view. Arrows rotate, + and − zoom, 0 resets.',
+    pick: '— choose a 3D set —', group: '8zTSP-Gaia · library',
     optimum: 'Proven optimum', tspDownload: 'Download .tsp', local: 'Local file (.xyz / .tsp)',
     localNote: 'The file stays on this device; nothing is sent to the server.',
     load: 'Load', replay: 'Load and play', again: 'Play again', run: 'Run', stop: 'Stop',
@@ -68,7 +68,7 @@ const TXT = {
     m_selected: 'Set chosen. No data has been downloaded yet.',
     m_locked: 'Loading is locked: the catalogue has no SHA-256.',
     m_busy2d: 'A 2D run is active. Stop it or wait for it to finish.',
-    m_busy3d: 'Gaia 3D is running. Stop it or wait for it to finish.',
+    m_busy3d: '8zTSP-Gaia is running. Stop it or wait for it to finish.',
     m_loaded: (n) => `Loaded: ${n} points.`, m_viewOnly: (n) => `Loaded: ${n} points. Browser runs are limited, so this set is view only.`,
 
     m_cancelled: 'Cancelled.', m_external: 'Import this set from your own copy.', m_info: 'This set is for information only.',
@@ -200,7 +200,7 @@ export function mountGaia3D(bridge) {
   const decide = (event) => decideSelection({ engine: s.engine, last2d: s.last2d, filter: s.filter, busy: busy() }, event);
 
   function ensureOptions() {
-    if (![...engineSelect.options].some((o) => o.value === ENGINE_ID)) engineSelect.append(new Option('Gaia 3D', ENGINE_ID));
+    if (![...engineSelect.options].some((o) => o.value === ENGINE_ID)) engineSelect.append(new Option('8zTSP-Gaia · 3D', ENGINE_ID));
     const keepEngine = s.engine, keep = librarySelect.value;
     let group = librarySelect.querySelector('optgroup[data-g3d]');
     if (!group) { group = h('optgroup', { 'data-g3d': true }); librarySelect.append(group); }
