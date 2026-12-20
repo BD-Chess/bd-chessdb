@@ -190,7 +190,7 @@ async function manifest() {
  return manifestPromise;
 }
 async function probe() {
- try { const r = await fetch(endpoint, { cache:'no-store', signal:AbortSignal.timeout(8000) }); const d = r.ok ? await r.json() : {}; providerAvailable = { gams:d.providers?.gams?.available ?? true, gpt:d.providers?.gpt?.available ?? d.available === true, claude:d.providers?.claude?.available === true }; }
+ try { const r = await fetch(endpoint, { cache:'no-store', signal:AbortSignal.timeout(8000) }); const d = r.ok ? await r.json() : {}; providerAvailable = { gams:d.gams_public?.available ?? true, gpt:d.providers?.gpt?.available ?? d.available === true, claude:d.providers?.claude?.available === true }; }
  catch { providerAvailable = { gams:true, gpt:false, claude:false }; } translate();
 }
 let entryTimer = null, entryCancelled = false;

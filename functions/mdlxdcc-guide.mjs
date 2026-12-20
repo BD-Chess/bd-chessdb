@@ -11,7 +11,7 @@ const fail = (code, status) => json({ ok: false, error: { code } }, status);
 
 export function validateBody(body) {
   if (!body || typeof body.message !== 'string' || !body.message.trim() || body.message.length > 4000) throw Error('INVALID_MESSAGE');
-  const provider = body.provider ?? 'gams';
+  const provider = body.provider ?? 'gpt';
   if (!['gams', 'gpt', 'claude'].includes(provider)) throw Error('INVALID_PROVIDER');
   const history = (Array.isArray(body.history) ? body.history : []).filter(m => ['user', 'assistant'].includes(m?.role) && typeof m.content === 'string').slice(-16)
     .map(m => ({ role: m.role, content: `${m.role === 'assistant' && ['gams', 'gpt', 'claude'].includes(m.provider) && m.provider !== provider ? `[Earlier answer by ${m.provider === 'claude' ? 'Claude' : m.provider === 'gams' ? 'GaMS · AI8' : 'GPT'}]\n` : ''}${m.content.slice(0, 3500)}` }));
@@ -49,12 +49,12 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
   return async function handler(req, context = {}) {
     const gamsUpstream = String(env('GAMS_GUIDE_UPSTREAM_URL') || 'https://193.77.159.220/public-gams-guide').replace(/\/+$/, '');
     const providers = {
-      gams: { available: Boolean(gamsUpstream), public: true, label: 'GaMS · AI8' },
       gpt: { available: Boolean(typeof configured === 'boolean' ? configured : configured?.gpt ?? env('OPENAI_API_KEY')) },
       claude: { available: Boolean(typeof configured === 'boolean' ? false : configured?.claude ?? env('ANTHROPIC_API_KEY')) }
     };
+    const gamsPublic = { available: Boolean(gamsUpstream), public: true, label: 'GaMS · AI8' };
     if (context.site?.name && context.site.name !== 'mdlxdcc') return fail('SITE_UNAVAILABLE', 404);
-    if (req.method === 'GET') return json({ ok: true, available: Object.values(providers).some(p => p.available), default_provider: 'gams', providers, authentication_required: false, cloud_authentication_required: true, version: '1.3.0-gams' });
+    if (req.method === 'GET') return json({ ok: true, available: Object.values(providers).some(p => p.available), default_provider: 'gams', gams_public: gamsPublic, providers, authentication_required: true, version: '1.3.0-gams' });
     if (req.method !== 'POST') return fail('METHOD_NOT_ALLOWED', 405);
     const origin = req.headers.get('origin');
     if ((origin && origin !== new URL(req.url).origin) || req.headers.get('sec-fetch-site') === 'cross-site') return fail('ORIGIN_NOT_ALLOWED', 403);
@@ -63,10 +63,10 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
     let request;
     try { const raw = await req.text(); if (raw.length > 70000) return fail('MESSAGE_TOO_LONG', 413); request = validateBody(JSON.parse(raw)); }
     catch { return fail('INVALID_MESSAGE', 400); }
-    if (!providers[request.provider].available) return fail('AI_UNAVAILABLE', 503);
 
     // Public passwordless isolated GaMS · AI8 guide path (strictly separate from private HMAL and cloud API quotas)
     if (request.provider === 'gams') {
+      if (!gamsPublic.available) return fail('AI_UNAVAILABLE', 503);
       const encoder = new TextEncoder();
       const fwdIp = req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || '';
       const guideSession = (req.headers.get('x-guide-session') || '').slice(0, 64);
@@ -117,6 +117,7 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
       return new Response(stream, { headers: { ...headers, 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no' } });
     }
 
+    if (!providers[request.provider].available) return fail('AI_UNAVAILABLE', 503);
     const claude = request.provider === 'claude';
     const model = claude ? env('MDLXDCC_GUIDE_CLAUDE_MODEL') || 'claude-sonnet-5-5' : env('MDLXDCC_GUIDE_MODEL') || 'gpt-6-luna';
     if (!(claude ? /^claude-[a-z0-9.-]+$/ : /^gpt-[a-z0-9.-]+$/).test(model)) return fail('MODEL_UNAVAILABLE', 503);
