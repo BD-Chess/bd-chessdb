@@ -7,22 +7,29 @@ const $ = id => document.getElementById(id);
 const panel = $('guide-panel'), log = $('guide-messages'), input = $('guide-input'), frame = $('guide-frame');
 const storageKey = 'mdlxdcc-guide-conversation-v1';
 const providerKey = 'mdlxdcc-guide-provider-v1';
-const providerName = provider => provider === 'claude' ? 'Claude' : 'GPT';
+const entryKey = 'mdlxdcc-guide-entry-v1';
+const guideSessionId = (() => { try { let id = sessionStorage.getItem('mdlxdcc-guide-sid-v1'); if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('mdlxdcc-guide-sid-v1', id); } return id; } catch { return 'anon'; } })();
+const providerName = provider => provider === 'gams' ? 'GaMS · AI8' : provider === 'claude' ? 'Claude' : 'GPT';
 const words = {
- sl: { title:'MDL×DCC Guide', subtitle:'Javni vodnik', close:'Skrij klepet', welcome:'Kaj te zanima?', intro:'Raziskuj projekte, vprašaj za razlago ali se odpravi na vodeni ogled.', glance:'Začni glance →', projects:'Kaj je MDL×DCC?', dgte:'DGTE: elektrika v €?', placeholder:'Vprašaj o projektu …', send:'Pošlji', fine:'Skupen pogovor ostane v tem zavihku. Vprašanje in pogovor obdeluje {provider}. Odgovore preveri ob virih.', reading:'Berem javne vire …', thinking:'Razmišljam …', checking:'Preverjam podatke …', unavailable:'Pomočnik trenutno ni dosegljiv. Poskusi pozneje. Vodeni ogled je na voljo s komentarji iz scenarija.', rate:'Dosežena je omejitev vprašanj. Počakaj minuto in poskusi znova.', timeout:'Odgovor se je zavlekel. Poskusi znova ali skrajšaj vprašanje.', interrupted:'Odgovor je prekinjen.', sources:'Prebrani viri', scenario:'Komentar iz scenarija', next:'Naprej · n', pause:'Pavza', resume:'Nadaljuj', back:'Nazaj', stop:'Končaj', home:'Na začetno', loading:'Odpiram stran …', paused:'Pavza — vprašaj ali nadaljuj.', wait:'Naslednji prizor čez', seconds:'s', completed:'Ogled je končan. Vprašaj o čemerkoli prikazanem.', pageError:'Strani ni bilo mogoče preveriti. Uporabi Naprej ali odpri povezavo neposredno.', unknown:'Izberi: glance, glance it, glance devices, glance creative, glance ai8, glance theories ali glance trip.', ready:'javni viri', offline:'povezava ni na voljo', tour:'Ogled', external:'Odpri stran v zavihku', truncated:'Odgovor je skrajšan. Za nadaljevanje postavi dodatno vprašanje.' },
- en: { title:'MDL×DCC Guide', subtitle:'Public guide', close:'Hide chat', welcome:'What are you curious about?', intro:'Explore the projects, ask for an explanation, or take a guided tour.', glance:'Start glance →', projects:'What is MDL×DCC?', dgte:'DGTE: electricity in €?', placeholder:'Ask about a project …', send:'Send', fine:'One shared conversation in this tab. {provider} processes your question and conversation. Check answers against their sources.', reading:'Reading public sources …', thinking:'Thinking …', checking:'Checking the details …', unavailable:'The assistant is currently unavailable. Try again later. The guided tour is available with comments from its script.', rate:'The question limit has been reached. Wait a minute and try again.', timeout:'The answer took too long. Try again or shorten the question.', interrupted:'The answer was interrupted.', sources:'Sources read', scenario:'Comment from the tour script', next:'Next · n', pause:'Pause', resume:'Resume', back:'Back', stop:'Finish', home:'Back to landing', loading:'Opening the page …', paused:'Paused — ask a question or resume.', wait:'Next scene in', seconds:'s', completed:'The tour is complete. Ask about anything you have seen.', pageError:'This page could not be verified. Choose Next or open the link directly.', unknown:'Choose: glance, glance it, glance devices, glance creative, glance ai8, glance theories or glance trip.', ready:'public sources', offline:'connection unavailable', tour:'Tour', external:'Open page in a tab', truncated:'The answer was shortened. Ask a follow-up to continue.' }
+ sl: { title:'MDL×DCC Guide', subtitle:'Javni vodnik', gamsSubtitle:'GaMS · AI8 · javni viri', close:'Skrij klepet', welcome:'Pozdravljeni! Sem GaMS · AI8.', intro:'Poznam javne vsebine BD × AI Lab na mdlxdcc.org. Brez prijave in gesla vam pomagam raziskovati naše rešitve, rezultate in ideje na podlagi javnih virov. Lahko me vprašate ali začnete vodeni ogled.', starter1:'6 stebrov 8zC?', starter1Query:'Predstavi šest stebrov 8zC, njihove posebnosti in objavljene rezultate na testnem naboru Silesia. Odpri pregled 8zC.', starter2:'8zTSP: Nikaragva & Gaia', starter2Query:'Predstavi dokumentirani rezultat 8zTSP za Nikaragvo (nu3496) pod štirimi sekundami na telefonu in raziskovalni izziv Gaia.', starter3:'Začni vodeni ogled →', glance:'Začni glance →', projects:'Kaj je MDL×DCC?', dgte:'DGTE: elektrika v €?', mobileNudgeText:'GaMS · AI8 · Vprašaj ali začni ogled', mobileNudgeCta:'Odpri', mobileNudgeClose:'Zapri povabilo', gamsFallback:'Trenutno sem zaseden ali začasno nedosegljiv. Medtem lahko nadaljujete z vodenim ogledom javnih vsebin, ki deluje tudi brez AI.', fineGams:'Brez prijave. Vaše vprašanje obdeluje izoliran lokalni GaMS · AI8 na podlagi javnega paketa ai8_site_guide.8zc. Odgovore preverite ob priloženih virih.', nextSuggestions:'Raziščite naprej', gamsBusy:'Raziskujem javne vire …', placeholder:'Vprašaj o projektu …', send:'Pošlji', fine:'Skupen pogovor ostane v tem zavihku. Vprašanje in pogovor obdeluje {provider}. Odgovore preveri ob virih.', reading:'Berem javne vire …', thinking:'Razmišljam …', checking:'Preverjam podatke …', unavailable:'Pomočnik trenutno ni dosegljiv. Poskusi pozneje. Vodeni ogled je na voljo s komentarji iz scenarija.', rate:'Dosežena je omejitev vprašanj. Počakaj minuto in poskusi znova.', timeout:'Odgovor se je zavlekel. Poskusi znova ali skrajšaj vprašanje.', interrupted:'Odgovor je prekinjen.', sources:'Prebrani viri', scenario:'Komentar iz scenarija', next:'Naprej · n', pause:'Pavza', resume:'Nadaljuj', back:'Nazaj', stop:'Končaj', home:'Na začetno', loading:'Odpiram stran …', paused:'Pavza — vprašaj ali nadaljuj.', wait:'Naslednji prizor čez', seconds:'s', completed:'Ogled je končan. Vprašaj o čemerkoli prikazanem.', pageError:'Strani ni bilo mogoče preveriti. Uporabi Naprej ali odpri povezavo neposredno.', unknown:'Izberi: glance, glance it, glance devices, glance creative, glance ai8, glance theories ali glance trip.', ready:'javni viri', offline:'povezava ni na voljo', tour:'Ogled', external:'Odpri stran v zavihku', truncated:'Odgovor je skrajšan. Za nadaljevanje postavi dodatno vprašanje.' },
+ en: { title:'MDL×DCC Guide', subtitle:'Public guide', gamsSubtitle:'GaMS · AI8 · public sources', close:'Hide chat', welcome:'Hello! I am GaMS · AI8.', intro:'I know the public BD × AI Lab content on mdlxdcc.org. No login or password is required. Explore our solutions, results and ideas through public sources. Ask me a question or start a guided tour.', starter1:'Six 8zC pillars?', starter1Query:'Introduce the six pillars of 8zC, their distinctive features and published Silesia benchmark results. Open the 8zC overview.', starter2:'8zTSP: Nicaragua & Gaia', starter2Query:'Explain the documented 8zTSP result for Nicaragua (nu3496) in under four seconds on a phone and the Gaia research challenge.', starter3:'Start glance →', glance:'Start glance →', projects:'What is MDL×DCC?', dgte:'DGTE: electricity in €?', mobileNudgeText:'GaMS · AI8 · Ask or start tour', mobileNudgeCta:'Open', mobileNudgeClose:'Dismiss invitation', gamsFallback:'I am currently busy or temporarily unavailable. In the meantime, you can explore our public content through the guided tour, which also works without AI.', fineGams:'No login required. Your question is processed by an isolated local GaMS · AI8 using the public ai8_site_guide.8zc package. Verify answers against their sources.', nextSuggestions:'Explore next', gamsBusy:'Exploring public sources …', placeholder:'Ask about a project …', send:'Send', fine:'One shared conversation in this tab. {provider} processes your question and conversation. Check answers against their sources.', reading:'Reading public sources …', thinking:'Thinking …', checking:'Checking the details …', unavailable:'The assistant is currently unavailable. Try again later. The guided tour is available with comments from its script.', rate:'The question limit has been reached. Wait a minute and try again.', timeout:'The answer took too long. Try again or shorten the question.', interrupted:'The answer was interrupted.', sources:'Sources read', scenario:'Comment from the tour script', next:'Next · n', pause:'Pause', resume:'Resume', back:'Back', stop:'Finish', home:'Back to landing', loading:'Opening the page …', paused:'Paused — ask a question or resume.', wait:'Next scene in', seconds:'s', completed:'The tour is complete. Ask about anything you have seen.', pageError:'This page could not be verified. Choose Next or open the link directly.', unknown:'Choose: glance, glance it, glance devices, glance creative, glance ai8, glance theories or glance trip.', ready:'public sources', offline:'connection unavailable', tour:'Tour', external:'Open page in a tab', truncated:'The answer was shortened. Ask a follow-up to continue.' }
 };
 const lang = () => document.documentElement.lang.toLowerCase().startsWith('sl') ? 'sl' : 'en';
 Object.assign(words.sl, { loginTitle:'Prijava za vprašanja GPT in Claude', registerTitle:'Ustvari račun za vodnika', loginInfo:'Vprašanje ostane pripravljeno. Javni ogled deluje tudi brez prijave.', email:'E-pošta', password:'Geslo', login:'Prijava', logout:'Odjava', register:'Ustvari račun', registerChoice:'Še nimaš računa? Ustvari ga', loginChoice:'Že imaš račun? Prijavi se', cancelLogin:'Nazaj v klepet', budgetInfo:'Obiskovalci si delijo največ 100 USD mesečne porabe API. BD je izven te kvote.', signedOut:'Vprašanja s prijavo · glance je javen', signedIn:'Prijavljen obiskovalec', owner:'BD · izven javne kvote', monthlyLimit:'Skupna mesečna kvota obiskovalcev je porabljena. Ogled glance ostaja na voljo.', storageError:'Prijava ali beleženje porabe trenutno ni dosegljivo. Poskusi pozneje.', invalidLogin:'E-pošta ali geslo ni pravilno.', exists:'Račun s to e-pošto že obstaja. Uporabi Prijava.', invalidPassword:'Geslo mora imeti vsaj 8 in največ 256 znakov.', invalidEmail:'Vpiši veljaven e-poštni naslov.', pool:'Javna poraba', ownUsage:'Tvoja vprašanja', conservative:'konservativna ocena', loginRequired:'Za odgovor se prijavi. Vprašanje ostane pripravljeno.' });
 Object.assign(words.en, { loginTitle:'Sign in to ask GPT or Claude', registerTitle:'Create your Guide account', loginInfo:'Your question stays ready. The public tour also works without signing in.', email:'Email', password:'Password', login:'Sign in', logout:'Sign out', register:'Create account', registerChoice:'New here? Create an account', loginChoice:'Already registered? Sign in', cancelLogin:'Back to chat', budgetInfo:'Visitors share a maximum $100 monthly API budget. BD is outside that quota.', signedOut:'Sign in to ask · glance is public', signedIn:'Signed-in visitor', owner:'BD · outside the public quota', monthlyLimit:'The shared monthly visitor budget is exhausted. The glance tour remains available.', storageError:'Sign-in or usage accounting is currently unavailable. Try again later.', invalidLogin:'The email or password is incorrect.', exists:'An account with this email already exists. Choose Sign in.', invalidPassword:'Use a password of 8 to 256 characters.', invalidEmail:'Enter a valid email address.', pool:'Public usage', ownUsage:'Your questions', conservative:'conservative estimate', loginRequired:'Sign in for an answer. Your question stays ready.' });
 const w = key => words[lang()][key] || key;
 let messages = [], available = null, activeRequest = null, requestNumber = 0, tour = null, sceneNumber = 0, timer = null, manifestPromise, catalogPromise;
-let selectedProvider = 'gpt', providerAvailable = { gpt:null, claude:null };
+let selectedProvider = 'gams', providerAvailable = { gams:true, gpt:null, claude:null };
 let account = null, usage = null, authMode = 'login', authBusy = false;
-const routes = createPublicRoutes(['/', '/index.html', '/index-atlas.html', '/index-demo.html', '/BD/', '/Trip/demo.html']);
+const routes = createPublicRoutes([
+ '/', '/index.html', '/index-atlas.html', '/index-demo.html', '/BD/', '/BD/zgodba/', '/BD/story/', '/BDxAI/',
+ '/8zC/', '/8zC/results/', '/8zC/Hutter/', '/8zC/DNA/', '/8zC/K/', '/8zC/story/', '/8zC/8zC.html',
+ '/tsp/', '/tsp/8ztsp/', '/tsp/race', '/tsp/pi/', '/8zAI/', '/local-ai/', '/hai8/', '/Nara/', '/chess/',
+ '/crp/MDLxDCC.html', '/crp/ToE.html', '/crp/AC-WFP.html', '/crp/DGTE.html', '/Trip/demo.html'
+]);
 const allowed = routes.known;
 const publicScenes = new Set(allowed);
-const denied = /(?:^\/(?:WL|WD)(?:\/|$)|^\/BD\/(?:O(?:\/|$)|BD_kardiolog)|dualframe-lab|(?:^|\/)(?:private|secret)(?:\/|$)|IM3_MentalArena_MALm|\/old\/|\/archive\/)/i;
+const denied = /(?:^\/(?:WL|WD|8zTSP|hmal|OmniCPQ|deepseek-chat)(?:\/|$)|^\/BD\/(?:O(?:\/|$)|BD_kardiolog)|dualframe-lab|(?:^|\/)(?:private|secret)(?:\/|$)|IM3_MentalArena_MALm|\/old\/|\/archive\/)/i;
 
 function sitePath(url) {
  const u = new URL(url, typeof url === 'string' && url.startsWith('/') ? 'https://www.mdlxdcc.org' : root);
@@ -61,10 +68,27 @@ function markdown(node, text) {
 }
 function renderMessage(m) {
  const article = document.createElement('article'); article.className = 'guide-message'; article.dataset.role = m.role;
- if (m.role !== 'user') { const label = document.createElement('div'); label.className = 'guide-message-label'; label.textContent = m.role === 'scenario' ? w('scenario') : m.role === 'notice' ? w('subtitle') : ['gpt','claude'].includes(m.provider) ? providerName(m.provider) : w('title'); article.append(label); }
- if (['gpt','claude'].includes(m.provider)) article.dataset.provider = m.provider;
+ if (m.role !== 'user') { const label = document.createElement('div'); label.className = 'guide-message-label'; label.textContent = m.role === 'scenario' ? w('scenario') : m.role === 'notice' ? w('subtitle') : ['gams','gpt','claude'].includes(m.provider) ? providerName(m.provider) : w('title'); article.append(label); }
+ if (['gams','gpt','claude'].includes(m.provider)) article.dataset.provider = m.provider;
  const body = document.createElement('div'); body.className = 'guide-message-body'; if (m.role === 'user') body.textContent = m.content; else markdown(body, m.content);
  if (m.role === 'notice') body.classList.add('guide-error'); article.append(body);
+ if (m.next_suggestions?.length) {
+  const chips = document.createElement('div'); chips.className = 'guide-next-chips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', w('nextSuggestions'));
+  for (const s of m.next_suggestions.slice(0, 4)) {
+   const p = sitePath(s?.path || ''); if (!p || !allowed.has(p.path)) continue;
+   const btn = document.createElement('button'); btn.type = 'button';
+   btn.textContent = String(s.label || (lang() === 'sl' ? s.label_sl : s.label_en) || p.path).slice(0, 80);
+   btn.addEventListener('click', () => showPage(p.path + p.suffix).catch(() => addMessage('notice', w('pageError'))));
+   chips.append(btn);
+  }
+  if (chips.childElementCount) article.append(chips);
+ }
+ if (m.fallbackTour) {
+  const chips = document.createElement('div'); chips.className = 'guide-next-chips';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = w('starter3');
+  btn.addEventListener('click', () => submit('glance'));
+  chips.append(btn); article.append(chips);
+ }
  if (m.sources?.length) {
   const details = document.createElement('details'); details.className = 'guide-source-list'; const summary = document.createElement('summary'); summary.textContent = w('sources') + ' · ' + m.sources.length; details.append(summary);
   const ul = document.createElement('ul'); for (const s of m.sources.slice(0, 8)) { const u = safeLink(s.url); if (!u) continue; const li = document.createElement('li'), a = document.createElement('a'); a.textContent = s.title; a.href = u.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); ul.append(li); } details.append(ul); article.append(details);
@@ -73,22 +97,27 @@ function renderMessage(m) {
 }
 function addMessage(role, content, extra = {}) { const m = { role, content, complete:true, ...extra }; messages.push(m); log.append(renderMessage(m)); save(); scrollEnd(); return m; }
 function save() {
- try { sessionStorage.setItem(storageKey, JSON.stringify(messages.slice(-40).map(({ role,content,complete,sources,provider }) => ({ role,content,complete,sources,provider })))); } catch {}
+ try { sessionStorage.setItem(storageKey, JSON.stringify(messages.slice(-40).map(({ role,content,complete,sources,next_suggestions,provider }) => ({ role,content,complete,sources,next_suggestions,provider })))); } catch {}
 }
 
 function updateProvider() {
+ const isGams = selectedProvider === 'gams';
  available = providerAvailable[selectedProvider];
- for (const provider of ['gpt','claude']) { const button = $('guide-provider-' + provider); button.setAttribute('aria-pressed', String(provider === selectedProvider)); button.disabled = Boolean(activeRequest); }
+ panel.classList.toggle('guide-provider-gams-mode', isGams);
+ for (const provider of ['gams','gpt','claude']) { const button = $('guide-provider-' + provider); if (!button) continue; button.setAttribute('aria-pressed', String(provider === selectedProvider)); button.disabled = Boolean(activeRequest); }
  $('guide-provider').setAttribute('aria-label', lang() === 'sl' ? 'Izberi pomočnika za naslednji odgovor' : 'Choose the next assistant');
- $('guide-subtitle').textContent = available === true ? `${providerName(selectedProvider)} · ${w('ready')}` : available === false ? `${providerName(selectedProvider)} · ${w('offline')}` : w('subtitle');
- $('guide-privacy').textContent = w('fine').replace('{provider}', selectedProvider === 'claude' ? 'Anthropic' : 'OpenAI');
+ $('guide-subtitle').textContent = isGams ? w('gamsSubtitle') : available === true ? `${providerName(selectedProvider)} · ${w('ready')}` : available === false ? `${providerName(selectedProvider)} · ${w('offline')}` : w('subtitle');
+ $('guide-privacy').textContent = isGams ? w('fineGams') : w('fine').replace('{provider}', selectedProvider === 'claude' ? 'Anthropic' : 'OpenAI');
+ if (isGams && !$('guide-auth').hidden) showAuth(false);
  updateAccount();
 }
 function chooseProvider(provider) {
  if (activeRequest || provider === selectedProvider) return;
+ markGuideActivity();
  if (tour) pauseTour(); selectedProvider = provider;
  try { sessionStorage.setItem(providerKey, provider); } catch {}
  updateProvider();
+ if (provider !== 'gams' && !account) showAuth(true);
 }
 
 function updateAccount() {
@@ -133,6 +162,7 @@ function translate() {
  $('guide-page-external').setAttribute('aria-label', w('external'));
  $('guide-toggle').setAttribute('aria-label', lang() === 'sl' ? 'AI — odpri ali skrij vodnika' : 'AI — show or hide the guide');
  $('guide-brand-toggle')?.setAttribute('aria-label', lang() === 'sl' ? 'MDL×DCC — odpri ali skrij vodnika' : 'MDL×DCC — show or hide the guide');
+ $('guide-mobile-nudge-close')?.setAttribute('aria-label', w('mobileNudgeClose'));
  updateProvider();
  updateAccount();
  updateTourStatus();
@@ -160,12 +190,41 @@ async function manifest() {
  return manifestPromise;
 }
 async function probe() {
- try { const r = await fetch(endpoint, { cache:'no-store', signal:AbortSignal.timeout(8000) }); const d = r.ok ? await r.json() : {}; providerAvailable = { gpt:d.providers?.gpt?.available ?? d.available === true, claude:d.providers?.claude?.available === true }; }
- catch { providerAvailable = { gpt:false, claude:false }; } translate();
+ try { const r = await fetch(endpoint, { cache:'no-store', signal:AbortSignal.timeout(8000) }); const d = r.ok ? await r.json() : {}; providerAvailable = { gams:d.providers?.gams?.available ?? true, gpt:d.providers?.gpt?.available ?? d.available === true, claude:d.providers?.claude?.available === true }; }
+ catch { providerAvailable = { gams:true, gpt:false, claude:false }; } translate();
 }
-function setOpen(open) {
+let entryTimer = null, entryCancelled = false;
+function hideMobileNudge() { const n = $('guide-mobile-nudge'); if (n) n.hidden = true; }
+function markGuideActivity() {
+ entryCancelled = true;
+ if (entryTimer !== null) { clearTimeout(entryTimer); entryTimer = null; }
+ hideMobileNudge();
+ try { sessionStorage.setItem(entryKey, 'handled'); } catch {}
+ window.removeEventListener('pointerdown', markGuideActivity);
+ window.removeEventListener('keydown', markGuideActivity);
+ window.removeEventListener('scroll', onEntryScroll);
+}
+function onEntryScroll() { if (Math.abs(window.scrollY) > 80) markGuideActivity(); }
+function initGuideEntry() {
+ try { if (sessionStorage.getItem(entryKey)) return; } catch {}
+ window.addEventListener('pointerdown', markGuideActivity, { passive:true });
+ window.addEventListener('keydown', markGuideActivity);
+ window.addEventListener('scroll', onEntryScroll, { passive:true });
+ entryTimer = setTimeout(() => {
+  entryTimer = null;
+  window.removeEventListener('pointerdown', markGuideActivity);
+  window.removeEventListener('keydown', markGuideActivity);
+  window.removeEventListener('scroll', onEntryScroll);
+  try { sessionStorage.setItem(entryKey, 'handled'); } catch {}
+  if (entryCancelled || !panel.hidden || document.visibilityState !== 'visible' || Math.abs(window.scrollY) > 80 || selectedProvider !== 'gams') return;
+  if (window.matchMedia('(min-width: 900px)').matches) setOpen(true, { auto:true });
+  else { const n = $('guide-mobile-nudge'); if (n) n.hidden = false; }
+ }, 5000);
+}
+function setOpen(open, { auto = false } = {}) {
+ if (!auto) markGuideActivity();
  if (!open && tour) pauseTour(); panel.hidden = !open; document.body.classList.toggle('guide-open', open); $('guide-toggle').setAttribute('aria-expanded', String(open)); $('guide-brand-toggle')?.setAttribute('aria-expanded', String(open)); topSize();
- if (open) { catalog(); probe(); refreshAccount(); requestAnimationFrame(() => { ($('guide-auth').hidden ? input : $('guide-email')).focus({ preventScroll:true }); scrollEnd(); }); } else $('guide-toggle').focus({ preventScroll:true });
+ if (open) { hideMobileNudge(); catalog(); probe(); if (selectedProvider !== 'gams') refreshAccount(); if (!auto) requestAnimationFrame(() => { ($('guide-auth').hidden ? input : $('guide-email')).focus({ preventScroll:true }); scrollEnd(); }); } else if (!auto) $('guide-toggle').focus({ preventScroll:true });
 }
 function snapshot() {
  try {
@@ -224,17 +283,17 @@ function home() { if (tour) pauseTour(); $('guide-stage').hidden = true; documen
 
 function cancelAnswer() { requestNumber++; activeRequest?.abort(); activeRequest = null; $('guide-busy').hidden = true; $('guide-send').disabled = false; log.setAttribute('aria-busy','false'); updateProvider(); }
 async function ask(message, { recordUser = true, tourComment = false } = {}) {
- if (!account) { if (!tourComment) { input.value = message; showAuth(true); } return false; }
  const requestProvider = selectedProvider;
+ if (requestProvider !== 'gams' && !account) { if (!tourComment) { input.value = message; showAuth(true); } return false; }
  const history = messages.filter(m => ['user','assistant'].includes(m.role) && m.complete).slice(-16).map(m => ({ role:m.role, content:m.content, provider:m.provider }));
  if (recordUser) addMessage('user', message);
  cancelAnswer(); const number = requestNumber, controller = new AbortController(); activeRequest = controller;
  const answer = addMessage('assistant', '', { complete:false, provider:requestProvider }); let done = false; const actions = []; updateProvider();
- $('guide-busy').hidden = false; $('guide-busy').textContent = w('thinking'); $('guide-send').disabled = true; log.setAttribute('aria-busy','true');
- const deadline = setTimeout(() => controller.abort(), 56000);
+ $('guide-busy').hidden = false; $('guide-busy').textContent = requestProvider === 'gams' ? w('gamsBusy') : w('thinking'); $('guide-send').disabled = true; log.setAttribute('aria-busy','true');
+ const deadline = setTimeout(() => controller.abort(), requestProvider === 'gams' ? 25000 : 56000);
  try {
-  const r = await fetch(endpoint, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ message, provider:requestProvider, history, page:snapshot(), language:lang(), mode:tourComment ? 'tour_comment' : 'chat' }), signal:controller.signal });
-  if (!r.ok || !r.headers.get('content-type')?.includes('text/event-stream')) { let code; try { code = (await r.json()).error?.code; } catch {} throw Error(code || (r.status === 429 ? 'RATE_LIMITED' : 'AI_UNAVAILABLE')); }
+  const r = await fetch(endpoint, { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Guide-Session':guideSessionId }, body:JSON.stringify({ message, provider:requestProvider, history, page:snapshot(), language:lang(), mode:tourComment ? 'tour_comment' : 'chat' }), signal:controller.signal });
+  if (!r.ok || !r.headers.get('content-type')?.includes('text/event-stream')) { let code; try { code = (await r.json()).error?.code; } catch {} throw Error(code || (r.status === 429 ? 'RATE_LIMITED' : requestProvider === 'gams' ? 'GAMS_OFFLINE' : 'AI_UNAVAILABLE')); }
   const reader = r.body.getReader(), decoder = new TextDecoder(); let buffer = '';
   for (;;) {
    const { value, done:ended } = await reader.read(); if (ended) break; if (number !== requestNumber) { await reader.cancel(); throw Error('INTERRUPTED'); }
@@ -247,10 +306,10 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
     if (e.type === 'action') actions.push(e);
     if (e.type === 'error') throw Error(e.code);
     if (e.type === 'notice') addMessage('notice', w('truncated'));
-    if (e.type === 'done') { done = true; answer.complete = true; answer.sources = e.sources; providerAvailable[requestProvider] = true; }
+    if (e.type === 'done') { done = true; answer.complete = true; answer.sources = e.sources; answer.next_suggestions = e.next_suggestions; providerAvailable[requestProvider] = true; }
    }
   }
-  if (!done) throw Error('ANSWER_UNAVAILABLE');
+  if (!done) throw Error(requestProvider === 'gams' ? 'GAMS_OFFLINE' : 'ANSWER_UNAVAILABLE');
   const old = answer.element, fresh = renderMessage(answer); old.replaceWith(fresh); save(); translate();
   for (const a of actions) if (a.type === 'show_page') await showPage(a.path).catch(() => addMessage('notice', w('pageError')));
   return true;
@@ -259,11 +318,17 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
   if (!answer.content) { answer.element.remove(); messages = messages.filter(m => m !== answer); }
   else { answer.complete = false; const note = document.createElement('p'); note.className = 'guide-error'; note.textContent = w('interrupted'); answer.body.append(note); }
   if (error.message === 'AUTH_REQUIRED') { account = null; usage = null; if (!tourComment) { input.value = message; showAuth(true); } }
-  if (number === requestNumber && !tourComment) addMessage('notice', ['RATE_LIMITED','MONTHLY_LIMIT','AUTH_REQUIRED','STORAGE_UNAVAILABLE','PRICING_MISMATCH','UNPRICED_MODEL'].includes(error.message) ? authMessage(error.message) : error.name === 'AbortError' || error.message === 'TIMEOUT' ? w('timeout') : w('unavailable'));
+  if (number === requestNumber && !tourComment) {
+   if (requestProvider === 'gams' && ['GAMS_OFFLINE','AI_UNAVAILABLE','ANSWER_UNAVAILABLE','TIMEOUT'].includes(error.message) || (requestProvider === 'gams' && error.name === 'AbortError')) {
+    addMessage('notice', w('gamsFallback'), { fallbackTour:true });
+   } else {
+    addMessage('notice', ['RATE_LIMITED','MONTHLY_LIMIT','AUTH_REQUIRED','STORAGE_UNAVAILABLE','PRICING_MISMATCH','UNPRICED_MODEL'].includes(error.message) ? authMessage(error.message) : error.name === 'AbortError' || error.message === 'TIMEOUT' ? w('timeout') : w('unavailable'));
+   }
+  }
   save(); return false;
  } finally {
   clearTimeout(deadline);
-  if (number === requestNumber) { activeRequest = null; $('guide-busy').hidden = true; $('guide-send').disabled = false; log.setAttribute('aria-busy','false'); updateProvider(); updateAccount(); refreshAccount(); }
+  if (number === requestNumber) { activeRequest = null; $('guide-busy').hidden = true; $('guide-send').disabled = false; log.setAttribute('aria-busy','false'); updateProvider(); updateAccount(); if (requestProvider !== 'gams') refreshAccount(); }
   scrollEnd();
  }
 }
@@ -362,8 +427,10 @@ async function submit(text) {
 
 $('guide-toggle').addEventListener('click', () => setOpen(panel.hidden));
 $('guide-brand-toggle')?.addEventListener('click', () => setOpen(panel.hidden));
-for (const provider of ['gpt','claude']) $('guide-provider-' + provider).addEventListener('click', () => chooseProvider(provider));
+for (const provider of ['gams','gpt','claude']) $('guide-provider-' + provider)?.addEventListener('click', () => chooseProvider(provider));
 $('guide-close').addEventListener('click', () => setOpen(false));
+$('guide-mobile-nudge-open')?.addEventListener('click', () => { markGuideActivity(); setOpen(true); });
+$('guide-mobile-nudge-close')?.addEventListener('click', markGuideActivity);
 $('guide-account-action').addEventListener('click', () => account ? sendAuth('logout') : showAuth(true));
 $('guide-auth-cancel').addEventListener('click', () => showAuth(false));
 $('guide-auth-mode').addEventListener('click', () => { authMode = authMode === 'login' ? 'register' : 'login'; $('guide-auth-error').hidden = true; updateAccount(); });
@@ -375,8 +442,10 @@ input.addEventListener('input', () => { if (tour && !tour.paused) pauseTour(); i
 input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('guide-form').requestSubmit(); } });
 panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } });
 $('guide-start-tour').addEventListener('click', () => submit('glance'));
-$('guide-projects').addEventListener('click', () => submit(w('projects')));
-$('guide-dgte').addEventListener('click', () => submit(lang() === 'sl' ? 'Koliko elektrike v evrih bi ena DGTE naredila na mesec? Pojasni potrebne podatke in predpostavke.' : 'How much electricity in euros would one DGTE produce each month? Explain the required inputs and assumptions.'));
+$('guide-starter-1')?.addEventListener('click', () => submit(w('starter1Query')));
+$('guide-starter-2')?.addEventListener('click', () => submit(w('starter2Query')));
+$('guide-projects')?.addEventListener('click', () => submit(w('projects')));
+$('guide-dgte')?.addEventListener('click', () => submit(lang() === 'sl' ? 'Koliko elektrike v evrih bi ena DGTE naredila na mesec? Pojasni potrebne podatke in predpostavke.' : 'How much electricity in euros would one DGTE produce each month? Explain the required inputs and assumptions.'));
 $('guide-next').addEventListener('click', advance);
 $('guide-pause').addEventListener('click', () => tour?.paused ? resumeTour() : pauseTour());
 $('guide-back').addEventListener('click', () => { if (tour) { tour.cursor = Math.max(0, tour.cursor - 1); tour.paused = false; showScene(); } });
@@ -384,9 +453,10 @@ $('guide-stop').addEventListener('click', stopTour);
 log.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; const p = sitePath(a.href); if (p && allowed.has(p.path)) { e.preventDefault(); showPage(p.path + p.suffix).catch(() => addMessage('notice', w('pageError'))); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && tour) pauseTour(); });
 window.addEventListener('mdlxdcc:language', translate);
+new MutationObserver(translate).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
 try {
- const provider = sessionStorage.getItem(providerKey); if (['gpt','claude'].includes(provider)) selectedProvider = provider;
+ const provider = sessionStorage.getItem(providerKey); if (['gams','gpt','claude'].includes(provider)) selectedProvider = provider;
  const saved = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
  if (Array.isArray(saved)) for (const m of saved.slice(-40)) if (['user','assistant','notice','scenario'].includes(m.role) && typeof m.content === 'string' && m.content.length < 30000) { messages.push(m); log.append(renderMessage(m)); }
 } catch {}
-translate(); topSize();
+translate(); topSize(); initGuideEntry();

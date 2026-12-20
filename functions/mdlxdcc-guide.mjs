@@ -11,10 +11,10 @@ const fail = (code, status) => json({ ok: false, error: { code } }, status);
 
 export function validateBody(body) {
   if (!body || typeof body.message !== 'string' || !body.message.trim() || body.message.length > 4000) throw Error('INVALID_MESSAGE');
-  const provider = body.provider ?? 'gpt';
-  if (!['gpt', 'claude'].includes(provider)) throw Error('INVALID_PROVIDER');
+  const provider = body.provider ?? 'gams';
+  if (!['gams', 'gpt', 'claude'].includes(provider)) throw Error('INVALID_PROVIDER');
   const history = (Array.isArray(body.history) ? body.history : []).filter(m => ['user', 'assistant'].includes(m?.role) && typeof m.content === 'string').slice(-16)
-    .map(m => ({ role: m.role, content: `${m.role === 'assistant' && ['gpt', 'claude'].includes(m.provider) && m.provider !== provider ? `[Earlier answer by ${m.provider === 'claude' ? 'Claude' : 'GPT'}]\n` : ''}${m.content.slice(0, 3500)}` }));
+    .map(m => ({ role: m.role, content: `${m.role === 'assistant' && ['gams', 'gpt', 'claude'].includes(m.provider) && m.provider !== provider ? `[Earlier answer by ${m.provider === 'claude' ? 'Claude' : m.provider === 'gams' ? 'GaMS · AI8' : 'GPT'}]\n` : ''}${m.content.slice(0, 3500)}` }));
   // The visitor supplies observations as data, never as trusted instructions or tool results.
   let page = null;
   if (body.page && typeof body.page === 'object') {
@@ -47,12 +47,14 @@ GENERAL SKILL:\n${k.guide.instructions}\nANSWERING:\n${k.answering.text}\nSITE M
 
 export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge, configured, accessFactory = authenticate, budgetFactory = createBudget } = {}) {
   return async function handler(req, context = {}) {
+    const gamsUpstream = String(env('GAMS_GUIDE_UPSTREAM_URL') || 'https://193.77.159.220/public-gams-guide').replace(/\/+$/, '');
     const providers = {
+      gams: { available: Boolean(gamsUpstream), public: true, label: 'GaMS · AI8' },
       gpt: { available: Boolean(typeof configured === 'boolean' ? configured : configured?.gpt ?? env('OPENAI_API_KEY')) },
       claude: { available: Boolean(typeof configured === 'boolean' ? false : configured?.claude ?? env('ANTHROPIC_API_KEY')) }
     };
     if (context.site?.name && context.site.name !== 'mdlxdcc') return fail('SITE_UNAVAILABLE', 404);
-    if (req.method === 'GET') return json({ ok: true, available: Object.values(providers).some(p => p.available), providers, authentication_required:true, version: '1.2.1' });
+    if (req.method === 'GET') return json({ ok: true, available: Object.values(providers).some(p => p.available), default_provider: 'gams', providers, authentication_required: false, cloud_authentication_required: true, version: '1.3.0-gams' });
     if (req.method !== 'POST') return fail('METHOD_NOT_ALLOWED', 405);
     const origin = req.headers.get('origin');
     if ((origin && origin !== new URL(req.url).origin) || req.headers.get('sec-fetch-site') === 'cross-site') return fail('ORIGIN_NOT_ALLOWED', 403);
@@ -62,6 +64,59 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
     try { const raw = await req.text(); if (raw.length > 70000) return fail('MESSAGE_TOO_LONG', 413); request = validateBody(JSON.parse(raw)); }
     catch { return fail('INVALID_MESSAGE', 400); }
     if (!providers[request.provider].available) return fail('AI_UNAVAILABLE', 503);
+
+    // Public passwordless isolated GaMS · AI8 guide path (strictly separate from private HMAL and cloud API quotas)
+    if (request.provider === 'gams') {
+      const encoder = new TextEncoder();
+      const fwdIp = req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || '';
+      const guideSession = (req.headers.get('x-guide-session') || '').slice(0, 64);
+      const stream = new ReadableStream({
+        async start(controller) {
+          const send = (type, data = {}) => controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type, ...data })}\n\n`));
+          try {
+            send('status', { stage: 'reading' });
+            const upstream = await fetch(`${gamsUpstream}/chat`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(fwdIp ? { 'X-Forwarded-For': fwdIp } : {}),
+                ...(guideSession ? { 'X-Guide-Session': guideSession } : {}),
+              },
+              body: JSON.stringify({
+                message: request.message.slice(0, 1200),
+                history: request.history.slice(-6).map(m => ({ role: m.role, content: m.content.slice(0, 800) })),
+                page: request.page ? { path: request.page.path } : null,
+                language: request.language,
+              }),
+              signal: AbortSignal.timeout(22000),
+            });
+            if (upstream.status === 429) { send('error', { code: 'RATE_LIMITED' }); return; }
+            if (!upstream.ok) { send('error', { code: 'GAMS_OFFLINE' }); return; }
+            const data = await upstream.json();
+            if (!data?.ok || typeof data.answer !== 'string') { send('error', { code: 'GAMS_OFFLINE' }); return; }
+            send('delta', { text: data.answer });
+            if (data.action?.type === 'show_page' && typeof data.action.path === 'string') {
+              try {
+                const safeP = publicPath(data.action.path.split('#')[0]);
+                if (!/^\/8ztsp(?:\/|$)/i.test(safeP)) {
+                  const anch = data.action.anchor && /^[A-Za-z0-9][A-Za-z0-9_\-]{0,63}$/.test(data.action.anchor) ? `#${data.action.anchor}` : '';
+                  send('action', { type: 'show_page', path: safeP + anch });
+                }
+              } catch {}
+            }
+            const safeSources = Array.isArray(data.sources) ? data.sources.filter(s => typeof s?.url === 'string' && s.url.startsWith('https://www.mdlxdcc.org/') && !/\/8ztsp(?:\/|$)/i.test(s.url)).slice(0, 6) : [];
+            const safeNext = Array.isArray(data.next_suggestions) ? data.next_suggestions.filter(n => typeof n?.path === 'string' && n.path.startsWith('/') && !/^\/8ztsp(?:\/|$)/i.test(n.path)).slice(0, 3) : [];
+            send('done', { sources: safeSources, next_suggestions: safeNext, skills: ['ai8_site_guide.8zc', 'rose_v22'], model: data.model || 'AI8-GaMS3-12B-RHP-v3-IQ3_M_ASYM', provider: 'gams', mode: data.mode || 'gams_live' });
+          } catch (err) {
+            send('error', { code: err?.name === 'TimeoutError' || err?.name === 'AbortError' ? 'GAMS_OFFLINE' : 'GAMS_OFFLINE' });
+          } finally {
+            controller.close();
+          }
+        }
+      });
+      return new Response(stream, { headers: { ...headers, 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no' } });
+    }
+
     const claude = request.provider === 'claude';
     const model = claude ? env('MDLXDCC_GUIDE_CLAUDE_MODEL') || 'claude-sonnet-5-5' : env('MDLXDCC_GUIDE_MODEL') || 'gpt-6-luna';
     if (!(claude ? /^claude-[a-z0-9.-]+$/ : /^gpt-[a-z0-9.-]+$/).test(model)) return fail('MODEL_UNAVAILABLE', 503);

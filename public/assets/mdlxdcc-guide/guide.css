@@ -95,3 +95,22 @@
 @media(prefers-reduced-motion:reduce){#guide-page{transition:none}#guide-messages{scroll-behavior:auto}}
 @media(max-width:899px){.guide-open.guide-viewing .guide-account{padding:3px 10px}.guide-open.guide-viewing .guide-account small{display:none}.guide-auth-open#guide-panel{height:min(620px,75dvh)}}
 @media(max-width:899px) and (max-height:500px){.guide-open.guide-viewing .guide-account{display:none}.guide-open.guide-viewing .guide-compose{padding-block:2px}.guide-open.guide-viewing #guide-input{min-height:28px;padding-block:2px}.guide-open.guide-viewing .guide-input-wrap{padding:2px}.guide-open.guide-viewing .guide-head{padding-block:2px;min-height:30px}.guide-open.guide-viewing #guide-tour{padding-block:2px}}
+
+/* GaMS · AI8 — 100% ONLINE UX additions (3-provider switcher, zero-login mode, next-click chips, mobile 5s nudge) */
+#guide-mobile-nudge[hidden]{display:none!important}
+.guide-head{flex-wrap:wrap;row-gap:8px}
+.guide-provider{gap:3px;flex-wrap:nowrap}
+.guide-provider button{white-space:nowrap;padding:4px 7px;font-size:.7rem}
+#guide-panel.guide-provider-gams-mode .guide-account{display:none!important}
+.guide-next-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.guide-next-chips button{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--accent);padding:5px 11px;font:inherit;font-size:.74rem;cursor:pointer;min-height:32px;text-align:left}
+.guide-next-chips button:hover{border-color:var(--accent);background:var(--bg)}
+.guide-gams-fallback{border-left:2px solid var(--accent);padding-left:10px;color:var(--muted);font-size:.8rem}
+.guide-mobile-nudge{display:none;position:fixed;z-index:35;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:440px;margin-inline:auto;padding:8px 10px 8px 14px;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 8px 28px #00000028}
+#guide-mobile-nudge-text{flex:1 1 auto;min-width:0;font-size:.78rem;line-height:1.35}
+#guide-mobile-nudge-open{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--bg);font:600 .76rem/1 system-ui,sans-serif;cursor:pointer}
+#guide-mobile-nudge-close{flex:none;min-width:34px;min-height:34px;border:0;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer}
+@media(max-width:899px){.guide-mobile-nudge:not([hidden]){display:flex;animation:guide-nudge-in 180ms ease-out both}}
+@media(min-width:900px){.guide-mobile-nudge{display:none!important}}
+@keyframes guide-nudge-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.guide-mobile-nudge{animation:none!important}}
