@@ -100,7 +100,7 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
                 const safeP = publicPath(data.action.path.split('#')[0]);
                 if (!/^\/8ztsp(?:\/|$)/i.test(safeP)) {
                   const anch = data.action.anchor && /^[A-Za-z0-9][A-Za-z0-9_\-]{0,63}$/.test(data.action.anchor) ? `#${data.action.anchor}` : '';
-                  send('action', { type: 'show_page', path: safeP + anch });
+                  send('action', { action: 'show_page', path: safeP + anch });
                 }
               } catch {}
             }

@@ -311,7 +311,7 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
   }
   if (!done) throw Error(requestProvider === 'gams' ? 'GAMS_OFFLINE' : 'ANSWER_UNAVAILABLE');
   const old = answer.element, fresh = renderMessage(answer); old.replaceWith(fresh); save(); translate();
-  for (const a of actions) if (a.type === 'show_page') await showPage(a.path).catch(() => addMessage('notice', w('pageError')));
+  for (const a of actions) if ((a.action || a.type) === 'show_page') await showPage(a.path).catch(() => addMessage('notice', w('pageError')));
   return true;
  } catch (error) {
   if (error.message === 'AI_UNAVAILABLE') { providerAvailable[requestProvider] = false; translate(); }
