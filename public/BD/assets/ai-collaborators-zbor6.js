@@ -75,6 +75,8 @@
         return "Pokaži vseh " + total;
       },
       backToTop10Btn: "Nazaj na Top 10",
+      expandAllRationales: "Razpri vse utemeljitve",
+      collapseAllRationales: "Strni vse utemeljitve",
       closeGap: "≈ tesen razmak · prekrivajoča se razpona",
       medianLabel: "Mediana",
       rangePrefix: "razpon ",
@@ -130,6 +132,8 @@
         return "Show all " + total;
       },
       backToTop10Btn: "Back to Top 10",
+      expandAllRationales: "Expand all rationales",
+      collapseAllRationales: "Collapse all rationales",
       closeGap: "≈ close gap · overlapping ranges",
       medianLabel: "Median",
       rangePrefix: "range ",
@@ -506,8 +510,10 @@
       board: "a",
       domain: "all",
       showAllA: false,
-      showAllB: false
+      showAllB: false,
+      expandAllRationales: false
     };
+    var isBulkToggling = false;
 
     // 1. Methodological disclosure
     root.appendChild(buildMethodBox(data, lang, t));
@@ -557,6 +563,19 @@
     counterEl.setAttribute("aria-live", "polite");
     counterEl.setAttribute("aria-atomic", "true");
     statusRow.appendChild(counterEl);
+
+    var expandBtn = createEl("button", "zbor6-expand-btn");
+    expandBtn.setAttribute("type", "button");
+    expandBtn.setAttribute("data-action", "toggle-rationales");
+    expandBtn.setAttribute("aria-pressed", "false");
+    var expandIcon = createEl("span", "zbor6-expand-icon", "\u25BE");
+    expandIcon.setAttribute("aria-hidden", "true");
+    var expandText = createEl("span", "zbor6-expand-text", t.expandAllRationales);
+    var expandCount = createEl("span", "zbor6-expand-count", "");
+    expandBtn.appendChild(expandIcon);
+    expandBtn.appendChild(expandText);
+    expandBtn.appendChild(expandCount);
+    statusRow.appendChild(expandBtn);
     toolbar.appendChild(statusRow);
 
     panel.appendChild(toolbar);
@@ -597,6 +616,58 @@
       } else {
         state.showAllB = val;
       }
+    }
+
+    function getVisibleDetails() {
+      return listEl.querySelectorAll("details.zbor-card-details");
+    }
+
+    function countOpenDetails(detailsList) {
+      var openCount = 0;
+      for (var i = 0; i < detailsList.length; i += 1) {
+        if (detailsList[i].open) {
+          openCount += 1;
+        }
+      }
+      return openCount;
+    }
+
+    function syncExpandRationalesBtn() {
+      var detailsList = getVisibleDetails();
+      var total = detailsList.length;
+      if (total === 0) {
+        expandBtn.hidden = true;
+        return;
+      }
+      expandBtn.hidden = false;
+      var openCount = countOpenDetails(detailsList);
+      var allOpen = openCount === total;
+      state.expandAllRationales = allOpen;
+      expandBtn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+      if (allOpen) {
+        expandBtn.classList.add("is-active");
+      } else {
+        expandBtn.classList.remove("is-active");
+      }
+      expandText.textContent = allOpen ? t.collapseAllRationales : t.expandAllRationales;
+      expandIcon.textContent = allOpen ? "\u25B4" : "\u25BE";
+      expandCount.textContent = "(" + openCount + "/" + total + ")";
+    }
+
+    function setAllRationales(openAll) {
+      var detailsList = getVisibleDetails();
+      var total = detailsList.length;
+      if (total === 0) {
+        return;
+      }
+      isBulkToggling = true;
+      for (var i = 0; i < total; i += 1) {
+        detailsList[i].open = openAll;
+      }
+      syncExpandRationalesBtn();
+      setTimeout(function () {
+        isBulkToggling = false;
+      }, 0);
     }
 
     function rebuildFilterButtons() {
@@ -727,6 +798,18 @@
       } else {
         footerEl.style.display = "none";
       }
+
+      if (visibleItems.length > 0 && state.expandAllRationales) {
+        isBulkToggling = true;
+        var renderedDetails = getVisibleDetails();
+        for (var d = 0; d < renderedDetails.length; d += 1) {
+          renderedDetails[d].open = true;
+        }
+        setTimeout(function () {
+          isBulkToggling = false;
+        }, 0);
+      }
+      syncExpandRationalesBtn();
     }
 
     function switchBoard(nextBoard, moveFocus) {
@@ -778,6 +861,30 @@
       setExpandedAll(!isExpandedAll());
       updateListAndControls();
     });
+
+    expandBtn.addEventListener("click", function () {
+      var detailsList = getVisibleDetails();
+      var total = detailsList.length;
+      if (total === 0) {
+        return;
+      }
+      setAllRationales(countOpenDetails(detailsList) !== total);
+    });
+
+    // "toggle" on <details> does not bubble — listen in the capture phase on listEl
+    listEl.addEventListener(
+      "toggle",
+      function (ev) {
+        if (isBulkToggling) {
+          return;
+        }
+        var target = ev.target;
+        if (target && target.classList && target.classList.contains("zbor-card-details")) {
+          syncExpandRationalesBtn();
+        }
+      },
+      true
+    );
 
     updateTabStates();
     rebuildFilterButtons();

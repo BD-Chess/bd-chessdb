@@ -744,3 +744,105 @@
     transition: none;
   }
 }
+
+/* Expand / collapse all rationales toggle — appended to ai-collaborators-zbor6.css */
+/* Placed in .zbor6-status-row, right of .zbor6-counter (desktop 1440px / phone 390px) */
+.zbor6-expand-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.34rem 0.66rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.81rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.zbor6-expand-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.zbor6-expand-btn.is-active,
+.zbor6-expand-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--card);
+  background: color-mix(in srgb, var(--accent) 16%, var(--card));
+  color: var(--text);
+}
+
+.zbor6-expand-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* author display:inline-flex overrides the UA [hidden] rule — restate it explicitly */
+.zbor6-expand-btn[hidden] {
+  display: none;
+}
+
+.zbor6-expand-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.zbor6-expand-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.zbor6-expand-count {
+  flex: 0 0 auto;
+  padding: 0.06rem 0.34rem;
+  border-radius: 999px;
+  background: var(--code-bg);
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.zbor6-expand-btn.is-active .zbor6-expand-count,
+.zbor6-expand-btn[aria-pressed="true"] .zbor6-expand-count {
+  color: var(--text);
+}
+
+/* Narrow viewports (390px): clean wrap inside .zbor6-status-row, 0 horizontal overflow */
+@media (max-width: 640px) {
+  .zbor6-status-row {
+    min-width: 0;
+  }
+
+  .zbor6-counter {
+    max-width: 100%;
+  }
+
+  .zbor6-expand-btn {
+    max-width: 100%;
+    padding: 0.34rem 0.6rem;
+    font-size: 0.79rem;
+  }
+
+  .zbor6-expand-text {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zbor6-expand-btn {
+    transition: none;
+  }
+}
