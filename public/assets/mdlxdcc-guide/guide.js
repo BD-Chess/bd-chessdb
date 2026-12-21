@@ -371,6 +371,8 @@ let presenceState = {
   razer_model: ''
 };
 let presenceInFlight = false;
+let presenceController = null;
+let presenceSeq = 0;
 let lockNoticeDisplayOverride = null;
 let busyNoticeProvider = null;
 
@@ -734,9 +736,26 @@ function applyPresencePayload(data) {
   updateProvider();
 }
 
-async function pingPresence() {
-  if (presenceInFlight) return;
+function isPageHidden() {
+  return document.hidden === true || document.visibilityState === 'hidden';
+}
+
+async function pingPresence({ force = false } = {}) {
+  if (!force && isPageHidden()) return;
+  if (presenceInFlight && !force) return;
+
+  const seq = ++presenceSeq;
+
+  if (presenceController) {
+    presenceController.abort();
+  }
+
+  const controller = new AbortController();
+  presenceController = controller;
   presenceInFlight = true;
+
+  const timeout = setTimeout(() => controller.abort(), 8000);
+
   try {
     const visitor_id = getVisitorId();
     const r = await fetch(PRESENCE_URL, {
@@ -744,35 +763,66 @@ async function pingPresence() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ visitor_id, action: 'ping' }),
       cache: 'no-store',
-      signal: AbortSignal.timeout(8000)
+      signal: controller.signal
     });
+
     if (r.ok) {
       const d = await r.json();
-      if (d && d.ok !== false) applyPresencePayload(d);
+      if (
+        d &&
+        d.ok !== false &&
+        seq === presenceSeq &&
+        !controller.signal.aborted &&
+        !isPageHidden()
+      ) {
+        applyPresencePayload(d);
+      }
     }
   } catch {
-    // Network errors caught silently without console exceptions
+    // Network errors, timeouts and cancellations are handled silently.
   } finally {
-    presenceInFlight = false;
+    clearTimeout(timeout);
+
+    if (seq === presenceSeq) {
+      presenceInFlight = false;
+      presenceController = null;
+    }
   }
 }
 
 function sendPresenceLeave() {
+  ++presenceSeq;
+
+  if (presenceController) {
+    presenceController.abort();
+  }
+
+  presenceController = null;
+  presenceInFlight = false;
+
   try {
     const visitor_id = getVisitorId();
     const payload = JSON.stringify({ visitor_id, action: 'leave' });
-    if (typeof navigator.sendBeacon === 'function') {
-      navigator.sendBeacon('https://193.77.159.220/public-gams-guide/presence', payload);
-    } else {
-      fetch(PRESENCE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: payload,
-        keepalive: true
-      }).catch(() => {});
+
+    try {
+      if (
+        typeof navigator.sendBeacon === 'function' &&
+        navigator.sendBeacon(PRESENCE_URL, payload)
+      ) {
+        return;
+      }
+    } catch {
+      // Beacon failure: continue with keepalive fetch.
     }
+
+    fetch(PRESENCE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: payload,
+      keepalive: true
+    }).catch(() => {});
   } catch {
-    // Silent
+    // Silent.
   }
 }
 
@@ -1986,14 +2036,20 @@ log?.addEventListener('click', e => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
+  if (isPageHidden()) {
     if (tour) pauseTour();
+    sendPresenceLeave();
   } else {
-    pingPresence();
+    pingPresence({ force: true });
   }
 });
 window.addEventListener('pagehide', sendPresenceLeave);
 window.addEventListener('beforeunload', sendPresenceLeave);
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && !isPageHidden()) {
+    pingPresence({ force: true });
+  }
+});
 window.addEventListener('mdlxdcc:language', translate);
 new MutationObserver(translate).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
@@ -2015,5 +2071,7 @@ updateLockUI();
 translate();
 topSize();
 initGuideEntry();
-pingPresence();
-setInterval(() => { pingPresence(); }, PRESENCE_INTERVAL_MS);
+if (!isPageHidden()) pingPresence();
+setInterval(() => {
+  if (!isPageHidden()) pingPresence();
+}, PRESENCE_INTERVAL_MS);
