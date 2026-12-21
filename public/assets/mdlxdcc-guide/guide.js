@@ -63,6 +63,8 @@ function isLocalProvider(p) {
 }
 
 const providerName = provider =>
+  provider === 'razer_backup' ? 'AI8 · Razer' :
+  provider === 'rose_fallback' ? 'RoSE' :
   provider === 'cvetka' ? 'Cvetka · AI8' :
   provider === 'gams' ? 'GaMS · AI8' :
   provider === 'claude' ? 'Claude' : 'GPT';
@@ -317,6 +319,36 @@ Object.assign(words.en, {
   loginRequired: 'Sign in for an answer. Your question stays ready.'
 });
 
+Object.assign(words.sl, {
+  razerBusyTooltip: 'OMEN RTX 5090 je trenutno zaseden — vprašanja brez prijave samodejno obdeluje rezervni motor AI8 · Razer.',
+  roseBusyTooltip: 'OMEN RTX 5090 je trenutno zaseden — deterministični vodeni ogled (ai8_site_guide.8zc) deluje brez GPU in brez prijave.',
+  razerSubtitle: 'AI8 · Razer · rezervni motor · javni viri',
+  razerPrivacy: 'Tvoje vprašanje brez prijave obdeluje rezervni lokalni motor AI8 · Razer na podlagi javnih virov ai8_site_guide.8zc.',
+  razerWelcome: 'Pozdravljeni! Deluje rezervni motor AI8 · Razer.',
+  razerMobileNudge: 'AI8 · Razer · Vprašaj ali začni ogled',
+  razerBadge: 'AI8 · Razer',
+  roseSubtitle: 'RoSE · javni vodeni ogled (brez GPU)',
+  rosePrivacy: 'Lokalni GPU-ji so začasno zasedeni ali nedosegljivi. Deterministični vodeni ogled in javni RoSE odgovori iz ai8_site_guide.8zc delujejo brez GPU in brez prijave.',
+  roseWelcome: 'Pozdravljeni! Deluje javni vodeni ogled RoSE.',
+  roseMobileNudge: 'RoSE · Vprašaj ali začni ogled',
+  roseBadge: 'RoSE · ogled'
+});
+
+Object.assign(words.en, {
+  razerBusyTooltip: 'OMEN RTX 5090 is currently busy — backup engine AI8 · Razer handles questions automatically without login.',
+  roseBusyTooltip: 'OMEN RTX 5090 is currently busy — the deterministic guided tour (ai8_site_guide.8zc) works without GPU and without login.',
+  razerSubtitle: 'AI8 · Razer · backup engine · public sources',
+  razerPrivacy: 'Your question is handled without login by the local backup engine AI8 · Razer using public sources from ai8_site_guide.8zc.',
+  razerWelcome: 'Hello! Backup engine AI8 · Razer is active.',
+  razerMobileNudge: 'AI8 · Razer · Ask or start tour',
+  razerBadge: 'AI8 · Razer',
+  roseSubtitle: 'RoSE · public guided tour (no GPU)',
+  rosePrivacy: 'The local GPUs are temporarily busy or unavailable. The deterministic guided tour and public RoSE answers from ai8_site_guide.8zc work without GPU or login.',
+  roseWelcome: 'Hello! The public RoSE guided tour is active.',
+  roseMobileNudge: 'RoSE · Ask or start tour',
+  roseBadge: 'RoSE · tour'
+});
+
 const w = key => words[lang()][key] || key;
 
 let messages = [], available = null, activeRequest = null, requestNumber = 0, tour = null, sceneNumber = 0, timer = null, manifestPromise, catalogPromise;
@@ -330,10 +362,110 @@ let presenceState = {
   active_visitors: 1,
   switch_allowed: true,
   cooldown_remaining_sec: 0,
-  gpu_ready: true
+  gpu_ready: true,
+  omen_gpu_busy: false,
+  razer_gpu_ready: false,
+  gpu_maintenance: false,
+  active_backend: 'omen',
+  busy_providers: [],
+  razer_model: ''
 };
 let presenceInFlight = false;
 let lockNoticeDisplayOverride = null;
+let busyNoticeProvider = null;
+
+const GUIDE_BACKENDS = new Set(['omen', 'razer', 'rose_fallback']);
+const GUIDE_FAILOVER_FIELDS = ['active_backend', 'omen_gpu_busy', 'razer_gpu_ready', 'gpu_maintenance', 'busy_providers', 'razer_model'];
+
+function isProviderBusy(provider) {
+  return isLocalProvider(provider) && (
+    presenceState.busy_providers.includes(provider) ||
+    presenceState.omen_gpu_busy === true
+  );
+}
+
+function isRazerFailover() {
+  return presenceState.active_backend === 'razer';
+}
+
+function isRoseFallback() {
+  return presenceState.active_backend === 'rose_fallback' || (
+    presenceState.omen_gpu_busy === true &&
+    presenceState.razer_gpu_ready === false &&
+    presenceState.gpu_ready === false
+  );
+}
+
+function formatBusyTooltip(provider) {
+  if (!isLocalProvider(provider)) return '';
+  return isRazerFailover() ? w('razerBusyTooltip') : w('roseBusyTooltip');
+}
+
+function getLocalFailoverPrefix() {
+  if (!isLocalProvider(selectedProvider)) return '';
+  if (isRazerFailover()) return 'razer';
+  if (isRoseFallback()) return 'rose';
+  return '';
+}
+
+function updateBackendBadge() {
+  const badge = $('guide-backend-badge');
+  if (!badge) return;
+  let backend = '';
+  let label = '';
+  let tooltip = '';
+  if (isRazerFailover()) {
+    backend = 'razer';
+    label = w('razerBadge');
+    tooltip = w('razerBusyTooltip');
+  } else if (isRoseFallback()) {
+    backend = 'rose_fallback';
+    label = w('roseBadge');
+    tooltip = w('roseBusyTooltip');
+  }
+  if (!backend) {
+    badge.hidden = true;
+    delete badge.dataset.backend;
+    badge.removeAttribute('title');
+    if (badge.textContent !== '') badge.textContent = '';
+    return;
+  }
+  badge.dataset.backend = backend;
+  badge.title = tooltip;
+  if (badge.textContent !== label) badge.textContent = label;
+  badge.hidden = false;
+}
+
+function showBusyNotice(provider) {
+  const notice = $('guide-lock-notice');
+  if (!notice || !isProviderBusy(provider)) return;
+  busyNoticeProvider = provider;
+  lockNoticeDisplayOverride = null;
+  notice.classList.add('is-busy-notice');
+  const message = formatBusyTooltip(provider);
+  if (notice.textContent !== message) notice.textContent = message;
+  notice.hidden = false;
+}
+
+function applyLocalFailoverCopy() {
+  const prefix = getLocalFailoverPrefix();
+  if (!prefix) return;
+  const subtitle = $('guide-subtitle');
+  const privacy = $('guide-privacy');
+  if (subtitle) subtitle.textContent = w(`${prefix}Subtitle`);
+  if (privacy) privacy.textContent = w(`${prefix}Privacy`);
+}
+
+function applyLocalFailoverWelcome() {
+  const prefix = getLocalFailoverPrefix();
+  if (!prefix) return;
+  const welcomeTitle = panel?.querySelector('.guide-welcome h2');
+  const nudge = $('guide-mobile-nudge');
+  const nudgeText = $('guide-mobile-nudge-text');
+  if (welcomeTitle) welcomeTitle.textContent = w(`${prefix}Welcome`);
+  if (nudgeText) nudgeText.textContent = w(`${prefix}MobileNudge`);
+  if (nudge) nudge.setAttribute('aria-label', w(`${prefix}MobileNudge`));
+}
 
 let cardModel = null;
 let cardPinned = false;
@@ -379,27 +511,101 @@ function formatLockNotice(overrideDisplay) {
 function showLockNotice(overrideDisplay) {
   const notice = $('guide-lock-notice');
   if (!notice) return;
+  if (isProviderBusy('cvetka') || isProviderBusy('gams')) {
+    const provider = isLocalProvider(selectedProvider) ? selectedProvider : presenceState.active_model_id;
+    if (isProviderBusy(provider)) showBusyNotice(provider);
+    return;
+  }
+  busyNoticeProvider = null;
+  notice.classList.remove('is-busy-notice');
   lockNoticeDisplayOverride = typeof overrideDisplay === 'string' && overrideDisplay.trim() ? overrideDisplay.trim() : null;
-  notice.textContent = formatLockNotice(lockNoticeDisplayOverride);
+  const message = formatLockNotice(lockNoticeDisplayOverride);
+  if (notice.textContent !== message) notice.textContent = message;
   notice.hidden = false;
 }
 
 function hideLockNotice() {
   const notice = $('guide-lock-notice');
+  busyNoticeProvider = null;
   lockNoticeDisplayOverride = null;
   if (!notice) return;
   notice.hidden = true;
+  notice.classList.remove('is-busy-notice');
   notice.textContent = '';
 }
 
 function isTabLocked(provider) {
   if (!isLocalProvider(provider)) return false;
+  if (isProviderBusy(provider)) return false;
   if (presenceState.switch_allowed !== false) return false;
   const activeLocal = presenceState.active_model_id === 'gams' ? 'gams' : 'cvetka';
   return provider !== activeLocal;
 }
 
+function updateBusyLockUI() {
+  const activeLocal = presenceState.active_model_id === 'gams' ? 'gams' : 'cvetka';
+  const hasBusyModels = isProviderBusy('cvetka') || isProviderBusy('gams');
+  updateBackendBadge();
+
+  for (const model of ['cvetka', 'gams']) {
+    const btn = $(`guide-provider-${model}`);
+    if (!btn) continue;
+    const wrap = btn.closest('.guide-tab-wrap');
+    const lockBadge = wrap?.querySelector('.guide-lock-badge') || btn.querySelector('.guide-lock-badge');
+    const modelBusy = isProviderBusy(model);
+    const modelLocked = !modelBusy && presenceState.switch_allowed === false && model !== activeLocal;
+
+    wrap?.classList.toggle('is-busy', modelBusy);
+    btn.classList.toggle('is-busy', modelBusy);
+
+    if (modelBusy) {
+      const tooltip = formatBusyTooltip(model);
+      wrap?.classList.remove('is-locked');
+      btn.classList.remove('is-locked');
+      btn.dataset.busy = 'true';
+      btn.title = tooltip;
+      if (wrap) wrap.title = tooltip;
+      btn.removeAttribute('aria-disabled');
+      btn.setAttribute('aria-description', tooltip);
+      if (lockBadge) lockBadge.hidden = true;
+    } else {
+      delete btn.dataset.busy;
+      btn.removeAttribute('aria-description');
+      btn.removeAttribute('title');
+      wrap?.removeAttribute('title');
+      if (hasBusyModels) {
+        wrap?.classList.toggle('is-locked', modelLocked);
+        btn.classList.toggle('is-locked', modelLocked);
+        if (modelLocked) btn.setAttribute('aria-disabled', 'true');
+        else btn.removeAttribute('aria-disabled');
+        if (lockBadge) lockBadge.hidden = !modelLocked;
+      }
+    }
+  }
+
+  if (!hasBusyModels) {
+    if (busyNoticeProvider !== null) hideLockNotice();
+    return false;
+  }
+
+  const notice = $('guide-lock-notice');
+  if (busyNoticeProvider !== null) {
+    if (isProviderBusy(busyNoticeProvider)) showBusyNotice(busyNoticeProvider);
+    else hideLockNotice();
+  } else if (notice && !notice.hidden) {
+    const provider = isProviderBusy(selectedProvider)
+      ? selectedProvider
+      : isProviderBusy(activeLocal)
+        ? activeLocal
+        : ['cvetka', 'gams'].find(isProviderBusy);
+    if (provider && isLocalProvider(selectedProvider)) showBusyNotice(provider);
+    else hideLockNotice();
+  }
+  return true;
+}
+
 function updateLockUI() {
+  if (updateBusyLockUI()) return;
   const locked = presenceState.switch_allowed === false;
   const activeLocal = presenceState.active_model_id === 'gams' ? 'gams' : 'cvetka';
 
@@ -448,31 +654,84 @@ function updateLockUI() {
 }
 
 function applyPresencePayload(data) {
-  if (!data || typeof data !== 'object') return;
-  const activeId = data.active_model_id === 'gams' ? 'gams' : data.active_model_id === 'cvetka' ? 'cvetka' : presenceState.active_model_id;
-  const activeDisplay = typeof data.active_display === 'string' && data.active_display.trim()
-    ? data.active_display.trim()
-    : (activeId === 'gams' ? 'GaMS' : 'Cvetka');
-  const activeVisitors = typeof data.active_visitors === 'number' && Number.isFinite(data.active_visitors)
-    ? Math.max(0, data.active_visitors)
-    : presenceState.active_visitors;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+  if (data.ok === false) return;
+
+  const previous = presenceState;
+  const activeId = (data.active_model_id === 'gams' || data.active_model_id === 'cvetka')
+    ? data.active_model_id
+    : previous.active_model_id;
+  const activeVisitors = typeof data.active_visitors === 'number' && Number.isFinite(data.active_visitors) && data.active_visitors >= 0
+    ? Math.floor(data.active_visitors)
+    : previous.active_visitors;
   const switchAllowed = typeof data.switch_allowed === 'boolean'
     ? data.switch_allowed
-    : (typeof data.active_visitors === 'number' ? activeVisitors <= 1 : presenceState.switch_allowed);
-  const cooldownSec = typeof data.cooldown_remaining_sec === 'number' && Number.isFinite(data.cooldown_remaining_sec)
+    : (typeof data.active_visitors === 'number' && Number.isFinite(data.active_visitors) && data.active_visitors >= 0)
+      ? activeVisitors <= 1
+      : previous.switch_allowed;
+  const cooldown = typeof data.cooldown_remaining_sec === 'number' && Number.isFinite(data.cooldown_remaining_sec)
     ? Math.max(0, data.cooldown_remaining_sec)
-    : presenceState.cooldown_remaining_sec;
-  const gpuReady = typeof data.gpu_ready === 'boolean' ? data.gpu_ready : presenceState.gpu_ready;
+    : previous.cooldown_remaining_sec;
+
+  const explicitBackend = GUIDE_BACKENDS.has(data.active_backend) ? data.active_backend : null;
+  const explicitRecovery = explicitBackend === 'omen' || data.omen_gpu_busy === false;
+  const readBoolean = key => (typeof data[key] === 'boolean' ? data[key] : previous[key]);
+
+  let omenBusy = readBoolean('omen_gpu_busy');
+  const razerReady = readBoolean('razer_gpu_ready');
+  const gpuReady = readBoolean('gpu_ready');
+  let maintenance = readBoolean('gpu_maintenance');
+
+  if (explicitRecovery && typeof data.omen_gpu_busy !== 'boolean') omenBusy = false;
+  if (explicitRecovery && typeof data.gpu_maintenance !== 'boolean') maintenance = false;
+  if ((explicitBackend === 'razer' || explicitBackend === 'rose_fallback') && typeof data.omen_gpu_busy !== 'boolean') omenBusy = true;
+
+  let backend = explicitBackend || previous.active_backend;
+  if (!explicitBackend) {
+    if (explicitRecovery) backend = 'omen';
+    else if (omenBusy && razerReady && gpuReady) backend = 'razer';
+    else if (omenBusy && !razerReady && !gpuReady) backend = 'rose_fallback';
+  }
+
+  let busyProviders;
+  if (Array.isArray(data.busy_providers)) {
+    busyProviders = [...new Set(data.busy_providers.filter(p => p === 'cvetka' || p === 'gams'))];
+  } else if (explicitRecovery) {
+    busyProviders = [];
+  } else {
+    busyProviders = previous.busy_providers.slice();
+  }
+
+  let activeDisplay;
+  if (typeof data.active_display === 'string' && data.active_display.trim()) {
+    activeDisplay = data.active_display.trim();
+  } else if (backend === 'razer') {
+    activeDisplay = 'AI8 · Razer';
+  } else if (backend === 'rose_fallback') {
+    activeDisplay = 'RoSE';
+  } else if (explicitRecovery || activeId !== previous.active_model_id) {
+    activeDisplay = activeId === 'gams' ? 'GaMS' : 'Cvetka';
+  } else {
+    activeDisplay = previous.active_display;
+  }
 
   presenceState = {
+    ...previous,
     active_model_id: activeId,
     active_display: activeDisplay,
     active_visitors: activeVisitors,
     switch_allowed: switchAllowed,
-    cooldown_remaining_sec: cooldownSec,
-    gpu_ready: gpuReady
+    cooldown_remaining_sec: cooldown,
+    gpu_ready: gpuReady,
+    omen_gpu_busy: omenBusy,
+    razer_gpu_ready: razerReady,
+    gpu_maintenance: maintenance,
+    active_backend: backend,
+    busy_providers: busyProviders,
+    razer_model: typeof data.razer_model === 'string' ? data.razer_model.trim() : previous.razer_model
   };
   updateLockUI();
+  updateProvider();
 }
 
 async function pingPresence() {
@@ -656,6 +915,17 @@ function markdown(node, text) {
   }
 }
 
+function messageProviderName(m) {
+  if (m.provider === 'razer_backup' || m.active_backend === 'razer') return 'AI8 · Razer';
+  if (m.provider === 'rose_fallback' || m.active_backend === 'rose_fallback') return 'RoSE';
+  return providerName(m.provider);
+}
+
+function withSavedBackend(message, serialized) {
+  if (GUIDE_BACKENDS.has(message.active_backend)) serialized.active_backend = message.active_backend;
+  return serialized;
+}
+
 function renderMessage(m) {
   const article = document.createElement('article');
   article.className = 'guide-message';
@@ -667,12 +937,12 @@ function renderMessage(m) {
       ? w('scenario')
       : m.role === 'notice'
         ? w('subtitle')
-        : ALL_PROVIDERS.includes(m.provider)
-          ? providerName(m.provider)
+        : (ALL_PROVIDERS.includes(m.provider) || m.provider === 'razer_backup' || m.active_backend === 'razer' || m.provider === 'rose_fallback' || m.active_backend === 'rose_fallback')
+          ? messageProviderName(m)
           : w('title');
     article.append(label);
   }
-  if (ALL_PROVIDERS.includes(m.provider)) article.dataset.provider = m.provider;
+  if (ALL_PROVIDERS.includes(m.provider) || m.provider === 'razer_backup' || m.provider === 'rose_fallback') article.dataset.provider = m.provider;
   const body = document.createElement('div');
   body.className = 'guide-message-body';
   if (m.role === 'user') body.textContent = m.content;
@@ -748,8 +1018,8 @@ function save() {
   try {
     sessionStorage.setItem(
       storageKey,
-      JSON.stringify(messages.slice(-40).map(({ role, content, complete, sources, next_suggestions, provider }) => ({
-        role, content, complete, sources, next_suggestions, provider
+      JSON.stringify(messages.slice(-40).map(m => withSavedBackend(m, {
+        role: m.role, content: m.content, complete: m.complete, sources: m.sources, next_suggestions: m.next_suggestions, provider: m.provider
       })))
     );
   } catch {}
@@ -778,6 +1048,7 @@ function updateWelcomeCopy() {
   if (nudge) {
     nudge.setAttribute('aria-label', selectedProvider === 'gams' ? 'AI8 Model Guide · GaMS' : 'AI8 Model Guide · Cvetka');
   }
+  applyLocalFailoverWelcome();
 }
 
 function updateProvider() {
@@ -825,6 +1096,8 @@ function updateProvider() {
   }
 
   updateWelcomeCopy();
+  applyLocalFailoverCopy();
+  applyLocalFailoverWelcome();
   if (isLocal && $('guide-auth') && !$('guide-auth').hidden) showAuth(false);
   updateAccount();
 }
@@ -832,6 +1105,13 @@ function updateProvider() {
 function chooseProvider(provider) {
   if (!ALL_PROVIDERS.includes(provider)) return;
   markGuideActivity();
+  if (isProviderBusy(provider)) {
+    showBusyNotice(provider);
+    return;
+  }
+  if (busyNoticeProvider !== null) {
+    hideLockNotice();
+  }
   if (isTabLocked(provider)) {
     showLockNotice();
     return;
@@ -945,6 +1225,9 @@ function translate() {
   updateProvider();
   updateAccount();
   updateTourStatus();
+  updateLockUI();
+  applyLocalFailoverCopy();
+  applyLocalFailoverWelcome();
 }
 
 function topSize() {
@@ -1179,6 +1462,35 @@ function cancelAnswer() {
   updateProvider();
 }
 
+function mergeLocalFailoverMeta(target, payload) {
+  if (!payload || typeof payload !== 'object') return target;
+  for (const key of GUIDE_FAILOVER_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(payload, key) && payload[key] !== undefined) {
+      target[key] = payload[key];
+    }
+  }
+  return target;
+}
+
+function applyAnswerBackend(answer, merged) {
+  if (!answer || !merged || typeof merged !== 'object') return;
+  if (merged.active_backend === 'razer' || merged.provider === 'razer_backup') {
+    answer.active_backend = 'razer';
+    answer.provider = 'razer_backup';
+    return;
+  }
+  if (merged.active_backend === 'rose_fallback' || merged.provider === 'rose_fallback') {
+    answer.active_backend = 'rose_fallback';
+    answer.provider = 'rose_fallback';
+    return;
+  }
+  if (merged.active_backend === 'omen') {
+    answer.active_backend = 'omen';
+    if (isLocalProvider(merged.active_model_id)) answer.provider = merged.active_model_id;
+    else if (isLocalProvider(merged.provider)) answer.provider = merged.provider;
+  }
+}
+
 async function ask(message, { recordUser = true, tourComment = false } = {}) {
   const requestProvider = selectedProvider;
   const isLocal = isLocalProvider(requestProvider);
@@ -1202,7 +1514,7 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
   const actions = [];
   updateProvider();
 
-  const isLocalSwitch = isLocal && Boolean(presenceState.active_model_id) && requestProvider !== presenceState.active_model_id;
+  const isLocalSwitch = isLocal && !isProviderBusy(requestProvider) && Boolean(presenceState.active_model_id) && requestProvider !== presenceState.active_model_id;
   const initialBusyText = isLocalSwitch
     ? (requestProvider === 'gams' ? w('loadingGams') : w('loadingCvetka'))
     : (isLocal ? w('localBusy') : w('thinking'));
@@ -1214,10 +1526,14 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
 
   const deadline = setTimeout(() => controller.abort(), isLocal ? 52000 : 56000);
   const visitor_id = getVisitorId();
+  let streamBackend = null;
 
   function syncLocalStreamMeta(payload) {
     if (!isLocal || !payload || typeof payload !== 'object') return;
-    const merged = payload.meta && typeof payload.meta === 'object' ? { ...payload.meta, ...payload } : payload;
+    const merged = payload.meta && typeof payload.meta === 'object' ? { ...payload.meta, ...payload } : { ...payload };
+    if (payload.meta && typeof payload.meta === 'object') mergeLocalFailoverMeta(merged, payload.meta);
+    mergeLocalFailoverMeta(merged, payload);
+
     const locked = Boolean(merged.switch_locked || merged.mode === 'switch_locked');
     const resolvedModel = isLocalProvider(merged.active_model_id)
       ? merged.active_model_id
@@ -1227,16 +1543,28 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
 
     if (isLocalProvider(resolvedModel)) answer.provider = resolvedModel;
 
-    applyPresencePayload({
+    applyPresencePayload(mergeLocalFailoverMeta({
       active_model_id: resolvedModel,
       active_display: merged.active_display || (resolvedModel === 'gams' ? 'GaMS' : 'Cvetka'),
       active_visitors: merged.active_visitors,
       switch_allowed: locked ? false : merged.switch_allowed,
       cooldown_remaining_sec: merged.cooldown_remaining_sec,
       gpu_ready: merged.gpu_ready
-    });
+    }, merged));
 
-    if (locked) {
+    if (merged.active_backend === 'razer' || merged.provider === 'razer_backup') {
+      streamBackend = 'razer';
+    } else if (merged.active_backend === 'rose_fallback' || merged.provider === 'rose_fallback') {
+      streamBackend = 'rose_fallback';
+    } else if (merged.active_backend === 'omen') {
+      streamBackend = 'omen';
+    }
+    if (streamBackend) {
+      applyAnswerBackend(answer, { ...merged, active_backend: streamBackend });
+    }
+
+    const maintenanceFallback = isLocal && (isRazerFailover() || isRoseFallback());
+    if (locked && !maintenanceFallback) {
       switchLockedSeen = true;
       const activeLocal = presenceState.active_model_id === 'gams' ? 'gams' : 'cvetka';
       if (isLocalProvider(selectedProvider) && selectedProvider !== activeLocal) {
@@ -1285,7 +1613,8 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
         const e = JSON.parse(part.slice(6));
         if (e.type === 'meta') {
           syncLocalStreamMeta(e);
-          if (e.switch_locked && typeof e.text === 'string' && !answer.content) {
+          const maintenanceFallback = isLocal && (isRazerFailover() || isRoseFallback());
+          if (e.switch_locked && !maintenanceFallback && typeof e.text === 'string' && !answer.content) {
             answer.content = e.text;
             markdown(answer.body, answer.content);
             scrollEnd();

@@ -1,6 +1,6 @@
 (()=>{'use strict';
 // One installable app: the site's primary index.html, never a /PWA/ clone.
-const RELEASE='root-20261221-r3';
+const RELEASE='root-20261221-r4';
 const ROOT=new URL('./',document.currentScript?.src||document.baseURI);
 const ENTRY=new URL('index.html',ROOT);
 const SW=new URL('sw.js',ROOT);
