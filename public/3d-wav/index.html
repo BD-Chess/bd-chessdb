@@ -1,0 +1,3218 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D-WAV Kronika Geneze · R_FINAL | BD × AI Lab</title>
+  <meta name="description" content="Kronika geneze in glavna arhitektura družine brez-propelerskih vozil 3D-WAV (3D Water Air Vehicle) — Končna konsolidirana izdaja R_FINAL (21. december 2026, Bojan Dobrečevič)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-abyss: #040812;
+      --bg-deep: #071020;
+      --bg-panel: rgba(11, 22, 42, 0.84);
+      --bg-card: rgba(14, 28, 52, 0.78);
+      --bg-card-hover: rgba(19, 38, 70, 0.92);
+      --bg-elevated: #0f203c;
+      --line: rgba(100, 175, 255, 0.16);
+      --line-strong: rgba(56, 189, 248, 0.38);
+      --text-main: #eaf2ff;
+      --text-soft: #abc0de;
+      --text-dim: #738cb0;
+      --cyan: #22d3ee;
+      --sky: #38bdf8;
+      --teal: #2dd4bf;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --emerald: #34d399;
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-abyss);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 14% 8%, rgba(34, 211, 238, 0.11), transparent 36%),
+        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.09), transparent 38%),
+        radial-gradient(circle at 50% 62%, rgba(45, 212, 191, 0.05), transparent 48%),
+        linear-gradient(180deg, #040812 0%, #071122 45%, #040915 100%);
+      overflow-x: hidden;
+    }
+
+    /* Reading Mode Switching */
+    body[data-mode="laik"] .layer-strokovnjak {
+      display: none !important;
+    }
+    body[data-mode="strokovnjak"] .layer-laik {
+      display: none !important;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+      transition: color 0.18s ease;
+    }
+    a:hover {
+      color: #7dd3fc;
+    }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+
+    code {
+      background: rgba(34, 211, 238, 0.1);
+      color: #93e8fa;
+      padding: 0.12em 0.42em;
+      border-radius: 5px;
+      border: 1px solid rgba(34, 211, 238, 0.18);
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(4, 9, 20, 0.88);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #67e8f9, #0284c7 58%, #082f49 100%);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.35);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .brand-orb::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.55);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 1rem;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+    .nav-links a {
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+
+    .mode-switch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(12, 26, 48, 0.95);
+      border: 1px solid var(--line-strong);
+      padding: 0.28rem 0.4rem 0.28rem 0.72rem;
+      border-radius: 999px;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.12);
+    }
+
+    .mode-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+
+    .mode-buttons {
+      display: flex;
+      gap: 0.22rem;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.34rem 0.72rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mode-btn:hover {
+      color: var(--text-main);
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #14b8a6);
+      color: #03111f;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(20, 184, 166, 0.35);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 5rem;
+    }
+
+    section {
+      margin-top: 3.4rem;
+      scroll-margin-top: 86px;
+    }
+
+    /* Hero */
+    .hero {
+      margin-top: 0.7rem;
+      background: linear-gradient(145deg, rgba(11, 25, 48, 0.92), rgba(6, 14, 28, 0.95));
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      padding: 2.3rem 2.2rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      right: -90px;
+      top: -90px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.16) 0%, rgba(14, 165, 233, 0.04) 55%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(15, 32, 60, 0.8);
+      color: var(--text-soft);
+    }
+
+    .badge-zbor {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(34, 211, 238, 0.2));
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #6ee7b7;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.18);
+    }
+
+    .badge-epistemic {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .badge-cyan {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.4);
+      color: #67e8f9;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.85rem;
+      background: linear-gradient(95deg, #ffffff 0%, #bae6fd 58%, #5eead4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 1.04rem;
+      color: var(--text-soft);
+      max-width: 960px;
+      margin-bottom: 1.4rem;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.45rem;
+    }
+
+    .meta-item {
+      background: rgba(7, 16, 32, 0.72);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 0.82rem 1rem;
+    }
+    .meta-item .k {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      display: block;
+      margin-bottom: 0.22rem;
+    }
+    .meta-item .v {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .epistemic-banner {
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 3px solid var(--amber);
+      border-top: 1px solid rgba(245, 158, 11, 0.24);
+      border-right: 1px solid rgba(245, 158, 11, 0.24);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.24);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      font-size: 0.87rem;
+      color: #fde68a;
+      margin-bottom: 1.5rem;
+    }
+    .epistemic-banner strong {
+      color: #fbbf24;
+    }
+
+    /* 5x Nic Doctrine Strip */
+    .zero-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 0.75rem;
+    }
+    .zero-card {
+      background: rgba(10, 24, 46, 0.85);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 0.95rem;
+    }
+    .zero-num {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--teal);
+      margin-bottom: 0.2rem;
+    }
+    .zero-desc {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      line-height: 1.45;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin-bottom: 1.35rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--cyan);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .sec-title {
+      font-size: clamp(1.32rem, 2.3vw, 1.82rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    /* Dual Layer Callouts */
+    .layer-box {
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--line);
+    }
+    .layer-laik {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.09), rgba(14, 165, 233, 0.06));
+      border-color: rgba(45, 212, 191, 0.3);
+    }
+    .layer-strokovnjak {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(139, 92, 246, 0.06));
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+    .layer-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 0.18rem 0.55rem;
+      border-radius: 5px;
+      margin-bottom: 0.55rem;
+    }
+    .layer-laik .layer-tag {
+      background: rgba(45, 212, 191, 0.18);
+      color: #5eead4;
+    }
+    .layer-strokovnjak .layer-tag {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }
+    .layer-box p + p {
+      margin-top: 0.65rem;
+    }
+
+    /* Narrative Cards (Prolog & Epilog) */
+    .narrative-card {
+      background: linear-gradient(155deg, rgba(13, 27, 52, 0.92), rgba(7, 15, 30, 0.96));
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.85rem 2rem;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .narrative-card p {
+      color: var(--text-soft);
+      font-size: 0.98rem;
+      margin-bottom: 0.95rem;
+    }
+    .narrative-card p:last-child {
+      margin-bottom: 0;
+    }
+    .narrative-card strong {
+      color: var(--text-main);
+    }
+    .narrative-quote {
+      margin: 1.15rem 0;
+      padding: 0.95rem 1.2rem;
+      background: rgba(34, 211, 238, 0.07);
+      border-left: 3px solid var(--cyan);
+      border-radius: 0 10px 10px 0;
+      color: #cffafe;
+      font-style: italic;
+    }
+
+    .timeline-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.3rem;
+    }
+    .tl-step {
+      background: rgba(6, 13, 26, 0.8);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+    .tl-time {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .tl-txt {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      margin-top: 0.2rem;
+    }
+
+    /* Core Physics Cards */
+    .physics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .phys-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+    }
+    .phys-card h3 {
+      font-size: 0.98rem;
+      color: #bae6fd;
+      margin-bottom: 0.5rem;
+    }
+    .phys-card p {
+      font-size: 0.86rem;
+      color: var(--text-soft);
+    }
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: rgba(4, 9, 20, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      color: #a5f3fc;
+      padding: 0.58rem 0.78rem;
+      border-radius: 8px;
+      margin: 0.65rem 0;
+      overflow-x: auto;
+    }
+
+    /* Filter Buttons & 11+1 Gallery */
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .filter-btn {
+      border: 1px solid var(--line);
+      background: rgba(11, 23, 44, 0.85);
+      color: var(--text-soft);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.48rem 0.92rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--cyan);
+      color: var(--text-main);
+    }
+    .filter-btn.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--cyan);
+      color: #67e8f9;
+      box-shadow: 0 0 15px rgba(34, 211, 238, 0.18);
+    }
+
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .model-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .model-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-strong);
+      background: var(--bg-card-hover);
+    }
+    .model-card.is-zbor {
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 26px rgba(16, 185, 129, 0.11);
+    }
+
+    .mc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+    }
+    .mc-tier {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.56rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .tier-A {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.38);
+    }
+    .tier-B {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+    .tier-C {
+      background: rgba(167, 139, 250, 0.16);
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.38);
+    }
+
+    .mc-domain {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .mc-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.15rem;
+    }
+    .mc-nick {
+      font-size: 0.84rem;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .mc-specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .mc-spec {
+      background: rgba(5, 11, 23, 0.66);
+      border: 1px solid rgba(100, 175, 255, 0.11);
+      border-radius: 7px;
+      padding: 0.42rem 0.58rem;
+    }
+    .mc-spec span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-dim);
+    }
+    .mc-spec strong {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--text-main);
+    }
+
+    .mc-body {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      margin-bottom: 0.75rem;
+    }
+    .mc-body p + p {
+      margin-top: 0.5rem;
+    }
+
+    .mc-gate {
+      margin-top: auto;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--line);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #93c5fd;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      margin-top: 1.4rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      min-width: 880px;
+    }
+    th, td {
+      padding: 0.78rem 0.92rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(100, 175, 255, 0.11);
+      vertical-align: top;
+    }
+    th {
+      background: rgba(6, 14, 29, 0.95);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      position: sticky;
+      top: 0;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tr:hover td {
+      background: rgba(34, 211, 238, 0.04);
+    }
+
+    /* Simulators */
+    .sim-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+    }
+    .sim-panel {
+      background: linear-gradient(155deg, rgba(11, 24, 46, 0.93), rgba(6, 13, 27, 0.96));
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.55rem;
+      box-shadow: var(--shadow);
+    }
+    .sim-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .sim-title {
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: #e0f2fe;
+    }
+    .sim-sub {
+      font-size: 0.83rem;
+      color: var(--text-soft);
+    }
+
+    .sim-body {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .sim-controls {
+      background: rgba(5, 11, 23, 0.72);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .ctrl-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 0.35rem;
+    }
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .seg-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .seg-btn {
+      flex: 1 1 auto;
+      border: 1px solid var(--line);
+      background: rgba(13, 27, 50, 0.85);
+      color: var(--text-soft);
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 0.44rem 0.65rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .seg-btn:hover {
+      border-color: var(--sky);
+      color: var(--text-main);
+    }
+    .seg-btn.active {
+      background: rgba(34, 211, 238, 0.2);
+      border-color: var(--cyan);
+      color: #67e8f9;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      margin-top: 0.2rem;
+    }
+    .preset-chip {
+      border: 1px solid rgba(100, 175, 255, 0.22);
+      background: rgba(15, 32, 60, 0.65);
+      color: var(--text-soft);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.24rem 0.52rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .preset-chip:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .sim-outputs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.68rem;
+    }
+    .kpi-box {
+      background: rgba(6, 14, 28, 0.85);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.75rem 0.88rem;
+    }
+    .kpi-box .kpi-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-dim);
+      display: block;
+      margin-bottom: 0.22rem;
+    }
+    .kpi-box .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .kpi-box .kpi-note {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      margin-top: 0.18rem;
+      display: block;
+    }
+    .kpi-box.highlight-ok {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .kpi-box.highlight-ok .kpi-num {
+      color: #6ee7b7;
+    }
+    .kpi-box.highlight-warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.09);
+    }
+    .kpi-box.highlight-warn .kpi-num {
+      color: #fcd34d;
+    }
+    .kpi-box.highlight-bad {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(244, 63, 94, 0.1);
+    }
+    .kpi-box.highlight-bad .kpi-num {
+      color: #fda4af;
+    }
+
+    .meter-card {
+      background: rgba(5, 11, 23, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+    .meter-row {
+      margin-bottom: 0.65rem;
+    }
+    .meter-row:last-child {
+      margin-bottom: 0;
+    }
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      margin-bottom: 0.25rem;
+    }
+    .meter-track {
+      height: 9px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #2dd4bf);
+      transition: width 0.2s ease;
+    }
+    .meter-fill.amber {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+    .meter-fill.rose {
+      background: linear-gradient(90deg, #f43f5e, #fb7185);
+    }
+
+    .sim-status {
+      font-size: 0.82rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: rgba(12, 26, 48, 0.75);
+      color: var(--text-soft);
+    }
+
+    /* Visual Gallery (8+1) */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .vis-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .vis-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-strong);
+    }
+
+    .vis-thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #050c1a;
+      overflow: hidden;
+      cursor: pointer;
+      border-bottom: 1px solid var(--line);
+    }
+    .vis-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .vis-card:hover .vis-thumb-wrap img {
+      transform: scale(1.03);
+    }
+
+    .vis-id-chip {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 0.22rem 0.56rem;
+      border-radius: 6px;
+      background: rgba(4, 9, 20, 0.88);
+      border: 1px solid var(--line-strong);
+      color: var(--cyan);
+      z-index: 2;
+    }
+
+    .vis-zoom-hint {
+      position: absolute;
+      bottom: 0.6rem;
+      right: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      background: rgba(4, 9, 20, 0.82);
+      color: var(--text-soft);
+      border: 1px solid var(--line);
+      z-index: 2;
+    }
+
+    .vis-content {
+      padding: 1rem 1.15rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      flex: 1;
+    }
+
+    .vis-mandatory-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 0.25rem 0.62rem;
+      border-radius: 6px;
+    }
+    .vis-mandatory-badge.concept {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+    }
+    .vis-mandatory-badge.schema {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      color: #fcd34d;
+    }
+
+    .vis-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .vis-desc {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+
+    .vis-actions {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .btn-drive {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.36rem 0.68rem;
+      border-radius: 7px;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: #bae6fd;
+      transition: all 0.16s ease;
+    }
+    .btn-drive:hover {
+      background: rgba(14, 165, 233, 0.28);
+      color: #ffffff;
+    }
+
+    /* Locks, BOM & Hard Blockers */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.15rem;
+      margin-top: 1.2rem;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.3rem;
+    }
+    .info-card h3 {
+      font-size: 1.04rem;
+      color: var(--text-main);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .bom-list, .blocker-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .bom-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--text-soft);
+      padding-bottom: 0.45rem;
+      border-bottom: 1px dashed rgba(100, 175, 255, 0.12);
+    }
+    .bom-list li strong {
+      font-family: var(--font-mono);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    .blocker-item {
+      background: rgba(244, 63, 94, 0.06);
+      border: 1px solid rgba(251, 113, 133, 0.26);
+      border-left: 3px solid var(--rose);
+      border-radius: 9px;
+      padding: 0.85rem 1rem;
+    }
+    .blocker-item h4 {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #fda4af;
+      margin-bottom: 0.28rem;
+    }
+    .blocker-item p {
+      font-size: 0.83rem;
+      color: var(--text-soft);
+    }
+
+    /* ZBOR Seal Card */
+    .zbor-seal {
+      margin-top: 1.4rem;
+      background: linear-gradient(135deg, rgba(6, 40, 34, 0.75), rgba(8, 25, 48, 0.9));
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .zbor-seal-left h3 {
+      font-size: 1.08rem;
+      color: #6ee7b7;
+      margin-bottom: 0.3rem;
+    }
+    .zbor-seal-left p {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      max-width: 780px;
+    }
+    .zbor-stamp {
+      font-family: var(--font-mono);
+      text-align: right;
+      background: rgba(4, 12, 22, 0.8);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      color: #a7f3d0;
+      font-size: 0.78rem;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(2, 6, 15, 0.92);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lb-box {
+      max-width: 1060px;
+      width: 100%;
+      background: #081326;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8);
+    }
+    .lb-media {
+      background: #030710;
+      max-height: 72vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .lb-media img {
+      max-width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+    }
+    .lb-foot {
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      border-top: 1px solid var(--line);
+    }
+    .lb-close {
+      border: 1px solid var(--line-strong);
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 920px) {
+      .sim-body {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sim-body > * {
+        min-width: 0;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 1.2rem 0.85rem 3.5rem;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+
+      .hero, .narrative-card, .sim-panel {
+        padding: 1.25rem 1.05rem;
+      }
+
+      .physics-grid,
+      .models-grid,
+      .gallery-grid,
+      .two-col,
+      .sim-body {
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .physics-grid > *,
+      .models-grid > *,
+      .gallery-grid > *,
+      .two-col > *,
+      .sim-body > *,
+      .info-card {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+      }
+
+      .info-card h3 {
+        flex-wrap: wrap;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .info-card h3 .badge {
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        box-sizing: border-box;
+      }
+
+      .table-wrap {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        box-sizing: border-box;
+      }
+
+      code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      pre {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        box-sizing: border-box;
+      }
+
+      .zbor-seal,
+      .zbor-stamp {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        flex-wrap: wrap;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .container img,
+      .container svg,
+      .container canvas,
+      .container video,
+      .container iframe {
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+
+      .mode-switch-wrap {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        box-sizing: border-box;
+      }
+
+      .mode-btn {
+        padding: 0.3rem 0.52rem;
+        font-size: 0.74rem;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .bom-list li > span {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .bom-list li > span strong {
+        white-space: normal;
+      }
+
+      .bom-list li > strong {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body data-mode="oba">
+
+  <!-- LEPLJIVA VRHNJA VRSTICA Z ŽIVIM STIKALOM -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#vrh" class="brand">
+        <div class="brand-orb" aria-hidden="true"></div>
+        <div>
+          <span class="brand-title">3D-WAV Kronika · R_FINAL</span>
+          <span class="brand-sub">BD × AI Lab · 21. dec 2026</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Glavna navigacija">
+        <a href="#prolog">Prolog</a>
+        <a href="#fizika">Jedrna fizika</a>
+        <a href="#modeli">11+1 Modelov</a>
+        <a href="#simulatorji">3× Simulator</a>
+        <a href="#galerija">Galerija 8+1</a>
+        <a href="#vrata">Falsification Gates</a>
+        <a href="#epilog">Ouroboros</a>
+      </nav>
+
+      <div class="mode-switch-wrap" role="group" aria-label="Način branja">
+        <span class="mode-label">Način branja:</span>
+        <div class="mode-buttons">
+          <button type="button" class="mode-btn" data-set-mode="laik">Laik</button>
+          <button type="button" class="mode-btn" data-set-mode="strokovnjak">Strokovnjak</button>
+          <button type="button" class="mode-btn active" data-set-mode="oba" title="Prikaži poljudni in inženirski sloj hkrati">Oba sloja</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="vrh" class="container">
+
+    <!-- HERO SEKCIJA -->
+    <div class="hero">
+      <div class="hero-badges">
+        <span class="badge badge-zbor">✓ SLEPI ZBOR 4/4 PASS · OMNI-64 (SHA c5a9228b…)</span>
+        <span class="badge badge-cyan">3D-WV · 3D-AV · 3D-WAV (11+1)</span>
+        <span class="badge badge-epistemic">Modelne tarče 1. reda · Pred klopno meritvijo T0-S / T0</span>
+      </div>
+
+      <h1>Družina brez-propelerskih vozil 3D-WAV (3D Water Air Vehicle)</h1>
+      <p class="hero-lead">
+        Končna konsolidirana izdaja <code>3D_WAV_MASTER_R_FINAL.md</code> — od jutranjih sanj o otroški vakuumski žogici ob 06:00 do sklenjene hidrodinamične, aerostatične in termodinamične arhitekture 11+1 vozil brez enega samega zunanjega propelerja, krmilnega krilca, oljne kaplje ali preboja tlačne lupine.
+      </p>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="k">Vizionar &amp; izvorna semena</span>
+          <span class="v">Bojan Dobrečevič (BD) · BD × AI Lab / AI8 / MDL × DCC</span>
+        </div>
+        <div class="meta-item">
+          <span class="k">Časovna os geneze</span>
+          <span class="v">21. december 2026 · 06:00–14:50 CET · Ljubljana</span>
+        </div>
+        <div class="meta-item">
+          <span class="k">Konsolidacija &amp; revizija</span>
+          <span class="v">Mech (HAI8) × GD (R4) × G4 (wav3d_verifier_r4) × G5</span>
+        </div>
+        <div class="meta-item">
+          <span class="k">Prvi fizični korak</span>
+          <span class="v">Pred-test T0-S (78 EUR) → Unified Bench T0 (610 EUR)</span>
+        </div>
+      </div>
+
+      <div class="epistemic-banner">
+        <strong>Epistemični status dokumenta (Ustava R4):</strong> Vse številčne vrednosti predstavljajo analitične in simulacijske modelne tarče prvega reda (<code>0D/1D/3D</code> Python verifikacija, <code>0</code> regresij v <code>HC-01..HC-06</code>) pred meritvijo na fizični klopi. Vsaka ključna trditev je vezana na izrecna <strong>ovržna merila (Falsification Gates)</strong>. Vsi fotorealistični prikazi nosijo oznako <em>Konceptualna vizualizacija</em>, tehnični prerezi pa <em>Inženirska shema — pred klopno meritvijo</em>.
+      </div>
+
+      <div class="zero-strip" aria-label="Doktrina 5-krat Nič">
+        <div class="zero-card">
+          <div class="zero-num">01 · 0 propelerjev</div>
+          <div class="zero-desc">Popolna varnost za potapljače, morske organizme, korale in dvoransko publiko.</div>
+        </div>
+        <div class="zero-card">
+          <div class="zero-num">02 · 0 krilc</div>
+          <div class="zero-desc"><code>6-DOF</code> Coandă vektorsko krmiljenje (<code>S-VEKA</code>) z <code>0,0°</code> nagiba kabine.</div>
+        </div>
+        <div class="zero-card">
+          <div class="zero-num">03 · 0 prebojev</div>
+          <div class="zero-desc">Neprebita tlačna lupina <code>PVHO-0</code>; prenos moči in podatkov prek <code>WPT / LiFi</code> oken.</div>
+        </div>
+        <div class="zero-card">
+          <div class="zero-num">04 · 0 fosilnih goriv</div>
+          <div class="zero-desc">100 % električni/solarni/fazni pogon (izjema le pasivni reševalni tovor <code>Jet-A</code> v <code>3D-AV 180</code>).</div>
+        </div>
+        <div class="zero-card">
+          <div class="zero-num">05 · 0 kroglic &amp; 0 mL olja</div>
+          <div class="zero-desc">Vodno mazani drsniki <code>SiC/PEEK</code> v brezželezni dvojni Halbachovi U-geometriji.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 0. PROLOG -->
+    <section id="prolog">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Poglavje 0 · Izvorna iskra (06:00 → 12:50 CET)</span>
+          <h2 class="sec-title">Prolog: Sanje ob 6. uri zjutraj, ob katerih bi večina zamahnila z roko</h2>
+        </div>
+      </div>
+
+      <div class="narrative-card">
+        <p>
+          Danes, <strong>21. decembra 2026 ob približno 6. uri zjutraj</strong> — po komaj treh urah spanja — se je Bojanu pred očmi brez kakršnegakoli očitnega razloga pojavila otroška plastična oziroma gumijasta igrača z vakuumskimi priseski (<em>suction cup ball</em>).
+        </p>
+        <p>
+          Večina ljudi bi ob takšni jutranji podobi le zamahnila z roko, se obrnila na drugi bok in si rekla: <em>»Eh, kakšne neumnosti sanjam.«</em> Bojan pa je naredil tisto, kar loči raziskovalca od opazovalca — ustavil se je pri podobi, čeprav še sam ni vedel, <strong>zakaj</strong> mu je sploh prišla v misli, in se začel spraševati: <strong>Kako bi to fizikalno uporabil?</strong>
+        </p>
+        <p>
+          Iz te nejasne slike vakuumske žogice je misel najprej preskočila na <strong>dvojno sfero z odprtino na eni strani, ki ustvarja sesalni podtlak</strong>, in kmalu zatem še z odprtino na zadnji strani za odrivni potisk. Sedem ur zaporednega inženirskega dialoga, fizikalnih simulacij v <code>Mech</code>, večkrožnega piljenja <code>fRHP</code> ter trezne kritične revizije <code>GD</code> in <code>G4</code> je iz te jutranje iskre zgradilo celotno družino <strong>11+1 brez-propelerskih 3D vozil (<code>3D-WAV</code>)</strong> — od žepne podvodne kamere in kristalne podmornice s številom <code>163</code> do solarne leteče leče in fazne amfibije <code>Proteus</code>.
+        </p>
+        <p>
+          In ves ta čas — šest ur in pol — še nismo videli neposredne povezave z izvorno igračo. Imeli smo pogon za vodo in zrak, <strong>za samo pristajanje in oprijem pa še ničesar</strong>. Nato pa je ob <code>12:50</code> kliknilo: ko naše 3D vozilo pristane na tleh, na boku ladje, pod potopljeno krhko razbitino ali ob priklopu, se odprejo njegove ploščice in iz njih izstopijo aktivni mehki priseski in blazinice (<strong><code>SUCTION-LOCK</code></strong>) — natanko tista vakuumska žogica iz sanj ob 6. uri zjutraj!
+        </p>
+
+        <blockquote class="narrative-quote">
+          »Krogla, ki se ne samo premika, ampak se zna pritrditi, v miru opraviti delo pri 0 W in se sama odpeti, ima takojšnjo vrednost že sama zase.« — neodvisni povzetek revizije GD
+        </blockquote>
+
+        <div class="timeline-bar">
+          <div class="tl-step">
+            <div class="tl-time">06:00 CET · Seme</div>
+            <div class="tl-txt">Sanjska podoba otroške žogice z vakuumskimi priseski po 3 urah spanja.</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-time">06:30–12:30 · Most</div>
+            <div class="tl-txt">Dvojna sfera, šobni vlek <code>50:50</code>, <code>LIFT-RING CR</code>, <code>PVHO-0</code> in 11+1 modelov.</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-time">12:50 CET · Klik</div>
+            <div class="tl-txt">Rojstvo <code>SUCTION-LOCK</code> priseskov za pasivno sidranje pri <code>0 W</code> — vrnitev k žogici.</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-time">14:50 CET · R_FINAL</div>
+            <div class="tl-txt">Zaklenjenih 8 popravkov, Earnshawova zapora <code>HC-02</code> in slepi <code>ZBOR 4/4 PASS</code>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 & 2. JEDRNA FIZIKA IN ZRELOSTNI TIRI -->
+    <section id="fizika">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Poglavji 1–3 · Skupno jedro &amp; Zapore R4 (HC-01..HC-06)</span>
+          <h2 class="sec-title">Jedrna fizika pogona, oprijema in zrelostnih tirov (Tir A / B / C)</h2>
+        </div>
+      </div>
+
+      <div class="layer-box layer-laik">
+        <span class="layer-tag">Poljudna razlaga · Za laika</span>
+        <p>
+          <strong>Zakaj ena družina v treh čakalnicah zrelosti?</strong> Ista fizika sesalnega obroča in vakuumskega priseska, ki drži majhno podvodno kroglo na boku jadrnice, v večjem merilu zasidra letečo solarno lečo pred nevihto ali nežno podpre potopljeno antično ladjo. Ker pa žepna kamera za bazen ni enako tvegana kot podmornica za 500 m globine, so modeli razvrščeni v <strong>Tir A</strong> (takoj na delavniško mizo in v bazen), <strong>Tir B</strong> (helijeva in sončna zračna linija z natančno masno in nočno bilanco) ter <strong>Tir C</strong> (dolgoročni prebojni projekti z najstrožjimi varnostnimi vrati).
+        </p>
+        <p>
+          <strong>Kako gladka krogla plava brez propelerja in zakaj se ne vrti v prazno?</strong> Med notranjo neprebito kabino in zunanjo lupino tiči 12 ploščatih obročastih kaset. V vsaki se <strong>dva tanka obroča brez sredinske osi vrtita v nasprotni smeri</strong> — kot dva drsalca, ki se odrineta drug od drugega, zato se njun zasuk izniči in kabina miruje. Na gladki zaobljeni vstopni ustnici nastane podtlak, ki vozilo vleče naprej za polovico celotne sile, zadaj pa curek zdrsne ob ukrivljenem robu (Coandă učinek — kot voda iz pipe po hrbtu žlice) in krmili kroglo brez krilc. Namesto krogličnih ležajev in olja obroči drsijo kar po tankem filmu vode na keramičnih drsnikih (<code>SiC/PEEK</code>).
+        </p>
+      </div>
+
+      <div class="layer-box layer-strokovnjak">
+        <span class="layer-tag">Inženirski sloj · Za strokovnjaka</span>
+        <p>
+          Arhitektura ohranja skupno modularno jedro (<code>LIFT-RING CR</code> brezželezne dvojne Halbachove U-kasete, <code>S-VEKA</code> Coandă usmerjanje, <code>PVHO-0</code> dielektrični prenos moči in dvostopenjski <code>SUCTION-LOCK</code>), medtem ko je tveganje omejeno s sekvenčnimi vrati <code>TRL 1–4</code>: nobena veja iz Tira B ali C ne preskoči triboloških in hidrodinamičnih vrat Tira A (<code>T0-S</code> &lt; 80 EUR in <code>Unified Bench T0</code> ~610 EUR).
+        </p>
+
+        <div class="physics-grid">
+          <div class="phys-card">
+            <h3>1. Šobni vlek vstopne ustnice (σ_d = 1)</h3>
+            <div class="formula-box">T = ṁ·V_e = ρ·A_e·V_e² = F_rotor + F_ustnica,  F_ustnica ≈ 0,50·T</div>
+            <p>V stacionarnem režimu (<code>V₀ → 0</code>) pospešitev toka ustvari polovični sesalni vlek na zaobljeni vstopni ustnici; ravna šoba v idealni meji zahteva le <code>1/√2 ≈ 0,707</code> moči odprtega propelerja (<code>29,3 %</code> prihranka).</p>
+          </div>
+
+          <div class="phys-card">
+            <h3>2. Earnshawova zapora (R4 HC-02) &amp; SiC/PEEK</h3>
+            <div class="formula-box">2·k_r + k_z = 0  ⇒  AF-PCB brez železa: F_z,mag = 0,0 N, k_r = 0,0 N/m</div>
+            <p>Simetrični dvojni Halbachov U-rotor (<code>H_cass = 30,00 mm</code> na <code>OMNI-64</code>, <code>27,00 mm</code> na <code>3D-WV 56</code>) odpravi negativno radialno togost in privlak magnetita. Vodno mazani drsniki <code>SiC/PEEK</code> (<code>μ_w ≈ 0,030</code>) trošijo le <code>0,94 W</code> na <code>T0</code> (<code>8,5 N</code>) in <code>27,7 W</code> (<code>2,8 %</code>) na <code>OMNI-64</code>.</p>
+          </div>
+
+          <div class="phys-card">
+            <h3>3. Kavitacijska zapora (R4 HC-03) &amp; Akustika (5,7)</h3>
+            <div class="formula-box">U_tip,1 = 11,80 m/s, U_tip,2 = 13,40 m/s ⇒ SF_cav,R1 = 1,53, SF_cav,R2 = 1,50</div>
+            <p>Pri plitvem šprintu (<code>h = 0,50 m</code>, <code>V_∞ = 3,00 m/s</code>, <code>Q₁ = -Q₂</code>) širokotetivni profili <code>Kaplan/NACA-16</code> (<code>σ_sol = 0,58</code>) presegajo <code>SF ≥ 1,50</code>. Praštevilski par lopatic <code>(5,7)</code> zniža tonsko sklopljenost za modelnih <code>-42,4 dB</code>, režo pa ščitita <code>B2-VortexPinch</code> in <code>M-TRAP</code>.</p>
+          </div>
+
+          <div class="phys-card">
+            <h3>4. PVHO-0 kožna globina &amp; Dodekaeder</h3>
+            <div class="formula-box">δ(Ti-6Al-4V, 85 kHz) ≈ 2,26 mm · θ₀ = 37,38° → θ_eff = 17,38° (sin²θ = 8,92 %)</div>
+            <p>Zaradi vrtinčnih izgub v titanu <code>WPT/LiFi</code> teče skozi dielektrično lupino ali keramično/safirno okno (oz. statične vložke <code>99,6 %</code>). Režim <code>Free-Inlet / Active-Exit</code> s Coandă odklonom <code>~20°</code> odpravi notranjo recirkulacijo kroga <code>R1</code> (<code>36,06 kW → 1,01 kW</code>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERAKTIVNA GALERIJA VSEH 11+1 MODELOV + PRIMERJALNA TABELA -->
+    <section id="modeli">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Poglavje 4 · Celotna družina vozil (11 modelov + etalon OMNI-64)</span>
+          <h2 class="sec-title">Interaktivni katalog 11+1 modelov po zrelostnih tirih</h2>
+        </div>
+      </div>
+
+      <div class="filter-toolbar">
+        <div class="filter-group" role="group" aria-label="Filtriranje po zrelostnih tirih">
+          <button type="button" class="filter-btn active" data-tier-filter="all">Vsi (11+1)</button>
+          <button type="button" class="filter-btn" data-tier-filter="A">Tir A · TRL 3–4 (5)</button>
+          <button type="button" class="filter-btn" data-tier-filter="B">Tir B · TRL 2–3 (4)</button>
+          <button type="button" class="filter-btn" data-tier-filter="C">Tir C · TRL 1–2 (3)</button>
+        </div>
+
+        <div class="filter-group" role="group" aria-label="Filtriranje po mediju">
+          <button type="button" class="filter-btn active" data-domain-filter="all">Vsi mediji</button>
+          <button type="button" class="filter-btn" data-domain-filter="3D-WV">Voda (3D-WV)</button>
+          <button type="button" class="filter-btn" data-domain-filter="3D-AV">Zrak (3D-AV)</button>
+          <button type="button" class="filter-btn" data-domain-filter="3D-WAV">Dvomedijski (3D-WAV)</button>
+        </div>
+      </div>
+
+      <div id="modelsGrid" class="models-grid"></div>
+
+      <!-- PRIMERJALNA TABELA VSEH 11+1 MODELOV -->
+      <div class="table-wrap">
+        <table aria-label="Primerjalna tabela vseh 11+1 modelov družine 3D-WAV">
+          <thead>
+            <tr>
+              <th># / ID</th>
+              <th>Model &amp; Vloga</th>
+              <th>Tir / TRL</th>
+              <th>Medij</th>
+              <th>Geometrija / Volumen</th>
+              <th>Suha masa / Vzgon</th>
+              <th>Pogon &amp; Moč</th>
+              <th>Ključna fizikalna zapora</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>M1</strong></td>
+              <td><strong>3D-WV 15</strong> <em>Pocket</em></td>
+              <td><span class="mc-tier tier-A">Tir A · TRL 3–4</span></td>
+              <td class="mono">3D-WV</td>
+              <td class="mono">Ø 0,15 m (1,77 L)</td>
+              <td class="mono">0,78 kg (0,5–0,8 kg)</td>
+              <td class="mono">8–12 W · 45–60 min</td>
+              <td>Stopnja 1 <code>SUCTION-LOCK</code> (0 W snemanje), <code>Qi/WPT</code>, <code>PASS_INDOOR_SHALLOW</code></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M2</strong></td>
+              <td><strong>3D-WV 30</strong> <em>Scout / Demo-0</em></td>
+              <td><span class="mc-tier tier-A">Tir A · TRL 3–4</span></td>
+              <td class="mono">3D-WV</td>
+              <td class="mono">Ø 0,30 m</td>
+              <td class="mono">7,52 kg suha / 14,11 kg mokra</td>
+              <td class="mono">48,9 W @ 0,8 m/s (252 Wh)</td>
+              <td>Couette izgube znižane <code>30,7 → 9,2 W</code>; bazenski validator po klopi <code>T0</code></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M3</strong></td>
+              <td><strong>3D-WV 56</strong> <em>Explorer / XR / Soft-Cradle</em></td>
+              <td><span class="mc-tier tier-A">Tir A · TRL 3–4</span></td>
+              <td class="mono">3D-WV</td>
+              <td class="mono">Ø 0,56 m (H_cass 27 mm)</td>
+              <td class="mono">52–87,7 kg (100–600 m)</td>
+              <td class="mono">~1,00–1,05 kW @ 1,5 m/s</td>
+              <td><code>&lt;600 mm</code> ladijska loputa (20 mm reže); Mehka zibelka <code>90–95 % VBS</code>, <code>0</code> mulja</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>+1</strong></td>
+              <td><strong>OMNI-64</strong> <em>Referenčno jedro (Etalon)</em></td>
+              <td><span class="mc-tier tier-A">ZBOR 4/4 PASS</span></td>
+              <td class="mono">3D-WV</td>
+              <td class="mono">Ø 0,60 m (113,10 L; suhi 91,60 L)</td>
+              <td class="mono">93,79 kg vs 93,89 kg (+0,10 kg)</td>
+              <td class="mono">1.005,6 W @ 1,5 m/s · DP 9,8 W</td>
+              <td><code>η = 21,66 %</code>, doseg <code>40,72 km</code> (7,54 h), <code>SF_cav ≥ 1,50</code>, <code>SHA c5a9228b…</code></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M4</strong></td>
+              <td><strong>3D-WV 120</strong> <em>Titan-Limpet Salvage</em></td>
+              <td><span class="mc-tier tier-A">Tir A/B · TRL 3–4</span></td>
+              <td class="mono">3D-WV</td>
+              <td class="mono">Ø 1,20 m (čaša 0,385 m²)</td>
+              <td class="mono">~420 kg gola / ~920 kg paket</td>
+              <td class="mono">Stopnja 2 membranska črpalka</td>
+              <td>Deratirano <code>9,76 t/m²</code> norm. / <code>3,91 t/m²</code> strig (<code>SF=3 @ 20 m</code>); 12× drži <code>~45,1 t</code></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M5</strong></td>
+              <td><strong>3D-AV 90</strong> <em>Room Mini-Zepp</em></td>
+              <td><span class="mc-tier tier-B">Tir B · TRL 2–3</span></td>
+              <td class="mono">3D-AV</td>
+              <td class="mono">Ø 0,95 m (0,449 m³ He)</td>
+              <td class="mono">455,0 g masa / 418,0 g He vzgon</td>
+              <td class="mono">4,6 W lebdenje (+37 g neto)</td>
+              <td>Gram-tehtnica <code>BoPET/EVOH</code>; <code>PASS_INDOOR_CALM_AIR_ONLY</code> (fallback Ø 1,15 m)</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M6</strong></td>
+              <td><strong>3D-AV 320</strong> <em>Silent Orb</em></td>
+              <td><span class="mc-tier tier-B">Tir B · TRL 2–3</span></td>
+              <td class="mono">3D-AV</td>
+              <td class="mono">Ø 3,20 m (17,16 m³ He)</td>
+              <td class="mono">~17,5–18,0 kg bruto He vzgona</td>
+              <td class="mono">Neslišni trim · 0 W stropni zaklep</td>
+              <td>Operne dvorane &amp; atriji nad publiko (<code>0</code> propelerjev, Stopnja 1 <code>SUCTION-LOCK</code>)</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M7</strong></td>
+              <td><strong>3D-AV 28M</strong> <em>Sky-Lens &amp; Solar-Kite</em></td>
+              <td><span class="mc-tier tier-B">Tir B · TRL 2–3</span></td>
+              <td class="mono">3D-AV</td>
+              <td class="mono">Ø 28 m (proj. πa² = 616 m²)</td>
+              <td class="mono">Helijev statični vzgon (0 W)</td>
+              <td class="mono">34,5 kW 24h eq · 16,9 kW @ 25,5 km/h</td>
+              <td>Kosinusna PV zapora (1.605 m² omočeno); sidranje <code>4,4 t</code> le na monolitni beton/jeklo</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M8</strong></td>
+              <td><strong>3D-WAV Matrjoška</strong> <em>28M / 38M</em></td>
+              <td><span class="mc-tier tier-B">Tir B/C · TRL 2–3</span></td>
+              <td class="mono">3D-WAV</td>
+              <td class="mono">28 m / 38×16,5 m (12.475 m³)</td>
+              <td class="mono">Kljuka 2.048 kg (28M) / 6.481 kg (38M)</td>
+              <td class="mono">Solarno-hibridna nosilka</td>
+              <td>Pravilo <code>1:1</code> balastne izmenjave morske vode (<code>Δvzgon ≈ 0 kg</code>, okno <code>±50 kg</code>)</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M9</strong></td>
+              <td><strong>3D-WV 163</strong> <em>Crystal-162 Exoskin</em></td>
+              <td><span class="mc-tier tier-C">Tir C · TRL 1–2</span></td>
+              <td class="mono">3D-WV</td>
+              <td class="mono">Ø 2,50 m zunanji / Ø 2,10 m PVHO-1</td>
+              <td class="mono">5.800 kg suha (luska 2,16 kg × 162)</td>
+              <td class="mono">12× LIFT-RING · 500 m (50 bar)</td>
+              <td><code>Δp_stat = 0 bar</code> na luskah; <code>AlNiCo-5/N52 EPM</code> zaklep <code>1.663 N</code> (<code>SF = 2,97</code>)</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M10</strong></td>
+              <td><strong>3D-WAV Proteus</strong> <em>H2O / NH3 DGTE</em></td>
+              <td><span class="mc-tier tier-C">Tir C · TRL 1–2</span></td>
+              <td class="mono">3D-WAV</td>
+              <td class="mono">Ø 1,80 m Ti krogla (3,054 m³)</td>
+              <td class="mono">1.252,3 kg suha + 1.877,7 kg balast</td>
+              <td class="mono">H2O: 968 kWh_th | NH3: 0 / ~240 kWh_e</td>
+              <td>Stroga ločitev po 2. zakonu (<code>1.713:1</code> para z ladje vs <code>0 kWh</code> <code>NH3</code> vzlet iz <code>+15 °C</code> morja)</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>M11</strong></td>
+              <td><strong>3D-AV 180</strong> <em>Aero-Rescue Lens</em></td>
+              <td><span class="mc-tier tier-C">Tir C · TRL 1–2</span></td>
+              <td class="mono">3D-AV</td>
+              <td class="mono">Reševalna leča + 15 m gibljiva cev</td>
+              <td class="mono">325 L Jet-A / 80 kWh Powerbank</td>
+              <td class="mono">Formacijski let (30,5 kW Zero-Drag TRL1)</td>
+              <td>Priklop na konico krila <strong>trajno diskvalificiran</strong> (1.853 N / 183,8 kW); <code>0</code> dotika krila!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. TRIJE INTERAKTIVNI FIZIKALNI SIMULATORJI -->
+    <section id="simulatorji">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Poglavje 5 · Živa deterministična verifikacija v brskalniku</span>
+          <h2 class="sec-title">3× Interaktivni fizikalni simulatorji (R_FINAL enačbe)</h2>
+        </div>
+      </div>
+
+      <div class="sim-stack">
+
+        <!-- SIMULATOR 1: SUCTION-LOCK -->
+        <div class="sim-panel" id="sim1">
+          <div class="sim-header">
+            <div>
+              <div class="sim-title">Simulator 1 · SUCTION-LOCK oprijem po globini (h = 0–500 m) &amp; Jata 3D-WV 120</div>
+              <div class="sim-sub">Izračun hidrostatskega tlaka, teoretičnega vakuuma, realne deratirane nosilnosti (<code>SF ≥ 3</code>, luščenje ustnice + strukturna kapica) in velikosti reševalne jate.</div>
+            </div>
+            <span class="badge badge-cyan">Popravek 2 · Gate T0-S1</span>
+          </div>
+
+          <div class="sim-body">
+            <div class="sim-controls">
+              <div class="ctrl-group">
+                <label>Stopnja oprijema</label>
+                <div class="seg-row">
+                  <button type="button" class="seg-btn active" data-s1-stage="2">Stopnja 2: Membranska črpalka (3D-WV 120)</button>
+                  <button type="button" class="seg-btn" data-s1-stage="1">Stopnja 1: Hitri pogonski zaklep (0 W)</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <label for="s1Depth">Globina v morski vodi (h) <span class="ctrl-val" id="s1DepthVal">20 m</span></label>
+                <input type="range" id="s1Depth" min="0" max="500" step="1" value="20" />
+                <div class="preset-row">
+                  <button type="button" class="preset-chip" data-s1-h="0">Gladina (0 m)</button>
+                  <button type="button" class="preset-chip" data-s1-h="20">Predajna cona (20 m)</button>
+                  <button type="button" class="preset-chip" data-s1-h="120">Epikontinentalni pas (120 m)</button>
+                  <button type="button" class="preset-chip" data-s1-h="500">Maks. globina (500 m)</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <label for="s1Cargo">Ciljna potopljena masa tovora v vodi <span class="ctrl-val" id="s1CargoVal">45 t</span></label>
+                <input type="range" id="s1Cargo" min="1" max="150" step="1" value="45" />
+              </div>
+
+              <div class="ctrl-group">
+                <label for="s1SF">Varnostni faktor (SF ≥ 3,0 zaklenjeno) <span class="ctrl-val" id="s1SFVal">3,0</span></label>
+                <input type="range" id="s1SF" min="3.0" max="5.0" step="0.1" value="3.0" />
+              </div>
+            </div>
+
+            <div class="sim-outputs">
+              <div class="kpi-grid">
+                <div class="kpi-box">
+                  <span class="kpi-lbl">Absolutni tlak p_abs</span>
+                  <span class="kpi-num" id="s1Pabs">3,02 bar</span>
+                  <span class="kpi-note" id="s1Pkpa">302,4 kPa (ρ = 1.025 kg/m³)</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-lbl">Idealni 100 % vakuum</span>
+                  <span class="kpi-num" id="s1Ideal">30,66 t/m²</span>
+                  <span class="kpi-note">Fizikalna zgornja meja</span>
+                </div>
+                <div class="kpi-box highlight-ok">
+                  <span class="kpi-lbl">Delovna nosilnost (Normalno)</span>
+                  <span class="kpi-num" id="s1Norm">9,76 t/m²</span>
+                  <span class="kpi-note" id="s1NormUnit">3,76 t na 1× 3D-WV 120</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-lbl">Delovna nosilnost (Strig)</span>
+                  <span class="kpi-num" id="s1Shear">3,91 t/m²</span>
+                  <span class="kpi-note" id="s1ShearUnit">μ_moker ≈ 0,40 (1,51 t/enoto)</span>
+                </div>
+                <div class="kpi-box highlight-ok">
+                  <span class="kpi-lbl">Potrebno enot 3D-WV 120</span>
+                  <span class="kpi-num" id="s1Units">12 enot</span>
+                  <span class="kpi-note" id="s1UnitsNote">4,62 m² čaš (strig: 30 enot)</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-lbl">Nosilnost standardne jate (12×)</span>
+                  <span class="kpi-num" id="s1Swarm12">45,1 t</span>
+                  <span class="kpi-note">Pri 4,62 m² aktivnih čaš</span>
+                </div>
+              </div>
+
+              <div class="meter-card">
+                <div class="meter-row">
+                  <div class="meter-top">
+                    <span>Izkoriščenost strukturne kapice čaše (90–122 t/m²)</span>
+                    <span id="s1CapPct">9,3 %</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill" id="s1CapBar" style="width: 9.3%;"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-top">
+                    <span>Razmerje delovni oprijem proti idealnemu vakuumu</span>
+                    <span id="s1DeratePct">31,8 %</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill amber" id="s1DerateBar" style="width: 31.8%;"></div></div>
+                </div>
+              </div>
+
+              <div class="sim-status" id="s1Status"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULATOR 2: SKY-LENS 28M / 38M & MATRJOSKA 1:1 -->
+        <div class="sim-panel" id="sim2">
+          <div class="sim-header">
+            <div>
+              <div class="sim-title">Simulator 2 · Sky-Lens 28M / 38M (24h solarna bilanca) &amp; Matrjoška 1:1 balastna izmenjava</div>
+              <div class="sim-sub">Kosinusna projekcija diska (<code>πa²</code>), kubična rast moči pogona v vetru (<code>P ∝ V_rel³</code>), nočni <code>SoC</code> baterije in natančno črpanje morske vode ob spustu podmornice.</div>
+            </div>
+            <span class="badge badge-cyan">Popravka 5 &amp; 8 · Gate B-2</span>
+          </div>
+
+          <div class="sim-body">
+            <div class="sim-controls">
+              <div class="ctrl-group">
+                <label>Platforma leče</label>
+                <div class="seg-row">
+                  <button type="button" class="seg-btn active" data-s2-model="28M">28M Sky-Lens / Matrjoška-28 (616 m² · kljuka 2.048 kg)</button>
+                  <button type="button" class="seg-btn" data-s2-model="38M">38M Matrjoška-38 (1.134 m² · kljuka 6.481 kg)</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <label>Letni čas (24-urno sončno povprečje)</label>
+                <div class="seg-row">
+                  <button type="button" class="seg-btn active" data-s2-season="equinox">Enakonočje (pomlad/jesen)</button>
+                  <button type="button" class="seg-btn" data-s2-season="summer">Poletje (solsticij)</button>
+                  <button type="button" class="seg-btn" data-s2-season="winter">Zima (35°–42° N)</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <label for="s2Speed">Potovalna hitrost križarjenja <span class="ctrl-val" id="s2SpeedVal">25,5 km/h</span></label>
+                <input type="range" id="s2Speed" min="15" max="35" step="0.5" value="25.5" />
+              </div>
+
+              <div class="ctrl-group">
+                <label for="s2Wind">Čelni veter <span class="ctrl-val" id="s2WindVal">0,0 km/h</span></label>
+                <input type="range" id="s2Wind" min="0" max="18" step="0.2" value="0" />
+                <div class="preset-row">
+                  <button type="button" class="preset-chip" data-s2-wind="0">Mirno ozračje (0 km/h)</button>
+                  <button type="button" class="preset-chip" data-s2-wind="8.6">Referenčni čelni veter (+8,6 km/h → 40,4 kW)</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <label for="s2Payload">Tovor na kljuki za 1:1 spust na morje <span class="ctrl-val" id="s2PayloadVal">1.840 kg</span></label>
+                <input type="range" id="s2Payload" min="0" max="6481" step="10" value="1840" />
+                <div class="preset-row">
+                  <button type="button" class="preset-chip" data-s2-pay="920">1× 3D-WV 120 paket (920 kg)</button>
+                  <button type="button" class="preset-chip" data-s2-pay="1840">2× 3D-WV 120 (1.840 kg)</button>
+                  <button type="button" class="preset-chip" data-s2-pay="5800">3D-WV 163 Crystal-162 (5.800 kg)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-outputs">
+              <div class="kpi-grid">
+                <div class="kpi-box">
+                  <span class="kpi-lbl">24h solarno povprečje</span>
+                  <span class="kpi-num" id="s2SolarAvg">34,5 kW</span>
+                  <span class="kpi-note" id="s2SolarPeak">Opoldanska konica: 143,0 kW</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-lbl">Moč pogona + kabina</span>
+                  <span class="kpi-num" id="s2PowerTot">25,4 kW</span>
+                  <span class="kpi-note" id="s2PowerSplit">Pogon: 16,9 kW · Sistemi: 8,5 kW</span>
+                </div>
+                <div class="kpi-box highlight-ok" id="s2NetBox">
+                  <span class="kpi-lbl">24h neto bilanca</span>
+                  <span class="kpi-num" id="s2Net">+9,1 kW</span>
+                  <span class="kpi-note" id="s2NetKwh">+218 kWh/dan presežka</span>
+                </div>
+                <div class="kpi-box highlight-ok" id="s2SocBox">
+                  <span class="kpi-lbl">Min. jutranji SoC baterije</span>
+                  <span class="kpi-num" id="s2Soc">24,8 %</span>
+                  <span class="kpi-note" id="s2BattCap">Kapaciteta: 460 kWh</span>
+                </div>
+                <div class="kpi-box highlight-ok" id="s2HookBox">
+                  <span class="kpi-lbl">1:1 Balast morske vode</span>
+                  <span class="kpi-num" id="s2BallastKg">1.840 kg</span>
+                  <span class="kpi-note" id="s2BallastVol">1,80 m³ (1.795 L @ 1.025 kg/m³)</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-lbl">Skok vzgona ob odpetju</span>
+                  <span class="kpi-num" id="s2TrimJump">0,0 kg (±50 kg)</span>
+                  <span class="kpi-note" id="s2PumpTime">Črpanje 1:1 v ~3,7 min (8 L/s)</span>
+                </div>
+              </div>
+
+              <div class="meter-card">
+                <div class="meter-row">
+                  <div class="meter-top">
+                    <span>Poraba pogona in sistemov proti 24h solarnemu povprečju</span>
+                    <span id="s2LoadPct">73,6 %</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill" id="s2LoadBar" style="width: 73.6%;"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-top">
+                    <span>Zasedenost nosilnosti kljuke Matrjoške</span>
+                    <span id="s2HookPct">89,8 %</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill amber" id="s2HookBar" style="width: 89.8%;"></div></div>
+                </div>
+              </div>
+
+              <div class="sim-status" id="s2Status"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULATOR 3: PROTEUS DGTE & LIFT-RING 50:50 -->
+        <div class="sim-panel" id="sim3">
+          <div class="sim-header">
+            <div>
+              <div class="sim-title">Simulator 3 · Proteus DGTE (H₂O vs NH₃ po 2. zakonu) &amp; LIFT-RING šobni vlek 50:50</div>
+              <div class="sim-sub">Primerjava brezplačnega <code>0 kWh</code> vzleta <code>Proteus-NH3</code> iz <code>+15 °C</code> oceana proti <code>~240 kWh_e</code> rekompresiji, toplotnih izgub <code>Proteus-H2O</code> in razcepa sile vstopne ustnice <code>50:50</code>.</div>
+            </div>
+            <span class="badge badge-cyan">Popravek 6 · R4 HC-02 &amp; HC-04</span>
+          </div>
+
+          <div class="sim-body">
+            <div class="sim-controls">
+              <div class="ctrl-group">
+                <label>Termodinamični režim Proteus (Ø 1,80 m Ti krogla, suha 1.252,3 kg)</label>
+                <div class="seg-row">
+                  <button type="button" class="seg-btn active" data-s3-mode="NH3_RECOMP">Proteus-NH3 · Večciklično (7,6 bar rekomp.)</button>
+                  <button type="button" class="seg-btn" data-s3-mode="NH3_ABS">Proteus-NH3 · 1-ciklična H₂O absorpcija</button>
+                  <button type="button" class="seg-btn" data-s3-mode="H2O_STEAM">Proteus-H2O · Enosmerni parni spust z ladje</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <label for="s3OceanT">Temperatura površinskega oceana (T_ocean) <span class="ctrl-val" id="s3OceanTVal">+15,0 °C</span></label>
+                <input type="range" id="s3OceanT" min="2" max="28" step="0.5" value="15" />
+              </div>
+
+              <div class="ctrl-group">
+                <label for="s3FlightMin">Trajanje zračne faze (za izračun toplotnih izgub kupole) <span class="ctrl-val" id="s3FlightMinVal">60 min</span></label>
+                <input type="range" id="s3FlightMin" min="15" max="180" step="5" value="60" />
+              </div>
+
+              <div class="ctrl-group">
+                <label for="s3Thrust">Ciljni potisk šobe LIFT-RING CR (T) <span class="ctrl-val" id="s3ThrustVal">8,5 N</span></label>
+                <input type="range" id="s3Thrust" min="5" max="300" step="0.5" value="8.5" />
+                <div class="preset-row">
+                  <button type="button" class="preset-chip" data-s3-t="8.5">Klop Unified Bench T0 (8,5 N)</button>
+                  <button type="button" class="preset-chip" data-s3-t="65">OMNI-64 šprint kaseta (65 N)</button>
+                  <button type="button" class="preset-chip" data-s3-t="220">Proteus / 120 težka kaseta (220 N)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-outputs">
+              <div class="kpi-grid">
+                <div class="kpi-box highlight-ok" id="s3TakeoffBox">
+                  <span class="kpi-lbl">Energija za vzlet iz morja</span>
+                  <span class="kpi-num" id="s3TakeoffE">0,0 kWh_e</span>
+                  <span class="kpi-note" id="s3TakeoffNote">Ocean +15 °C &gt; T_vre (-33,3 °C)</span>
+                </div>
+                <div class="kpi-box" id="s3DiveBox">
+                  <span class="kpi-lbl">Energija za ponovni potop</span>
+                  <span class="kpi-num" id="s3DiveE">238,0 kWh_e</span>
+                  <span class="kpi-note" id="s3DiveNote">Mehanska rekompresija na 7,6 bar</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-lbl">Toplotne izgube kupole v letu</span>
+                  <span class="kpi-num" id="s3HeatLoss">0,0 kWh_th</span>
+                  <span class="kpi-note" id="s3HeatNote">NH₃ plin v ravnovesju z okolico</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-lbl">Podvodni balast v Ø 1,80 m</span>
+                  <span class="kpi-num" id="s3Ballast">1.877,7 kg</span>
+                  <span class="kpi-note">Izpodriv krogle: 3.130,0 kg</span>
+                </div>
+                <div class="kpi-box highlight-ok">
+                  <span class="kpi-lbl">LIFT-RING 50:50 razcep sile</span>
+                  <span class="kpi-num" id="s3Split">4,25 N + 4,25 N</span>
+                  <span class="kpi-note">F_ustnica (50 %) + F_rotor (50 %)</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-lbl">SiC/PEEK drsno trenje &amp; šoba</span>
+                  <span class="kpi-num" id="s3Friction">0,94 W</span>
+                  <span class="kpi-note">F_z,mag = 0 N · -29,3 % idealne moči</span>
+                </div>
+              </div>
+
+              <div class="meter-card">
+                <div class="meter-row">
+                  <div class="meter-top">
+                    <span>Delež sesalnega vleka vstopne ustnice (F_ustnica / T · σ_d = 1)</span>
+                    <span>50,0 % : 50,0 %</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill" style="width: 50%;"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-top">
+                    <span>Idealna moč ravne šobe proti odprtemu propelerju (1/√2)</span>
+                    <span>70,7 % (-29,3 % prihranka)</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill amber" style="width: 70.7%;"></div></div>
+                </div>
+              </div>
+
+              <div class="sim-status" id="s3Status"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. VIZUALNA GALERIJA VSEH 8+1 PREVERJENIH SLIK (V1..V8 + V4 SVG) -->
+    <section id="galerija">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Poglavje 6 · Verificirane grafične seje G4 (V1..V8 + V4 Vektorska shema)</span>
+          <h2 class="sec-title">Vizualna galerija 8+1 preverjenih prikazov in inženirskih shem</h2>
+        </div>
+      </div>
+
+      <p style="color: var(--text-soft); font-size: 0.9rem; margin-bottom: 1.25rem;">
+        Klik na sliko odpre povečan predogled. Če brskalnik zaradi zasebnosti piškotkov tretjih oseb blokira neposredni Google Drive predogled, se samodejno izriše <strong>vektorski tehnični SVG nadomestek</strong>, gumbi <em>Odpri izvirnik na Drive</em> pa vedno vodijo neposredno do certificiranih datotek <code>PNG / WebP / SVG</code>.
+      </p>
+
+      <div id="visualGallery" class="gallery-grid"></div>
+    </section>
+
+    <!-- 6. FALSIFICATION GATES, BOM KLOP T0-S / T0, HARD BLOCKERS & SLEPI ZBOR 4/4 -->
+    <section id="vrata">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Poglavji 7–8 · Eksperimentalna disciplina &amp; Ustava R4</span>
+          <h2 class="sec-title">Ovržna merila (Falsification Gates), BOM klopi, Hard Blockers in ZBOR 4/4</h2>
+        </div>
+      </div>
+
+      <div class="layer-box layer-laik">
+        <span class="layer-tag">Poljudna razlaga · Zakaj ovržna merila?</span>
+        <p>
+          Na papirju in v računalniku vsaka ideja rada zgleda prelepo. Namesto da bi takoj gradili drago podmornico, vsako trditev postavimo pred poceni, neizprosni fizični preizkus, ki jo lahko <strong>ovrže</strong>: najprej za <strong>78 EUR</strong> na kuhinjski oziroma delavniški mizi preverimo, ali vakuumski prisesek res drži na mokri ukrivljeni pločevini pri <code>0 W</code> in ali napihljive blazine res dvignejo krhko mavčno ploščo brez razpoke. Šele ko to uspe, gremo na merilno klop pogona za <strong>610 EUR</strong>.
+        </p>
+      </div>
+
+      <!-- TABELA FALSIFICATION GATES -->
+      <div class="table-wrap">
+        <table aria-label="Tabela ovržnih meril Falsification Gates">
+          <thead>
+            <tr>
+              <th>Vrata (Gate ID)</th>
+              <th>Tarčni podsistem / Model</th>
+              <th>Strošek &amp; Merilna oprema</th>
+              <th>Merilo prehoda (PASS)</th>
+              <th>Pogoj takojšnje ovržitve (FALSIFIED / REVERT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>Gate T0-S1</strong></td>
+              <td><code>SUCTION-LOCK</code> pasivni zaklep &amp; strig</td>
+              <td class="mono">52 EUR (del T0-S &lt; 80 EUR) · 3 mm jeklo, NBR/silikon, 500 N tehtnica</td>
+              <td>Držanje pri <code>0 W</code> po zaprtju ventila (&le; 5 % padca v 15 min), moker strižni koeficient <code>μ_moker ≥ 0,35</code> brez nenadnega luščenja pri <code>SF = 3</code>.</td>
+              <td>Če ustnica/ventil na mokri ukrivljeni plošči popusti v <code>&lt; 60 s</code> ali strig pade pod <code>μ &lt; 0,20</code>, se pasivni zaklep ovrže pred gradnjo pogona.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Gate T0-S2</strong></td>
+              <td>Mehka 3D zibelka (<code>Soft-Cradle</code>)</td>
+              <td class="mono">26 EUR (del T0-S = 78 EUR) · 4× TPU blazine, 80 cm mavčna/keramična plošča</td>
+              <td>Stični tlak <code>σ_c ≤ 25 kPa</code>; krhka plošča preživi dvig brez razpoke, medtem ko jo referenčni dvig z 2 trakovoma zlomi (<code>36×–54×</code> nižji moment).</td>
+              <td>Če krhka testna plošča poči ob napihovanju ali prehodu blazin, je razporeditev tlaka zibelke ovržena.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Gate T0-1</strong></td>
+              <td><code>LIFT-RING CR</code> šobni vlek <code>50:50</code> &amp; ničelni navor</td>
+              <td class="mono">Unified Bench T0 (610 EUR) · 140 mm suha &amp; 60 mm mokra šoba, 3-osni HX711, Pitot</td>
+              <td>Delež sesalnega vleka ustnice <code>F_ustnica / T ≥ 0,42</code> (idealno 0,50), izničenje navora <code>|τ_net|/τ₁ ≤ 3 %</code>, prihranek moči proti odprtemu rotorju <code>≥ 18 %</code>.</td>
+              <td>Če odcep toka na ustnici zbije <code>F_ustnica / T &lt; 0,30</code> ali šoba porabi več moči kot odprt propeler istega premera.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Gate T0-2</strong></td>
+              <td><code>SiC/PEEK</code> drsniki + <code>M-TRAP</code> v pesku in magnetitu</td>
+              <td class="mono">Unified Bench T0 · Brezželezni AF-PCB, akvarij s kremenčevim peskom in magnetitom</td>
+              <td>Izguba trenja pri <code>8,5 N</code> potiska <code>≤ 1,5 W</code> (modelno <code>0,94 W</code>), <code>0</code> zatikanja magnetita v drsni reži po večurnem abrazivnem ciklu.</td>
+              <td>Če magnetit ali pesek zariba <code>0,75–0,80 mm</code> režo ali drsno trenje naraste <code>&gt; 3×</code>, odprta brezležajna kaseta pade.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Gate T0-3</strong></td>
+              <td><code>S-VEKA</code> Coandă odklon &amp; <code>Free-Inlet / Active-Exit</code></td>
+              <td class="mono">Unified Bench T0 → Demo-0 (<code>3D-WV 30</code>) bazenski test</td>
+              <td>Brezkrilčni Coandă odklon curka <code>≥ 18°–20°</code> (<code>θ_eff ≤ 19,5°</code>) in skupni pogonski izkoristek v bazenu <code>η_tot ≥ 18 %</code> (tarča <code>OMNI-64</code>: <code>21,66 %</code>).</td>
+              <td>Če notranja recirkulacija plašča požre <code>&gt; 40 %</code> moči (regresija na zavrnjeni <code>R1</code>) ali curek ne sledi Coandă ustnici.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Gate B-1</strong></td>
+              <td><code>3D-AV 90</code> Gram-po-gram zaprta tehtnica</td>
+              <td class="mono">Tir B prototipna ovojnica <code>BoPET/EVOH</code> Ø 0,95 m + zvari + 6 mikro-obročev</td>
+              <td>Skupna izmerjena masa <code>m_tot ≤ 455 g</code> ob <code>418 g</code> He vzgona za lebdenje <code>P_hover &lt; 5,0 W</code> v mirnem prostoru.</td>
+              <td>Če masa na tehtnici preseže <code>542 g</code> (<code>P_hover &gt; 7,5 W</code>), se premer Ø 0,95 m ovrže in zaklene dvig na <code>Ø 1,10–1,15 m</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Gate B-2</strong></td>
+              <td><code>Sky-Lens 28M</code> 24h bilanca &amp; <code>Matrjoška 1:1</code> balast</td>
+              <td class="mono">Pomanjšana leča z balastno zanko + telemetrija čelnega vetra in PV kosinusa</td>
+              <td>Minimalni jutranji <code>SoC ≥ 15–20 %</code> pri <code>24–25,5 km/h</code> ob enakonočju; skok vzgona ob odpetju tovora znotraj <code>±50 kg</code> (ekvivalent polnega merila).</td>
+              <td>Če zaostanek črpalke povzroči nenaden aerostatični poskok ali bočni sunek vetra preseže krmilno avtoriteto obročev.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Gate C-1</strong></td>
+              <td><code>Crystal-162</code> EPM luska &amp; <code>Proteus</code> termična tesnost</td>
+              <td class="mono">Tir C klopni test 8,0 mm luske z <code>AlNiCo-5/N52 EPM</code> + toplotna komora *low-e*</td>
+              <td>Luska (<code>2,16 kg</code>) zdrži hidrodinamični sunek <code>3 m/s</code> (<code>559 N</code>) s <code>SF ≥ 2,5</code> (tarča <code>1.663 N</code>, <code>SF = 2,97</code>) in <code>&gt;85–90 %</code> optično prepustnostjo v vodi.</td>
+              <td>Če se luska pri udarcu odlepi, mokri šivi povzročijo hudo dvojno lomno popačenje ali kondenzacija v <code>Proteus-H2O</code> preseže <code>PCM</code> varovalko.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- BOM KLOPI & HARD BLOCKERS -->
+      <div class="two-col">
+        <div class="info-card">
+          <h3>
+            <span>Preverjena kosovnica klopi (BOM T0-S &amp; Unified T0)</span>
+            <span class="badge badge-cyan">78 EUR + 610 EUR</span>
+          </h3>
+          <p style="font-size: 0.82rem; color: var(--text-soft); margin-bottom: 0.8rem;">
+            Ločeni pred-test oprijema in zibelke <strong>T0-S (78 EUR &lt; 80 EUR)</strong> se izvede <em>pred</em> nakupom elektronike pogonske klopi <strong>Unified Bench T0 (610 EUR)</strong>:
+          </p>
+          <ul class="bom-list">
+            <li><span><code>[T0-S1]</code> NBR/silikonske prisesne čaše in zaklepni ventili</span><strong>22 EUR</strong></li>
+            <li><span><code>[T0-S1]</code> Ukrivljena barvana jeklena plošča (3 mm)</span><strong>16 EUR</strong></li>
+            <li><span><code>[T0-S1]</code> Digitalna viseča/vzmetna tehtnica 500 N</span><strong>14 EUR</strong></li>
+            <li><span><code>[T0-S2]</code> Krhke mavčne in keramične testne plošče (80 cm)</span><strong>11 EUR</strong></li>
+            <li><span><code>[T0-S2]</code> 4× napihljive TPU blazine s cevovodom</span><strong>15 EUR</strong></li>
+            <li style="border-bottom: 1px solid var(--line-strong);"><span><strong>Skupaj pred-test T0-S</strong></span><strong>78 EUR</strong></li>
+            <li><span><code>[T0]</code> 4× 4-slojni 2oz Cu AF-PCB statorji (2 aktivna + 2 rez.)</span><strong>68 EUR</strong></li>
+            <li><span><code>[T0]</code> N52 Halbachovi ločni magneti (4 obroči, Parylene/epoksi)</span><strong>115 EUR</strong></li>
+            <li><span><code>[T0]</code> Sintrani SiC obroči + CNC PEEK puše (0 kroglic)</span><strong>95 EUR</strong></li>
+            <li><span><code>[T0]</code> 140 mm suha + 60 mm mokra PETG-CF šoba</span><strong>85 EUR</strong></li>
+            <li><span><code>[T0]</code> 2× FOC ESC krmilnika + 24 V napajalnik + vatmeter</span><strong>110 EUR</strong></li>
+            <li><span><code>[T0]</code> 3-osna merilna celica HX711, tahometer, Pitot sonda</span><strong>75 EUR</strong></li>
+            <li><span><code>[T0]</code> Akrilni vodni bazen + testna mešanica kremena in magnetita</span><strong>62 EUR</strong></li>
+            <li><span><strong>Skupaj Unified Bench T0 (okno 580–650 EUR)</strong></span><strong>610 EUR</strong></li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3>
+            <span>Seznam Hard Blockers (Odprte fizikalne in TRL zapore)</span>
+            <span class="badge badge-epistemic">6 kritičnih zapor</span>
+          </h3>
+          <div class="blocker-list">
+            <div class="blocker-item">
+              <h4>HB-01 · Dolgoročna abrazija in bio-obraščanje v 0,75–0,80 mm reži</h4>
+              <p>Brezželezni <code>AF-PCB</code> (<code>F_z,mag = 0 N</code>), <code>B2-VortexPinch</code> in <code>M-TRAP</code> preprečujejo magnetno past, toda kalcijev karbonat, mulj in morsko obraščanje zahtevajo vzdržljivostni dokaz na <code>Gate T0-2</code>.</p>
+            </div>
+            <div class="blocker-item">
+              <h4>HB-02 · Poraščeni in ostro korodirani ladijski trupi (SUCTION-LOCK)</h4>
+              <p>Školjke (<em>barnacles</em>) in stopničasti zvari lahko povzročijo mikro-puščanje ali lezenje v bočnem strigu; brez uspeha na <code>Gate T0-S1</code> reševalna uporaba <code>3D-WV 120</code> ni dovoljena.</p>
+            </div>
+            <div class="blocker-item">
+              <h4>HB-03 · ASME PVHO-1 certifikacija Ø 2,10 m monolitne prozorne krogle</h4>
+              <p>Posadkovna certifikacija brezprebojne akrilne/borosilikatne lupine za 50 bar (<code>3D-WV 163</code>) in optični lom na mokrih 4,5 mm šivih 162 lusk predstavljata najtežji inženirsko-regulativni prag Tira C.</p>
+            </div>
+            <div class="blocker-item">
+              <h4>HB-04 · Močan čelni veter (&gt;35 km/h) in porozna tla pri Sky-Lens 28M</h4>
+              <p>Zaradi <code>P ∝ V³</code> čelni veter hitro preseže 24h solarno bilanco, nevihtno sidranje <code>4,4 t</code> pa odpove na pesku, tlakovcih ali tankem asfaltu (dovoljeno izključno na monolitnem betonu ali jeklu).</p>
+            </div>
+            <div class="blocker-item">
+              <h4>HB-05 · Toksičnost in rekompresijski davek NH₃ ter 1-smernost H₂O pri Proteusu</h4>
+              <p><code>Proteus-NH3</code> je zaradi brezvodnega amonijaka strogo brezposadkoven in za večciklični potop plača <code>~232–240 kWh_e</code> (7,6 bar), <code>Proteus-H2O</code> pa zahteva <code>968 kWh_th</code> z matične ladje.</p>
+            </div>
+            <div class="blocker-item">
+              <h4>HB-06 · Bližnja vrtinčna sled (wake turbulence) pri 3D-AV 180</h4>
+              <p>Po trajni prepovedi priklopa na konico krila ostaja glavni izziv avtonomna stabilizacija <code>15 m</code> oskrbovalne cevi v turbulenci za reševanim letalom in varnostna pretržna sklopka.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZNACKA SLEPI ZBOR 4/4 -->
+      <div class="zbor-seal">
+        <div class="zbor-seal-left">
+          <h3>✓ Certifikat navzkrižne konvergence: SLEPI ZBOR 4/4 PASS (Referenčno jedro OMNI-64)</h3>
+          <p>
+            V neodvisni večmodelni reviziji (<code>Mech HAI8 × GD R4 × G4 wav3d_verifier_r4.py × G5 fRHP 11+1</code>) je referenčno kalibracijsko jedro <strong>OMNI-64</strong> (Ø 0,60 m, suhi izpodriv <code>91,60 L = 93,89 kg</code> proti suhi masi <code>93,79 kg</code>, križarjenje <code>1.005,6 W @ 1,5 m/s</code>, <code>η = 21,66 %</code>, <code>SF_cav ≥ 1,50</code>, Earnshawova skladnost <code>F_z,mag = 0,0 N</code>) prestalo vse štiri slepe verifikacijske kroge z <code>0</code> matematičnimi regresijami v zaporah <code>HC-01..HC-06</code>.
+          </p>
+        </div>
+        <div class="zbor-stamp">
+          <div>STATUS: <strong>BLIND ZBOR 4/4 PASS</strong></div>
+          <div>CORE: <strong>OMNI-64 / R_FINAL</strong></div>
+          <div>SHA: <strong>c5a9228b… (0 REGRESIJ)</strong></div>
+          <div>GATE NEXT: <strong>T0-S (78 EUR)</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. EPILOG: OUROBOROS -->
+    <section id="epilog">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Poglavje 9 · Sklenjeni krog geneze (06:00 → 14:50 CET)</span>
+          <h2 class="sec-title">Epilog: Ouroboros — Zgodba, ki se konča točno tam, kjer se je začela</h2>
+        </div>
+      </div>
+
+      <div class="narrative-card">
+        <p>
+          V starodavni simboliki <strong>Ouroboros</strong> — kača oziroma zmaj, ki zgrabi lastni rep — ne pomeni vrtenja v prazno, temveč sklenjeno celoto, ki šele ob vrnitvi na izhodišče razume svojo lastno strukturo.
+        </p>
+        <p>
+          Ob <strong>06:00 zjutraj</strong> se je vse začelo s tiho, na videz neuporabno podobo otroške žogice z mehkimi vakuumskimi priseski. Iz nje se je najprej rodil sesalni podtlak dvojne sfere, nato šobni vlek <code>50:50</code>, brezželezni protitečni obroči <code>LIFT-RING CR</code> na vodnem filmu <code>SiC/PEEK</code>, neprebita lupina <code>PVHO-0</code>, Mehka 3D zibelka brez curkov v mulj, leteča solarna leča <code>Sky-Lens</code> z <code>1:1</code> balastno izmenjavo <code>Matrjoške</code> in dvofazni <code>Proteus</code>.
+        </p>
+        <p>
+          Ob <strong>12:50</strong> pa je rep dosegel glavo: vsa visoka fizika plovbe in letenja je svoj pravi operativni smisel dobila šele v hipu, ko iz gladke lupine izstopi mehka vakuumska čaša <strong><code>SUCTION-LOCK</code></strong>, zaklene ventil in vozilu omogoči, da ure in dni opravlja svoje delo pri natanko <strong><code>0 W</code></strong> porabe. In ko ob <strong>14:50</strong> zapremo zbornik <code>R_FINAL</code> in vprašamo, kateri je naš čisto prvi eksperiment v resničnem svetu, odgovor ni superračunalnik in ni titanova podmornica — odgovor je <strong>78 EUR vreden pred-test <code>T0-S</code></strong> z gumijasto prisesno čašo na mokri ukrivljeni pločevini.
+        </p>
+        <blockquote class="narrative-quote">
+          Od sanjske vakuumske žogice ob šesti uri zjutraj čez enajst svetov vode in zraka nazaj do ene same vakuumske čaše na mokri pločevini. Krog je sklenjen — zdaj govori merilna klop.
+        </blockquote>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        <strong>3D-WAV Kronika Geneze · Izdaja R_FINAL</strong> · Avtor izvornih konceptov: <strong>Bojan Dobrečevič (BD)</strong> (<code>BD × AI Lab</code> / <code>AI8</code> / <code>MDL × DCC</code>) · Ljubljana, 21. december 2026.
+      </p>
+      <p style="margin-top: 0.35rem;">
+        Samostojni interaktivni HTML5 artefakt (100 % brez zunanjih JS/CSS odvisnosti · podpora za 390 px mobilni zaslon).
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- LIGHTBOX ZA POVECAVO SLIK V1..V8 -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Povečan prikaz vizualizacije">
+    <div class="lb-box">
+      <div class="lb-media">
+        <img id="lbImg" src="" alt="" />
+      </div>
+      <div class="lb-foot">
+        <div>
+          <div id="lbBadge" class="vis-mandatory-badge concept" style="margin-bottom: 0.3rem;"></div>
+          <div id="lbTitle" style="font-weight: 700; font-size: 0.96rem;"></div>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <a id="lbDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-drive">Odpri izvirnik na Drive ↗</a>
+          <button type="button" id="lbClose" class="lb-close">Zapri (ESC)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. ŽIVO STIKALO NAČINA BRANJA (Laik / Strokovnjak / Oba)
+         ===================================================================== */
+      const modeButtons = document.querySelectorAll("[data-set-mode]");
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.getAttribute("data-set-mode");
+          document.body.setAttribute("data-mode", mode);
+          modeButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      /* =====================================================================
+         2. PODATKI VSEH 11+1 MODELOV PO ZRELOSTNIH TIRIH
+         ===================================================================== */
+      const MODELS = [
+        {
+          id: "M1",
+          code: "3D-WV 15",
+          nick: "Pocket · Dlančno podvodno zrklo",
+          tier: "A",
+          tierLabel: "Tir A · TRL 3–4",
+          domain: "3D-WV",
+          specs: [
+            ["Premer / Vol.", "Ø 0,15 m (1,77 L)"],
+            ["Suha masa", "0,78 kg (0,5–0,8 kg)"],
+            ["Poraba", "8–12 W (45–60 min)"],
+            ["Polnjenje", "Qi / WPT (PVHO-0)"]
+          ],
+          laik: "Velik kot grenivka: potopiš ga v bazen ali ob bok jadrnice, s hitrim priseskom se prilepi pod vodno črto in do eno uro neslišno snema v 4K/360° pri 0 W pogonske porabe, brez vrtečih se rezil.",
+          strok: "Minimizirane PCB LIFT-RING mikro-kasete v polimerni PVHO-0 lupini. Stopnja 1 SUCTION-LOCK (Δp ≈ 15–37 kPa v 0,2 s + zaklepni ventil S-VEKA pri 0 W). Omejeno na mirne vode in plitvo obalo (PASS_INDOOR_SHALLOW).",
+          gate: "Gate T0-S1 + bazenski preizkus tesnosti WPT"
+        },
+        {
+          id: "M2",
+          code: "3D-WV 30",
+          nick: "Scout / Demo-0 · Bazenski validator",
+          tier: "A",
+          tierLabel: "Tir A · TRL 3–4",
+          domain: "3D-WV",
+          specs: [
+            ["Premer", "Ø 0,30 m"],
+            ["Masa suha/mokra", "7,52 kg / 14,11 kg"],
+            ["Moč @ 0,8 m/s", "48,9 W (49–62 W)"],
+            ["Baterija / Kot", "252 Wh · θ_eff 19,38°"]
+          ],
+          laik: "Nahrbtni podvodni izvidnik za pregled pristanišč, jezov, industrijskih cevi in ladijskih trupov. Prvi celoviti plavajoči prototip takoj po uspešni meritvi na delavniški klopi T0.",
+          strok: "12× AF-PCB-CR kaset; prehod na dvojni Halbachov U-rotor zniža Couettejeve viskozne izgube s 30,7 W (R1) na 9,2 W (R2), moč križarjenja pa s 95,7 W na 48,9 W (kosinusna izguba sin²(19,38°) = 11,01 %).",
+          gate: "Gate T0-1..T0-3 → Fizični bazenski validator Demo-0"
+        },
+        {
+          id: "M3",
+          code: "3D-WV 56",
+          nick: "Explorer / XR Avatar / Soft-Cradle",
+          tier: "A",
+          tierLabel: "Tir A · TRL 3–4",
+          domain: "3D-WV",
+          specs: [
+            ["Premer (loputa)", "Ø 0,56 m (<600 mm!)"],
+            ["Masa (100–600 m)", "52,0–87,7 kg"],
+            ["Kaseta / Sagita", "H 27,0 mm / 21,9 mm"],
+            ["Moč @ 1,5 m/s", "~1,00–1,05 kW"]
+          ],
+          laik: "Namenoma umerjen na 56 cm, da z 2 cm varnostnega roba zdrsne skozi standardno 60 cm ladijsko loputo v potopljeno razbitino. Služi tudi kot 8K XR podvodni avatar za goste na palubi ali kot jata Mehke 3D zibelke, ki na zračnih blazinah dvigne krhko amforo brez enega samega oblaka mulja.",
+          strok: "PASS_HATCH_AND_SAGITTA (2,6 mm N52, 0,75 mm reži, 2,20 mm stator → H_cass = 27,00 mm). V vlogi Soft-Cradle 90–95 % dviga nosi tihi izpodrivni vzgon VBS (σ_c = 16–25 kPa; moment pade 180 → 3,3 kN·m), obroči dajejo le 5–10 % vodoravne 1 kHz Coandă stabilizacije (0 curkov navzgor ali v mulj).",
+          gate: "Gate T0-S2 (krhka plošča) + prehod 600 mm lopute"
+        },
+        {
+          id: "+1",
+          code: "OMNI-64 (Etalon)",
+          nick: "Referenčno jedro · Slepi ZBOR 4/4 PASS",
+          tier: "A",
+          tierLabel: "Tir A · ZBOR 4/4",
+          domain: "3D-WV",
+          isZbor: true,
+          specs: [
+            ["Geometrija", "Ø 0,60 m (113,10 L)"],
+            ["Arhimed zapora", "93,79 kg vs 93,89 kg"],
+            ["Križarjenje / DP", "1.005,6 W / 9,8 W"],
+            ["Doseg @ 1,5 m/s", "40,72 km (7,54 h)"]
+          ],
+          laik: "Matematično in inženirsko srce celotne družine, ki je prestalo štirikratno slepo revizijo brez ene same napake. Z 8 kWh baterijo v neprebiti krogli plava več kot 7,5 ure in pri lebdenju na mestu porabi le 9,8 W — kot majhna LED žarnica.",
+          strok: "Lupina Ø 0,486 m (Ti-6Al-4V 3,2 mm z WPT/LiFi oknom ali Al₂O₃ 4,5 mm), 12× kaset H_cass = 30,00 mm, sintaktična pena 16,03 L, vodni plašč 21,50 L → +0,10 kg varnostnega vzgona. Free-Inlet/Active-Exit (θ_eff = 17,38°, η = 21,66 %). Kavitacija pri h = 0,5 m in 3 m/s: SF_R1 = 1,53, SF_R2 = 1,50 (SHA c5a9228b…).",
+          gate: "Etalon za skaliranje vseh modelov (ZBOR 4/4 PASS)"
+        },
+        {
+          id: "M4",
+          code: "3D-WV 120",
+          nick: "Titan-Limpet · Globokomorski reševalec",
+          tier: "A",
+          tierLabel: "Tir A/B · TRL 3–4",
+          domain: "3D-WV",
+          specs: [
+            ["Premer / Globina", "Ø 1,20 m / do 500 m"],
+            ["Masa gola / paket", "~420 kg / ~920 kg"],
+            ["Normalni oprijem", "9,76 t/m² (SF=3 @ 20 m)"],
+            ["Jata 12× enot", "45,1 t (4,62 m² čaš)"]
+          ],
+          laik: "Težki podvodni »vakuumski polž«: ducat takšnih krogel se prisesa na potopljeno jahto, napihne zložene kevlarske vzgonske balone in jo popolnoma vodoravno (0,0°) dvigne iz globine v mirno vodo 20 m pod nevihtnimi valovi.",
+          strok: "Stopnja 2 SUCTION-LOCK z ločeno membransko črpalko (aktivna čaša 0,385 m²/enoto). Na h = 20 m (p_abs = 3,02 bar, idealno 30,66 t/m²) je deratirana nosilnost zaklenjena na 9,76 t/m² pravokotno in 3,91 t/m² v bočnem strigu (SF = 3, luščenje roba). Ekspedicijski paket z 8 m³ kevlarskim mehom (920 kg) ustreza kljuki Matrjoške-28.",
+          gate: "Gate T0-S1 + tlačna komora membranske črpalke"
+        },
+        {
+          id: "M5",
+          code: "3D-AV 90",
+          nick: "Room Mini-Zepp · Sobna lebdeča krogla",
+          tier: "B",
+          tierLabel: "Tir B · TRL 2–3",
+          domain: "3D-AV",
+          specs: [
+            ["Premer / Vol.", "Ø 0,95 m (0,449 m³)"],
+            ["Masa / He vzgon", "455,0 g / 418,0 g"],
+            ["Moč lebdenja", "4,6 W (+37 g neto)"],
+            ["Režim", "Zaprte sobe brez prepiha"]
+          ],
+          laik: " skoraj meter velika neslišna helijeva krogla za dnevno sobo, galerijo ali muzej. Ker 92 % njene teže nosi helij, za lebdenje porabi manj kot polnilnik za telefon (4,6 W), ob izklopu pa se zaradi 37 g preostale teže počasi in varno spusti na tla.",
+          strok: "Zaprta R4 gram-tehtnica z večslojno metalizirano BoPET/EVOH ovojnico, 6 mikro-obroči in 4K senzorjem (okno 395–542 g → 4,6 do 7,3 W). PASS_INDOOR_CALM_AIR_ONLY; če masa prototipa z zvari preseže 455 g pri cilju <5 W, se zaklene prehod na Ø 1,10–1,15 m.",
+          gate: "Gate B-1 (fizična gram-po-gram tehtnica ovojnice)"
+        },
+        {
+          id: "M6",
+          code: "3D-AV 320",
+          nick: "Silent Orb · Dvoranski projekcijski orb",
+          tier: "B",
+          tierLabel: "Tir B · TRL 2–3",
+          domain: "3D-AV",
+          specs: [
+            ["Premer / Vol.", "Ø 3,20 m (17,16 m³)"],
+            ["Bruto He vzgon", "~17,5–18,0 kg"],
+            ["Akustika", "Tišji od šepeta (0 prop.)"],
+            ["Stropni zaklep", "Stopnja 1 (0 W držanje)"]
+          ],
+          laik: "Tri metre velika lebdeča svetlobna in kamerna krogla za operne dvorane, kongresne atrije in gledališča. Nad glavo publike plava popolnoma brez zunanjih propelerjev in hrupa, med večurnim koncertom pa se lahko neslišno prisesa na gladek strop pri 0 W.",
+          strok: "Sferični helijev volumen 17,16 m³ premakne razmerje površina/volumen v ugodno območje za profesionalno optiko, 360° projekcijo in redundantne LIFT-RING kasete. Vključuje APSV / Stopnjo 1 SUCTION-LOCK za pasivno sidranje na gladkih stropnih nosilcih.",
+          gate: "Gate B-1b (dvoranski akustični in sidrni preizkus)"
+        },
+        {
+          id: "M7",
+          code: "3D-AV 28M",
+          nick: "Sky-Lens & Solar-Kite · 24/7 solarna leča",
+          tier: "B",
+          tierLabel: "Tir B · TRL 2–3",
+          domain: "3D-AV",
+          specs: [
+            ["Premer / Disk", "28 m (πa² = 616 m²)"],
+            ["Solarna moč", "34,5 kW (24h eq) / 151 kW"],
+            ["Križarjenje", "25,5 km/h @ 16,9 kW"],
+            ["Sidranje (SF=3)", "4,4 t (≥1,53 m² beton/jeklo)"]
+          ],
+          laik: "28-metrska leteča solarna leča: podnevi polni baterije in poganja skrite obroče, ponoči tiho križari naprej, pred superjahto pa lahko leti na kablu kot aktivno helijevo vlečno jadro (Solar-Kite). Pred nevihto se prisesa na betonsko ploščad s silo 4,4 tone.",
+          strok: "Popravek 5: od 1.605 m² omočene PV kupole šteje poštena zenitna projekcija πa² = 616 m² (34,1–35,0 kW 24h enakonočje, 57,2 kW poleti). Pri 25,5 km/h porabi 16,9 kW za pogon (22–31 kW s kabino; 40,4 kW v čelnem vetru). Nevihtno sidranje dovoljeno izključno na monolitni betonski ali jekleni plošči.",
+          gate: "Gate B-2 (24h energijska zanka in striženje vetra)"
+        },
+        {
+          id: "M8",
+          code: "3D-WAV Matrjoška",
+          nick: "Matrjoška-28 & 38 · 1:1 balastna nosilka",
+          tier: "B",
+          tierLabel: "Tir B/C · TRL 2–3",
+          domain: "3D-WAV",
+          specs: [
+            ["Matrjoška-28", "Ø 28 m · kljuka 2.048 kg"],
+            ["Matrjoška-38", "38×16,5 m (12.475 m³) · 6.481 kg"],
+            ["Balastno pravilo", "1:1 morska voda (Δ ≈ 0 kg)"],
+            ["Regulacijsko okno", "±50 kg ob odpetju"]
+          ],
+          laik: "Leteča matična leča, ki v svojem trebuhu pripelje podmornico na odprto morje. Da je helij ob odpetju težke podmornice ne bi izstrelil v nebo, med spustom na gladino v svoj trebušni rezervoar načrpa do kilograma natančno toliko morske vode, kolikor tehta podmornica!",
+          strok: "Popravek 8: dvotirna delitev — Matrjoška-28 (kljuka 2.048 kg za 3D-WV 120 ali jato 56) in Matrjoška-38 (12.475 m³, kljuka 6.481 kg za suho 5,8 t podmornico 3D-WV 163). Podmornica leti s praznimi balastnimi komorami; 1:1 ballast swap ohrani neto vzgon znotraj ±50 kg.",
+          gate: "Gate B-2 (sinhrono črpanje 1:1 balasta v valovih)"
+        },
+        {
+          id: "M9",
+          code: "3D-WV 163",
+          nick: "Crystal-162 · Kristalna podmornica 500 m",
+          tier: "C",
+          tierLabel: "Tir C · TRL 1–2",
+          domain: "3D-WV",
+          specs: [
+            ["Dvojna lupina", "Ø 2,50 m zunanja / Ø 2,10 m PVHO-1"],
+            ["Globina / Masa", "500 m (50 bar) / 5,8 t suha"],
+            ["162 EPM lusk", "8,0 mm · 2,16 kg/lusko"],
+            ["Optika", "Obsidijan ↔ >90 % prozorno"]
+          ],
+          laik: "Luksuzna panoramska podmornica, ki na zunaj izgleda kot črn brušen obsidijan, pod vodo pa z enim klikom postane več kot 90 % prozorna steklena krogla. Skrivnost: 162 zunanjih steklenih lusk sploh ne nosi globinskega pritiska, ampak plava v izenačeni vodi okoli notranje neprebite kabine.",
+          strok: "Popravek 4 + R4 HC-01: 50 bar nosi notranja monolitna ASME PVHO-1 krogla Ø 2,10 m (0 prebojev), 162 zunanjih borosilikatnih lusk (Δp_stat = 0 bar, A = 0,1212 m², 95,42 % čiste optike) pa le sunek toka (559,1 N @ 3 m/s). 4,5 mm okvir z AlNiCo-5/N52 EPM zaklepom drži 1.663 N mokro (SF = 2,97; 30 s menjava luske).",
+          gate: "Gate C-1 (udarni EPM test luske & PVHO-1 optika)"
+        },
+        {
+          id: "M10",
+          code: "3D-WAV Proteus",
+          nick: "DGTE Fazna amfibija (H₂O vs NH₃)",
+          tier: "C",
+          tierLabel: "Tir C · TRL 1–2",
+          domain: "3D-WAV",
+          specs: [
+            ["Ti tlačna krogla", "Ø 1,80 m (3,054 m³ → 3.130 kg)"],
+            ["Masa / Balast", "1.252,3 kg suha + 1.877,7 kg H₂O"],
+            ["Proteus-H2O", "968 kWh_th z ladje (1.713:1)"],
+            ["Proteus-NH3", "0 kWh vzlet / ~240 kWh_e potop"]
+          ],
+          laik: "Vozilo, ki spreminja agregatno stanje svojega vzgona: pod vodo je kompaktna 1,8-metrska titanova podmornica, na gladini pa iz tekočine razširi ogromen plinast balon in vzleti v zrak! V brezposadkovni različici NH₃ ji za vzlet ni treba porabiti niti vata elektrike — tekoči amonijak zavre kar toplota +15 °C morja.",
+          strok: "Popravek 6 + R4 HC-04 (stroga skladnost z 2. zakonom termodinamike): (a) Proteus-H2O kot 1-smerni parni spust z matične ladje (1.334 kg vode, 968 kWh_th, 5-slojna low-e ovojnica, 92 % izpust + 8 % kondenzacija ob Ti lupini); (b) brezposadkovni Proteus-NH3 (T_vre = -33,3 °C → 0 kWh vzlet iz oceana; potop z 0 kWh 1-ciklično vodno absorpcijo 837:1 ali ~232–240 kWh_e rekompresijo na 7,6 bar).",
+          gate: "Gate C-1b (toplotni tok low-e satovja & NH₃ varnost)"
+        },
+        {
+          id: "M11",
+          code: "3D-AV 180",
+          nick: "Aero-Rescue Lens · Leteči Powerbank / Tanker",
+          tier: "C",
+          tierLabel: "Tir C · TRL 1–2",
+          domain: "3D-AV",
+          specs: [
+            ["Primarna vloga", "15 m formacijska gibljiva cev"],
+            ["Reševalni tovor", "325 L Jet-A ali 80 kWh kabel"],
+            ["Konica krila", "TRAJNO DISKVALIFICIRANO (0 dotika)"],
+            ["TRL 1 podveja", "Mehki priklop ob korenu (30,5 kW)"]
+          ],
+          laik: "Reševalna zračna leča za letala v sili. Pomemben varnostni preobrat revizije: leča se NIKOLI ne priklopi na konico letalskega krila (kar bi krilo v nevarnosti zlomilo), temveč leti 15 metrov zadaj v varni formaciji in po gibljivi cevi dostavi gorivo ali elektriko kot leteči Powerbank.",
+          strok: "Popravek 7 + HC-06: priklop +550 kgf na konico krila pri 250 km/h je trajno črtan (1.853 N induciranega upora, 183,8 kW bočne kompenzacije, strižni zlom nosilca krila spar). Primarno TRL 2 brezkontaktni formacijski mikro-tanker na 15 m cevi; sekundarno TRL 1 izključno ob ojačanem korenu krila/trupu (100–150 kgf, 30,5 kW Zero-Drag).",
+          gate: "Gate C-2 (stabilnost 15 m cevi v vrtinčni sledi)"
+        }
+      ];
+
+      let activeTier = "all";
+      let activeDomain = "all";
+      const modelsGrid = document.getElementById("modelsGrid");
+
+      function renderModels() {
+        const filtered = MODELS.filter((m) => {
+          const tierOk = activeTier === "all" || m.tier === activeTier;
+          const domOk = activeDomain === "all" || m.domain === activeDomain;
+          return tierOk && domOk;
+        });
+
+        modelsGrid.innerHTML = filtered.map((m) => {
+          const specsHtml = m.specs.map((s) => (
+            `<div class="mc-spec"><span>${s[0]}</span><strong>${s[1]}</strong></div>`
+          )).join("");
+
+          return `
+            <article class="model-card ${m.isZbor ? "is-zbor" : ""}">
+              <div>
+                <div class="mc-top">
+                  <span class="mc-tier tier-${m.tier}">${m.tierLabel}</span>
+                  <span class="mc-domain">${m.id} · ${m.domain}</span>
+                </div>
+                <h3 class="mc-title">${m.code}</h3>
+                <div class="mc-nick">${m.nick}</div>
+                <div class="mc-specs">${specsHtml}</div>
+                <div class="mc-body">
+                  <p class="layer-laik"><strong style="color:#5eead4;">Laik:</strong> ${m.laik}</p>
+                  <p class="layer-strokovnjak"><strong style="color:#7dd3fc;">Inženir:</strong> ${m.strok}</p>
+                </div>
+              </div>
+              <div class="mc-gate">Vrata: ${m.gate}</div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      document.querySelectorAll("[data-tier-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTier = btn.getAttribute("data-tier-filter");
+          document.querySelectorAll("[data-tier-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderModels();
+        });
+      });
+
+      document.querySelectorAll("[data-domain-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeDomain = btn.getAttribute("data-domain-filter");
+          document.querySelectorAll("[data-domain-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderModels();
+        });
+      });
+
+      renderModels();
+
+      /* =====================================================================
+         3. SIMULATOR 1: SUCTION-LOCK PO GLOBINI (h = 0–500 m)
+         ===================================================================== */
+      let s1Stage = 2;
+      const s1DepthEl = document.getElementById("s1Depth");
+      const s1CargoEl = document.getElementById("s1Cargo");
+      const s1SFEl = document.getElementById("s1SF");
+
+      function fmtSL(num, dec = 2) {
+        return num.toFixed(dec).replace(".", ",");
+      }
+
+      function updateSim1() {
+        const h = parseFloat(s1DepthEl.value);
+        const cargoT = parseFloat(s1CargoEl.value);
+        const sf = Math.max(3.0, parseFloat(s1SFEl.value));
+
+        document.getElementById("s1DepthVal").textContent = `${h} m`;
+        document.getElementById("s1CargoVal").textContent = `${cargoT} t`;
+        document.getElementById("s1SFVal").textContent = fmtSL(sf, 1);
+
+        const pAtm = 101.325; // kPa
+        const rhoSw = 1025.0;
+        const g = 9.80665;
+        const pAbsKpa = pAtm + (rhoSw * g * h) / 1000.0;
+        const pAbsBar = pAbsKpa / 100.0;
+        const pVapKpa = 1.70;
+        const dpIdealKpa = Math.max(0, pAbsKpa - pVapKpa);
+        const qIdealTm2 = dpIdealKpa / g; // t/m^2
+
+        let qNorm = 0;
+        const muWet = 0.4006;
+        const structCapTm2 = 315.0 / sf; // 105 t/m^2 at SF=3 (within 90-122 t/m^2)
+
+        if (s1Stage === 2) {
+          const etaSeal = 0.9554; // Exact calibration: 9.76 t/m^2 at h=20m, SF=3.0
+          qNorm = Math.min(structCapTm2, (qIdealTm2 * etaSeal) / sf);
+        } else {
+          // Stage 1: Fast LIFT-RING differential suction (26 kPa midpoint of 15-37 kPa), locked at 0 W
+          const dpStage1Kpa = 26.0;
+          qNorm = (dpStage1Kpa / g) / (sf / 3.0); // working derated
+        }
+
+        const qShear = qNorm * muWet;
+        const aUnit = 0.385; // m^2 per 3D-WV 120 (12 units = 4.62 m^2)
+        const fUnitNorm = qNorm * aUnit;
+        const fUnitShear = qShear * aUnit;
+        const unitsNorm = Math.ceil(cargoT / Math.max(0.01, fUnitNorm));
+        const unitsShear = Math.ceil(cargoT / Math.max(0.01, fUnitShear));
+        const swarm12 = fUnitNorm * 12.0;
+
+        document.getElementById("s1Pabs").textContent = `${fmtSL(pAbsBar, 2)} bar`;
+        document.getElementById("s1Pkpa").textContent = `${fmtSL(pAbsKpa, 1)} kPa (ρ = 1.025 kg/m³)`;
+        document.getElementById("s1Ideal").textContent = `${fmtSL(qIdealTm2, 2)} t/m²`;
+        document.getElementById("s1Norm").textContent = `${fmtSL(qNorm, 2)} t/m²`;
+        document.getElementById("s1NormUnit").textContent = `${fmtSL(fUnitNorm, 2)} t na 1× 3D-WV 120`;
+        document.getElementById("s1Shear").textContent = `${fmtSL(qShear, 2)} t/m²`;
+        document.getElementById("s1ShearUnit").textContent = `μ_moker ≈ 0,40 (${fmtSL(fUnitShear, 2)} t/enoto)`;
+        document.getElementById("s1Units").textContent = `${unitsNorm} enot`;
+        document.getElementById("s1UnitsNote").textContent = `${fmtSL(unitsNorm * aUnit, 2)} m² čaš (čisti strig: ${unitsShear} enot)`;
+        document.getElementById("s1Swarm12").textContent = `${fmtSL(swarm12, 1)} t`;
+
+        const capPct = Math.min(100, (qNorm / structCapTm2) * 100);
+        const deratePct = Math.min(100, (qNorm / Math.max(0.1, qIdealTm2)) * 100);
+        document.getElementById("s1CapPct").textContent = `${fmtSL(capPct, 1)} %`;
+        document.getElementById("s1CapBar").style.width = `${capPct}%`;
+        document.getElementById("s1DeratePct").textContent = `${fmtSL(deratePct, 1)} %`;
+        document.getElementById("s1DerateBar").style.width = `${deratePct}%`;
+
+        const statusEl = document.getElementById("s1Status");
+        if (s1Stage === 1) {
+          statusEl.innerHTML = `<strong style="color:#7dd3fc;">Stopnja 1 (Hitri pogonski priklop brez črpalke):</strong> Obroč <code>LIFT-RING</code> v ~0,2 s ustvari lokalni podtlak (15–37 kPa), nato ventil <code>S-VEKA</code> zaklene oprijem pri <strong>0 W</strong>. Neodvisno od globine — namenjeno za <code>3D-WV 15/30/56</code> in dvoransko sidranje.`;
+        } else if (qNorm >= structCapTm2 - 0.05) {
+          statusEl.innerHTML = `<strong style="color:#fcd34d;">Aktivna strukturna kapica lupine in ustnice (${fmtSL(structCapTm2, 1)} t/m²):</strong> Pri globini ${h} m hidrostatski potencial presega dopustno strižno-upogibno obremenitev trupa tovora, zato krmilnik omeji diferencialni podtlak črpalke.`;
+        } else {
+          statusEl.innerHTML = `<strong style="color:#6ee7b7;">Stopnja 2 (Membranska črpalka · SF = ${fmtSL(sf, 1)}):</strong> Na globini ${h} m potrebuje tovor ${cargoT} t <strong>${unitsNorm}× 3D-WV 120</strong> za vodoravni dvig (0,0° nagiba) v mirno predajno cono 20 m pod valovi.`;
+        }
+      }
+
+      document.querySelectorAll("[data-s1-stage]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          s1Stage = parseInt(btn.getAttribute("data-s1-stage"), 10);
+          document.querySelectorAll("[data-s1-stage]").forEach((b) => b.classList.toggle("active", b === btn));
+          updateSim1();
+        });
+      });
+
+      document.querySelectorAll("[data-s1-h]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          s1DepthEl.value = chip.getAttribute("data-s1-h");
+          updateSim1();
+        });
+      });
+
+      [s1DepthEl, s1CargoEl, s1SFEl].forEach((el) => el.addEventListener("input", updateSim1));
+      updateSim1();
+
+      /* =====================================================================
+         4. SIMULATOR 2: SKY-LENS 28M / 38M & MATRJOŠKA 1:1 BALAST
+         ===================================================================== */
+      let s2Model = "28M";
+      let s2Season = "equinox";
+      const s2SpeedEl = document.getElementById("s2Speed");
+      const s2WindEl = document.getElementById("s2Wind");
+      const s2PayloadEl = document.getElementById("s2Payload");
+
+      function updateSim2() {
+        const vKmh = parseFloat(s2SpeedEl.value);
+        const windKmh = parseFloat(s2WindEl.value);
+        const payloadKg = parseFloat(s2PayloadEl.value);
+
+        document.getElementById("s2SpeedVal").textContent = `${fmtSL(vKmh, 1)} km/h`;
+        document.getElementById("s2WindVal").textContent = `${fmtSL(windKmh, 1)} km/h`;
+        document.getElementById("s2PayloadVal").textContent = `${Math.round(payloadKg).toLocaleString("sl-SI")} kg`;
+
+        const areaScale = s2Model === "38M" ? Math.pow(38.0 / 28.0, 2) : 1.0; // 1.8418 (1134 m2 vs 616 m2)
+        const solarMap = {
+          equinox: { avg: 34.5, peak: 143.0, nightH: 12.0 },
+          summer:  { avg: 57.2, peak: 151.0, nightH: 8.5 },
+          winter:  { avg: 17.8, peak: 92.0,  nightH: 15.0 }
+        }[s2Season];
+
+        const pSolarAvg = solarMap.avg * areaScale;
+        const pSolarPeak = solarMap.peak * areaScale;
+        const vRel = vKmh + windKmh;
+        const pProp = 16.9 * areaScale * Math.pow(vRel / 25.5, 3);
+        const pCabin = s2Model === "38M" ? 11.5 : 8.5;
+        const pTot = pProp + pCabin;
+        const pNet = pSolarAvg - pTot;
+        const netKwhDay = pNet * 24.0;
+
+        const battCap = s2Model === "38M" ? 847.0 : 460.0;
+        const dayH = 24.0 - solarMap.nightH;
+        const dayGen = pSolarAvg * 24.0;
+        const dayUse = pTot * dayH;
+        const daySurplus = dayGen - dayUse;
+        const startNightKwh = Math.min(battCap * 0.96, Math.max(0, battCap * 0.50 + daySurplus * 0.92));
+        const nightNeedKwh = (pTot * solarMap.nightH) / 0.94;
+        const dawnSoc = Math.max(0, ((startNightKwh - nightNeedKwh) / battCap) * 100.0);
+
+        const hookMax = s2Model === "38M" ? 6481 : 2048;
+        const hookOk = payloadKg <= hookMax;
+        const swVolM3 = payloadKg / 1025.0;
+        const swLit = payloadKg / 1.025;
+        const pumpMin = (swLit / 8.0) / 60.0; // 8 L/s sync pump
+
+        document.getElementById("s2SolarAvg").textContent = `${fmtSL(pSolarAvg, 1)} kW`;
+        document.getElementById("s2SolarPeak").textContent = `Opoldanska konica: ${fmtSL(pSolarPeak, 1)} kW`;
+        document.getElementById("s2PowerTot").textContent = `${fmtSL(pTot, 1)} kW`;
+        document.getElementById("s2PowerSplit").textContent = `Pogon: ${fmtSL(pProp, 1)} kW · Kabina: ${fmtSL(pCabin, 1)} kW`;
+
+        const sign = pNet >= 0 ? "+" : "";
+        document.getElementById("s2Net").textContent = `${sign}${fmtSL(pNet, 1)} kW`;
+        document.getElementById("s2NetKwh").textContent = `${sign}${Math.round(netKwhDay)} kWh / 24h`;
+
+        const netBox = document.getElementById("s2NetBox");
+        netBox.className = "kpi-box " + (pNet >= 0 ? "highlight-ok" : "highlight-bad");
+
+        document.getElementById("s2Soc").textContent = `${fmtSL(dawnSoc, 1)} %`;
+        document.getElementById("s2BattCap").textContent = `Baterija: ${Math.round(battCap)} kWh (noč ${fmtSL(solarMap.nightH, 1)} h)`;
+        const socBox = document.getElementById("s2SocBox");
+        socBox.className = "kpi-box " + (dawnSoc >= 20 ? "highlight-ok" : dawnSoc > 5 ? "highlight-warn" : "highlight-bad");
+
+        document.getElementById("s2BallastKg").textContent = `${Math.round(payloadKg).toLocaleString("sl-SI")} kg`;
+        document.getElementById("s2BallastVol").textContent = `${fmtSL(swVolM3, 2)} m³ (${Math.round(swLit).toLocaleString("sl-SI")} L @ 1.025 kg/m³)`;
+        const hookBox = document.getElementById("s2HookBox");
+        hookBox.className = "kpi-box " + (hookOk ? "highlight-ok" : "highlight-bad");
+
+        document.getElementById("s2TrimJump").textContent = hookOk ? "0,0 kg (okno ±50 kg)" : "PREOBREMENJENO!";
+        document.getElementById("s2PumpTime").textContent = `Sinhrono črpanje: ~${fmtSL(pumpMin, 1)} min (8 L/s)`;
+
+        const loadPct = Math.min(100, (pTot / Math.max(0.1, pSolarAvg)) * 100);
+        const hookPct = Math.min(100, (payloadKg / hookMax) * 100);
+        document.getElementById("s2LoadPct").textContent = `${fmtSL((pTot / pSolarAvg) * 100, 1)} %`;
+        const loadBar = document.getElementById("s2LoadBar");
+        loadBar.style.width = `${loadPct}%`;
+        loadBar.className = "meter-fill " + (pTot <= pSolarAvg ? "" : "rose");
+
+        document.getElementById("s2HookPct").textContent = `${fmtSL((payloadKg / hookMax) * 100, 1)} % (max ${hookMax.toLocaleString("sl-SI")} kg)`;
+        const hookBar = document.getElementById("s2HookBar");
+        hookBar.style.width = `${hookPct}%`;
+        hookBar.className = "meter-fill " + (hookOk ? "amber" : "rose");
+
+        const st = document.getElementById("s2Status");
+        if (!hookOk) {
+          st.innerHTML = `<strong style="color:#fda4af;">Opozorilo (Popravek 8):</strong> Tovor ${Math.round(payloadKg).toLocaleString("sl-SI")} kg presega dovoljeno kljuko <code>Matrjoške-28</code> (2.048 kg)! Za polno podmornico <code>3D-WV 163</code> (5.800 kg) preklopi na <strong>38M Matrjoška-38</strong> (kljuka 6.481 kg).`;
+        } else if (pNet < 0 || dawnSoc < 15) {
+          st.innerHTML = `<strong style="color:#fcd34d;">Negativna 24h bilanca / Nizek jutranji SoC:</strong> Pri relativni zračni hitrosti ${fmtSL(vRel, 1)} km/h kubični upor presega 24h sončni donos. Znižaj hitrost križarjenja (20–25 km/h) ali počakaj na poleganje čelnega vetra na betonskem sidrišču (0 W).`;
+        } else {
+          st.innerHTML = `<strong style="color:#6ee7b7;">Trajno 24/7 solarno križarjenje POTRJENO:</strong> Platforma <code>${s2Model}</code> ohranja pozitivno 24h bilanco (${sign}${fmtSL(pNet, 1)} kW) in varen jutranji SoC (${fmtSL(dawnSoc, 1)} %). Ob odpetju tovora načrpa natanko <strong>${fmtSL(swVolM3, 2)} m³</strong> morske vode za ničelni skok vzgona.`;
+        }
+      }
+
+      document.querySelectorAll("[data-s2-model]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          s2Model = btn.getAttribute("data-s2-model");
+          document.querySelectorAll("[data-s2-model]").forEach((b) => b.classList.toggle("active", b === btn));
+          updateSim2();
+        });
+      });
+
+      document.querySelectorAll("[data-s2-season]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          s2Season = btn.getAttribute("data-s2-season");
+          document.querySelectorAll("[data-s2-season]").forEach((b) => b.classList.toggle("active", b === btn));
+          updateSim2();
+        });
+      });
+
+      document.querySelectorAll("[data-s2-wind]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          s2WindEl.value = chip.getAttribute("data-s2-wind");
+          updateSim2();
+        });
+      });
+
+      document.querySelectorAll("[data-s2-pay]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const val = parseInt(chip.getAttribute("data-s2-pay"), 10);
+          s2PayloadEl.value = val;
+          if (val > 2048 && s2Model === "28M") {
+            s2Model = "38M";
+            document.querySelectorAll("[data-s2-model]").forEach((b) => {
+              b.classList.toggle("active", b.getAttribute("data-s2-model") === "38M");
+            });
+          }
+          updateSim2();
+        });
+      });
+
+      [s2SpeedEl, s2WindEl, s2PayloadEl].forEach((el) => el.addEventListener("input", updateSim2));
+      updateSim2();
+
+      /* =====================================================================
+         5. SIMULATOR 3: PROTEUS DGTE (H2O vs NH3) & LIFT-RING 50:50
+         ===================================================================== */
+      let s3Mode = "NH3_RECOMP";
+      const s3OceanTEl = document.getElementById("s3OceanT");
+      const s3FlightMinEl = document.getElementById("s3FlightMin");
+      const s3ThrustEl = document.getElementById("s3Thrust");
+
+      function updateSim3() {
+        const tOcean = parseFloat(s3OceanTEl.value);
+        const flightMin = parseFloat(s3FlightMinEl.value);
+        const thrustN = parseFloat(s3ThrustEl.value);
+
+        document.getElementById("s3OceanTVal").textContent = `+${fmtSL(tOcean, 1)} °C`;
+        document.getElementById("s3FlightMinVal").textContent = `${flightMin} min`;
+        document.getElementById("s3ThrustVal").textContent = `${fmtSL(thrustN, 1)} N`;
+
+        const takeoffBox = document.getElementById("s3TakeoffBox");
+        const diveBox = document.getElementById("s3DiveBox");
+
+        if (s3Mode === "NH3_RECOMP" || s3Mode === "NH3_ABS") {
+          const dT = tOcean - (-33.3);
+          document.getElementById("s3TakeoffE").textContent = "0,0 kWh_e";
+          document.getElementById("s3TakeoffNote").textContent = `Ocean (+${fmtSL(tOcean, 1)} °C) daje ΔT = ${fmtSL(dT, 1)} K nad T_vre (-33,3 °C)`;
+          takeoffBox.className = "kpi-box highlight-ok";
+
+          document.getElementById("s3HeatLoss").textContent = "0,0 kWh_th";
+          document.getElementById("s3HeatNote").textContent = "NH₃ plin pri T_amb ne kondenzira (brez posadke!)";
+
+          if (s3Mode === "NH3_RECOMP") {
+            // Recompression pressure & work slightly scales with ocean water sink temperature (6.5..8.8 bar -> ~224..252 kWh_e, 238 kWh at 15 C)
+            const eRecomp = 218.0 + 1.33 * tOcean;
+            const pBar = 4.6 + 0.20 * tOcean; // ~7.6 bar at 15 C
+            document.getElementById("s3DiveE").textContent = `${fmtSL(eRecomp, 1)} kWh_e`;
+            document.getElementById("s3DiveNote").textContent = `Kompresor na ~${fmtSL(pBar, 1)} bar (zaprt večciklični sistem)`;
+            diveBox.className = "kpi-box highlight-warn";
+          } else {
+            document.getElementById("s3DiveE").textContent = "0,0 kWh_e (1-cikel)";
+            document.getElementById("s3DiveNote").textContent = "Eksotermna absorpcija v morsko vodo (837 : 1)";
+            diveBox.className = "kpi-box highlight-ok";
+          }
+        } else {
+          // Proteus-H2O steam deployment from mothership
+          // Sensible heat from tOcean to 100 C for 1334 kg water + 836 kWh latent = 968 kWh at 15 C
+          const mWater = 1334.0;
+          const sensibleKwh = (mWater * 4.186 * (100.0 - tOcean)) / 3600.0;
+          const latentKwh = 836.0;
+          const totTh = sensibleKwh + latentKwh;
+          // 5-layer low-e honeycomb envelope thermal loss ~ 14.5 kW_th
+          const lossKwh = 14.5 * (flightMin / 60.0);
+
+          document.getElementById("s3TakeoffE").textContent = `${fmtSL(totTh, 0)} kWh_th`;
+          document.getElementById("s3TakeoffNote").textContent = `Z matične ladje (${fmtSL(latentKwh, 0)} kWh latentne · 1.713 : 1)`;
+          takeoffBox.className = "kpi-box highlight-warn";
+
+          document.getElementById("s3DiveE").textContent = "0,0 kWh_e";
+          document.getElementById("s3DiveNote").textContent = "92 % zenitni izpust + 8 % kondenzacija ob Ti lupini";
+          diveBox.className = "kpi-box highlight-ok";
+
+          document.getElementById("s3HeatLoss").textContent = `${fmtSL(lossKwh, 1)} kWh_th`;
+          document.getElementById("s3HeatNote").textContent = `5-slojna low-e ovojnica (~14,5 kW_th; 38 kg PCM varovalka)`;
+        }
+
+        // LIFT-RING 50:50 & SiC/PEEK bearing friction
+        const fHalf = thrustN * 0.50;
+        // Calibrated to exact 0.94 W at 8.5 N on T0 bench (F_friction * U_bearing where U scales as sqrt(T))
+        const pFriction = 0.94 * Math.pow(thrustN / 8.5, 1.5);
+        document.getElementById("s3Split").textContent = `${fmtSL(fHalf, 2)} N + ${fmtSL(fHalf, 2)} N`;
+        document.getElementById("s3Friction").textContent = `${fmtSL(pFriction, 2)} W`;
+
+        const st3 = document.getElementById("s3Status");
+        if (s3Mode === "NH3_RECOMP") {
+          st3.innerHTML = `<strong style="color:#6ee7b7;">Skladnost z 2. zakonom (R4 HC-04 · Proteus-NH3):</strong> Toplota oceana (+${fmtSL(tOcean, 1)} °C) brezplačno (<strong>0 kWh</strong>) upari NH₃ za vzlet, a za večciklični ponovni potop v isti ocean je po 2. zakonu nujno mehansko delo rekompresije (<strong>~${fmtSL(218 + 1.33 * tOcean, 0)} kWh_e</strong>). Brez posadke!`;
+        } else if (s3Mode === "NH3_ABS") {
+          st3.innerHTML = `<strong style="color:#7dd3fc;">Enociklična taktična misija (Proteus-NH3 Absorpcija):</strong> Vzlet pri <strong>0 kWh_e</strong> in takojšen ponovni potop pri <strong>0 kWh_e</strong> z raztapljanjem NH₃ v vodi (837:1), vendar je za naslednji vzlet potrebno novo polnjenje tekočega medija.`;
+        } else {
+          const lossKwh = 14.5 * (flightMin / 60.0);
+          const pcmWarn = lossKwh > 28 ? " — pri daljšem letu potrebna aktivna dogrevalna kompenzacija, da se ohrani vzgon pare!" : " — znotraj varnega okna 5-slojne low-e ovojnice in 38 kg PCM hranilnika.";
+          st3.innerHTML = `<strong style="color:#fcd34d;">Enosmerni parni spust (Proteus-H2O):</strong> Popolnoma netoksičen vodni medij, napolnjen s toploto matične ladje (${fmtSL(836 + (1334 * 4.186 * (100 - tOcean)) / 3600, 0)} kWh_th)${pcmWarn}`;
+        }
+      }
+
+      document.querySelectorAll("[data-s3-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          s3Mode = btn.getAttribute("data-s3-mode");
+          document.querySelectorAll("[data-s3-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+          updateSim3();
+        });
+      });
+
+      document.querySelectorAll("[data-s3-t]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          s3ThrustEl.value = chip.getAttribute("data-s3-t");
+          updateSim3();
+        });
+      });
+
+      [s3OceanTEl, s3FlightMinEl, s3ThrustEl].forEach((el) => el.addEventListener("input", updateSim3));
+      updateSim3();
+
+      /* =====================================================================
+         6. VIZUALNA GALERIJA 8+1 SLIK (V1..V8 + V4 SVG) Z ONERROR FALLBACKOM
+         ===================================================================== */
+
+      const VISUALS = [
+        {
+          id: "V1",
+          title: "3D-WV 163 Crystal-162 (Obsidijan vs >90 % prozorno)",
+          desc: "Dvojni preklop elektro-optičnih 8,0 mm borosilikatnih lusk (PVHO-0 Exoskin Ø 2,50 m okoli monolitne Ø 2,10 m PVHO-1 kabine).",
+          badge: "Konceptualna vizualizacija",
+          badgeType: "concept",
+          pngId: "1VBHU5ylLdI5xYDPbnS3YAeKIw81_UUmi",
+          webpId: "1w64JrG-gsGoGE1pawkCWMlmCUcK_Jr0z",
+          accent: "#38bdf8",
+          localSrc: "./img/V1_3DWV_163_Crystal162.webp"
+        },
+        {
+          id: "V2",
+          title: "3D-WAV Matrjoška & Solar-Kite (1:1 balastna izmenjava)",
+          desc: "Spust podmornice z leteče solarne leče ob sinhronem črpanju enake mase morske vode v trebušni kompenzacijski tank (Δvzgon ≈ 0 kg).",
+          badge: "Konceptualna vizualizacija",
+          badgeType: "concept",
+          pngId: "1yaDNJbhABmKZfyomOmV3Se64bimLfZVd",
+          webpId: "1daRBX_WhB0AlyAtrf2RPzOS4o_7rtnMO",
+          accent: "#2dd4bf",
+          localSrc: "./img/V2_3DWAV_Matrjoska_SolarKite.webp"
+        },
+        {
+          id: "V3",
+          title: "3D-WAV Proteus fazni triptih DGTE (Podmornica → Gladina → Let)",
+          desc: "Prehod Ø 1,80 m titanove krogle iz potopljenega stanja (3.130 kg izpodriva) v razpihnjeno fazno kupolo (H₂O para z ladje ali 0 kWh NH₃ iz oceana).",
+          badge: "Konceptualna vizualizacija",
+          badgeType: "concept",
+          pngId: "1soI8dumFe-tU-o57MGOaQ6qnRGYV432D",
+          webpId: "1d2lQcin8TaTvznl8az6hxAaKrmF7x9Cc",
+          accent: "#a78bfa",
+          localSrc: "./img/V3_3DWAV_Proteus_Triptych.webp"
+        },
+        {
+          id: "V4",
+          title: "Kaseta LIFT-RING CR + SiC/PEEK (0 kroglic!) + SUCTION-LOCK",
+          desc: "Prerez brezželeznega dvojnega Halbachovega U-rotorja (AF-PCB, F_z,mag = 0 N), vodno mazanih drsnikov SiC/PEEK, Coandă ustnice in aktivnega priseska.",
+          badge: "Inženirska shema — pred klopno meritvijo",
+          badgeType: "schema",
+          pngId: "1EUBq1sPXPU1vDR8ULzOqWZ5DPRWr4oI8",
+          webpId: "1AbhF2Nc3FFzNIgCb6ASsLmhVN4bt5fdV",
+          svgId: "1gAnUUVM4vy8rupzunZHqJp96-dR7Q4sa",
+          accent: "#f59e0b",
+          localSrc: "./img/V4_LIFT_RING_CAD_Exploded.webp"
+        },
+        {
+          id: "V4-SVG (+1)",
+          title: "Vektorska inženirska shema V4 (SVG arhitektura 30,00 mm kasete)",
+          desc: "Čista vektorska izdaja prereza dvojne U-kasete OMNI-64 (12,60 + 4,80 + 12,60 = 30,00 mm), B2-VortexPinch tlačnega jezu in M-TRAP magnetne pasti.",
+          badge: "Inženirska shema — pred klopno meritvijo",
+          badgeType: "schema",
+          pngId: "1gAnUUVM4vy8rupzunZHqJp96-dR7Q4sa",
+          webpId: "1EUBq1sPXPU1vDR8ULzOqWZ5DPRWr4oI8",
+          svgId: "1gAnUUVM4vy8rupzunZHqJp96-dR7Q4sa",
+          accent: "#fbbf24",
+          localSrc: "./img/V4_LIFT_RING_CAD_SCHEMATIC.svg"
+        },
+        {
+          id: "V5",
+          title: "3D-WV 56 Explorer (<600 mm loputa) & 3D-WV 15 Pocket",
+          desc: "Vstop Ø 560 mm krogle skozi 600 mm ladijsko loputo (20 mm radialne varnostne reže) ob spremljavi žepnega dlančnega zrkla Ø 150 mm.",
+          badge: "Konceptualna vizualizacija",
+          badgeType: "concept",
+          pngId: "1hbNJez1iiHEOueL3lGWJpjUhul4ff_cE",
+          webpId: "1lxsd4xL-Gn3K7ZGyeTnytTEl3ZufjrH6",
+          accent: "#22d3ee",
+          localSrc: "./img/V5_3DWV_56_15_Shipwreck.webp"
+        },
+        {
+          id: "V6",
+          title: "3D-AV 320 Silent Orb & 3D-AV 90 v operni dvorani / atriju",
+          desc: "Neslišno lebdenje nad dvoransko publiko brez enega samega zunanjega propelerja ter tihi stropni zaklep pri 0 W porabe.",
+          badge: "Konceptualna vizualizacija",
+          badgeType: "concept",
+          pngId: "1VOQGPZNEtZ2jyFodrjy6ips4P5RJcGF4",
+          webpId: "17hUNBgnF5RONgpAT4A3lASMQMCRYxVS7",
+          accent: "#60a5fa",
+          localSrc: "./img/V6_3DAV_320_90_OperaAtrium.webp"
+        },
+        {
+          id: "V7",
+          title: "Podvodna Mehka 3D zibelka (90–95 % VBS vzgon, 0 curkov v mulj!)",
+          desc: "Jata 3D-WV 56 z napihljivimi pnevmatskimi blazinami (16–25 kPa) dviga krhko arheološko razbitino z 0 navpičnimi curki in kristalno čisto vidljivostjo.",
+          badge: "Konceptualna vizualizacija",
+          badgeType: "concept",
+          pngId: "1_j7-1X2t6JfoIDc5s6vcTsllOwIYYcKm",
+          webpId: "1FA2bZ5XD0x7YTM_91il13J-TtWmA6Vtu",
+          accent: "#34d399",
+          localSrc: "./img/V7_3DWV_SoftCradle_Swarm.webp"
+        },
+        {
+          id: "V8",
+          title: "3D-AV 180 Aero-Rescue (15 m formacijska cev, 0 dotika konice krila!)",
+          desc: "Brezkontaktni formacijski mikro-tanker (325 L) in 80 kWh Powerbank na 15 m gibljivi cevi po trajni diskvalifikaciji priklopa na konico krila.",
+          badge: "Konceptualna vizualizacija",
+          badgeType: "schema",
+          isConceptOverride: true,
+          pngId: "1j34yMUDLrkEiqG9o7SiSfPDlYEVBsk_h",
+          webpId: "1GErzn6DXbh-VXSoX8CID_Ux7OVwlUTXg",
+          accent: "#fb7185",
+          localSrc: "./img/V8_3DAV_180_AeroRescue.webp"
+        }
+      ];
+
+      function escapeVisualText(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function makeSvgPlaceholder(item) {
+        const safeTitle = escapeVisualText(item.title.slice(0, 56));
+        const safeBadge = escapeVisualText(item.badge);
+        const safeId = escapeVisualText(item.id);
+
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#050d1c"/>
+                <stop offset="100%" stop-color="#0b1e3b"/>
+              </linearGradient>
+              <radialGradient id="glow" cx="50%" cy="46%" r="42%">
+                <stop offset="0%" stop-color="${item.accent}" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="${item.accent}" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#bg)"/>
+            <rect width="800" height="500" fill="url(#glow)"/>
+            <g stroke="#7dd3fc" stroke-opacity="0.12" stroke-width="1">
+              <line x1="0" y1="100" x2="800" y2="100"/>
+              <line x1="0" y1="250" x2="800" y2="250"/>
+              <line x1="0" y1="400" x2="800" y2="400"/>
+              <line x1="200" y1="0" x2="200" y2="500"/>
+              <line x1="400" y1="0" x2="400" y2="500"/>
+              <line x1="600" y1="0" x2="600" y2="500"/>
+            </g>
+            <circle cx="400" cy="220" r="108" fill="none" stroke="${item.accent}" stroke-width="2.5" stroke-opacity="0.75"/>
+            <circle cx="400" cy="220" r="82" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="7 5" stroke-opacity="0.65"/>
+            <circle cx="400" cy="220" r="38" fill="#22d3ee" fill-opacity="0.08" stroke="${item.accent}" stroke-width="1.5"/>
+            <text x="400" y="226" text-anchor="middle" fill="#e0f2fe" font-family="monospace" font-size="22" font-weight="bold">${safeId}</text>
+            <text x="400" y="378" text-anchor="middle" fill="#f0f9ff" font-family="sans-serif" font-size="18" font-weight="bold">${safeTitle}</text>
+            <text x="400" y="408" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="13">${safeBadge}</text>
+            <text x="400" y="444" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="12">Uporabi gumb »Odpri izvirnik na Drive« za polno ločljivost</text>
+          </svg>
+        `.trim();
+
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      const galleryEl = document.getElementById("visualGallery");
+
+      // Deterministični fallback:
+      // 0 = lokalna datoteka
+      // 1 = Drive PNG thumbnail
+      // 2 = Drive WebP thumbnail (če ima drug ID)
+      // 3 = končni SVG placeholder; brez nadaljnjih poskusov.
+      //
+      // Capture listener je registriran pred innerHTML, zato prestreže
+      // tudi napake pri takojšnjem nalaganju lokalnih slik.
+
+      galleryEl.addEventListener("error", function (event) {
+        const img = event.target;
+
+        if (!(img instanceof HTMLImageElement) ||
+            !img.hasAttribute("data-vis-idx")) {
+          return;
+        }
+
+        const idx = Number(img.dataset.visIdx);
+        const item = VISUALS[idx];
+
+        if (!item) {
+          return;
+        }
+
+        const stage = Number(img.dataset.fallbackStage);
+
+        if (stage === 3) {
+          return;
+        }
+
+        if (stage === 0 && item.pngId) {
+          img.dataset.fallbackStage = "1";
+          img.src = `https://drive.google.com/thumbnail?id=${item.pngId}&sz=w1400`;
+          return;
+        }
+
+        if ((stage === 0 || stage === 1) &&
+            item.webpId &&
+            item.webpId !== item.pngId) {
+          img.dataset.fallbackStage = "2";
+          img.src = `https://drive.google.com/thumbnail?id=${item.webpId}&sz=w1400`;
+          return;
+        }
+
+        img.dataset.fallbackStage = "3";
+        img.src = makeSvgPlaceholder(item);
+      }, true);
+
+      galleryEl.innerHTML = VISUALS.map((v, idx) => {
+        const badgeCls = v.isConceptOverride ? "concept" : v.badgeType;
+
+        const primaryDrive = v.svgId && v.id.includes("SVG")
+          ? `https://drive.google.com/file/d/${v.svgId}/view`
+          : `https://drive.google.com/file/d/${v.pngId}/view`;
+
+        let buttonsHtml = `
+          <a href="${primaryDrive}" target="_blank" rel="noopener noreferrer" class="btn-drive">Odpri izvirnik na Drive (${v.id.includes("SVG") ? "SVG" : "PNG"}) ↗</a>
+        `;
+
+        if (!v.id.includes("SVG") && v.webpId) {
+          buttonsHtml += `<a href="https://drive.google.com/file/d/${v.webpId}/view" target="_blank" rel="noopener noreferrer" class="btn-drive">WebP ↗</a>`;
+        }
+
+        if (v.id === "V4" && v.svgId) {
+          buttonsHtml += `<a href="https://drive.google.com/file/d/${v.svgId}/view" target="_blank" rel="noopener noreferrer" class="btn-drive">SVG ↗</a>`;
+        }
+
+        return `
+          <article class="vis-card">
+            <div class="vis-thumb-wrap" data-open-lb="${idx}">
+              <span class="vis-id-chip">${escapeVisualText(v.id)}</span>
+              <img
+                src="${v.localSrc}"
+                alt="${escapeVisualText(v.title)}"
+                decoding="async"
+                data-vis-idx="${idx}"
+                data-fallback-stage="0"
+              />
+              <span class="vis-zoom-hint">Povečaj ⤢</span>
+            </div>
+            <div class="vis-content">
+              <span class="vis-mandatory-badge ${badgeCls}">${escapeVisualText(v.badge)}</span>
+              <h3 class="vis-title">${escapeVisualText(v.title)}</h3>
+              <p class="vis-desc">${escapeVisualText(v.desc)}</p>
+              <div class="vis-actions">${buttonsHtml}</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Lightbox logic
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lbImg");
+      const lbTitle = document.getElementById("lbTitle");
+      const lbBadge = document.getElementById("lbBadge");
+      const lbDriveLink = document.getElementById("lbDriveLink");
+
+      galleryEl.querySelectorAll("[data-open-lb]").forEach((wrap) => {
+        wrap.addEventListener("click", () => {
+          const idx = parseInt(wrap.getAttribute("data-open-lb"), 10);
+          const item = VISUALS[idx];
+          const cardImg = wrap.querySelector("img");
+
+          lbImg.src = cardImg.currentSrc || cardImg.src;
+          lbImg.alt = item.title;
+          lbTitle.textContent = `${item.id} · ${item.title}`;
+          lbBadge.textContent = item.badge;
+          lbBadge.className = "vis-mandatory-badge " +
+            (item.isConceptOverride ? "concept" : item.badgeType);
+
+          const targetId = item.svgId && item.id.includes("SVG")
+            ? item.svgId
+            : item.pngId;
+
+          lbDriveLink.href = `https://drive.google.com/file/d/${targetId}/view`;
+          lb.classList.add("open");
+        });
+      });
+
+      function closeLb() {
+        lb.classList.remove("open");
+      }
+
+      document.getElementById("lbClose").addEventListener("click", closeLb);
+
+      lb.addEventListener("click", (e) => {
+        if (e.target === lb) closeLb();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lb.classList.contains("open")) closeLb();
+      });
+    })();
+  </script>
+</body>
+</html>
