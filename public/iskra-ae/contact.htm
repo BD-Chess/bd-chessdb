@@ -1,0 +1,135 @@
+
+
+<HTML>
+<HEAD>
+<meta name="robots" content="noindex">
+	<META HTTP-EQUIV="Refresh" CONTENT="10; URL=contact1.htm">
+	<TITLE>Iskra Avtoelektrika d.d.</TITLE>
+<SCRIPT LANGUAGE = "JavaScript">
+<!--
+window.defaultStatus = "www.ATITUD.com";
+
+function makeArray()
+  {
+     for (i = 0; i<makeArray.arguments.length; i++)
+         this[i] = makeArray.arguments[i];
+  }
+
+function DayGreeting()
+  {
+	var months = new makeArray("January","February","March","April","May","June","July","August","September","October","November","December");		iTime = 0
+	var days = new makeArray("Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday");
+	var sMessage
+	var dateObj = new Date()
+	var iDay = dateObj.getDay()
+	var iDate = dateObj.getDate()
+	var iMonth = dateObj.getMonth()
+	iTime = dateObj.getHours()
+
+	if (iTime > 4 && iTime <= 11) 
+	  sMessage = "Good Morning"
+	else if (iTime > 11 && iTime <= 19) 
+	  sMessage = "Good Afternoon"
+	else 	
+	  sMessage = "Good Evening"
+	
+	document.write('<b>' + sMessage + '</b>',' on ',days[iDay],', ',months[iMonth],' ',iDate,'.' );
+  }
+
+// start cookie
+function GetCookie (name) { 
+	var arg = name + "="; 
+	var alen = arg.length; 
+	var clen = document.cookie.length; 
+	var i = 0; 
+	while (i < clen) {
+		var j = i + alen; 
+		if (document.cookie.substring(i, j) == arg) 
+			return getCookieVal (j); 
+		i = document.cookie.indexOf(" ", i) + 1; 
+		if (i == 0) break; 
+	} 
+	return null;
+}
+
+function SetCookie (name, value) { 
+	var argv = SetCookie.arguments; 
+	var argc = SetCookie.arguments.length; 
+	var expires = (argc > 2) ? argv[2] : null; 
+	var path = (argc > 3) ? argv[3] : null; 
+	var domain = (argc > 4) ? argv[4] : null; 
+	var secure = (argc > 5) ? argv[5] : false; 
+	document.cookie = name + "=" + escape (value) + 
+((expires == null) ? "" : ("; expires=" + expires.toGMTString())) + 
+((path == null) ? "" : ("; path=" + path)) + 
+((domain == null) ? "" : ("; domain=" + domain)) + 
+((secure == true) ? "; secure" : "");
+}
+
+function DeleteCookie (name) { 
+	var exp = new Date(); 
+	exp.setTime (exp.getTime() - 1); 
+	var cval = GetCookie (name); 
+	document.cookie = name + "=" + cval + "; expires=" + exp.toGMTString();
+}
+
+var expDays = 30;
+var exp = new Date(); 
+exp.setTime(exp.getTime() + (expDays*24*60*60*1000));
+
+function amt(){
+	var count = GetCookie('count')
+	if(count == null) {
+		SetCookie('count','1')
+		return 1
+	}
+	else {
+		var newcount = parseInt(count) + 1;
+		DeleteCookie('count')
+		SetCookie('count',newcount,exp)
+		return count
+	}
+}
+
+function getCookieVal(offset) {
+	var endstr = document.cookie.indexOf (";", offset);
+	if (endstr == -1)
+		endstr = document.cookie.length;
+	return unescape(document.cookie.substring(offset, endstr));
+}
+// end cookie
+
+//-->
+</SCRIPT>
+</HEAD>
+
+<body BGCOLOR="#1A1B62" TEXT="#FFFFFF" LINK="#888888" VLINK="#888888" ALINK="#FFFFFF">
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+
+<table width="478" border="0" cellspacing="0" cellpadding="0">
+<tr><td><img src="sym/off.gif" width="0" height="5" alt="" border="0"></tr></td>
+<tr><td align="CENTER" valign="MIDDLE">
+<font face="Arial" size="-1" color="#FFFFFF">
+<SCRIPT LANGUAGE="JAVASCRIPT">
+<!--
+DayGreeting()
+document.write("   Thank you for your <b>" + amt() + "</b> visit!")
+//-->
+</SCRIPT>
+</font>
+</td></tr>
+<tr><td align="CENTER" valign="MIDDLE">
+<font size="-2" COLOR="#888888" FACE="Arial">
+<SCRIPT LANGUAGE="JAVASCRIPT">
+<!--
+	document.write(navigator.appName + " " + navigator.appVersion + ".")
+//-->
+</SCRIPT>
+... <blink>LOADING</blink> ... 
+</font>
+</td></tr>
+</table>
+
+</BODY>
+</HTML>
