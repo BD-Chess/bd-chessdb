@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D-WAVe | BD × AI Lab</title>
-  <meta name="description" content="Kronika geneze in glavna arhitektura družine brez-propelerskih vozil 3D-WAVe · 3D Water Air Vehicle, electric drive (12 modelov, 17 fizikalnih ugovorov »NE GRE!«, 4 interaktivni simulatorji vključno s Strato-Eye 20–22 km, 9 vizualov in klopno sito T0-S)." />
+  <meta name="description" content="Kronika geneze in glavna arhitektura družine brez-propelerskih vozil 3D-WAVe · 3D Water Air Vehicle, electric drive (12 modelov, 17 fizikalnih ugovorov »NE GRE!«, 4 interaktivni simulatorji vključno s Strato-Eye 20–22 km, 5× ISO-128 CAD risb (T0–T4, SL/EN) + 8× vizualov in klopno sito T0-S)." />
   <link rel="canonical" href="https://www.mdlxdcc.org/3d-wave/" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="3D-WAVe | BD × AI Lab" />
@@ -14,6 +14,111 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style id="cad-r4-styles">
+    #ch06 .cad-subhead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.85rem;
+      border: 1px solid var(--border-strong);
+    }
+    #ch06 .cad-subhead-copy {
+      flex: 1 1 26rem;
+      min-width: 0;
+    }
+    #ch06 .cad-lang-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-shrink: 0;
+      padding: 0.3rem 0.5rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-col);
+      background: rgba(56, 200, 255, 0.05);
+    }
+    #ch06 .cad-thumb-btn {
+      display: block;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.5rem;
+      overflow: hidden;
+      padding: 0.35rem;
+      margin-bottom: 0.65rem;
+      cursor: zoom-in;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    #ch06 .cad-thumb-btn:hover,
+    #ch06 .cad-thumb-btn:focus-visible {
+      border-color: var(--acc-cyan);
+      box-shadow: 0 0 0 2px rgba(56, 200, 255, 0.24);
+      transform: translateY(-1px);
+    }
+    #ch06 .cad-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #f8fafc;
+      border-radius: 0.25rem;
+    }
+    #ch06 .cad-zoom-tag {
+      position: absolute;
+      right: 0.45rem;
+      bottom: 0.45rem;
+      padding: 0.16rem 0.45rem;
+      border-radius: 0.35rem;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(8, 16, 31, 0.86);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 200, 255, 0.45);
+      pointer-events: none;
+    }
+    #ch06 .cad-sub-divider {
+      border-top: 1px solid var(--border-col);
+      padding-top: 1.35rem;
+      margin-top: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      #ch06 .cad-card-hero {
+        grid-column: span 2 / span 2;
+      }
+    }
+    @media (min-width: 1024px) {
+      #ch06 .cad-card-hero {
+        grid-column: span 2 / span 2;
+      }
+      #ch06 .cad-card-hero .cad-thumb-btn {
+        max-height: 295px;
+      }
+    }
+    #visLightbox .lb-head {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    #visLightbox .lb-meta {
+      min-width: 12rem;
+      flex: 1 1 16rem;
+    }
+    #visLightbox .lb-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.375rem;
+    }
+    #visLightbox .lb-hidden {
+      display: none !important;
+    }
+    #visLightbox.is-cad #visLbImg {
+      background: #f8fafc;
+      padding: 0.35rem;
+      border-radius: 0.375rem;
+    }
+  </style>
   <style>
     /* Lastni statični CSS brez zunanjega JS CDN-ja (0 runtime odvisnosti, takojšen izris) */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; }
@@ -272,7 +377,7 @@
         <a href="#ch03" class="nav-pill">03 Katalog 12 modelov</a>
         <a href="#ch04" class="nav-pill" style="color: var(--acc-green);">04 Poglavje 4: Vrata, BOM &amp; Zapore</a>
         <a href="#ch05" class="nav-pill" style="color: var(--acc-purple);">05 4× Simulatorji (vklj. Strato-Eye)</a>
-        <a href="#ch06" class="nav-pill">06 Studio (9 lokalnih vizualov)</a>
+        <a href="#ch06" class="nav-pill">06 Studio (5× CAD T0–T4 + 8× Vizuali)</a>
         <a href="#ch07" class="nav-pill" style="color: var(--acc-gold);">07 Epilog: Konec = Začetek</a>
       </nav>
     </div>
@@ -779,23 +884,53 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- POGLAVJE 06: STUDIO (9 LOKALNIH VIZUALOV: 8× WebP + 1× V4 SVG) -->
+    <!-- POGLAVJE 06: STUDIO (5× ISO-128 CAD T0–T4 SL/EN + 8× WebP VIZUALI) -->
     <!-- =================================================================== -->
     <section id="ch06" class="surface-card p-5 sm:p-8 searchable-item">
       <details class="chapter-fold" open>
         <summary class="flex items-center justify-between gap-4">
           <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider" style="color: var(--acc-cyan);">Poglavje 06 · Vizualni in shematski studio (9 lokalnih datotek v ./img/)</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">Devet konceptualnih vizualizacij in inženirskih shem (8× WebP + vektorski V4 SVG z Lightboxom)</h2>
+            <span class="mono text-xs font-bold uppercase tracking-wider" style="color: var(--acc-cyan);">Poglavje 06 · Inženirski CAD in vizualni studio (5× ISO-128 T0–T4 SL/EN + 8× WebP v ./img/)</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">Komplet 5× inženirskih tehničnih risb ISO-128 (T0–T4 · REV R4) in 8× konceptualnih vizualizacij (V1–V8)</h2>
           </div>
           <span class="fold-chevron text-xl mono" style="color: var(--acc-cyan);">▾</span>
         </summary>
 
         <div class="mt-5 space-y-3">
-          <p class="text-xs sm:text-sm m-0" style="color: var(--text-muted);">
-            Vsi fotorealistični prikazi imajo status <strong>Konceptualna vizualizacija (pred fizično gradnjo)</strong>, tehnični prerezi pa <strong>Inženirska shema — pred klopno meritvijo</strong> (<span class="mono">0</span> zunanjih propelerjev, <span class="mono">0</span> krilc). Prikazi <strong>V4</strong> (+ vektorska shema <strong>V4 SVG</strong>), <strong>V7</strong> in <strong>V8</strong> so bili po reviziji <span class="mono">G4 × GD</span> regenerirani. Klikni sličico za celozaslonski Lightbox.
-          </p>
-          <div id="visualsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <!-- PODBLOK 1: 5× ISO-128 INŽENIRSKE TEHNIČNE RISBE (T0–T4, REV R4, SL/EN) -->
+          <div id="cadSuiteBlock" class="space-y-3">
+            <div class="surface-elev p-3.5 cad-subhead">
+              <div class="cad-subhead-copy">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="badge b-sito">ISO-128 · REV R4 · PRED KLOPNO MERITVIJO</span>
+                  <span class="mono text-xs font-bold" style="color: var(--acc-teal);">3D-WV 56 · Ø 560 mm · Enotni zemljevid odprtin P1–P9 + SL + V0</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold m-0 mb-1">ISO-128 Inženirske tehnične risbe (T0–T4 · REV R4 · Referenčna krogla 3D-WV 56, Ø 560 mm)</h3>
+                <p class="text-xs sm:text-sm m-0" style="color: var(--text-muted);">
+                  Pet usklajenih tehničnih listov (<span class="mono">T0–T4</span>, <span class="mono">0</span> zunanjih propelerjev, <span class="mono">0</span> krilc, vse vrednosti konstrukcijski cilji pred klopno meritvijo). Na strani in v celozaslonskem Lightboxu so prikazane rasterske različice <strong><span class="mono">.webp</span></strong>, izvirne vektorske datoteke <strong><span class="mono">.svg</span></strong> pa so na voljo za neposreden prenos v izbranem jeziku (<span class="mono">SL</span> ali <span class="mono">EN</span>).
+                </p>
+              </div>
+              <div class="cad-lang-bar" role="group" aria-label="Jezik tehničnih risb ISO-128">
+                <span class="mono text-xs font-bold" style="color: var(--text-soft);">Jezik risb:</span>
+                <button type="button" data-cad-lang="sl" class="btn-action btn-active mono text-xs" aria-pressed="true">SL</button>
+                <button type="button" data-cad-lang="en" class="btn-action mono text-xs" aria-pressed="false">EN</button>
+              </div>
+            </div>
+
+            <div id="cadBlueprintsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- PODBLOK 2: 8× KONCEPTUALNE VIZUALIZACIJE V OKOLJU (V1–V8, 8× WebP) -->
+          <div id="conceptVisualsBlock" class="cad-sub-divider space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-extrabold m-0">Konceptualne vizualizacije v okolju (V1–V8 · 8× WebP)</h3>
+              <span class="badge b-hipoteza">8× WebP · KONCEPTUALNI PRIKAZI PRED FIZIČNO GRADNJO</span>
+            </div>
+            <p class="text-xs sm:text-sm m-0" style="color: var(--text-muted);">
+              Fotorealistični prikazi v operativnem okolju imajo status <strong>Konceptualna vizualizacija (pred fizično gradnjo)</strong>, 3D eksplodirani prikaz <strong>V4</strong> pa status <strong>Inženirska shema — pred klopno meritvijo</strong>. Prikazi <strong>V4</strong>, <strong>V7</strong> in <strong>V8</strong> so bili po reviziji <span class="mono">G4 × GD</span> regenerirani, nekdanjo enolistno shemo <span class="mono">V4-SVG</span> pa nadomešča zgornji 5-listni komplet <strong>ISO-128 (<span class="mono">T0–T4</span>)</strong>. Klikni sličico za celozaslonski Lightbox (<span class="mono">◀ / ▶</span> ali puščici na tipkovnici).
+            </p>
+            <div id="visualsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
         </div>
       </details>
     </section>
@@ -816,16 +951,26 @@
 
   </main>
 
-  <!-- LIGHTBOX ZA POVEČAVO VSEH 9 LOKALNIH SLIK IN SHEM -->
+  <!-- LIGHTBOX ZA POVEČAVO 5× ISO-128 CAD RISB (T0–T4 WebP + SVG PRENOS) IN 8× VIZUALOV (V1–V8) -->
   <div id="visLightbox" class="lb-overlay" role="dialog" aria-modal="true" aria-labelledby="visLbTitle">
     <div class="lb-box">
       <div class="lb-head">
-        <div>
+        <div class="lb-meta">
           <div id="visLbCode" class="mono text-xs font-extrabold" style="color: var(--acc-cyan);"></div>
           <div id="visLbTitle" class="text-sm font-bold"></div>
         </div>
-        <div class="flex items-center gap-2">
-          <a id="visLbRaw" href="#" target="_blank" rel="noopener" class="btn-action mono text-xs">Odpri izvorno datoteko ↗</a>
+        <div class="lb-controls">
+          <div class="flex items-center gap-1" role="group" aria-label="Navigacija po galeriji">
+            <button id="visLbPrev" type="button" class="btn-action mono text-xs" title="Prejšnji prikaz (←)" aria-label="Prejšnji prikaz">◀</button>
+            <span id="visLbCounter" class="mono text-xs" style="color: var(--text-soft); min-width: 3.3rem; text-align: center;"></span>
+            <button id="visLbNext" type="button" class="btn-action mono text-xs" title="Naslednji prikaz (→)" aria-label="Naslednji prikaz">▶</button>
+          </div>
+          <div id="visLbCadLangGroup" class="flex items-center gap-1 lb-hidden" role="group" aria-label="Jezik CAD risbe v Lightboxu">
+            <button type="button" data-cad-lang="sl" class="btn-action btn-active mono text-xs" aria-pressed="true">SL</button>
+            <button type="button" data-cad-lang="en" class="btn-action mono text-xs" aria-pressed="false">EN</button>
+          </div>
+          <a id="visLbSvgDl" href="#" download class="btn-action mono text-xs lb-hidden">⬇ Prenesi .SVG (SL)</a>
+          <a id="visLbRaw" href="#" target="_blank" rel="noopener" class="btn-action mono text-xs">Odpri polni WebP ↗</a>
           <button id="visLbClose" type="button" class="btn-action mono text-xs">✕ Zapri</button>
         </div>
       </div>
@@ -1103,9 +1248,77 @@
       ];
 
       /* =====================================================================
-         4. PODATKOVNA BAZA: VSEH 9 LOKALNIH VIZUALOV V ./img/ (8 WebP + 1 SVG)
+         4. PODATKOVNA BAZA: 5× ISO-128 CAD RISB (T0–T4, SL/EN) + 8× WebP VIZUALOV
          ===================================================================== */
-      var VISUALS_9 = [
+      var CAD_SHEETS_5 = [
+        {
+          id: "T0",
+          base: "T0_3DWAVe_Whole3D_Vehicle_Views",
+          scale: "1:3 · 1:6",
+          ports: "P1–P9 + SL + V0 · +75° WPT/LiFi",
+          hero: true,
+          type_sl: "ISO-128 Tehnična risba · Merilo 1:3 · 1:6",
+          type_en: "ISO-128 Engineering Blueprint · Scale 1:3 · 1:6",
+          title_sl: "T0 · 3D izometrični 1/4 izrez celotne krogle 3D-WV 56 in pogleda A / B",
+          title_en: "T0 · Whole-Vehicle 3D Isometric 1/4 Cutaway & Orthogonal Views A / B",
+          desc_sl: "3D izometrični 1/4 izrez celotne referenčne krogle 3D-WV 56 (Ø 560 mm, konstrukcijski cilj 300 m / 30 bar — še neizmerjeno pred klopno meritvijo) ter pravokotna pogleda A (čelni naris) in B (tloris), enotne oznake odprtin P1–P9 + SL + V0 in zgornje okno +75° WPT/LiFi (merilo 1:3 · 1:6).",
+          desc_en: "3D isometric 1/4 cutaway of the complete 3D-WV 56 reference sphere (Ø 560 mm, 300 m / 30 bar structural design target — unmeasured pre-bench) plus orthogonal views A (front elevation) and B (top plan), unified port map P1–P9 + SL + V0, and +75° WPT/LiFi optical/power window (scale 1:3 · 1:6)."
+        },
+        {
+          id: "T1",
+          base: "T1_3DWAVe_DualSphere_Section",
+          scale: "1:2.5",
+          ports: "Y = 0 · P1–P5 + SL + V0",
+          hero: false,
+          type_sl: "ISO-128 Tehnična risba · Merilo 1:2.5",
+          type_en: "ISO-128 Engineering Blueprint · Scale 1:2.5",
+          title_sl: "T1 · Vzdolžni osni prerez dvojne sfere (Y = 0, PVHO-0 & 360° plašč)",
+          title_en: "T1 · Dual-Sphere Longitudinal Axial Section (Y = 0, PVHO-0 & 360° Shroud)",
+          desc_sl: "Vzdolžni osni prerez dvojne sfere v ravnini Y = 0 (odprtine P1–P5 + SL + V0), koncentrični sferični okni PVHO-0 brez valjastega vratu (0 collar) in 360° poplavljeni zunanji plašč debeline 62 mm (pred klopno meritvijo, merilo 1:2.5).",
+          desc_en: "Longitudinal axial cross-section of the dual sphere at plane Y = 0 (ports P1–P5 + SL + V0), concentric collarless spherical PVHO-0 viewports (0 collar), and 360° free-flooded 62 mm outer annulus shroud (pre-bench engineering sheet, scale 1:2.5)."
+        },
+        {
+          id: "T2",
+          base: "T2_3DWAVe_LIFTRING_SVEKA_Detail",
+          scale: "4:5",
+          ports: "LIFT-RING CR · S-VEKA · Detajl C",
+          hero: false,
+          type_sl: "ISO-128 Tehnična risba · Merilo 4:5",
+          type_en: "ISO-128 Engineering Blueprint · Scale 4:5",
+          title_sl: "T2 · Brez-osna kaseta LIFT-RING CR in tangencialna veka S-VEKA",
+          title_en: "T2 · Hubless LIFT-RING CR Cartridge & S-VEKA Tangential Eyelid",
+          desc_sl: "Osni prerez brez-osne kasete LIFT-RING CR in tangencialne veke S-VEKA z dvojnim AF-PCB statorjem + magnetnim ščitom (CW/CCW), vodnim filmom SiC/PEEK (~0,03 mm, 0 mL olja), konveksno ustnico Coandă in 3-stopenjskim zaporedjem drsenja veke (Detajl C: zaprto → delno odprto Coandă → polno odprto v žepu; merilo 4:5).",
+          desc_en: "Axial cross-section of the hubless LIFT-RING CR cartridge and S-VEKA tangential eyelid with dual AF-PCB stator + magnetic shield (CW/CCW), water-lubricated SiC/PEEK film (~0.03 mm, 0 mL oil), convex Coandă lip, and 3-stage eyelid sliding sequence (Detail C: closed → partial Coandă vectoring → stowed flush in pocket; scale 4:5)."
+        },
+        {
+          id: "T3",
+          base: "T3_3DWAVe_SUCTION_LOCK_Detail",
+          scale: "3:4",
+          ports: "[SL] · +24 mm · Gate T0-S1",
+          hero: false,
+          type_sl: "ISO-128 Tehnična risba · Merilo 3:4",
+          type_en: "ISO-128 Engineering Blueprint · Scale 3:4",
+          title_sl: "T3 · Pristajalni modul SUCTION-LOCK [SL] (zloženo proti +24 mm, T0-S1)",
+          title_en: "T3 · SUCTION-LOCK [SL] Docking Module (Stowed vs +24 mm, Gate T0-S1)",
+          desc_sl: "Pristajalni modul SUCTION-LOCK ([SL], zloženo v plašču proti iztegnjenemu +24 mm na testni plošči Gate T0-S1), fiksni 2-stopenjski teleskop (L0 = 30, L1 = L2 = 26 mm), odprt sesalni kanal A4, 0 W porabe izključno med pasivnim zaklepom ventila (0,2 s aktivno sesanje in < 0,5 s pnevmatski odklop) ter ciljna strižna sila 100 N @ Ø 120 mm (25 N @ Ø 60 mm T0-S1; merilo 3:4).",
+          desc_en: "SUCTION-LOCK docking module ([SL], stowed flush in shroud vs +24 mm extended onto Gate T0-S1 test plate), fixed 2-stage telescope (L0 = 30, L1 = L2 = 26 mm), open suction bore A4, 0 W draw strictly during passive valve lock (0.2 s active pump-down and < 0.5 s pneumatic release), and 100 N @ Ø 120 mm shear hold target (25 N @ Ø 60 mm T0-S1; scale 3:4)."
+        },
+        {
+          id: "T4",
+          base: "T4_3DWAVe_MultiPlane_CrossSections",
+          scale: "1:4.5",
+          ports: "A–A · B–B (GM = 36 mm) · C–C",
+          hero: false,
+          type_sl: "ISO-128 Tehnična risba · Merilo 1:4.5",
+          type_en: "ISO-128 Engineering Blueprint · Scale 1:4.5",
+          title_sl: "T4 · Večravninski prerezi A–A, B–B in primerjava družine C–C",
+          title_en: "T4 · Multi-Plane Cross-Sections A–A, B–B & Family Comparison C–C",
+          desc_sl: "Večravninski prerezi A–A (Z = 0, ekvatorialne šobe P6–P9 + V0), B–B (X = 0, pasivno metacentrično nihalo GM = 36 mm) in primerjava družine C–C: 3D-WV 56 (cilj 300 m) proti 3D-WV 163 Crystal-162 (cilj 500 m z optičnim koloidom Fe₃O₄@SiO₂ / Fe3O4@SiO2 v 162 tlačno izenačenih luskah pri Δp = 0 bar) ter ~2,4:1 aerodinamična leča 3D-AV (merilo 1:4.5).",
+          desc_en: "Multi-plane cross-sections A–A (Z = 0, equatorial nozzles P6–P9 + V0), B–B (X = 0, passive metacentric pendulum GM = 36 mm), and C–C family comparison: 3D-WV 56 (300 m target) vs 3D-WV 163 Crystal-162 (500 m target with Fe₃O₄@SiO₂ / Fe3O4@SiO2 photonic colloid in 162 pressure-compensated tiles at Δp = 0 bar) plus ~2.4:1 3D-AV aerodynamic lens (scale 1:4.5)."
+        }
+      ];
+
+      var VISUALS_8 = [
         { code: 'Seja V1', type: 'Konceptualna vizualizacija', title: '3D-WV 163 Crystal-162 Exoskin',
           desc: 'Polovični prikaz: črn obsidijanov biser v marini proti >90 % prozorni mreži 162 lusk (Δp_stat = 0 bar) okoli neprebite kabine.',
           src: './img/V1_3DWV_163_Crystal162.webp' },
@@ -1118,9 +1331,6 @@
         { code: 'Seja V4 ★ REGENERIRANO', type: 'Inženirska shema — pred meritvijo', title: 'Eksplodirani prerez LIFT-RING CR',
           desc: 'Regenerirano brez jeklenih krogličnih ležajev: vodno mazani drsni obroči SiC/PEEK, M-TRAP, Fe₃O₄@SiO₂ luska in izvlečni SUCTION-LOCK.',
           src: './img/V4_LIFT_RING_CAD_Exploded.webp', regen: true },
-        { code: 'Seja V4-SVG ★ VEKTORSKA SHEMA', type: 'Inženirska shema — pred meritvijo', title: '2D CAD prerez SiC/PEEK & SUCTION-LOCK',
-          desc: '9. kartica: čista vektorska inženirska shema brez krogličnih ležajev (vodni film SiC/PEEK, magnetna past M-TRAP, S-VEKA in prisesek).',
-          src: './img/V4_LIFT_RING_CAD_SCHEMATIC.svg', regen: true, isSvg: true },
         { code: 'Seja V5', type: 'Konceptualna vizualizacija', title: '3D-WV 56 Explorer & WV 15',
           desc: 'Prehod 56 cm krogle skozi 600 mm loputo potopljene ladje z notranjo 3D kamero, bočnim priklopom in dlančnim 15 cm modelom.',
           src: './img/V5_3DWV_56_15_Shipwreck.webp' },
@@ -1224,50 +1434,233 @@
         blockersContainer.appendChild(div);
       });
 
+      var cadGrid = document.getElementById('cadBlueprintsGrid');
       var visGrid = document.getElementById('visualsGrid');
       var lb = document.getElementById('visLightbox');
       var lbImg = document.getElementById('visLbImg');
       var lbCode = document.getElementById('visLbCode');
       var lbTitle = document.getElementById('visLbTitle');
       var lbRaw = document.getElementById('visLbRaw');
+      var lbSvgDl = document.getElementById('visLbSvgDl');
+      var lbCadLangGroup = document.getElementById('visLbCadLangGroup');
+      var lbCounter = document.getElementById('visLbCounter');
+      var lbPrevBtn = document.getElementById('visLbPrev');
+      var lbNextBtn = document.getElementById('visLbNext');
 
-      function openVisLb(v) {
-        lbImg.src = v.src;
-        lbImg.alt = v.title;
-        lbCode.textContent = v.code + ' · ' + v.type;
-        lbTitle.textContent = v.title;
-        lbRaw.href = v.src;
-        lbRaw.textContent = v.isSvg ? 'Odpri vektorski SVG ↗' : 'Odpri polno sliko ↗';
+      var cadLang = 'sl';
+      var activeGalleryIdx = 0;
+      var GALLERY_TOTAL = CAD_SHEETS_5.length + VISUALS_8.length;
+      var cadCardRefs = [];
+
+      function escAttr(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function cadSuffix(lang) {
+        return (lang || cadLang) === 'en' ? 'EN' : 'SL';
+      }
+
+      function getCadWebpPath(sheet, lang) {
+        return './img/' + sheet.base + '_' + cadSuffix(lang) + '.webp';
+      }
+
+      function getCadSvgFile(sheet, lang) {
+        return sheet.base + '_' + cadSuffix(lang) + '.svg';
+      }
+
+      function getCadSvgPath(sheet, lang) {
+        return './img/' + getCadSvgFile(sheet, lang);
+      }
+
+      function renderLightboxState() {
+        var total = GALLERY_TOTAL;
+        var idx = ((activeGalleryIdx % total) + total) % total;
+        activeGalleryIdx = idx;
+        lbCounter.textContent = (idx + 1) + ' / ' + total;
+
+        if (idx < CAD_SHEETS_5.length) {
+          var c = CAD_SHEETS_5[idx];
+          var sfx = cadSuffix(cadLang);
+          var webpUrl = getCadWebpPath(c, cadLang);
+          var svgUrl = getCadSvgPath(c, cadLang);
+          var svgFile = getCadSvgFile(c, cadLang);
+          var titleTxt = cadLang === 'en' ? c.title_en : c.title_sl;
+          var typeTxt = cadLang === 'en' ? c.type_en : c.type_sl;
+
+          lb.classList.add('is-cad');
+          lbImg.src = webpUrl;
+          lbImg.alt = titleTxt;
+          lbCode.textContent = 'ISO-128 · REV R4 · ' + typeTxt + ' · [' + sfx + ']';
+          lbTitle.textContent = titleTxt;
+
+          lbCadLangGroup.classList.remove('lb-hidden');
+          lbSvgDl.classList.remove('lb-hidden');
+          lbSvgDl.href = svgUrl;
+          lbSvgDl.setAttribute('download', svgFile);
+          lbSvgDl.textContent = '⬇ Prenesi .SVG (' + sfx + ')';
+
+          lbRaw.href = webpUrl;
+          lbRaw.textContent = 'Odpri polni WebP ↗';
+        } else {
+          var v = VISUALS_8[idx - CAD_SHEETS_5.length];
+          lb.classList.remove('is-cad');
+          lbImg.src = v.src;
+          lbImg.alt = v.title;
+          lbCode.textContent = v.code + ' · ' + v.type;
+          lbTitle.textContent = v.title;
+
+          lbCadLangGroup.classList.add('lb-hidden');
+          lbSvgDl.classList.add('lb-hidden');
+
+          lbRaw.href = v.src;
+          lbRaw.textContent = 'Odpri polni WebP ↗';
+        }
+      }
+
+      function openGalleryLb(gIdx) {
+        activeGalleryIdx = gIdx;
+        renderLightboxState();
         lb.classList.add('open');
       }
-      function closeVisLb() { lb.classList.remove('open'); }
-      document.getElementById('visLbClose').addEventListener('click', closeVisLb);
-      lb.addEventListener('click', function (e) { if (e.target === lb) closeVisLb(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lb.classList.contains('open')) closeVisLb(); });
 
-      VISUALS_9.forEach(function (v, idx) {
+      function stepGalleryLb(delta) {
+        activeGalleryIdx = ((activeGalleryIdx + delta) % GALLERY_TOTAL + GALLERY_TOTAL) % GALLERY_TOTAL;
+        renderLightboxState();
+      }
+
+      function closeVisLb() {
+        lb.classList.remove('open');
+      }
+
+      document.getElementById('visLbClose').addEventListener('click', closeVisLb);
+      lbPrevBtn.addEventListener('click', function () { stepGalleryLb(-1); });
+      lbNextBtn.addEventListener('click', function () { stepGalleryLb(1); });
+      lb.addEventListener('click', function (e) { if (e.target === lb) closeVisLb(); });
+      document.addEventListener('keydown', function (e) {
+        if (!lb.classList.contains('open')) return;
+        if (e.key === 'Escape') {
+          closeVisLb();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepGalleryLb(-1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepGalleryLb(1);
+        }
+      });
+
+      CAD_SHEETS_5.forEach(function (c, idx) {
+        var card = document.createElement('article');
+        card.className = 'surface-alt p-3.5 flex flex-col justify-between' + (c.hero ? ' cad-card-hero lg:col-span-2' : '');
+        card.style.borderColor = c.hero ? 'var(--acc-cyan)' : 'var(--border-strong)';
+        card.innerHTML =
+          '<div>' +
+            '<button type="button" class="cad-thumb-btn" data-gidx="' + idx + '" aria-label="Povečaj ' + escAttr(c.title_sl) + '">' +
+              '<img class="cad-img" src="' + getCadWebpPath(c, 'sl') + '" alt="' + escAttr(c.title_sl) + '" decoding="async" />' +
+              '<span class="cad-zoom-tag">WebP (SL) ⤢</span>' +
+            '</button>' +
+            '<div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">' +
+              '<span class="mono text-[11px] font-extrabold cad-code" style="color:var(--acc-cyan);">ISO-128 · LIST ' + c.id + ' · REV R4</span>' +
+              '<span class="mono text-[11px]" style="color:var(--acc-teal);">' + c.ports + '</span>' +
+            '</div>' +
+            '<div class="mb-1.5"><span class="badge b-sito cad-badge">' + c.type_sl + '</span></div>' +
+            '<h4 class="text-sm font-extrabold mb-1 cad-title">' + c.title_sl + '</h4>' +
+            '<p class="text-xs m-0 mb-3 cad-desc" style="color:var(--text-muted);">' + c.desc_sl + '</p>' +
+            '<span style="display:none;" aria-hidden="true">' + escAttr(c.title_en + ' ' + c.desc_en) + '</span>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--border-col);">' +
+            '<button type="button" data-gidx="' + idx + '" class="ext-link mono text-xs font-bold" style="background:none;border:none;padding:0;cursor:pointer;">Odpri v Lightboxu ⤢</button>' +
+            '<a href="' + getCadSvgPath(c, 'sl') + '" download="' + getCadSvgFile(c, 'sl') + '" class="btn-action mono text-xs cad-svg-dl">⬇ Prenesi .SVG (SL)</a>' +
+          '</div>';
+
+        card.querySelectorAll('[data-gidx]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openGalleryLb(idx); });
+        });
+        cadGrid.appendChild(card);
+        cadCardRefs.push({
+          sheet: c,
+          thumbBtn: card.querySelector('.cad-thumb-btn'),
+          img: card.querySelector('.cad-img'),
+          zoomTag: card.querySelector('.cad-zoom-tag'),
+          codeEl: card.querySelector('.cad-code'),
+          badgeEl: card.querySelector('.cad-badge'),
+          titleEl: card.querySelector('.cad-title'),
+          descEl: card.querySelector('.cad-desc'),
+          svgLink: card.querySelector('.cad-svg-dl')
+        });
+      });
+
+      function setCadLang(nextLang) {
+        cadLang = nextLang === 'en' ? 'en' : 'sl';
+        var sfx = cadSuffix(cadLang);
+
+        document.querySelectorAll('[data-cad-lang]').forEach(function (btn) {
+          var isMatch = btn.getAttribute('data-cad-lang') === cadLang;
+          btn.classList.toggle('btn-active', isMatch);
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+
+        cadCardRefs.forEach(function (ref) {
+          var c = ref.sheet;
+          var titleTxt = cadLang === 'en' ? c.title_en : c.title_sl;
+          var descTxt = cadLang === 'en' ? c.desc_en : c.desc_sl;
+          var typeTxt = cadLang === 'en' ? c.type_en : c.type_sl;
+          var webpUrl = getCadWebpPath(c, cadLang);
+          var svgUrl = getCadSvgPath(c, cadLang);
+          var svgFile = getCadSvgFile(c, cadLang);
+
+          ref.thumbBtn.setAttribute('aria-label', 'Povečaj ' + titleTxt);
+          ref.img.src = webpUrl;
+          ref.img.alt = titleTxt;
+          ref.zoomTag.textContent = 'WebP (' + sfx + ') ⤢';
+          ref.codeEl.textContent = 'ISO-128 · ' + (cadLang === 'en' ? 'SHEET ' : 'LIST ') + c.id + ' · REV R4';
+          ref.badgeEl.textContent = typeTxt;
+          ref.titleEl.textContent = titleTxt;
+          ref.descEl.textContent = descTxt;
+          ref.svgLink.href = svgUrl;
+          ref.svgLink.setAttribute('download', svgFile);
+          ref.svgLink.textContent = '⬇ Prenesi .SVG (' + sfx + ')';
+        });
+
+        if (lb.classList.contains('open') && activeGalleryIdx < CAD_SHEETS_5.length) {
+          renderLightboxState();
+        }
+      }
+
+      document.querySelectorAll('[data-cad-lang]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setCadLang(btn.getAttribute('data-cad-lang'));
+        });
+      });
+
+      VISUALS_8.forEach(function (v, idx) {
+        var gIdx = CAD_SHEETS_5.length + idx;
         var vc = document.createElement('article');
         vc.className = 'surface-alt p-3.5 flex flex-col justify-between';
         if (v.regen) vc.style.borderColor = 'var(--acc-teal)';
         vc.innerHTML =
           '<div>' +
-            '<button type="button" class="vis-thumb-btn" data-vidx="' + idx + '" aria-label="Povečaj ' + v.title + '">' +
-              '<img src="' + v.src + '" alt="' + v.title + '" decoding="async" style="' + (v.isSvg ? 'object-fit:contain;padding:6px;background:#08101f;' : '') + '" />' +
-              '<span class="vis-zoom-tag">' + (v.isSvg ? 'SVG ⤢' : 'Povečaj ⤢') + '</span>' +
+            '<button type="button" class="vis-thumb-btn" data-gidx="' + gIdx + '" aria-label="Povečaj ' + escAttr(v.title) + '">' +
+              '<img src="' + v.src + '" alt="' + escAttr(v.title) + '" decoding="async" />' +
+              '<span class="vis-zoom-tag">Povečaj ⤢</span>' +
             '</button>' +
             '<div class="flex items-center justify-between gap-1 mb-1.5">' +
               '<span class="mono text-[11px] font-extrabold" style="color:' + (v.regen ? 'var(--acc-teal)' : 'var(--acc-cyan)') + ';">' + v.code + '</span>' +
             '</div>' +
             '<div class="mb-1.5"><span class="badge ' + (v.regen ? 'b-sito' : 'b-hipoteza') + '">' + v.type + '</span></div>' +
-            '<h3 class="text-sm font-extrabold mb-1">' + v.title + '</h3>' +
+            '<h4 class="text-sm font-extrabold mb-1">' + v.title + '</h4>' +
             '<p class="text-xs m-0 mb-3" style="color:var(--text-muted);">' + v.desc + '</p>' +
           '</div>' +
           '<div class="flex items-center justify-between gap-2">' +
-            '<button type="button" data-vidx="' + idx + '" class="ext-link mono text-xs font-bold" style="background:none;cursor:pointer;">Odpri v Lightboxu ⤢</button>' +
-            '<a href="' + v.src + '" target="_blank" rel="noopener" class="mono text-[11px]" style="color:var(--text-soft);">' + (v.isSvg ? 'SVG datoteka ↗' : 'WebP ↗') + '</a>' +
+            '<button type="button" data-gidx="' + gIdx + '" class="ext-link mono text-xs font-bold" style="background:none;cursor:pointer;">Odpri v Lightboxu ⤢</button>' +
+            '<a href="' + v.src + '" target="_blank" rel="noopener" class="mono text-[11px]" style="color:var(--text-soft);">WebP ↗</a>' +
           '</div>';
-        vc.querySelectorAll('[data-vidx]').forEach(function (btn) {
-          btn.addEventListener('click', function () { openVisLb(v); });
+        vc.querySelectorAll('[data-gidx]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openGalleryLb(gIdx); });
         });
         visGrid.appendChild(vc);
       });
