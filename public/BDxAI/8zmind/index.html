@@ -18,7 +18,7 @@
       BDxAI/8zmind/index.html
 
     Companion asset:
-      8zMind_Architecture_v3_Vector.svg
+      8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg
 
     Source filename:
       BDXAI_8ZMIND_INDEX.html
@@ -2306,15 +2306,17 @@
 
             <div class="figure-label">
 
-              <strong>8zMind Architecture · v3</strong>
+              <strong id="diagram-version-label">8zMind · v0.4-candidate × Mirror</strong>
 
               <span>
-                SVG · 1920 × 1080 · 16:9
+                <span id="diagram-dimensions">SVG · 1920 × 1200 · 16:10</span>
               </span>
 
             </div>
 
             <div class="viewer-actions">
+              <button type="button" class="button" data-diagram-version="v04" aria-pressed="true"><span class="en">v0.4 candidate × Mirror</span><span class="sl">v0.4 kandidat × Mirror</span></button>
+              <button type="button" class="button" data-diagram-version="v32" aria-pressed="false"><span class="en">v3.2 verified core</span><span class="sl">v3.2 preverjeno jedro</span></button>
 
               <button type="button"
                       class="button primary"
@@ -2331,7 +2333,7 @@
               </button>
 
               <a class="button"
-                 href="./8zMind_Architecture_v3_Vector.svg"
+                 href="./8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg"
                  data-diagram-href
                  target="_blank"
                  rel="noopener noreferrer">
@@ -2346,8 +2348,8 @@
               </a>
 
               <a class="button"
-                 href="./8zMind_Architecture_v3_Vector.svg"
-                 download="8zMind_Architecture_v3_Vector.svg"
+                 href="./8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg"
+                 download="8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg"
                  data-diagram-href
                  data-diagram-download>
 
@@ -2366,7 +2368,7 @@
 
           <a class="diagram-frame"
              id="diagram-link"
-             href="./8zMind_Architecture_v3_Vector.svg"
+             href="./8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg"
              data-diagram-href
              target="_blank"
              rel="noopener noreferrer"
@@ -2375,10 +2377,10 @@
              data-aria-sl="Odpri diagram arhitekture 8zMind">
 
             <img class="architecture-image"
-                 src="./8zMind_Architecture_v3_Vector.svg"
+                 src="./8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg"
                  data-diagram-src
                  width="1920"
-                 height="1080"
+                 height="1200"
                  decoding="async"
                  alt="8zMind architecture: O1 substrate, WAKE–REM–NREM cycle, four micro-threads, 8z-Lingua Bus, Dynamic Complexity Controller, G4 verification, independent Eureka and RoSE branches, and Graveyard seed recycling."
                  data-alt-en="8zMind architecture: O1 substrate, WAKE–REM–NREM cycle, four micro-threads, 8z-Lingua Bus, Dynamic Complexity Controller, G4 verification, independent Eureka and RoSE branches, and Graveyard seed recycling."
@@ -2391,13 +2393,11 @@
             <span>
 
               <span class="en">
-                Vector diagram · Technical labels in English ·
-                Bilingual explanations below.
+                Latest design: Mirror is a cross-cutting self-audit layer, not yet integrated. The v3.2 view shows the frozen v0.3 CPU-verified core; live GPU pilot OL01–OL08 is pending.
               </span>
 
               <span class="sl">
-                Vektorski diagram · Tehnične oznake v slovenščini ·
-                Dvojezična pojasnila spodaj.
+                Najnovejša zasnova: Mirror je prečna plast samorevizije, ki še ni integrirana. Pogled v3.2 prikazuje zamrznjeno, na CPU preverjeno jedro v0.3; živi GPU-pilot OL01–OL08 še čaka.
               </span>
 
             </span>
@@ -3844,8 +3844,8 @@
                   <p class="mono">
 
                     <strong>
-                      v0.1: 31/31<br>
-                      v0.2: 55/55<br>
+                      v0.3: 117/117 CPU<br>
+                      182/182 files · GATE-V3-A PASS<br>
                       8zNAS PASS
                     </strong>
 
@@ -4724,7 +4724,7 @@
       <div class="modal-title">
 
         <h2 id="viewer-title">
-          8zMind Architecture · v3
+          8zMind · v0.4-candidate × Mirror
         </h2>
 
         <p id="viewer-description">
@@ -4783,7 +4783,7 @@
         </button>
 
         <a class="button"
-           href="./8zMind_Architecture_v3_Vector.svg"
+           href="./8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg"
            data-diagram-href
            target="_blank"
            rel="noopener noreferrer">
@@ -4818,10 +4818,10 @@
 
       <img class="modal-image"
            id="modal-image"
-           src="./8zMind_Architecture_v3_Vector.svg"
+           src="./8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg"
            data-diagram-src
            width="1920"
-           height="1080"
+           height="1200"
            decoding="async"
            alt="Enlarged vector diagram of the 8zMind architecture."
            data-alt-en="Enlarged vector diagram of the 8zMind architecture."
@@ -4863,9 +4863,10 @@
       var THEME_KEY = "mdlxdcc-theme";
 
       var DIAGRAM_FILES = {
-        en: "8zMind_Architecture_v3_Vector.svg",
-        sl: "8zMind_Architecture_v3_Vector_SL.svg"
+        v04: { en: "8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg", sl: "8zMind_Architecture_v0_4_Mirror_Candidate_SL.svg" },
+        v32: { en: "8zMind_Architecture_v3_2_EN.svg", sl: "8zMind_Architecture_v3_2_SL.svg" }
       };
+      var diagramVersion = "v04";
 
       var pageTitles = {
         en: "8zMind · Continuous-Thinking Local LLM | BD × AI Lab",
@@ -5023,8 +5024,24 @@
 
       function updateDiagramFiles(lang) {
 
-        var file = DIAGRAM_FILES[lang] || DIAGRAM_FILES.en;
+        var files = DIAGRAM_FILES[diagramVersion];
+        var file = files[lang] || files.en;
         var href = "./" + file;
+        var isCandidate = diagramVersion === "v04";
+        var height = isCandidate ? 1200 : 1080;
+        var label = isCandidate
+          ? "8zMind · v0.4-candidate × Mirror"
+          : "8zMind Architecture · v3.2 (v0.3)";
+        document.getElementById("diagram-version-label").textContent = label;
+        document.getElementById("viewer-title").textContent = label;
+        document.getElementById("diagram-dimensions").textContent =
+          isCandidate ? "SVG · 1920 × 1200 · 16:10" : "SVG · 1920 × 1080 · 16:9";
+        aspectRatio = 1920 / height;
+        each(document.querySelectorAll("[data-diagram-version]"), function (button) {
+          var selected = button.getAttribute("data-diagram-version") === diagramVersion;
+          button.setAttribute("aria-pressed", String(selected));
+          button.classList.toggle("primary", selected);
+        });
 
         each(document.querySelectorAll("[data-diagram-href]"), function (element) {
           if (element.getAttribute("href") !== href) {
@@ -5039,6 +5056,8 @@
         });
 
         each(document.querySelectorAll("img[data-diagram-src]"), function (image) {
+          image.setAttribute("height", String(height));
+          image.alt = isCandidate ? (lang === "sl" ? "Kandidatna arhitektura 8zMind v0.4 s prečnim modulom Mirror (še ni integriran)." : "8zMind v0.4 candidate architecture with cross-cutting Mirror (not integrated).") : (lang === "sl" ? "Arhitektura 8zMind v3.2: preverjeno jedro v0.3, živi pilot še čaka." : "8zMind v3.2 architecture: verified v0.3 core, live pilot pending.");
           if (image.getAttribute("src") !== href) {
             image.setAttribute("src", href);
           }
@@ -5389,7 +5408,7 @@
       var maxZoom = 8;
       var zoomStep = 1.5;
 
-      var aspectRatio = 1920 / 1080;
+      var aspectRatio = 1920 / 1200;
       var previousFocus = null;
 
       function dialogIsOpen() {
@@ -5748,6 +5767,14 @@
          FINAL INITIALIZATION
          ===================================================== */
 
+      each(document.querySelectorAll("[data-diagram-version]"), function (button) {
+        button.addEventListener("click", function () {
+          var next = button.getAttribute("data-diagram-version");
+          if (!Object.prototype.hasOwnProperty.call(DIAGRAM_FILES, next)) return;
+          diagramVersion = next;
+          updateDiagramFiles(root.getAttribute("data-lang") || "en");
+        });
+      });
       setLanguage(resolveInitialLanguage(), false);
       setTheme(root.dataset.theme, false);
 

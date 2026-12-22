@@ -1,0 +1,2020 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1920 1200"
+     width="1920"
+     height="1200"
+     role="img"
+     aria-labelledby="diagram-title diagram-desc"
+     lang="en">
+
+  <title id="diagram-title">8zMind / v0.4-candidate · 8zMind × 8zAI-Mirror</title>
+  <desc id="diagram-desc">
+    8zMind / AI8 v0.4-candidate cognitive architecture preview built cleanly on top
+    of frozen v3.2 truth (Unified Handoff R1 · GD × G4, 2026-12-22): Qwen3.5-9B O1
+    recurrent-state target substrate under sequential CPU orchestration of four
+    unchanged specialized micro-threads (4x12=48 cycle), 8z-Lingua compact macro and
+    delta bus with an uninterrupted direct verification trunk into Gate-4 (G4)
+    Exogenous Oracle (never blocked by Mirror or DCC), cross-cutting 8zAI-Mirror
+    behavioral/white-box self-audit module across the Windows GPU to WSL2 0-Float
+    integer wire boundary (raw_tensor_bytes_exported == 0, conflict_bp, signed
+    expected_benefit_bp, delta_lo_bp, 5-tuple calibration lock to L0, max 1 verify
+    per packet, zero paths to Eureka or RoSE), parallel telemetry into the LZ76 +
+    Axis-2 Dynamic Complexity Controller, bounded single-pass routing to Falsifier,
+    NREM + CMA consolidation (1-page WAL up to 4 KB, m_sham Arena control),
+    independent Verified Eureka user delivery and MCNC-CL RoSE v3.1 living memory
+    branches, active forgetting and Graveyard seed recycling into Fresh External
+    Inflow, and six explicit implementation evidence boundaries.
+  </desc>
+
+  <!--
+    BD × AI LAB / AI8 / 8zMind × 8zAI-Mirror
+    Architecture visualization · v0.4-candidate preview on v3.2 truth · 2026-12-22
+    Grounded in frozen v0.3 code truth and Unified Handoff R1 (GD × G4, 2026-12-22).
+    Canvas: 1920 × 1200 · 16:10
+    Standalone pure-vector SVG · Zero external dependencies.
+
+    Hard architectural invariants depicted:
+    1. 8zAI-Mirror is a cross-cutting self-audit layer (NOT a 5th micro-thread role).
+    2. ZERO paths from 8zAI-Mirror to Verified Eureka -> User or MCNC-CL RoSE v3.1.
+    3. Direct cyan trunk 8z-Lingua Bus -> Gate-4 (G4) at x=778 is NEVER blocked.
+    4. Windows GPU <-> WSL2 0-Float boundary exports 0 raw tensor bytes; integer wire
+       fields protected by 5-tuple calibration SHA-256 lock (-> L0) and max 1 verify/pkt.
+  -->
+
+  <defs>
+
+    <!-- =========================================================
+         VECTOR MARKERS
+         ========================================================= -->
+
+    <marker id="arrow-cyan"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#55d6e8"/>
+    </marker>
+
+    <marker id="arrow-green"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#52dfa0"/>
+    </marker>
+
+    <marker id="arrow-purple"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#b9a2ff"/>
+    </marker>
+
+    <marker id="arrow-amber"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#f3bd62"/>
+    </marker>
+
+    <marker id="arrow-red"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#f08089"/>
+    </marker>
+
+    <marker id="arrow-muted"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#8195b0"/>
+    </marker>
+
+    <marker id="arrow-mirror"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#f2a2de"/>
+    </marker>
+
+    <!-- =========================================================
+         INTERNAL VECTOR GRADIENTS
+         ========================================================= -->
+
+    <linearGradient id="header-gradient"
+                    x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#132333"/>
+      <stop offset="100%" stop-color="#121a28"/>
+    </linearGradient>
+
+    <linearGradient id="dcc-curve-gradient"
+                    x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f08089"/>
+      <stop offset="50%" stop-color="#52dfa0"/>
+      <stop offset="100%" stop-color="#f3bd62"/>
+    </linearGradient>
+
+    <linearGradient id="dcc-zone-fill"
+                    x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#52dfa0" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#52dfa0" stop-opacity="0.02"/>
+    </linearGradient>
+
+    <!-- =========================================================
+         TYPOGRAPHY AND VISUAL SYSTEM
+         ========================================================= -->
+
+    <style><![CDATA[
+
+      text {
+        font-family: system-ui, -apple-system, "Segoe UI",
+                     Arial, sans-serif;
+        fill: #e8eef7;
+        font-weight: 400;
+      }
+
+      .mono {
+        font-family: ui-monospace, "Cascadia Mono", Consolas,
+                     "Liberation Mono", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .title-main {
+        font-size: 38px;
+        font-weight: 750;
+        letter-spacing: -0.6px;
+      }
+
+      .subtitle-main {
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: 1.15px;
+        fill: #9db0c7;
+      }
+
+      .heading {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .section-heading {
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .block-heading {
+        font-size: 17.5px;
+        font-weight: 700;
+      }
+
+      .body {
+        font-size: 16px;
+      }
+
+      .small {
+        font-size: 14px;
+      }
+
+      .tiny {
+        font-size: 12px;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.7px;
+        fill: #9db0c7;
+      }
+
+      .status {
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.25px;
+      }
+
+      .center {
+        text-anchor: middle;
+      }
+
+      .muted  { fill: #9db0c7; }
+      .cyan   { fill: #55d6e8; }
+      .green  { fill: #52dfa0; }
+      .purple { fill: #b9a2ff; }
+      .amber  { fill: #f3bd62; }
+      .red    { fill: #f08089; }
+      .blue   { fill: #8ebaff; }
+      .mirror { fill: #f2a2de; }
+
+      .panel {
+        fill: #121a28;
+        stroke: #304158;
+        stroke-width: 1.4;
+      }
+
+      .panel-inner {
+        fill: #0e1622;
+        stroke: #304158;
+        stroke-width: 1.2;
+      }
+
+      .line-cyan,
+      .line-green,
+      .line-purple,
+      .line-amber,
+      .line-red,
+      .line-muted,
+      .line-mirror {
+        fill: none;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .line-cyan   { stroke: #55d6e8; }
+      .line-green  { stroke: #52dfa0; }
+      .line-purple { stroke: #b9a2ff; }
+      .line-amber  { stroke: #f3bd62; }
+      .line-red    { stroke: #f08089; }
+      .line-muted  { stroke: #8195b0; }
+      .line-mirror { stroke: #e082c8; stroke-width: 2.2; }
+
+      .divider {
+        stroke: #304158;
+        stroke-width: 1;
+      }
+
+      .badge-built {
+        fill: #102d26;
+        stroke: #398f70;
+        stroke-width: 1;
+      }
+
+      .badge-proven {
+        fill: #14283e;
+        stroke: #527fb2;
+        stroke-width: 1;
+      }
+
+      .badge-build {
+        fill: #33291c;
+        stroke: #a77c39;
+        stroke-width: 1;
+      }
+
+      .badge-candidate {
+        fill: #2c1e34;
+        stroke: #e082c8;
+        stroke-width: 1.2;
+        stroke-dasharray: 6 3;
+      }
+
+      .badge-planned {
+        fill: #251e3b;
+        stroke: #8c75c7;
+        stroke-width: 1;
+        stroke-dasharray: 5 3;
+      }
+
+      .badge-target {
+        fill: #122e36;
+        stroke: #398d9b;
+        stroke-width: 1;
+      }
+
+    ]]></style>
+
+  </defs>
+
+  <!-- ===========================================================
+       00 · BACKGROUND
+       =========================================================== -->
+
+  <g id="background">
+
+    <rect x="0" y="0" width="1920" height="1200"
+          fill="#0b1018"/>
+
+    <rect x="0" y="0" width="1920" height="110"
+          fill="url(#header-gradient)"/>
+
+    <path d="M44 109 H1876"
+          stroke="#304158"
+          stroke-width="1"/>
+
+    <rect x="44" y="25" width="5" height="67"
+          rx="2.5" fill="#e082c8"/>
+
+  </g>
+
+  <!-- ===========================================================
+       01 · MAIN TITLE
+       =========================================================== -->
+
+  <g id="main-title">
+
+    <text x="66" y="59" class="title-main">
+      8zMind<tspan fill="#55d6e8"> / </tspan><tspan font-size="28" font-weight="650" fill="#f2a2de">v0.4-candidate</tspan><tspan font-size="28" font-weight="550"> · 8zMind × 8zAI-Mirror</tspan>
+    </text>
+
+    <text x="68" y="88" class="subtitle-main">
+      BD × AI LAB · CANDIDATE PREVIEW ON v3.2 TRUTH · CROSS-CUTTING METACOGNITIVE SELF-AUDIT
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       02 · OMEN GPU PILOT
+       =========================================================== -->
+
+  <g id="omen-pilot">
+
+    <rect x="1110" y="18" width="766" height="80"
+          rx="12"
+          fill="#191f29"
+          stroke="#826433"
+          stroke-width="1.3"/>
+
+    <rect x="1110" y="18" width="4" height="80"
+          rx="2"
+          fill="#f3bd62"/>
+
+    <text x="1130" y="46" class="section-heading">
+      OMEN RTX 5090 v0.3 Pilot
+    </text>
+
+    <rect x="1450" y="26" width="410" height="26"
+          rx="6" class="badge-build"/>
+
+    <text x="1655" y="43.5"
+          font-size="12"
+          font-weight="750"
+          class="amber center">
+      [PILOT READY · LIVE OL01–OL08 NOT YET RUN]
+    </text>
+
+    <text x="1130" y="77"
+          font-size="16.5"
+          font-weight="550"
+          class="amber">
+      RTX 5090 · Code Gate ≤ 19.14 GiB (19,600 MiB) / Host ≤ 21.5 GiB
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       03 · CENTRAL O1 SUBSTRATE CONTAINER & HEADER
+       =========================================================== -->
+
+  <g id="o1-substrate">
+
+    <rect x="340" y="124" width="1238" height="786"
+          rx="18"
+          fill="#101925"
+          stroke="#426178"
+          stroke-width="1.8"/>
+
+    <path d="M358 124 H1560
+             Q1578 124 1578 142
+             V216 H340 V142
+             Q340 124 358 124 Z"
+          fill="url(#header-gradient)"/>
+
+    <path d="M340 216 H1578"
+          stroke="#304158"
+          stroke-width="1"/>
+
+    <!-- Row 1: Substrate heading + v0.4-CANDIDATE status badge -->
+
+    <text x="365" y="149" class="heading">
+      AI8 O1 SUBSTRATE · Qwen3.5-9B (Gated DeltaNet O(1) Recurrent State)
+    </text>
+
+    <g id="substrate-badge-candidate">
+      <rect x="1183" y="130" width="370" height="25"
+            rx="6" class="badge-candidate"/>
+      <circle cx="1199" cy="142.5" r="3.8" fill="#f2a2de"/>
+      <text x="1376" y="146.5"
+            font-size="11"
+            font-weight="750"
+            class="mirror center">
+        [v0.4-CANDIDATE · MirrorBridge NOT INTEGRATED]
+      </text>
+    </g>
+
+    <!-- Row 2: Two clearly separated v3.2 baseline evidence badges -->
+
+    <g id="substrate-badge-core">
+      <rect x="365" y="161" width="600" height="26"
+            rx="6" class="badge-built"/>
+      <circle cx="381" cy="174" r="4" fill="#52dfa0"/>
+      <text x="677" y="178"
+            font-size="11.5"
+            font-weight="700"
+            class="green center">
+        Deterministic Core v0.3: 117/117 CPU tests, 182/182 files · GATE-V3-A PASS
+      </text>
+    </g>
+
+    <g id="substrate-badge-model">
+      <rect x="981" y="161" width="465" height="26"
+            rx="6" class="badge-build"/>
+      <circle cx="997" cy="174" r="4" fill="#f3bd62"/>
+      <text x="1226" y="178"
+            font-size="11.5"
+            font-weight="700"
+            class="amber center">
+        Target Model Substrate: Qwen3.5-9B · Live Run Pending
+      </text>
+    </g>
+
+    <!-- Row 3: Explicit O(1) and sequential orchestration scope note -->
+
+    <text x="365" y="205"
+          font-size="12.5"
+          class="muted">
+      Note: O(1) applies to the recurrent state component; the 4 roles execute sequentially under CPU orchestration (not 4 parallel models).
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       04 · LIVE USER INTERRUPT BAR
+       =========================================================== -->
+
+  <g id="live-user-interrupt">
+
+    <rect x="365" y="224" width="1188" height="42"
+          rx="9"
+          fill="#2a2029"
+          stroke="#9e535e"
+          stroke-width="1.2"/>
+
+    <circle cx="389" cy="245" r="9.5"
+            fill="none"
+            stroke="#f08089"
+            stroke-width="1.6"/>
+
+    <path d="M389 239 V246.5 M389 250.5 V251.5"
+          stroke="#f08089"
+          stroke-width="2"
+          stroke-linecap="round"/>
+
+    <text x="410" y="251"
+          class="block-heading red">
+      LIVE USER INTERRUPT
+    </text>
+
+    <path d="M632 233 V257"
+          stroke="#70434c"
+          stroke-width="1"/>
+
+    <text x="652" y="250.5"
+          font-size="15.5"
+          font-weight="550">
+      GPUGuard · Dead-man 3s (target &lt;1s · code contract) · WAL Checkpoint
+    </text>
+
+    <rect x="1365" y="232.5" width="172" height="25"
+          rx="5"
+          fill="#3c2832"
+          stroke="#84505a"/>
+
+    <text x="1451" y="249"
+          font-size="12"
+          font-weight="750"
+          class="red center">
+      PRIORITY OVERRIDE
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       05 · FRESH EXTERNAL INFLOW
+       =========================================================== -->
+
+  <g id="external-inflow">
+
+    <text x="44" y="276" class="eyebrow">
+      01 / INPUT
+    </text>
+
+    <rect x="44" y="298" width="270" height="146"
+          rx="13"
+          fill="#10232e"
+          stroke="#387e91"
+          stroke-width="1.5"/>
+
+    <rect x="44" y="298" width="4" height="146"
+          rx="2" fill="#55d6e8"/>
+
+    <text x="179" y="332"
+          class="section-heading cyan center">
+      FRESH EXTERNAL
+    </text>
+
+    <text x="179" y="358"
+          class="section-heading cyan center">
+      INFLOW
+    </text>
+
+    <path d="M66 374 H292"
+          stroke="#2b5263" stroke-width="1"/>
+
+    <text x="179" y="396" class="small center">
+      User input · External evidence
+    </text>
+
+    <text x="179" y="420" class="small muted center">
+      New context · Recycled seeds
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       06 · BIOLOGICAL RHYTHM
+       =========================================================== -->
+
+  <g id="biological-rhythm">
+
+    <rect x="365" y="276" width="350" height="260"
+          rx="12" class="panel-inner"/>
+
+    <text x="540" y="298"
+          class="eyebrow center">
+      BIOLOGICAL RHYTHM
+    </text>
+
+    <!-- Conceptual circular trajectory -->
+
+    <ellipse cx="540" cy="418"
+             rx="144" ry="98"
+             fill="none"
+             stroke="#25384a"
+             stroke-width="1"
+             stroke-dasharray="3 7"/>
+
+    <!-- WAKE -->
+
+    <g id="wake">
+
+      <rect x="448" y="313" width="184" height="48"
+            rx="9"
+            fill="#14312d"
+            stroke="#469d7e"
+            stroke-width="1.3"/>
+
+      <text x="540" y="333"
+            class="block-heading green center">
+        WAKE
+      </text>
+
+      <text x="540" y="351"
+            class="tiny center">
+        (Interactive Focus)
+      </text>
+
+    </g>
+
+    <!-- REM -->
+
+    <g id="rem">
+
+      <rect x="548" y="410" width="154" height="72"
+            rx="9"
+            fill="#29223e"
+            stroke="#8570ba"
+            stroke-width="1.3"/>
+
+      <text x="625" y="431"
+            class="block-heading purple center">
+        REM
+      </text>
+
+      <text x="625" y="450"
+            class="tiny center">
+        (Idle Incubation
+      </text>
+
+      <text x="625" y="467"
+            class="tiny center">
+        &amp; Collision)
+      </text>
+
+    </g>
+
+    <!-- NREM -->
+
+    <g id="nrem">
+
+      <rect x="378" y="410" width="154" height="72"
+            rx="9"
+            fill="#152b3e"
+            stroke="#527fb2"
+            stroke-width="1.3"/>
+
+      <text x="455" y="431"
+            class="block-heading blue center">
+        NREM
+      </text>
+
+      <text x="455" y="450"
+            class="tiny center">
+        (Compression
+      </text>
+
+      <text x="455" y="467"
+            class="tiny center">
+        &amp; Pruning)
+      </text>
+
+    </g>
+
+    <!-- WAKE -> REM -->
+
+    <path d="M632 337
+             H676
+             Q688 337 688 349
+             V410"
+          class="line-green"
+          marker-end="url(#arrow-green)"/>
+
+    <!-- REM -> NREM -->
+
+    <path d="M625 482
+             V501
+             Q625 514 612 514
+             H455
+             Q442 514 442 501
+             V482"
+          class="line-purple"
+          marker-end="url(#arrow-purple)"/>
+
+    <!-- NREM -> WAKE -->
+
+    <path d="M396 410
+             V349
+             Q396 337 408 337
+             H448"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <text x="540" y="384"
+          class="tiny muted center"
+          letter-spacing="0.8">
+      CYCLIC
+    </text>
+
+    <text x="540" y="401"
+          class="tiny muted center"
+          letter-spacing="0.8">
+      REGULATION
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       07 · FOUR SPECIALIZED MICRO-THREADS (UNCHANGED 4 ROLES)
+       =========================================================== -->
+
+  <g id="micro-threads">
+
+    <text x="750" y="286" class="eyebrow">
+      FOUR SPECIALIZED MICRO-THREADS
+    </text>
+
+    <text x="1553" y="286"
+          text-anchor="end"
+          font-size="12.5"
+          font-weight="650"
+          class="mono cyan">
+      Sequential CPU Orchestration · 4×12=48 cycle
+    </text>
+
+    <!-- Explorer -->
+
+    <g id="explorer">
+
+      <rect x="750" y="296" width="180" height="64"
+            rx="9"
+            fill="#122c36"
+            stroke="#398d9b"
+            stroke-width="1.2"/>
+
+      <text x="840" y="322"
+            class="block-heading cyan center">
+        Explorer
+      </text>
+
+      <text x="840" y="345"
+            class="small muted center">
+        Explore &amp; propose
+      </text>
+
+    </g>
+
+    <!-- Falsifier -->
+
+    <g id="falsifier">
+
+      <rect x="943" y="296" width="180" height="64"
+            rx="9"
+            fill="#302329"
+            stroke="#a75b65"
+            stroke-width="1.2"/>
+
+      <text x="1033" y="322"
+            class="block-heading red center">
+        Falsifier
+      </text>
+
+      <text x="1033" y="345"
+            class="small muted center">
+        Challenge &amp; test
+      </text>
+
+    </g>
+
+    <!-- Dreamer -->
+
+    <g id="dreamer">
+
+      <rect x="1136" y="296" width="240" height="64"
+            rx="9"
+            fill="#28223d"
+            stroke="#8570ba"
+            stroke-width="1.2"/>
+
+      <text x="1256" y="321"
+            class="block-heading purple center">
+        Dreamer
+      </text>
+
+      <text x="1256" y="345"
+            font-size="12"
+            class="mono purple center">
+        (CROSS_DOMAIN_DREAMER)
+      </text>
+
+    </g>
+
+    <!-- Compressor -->
+
+    <g id="compressor">
+
+      <rect x="1389" y="296" width="164" height="64"
+            rx="9"
+            fill="#172b3b"
+            stroke="#527fb2"
+            stroke-width="1.2"/>
+
+      <text x="1471" y="322"
+            class="block-heading blue center">
+        Compressor
+      </text>
+
+      <text x="1471" y="345"
+            class="small muted center">
+        Distill &amp; encode
+      </text>
+
+    </g>
+
+  </g>
+
+  <!-- ===========================================================
+       08 · 8z-LINGUA BUS
+       =========================================================== -->
+
+  <g id="lingua-bus">
+
+    <rect x="750" y="384" width="803" height="44"
+          rx="9"
+          fill="#10303b"
+          stroke="#49a9b8"
+          stroke-width="1.5"/>
+
+    <!-- Dedicated overpass bridge cutout at x=972 for Mirror -> Falsifier -->
+    <rect x="965" y="381" width="14" height="50"
+          rx="4"
+          fill="#101925"
+          stroke="#3c6675"
+          stroke-width="1"/>
+
+    <text x="1265" y="412"
+          font-size="18"
+          font-weight="700"
+          class="cyan center">
+      8z-Lingua Bus (Compact Macros + Delta Ops)
+    </text>
+
+    <!-- Micro-thread role feeds into 8z-Lingua Bus -->
+
+    <path d="M840 360 V384"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <path d="M1048 360 V384"
+          class="line-red"
+          marker-end="url(#arrow-red)"/>
+
+    <path d="M1256 360 V384"
+          class="line-purple"
+          marker-end="url(#arrow-purple)"/>
+
+    <path d="M1471 360 V384"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+  </g>
+
+  <!-- ===========================================================
+       08B · 8zAI-MIRROR — CROSS-CUTTING METACOGNITIVE SELF-AUDIT
+       =========================================================== -->
+
+  <g id="mirror-self-audit">
+
+    <rect x="820" y="454" width="700" height="104"
+          rx="11"
+          fill="#20172b"
+          stroke="#e082c8"
+          stroke-width="1.8"
+          stroke-dasharray="8 5"/>
+
+    <text x="836" y="479"
+          font-size="15.5"
+          font-weight="700"
+          class="mirror">
+      8zAI-Mirror · Behavioral/White-box Self-Audit
+    </text>
+
+    <rect x="1216" y="463" width="290" height="22"
+          rx="5"
+          class="badge-candidate"/>
+
+    <text x="1361" y="478"
+          font-size="10.2"
+          font-weight="750"
+          class="mirror center">
+      [R0 spec &amp; CPU dryrun built · not integrated]
+    </text>
+
+    <path d="M836 491 H1506"
+          stroke="#48315c"
+          stroke-width="1"/>
+
+    <text x="836" y="508"
+          font-size="11.2"
+          class="mono">
+      Inputs: local activations/logits (Win GPU, raw_tensor_bytes_exported == 0) + 4-role drafts
+    </text>
+
+    <text x="836" y="526"
+          font-size="10.8"
+          class="mono muted">
+      0-Float int wire: conflict_bp [0..10000], signed expected_benefit_bp ∈ [-10000..+10000], delta_lo_bp
+    </text>
+
+    <text x="836" y="545"
+          font-size="10.6"
+          class="mono muted">
+      5-tuple calib lock (→L0) · max 1 verify/pkt
+    </text>
+
+    <!-- Explicit Hard Invariant safety strip inside bottom-right of Mirror -->
+
+    <rect x="1220" y="532" width="286" height="19"
+          rx="4"
+          fill="#132924"
+          stroke="#398f70"
+          stroke-width="0.9"/>
+
+    <text x="1363" y="545"
+          font-size="10"
+          font-weight="700"
+          class="green center">
+      0 paths to Eureka / RoSE · Never blocks Gate-4
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       09 · DCC — DYNAMIC COMPLEXITY CONTROLLER (SIDE TAP + AXIS 2)
+       =========================================================== -->
+
+  <g id="dynamic-complexity-controller">
+
+    <rect x="820" y="586" width="733" height="158"
+          rx="12"
+          fill="#13222c"
+          stroke="#418b91"
+          stroke-width="1.4"/>
+
+    <text x="838" y="611"
+          class="section-heading cyan">
+      DCC — Dynamic Complexity Controller
+    </text>
+
+    <text x="1535" y="610"
+          text-anchor="end"
+          font-size="11.5"
+          font-weight="650"
+          class="mono amber">
+      side-tap telemetry &amp; regime feedback
+    </text>
+
+    <path d="M1132 622 V734"
+          class="divider"/>
+
+    <!-- Conceptual Psi(h) curve: illustrative only -->
+
+    <g id="dcc-conceptual-curve">
+
+      <text x="838" y="634"
+            class="tiny muted"
+            font-weight="700"
+            letter-spacing="0.5">
+        CONCEPTUAL Ψ(h) · ILLUSTRATIVE
+      </text>
+
+      <!-- Central complexity regime -->
+
+      <rect x="946" y="642" width="66" height="62"
+            rx="4"
+            fill="url(#dcc-zone-fill)"/>
+
+      <!-- Axis -->
+
+      <path d="M840 644 V704 H1118"
+            fill="none"
+            stroke="#62778d"
+            stroke-width="1.1"/>
+
+      <path d="M840 644 L837 650 M840 644 L843 650"
+            fill="none"
+            stroke="#62778d"
+            stroke-width="0.9"/>
+
+      <text x="849" y="658"
+            class="tiny muted">
+        Ψ(h)
+      </text>
+
+      <!-- Conceptual complexity curve -->
+
+      <path d="M850 699
+               C888 698 910 685 935 666
+               C951 654 966 648 979 648
+               C996 648 1013 657 1030 671
+               C1056 690 1079 697 1110 699"
+            fill="none"
+            stroke="url(#dcc-curve-gradient)"
+            stroke-width="3"
+            stroke-linecap="round"/>
+
+      <path d="M979 648 V704"
+            stroke="#52dfa0"
+            stroke-width="1"
+            stroke-dasharray="3 4"
+            opacity="0.65"/>
+
+      <circle cx="979" cy="648" r="4"
+              fill="#52dfa0"/>
+
+      <text x="840" y="728"
+            font-size="11.2"
+            font-weight="600"
+            class="red">
+        Seizure h→0
+      </text>
+
+      <text x="979" y="728"
+            font-size="11.2"
+            font-weight="700"
+            class="green center">
+        Edge of Chaos
+      </text>
+
+      <text x="1118" y="728"
+            font-size="11.2"
+            font-weight="600"
+            text-anchor="end"
+            class="amber">
+        Noise h→1
+      </text>
+
+    </g>
+
+    <!-- Implemented LZ76 discrete code core + v0.4 Axis 2 candidate note -->
+
+    <g id="dcc-implemented-core">
+
+      <rect x="1144" y="620" width="395" height="116"
+            rx="8"
+            fill="#0d1a23"
+            stroke="#36535c"
+            stroke-width="1"/>
+
+      <text x="1158" y="638"
+            class="eyebrow green">
+        IMPLEMENTED CODE CORE
+      </text>
+
+      <text x="1158" y="658"
+            font-size="14.5"
+            font-weight="650"
+            class="mono">
+        LZ76 (0..10000 bp ·
+      </text>
+
+      <text x="1158" y="677"
+            font-size="14.2"
+            font-weight="650"
+            class="mono">
+        2000 SCATTER / 8500 TIGHTEN)
+      </text>
+
+      <path d="M1158 688 H1525"
+            stroke="#304158"
+            stroke-width="1"/>
+
+      <text x="1158" y="703"
+            font-size="11.5"
+            class="muted">
+        Discrete complexity measurement &amp; next-round control
+      </text>
+
+      <rect x="1154" y="710" width="375" height="20"
+            rx="4"
+            fill="#23182e"
+            stroke="#e082c8"
+            stroke-width="0.9"
+            stroke-dasharray="4 3"/>
+
+      <text x="1341.5" y="723.5"
+            font-size="9.4"
+            font-weight="700"
+            class="mirror center">
+        + Axis 2 (v0.4): Mirror conflict/benefit → OBSERVE / VERIFY_1 / FALSIFIER
+      </text>
+
+    </g>
+
+  </g>
+
+  <!-- ===========================================================
+       10 · STAGE 3 — PLANNED LATENT LOOP
+       =========================================================== -->
+
+  <g id="stage-3-latent-loop">
+
+    <rect x="365" y="684" width="350" height="204"
+          rx="12"
+          fill="#19182b"
+          stroke="#9b83d8"
+          stroke-width="1.7"
+          stroke-dasharray="8 6"/>
+
+    <text x="383" y="708"
+          class="eyebrow purple">
+      STAGE 3
+    </text>
+
+    <text x="540" y="734"
+          class="section-heading center">
+      Semi-Transparent
+    </text>
+
+    <text x="540" y="762"
+          class="section-heading center">
+      Latent Loop
+    </text>
+
+    <text x="540" y="788"
+          class="body purple center">
+      (COCONUT / Huginn)
+    </text>
+
+    <!-- Planned recurrent latent mechanism -->
+
+    <circle cx="460" cy="822" r="10"
+            fill="#302647"
+            stroke="#b9a2ff"
+            stroke-width="1.4"/>
+
+    <circle cx="540" cy="822" r="10"
+            fill="#302647"
+            stroke="#b9a2ff"
+            stroke-width="1.4"/>
+
+    <circle cx="620" cy="822" r="10"
+            fill="#302647"
+            stroke="#b9a2ff"
+            stroke-width="1.4"/>
+
+    <path d="M470 822 H530"
+          class="line-purple"
+          stroke-dasharray="4 4"
+          marker-end="url(#arrow-purple)"/>
+
+    <path d="M550 822 H610"
+          class="line-purple"
+          stroke-dasharray="4 4"
+          marker-end="url(#arrow-purple)"/>
+
+    <path d="M620 812
+             C620 798 460 798 460 812"
+          class="line-purple"
+          stroke-width="1.4"
+          stroke-dasharray="4 5"
+          marker-end="url(#arrow-purple)"/>
+
+    <rect x="385" y="848" width="310" height="26"
+          rx="6" class="badge-planned"/>
+
+    <text x="540" y="865.5"
+          font-size="12"
+          font-weight="750"
+          class="purple center">
+      [PLANNED · STAGE 3]
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       11 · GATE-4 (G4) EXOGENOUS ORACLE
+       =========================================================== -->
+
+  <g id="g4-exogenous-oracle">
+
+    <rect x="750" y="768" width="375" height="120"
+          rx="12"
+          fill="#132c27"
+          stroke="#419877"
+          stroke-width="1.5"/>
+
+    <rect x="750" y="768" width="4" height="120"
+          rx="2" fill="#52dfa0"/>
+
+    <text x="768" y="795"
+          font-size="18"
+          font-weight="700"
+          class="green">
+      Gate-4 (G4) Exogenous Oracle
+    </text>
+
+    <text x="768" y="816"
+          font-size="12"
+          class="muted">
+      (Reality Tether · distinct from advisor Gem1 #4)
+    </text>
+
+    <path d="M768 830 H1062"
+          stroke="#275544"
+          stroke-width="1"/>
+
+    <text x="768" y="851"
+          font-size="13.5">
+      Python Sandbox · Math /
+    </text>
+
+    <text x="768" y="871"
+          font-size="13.5"
+          class="mono muted">
+      Safe-DSL · SHA-256
+    </text>
+
+    <!-- Verification shield positioned in open bottom-right pocket -->
+
+    <path d="M1091 830
+             L1109 837
+             V855
+             Q1109 867 1091 876
+             Q1073 867 1073 855
+             V837 Z"
+          fill="#173d30"
+          stroke="#52dfa0"
+          stroke-width="1.5"/>
+
+    <path d="M1082 853 L1089 860 L1101 845"
+          fill="none"
+          stroke="#52dfa0"
+          stroke-width="2.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+  </g>
+
+  <!-- ===========================================================
+       12 · NREM + CMA
+       =========================================================== -->
+
+  <g id="nrem-cma">
+
+    <rect x="1195" y="768" width="358" height="120"
+          rx="12"
+          fill="#1c2438"
+          stroke="#8570ba"
+          stroke-width="1.5"/>
+
+    <text x="1213" y="794"
+          font-size="20"
+          font-weight="700"
+          class="purple">
+      NREM + CMA
+    </text>
+
+    <text x="1213" y="815"
+          font-size="11.5"
+          font-weight="650"
+          class="mono cyan">
+      (1-page WAL ≤ 4 KB; m_sham = Arena control)
+    </text>
+
+    <text x="1213" y="837"
+          font-size="13.5">
+      Consolidation &amp; selective retention
+    </text>
+
+    <path d="M1213 851 H1535"
+          class="divider"/>
+
+    <text x="1213" y="871"
+          font-size="13.5"
+          class="muted">
+      Independent verified output and memory
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       13 · VERIFIED EUREKA — INDEPENDENT USER OUTPUT
+       =========================================================== -->
+
+  <g id="verified-eureka">
+
+    <text x="1606" y="260" class="eyebrow">
+      02 / VERIFIED OUTPUT
+    </text>
+
+    <rect x="1606" y="280" width="270" height="117"
+          rx="13"
+          fill="#102b24"
+          stroke="#459e79"
+          stroke-width="1.6"/>
+
+    <rect x="1606" y="280" width="4" height="117"
+          rx="2" fill="#52dfa0"/>
+
+    <circle cx="1741" cy="307" r="11"
+            fill="#1b4435"
+            stroke="#52dfa0"
+            stroke-width="1.2"/>
+
+    <path d="M1736 307 L1740 311 L1747 303"
+          fill="none"
+          stroke="#52dfa0"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <text x="1741" y="343"
+          font-size="18"
+          font-weight="750"
+          class="green center">
+      Verified Eureka → User
+    </text>
+
+    <text x="1741" y="365"
+          class="small center">
+      Direct verified delivery
+    </text>
+
+    <text x="1741" y="384"
+          class="tiny muted center">
+      Independent of RoSE write
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       14 · MCNC-CL ROSE v3.1 — LIVING MEMORY
+       =========================================================== -->
+
+  <g id="rose-living-memory">
+
+    <rect x="1606" y="424" width="270" height="426"
+          rx="13"
+          fill="#19243a"
+          stroke="#648cbe"
+          stroke-width="1.5"/>
+
+    <rect x="1606" y="424" width="4" height="426"
+          rx="2" fill="#8ebaff"/>
+
+    <text x="1741" y="451"
+          font-size="20"
+          font-weight="700"
+          class="blue center">
+      MCNC-CL RoSE v3.1
+    </text>
+
+    <text x="1741" y="473"
+          class="body center">
+      (Living Memory)
+    </text>
+
+    <rect x="1620" y="484" width="242" height="42"
+          rx="6" class="badge-proven"/>
+
+    <text x="1741" y="501"
+          font-size="11"
+          font-weight="750"
+          class="blue center">
+      [PROVEN STANDALONE ·
+    </text>
+
+    <text x="1741" y="516"
+          font-size="11"
+          font-weight="750"
+          class="blue center">
+      LIVE BRIDGE PENDING]
+    </text>
+
+    <!-- Sub-label 1: pilot FileRegistry/mock verified -->
+
+    <rect x="1620" y="532" width="242" height="23"
+          rx="5"
+          fill="#102d26"
+          stroke="#398f70"
+          stroke-width="0.9"/>
+
+    <text x="1741" y="547.5"
+          font-size="10.5"
+          font-weight="700"
+          class="green center">
+      ✓ pilot FileRegistry/mock verified
+    </text>
+
+    <!-- Sub-label 2: actual live model daemon write pending -->
+
+    <rect x="1620" y="561" width="242" height="36"
+          rx="5"
+          fill="#33291c"
+          stroke="#a77c39"
+          stroke-width="0.9"/>
+
+    <text x="1741" y="576"
+          font-size="10"
+          font-weight="700"
+          class="amber center">
+      actual live model daemon write pending
+    </text>
+
+    <text x="1741" y="590"
+          font-size="9.8"
+          font-weight="700"
+          class="mono amber center">
+      (CONTRACT_READY_LIVE_BLOCKED)
+    </text>
+
+    <!-- Layer scaling -->
+
+    <text x="1625" y="618" class="eyebrow">
+      LAYER SCALING
+    </text>
+
+    <text x="1625" y="639"
+          font-size="14"
+          font-weight="650"
+          class="mono">
+      L6→L31 (Qwen3.5-9B)
+    </text>
+
+    <text x="1625" y="658" class="small muted">
+      · auto-scaled
+    </text>
+
+    <text x="1625" y="677"
+          font-size="12.5"
+          class="mono muted">
+      (1.5B: L4→L26, 27B: L63)
+    </text>
+
+    <path d="M1625 691 H1857"
+          class="divider"/>
+
+    <!-- Memory write properties -->
+
+    <text x="1625" y="715"
+          font-size="18"
+          font-weight="750"
+          class="green mono">
+      0 B Backprop
+    </text>
+
+    <text x="1625" y="739"
+          font-size="15.5"
+          font-weight="650"
+          class="mono">
+      ~4.2s / 40 facts
+    </text>
+
+    <text x="1625" y="759"
+          class="small muted mono">
+      (~0.1s/fact)
+    </text>
+
+    <path d="M1625 774 H1857"
+          class="divider"/>
+
+    <text x="1625" y="795"
+          class="eyebrow">
+      OBSERVED FLIPS
+    </text>
+
+    <text x="1625" y="816"
+          font-size="13.5"
+          font-weight="650"
+          class="green mono">
+      0/100 flips (9B, N=40)
+    </text>
+
+    <text x="1625" y="835"
+          font-size="13.5"
+          font-weight="650"
+          class="green mono">
+      · 0/500 (1.5B)
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       15 · R4 RESEARCH TARGET GATE
+       =========================================================== -->
+
+  <g id="r4-target-gate">
+
+    <text x="44" y="491" class="eyebrow">
+      03 / RESEARCH ACCEPTANCE
+    </text>
+
+    <rect x="44" y="510" width="270" height="244"
+          rx="13"
+          fill="#11242d"
+          stroke="#398d9b"
+          stroke-width="1.4"/>
+
+    <rect x="44" y="510" width="4" height="244"
+          rx="2" fill="#55d6e8"/>
+
+    <text x="179" y="545"
+          font-size="24"
+          font-weight="750"
+          class="cyan center">
+      R4 Gate
+    </text>
+
+    <path d="M66 559 H292"
+          stroke="#2b5263"
+          stroke-width="1"/>
+
+    <text x="179" y="588"
+          font-size="17"
+          font-weight="650"
+          class="center">
+      Beat Equal-Compute
+    </text>
+
+    <text x="179" y="614"
+          font-size="17"
+          font-weight="650"
+          class="center">
+      Reactive LLM
+    </text>
+
+    <text x="179" y="640"
+          font-size="17"
+          font-weight="650"
+          class="center">
+      &amp; Sleep-Time SOTA
+    </text>
+
+    <text x="179" y="671"
+          class="small muted center">
+      Equal-compute comparison
+    </text>
+
+    <text x="179" y="691"
+          class="tiny muted center">
+      Research objective · Not a result
+    </text>
+
+    <rect x="63" y="713" width="232" height="28"
+          rx="6" class="badge-target"/>
+
+    <text x="179" y="732"
+          font-size="12"
+          font-weight="750"
+          class="cyan center">
+      [TARGET GATE]
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       16 · ACTIVE FORGETTING & GRAVEYARD
+       =========================================================== -->
+
+  <g id="active-forgetting-graveyard">
+
+    <rect x="1090" y="958" width="463" height="96"
+          rx="12"
+          fill="#2a202a"
+          stroke="#a7616c"
+          stroke-width="1.4"/>
+
+    <rect x="1090" y="958" width="4" height="96"
+          rx="2" fill="#f08089"/>
+
+    <text x="1321.5" y="987"
+          font-size="20"
+          font-weight="750"
+          class="red center">
+      ACTIVE FORGETTING &amp; GRAVEYARD
+    </text>
+
+    <text x="1321.5" y="1011"
+          class="small center">
+      Reject · Prune · Archive
+    </text>
+
+    <text x="1321.5" y="1035"
+          class="small muted center">
+      Preserve recoverable seeds for future exploration
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       17 · PRIMARY ARCHITECTURE & 8zAI-MIRROR CONNECTIONS
+       =========================================================== -->
+
+  <g id="primary-connections">
+
+    <!-- Fresh external inflow -> Biological Rhythm -->
+
+    <path id="inflow-to-rhythm"
+          d="M314 352 H365"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <!-- Biological Rhythm -> 8z-Lingua Bus -->
+
+    <path id="rhythm-to-lingua"
+          d="M715 406 H750"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <!-- MAIN DIRECT FLOW: 8z-Lingua Bus straight down to Gate-4 (G4) (NEVER BLOCKED) -->
+
+    <path id="lingua-direct-to-g4"
+          d="M778 428 V768"
+          fill="none"
+          stroke="#55d6e8"
+          stroke-width="2.9"
+          stroke-linecap="round"
+          marker-end="url(#arrow-cyan)"/>
+
+    <circle cx="778" cy="428" r="3.8"
+            fill="#55d6e8"/>
+
+    <!-- Rotated pill label on direct verification trunk -->
+
+    <g id="direct-verify-label"
+       transform="translate(778, 536) rotate(-90)">
+      <rect x="-98" y="-10" width="196" height="20"
+            rx="5"
+            fill="#0d1b24"
+            stroke="#398d9b"
+            stroke-width="1"/>
+      <text x="0" y="4"
+            font-size="10.8"
+            font-weight="700"
+            class="mono cyan center">
+        direct verify · never blocked
+      </text>
+    </g>
+
+    <!-- SOLID SIDE TAP: 8z-Lingua Bus -> DCC routed cleanly on right at x=1538 -->
+
+    <circle cx="1538" cy="428" r="3.6"
+            fill="#55d6e8"/>
+
+    <path id="lingua-tap-to-dcc"
+          d="M1538 428 V586"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <!-- =========================================================
+         FOUR EXACT DASHED CONNECTIONS FOR 8zAI-MIRROR
+         ========================================================= -->
+
+    <!-- Mirror Output 2: Dashed upward arrow Mirror -> Falsifier (max 1x) via x=972 bridge -->
+
+    <path id="mirror-to-falsifier"
+          d="M972 454 V360"
+          class="line-mirror"
+          stroke-dasharray="6 4"
+          marker-end="url(#arrow-mirror)"/>
+
+    <g id="mirror-to-falsifier-label">
+      <rect x="822" y="431.5" width="196" height="19"
+            rx="5"
+            fill="#24162d"
+            stroke="#e082c8"
+            stroke-width="1"/>
+      <text x="920" y="444.5"
+            font-size="10.5"
+            font-weight="700"
+            class="mirror center">
+        Mirror → Falsifier (max 1×)
+      </text>
+    </g>
+
+    <!-- Mirror Input A: 4-role drafts from 8z-Lingua Bus -> 8zAI-Mirror -->
+
+    <circle cx="1125" cy="428" r="3.4"
+            fill="#f2a2de"/>
+
+    <path id="lingua-drafts-to-mirror"
+          d="M1125 428 V454"
+          class="line-mirror"
+          stroke-dasharray="5 4"
+          marker-end="url(#arrow-mirror)"/>
+
+    <g id="mirror-input-drafts-label">
+      <rect x="1138" y="431.5" width="98" height="19"
+            rx="5"
+            fill="#24162d"
+            stroke="#8a527e"
+            stroke-width="0.9"/>
+      <text x="1187" y="444.5"
+            font-size="10.4"
+            font-weight="700"
+            class="mirror center">
+        4-role drafts
+      </text>
+    </g>
+
+    <!-- Mirror Input B: Substrate local activations / logits -> 8zAI-Mirror -->
+
+    <g id="mirror-input-activations-tap">
+      <rect x="1256" y="431.5" width="222" height="19"
+            rx="5"
+            fill="#181c2e"
+            stroke="#e082c8"
+            stroke-width="1"
+            stroke-dasharray="4 3"/>
+      <text x="1367" y="444.5"
+            font-size="10.3"
+            font-weight="700"
+            class="mirror center">
+        Substrate: local activations / logits
+      </text>
+      <path d="M1478 441 H1498 V454"
+            class="line-mirror"
+            stroke-dasharray="4 3"
+            marker-end="url(#arrow-mirror)"/>
+    </g>
+
+    <!-- Mirror Output 1: Dashed downward arrow Mirror -> DCC -->
+
+    <path id="mirror-to-dcc"
+          d="M1025 558 V586"
+          class="line-mirror"
+          stroke-dasharray="6 4"
+          marker-end="url(#arrow-mirror)"/>
+
+    <g id="mirror-to-dcc-label">
+      <rect x="1040" y="562.5" width="288" height="19"
+            rx="5"
+            fill="#24162d"
+            stroke="#e082c8"
+            stroke-width="1"/>
+      <text x="1184" y="575.5"
+            font-size="10.5"
+            font-weight="700"
+            class="mirror center">
+        calibrated conflict / signed expected benefit
+      </text>
+    </g>
+
+    <!-- =========================================================
+         DCC FEEDBACK & POST-VERIFICATION CONSOLIDATION
+         ========================================================= -->
+
+    <!-- DCC FEEDBACK CONTROL: exits DCC left, hops x=778 trunk at y=658, feeds Rhythm & Micro-Threads -->
+
+    <path id="dcc-feedback-to-rhythm"
+          d="M820 658
+             H786
+             A 8 8 0 0 0 770 658
+             H414
+             Q402 658 402 646
+             V536"
+          class="line-amber"
+          marker-end="url(#arrow-amber)"/>
+
+    <path id="dcc-feedback-to-threads"
+          d="M733 658
+             V413
+             A 7 7 0 0 1 733 399
+             V336
+             Q733 328 739 328
+             H750"
+          class="line-amber"
+          marker-end="url(#arrow-amber)"/>
+
+    <circle cx="733" cy="658" r="3.8"
+            fill="#f3bd62"
+            stroke="#0b1018"
+            stroke-width="1.1"/>
+
+    <!-- Feedback corridor pill label -->
+
+    <g id="dcc-feedback-label">
+      <rect x="438" y="647" width="268" height="22"
+            rx="6"
+            fill="#171411"
+            stroke="#a77c39"
+            stroke-width="1.1"/>
+      <text x="572" y="662"
+            font-size="11.5"
+            font-weight="700"
+            class="amber center">
+        next-round regime &amp; bounded verify
+      </text>
+    </g>
+
+    <!-- Gate-4 PASS -> NREM + CMA -->
+
+    <path id="g4-pass-to-nrem"
+          d="M1125 828 H1195"
+          class="line-green"
+          marker-end="url(#arrow-green)"/>
+
+    <text x="1160" y="814"
+          font-size="11.5"
+          font-weight="750"
+          class="green center">
+      Gate-4 PASS
+    </text>
+
+    <!--
+      Shared NREM + CMA trunk splits into two independent branches:
+      Branch A: Verified Eureka -> User.
+      Branch B: MCNC-CL RoSE v3.1.
+      ZERO paths from 8zAI-Mirror to Eureka or RoSE.
+    -->
+
+    <!-- Branch A: direct verified user output -->
+
+    <path id="nrem-to-eureka"
+          d="M1553 828
+             H1592
+             V338.5
+             H1606"
+          class="line-green"
+          marker-end="url(#arrow-green)"/>
+
+    <!-- Branch B: living memory -->
+
+    <path id="nrem-to-rose"
+          d="M1592 640 H1606"
+          class="line-purple"
+          marker-end="url(#arrow-purple)"/>
+
+    <!-- Explicit split junction -->
+
+    <circle cx="1592" cy="640" r="4.3"
+            fill="#52dfa0"
+            stroke="#0b1018"
+            stroke-width="1.2"/>
+
+  </g>
+
+  <!-- ===========================================================
+       18 · FAIL / NOISE DRAIN
+       =========================================================== -->
+
+  <g id="fail-noise-drain">
+
+    <!-- Gate-4 rejection path into Active Forgetting & Graveyard -->
+
+    <path id="g4-fail-to-graveyard"
+          d="M937.5 888
+             V934
+             H1321.5
+             V958"
+          class="line-red"
+          marker-end="url(#arrow-red)"/>
+
+    <!-- NREM rejection merge path -->
+
+    <path id="nrem-fail-to-graveyard"
+          d="M1374 888
+             V934
+             H1321.5"
+          class="line-red"/>
+
+    <circle cx="1321.5" cy="934" r="4"
+            fill="#f08089"
+            stroke="#0b1018"
+            stroke-width="1.2"/>
+
+    <rect x="1035" y="923" width="184" height="22"
+          rx="4" fill="#0b1018"/>
+
+    <text x="1127" y="938.5"
+          font-size="13"
+          font-weight="750"
+          class="red center">
+      FAIL / Noise Drain
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       19 · GRAVEYARD SEED RECYCLING (P0 #3 DIRECTIONAL INVARIANT)
+       =========================================================== -->
+
+  <g id="graveyard-seed-recycling">
+
+    <path id="graveyard-to-fresh-external-inflow"
+          d="M1321.5 1054
+             V1070
+             Q1321.5 1086 1305.5 1086
+             H38
+             Q22 1086 22 1070
+             V382
+             Q22 370 34 370
+             H44"
+          class="line-muted"
+          stroke-width="2.2"
+          stroke-dasharray="10 7"
+          marker-end="url(#arrow-muted)"/>
+
+    <!-- Return-path direction cues -->
+
+    <path d="M400 1081 L390 1086 L400 1091"
+          fill="none"
+          stroke="#8195b0"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <path d="M1000 1081 L990 1086 L1000 1091"
+          fill="none"
+          stroke="#8195b0"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <rect x="615" y="1074" width="220" height="24"
+          rx="5"
+          fill="#0b1018"/>
+
+    <text x="725" y="1091"
+          font-size="15"
+          font-weight="700"
+          class="muted center">
+      GRAVEYARD Seeds
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       20 · IMPLEMENTATION STATUS LEGEND (6 EVIDENCE BOUNDARIES)
+       =========================================================== -->
+
+  <g id="implementation-status-legend">
+
+    <path d="M44 1114 H1876"
+          stroke="#304158"
+          stroke-width="1"/>
+
+    <text x="44" y="1135"
+          class="eyebrow">
+      IMPLEMENTATION STATUS · EVIDENCE BOUNDARIES
+    </text>
+
+    <!-- 1. CPU verified -->
+
+    <g id="legend-built">
+
+      <rect x="44" y="1147" width="224" height="34"
+            rx="7" class="badge-built"/>
+
+      <circle cx="60" cy="1164" r="3.8"
+              fill="#52dfa0"/>
+
+      <text x="163" y="1168"
+            class="status green center">
+        [BUILT · CPU VERIFIED]
+      </text>
+
+    </g>
+
+    <!-- 2. Standalone memory proven, live bridge pending -->
+
+    <g id="legend-proven">
+
+      <rect x="280" y="1147" width="368" height="34"
+            rx="7" class="badge-proven"/>
+
+      <circle cx="296" cy="1164" r="3.8"
+              fill="#8ebaff"/>
+
+      <text x="471" y="1168"
+            class="status blue center">
+        [PROVEN STANDALONE · LIVE BRIDGE PENDING]
+      </text>
+
+    </g>
+
+    <!-- 3. Pilot code ready, live OL01-OL08 not yet run -->
+
+    <g id="legend-pilot-ready">
+
+      <rect x="660" y="1147" width="380" height="34"
+            rx="7" class="badge-build"/>
+
+      <circle cx="676" cy="1164" r="3.8"
+              fill="#f3bd62"/>
+
+      <text x="857" y="1168"
+            class="status amber center">
+        [PILOT READY · LIVE OL01–OL08 NOT YET RUN]
+      </text>
+
+    </g>
+
+    <!-- 4. v0.4-candidate Mirror R0 & CPU dryrun built, not integrated -->
+
+    <g id="legend-candidate">
+
+      <rect x="1052" y="1147" width="416" height="34"
+            rx="7" class="badge-candidate"/>
+
+      <circle cx="1068" cy="1164" r="3.8"
+              fill="#f2a2de"/>
+
+      <text x="1267" y="1168"
+            class="status mirror center">
+        [v0.4-CANDIDATE · R0 &amp; DRYRUN · NOT INTEGRATED]
+      </text>
+
+    </g>
+
+    <!-- 5. Planned future research -->
+
+    <g id="legend-planned">
+
+      <rect x="1480" y="1147" width="206" height="34"
+            rx="7" class="badge-planned"/>
+
+      <circle cx="1496" cy="1164" r="3.8"
+              fill="#b9a2ff"/>
+
+      <text x="1590" y="1168"
+            class="status purple center">
+        [PLANNED · STAGE 3]
+      </text>
+
+    </g>
+
+    <!-- 6. Research acceptance target -->
+
+    <g id="legend-target">
+
+      <rect x="1698" y="1147" width="178" height="34"
+            rx="7" class="badge-target"/>
+
+      <circle cx="1714" cy="1164" r="3.8"
+              fill="#55d6e8"/>
+
+      <text x="1794" y="1168"
+            class="status cyan center">
+        [TARGET GATE]
+      </text>
+
+    </g>
+
+  </g>
+
+</svg>

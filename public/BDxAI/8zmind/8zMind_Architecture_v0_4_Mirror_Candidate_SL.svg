@@ -1,0 +1,2031 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1920 1200"
+     width="1920"
+     height="1200"
+     role="img"
+     aria-labelledby="diagram-title diagram-desc"
+     lang="sl">
+
+  <title id="diagram-title">8zMind / v0.4-kandidat · 8zMind × 8zAI-Mirror</title>
+  <desc id="diagram-desc">
+    Kandidatni predogled kognitivne arhitekture 8zMind / AI8 v0.4-kandidat, zgrajen čisto nad
+    zamrznjeno resnico v3.2 (Enotni handoff R1 · GD × G4, 2026-12-22): ciljni substrat Qwen3.5-9B O1
+    z rekurentnim stanjem pod zaporedno CPU orkestracijo štirih nespremenjenih specializiranih
+    mikroniti (cikel 4×12=48), vodilo 8z-Lingua za kompaktne makre in delta operacije z neprekinjeno
+    neposredno verifikacijsko linijo v eksogeni orakelj Gate-4 (G4) (nikoli blokirano s strani Mirrorja
+    ali DCC), prečni modul za vedenjsko/beloškatlasto samorevizijo 8zAI-Mirror čez mejo Windows GPU v
+    WSL2 po 0-Float celoštevilski žici (raw_tensor_bytes_exported == 0, conflict_bp, predznačeni
+    expected_benefit_bp, delta_lo_bp, 5-terčni kalibracijski zaklep na L0, največ 1 preverjanje na
+    paket, 0 poti v Eureko ali RoSE), vzporedna stranska telemetrija v dinamični krmilnik kompleksnosti
+    DCC (LZ76 + Os 2), omejeno enoprehodno usmerjanje v Falsifikator, konsolidacija NREM + CMA
+    (1-stranski WAL do 4 KB, m_sham kontrola Arene), neodvisni veji za preverjeno dostavo Eureke
+    uporabniku in živi spomin MCNC-CL RoSE v3.1, aktivno pozabljanje in recikliranje semen iz
+    Graveyarda v sveži zunanji dotok ter šest izrecnih mej dokazov o stanju izvedbe.
+  </desc>
+
+  <!--
+    BD × AI LAB / AI8 / 8zMind × 8zAI-Mirror
+    Vizualizacija arhitekture · kandidatni predogled v0.4 nad resnico v3.2 · 2026-12-22
+    Utemeljeno na zamrznjeni kodni resnici v0.3 in Enotnem handoffu R1 (GD × G4, 2026-12-22).
+    Platno: 1920 × 1200 · 16:10
+    Samostojni čistovektorski SVG · Brez zunanjih odvisnosti.
+
+    Prikazane trde arhitekturne invariante:
+    1. 8zAI-Mirror je prečna plast za samorevizijo (NE 5. vloga mikroniti).
+    2. 0 poti iz 8zAI-Mirror v Preverjeno Eureko -> uporabnik ali MCNC-CL RoSE v3.1.
+    3. Neposredna cian linija Vodilo 8z-Lingua -> Gate-4 (G4) pri x=778 ni NIKOLI blokirana.
+    4. Meja Windows GPU <-> WSL2 0-Float izvozi 0 surovih bajtov tenzorjev; celoštevilska žica
+       je zaščitena s 5-terčnim kalibracijskim zaklepom SHA-256 (-> L0) in max 1×/paket.
+  -->
+
+  <defs>
+
+    <!-- =========================================================
+         VEKTORSKE PUŠČICE
+         ========================================================= -->
+
+    <marker id="arrow-cyan"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#55d6e8"/>
+    </marker>
+
+    <marker id="arrow-green"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#52dfa0"/>
+    </marker>
+
+    <marker id="arrow-purple"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#b9a2ff"/>
+    </marker>
+
+    <marker id="arrow-amber"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#f3bd62"/>
+    </marker>
+
+    <marker id="arrow-red"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#f08089"/>
+    </marker>
+
+    <marker id="arrow-muted"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#8195b0"/>
+    </marker>
+
+    <marker id="arrow-mirror"
+            markerWidth="12" markerHeight="12"
+            refX="10" refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#f2a2de"/>
+    </marker>
+
+    <!-- =========================================================
+         NOTRANJI VEKTORSKI PRELIVI
+         ========================================================= -->
+
+    <linearGradient id="header-gradient"
+                    x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#132333"/>
+      <stop offset="100%" stop-color="#121a28"/>
+    </linearGradient>
+
+    <linearGradient id="dcc-curve-gradient"
+                    x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f08089"/>
+      <stop offset="50%" stop-color="#52dfa0"/>
+      <stop offset="100%" stop-color="#f3bd62"/>
+    </linearGradient>
+
+    <linearGradient id="dcc-zone-fill"
+                    x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#52dfa0" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#52dfa0" stop-opacity="0.02"/>
+    </linearGradient>
+
+    <!-- =========================================================
+         TIPOGRAFIJA IN VIZUALNI SISTEM
+         ========================================================= -->
+
+    <style><![CDATA[
+
+      text {
+        font-family: system-ui, -apple-system, "Segoe UI",
+                     Arial, sans-serif;
+        fill: #e8eef7;
+        font-weight: 400;
+      }
+
+      .mono {
+        font-family: ui-monospace, "Cascadia Mono", Consolas,
+                     "Liberation Mono", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .title-main {
+        font-size: 38px;
+        font-weight: 750;
+        letter-spacing: -0.6px;
+      }
+
+      .subtitle-main {
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: 1.15px;
+        fill: #9db0c7;
+      }
+
+      .heading {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .section-heading {
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .block-heading {
+        font-size: 17.5px;
+        font-weight: 700;
+      }
+
+      .body {
+        font-size: 16px;
+      }
+
+      .small {
+        font-size: 14px;
+      }
+
+      .tiny {
+        font-size: 12px;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.7px;
+        fill: #9db0c7;
+      }
+
+      .status {
+        font-size: 10.8px;
+        font-weight: 750;
+        letter-spacing: 0.2px;
+      }
+
+      .center {
+        text-anchor: middle;
+      }
+
+      .muted  { fill: #9db0c7; }
+      .cyan   { fill: #55d6e8; }
+      .green  { fill: #52dfa0; }
+      .purple { fill: #b9a2ff; }
+      .amber  { fill: #f3bd62; }
+      .red    { fill: #f08089; }
+      .blue   { fill: #8ebaff; }
+      .mirror { fill: #f2a2de; }
+
+      .panel {
+        fill: #121a28;
+        stroke: #304158;
+        stroke-width: 1.4;
+      }
+
+      .panel-inner {
+        fill: #0e1622;
+        stroke: #304158;
+        stroke-width: 1.2;
+      }
+
+      .line-cyan,
+      .line-green,
+      .line-purple,
+      .line-amber,
+      .line-red,
+      .line-muted,
+      .line-mirror {
+        fill: none;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .line-cyan   { stroke: #55d6e8; }
+      .line-green  { stroke: #52dfa0; }
+      .line-purple { stroke: #b9a2ff; }
+      .line-amber  { stroke: #f3bd62; }
+      .line-red    { stroke: #f08089; }
+      .line-muted  { stroke: #8195b0; }
+      .line-mirror { stroke: #e082c8; stroke-width: 2.2; }
+
+      .divider {
+        stroke: #304158;
+        stroke-width: 1;
+      }
+
+      .badge-built {
+        fill: #102d26;
+        stroke: #398f70;
+        stroke-width: 1;
+      }
+
+      .badge-proven {
+        fill: #14283e;
+        stroke: #527fb2;
+        stroke-width: 1;
+      }
+
+      .badge-build {
+        fill: #33291c;
+        stroke: #a77c39;
+        stroke-width: 1;
+      }
+
+      .badge-candidate {
+        fill: #2c1e34;
+        stroke: #e082c8;
+        stroke-width: 1.2;
+        stroke-dasharray: 6 3;
+      }
+
+      .badge-planned {
+        fill: #251e3b;
+        stroke: #8c75c7;
+        stroke-width: 1;
+        stroke-dasharray: 5 3;
+      }
+
+      .badge-target {
+        fill: #122e36;
+        stroke: #398d9b;
+        stroke-width: 1;
+      }
+
+    ]]></style>
+
+  </defs>
+
+  <!-- ===========================================================
+       00 · OZADJE
+       =========================================================== -->
+
+  <g id="background">
+
+    <rect x="0" y="0" width="1920" height="1200"
+          fill="#0b1018"/>
+
+    <rect x="0" y="0" width="1920" height="110"
+          fill="url(#header-gradient)"/>
+
+    <path d="M44 109 H1876"
+          stroke="#304158"
+          stroke-width="1"/>
+
+    <rect x="44" y="25" width="5" height="67"
+          rx="2.5" fill="#e082c8"/>
+
+  </g>
+
+  <!-- ===========================================================
+       01 · GLAVNI NASLOV
+       =========================================================== -->
+
+  <g id="main-title">
+
+    <text x="66" y="59" class="title-main">
+      8zMind<tspan fill="#55d6e8"> / </tspan><tspan font-size="28" font-weight="650" fill="#f2a2de">v0.4-kandidat</tspan><tspan font-size="28" font-weight="550"> · 8zMind × 8zAI-Mirror</tspan>
+    </text>
+
+    <text x="68" y="88" class="subtitle-main">
+      BD × AI LAB · KANDIDATNI PREDOGLED NAD RESNICO v3.2 · PREČNA METAKOGNITIVNA SAMOREVIZIJA
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       02 · PILOT OMEN GPU
+       =========================================================== -->
+
+  <g id="omen-pilot">
+
+    <rect x="1110" y="18" width="766" height="80"
+          rx="12"
+          fill="#191f29"
+          stroke="#826433"
+          stroke-width="1.3"/>
+
+    <rect x="1110" y="18" width="4" height="80"
+          rx="2"
+          fill="#f3bd62"/>
+
+    <text x="1130" y="46"
+          font-size="18"
+          font-weight="700">
+      Pilot OMEN RTX 5090 v0.3 (OL01–OL08)
+    </text>
+
+    <rect x="1480" y="26" width="380" height="26"
+          rx="6" class="badge-build"/>
+
+    <text x="1670" y="43.5"
+          font-size="11.8"
+          font-weight="750"
+          class="amber center">
+      [PRIPRAVLJENO ZA PILOT · V ŽIVO ŠE NI ZAGNANO]
+    </text>
+
+    <text x="1130" y="77"
+          font-size="16.5"
+          font-weight="550"
+          class="amber">
+      RTX 5090 · Prag kode ≤ 19,14 GiB (19.600 MiB) / gostitelj ≤ 21,5 GiB
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       03 · OSREDNJI VSEBNIK IN GLAVA SUBSTRATA O1
+       =========================================================== -->
+
+  <g id="o1-substrate">
+
+    <rect x="340" y="124" width="1238" height="786"
+          rx="18"
+          fill="#101925"
+          stroke="#426178"
+          stroke-width="1.8"/>
+
+    <path d="M358 124 H1560
+             Q1578 124 1578 142
+             V216 H340 V142
+             Q340 124 358 124 Z"
+          fill="url(#header-gradient)"/>
+
+    <path d="M340 216 H1578"
+          stroke="#304158"
+          stroke-width="1"/>
+
+    <!-- Vrstica 1: Naslov substrata + značka stanja v0.4-KANDIDAT -->
+
+    <text x="365" y="149" class="heading">
+      SUBSTRAT AI8 O1 · Qwen3.5-9B (Gated DeltaNet, rekurentno stanje O(1))
+    </text>
+
+    <g id="substrate-badge-candidate">
+      <rect x="1183" y="130" width="370" height="25"
+            rx="6" class="badge-candidate"/>
+      <circle cx="1199" cy="142.5" r="3.8" fill="#f2a2de"/>
+      <text x="1376" y="146.5"
+            font-size="11"
+            font-weight="750"
+            class="mirror center">
+        [v0.4-KANDIDAT · MirrorBridge ŠE NI INTEGRIRAN]
+      </text>
+    </g>
+
+    <!-- Vrstica 2: Dve jasno ločeni izhodiščni dokazni znački v3.2 -->
+
+    <g id="substrate-badge-core">
+      <rect x="365" y="161" width="600" height="26"
+            rx="6" class="badge-built"/>
+      <circle cx="381" cy="174" r="4" fill="#52dfa0"/>
+      <text x="677" y="178"
+            font-size="11.5"
+            font-weight="700"
+            class="green center">
+        Deterministično jedro v0.3: 117/117 CPU testov, 182/182 datotek · GATE-V3-A PASS
+      </text>
+    </g>
+
+    <g id="substrate-badge-model">
+      <rect x="981" y="161" width="465" height="26"
+            rx="6" class="badge-build"/>
+      <circle cx="997" cy="174" r="4" fill="#f3bd62"/>
+      <text x="1226" y="178"
+            font-size="11.5"
+            font-weight="700"
+            class="amber center">
+        Ciljni substrat modela: Qwen3.5-9B · Zagon v živo še čaka
+      </text>
+    </g>
+
+    <!-- Vrstica 3: Izrecna opomba o obsegu O(1) in zaporedni orkestraciji -->
+
+    <text x="365" y="205"
+          font-size="12.5"
+          class="muted">
+      Opomba: O(1) velja za rekurentni del stanja; 4 vloge tečejo zaporedno na CPU orkestraciji (ne kot 4 vzporedni modeli).
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       04 · VRSTICA ZA PREKINITEV UPORABNIKA V ŽIVO
+       =========================================================== -->
+
+  <g id="live-user-interrupt">
+
+    <rect x="365" y="224" width="1188" height="42"
+          rx="9"
+          fill="#2a2029"
+          stroke="#9e535e"
+          stroke-width="1.2"/>
+
+    <circle cx="389" cy="245" r="9.5"
+            fill="none"
+            stroke="#f08089"
+            stroke-width="1.6"/>
+
+    <path d="M389 239 V246.5 M389 250.5 V251.5"
+          stroke="#f08089"
+          stroke-width="2"
+          stroke-linecap="round"/>
+
+    <text x="410" y="250.5"
+          font-size="16"
+          font-weight="700"
+          class="red">
+      PREKINITEV UPORABNIKA V ŽIVO
+    </text>
+
+    <path d="M698 233 V257"
+          stroke="#70434c"
+          stroke-width="1"/>
+
+    <text x="716" y="250.5"
+          font-size="14.5"
+          font-weight="550">
+      GPUGuard · budnostni nadzor 3 s (cilj &lt; 1 s · kodna pogodba) · kontrolna točka WAL
+    </text>
+
+    <rect x="1357" y="232.5" width="180" height="25"
+          rx="5"
+          fill="#3c2832"
+          stroke="#84505a"/>
+
+    <text x="1447" y="249"
+          font-size="12"
+          font-weight="750"
+          class="red center">
+      NAJVIŠJA PREDNOST
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       05 · SVEŽI ZUNANJI DOTOK
+       =========================================================== -->
+
+  <g id="external-inflow">
+
+    <text x="44" y="276" class="eyebrow">
+      01 / VHOD
+    </text>
+
+    <rect x="44" y="298" width="270" height="146"
+          rx="13"
+          fill="#10232e"
+          stroke="#387e91"
+          stroke-width="1.5"/>
+
+    <rect x="44" y="298" width="4" height="146"
+          rx="2" fill="#55d6e8"/>
+
+    <text x="179" y="332"
+          class="section-heading cyan center">
+      SVEŽI ZUNANJI
+    </text>
+
+    <text x="179" y="358"
+          class="section-heading cyan center">
+      DOTOK
+    </text>
+
+    <path d="M66 374 H292"
+          stroke="#2b5263" stroke-width="1"/>
+
+    <text x="179" y="396" class="small center">
+      Vnos uporabnika · Zunanji dokazi
+    </text>
+
+    <text x="179" y="420" class="small muted center">
+      Nov kontekst · Reciklirana semena
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       06 · BIOLOŠKI RITEM
+       =========================================================== -->
+
+  <g id="biological-rhythm">
+
+    <rect x="365" y="276" width="350" height="260"
+          rx="12" class="panel-inner"/>
+
+    <text x="540" y="298"
+          class="eyebrow center">
+      BIOLOŠKI RITEM
+    </text>
+
+    <!-- Konceptualna krožna trajektorija -->
+
+    <ellipse cx="540" cy="418"
+             rx="144" ry="98"
+             fill="none"
+             stroke="#25384a"
+             stroke-width="1"
+             stroke-dasharray="3 7"/>
+
+    <!-- WAKE -->
+
+    <g id="wake">
+
+      <rect x="448" y="313" width="184" height="48"
+            rx="9"
+            fill="#14312d"
+            stroke="#469d7e"
+            stroke-width="1.3"/>
+
+      <text x="540" y="333"
+            class="block-heading green center">
+        WAKE
+      </text>
+
+      <text x="540" y="351"
+            class="tiny center">
+        (interaktivni fokus)
+      </text>
+
+    </g>
+
+    <!-- REM -->
+
+    <g id="rem">
+
+      <rect x="548" y="410" width="154" height="72"
+            rx="9"
+            fill="#29223e"
+            stroke="#8570ba"
+            stroke-width="1.3"/>
+
+      <text x="625" y="431"
+            class="block-heading purple center">
+        REM
+      </text>
+
+      <text x="625" y="450"
+            font-size="11.5"
+            class="center">
+        (inkubacija v mirovanju
+      </text>
+
+      <text x="625" y="467"
+            font-size="11.5"
+            class="center">
+        in trki)
+      </text>
+
+    </g>
+
+    <!-- NREM -->
+
+    <g id="nrem">
+
+      <rect x="378" y="410" width="154" height="72"
+            rx="9"
+            fill="#152b3e"
+            stroke="#527fb2"
+            stroke-width="1.3"/>
+
+      <text x="455" y="431"
+            class="block-heading blue center">
+        NREM
+      </text>
+
+      <text x="455" y="450"
+            class="tiny center">
+        (stiskanje in
+      </text>
+
+      <text x="455" y="467"
+            class="tiny center">
+        obrezovanje)
+      </text>
+
+    </g>
+
+    <!-- WAKE -> REM -->
+
+    <path d="M632 337
+             H676
+             Q688 337 688 349
+             V410"
+          class="line-green"
+          marker-end="url(#arrow-green)"/>
+
+    <!-- REM -> NREM -->
+
+    <path d="M625 482
+             V501
+             Q625 514 612 514
+             H455
+             Q442 514 442 501
+             V482"
+          class="line-purple"
+          marker-end="url(#arrow-purple)"/>
+
+    <!-- NREM -> WAKE -->
+
+    <path d="M396 410
+             V349
+             Q396 337 408 337
+             H448"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <text x="540" y="384"
+          class="tiny muted center"
+          letter-spacing="0.8">
+      CIKLIČNA
+    </text>
+
+    <text x="540" y="401"
+          class="tiny muted center"
+          letter-spacing="0.8">
+      REGULACIJA
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       07 · ŠTIRJE SPECIALIZIRANI MIKRONITI (NESPREMENJENE 4 VLOGE)
+       =========================================================== -->
+
+  <g id="micro-threads">
+
+    <text x="750" y="286" class="eyebrow">
+      ŠTIRJE SPECIALIZIRANI MIKRONITI
+    </text>
+
+    <text x="1553" y="286"
+          text-anchor="end"
+          font-size="12.5"
+          font-weight="650"
+          class="mono cyan">
+      Zaporedna CPU orkestracija · cikel 4×12=48
+    </text>
+
+    <!-- Raziskovalec -->
+
+    <g id="explorer">
+
+      <rect x="750" y="296" width="180" height="64"
+            rx="9"
+            fill="#122c36"
+            stroke="#398d9b"
+            stroke-width="1.2"/>
+
+      <text x="840" y="322"
+            class="block-heading cyan center">
+        Raziskovalec
+      </text>
+
+      <text x="840" y="345"
+            class="small muted center">
+        Raziskuj in predlagaj
+      </text>
+
+    </g>
+
+    <!-- Falsifikator -->
+
+    <g id="falsifier">
+
+      <rect x="943" y="296" width="180" height="64"
+            rx="9"
+            fill="#302329"
+            stroke="#a75b65"
+            stroke-width="1.2"/>
+
+      <text x="1033" y="322"
+            class="block-heading red center">
+        Falsifikator
+      </text>
+
+      <text x="1033" y="345"
+            class="small muted center">
+        Izzovi in preizkusi
+      </text>
+
+    </g>
+
+    <!-- Sanjač -->
+
+    <g id="dreamer">
+
+      <rect x="1136" y="296" width="240" height="64"
+            rx="9"
+            fill="#28223d"
+            stroke="#8570ba"
+            stroke-width="1.2"/>
+
+      <text x="1256" y="321"
+            class="block-heading purple center">
+        Sanjač
+      </text>
+
+      <text x="1256" y="345"
+            font-size="12"
+            class="mono purple center">
+        (CROSS_DOMAIN_DREAMER)
+      </text>
+
+    </g>
+
+    <!-- Kompresor -->
+
+    <g id="compressor">
+
+      <rect x="1389" y="296" width="164" height="64"
+            rx="9"
+            fill="#172b3b"
+            stroke="#527fb2"
+            stroke-width="1.2"/>
+
+      <text x="1471" y="322"
+            class="block-heading blue center">
+        Kompresor
+      </text>
+
+      <text x="1471" y="345"
+            class="small muted center">
+        Izlušči in zakodiraj
+      </text>
+
+    </g>
+
+  </g>
+
+  <!-- ===========================================================
+       08 · VODILO 8z-LINGUA
+       =========================================================== -->
+
+  <g id="lingua-bus">
+
+    <rect x="750" y="384" width="803" height="44"
+          rx="9"
+          fill="#10303b"
+          stroke="#49a9b8"
+          stroke-width="1.5"/>
+
+    <!-- Namenski izrez nadvoza pri x=972 za povezavo Mirror -> Falsifikator -->
+    <rect x="965" y="381" width="14" height="50"
+          rx="4"
+          fill="#101925"
+          stroke="#3c6675"
+          stroke-width="1"/>
+
+    <text x="1265" y="412"
+          font-size="18"
+          font-weight="700"
+          class="cyan center">
+      Vodilo 8z-Lingua (kompaktni makri + delta operacije)
+    </text>
+
+    <!-- Tokovi vlog mikroniti v vodilo 8z-Lingua -->
+
+    <path d="M840 360 V384"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <path d="M1048 360 V384"
+          class="line-red"
+          marker-end="url(#arrow-red)"/>
+
+    <path d="M1256 360 V384"
+          class="line-purple"
+          marker-end="url(#arrow-purple)"/>
+
+    <path d="M1471 360 V384"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+  </g>
+
+  <!-- ===========================================================
+       08B · 8zAI-MIRROR — PREČNA METAKOGNITIVNA SAMOREVIZIJA
+       =========================================================== -->
+
+  <g id="mirror-self-audit">
+
+    <rect x="820" y="454" width="700" height="104"
+          rx="11"
+          fill="#20172b"
+          stroke="#e082c8"
+          stroke-width="1.8"
+          stroke-dasharray="8 5"/>
+
+    <text x="836" y="478"
+          font-size="13.5"
+          font-weight="700"
+          class="mirror">
+      8zAI-Mirror · Vedenjska/beloškatlasta samorevizija
+    </text>
+
+    <rect x="1171" y="462" width="335" height="22"
+          rx="5"
+          class="badge-candidate"/>
+
+    <text x="1338.5" y="477"
+          font-size="10"
+          font-weight="750"
+          class="mirror center">
+      [R0 spec in CPU suhi tek zgrajena · še ni integrirano]
+    </text>
+
+    <path d="M836 491 H1506"
+          stroke="#48315c"
+          stroke-width="1"/>
+
+    <text x="836" y="508"
+          font-size="11"
+          class="mono">
+      Vhodi: lokalne aktivacije/logiti (Win GPU, raw_tensor_bytes_exported == 0) + osnutki 4 vlog
+    </text>
+
+    <text x="836" y="526"
+          font-size="10.8"
+          class="mono muted">
+      0-Float celoštevilska žica: conflict_bp, predznačeni expected_benefit_bp ∈ [-10000..+10000] ·
+    </text>
+
+    <text x="836" y="545"
+          font-size="10.6"
+          class="mono muted">
+      5-terčni zaklep (→L0) · max 1×/paket
+    </text>
+
+    <!-- Izrecni varnostni trak trde invariante spodaj desno v Mirrorju -->
+
+    <rect x="1196" y="532" width="310" height="19"
+          rx="4"
+          fill="#132924"
+          stroke="#398f70"
+          stroke-width="0.9"/>
+
+    <text x="1351" y="545"
+          font-size="10"
+          font-weight="700"
+          class="green center">
+      0 poti v Eureko / RoSE · Nikoli ne blokira Gate-4
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       09 · DCC — DINAMIČNI KRMILNIK KOMPLEKSNOSTI (STRANSKI ODCEP + OS 2)
+       =========================================================== -->
+
+  <g id="dynamic-complexity-controller">
+
+    <rect x="820" y="586" width="733" height="158"
+          rx="12"
+          fill="#13222c"
+          stroke="#418b91"
+          stroke-width="1.4"/>
+
+    <text x="838" y="611"
+          class="section-heading cyan">
+      DCC — Dinamični krmilnik kompleksnosti
+    </text>
+
+    <text x="1535" y="610"
+          text-anchor="end"
+          font-size="11.5"
+          font-weight="650"
+          class="mono amber">
+      stranska telemetrija in regulacija
+    </text>
+
+    <path d="M1132 622 V734"
+          class="divider"/>
+
+    <!-- Konceptualna krivulja Psi(h): zgolj ponazoritev -->
+
+    <g id="dcc-conceptual-curve">
+
+      <text x="838" y="634"
+            class="tiny muted"
+            font-weight="700"
+            letter-spacing="0.5">
+        KONCEPTUALNI Ψ(h) · PONAZORITEV
+      </text>
+
+      <!-- Osrednji režim kompleksnosti -->
+
+      <rect x="946" y="642" width="66" height="62"
+            rx="4"
+            fill="url(#dcc-zone-fill)"/>
+
+      <!-- Osi -->
+
+      <path d="M840 644 V704 H1118"
+            fill="none"
+            stroke="#62778d"
+            stroke-width="1.1"/>
+
+      <path d="M840 644 L837 650 M840 644 L843 650"
+            fill="none"
+            stroke="#62778d"
+            stroke-width="0.9"/>
+
+      <text x="849" y="658"
+            class="tiny muted">
+        Ψ(h)
+      </text>
+
+      <!-- Konceptualna krivulja kompleksnosti -->
+
+      <path d="M850 699
+               C888 698 910 685 935 666
+               C951 654 966 648 979 648
+               C996 648 1013 657 1030 671
+               C1056 690 1079 697 1110 699"
+            fill="none"
+            stroke="url(#dcc-curve-gradient)"
+            stroke-width="3"
+            stroke-linecap="round"/>
+
+      <path d="M979 648 V704"
+            stroke="#52dfa0"
+            stroke-width="1"
+            stroke-dasharray="3 4"
+            opacity="0.65"/>
+
+      <circle cx="979" cy="648" r="4"
+              fill="#52dfa0"/>
+
+      <text x="840" y="728"
+            font-size="11.2"
+            font-weight="600"
+            class="red">
+        Krč h→0
+      </text>
+
+      <text x="979" y="728"
+            font-size="11.2"
+            font-weight="700"
+            class="green center">
+        Rob kaosa
+      </text>
+
+      <text x="1118" y="728"
+            font-size="11.2"
+            font-weight="600"
+            text-anchor="end"
+            class="amber">
+        Šum h→1
+      </text>
+
+    </g>
+
+    <!-- Izvedeno diskretno kodno jedro LZ76 + opomba kandidata Os 2 v0.4 -->
+
+    <g id="dcc-implemented-core">
+
+      <rect x="1144" y="620" width="395" height="116"
+            rx="8"
+            fill="#0d1a23"
+            stroke="#36535c"
+            stroke-width="1"/>
+
+      <text x="1158" y="638"
+            class="eyebrow green">
+        IZVEDENO JEDRO V KODI
+      </text>
+
+      <text x="1158" y="658"
+            font-size="14.5"
+            font-weight="650"
+            class="mono">
+        LZ76 (0..10000 bp ·
+      </text>
+
+      <text x="1158" y="677"
+            font-size="14.2"
+            font-weight="650"
+            class="mono">
+        2000 SCATTER / 8500 TIGHTEN)
+      </text>
+
+      <path d="M1158 688 H1525"
+            stroke="#304158"
+            stroke-width="1"/>
+
+      <text x="1158" y="703"
+            font-size="11.5"
+            class="muted">
+        Diskretno merjenje kompleksnosti in krmiljenje kroga
+      </text>
+
+      <rect x="1154" y="710" width="375" height="20"
+            rx="4"
+            fill="#23182e"
+            stroke="#e082c8"
+            stroke-width="0.9"
+            stroke-dasharray="4 3"/>
+
+      <text x="1341.5" y="723.5"
+            font-size="9.4"
+            font-weight="700"
+            class="mirror center">
+        + Os 2 (v0.4): Mirror konflikt/korist → OBSERVE / VERIFY_1 / FALSIFIKATOR
+      </text>
+
+    </g>
+
+  </g>
+
+  <!-- ===========================================================
+       10 · 3. STOPNJA — NAČRTOVANA LATENTNA ZANKA
+       =========================================================== -->
+
+  <g id="stage-3-latent-loop">
+
+    <rect x="365" y="684" width="350" height="204"
+          rx="12"
+          fill="#19182b"
+          stroke="#9b83d8"
+          stroke-width="1.7"
+          stroke-dasharray="8 6"/>
+
+    <text x="383" y="708"
+          class="eyebrow purple">
+      3. STOPNJA
+    </text>
+
+    <text x="540" y="734"
+          class="section-heading center">
+      Polprosojna
+    </text>
+
+    <text x="540" y="762"
+          class="section-heading center">
+      latentna zanka
+    </text>
+
+    <text x="540" y="788"
+          class="body purple center">
+      (COCONUT / Huginn)
+    </text>
+
+    <!-- Načrtovani rekurentni latentni mehanizem -->
+
+    <circle cx="460" cy="822" r="10"
+            fill="#302647"
+            stroke="#b9a2ff"
+            stroke-width="1.4"/>
+
+    <circle cx="540" cy="822" r="10"
+            fill="#302647"
+            stroke="#b9a2ff"
+            stroke-width="1.4"/>
+
+    <circle cx="620" cy="822" r="10"
+            fill="#302647"
+            stroke="#b9a2ff"
+            stroke-width="1.4"/>
+
+    <path d="M470 822 H530"
+          class="line-purple"
+          stroke-dasharray="4 4"
+          marker-end="url(#arrow-purple)"/>
+
+    <path d="M550 822 H610"
+          class="line-purple"
+          stroke-dasharray="4 4"
+          marker-end="url(#arrow-purple)"/>
+
+    <path d="M620 812
+             C620 798 460 798 460 812"
+          class="line-purple"
+          stroke-width="1.4"
+          stroke-dasharray="4 5"
+          marker-end="url(#arrow-purple)"/>
+
+    <rect x="385" y="848" width="310" height="26"
+          rx="6" class="badge-planned"/>
+
+    <text x="540" y="865.5"
+          font-size="12"
+          font-weight="750"
+          class="purple center">
+      [NAČRTOVANO · 3. STOPNJA]
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       11 · EKSOGENI ORAKELJ GATE-4 (G4)
+       =========================================================== -->
+
+  <g id="g4-exogenous-oracle">
+
+    <rect x="750" y="768" width="375" height="120"
+          rx="12"
+          fill="#132c27"
+          stroke="#419877"
+          stroke-width="1.5"/>
+
+    <rect x="750" y="768" width="4" height="120"
+          rx="2" fill="#52dfa0"/>
+
+    <text x="768" y="795"
+          font-size="18"
+          font-weight="700"
+          class="green">
+      Gate-4 (G4) Eksogeni orakelj
+    </text>
+
+    <text x="768" y="816"
+          font-size="12"
+          class="muted">
+      (sidro v resničnosti · ločeno od svetovalca Gem1 #4)
+    </text>
+
+    <path d="M768 830 H1062"
+          stroke="#275544"
+          stroke-width="1"/>
+
+    <text x="768" y="851"
+          font-size="13.5">
+      Peskovnik Python · matematika /
+    </text>
+
+    <text x="768" y="871"
+          font-size="13.5"
+          class="mono muted">
+      varni DSL · SHA-256
+    </text>
+
+    <!-- Verifikacijski ščit v odprtem spodnjem desnem žepu -->
+
+    <path d="M1091 830
+             L1109 837
+             V855
+             Q1109 867 1091 876
+             Q1073 867 1073 855
+             V837 Z"
+          fill="#173d30"
+          stroke="#52dfa0"
+          stroke-width="1.5"/>
+
+    <path d="M1082 853 L1089 860 L1101 845"
+          fill="none"
+          stroke="#52dfa0"
+          stroke-width="2.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+  </g>
+
+  <!-- ===========================================================
+       12 · NREM + CMA
+       =========================================================== -->
+
+  <g id="nrem-cma">
+
+    <rect x="1195" y="768" width="358" height="120"
+          rx="12"
+          fill="#1c2438"
+          stroke="#8570ba"
+          stroke-width="1.5"/>
+
+    <text x="1213" y="794"
+          font-size="20"
+          font-weight="700"
+          class="purple">
+      NREM + CMA
+    </text>
+
+    <text x="1213" y="815"
+          font-size="11"
+          font-weight="650"
+          class="mono cyan">
+      (1-stranski WAL ≤ 4 KB; m_sham = kontrola Arene)
+    </text>
+
+    <text x="1213" y="837"
+          font-size="13.5">
+      Konsolidacija in selektivno ohranjanje
+    </text>
+
+    <path d="M1213 851 H1535"
+          class="divider"/>
+
+    <text x="1213" y="871"
+          font-size="13.5"
+          class="muted">
+      Neodvisen preverjen izhod in spomin
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       13 · PREVERJENA EUREKA — NEODVISEN IZHOD ZA UPORABNIKA
+       =========================================================== -->
+
+  <g id="verified-eureka">
+
+    <text x="1606" y="260" class="eyebrow">
+      02 / PREVERJEN IZHOD
+    </text>
+
+    <rect x="1606" y="280" width="270" height="117"
+          rx="13"
+          fill="#102b24"
+          stroke="#459e79"
+          stroke-width="1.6"/>
+
+    <rect x="1606" y="280" width="4" height="117"
+          rx="2" fill="#52dfa0"/>
+
+    <circle cx="1741" cy="307" r="11"
+            fill="#1b4435"
+            stroke="#52dfa0"
+            stroke-width="1.2"/>
+
+    <path d="M1736 307 L1740 311 L1747 303"
+          fill="none"
+          stroke="#52dfa0"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <text x="1741" y="343"
+          font-size="16"
+          font-weight="750"
+          class="green center">
+      Preverjena Eureka → uporabnik
+    </text>
+
+    <text x="1741" y="365"
+          class="small center">
+      Neposredna preverjena dostava
+    </text>
+
+    <text x="1741" y="384"
+          class="tiny muted center">
+      Neodvisno od zapisa v RoSE
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       14 · MCNC-CL ROSE v3.1 — ŽIVI SPOMIN
+       =========================================================== -->
+
+  <g id="rose-living-memory">
+
+    <rect x="1606" y="424" width="270" height="426"
+          rx="13"
+          fill="#19243a"
+          stroke="#648cbe"
+          stroke-width="1.5"/>
+
+    <rect x="1606" y="424" width="4" height="426"
+          rx="2" fill="#8ebaff"/>
+
+    <text x="1741" y="451"
+          font-size="20"
+          font-weight="700"
+          class="blue center">
+      MCNC-CL RoSE v3.1
+    </text>
+
+    <text x="1741" y="473"
+          class="body center">
+      (živi spomin)
+    </text>
+
+    <rect x="1620" y="484" width="242" height="42"
+          rx="6" class="badge-proven"/>
+
+    <text x="1741" y="501"
+          font-size="11"
+          font-weight="750"
+          class="blue center">
+      [DOKAZANO SAMOSTOJNO ·
+    </text>
+
+    <text x="1741" y="516"
+          font-size="11"
+          font-weight="750"
+          class="blue center">
+      MOST V ŽIVO V PRIPRAVI]
+    </text>
+
+    <!-- Podoznaka 1: pilot FileRegistry/mock preverjen -->
+
+    <rect x="1620" y="532" width="242" height="23"
+          rx="5"
+          fill="#102d26"
+          stroke="#398f70"
+          stroke-width="0.9"/>
+
+    <text x="1741" y="547.5"
+          font-size="10.5"
+          font-weight="700"
+          class="green center">
+      ✓ pilot FileRegistry/mock preverjen
+    </text>
+
+    <!-- Podoznaka 2: zapis v živi demon modela še čaka -->
+
+    <rect x="1620" y="561" width="242" height="36"
+          rx="5"
+          fill="#33291c"
+          stroke="#a77c39"
+          stroke-width="0.9"/>
+
+    <text x="1741" y="576"
+          font-size="10"
+          font-weight="700"
+          class="amber center">
+      zapis v živi demon modela še čaka
+    </text>
+
+    <text x="1741" y="590"
+          font-size="9.8"
+          font-weight="700"
+          class="mono amber center">
+      (CONTRACT_READY_LIVE_BLOCKED)
+    </text>
+
+    <!-- Skaliranje plasti -->
+
+    <text x="1625" y="618" class="eyebrow">
+      SKALIRANJE PLASTI
+    </text>
+
+    <text x="1625" y="639"
+          font-size="14"
+          font-weight="650"
+          class="mono">
+      L6→L31 (Qwen3.5-9B)
+    </text>
+
+    <text x="1625" y="658" class="small muted">
+      · samodejno skalirano
+    </text>
+
+    <text x="1625" y="677"
+          font-size="12.5"
+          class="mono muted">
+      (1.5B: L4→L26, 27B: L63)
+    </text>
+
+    <path d="M1625 691 H1857"
+          class="divider"/>
+
+    <!-- Lastnosti zapisa v spomin -->
+
+    <text x="1625" y="715"
+          font-size="14.5"
+          font-weight="750"
+          class="green mono">
+      0 B vzvratnega razširjanja
+    </text>
+
+    <text x="1625" y="739"
+          font-size="15.5"
+          font-weight="650"
+          class="mono">
+      ~4,2 s / 40 dejstev
+    </text>
+
+    <text x="1625" y="759"
+          class="small muted mono">
+      (~0,1 s/dejstvo)
+    </text>
+
+    <path d="M1625 774 H1857"
+          class="divider"/>
+
+    <text x="1625" y="795"
+          class="eyebrow">
+      OPAŽENI PREKLOPI
+    </text>
+
+    <text x="1625" y="816"
+          font-size="13.5"
+          font-weight="650"
+          class="green mono">
+      0/100 preklopov (9B, N=40)
+    </text>
+
+    <text x="1625" y="835"
+          font-size="13.5"
+          font-weight="650"
+          class="green mono">
+      · 0/500 (1.5B)
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       15 · RAZISKOVALNI CILJNI PRAG R4
+       =========================================================== -->
+
+  <g id="r4-target-gate">
+
+    <text x="44" y="491" class="eyebrow">
+      03 / RAZISKOVALNI SPREJEM
+    </text>
+
+    <rect x="44" y="510" width="270" height="244"
+          rx="13"
+          fill="#11242d"
+          stroke="#398d9b"
+          stroke-width="1.4"/>
+
+    <rect x="44" y="510" width="4" height="244"
+          rx="2" fill="#55d6e8"/>
+
+    <text x="179" y="545"
+          font-size="24"
+          font-weight="750"
+          class="cyan center">
+      Prag R4
+    </text>
+
+    <path d="M66 559 H292"
+          stroke="#2b5263"
+          stroke-width="1"/>
+
+    <text x="179" y="588"
+          font-size="16.5"
+          font-weight="650"
+          class="center">
+      Premagaj reaktivni LLM
+    </text>
+
+    <text x="179" y="614"
+          font-size="16.5"
+          font-weight="650"
+          class="center">
+      pri enakem računanju
+    </text>
+
+    <text x="179" y="640"
+          font-size="16.5"
+          font-weight="650"
+          class="center">
+      in SOTA v času spanja
+    </text>
+
+    <text x="179" y="671"
+          class="small muted center">
+      Primerjava pri enakem računanju
+    </text>
+
+    <text x="179" y="691"
+          class="tiny muted center">
+      Raziskovalni cilj · Ni še rezultat
+    </text>
+
+    <rect x="63" y="713" width="232" height="28"
+          rx="6" class="badge-target"/>
+
+    <text x="179" y="732"
+          font-size="12"
+          font-weight="750"
+          class="cyan center">
+      [CILJNI PRAG]
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       16 · AKTIVNO POZABLJANJE IN GRAVEYARD
+       =========================================================== -->
+
+  <g id="active-forgetting-graveyard">
+
+    <rect x="1090" y="958" width="463" height="96"
+          rx="12"
+          fill="#2a202a"
+          stroke="#a7616c"
+          stroke-width="1.4"/>
+
+    <rect x="1090" y="958" width="4" height="96"
+          rx="2" fill="#f08089"/>
+
+    <text x="1321.5" y="987"
+          font-size="20"
+          font-weight="750"
+          class="red center">
+      AKTIVNO POZABLJANJE IN GRAVEYARD
+    </text>
+
+    <text x="1321.5" y="1011"
+          class="small center">
+      Zavrni · Obreži · Arhiviraj
+    </text>
+
+    <text x="1321.5" y="1035"
+          class="small muted center">
+      Ohrani obnovljiva semena za prihodnje raziskovanje
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       17 · PRIMARNE POVEZAVE ARHITEKTURE IN 8zAI-MIRROR
+       =========================================================== -->
+
+  <g id="primary-connections">
+
+    <!-- Sveži zunanji dotok -> Biološki ritem -->
+
+    <path id="inflow-to-rhythm"
+          d="M314 352 H365"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <!-- Biološki ritem -> Vodilo 8z-Lingua -->
+
+    <path id="rhythm-to-lingua"
+          d="M715 406 H750"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <!-- GLAVNI NEPOSREDNI TOK: Vodilo 8z-Lingua naravnost navzdol v Gate-4 (G4) (NIKOLI BLOKIRANO) -->
+
+    <path id="lingua-direct-to-g4"
+          d="M778 428 V768"
+          fill="none"
+          stroke="#55d6e8"
+          stroke-width="2.9"
+          stroke-linecap="round"
+          marker-end="url(#arrow-cyan)"/>
+
+    <circle cx="778" cy="428" r="3.8"
+            fill="#55d6e8"/>
+
+    <!-- Zasukana oznaka na neposredni verifikacijski liniji -->
+
+    <g id="direct-verify-label"
+       transform="translate(778, 540) rotate(-90)">
+      <rect x="-104" y="-10" width="208" height="20"
+            rx="5"
+            fill="#0d1b24"
+            stroke="#398d9b"
+            stroke-width="1"/>
+      <text x="0" y="3.8"
+            font-size="9.6"
+            font-weight="700"
+            class="cyan center">
+        neposredno preverjanje · nikoli blokirano
+      </text>
+    </g>
+
+    <!-- POLNI STRANSKI ODCEP: Vodilo 8z-Lingua -> DCC čisto speljan desno pri x=1538 -->
+
+    <circle cx="1538" cy="428" r="3.6"
+            fill="#55d6e8"/>
+
+    <path id="lingua-tap-to-dcc"
+          d="M1538 428 V586"
+          class="line-cyan"
+          marker-end="url(#arrow-cyan)"/>
+
+    <!-- =========================================================
+         ŠTIRI NATANČNE ČRTKANE POVEZAVE ZA 8zAI-MIRROR
+         ========================================================= -->
+
+    <!-- Izhod Mirror 2: Črtkana puščica navzgor Mirror -> Falsifikator (max 1×) prek nadvoza x=972 -->
+
+    <path id="mirror-to-falsifier"
+          d="M972 454 V360"
+          class="line-mirror"
+          stroke-dasharray="6 4"
+          marker-end="url(#arrow-mirror)"/>
+
+    <g id="mirror-to-falsifier-label">
+      <rect x="820" y="431.5" width="204" height="19"
+            rx="5"
+            fill="#24162d"
+            stroke="#e082c8"
+            stroke-width="1"/>
+      <text x="922" y="444.5"
+            font-size="10.5"
+            font-weight="700"
+            class="mirror center">
+        Mirror → Falsifikator (max 1×)
+      </text>
+    </g>
+
+    <!-- Vhod Mirror A: osnutki 4 vlog iz vodila 8z-Lingua -> 8zAI-Mirror -->
+
+    <circle cx="1125" cy="428" r="3.4"
+            fill="#f2a2de"/>
+
+    <path id="lingua-drafts-to-mirror"
+          d="M1125 428 V454"
+          class="line-mirror"
+          stroke-dasharray="5 4"
+          marker-end="url(#arrow-mirror)"/>
+
+    <g id="mirror-input-drafts-label">
+      <rect x="1138" y="431.5" width="104" height="19"
+            rx="5"
+            fill="#24162d"
+            stroke="#8a527e"
+            stroke-width="0.9"/>
+      <text x="1190" y="444.5"
+            font-size="10.4"
+            font-weight="700"
+            class="mirror center">
+        osnutki 4 vlog
+      </text>
+    </g>
+
+    <!-- Vhod Mirror B: lokalne aktivacije / logiti substrata -> 8zAI-Mirror -->
+
+    <g id="mirror-input-activations-tap">
+      <rect x="1256" y="431.5" width="222" height="19"
+            rx="5"
+            fill="#181c2e"
+            stroke="#e082c8"
+            stroke-width="1"
+            stroke-dasharray="4 3"/>
+      <text x="1367" y="444.5"
+            font-size="10.3"
+            font-weight="700"
+            class="mirror center">
+        Substrat: lokalne aktivacije / logiti
+      </text>
+      <path d="M1478 441 H1498 V454"
+            class="line-mirror"
+            stroke-dasharray="4 3"
+            marker-end="url(#arrow-mirror)"/>
+    </g>
+
+    <!-- Izhod Mirror 1: Črtkana puščica navzdol Mirror -> DCC -->
+
+    <path id="mirror-to-dcc"
+          d="M1025 558 V586"
+          class="line-mirror"
+          stroke-dasharray="6 4"
+          marker-end="url(#arrow-mirror)"/>
+
+    <g id="mirror-to-dcc-label">
+      <rect x="1040" y="562.5" width="316" height="19"
+            rx="5"
+            fill="#24162d"
+            stroke="#e082c8"
+            stroke-width="1"/>
+      <text x="1198" y="575.5"
+            font-size="10.5"
+            font-weight="700"
+            class="mirror center">
+        kalibriran konflikt / predznačena pričakovana korist
+      </text>
+    </g>
+
+    <!-- =========================================================
+         POVRATNA ZANKA DCC IN KONSOLIDACIJA PO PREVERJANJU
+         ========================================================= -->
+
+    <!-- POVRATNO KRMILJENJE DCC: izstopi levo iz DCC, preskoči linijo x=778 pri y=658, napaja ritem in mikroniti -->
+
+    <path id="dcc-feedback-to-rhythm"
+          d="M820 658
+             H786
+             A 8 8 0 0 0 770 658
+             H414
+             Q402 658 402 646
+             V536"
+          class="line-amber"
+          marker-end="url(#arrow-amber)"/>
+
+    <path id="dcc-feedback-to-threads"
+          d="M733 658
+             V413
+             A 7 7 0 0 1 733 399
+             V336
+             Q733 328 739 328
+             H750"
+          class="line-amber"
+          marker-end="url(#arrow-amber)"/>
+
+    <circle cx="733" cy="658" r="3.8"
+            fill="#f3bd62"
+            stroke="#0b1018"
+            stroke-width="1.1"/>
+
+    <!-- Oznaka povratnega koridorja -->
+
+    <g id="dcc-feedback-label">
+      <rect x="424" y="647" width="292" height="22"
+            rx="6"
+            fill="#171411"
+            stroke="#a77c39"
+            stroke-width="1.1"/>
+      <text x="570" y="662"
+            font-size="11.2"
+            font-weight="700"
+            class="amber center">
+        režim naslednjega kroga in omejeno preverjanje
+      </text>
+    </g>
+
+    <!-- Gate-4 USPEŠNO -> NREM + CMA -->
+
+    <path id="g4-pass-to-nrem"
+          d="M1125 828 H1195"
+          class="line-green"
+          marker-end="url(#arrow-green)"/>
+
+    <text x="1160" y="803"
+          font-size="11"
+          font-weight="750"
+          class="green center">
+      Gate-4
+    </text>
+
+    <text x="1160" y="817"
+          font-size="11"
+          font-weight="750"
+          class="green center">
+      USPEŠNO
+    </text>
+
+    <!--
+      Skupna linija NREM + CMA se razcepi v dve neodvisni veji:
+      Veja A: Preverjena Eureka -> uporabnik.
+      Veja B: MCNC-CL RoSE v3.1.
+      0 poti iz 8zAI-Mirror v Eureko ali RoSE.
+    -->
+
+    <!-- Veja A: neposredna preverjena dostava uporabniku -->
+
+    <path id="nrem-to-eureka"
+          d="M1553 828
+             H1592
+             V338.5
+             H1606"
+          class="line-green"
+          marker-end="url(#arrow-green)"/>
+
+    <!-- Veja B: živi spomin -->
+
+    <path id="nrem-to-rose"
+          d="M1592 640 H1606"
+          class="line-purple"
+          marker-end="url(#arrow-purple)"/>
+
+    <!-- Izrecno razcepno vozlišče -->
+
+    <circle cx="1592" cy="640" r="4.3"
+            fill="#52dfa0"
+            stroke="#0b1018"
+            stroke-width="1.2"/>
+
+  </g>
+
+  <!-- ===========================================================
+       18 · NEUSPEH / ODTOK ŠUMA
+       =========================================================== -->
+
+  <g id="fail-noise-drain">
+
+    <!-- Pot zavrnitve Gate-4 v Aktivno pozabljanje in Graveyard -->
+
+    <path id="g4-fail-to-graveyard"
+          d="M937.5 888
+             V934
+             H1321.5
+             V958"
+          class="line-red"
+          marker-end="url(#arrow-red)"/>
+
+    <!-- Združitvena pot zavrnitve NREM -->
+
+    <path id="nrem-fail-to-graveyard"
+          d="M1374 888
+             V934
+             H1321.5"
+          class="line-red"/>
+
+    <circle cx="1321.5" cy="934" r="4"
+            fill="#f08089"
+            stroke="#0b1018"
+            stroke-width="1.2"/>
+
+    <rect x="1025" y="923" width="204" height="22"
+          rx="4" fill="#0b1018"/>
+
+    <text x="1127" y="938.5"
+          font-size="13"
+          font-weight="750"
+          class="red center">
+      NEUSPEH / odtok šuma
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       19 · RECIKLIRANJE SEMEN IZ GRAVEYARDA (SMERNA INVARIANTA P0 #3)
+       =========================================================== -->
+
+  <g id="graveyard-seed-recycling">
+
+    <path id="graveyard-to-fresh-external-inflow"
+          d="M1321.5 1054
+             V1070
+             Q1321.5 1086 1305.5 1086
+             H38
+             Q22 1086 22 1070
+             V382
+             Q22 370 34 370
+             H44"
+          class="line-muted"
+          stroke-width="2.2"
+          stroke-dasharray="10 7"
+          marker-end="url(#arrow-muted)"/>
+
+    <!-- Smerni kazalniki povratne poti -->
+
+    <path d="M400 1081 L390 1086 L400 1091"
+          fill="none"
+          stroke="#8195b0"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <path d="M1000 1081 L990 1086 L1000 1091"
+          fill="none"
+          stroke="#8195b0"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <rect x="605" y="1074" width="240" height="24"
+          rx="5"
+          fill="#0b1018"/>
+
+    <text x="725" y="1091"
+          font-size="15"
+          font-weight="700"
+          class="muted center">
+      Semena iz GRAVEYARDA
+    </text>
+
+  </g>
+
+  <!-- ===========================================================
+       20 · LEGENDA STANJA IZVEDBE (6 MEJ DOKAZOV)
+       =========================================================== -->
+
+  <g id="implementation-status-legend">
+
+    <path d="M44 1114 H1876"
+          stroke="#304158"
+          stroke-width="1"/>
+
+    <text x="44" y="1135"
+          class="eyebrow">
+      STANJE IZVEDBE · MEJE DOKAZOV
+    </text>
+
+    <!-- 1. Preverjeno na CPU -->
+
+    <g id="legend-built">
+
+      <rect x="44" y="1147" width="258" height="34"
+            rx="7" class="badge-built"/>
+
+      <circle cx="60" cy="1164" r="3.8"
+              fill="#52dfa0"/>
+
+      <text x="180" y="1168"
+            class="status green center">
+        [ZGRAJENO · PREVERJENO NA CPU]
+      </text>
+
+    </g>
+
+    <!-- 2. Samostojni spomin dokazan, most v živo v pripravi -->
+
+    <g id="legend-proven">
+
+      <rect x="314" y="1147" width="374" height="34"
+            rx="7" class="badge-proven"/>
+
+      <circle cx="330" cy="1164" r="3.8"
+              fill="#8ebaff"/>
+
+      <text x="508" y="1168"
+            class="status blue center">
+        [DOKAZANO SAMOSTOJNO · MOST V ŽIVO V PRIPRAVI]
+      </text>
+
+    </g>
+
+    <!-- 3. Koda za pilot pripravljena, OL01-OL08 v živo še ni zagnano -->
+
+    <g id="legend-pilot-ready">
+
+      <rect x="700" y="1147" width="374" height="34"
+            rx="7" class="badge-build"/>
+
+      <circle cx="716" cy="1164" r="3.8"
+              fill="#f3bd62"/>
+
+      <text x="894" y="1168"
+            class="status amber center">
+        [PRIPRAVLJENO ZA PILOT · V ŽIVO ŠE NI ZAGNANO]
+      </text>
+
+    </g>
+
+    <!-- 4. Kandidat v0.4 Mirror R0 in suhi tek zgrajena, ni integrirano -->
+
+    <g id="legend-candidate">
+
+      <rect x="1086" y="1147" width="392" height="34"
+            rx="7" class="badge-candidate"/>
+
+      <circle cx="1102" cy="1164" r="3.8"
+              fill="#f2a2de"/>
+
+      <text x="1289" y="1168"
+            class="status mirror center">
+        [v0.4-KANDIDAT · R0 IN SUHI TEK · NI INTEGRIRANO]
+      </text>
+
+    </g>
+
+    <!-- 5. Načrtovane prihodnje raziskave -->
+
+    <g id="legend-planned">
+
+      <rect x="1490" y="1147" width="220" height="34"
+            rx="7" class="badge-planned"/>
+
+      <circle cx="1506" cy="1164" r="3.8"
+              fill="#b9a2ff"/>
+
+      <text x="1607" y="1168"
+            class="status purple center">
+        [NAČRTOVANO · 3. STOPNJA]
+      </text>
+
+    </g>
+
+    <!-- 6. Ciljni raziskovalni prag -->
+
+    <g id="legend-target">
+
+      <rect x="1722" y="1147" width="154" height="34"
+            rx="7" class="badge-target"/>
+
+      <circle cx="1738" cy="1164" r="3.8"
+              fill="#55d6e8"/>
+
+      <text x="1806" y="1168"
+            class="status cyan center">
+        [CILJNI PRAG]
+      </text>
+
+    </g>
+
+  </g>
+
+</svg>
