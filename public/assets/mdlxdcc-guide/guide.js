@@ -3,7 +3,7 @@ import { createPublicRoutes, isPublicTripDemo, parseGlance } from './routes.mjs?
 const root = new URL('../../', import.meta.url);
 const endpoint = new URL('/.netlify/functions/mdlxdcc-guide', location.origin);
 const authEndpoint = new URL('/.netlify/functions/mdlxdcc-guide-auth', location.origin);
-const PRESENCE_URL = 'https://193.77.159.220/public-gams-guide/presence';
+const PRESENCE_URL = '/api/ai8-guide/presence';
 const PRESENCE_INTERVAL_MS = 15000;
 const ALL_PROVIDERS = ['cvetka', 'gams', 'gpt', 'claude'];
 
@@ -379,8 +379,10 @@ let busyNoticeProvider = null;
 const GUIDE_BACKENDS = new Set(['omen', 'razer', 'rose_fallback']);
 const GUIDE_FAILOVER_FIELDS = ['active_backend', 'omen_gpu_busy', 'razer_gpu_ready', 'gpu_maintenance', 'busy_providers', 'razer_model'];
 
-/* AI8 GUIDE PATCH — 4-profile studio strip + manual Auto/OMEN/Razer backend switch (100% online Mistral Large 4 High). */
-const STUDIO_BASE_URL = 'https://193.77.159.220/hmal/studio';
+/* AI8 GUIDE PATCH — Sidebar-First 4-Profile Operation + Explicit Fullscreen + Owner GPU Takeover + Auto/OMEN/Razer + Zero Raw IP (100% online Mistral Large 4 High). */
+const STUDIO_PAGE_URL = './ai8-studio/';
+const STUDIO_API_BASE = '/api/ai8-studio';
+const TAKEOVER_TOKEN_KEY = 'ai8_gpu_takeover_token';
 const BACKEND_PREF_KEY = 'mdlxdcc-guide-backend-pref-v1';
 let selectedBackendPref = (() => {
   try {
@@ -388,6 +390,21 @@ let selectedBackendPref = (() => {
     return v === 'omen' || v === 'razer' ? v : 'auto';
   } catch { return 'auto'; }
 })();
+let activeProfile = 'guide';
+let activeStudioRunId = null;
+let studioPollTimer = null;
+let studioConfigCache = null;
+let renderedTurnKeys = {};
+
+function getTakeoverToken() {
+  try { return sessionStorage.getItem(TAKEOVER_TOKEN_KEY) || ''; } catch { return ''; }
+}
+function studioHeaders(extra = {}) {
+  const h = { ...extra };
+  const tok = getTakeoverToken();
+  if (tok && !h['X-AI8-Takeover-Token']) h['X-AI8-Takeover-Token'] = tok;
+  return h;
+}
 
 Object.assign(words.sl, {
   profilesAria: 'Izberi AI8 profil',
@@ -395,9 +412,14 @@ Object.assign(words.sl, {
   profileDuel: '2 · Dvoboj',
   profileTriad: '3 · Triada',
   profileCouncil: '4 · ZBOR-4',
-  guideProfileTooltip: 'Pogovor ostane v tem predalu',
-  studioProfileTooltip: 'Odpri AI8 Debatni Studio v novem zavihku',
+  guideProfileTooltip: 'Hiter vodnik v tem predalu',
+  studioProfileTooltip: 'Zaženi večmodelno debato neposredno v tem predalu (brez gesla)',
   councilRazerBusyTooltip: 'Razer zaseden — ZBOR-4 se odklene po sprostitvi',
+  fullscreenTooltip: 'Odpri celozaslonski AI8 Debatni Studio',
+  takeoverBtn: '🔒 Prevzemi GPU',
+  takeoverActiveBtn: '⚡ GPU prevzet · Sprosti',
+  ownerTakeoverNotice: 'OMEN GPU je trenutno rezerviran za raziskovalno sejo. Poskusite čez nekaj minut.',
+  studioBusyNotice: 'Na RTX 5090 že teče ena debata. Počakaj na zaključek.',
   backendGroupAria: 'Strežnik za lokalni model',
   backendLabel: 'Stroj:',
   razerBackendBusy: 'Razer zaseden',
@@ -409,9 +431,14 @@ Object.assign(words.en, {
   profileDuel: '2 · Duel',
   profileTriad: '3 · Triad',
   profileCouncil: '4 · ZBOR-4',
-  guideProfileTooltip: 'The chat stays in this drawer',
-  studioProfileTooltip: 'Open AI8 Debate Studio in a new tab',
+  guideProfileTooltip: 'Fast guide in this drawer',
+  studioProfileTooltip: 'Run multi-model debate right inside this drawer (no password)',
   councilRazerBusyTooltip: 'Razer busy — ZBOR-4 unlocks when free',
+  fullscreenTooltip: 'Open fullscreen AI8 Debate Studio',
+  takeoverBtn: '🔒 Take GPU',
+  takeoverActiveBtn: '⚡ GPU owned · Release',
+  ownerTakeoverNotice: 'OMEN GPU is currently reserved for an active research session. Please try again in a few minutes.',
+  studioBusyNotice: 'Another debate is already running on RTX 5090. Please wait for it to finish.',
   backendGroupAria: 'Backend for the local model',
   backendLabel: 'Node:',
   razerBackendBusy: 'Razer busy',
@@ -425,7 +452,9 @@ function updateStudioProfilesUI() {
   const razerBusy = presenceState.razer_gpu_ready !== true;
   for (const btn of strip.querySelectorAll('button[data-profile]')) {
     const p = btn.dataset.profile;
-    btn.setAttribute('aria-pressed', String(p === 'guide'));
+    const isActive = p === activeProfile;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
     if (p === 'guide') {
       btn.title = w('guideProfileTooltip');
     } else if (p === 'council') {
@@ -435,6 +464,22 @@ function updateStudioProfilesUI() {
       btn.classList.remove('is-razer-busy');
       btn.title = w('studioProfileTooltip');
     }
+  }
+  const fsBtn = $('guide-fullscreen-btn');
+  if (fsBtn) {
+    fsBtn.title = w('fullscreenTooltip');
+    fsBtn.setAttribute('aria-label', w('fullscreenTooltip'));
+  }
+  const tkBtn = $('guide-takeover-btn');
+  if (tkBtn) {
+    const owned = Boolean(getTakeoverToken());
+    tkBtn.classList.toggle('is-owner-active', owned);
+    tkBtn.textContent = owned ? w('takeoverActiveBtn') : w('takeoverBtn');
+  }
+  const notice = $('guide-lock-notice');
+  if (notice && presenceState.owner_takeover === true && !getTakeoverToken()) {
+    notice.textContent = w('ownerTakeoverNotice');
+    notice.hidden = false;
   }
 }
 
@@ -470,25 +515,334 @@ function updateBackendSwitchUI() {
   }
 }
 
-function openStudioProfile(profile) {
-  if (profile === 'guide') {
-    input?.focus();
-    return;
-  }
-  if (!['duel', 'triad', 'council'].includes(profile)) return;
+function selectSidebarProfile(profile) {
+  if (!['guide', 'duel', 'triad', 'council'].includes(profile)) return;
+  activeProfile = profile;
+  const isStudio = profile !== 'guide';
+  panel?.classList.toggle('guide-studio-mode', isStudio);
+  const stBar = $('guide-studio-bar');
+  if (stBar) stBar.hidden = !isStudio;
+  const ai8eCb = $('guide-st-ai8e');
+  if (ai8eCb) ai8eCb.checked = (profile === 'triad' || profile === 'council');
+  updateStudioProfilesUI();
+  if (isStudio) refreshSidebarStudioMeta();
+  input?.focus({ preventScroll: true });
+}
+
+function openFullscreenStudio() {
   const params = new URLSearchParams();
   let path = '/';
   try { path = snapshot().path || '/'; } catch { path = '/'; }
   params.set('target', path);
-  params.set('profile', profile);
+  params.set('profile', activeProfile);
   params.set('lang', lang());
-  const draft = input?.value || '';
-  if (draft.length > 0 && draft.length <= 600) params.set('seed', draft);
-  window.open(STUDIO_BASE_URL + '?' + params.toString(), '_blank', 'noopener,noreferrer');
+  if (activeStudioRunId) {
+    params.set('run_id', activeStudioRunId);
+  } else {
+    const draft = (input?.value || '').trim();
+    if (draft.length > 0 && draft.length <= 600) params.set('seed', draft);
+  }
+  window.open(STUDIO_PAGE_URL + '?' + params.toString(), '_blank', 'noopener,noreferrer');
+}
+
+function updateStudioMetaPill(data) {
+  const metaEl = $('guide-st-meta');
+  if (!metaEl || !data) return;
+  const omen = data.omen || {};
+  const rz = data.razer || {};
+  const parts = [];
+  if (omen.vram_used_gib != null) parts.push(`${Number(omen.vram_used_gib).toFixed(1)}/${omen.vram_cap_gib || 21.5}G`);
+  if (rz.status) parts.push(`Razer:${rz.status}`);
+  if (data.owner_takeover) parts.push('OWNER');
+  metaEl.textContent = parts.join(' · ');
+}
+
+async function refreshSidebarStudioMeta() {
+  try {
+    const r = await fetch(`${STUDIO_API_BASE}/telemetry`, { headers: studioHeaders(), cache: 'no-store' });
+    if (r.ok) {
+      const d = await r.json();
+      updateStudioMetaPill(d);
+      if (d.owner_takeover && !d.is_owner && getTakeoverToken()) {
+        try { sessionStorage.removeItem(TAKEOVER_TOKEN_KEY); } catch {}
+        updateStudioProfilesUI();
+      }
+    }
+  } catch {}
+}
+
+function stopSidebarStudioPoll() {
+  if (studioPollTimer) { clearInterval(studioPollTimer); studioPollTimer = null; }
+}
+
+function setSidebarStudioStop(running) {
+  const sb = $('guide-st-stop');
+  if (sb) { sb.hidden = !running; sb.disabled = !running; }
+  if ($('guide-busy')) {
+    $('guide-busy').hidden = !running;
+    if (running) $('guide-busy').textContent = lang() === 'sl' ? 'AI8 Studio generira debato …' : 'AI8 Studio running debate …';
+  }
+}
+
+function renderSidebarStudioTurn(runId, rec) {
+  if (!log || !rec || rec.kind !== 'model') return;
+  const key = `${runId}|${rec.id || rec.seq}`;
+  if (renderedTurnKeys[key]) return;
+  renderedTurnKeys[key] = true;
+
+  const rawText = String(rec.text || '');
+  const mThink = /<think>([\s\S]*?)<\/think>/i.exec(rawText);
+  const thinkTxt = mThink ? mThink[1].trim() : '';
+  const bodyTxt = mThink ? rawText.replace(/<think>[\s\S]*?<\/think>/i, '').trim() : rawText.trim();
+  const slug = String(rec.author || 'model').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+
+  const article = document.createElement('article');
+  article.className = `guide-msg guide-msg-model role-${slug}`;
+  if (rec.earned_learning || rec.phase === 'ai8e_earned_learning') article.classList.add('guide-final-card');
+
+  const head = document.createElement('header');
+  head.className = 'guide-msg-head';
+  const roleBadge = document.createElement('span');
+  roleBadge.className = 'guide-role-badge';
+  roleBadge.textContent = (rec.result && rec.result.alias) || rec.author || 'AI8';
+  const roundBadge = document.createElement('span');
+  roundBadge.className = 'guide-round-badge';
+  roundBadge.textContent = `R${rec.round != null ? rec.round : 1}${rec.phase ? ' · ' + rec.phase : ''}`;
+  head.append(roleBadge, roundBadge);
+  article.append(head);
+
+  if (thinkTxt) {
+    const det = document.createElement('details');
+    det.className = 'guide-think';
+    const sum = document.createElement('summary');
+    sum.textContent = lang() === 'sl' ? 'Razmišljanje' : 'Reasoning';
+    const pre = document.createElement('pre');
+    pre.textContent = thinkTxt;
+    det.append(sum, pre);
+    article.append(det);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'guide-msg-body';
+  markdown(body, bodyTxt);
+  article.append(body);
+
+  if (rec.result && (rec.result.tok_s != null || rec.result.seconds != null)) {
+    const meta = document.createElement('div');
+    meta.className = 'guide-msg-meta';
+    const parts = [];
+    if (rec.result.tok_s != null) parts.push(`${rec.result.tok_s} tok/s`);
+    if (rec.result.seconds != null) parts.push(`${rec.result.seconds} s`);
+    meta.textContent = parts.join(' · ');
+    article.append(meta);
+  }
+
+  log.append(article);
+  scrollEnd();
+}
+
+async function pollSidebarStudioRun(runId) {
+  try {
+    const r = await fetch(`${STUDIO_API_BASE}/run?id=${encodeURIComponent(runId)}`, { headers: studioHeaders(), cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    for (const rec of (d.records || [])) renderSidebarStudioTurn(runId, rec);
+    const running = /^(RUNNING|PAUSING|STOPPING)$/i.test(String(d.state || ''));
+    setSidebarStudioStop(running);
+    if (!running) {
+      stopSidebarStudioPoll();
+      refreshSidebarStudioMeta();
+    }
+  } catch {}
+}
+
+async function runSidebarStudioDebate(text) {
+  const clean = (text || '').trim();
+  if (!clean) return;
+  addMessage('user', clean);
+  setSidebarStudioStop(true);
+  try {
+    if (activeStudioRunId) {
+      const cr = await fetch(`${STUDIO_API_BASE}/control`, {
+        method: 'POST',
+        headers: studioHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ run_id: activeStudioRunId, operation_id: 'sb_' + Date.now(), action: 'continue_debate', text: clean })
+      });
+      if (cr.status === 423 || cr.status === 429) {
+        const d = await cr.json().catch(() => ({}));
+        addMessage('notice', d?.error?.message || (cr.status === 423 ? w('ownerTakeoverNotice') : w('studioBusyNotice')));
+        setSidebarStudioStop(false);
+        return;
+      }
+      if (cr.ok) {
+        stopSidebarStudioPoll();
+        studioPollTimer = setInterval(() => pollSidebarStudioRun(activeStudioRunId), 2000);
+        pollSidebarStudioRun(activeStudioRunId);
+        return;
+      }
+      activeStudioRunId = null;
+    }
+
+    if (!studioConfigCache) {
+      const cfgR = await fetch(`${STUDIO_API_BASE}/config`, { headers: studioHeaders(), cache: 'no-store' });
+      if (!cfgR.ok) throw new Error('STUDIO_OFFLINE');
+      studioConfigCache = await cfgR.json();
+    }
+    const prof = studioConfigCache.profiles?.[activeProfile];
+    if (!prof) throw new Error('PROFILE_MISSING');
+    if (activeProfile === 'council' && prof.available === false) {
+      addMessage('notice', lang() === 'sl' ? (prof.unavailable_reason_sl || w('councilRazerBusyTooltip')) : (prof.unavailable_reason_en || w('councilRazerBusyTooltip')));
+      setSidebarStudioStop(false);
+      return;
+    }
+
+    const useRose = $('guide-st-rose')?.checked !== false;
+    const useRhp = $('guide-st-rhp')?.checked !== false;
+    const useAi8e = $('guide-st-ai8e')?.checked === true;
+    const rounds = Math.max(1, Math.min(4, parseInt($('guide-st-rounds')?.value || '2', 10) || 2));
+    let targetPath = '/';
+    try { targetPath = snapshot().path || '/'; } catch {}
+    let targetSources = '';
+    let targetSlug = 'home';
+    if (useRose) {
+      try {
+        const tr = await fetch(`${STUDIO_API_BASE}/target?path=${encodeURIComponent(targetPath)}`, { headers: studioHeaders(), cache: 'no-store' });
+        if (tr.ok) {
+          const td = await tr.json();
+          targetSources = String(td.text || '').slice(0, 14500);
+          targetSlug = td.slug || 'home';
+        }
+      } catch {}
+    }
+
+    const models = (activeProfile === 'duel' && prof.alt_pairs?.ai8e_fast?.models) ? prof.alt_pairs.ai8e_fast.models : prof.models;
+    const roles = {};
+    for (const mk of models) { if (prof.roles?.[mk]) roles[mk] = prof.roles[mk]; }
+    const payload = {
+      request_id: 'sb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      mode: useAi8e ? 'ai8e' : 'hmal',
+      studio_profile: activeProfile,
+      target_path: targetPath,
+      target_slug: targetSlug,
+      rose_anchor: useRose,
+      models,
+      roles,
+      seed: clean,
+      rounds,
+      rhp: useRhp,
+      question_opening: false,
+      synthesis: true,
+      web_access: false,
+      drive_access: false,
+      context: 'recent',
+      context_tokens: 8192,
+      max_tokens: 0,
+      sources: targetSources
+    };
+
+    const res = await fetch(`${STUDIO_API_BASE}/create`, {
+      method: 'POST',
+      headers: studioHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload)
+    });
+    if (res.status === 423 || res.status === 429) {
+      const d = await res.json().catch(() => ({}));
+      addMessage('notice', d?.error?.message || (res.status === 423 ? w('ownerTakeoverNotice') : w('studioBusyNotice')));
+      setSidebarStudioStop(false);
+      return;
+    }
+    if (!res.ok) throw new Error('STUDIO_CREATE_FAIL');
+    const created = await res.json();
+    const runId = created?.run?.id;
+    if (!runId) throw new Error('NO_RUN_ID');
+    activeStudioRunId = runId;
+    renderedTurnKeys = {};
+    await fetch(`${STUDIO_API_BASE}/control`, {
+      method: 'POST',
+      headers: studioHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ run_id: runId, operation_id: 'sb_start_' + Date.now(), action: 'start' })
+    });
+    stopSidebarStudioPoll();
+    studioPollTimer = setInterval(() => pollSidebarStudioRun(runId), 2000);
+    pollSidebarStudioRun(runId);
+  } catch {
+    addMessage('notice', lang() === 'sl' ? 'Lokalni AI8 Studio trenutno ni dosegljiv.' : 'Local AI8 Studio is currently unavailable.');
+    setSidebarStudioStop(false);
+  }
 }
 
 document.querySelectorAll('#guide-profiles button[data-profile]').forEach(btn => {
-  btn.addEventListener('click', () => openStudioProfile(btn.dataset.profile));
+  btn.addEventListener('click', () => selectSidebarProfile(btn.dataset.profile));
+});
+$('guide-fullscreen-btn')?.addEventListener('click', openFullscreenStudio);
+$('guide-st-stop')?.addEventListener('click', async () => {
+  if (!activeStudioRunId) return;
+  try {
+    await fetch(`${STUDIO_API_BASE}/control`, {
+      method: 'POST',
+      headers: studioHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ run_id: activeStudioRunId, operation_id: 'sb_stop_' + Date.now(), action: 'stop' })
+    });
+  } catch {}
+  stopSidebarStudioPoll();
+  setSidebarStudioStop(false);
+});
+$('guide-takeover-btn')?.addEventListener('click', async () => {
+  const tkForm = $('guide-takeover-form');
+  const tkErr = $('guide-takeover-err');
+  if (getTakeoverToken()) {
+    try {
+      await fetch(`${STUDIO_API_BASE}/release`, { method: 'POST', headers: studioHeaders({ 'Content-Type': 'application/json' }), body: '{}' });
+    } catch {}
+    try { sessionStorage.removeItem(TAKEOVER_TOKEN_KEY); } catch {}
+    studioConfigCache = null;
+    updateStudioProfilesUI();
+    pingPresence({ force: true });
+    return;
+  }
+  if (tkForm) {
+    tkForm.hidden = !tkForm.hidden;
+    if (tkErr) tkErr.hidden = true;
+    if (!tkForm.hidden) $('guide-takeover-pw')?.focus();
+  }
+});
+$('guide-takeover-cancel')?.addEventListener('click', () => {
+  if ($('guide-takeover-form')) $('guide-takeover-form').hidden = true;
+  if ($('guide-takeover-err')) $('guide-takeover-err').hidden = true;
+  if ($('guide-takeover-pw')) $('guide-takeover-pw').value = '';
+});
+$('guide-takeover-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const pwEl = $('guide-takeover-pw');
+  const errEl = $('guide-takeover-err');
+  const pw = pwEl?.value || '';
+  if (pwEl) pwEl.value = '';
+  if (errEl) errEl.hidden = true;
+  if (!pw) return;
+  try {
+    const r = await fetch(`${STUDIO_API_BASE}/takeover`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d?.token) {
+      try { sessionStorage.setItem(TAKEOVER_TOKEN_KEY, d.token); } catch {}
+      if ($('guide-takeover-form')) $('guide-takeover-form').hidden = true;
+      studioConfigCache = null;
+      updateStudioProfilesUI();
+      pingPresence({ force: true });
+      refreshSidebarStudioMeta();
+    } else if (errEl) {
+      errEl.textContent = d?.error?.message || (lang() === 'sl' ? 'Geslo ni pravilno ali je GPU blokiran.' : 'Invalid password or GPU locked.');
+      errEl.hidden = false;
+    }
+  } catch {
+    if (errEl) {
+      errEl.textContent = lang() === 'sl' ? 'Povezava ni uspela.' : 'Connection failed.';
+      errEl.hidden = false;
+    }
+  }
 });
 document.querySelectorAll('#guide-backend-switch button[data-backend-pref]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -848,6 +1202,7 @@ function applyPresencePayload(data) {
     omen_gpu_busy: omenBusy,
     razer_gpu_ready: razerReady,
     gpu_maintenance: maintenance,
+    owner_takeover: typeof data.owner_takeover === 'boolean' ? data.owner_takeover : previous.owner_takeover,
     active_backend: backend,
     busy_providers: busyProviders,
     razer_model: typeof data.razer_model === 'string' ? data.razer_model.trim() : previous.razer_model
@@ -1751,9 +2106,12 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
   }
 
   try {
+    const reqHeaders = { 'Content-Type': 'application/json', 'X-Guide-Session': guideSessionId };
+    const tkTok = getTakeoverToken();
+    if (tkTok) reqHeaders['X-AI8-Takeover-Token'] = tkTok;
     const r = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Guide-Session': guideSessionId },
+      headers: reqHeaders,
       body: JSON.stringify({
         message,
         provider: requestProvider,
@@ -1861,7 +2219,9 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
       if (!tourComment) { input.value = message; showAuth(true); }
     }
     if (number === requestNumber && !tourComment) {
-      if ((isLocal && ['GAMS_OFFLINE', 'LOCAL_OFFLINE', 'AI_UNAVAILABLE', 'ANSWER_UNAVAILABLE', 'TIMEOUT'].includes(error.message)) || (isLocal && error.name === 'AbortError')) {
+      if (error.message === 'OWNER_TAKEOVER') {
+        addMessage('notice', w('ownerTakeoverNotice'));
+      } else if ((isLocal && ['GAMS_OFFLINE', 'LOCAL_OFFLINE', 'AI_UNAVAILABLE', 'ANSWER_UNAVAILABLE', 'TIMEOUT'].includes(error.message)) || (isLocal && error.name === 'AbortError')) {
         addMessage('notice', w('localFallback'), { fallbackTour: true });
       } else {
         addMessage(
@@ -2019,6 +2379,10 @@ function stopTour() { sceneNumber++; stopClock(); cancelAnswer(); tour = null; u
 async function submit(text) {
   const clean = text.trim();
   if (!clean) return;
+  if (activeProfile !== 'guide') {
+    await runSidebarStudioDebate(clean);
+    return;
+  }
   const command = clean.toLowerCase();
   if (/^(?:glance|help glance)(?:\s|$)/.test(command)) {
     const parsed = parseGlance(clean);

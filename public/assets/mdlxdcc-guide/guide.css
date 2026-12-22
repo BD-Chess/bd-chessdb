@@ -361,14 +361,36 @@
 }
 
 
-/* AI8 Model Guide — 4-profile 1-click studio strip + manual backend switch (Auto / OMEN / Razer). 100% online Mistral Large 4 High. */
+/* AI8 Model Guide — 4-profile sidebar-first + fullscreen studio + owner GPU takeover + Auto/OMEN/Razer (100% online Mistral Large 4 High). */
+.guide-head-actions{display:flex;align-items:center;gap:4px;flex:none}
+.guide-fs-btn{font-size:1rem;min-width:30px;min-height:30px}
+.guide-takeover-btn{flex:none;font:600 .66rem/1.2 system-ui,sans-serif;padding:4px 7px;min-height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.guide-takeover-btn:hover{border-color:var(--accent);color:var(--accent)}
+.guide-takeover-btn.is-owner-active{border-color:#d4a017;color:#d4a017;background:color-mix(in srgb,#d4a017 12%,var(--surface))}
+.guide-takeover-form{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.guide-takeover-form[hidden],.guide-studio-bar[hidden],#guide-st-stop[hidden]{display:none!important}
+.guide-takeover-form input[type="password"]{flex:1 1 130px;min-width:0;padding:5px 7px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:.76rem}
+.guide-takeover-go{padding:5px 9px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);font:600 .7rem/1.2 system-ui,sans-serif;cursor:pointer}
+.guide-takeover-cancel{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 5px}
+.guide-takeover-form .guide-error{flex:1 1 100%;margin:2px 0 0;font-size:.7rem;color:#d64545}
+
 .guide-profiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:100%;box-sizing:border-box;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .guide-profiles button{border:0;border-radius:5px;min-height:28px;padding:4px 2px;background:transparent;color:var(--muted);font:550 .68rem/1.2 system-ui,sans-serif;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .guide-profiles button:hover{color:var(--ink);background:var(--bg)}
-.guide-profiles button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.guide-profiles button[aria-pressed=true],.guide-profiles button.is-active{background:var(--ink);color:var(--bg)}
 .guide-profiles button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .guide-profiles button.is-razer-busy{color:color-mix(in srgb,#d97706 85%,var(--ink));background:color-mix(in srgb,#d97706 10%,var(--surface))}
 .guide-profiles button.is-razer-busy::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#d97706;margin-right:4px;vertical-align:1px}
+
+.guide-studio-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.7rem}
+.guide-st-opt{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;color:var(--ink)}
+.guide-st-rounds-label select{padding:1px 4px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:.7rem}
+#guide-st-stop{padding:3px 9px;border-radius:999px;border:1px solid #d64545;background:#d64545;color:#fff;font-size:.66rem;font-weight:700;cursor:pointer}
+.guide-st-meta{margin-left:auto;padding:1px 7px;border-radius:999px;border:1px solid var(--line);font:500 .62rem/1.4 Consolas,monospace;color:var(--muted);white-space:nowrap}
+
+#guide-panel.guide-studio-mode #guide-provider,
+#guide-panel.guide-studio-mode #guide-backend-switch,
+#guide-panel.guide-studio-mode .guide-account{display:none!important}
 
 .guide-backend-switch{display:flex;align-items:center;gap:4px;width:100%;box-sizing:border-box}
 #guide-panel:not(.guide-local-mode) .guide-backend-switch{display:none}
@@ -381,10 +403,27 @@
 .guide-backend-switch button.is-disabled{opacity:.45;cursor:not-allowed}
 .guide-backend-switch button.is-disabled:hover{border-color:var(--line);color:var(--muted)}
 
+.guide-msg{margin:0 0 14px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.guide-msg-system{border-style:dashed;font-size:.78rem;color:var(--muted)}
+.guide-msg-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.guide-role-badge{padding:2px 7px;border-radius:999px;font-size:.66rem;font-weight:700;color:#fff;background:#475569}
+.guide-msg.role-ai8-gams3-12b-v3 .guide-role-badge{background:#7c3aed}
+.guide-msg.role-ai8-ministral-3-14b-v2 .guide-role-badge{background:#c2410c}
+.guide-msg.role-ai8-qwen35-9b-r2-q4 .guide-role-badge{background:#0f766e}
+.guide-msg.role-ai8-cvetka-r1-27b-r2-q4 .guide-role-badge{background:#0369a1}
+.guide-msg.role-razer-qwen3-14b .guide-role-badge{background:#a16207}
+.guide-round-badge{padding:1px 6px;border-radius:999px;border:1px solid var(--line);font:500 .62rem/1.4 Consolas,monospace;color:var(--muted)}
+.guide-think{margin:5px 0;border:1px dashed var(--line);border-radius:7px;font-size:.73rem}
+.guide-think summary{cursor:pointer;padding:4px 7px;color:var(--muted)}
+.guide-think pre{margin:0;padding:6px 8px;white-space:pre-wrap;word-break:break-word;font-size:.71rem}
+.guide-msg-body{font-size:.82rem;line-height:1.5;overflow-wrap:anywhere}
+.guide-msg-body p{margin:0 0 7px}.guide-msg-body p:last-child{margin-bottom:0}
+.guide-msg-meta{margin-top:5px;font:500 .62rem/1.4 Consolas,monospace;color:var(--muted)}
+.guide-final-card{border-color:#d4a017;box-shadow:inset 0 0 0 1px color-mix(in srgb,#d4a017 45%,transparent)}
+
 @media(max-width:899px){
   .guide-profiles button{min-height:26px;padding:3px 1px;font-size:.63rem}
+  .guide-takeover-btn{font-size:.61rem;padding:3px 5px;min-height:25px}
   .guide-backend-label{font-size:.58rem}
   .guide-backend-switch button{min-height:22px;padding:2px 4px;font-size:.63rem}
-  .guide-open.guide-viewing .guide-profiles button{min-height:24px}
-  .guide-open.guide-viewing .guide-backend-switch button{min-height:20px}
 }

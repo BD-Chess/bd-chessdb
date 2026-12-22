@@ -246,3 +246,25 @@
   to = "/deepseek-chat/"
   status = 302
   force = true
+
+# Public passwordless AI8 Studio & Guide reverse proxies (hides OMEN IP under www.mdlxdcc.org)
+[[redirects]]
+  from = "/api/ai8-studio/*"
+  to = "https://193.77.159.220/public-studio/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/ai8-guide/*"
+  to = "https://193.77.159.220/public-gams-guide/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/ai8-studio/*"
+  [headers.values]
+    Cache-Control = "no-store, max-age=0"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
