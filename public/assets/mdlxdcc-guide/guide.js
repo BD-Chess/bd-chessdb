@@ -585,15 +585,35 @@ function setSidebarStudioStop(running) {
 }
 
 function renderSidebarStudioTurn(runId, rec) {
-  if (!log || !rec || rec.kind !== 'model') return;
+  if (!log || !rec) return;
   const key = `${runId}|${rec.id || rec.seq}`;
   if (renderedTurnKeys[key]) return;
+  if (rec.kind === 'interruption') {
+    renderedTurnKeys[key] = true;
+    const msg = rec.text || rec.reason || (lang() === 'sl' ? 'Krog je bil prekinjen.' : 'Turn interrupted.');
+    addMessage('notice', `⚠ ${msg}`);
+    return;
+  }
+  if (rec.kind !== 'model') return;
   renderedTurnKeys[key] = true;
 
-  const rawText = String(rec.text || '');
-  const mThink = /<think>([\s\S]*?)<\/think>/i.exec(rawText);
-  const thinkTxt = mThink ? mThink[1].trim() : '';
-  const bodyTxt = mThink ? rawText.replace(/<think>[\s\S]*?<\/think>/i, '').trim() : rawText.trim();
+  const rawText = String((rec.result && rec.result.text) || rec.text || '');
+  const thinkParts = [];
+  if (rec.result && rec.result.reasoning_text) thinkParts.push(String(rec.result.reasoning_text).trim());
+  const thinkRe = /<think>([\s\S]*?)<\/think>|\[THINK\]([\s\S]*?)\[\/THINK\]/gi;
+  let bodyTxt = rawText.replace(thinkRe, (_, a, b) => {
+    const inner = (a != null ? a : b) || '';
+    if (inner.trim()) thinkParts.push(inner.trim());
+    return '\n';
+  });
+  const openM = /<think>|\[THINK\]/i.exec(bodyTxt);
+  if (openM) {
+    const tailThink = bodyTxt.slice(openM.index + openM[0].length).replace(/<\/think>|\[\/THINK\]/gi, '').trim();
+    if (tailThink) thinkParts.push(tailThink);
+    bodyTxt = bodyTxt.slice(0, openM.index);
+  }
+  bodyTxt = bodyTxt.replace(/<\/?think>|\[\/?THINK\]/gi, '').trim();
+  const thinkTxt = thinkParts.filter(Boolean).join('\n\n').trim();
   const slug = String(rec.author || 'model').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
 
   const article = document.createElement('article');
@@ -709,7 +729,7 @@ async function runSidebarStudioDebate(text) {
         const tr = await fetch(`${STUDIO_API_BASE}/target?path=${encodeURIComponent(targetPath)}`, { headers: studioHeaders(), cache: 'no-store' });
         if (tr.ok) {
           const td = await tr.json();
-          targetSources = String(td.text || '').slice(0, 14500);
+          targetSources = String(td.text || '').slice(0, 7500);
           targetSlug = td.slug || 'home';
         }
       } catch {}
@@ -735,7 +755,7 @@ async function runSidebarStudioDebate(text) {
       web_access: false,
       drive_access: false,
       context: 'recent',
-      context_tokens: 8192,
+      context_tokens: 16384,
       max_tokens: 0,
       sources: targetSources
     };
