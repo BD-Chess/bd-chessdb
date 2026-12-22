@@ -359,3 +359,32 @@
     line-height: 1.45;
   }
 }
+
+
+/* AI8 Model Guide — 4-profile 1-click studio strip + manual backend switch (Auto / OMEN / Razer). 100% online Mistral Large 4 High. */
+.guide-profiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:100%;box-sizing:border-box;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.guide-profiles button{border:0;border-radius:5px;min-height:28px;padding:4px 2px;background:transparent;color:var(--muted);font:550 .68rem/1.2 system-ui,sans-serif;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guide-profiles button:hover{color:var(--ink);background:var(--bg)}
+.guide-profiles button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.guide-profiles button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.guide-profiles button.is-razer-busy{color:color-mix(in srgb,#d97706 85%,var(--ink));background:color-mix(in srgb,#d97706 10%,var(--surface))}
+.guide-profiles button.is-razer-busy::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#d97706;margin-right:4px;vertical-align:1px}
+
+.guide-backend-switch{display:flex;align-items:center;gap:4px;width:100%;box-sizing:border-box}
+#guide-panel:not(.guide-local-mode) .guide-backend-switch{display:none}
+.guide-backend-label{flex:none;margin-right:2px;color:var(--muted);font:500 .62rem/1.4 Consolas,monospace;letter-spacing:.07em;text-transform:uppercase}
+.guide-backend-switch button{flex:1 1 0;min-width:0;min-height:24px;padding:3px 6px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);font:550 .68rem/1.2 system-ui,sans-serif;cursor:pointer}
+.guide-backend-switch button:hover{border-color:var(--accent);color:var(--accent)}
+.guide-backend-switch button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.guide-backend-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.guide-backend-switch button.is-busy{border-color:color-mix(in srgb,#d97706 55%,var(--line));color:var(--ink);background:color-mix(in srgb,#d97706 10%,var(--bg))}
+.guide-backend-switch button.is-disabled{opacity:.45;cursor:not-allowed}
+.guide-backend-switch button.is-disabled:hover{border-color:var(--line);color:var(--muted)}
+
+@media(max-width:899px){
+  .guide-profiles button{min-height:26px;padding:3px 1px;font-size:.63rem}
+  .guide-backend-label{font-size:.58rem}
+  .guide-backend-switch button{min-height:22px;padding:2px 4px;font-size:.63rem}
+  .guide-open.guide-viewing .guide-profiles button{min-height:24px}
+  .guide-open.guide-viewing .guide-backend-switch button{min-height:20px}
+}

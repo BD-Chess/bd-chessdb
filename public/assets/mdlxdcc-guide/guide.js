@@ -379,6 +379,126 @@ let busyNoticeProvider = null;
 const GUIDE_BACKENDS = new Set(['omen', 'razer', 'rose_fallback']);
 const GUIDE_FAILOVER_FIELDS = ['active_backend', 'omen_gpu_busy', 'razer_gpu_ready', 'gpu_maintenance', 'busy_providers', 'razer_model'];
 
+/* AI8 GUIDE PATCH — 4-profile studio strip + manual Auto/OMEN/Razer backend switch (100% online Mistral Large 4 High). */
+const STUDIO_BASE_URL = 'https://193.77.159.220/hmal/studio';
+const BACKEND_PREF_KEY = 'mdlxdcc-guide-backend-pref-v1';
+let selectedBackendPref = (() => {
+  try {
+    const v = sessionStorage.getItem(BACKEND_PREF_KEY);
+    return v === 'omen' || v === 'razer' ? v : 'auto';
+  } catch { return 'auto'; }
+})();
+
+Object.assign(words.sl, {
+  profilesAria: 'Izberi AI8 profil',
+  profileGuide: '1 · Vodnik',
+  profileDuel: '2 · Dvoboj',
+  profileTriad: '3 · Triada',
+  profileCouncil: '4 · ZBOR-4',
+  guideProfileTooltip: 'Pogovor ostane v tem predalu',
+  studioProfileTooltip: 'Odpri AI8 Debatni Studio v novem zavihku',
+  councilRazerBusyTooltip: 'Razer zaseden — ZBOR-4 se odklene po sprostitvi',
+  backendGroupAria: 'Strežnik za lokalni model',
+  backendLabel: 'Stroj:',
+  razerBackendBusy: 'Razer zaseden',
+  omenBackendBusy: 'OMEN zaseden'
+});
+Object.assign(words.en, {
+  profilesAria: 'Choose an AI8 profile',
+  profileGuide: '1 · Guide',
+  profileDuel: '2 · Duel',
+  profileTriad: '3 · Triad',
+  profileCouncil: '4 · ZBOR-4',
+  guideProfileTooltip: 'The chat stays in this drawer',
+  studioProfileTooltip: 'Open AI8 Debate Studio in a new tab',
+  councilRazerBusyTooltip: 'Razer busy — ZBOR-4 unlocks when free',
+  backendGroupAria: 'Backend for the local model',
+  backendLabel: 'Node:',
+  razerBackendBusy: 'Razer busy',
+  omenBackendBusy: 'OMEN busy'
+});
+
+function updateStudioProfilesUI() {
+  const strip = $('guide-profiles');
+  if (!strip) return;
+  strip.setAttribute('aria-label', w('profilesAria'));
+  const razerBusy = presenceState.razer_gpu_ready !== true;
+  for (const btn of strip.querySelectorAll('button[data-profile]')) {
+    const p = btn.dataset.profile;
+    btn.setAttribute('aria-pressed', String(p === 'guide'));
+    if (p === 'guide') {
+      btn.title = w('guideProfileTooltip');
+    } else if (p === 'council') {
+      btn.classList.toggle('is-razer-busy', razerBusy);
+      btn.title = razerBusy ? w('councilRazerBusyTooltip') : w('studioProfileTooltip');
+    } else {
+      btn.classList.remove('is-razer-busy');
+      btn.title = w('studioProfileTooltip');
+    }
+  }
+}
+
+function updateBackendSwitchUI() {
+  const sw = $('guide-backend-switch');
+  if (!sw) return;
+  sw.setAttribute('aria-label', w('backendGroupAria'));
+  const razerBusy = presenceState.razer_gpu_ready !== true;
+  const omenBusy = presenceState.omen_gpu_busy === true;
+  if (razerBusy && selectedBackendPref === 'razer') {
+    selectedBackendPref = 'auto';
+    try { sessionStorage.setItem(BACKEND_PREF_KEY, selectedBackendPref); } catch {}
+  }
+  for (const btn of sw.querySelectorAll('button[data-backend-pref]')) {
+    const pref = btn.dataset.backendPref;
+    btn.setAttribute('aria-pressed', String(pref === selectedBackendPref));
+    if (pref === 'razer') {
+      btn.classList.toggle('is-disabled', razerBusy);
+      btn.disabled = razerBusy;
+      btn.setAttribute('aria-disabled', String(razerBusy));
+      if (razerBusy) btn.title = w('razerBackendBusy');
+      else btn.removeAttribute('title');
+    } else if (pref === 'omen') {
+      btn.classList.toggle('is-busy', omenBusy);
+      btn.disabled = false;
+      btn.removeAttribute('aria-disabled');
+      if (omenBusy) btn.title = w('omenBackendBusy');
+      else btn.removeAttribute('title');
+    } else {
+      btn.classList.remove('is-busy');
+      btn.removeAttribute('title');
+    }
+  }
+}
+
+function openStudioProfile(profile) {
+  if (profile === 'guide') {
+    input?.focus();
+    return;
+  }
+  if (!['duel', 'triad', 'council'].includes(profile)) return;
+  const params = new URLSearchParams();
+  let path = '/';
+  try { path = snapshot().path || '/'; } catch { path = '/'; }
+  params.set('target', path);
+  params.set('profile', profile);
+  params.set('lang', lang());
+  const draft = input?.value || '';
+  if (draft.length > 0 && draft.length <= 600) params.set('seed', draft);
+  window.open(STUDIO_BASE_URL + '?' + params.toString(), '_blank', 'noopener,noreferrer');
+}
+
+document.querySelectorAll('#guide-profiles button[data-profile]').forEach(btn => {
+  btn.addEventListener('click', () => openStudioProfile(btn.dataset.profile));
+});
+document.querySelectorAll('#guide-backend-switch button[data-backend-pref]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+    selectedBackendPref = btn.dataset.backendPref;
+    try { sessionStorage.setItem(BACKEND_PREF_KEY, selectedBackendPref); } catch {}
+    updateBackendSwitchUI();
+  });
+});
+
 function isProviderBusy(provider) {
   return isLocalProvider(provider) && (
     presenceState.busy_providers.includes(provider) ||
@@ -734,6 +854,8 @@ function applyPresencePayload(data) {
   };
   updateLockUI();
   updateProvider();
+  updateBackendSwitchUI();
+  updateStudioProfilesUI();
 }
 
 function isPageHidden() {
@@ -1276,6 +1398,8 @@ function translate() {
   updateAccount();
   updateTourStatus();
   updateLockUI();
+  updateStudioProfilesUI();
+  updateBackendSwitchUI();
   applyLocalFailoverCopy();
   applyLocalFailoverWelcome();
 }
@@ -1637,7 +1761,8 @@ async function ask(message, { recordUser = true, tourComment = false } = {}) {
         history,
         page: snapshot(),
         language: lang(),
-        mode: tourComment ? 'tour_comment' : 'chat'
+        mode: tourComment ? 'tour_comment' : 'chat',
+        ...(isLocal ? { backend_preference: selectedBackendPref } : {})
       }),
       signal: controller.signal
     });

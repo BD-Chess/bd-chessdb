@@ -162,6 +162,8 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
     catch { return fail('INVALID_MESSAGE', 400); }
 
     const visitorId = typeof parsedBody?.visitor_id === 'string' ? parsedBody.visitor_id.trim().slice(0, 128) : '';
+    const rawBackendPref = typeof parsedBody?.backend_preference === 'string' ? parsedBody.backend_preference.trim().toLowerCase() : 'auto';
+    const backendPreference = ['auto', 'omen', 'razer'].includes(rawBackendPref) ? rawBackendPref : 'auto';
 
     // Public passwordless isolated local models (Cvetka default & GaMS — strictly separate from private HMAL and cloud API quotas)
     if (LOCAL_PROVIDERS.includes(request.provider)) {
@@ -185,6 +187,7 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
                 message: request.message.slice(0, 1200),
                 model: request.provider,
                 provider: request.provider,
+                backend_preference: backendPreference,
                 visitor_id: visitorId,
                 history: request.history.slice(-6).map(m => ({ role: m.role, content: m.content.slice(0, 800) })),
                 page: request.page ? { path: request.page.path } : null,
