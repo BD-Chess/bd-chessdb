@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>AI8 Debatni Studio · mdlxdcc.org</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div id="app">
+
+  <aside id="sidebar">
+    <div class="side-head">
+      <div class="brand-row">
+        <div class="brand">AI8 Debatni Studio</div>
+        <button type="button" class="icon-btn menu-toggle" aria-label="Close menu">✕</button>
+      </div>
+      <div class="head-row">
+        <a class="back-link" href="/">← mdlxdcc.org</a>
+        <div class="lang-toggle">
+          <button type="button" id="lang-sl" class="lang-btn active">SL</button>
+          <button type="button" id="lang-en" class="lang-btn">EN</button>
+        </div>
+      </div>
+      <button type="button" id="takeover-btn" class="takeover-btn" data-sl="🔒 Prevzemi GPU" data-en="🔒 Take GPU">🔒 Prevzemi GPU</button>
+      <form id="takeover-form" class="takeover-form hidden" autocomplete="off" novalidate>
+        <input id="takeover-pw" type="password" autocomplete="current-password" data-sl-ph="geslo (lastnik)" data-en-ph="password (owner)" placeholder="geslo (lastnik)">
+        <button type="submit" class="mini-btn primary" data-sl="Prevzemi" data-en="Take over">Prevzemi</button>
+        <button type="button" id="takeover-cancel" class="mini-btn" aria-label="Cancel">×</button>
+        <div id="takeover-err" class="field-err" role="alert"></div>
+      </form>
+      <button type="button" id="exit-btn" class="exit-btn" data-sl="Izhod · Vrni Vodnika" data-en="Exit · Restore Guide">Izhod · Vrni Vodnika</button>
+    </div>
+
+    <section class="side-block">
+      <div class="block-label" data-sl="Profil" data-en="Profile">Profil</div>
+      <div class="profile-bar">
+        <button type="button" class="profile-btn" data-profile="guide">1 · Vodnik</button>
+        <button type="button" class="profile-btn" data-profile="duel">2 · Dvoboj</button>
+        <button type="button" class="profile-btn" data-profile="triad">3 · Triada</button>
+        <button type="button" class="profile-btn" data-profile="council">4 · ZBOR-4</button>
+      </div>
+      <div id="pair-wrap" class="pair-wrap hidden">
+        <label class="block-label" for="pair-select" data-sl="Par (Profil 2)" data-en="Pair (Profile 2)">Par (Profil 2)</label>
+        <select id="pair-select"></select>
+      </div>
+      <div id="razer-badge" class="razer-badge">Razer RTX 3080: —</div>
+    </section>
+
+    <section class="side-block">
+      <label class="block-label" for="target-select" data-sl="Stran / rešitev v fokusu" data-en="Page / solution in focus">Stran / rešitev v fokusu</label>
+      <select id="target-select"></select>
+      <div id="custom-path-wrap" class="custom-path hidden">
+        <input id="custom-path" type="text" placeholder="/pot-do-strani/">
+      </div>
+      <div id="target-info" class="target-info"></div>
+    </section>
+
+    <section class="side-block">
+      <div class="block-label" data-sl="Nastavitve" data-en="Settings">Nastavitve</div>
+      <label class="toggle-row"><input type="checkbox" id="rose-toggle" checked><span>RoSE</span></label>
+      <label class="toggle-row"><input type="checkbox" id="rhp-toggle"><span>RHP</span></label>
+      <label class="toggle-row sub"><input type="checkbox" id="question-opening"><span data-sl="Najprej vprašanja" data-en="Questions first">Najprej vprašanja</span></label>
+      <label class="toggle-row"><input type="checkbox" id="ai8e-toggle" checked><span>AI8E</span></label>
+      <label class="toggle-row"><input type="checkbox" id="web-toggle"><span data-sl="Splet (Web R4)" data-en="Web (Web R4)">Splet (Web R4)</span></label>
+      <label class="toggle-row"><input type="checkbox" id="drive-toggle"><span>Drive</span></label>
+      <div id="owner-note" class="owner-note" data-sl="🔒 Splet R4 / Drive (odkleni Prevzemi GPU ali zasebni HMAL)" data-en="🔒 Web R4 / Drive (unlock via Take GPU or private HMAL)">🔒 Splet R4 / Drive (odkleni Prevzemi GPU ali zasebni HMAL)</div>
+      <div class="rounds-row">
+        <span class="block-label" data-sl="Krogi (1–6)" data-en="Rounds (1–6)">Krogi (1–6)</span>
+        <div class="stepper">
+          <button type="button" id="rounds-minus" class="mini-btn">−</button>
+          <span id="rounds-num">3</span>
+          <button type="button" id="rounds-plus" class="mini-btn">+</button>
+        </div>
+      </div>
+      <button type="button" id="stop-btn" class="stop-btn" data-sl="USTAVI" data-en="STOP">USTAVI</button>
+    </section>
+
+    <section class="side-block">
+      <div class="block-label" data-sl="Telemetrija v živo" data-en="Live telemetry">Telemetrija v živo</div>
+      <div class="telemetry">
+        <div class="gpu-block">
+          <div class="gpu-name">OMEN RTX 5090</div>
+          <div class="bar"><div id="omen-vram-fill" class="bar-fill"></div></div>
+          <div class="gpu-line" id="omen-vram-text">—</div>
+          <div class="gpu-line">GPU: <span id="omen-temp">—</span> °C · Commit: <span id="omen-commit">—</span>%</div>
+        </div>
+        <div class="gpu-block">
+          <div class="gpu-name">Razer RTX 3080</div>
+          <div class="gpu-line" id="razer-status">—</div>
+          <div class="gpu-line" id="razer-detail">—</div>
+        </div>
+        <div class="block-label" data-sl="Aktivna jedra" data-en="Active cores">Aktivna jedra</div>
+        <div id="cores-list" class="cores-list"></div>
+      </div>
+    </section>
+  </aside>
+
+  <main id="workspace">
+    <div id="takeover-banner" class="takeover-banner hidden"></div>
+
+    <div class="focus-header">
+      <div class="focus-top">
+        <button type="button" class="icon-btn menu-toggle" aria-label="Open menu">☰</button>
+        <div class="focus-title-wrap">
+          <div id="focus-title" class="focus-title">—</div>
+          <a id="focus-link" class="focus-link" href="/" target="_blank" rel="noopener">mdlxdcc.org</a>
+        </div>
+        <button type="button" id="new-debate-btn" class="mini-btn primary" data-sl="+ Nova debata" data-en="+ New debate">+ Nova debata</button>
+      </div>
+      <div id="focus-pills" class="focus-pills"></div>
+      <details id="rose-details" class="preview-details">
+        <summary data-sl="RoSE vir (predogled)" data-en="RoSE source (preview)">RoSE vir (predogled)</summary>
+        <div id="rose-source" class="preview-body"></div>
+      </details>
+      <details id="ai8e-details" class="preview-details">
+        <summary data-sl="AI8E spomin (predogled)" data-en="AI8E memory (preview)">AI8E spomin (predogled)</summary>
+        <div id="ai8e-memory-list" class="preview-body"></div>
+      </details>
+    </div>
+
+    <div class="seed-launcher">
+      <input id="seed-input" type="text" data-sl-ph="Seed / vprašanje za debato… (Ctrl+Enter)" data-en-ph="Seed / debate question… (Ctrl+Enter)" placeholder="Seed / vprašanje za debato… (Ctrl+Enter)">
+      <button type="button" id="seed-launch" class="launch-btn" data-sl="Zaženi debato ↗" data-en="Run debate ↗">Zaženi debato ↗</button>
+    </div>
+
+    <div id="run-status" class="run-status hidden"></div>
+
+    <div id="studio-arena" class="arena"></div>
+
+    <div class="bd-bar">
+      <input id="bd-input" type="text" data-sl-ph="BD komentar… (Ctrl+Enter)" data-en-ph="BD comment… (Ctrl+Enter)" placeholder="BD komentar… (Ctrl+Enter)">
+      <button type="button" id="bd-send-debate" class="mini-btn primary" data-sl="Vskoči &amp; naslednji krog ↗" data-en="Interject &amp; next round ↗">Vskoči &amp; naslednji krog ↗</button>
+      <button type="button" id="bd-send-chat" class="mini-btn" data-sl="Vskoči v klepet" data-en="Interject in chat">Vskoči v klepet</button>
+    </div>
+  </main>
+
+</div>
+<div id="toast-root" aria-live="polite"></div>
+<script src="studio.js"></script>
+</body>
+</html>

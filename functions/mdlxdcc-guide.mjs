@@ -171,6 +171,7 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
       const encoder = new TextEncoder();
       const fwdIp = req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || '';
       const guideSession = (req.headers.get('x-guide-session') || '').slice(0, 64);
+      const takeoverToken = (req.headers.get('x-ai8-takeover-token') || '').slice(0, 128);
       const stream = new ReadableStream({
         async start(controller) {
           const send = (type, data = {}) => controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type, ...data })}\n\n`));
@@ -182,6 +183,7 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
                 'Content-Type': 'application/json',
                 ...(fwdIp ? { 'X-Forwarded-For': fwdIp } : {}),
                 ...(guideSession ? { 'X-Guide-Session': guideSession } : {}),
+                ...(takeoverToken ? { 'X-AI8-Takeover-Token': takeoverToken } : {}),
               },
               body: JSON.stringify({
                 message: request.message.slice(0, 1200),
@@ -196,6 +198,7 @@ export function makeHandler({ clientFactory, knowledgeFactory = createKnowledge,
               signal: AbortSignal.timeout(48000),
             });
             if (upstream.status === 429) { send('error', { code: 'RATE_LIMITED' }); return; }
+            if (upstream.status === 423) { send('error', { code: 'OWNER_TAKEOVER' }); return; }
             if (!upstream.ok) { send('error', { code: 'GAMS_OFFLINE' }); return; }
             const data = await upstream.json();
             if (!data?.ok || typeof data.answer !== 'string') { send('error', { code: 'GAMS_OFFLINE' }); return; }

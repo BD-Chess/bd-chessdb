@@ -829,7 +829,7 @@ html.hero-demo-open,html.hero-demo-open body{overflow:hidden!important;overscrol
 @media(max-width:365px){.topbar{gap:2px}.utility,.utility.book-utility{min-width:25px;padding-inline:1px}.font-buttons .utility{min-width:24px;padding-inline:1px}.font-buttons .font-value{min-width:33px;font-size:10.5px}.languages{padding-left:2px;margin-left:0}.languages .utility{min-width:24px;font-size:11px}.utility svg{width:17px;height:17px}}
 @media(max-width:345px){.topbar.wrap{width:calc(100% - 20px)}.topbar .brand{min-width:0}.topbar .brand-mark{font-size:16.5px}.utilities{gap:0}}
 </style>
-<link rel="stylesheet" href="./assets/mdlxdcc-guide/guide.css?v=20261222-studio1">
+<link rel="stylesheet" href="./assets/mdlxdcc-guide/guide.css?v=20261222-studio2">
 <style id="landing-main-menu">
 .topbar{position:relative;flex-wrap:nowrap}
 .topbar .utilities{display:flex;width:auto;flex:none;flex-wrap:nowrap;gap:6px;margin-left:auto}
@@ -2973,13 +2973,38 @@ setHero(0,false);startHeroAuto();
         </div>
         <small id="guide-subtitle" data-guide-text="cvetkaSubtitle">Cvetka · AI8 · javni viri</small>
       </div>
-      <button id="guide-close" class="guide-icon" type="button" aria-label="Hide chat">×</button>
+      <div class="guide-head-actions">
+        <button id="guide-takeover-btn" class="guide-takeover-btn" type="button" data-guide-text="takeoverBtn">🔒 Prevzemi GPU</button>
+        <button id="guide-fullscreen-btn" class="guide-icon guide-fs-btn" type="button" aria-label="Cel zaslon" title="Odpri celozaslonski AI8 Debatni Studio">⤢</button>
+        <button id="guide-close" class="guide-icon" type="button" aria-label="Hide chat">×</button>
+      </div>
     </div>
+    <form id="guide-takeover-form" class="guide-takeover-form" hidden>
+      <input id="guide-takeover-pw" type="password" autocomplete="current-password" placeholder="Geslo lastnika …" required>
+      <button type="submit" class="guide-takeover-go">Prevzemi</button>
+      <button type="button" id="guide-takeover-cancel" class="guide-takeover-cancel" aria-label="Prekliči">×</button>
+      <p id="guide-takeover-err" class="guide-error" hidden></p>
+    </form>
     <div id="guide-profiles" class="guide-profiles" role="group" aria-label="Izberi AI8 profil">
-      <button id="guide-profile-guide" type="button" data-profile="guide" aria-pressed="true" data-guide-text="profileGuide">1 · Vodnik</button>
-      <button id="guide-profile-duel" type="button" data-profile="duel" aria-pressed="false" data-guide-text="profileDuel">2 · Dvoboj</button>
-      <button id="guide-profile-triad" type="button" data-profile="triad" aria-pressed="false" data-guide-text="profileTriad">3 · Triada</button>
-      <button id="guide-profile-council" type="button" data-profile="council" aria-pressed="false" data-guide-text="profileCouncil">4 · ZBOR-4</button>
+      <button id="guide-profile-guide" class="guide-profile-btn is-active" type="button" data-profile="guide" aria-pressed="true" data-guide-text="profileGuide">1 · Vodnik</button>
+      <button id="guide-profile-duel" class="guide-profile-btn" type="button" data-profile="duel" aria-pressed="false" data-guide-text="profileDuel">2 · Dvoboj</button>
+      <button id="guide-profile-triad" class="guide-profile-btn" type="button" data-profile="triad" aria-pressed="false" data-guide-text="profileTriad">3 · Triada</button>
+      <button id="guide-profile-council" class="guide-profile-btn" type="button" data-profile="council" aria-pressed="false" data-guide-text="profileCouncil">4 · ZBOR-4</button>
+    </div>
+    <div id="guide-studio-bar" class="guide-studio-bar" hidden>
+      <label class="guide-st-opt"><input type="checkbox" id="guide-st-rose" checked> RoSE</label>
+      <label class="guide-st-opt"><input type="checkbox" id="guide-st-rhp" checked> RHP</label>
+      <label class="guide-st-opt"><input type="checkbox" id="guide-st-ai8e" checked> AI8E</label>
+      <label class="guide-st-opt guide-st-rounds-label">Krogi
+        <select id="guide-st-rounds">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </label>
+      <button id="guide-st-stop" type="button" hidden>USTAVI</button>
+      <span id="guide-st-meta" class="guide-st-meta"></span>
     </div>
     <div id="guide-provider" class="guide-provider" role="group" aria-label="Choose the next assistant">
       <div class="guide-tab-wrap" data-model="cvetka"><button id="guide-provider-cvetka" class="guide-tab-btn" type="button" aria-pressed="true"><span class="guide-tab-label">Cvetka</span><span class="guide-lock-badge" aria-hidden="true" hidden>🔒</span></button><button type="button" class="guide-info-btn" data-info-model="cvetka" aria-label="Model info" aria-controls="guide-model-card" aria-expanded="false">ⓘ</button></div>
@@ -3025,7 +3050,7 @@ setHero(0,false);startHeroAuto();
 </aside>
 <div id="guide-mobile-nudge" class="guide-mobile-nudge" role="region" aria-label="AI8 Model Guide · Cvetka" hidden><span id="guide-mobile-nudge-text" data-guide-text="mobileNudgeText">Cvetka · AI8 · Ask or start tour</span><button id="guide-mobile-nudge-open" type="button" aria-controls="guide-panel" data-guide-text="mobileNudgeCta">Open</button><button id="guide-mobile-nudge-close" type="button" aria-label="Dismiss invitation">×</button></div>
 <section id="guide-stage" aria-label="Project page" hidden><div class="guide-stage-head"><button id="guide-home" type="button" data-guide-text="home">Back to landing</button><span id="guide-page-title"></span><a id="guide-page-external" href="./index-atlas.html" target="_blank" rel="noopener noreferrer" aria-label="Open page in a tab">↗</a></div><iframe id="guide-frame" title="MDL×DCC project" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups" referrerpolicy="same-origin"></iframe></section>
-<script type="module" src="./assets/mdlxdcc-guide/guide.js?v=20261222-studio1"></script>
+<script type="module" src="./assets/mdlxdcc-guide/guide.js?v=20261222-studio2"></script>
 <script id="landing-menu-runtime">(function(){
 'use strict';
 const menu=document.getElementById('main-menu'),trigger=document.getElementById('main-menu-trigger');
