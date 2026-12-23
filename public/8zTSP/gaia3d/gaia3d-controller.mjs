@@ -4,7 +4,7 @@ import {
 } from './gaia3d-catalog.mjs';
 import { createGaiaView } from './gaia3d-view.mjs';
 
-const showPi3d = /\/rad(?:\.html)?$/i.test(globalThis.location?.pathname || '');
+const showPi3d = true;
 const visibleDatasets = DATASETS.filter((d) => showPi3d || d.section !== 'pi3d');
 
 const TXT = {

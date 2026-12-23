@@ -116,7 +116,7 @@ function applyWorkerChoice(cities) {
 // R53 (BD 18 Nov, K's brief R52): two selects, the collection, then its map (inside a collection from the smallest map to the
 // largest, ties by id; examples.mjs holds the order); entries that are not ready yet stand in their collection, marked »(soon)« |
 // »(kmalu)«, and cannot be chosen; render() writes the labels in the page's language
-const visibleCollections = collections.filter(c => !c.rdOnly || RD_ACCESS);
+const visibleCollections = collections;
 const SOON = 'soon:';
 const soonOf = value => value?.startsWith(SOON) ? soon.find(s => s.id === value.slice(SOON.length)) : null;
 const collectionOf = value => visibleCollections.find(c => c.maps.includes(value) || (value?.startsWith(SOON) && c.soon?.includes(value.slice(SOON.length))));
