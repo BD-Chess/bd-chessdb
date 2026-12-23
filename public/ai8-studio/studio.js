@@ -9,7 +9,14 @@
     sl: {
       takeover: '🔒 Prevzemi GPU',
       takeoverActive: '⚡ GPU prevzet · Sprosti',
-      banner: 'OMEN GPU je trenutno rezerviran za raziskovalno sejo. Poskusite čez nekaj minut.',
+      banner: 'GPU je trenutno rezerviran za raziskovalno sejo. Poskusite čez nekaj minut.',
+      councilX: 'Zbor X',
+      publicReady: 'Javni studio: Na voljo',
+      publicBusy: 'Javni studio: Zasedeno',
+      zmmDemoBanner: 'Javni vzorčni demo — kurirani podatki',
+      zmmReady: 'Na voljo',
+      zmmBusy: 'Zasedeno',
+      zmmAckEmpty: 'Ni novih dogodkov od zadnjega obiska.',
       customTarget: '— po meri (path) —',
       online: 'vključen',
       offline: 'izključen',
@@ -43,7 +50,14 @@
     en: {
       takeover: '🔒 Take GPU',
       takeoverActive: '⚡ GPU owned · Release',
-      banner: 'OMEN GPU is currently reserved for an active research session. Please try again in a few minutes.',
+      banner: 'GPU is currently reserved for an active research session. Please try again in a few minutes.',
+      councilX: 'Council X',
+      publicReady: 'Public studio: Available',
+      publicBusy: 'Public studio: Busy',
+      zmmDemoBanner: 'Public sample demo — curated data',
+      zmmReady: 'Available',
+      zmmBusy: 'Busy',
+      zmmAckEmpty: 'No new items since last visit.',
       customTarget: '— custom (path) —',
       online: 'online',
       offline: 'offline',
@@ -77,16 +91,20 @@
   };
 
   var PALETTE = ['#5aa2ff', '#f472b6', '#34d399', '#fbbf24', '#a78bfa', '#f87171', '#22d3ee', '#facc15'];
-  var PROFILE_LABELS = { guide: '1 · Vodnik', duel: '2 · Dvoboj', triad: '3 · Triada', council: '4 · ZBOR-4' };
+  var PROFILE_LABELS = { guide: 'Vodnik', duel: 'Dvoboj', council_x: 'Zbor X', '8zmm': '8zMM' };
 
   var state = {
     lang: 'sl',
     config: null,
     telemetry: null,
+    publicPresence: null,
+    zmmDemo: null,
+    zmmLive: null,
     target: null,
     targetPath: '',
     targetSlug: '',
-    profile: 'triad',
+    profile: 'council_x',
+    councilSize: 3,
     pair: 'ai8e_fast',
     rounds: 2,
     runId: null,
@@ -246,43 +264,85 @@
     $('lang-en').classList.toggle('active', state.lang === 'en');
   }
 
+  function isOwnerSession() {
+    var c = state.config || {};
+    var tel = state.telemetry || {};
+    return !!(c.is_owner || tel.is_owner);
+  }
+
+  function effectiveBackendProfile() {
+    if (state.profile === 'council_x') return state.councilSize <= 3 ? 'triad' : 'council';
+    return state.profile;
+  }
+
+  function closeCouncilListbox() {
+    var btn = $('studio-council-btn');
+    var lb = $('studio-council-listbox');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (lb) lb.classList.add('hidden');
+  }
+
+  function toggleCouncilListbox() {
+    var btn = $('studio-council-btn');
+    var lb = $('studio-council-listbox');
+    if (!btn || !lb) return;
+    var opening = lb.classList.contains('hidden');
+    lb.classList.toggle('hidden', !opening);
+    btn.setAttribute('aria-expanded', String(opening));
+  }
+
   function setLang(l) {
     if (state.lang === l) return;
     state.lang = l;
     applyLang();
+    renderProfiles();
+    renderPublicPresence();
     renderTargets();
     renderOwnerState();
     renderTarget();
-    if (state.telemetry) renderTelemetry();
+    if (state.telemetry && isOwnerSession()) renderTelemetry();
+    render8zmmWorkspace();
     renderRun();
   }
 
   /* ---------- config rendering ---------- */
   function profileEntry(id) {
+    var mapped = id === 'council_x' ? (state.councilSize <= 3 ? 'triad' : 'council') : id;
     var ps = state.config && state.config.profiles;
     if (!ps) return null;
     var arr = asArray(ps);
     for (var i = 0; i < arr.length; i++) {
       var p = arr[i];
       var pid = typeof p === 'string' ? p : (p.id || p.key || p.slug || p.name);
-      if (pid === id) return typeof p === 'string' ? { id: p } : p;
+      if (pid === mapped) return typeof p === 'string' ? { id: p } : p;
     }
     return null;
   }
 
   function renderProfiles() {
-    each(asArray(state.config && state.config.profiles), function (p) {
-      if (typeof p === 'string' || !p) return;
-      var id = p.id || p.key || p.slug;
-      var label = p.label || p.name;
-      if (!id || !label) return;
-      var btn = document.querySelector('.profile-btn[data-profile="' + id + '"]');
-      if (btn) btn.textContent = label;
-    });
+    var cBtn = $('studio-council-btn');
+    if (cBtn) cBtn.textContent = t('councilX') + ' ' + state.councilSize + ' ▼';
+    var lb = $('studio-council-listbox');
+    if (lb) {
+      each(lb.querySelectorAll('[data-council-size]'), function (opt) {
+        var sz = parseInt(opt.getAttribute('data-council-size') || '3', 10);
+        opt.textContent = t('councilX') + ' (' + sz + ')';
+        opt.setAttribute('aria-selected', String(sz === state.councilSize));
+      });
+    }
     each(document.querySelectorAll('.profile-btn'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-profile') === state.profile);
     });
     $('pair-wrap').classList.toggle('hidden', state.profile !== 'duel');
+    var is8zmm = state.profile === '8zmm';
+    var zmmEl = $('eight-zmm-workspace');
+    if (zmmEl) zmmEl.classList.toggle('hidden', !is8zmm);
+    var arena = $('studio-arena');
+    if (arena) arena.classList.toggle('hidden', is8zmm);
+    var seedBar = document.querySelector('.seed-launcher');
+    if (seedBar) seedBar.classList.toggle('hidden', is8zmm);
+    var bdBar = document.querySelector('.bd-bar');
+    if (bdBar) bdBar.classList.toggle('hidden', is8zmm);
   }
 
   function renderPairs() {
@@ -355,6 +415,12 @@
       $('drive-toggle').checked = false;
     }
     $('owner-note').classList.toggle('hidden', isOwner);
+    var ownerTelSec = $('owner-telemetry-section');
+    if (ownerTelSec) ownerTelSec.classList.toggle('hidden', !isOwner);
+    var ownerZmmPanel = $('zmm-owner-panel');
+    if (ownerZmmPanel) ownerZmmPanel.classList.toggle('hidden', !isOwner);
+    var metaBadge = $('zmm-meta-badge');
+    if (metaBadge) metaBadge.classList.toggle('hidden', !isOwner);
     var btn = $('takeover-btn');
     btn.textContent = isOwner ? t('takeoverActive') : t('takeover');
     btn.classList.toggle('owner', isOwner);
@@ -454,32 +520,169 @@
     pill(t('rounds') + ': ' + state.rounds, true);
   }
 
-  /* ---------- telemetry ---------- */
+  /* ---------- CE-3 public presence + 8zMM v0.4 workspace ---------- */
+  function renderPublicPresence() {
+    var p = state.publicPresence;
+    var badge = $('public-presence-badge');
+    var zStatus = $('zmm-public-status');
+    var ready = !!(p && p.ok === true && (p.guide_available || p.duel_available || p.eight_zmm_demo_available));
+    var sizes = (p && Array.isArray(p.council_sizes_available) && p.council_sizes_available.length)
+      ? p.council_sizes_available.join('/')
+      : '3/4';
+    if (badge) {
+      badge.textContent = (ready ? t('publicReady') : t('publicBusy')) + ' · ' + t('councilX') + ' (' + sizes + ')';
+    }
+    if (zStatus) {
+      zStatus.textContent = ready ? t('zmmReady') : t('zmmBusy');
+    }
+  }
+
+  async function refreshPublicPresence() {
+    try {
+      state.publicPresence = await api('presence');
+    } catch (e) {
+      state.publicPresence = null;
+    }
+    renderPublicPresence();
+  }
+
+  async function load8zmmData() {
+    if (isOwnerSession()) {
+      try {
+        state.zmmLive = await api('8zmm/attach');
+      } catch (e) {
+        state.zmmLive = null;
+      }
+    } else {
+      state.zmmLive = null;
+    }
+    if (!state.zmmDemo) {
+      try {
+        state.zmmDemo = await api('8zmm/demo');
+      } catch (e) {
+        try {
+          var r = await fetch('./public_8zmm_curated_demo.json', { cache: 'no-store' });
+          if (r.ok) state.zmmDemo = await r.json();
+        } catch (err) {
+          state.zmmDemo = null;
+        }
+      }
+    }
+    render8zmmWorkspace();
+  }
+
+  function render8zmmWorkspace() {
+    var isOwner = isOwnerSession();
+    var live = isOwner ? state.zmmLive : null;
+    var demoRoot = state.zmmDemo || {};
+    var loc = demoRoot[state.lang] || demoRoot.sl || {};
+    var stBadge = $('zmm-state-badge');
+    if (stBadge) {
+      if (live && live.engine_state) {
+        stBadge.textContent = String(live.engine_state);
+        stBadge.setAttribute('data-state', String(live.engine_state));
+      } else {
+        stBadge.textContent = loc.banner || t('zmmDemoBanner');
+        stBadge.setAttribute('data-state', 'DEMO');
+      }
+    }
+    if (live && live.switches) {
+      if ($('zmm-sw-rose')) $('zmm-sw-rose').checked = !!live.switches.rose;
+      if ($('zmm-sw-mirror')) $('zmm-sw-mirror').checked = !!live.switches.mirror;
+      if ($('zmm-sw-auto')) $('zmm-sw-auto').checked = !!live.switches.auto_resume;
+      if ($('zmm-sw-hold')) $('zmm-sw-hold').checked = !!live.switches.manual_hold;
+    }
+    var inboxEl = $('zmm-delta-inbox');
+    if (inboxEl && live) {
+      inboxEl.textContent = '';
+      var items = Array.isArray(live.delta_inbox) ? live.delta_inbox : [];
+      if (!items.length) {
+        inboxEl.appendChild(el('div', 'muted', t('zmmAckEmpty')));
+      } else {
+        each(items, function (it) {
+          inboxEl.appendChild(el('div', null, '• ' + String(it.text || it.summary || '')));
+        });
+      }
+    }
+
+    var dagWrap = $('zmm-dag-nodes');
+    var dagTitle = $('zmm-dag-title');
+    if (dagTitle) dagTitle.textContent = (loc.dag && loc.dag.title) || '8zMM DAG';
+    if (dagWrap) {
+      dagWrap.textContent = '';
+      var nodes = (live && live.dag && live.dag.nodes) ? live.dag.nodes : ((loc.dag && loc.dag.nodes) || []);
+      each(nodes, function (n) {
+        var row = el('div', 'zmm-dag-node');
+        row.appendChild(el('span', null, String(n.label || n.id || '')));
+        var bKey = String(n.badge || n.state || 'candidate');
+        var bText = (loc.badges && loc.badges[bKey]) ? loc.badges[bKey] : bKey;
+        row.appendChild(el('span', 'zmm-ep ' + bKey, bText));
+        dagWrap.appendChild(row);
+      });
+    }
+
+    var badgesRow = $('zmm-badges-row');
+    if (badgesRow) {
+      badgesRow.textContent = '';
+      var bMap = loc.badges || {};
+      Object.keys(bMap).forEach(function (k) {
+        badgesRow.appendChild(el('span', 'zmm-ep ' + k, String(bMap[k])));
+      });
+    }
+
+    var fl = $('zmm-findings-list');
+    if (fl) {
+      fl.textContent = '';
+      var findings = (live && Array.isArray(live.findings) && live.findings.length) ? live.findings : (loc.findings || []);
+      each(findings, function (f) {
+        var li = el('li');
+        li.textContent = String(f.body || f.text || f.title || '');
+        fl.appendChild(li);
+      });
+    }
+
+    if (loc.origin_story) {
+      if ($('zmm-origin-title')) $('zmm-origin-title').textContent = String(loc.origin_story.title || '');
+      if ($('zmm-origin-body')) $('zmm-origin-body').textContent = String(loc.origin_story.body || '');
+    }
+    if (loc.r5_plateau) {
+      if ($('zmm-r5-title')) $('zmm-r5-title').textContent = String(loc.r5_plateau.title || '');
+      if ($('zmm-r5-question')) $('zmm-r5-question').textContent = String(loc.r5_plateau.question || '');
+      if ($('zmm-r5-note')) $('zmm-r5-note').textContent = String(loc.r5_plateau.note || '');
+      var opts = $('zmm-r5-options');
+      if (opts) {
+        opts.textContent = '';
+        each(loc.r5_plateau.options || [], function (o) {
+          opts.appendChild(el('li', null, String(o)));
+        });
+      }
+    }
+  }
+
+  /* ---------- telemetry (OWNER-ONLY rendered) ---------- */
   function renderTelemetry() {
+    if (!isOwnerSession()) return;
     var td = state.telemetry || {};
     var o = td.omen || {};
-    var total = o.vram_total_gb != null ? o.vram_total_gb : (o.vram_total != null ? o.vram_total : 21.5);
-    var used = o.vram_gb != null ? o.vram_gb : (o.vram != null ? o.vram : 0);
+    var total = o.vram_cap_gib != null ? o.vram_cap_gib : (o.vram_total_gb != null ? o.vram_total_gb : 21.5);
+    var used = o.vram_used_gib != null ? o.vram_used_gib : (o.vram_gb != null ? o.vram_gb : 0);
     var pct = total > 0 ? Math.min(100, used / total * 100) : 0;
-    $('omen-vram-fill').style.width = pct + '%';
-    $('omen-vram-text').textContent = num(used) + ' / ' + num(total) + ' GiB';
-    $('omen-temp').textContent = o.temp_c != null ? String(o.temp_c) : '—';
+    $('primary-vram-fill').style.width = pct + '%';
+    $('primary-vram-text').textContent = num(used) + ' / ' + num(total) + ' GiB';
+    $('primary-temp').textContent = o.gpu_temp_c != null ? String(o.gpu_temp_c) : (o.temp_c != null ? String(o.temp_c) : '—');
     var commit = o.commit_pct != null ? o.commit_pct : td.commit_pct;
-    $('omen-commit').textContent = commit != null ? String(commit) : '—';
+    $('primary-commit').textContent = commit != null ? String(commit) : '—';
 
     var r = td.razer || (state.config && state.config.razer) || {};
-    var online = !!(r.online || r.active || r.state === 'online');
-    var rs = $('razer-status');
+    var online = !!(r.online || r.active || r.state === 'online' || String(r.status || '').toUpperCase() === 'ONLINE');
+    var rs = $('secondary-status');
     rs.textContent = (online ? '● ' : '○ ') + (online ? t('online') : t('offline'));
     rs.classList.toggle('ok', online);
     var det = '';
-    if (r.vram_gb != null) det += num(r.vram_gb) + ' GiB';
-    if (r.temp_c != null) det += (det ? ' · ' : '') + r.temp_c + ' °C';
-    if (r.state && r.state !== 'online') det += (det ? ' · ' : '') + r.state;
-    $('razer-detail').textContent = det || '—';
-    $('razer-badge').textContent = 'Razer RTX 3080: ' + (online ? '●' : '○') +
-      (r.vram_gb != null ? ' ' + num(r.vram_gb) + ' GiB' : '') +
-      (r.temp_c != null ? ' · ' + r.temp_c + ' °C' : '');
+    if (r.vram_used_gib != null) det += num(r.vram_used_gib) + ' GiB';
+    if (r.gpu_temp_c != null) det += (det ? ' · ' : '') + r.gpu_temp_c + ' °C';
+    if (r.status && String(r.status).toUpperCase() !== 'ONLINE') det += (det ? ' · ' : '') + r.status;
+    $('secondary-detail').textContent = det || '—';
 
     var list = $('cores-list');
     list.textContent = '';
@@ -507,12 +710,20 @@
   }
 
   async function refreshTelemetry() {
+    await refreshPublicPresence();
+    var hasTok = false;
+    try { hasTok = !!sessionStorage.getItem(TOKEN_KEY); } catch (e) { hasTok = false; }
+    if (!hasTok) {
+      state.telemetry = null;
+      renderOwnerState();
+      return;
+    }
     try {
       var d = await api('telemetry');
       state.telemetry = d;
-      renderTelemetry();
       renderOwnerState();
-    } catch (e) { /* transient poll error: keep last state */ }
+      renderTelemetry();
+    } catch (e) { /* transient poll error */ }
   }
 
   /* ---------- run / arena rendering ---------- */
@@ -756,7 +967,7 @@
       var body = {
         request_id: uuid(),
         mode: mode,
-        studio_profile: state.profile,
+        studio_profile: effectiveBackendProfile(),
         target_path: state.targetPath || '',
         target_slug: state.targetSlug || 'custom',
         rose_anchor: $('rose-toggle').checked,
@@ -808,6 +1019,7 @@
       state.config = await api('config');
       renderConfig();
       await refreshTelemetry();
+      await load8zmmData();
       toast(t('takeoverOk'), 'ok');
     } catch (err) {
       var msg = err && err.data && err.data.error && err.data.error.message ? err.data.error.message : err.message;
@@ -866,7 +1078,13 @@
 
     each(document.querySelectorAll('.profile-btn'), function (b) {
       b.addEventListener('click', function () {
-        state.profile = b.getAttribute('data-profile');
+        var prof = b.getAttribute('data-profile');
+        state.profile = prof;
+        if (prof === 'council_x') {
+          toggleCouncilListbox();
+        } else {
+          closeCouncilListbox();
+        }
         var pe = profileEntry(state.profile) || {};
         var defs = pe.defaults || {};
         if (typeof defs.rose === 'boolean') $('rose-toggle').checked = defs.rose;
@@ -875,8 +1093,82 @@
         if (pe.rounds) { state.rounds = pe.rounds; $('rounds-num').textContent = String(state.rounds); }
         renderProfiles();
         renderFocusPills();
+        if (prof === '8zmm') load8zmmData();
       });
     });
+
+    if ($('studio-council-listbox')) {
+      $('studio-council-listbox').addEventListener('click', function (ev) {
+        var opt = ev.target && ev.target.closest ? ev.target.closest('[data-council-size]') : null;
+        if (!opt) return;
+        var sz = parseInt(opt.getAttribute('data-council-size') || '3', 10);
+        if (sz === 3 || sz === 4 || sz === 5) state.councilSize = sz;
+        state.profile = 'council_x';
+        closeCouncilListbox();
+        renderProfiles();
+        renderFocusPills();
+      });
+    }
+    document.addEventListener('click', function (ev) {
+      if (!ev.target || !ev.target.closest || !ev.target.closest('.council-wrap')) closeCouncilListbox();
+    });
+
+    each(document.querySelectorAll('[data-zmm-action]'), function (btn) {
+      btn.addEventListener('click', async function () {
+        if (!isOwnerSession()) return;
+        var act = btn.getAttribute('data-zmm-action');
+        try {
+          state.zmmLive = await api('8zmm/control', { method: 'POST', body: { action: act, operation_id: uuid() } });
+          render8zmmWorkspace();
+          toast('8zMM: ' + (state.zmmLive.engine_state || act), 'ok');
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+    });
+    [['zmm-sw-rose', 'rose'], ['zmm-sw-mirror', 'mirror'], ['zmm-sw-auto', 'auto_resume'], ['zmm-sw-hold', 'manual_hold']].forEach(function (pair) {
+      var cb = $(pair[0]);
+      if (!cb) return;
+      cb.addEventListener('change', async function () {
+        if (!isOwnerSession()) { cb.checked = !cb.checked; return; }
+        try {
+          state.zmmLive = await api('8zmm/r1-switches', { method: 'POST', body: { switch: pair[1], value: cb.checked, operation_id: uuid() } });
+          render8zmmWorkspace();
+        } catch (err) {
+          cb.checked = !cb.checked;
+          toast(err.message, 'err');
+        }
+      });
+    });
+    if ($('zmm-ack-btn')) {
+      $('zmm-ack-btn').addEventListener('click', async function () {
+        if (!isOwnerSession()) return;
+        try {
+          state.zmmLive = await api('8zmm/ack-visit', { method: 'POST', body: { ack: true, operation_id: uuid() } });
+          render8zmmWorkspace();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+    }
+    if ($('zmm-intent-form')) {
+      $('zmm-intent-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (!isOwnerSession()) return;
+        var inp = $('zmm-intent-input');
+        var txt = inp ? inp.value.trim() : '';
+        if (!txt) return;
+        var mode = $('zmm-intent-mode') ? $('zmm-intent-mode').value : 'ASK_ONLY';
+        try {
+          state.zmmLive = await api('8zmm/intent', { method: 'POST', body: { mode: mode, text: txt, operation_id: uuid() } });
+          inp.value = '';
+          render8zmmWorkspace();
+          toast(state.zmmLive.thought || ('8zMM ' + mode), 'ok');
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+    }
 
     $('pair-select').addEventListener('change', function () {
       state.pair = $('pair-select').value;
@@ -962,9 +1254,12 @@
     if (lang === 'en' || lang === 'sl') state.lang = lang;
     var prof = q.get('profile');
     if (prof) {
-      var map = { '1': 'guide', '2': 'duel', '3': 'triad', '4': 'council', 'vodnik': 'guide', 'dvoboj': 'duel', 'zbor4': 'council' };
+      var map = { '1': 'guide', '2': 'duel', '3': 'council_x', '4': 'council_x', triad: 'council_x', council: 'council_x', vodnik: 'guide', dvoboj: 'duel', zbor4: 'council_x', '8zmm': '8zmm' };
       state.profile = map[prof] || prof;
+      if (prof === '4' || prof === 'council' || prof === 'zbor4') state.councilSize = 4;
     }
+    var csz = parseInt(q.get('council_size') || '', 10);
+    if (csz === 3 || csz === 4 || csz === 5) state.councilSize = csz;
     var tp = q.get('target');
     if (tp) state.targetPath = tp;
     var rid = q.get('run_id');
@@ -988,7 +1283,8 @@
     if (state.targetPath) await loadTarget(state.targetPath);
     if (state.runId) startRunPoll();
     await refreshTelemetry();
-    state.telPoll = setInterval(refreshTelemetry, POLL_MS);
+    await load8zmmData();
+    state.telPoll = setInterval(refreshTelemetry, 10000);
   }
 
   init();

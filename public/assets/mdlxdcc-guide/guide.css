@@ -374,7 +374,26 @@
 .guide-takeover-cancel{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 5px}
 .guide-takeover-form .guide-error{flex:1 1 100%;margin:2px 0 0;font-size:.7rem;color:#d64545}
 
-.guide-profiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:100%;box-sizing:border-box;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.guide-profiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:100%;box-sizing:border-box;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--surface);position:relative}
+.guide-council-wrap{position:relative;display:flex;min-width:0}
+.guide-council-wrap>button{width:100%}
+.guide-council-listbox{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:120px;z-index:40;list-style:none;margin:0;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.guide-council-listbox[hidden],.guide-8zmm-bar[hidden],.guide-8zmm-owner-ctrls[hidden]{display:none!important}
+.guide-council-listbox [role=option]{padding:6px 8px;border-radius:6px;font:550 .72rem/1.3 system-ui,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.guide-council-listbox [role=option]:hover,.guide-council-listbox [role=option]:focus-visible{background:var(--surface);outline:2px solid var(--accent);outline-offset:-2px}
+.guide-council-listbox [role=option][aria-selected=true]{background:var(--ink);color:var(--bg)}
+.guide-8zmm-bar{display:flex;flex-direction:column;gap:6px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.73rem}
+.guide-8zmm-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.guide-8zmm-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font:600 .66rem/1.3 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.guide-8zmm-pill[data-state=ACTIVE]{border-color:#22c55e;color:#22c55e}
+.guide-8zmm-pill[data-state=STANDBY_PLATEAU]{border-color:#eab308;color:#eab308}
+.guide-8zmm-pill[data-state=HIBERNATED]{border-color:#8b5cf6;color:#a78bfa}
+.guide-8zmm-summary{margin:0;font-size:.73rem;line-height:1.4;color:var(--muted)}
+.guide-8zmm-owner-ctrls{display:flex;gap:5px;flex-wrap:wrap}
+.guide-8zmm-btn{flex:1 1 auto;min-height:28px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:600 .66rem/1.2 system-ui,sans-serif;cursor:pointer}
+.guide-8zmm-btn:hover{border-color:var(--accent);color:var(--accent)}
+.guide-8zmm-open{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 9px;border-radius:7px;background:var(--ink);color:var(--bg);font:600 .7rem/1.2 system-ui,sans-serif;text-decoration:none}
+.guide-8zmm-open:hover{opacity:.9}
 .guide-profiles button{border:0;border-radius:5px;min-height:28px;padding:4px 2px;background:transparent;color:var(--muted);font:550 .68rem/1.2 system-ui,sans-serif;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .guide-profiles button:hover{color:var(--ink);background:var(--bg)}
 .guide-profiles button[aria-pressed=true],.guide-profiles button.is-active{background:var(--ink);color:var(--bg)}

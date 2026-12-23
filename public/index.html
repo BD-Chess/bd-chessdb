@@ -829,7 +829,7 @@ html.hero-demo-open,html.hero-demo-open body{overflow:hidden!important;overscrol
 @media(max-width:365px){.topbar{gap:2px}.utility,.utility.book-utility{min-width:25px;padding-inline:1px}.font-buttons .utility{min-width:24px;padding-inline:1px}.font-buttons .font-value{min-width:33px;font-size:10.5px}.languages{padding-left:2px;margin-left:0}.languages .utility{min-width:24px;font-size:11px}.utility svg{width:17px;height:17px}}
 @media(max-width:345px){.topbar.wrap{width:calc(100% - 20px)}.topbar .brand{min-width:0}.topbar .brand-mark{font-size:16.5px}.utilities{gap:0}}
 </style>
-<link rel="stylesheet" href="./assets/mdlxdcc-guide/guide.css?v=20261222-studio2">
+<link rel="stylesheet" href="./assets/mdlxdcc-guide/guide.css?v=20261223-valb">
 <style id="landing-main-menu">
 .topbar{position:relative;flex-wrap:nowrap}
 .topbar .utilities{display:flex;width:auto;flex:none;flex-wrap:nowrap;gap:6px;margin-left:auto}
@@ -2985,11 +2985,31 @@ setHero(0,false);startHeroAuto();
       <button type="button" id="guide-takeover-cancel" class="guide-takeover-cancel" aria-label="Prekliči">×</button>
       <p id="guide-takeover-err" class="guide-error" hidden></p>
     </form>
-    <div id="guide-profiles" class="guide-profiles" role="group" aria-label="Izberi AI8 profil">
-      <button id="guide-profile-guide" class="guide-profile-btn is-active" type="button" data-profile="guide" aria-pressed="true" data-guide-text="profileGuide">1 · Vodnik</button>
-      <button id="guide-profile-duel" class="guide-profile-btn" type="button" data-profile="duel" aria-pressed="false" data-guide-text="profileDuel">2 · Dvoboj</button>
-      <button id="guide-profile-triad" class="guide-profile-btn" type="button" data-profile="triad" aria-pressed="false" data-guide-text="profileTriad">3 · Triada</button>
-      <button id="guide-profile-council" class="guide-profile-btn" type="button" data-profile="council" aria-pressed="false" data-guide-text="profileCouncil">4 · ZBOR-4</button>
+    <div id="guide-profiles" class="guide-profiles" role="group" aria-label="Preklopnik načina">
+      <button id="guide-profile-guide" class="guide-profile-btn is-active" type="button" data-profile="guide" aria-pressed="true" data-guide-text="profileGuide">Vodnik</button>
+      <button id="guide-profile-duel" class="guide-profile-btn" type="button" data-profile="duel" aria-pressed="false" data-guide-text="profileDuel">Dvoboj</button>
+      <div class="guide-council-wrap">
+        <button id="guide-profile-council" class="guide-profile-btn" type="button" data-profile="council_x" aria-pressed="false" aria-haspopup="listbox" aria-expanded="false" aria-controls="guide-council-listbox">Zbor X ▼</button>
+        <ul id="guide-council-listbox" class="guide-council-listbox" role="listbox" aria-label="Zbor X" hidden>
+          <li role="option" tabindex="-1" data-council-size="3" aria-selected="true">Zbor X (3)</li>
+          <li role="option" tabindex="-1" data-council-size="4" aria-selected="false">Zbor X (4)</li>
+          <li role="option" tabindex="-1" data-council-size="5" aria-selected="false">Zbor X (5)</li>
+        </ul>
+      </div>
+      <button id="guide-profile-8zmm" class="guide-profile-btn" type="button" data-profile="8zmm" aria-pressed="false" data-guide-text="profile8zmm">8zMM</button>
+    </div>
+    <div id="guide-8zmm-bar" class="guide-8zmm-bar" hidden>
+      <div class="guide-8zmm-head">
+        <span id="guide-8zmm-state" class="guide-8zmm-pill" data-state="DEMO">Javni vzorčni demo</span>
+        <span id="guide-8zmm-ready" class="guide-8zmm-pill">Na voljo</span>
+      </div>
+      <p id="guide-8zmm-summary" class="guide-8zmm-summary"></p>
+      <div id="guide-8zmm-owner-ctrls" class="guide-8zmm-owner-ctrls" hidden>
+        <button type="button" class="guide-8zmm-btn" data-8zmm-act="start">ACTIVE</button>
+        <button type="button" class="guide-8zmm-btn" data-8zmm-act="pause">STANDBY</button>
+        <button type="button" class="guide-8zmm-btn" data-8zmm-act="hibernate">HIBERNATED</button>
+      </div>
+      <a id="guide-8zmm-open-studio" class="guide-8zmm-open" href="./ai8-studio/?profile=8zmm&amp;lang=sl" target="_blank" rel="noopener noreferrer" data-guide-text="open8zmmStudio">Odpri v AI8 Debatnem Studiu →</a>
     </div>
     <div id="guide-studio-bar" class="guide-studio-bar" hidden>
       <label class="guide-st-opt"><input type="checkbox" id="guide-st-rose" checked> RoSE</label>
@@ -3050,7 +3070,7 @@ setHero(0,false);startHeroAuto();
 </aside>
 <div id="guide-mobile-nudge" class="guide-mobile-nudge" role="region" aria-label="AI8 Model Guide · Cvetka" hidden><span id="guide-mobile-nudge-text" data-guide-text="mobileNudgeText">Cvetka · AI8 · Ask or start tour</span><button id="guide-mobile-nudge-open" type="button" aria-controls="guide-panel" data-guide-text="mobileNudgeCta">Open</button><button id="guide-mobile-nudge-close" type="button" aria-label="Dismiss invitation">×</button></div>
 <section id="guide-stage" aria-label="Project page" hidden><div class="guide-stage-head"><button id="guide-home" type="button" data-guide-text="home">Back to landing</button><span id="guide-page-title"></span><a id="guide-page-external" href="./index-atlas.html" target="_blank" rel="noopener noreferrer" aria-label="Open page in a tab">↗</a></div><iframe id="guide-frame" title="MDL×DCC project" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups" referrerpolicy="same-origin"></iframe></section>
-<script type="module" src="./assets/mdlxdcc-guide/guide.js?v=20261222-studio2"></script>
+<script type="module" src="./assets/mdlxdcc-guide/guide.js?v=20261223-valb"></script>
 <script id="landing-menu-runtime">(function(){
 'use strict';
 const menu=document.getElementById('main-menu'),trigger=document.getElementById('main-menu-trigger');

@@ -391,10 +391,13 @@ let selectedBackendPref = (() => {
   } catch { return 'auto'; }
 })();
 let activeProfile = 'guide';
+let selectedCouncilSize = 3;
 let activeStudioRunId = null;
 let studioPollTimer = null;
 let studioConfigCache = null;
 let renderedTurnKeys = {};
+let eightZmmDemoCache = null;
+let publicStudioPresenceCache = null;
 
 function getTakeoverToken() {
   try { return sessionStorage.getItem(TAKEOVER_TOKEN_KEY) || ''; } catch { return ''; }
@@ -407,49 +410,73 @@ function studioHeaders(extra = {}) {
 }
 
 Object.assign(words.sl, {
-  profilesAria: 'Izberi AI8 profil',
-  profileGuide: '1 · Vodnik',
-  profileDuel: '2 · Dvoboj',
-  profileTriad: '3 · Triada',
-  profileCouncil: '4 · ZBOR-4',
+  profilesAria: 'Preklopnik načina',
+  profileGuide: 'Vodnik',
+  profileDuel: 'Dvoboj',
+  profileCouncilX: 'Zbor X',
+  profile8zmm: '8zMM',
+  open8zmmStudio: 'Odpri v AI8 Debatnem Studiu →',
+  eightZmmPublicDemo: 'Javni vzorčni demo — kurirani podatki',
+  eightZmmReady: 'Na voljo',
+  eightZmmBusy: 'Zasedeno',
   guideProfileTooltip: 'Hiter vodnik v tem predalu',
   studioProfileTooltip: 'Zaženi večmodelno debato neposredno v tem predalu (brez gesla)',
-  councilRazerBusyTooltip: 'Razer zaseden — ZBOR-4 se odklene po sprostitvi',
+  councilDegradedTooltip: 'Zbor X: 4/5 — sekundarno vozlišče nedosegljivo',
   fullscreenTooltip: 'Odpri celozaslonski AI8 Debatni Studio',
   takeoverBtn: '🔒 Prevzemi GPU',
   takeoverActiveBtn: '⚡ GPU prevzet · Sprosti',
-  ownerTakeoverNotice: 'OMEN GPU je trenutno rezerviran za raziskovalno sejo. Poskusite čez nekaj minut.',
-  studioBusyNotice: 'Na RTX 5090 že teče ena debata. Počakaj na zaključek.',
+  ownerTakeoverNotice: 'GPU je trenutno rezerviran za raziskovalno sejo. Poskusite čez nekaj minut.',
+  studioBusyNotice: 'Trenutno že teče ena debata. Počakaj na zaključek.',
   backendGroupAria: 'Strežnik za lokalni model',
   backendLabel: 'Stroj:',
-  razerBackendBusy: 'Razer zaseden',
-  omenBackendBusy: 'OMEN zaseden'
+  razerBackendBusy: 'Rezervno vozlišče zasedeno',
+  omenBackendBusy: 'Glavno vozlišče zasedeno'
 });
 Object.assign(words.en, {
-  profilesAria: 'Choose an AI8 profile',
-  profileGuide: '1 · Guide',
-  profileDuel: '2 · Duel',
-  profileTriad: '3 · Triad',
-  profileCouncil: '4 · ZBOR-4',
+  profilesAria: 'Mode switcher',
+  profileGuide: 'Guide',
+  profileDuel: 'Duel',
+  profileCouncilX: 'Council X',
+  profile8zmm: '8zMM',
+  open8zmmStudio: 'Open in AI8 Debate Studio →',
+  eightZmmPublicDemo: 'Public sample demo — curated data',
+  eightZmmReady: 'Available',
+  eightZmmBusy: 'Busy',
   guideProfileTooltip: 'Fast guide in this drawer',
   studioProfileTooltip: 'Run multi-model debate right inside this drawer (no password)',
-  councilRazerBusyTooltip: 'Razer busy — ZBOR-4 unlocks when free',
+  councilDegradedTooltip: 'Council X: 4/5 — secondary node unreachable',
   fullscreenTooltip: 'Open fullscreen AI8 Debate Studio',
   takeoverBtn: '🔒 Take GPU',
   takeoverActiveBtn: '⚡ GPU owned · Release',
-  ownerTakeoverNotice: 'OMEN GPU is currently reserved for an active research session. Please try again in a few minutes.',
-  studioBusyNotice: 'Another debate is already running on RTX 5090. Please wait for it to finish.',
+  ownerTakeoverNotice: 'GPU is currently reserved for an active research session. Please try again in a few minutes.',
+  studioBusyNotice: 'Another debate is already running. Please wait for it to finish.',
   backendGroupAria: 'Backend for the local model',
   backendLabel: 'Node:',
-  razerBackendBusy: 'Razer busy',
-  omenBackendBusy: 'OMEN busy'
+  razerBackendBusy: 'Secondary node busy',
+  omenBackendBusy: 'Primary node busy'
 });
+
+function closeGuideCouncilList() {
+  const btn = $('guide-profile-council');
+  const lb = $('guide-council-listbox');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  if (lb) lb.hidden = true;
+}
+
+function toggleGuideCouncilList() {
+  const btn = $('guide-profile-council');
+  const lb = $('guide-council-listbox');
+  if (!btn || !lb) return;
+  const open = lb.hidden;
+  lb.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+}
 
 function updateStudioProfilesUI() {
   const strip = $('guide-profiles');
   if (!strip) return;
   strip.setAttribute('aria-label', w('profilesAria'));
-  const razerBusy = presenceState.razer_gpu_ready !== true;
+  const secondaryBusy = presenceState.razer_gpu_ready !== true;
   for (const btn of strip.querySelectorAll('button[data-profile]')) {
     const p = btn.dataset.profile;
     const isActive = p === activeProfile;
@@ -457,13 +484,30 @@ function updateStudioProfilesUI() {
     btn.setAttribute('aria-pressed', String(isActive));
     if (p === 'guide') {
       btn.title = w('guideProfileTooltip');
-    } else if (p === 'council') {
-      btn.classList.toggle('is-razer-busy', razerBusy);
-      btn.title = razerBusy ? w('councilRazerBusyTooltip') : w('studioProfileTooltip');
+    } else if (p === 'council_x') {
+      btn.textContent = `${w('profileCouncilX')} ${selectedCouncilSize} ▼`;
+      btn.classList.toggle('is-razer-busy', secondaryBusy && selectedCouncilSize >= 4);
+      btn.title = (secondaryBusy && selectedCouncilSize >= 4) ? w('councilDegradedTooltip') : w('studioProfileTooltip');
+    } else if (p === '8zmm') {
+      btn.title = '8zMM v0.4';
     } else {
       btn.classList.remove('is-razer-busy');
       btn.title = w('studioProfileTooltip');
     }
+  }
+  const lb = $('guide-council-listbox');
+  if (lb) {
+    lb.setAttribute('aria-label', w('profileCouncilX'));
+    for (const opt of lb.querySelectorAll('[data-council-size]')) {
+      const sz = parseInt(opt.dataset.councilSize || '3', 10);
+      opt.textContent = `${w('profileCouncilX')} (${sz})`;
+      opt.setAttribute('aria-selected', String(sz === selectedCouncilSize));
+    }
+  }
+  const openLink = $('guide-8zmm-open-studio');
+  if (openLink) {
+    openLink.href = `${STUDIO_PAGE_URL}?profile=8zmm&lang=${lang()}`;
+    openLink.textContent = w('open8zmmStudio');
   }
   const fsBtn = $('guide-fullscreen-btn');
   if (fsBtn) {
@@ -515,17 +559,66 @@ function updateBackendSwitchUI() {
   }
 }
 
+async function refreshSidebar8zmmBar() {
+  const bar = $('guide-8zmm-bar');
+  const stPill = $('guide-8zmm-state');
+  const readyPill = $('guide-8zmm-ready');
+  const summaryEl = $('guide-8zmm-summary');
+  const ownerCtrls = $('guide-8zmm-owner-ctrls');
+  if (!bar) return;
+  const hasOwnerTok = Boolean(getTakeoverToken());
+  if (hasOwnerTok) {
+    try {
+      const r = await fetch(`${STUDIO_API_BASE}/8zmm/attach`, { headers: studioHeaders(), cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        const es = String(d.engine_state || 'STANDBY_PLATEAU');
+        if (stPill) { stPill.textContent = es; stPill.setAttribute('data-state', es); }
+        if (readyPill) readyPill.textContent = 'R2.2 Faza A · 0-Float';
+        if (summaryEl) summaryEl.textContent = (d.findings && d.findings[0] && d.findings[0].body) || '8zMM v0.4';
+        if (ownerCtrls) ownerCtrls.hidden = false;
+        return;
+      }
+    } catch {}
+  }
+  if (ownerCtrls) ownerCtrls.hidden = true;
+  if (stPill) { stPill.textContent = w('eightZmmPublicDemo'); stPill.setAttribute('data-state', 'DEMO'); }
+  try {
+    const pr = await fetch(`${STUDIO_API_BASE}/presence`, { cache: 'no-store' });
+    if (pr.ok) {
+      publicStudioPresenceCache = await pr.json();
+      const ready = Boolean(publicStudioPresenceCache && publicStudioPresenceCache.ok && publicStudioPresenceCache.eight_zmm_demo_available);
+      if (readyPill) readyPill.textContent = ready ? w('eightZmmReady') : w('eightZmmBusy');
+    }
+  } catch {
+    if (readyPill) readyPill.textContent = w('eightZmmReady');
+  }
+  try {
+    if (!eightZmmDemoCache) {
+      const dr = await fetch(`${STUDIO_API_BASE}/8zmm/demo`, { cache: 'no-store' });
+      if (dr.ok) eightZmmDemoCache = await dr.json();
+    }
+    const loc = (eightZmmDemoCache && (eightZmmDemoCache[lang()] || eightZmmDemoCache.sl)) || null;
+    if (summaryEl) summaryEl.textContent = loc ? (loc.origin_story?.body || loc.banner || '') : '';
+  } catch {}
+}
+
 function selectSidebarProfile(profile) {
-  if (!['guide', 'duel', 'triad', 'council'].includes(profile)) return;
+  if (!['guide', 'duel', 'council_x', '8zmm'].includes(profile)) return;
   activeProfile = profile;
-  const isStudio = profile !== 'guide';
-  panel?.classList.toggle('guide-studio-mode', isStudio);
+  const isStudio = profile === 'duel' || profile === 'council_x';
+  const is8zmm = profile === '8zmm';
+  panel?.classList.toggle('guide-studio-mode', isStudio || is8zmm);
   const stBar = $('guide-studio-bar');
   if (stBar) stBar.hidden = !isStudio;
+  const zmmBar = $('guide-8zmm-bar');
+  if (zmmBar) zmmBar.hidden = !is8zmm;
   const ai8eCb = $('guide-st-ai8e');
-  if (ai8eCb) ai8eCb.checked = (profile === 'triad' || profile === 'council');
+  if (ai8eCb) ai8eCb.checked = (profile === 'council_x');
+  if (profile !== 'council_x') closeGuideCouncilList();
   updateStudioProfilesUI();
   if (isStudio) refreshSidebarStudioMeta();
+  if (is8zmm) refreshSidebar8zmmBar();
   input?.focus({ preventScroll: true });
 }
 
@@ -535,6 +628,7 @@ function openFullscreenStudio() {
   try { path = snapshot().path || '/'; } catch { path = '/'; }
   params.set('target', path);
   params.set('profile', activeProfile);
+  if (activeProfile === 'council_x') params.set('council_size', String(selectedCouncilSize));
   params.set('lang', lang());
   if (activeStudioRunId) {
     params.set('run_id', activeStudioRunId);
@@ -548,6 +642,10 @@ function openFullscreenStudio() {
 function updateStudioMetaPill(data) {
   const metaEl = $('guide-st-meta');
   if (!metaEl || !data) return;
+  if (!data.is_owner) {
+    metaEl.textContent = data.active_run ? w('eightZmmBusy') : w('eightZmmReady');
+    return;
+  }
   const omen = data.omen || {};
   const rz = data.razer || {};
   const parts = [];
@@ -703,15 +801,33 @@ async function runSidebarStudioDebate(text) {
       activeStudioRunId = null;
     }
 
+    if (activeProfile === '8zmm') {
+      if (getTakeoverToken()) {
+        const ir = await fetch(`${STUDIO_API_BASE}/8zmm/intent`, {
+          method: 'POST',
+          headers: studioHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ mode: 'ASK_ONLY', text: clean })
+        });
+        const idata = await ir.json().catch(() => ({}));
+        addMessage('notice', idata.thought || (lang() === 'sl' ? '8zMM v0.4: zabeleženo.' : '8zMM v0.4: logged.'));
+        refreshSidebar8zmmBar();
+      } else {
+        addMessage('notice', lang() === 'sl' ? 'Javni vzorčni demo 8zMM je samo za branje. Odpri polni AI8 Studio ali se prijavi kot lastnik.' : 'Public 8zMM sample demo is read-only. Open full AI8 Studio or sign in as owner.');
+      }
+      setSidebarStudioStop(false);
+      return;
+    }
+
     if (!studioConfigCache) {
       const cfgR = await fetch(`${STUDIO_API_BASE}/config`, { headers: studioHeaders(), cache: 'no-store' });
       if (!cfgR.ok) throw new Error('STUDIO_OFFLINE');
       studioConfigCache = await cfgR.json();
     }
-    const prof = studioConfigCache.profiles?.[activeProfile];
+    const backendProfile = activeProfile === 'council_x' ? (selectedCouncilSize <= 3 ? 'triad' : 'council') : activeProfile;
+    const prof = studioConfigCache.profiles?.[backendProfile];
     if (!prof) throw new Error('PROFILE_MISSING');
-    if (activeProfile === 'council' && prof.available === false) {
-      addMessage('notice', lang() === 'sl' ? (prof.unavailable_reason_sl || w('councilRazerBusyTooltip')) : (prof.unavailable_reason_en || w('councilRazerBusyTooltip')));
+    if (backendProfile === 'council' && prof.available === false) {
+      addMessage('notice', w('councilDegradedTooltip'));
       setSidebarStudioStop(false);
       return;
     }
@@ -741,7 +857,7 @@ async function runSidebarStudioDebate(text) {
     const payload = {
       request_id: 'sb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
       mode: useAi8e ? 'ai8e' : 'hmal',
-      studio_profile: activeProfile,
+      studio_profile: backendProfile,
       target_path: targetPath,
       target_slug: targetSlug,
       rose_anchor: useRose,
@@ -792,7 +908,40 @@ async function runSidebarStudioDebate(text) {
 }
 
 document.querySelectorAll('#guide-profiles button[data-profile]').forEach(btn => {
-  btn.addEventListener('click', () => selectSidebarProfile(btn.dataset.profile));
+  btn.addEventListener('click', () => {
+    const p = btn.dataset.profile;
+    if (p === 'council_x') {
+      selectSidebarProfile('council_x');
+      toggleGuideCouncilList();
+    } else {
+      selectSidebarProfile(p);
+    }
+  });
+});
+$('guide-council-listbox')?.addEventListener('click', e => {
+  const opt = e.target.closest?.('[data-council-size]');
+  if (!opt) return;
+  const sz = parseInt(opt.dataset.councilSize || '3', 10);
+  if ([3, 4, 5].includes(sz)) selectedCouncilSize = sz;
+  selectSidebarProfile('council_x');
+  closeGuideCouncilList();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest?.('.guide-council-wrap')) closeGuideCouncilList();
+});
+document.querySelectorAll('#guide-8zmm-owner-ctrls button[data-8zmm-act]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const act = btn.dataset['8zmmAct'];
+    if (!act || !getTakeoverToken()) return;
+    try {
+      await fetch(`${STUDIO_API_BASE}/8zmm/control`, {
+        method: 'POST',
+        headers: studioHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ action: act, operation_id: 'sb_8zmm_' + Date.now() })
+      });
+      refreshSidebar8zmmBar();
+    } catch {}
+  });
 });
 $('guide-fullscreen-btn')?.addEventListener('click', openFullscreenStudio);
 $('guide-st-stop')?.addEventListener('click', async () => {

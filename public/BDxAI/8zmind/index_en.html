@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="8zMind · Continuous-Thinking Local LLM — Staging Preview S1 (2026-12-22) for BD + GD + G4 review. Reconciled frozen v0.3 truth and separate v0.4-candidate × 8zAI-Mirror architectural preview.">
+  <title>8zMind · Continuous-Thinking Local LLM | BD × AI Lab</title>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var lang = "en";
+      var theme = "dark";
+
+      try {
+        var saved = localStorage.getItem("bdxai-theme") || localStorage.getItem("bdxai_theme");
+        if (saved === "light" || saved === "dark") {
+          theme = saved;
+        }
+      } catch (err) {
+        /* localStorage unavailable in restricted contexts */
+      }
+
+      root.dataset.lang = lang;
+      root.dataset.theme = theme;
+
+      document.title = lang === "sl"
+        ? "8zMind · Neprekinjeno lokalno mišljenje | BD × AI Lab"
+        : "8zMind · Continuous-Thinking Local LLM | BD × AI Lab";
+    }());
+  </script>
+
+  <style>
+    /* =========================================================
+       01 · BDxAI DESIGN SYSTEM
+       ========================================================= */
+
+    :root{
+      color-scheme:dark;
+      --bg:#101a1c;
+      --surface:#172527;
+      --ink:#edf0e7;
+      --muted:#a8b6b2;
+      --line:#35484a;
+      --accent:#b7d9bb;
+      --accent2:#88cbc6;
+      --shadow:0 24px 80px #0004;
+      --max:1220px;
+      font-family:'Avenir Next','Segoe UI',Arial,sans-serif
+    }
+
+    :root[data-theme=light]{
+      color-scheme:light;
+      --bg:#f6f3ec;
+      --surface:#eeece3;
+      --ink:#203c38;
+      --muted:#5c7068;
+      --line:#c7d0c5;
+      --accent:#396846;
+      --accent2:#206d69;
+      --shadow:0 24px 80px #46564514
+    }
+
+    :root {
+      --radius:18px;
+      --radius-small:10px;
+      --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;
+
+      --surface-alt:#132022;
+      --surface-elev:#1c2d30;
+      --topbar-bg:rgba(16, 26, 28, 0.88);
+
+      --built-ink:#a9e3b4;
+      --built-bg:#203d30;
+      --built-line:#507b60;
+
+      --proven-ink:#b8d7ff;
+      --proven-bg:#24364a;
+      --proven-line:#526f91;
+
+      --build-ink:#f2d394;
+      --build-bg:#3e3425;
+      --build-line:#887047;
+
+      --planned-ink:#d8c6f5;
+      --planned-bg:#30293e;
+      --planned-line:#78658e;
+
+      --target-ink:#9edfd7;
+      --target-bg:#203a3b;
+      --target-line:#507f80;
+
+      --cand-ink:#f2a2de;
+      --cand-bg:#2c1e34;
+      --cand-line:#d97bc2;
+
+      --danger:#e8a4a8;
+    }
+
+    :root[data-theme=light] {
+      --surface-alt:#e7e4da;
+      --surface-elev:#faf8f3;
+      --topbar-bg:rgba(246, 243, 236, 0.90);
+
+      --built-ink:#285b36;
+      --built-bg:#e0ebdc;
+      --built-line:#9db99c;
+
+      --proven-ink:#345780;
+      --proven-bg:#e2e9f1;
+      --proven-line:#a2b5cb;
+
+      --build-ink:#76551f;
+      --build-bg:#f0e5cf;
+      --build-line:#c7af7e;
+
+      --planned-ink:#624785;
+      --planned-bg:#ece5f2;
+      --planned-line:#b6a4ca;
+
+      --target-ink:#286662;
+      --target-bg:#dcece7;
+      --target-line:#90b9ad;
+
+      --cand-ink:#7a2e68;
+      --cand-bg:#f4e6f1;
+      --cand-line:#b876a8;
+
+      --danger:#a34b51;
+    }
+
+    /* =========================================================
+       02 · RESET AND ACCESSIBILITY
+       ========================================================= */
+
+    *,
+    *::before,
+    *::after {
+      box-sizing:border-box;
+    }
+
+    html {
+      scroll-behavior:smooth;
+      background:var(--bg);
+      color:var(--ink);
+      -webkit-text-size-adjust:100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior:auto;
+      }
+      *,
+      *::before,
+      *::after {
+        transition-duration:0.01ms !important;
+        animation-duration:0.01ms !important;
+      }
+    }
+
+    body {
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      line-height:1.6;
+      font-size:16px;
+      overflow-x:hidden;
+    }
+
+    a {
+      color:var(--accent2);
+      text-decoration:underline;
+      text-underline-offset:3px;
+    }
+
+    a:hover {
+      color:var(--accent);
+    }
+
+    :focus-visible {
+      outline:2px solid var(--accent2);
+      outline-offset:2px;
+    }
+
+    img,
+    svg {
+      max-width:100%;
+      display:block;
+    }
+
+    code,
+    kbd,
+    .mono {
+      font-family:var(--mono);
+      font-size:0.89em;
+    }
+
+    code {
+      background:var(--surface-alt);
+      border:1px solid var(--line);
+      border-radius:5px;
+      padding:0.1em 0.38em;
+      color:var(--ink);
+    }
+
+    kbd {
+      display:inline-block;
+      padding:0.1em 0.42em;
+      font-size:0.8em;
+      line-height:1.3;
+      border-radius:5px;
+      background:var(--surface-alt);
+      border:1px solid var(--line);
+      color:var(--ink);
+    }
+
+    .skip-link {
+      position:absolute;
+      left:-9999px;
+      top:8px;
+      z-index:999;
+      padding:10px 16px;
+      border-radius:var(--radius-small);
+      background:var(--surface-elev);
+      color:var(--ink);
+      border:2px solid var(--accent2);
+      font-weight:600;
+      text-decoration:none;
+    }
+
+    .skip-link:focus {
+      left:12px;
+    }
+
+    /* =========================================================
+       03 · STAGING BANNER & TOPBAR
+       ========================================================= */
+
+    .staging-banner {
+      background:var(--build-bg);
+      color:var(--build-ink);
+      border-bottom:1px solid var(--build-line);
+      font-family:var(--mono);
+      font-size:0.77rem;
+      letter-spacing:0.05em;
+      font-weight:600;
+      text-align:center;
+      padding:8px 16px;
+      line-height:1.4;
+    }
+
+    .staging-banner .dot {
+      display:inline-block;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:var(--build-ink);
+      margin-right:8px;
+      vertical-align:middle;
+    }
+
+    .topbar {
+      position:sticky;
+      top:0;
+      z-index:90;
+      background:var(--topbar-bg);
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width:var(--max);
+      margin:0 auto;
+      padding:12px 24px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+
+    .brand {
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      text-decoration:none;
+      color:var(--ink);
+      font-weight:700;
+      font-size:0.94rem;
+      letter-spacing:0.04em;
+      white-space:nowrap;
+    }
+
+    .brand:hover {
+      color:var(--accent);
+    }
+
+    .brand-mark {
+      width:12px;
+      height:12px;
+      border-radius:3px;
+      background:linear-gradient(135deg, var(--accent), var(--accent2));
+      border:1px solid var(--line);
+      flex-shrink:0;
+    }
+
+    .nav-links {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+
+    .nav-links a {
+      text-decoration:none;
+      color:var(--muted);
+      font-size:0.88rem;
+      font-weight:600;
+      padding:6px 11px;
+      border-radius:8px;
+      transition:background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color:var(--ink);
+      background:var(--surface);
+    }
+
+    .topbar-controls {
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .lang-switch {
+      display:inline-flex;
+      align-items:center;
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:9px;
+      padding:2px;
+    }
+
+    .lang-btn {
+      text-decoration:none;
+      font-size:0.78rem;
+      font-weight:700;
+      letter-spacing:0.04em;
+      padding:4px 9px;
+      border-radius:6px;
+      color:var(--muted);
+      transition:background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color:var(--ink);
+    }
+
+    .lang-btn.is-active {
+      background:var(--surface-elev);
+      color:var(--ink);
+      border:1px solid var(--line);
+    }
+
+    .btn,
+    .theme-btn {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:7px;
+      font-family:inherit;
+      font-size:0.84rem;
+      font-weight:600;
+      color:var(--ink);
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:9px;
+      padding:6px 12px;
+      cursor:pointer;
+      text-decoration:none;
+      transition:background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space:nowrap;
+    }
+
+    .btn:hover,
+    .theme-btn:hover {
+      border-color:var(--accent2);
+      color:var(--ink);
+      background:var(--surface-elev);
+    }
+
+    .btn-primary {
+      background:var(--built-bg);
+      color:var(--built-ink);
+      border-color:var(--built-line);
+    }
+
+    .btn-primary:hover {
+      background:var(--built-bg);
+      border-color:var(--accent);
+      color:var(--built-ink);
+    }
+
+    .btn-candidate {
+      background:var(--cand-bg);
+      color:var(--cand-ink);
+      border:1.5px dashed var(--cand-line);
+    }
+
+    .btn-candidate:hover {
+      background:var(--cand-bg);
+      border-color:var(--cand-ink);
+      color:var(--cand-ink);
+    }
+
+    .icon-svg {
+      width:15px;
+      height:15px;
+      flex-shrink:0;
+    }
+
+    /* =========================================================
+       04 · LAYOUT CONTAINERS & TYPOGRAPHY
+       ========================================================= */
+
+    .container {
+      max-width:var(--max);
+      margin:0 auto;
+      padding:0 24px;
+    }
+
+    section {
+      padding:52px 0;
+      border-bottom:1px solid var(--line);
+      scroll-margin-top:68px;
+    }
+
+    section:last-of-type {
+      border-bottom:none;
+    }
+
+    .eyebrow {
+      font-family:var(--mono);
+      font-size:0.76rem;
+      font-weight:700;
+      letter-spacing:0.1em;
+      text-transform:uppercase;
+      color:var(--accent2);
+      margin:0 0 8px;
+    }
+
+    h1 {
+      font-size:clamp(1.95rem, 3.6vw, 2.85rem);
+      line-height:1.15;
+      letter-spacing:-0.02em;
+      margin:0 0 18px;
+      color:var(--ink);
+    }
+
+    h2 {
+      font-size:clamp(1.45rem, 2.5vw, 2.05rem);
+      line-height:1.22;
+      letter-spacing:-0.015em;
+      margin:0 0 12px;
+      color:var(--ink);
+    }
+
+    h3 {
+      font-size:1.08rem;
+      line-height:1.35;
+      margin:0 0 8px;
+      color:var(--ink);
+    }
+
+    .section-lead {
+      font-size:1.04rem;
+      color:var(--muted);
+      max-width:820px;
+      margin:0 0 28px;
+    }
+
+    /* =========================================================
+       05 · STATUS BADGES
+       ========================================================= */
+
+    .badge {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-family:var(--mono);
+      font-size:0.73rem;
+      font-weight:700;
+      letter-spacing:0.03em;
+      line-height:1.25;
+      padding:4px 9px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      white-space:nowrap;
+      vertical-align:middle;
+    }
+
+    .badge.built {
+      color:var(--built-ink);
+      background:var(--built-bg);
+      border-color:var(--built-line);
+    }
+
+    .badge.proven {
+      color:var(--proven-ink);
+      background:var(--proven-bg);
+      border-color:var(--proven-line);
+    }
+
+    .badge.in-build {
+      color:var(--build-ink);
+      background:var(--build-bg);
+      border-color:var(--build-line);
+    }
+
+    .badge.planned {
+      color:var(--planned-ink);
+      background:var(--planned-bg);
+      border:1.5px dashed var(--planned-line);
+    }
+
+    .badge.target {
+      color:var(--target-ink);
+      background:var(--target-bg);
+      border-color:var(--target-line);
+    }
+
+    .badge.candidate {
+      color:var(--cand-ink);
+      background:var(--cand-bg);
+      border:1.5px dashed var(--cand-line);
+    }
+
+    /* =========================================================
+       06 · HERO SECTION & SUBSTRATE PANEL
+       ========================================================= */
+
+    .hero {
+      padding:46px 0 50px;
+    }
+
+    .hero-grid {
+      display:grid;
+      grid-template-columns:1.18fr 0.92fr;
+      gap:28px;
+      align-items:start;
+    }
+
+    .hero-lead {
+      font-size:1.08rem;
+      color:var(--ink);
+      margin:0 0 14px;
+      line-height:1.62;
+    }
+
+    .hero-sublead {
+      font-size:0.96rem;
+      color:var(--muted);
+      margin:0 0 22px;
+      line-height:1.6;
+    }
+
+    .hero-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:8px;
+    }
+
+    .spec-panel {
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:var(--shadow);
+    }
+
+    .spec-panel-head {
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      padding-bottom:14px;
+      margin-bottom:14px;
+      border-bottom:1px solid var(--line);
+      flex-wrap:wrap;
+    }
+
+    .spec-panel-title {
+      font-size:1.05rem;
+      font-weight:700;
+      margin:0;
+      color:var(--ink);
+    }
+
+    .spec-panel-sub {
+      font-size:0.8rem;
+      color:var(--muted);
+      margin:2px 0 0;
+      font-family:var(--mono);
+    }
+
+    .spec-list {
+      margin:0;
+      padding:0;
+      display:grid;
+      gap:11px;
+    }
+
+    .spec-row {
+      display:grid;
+      gap:4px;
+      padding-bottom:11px;
+      border-bottom:1px dashed var(--line);
+    }
+
+    .spec-row:last-child {
+      padding-bottom:0;
+      border-bottom:none;
+    }
+
+    .spec-label {
+      font-size:0.77rem;
+      font-family:var(--mono);
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .spec-value {
+      margin:0;
+      font-size:0.93rem;
+      font-weight:600;
+      color:var(--ink);
+    }
+
+    .spec-note {
+      font-size:0.8rem;
+      color:var(--build-ink);
+      font-family:var(--mono);
+    }
+
+    .principle-strip {
+      margin-top:30px;
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:18px;
+    }
+
+    .principle-card {
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius-small);
+      padding:18px 20px;
+    }
+
+    .principle-kicker {
+      font-family:var(--mono);
+      font-size:0.74rem;
+      color:var(--accent);
+      text-transform:uppercase;
+      letter-spacing:0.06em;
+      margin-bottom:4px;
+      display:block;
+    }
+
+    .principle-card h3 {
+      font-size:1rem;
+      margin:0 0 6px;
+    }
+
+    .principle-card p {
+      margin:0;
+      font-size:0.9rem;
+      color:var(--muted);
+      line-height:1.55;
+    }
+
+    /* =========================================================
+       07 · INTERACTIVE ARCHITECTURE VIEWER
+       ========================================================= */
+
+    .arch-figure {
+      margin:0;
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .arch-figure.is-candidate {
+      border-color:var(--cand-line);
+    }
+
+    .arch-toolbar {
+      padding:14px 18px;
+      background:var(--surface-alt);
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+
+    .arch-toolbar-left {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .segmented-toggle {
+      display:inline-flex;
+      background:var(--bg);
+      border:1px solid var(--line);
+      border-radius:11px;
+      padding:3px;
+      gap:3px;
+      flex-wrap:wrap;
+    }
+
+    .seg-btn {
+      font-family:inherit;
+      font-size:0.84rem;
+      font-weight:700;
+      padding:7px 13px;
+      border-radius:8px;
+      border:1px solid transparent;
+      background:transparent;
+      color:var(--muted);
+      cursor:pointer;
+      transition:all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color:var(--ink);
+    }
+
+    .seg-btn[data-version="v3.2"][aria-pressed="true"] {
+      background:var(--built-bg);
+      color:var(--built-ink);
+      border-color:var(--built-line);
+    }
+
+    .seg-btn[data-version="v0.4"][aria-pressed="true"] {
+      background:var(--cand-bg);
+      color:var(--cand-ink);
+      border:1.5px dashed var(--cand-line);
+    }
+
+    .arch-actions {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .arch-stage {
+      position:relative;
+      background:var(--bg);
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .arch-img-trigger {
+      display:block;
+      width:100%;
+      padding:0;
+      margin:0;
+      border:1px solid var(--line);
+      border-radius:var(--radius-small);
+      background:var(--surface-alt);
+      cursor:zoom-in;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .arch-img-trigger:hover {
+      border-color:var(--accent2);
+    }
+
+    .arch-img-trigger img {
+      width:100%;
+      height:auto;
+      display:block;
+      object-fit:contain;
+    }
+
+    .arch-fallback-note {
+      display:none;
+      width:100%;
+      padding:28px 20px;
+      text-align:center;
+      color:var(--muted);
+      font-family:var(--mono);
+      font-size:0.85rem;
+      background:var(--surface-alt);
+      border-top:1px dashed var(--line);
+    }
+
+    .arch-fallback-note.is-visible {
+      display:block;
+    }
+
+    .arch-caption {
+      padding:16px 20px;
+      border-top:1px solid var(--line);
+      font-size:0.92rem;
+      color:var(--muted);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+
+    .arch-caption-text {
+      flex:1 1 540px;
+      line-height:1.58;
+    }
+
+    .arch-caption-text strong {
+      color:var(--ink);
+    }
+
+    .arch-caption-hint {
+      font-family:var(--mono);
+      font-size:0.77rem;
+      color:var(--muted);
+      white-space:nowrap;
+      align-self:center;
+    }
+
+    /* =========================================================
+       08 · FULLSCREEN ZOOM MODAL (<dialog>)
+       ========================================================= */
+
+    .arch-modal {
+      width:min(96vw, 1680px);
+      height:min(93vh, 1060px);
+      max-width:96vw;
+      max-height:93vh;
+      margin:auto;
+      padding:0;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:var(--surface);
+      color:var(--ink);
+      box-shadow:0 32px 120px rgba(0, 0, 0, 0.72);
+      overflow:hidden;
+    }
+
+    .arch-modal::backdrop {
+      background:rgba(7, 13, 14, 0.82);
+      backdrop-filter:blur(5px);
+    }
+
+    .modal-shell {
+      display:flex;
+      flex-direction:column;
+      width:100%;
+      height:100%;
+    }
+
+    .modal-toolbar {
+      padding:11px 16px;
+      background:var(--surface-alt);
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      flex-shrink:0;
+    }
+
+    .modal-title-group {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .modal-title {
+      font-weight:700;
+      font-size:0.93rem;
+      margin:0;
+    }
+
+    .modal-controls {
+      display:flex;
+      align-items:center;
+      gap:7px;
+      flex-wrap:wrap;
+    }
+
+    .zoom-readout {
+      font-family:var(--mono);
+      font-size:0.8rem;
+      min-width:54px;
+      text-align:center;
+      color:var(--muted);
+    }
+
+    .modal-viewport {
+      flex:1 1 auto;
+      overflow:auto;
+      background:var(--bg);
+      display:flex;
+      padding:24px;
+      cursor:grab;
+      user-select:none;
+    }
+
+    .modal-viewport.is-dragging {
+      cursor:grabbing;
+    }
+
+    .modal-canvas {
+      margin:auto;
+      flex-shrink:0;
+      border:1px solid var(--line);
+      border-radius:8px;
+      overflow:hidden;
+      background:var(--surface-alt);
+      box-shadow:var(--shadow);
+    }
+
+    .modal-canvas img {
+      width:100%;
+      height:100%;
+      display:block;
+    }
+
+    /* =========================================================
+       09 · INTERACTIVE BUILDING-BLOCK CARDS
+       ========================================================= */
+
+    .blocks-subhead {
+      margin-top:46px;
+      padding-top:36px;
+      border-top:1px solid var(--line);
+      scroll-margin-top:76px;
+    }
+
+    .blocks-header-bar {
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:20px;
+      flex-wrap:wrap;
+    }
+
+    .blocks-controls {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .blocks-count {
+      font-family:var(--mono);
+      font-size:0.78rem;
+      color:var(--muted);
+      margin-right:4px;
+    }
+
+    .cards-grid {
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:16px;
+      align-items:start;
+    }
+
+    details.block-card {
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius-small);
+      overflow:hidden;
+      transition:border-color 0.15s ease;
+    }
+
+    details.block-card[open] {
+      border-color:var(--accent2);
+    }
+
+    details.block-card.candidate-card {
+      border:1.5px dashed var(--cand-line);
+      background:linear-gradient(180deg, var(--cand-bg) 0%, var(--surface) 78px);
+    }
+
+    details.block-card.planned-card {
+      border:1.5px dashed var(--planned-line);
+      background:linear-gradient(180deg, var(--planned-bg) 0%, var(--surface) 78px);
+    }
+
+    details.block-card summary {
+      list-style:none;
+      cursor:pointer;
+      padding:16px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      user-select:none;
+    }
+
+    details.block-card summary::-webkit-details-marker {
+      display:none;
+    }
+
+    .card-sum-top {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .card-num {
+      font-family:var(--mono);
+      font-size:0.75rem;
+      font-weight:700;
+      color:var(--muted);
+      letter-spacing:0.06em;
+    }
+
+    .card-badges {
+      display:flex;
+      align-items:center;
+      gap:5px;
+      flex-wrap:wrap;
+    }
+
+    .card-title-row {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .card-title {
+      font-size:0.99rem;
+      font-weight:700;
+      color:var(--ink);
+      line-height:1.32;
+    }
+
+    .card-chevron {
+      width:18px;
+      height:18px;
+      flex-shrink:0;
+      color:var(--muted);
+      transition:transform 0.18s ease;
+    }
+
+    details.block-card[open] .card-chevron {
+      transform:rotate(180deg);
+      color:var(--accent2);
+    }
+
+    .card-teaser {
+      font-size:0.86rem;
+      color:var(--muted);
+      line-height:1.48;
+    }
+
+    .card-body {
+      padding:0 18px 18px;
+      border-top:1px solid var(--line);
+      font-size:0.89rem;
+      color:var(--ink);
+    }
+
+    .card-body p {
+      margin:12px 0 0;
+      line-height:1.56;
+      color:var(--muted);
+    }
+
+    .card-body p strong {
+      color:var(--ink);
+    }
+
+    .card-body ul {
+      margin:10px 0 0;
+      padding-left:18px;
+      color:var(--muted);
+      display:grid;
+      gap:7px;
+    }
+
+    .card-body li {
+      line-height:1.5;
+    }
+
+    .card-body li strong {
+      color:var(--ink);
+    }
+
+    .inline-callout {
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:8px;
+      background:var(--surface-alt);
+      border-left:3px solid var(--accent2);
+      font-size:0.83rem;
+      line-height:1.48;
+      color:var(--ink);
+    }
+
+    .inline-callout.warn {
+      background:var(--build-bg);
+      border-left-color:var(--build-line);
+      color:var(--build-ink);
+    }
+
+    .inline-callout.cand {
+      background:var(--cand-bg);
+      border-left-color:var(--cand-line);
+      color:var(--cand-ink);
+    }
+
+    .dcc-mini-svg-wrap {
+      margin-top:12px;
+      padding:10px;
+      background:var(--bg);
+      border:1px solid var(--line);
+      border-radius:8px;
+    }
+
+    .dcc-mini-caption {
+      margin-top:6px;
+      font-family:var(--mono);
+      font-size:0.73rem;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    /* =========================================================
+       10 · MATURITY & EVIDENCE TABLE (SECTION 02)
+       ========================================================= */
+
+    .legend-strip {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      padding:14px 16px;
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius-small);
+      margin-bottom:18px;
+    }
+
+    .legend-label {
+      font-family:var(--mono);
+      font-size:0.76rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:0.06em;
+      color:var(--muted);
+      margin-right:6px;
+    }
+
+    .table-wrap {
+      width:100%;
+      overflow-x:auto;
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    table.maturity-table {
+      width:100%;
+      border-collapse:collapse;
+      min-width:780px;
+      text-align:left;
+      font-size:0.9rem;
+    }
+
+    .maturity-table th {
+      background:var(--surface-alt);
+      color:var(--muted);
+      font-family:var(--mono);
+      font-size:0.75rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:0.06em;
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .maturity-table td {
+      padding:15px 16px;
+      border-bottom:1px solid var(--line);
+      vertical-align:top;
+      line-height:1.54;
+      color:var(--muted);
+    }
+
+    .maturity-table tr:last-child td {
+      border-bottom:none;
+    }
+
+    .maturity-table td strong {
+      color:var(--ink);
+    }
+
+    .maturity-table tr.row-candidate td {
+      background:rgba(217, 123, 194, 0.04);
+    }
+
+    .callout-box {
+      margin-top:22px;
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-left:4px solid var(--accent2);
+      border-radius:var(--radius-small);
+      padding:18px 22px;
+    }
+
+    .callout-box h3 {
+      margin:0 0 8px;
+      font-size:0.98rem;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .callout-box p {
+      margin:0;
+      font-size:0.91rem;
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .callout-box p + p {
+      margin-top:8px;
+    }
+
+    /* =========================================================
+       11 · ORIGIN STORY (SECTION 03) & R4 GATE (SECTION 04)
+       ========================================================= */
+
+    .origin-panel {
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:26px;
+      box-shadow:var(--shadow);
+    }
+
+    .origin-meta {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      padding-bottom:16px;
+      margin-bottom:20px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .seed-arc-grid {
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:18px;
+    }
+
+    .seed-step {
+      background:var(--surface-alt);
+      border:1px solid var(--line);
+      border-radius:var(--radius-small);
+      padding:18px;
+    }
+
+    .seed-step-num {
+      font-family:var(--mono);
+      font-size:0.75rem;
+      font-weight:700;
+      color:var(--accent2);
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+      display:block;
+      margin-bottom:6px;
+    }
+
+    .seed-step h3 {
+      font-size:1rem;
+      margin:0 0 8px;
+    }
+
+    .seed-step p {
+      margin:0;
+      font-size:0.9rem;
+      color:var(--muted);
+      line-height:1.56;
+    }
+
+    .origin-footer-note {
+      margin-top:18px;
+      padding:14px 16px;
+      border-radius:var(--radius-small);
+      background:var(--bg);
+      border:1px solid var(--line);
+      font-size:0.9rem;
+      color:var(--muted);
+      line-height:1.58;
+    }
+
+    .origin-footer-note strong {
+      color:var(--ink);
+    }
+
+    .r4-grid {
+      display:grid;
+      grid-template-columns:1.08fr 0.92fr;
+      gap:22px;
+    }
+
+    .r4-panel {
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow:var(--shadow);
+    }
+
+    .r4-panel h3 {
+      font-size:1.08rem;
+      margin:0 0 12px;
+      padding-bottom:10px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .r4-list {
+      margin:0;
+      padding-left:18px;
+      display:grid;
+      gap:10px;
+      color:var(--muted);
+      font-size:0.91rem;
+    }
+
+    .r4-list li strong {
+      color:var(--ink);
+    }
+
+    .r4-subhead {
+      font-family:var(--mono);
+      font-size:0.78rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:0.06em;
+      color:var(--accent);
+      margin:18px 0 8px;
+    }
+
+    /* =========================================================
+       12 · FOOTER & RESPONSIVE BREAKPOINTS
+       ========================================================= */
+
+    .site-footer {
+      background:var(--surface-alt);
+      border-top:1px solid var(--line);
+      padding:32px 0 40px;
+      font-size:0.88rem;
+      color:var(--muted);
+    }
+
+    .footer-inner {
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:24px;
+      flex-wrap:wrap;
+    }
+
+    .footer-brand {
+      font-weight:700;
+      color:var(--ink);
+      margin:0 0 6px;
+    }
+
+    .footer-notice {
+      margin:0;
+      color:var(--build-ink);
+      font-family:var(--mono);
+      font-size:0.8rem;
+    }
+
+    .footer-links {
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+      align-items:center;
+    }
+
+    .footer-links a {
+      font-size:0.85rem;
+    }
+
+    @media (max-width: 1060px) {
+      .hero-grid,
+      .r4-grid {
+        grid-template-columns:1fr;
+      }
+
+      .cards-grid {
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+      }
+
+      .seed-arc-grid {
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar-inner {
+        padding:10px 16px;
+      }
+
+      .container {
+        padding:0 16px;
+      }
+
+      section {
+        padding:38px 0;
+      }
+
+      .principle-strip,
+      .cards-grid {
+        grid-template-columns:1fr;
+      }
+
+      .arch-toolbar {
+        padding:12px;
+      }
+
+      .segmented-toggle {
+        width:100%;
+      }
+
+      .seg-btn {
+        flex:1 1 auto;
+        text-align:center;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- TOP STAGING NOTICE BAR -->
+  <div class="staging-banner" role="region" aria-label="Staging preview notice">
+    <span class="dot" aria-hidden="true"></span>STAGING PREVIEW · S1 (2026-12-22) · FOR BD + GD + G4 REVIEW · NOT YET PUBLISHED TO PRODUCTION
+  </div>
+
+  <!-- STICKY TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="MDL×DCC / BD × AI Lab top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>MDL×DCC / BD × AI LAB</span>
+      </a>
+
+      <nav class="nav-links" aria-label="In-page navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#building-blocks">Building Blocks</a>
+        <a href="#maturity">Maturity &amp; R4</a>
+        <a href="#origin">Origin Story</a>
+        <a href="#research-gate">Research Gate</a>
+      </nav>
+
+      <div class="topbar-controls">
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <a id="lang-sl-link" class="lang-btn" href="./index_sl.html" hreflang="sl" lang="sl" title="Switch to Slovenian staging preview">SL</a>
+          <span class="lang-btn is-active" aria-current="page">EN</span>
+        </div>
+
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle Dark or Light theme">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <span id="theme-toggle-label">Dark / Light</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- =========================================================
+         HERO SECTION
+         ========================================================= -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">MDL×DCC LOCAL COGNITIVE ARCHITECTURE · STAGING S1</p>
+            <h1 id="hero-heading">8zMind · Continuous-Thinking Local LLM</h1>
+            <p class="hero-lead">
+              <strong>8zMind</strong> pairs an O(1)-recurrent local substrate with cyclic exploration, incubation, exogenous reality verification, and selective gradient-free memory consolidation—so an always-on local model can explore hypotheses over time without poisoning its own memory with unverified drift.
+            </p>
+            <p class="hero-sublead">
+              This review staging page presents two explicitly separated architectural layers: the reconciled <strong>frozen <code>v0.3</code> truth</strong> (deterministic CPU core verified, ready for live <code>OL01–OL08</code> pilot execution on <code>OMEN · RTX 5090</code>) and the separate <strong><code>v0.4-candidate</code></strong> overlay integrating <strong><code>8zAI-Mirror</code></strong> as a non-blocking metacognitive self-audit layer (<code>MirrorBridge → DCC</code>).
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#architecture" data-jump-version="v3.2">Inspect Frozen v0.3 Architecture</a>
+              <a class="btn btn-candidate" href="#architecture" data-jump-version="v0.4">Preview v0.4-candidate (× 8zAI-Mirror)</a>
+              <a class="btn" href="#maturity">Maturity &amp; Evidence Table</a>
+            </div>
+          </div>
+
+          <!-- RIGHT-HAND AI8 O1 SUBSTRATE SPEC PANEL -->
+          <aside class="spec-panel" aria-labelledby="substrate-panel-title">
+            <div class="spec-panel-head">
+              <div>
+                <h2 id="substrate-panel-title" class="spec-panel-title">AI8 O1 Substrate</h2>
+                <p class="spec-panel-sub">Reconciled v0.3 Baseline &amp; Hardware Envelope</p>
+              </div>
+              <span class="badge in-build">PILOT READY · LIVE OL01–OL08 NOT YET RUN</span>
+            </div>
+
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt class="spec-label">
+                  <span>Deterministic Core v0.3</span>
+                  <span class="badge built">BUILT · CPU VERIFIED</span>
+                </dt>
+                <dd class="spec-value mono">117/117 CPU tests · 182/182 files · GATE-V3-A PASS</dd>
+              </div>
+
+              <div class="spec-row">
+                <dt class="spec-label">
+                  <span>Target Model Substrate</span>
+                  <span class="badge in-build">LIVE RUN PENDING</span>
+                </dt>
+                <dd class="spec-value">Qwen3.5-9B (Gated DeltaNet O(1) recurrent state) · Live Run Pending</dd>
+              </div>
+
+              <div class="spec-row">
+                <dt class="spec-label">
+                  <span>Pilot Hardware</span>
+                </dt>
+                <dd class="spec-value mono">OMEN · RTX 5090</dd>
+              </div>
+
+              <div class="spec-row">
+                <dt class="spec-label">
+                  <span>Code Gate / Host Gate</span>
+                </dt>
+                <dd class="spec-value mono">≤ 19.14 GiB (19,600 MiB) / ≤ 21.5 GiB</dd>
+              </div>
+
+              <div class="spec-row">
+                <dt class="spec-label">
+                  <span>GPUGuard Dead-man</span>
+                </dt>
+                <dd class="spec-value">
+                  <span class="mono">3s (target &lt;1s)</span>
+                  <div class="spec-note">code contract — prior to live OL03–OL06 measurement</div>
+                </dd>
+              </div>
+
+              <div class="spec-row">
+                <dt class="spec-label">
+                  <span>Pilot Status</span>
+                </dt>
+                <dd class="spec-value">
+                  <span class="badge in-build">PILOT READY · LIVE OL01–OL08 NOT YET RUN</span>
+                </dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+
+        <!-- 3-COLUMN PRINCIPLE STRIP -->
+        <div class="principle-strip" aria-label="Core architectural principles">
+          <article class="principle-card">
+            <span class="principle-kicker">01 · Exploration &amp; Incubation</span>
+            <h3>Continuous exploration</h3>
+            <p>
+              Four sequential cognitive roles (<code>Explorer</code>, <code>Falsifier</code>, <code>Dreamer</code>, <code>Compressor</code>) cycle across <code>WAKE → REM → NREM → WAKE</code> under bounded <code>DCC</code> complexity regulation rather than halting after one reactive pass.
+            </p>
+          </article>
+
+          <article class="principle-card">
+            <span class="principle-kicker">02 · Exogenous Tether</span>
+            <h3>Reality before conviction (Gate-4)</h3>
+            <p>
+              <code>8z-Lingua</code> packets route directly into <code>Gate-4 (G4) Exogenous Oracle</code> (Python sandbox, formal Math/Safe-DSL, SHA-256 receipts). Neither <code>DCC</code> nor <code>8zAI-Mirror</code> can block, override, or bypass <code>Gate-4</code>.
+            </p>
+          </article>
+
+          <article class="principle-card">
+            <span class="principle-kicker">03 · Gradient-Free Retention</span>
+            <h3>Living, selective memory</h3>
+            <p>
+              <code>NREM + CMA</code> (<code>1-page WAL ≤ 4 KB</code>) decouples user-facing <code>Verified Eureka</code> from <code>MCNC-CL RoSE v3.1</code> writes while draining refuted paths to <code>Active Forgetting &amp; Graveyard</code>.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 01 · INTERACTIVE ARCHITECTURE VIEWER & BLOCKS
+         ========================================================= -->
+    <section id="architecture" aria-labelledby="arch-heading">
+      <div class="container">
+        <p class="eyebrow">SECTION 01 · SYSTEM TOPOLOGY &amp; BUILDING BLOCKS</p>
+        <h2 id="arch-heading">Interactive Architecture Viewer</h2>
+        <p class="section-lead">
+          Toggle directly between the reconciled frozen <strong><code>v3.2 (Frozen v0.3 Truth)</code></strong> diagram and the separate <strong><code>v0.4-candidate (× 8zAI-Mirror)</code></strong> candidate topology. Click the diagram or choose <strong>Zoom / Fullscreen</strong> for pixel-level inspection.
+        </p>
+
+        <figure id="arch-figure" class="arch-figure">
+          <div class="arch-toolbar">
+            <div class="arch-toolbar-left">
+              <div class="segmented-toggle" role="group" aria-label="Select architecture diagram version">
+                <button
+                  id="btn-ver-v32"
+                  class="seg-btn"
+                  type="button"
+                  data-version="v3.2"
+                  aria-pressed="true"
+                >v3.2 (Frozen v0.3 Truth)</button>
+                <button
+                  id="btn-ver-v04"
+                  class="seg-btn"
+                  type="button"
+                  data-version="v0.4"
+                  aria-pressed="false"
+                >v0.4-candidate (× 8zAI-Mirror)</button>
+              </div>
+
+              <span id="arch-version-badge" class="badge built">RECONCILED v0.3 TRUTH · 1920 × 1080 (16:9)</span>
+            </div>
+
+            <div class="arch-actions">
+              <button id="btn-open-modal" class="btn" type="button" aria-haspopup="dialog">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  <line x1="11" y1="8" x2="11" y2="14"></line>
+                  <line x1="8" y1="11" x2="14" y2="11"></line>
+                </svg>
+                <span>Zoom / Fullscreen</span>
+              </button>
+
+              <a
+                id="link-open-svg"
+                class="btn"
+                href="./8zMind_Architecture_v3_2_EN.svg"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                <span>Open SVG</span>
+              </a>
+
+              <a
+                id="link-download-svg"
+                class="btn"
+                href="./8zMind_Architecture_v3_2_EN.svg"
+                download="8zMind_Architecture_v3_2_EN.svg"
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="arch-stage">
+            <button
+              id="arch-stage-trigger"
+              class="arch-img-trigger"
+              type="button"
+              aria-label="Open architecture diagram in fullscreen zoom viewer"
+            >
+              <img
+                id="arch-img"
+                src="./8zMind_Architecture_v3_2_EN.svg"
+                width="1920"
+                height="1080"
+                style="aspect-ratio: 1920 / 1080;"
+                alt="8zMind Architecture v3.2 (Frozen v0.3 Truth): reconciled frozen v0.3 control flow showing 8z-Lingua Bus direct verification into Gate-4 (G4), DCC feedback to Biological Rhythm and Micro-Threads, amber OL01-OL08 live pilot gate, and split MCNC-CL RoSE v3.1 bridge status."
+              >
+            </button>
+            <div id="arch-fallback" class="arch-fallback-note" role="status" aria-live="polite">
+              Local SVG asset <code id="arch-fallback-file">./8zMind_Architecture_v3_2_EN.svg</code> was not found in the same directory as <code>index_en.html</code>. Place both staging SVGs beside this HTML file to render the vector diagram inline.
+            </div>
+          </div>
+
+          <figcaption class="arch-caption">
+            <div id="arch-caption-text" class="arch-caption-text">
+              <strong>v3.2 · Reconciled Frozen <code>v0.3</code> Truth (<code>1920 × 1080 · 16:9</code>):</strong> Shows the exact <code>orchestrator.py</code> control flow—<code>8z-Lingua Bus → Gate-4 (G4)</code> direct exogenous verification, <code>DCC → Biological Rhythm / Micro-Threads</code> closed-loop regime feedback, amber <code>OL01–OL08</code> live hardware pilot gate on <code>OMEN · RTX 5090</code>, and split <code>MCNC-CL RoSE v3.1</code> status (standalone proven vs live daemon write pending).
+            </div>
+            <span class="arch-caption-hint">Click diagram to zoom · URL supports <code>?version=v3.2</code> / <code>?version=v0.4</code></span>
+          </figcaption>
+        </figure>
+
+        <!-- =========================================================
+             10 INTERACTIVE BUILDING-BLOCK CARDS
+             ========================================================= -->
+        <div id="building-blocks" class="blocks-subhead">
+          <div class="blocks-header-bar">
+            <div>
+              <p class="eyebrow">SUBSYSTEM REFERENCE · 10 CARDS</p>
+              <h3>Architectural Building Blocks</h3>
+            </div>
+
+            <div class="blocks-controls">
+              <span id="blocks-open-count" class="blocks-count" aria-live="polite">3 / 10 expanded</span>
+              <button id="btn-expand-all" class="btn" type="button">Expand all</button>
+              <button id="btn-collapse-all" class="btn" type="button">Collapse all</button>
+            </div>
+          </div>
+
+          <div class="cards-grid">
+            <!-- CARD 01 -->
+            <details class="block-card" open>
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 01</span>
+                  <div class="card-badges">
+                    <span class="badge built">CORE v0.3 · 117/117 CPU</span>
+                    <span class="badge in-build">LIVE GPU PENDING</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">AI8 O1 Substrate &amp; Frozen v0.3 Core</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">Separates green CPU-verified deterministic core v0.3 from amber Qwen3.5-9B live OMEN execution.</span>
+              </summary>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Deterministic Core v0.3 (Green):</strong> <code>117/117 CPU tests · 182/182 files · GATE-V3-A PASS</code> locked under <code>MANIFEST_8ZNAS_STEP4_V03.json</code> with a complete <code>258/258</code> cryptographic receipt chain.</li>
+                  <li><strong>Target Model Substrate (Amber):</strong> <code>Qwen3.5-9B · Live Run Pending</code> on <code>OMEN · RTX 5090</code>.</li>
+                  <li><strong>Strict <code>O(1)</code> Scope:</strong> <code>O(1)</code> applies strictly to the recurrent Gated DeltaNet state footprint per step—not total model VRAM or unlimited effective context retention.</li>
+                  <li><strong>Exclusive GPU Lease (<code>GPUGuardB_v3</code>):</strong> Enforces <code>foreign_compute_pids == []</code>, Code Gate <code>≤ 19,600 MiB (19.14 GiB)</code>, and Host Gate <code>≤ 21.5 GiB</code>. <strong><code>Dead-man 3s (target &lt;1s)</code></strong> is a <strong>code contract prior to live <code>OL03–OL06</code> measurement</strong>.</li>
+                </ul>
+                <div class="inline-callout warn">
+                  <strong>Test-ID Breakdown Invariant:</strong> <code>140 ID = 126 PASS, 6 PASS_MODULE_LEVEL, 8 LIVE_OMEN_NOT_RUN</code>. Never sum these checklist IDs as 140 integration tests; the executed CPU test count is strictly <code>117/117</code>.
+                </div>
+              </div>
+            </details>
+
+            <!-- CARD 02 -->
+            <details class="block-card" open>
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 02</span>
+                  <div class="card-badges">
+                    <span class="badge built">BUILT · SEQUENTIAL 4 × 12</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">Four Micro-Threads &amp; 8z-Lingua Bus</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">Sequential 4-role cognitive cycle communicating over compact macros and delta ops.</span>
+              </summary>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Four Cognitive Roles:</strong> <code>Explorer</code> (hypothesis generation), <code>Falsifier</code> (adversarial counter-examples), <code>Dreamer (CROSS_DOMAIN_DREAMER)</code> (structural recombination during REM), and <code>Compressor</code> (MDL distillation).</li>
+                  <li><strong>Sequential CPU Orchestration:</strong> The 4 roles execute <strong>sequentially under CPU orchestration (<code>4 × 12 = 48</code> normative cycle), NOT as 4 parallel models</strong> competing for VRAM.</li>
+                  <li><strong><code>8z-Lingua Bus (Compact Macros + Delta Ops)</code>:</strong> Routes candidate packets directly into <code>Gate-4 (G4) Exogenous Oracle</code> while streaming complexity telemetry to <code>DCC</code>.</li>
+                </ul>
+              </div>
+            </details>
+
+            <!-- CARD 03 -->
+            <details class="block-card">
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 03</span>
+                  <div class="card-badges">
+                    <span class="badge built">BUILT · CYCLIC SCHEDULER</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">Biological Rhythm (WAKE → REM → NREM → WAKE)</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">Cyclic regime scheduling separating intake, counterfactual incubation, and selective consolidation.</span>
+              </summary>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Phase Separation:</strong> <code>WAKE</code> handles external inflow and immediate verification; <code>REM</code> widens cross-domain recombination; <code>NREM</code> performs CMA pruning and crash-atomic WAL checkpointing before returning to <code>WAKE</code>.</li>
+                  <li><strong>Closed-Loop DCC Feedback:</strong> Receives <code>next-round regime &amp; bounded verify</code> directives from <code>DCC</code> to rebalance exploration vs tightening on the subsequent round.</li>
+                  <li><strong>Terminology Boundary:</strong> Biological sleep stages serve strictly as an engineering inspiration for compute scheduling—no subjective consciousness or biological dreaming is claimed.</li>
+                </ul>
+              </div>
+            </details>
+
+            <!-- CARD 04 -->
+            <details class="block-card" open>
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 04</span>
+                  <div class="card-badges">
+                    <span class="badge built">BUILT · LZ76 HYSTERESIS</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">DCC — Dynamic Complexity Controller</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">LZ76 basis-point sensor regulating next-round micro-thread regimes without blocking Gate-4.</span>
+              </summary>
+              <div class="card-body">
+                <div class="dcc-mini-svg-wrap">
+                  <svg viewBox="0 0 320 104" width="320" height="104" role="img" aria-label="Illustrative conceptual Psi(h) corridor versus implemented LZ76 thresholds at 2000 bp SCATTER and 8500 bp TIGHTEN">
+                    <rect x="2" y="2" width="316" height="100" rx="6" fill="none" stroke="var(--line)" stroke-width="1"/>
+                    <rect x="68" y="14" width="180" height="66" fill="var(--built-bg)" opacity="0.55"/>
+                    <line x1="68" y1="14" x2="68" y2="80" stroke="var(--accent2)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <line x1="248" y1="14" x2="248" y2="80" stroke="var(--build-ink)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <path d="M 16 74 Q 96 58, 158 26 T 304 68" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+                    <text x="18" y="27" fill="var(--accent2)" font-size="9" font-family="monospace">&lt;2000</text>
+                    <text x="18" y="38" fill="var(--muted)" font-size="8.5" font-family="monospace">SCATTER</text>
+                    <text x="116" y="25" fill="var(--built-ink)" font-size="9" font-family="monospace">Ψ(h) / CORRIDOR</text>
+                    <text x="253" y="27" fill="var(--build-ink)" font-size="9" font-family="monospace">&gt;8500</text>
+                    <text x="253" y="38" fill="var(--muted)" font-size="8.5" font-family="monospace">TIGHTEN</text>
+                    <text x="14" y="94" fill="var(--muted)" font-size="8.5" font-family="monospace">0 bp</text>
+                    <text x="54" y="94" fill="var(--accent2)" font-size="8.5" font-family="monospace">2000</text>
+                    <text x="235" y="94" fill="var(--build-ink)" font-size="8.5" font-family="monospace">8500</text>
+                    <text x="272" y="94" fill="var(--muted)" font-size="8.5" font-family="monospace">10000</text>
+                  </svg>
+                  <div class="dcc-mini-caption">Conceptual Ψ(h) curve vs implemented LZ76 [0..10000 bp] with hysteresis</div>
+                </div>
+                <ul>
+                  <li><strong>Concept vs Code Core:</strong> Distinguishes the illustrative conceptual <code>Ψ(h)</code> coupling curve from the implemented <code>v0.3</code> sensor: <code>LZ76</code> complexity mapped to <code>0..10000 bp</code> (<code>&lt; 2000 → SCATTER</code>, <code>&gt; 8500 → TIGHTEN</code> with hysteresis).</li>
+                  <li><strong>Actual <code>orchestrator.py</code> Topology:</strong> <code>DCC</code> does <strong>NOT</strong> sit in series blocking <code>Gate-4</code>; it emits feedback to <code>Biological Rhythm / Micro-Threads</code> (<code>next-round regime &amp; bounded verify</code>).</li>
+                  <li><strong>Planned Axis 2 (<code>v0.4-candidate</code>):</strong> Ingests <code>8zAI-Mirror</code> integers to emit <code>OBSERVE_ONLY / BOUNDED_VERIFY_1 / ROUTE_TO_FALSIFIER</code> (<code>max_mirror_verifies_per_packet = 1</code>).</li>
+                  <li><strong>Naming Discipline:</strong> Designated <em>Dynamic Complexity Controller</em> unless empirical evidence specifically justifies <em>Digital Claustrum Controller</em>.</li>
+                </ul>
+              </div>
+            </details>
+
+            <!-- CARD 05 -->
+            <details class="block-card">
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 05</span>
+                  <div class="card-badges">
+                    <span class="badge built">BUILT · REALITY ORACLE</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">Gate-4 (G4) Exogenous Oracle (Reality Tether)</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">Deterministic external verification via Python sandbox, Math/Safe-DSL, and SHA-256 receipts.</span>
+              </summary>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Explicit Disambiguation:</strong> Named <strong><code>Gate-4 (G4)</code></strong> (<code>mind/g4/controller.py</code>) across diagrams and specs so the verification subsystem is never confused with lab advisor <strong><code>Gem1 #4</code></strong>.</li>
+                  <li><strong>Direct Verification Path:</strong> Receives candidate packets straight from <code>8z-Lingua Bus</code> and tests them against an exogenous <strong>Python Sandbox · Math / Safe-DSL · SHA-256</strong> receipt pipeline.</li>
+                  <li><strong>Non-Bypassable Invariant:</strong> Never blocked, weakened, or modified by <code>DCC</code> or <code>8zAI-Mirror</code>; unverified claims drain to <code>FAIL / Noise Drain</code>.</li>
+                </ul>
+              </div>
+            </details>
+
+            <!-- CARD 06 -->
+            <details class="block-card">
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 06</span>
+                  <div class="card-badges">
+                    <span class="badge built">BUILT · WAL ≤ 4 KB</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">NREM + CMA &amp; Independent Output Branches</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">1-page WAL checkpointing and clean decoupling of Verified Eureka from RoSE memory writes.</span>
+              </summary>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Crash-Atomic Checkpoint &amp; Control:</strong> Operates under <strong><code>(1-page WAL ≤ 4 KB; m_sham = Arena control)</code></strong> so consolidation survives preemption while supporting matched sham-memory ablations in R4 Arena runs.</li>
+                  <li><strong>Independent Output Split:</strong> Verified survivors fork cleanly into <strong>Branch A (<code>Verified Eureka → User</code>)</strong> and <strong>Branch B (<code>MCNC-CL RoSE v3.1</code>)</strong>.</li>
+                  <li><strong>Zero RoSE-to-Eureka Dependency:</strong> User-facing discoveries never depend on <code>RoSE</code> being active or writable.</li>
+                </ul>
+              </div>
+            </details>
+
+            <!-- CARD 07 -->
+            <details class="block-card">
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 07</span>
+                  <div class="card-badges">
+                    <span class="badge proven">PROVEN STANDALONE</span>
+                    <span class="badge in-build">LIVE BRIDGE PENDING</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">MCNC-CL RoSE v3.1 (Living Memory)</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">Zero-backprop continual memory proven standalone; live daemon write bridge pending OMEN run.</span>
+              </summary>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Standalone Proven Benchmarks:</strong> Verified across <code>L6→L31 (Qwen3.5-9B)</code>, <code>1.5B: L4→L26</code>, and <code>27B: L63</code> with <strong><code>0 B Backprop</code></strong>.</li>
+                  <li><strong>Speed &amp; Non-Interference:</strong> <code>~4.2s / 40 facts (~0.1s/fact)</code> with <strong><code>0/100 flips (9B, N=40)</code></strong> and <strong><code>0/500 flips (1.5B)</code></strong> on unrelated retention probes.</li>
+                  <li><strong>Explicit Dual Bridge Status:</strong> In <code>8zMind v0.3</code>, <strong><code>pilot FileRegistry/mock verified</code></strong> passes on CPU, whereas <strong><code>actual live model daemon write pending (CONTRACT_READY_LIVE_BLOCKED)</code></strong> awaits live OMEN daemon binding.</li>
+                </ul>
+              </div>
+            </details>
+
+            <!-- CARD 08 -->
+            <details class="block-card">
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 08</span>
+                  <div class="card-badges">
+                    <span class="badge built">BUILT · P0 #3 INVARIANT</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">Active Forgetting &amp; Graveyard</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">Drains refuted candidates and recycles negative constraints solely to Fresh External Inflow.</span>
+              </summary>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Refutation Sink:</strong> Captures <code>FAIL / Noise Drain</code> outputs rejected by <code>Gate-4 (G4)</code> or pruned during <code>NREM + CMA</code> so dead ends are not repeatedly re-explored.</li>
+                  <li><strong>P0 #3 Directional Invariant:</strong> Emits compact negative-constraint <code>GRAVEYARD Seeds</code> returning <strong>solely to <code>Fresh External Inflow</code></strong>—never forward into <code>Verified Eureka</code> or <code>RoSE</code>.</li>
+                </ul>
+              </div>
+            </details>
+
+            <!-- CARD 09 · CANDIDATE -->
+            <details class="block-card candidate-card">
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 09 · v0.4-CANDIDATE</span>
+                  <div class="card-badges">
+                    <span class="badge candidate">R0 SPEC &amp; CPU DRYRUN BUILT · NOT INTEGRATED</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">8zAI-Mirror (Metacognitive Self-Audit Layer)</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">Cross-cutting 0-Float probe (MirrorBridge → DCC) auditing trajectory reliability without blocking Gate-4.</span>
+              </summary>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Cross-Cutting Layer, NOT a 5th Role:</strong> Wired via <code>MirrorBridge → DCC</code>. <em>Falsifier checks the hypothesis about the world; Mirror checks the reliability of how the model reached it.</em></li>
+                  <li><strong>Process &amp; Wire Boundary:</strong> Windows GPU side (<code>mirror_probe.py</code>, <code>raw_tensor_bytes_exported == 0</code>) ↔ WSL2 <code>0-Float</code> integer wire carrying <code>conflict_bp ∈ [0..10000]</code>, signed <code>expected_benefit_bp ∈ [-10000..+10000]</code>, and signed <code>delta_lo_bp ∈ [-400000..+400000]</code>.</li>
+                  <li><strong>5-Tuple Calibration Lock:</strong> Locks on (<code>model_sha256</code>, <code>quant_type</code>, <code>backend_runtime_config</code>, <code>active_adapter_sha256</code>, <code>rose_state_fingerprint</code>) with automatic <code>L0</code> fallback on mismatch.</li>
+                  <li><strong>Hard Safety Boundary:</strong> <code>max_mirror_verifies_per_packet = 1</code>, zero direct paths to <code>Verified Eureka</code> or <code>RoSE</code>, never blocks <code>Gate-4</code>, and fail-open (<code>UNAVAILABLE</code>) applies solely to Mirror.</li>
+                </ul>
+                <div class="inline-callout cand">
+                  <strong>Ablation Control:</strong> Independent <code>Mirror ON/OFF</code> switch orthogonal to <code>8zMind ON/OFF</code> and <code>RoSE ON/OFF</code>.
+                </div>
+              </div>
+            </details>
+
+            <!-- CARD 10 · PLANNED STAGE 3 -->
+            <details class="block-card planned-card">
+              <summary>
+                <div class="card-sum-top">
+                  <span class="card-num">CARD 10 · STAGE 3</span>
+                  <div class="card-badges">
+                    <span class="badge planned">PLANNED · STAGE 3</span>
+                  </div>
+                </div>
+                <div class="card-title-row">
+                  <span class="card-title">Semi-Transparent Latent Loop</span>
+                  <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <span class="card-teaser">Future COCONUT / Huginn latent-recurrence research direction gated behind v0.3 &amp; R4 validation.</span>
+              </summary>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Research Direction:</strong> Draws on <code>COCONUT / Huginn</code> continuous latent-space reasoning while requiring periodic forced projections onto <code>8z-Lingua</code> anchor tokens.</li>
+                  <li><strong>Auditability Constraint:</strong> Purely opaque latent chains are disallowed; periodic decode anchors preserve <code>DCC</code> complexity tracking and <code>Gate-4 (G4)</code> falsifiability.</li>
+                  <li><strong>Strict Sequencing:</strong> Remains unbuilt until <code>v0.3</code> live <code>OL01–OL08</code> and <code>R4</code> equal-compute Arena baselines are completed.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 02 · MATURITY & EVIDENCE TABLE
+         ========================================================= -->
+    <section id="maturity" aria-labelledby="maturity-heading">
+      <div class="container">
+        <p class="eyebrow">SECTION 02 · EPISTEMIC LEDGER &amp; MATURITY</p>
+        <h2 id="maturity-heading">What already works?</h2>
+        <p class="section-lead">
+          Every component is classified by its verified evidence boundary—separating executed CPU tests and standalone weight-editing proofs from pending live GPU pilot measurements, candidate R0 specs, and open Arena gates.
+        </p>
+
+        <!-- 6-BADGE STATUS LEGEND -->
+        <div class="legend-strip" aria-label="Status badge legend">
+          <span class="legend-label">Status Legend:</span>
+          <span class="badge built">BUILT · CPU VERIFIED</span>
+          <span class="badge proven">PROVEN STANDALONE · LIVE BRIDGE PENDING</span>
+          <span class="badge in-build">PILOT READY · LIVE OL01–OL08 NOT YET RUN</span>
+          <span class="badge candidate">R0 SPEC &amp; CPU DRYRUN BUILT · NOT INTEGRATED</span>
+          <span class="badge planned">PLANNED · STAGE 3</span>
+          <span class="badge target">TARGET GATE</span>
+        </div>
+
+        <div class="table-wrap" role="region" aria-labelledby="maturity-heading" tabindex="0">
+          <table class="maturity-table">
+            <thead>
+              <tr>
+                <th scope="col">Subsystem / Gate</th>
+                <th scope="col">Verified Evidence &amp; Artifacts</th>
+                <th scope="col">Boundary Constraint / Pending Step</th>
+                <th scope="col">Current Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Frozen Core v0.3</strong></td>
+                <td>
+                  <code>117/117</code> executed CPU tests, <code>182/182</code> files (<code>MANIFEST_8ZNAS_STEP4_V03.json</code>), <code>258/258</code> SHA-256 receipt chain, <code>GATE-V3-A PASS</code>.
+                </td>
+                <td>
+                  <strong><code>140 ID = 126 PASS, 6 PASS_MODULE_LEVEL, 8 LIVE_OMEN_NOT_RUN</code></strong> — never sum these checklist IDs as 140 integration tests.
+                </td>
+                <td><span class="badge built">BUILT · CPU VERIFIED</span></td>
+              </tr>
+
+              <tr>
+                <td><strong>MCNC-CL RoSE v3.1</strong></td>
+                <td>
+                  Standalone <code>L6→L31</code> (<code>Qwen3.5-9B</code>), <code>1.5B: L4→L26</code>, <code>27B: L63</code>; <code>0 B Backprop</code>; <code>~4.2s / 40 facts</code> (<code>~0.1s/fact</code>); <code>0/100</code> flips (<code>9B, N=40</code>) &amp; <code>0/500</code> flips (<code>1.5B</code>); <strong><code>pilot FileRegistry/mock verified</code></strong>.
+                </td>
+                <td>
+                  <strong><code>actual live model daemon write pending (CONTRACT_READY_LIVE_BLOCKED)</code></strong> on live <code>OMEN</code> runtime.
+                </td>
+                <td><span class="badge proven">PROVEN STANDALONE · LIVE BRIDGE PENDING</span></td>
+              </tr>
+
+              <tr>
+                <td><strong>OMEN RTX 5090 v0.3 Pilot</strong></td>
+                <td>
+                  <code>Code Gate ≤ 19.14 GiB (19,600 MiB) / Host ≤ 21.5 GiB</code>, exclusive GPU lease <code>GPUGuardB_v3</code> (<code>foreign_compute_pids == []</code>), crash-atomic <code>WAL Checkpoint</code> (<code>≤ 4 KB</code>).
+                </td>
+                <td>
+                  <strong><code>Dead-man 3s (target &lt;1s)</code> is a code contract prior to live <code>OL03–OL06</code> measurement</strong>; live <code>OL01–OL08</code> suite not yet executed.
+                </td>
+                <td><span class="badge in-build">PILOT READY · LIVE OL01–OL08 NOT YET RUN</span></td>
+              </tr>
+
+              <tr class="row-candidate">
+                <td><strong>8zAI-Mirror (v0.4-candidate)</strong></td>
+                <td>
+                  <code>MIRROR_R0_SPEC</code>, standalone <code>mirror_probe.py</code> CPU dryrun, <code>Windows GPU ↔ WSL2 0-Float</code> int wire spec (<code>raw_tensor_bytes_exported == 0</code>), 5-tuple calibration lock, independent <code>Mirror ON/OFF</code> switch.
+                </td>
+                <td>
+                  Not yet wired into <code>8zMind</code> orchestrator; gated behind <code>v0.3</code> live <code>OL01–OL08</code> pilot and <code>F0–F2</code> standalone probe falsification.
+                </td>
+                <td><span class="badge candidate">R0 SPEC &amp; CPU DRYRUN BUILT · NOT INTEGRATED</span></td>
+              </tr>
+
+              <tr>
+                <td><strong>Stage 3 · Semi-Transparent Latent Loop</strong></td>
+                <td>
+                  Conceptual specification for bounded <code>COCONUT / Huginn</code> latent recurrence anchored by periodic <code>8z-Lingua</code> decode checkpoints.
+                </td>
+                <td>
+                  Unbuilt research stage; deferred until token-level continuous loop proves net positive gain at <code>R4</code>.
+                </td>
+                <td><span class="badge planned">PLANNED · STAGE 3</span></td>
+              </tr>
+
+              <tr>
+                <td><strong>R4 Gate · Equal-Compute Arena</strong></td>
+                <td>
+                  <code>v0.3</code> 4-arm mini-Arena (<code>B0_REACTIVE</code>, <code>B1_SLEEP_TIME</code>, <code>B_S_SHAM</code>, <code>C1_MIND</code>) + <code>v0.4</code> <code>2 × 2</code> Arena (<code>8zMind OFF/ON × Mirror OFF/ON</code>) with <code>D_text</code>, <code>D_sham</code>, <code>D_random</code>, <code>D_margin</code>.
+                </td>
+                <td>
+                  Requires dual <code>R→W_overall</code> &amp; <code>R→W_triggered</code> 95% CI reporting and matched token/oracle budgets before claiming cognitive gain.
+                </td>
+                <td><span class="badge target">TARGET GATE</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- R4 EVIDENCE BOUNDARIES CALLOUT -->
+        <div class="callout-box" role="note" aria-labelledby="r4-boundaries-title">
+          <h3 id="r4-boundaries-title">R4 · Evidence boundaries</h3>
+          <p>
+            <strong>Code readiness is not cognitive proof.</strong> Passing <code>117/117</code> deterministic CPU tests and <code>GATE-V3-A</code> confirms that packet routing, <code>DCC</code> hysteresis, <code>Gate-4 (G4)</code> sandboxing, <code>WAL</code> recovery, and mock <code>RoSE</code> contracts behave deterministically under test. It does <em>not</em> yet prove live VRAM timing under <code>OL01–OL08</code> or superior reasoning quality over equal-compute reactive baselines.
+          </p>
+          <p>
+            Every public and internal milestone therefore preserves three hard separations: (1) <strong>frozen <code>v0.3</code> CPU truth</strong> vs <strong>pending live <code>OMEN</code> GPU execution</strong>, (2) <strong>standalone <code>RoSE v3.1</code> weight-editing benchmarks</strong> vs <strong>live daemon integration</strong>, and (3) <strong><code>v0.4-candidate</code> <code>8zAI-Mirror</code> R0 specification</strong> vs <strong>empirically validated Arena lift</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 03 · ORIGIN STORY / SEED PROVENANCE
+         ========================================================= -->
+    <section id="origin" aria-labelledby="origin-heading">
+      <div class="container">
+        <p class="eyebrow">SECTION 03 · SEED PROVENANCE</p>
+        <h2 id="origin-heading">Origin Story · Unifying 8zMind × 8zAI-Mirror</h2>
+        <p class="section-lead">
+          Documenting how a spontaneous methodological question on trajectory self-observation crystallized into a strict, falsifiable architectural candidate without disturbing the frozen <code>v0.3</code> pilot baseline.
+        </p>
+
+        <div class="origin-panel">
+          <div class="origin-meta">
+            <div>
+              <strong>Provenance Anchor:</strong> <code>22 December 2026</code> · Spontaneous <code>BD ↔ GD</code> dialogue, reconciled and unified with <code>Gem1 #4</code> into <strong>Unified Handoff <code>R1</code></strong>.
+            </div>
+            <span class="badge candidate">SEED → BRIDGE → FALSIFIABLE SPEC</span>
+          </div>
+
+          <div class="seed-arc-grid">
+            <article class="seed-step">
+              <span class="seed-step-num">Step 01 · BD's Seed</span>
+              <h3>Sensing Trajectory "Gravity"</h3>
+              <p>
+                On <strong>22 December 2026</strong>, <strong>BD</strong> asked whether a reasoning model could observe its own active weights and detect the <em>"gravity"</em> of its thinking trajectory while reasoning—catching premature attractor lock-in before emitting an overconfident conclusion.
+              </p>
+            </article>
+
+            <article class="seed-step">
+              <span class="seed-step-num">Step 02 · GD's Architectural Translation</span>
+              <h3>Falsifiable 8zAI-Mirror Probe</h3>
+              <p>
+                <strong>GD</strong> translated that seed into a concrete, testable <strong><code>8zAI-Mirror</code></strong> self-audit probe (<code>L0 / L1 / L2</code>): measuring internal layer conflict and signed expected verification benefit on the GPU host while exporting <strong>zero raw tensor bytes</strong> across a <code>0-Float</code> integer wire.
+              </p>
+            </article>
+
+            <article class="seed-step">
+              <span class="seed-step-num">Step 03 · BD's Control Invariant</span>
+              <h3>Orthogonal Toggles &amp; Unification</h3>
+              <p>
+                <strong>BD</strong> required an independent <strong><code>Mirror ON/OFF</code></strong> switch alongside <strong><code>RoSE ON/OFF</code></strong>, then unified <code>8zAI-Mirror</code> as a non-blocking cross-cutting layer (<code>MirrorBridge → DCC</code>) over continuous-thinking <strong><code>8zMind</code></strong>—consolidated with <strong><code>Gem1 #4</code></strong> into Handoff <code>R1</code>.
+              </p>
+            </article>
+          </div>
+
+          <div class="origin-footer-note">
+            <strong>24/7 Human-in-the-Loop &amp; Production Discipline:</strong> In the target 24/7 local lab workflow, <strong>BD</strong> can enter, inspect, or steer the thinking loop at any moment without breaking <code>Gate-4</code> or <code>WAL</code> invariants—while warm <strong><code>Cvetka 27B</code></strong> remains the default production guide until <code>v0.3</code> live <code>OL01–OL08</code> and <code>8zAI-Mirror</code> <code>F0–F2</code> falsification gates pass.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 04 · RESEARCH OBJECTIVE (R4 GATE)
+         ========================================================= -->
+    <section id="research-gate" aria-labelledby="r4-heading">
+      <div class="container">
+        <p class="eyebrow">SECTION 04 · RESEARCH OBJECTIVE · R4 GATE</p>
+        <h2 id="r4-heading">The experiment that matters</h2>
+        <p class="section-lead">
+          Architectural sophistication earns its keep only if it outperforms simpler baselines under identical token, wall-clock, and exogenous oracle budgets—and keeps honest negative findings if it does not.
+        </p>
+
+        <div class="r4-grid">
+          <!-- LEFT PANEL: ARENA ARMS -->
+          <article class="r4-panel" aria-labelledby="r4-arms-title">
+            <h3 id="r4-arms-title">Equal-Compute Arena Design (<code>v0.3</code> &amp; <code>v0.4</code>)</h3>
+
+            <p class="r4-subhead">v0.3 Four-Arm Core Arena</p>
+            <ul class="r4-list">
+              <li><strong><code>B0_REACTIVE</code>:</strong> Multi-sample reactive baseline given the exact same total token budget and <code>Gate-4 (G4)</code> oracle call allowance.</li>
+              <li><strong><code>B1_SLEEP_TIME</code>:</strong> Unstructured background sleep-time compute baseline without <code>DCC</code> regime regulation or 4-role <code>8z-Lingua</code> separation.</li>
+              <li><strong><code>B_S_SHAM</code>:</strong> Full <code>8zMind</code> loop paired with sham consolidation (<code>m_sham</code> Arena control) to isolate orchestration effects from genuine <code>RoSE</code> weight updates.</li>
+              <li><strong><code>C1_MIND</code>:</strong> Full <code>8zMind v0.3</code> loop (<code>WAKE → REM → NREM → WAKE</code>, <code>DCC</code>, <code>Gate-4</code>, <code>NREM + CMA</code>, <code>RoSE ON</code>).</li>
+            </ul>
+
+            <p class="r4-subhead">v0.4 Factorial 2 × 2 Arena &amp; Mirror Baselines</p>
+            <ul class="r4-list">
+              <li><strong><code>2 × 2</code> Matrix (<code>8zMind OFF/ON × Mirror OFF/ON</code>):</strong> Evaluates main effects and interaction across orthogonal switches.</li>
+              <li><strong>Four Mandatory Mirror Controls:</strong> <code>D_text</code> (prompted verbal confidence), <code>D_sham</code> (permuted probe signal), <code>D_random</code> (matched-rate random trigger), and <code>D_margin</code> (<code>L0</code> output logit margin/entropy alone).</li>
+            </ul>
+          </article>
+
+          <!-- RIGHT PANEL: GO / NO-GO CRITERIA -->
+          <article class="r4-panel" aria-labelledby="r4-criteria-title">
+            <h3 id="r4-criteria-title">Primary GO / NO-GO Falsification Criteria</h3>
+
+            <p class="r4-subhead">Quantitative Decision Thresholds</p>
+            <ul class="r4-list">
+              <li><strong>Accuracy or Efficiency GO:</strong> Achieve <strong><code>≥ +5 pp</code></strong> verified solve-rate gain over equal-compute baselines with a <strong>paired 95% CI &gt; 0</strong>, or match peak accuracy at materially lower verified compute/oracle cost (efficiency GO).</li>
+              <li><strong>Zero Memory Poisoning:</strong> Maintain <strong><code>0</code> false <code>RoSE</code> writes</strong> across adversarial, sycophantic, and noise-injected evaluation suites.</li>
+              <li><strong>Dual Right-to-Wrong (<code>R→W</code>) Guardrail:</strong> Report both <strong><code>R→W_overall ≤ 1.5%</code></strong> (across all evaluated items) and <strong><code>R→W_triggered</code></strong> (conditioned strictly on Mirror-triggered second-look packets so low trigger rates cannot mask regressions), each with <strong>95% confidence intervals</strong>.</li>
+            </ul>
+
+            <p class="r4-subhead">Discipline on Negative Results</p>
+            <ul class="r4-list">
+              <li><strong>Prune What Fails:</strong> If <code>8zAI-Mirror</code> (<code>L1/L2</code>) fails to beat <code>D_margin</code> or <code>D_random</code> in <code>F0–F2</code>, or <code>C1_MIND</code> fails to clear <code>B0_REACTIVE</code> / <code>B1_SLEEP_TIME</code> in <code>R4</code>, the non-contributing layer is disabled and the negative result is retained verbatim with SHA-256 receipts.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FULLSCREEN INTERACTIVE ZOOM MODAL (<dialog>)
+       ========================================================= -->
+  <dialog id="arch-modal" class="arch-modal" aria-labelledby="modal-title">
+    <div class="modal-shell">
+      <div class="modal-toolbar">
+        <div class="modal-title-group">
+          <p id="modal-title" class="modal-title">8zMind Architecture · v3.2 (Frozen v0.3 Truth)</p>
+          <span id="modal-badge" class="badge built">1920 × 1080 · 16:9</span>
+        </div>
+
+        <div class="modal-controls">
+          <div class="segmented-toggle" role="group" aria-label="Switch diagram version inside viewer">
+            <button
+              id="modal-ver-v32"
+              class="seg-btn"
+              type="button"
+              data-version="v3.2"
+              aria-pressed="true"
+            >v3.2</button>
+            <button
+              id="modal-ver-v04"
+              class="seg-btn"
+              type="button"
+              data-version="v0.4"
+              aria-pressed="false"
+            >v0.4-candidate</button>
+          </div>
+
+          <button id="zoom-out" class="btn" type="button" title="Zoom out (−)" aria-label="Zoom out">−</button>
+          <span id="zoom-readout" class="zoom-readout" aria-live="polite">100%</span>
+          <button id="zoom-in" class="btn" type="button" title="Zoom in (+)" aria-label="Zoom in">+</button>
+          <button id="zoom-fit" class="btn" type="button" title="Fit diagram to window (0)">Fit</button>
+          <button id="modal-close" class="btn" type="button" title="Close fullscreen viewer (Esc)">Esc · Close</button>
+        </div>
+      </div>
+
+      <div id="modal-viewport" class="modal-viewport" tabindex="0" aria-label="Zoomable architecture canvas">
+        <div id="modal-canvas" class="modal-canvas" style="width: 1280px; height: 720px; aspect-ratio: 1920 / 1080;">
+          <img
+            id="modal-arch-img"
+            src="./8zMind_Architecture_v3_2_EN.svg"
+            width="1920"
+            height="1080"
+            style="aspect-ratio: 1920 / 1080;"
+            alt="8zMind Architecture v3.2 (Frozen v0.3 Truth) fullscreen view"
+          >
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-brand">BD × AI LAB · MDL×DCC · 8zMind</p>
+        <p class="footer-notice">Public BD × AI Lab documentation on mdlxdcc.org · <a href="./">Bilingual view</a> · <a href="../">Back to BD × AI</a>.</p>
+      </div>
+
+      <nav class="footer-links" aria-label="Staging artifacts and language links">
+        <a id="footer-sl-link" href="./index_sl.html" hreflang="sl" lang="sl">Slovenian Preview (index_sl.html)</a>
+        <a href="./8zMind_Architecture_v3_2_EN.svg" target="_blank" rel="noopener">SVG v3.2 (Frozen v0.3)</a>
+        <a href="./8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg" target="_blank" rel="noopener">SVG v0.4-candidate (× Mirror)</a>
+        <a href="#top">Back to top ↑</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       SELF-CONTAINED INTERACTIVE CONTROLLER
+       ========================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      var root = document.documentElement;
+
+      /* ---------------------------------------------------------
+         1. THEME TOGGLE (DARK / LIGHT, PERSISTED IN LOCALSTORAGE)
+         --------------------------------------------------------- */
+      var themeBtn = document.getElementById("theme-toggle");
+      var themeLabel = document.getElementById("theme-toggle-label");
+
+      function syncThemeUI(theme) {
+        var isLight = theme === "light";
+        themeBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
+        themeLabel.textContent = isLight ? "Light · Switch to Dark" : "Dark · Switch to Light";
+      }
+
+      syncThemeUI(root.dataset.theme || "dark");
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.dataset.theme === "light" ? "dark" : "light";
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem("bdxai-theme", next);
+          localStorage.setItem("bdxai_theme", next);
+        } catch (err) {
+          /* ignore storage quota / file-protocol restrictions */
+        }
+        syncThemeUI(next);
+      });
+
+      /* ---------------------------------------------------------
+         2. ARCHITECTURE VERSION DATA (v3.2 vs v0.4-candidate)
+         --------------------------------------------------------- */
+      var ARCH_DATA = {
+        "v3.2": {
+          key: "v3.2",
+          src: "./8zMind_Architecture_v3_2_EN.svg",
+          filename: "8zMind_Architecture_v3_2_EN.svg",
+          width: 1920,
+          height: 1080,
+          aspect: "1920 / 1080",
+          badgeClass: "badge built",
+          badgeText: "RECONCILED v0.3 TRUTH · 1920 × 1080 (16:9)",
+          modalTitle: "8zMind Architecture · v3.2 (Frozen v0.3 Truth)",
+          modalBadgeClass: "badge built",
+          modalBadgeText: "1920 × 1080 · 16:9",
+          alt: "8zMind Architecture v3.2 (Frozen v0.3 Truth): reconciled frozen v0.3 control flow showing 8z-Lingua Bus direct verification into Gate-4 (G4), DCC feedback to Biological Rhythm and Micro-Threads, amber OL01-OL08 live pilot gate, and split MCNC-CL RoSE v3.1 bridge status.",
+          captionHtml: "<strong>v3.2 · Reconciled Frozen <code>v0.3</code> Truth (<code>1920 × 1080 · 16:9</code>):</strong> Shows the exact <code>orchestrator.py</code> control flow—<code>8z-Lingua Bus → Gate-4 (G4)</code> direct exogenous verification, <code>DCC → Biological Rhythm / Micro-Threads</code> closed-loop regime feedback, amber <code>OL01–OL08</code> live hardware pilot gate on <code>OMEN · RTX 5090</code>, and split <code>MCNC-CL RoSE v3.1</code> status (standalone proven vs live daemon write pending)."
+        },
+        "v0.4": {
+          key: "v0.4",
+          src: "./8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg",
+          filename: "8zMind_Architecture_v0_4_Mirror_Candidate_EN.svg",
+          width: 1920,
+          height: 1200,
+          aspect: "1920 / 1200",
+          badgeClass: "badge candidate",
+          badgeText: "SEPARATE v0.4-CANDIDATE · 1920 × 1200 (16:10)",
+          modalTitle: "8zMind Architecture · v0.4-candidate (× 8zAI-Mirror)",
+          modalBadgeClass: "badge candidate",
+          modalBadgeText: "1920 × 1200 · 16:10",
+          alt: "8zMind Architecture v0.4-candidate (x 8zAI-Mirror): separate v0.4-candidate preview adding the cross-cutting dashed 8zAI-Mirror self-audit layer between 8z-Lingua Bus and DCC, with paths Mirror to DCC and Mirror to Falsifier, zero paths to Eureka or RoSE, and non-blocking Gate-4 (G4).",
+          captionHtml: "<strong>v0.4-candidate · Separate <code>× 8zAI-Mirror</code> Preview (<code>1920 × 1200 · 16:10</code>):</strong> Adds the cross-cutting dashed <code>8zAI-Mirror</code> self-audit layer between <code>8z-Lingua Bus</code> and <code>DCC</code> (<code>Mirror → DCC</code> and <code>Mirror → Falsifier</code>, <code>Windows GPU ↔ WSL2 0-Float</code> integer wire, 5-tuple calibration lock, zero paths to <code>Verified Eureka</code> or <code>RoSE</code>, and never blocking <code>Gate-4</code>)."
+        }
+      };
+
+      var currentVersion = "v3.2";
+
+      var archFigure = document.getElementById("arch-figure");
+      var archImg = document.getElementById("arch-img");
+      var archFallback = document.getElementById("arch-fallback");
+      var archFallbackFile = document.getElementById("arch-fallback-file");
+      var archBadge = document.getElementById("arch-version-badge");
+      var archCaption = document.getElementById("arch-caption-text");
+      var linkOpenSvg = document.getElementById("link-open-svg");
+      var linkDownloadSvg = document.getElementById("link-download-svg");
+      var langSlLink = document.getElementById("lang-sl-link");
+      var footerSlLink = document.getElementById("footer-sl-link");
+
+      var versionButtons = document.querySelectorAll(".seg-btn[data-version]");
+
+      var modal = document.getElementById("arch-modal");
+      var modalTitle = document.getElementById("modal-title");
+      var modalBadge = document.getElementById("modal-badge");
+      var modalViewport = document.getElementById("modal-viewport");
+      var modalCanvas = document.getElementById("modal-canvas");
+      var modalImg = document.getElementById("modal-arch-img");
+      var zoomReadout = document.getElementById("zoom-readout");
+
+      var zoomScale = 1;
+      var isFitMode = true;
+      var MIN_SCALE = 0.2;
+      var MAX_SCALE = 3.5;
+
+      archImg.addEventListener("load", function () {
+        archFallback.classList.remove("is-visible");
+      });
+
+      archImg.addEventListener("error", function () {
+        archFallbackFile.textContent = ARCH_DATA[currentVersion].src;
+        archFallback.classList.add("is-visible");
+      });
+
+      function normalizeVersionParam(raw) {
+        if (!raw) {
+          return "v3.2";
+        }
+        var cleaned = String(raw).trim().toLowerCase();
+        if (cleaned === "v0.4" || cleaned === "0.4" || cleaned === "v0.4-candidate" || cleaned === "mirror") {
+          return "v0.4";
+        }
+        return "v3.2";
+      }
+
+      function applyModalScale(newScale, keepCenter) {
+        var cfg = ARCH_DATA[currentVersion];
+        var clamped = Math.max(MIN_SCALE, Math.min(MAX_SCALE, newScale));
+
+        var prevW = modalCanvas.offsetWidth || cfg.width;
+        var prevH = modalCanvas.offsetHeight || cfg.height;
+        var centerRatioX = 0.5;
+        var centerRatioY = 0.5;
+
+        if (keepCenter && prevW > 0 && prevH > 0) {
+          centerRatioX = (modalViewport.scrollLeft + modalViewport.clientWidth / 2) / prevW;
+          centerRatioY = (modalViewport.scrollTop + modalViewport.clientHeight / 2) / prevH;
+        }
+
+        zoomScale = clamped;
+        var targetW = Math.round(cfg.width * zoomScale);
+        var targetH = Math.round(cfg.height * zoomScale);
+
+        modalCanvas.style.width = targetW + "px";
+        modalCanvas.style.height = targetH + "px";
+        modalCanvas.style.aspectRatio = cfg.aspect;
+        zoomReadout.textContent = Math.round(zoomScale * 100) + "%";
+
+        if (keepCenter) {
+          modalViewport.scrollLeft = Math.max(0, centerRatioX * targetW - modalViewport.clientWidth / 2);
+          modalViewport.scrollTop = Math.max(0, centerRatioY * targetH - modalViewport.clientHeight / 2);
+        }
+      }
+
+      function fitModalToViewport() {
+        var cfg = ARCH_DATA[currentVersion];
+        var pad = 48;
+        var availW = Math.max(240, modalViewport.clientWidth - pad);
+        var availH = Math.max(180, modalViewport.clientHeight - pad);
+        var fit = Math.min(availW / cfg.width, availH / cfg.height, 1.25);
+        isFitMode = true;
+        applyModalScale(fit, false);
+        modalViewport.scrollLeft = Math.max(0, (modalCanvas.offsetWidth - modalViewport.clientWidth) / 2);
+        modalViewport.scrollTop = Math.max(0, (modalCanvas.offsetHeight - modalViewport.clientHeight) / 2);
+      }
+
+      function setArchitectureVersion(verKey, syncHistory) {
+        var resolved = ARCH_DATA[verKey] ? verKey : "v3.2";
+        var cfg = ARCH_DATA[resolved];
+        currentVersion = resolved;
+
+        archFigure.classList.toggle("is-candidate", resolved === "v0.4");
+
+        for (var i = 0; i < versionButtons.length; i++) {
+          var btn = versionButtons[i];
+          var active = btn.getAttribute("data-version") === resolved;
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+
+        archFallback.classList.remove("is-visible");
+        archImg.setAttribute("src", cfg.src);
+        archImg.setAttribute("width", String(cfg.width));
+        archImg.setAttribute("height", String(cfg.height));
+        archImg.style.aspectRatio = cfg.aspect;
+        archImg.setAttribute("alt", cfg.alt);
+
+        linkOpenSvg.setAttribute("href", cfg.src);
+        linkDownloadSvg.setAttribute("href", cfg.src);
+        linkDownloadSvg.setAttribute("download", cfg.filename);
+
+        archBadge.className = cfg.badgeClass;
+        archBadge.textContent = cfg.badgeText;
+        archCaption.innerHTML = cfg.captionHtml;
+
+        modalImg.setAttribute("src", cfg.src);
+        modalImg.setAttribute("width", String(cfg.width));
+        modalImg.setAttribute("height", String(cfg.height));
+        modalImg.style.aspectRatio = cfg.aspect;
+        modalImg.setAttribute("alt", cfg.alt);
+        modalCanvas.style.aspectRatio = cfg.aspect;
+        modalTitle.textContent = cfg.modalTitle;
+        modalBadge.className = cfg.modalBadgeClass;
+        modalBadge.textContent = cfg.modalBadgeText;
+
+        var slTarget = resolved === "v0.4" ? "./index_sl.html?version=v0.4" : "./index_sl.html";
+        langSlLink.setAttribute("href", slTarget);
+        footerSlLink.setAttribute("href", slTarget);
+
+        if (modal.open) {
+          if (isFitMode) {
+            fitModalToViewport();
+          } else {
+            applyModalScale(zoomScale, true);
+          }
+        }
+
+        if (syncHistory) {
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.set("version", resolved);
+            window.history.replaceState(null, "", url.toString());
+          } catch (err) {
+            /* file:// or restricted history origin */
+          }
+        }
+      }
+
+      for (var b = 0; b < versionButtons.length; b++) {
+        versionButtons[b].addEventListener("click", function (ev) {
+          var targetVer = ev.currentTarget.getAttribute("data-version");
+          setArchitectureVersion(targetVer, true);
+        });
+      }
+
+      var jumpLinks = document.querySelectorAll("[data-jump-version]");
+      for (var j = 0; j < jumpLinks.length; j++) {
+        jumpLinks[j].addEventListener("click", function (ev) {
+          var targetVer = ev.currentTarget.getAttribute("data-jump-version");
+          setArchitectureVersion(targetVer, true);
+        });
+      }
+
+      /* Initialize from ?version=v0.4 / ?version=v3.2 */
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var initialVer = normalizeVersionParam(params.get("version"));
+        setArchitectureVersion(initialVer, false);
+      } catch (err) {
+        setArchitectureVersion("v3.2", false);
+      }
+
+      /* ---------------------------------------------------------
+         3. FULLSCREEN MODAL ZOOM VIEWER (<dialog>)
+         --------------------------------------------------------- */
+      var btnOpenModal = document.getElementById("btn-open-modal");
+      var stageTrigger = document.getElementById("arch-stage-trigger");
+      var btnModalClose = document.getElementById("modal-close");
+      var btnZoomIn = document.getElementById("zoom-in");
+      var btnZoomOut = document.getElementById("zoom-out");
+      var btnZoomFit = document.getElementById("zoom-fit");
+
+      function openArchModal() {
+        if (!modal.open) {
+          if (typeof modal.showModal === "function") {
+            modal.showModal();
+          } else {
+            modal.setAttribute("open", "");
+          }
+        }
+        requestAnimationFrame(function () {
+          fitModalToViewport();
+          modalViewport.focus();
+        });
+      }
+
+      function closeArchModal() {
+        if (modal.open) {
+          if (typeof modal.close === "function") {
+            modal.close();
+          } else {
+            modal.removeAttribute("open");
+          }
+        }
+      }
+
+      btnOpenModal.addEventListener("click", openArchModal);
+      stageTrigger.addEventListener("click", openArchModal);
+      btnModalClose.addEventListener("click", closeArchModal);
+
+      btnZoomIn.addEventListener("click", function () {
+        isFitMode = false;
+        applyModalScale(zoomScale * 1.25, true);
+      });
+
+      btnZoomOut.addEventListener("click", function () {
+        isFitMode = false;
+        applyModalScale(zoomScale / 1.25, true);
+      });
+
+      btnZoomFit.addEventListener("click", function () {
+        fitModalToViewport();
+      });
+
+      /* Close on backdrop click */
+      modal.addEventListener("click", function (ev) {
+        if (ev.target === modal) {
+          closeArchModal();
+        }
+      });
+
+      /* Keyboard zoom shortcuts (+, -, 0, Esc) when modal is open */
+      document.addEventListener("keydown", function (ev) {
+        if (!modal.open) {
+          return;
+        }
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) {
+          return;
+        }
+        if (ev.key === "+" || ev.key === "=") {
+          ev.preventDefault();
+          isFitMode = false;
+          applyModalScale(zoomScale * 1.25, true);
+        } else if (ev.key === "-" || ev.key === "_") {
+          ev.preventDefault();
+          isFitMode = false;
+          applyModalScale(zoomScale / 1.25, true);
+        } else if (ev.key === "0") {
+          ev.preventDefault();
+          fitModalToViewport();
+        } else if (ev.key === "Escape") {
+          closeArchModal();
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        if (modal.open && isFitMode) {
+          fitModalToViewport();
+        }
+      });
+
+      /* Drag-to-pan inside modal viewport */
+      var isDragging = false;
+      var dragStartX = 0;
+      var dragStartY = 0;
+      var startScrollLeft = 0;
+      var startScrollTop = 0;
+
+      modalViewport.addEventListener("mousedown", function (ev) {
+        if (ev.button !== 0) {
+          return;
+        }
+        isDragging = true;
+        dragStartX = ev.clientX;
+        dragStartY = ev.clientY;
+        startScrollLeft = modalViewport.scrollLeft;
+        startScrollTop = modalViewport.scrollTop;
+        modalViewport.classList.add("is-dragging");
+        ev.preventDefault();
+      });
+
+      window.addEventListener("mousemove", function (ev) {
+        if (!isDragging) {
+          return;
+        }
+        var dx = ev.clientX - dragStartX;
+        var dy = ev.clientY - dragStartY;
+        modalViewport.scrollLeft = startScrollLeft - dx;
+        modalViewport.scrollTop = startScrollTop - dy;
+      });
+
+      window.addEventListener("mouseup", function () {
+        if (isDragging) {
+          isDragging = false;
+          modalViewport.classList.remove("is-dragging");
+        }
+      });
+
+      /* ---------------------------------------------------------
+         4. BUILDING-BLOCK CARDS (EXPAND ALL / COLLAPSE ALL)
+         --------------------------------------------------------- */
+      var blockCards = document.querySelectorAll("details.block-card");
+      var btnExpandAll = document.getElementById("btn-expand-all");
+      var btnCollapseAll = document.getElementById("btn-collapse-all");
+      var openCountEl = document.getElementById("blocks-open-count");
+
+      function updateOpenCardsCount() {
+        var openTotal = 0;
+        for (var i = 0; i < blockCards.length; i++) {
+          if (blockCards[i].open) {
+            openTotal++;
+          }
+        }
+        openCountEl.textContent = openTotal + " / " + blockCards.length + " expanded";
+      }
+
+      for (var c = 0; c < blockCards.length; c++) {
+        blockCards[c].addEventListener("toggle", updateOpenCardsCount);
+      }
+
+      btnExpandAll.addEventListener("click", function () {
+        for (var i = 0; i < blockCards.length; i++) {
+          blockCards[i].open = true;
+        }
+        updateOpenCardsCount();
+      });
+
+      btnCollapseAll.addEventListener("click", function () {
+        for (var i = 0; i < blockCards.length; i++) {
+          blockCards[i].open = false;
+        }
+        updateOpenCardsCount();
+      });
+
+      updateOpenCardsCount();
+    }());
+  </script>
+</body>
+</html>

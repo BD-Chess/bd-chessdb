@@ -759,6 +759,53 @@
       color:var(--target-ink);
     }
 
+    .badge.candidate {
+      border-color:rgba(167,139,250,.55);
+      border-style:dashed;
+      background:rgba(167,139,250,.12);
+      color:#c4b5fd;
+    }
+
+    html[data-theme=light] .badge.candidate {
+      border-color:rgba(109,40,217,.45);
+      background:rgba(109,40,217,.08);
+      color:#5b21b6;
+    }
+
+    .origin-grid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:18px;
+      margin-top:20px;
+    }
+
+    .origin-card {
+      padding:22px;
+      border-radius:var(--radius-lg, 18px);
+      border:1px solid var(--line, rgba(255,255,255,.1));
+      background:var(--surface, rgba(255,255,255,.025));
+    }
+
+    .origin-step {
+      display:inline-block;
+      margin-bottom:8px;
+      font-family:var(--font-mono, ui-monospace, monospace);
+      font-size:.76rem;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:#c4b5fd;
+    }
+
+    html[data-theme=light] .origin-step {
+      color:#5b21b6;
+    }
+
+    @media (max-width:860px) {
+      .origin-grid {
+        grid-template-columns:1fr;
+      }
+    }
+
     /* =========================================================
        08 · ARCHITECTURE VIEWER
        ========================================================= */
@@ -3822,12 +3869,13 @@
 
                 <th scope="row" role="rowheader">
 
-                  Stage 1 Core
+                  <span class="en">Frozen Core v0.3</span>
+                  <span class="sl">Zamrznjeno jedro v0.3</span>
 
                   <br>
 
                   <span class="small muted">
-                    v0.1 / v0.2
+                    MANIFEST_8ZNAS_STEP4_V03.json
                   </span>
 
                 </th>
@@ -3845,7 +3893,7 @@
 
                     <strong>
                       v0.3: 117/117 CPU<br>
-                      182/182 files · GATE-V3-A PASS<br>
+                      182/182 files · 258/258 receipts · GATE-V3-A PASS<br>
                       8zNAS PASS
                     </strong>
 
@@ -3854,15 +3902,13 @@
                   <p>
 
                     <span class="en">
-                      Reported verification of the deterministic
-                      CPU core. These results do not establish
-                      end-to-end live GPU integration.
+                      Registry breakdown: <code>140 ID = 126 PASS, 6 PASS_MODULE_LEVEL, 8 LIVE_OMEN_NOT_RUN</code> (do not sum as 140 integration tests).
+                      Verified scope is deterministic CPU core; end-to-end live GPU integration awaits the OL01–OL08 pilot.
                     </span>
 
                     <span class="sl">
-                      Poročano preverjanje determinističnega jedra
-                      na CPU. Ti rezultati ne dokazujejo
-                      celovite integracije v živo na GPU.
+                      Razčlenitev registra: <code>140 ID = 126 PASS, 6 PASS_MODULE_LEVEL, 8 LIVE_OMEN_NOT_RUN</code> (ne seštevati kot 140 integracijskih testov).
+                      Preverjeni obseg je deterministično jedro na CPU; celovita živa GPU integracija čaka na pilot OL01–OL08.
                     </span>
 
                   </p>
@@ -3882,18 +3928,18 @@
                         title="BUILT · CPU VERIFIED">
 
                     <span class="en">BUILT · CPU VERIFIED</span>
-                    <span class="sl">IZDELANO · PREVERJENO NA CPU</span>
+                    <span class="sl">ZGRAJENO · PREVERJENO NA CPU</span>
 
                   </span>
 
                   <span class="status-detail">
 
                     <span class="en">
-                      Verified scope: CPU core.
+                      Verified scope: frozen v0.3 CPU core.
                     </span>
 
                     <span class="sl">
-                      Preverjeni obseg: jedro na CPU.
+                      Preverjeni obseg: zamrznjeno jedro v0.3 na CPU.
                     </span>
 
                   </span>
@@ -3959,14 +4005,13 @@
                   <p>
 
                     <span class="en">
-                      Reported standalone results.
-                      The integrated live bridge is still pending.
+                      Standalone results verified on Qwen3.5-9B (L6→L31), 1.5B (L4→L26) and 27B (L63).
+                      In 8zMind core, the <code>FileRegistry/mock</code> pilot is verified, while live daemon weight writes remain <code>CONTRACT_READY_LIVE_BLOCKED</code> until the live pilot completes.
                     </span>
 
                     <span class="sl">
-                      Poročani samostojni rezultati.
-                      Integrirana živa povezava še čaka na izvedbo
-                      in preverjanje.
+                      Samostojno dokazano na Qwen3.5-9B (L6→L31), 1.5B (L4→L26) in 27B (L63).
+                      V jedru 8zMind je <code>pilot FileRegistry/mock preverjen</code>, medtem ko dejanski zapis v živi demon modela še čaka (<code>CONTRACT_READY_LIVE_BLOCKED</code>).
                     </span>
 
                   </p>
@@ -4089,21 +4134,103 @@
                   </span>
 
                   <span class="badge in-build"
-                        title="IN BUILD · NOT YET RUN">
+                        title="PILOT READY · LIVE NOT YET RUN">
 
-                    <span class="en">IN BUILD · NOT YET RUN</span>
-                    <span class="sl">V IZDELAVI · ŠE NI ZAGNANO</span>
+                    <span class="en">PILOT READY · LIVE NOT YET RUN</span>
+                    <span class="sl">PRIPRAVLJENO ZA PILOT · V ŽIVO ŠE NI ZAGNANO</span>
 
                   </span>
 
                   <span class="status-detail">
 
                     <span class="en">
-                      Integrated live execution remains unverified.
+                      OL01–OL08 code contract locked; live measurement pending.
                     </span>
 
                     <span class="sl">
-                      Integrirano izvajanje v živo še ni preverjeno.
+                      Kodna pogodba OL01–OL08 zaklenjena; živa meritev še čaka.
+                    </span>
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+              <!-- 8zAI-MIRROR v0.4-CANDIDATE -->
+
+              <tr role="row">
+
+                <th scope="row" role="rowheader">
+
+                  8zAI-Mirror
+
+                  <br>
+
+                  <span class="small muted">
+                    <span class="en">v0.4-candidate · MirrorBridge → DCC</span>
+                    <span class="sl">v0.4-kandidat · MirrorBridge → DCC</span>
+                  </span>
+
+                </th>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Evidence and scope</span>
+                    <span class="sl">Dokazi in obseg</span>
+
+                  </span>
+
+                  <p class="mono">
+
+                    <strong>
+                      MIRROR_R0_SPEC + mirror_probe.py CPU dry-run<br>
+                      Windows GPU ↔ WSL2 0-Float · raw_tensor_bytes_exported == 0
+                    </strong>
+
+                  </p>
+
+                  <p>
+
+                    <span class="en">
+                      Cross-cutting self-audit layer (not a 5th role): <code>conflict_bp [0..10000]</code>, signed <code>expected_benefit_bp</code>, 5-tuple calibration lock, independent <code>Mirror ON/OFF</code> toggle, zero paths to Verified Eureka or RoSE, never blocks Gate-4.
+                    </span>
+
+                    <span class="sl">
+                      Prečna metakognitivna plast (ne peta vloga): <code>conflict_bp [0..10000]</code>, predznačeni <code>expected_benefit_bp</code>, polni 5-terčni zaklep kalibracije, samostojno stikalo <code>Mirror ON/OFF</code>, 0 poti v Preverjeno Eureko ali RoSE, nikoli ne blokira Gate-4.
+                    </span>
+
+                  </p>
+
+                </td>
+
+                <td role="cell">
+
+                  <span class="mobile-label">
+
+                    <span class="en">Status</span>
+                    <span class="sl">Stanje</span>
+
+                  </span>
+
+                  <span class="badge candidate"
+                        title="R0 SPEC &amp; CPU DRY-RUN BUILT · NOT YET INTEGRATED">
+
+                    <span class="en">R0 SPEC &amp; CPU DRY-RUN BUILT · NOT YET INTEGRATED</span>
+                    <span class="sl">R0 SPEC IN CPU SUHI TEK ZGRAJENA · ŠE NI INTEGRIRANO</span>
+
+                  </span>
+
+                  <span class="status-detail">
+
+                    <span class="en">
+                      Separate v0.4 candidate; live GPU calibration &amp; F0–F2 gates pending.
+                    </span>
+
+                    <span class="sl">
+                      Ločen kandidat v0.4; živa GPU kalibracija in vrata F0–F2 še čakajo.
                     </span>
 
                   </span>
@@ -4317,10 +4444,18 @@
           </span>
 
           <span class="badge in-build"
-                title="IN BUILD · NOT YET RUN">
+                title="PILOT READY · LIVE NOT YET RUN">
 
-            <span class="en">IN BUILD · NOT YET RUN</span>
-            <span class="sl">V IZDELAVI · ŠE NI ZAGNANO</span>
+            <span class="en">PILOT READY · LIVE NOT YET RUN</span>
+            <span class="sl">PRIPRAVLJENO ZA PILOT · V ŽIVO ŠE NI ZAGNANO</span>
+
+          </span>
+
+          <span class="badge candidate"
+                title="R0 SPEC &amp; CPU DRY-RUN BUILT · NOT YET INTEGRATED">
+
+            <span class="en">R0 SPEC &amp; CPU DRY-RUN BUILT · NOT YET INTEGRATED</span>
+            <span class="sl">R0 SPEC IN CPU SUHI TEK ZGRAJENA · ŠE NI INTEGRIRANO</span>
 
           </span>
 
@@ -4385,6 +4520,102 @@
     </section>
 
     <!-- =====================================================
+         ORIGIN STORY (BD <-> GD · 22 Dec 2026)
+         ===================================================== -->
+
+    <section class="section"
+             id="origin"
+             aria-labelledby="origin-title">
+
+      <div class="wrap">
+
+        <div class="section-head">
+
+          <div>
+
+            <span class="eyebrow">
+              03 /
+              <span class="en">Origin story · 22 December 2026</span>
+              <span class="sl">Izvor semena · 22. 12. 2026</span>
+            </span>
+
+            <h2 id="origin-title">
+
+              <span class="en">Unifying 8zMind × 8zAI-Mirror (BD ↔ GD)</span>
+              <span class="sl">Nastanek združitve 8zMind × 8zAI-Mirror (BD ↔ GD)</span>
+
+            </h2>
+
+          </div>
+
+          <p>
+
+            <span class="en">
+              Born from a spontaneous <code>BD ↔ GD</code> dialogue on 22 December 2026 and unified with <code>Gem1 #4</code> into Handoff <code>R1</code>.
+            </span>
+
+            <span class="sl">
+              Arhitekturna združitev izhaja iz spontanega pogovora <code>BD ↔ GD</code> dne 22. 12. 2026, usklajenega z <code>Gem1 #4</code> v enotni handoff <code>R1</code>.
+            </span>
+
+          </p>
+
+        </div>
+
+        <div class="origin-grid">
+
+          <article class="origin-card">
+            <span class="origin-step">
+              <span class="en">Step 01 · BD's Seed</span>
+              <span class="sl">Korak 01 · Seme BD</span>
+            </span>
+            <h3>
+              <span class="en">Sensing Trajectory "Gravity"</span>
+              <span class="sl">Opazovanje lastnih uteži in »gravitacije« razmišljanja</span>
+            </h3>
+            <p>
+              <span class="en">BD asked whether a reasoning model could observe its own active weights and detect the "gravity" of its thinking trajectory while reasoning—catching premature attractor lock-in before emitting an overconfident answer.</span>
+              <span class="sl">BD je vprašal, ali lahko lokalni model med samim sklepanjem zazna notranji vlek in razhajanje med zgodnjimi ter poznimi plastmi, še preden se zaveže prehitremu sklepu — ne da bi zdrsnil v neskončno samoopazovalno zanko.</span>
+            </p>
+          </article>
+
+          <article class="origin-card">
+            <span class="origin-step">
+              <span class="en">Step 02 · GD's Architectural Translation</span>
+              <span class="sl">Korak 02 · Arhitekturni prevod GD</span>
+            </span>
+            <h3>
+              <span class="en">Falsifiable 8zAI-Mirror Probe</span>
+              <span class="sl">Izpodbojna sonda 8zAI-Mirror</span>
+            </h3>
+            <p>
+              <span class="en">GD translated the seed into a concrete, testable <code>8zAI-Mirror</code> self-audit probe (<code>L0 / L1 / L2</code>): measuring internal layer conflict and signed expected verification benefit on the GPU host while exporting zero raw tensor bytes across a <code>0-Float</code> integer wire.</span>
+              <span class="sl">GD je seme prevedel v izpodbojno sondo <code>8zAI-Mirror</code> (<code>L0 / L1 / L2</code>): merjenje notranjega konflikta plasti in pričakovanega prirastka na GPU strani z <code>0</code> izvoženih surovih tenzorskih bajtov čez <code>0-Float</code> celoštevilsko žico.</span>
+            </p>
+          </article>
+
+          <article class="origin-card">
+            <span class="origin-step">
+              <span class="en">Step 03 · BD's Control Invariant</span>
+              <span class="sl">Korak 03 · Nadzorna invarianta BD</span>
+            </span>
+            <h3>
+              <span class="en">Orthogonal Toggles &amp; Unification</span>
+              <span class="sl">Neodvisni stikali in združitev v 8zMind</span>
+            </h3>
+            <p>
+              <span class="en">BD required an independent <code>Mirror ON/OFF</code> toggle alongside <code>RoSE ON/OFF</code>, then unified <code>8zAI-Mirror</code> as a non-blocking cross-cutting layer (<code>MirrorBridge → DCC</code>) for clean <code>2 × 2</code> Arena ablations while warm Cvetka 27B stays the default production guide.</span>
+              <span class="sl">BD je zahteval neodvisno stikalo <code>Mirror ON/OFF</code> poleg <code>RoSE ON/OFF</code> ter združil <code>8zAI-Mirror</code> kot prečno ne-blokirajočo plast (<code>MirrorBridge → DCC</code>) za čisto <code>2 × 2</code> ablacijo v Areni, ob ohranitvi tople Cvetke 27B kot privzetega javnega vodnika.</span>
+            </p>
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =====================================================
          RESEARCH TARGET
          ===================================================== -->
 
@@ -4399,7 +4630,7 @@
           <div>
 
             <span class="eyebrow">
-              03 /
+              04 /
               <span class="en">Research objective</span>
               <span class="sl">Raziskovalni cilj</span>
             </span>

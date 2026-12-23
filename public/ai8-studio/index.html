@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:,">
 <title>AI8 Debatni Studio · mdlxdcc.org</title>
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=20261223-valb">
 </head>
 <body>
 <div id="app">
@@ -35,18 +35,25 @@
     </div>
 
     <section class="side-block">
-      <div class="block-label" data-sl="Profil" data-en="Profile">Profil</div>
-      <div class="profile-bar">
-        <button type="button" class="profile-btn" data-profile="guide">1 · Vodnik</button>
-        <button type="button" class="profile-btn" data-profile="duel">2 · Dvoboj</button>
-        <button type="button" class="profile-btn" data-profile="triad">3 · Triada</button>
-        <button type="button" class="profile-btn" data-profile="council">4 · ZBOR-4</button>
+      <div class="block-label" data-sl="Preklopnik načina" data-en="Mode switcher">Preklopnik načina</div>
+      <div class="profile-bar" role="group" aria-label="Preklopnik načina">
+        <button type="button" class="profile-btn" data-profile="guide" data-sl="Vodnik" data-en="Guide">Vodnik</button>
+        <button type="button" class="profile-btn" data-profile="duel" data-sl="Dvoboj" data-en="Duel">Dvoboj</button>
+        <div class="council-wrap">
+          <button type="button" id="studio-council-btn" class="profile-btn" data-profile="council_x" aria-haspopup="listbox" aria-expanded="false" aria-controls="studio-council-listbox">Zbor X ▼</button>
+          <ul id="studio-council-listbox" class="council-listbox hidden" role="listbox" aria-label="Zbor X">
+            <li role="option" tabindex="-1" data-council-size="3" aria-selected="true">Zbor X (3)</li>
+            <li role="option" tabindex="-1" data-council-size="4" aria-selected="false">Zbor X (4)</li>
+            <li role="option" tabindex="-1" data-council-size="5" aria-selected="false">Zbor X (5)</li>
+          </ul>
+        </div>
+        <button type="button" class="profile-btn" data-profile="8zmm">8zMM</button>
       </div>
       <div id="pair-wrap" class="pair-wrap hidden">
-        <label class="block-label" for="pair-select" data-sl="Par (Profil 2)" data-en="Pair (Profile 2)">Par (Profil 2)</label>
+        <label class="block-label" for="pair-select" data-sl="Par (Dvoboj)" data-en="Pair (Duel)">Par (Dvoboj)</label>
         <select id="pair-select"></select>
       </div>
-      <div id="razer-badge" class="razer-badge">Razer RTX 3080: —</div>
+      <div id="public-presence-badge" class="status-badge" data-sl="Javni studio: preverjam …" data-en="Public studio: checking …">Javni studio: preverjam …</div>
     </section>
 
     <section class="side-block">
@@ -78,19 +85,19 @@
       <button type="button" id="stop-btn" class="stop-btn" data-sl="USTAVI" data-en="STOP">USTAVI</button>
     </section>
 
-    <section class="side-block">
-      <div class="block-label" data-sl="Telemetrija v živo" data-en="Live telemetry">Telemetrija v živo</div>
+    <section id="owner-telemetry-section" class="side-block hidden">
+      <div class="block-label" data-sl="Lastniška telemetrija" data-en="Owner telemetry">Lastniška telemetrija</div>
       <div class="telemetry">
         <div class="gpu-block">
-          <div class="gpu-name">OMEN RTX 5090</div>
-          <div class="bar"><div id="omen-vram-fill" class="bar-fill"></div></div>
-          <div class="gpu-line" id="omen-vram-text">—</div>
-          <div class="gpu-line">GPU: <span id="omen-temp">—</span> °C · Commit: <span id="omen-commit">—</span>%</div>
+          <div class="gpu-name" data-sl="Primarni GPU" data-en="Primary GPU">Primarni GPU</div>
+          <div class="bar"><div id="primary-vram-fill" class="bar-fill"></div></div>
+          <div class="gpu-line" id="primary-vram-text">—</div>
+          <div class="gpu-line">GPU: <span id="primary-temp">—</span> °C · Commit: <span id="primary-commit">—</span>%</div>
         </div>
         <div class="gpu-block">
-          <div class="gpu-name">Razer RTX 3080</div>
-          <div class="gpu-line" id="razer-status">—</div>
-          <div class="gpu-line" id="razer-detail">—</div>
+          <div class="gpu-name" data-sl="Sekundarno vozlišče" data-en="Secondary node">Sekundarno vozlišče</div>
+          <div class="gpu-line" id="secondary-status">—</div>
+          <div class="gpu-line" id="secondary-detail">—</div>
         </div>
         <div class="block-label" data-sl="Aktivna jedra" data-en="Active cores">Aktivna jedra</div>
         <div id="cores-list" class="cores-list"></div>
@@ -128,6 +135,68 @@
 
     <div id="run-status" class="run-status hidden"></div>
 
+    <section id="eight-zmm-workspace" class="zmm-workspace hidden" aria-label="8zMM v0.4">
+      <div class="zmm-top-banner">
+        <div class="zmm-top-left">
+          <span class="zmm-brand">8zMM v0.4</span>
+          <span id="zmm-state-badge" class="zmm-state-badge" data-state="DEMO">Javni vzorčni demo — kurirani podatki</span>
+          <span id="zmm-meta-badge" class="zmm-pill hidden">R2.2 Faza A · 0-Float pasivni beležnik</span>
+        </div>
+        <span id="zmm-public-status" class="zmm-pill">Na voljo</span>
+      </div>
+
+      <div id="zmm-owner-panel" class="zmm-owner-panel hidden">
+        <div class="zmm-ctrl-row">
+          <button type="button" class="mini-btn primary" data-zmm-action="start" data-sl="ACTIVE (Start)" data-en="ACTIVE (Start)">ACTIVE (Start)</button>
+          <button type="button" class="mini-btn" data-zmm-action="pause" data-sl="STANDBY (Premor)" data-en="STANDBY (Pause)">STANDBY (Premor)</button>
+          <button type="button" class="mini-btn" data-zmm-action="hibernate" data-sl="HIBERNATED" data-en="HIBERNATED">HIBERNATED</button>
+          <button type="button" class="mini-btn danger" data-zmm-action="stop" data-sl="USTAVI" data-en="STOP">USTAVI</button>
+        </div>
+        <div class="zmm-switch-row">
+          <label class="toggle-row"><input type="checkbox" id="zmm-sw-rose" checked><span>RoSE</span></label>
+          <label class="toggle-row"><input type="checkbox" id="zmm-sw-mirror"><span>Mirror</span></label>
+          <label class="toggle-row"><input type="checkbox" id="zmm-sw-auto" checked><span data-sl="Samodejno nadaljevanje" data-en="Auto resume">Samodejno nadaljevanje</span></label>
+          <label class="toggle-row"><input type="checkbox" id="zmm-sw-hold"><span data-sl="Ročno zadržanje" data-en="Manual hold">Ročno zadržanje</span></label>
+        </div>
+        <div class="zmm-inbox-row">
+          <div class="zmm-inbox-list" id="zmm-delta-inbox"></div>
+          <button type="button" id="zmm-ack-btn" class="mini-btn" data-sl="Potrdi obisk" data-en="Acknowledge visit">Potrdi obisk</button>
+        </div>
+        <form id="zmm-intent-form" class="zmm-intent-form">
+          <select id="zmm-intent-mode" aria-label="input_intent">
+            <option value="ASK_ONLY" selected data-sl="Samo vprašanje (ASK_ONLY)" data-en="Ask only (ASK_ONLY)">Samo vprašanje (ASK_ONLY)</option>
+            <option value="SEED" data-sl="Novo seme (SEED)" data-en="New seed (SEED)">Novo seme (SEED)</option>
+            <option value="STEER" data-sl="Usmeritev (STEER)" data-en="Steer (STEER)">Usmeritev (STEER)</option>
+            <option value="ANSWER_OPEN_Q" data-sl="Odgovor na odprto vprašanje" data-en="Answer open question">Odgovor na odprto vprašanje</option>
+          </select>
+          <input type="text" id="zmm-intent-input" data-sl-ph="8zMM sporočilo …" data-en-ph="8zMM message …" placeholder="8zMM sporočilo …">
+          <button type="submit" class="mini-btn primary" data-sl="Pošlji" data-en="Send">Pošlji</button>
+        </form>
+      </div>
+
+      <div class="zmm-grid">
+        <article class="zmm-card">
+          <h3 id="zmm-dag-title" class="zmm-card-title">Raziskovalni graf</h3>
+          <div id="zmm-dag-nodes" class="zmm-dag-list"></div>
+        </article>
+        <article class="zmm-card">
+          <h3 class="zmm-card-title" data-sl="Odkritja in epistemske značke" data-en="Findings &amp; epistemic badges">Odkritja in epistemske značke</h3>
+          <div id="zmm-badges-row" class="zmm-badges-row"></div>
+          <ul id="zmm-findings-list" class="zmm-list"></ul>
+        </article>
+        <article class="zmm-card">
+          <h3 id="zmm-origin-title" class="zmm-card-title" data-sl="Izvorna zgodba" data-en="Origin story">Izvorna zgodba</h3>
+          <p id="zmm-origin-body" class="zmm-body"></p>
+        </article>
+        <article class="zmm-card">
+          <h3 id="zmm-r5-title" class="zmm-card-title" data-sl="Vzorčni plato (R5)" data-en="Sample plateau (R5)">Vzorčni plato (R5)</h3>
+          <p id="zmm-r5-question" class="zmm-body"></p>
+          <ul id="zmm-r5-options" class="zmm-list"></ul>
+          <p id="zmm-r5-note" class="muted"></p>
+        </article>
+      </div>
+    </section>
+
     <div id="studio-arena" class="arena"></div>
 
     <div class="bd-bar">
@@ -139,6 +208,6 @@
 
 </div>
 <div id="toast-root" aria-live="polite"></div>
-<script src="studio.js"></script>
+<script src="studio.js?v=20261223-valb"></script>
 </body>
 </html>
