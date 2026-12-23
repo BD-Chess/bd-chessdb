@@ -86,6 +86,7 @@ export function makeHandler({
   readToken,
   continuationSecret = () => env('MDLXDCC_GUIDE_SESSION_SECRET'),
   cloudUnlockHash = () => env('GAME_CLOUD_UNLOCK_SHA256'),
+  ownerUnlockHash = () => env('GAME_OWNER_UNLOCK_SHA256'),
   cvetkaUpstream = defaultCvetkaUpstream,
   cvetkaFetcher = fetch,
 } = {}) {
@@ -144,7 +145,7 @@ export function makeHandler({
         ok: true,
         owner: isOwner,
         cloud_unlocked: cloudUnlocked,
-        cloud_unlock_configured: cloudUnlockConfigured(cloudUnlockHash(), secretVal),
+        cloud_unlock_configured: cloudUnlockConfigured(cloudUnlockHash(), secretVal, ownerUnlockHash()),
         public_cvetka: true,
         providers,
         default_provider: 'cvetka',
@@ -162,11 +163,12 @@ export function makeHandler({
       if (!body || typeof body !== 'object') throw Error('INVALID_JSON');
     } catch { return fail('INVALID_MESSAGE', 400); }
 
-    // Separate server-verified cloud unlock for single-LLM Claude & GPT (never stores/logs password).
+    // Separate server-verified cloud unlock for single-LLM Claude & GPT (owner permanent key OR revocable guest key; never stores/logs password).
     if (body.operation === 'cloud_unlock') {
       const expectedHex = cloudUnlockHash();
-      if (!cloudUnlockConfigured(expectedHex, secretVal)) return fail('AUTH_UNAVAILABLE', 503);
-      if (!verifyCloudUnlockPassword(body.password, expectedHex)) return fail('INVALID_PASSWORD', 401);
+      const ownerHex = ownerUnlockHash();
+      if (!cloudUnlockConfigured(expectedHex, secretVal, ownerHex)) return fail('AUTH_UNAVAILABLE', 503);
+      if (!verifyCloudUnlockPassword(body.password, expectedHex, ownerHex)) return fail('INVALID_PASSWORD', 401);
       return json(
         { ok: true, cloud_unlocked: true, unlocked: true, providers },
         200,

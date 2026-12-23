@@ -11,20 +11,35 @@ function sessionSecret(secretOverride) {
   return secret;
 }
 
-export function cloudUnlockConfigured(expectedHex = env('GAME_CLOUD_UNLOCK_SHA256'), secretOverride) {
+function isValidSha256Hex(value) {
+  return typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value.trim());
+}
+
+export function cloudUnlockConfigured(
+  expectedHex = env('GAME_CLOUD_UNLOCK_SHA256'),
+  secretOverride,
+  ownerHex = env('GAME_OWNER_UNLOCK_SHA256')
+) {
   return Boolean(
-    typeof expectedHex === 'string' &&
-    /^[a-f0-9]{64}$/i.test(expectedHex.trim()) &&
+    (isValidSha256Hex(expectedHex) || isValidSha256Hex(ownerHex)) &&
     sessionSecret(secretOverride)
   );
 }
 
-export function verifyCloudUnlockPassword(password, expectedHex = env('GAME_CLOUD_UNLOCK_SHA256')) {
+export function verifyCloudUnlockPassword(
+  password,
+  expectedHex = env('GAME_CLOUD_UNLOCK_SHA256'),
+  ownerHex = env('GAME_OWNER_UNLOCK_SHA256')
+) {
   if (typeof password !== 'string' || password.length < 1 || password.length > 256) return false;
-  if (typeof expectedHex !== 'string' || !/^[a-f0-9]{64}$/i.test(expectedHex.trim())) return false;
+  const candidates = [ownerHex, expectedHex].filter(isValidSha256Hex);
+  if (candidates.length === 0) return false;
   const actual = createHash('sha256').update(password, 'utf8').digest();
-  const expected = Buffer.from(expectedHex.trim().toLowerCase(), 'hex');
-  const ok = actual.length === expected.length && timingSafeEqual(actual, expected);
+  let ok = false;
+  for (const hex of candidates) {
+    const expected = Buffer.from(hex.trim().toLowerCase(), 'hex');
+    if (actual.length === expected.length && timingSafeEqual(actual, expected)) ok = true;
+  }
   actual.fill(0);
   return ok;
 }

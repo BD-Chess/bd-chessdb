@@ -67,7 +67,7 @@ export async function mountGameGuide() {
     <div class="gg-controls"><label>Način <select id="gg-mode"><option value="ZGODBA">Zgodba</option><option value="IZUMLJAJ">Izumljaj z njim</option></select></label><label id="gg-development-wrap" hidden><input id="gg-development" type="checkbox" checked> Razvoj · brez rezultatov</label></div>
     <div id="gg-dev-tools" hidden><select id="gg-jump" aria-label="Skok na korak"></select><button id="gg-all" type="button">Pokaži vse</button></div>
     <div class="gg-controls gg-log-controls"><label id="gg-consent-wrap" hidden><input id="gg-consent" type="checkbox"> Dovolim zasebno beleženje poteka (privzeto ne).</label><span id="gg-log-info"></span><button id="gg-export" type="button">Izvozi potek (.md)</button><button id="gg-delete" type="button">Izbriši moj zapis</button></div>
-    <details id="gg-login-details"><summary>Prijava lastnika</summary><form id="gg-login"><label>E-pošta<input name="email" type="email" autocomplete="username" required></label><label>Geslo<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label><button>Prijava</button></form></details>
+    <details id="gg-login-details" hidden><summary>Prijava lastnika</summary><form id="gg-login"><label>E-pošta<input name="email" type="email" autocomplete="username" required></label><label>Geslo<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label><button>Prijava</button></form></details>
     <div id="gg-messages" role="log" aria-label="Pogovor z vodnikom"><div class="gg-welcome"><span>✦</span><h2>Stopi v čas <br>pred izumom.</h2><p>Poslušaj zgodbo ali razmišljaj z izumiteljem. Korake odpirava skupaj z AI8-Cvetko.</p></div></div>
     <div id="gg-status" role="status">Preverjam vodnika …</div>
     <div id="gg-start-area"><button id="gg-start" type="button" data-gg-action="start" hidden disabled>${readText.start}</button></div>
@@ -411,7 +411,7 @@ export async function mountGameGuide() {
     development = owner;
     providerInfo = data.providers || providerInfo;
     $('gg-development').checked = development;
-    $('gg-login-details').hidden = owner;
+    $('gg-login-details').hidden = true;
     $('gg-consent-wrap').hidden = true;
     $('gg-log-info').textContent = owner ? 'Lastnikov potek se zasebno beleži; učne ocene v razvoju ne.' : 'Brez beleženja na strežniku · napredek ostane v tem zavihku.';
     $('gg-development-wrap').hidden = !owner; $('gg-dev-tools').hidden = !development;

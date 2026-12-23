@@ -241,3 +241,38 @@ test('client files contain zero hardcoded OMEN IP or 127.0.0.1 and use same-orig
     assert.match(hubHtml, new RegExp(`/game/${slug}/`), `hub must link to /game/${slug}/`);
   }
 });
+
+test('owner permanent key always unlocks Claude/GPT alongside revocable guest demo key', async () => {
+  const OWNER_PASS = 'synthetic-owner-master-test-only';
+  const OWNER_HASH = createHash('sha256').update(OWNER_PASS, 'utf8').digest('hex');
+
+  // Both owner key and guest demo key work when both are configured.
+  const handlerBoth = makeHandler({
+    accessFactory: async () => { throw Object.assign(Error('AUTH_REQUIRED'), { code: 'AUTH_REQUIRED' }); },
+    configured: { cvetka: true, claude: true, gpt: true },
+    continuationSecret: () => SECRET,
+    cloudUnlockHash: () => SYNTHETIC_HASH,
+    ownerUnlockHash: () => OWNER_HASH,
+    gameFactory: async () => structuredClone(daytonGame),
+    logStore: noLog,
+  });
+  const okOwner = await handlerBoth(makeReq({ operation: 'cloud_unlock', password: OWNER_PASS }));
+  assert.equal(okOwner.status, 200);
+  const okGuest = await handlerBoth(makeReq({ operation: 'cloud_unlock', password: SYNTHETIC_PASS }));
+  assert.equal(okGuest.status, 200);
+
+  // Even when the revocable guest key is removed/cleared, the owner permanent key still unlocks.
+  const handlerOwnerOnly = makeHandler({
+    accessFactory: async () => { throw Object.assign(Error('AUTH_REQUIRED'), { code: 'AUTH_REQUIRED' }); },
+    configured: { cvetka: true, claude: true, gpt: true },
+    continuationSecret: () => SECRET,
+    cloudUnlockHash: () => '',
+    ownerUnlockHash: () => OWNER_HASH,
+    gameFactory: async () => structuredClone(daytonGame),
+    logStore: noLog,
+  });
+  const stillOkOwner = await handlerOwnerOnly(makeReq({ operation: 'cloud_unlock', password: OWNER_PASS }));
+  assert.equal(stillOkOwner.status, 200);
+  const revokedGuest = await handlerOwnerOnly(makeReq({ operation: 'cloud_unlock', password: SYNTHETIC_PASS }));
+  assert.equal(revokedGuest.status, 401);
+});
