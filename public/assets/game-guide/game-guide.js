@@ -28,6 +28,8 @@ export async function mountGameGuide() {
     collapse: 'Minimize panel', expand: 'Expand panel', start: 'Let’s start the game', description: 'Read the steps yourself. Continuing can reveal solutions.',
     cloudUnlockBtn: '🔐 GPT / Claude', cloudLockBtn: '🔓 Lock GPT/Claude',
     takeoverBtn: '🔒 Take GPU', takeoverActiveBtn: '⚡ Return GPU',
+    freeOffBtn: '⚡ Free R&D: OFF', freeOnBtn: '⚡ Free R&D: ON',
+    webOffBtn: '🌐 Web: OFF', webOnBtn: '🌐 Web: ON',
     hubLink: '← All episodes',
     cvetkaReady: 'AI8-Cvetka (single local LLM · no login). Progress stays in this browser tab.',
     cvetkaBusyTakeover: 'OMEN GPU is reserved for a research session. Reading without an agent (or unlocked Claude/GPT) remains available.',
@@ -39,6 +41,8 @@ export async function mountGameGuide() {
     collapse: 'Zmanjšaj panel', expand: 'Razširi panel', start: 'Začniva igro', description: 'Samostojno prebiraj korake. Nadaljevanje lahko razkrije rešitve.',
     cloudUnlockBtn: '🔐 GPT / Claude', cloudLockBtn: '🔓 Zakleni GPT/Claude',
     takeoverBtn: '🔒 Prevzemi GPU', takeoverActiveBtn: '⚡ Vrni GPU',
+    freeOffBtn: '⚡ Svobodni način: OFF', freeOnBtn: '⚡ Svobodni način: ON',
+    webOffBtn: '🌐 Internet: OFF', webOnBtn: '🌐 Internet: ON',
     hubLink: '← Vse epizode',
     cvetkaReady: 'AI8-Cvetka (enojni lokalni LLM · brez prijave). Napredek ostane v tem zavihku.',
     cvetkaBusyTakeover: 'OMEN GPU je trenutno rezerviran za raziskovalno sejo — branje brez agenta (ali odklenjena Claude/GPT) deluje normalno.',
@@ -50,6 +54,10 @@ export async function mountGameGuide() {
     <div class="gg-ops-bar" role="group" aria-label="Odklep in GPU">
       <button id="gg-cloud-btn" type="button">${readText.cloudUnlockBtn}</button>
       <button id="gg-takeover-btn" type="button">${readText.takeoverBtn}</button>
+    </div>
+    <div class="gg-ops-bar gg-power-bar" role="group" aria-label="Svobodni način in internet">
+      <button id="gg-free-btn" type="button" aria-pressed="false">${readText.freeOffBtn}</button>
+      <button id="gg-web-btn" type="button" aria-pressed="false">${readText.webOffBtn}</button>
     </div>
     <form id="gg-cloud-form" class="gg-inline-form" hidden>
       <input id="gg-cloud-pw" name="password" type="password" autocomplete="off" maxlength="256" placeholder="${english ? 'Game password for Claude / GPT' : 'Geslo igre za Claude / GPT'}" required>
@@ -75,6 +83,11 @@ export async function mountGameGuide() {
   document.body.append(panel); page.classList.add('gg-page');
   const $ = id => panel.querySelector('#' + id), input = $('gg-input'), status = $('gg-status');
   let game, owner = false, cloudUnlocked = false, development = false, mode = 'IZUMLJAJ', provider = 'cvetka', busy = false, allowed = true, history = [], transcript = [], opened = new Set(), results = {}, learning = { asked: [], cards: {} };
+  let freeMode = false, webSearch = false;
+  const freeKey = `ai8.game.free.v1:${slug}`;
+  const webKey = `ai8.game.web.v1:${slug}`;
+  try { freeMode = sessionStorage.getItem(freeKey) === '1'; } catch {}
+  try { webSearch = sessionStorage.getItem(webKey) === '1'; } catch {}
   let providerInfo = { cvetka: { available: true }, claude: { available: false }, gpt: { available: false } };
   let gpuHealth = { ok: true, gpu_ready: true, owner_takeover: false, gpu_maintenance: false };
   let gameSession = null, logConsent = false, eventQueue = Promise.resolve(), eventPending = 0;
@@ -103,6 +116,21 @@ export async function mountGameGuide() {
       btn.classList.toggle('is-active', owned);
     }
   }
+  function updatePowerUI() {
+    const fBtn = $('gg-free-btn');
+    const wBtn = $('gg-web-btn');
+    if (fBtn) {
+      fBtn.textContent = freeMode ? readText.freeOnBtn : readText.freeOffBtn;
+      fBtn.classList.toggle('is-active', freeMode);
+      fBtn.setAttribute('aria-pressed', String(freeMode));
+    }
+    const webActive = Boolean(webSearch && cloudUnlocked);
+    if (wBtn) {
+      wBtn.textContent = webActive ? readText.webOnBtn : readText.webOffBtn;
+      wBtn.classList.toggle('is-active', webActive);
+      wBtn.setAttribute('aria-pressed', String(webActive));
+    }
+  }
   function updateProviderButtons() {
     const cBtn = panel.querySelector('[data-provider="cvetka"]');
     const clBtn = panel.querySelector('[data-provider="claude"]');
@@ -126,6 +154,7 @@ export async function mountGameGuide() {
     const curAvail = provider === 'cvetka' ? Boolean(providerInfo.cvetka?.available) : Boolean(cloudUnlocked && providerInfo[provider]?.available);
     agentAvailable = Boolean(providerInfo.cvetka?.available || (cloudUnlocked && (providerInfo.claude?.available || providerInfo.gpt?.available)));
     $('gg-send').disabled = busy || eventPending > 0 || !curAvail;
+    updatePowerUI();
   }
   function updateStartControls() {
     const fallback = readActive || !allowed || !agentAvailable;
@@ -216,7 +245,7 @@ export async function mountGameGuide() {
     item.dataset.raw = text;
     if (role === 'assistant') item.innerHTML = safeMarkdown(text); else item.textContent = text;
     item.querySelector('.gg-choice-actions')?.remove();
-    if (role === 'assistant' && /dopolni[šs]|razkrij/i.test(text)) {
+    if (role === 'assistant' && !freeMode && /dopolni[šs]|razkrij/i.test(text)) {
       const actions = document.createElement('div'); actions.className = 'gg-choice-actions';
       const add = document.createElement('button'); add.type = 'button'; add.textContent = 'Dopolni';
       add.addEventListener('click', () => { input.focus(); input.select(); });
@@ -408,6 +437,9 @@ export async function mountGameGuide() {
     }
     owner = data.owner === true;
     cloudUnlocked = Boolean(data.cloud_unlocked || owner);
+    if (cloudUnlocked) {
+      try { if (sessionStorage.getItem(webKey) === null) webSearch = true; } catch { webSearch = true; }
+    }
     development = owner;
     providerInfo = data.providers || providerInfo;
     $('gg-development').checked = development;
@@ -456,10 +488,14 @@ export async function mountGameGuide() {
       const d = await r.json().catch(() => ({}));
       if (r.ok && d?.cloud_unlocked) {
         cloudUnlocked = true;
+        webSearch = true;
+        try { sessionStorage.setItem(webKey, '1'); } catch {}
         if (d.providers) providerInfo = d.providers;
         $('gg-cloud-form').hidden = true;
         updateProviderButtons();
-        status.textContent = english ? 'Claude & GPT unlocked (single LLM switch).' : 'Claude in GPT odklenjena (enojni preklop).';
+        status.textContent = english
+          ? 'Claude, GPT & 🌐 Web unlocked. Click ⚡ Free R&D for direct mode without game lecturing.'
+          : 'Claude, GPT in 🌐 Internet odklenjeni. Za neposreden pogovor brez profesorskih omejitev klikni ⚡ Svobodni način.';
       } else {
         errEl.textContent = gameGuideError(d?.error?.code || 'INVALID_PASSWORD', english);
         errEl.hidden = false;
@@ -468,6 +504,32 @@ export async function mountGameGuide() {
       errEl.textContent = english ? 'Connection failed.' : 'Povezava ni uspela.';
       errEl.hidden = false;
     } finally { btn.disabled = false; }
+  });
+  $('gg-free-btn').addEventListener('click', () => {
+    if (busy) return;
+    freeMode = !freeMode;
+    try { sessionStorage.setItem(freeKey, freeMode ? '1' : '0'); } catch {}
+    updatePowerUI();
+    status.textContent = freeMode
+      ? (english ? '⚡ Free R&D mode ON — direct answers, real physics, no lecturing.' : '⚡ Svobodni način ON — neposredni odgovori in raziskovanje brez pridiganja.')
+      : (english ? 'Game guide mode restored.' : 'Vrnjen običajni vodeni način igre.');
+  });
+  $('gg-web-btn').addEventListener('click', () => {
+    if (busy) return;
+    if (!cloudUnlocked) {
+      $('gg-takeover-form').hidden = true;
+      $('gg-cloud-form').hidden = false;
+      $('gg-cloud-err').hidden = true;
+      $('gg-cloud-pw').focus();
+      status.textContent = english ? 'Unlock with password to enable live internet search.' : 'Za živo uporabo interneta vpiši svoje geslo.';
+      return;
+    }
+    webSearch = !webSearch;
+    try { sessionStorage.setItem(webKey, webSearch ? '1' : '0'); } catch {}
+    updatePowerUI();
+    status.textContent = webSearch
+      ? (english ? '🌐 Live internet search ON.' : '🌐 Živo iskanje po internetu ON.')
+      : (english ? '🌐 Live internet search OFF.' : '🌐 Iskanje po internetu OFF.');
   });
   // Owner GPU Takeover / Release (same-origin Netlify proxy /api/ai8-studio, zero hardcoded IP)
   $('gg-takeover-btn').addEventListener('click', async () => {
@@ -552,11 +614,13 @@ export async function mountGameGuide() {
     updateReadControls();
     const now = performance.now(), fair_play = { ...signals, blur_ms: signals.blur_ms + (away === null ? 0 : Math.round(now - away)) };
     signals = { paste_events: 0, paste_length: 0, typing_ms: 0, blur_ms: 0 }; lastKey = 0; if (away !== null) away = now;
-    say('user', message); const answer = say('assistant', ''); input.value = ''; status.textContent = `${providerDisplayName(provider)} razmišlja …`;
+    say('user', message); const answer = say('assistant', ''); input.value = '';
+    const webOn = Boolean(webSearch && cloudUnlocked);
+    status.textContent = webOn ? `🌐 ${providerDisplayName(provider)} išče po internetu …` : `${providerDisplayName(provider)} razmišlja …`;
     const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 55000); let done = false, reader;
     try {
       await eventQueue;
-      let nextBody = { ...logBody(), message, opened: [...opened], learning, history: history.map(m => ({ ...m, content: m.content.slice(0, 3500) })), fair_play };
+      let nextBody = { ...logBody(), message, opened: [...opened], learning, history: history.map(m => ({ ...m, content: m.content.slice(0, 3500) })), fair_play, free_mode: freeMode, web_search: webOn };
       let answerText = '', lastOpened = null;
       const tk = getTakeoverToken();
       const reqHeaders = { 'Content-Type': 'application/json', ...(tk ? { 'X-AI8-Takeover-Token': tk } : {}) };
@@ -617,6 +681,6 @@ export async function mountGameGuide() {
     $('gg-jump').replaceChildren(...game.steps.map(s => { const option = document.createElement('option'); option.value = s.id; option.textContent = `${s.id} · ${s.title}`; return option; }));
     restore(); restoreReading();
   } catch { game = null; status.textContent = 'Vsebina igre trenutno ni dosegljiva.'; return; }
-  try { await probe(); } catch { allowed = false; agentAvailable = false; accessReady = true; $('gg-login-details').hidden = false; status.textContent = readText.cvetkaOffline; $('gg-send').disabled = true; updateReadControls(); if (readActive) showReading(); }
+  try { await probe(); } catch { allowed = false; agentAvailable = false; accessReady = true; $('gg-login-details').hidden = true; status.textContent = readText.cvetkaOffline; $('gg-send').disabled = true; updateReadControls(); if (readActive) showReading(); }
 }
 if (typeof document !== 'undefined') mountGameGuide();

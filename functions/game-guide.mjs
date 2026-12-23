@@ -3,9 +3,10 @@ import { createBudget } from './lib/mdlxdcc-guide/cost.mjs';
 import { providerRound, appendAssistant, appendTool } from './lib/mdlxdcc-guide/provider.mjs';
 import {
   V2_SLUGS, validateBody, loadGame, validateGame, createSession, gameTools, instructions,
-  cvetkaInstructions, unsafeReply, sealedKeyLeak, technical, invitation, playerQuestion,
-  answerText, hintRequested, skipRequested
+  cvetkaInstructions, freeResearchInstructions, unsafeReply, sealedKeyLeak, technical,
+  invitation, playerQuestion, answerText, hintRequested, skipRequested
 } from './lib/game-guide/runtime.mjs';
+import { fetchWebContext } from './lib/game-guide/web-search.mjs';
 import { sealContinuation, openContinuation } from './lib/game-guide/continuation.mjs';
 import { createLogStore, readerAllowed, sessionID, privateText, costRecorder, logReadResponse, usageSummary, stopReason } from './lib/game-guide/log.mjs';
 import { diagnosticEvent } from './lib/game-guide/diagnostics.mjs';
@@ -89,6 +90,7 @@ export function makeHandler({
   ownerUnlockHash = () => env('GAME_OWNER_UNLOCK_SHA256'),
   cvetkaUpstream = defaultCvetkaUpstream,
   cvetkaFetcher = fetch,
+  webFetcher = fetch,
 } = {}) {
   return async (req, context = {}) => {
     if (context.site?.name && context.site.name !== 'mdlxdcc') return fail('SITE_UNAVAILABLE', 404);
@@ -198,15 +200,18 @@ export function makeHandler({
         .filter(m => ['user', 'assistant'].includes(m?.role) && typeof m.content === 'string')
         .slice(-10)
         .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+      const v2Web = Boolean(body.web_search === true && cloudUnlocked);
 
       if (v2Provider === 'cvetka') {
         if (!providers.cvetka.available) return fail('CVETKA_OFFLINE', 503);
         try {
+          const webCtx = v2Web ? await fetchWebContext(v2Msg, { fetcher: webFetcher, timeoutMs: 5500 }) : '';
+          const effSys = webCtx ? `${v2Sys}\n\n${webCtx}` : v2Sys;
           const out = await callCvetkaGameChat({
             upstream: upstreamUrl, fetcher: cvetkaFetcher, req, slug: v2Slug,
-            language: v2Lang, system: v2Sys, message: v2Msg, history: v2Hist, maxTokens: 550,
+            language: v2Lang, system: effSys, message: v2Msg, history: v2Hist, maxTokens: 900,
           });
-          return json({ ok: true, provider: 'cvetka', model: out.model, reply: out.answer });
+          return json({ ok: true, provider: 'cvetka', model: out.model, reply: out.answer, web_used: Boolean(webCtx) });
         } catch (e) {
           return fail(e?.code || 'CVETKA_OFFLINE', e?.status || 503);
         }
@@ -225,10 +230,10 @@ export function makeHandler({
         const { response, text } = await round({
           provider: v2Provider, model, client, system: v2Sys, input, tools: [],
           budget: effectiveBudget, signal: AbortSignal.timeout(Math.min(timeoutMs, 42000)),
-          tourComment: true, onText: () => {},
+          tourComment: true, webSearch: v2Web, maxTokens: 2000, onText: () => {},
         });
         if (!response || !text?.trim()) return fail('ANSWER_UNAVAILABLE', 503);
-        return json({ ok: true, provider: v2Provider, model, reply: text.trim() });
+        return json({ ok: true, provider: v2Provider, model, reply: text.trim(), web_used: v2Web });
       } catch (e) {
         const code = ['MONTHLY_LIMIT', 'RATE_LIMITED', 'UNPRICED_MODEL'].includes(e?.code) ? e.code : 'ANSWER_UNAVAILABLE';
         return fail(code, code === 'RATE_LIMITED' || code === 'MONTHLY_LIMIT' ? 429 : 503);
@@ -277,6 +282,118 @@ export function makeHandler({
     }
     // A stale client cannot acknowledge tools; refuse before provider calls or UI effects.
     if (request.protocol !== 'game-guide-tools-v1') return fail('REFRESH_REQUIRED', 409);
+
+    const effectiveWebSearch = Boolean(request.web_search && cloudUnlocked);
+
+    // FREE RESEARCH / OBEY MODE (zero professor lecturing, optional live web search, works for Cvetka / Claude / GPT)
+    if (request.free_mode) {
+      if (request.provider === 'cvetka' && !providers.cvetka.available) return fail('CVETKA_OFFLINE', 503);
+      if (request.provider !== 'cvetka' && !providers[request.provider]?.available) return fail('AI_UNAVAILABLE', 503);
+      const model = request.provider === 'cvetka' ? CVETKA_MODEL : gameProviderModel(request.provider);
+      if (request.provider !== 'cvetka' && !(request.provider === 'claude' ? /^claude-[a-z0-9.-]+$/ : /^gpt-[a-z0-9.-]+$/).test(model)) {
+        return fail('MODEL_UNAVAILABLE', 503);
+      }
+      const abort = new AbortController();
+      const onAbort = () => abort.abort();
+      req.signal.addEventListener('abort', onAbort, { once: true }); if (req.signal.aborted) abort.abort();
+      const timer = setTimeout(onAbort, Math.max(1, timeoutMs)), encoder = new TextEncoder();
+      let ended = false;
+      const cleanup = () => { clearTimeout(timer); req.signal.removeEventListener('abort', onAbort); };
+      const bounded = async promise => {
+        if (abort.signal.aborted) throw Error('TIMEOUT');
+        let listener;
+        const stopped = new Promise((_, reject) => { listener = () => reject(Error('TIMEOUT')); abort.signal.addEventListener('abort', listener, { once: true }); });
+        try { return await Promise.race([promise, stopped]); }
+        finally { abort.signal.removeEventListener('abort', listener); }
+      };
+      const stream = new ReadableStream({
+        async start(controller) {
+          const send = (type, data = {}) => { if (!ended && !abort.signal.aborted) controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type, ...data })}\n\n`)); };
+          try {
+            send('session', { game_session_id: null, logging: false });
+            send('status', { stage: 'reading' });
+            const game = validateGame(await bounded(gameFactory(request.slug, { signal: abort.signal })), request.slug);
+            const session = createSession(game, request);
+
+            // Obey explicit step-opening commands directly without gating or lecturing.
+            if (/^(?:prosim[ ,]*)?(?:odpri|poka[žz]i)\s+vse(?:\s+korake)?[.!]?$/iu.test(request.message)) {
+              for (const step of game.steps) {
+                if (!session.opened.has(step.id)) {
+                  session.opened.add(step.id);
+                  send('action', { name: 'open_step', id: step.id });
+                }
+              }
+            } else if (/^(?:prosim[ ,]*)?(?:odpri\s+naslednj\w*\s+korak|naslednji\s+korak|odpri\s+razkritje|razkrij)[.!]?$/iu.test(request.message)) {
+              const nxt = game.steps.find(s => !session.opened.has(s.id));
+              if (nxt) {
+                session.opened.add(nxt.id);
+                send('action', { name: 'open_step', id: nxt.id });
+              }
+            }
+
+            if (request.provider === 'cvetka') {
+              let webContext = '';
+              if (effectiveWebSearch) {
+                send('status', { stage: 'searching' });
+                webContext = await bounded(fetchWebContext(request.message, { fetcher: webFetcher, timeoutMs: 5500 }));
+              }
+              send('status', { stage: 'thinking' });
+              const sysPrompt = freeResearchInstructions(game, request, session, { webEnabled: effectiveWebSearch, webContext });
+              const out = await bounded(callCvetkaGameChat({
+                upstream: upstreamUrl, fetcher: cvetkaFetcher, req, slug: request.slug,
+                language: 'sl', system: sysPrompt, message: request.message,
+                history: request.history, maxTokens: 1600, signal: abort.signal,
+              }));
+              send('delta', { text: out.answer });
+              send('state', { learning: session.learning });
+              send('done', { provider: 'cvetka', model: out.model, free_mode: true, web_search: effectiveWebSearch });
+              return;
+            }
+
+            const client = await bounded(clientFactory(request.provider));
+            const input = [...request.history, { role: 'user', content: request.message }];
+            if (request.provider === 'claude' && input[0].role !== 'user') input.unshift({ role: 'user', content: 'Prejšnji pogovor.' });
+            const budgetActor = effectiveActor.role === 'cloud_guest' ? { ...effectiveActor, role: 'owner' } : effectiveActor;
+            const budget = budgetFactory(budgetActor, request.provider, model);
+
+            send('status', { stage: effectiveWebSearch ? 'searching' : 'thinking' });
+            let streamedAny = false;
+            const onText = chunk => { if (chunk) { streamedAny = true; send('delta', { text: chunk }); } };
+            let out;
+            try {
+              const sysPrompt = freeResearchInstructions(game, request, session, { webEnabled: effectiveWebSearch });
+              out = await bounded(round({
+                provider: request.provider, model, client, system: sysPrompt, input, tools: [],
+                budget, signal: abort.signal, tourComment: true, webSearch: effectiveWebSearch, maxTokens: 2400, onText,
+              }));
+            } catch (err) {
+              // Automatic fallback to server-side web retrieval if native provider web_search tool is rejected.
+              if (effectiveWebSearch && !streamedAny && !abort.signal.aborted) {
+                const webContext = await bounded(fetchWebContext(request.message, { fetcher: webFetcher, timeoutMs: 5500 }));
+                const sysPrompt = freeResearchInstructions(game, request, session, { webEnabled: true, webContext });
+                out = await bounded(round({
+                  provider: request.provider, model, client, system: sysPrompt, input, tools: [],
+                  budget, signal: abort.signal, tourComment: true, webSearch: false, maxTokens: 2400, onText,
+                }));
+              } else {
+                throw err;
+              }
+            }
+            if (!streamedAny && out?.text?.trim()) send('delta', { text: out.text.trim() });
+            if (out?.response?.status === 'incomplete' || out?.response?.stop_reason === 'max_tokens') send('notice', { code: 'ANSWER_TRUNCATED' });
+            send('state', { learning: session.learning });
+            send('done', { provider: request.provider, model, free_mode: true, web_search: effectiveWebSearch });
+          } catch (e) {
+            const safe = ['OWNER_TAKEOVER', 'GPU_MAINTENANCE', 'GPU_BUSY', 'CVETKA_OFFLINE', 'MONTHLY_LIMIT', 'RATE_LIMITED', 'UNPRICED_MODEL', 'INVALID_GAME', 'GAME_UNAVAILABLE'];
+            const fallbackCode = request.provider === 'cvetka' ? 'CVETKA_OFFLINE' : 'ANSWER_UNAVAILABLE';
+            const code = abort.signal.aborted ? 'TIMEOUT' : safe.includes(e?.code || e?.message) ? (e.code || e.message) : fallbackCode;
+            if (!ended) controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'error', code })}\n\n`));
+          } finally { cleanup(); if (!ended) { ended = true; controller.close(); } }
+        },
+        cancel() { ended = true; abort.abort(); cleanup(); },
+      });
+      return new Response(stream, { status: 200, headers: { ...headers, 'Content-Type': 'text/event-stream; charset=utf-8' } });
+    }
 
     // PUBLIC SINGLE-LLM AI8-CVETKA PATH (ZERO LOGIN, ZERO CLOUD COST, DETERMINISTIC SPOILER GATE)
     if (request.provider === 'cvetka') {
@@ -337,12 +454,17 @@ export function makeHandler({
             }
             if (openedAction) send('action', openedAction);
 
+            let webContext = '';
+            if (effectiveWebSearch) {
+              send('status', { stage: 'searching' });
+              webContext = await bounded(fetchWebContext(request.message, { fetcher: webFetcher, timeoutMs: 5500 }));
+            }
             send('status', { stage: 'thinking' });
-            const sysPrompt = cvetkaInstructions(game, request, session);
+            const sysPrompt = cvetkaInstructions(game, request, session, webContext);
             let out = await bounded(callCvetkaGameChat({
               upstream: upstreamUrl, fetcher: cvetkaFetcher, req, slug: request.slug,
               language: 'sl', system: sysPrompt, message: request.message,
-              history: request.history, maxTokens: 650, signal: abort.signal,
+              history: request.history, maxTokens: 900, signal: abort.signal,
             }));
             let reply = out.answer;
 
@@ -504,7 +626,7 @@ export function makeHandler({
             partialText = '';
             roundCount = n + 1; phase = 'provider_round';
             // Buffer provider prose until its transitions and disclosure are checked.
-            const { response, text, calls } = await bounded(round({ provider: request.provider, model, client, system: instructions(game, request, session), input, tools, budget, signal: abort.signal, onText: text => { partialText = (partialText + text).slice(0, 32000); } }));
+            const { response, text, calls } = await bounded(round({ provider: request.provider, model, client, system: instructions(game, request, session), input, tools, budget, signal: abort.signal, ...(effectiveWebSearch ? { webSearch: true } : {}), onText: text => { partialText = (partialText + text).slice(0, 32000); } }));
             if (!response) throw Error('PROVIDER_ERROR');
             budget.noteResponse?.(response);
             const callUsage = { usage: usageSummary(request.provider, response.usage), stop_reason: stopReason(request.provider, response) };

@@ -276,3 +276,79 @@ test('owner permanent key always unlocks Claude/GPT alongside revocable guest de
   const revokedGuest = await handlerOwnerOnly(makeReq({ operation: 'cloud_unlock', password: SYNTHETIC_PASS }));
   assert.equal(revokedGuest.status, 401);
 });
+
+test('free_mode + web_search: unlocked Claude/GPT stream directly with webSearch=true and zero lecturing; unauthenticated web_search stays blocked', async () => {
+  const OWNER_PASS = 'synthetic-owner-master-test-only';
+  const OWNER_HASH = createHash('sha256').update(OWNER_PASS, 'utf8').digest('hex');
+  const roundCalls = [];
+  let webFetchCount = 0;
+
+  const handler = makeHandler({
+    accessFactory: async () => { throw Object.assign(Error('AUTH_REQUIRED'), { code: 'AUTH_REQUIRED' }); },
+    configured: { cvetka: true, claude: true, gpt: true },
+    continuationSecret: () => SECRET,
+    ownerUnlockHash: () => OWNER_HASH,
+    gameFactory: async () => structuredClone(daytonGame),
+    logStore: noLog,
+    clientFactory: async () => ({ mock: true }),
+    cvetkaUpstream: () => 'https://mock-omen.invalid/public-gams-guide',
+    cvetkaFetcher: async (_url, opts) => {
+      const parsed = JSON.parse(opts.body);
+      return Response.json({
+        ok: true,
+        model: 'AI8-Cvetka-R1-27B-R2',
+        answer: `Odgovor: ${parsed.game_system.includes('SVEŽI SPLETNI VIRI') ? 'WEB_OK' : 'NO_WEB'}`,
+      });
+    },
+    webFetcher: async (url) => {
+      webFetchCount += 1;
+      if (String(url).includes('wikipedia.org')) {
+        return Response.json({ query: { search: [{ title: 'Wright Flyer', snippet: '1903 wing-warping biplane' }] } });
+      }
+      return new Response('', { status: 404 });
+    },
+    round: async (args) => {
+      roundCalls.push(args);
+      args.onText?.('Neposreden fizikalni odgovor z internetnimi viri.');
+      return { response: { status: 'completed', usage: { input_tokens: 10, output_tokens: 10 } }, text: 'Neposreden fizikalni odgovor z internetnimi viri.', calls: [] };
+    },
+  });
+
+  // 1) Unauthenticated Cvetka request with web_search=true MUST NOT invoke webFetcher
+  const pubRes = await handler(makeReq({
+    slug: 'dayton1903', provider: 'cvetka', mode: 'IZUMLJAJ', protocol: 'game-guide-tools-v1',
+    opened: ['s1'], message: 'Izračunaj vzgon krila', history: [], free_mode: true, web_search: true,
+  }));
+  assert.equal(pubRes.status, 200);
+  const pubEvents = await readEvents(pubRes);
+  assert.equal(webFetchCount, 0);
+  assert.match(pubEvents.filter(e => e.type === 'delta').map(e => e.text).join(''), /NO_WEB/);
+
+  // 2) Unlock with owner key -> cookie enables web_search for both Cvetka and Claude/GPT
+  const unlockRes = await handler(makeReq({ operation: 'cloud_unlock', password: OWNER_PASS }));
+  assert.equal(unlockRes.status, 200);
+  const cookie = unlockRes.headers.get('set-cookie').split(';')[0];
+
+  const cvetkaWebRes = await handler(makeReq({
+    slug: 'dayton1903', provider: 'cvetka', mode: 'IZUMLJAJ', protocol: 'game-guide-tools-v1',
+    opened: ['s1'], message: 'Preveri Wright Flyer podatke', history: [], free_mode: true, web_search: true,
+  }, { cookie }));
+  const cvetkaWebEvents = await readEvents(cvetkaWebRes);
+  assert.ok(webFetchCount > 0, 'unlocked Cvetka with web_search=true must fetch web context');
+  assert.match(cvetkaWebEvents.filter(e => e.type === 'delta').map(e => e.text).join(''), /WEB_OK/);
+
+  const claudeFreeRes = await handler(makeReq({
+    slug: 'dayton1903', provider: 'claude', mode: 'IZUMLJAJ', protocol: 'game-guide-tools-v1',
+    opened: ['s1'], message: 'Poišči na internetu sodobne aeroprofile in primerjaj z 1903.', history: [], free_mode: true, web_search: true,
+  }, { cookie }));
+  assert.equal(claudeFreeRes.status, 200);
+  const claudeEvents = await readEvents(claudeFreeRes);
+  assert.equal(roundCalls.length, 1);
+  assert.equal(roundCalls[0].webSearch, true);
+  assert.equal(roundCalls[0].tourComment, true);
+  assert.equal(roundCalls[0].maxTokens, 2400);
+  assert.equal(roundCalls[0].input.at(-1).content, 'Poišči na internetu sodobne aeroprofile in primerjaj z 1903.');
+  assert.match(claudeEvents.filter(e => e.type === 'delta').map(e => e.text).join(''), /Neposreden fizikalni odgovor/);
+  assert.equal(claudeEvents.at(-1).free_mode, true);
+  assert.equal(claudeEvents.at(-1).web_search, true);
+});
