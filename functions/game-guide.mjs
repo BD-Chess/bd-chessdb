@@ -1,18 +1,94 @@
 import { authenticate, env } from './lib/mdlxdcc-guide/access.mjs';
 import { createBudget } from './lib/mdlxdcc-guide/cost.mjs';
 import { providerRound, appendAssistant, appendTool } from './lib/mdlxdcc-guide/provider.mjs';
-import { validateBody, loadGame, validateGame, createSession, gameTools, instructions, unsafeReply, invitation, playerQuestion, answerText } from './lib/game-guide/runtime.mjs';
+import {
+  V2_SLUGS, validateBody, loadGame, validateGame, createSession, gameTools, instructions,
+  cvetkaInstructions, unsafeReply, sealedKeyLeak, technical, invitation, playerQuestion,
+  answerText, hintRequested, skipRequested
+} from './lib/game-guide/runtime.mjs';
 import { sealContinuation, openContinuation } from './lib/game-guide/continuation.mjs';
 import { createLogStore, readerAllowed, sessionID, privateText, costRecorder, logReadResponse, usageSummary, stopReason } from './lib/game-guide/log.mjs';
 import { diagnosticEvent } from './lib/game-guide/diagnostics.mjs';
 import { createGameProviderClient, gameProviderKey, gameProviderModel } from './lib/game-guide/provider.mjs';
+import {
+  cloudUnlockConfigured, verifyCloudUnlockPassword, cloudUnlockCookie,
+  cloudUnlockLogoutCookie, hasCloudUnlock
+} from './lib/game-guide/cloud-unlock.mjs';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
-const json = (value, status = 200) => Response.json(value, { status, headers });
+const json = (value, status = 200, extra = {}) => Response.json(value, { status, headers: { ...headers, ...extra } });
 const fail = (code, status) => json({ ok: false, error: { code } }, status);
-export function makeHandler({ accessFactory = authenticate, budgetFactory = createBudget, gameFactory = loadGame,
-  clientFactory = createGameProviderClient, round = providerRound, configured, publicEnabled = () => env('GAME_GUIDE_PUBLIC') === '1', timeoutMs = 50000,
-  logStore = createLogStore(), readToken, continuationSecret = () => env('MDLXDCC_GUIDE_SESSION_SECRET') } = {}) {
+
+const CVETKA_MODEL = 'AI8-Cvetka-R1-27B-R2';
+const SAFE_SOCRATIC_FALLBACK = 'Zanimiva smer razmišljanja! Poskusi jo še malo izostriti z opremo, ki je omenjena v odprtem besedilu na desni: kako bi to delovalo v praksi? Če želiš, lahko prosiš za »namig« ali napišeš »razkrij«.';
+
+function defaultCvetkaUpstream() {
+  return String(env('GAMS_GUIDE_UPSTREAM_URL') || 'https://193.77.159.220/public-gams-guide').replace(/\/+$/, '');
+}
+
+async function callCvetkaGameChat({ upstream, fetcher, req, slug, language, system, message, history, maxTokens = 650, signal }) {
+  const fwdIp = req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || '';
+  const takeoverToken = (req.headers.get('x-ai8-takeover-token') || '').slice(0, 128);
+  const res = await fetcher(`${upstream}/chat`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(fwdIp ? { 'X-Forwarded-For': fwdIp } : {}),
+      ...(takeoverToken ? { 'X-AI8-Takeover-Token': takeoverToken } : {}),
+    },
+    body: JSON.stringify({
+      mode: 'game_guide',
+      game_slug: slug,
+      language: language === 'en' ? 'en' : 'sl',
+      game_system: system,
+      message,
+      history: (Array.isArray(history) ? history : []).slice(-8).map(m => ({ role: m.role, content: String(m.content || '').slice(0, 2000) })),
+      max_tokens: maxTokens,
+    }),
+    signal: signal ?? AbortSignal.timeout(42000),
+  });
+  if (res.status === 423) throw Object.assign(Error('OWNER_TAKEOVER'), { code: 'OWNER_TAKEOVER', status: 423 });
+  if (res.status === 429) throw Object.assign(Error('RATE_LIMITED'), { code: 'RATE_LIMITED', status: 429 });
+  if (!res.ok) {
+    let code = 'CVETKA_OFFLINE';
+    try {
+      const errData = await res.json();
+      if (errData?.gpu_maintenance || errData?.error?.code === 'GPU_MAINTENANCE') code = 'GPU_MAINTENANCE';
+      else if (errData?.error?.code === 'GPU_BUSY') code = 'GPU_BUSY';
+    } catch {}
+    throw Object.assign(Error(code), { code, status: 503 });
+  }
+  const data = await res.json();
+  if (!data?.ok || typeof data.answer !== 'string' || !data.answer.trim()) {
+    throw Object.assign(Error('CVETKA_OFFLINE'), { code: 'CVETKA_OFFLINE', status: 503 });
+  }
+  return { answer: data.answer.trim(), model: typeof data.model === 'string' && data.model ? data.model : CVETKA_MODEL };
+}
+
+function shouldAutoAdvanceCvetka(session, message) {
+  if (session.active() || !session.next()) return false;
+  if (session.needsAdvance()) return true;
+  if (session.opened.size === 1 && /za[čc]n|izziv|prvi|naprej|start|begin|igraj/i.test(message)) return true;
+  if (session.mode === 'ZGODBA' && /naprej|nadaljuj|naslednj|kaj\s+pa|potem|continue|next/i.test(message)) return true;
+  return false;
+}
+
+export function makeHandler({
+  accessFactory = authenticate,
+  budgetFactory = createBudget,
+  gameFactory = loadGame,
+  clientFactory = createGameProviderClient,
+  round = providerRound,
+  configured,
+  publicEnabled = () => env('GAME_GUIDE_PUBLIC') === '1',
+  timeoutMs = 50000,
+  logStore = createLogStore(),
+  readToken,
+  continuationSecret = () => env('MDLXDCC_GUIDE_SESSION_SECRET'),
+  cloudUnlockHash = () => env('GAME_CLOUD_UNLOCK_SHA256'),
+  cvetkaUpstream = defaultCvetkaUpstream,
+  cvetkaFetcher = fetch,
+} = {}) {
   return async (req, context = {}) => {
     if (context.site?.name && context.site.name !== 'mdlxdcc') return fail('SITE_UNAVAILABLE', 404);
     if (!['GET', 'POST', 'DELETE'].includes(req.method)) return fail('METHOD_NOT_ALLOWED', 405);
@@ -31,54 +107,286 @@ export function makeHandler({ accessFactory = authenticate, budgetFactory = crea
         return logReadResponse(await logStore.read(query.get('log'), Number(since)));
       } catch { return fail('STORAGE_UNAVAILABLE', 503); }
     }
-    let actor;
+
+    let actor = null;
+    let authInfraError = false;
     try { actor = await accessFactory(req); }
-    catch (e) { return fail(e.code === 'AUTH_REQUIRED' ? (publicEnabled() ? 'AUTH_REQUIRED' : 'GAME_NOT_OPEN') : 'AUTH_UNAVAILABLE', e.code === 'AUTH_REQUIRED' ? (publicEnabled() ? 401 : 403) : 503); }
-    if (!actor || !['owner', 'visitor'].includes(actor.role)) return fail('AUTH_REQUIRED', 401);
+    catch (e) { if (e?.code !== 'AUTH_REQUIRED') authInfraError = true; }
+
+    const upstreamUrl = typeof cvetkaUpstream === 'function' ? cvetkaUpstream() : String(cvetkaUpstream || '');
+    const cvetkaAvailable = Boolean(configured?.cvetka ?? upstreamUrl);
+    const providers = {
+      cvetka: { available: cvetkaAvailable, public: true, model: CVETKA_MODEL, display: 'AI8-Cvetka' },
+      ...Object.fromEntries(['claude', 'gpt'].map(provider => {
+        const key = gameProviderKey(provider);
+        return [provider, { available: Boolean(configured?.[provider] ?? key.apiKey), key_source: key.key_source }];
+      })),
+    };
+
+    const secretVal = continuationSecret();
+    const unlockCookieValid = hasCloudUnlock(req, secretVal);
+    const isOwner = actor?.role === 'owner';
+    const isVisitorAllowed = actor?.role === 'visitor' && publicEnabled();
+    const cloudUnlocked = Boolean(isOwner || unlockCookieValid || isVisitorAllowed);
+
     // Deletion remains available for signed-in former players while public play is closed.
     if (req.method === 'DELETE') {
+      if (authInfraError) return fail('AUTH_UNAVAILABLE', 503);
+      if (!actor || !['owner', 'visitor'].includes(actor.role)) return fail('AUTH_REQUIRED', 401);
       if (!sessionID(query.get('log'))) return fail('INVALID_LOG_QUERY', 400);
       try { await logStore.remove(actor, query.get('log')); return json({ ok: true, deleted: true }); }
       catch { return fail('STORAGE_UNAVAILABLE', 503); }
     }
-    if (actor.role !== 'owner' && !publicEnabled()) return fail('GAME_NOT_OPEN', 403);
-    const providers = Object.fromEntries(['claude', 'gpt'].map(provider => {
-      const key = gameProviderKey(provider);
-      return [provider, { available: Boolean(configured?.[provider] ?? key.apiKey), key_source: key.key_source }];
-    }));
-    if (req.method === 'GET') return json({ ok: true, owner: actor.role === 'owner', providers, default_provider: 'claude', version: 'game-guide-p0-r3.6' });
+
+    // Public passwordless GET returns default AI8-Cvetka + cloud unlock status for all /game/* pages.
+    if (req.method === 'GET') {
+      return json({
+        ok: true,
+        owner: isOwner,
+        cloud_unlocked: cloudUnlocked,
+        cloud_unlock_configured: cloudUnlockConfigured(cloudUnlockHash(), secretVal),
+        public_cvetka: true,
+        providers,
+        default_provider: 'cvetka',
+        version: 'game-guide-p0-r4.0-cvetka',
+      });
+    }
+
     if (!req.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return fail('INVALID_JSON', 415);
     if (Number(req.headers.get('content-length') || 0) > 240000) return fail('MESSAGE_TOO_LONG', 413);
-    let request, body, continuation;
+    let rawText, body;
     try {
-      const text = await req.text(); if (text.length > 240000) return fail('MESSAGE_TOO_LONG', 413);
-      body = JSON.parse(text);
-      if (body.continuation) {
-        continuation = openContinuation(body.continuation, actor, continuationSecret());
+      rawText = await req.text();
+      if (rawText.length > 240000) return fail('MESSAGE_TOO_LONG', 413);
+      body = JSON.parse(rawText);
+      if (!body || typeof body !== 'object') throw Error('INVALID_JSON');
+    } catch { return fail('INVALID_MESSAGE', 400); }
+
+    // Separate server-verified cloud unlock for single-LLM Claude & GPT (never stores/logs password).
+    if (body.operation === 'cloud_unlock') {
+      const expectedHex = cloudUnlockHash();
+      if (!cloudUnlockConfigured(expectedHex, secretVal)) return fail('AUTH_UNAVAILABLE', 503);
+      if (!verifyCloudUnlockPassword(body.password, expectedHex)) return fail('INVALID_PASSWORD', 401);
+      return json(
+        { ok: true, cloud_unlocked: true, unlocked: true, providers },
+        200,
+        { 'Set-Cookie': cloudUnlockCookie(secretVal) }
+      );
+    }
+
+    if (body.operation === 'cloud_logout') {
+      return json(
+        { ok: true, cloud_unlocked: false, unlocked: false },
+        200,
+        { 'Set-Cookie': cloudUnlockLogoutCookie() }
+      );
+    }
+
+    // V2 episode player endpoint (/game/play.html): single public AI8-Cvetka OR unlocked single Claude/GPT.
+    if (body.operation === 'v2_chat') {
+      const v2Provider = body.provider ?? 'cvetka';
+      const v2Slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+      const v2Msg = typeof body.message === 'string' ? body.message.trim() : '';
+      const v2Sys = typeof body.system === 'string' ? body.system.trim() : '';
+      const v2Lang = body.language === 'en' ? 'en' : 'sl';
+      if (!['cvetka', 'claude', 'gpt'].includes(v2Provider) || !V2_SLUGS.has(v2Slug) || !v2Msg || v2Msg.length > 3500 || !v2Sys || v2Sys.length > 18000) {
+        return fail('INVALID_MESSAGE', 400);
+      }
+      const v2Hist = (Array.isArray(body.history) ? body.history : [])
+        .filter(m => ['user', 'assistant'].includes(m?.role) && typeof m.content === 'string')
+        .slice(-10)
+        .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+
+      if (v2Provider === 'cvetka') {
+        if (!providers.cvetka.available) return fail('CVETKA_OFFLINE', 503);
+        try {
+          const out = await callCvetkaGameChat({
+            upstream: upstreamUrl, fetcher: cvetkaFetcher, req, slug: v2Slug,
+            language: v2Lang, system: v2Sys, message: v2Msg, history: v2Hist, maxTokens: 550,
+          });
+          return json({ ok: true, provider: 'cvetka', model: out.model, reply: out.answer });
+        } catch (e) {
+          return fail(e?.code || 'CVETKA_OFFLINE', e?.status || 503);
+        }
+      }
+
+      if (!cloudUnlocked) return fail('CLOUD_LOCKED', 401);
+      if (!providers[v2Provider].available) return fail('AI_UNAVAILABLE', 503);
+      const model = gameProviderModel(v2Provider);
+      if (!(v2Provider === 'claude' ? /^claude-[a-z0-9.-]+$/ : /^gpt-[a-z0-9.-]+$/).test(model)) return fail('MODEL_UNAVAILABLE', 503);
+      try {
+        const client = await clientFactory(v2Provider);
+        const input = [...v2Hist, { role: 'user', content: v2Msg }];
+        if (v2Provider === 'claude' && input[0].role !== 'user') input.unshift({ role: 'user', content: 'Prejšnji pogovor.' });
+        const noOpBudget = { reserve: async () => null, settle: async () => {} };
+        const effectiveBudget = isOwner || unlockCookieValid ? noOpBudget : budgetFactory(actor, v2Provider, model);
+        const { response, text } = await round({
+          provider: v2Provider, model, client, system: v2Sys, input, tools: [],
+          budget: effectiveBudget, signal: AbortSignal.timeout(Math.min(timeoutMs, 42000)),
+          tourComment: true, onText: () => {},
+        });
+        if (!response || !text?.trim()) return fail('ANSWER_UNAVAILABLE', 503);
+        return json({ ok: true, provider: v2Provider, model, reply: text.trim() });
+      } catch (e) {
+        const code = ['MONTHLY_LIMIT', 'RATE_LIMITED', 'UNPRICED_MODEL'].includes(e?.code) ? e.code : 'ANSWER_UNAVAILABLE';
+        return fail(code, code === 'RATE_LIMITED' || code === 'MONTHLY_LIMIT' ? 429 : 503);
+      }
+    }
+
+    // Standard deep-story play (continuation or new turn).
+    let request, continuation, effectiveActor;
+    if (body.continuation) {
+      if (isOwner) effectiveActor = actor;
+      else if (unlockCookieValid) effectiveActor = { id: 'cloud-unlock', role: 'cloud_guest', email: '' };
+      else if (isVisitorAllowed) effectiveActor = actor;
+      else return fail(authInfraError ? 'AUTH_UNAVAILABLE' : 'CLOUD_LOCKED', authInfraError ? 503 : 401);
+      try {
+        continuation = openContinuation(body.continuation, effectiveActor, secretVal);
         request = validateBody(continuation.request);
         if (!Array.isArray(body.receipts) || body.receipts.length !== continuation.pending.filter(p => p.result.action).length) throw Error('INVALID_RECEIPTS');
-      } else request = validateBody(body);
+      } catch { return fail('INVALID_MESSAGE', 400); }
+    } else {
+      try { request = validateBody(body); }
+      catch { return fail('INVALID_MESSAGE', 400); }
+      if (request.provider === 'cvetka') {
+        effectiveActor = actor || { id: 'public-cvetka', role: 'public', email: '' };
+      } else if (isOwner) {
+        effectiveActor = actor;
+      } else if (unlockCookieValid) {
+        effectiveActor = { id: 'cloud-unlock', role: 'cloud_guest', email: '' };
+      } else if (isVisitorAllowed) {
+        effectiveActor = actor;
+      } else {
+        if (authInfraError) return fail('AUTH_UNAVAILABLE', 503);
+        return fail(actor ? 'GAME_NOT_OPEN' : 'CLOUD_LOCKED', actor ? 403 : 401);
+      }
     }
-    catch { return fail('INVALID_MESSAGE', 400); }
-    if (request.development && actor.role !== 'owner') return fail('DEVELOPMENT_OWNER_ONLY', 403);
+
+    if (request.development && effectiveActor.role !== 'owner') return fail('DEVELOPMENT_OWNER_ONLY', 403);
     if (request.operation === 'event') {
       try {
         const game = validateGame(await gameFactory(request.slug, { signal: AbortSignal.timeout(10000) }), request.slug);
         if (request.client_actions.some(a => a.name === 'open_step' && !game.steps.some(s => s.id === a.id))) return fail('INVALID_MESSAGE', 400);
-        const log = await logStore.start(actor, request);
+        const canLog = effectiveActor.role === 'owner' || (effectiveActor.role === 'visitor' && request.log_consent === true);
+        const log = canLog ? await logStore.start(effectiveActor, request) : null;
         if (log) await logStore.append(log, request.client_actions.map(a => ({ kind: a.name, payload: a })));
         return json({ ok: true, game_session_id: log?.id ?? null, logging: Boolean(log) });
       } catch { return fail('LOG_UNAVAILABLE', 503); }
     }
     // A stale client cannot acknowledge tools; refuse before provider calls or UI effects.
     if (request.protocol !== 'game-guide-tools-v1') return fail('REFRESH_REQUIRED', 409);
+
+    // PUBLIC SINGLE-LLM AI8-CVETKA PATH (ZERO LOGIN, ZERO CLOUD COST, DETERMINISTIC SPOILER GATE)
+    if (request.provider === 'cvetka') {
+      if (!providers.cvetka.available) return fail('CVETKA_OFFLINE', 503);
+      const abort = new AbortController();
+      const onAbort = () => abort.abort();
+      req.signal.addEventListener('abort', onAbort, { once: true }); if (req.signal.aborted) abort.abort();
+      const timer = setTimeout(onAbort, Math.max(1, timeoutMs)), encoder = new TextEncoder();
+      let ended = false;
+      const cleanup = () => { clearTimeout(timer); req.signal.removeEventListener('abort', onAbort); };
+      const bounded = async promise => {
+        if (abort.signal.aborted) throw Error('TIMEOUT');
+        let listener;
+        const stopped = new Promise((_, reject) => { listener = () => reject(Error('TIMEOUT')); abort.signal.addEventListener('abort', listener, { once: true }); });
+        try { return await Promise.race([promise, stopped]); }
+        finally { abort.signal.removeEventListener('abort', listener); }
+      };
+      const stream = new ReadableStream({
+        async start(controller) {
+          const send = (type, data = {}) => { if (!ended && !abort.signal.aborted) controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type, ...data })}\n\n`)); };
+          try {
+            send('session', { game_session_id: null, logging: false });
+            send('status', { stage: 'reading' });
+            const game = validateGame(await bounded(gameFactory(request.slug, { signal: abort.signal })), request.slug);
+            const session = createSession(game, request);
+            session.recordAnswer();
+
+            if (request.development && /^(?:prosim[ ,]*)?(?:pokaži vse|show all)(?: korake)?[.!]?$/iu.test(request.message)) {
+              for (const step of game.steps) send('action', { name: 'open_step', id: step.id, owner_navigation: true });
+              send('delta', { text: 'Odpiram vse korake v razvojnem načinu. Rezultati se ne beležijo.' });
+              send('done', { provider: 'cvetka', model: null, development: true });
+              return;
+            }
+
+            // Deterministic mode switch if player explicitly asks.
+            if (/na[čc]in\s+zgodb|preklopi\s+na\s+zgodb/i.test(request.message) && session.mode !== 'ZGODBA') {
+              const res = session.execute('set_mode', { mode: 'ZGODBA' });
+              if (res.action) send('action', res.action);
+            } else if (/na[čc]in\s+izumlj|preklopi\s+na\s+izumlj/i.test(request.message) && session.mode !== 'IZUMLJAJ') {
+              const res = session.execute('set_mode', { mode: 'IZUMLJAJ' });
+              if (res.action) send('action', res.action);
+            }
+
+            // Deterministic step progression (no tool-calling fragility on local 27B model).
+            let openedAction = null;
+            const current = session.active();
+            if (!current && shouldAutoAdvanceCvetka(session, request.message)) {
+              const nxt = session.next();
+              if (nxt) openedAction = session.execute('open_step', { id: nxt.id }).action;
+            } else if (current) {
+              if (hintRequested(request.message)) {
+                const nextHint = session.allowedOpenSteps().find(s => s.kind === 'hint');
+                if (nextHint) openedAction = session.execute('open_step', { id: nextHint.id }).action;
+              } else if (skipRequested(request.message)) {
+                const rev = game.steps.find(s => s.kind === 'reveal' && s.for === current.id);
+                if (rev && !session.opened.has(rev.id)) openedAction = session.execute('open_step', { id: rev.id }).action;
+              }
+            }
+            if (openedAction) send('action', openedAction);
+
+            send('status', { stage: 'thinking' });
+            const sysPrompt = cvetkaInstructions(game, request, session);
+            let out = await bounded(callCvetkaGameChat({
+              upstream: upstreamUrl, fetcher: cvetkaFetcher, req, slug: request.slug,
+              language: 'sl', system: sysPrompt, message: request.message,
+              history: request.history, maxTokens: 650, signal: abort.signal,
+            }));
+            let reply = out.answer;
+
+            // Hard deterministic 0-spoiler & no-technical-leak gate (1 automatic repair, then safe fallback).
+            if (sealedKeyLeak(reply, game, session) || technical(reply, game)) {
+              const repairSys = `${sysPrompt}\n\nOPOZORILO POPRAVKA: Prejšnji osnutek je vseboval prepovedan pojem iz zapečatenega ključa ali tehnični izraz. Napiši popolnoma nov, kratek Sokratov odgovor (2–3 stavki) BREZ razkrivanja rešitve in BREZ notranjih oznak!`;
+              try {
+                const repaired = await bounded(callCvetkaGameChat({
+                  upstream: upstreamUrl, fetcher: cvetkaFetcher, req, slug: request.slug,
+                  language: 'sl', system: repairSys, message: request.message,
+                  history: request.history, maxTokens: 450, signal: abort.signal,
+                }));
+                reply = (!sealedKeyLeak(repaired.answer, game, session) && !technical(repaired.answer, game))
+                  ? repaired.answer
+                  : (session.openedThisTurn ? invitation(game, session) : SAFE_SOCRATIC_FALLBACK);
+              } catch {
+                reply = session.openedThisTurn ? invitation(game, session) : SAFE_SOCRATIC_FALLBACK;
+              }
+            }
+
+            send('delta', { text: reply });
+            send('state', { learning: session.learning });
+            send('done', { provider: 'cvetka', model: out.model, development: request.development });
+          } catch (e) {
+            const safe = ['OWNER_TAKEOVER', 'GPU_MAINTENANCE', 'GPU_BUSY', 'CVETKA_OFFLINE', 'RATE_LIMITED', 'INVALID_GAME', 'GAME_UNAVAILABLE'];
+            const code = abort.signal.aborted ? 'TIMEOUT' : safe.includes(e?.code || e?.message) ? (e.code || e.message) : 'CVETKA_OFFLINE';
+            if (!ended) controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'error', code })}\n\n`));
+          } finally { cleanup(); if (!ended) { ended = true; controller.close(); } }
+        },
+        cancel() { ended = true; abort.abort(); cleanup(); }
+      });
+      return new Response(stream, { headers: { ...headers, 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no' } });
+    }
+
+    // CLOUD PROVIDERS (CLAUDE / GPT) — OWNER, CLOUD-UNLOCK COOKIE, OR PUBLIC VISITOR
     if (!providers[request.provider].available) return fail('AI_UNAVAILABLE', 503);
     const model = gameProviderModel(request.provider);
     if (!(request.provider === 'claude' ? /^claude-[a-z0-9.-]+$/ : /^gpt-[a-z0-9.-]+$/).test(model)) return fail('MODEL_UNAVAILABLE', 503);
-    let log;
-    try { log = await logStore.start(actor, request); }
-    catch { return fail('LOG_UNAVAILABLE', 503); }
-    const events = [], baseBudget = budgetFactory(actor, request.provider, model);
+    let log = null;
+    if (effectiveActor.role !== 'cloud_guest') {
+      try { log = await logStore.start(effectiveActor, request); }
+      catch { return fail('LOG_UNAVAILABLE', 503); }
+    }
+    const events = [];
+    const budgetActor = effectiveActor.role === 'cloud_guest' ? { ...effectiveActor, role: 'owner' } : effectiveActor;
+    const baseBudget = budgetFactory(budgetActor, request.provider, model);
     const budget = log ? costRecorder(baseBudget, request.provider, model, events) : baseBudget, abort = new AbortController();
     const onAbort = () => abort.abort();
     req.signal.addEventListener('abort', onAbort, { once: true }); if (req.signal.aborted) abort.abort();
@@ -99,7 +407,7 @@ export function makeHandler({ accessFactory = authenticate, budgetFactory = crea
         let roundCount = continuation?.rounds ?? 0, toolCount = continuation?.count ?? 0;
         let lastModelText = continuation?.lastModelText ?? '', phase = 'starting';
         const trace = (name, fields = {}) => {
-          if (log && (actor.role === 'owner' || request.log_consent === true)) events.push(diagnosticEvent(name,
+          if (log && (effectiveActor.role === 'owner' || request.log_consent === true)) events.push(diagnosticEvent(name,
             { provider: request.provider, model, effort: 'low', round_count: roundCount, tool_count: toolCount, ...fields }));
         };
         const recover = reason => { throw Object.assign(Error('GUIDE_RECOVERY'), { reason }); };
@@ -256,7 +564,7 @@ export function makeHandler({ accessFactory = authenticate, budgetFactory = crea
               if (n >= roundLimit - 1) recover('ROUND_LIMIT');
               const nextRequest = { ...session.snapshot(), game_session_id: log?.id ?? request.game_session_id };
               phase = 'seal_continuation';
-              const token = sealContinuation({ request: nextRequest, input, pending, rounds: n + 1, count, noOpOnly, repairs, deadline, lastModelText, openedThisTurn: session.openedThisTurn, closedQuestions: session.closedQuestions, roundGrace: roundLimit > 4, assessedThisTurn: session.assessedThisTurn }, actor, continuationSecret());
+              const token = sealContinuation({ request: nextRequest, input, pending, rounds: n + 1, count, noOpOnly, repairs, deadline, lastModelText, openedThisTurn: session.openedThisTurn, closedQuestions: session.closedQuestions, roundGrace: roundLimit > 4, assessedThisTurn: session.assessedThisTurn }, effectiveActor, secretVal);
               if (log && events.length) await bounded(logStore.append(log, events.splice(0)));
               for (const p of pending) if (p.result.action) send('action', { ...p.result.action, call_id: p.call.call_id });
               send('continue', { token });
@@ -299,4 +607,3 @@ export function makeHandler({ accessFactory = authenticate, budgetFactory = crea
   };
 }
 export default makeHandler();
-

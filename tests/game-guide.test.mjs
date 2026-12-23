@@ -45,21 +45,32 @@ function fakeClient(provider, frames, capture = []) {
 test('owner cookie, absent/forged/expired cookie, visitor gate, origin and development access', async () => {
   const handler = makeHandler(base);
   const get = headers => request({}, headers, 'GET');
-  assert.equal((await handler(get({}))).status, 200);
+  const ownerGet = await handler(get({}));
+  assert.equal(ownerGet.status, 200);
+  assert.equal((await ownerGet.json()).owner, true);
   for (const c of ['', cookie(visitor), cookie(owner) + 'x', sessionCookie(owner, Date.now() - 9 * 3600000).split(';')[0]]) {
-    const r = await handler(get({ cookie: c })); assert.equal(r.status, 403); assert.equal((await r.json()).error.code, 'GAME_NOT_OPEN');
+    // Public GET returns 200 with default passwordless AI8-Cvetka and cloud_unlocked=false.
+    const g = await handler(get({ cookie: c }));
+    assert.equal(g.status, 200);
+    const gd = await g.json();
+    assert.equal(gd.owner, false);
+    assert.equal(gd.cloud_unlocked, false);
+    assert.equal(gd.default_provider, 'cvetka');
+    // Cloud providers (claude/gpt) stay locked without owner, cloud-unlock cookie, or public visitor gate.
+    const p = await handler(request({ provider: 'claude' }, { cookie: c }));
+    assert.ok([401, 403].includes(p.status));
   }
   assert.equal((await handler(get({ origin: 'https://evil.invalid' }))).status, 403);
   const publicHandler = makeHandler({ ...base, publicEnabled: () => true });
-  assert.equal((await publicHandler(get({ cookie: '' }))).status, 401);
+  assert.equal((await publicHandler(request({ provider: 'claude' }, { cookie: '' }))).status, 401);
   assert.equal((await publicHandler(get({ cookie: cookie(visitor) }))).status, 200);
-  const r = await publicHandler(request({ development: true }, { cookie: cookie(visitor) }));
+  const r = await publicHandler(request({ provider: 'claude', development: true }, { cookie: cookie(visitor) }));
   assert.equal(r.status, 403); assert.equal((await r.json()).error.code, 'DEVELOPMENT_OWNER_ONLY');
 });
 
 test('validation restricts slug, provider, mode and signals without accepting pasted contents', () => {
   const body = validateBody({ slug: '_fixture', message: 'Pojdiva', fair_play: { paste_events: 1, paste_length: 16, contents: 'NEVER_FORWARD' } });
-  assert.equal(body.provider, 'claude'); assert.equal(body.mode, 'IZUMLJAJ'); assert.equal(JSON.stringify(body).includes('NEVER_FORWARD'), false);
+  assert.equal(body.provider, 'cvetka'); assert.equal(body.mode, 'IZUMLJAJ'); assert.equal(JSON.stringify(body).includes('NEVER_FORWARD'), false);
   for (const patch of [{ slug: '../private' }, { provider: 'other' }, { mode: 'admin' }, { message: '' }, { fair_play: { typing_ms: -1 } }]) assert.throws(() => validateBody({ slug: '_fixture', message: 'hi', ...patch }));
   validateGame(game, '_fixture'); assert.throws(() => validateGame({ ...game, steps: [game.steps[0], game.steps[0]] }, '_fixture'));
 });
@@ -116,20 +127,20 @@ for (const provider of ['claude', 'gpt']) test(`${provider}: shared real provide
   } });
   const response = await handler(request({ provider, mode: 'ZGODBA' })); assert.match(response.headers.get('content-type'), /text\/event-stream/);
   const events = await completeTurn(handler, response);
-  assert.equal(events.find(e => e.type === 'action').id, 's4'); assert.match(events.find(e => e.type === 'delta').text, /Preberi in mi povej/); assert.equal(events.at(-1).type, 'done');
+  assert.equal(events.find(e => e.type === 'action').id, 's4'); assert.match(events.find(e => e.type === 'delta').text, /Preberi ga, nato napiši svojo zamisel/); assert.equal(events.at(-1).type, 'done');
   assert.deepEqual(ledger, ['reserve', 'settle', 'reserve', 'settle']); assert.equal(payloads.length, 2);
 });
 
-test('default Claude and forged development result cannot emit a result action', async () => {
+test('Claude forged development result cannot emit a result action', async () => {
   const client = fakeClient('claude', [{ calls: [{ name: 'mark_result', args: { step: 's2', label: 'samostojno' } }] }, { text: 'Razvoj je brez beleženja.' }]);
   const handler = makeHandler({ ...base, clientFactory: async p => { assert.equal(p, 'claude'); return client; } });
-  const events = await readEvents(await handler(request({ development: true, message: 'Razvijava igro.' })));
+  const events = await readEvents(await handler(request({ provider: 'claude', development: true, message: 'Razvijava igro.' })));
   assert.equal(events.some(e => e.type === 'action'), false); assert.equal(events.at(-1).type, 'done');
 });
 
 test('owner development show-all is deterministic and makes no provider round', async () => {
   const handler = makeHandler({ ...base, clientFactory: () => assert.fail('no client needed'), round: () => assert.fail('no provider call needed') });
-  const events = await readEvents(await handler(request({ development: true, message: 'Pokaži vse' })));
+  const events = await readEvents(await handler(request({ provider: 'claude', development: true, message: 'Pokaži vse' })));
   assert.deepEqual(events.filter(e => e.type === 'action').map(e => e.id), game.steps.map(s => s.id));
   assert.equal(events.at(-1).type, 'done'); assert.equal(events.at(-1).model, null);
 });
@@ -138,7 +149,7 @@ test('Claude multiple tool results remain in one immediately following user mess
   const payloads = [];
   const client = fakeClient('claude', [{ calls: [{ name: 'open_step', args: { id: 's2' } }, { name: 'open_step', args: { id: 's3' } }] }, { text: 'Odprto.' }], payloads);
   const handler = makeHandler({ ...base, clientFactory: async () => client });
-  const events = await completeTurn(handler, await handler(request({ development: true })));
+  const events = await completeTurn(handler, await handler(request({ provider: 'claude', development: true })));
   assert.equal(events.at(-1).type, 'done');
   const toolMessage = payloads[1].messages.at(-1); assert.equal(toolMessage.role, 'user'); assert.equal(toolMessage.content.length, 2);
   assert.ok(toolMessage.content.every(c => c.type === 'tool_result'));
@@ -146,9 +157,9 @@ test('Claude multiple tool results remain in one immediately following user mess
 
 test('deadline covers hanging game lookup; provider internals never escape', async () => {
   let handler = makeHandler({ ...base, timeoutMs: 15, gameFactory: () => new Promise(() => {}) });
-  let events = await readEvents(await handler(request())); assert.equal(events.at(-1).code, 'TIMEOUT');
+  let events = await readEvents(await handler(request({ provider: 'claude' }))); assert.equal(events.at(-1).code, 'TIMEOUT');
   handler = makeHandler({ ...base, clientFactory: async () => { throw Error('PRIVATE_PROVIDER_CREDENTIAL'); } });
-  events = await readEvents(await handler(request())); assert.equal(events.at(-1).code, 'ANSWER_UNAVAILABLE'); assert.equal(JSON.stringify(events).includes('PRIVATE_PROVIDER_CREDENTIAL'), false);
+  events = await readEvents(await handler(request({ provider: 'claude' }))); assert.equal(events.at(-1).code, 'ANSWER_UNAVAILABLE'); assert.equal(JSON.stringify(events).includes('PRIVATE_PROVIDER_CREDENTIAL'), false);
 });
 
 test('fixture HTML mirrors JSON: 3 acts × 3 steps, first visible, all other steps hidden', async () => {

@@ -1,0 +1,235 @@
+﻿<!doctype html>
+<html lang="sl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Pred izumom – Inventing with AI: interaktivna epizoda s Sokratovim vodnikom AI8-Cvetka, kontrastnimi primeri in determinističnim mikro-laboratorijem.">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Pred izumom – Inventing with AI · BD × AI Lab</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/v2.css">
+  <script type="module" src="js/play-app.js"></script>
+</head>
+<body class="page-play">
+  <a class="skip-link" href="#story-pane">Na prizor</a>
+
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a class="brand" id="back-hub" href="index.html">← <span data-i18n="backHub">Vse epizode</span></a>
+
+      <div class="ai8-toolbar" role="group" aria-label="Nastavitve igre">
+        <select id="play-level" aria-label="Zahtevnostna stopnja">
+          <option value="os" data-i18n="levelOs">Osnovna šola</option>
+          <option value="ss" data-i18n="levelSs" selected>Srednja šola</option>
+          <option value="uni" data-i18n="levelUni">Univerza</option>
+        </select>
+
+        <div class="tool-group" role="group" aria-label="Velikost pisave">
+          <button id="font-down" class="tool-btn" type="button" aria-label="Manjša pisava">A−</button>
+          <button id="font-reset" class="tool-btn" type="button" aria-label="Privzeta pisava">A</button>
+          <button id="font-up" class="tool-btn" type="button" aria-label="Večja pisava">A+</button>
+        </div>
+
+        <div class="tool-group" role="group" aria-label="Jezik">
+          <button class="tool-btn" type="button" data-lang-btn="sl" aria-pressed="true" lang="sl">SL</button>
+          <button class="tool-btn" type="button" data-lang-btn="en" aria-pressed="false" lang="en">EN</button>
+        </div>
+
+        <div class="tool-group" role="group" aria-label="Tema">
+          <button class="tool-btn" type="button" data-theme-btn="dark" aria-pressed="true" aria-label="Temna tema">🌙</button>
+          <button class="tool-btn" type="button" data-theme-btn="light" aria-pressed="false" aria-label="Svetla tema">☀️</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs" aria-label="Pogled">
+    <button id="mob-tab-story" class="mobile-tab is-active" type="button" data-mob-target="story" aria-controls="story-pane" aria-pressed="true">📖 <span data-i18n="tabStory">Prizor &amp; Lab</span></button>
+    <button id="mob-tab-guide" class="mobile-tab" type="button" data-mob-target="guide" aria-controls="guide-pane" aria-pressed="false">🧭 <span data-i18n="tabGuide">Sokratov vodnik</span> <span id="mob-unread" class="unread-badge" data-count="0" aria-label="Neprebrana sporočila">0</span></button>
+  </nav>
+
+  <div id="play-layout" class="play-layout" data-sidebar-collapsed="false" data-mobile-view="story">
+
+    <aside id="guide-pane" class="guide-pane gg-panel" aria-label="Sokratov vodnik">
+      <div class="gg-head">
+        <div class="gg-title">
+          <span class="gg-kicker">PRED IZUMOM v2</span>
+          <h2 class="gg-heading" data-i18n="guideTitle">Sokratov vodnik</h2>
+        </div>
+        <span id="spoiler-guard-badge" class="spoiler-guard" title="Vodnik ne razkriva rešitve, dokler je ne zahtevaš.">🛡️ <span data-i18n="spoilerCount">0 spojlerjev</span></span>
+        <button id="gg-collapse" class="gg-collapse-btn" type="button" aria-expanded="true" aria-controls="gg-body" aria-label="Skrči vodnik">⟨</button>
+        <span class="gg-rail-label" aria-hidden="true" data-i18n="guideRail">Sokratov vodnik</span>
+      </div>
+
+      <div class="gg-body" id="gg-body">
+        <div class="gg-engine-bar" aria-label="Aktivni vodja igre">
+          <span id="guide-engine-badge" class="engine-badge" data-engine="local">🧭 Lokalni Sokratov motor (offline)</span>
+          <button id="btn-toggle-cvetka" class="btn btn-ghost btn-xs" type="button">Poveži AI8-Cvetka</button>
+        </div>
+        <details id="cvetka-cfg-details" class="cvetka-cfg">
+          <summary data-i18n="cvetkaCfgSummary">⚙ AI8-Cvetka (enojni LLM · brez gesla) &amp; prijava lastnika</summary>
+          <div class="cvetka-cfg-body">
+            <label for="cvetka-endpoint-input" data-i18n="cvetkaEndpointLabel">Končna točka AI8-Cvetka (same-origin Netlify proxy)</label>
+            <div class="cvetka-cfg-row">
+              <input id="cvetka-endpoint-input" type="text" value="/.netlify/functions/game-guide" readonly spellcheck="false">
+              <button id="btn-save-cvetka" class="btn btn-primary btn-xs" type="button" data-i18n="cvetkaConnect">Preveri</button>
+            </div>
+            <p class="cvetka-cfg-note" data-i18n="cvetkaNote">Privzeti javni vodja je enojni lokalni LLM AI8-Cvetka (brez gesla, 0 cloud stroškov, brez Dvoboja/Zbora/8zMM). Vsi odgovori gredo skozi deterministični 0-spoiler filter z lokalnim offline fallbackom.</p>
+            <div id="owner-auth-box" class="owner-auth-box">
+              <p class="owner-auth-title" data-i18n="ownerAuthTitle">🔐 Odklep GPT / Claude (ločeno geslo igre · strežniško)</p>
+              <form id="owner-login-form" class="owner-login-form">
+                <input id="owner-pass" name="password" type="password" autocomplete="off" maxlength="256" placeholder="Ločeno geslo za GPT / Claude" data-i18n-placeholder="ownerPassPh" required>
+                <button id="btn-owner-login" class="btn btn-ghost btn-xs" type="submit" data-i18n="ownerLoginBtn">Odkleni GPT / Claude</button>
+              </form>
+              <p id="owner-auth-status" class="cvetka-cfg-note" role="status" aria-live="polite"></p>
+              <div id="owner-model-bar" class="owner-model-bar" role="group" aria-label="Enojni model (lastnik)" hidden>
+                <button type="button" class="btn btn-xs" data-single-model="cvetka" aria-pressed="true">🌸 AI8-Cvetka</button>
+                <button type="button" class="btn btn-xs" data-single-model="gpt" aria-pressed="false">GPT</button>
+                <button type="button" class="btn btn-xs" data-single-model="claude" aria-pressed="false">Claude</button>
+              </div>
+            </div>
+            <div id="gpu-takeover-box" class="owner-auth-box">
+              <p class="owner-auth-title" data-i18n="gpuTakeoverTitle">🖥️ Prevzemi GPU (ločeno lastniško geslo · GpuLeaseBrokerV04)</p>
+              <form id="gpu-takeover-form" class="owner-login-form">
+                <input id="gpu-owner-pass" name="password" type="password" autocomplete="off" maxlength="256" placeholder="Lastniško geslo za prevzem GPU" data-i18n-placeholder="gpuPassPh" required>
+                <div class="cvetka-cfg-row">
+                  <button id="btn-gpu-takeover" class="btn btn-ghost btn-xs" type="submit" data-i18n="gpuTakeoverBtn">Prevzemi GPU</button>
+                  <button id="btn-gpu-release" class="btn btn-primary btn-xs" type="button" hidden data-i18n="gpuReleaseBtn">Vrni GPU v igro</button>
+                </div>
+              </form>
+              <p id="gpu-takeover-status" class="cvetka-cfg-note" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </details>
+        <div id="gg-progress-bar" class="gg-progress" aria-label="Napredek">
+          <span class="gg-prog-item" data-i18n-title="milestones" title="Doseženi mejniki">🏁 <span id="gg-milestones">0</span></span>
+          <span class="gg-prog-item" data-i18n-title="selfStars" title="Samostojno">✦ <span id="gg-stars">0</span></span>
+          <span class="gg-prog-item" data-i18n-title="hintsOpened" title="Odprti namigi">💡 <span id="gg-hints-count">0/3</span></span>
+        </div>
+
+        <div id="gg-messages" class="gg-messages" role="log" aria-live="polite"></div>
+
+        <div class="gg-actions">
+          <button id="btn-hint" class="btn btn-hint" type="button"><span data-i18n="btnHint">Namig</span> <span id="hint-counter">1/3</span></button>
+          <button id="btn-reveal" class="btn btn-reveal" type="button" data-i18n="btnReveal">Razkrij zgodovino</button>
+          <button id="btn-confirm-reveal" class="btn btn-gold" type="button" hidden data-i18n="btnConfirmReveal">Potrjujem razkritje</button>
+          <button id="btn-open-seed" class="btn btn-seed" type="button" hidden aria-haspopup="dialog" aria-controls="seed-modal">🌱 <span data-i18n="btnSeed">Izvozi seme R5</span></button>
+          <button id="btn-open-ext" class="btn btn-ext" type="button" aria-haspopup="dialog" aria-controls="ext-modal">📋 <span data-i18n="btnExt">V2 poziv za AI</span></button>
+        </div>
+
+        <form id="gg-form" class="gg-input">
+          <label class="sr-only" for="gg-textarea" data-i18n="yourIdea">Tvoja zamisel</label>
+          <div class="input-row">
+            <textarea id="gg-textarea" rows="2" maxlength="3000" required data-i18n-placeholder="ideaPlaceholder" placeholder="Opiši svojo zamisel z orodji tistega časa …"></textarea>
+            <button id="gg-send" class="btn btn-primary" type="submit" aria-label="Pošlji">↑</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+
+    <main id="story-pane" class="story-pane" tabindex="-1">
+      <div class="story-inner">
+
+        <header class="ep-header">
+          <p id="ep-eyebrow" class="eyebrow"></p>
+          <h1 id="ep-title" class="ep-title">Nalaganje epizode …</h1>
+          <p id="ep-subtitle" class="ep-subtitle"></p>
+          <p id="ep-meta" class="ep-meta"></p>
+        </header>
+
+        <figure id="ep-figure" class="ep-figure" hidden></figure>
+
+        <section id="ep-scene" class="scene-text" aria-label="Prizor"></section>
+
+        <section class="era-box" aria-labelledby="era-heading">
+          <h2 id="era-heading" data-i18n="eraHeading">🧰 Inventar in omejitve</h2>
+          <div id="ep-inventory"></div>
+        </section>
+
+        <section class="contrast-box" aria-labelledby="contrast-heading">
+          <h2 id="contrast-heading" data-i18n="contrastHeading">⚖️ Kontrastna primera A in B</h2>
+          <div id="ep-contrast"></div>
+        </section>
+
+        <section class="microlab-box" aria-labelledby="microlab-heading">
+          <h2 id="microlab-heading" data-i18n="microlabHeading">🔬 Mikro-laboratorij</h2>
+          <div id="microlab-root"></div>
+        </section>
+
+        <section class="challenge-box" aria-labelledby="challenge-heading">
+          <h2 id="challenge-heading" data-i18n="challengeHeading">❓ Izziv</h2>
+          <p id="ep-question" class="ep-question"></p>
+          <p id="ep-math-note" class="ep-math-note"></p>
+          <p class="challenge-invite" data-i18n="challengeInvite">Svojo zamisel vpiši v Sokratov vodnik — odgovoril bo z vprašanji, ne z rešitvijo.</p>
+        </section>
+
+        <div id="hints-stack" class="hints-stack" aria-live="polite"></div>
+
+        <section id="reveal-box" class="reveal-box" hidden aria-labelledby="reveal-heading">
+          <h2 id="reveal-heading" data-i18n="revealHeading">📜 Zgodovinska rešitev</h2>
+          <div id="reveal-solution" class="reveal-solution"></div>
+          <div id="reveal-compare" class="reveal-compare" aria-label="Primerjalna kartica A/B"></div>
+          <p id="reveal-stars" class="reveal-stars" aria-live="polite"></p>
+          <div id="reveal-alternatives" class="reveal-alternatives"></div>
+          <p class="reveal-seed-cta">
+            <button id="btn-reveal-seed" class="btn btn-seed" type="button" aria-haspopup="dialog" aria-controls="seed-modal">🌱 <span data-i18n="btnSeedCard">Raziskovalno seme R5 Seed Card</span></button>
+          </p>
+          <div id="reveal-sources" class="reveal-sources"></div>
+        </section>
+
+        <section id="transfer-box" class="transfer-box" hidden aria-labelledby="transfer-heading">
+          <h2 id="transfer-heading" data-i18n="transferHeading">🧪 Z6 Transfer — brez AI pomoči</h2>
+          <div id="transfer-root"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <div id="seed-modal" class="seed-modal" hidden role="dialog" aria-modal="true" aria-labelledby="seed-modal-title">
+    <div class="seed-modal-card">
+      <h2 id="seed-modal-title" data-i18n="seedTitle">🌱 Raziskovalno seme R5</h2>
+
+      <label for="seed-title" data-i18n="seedIdeaTitle">Naslov ideje</label>
+      <input id="seed-title" type="text" maxlength="160" autocomplete="off">
+
+      <label for="seed-hyp" data-i18n="seedHyp">Jedrna hipoteza</label>
+      <textarea id="seed-hyp" rows="3" maxlength="1200"></textarea>
+
+      <fieldset class="seed-format">
+        <legend data-i18n="seedFormat">Format</legend>
+        <label><input type="radio" name="seed-format" value="md" checked> Markdown</label>
+        <label><input type="radio" name="seed-format" value="json"> JSON</label>
+      </fieldset>
+
+      <label for="seed-preview" data-i18n="seedPreview">Predogled</label>
+      <pre id="seed-preview" class="seed-preview" tabindex="0"></pre>
+
+      <p class="seed-note" data-i18n="seedNote">Zgled: <code>LIFT-BELT</code> — kratek naslov, ena preverljiva hipoteza, brez razkrivanja rešitve epizode.</p>
+
+      <div class="seed-actions">
+        <button id="seed-copy" class="btn btn-primary" type="button" data-i18n="copy">Kopiraj</button>
+        <button id="seed-dl-md" class="btn" type="button" data-i18n="dlMd">Prenesi .md</button>
+        <button id="seed-dl-json" class="btn" type="button" data-i18n="dlJson">Prenesi .json</button>
+        <button id="seed-close" class="btn btn-ghost" type="button" data-i18n="close">Zapri</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ext-modal" class="seed-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ext-modal-title">
+    <div class="seed-modal-card">
+      <h2 id="ext-modal-title" data-i18n="extTitle">📋 V2 poziv za zunanji AI</h2>
+      <label class="sr-only" for="ext-prompt-box" data-i18n="extLabel">Poziv za AI</label>
+      <textarea id="ext-prompt-box" rows="12" readonly></textarea>
+      <div class="seed-actions">
+        <button id="ext-copy" class="btn btn-primary" type="button" data-i18n="copy">Kopiraj</button>
+        <button id="ext-close" class="btn btn-ghost" type="button" data-i18n="close">Zapri</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">Za igro je potreben JavaScript.</p></noscript>
+</body>
+</html>

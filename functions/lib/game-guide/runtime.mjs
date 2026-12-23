@@ -2,6 +2,10 @@ import { stepTexts } from './content.mjs';
 import { deriveAssessment, invalidAssessment, hintCoverage, ideaEntries, resolveIdea, ideaIDs } from './assessment.mjs';
 // Only repository-owned games may be loaded. No caller-supplied URL or HTML.
 export const SLUGS = new Set(['dayton1903', 'faraday1831', 'navierstokes1845', 'tesla1888', '_fixture']);
+export const V2_SLUGS = new Set([
+  'dayton1903', 'faraday1831', 'navierstokes1845', 'tesla1888', '_fixture',
+  'euler1736', 'turing1936', 'huffman1951', 'fortran1954', 'dijkstra1956'
+]);
 export const MODES = ['ZGODBA', 'IZUMLJAJ'];
 const kinds = new Set(['story', 'challenge', 'hint', 'reveal', 'epilogue']);
 const idOK = id => typeof id === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(id);
@@ -30,7 +34,7 @@ export async function loadGame(slug, { fetcher = fetch, signal } = {}) {
 }
 export function validateBody(body) {
   if (!body || !SLUGS.has(body.slug) || typeof body.message !== 'string' || !body.message.trim() || body.message.length > 4000) throw Error('INVALID_MESSAGE');
-  const provider = body.provider ?? 'claude', mode = body.mode ?? 'IZUMLJAJ';
+  const provider = body.provider ?? 'cvetka', mode = body.mode ?? 'IZUMLJAJ';
   if (body.game_session_id != null && (typeof body.game_session_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.game_session_id))) throw Error('INVALID_MESSAGE');
   if (body.log_consent != null && typeof body.log_consent !== 'boolean') throw Error('INVALID_MESSAGE');
   let client_actions;
@@ -44,7 +48,7 @@ export function validateBody(body) {
       throw Error('INVALID_MESSAGE');
     });
   }
-  if (!['gpt', 'claude'].includes(provider) || !MODES.includes(mode)) throw Error('INVALID_MESSAGE');
+  if (!['cvetka', 'gpt', 'claude'].includes(provider) || !MODES.includes(mode)) throw Error('INVALID_MESSAGE');
   const history = (Array.isArray(body.history) ? body.history : []).filter(m => ['user', 'assistant'].includes(m?.role) && typeof m.content === 'string').slice(-12).map(m => ({ role: m.role, content: m.content.slice(0, 3500) }));
   // Explicit allowlist prevents clipboard text, arbitrary page observations or URLs entering signals.
   const signals = {};
@@ -95,7 +99,7 @@ export function gameTools(development) {
   if (!development) tools.push(tool('mark_result', 'After reveal only: provisional learning label.', { step: str, label: { type: 'string', enum: ['samostojno', 's_pomocjo', 'preskoceno'] } }, ['step', 'label']));
   return tools;
 }
-const skipRequested = message => /presko[čc]|razkrij|poka[žz]i (?:mi )?re[šs]itev|skip|reveal/i.test(message);
+export const skipRequested = message => /presko[čc]|razkrij|poka[žz]i (?:mi )?re[šs]itev|skip|reveal/i.test(message);
 // P0-R3.5: an explicit hint request anywhere in the message (»namig prosim«, »daj namig«, »hint«),
 // checked per sentence/clause. A negated (»brez namiga«) or merely mentioned (»v prvem namigu«,
 // »namig pravi«) hint is not a request, and neither is a stall alone (»ne vem«).
@@ -312,6 +316,60 @@ export function openingClaim(text, game, session) {
     if (!visibleReference(text, text.slice(start, end < 0 ? text.length : at + end), game, session)) return true;
   }
   return false;
+}
+export function sealedKeyLeak(text, game, session) {
+  const norm = normalize(text), current = session.active();
+  if (!current) return false;
+  const unopened = game.steps.filter(s => ['hint', 'reveal'].includes(s.kind) && s.for === current.id && !session.opened.has(s.id));
+  for (const step of unopened) {
+    const tNorm = normalize(step.title || '');
+    if (step.kind === 'reveal' && tNorm.length >= 10 && norm.includes(tNorm)) return true;
+  }
+  const secrets = unopened.map(s => s.text || s.for_agent).concat(current.key_ideas || []);
+  for (const secret of secrets) {
+    const words = normalize(secret).split(' ');
+    for (let n = 0; n <= words.length - 5; n++) {
+      const phrase = words.slice(n, n + 5).join(' ');
+      if (phrase.length >= 24 && norm.includes(phrase)) return true;
+    }
+  }
+  return false;
+}
+export function cvetkaInstructions(game, request, session) {
+  const current = session.active();
+  const openedSteps = game.steps
+    .filter(s => session.opened.has(s.id))
+    .slice(-4)
+    .map(s => `[${s.kind.toUpperCase()}] ${s.title}\n${(s.text || s.question || s.for_agent || '').slice(0, 1400)}`)
+    .join('\n\n');
+  const justOpened = session.openedThisTurn ? game.steps.find(s => s.id === session.openedThisTurn) : null;
+  const lines = [
+    `Si AI8-Cvetka, prijazen enojni Sokratov vodnik igre »Pred izumom: ${game.title}«. Odgovarjaj v naravni, jedrnati slovenščini (2–4 stavki).`,
+    'NAJVIŠJE PRAVILO: NIKOLI ne izdaš zgodovinske rešitve, metode izumitelja ali neodprtih namigov/razkritij. NE govori o 8zTSP, 8zC, NARA, HAI8 ali drugih straneh mdlxdcc.org. Nikoli ne omenjaj notranjih ID-jev (s1, s2 ...) ali tehničnih orodij.',
+    `Način igre: ${session.mode === 'ZGODBA' ? 'ZGODBA (pripoved brez izzivov)' : 'IZUMLJAJ (Sokratov dialog pred razkritjem)'}.`,
+  ];
+  if (justOpened) {
+    if (justOpened.kind === 'challenge') {
+      lines.push(`Na desni se je pravkar odprl izziv »${justOpened.title}«. Povabi igralca k branju na desni in z enim ostrim Sokratovim vprašanjem spodbudi njegovo prvo zamisel (brez spojlerja rešitve!).`);
+    } else if (justOpened.kind === 'hint') {
+      lines.push(`Na desni se je pravkar odprl ${justOpened.title}. Kratko povabi igralca k branju namiga in ga vprašaj, kaj sklepa iz njega (brez razkrivanja rešitve!).`);
+    } else if (justOpened.kind === 'reveal') {
+      lines.push(`Na desni se je pravkar odprlo razkritje »${justOpened.title}«. Kratko in prijazno primerjaj igralčevo pot z zgodovino in ga povabi, da napiše »naprej«, ko bo pripravljen na naslednje dejanje.`);
+    } else if (justOpened.kind === 'epilogue') {
+      lines.push('Na desni se je odprl zaključek igre. Kratko čestitaj igralcu za pot skozi izume.');
+    } else {
+      lines.push(`Na desni se je pravkar odprl korak »${justOpened.title}«. Kratko ga uvedi in povabi igralca, da prebere na desni ter nadaljuje.`);
+    }
+  } else if (current) {
+    lines.push(`Trenutni odprti izziv je »${current.title}«. Igralcu postavljaj kratka Sokratova podvprašanja glede na to, kar je zapisal. Če ima dobro zamisel ali veljavno alternativno pot, ga pohvali in povej, da lahko idejo še dopolni ali napiše »razkrij«, da odpreva zgodovinsko razkritje. Če se zatakne, ga spomni, da lahko prosi za »namig«. NIKOLI ne razkrij rešitve pred odprtjem razkritja!`);
+  } else {
+    lines.push('Povabi igralca, da prebere odprto besedilo na desni in napiše »začniva« ali »naprej« za naslednji korak.');
+  }
+  lines.push(`\nODPRTO BESEDILO NA STRANI:\n${openedSteps}`);
+  if (current) {
+    lines.push(`\nZAPEČATEN KLJUČ (SAMO ZA TVOJO PRESOJO — NIKOLI ne citiraj, ne povzemaj in NE razkrij igralcu!):\nSmernice: ${current.for_agent}\nKljučne ideje (SKRITO): ${(current.key_ideas || []).join(' | ')}\nVeljavne druge poti (SKRITO): ${(current.alternatives_ok || []).join(' | ')}`);
+  }
+  return lines.join('\n');
 }
 export function unsafeReply(text, game, session) {
   if (technical(text, game)) return 'NO_TECHNICAL_TEXT';

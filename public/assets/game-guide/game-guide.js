@@ -1,6 +1,20 @@
 import { safeMarkdown } from './markdown.mjs';
 import { gameGuideError } from './errors.mjs';
 // Only the escaped markdown subset can produce panel markup.
+const STUDIO_API_BASE = '/api/ai8-studio';
+const GUIDE_HEALTH_URL = '/api/ai8-guide/health';
+const TAKEOVER_TOKEN_KEY = 'ai8_gpu_takeover_token';
+
+function getTakeoverToken() {
+  try { return sessionStorage.getItem(TAKEOVER_TOKEN_KEY) || ''; } catch { return ''; }
+}
+function setTakeoverToken(tok) {
+  try {
+    if (tok) sessionStorage.setItem(TAKEOVER_TOKEN_KEY, tok);
+    else sessionStorage.removeItem(TAKEOVER_TOKEN_KEY);
+  } catch {}
+}
+
 export async function mountGameGuide() {
   const match = location.pathname.match(/^\/game\/(dayton1903|faraday1831|navierstokes1845|tesla1888|_fixture)\/(?:index\.html)?$/);
   if (!match || document.getElementById('game-guide')) return;
@@ -11,30 +25,60 @@ export async function mountGameGuide() {
     title: 'Read without an agent', next: 'Next step', all: 'Open all',
     warning: 'Reading without an agent reveals all solutions — the “Invent with AI” game loses its true purpose. Continue?',
     yes: 'Continue', no: 'Cancel', active: 'Reading without an agent · progress stays in this tab. No logging.',
-    collapse: 'Minimize panel', expand: 'Expand panel', start: 'Let’s start the game', description: 'Read the steps yourself. Continuing can reveal solutions.'
+    collapse: 'Minimize panel', expand: 'Expand panel', start: 'Let’s start the game', description: 'Read the steps yourself. Continuing can reveal solutions.',
+    cloudUnlockBtn: '🔐 GPT / Claude', cloudLockBtn: '🔓 Lock GPT/Claude',
+    takeoverBtn: '🔒 Take GPU', takeoverActiveBtn: '⚡ Return GPU',
+    hubLink: '← All episodes',
+    cvetkaReady: 'AI8-Cvetka (single local LLM · no login). Progress stays in this browser tab.',
+    cvetkaBusyTakeover: 'OMEN GPU is reserved for a research session. Reading without an agent (or unlocked Claude/GPT) remains available.',
+    cvetkaOffline: 'AI8-Cvetka is temporarily unreachable — reading without an agent remains available.'
   } : {
     title: 'Branje brez agenta', next: 'Naslednji korak', all: 'Odpri vse',
     warning: 'Branje brez agenta razkrije vse rešitve — igra ‘Izumljaj z AI’ s tem izgubi svoj pravi pomen. Nadaljuj?',
     yes: 'Nadaljuj', no: 'Prekliči', active: 'Branje brez agenta · napredek ostane v tem zavihku. Brez beleženja.',
-    collapse: 'Zmanjšaj panel', expand: 'Razširi panel', start: 'Začniva igro', description: 'Samostojno prebiraj korake. Nadaljevanje lahko razkrije rešitve.'
+    collapse: 'Zmanjšaj panel', expand: 'Razširi panel', start: 'Začniva igro', description: 'Samostojno prebiraj korake. Nadaljevanje lahko razkrije rešitve.',
+    cloudUnlockBtn: '🔐 GPT / Claude', cloudLockBtn: '🔓 Zakleni GPT/Claude',
+    takeoverBtn: '🔒 Prevzemi GPU', takeoverActiveBtn: '⚡ Vrni GPU',
+    hubLink: '← Vse epizode',
+    cvetkaReady: 'AI8-Cvetka (enojni lokalni LLM · brez prijave). Napredek ostane v tem zavihku.',
+    cvetkaBusyTakeover: 'OMEN GPU je trenutno rezerviran za raziskovalno sejo — branje brez agenta (ali odklenjena Claude/GPT) deluje normalno.',
+    cvetkaOffline: 'AI8-Cvetka trenutno ni dosegljiva — branje brez agenta deluje brez napake.'
   };
   const panel = document.createElement('aside'); panel.id = 'game-guide'; panel.setAttribute('aria-label', 'Vodnik igre');
-  panel.innerHTML = `<header class="gg-head"><div><small>PRED IZUMOM</small><strong>Vodnik igre</strong></div><div class="gg-providers" aria-label="Ponudnik odgovora"><button type="button" data-provider="claude" aria-pressed="true">Claude</button><button type="button" data-provider="gpt" aria-pressed="false">GPT</button></div></header>
+  panel.innerHTML = `<header class="gg-head"><div><small>PRED IZUMOM</small><strong>Vodnik igre</strong><a class="gg-hub-link" href="/game/">${readText.hubLink}</a></div><div class="gg-providers" aria-label="Enojni model"><button type="button" data-provider="cvetka" aria-pressed="true">AI8-Cvetka</button><button type="button" data-provider="claude" aria-pressed="false" hidden>Claude</button><button type="button" data-provider="gpt" aria-pressed="false" hidden>GPT</button></div></header>
     <button id="gg-collapse" type="button" aria-expanded="true" aria-controls="gg-body">${readText.collapse}</button><div id="gg-body">
+    <div class="gg-ops-bar" role="group" aria-label="Odklep in GPU">
+      <button id="gg-cloud-btn" type="button">${readText.cloudUnlockBtn}</button>
+      <button id="gg-takeover-btn" type="button">${readText.takeoverBtn}</button>
+    </div>
+    <form id="gg-cloud-form" class="gg-inline-form" hidden>
+      <input id="gg-cloud-pw" name="password" type="password" autocomplete="off" maxlength="256" placeholder="${english ? 'Game password for Claude / GPT' : 'Geslo igre za Claude / GPT'}" required>
+      <button id="gg-cloud-submit" type="submit">${english ? 'Unlock' : 'Odkleni'}</button>
+      <button id="gg-cloud-cancel" type="button" aria-label="${english ? 'Close' : 'Zapri'}">×</button>
+      <p id="gg-cloud-err" class="gg-inline-err" hidden role="alert"></p>
+    </form>
+    <form id="gg-takeover-form" class="gg-inline-form" hidden>
+      <input id="gg-takeover-pw" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="${english ? 'Owner GPU takeover password' : 'Lastniško geslo za prevzem GPU'}" required>
+      <button id="gg-takeover-submit" type="submit">${english ? 'Take GPU' : 'Prevzemi'}</button>
+      <button id="gg-takeover-cancel" type="button" aria-label="${english ? 'Close' : 'Zapri'}">×</button>
+      <p id="gg-takeover-err" class="gg-inline-err" hidden role="alert"></p>
+    </form>
     <section id="gg-read" class="gg-read" hidden aria-label="${readText.title}"><strong>${readText.title}</strong><p class="gg-read-description">${readText.description}</p><div class="gg-read-buttons"><button id="gg-read-next" type="button" disabled>${readText.next}</button><button id="gg-read-all" type="button" disabled>${readText.all}</button></div><div id="gg-read-confirm" hidden role="group" aria-labelledby="gg-read-warning"><p id="gg-read-warning">${readText.warning}</p><button id="gg-read-yes" type="button">${readText.yes}</button><button id="gg-read-no" type="button">${readText.no}</button></div></section>
     <div class="gg-controls"><label>Način <select id="gg-mode"><option value="ZGODBA">Zgodba</option><option value="IZUMLJAJ">Izumljaj z njim</option></select></label><label id="gg-development-wrap" hidden><input id="gg-development" type="checkbox" checked> Razvoj · brez rezultatov</label></div>
     <div id="gg-dev-tools" hidden><select id="gg-jump" aria-label="Skok na korak"></select><button id="gg-all" type="button">Pokaži vse</button></div>
     <div class="gg-controls gg-log-controls"><label id="gg-consent-wrap" hidden><input id="gg-consent" type="checkbox"> Dovolim zasebno beleženje poteka (privzeto ne).</label><span id="gg-log-info"></span><button id="gg-export" type="button">Izvozi potek (.md)</button><button id="gg-delete" type="button">Izbriši moj zapis</button></div>
-    <details id="gg-login-details" hidden><summary>Prijava lastnika</summary><form id="gg-login"><label>E-pošta<input name="email" type="email" autocomplete="username" required></label><label>Geslo<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label><button>Prijava</button></form></details>
-    <div id="gg-messages" role="log" aria-label="Pogovor z vodnikom"><div class="gg-welcome"><span>✦</span><h2>Stopi v čas <br>pred izumom.</h2><p>Poslušaj zgodbo ali razmišljaj z izumiteljem. Korake odpirava skupaj.</p></div></div>
-    <div id="gg-status" role="status">Preverjam dostop …</div>
+    <details id="gg-login-details"><summary>Prijava lastnika</summary><form id="gg-login"><label>E-pošta<input name="email" type="email" autocomplete="username" required></label><label>Geslo<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label><button>Prijava</button></form></details>
+    <div id="gg-messages" role="log" aria-label="Pogovor z vodnikom"><div class="gg-welcome"><span>✦</span><h2>Stopi v čas <br>pred izumom.</h2><p>Poslušaj zgodbo ali razmišljaj z izumiteljem. Korake odpirava skupaj z AI8-Cvetko.</p></div></div>
+    <div id="gg-status" role="status">Preverjam vodnika …</div>
     <div id="gg-start-area"><button id="gg-start" type="button" data-gg-action="start" hidden disabled>${readText.start}</button></div>
-    <form id="gg-compose"><label class="gg-sr" for="gg-input">Tvoje sporočilo</label><div class="gg-input-wrap"><textarea id="gg-input" rows="2" maxlength="4000" placeholder="Napiši vodniku … (npr. »začniva«)" required></textarea><button id="gg-send" aria-label="Pošlji" disabled>↑</button></div><p class="gg-fine">Pošljemo le število in dolžino lepljenj ter čas tipkanja in odsotnosti. Ti signali niso dokaz pomoči.</p></form></div>`;
+    <form id="gg-compose"><label class="gg-sr" for="gg-input">Tvoje sporočilo</label><div class="gg-input-wrap"><textarea id="gg-input" rows="2" maxlength="4000" placeholder="Napiši vodniku … (npr. »začniva«)" required></textarea><button id="gg-send" aria-label="Pošlji" disabled>↑</button></div><p class="gg-fine">Enojni lokalni LLM AI8-Cvetka · brez prijave. Signali tipkanja niso dokaz pomoči.</p></form></div>`;
   document.body.append(panel); page.classList.add('gg-page');
   const $ = id => panel.querySelector('#' + id), input = $('gg-input'), status = $('gg-status');
-  let game, owner = false, development = false, mode = 'IZUMLJAJ', provider = 'claude', busy = false, allowed = false, history = [], transcript = [], opened = new Set(), results = {}, learning = { asked: [], cards: {} };
+  let game, owner = false, cloudUnlocked = false, development = false, mode = 'IZUMLJAJ', provider = 'cvetka', busy = false, allowed = true, history = [], transcript = [], opened = new Set(), results = {}, learning = { asked: [], cards: {} };
+  let providerInfo = { cvetka: { available: true }, claude: { available: false }, gpt: { available: false } };
+  let gpuHealth = { ok: true, gpu_ready: true, owner_takeover: false, gpu_maintenance: false };
   let gameSession = null, logConsent = false, eventQueue = Promise.resolve(), eventPending = 0;
-  let agentAvailable = false, readActive = false, readConfirmed = false, pendingRead = null, readOpened = new Set();
+  let agentAvailable = true, readActive = false, readConfirmed = false, pendingRead = null, readOpened = new Set();
   let signals = { paste_events: 0, paste_length: 0, typing_ms: 0, blur_ms: 0 }, lastKey = 0, away = null;
   const key = () => `ai8.game.v1:${slug}:${development ? 'development' : 'play'}`;
   const readKey = `ai8.game.read.v1:${slug}`;
@@ -45,6 +89,43 @@ export async function mountGameGuide() {
     started = true;
     try { sessionStorage.setItem(startKey, '1'); } catch {}
     updateReadControls();
+  }
+  function providerDisplayName(p) {
+    if (p === 'claude') return 'Claude';
+    if (p === 'gpt') return 'GPT';
+    return 'AI8-Cvetka';
+  }
+  function updateTakeoverUI() {
+    const owned = Boolean(getTakeoverToken());
+    const btn = $('gg-takeover-btn');
+    if (btn) {
+      btn.textContent = owned ? readText.takeoverActiveBtn : readText.takeoverBtn;
+      btn.classList.toggle('is-active', owned);
+    }
+  }
+  function updateProviderButtons() {
+    const cBtn = panel.querySelector('[data-provider="cvetka"]');
+    const clBtn = panel.querySelector('[data-provider="claude"]');
+    const gBtn = panel.querySelector('[data-provider="gpt"]');
+    if (cBtn) cBtn.disabled = !providerInfo.cvetka?.available;
+    if (clBtn) {
+      clBtn.hidden = !cloudUnlocked;
+      clBtn.disabled = !cloudUnlocked || !providerInfo.claude?.available;
+    }
+    if (gBtn) {
+      gBtn.hidden = !cloudUnlocked;
+      gBtn.disabled = !cloudUnlocked || !providerInfo.gpt?.available;
+    }
+    if (!cloudUnlocked && (provider === 'claude' || provider === 'gpt')) provider = 'cvetka';
+    panel.querySelectorAll('[data-provider]').forEach(b => b.setAttribute('aria-pressed', String(provider === b.dataset.provider)));
+    const cloudBtn = $('gg-cloud-btn');
+    if (cloudBtn) {
+      cloudBtn.textContent = cloudUnlocked ? readText.cloudLockBtn : readText.cloudUnlockBtn;
+      cloudBtn.classList.toggle('is-active', cloudUnlocked);
+    }
+    const curAvail = provider === 'cvetka' ? Boolean(providerInfo.cvetka?.available) : Boolean(cloudUnlocked && providerInfo[provider]?.available);
+    agentAvailable = Boolean(providerInfo.cvetka?.available || (cloudUnlocked && (providerInfo.claude?.available || providerInfo.gpt?.available)));
+    $('gg-send').disabled = busy || eventPending > 0 || !curAvail;
   }
   function updateStartControls() {
     const fallback = readActive || !allowed || !agentAvailable;
@@ -166,7 +247,6 @@ export async function mountGameGuide() {
         if (!development && data.results && typeof data.results === 'object') for (const s of game.steps.filter(s => s.kind === 'challenge')) if (['samostojno', 's_pomocjo', 'preskoceno'].includes(data.results[s.id])) results[s.id] = data.results[s.id];
       }
     } catch {}
-    // Rebuild development card context from the displayed conversation, not a saved results table.
     if (development) for (const m of transcript) {
       const reveal = game.steps.find(s => s.id === m.step && s.kind === 'reveal');
       const line = m.content.split('\n').find(line => /^(?:Kartica [AB] ·|Ta korak še ni zadet)/.test(line));
@@ -224,14 +304,14 @@ export async function mountGameGuide() {
     if (readActive || !allowed || (!owner && !logConsent)) return Promise.resolve();
     eventPending++;
     for (const id of ['gg-mode', 'gg-development', 'gg-consent', 'gg-send']) $(id).disabled = true;
-    // Serialize local UI events with the next turn so the first generated ID is reused.
     eventQueue = eventQueue.then(async () => {
       const r = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...logBody(), operation: 'event', message: 'UI event', client_actions: Array.isArray(client_action) ? client_action : [client_action] }), signal: AbortSignal.timeout(25000) });
       if (!r.ok) throw Error('LOG_UNAVAILABLE'); rememberSession(await r.json());
     }).catch(() => { status.textContent = 'Zapisa dejanja ni bilo mogoče potrditi.'; }).finally(() => {
       eventPending--;
-      if (!eventPending && !busy) for (const id of ['gg-mode', 'gg-development', 'gg-consent', 'gg-send']) $(id).disabled = false;
+      if (!eventPending && !busy) for (const id of ['gg-mode', 'gg-development', 'gg-consent']) $(id).disabled = false;
+      updateProviderButtons();
       updateReadControls();
     });
     return eventQueue;
@@ -280,23 +360,169 @@ export async function mountGameGuide() {
       status.textContent = 'Potek izvožen.';
     } catch { status.textContent = 'Izvoz ni uspel. Poskusi znova.'; }
   });
+  async function probeGpuHealth() {
+    try {
+      const r = await fetch(GUIDE_HEALTH_URL, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+      if (!r.ok) { gpuHealth = { ok: false, gpu_ready: false, owner_takeover: false, gpu_maintenance: false }; return; }
+      const d = await r.json();
+      gpuHealth = {
+        ok: Boolean(d?.ok),
+        gpu_ready: Boolean(d?.gpu_ready),
+        owner_takeover: Boolean(d?.owner_takeover),
+        gpu_maintenance: Boolean(d?.gpu_maintenance),
+      };
+      if (!gpuHealth.owner_takeover && getTakeoverToken()) setTakeoverToken('');
+    } catch {
+      gpuHealth = { ok: false, gpu_ready: false, owner_takeover: false, gpu_maintenance: false };
+    }
+    updateTakeoverUI();
+  }
+  function refreshStatusLine() {
+    if (readActive) { showReading(); return; }
+    if (development) { status.textContent = 'Razvoj lastnika · rezultati se ne beležijo.'; return; }
+    if (provider === 'cvetka') {
+      if (gpuHealth.owner_takeover && !getTakeoverToken()) { status.textContent = readText.cvetkaBusyTakeover; return; }
+      if (gpuHealth.gpu_maintenance) { status.textContent = gameGuideError('GPU_MAINTENANCE', english); return; }
+      if (!gpuHealth.gpu_ready && !gpuHealth.ok) { status.textContent = readText.cvetkaOffline; return; }
+      status.textContent = readText.cvetkaReady;
+      return;
+    }
+    status.textContent = english
+      ? `${providerDisplayName(provider)} (single LLM unlocked). Progress stays in this browser tab.`
+      : `${providerDisplayName(provider)} (enojni model odklenjen). Napredek ostane v tem zavihku.`;
+  }
   async function probe() {
-    const response = await fetch(endpoint, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(12000) });
+    const [response] = await Promise.all([
+      fetch(endpoint, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(12000) }),
+      probeGpuHealth(),
+    ]);
     const data = await response.json();
-    allowed = response.ok; accessReady = true; $('gg-login-details').hidden = response.ok;
-    if (!response.ok) { owner = false; agentAvailable = false; updateReadControls(); status.textContent = data.error?.code === 'GAME_NOT_OPEN' ? 'Igra je za zdaj odprta samo lastniku (BD).' : 'Za igro je potrebna prijava.'; if (readActive) showReading(); return; }
-    owner = data.owner === true; development = owner; $('gg-development').checked = development;
-    $('gg-consent-wrap').hidden = owner; $('gg-log-info').textContent = owner ? 'Lastnikov potek se zasebno beleži; učne ocene v razvoju ne.' : 'Brez soglasja se potek ne shranjuje na strežniku.';
+    allowed = response.ok; accessReady = true;
+    if (!response.ok) {
+      owner = false; cloudUnlocked = false; agentAvailable = false;
+      $('gg-login-details').hidden = false;
+      updateProviderButtons(); updateReadControls();
+      status.textContent = data.error?.code === 'GAME_NOT_OPEN' ? 'Igra je za zdaj odprta samo lastniku (BD).' : 'Vodnik trenutno ni dosegljiv.';
+      if (readActive) showReading();
+      return;
+    }
+    owner = data.owner === true;
+    cloudUnlocked = Boolean(data.cloud_unlocked || owner);
+    development = owner;
+    providerInfo = data.providers || providerInfo;
+    $('gg-development').checked = development;
+    $('gg-login-details').hidden = owner;
+    $('gg-consent-wrap').hidden = true;
+    $('gg-log-info').textContent = owner ? 'Lastnikov potek se zasebno beleži; učne ocene v razvoju ne.' : 'Brez beleženja na strežniku · napredek ostane v tem zavihku.';
     $('gg-development-wrap').hidden = !owner; $('gg-dev-tools').hidden = !development;
-    panel.querySelectorAll('[data-provider]').forEach(button => { button.disabled = !data.providers?.[button.dataset.provider]?.available; });
-    if (!data.providers?.[provider]?.available && data.providers?.gpt?.available) provider = 'gpt';
-    agentAvailable = Boolean(data.providers?.claude?.available || data.providers?.gpt?.available);
-    panel.querySelectorAll('[data-provider]').forEach(button => button.setAttribute('aria-pressed', String(provider === button.dataset.provider)));
-    restore(); $('gg-send').disabled = !data.providers?.[provider]?.available;
-    status.textContent = development ? 'Razvoj lastnika · rezultati se ne beležijo.' : 'Pripravljen. Napredek ostane v tej seji brskalnika.';
-    if (readActive) showReading();
+    if (!cloudUnlocked) provider = 'cvetka';
+    else if (!providerInfo[provider]?.available) provider = 'cvetka';
+    updateProviderButtons();
+    updateTakeoverUI();
+    restore();
+    refreshStatusLine();
     updateReadControls();
   }
+  // Cloud single-LLM unlock (Claude / GPT via separate server-side GAME_CLOUD_UNLOCK_SHA256)
+  $('gg-cloud-btn').addEventListener('click', async () => {
+    const form = $('gg-cloud-form'), errEl = $('gg-cloud-err');
+    if (cloudUnlocked && !owner) {
+      try {
+        await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ operation: 'cloud_logout' }), signal: AbortSignal.timeout(10000) });
+      } catch {}
+      cloudUnlocked = false; provider = 'cvetka';
+      updateProviderButtons(); refreshStatusLine();
+      return;
+    }
+    $('gg-takeover-form').hidden = true;
+    form.hidden = !form.hidden;
+    errEl.hidden = true;
+    if (!form.hidden) $('gg-cloud-pw').focus();
+  });
+  $('gg-cloud-cancel').addEventListener('click', () => {
+    $('gg-cloud-form').hidden = true; $('gg-cloud-err').hidden = true; $('gg-cloud-pw').value = '';
+  });
+  $('gg-cloud-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const pwEl = $('gg-cloud-pw'), errEl = $('gg-cloud-err'), btn = $('gg-cloud-submit');
+    const pw = pwEl.value; pwEl.value = ''; errEl.hidden = true;
+    if (!pw) return;
+    btn.disabled = true;
+    try {
+      const r = await fetch(endpoint, {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ operation: 'cloud_unlock', password: pw }), signal: AbortSignal.timeout(15000)
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d?.cloud_unlocked) {
+        cloudUnlocked = true;
+        if (d.providers) providerInfo = d.providers;
+        $('gg-cloud-form').hidden = true;
+        updateProviderButtons();
+        status.textContent = english ? 'Claude & GPT unlocked (single LLM switch).' : 'Claude in GPT odklenjena (enojni preklop).';
+      } else {
+        errEl.textContent = gameGuideError(d?.error?.code || 'INVALID_PASSWORD', english);
+        errEl.hidden = false;
+      }
+    } catch {
+      errEl.textContent = english ? 'Connection failed.' : 'Povezava ni uspela.';
+      errEl.hidden = false;
+    } finally { btn.disabled = false; }
+  });
+  // Owner GPU Takeover / Release (same-origin Netlify proxy /api/ai8-studio, zero hardcoded IP)
+  $('gg-takeover-btn').addEventListener('click', async () => {
+    const form = $('gg-takeover-form'), errEl = $('gg-takeover-err');
+    const tok = getTakeoverToken();
+    if (tok) {
+      try {
+        await fetch(`${STUDIO_API_BASE}/release`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-AI8-Takeover-Token': tok },
+          body: '{}',
+          signal: AbortSignal.timeout(12000),
+        });
+      } catch {}
+      setTakeoverToken('');
+      await probeGpuHealth();
+      refreshStatusLine();
+      return;
+    }
+    $('gg-cloud-form').hidden = true;
+    form.hidden = !form.hidden;
+    errEl.hidden = true;
+    if (!form.hidden) $('gg-takeover-pw').focus();
+  });
+  $('gg-takeover-cancel').addEventListener('click', () => {
+    $('gg-takeover-form').hidden = true; $('gg-takeover-err').hidden = true; $('gg-takeover-pw').value = '';
+  });
+  $('gg-takeover-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const pwEl = $('gg-takeover-pw'), errEl = $('gg-takeover-err'), btn = $('gg-takeover-submit');
+    const pw = pwEl.value; pwEl.value = ''; errEl.hidden = true;
+    if (!pw) return;
+    btn.disabled = true;
+    try {
+      const r = await fetch(`${STUDIO_API_BASE}/takeover`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d?.token) {
+        setTakeoverToken(d.token);
+        $('gg-takeover-form').hidden = true;
+        await probeGpuHealth();
+        status.textContent = english ? 'GPU taken over by BD. Click Return GPU when finished.' : 'GPU prevzet za BD. Ko končaš, klikni Vrni GPU.';
+      } else {
+        errEl.textContent = d?.error?.message || (english ? 'Invalid password or GPU locked by an active test.' : 'Geslo ni pravilno ali je GPU zaklenjen zaradi aktivnega testa.');
+        errEl.hidden = false;
+      }
+    } catch {
+      errEl.textContent = english ? 'Connection failed.' : 'Povezava ni uspela.';
+      errEl.hidden = false;
+    } finally { btn.disabled = false; }
+  });
   $('gg-login').addEventListener('submit', async event => {
     event.preventDefault(); const form = event.currentTarget, button = form.querySelector('button'); button.disabled = true;
     try {
@@ -306,7 +532,10 @@ export async function mountGameGuide() {
     finally { form.elements.password.value = ''; button.disabled = false; }
   });
   panel.querySelectorAll('[data-provider]').forEach(button => button.addEventListener('click', () => {
-    if (busy) return; provider = button.dataset.provider; panel.querySelectorAll('[data-provider]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    if (busy || button.disabled || button.hidden) return;
+    provider = button.dataset.provider;
+    updateProviderButtons();
+    refreshStatusLine();
   }));
   $('gg-mode').addEventListener('change', () => { if (busy || !game) { $('gg-mode').value = mode; return; } mode = $('gg-mode').value; save(); restore(); logAction({ name: 'set_mode', mode }); });
   $('gg-development').addEventListener('change', () => {
@@ -323,16 +552,18 @@ export async function mountGameGuide() {
     updateReadControls();
     const now = performance.now(), fair_play = { ...signals, blur_ms: signals.blur_ms + (away === null ? 0 : Math.round(now - away)) };
     signals = { paste_events: 0, paste_length: 0, typing_ms: 0, blur_ms: 0 }; lastKey = 0; if (away !== null) away = now;
-    say('user', message); const answer = say('assistant', ''); input.value = ''; status.textContent = `${provider === 'claude' ? 'Claude' : 'GPT'} razmišlja …`;
+    say('user', message); const answer = say('assistant', ''); input.value = ''; status.textContent = `${providerDisplayName(provider)} razmišlja …`;
     const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 55000); let done = false, reader;
     try {
       await eventQueue;
       let nextBody = { ...logBody(), message, opened: [...opened], learning, history: history.map(m => ({ ...m, content: m.content.slice(0, 3500) })), fair_play };
       let answerText = '', lastOpened = null;
+      const tk = getTakeoverToken();
+      const reqHeaders = { 'Content-Type': 'application/json', ...(tk ? { 'X-AI8-Takeover-Token': tk } : {}) };
       for (let hop = 0; hop < 4 && !done; hop++) {
         let continuation = null; const receipts = [];
-        const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, signal: abort.signal, body: JSON.stringify(nextBody) });
-        if (!response.ok) { const d = await response.json(); throw Error(d.error?.code || 'ANSWER_UNAVAILABLE'); }
+        const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: reqHeaders, signal: abort.signal, body: JSON.stringify(nextBody) });
+        if (!response.ok) { const d = await response.json().catch(() => ({})); throw Error(d.error?.code || 'ANSWER_UNAVAILABLE'); }
         if (!response.headers.get('content-type')?.includes('text/event-stream')) throw Error('INVALID_STREAM');
         reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = '';
         function consume(frame) {
@@ -367,13 +598,14 @@ export async function mountGameGuide() {
       const turn = [{ role: 'user', content: message }, ...(answer.dataset.raw ? [{ role: 'assistant', content: answer.dataset.raw, ...(lastOpened ? { step: lastOpened } : {}) }] : [])];
       if (!answer.dataset.raw) answer.remove();
       transcript.push(...turn); transcript = compactTranscript(transcript); history = transcript.slice(-12); save();
-      status.textContent = development ? 'Razvoj · brez beleženja rezultatov.' : 'Na vrsti si ti.';
+      status.textContent = development ? 'Razvoj · brez beleženja rezultatov.' : `${providerDisplayName(provider)} · Na vrsti si ti.`;
     } catch (e) {
-      if (['AUTH_REQUIRED', 'GAME_NOT_OPEN', 'AI_UNAVAILABLE', 'REFRESH_REQUIRED'].includes(e.message)) agentAvailable = false;
+      if (['AUTH_REQUIRED', 'GAME_NOT_OPEN', 'REFRESH_REQUIRED'].includes(e.message)) agentAvailable = false;
+      if (e.message === 'CLOUD_LOCKED') { cloudUnlocked = false; provider = 'cvetka'; updateProviderButtons(); }
       abort.abort(); if (reader) try { await reader.cancel(); } catch {}
       if (!answer.dataset.raw) answer.remove();
       status.textContent = gameGuideError(e.message, english); input.value = message;
-    } finally { clearTimeout(timer); busy = false; $('gg-send').disabled = false; $('gg-mode').disabled = false; $('gg-development').disabled = false; $('gg-consent').disabled = false; updateReadControls(); }
+    } finally { clearTimeout(timer); busy = false; $('gg-mode').disabled = false; $('gg-development').disabled = false; $('gg-consent').disabled = false; updateProviderButtons(); updateReadControls(); }
   }
   $('gg-compose').addEventListener('submit', event => { event.preventDefault(); sendMessage(input.value.trim()); });
   input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); $('gg-compose').requestSubmit(); } });
@@ -385,6 +617,6 @@ export async function mountGameGuide() {
     $('gg-jump').replaceChildren(...game.steps.map(s => { const option = document.createElement('option'); option.value = s.id; option.textContent = `${s.id} · ${s.title}`; return option; }));
     restore(); restoreReading();
   } catch { game = null; status.textContent = 'Vsebina igre trenutno ni dosegljiva.'; return; }
-  try { await probe(); } catch { allowed = false; agentAvailable = false; accessReady = true; $('gg-login-details').hidden = false; status.textContent = 'Vodnik trenutno ni dosegljiv.'; $('gg-send').disabled = true; updateReadControls(); if (readActive) showReading(); }
+  try { await probe(); } catch { allowed = false; agentAvailable = false; accessReady = true; $('gg-login-details').hidden = false; status.textContent = readText.cvetkaOffline; $('gg-send').disabled = true; updateReadControls(); if (readActive) showReading(); }
 }
 if (typeof document !== 'undefined') mountGameGuide();
