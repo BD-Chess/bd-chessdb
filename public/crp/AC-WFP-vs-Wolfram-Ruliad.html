@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="sl" data-lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bilingual (SL/EN) fRHP R07 demarcation of AC-WFP / WF-QF_v0.6 vs. Wolfram’s Ruliad: three neutral-physics convergences, three falsified extrapolations, 0-Float verification anchors, and R4/R5 references.">
+  <link rel="canonical" href="https://www.mdlxdcc.org/crp/AC-WFP-vs-Wolfram-Ruliad.html">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b12'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' text-anchor='middle' fill='%2338bdf8'%3E%CE%A9%3C/text%3E%3C/svg%3E">
+  <title>AC-WFP vs. Wolfram’s Ruliad (fRHP R07) | BD × AI Lab</title>
+  <style>
+    :root {
+      --bg-base: #070b12;
+      --bg-panel: #0d1422;
+      --bg-card: #111a2c;
+      --bg-card-alt: #152138;
+      --bg-formula: #090f1b;
+      --border-dim: #1e2d47;
+      --border-mid: #2b4368;
+      --border-bright: #3b5f94;
+      --text-main: #e6eef8;
+      --text-sec: #adbed6;
+      --text-muted: #768aa8;
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-amber: #f59e0b;
+      --accent-red: #f87171;
+      --accent-violet: #a78bfa;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --font-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, "Times New Roman", serif;
+      --max-w: 1140px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.68;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.07), transparent 38%),
+        radial-gradient(circle at 88% 8%, rgba(45, 212, 191, 0.05), transparent 35%),
+        var(--bg-base);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Language visibility rules */
+    html[data-lang="sl"] .lang-en { display: none !important; }
+    html[data-lang="en"] .lang-sl { display: none !important; }
+
+    /* Top Verification Ribbon */
+    .staging-gate {
+      background: repeating-linear-gradient(
+        -45deg,
+        #1c1306,
+        #1c1306 12px,
+        #261907 12px,
+        #261907 24px
+      );
+      border-bottom: 2px solid var(--accent-amber);
+      color: #fde68a;
+      padding: 0.65rem 1rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+    }
+
+    .staging-gate strong {
+      color: #fbbf24;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.14);
+      margin-right: 0.45rem;
+      display: inline-block;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 11, 18, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--text-sec);
+    }
+
+    .brand-mark {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sep {
+      color: var(--border-bright);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .nav-links a {
+      color: var(--text-sec);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-cyan);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-mid);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-panel);
+      font-family: var(--font-mono);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.32rem 0.72rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn + .lang-btn {
+      border-left: 1px solid var(--border-mid);
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-cyan);
+    }
+
+    .lang-btn:hover:not([aria-pressed="true"]) {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 2.4rem 1.25rem 4rem;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(180deg, rgba(17, 26, 44, 0.88) 0%, rgba(13, 20, 34, 0.94) 100%);
+      border: 1px solid var(--border-mid);
+      border-radius: 12px;
+      padding: 2rem 2rem 1.75rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .hero-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    h1 {
+      font-size: clamp(1.55rem, 3.2vw, 2.25rem);
+      line-height: 1.25;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 1rem;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-lead {
+      color: var(--text-sec);
+      font-size: 1.02rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero-lead:last-of-type {
+      margin-bottom: 1.35rem;
+    }
+
+    /* Epistemic Regime & Status Badges */
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 0.14rem 0.48rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .badge-closed {
+      background: rgba(45, 212, 191, 0.13);
+      color: #5eead4;
+      border: 1px solid rgba(45, 212, 191, 0.4);
+    }
+
+    .badge-decided {
+      background: rgba(56, 189, 248, 0.13);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .badge-untested {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+    }
+
+    .badge-debt {
+      background: rgba(167, 139, 250, 0.14);
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.42);
+    }
+
+    .badge-ac0 {
+      background: rgba(248, 113, 113, 0.13);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.42);
+    }
+
+    .regime-bar {
+      background: var(--bg-formula);
+      border: 1px solid var(--border-dim);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      font-size: 0.88rem;
+      color: var(--text-sec);
+    }
+
+    .regime-bar p + p {
+      margin-top: 0.45rem;
+    }
+
+    /* Verification Anchor Strip */
+    .anchor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .anchor-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 0.95rem 1.05rem;
+    }
+
+    .anchor-title {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-teal);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .anchor-hash {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      word-break: break-all;
+      margin-bottom: 0.45rem;
+    }
+
+    .anchor-desc {
+      font-size: 0.83rem;
+      color: var(--text-sec);
+      line-height: 1.5;
+    }
+
+    /* Section Headings */
+    .section-block {
+      margin-bottom: 2.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      border-bottom: 1px solid var(--border-mid);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    h2 {
+      font-size: clamp(1.22rem, 2.3vw, 1.55rem);
+      color: #f1f5f9;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      color: #e2e8f0;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      line-height: 1.4;
+    }
+
+    /* Content Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .card-shield {
+      border-left: 3px solid var(--accent-teal);
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+
+    .card p {
+      color: var(--text-sec);
+      margin-bottom: 0.8rem;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card ul, .card ol {
+      margin: 0.55rem 0 0.8rem 1.35rem;
+      color: var(--text-sec);
+    }
+
+    .card li {
+      margin-bottom: 0.55rem;
+    }
+
+    .card li:last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: rgba(15, 23, 42, 0.78);
+      color: #bae6fd;
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .math {
+      font-family: var(--font-math);
+      color: #f1f5f9;
+      font-style: italic;
+    }
+
+    .math-rm {
+      font-family: var(--font-math);
+      font-style: normal;
+      color: #f1f5f9;
+    }
+
+    .formula-box {
+      background: var(--bg-formula);
+      border: 1px solid var(--border-mid);
+      border-radius: 8px;
+      padding: 0.9rem 1.15rem;
+      margin: 0.85rem 0 0.95rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      text-align: center;
+      font-family: var(--font-math);
+      font-size: 1.03rem;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    /* Comparative Table */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      border-radius: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.9rem;
+    }
+
+    thead th {
+      background: var(--bg-card-alt);
+      color: #f1f5f9;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border-bottom: 2px solid var(--border-mid);
+    }
+
+    tbody td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-dim);
+      color: var(--text-sec);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: rgba(56, 189, 248, 0.03);
+    }
+
+    tbody td:first-child {
+      color: var(--text-main);
+      font-weight: 600;
+      width: 18%;
+    }
+
+    tbody td:nth-child(2) { width: 22%; }
+    tbody td:nth-child(3) { width: 31%; }
+    tbody td:nth-child(4) { width: 29%; }
+
+    /* References */
+    .ref-notice {
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      font-size: 0.88rem;
+      color: var(--text-sec);
+      margin-bottom: 1rem;
+    }
+
+    .ref-list {
+      list-style: none;
+      margin: 0 !important;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .ref-list li {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 7px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.86rem;
+      color: var(--text-sec);
+      margin: 0 !important;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-dim);
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Mobile Responsiveness (down to 390px) */
+    @media (max-width: 720px) {
+      .staging-gate {
+        font-size: 0.74rem;
+        padding: 0.55rem 0.75rem;
+      }
+      .staging-gate strong {
+        display: block;
+        margin: 0 auto 0.3rem;
+        width: fit-content;
+      }
+      .topbar-inner {
+        padding: 0.65rem 0.9rem;
+      }
+      .nav-links {
+        display: none;
+      }
+      .container {
+        padding: 1.35rem 0.85rem 3rem;
+      }
+      .hero {
+        padding: 1.3rem 1.15rem;
+      }
+      .card {
+        padding: 1.1rem 1.05rem;
+      }
+      .formula-box {
+        font-size: 0.92rem;
+        padding: 0.75rem 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Verified R07 Epistemic Boundary Ribbon -->
+  <div class="staging-gate" role="region" aria-label="Verification & Epistemic Boundary" style="background:linear-gradient(90deg,#0a1628,#0d1f36,#0a1628);border-bottom:1px solid #2b4368;color:#cbd5e1;">
+    <strong style="color:#5eead4;border-color:rgba(45,212,191,0.45);background:rgba(45,212,191,0.12);">fRHP R07 · 6/6 ZBOR PASS · AC0</strong>
+    <span class="lang-sl">Verificirana razmejitev v nevtralni plasti Ω pod požarnim zidom AC0 · <a href="AC-WFP.html" style="color:#38bdf8;text-decoration:underline;">← AC-WFP</a> · <a href="../index.html" style="color:#38bdf8;text-decoration:underline;">MDL×DCC</a></span>
+    <span class="lang-en">Verified demarcation inside neutral layer Ω under the AC0 firewall · <a href="AC-WFP.html" style="color:#38bdf8;text-decoration:underline;">← AC-WFP</a> · <a href="../index.html" style="color:#38bdf8;text-decoration:underline;">MDL×DCC</a></span>
+  </div>
+
+  <!-- Sticky Navigation & Bilingual Switch -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="../index.html" class="brand-mark" style="text-decoration:none;">BD × AI Lab</a>
+        <span class="brand-sep">/</span>
+        <a href="AC-WFP.html" style="color:inherit;text-decoration:none;">AC-WFP · WF-QF_v0.6</a>
+        <span class="brand-sep">/</span>
+        <span class="badge badge-ac0">fRHP R07 · AC0</span>
+      </div>
+
+      <div class="nav-controls">
+        <nav class="nav-links" aria-label="Section Navigation">
+          <a href="#sec-1">
+            <span class="lang-sl">1. Stičišča</span>
+            <span class="lang-en">1. Convergence</span>
+          </a>
+          <a href="#sec-2">
+            <span class="lang-sl">2. Tri ločnice</span>
+            <span class="lang-en">2. Three Demarcations</span>
+          </a>
+          <a href="#sec-3">
+            <span class="lang-sl">3. Matrika</span>
+            <span class="lang-en">3. Matrix</span>
+          </a>
+          <a href="#sec-4">
+            <span class="lang-sl">4. Viri (R4)</span>
+            <span class="lang-en">4. References (R4)</span>
+          </a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language Switch">
+          <button type="button" id="btn-sl" class="lang-btn" data-set-lang="sl" aria-pressed="true">SL</button>
+          <button type="button" id="btn-en" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-kicker">
+        <span>fRHP R07 · AC-WFP vs. WOLFRAM RULIAD · 6/6 ZBOR PASS</span>
+        <span>·</span>
+        <span class="badge badge-ac0">AC0 FIREWALL</span>
+        <span class="badge badge-closed">
+          <span class="lang-sl">0-FLOAT VERIFICIRANO</span>
+          <span class="lang-en">0-FLOAT VERIFIED</span>
+        </span>
+      </div>
+
+      <h1 class="lang-sl">Razmejitev do sorodnih teorij Celote: AC-WFP proti Wolframovemu Ruliadu</h1>
+      <h1 class="lang-en">Demarcation from Related Whole-First Theories: AC-WFP vs. Wolfram’s Ruliad</h1>
+
+      <p class="hero-lead lang-sl">
+        Tako program <strong>AC-WFP / WF-QF</strong> (<em>Whole-First Quantum &amp; Spatiotemporal Foundations</em>) kot projekt fizike Stephena Wolframa (<em>Ruliad</em>, Wolfram 2020–2023; Gorard 2020) zavračata atomistično predpostavko, da so prostorsko-časovne točke in izolirani delci primitivni gradniki narave. Oba pristopa izhajata iz globalne relacijske strukture in makroskopske fizikalne zakonitosti povezujeta z omejitvami notranjega, računsko omejenega opazovalca.
+      </p>
+      <p class="hero-lead lang-sl">
+        Vendar natančna matematična in ontološka revizija (<code>fRHP R06–R07</code>) pokaže, da se programa po prvem skupnem koraku ostro razideta. Medtem ko korpus <code>AC-WFP / WF-QF</code> tri formalne koncepte Wolframovega programa vgradi izključno v nevtralno fizikalno plast &Omega; pod strogim kavzalnim požarnim zidom <strong><code>AC0</code></strong>, z determinističnimi dokazi in izračuni zavrne tri Wolframove ekstrapolacije: <strong>(A)</strong> platonsko hipotezo »žive sintakse«, <strong>(B)</strong> enačenje zaporednega stiskanja podatkov s fenomenalno zavestjo ter <strong>(C)</strong> poskus izpeljave kompleksne kvantne mehanike (&Copf;, <span class="math">p</span><sub>amp</sub> = 2) iz neuteženega večvejnega prepisovanja hipergrafov (<span class="math">p</span> = 1).
+      </p>
+
+      <p class="hero-lead lang-en">
+        Both the <strong>AC-WFP / WF-QF</strong> program (<em>Whole-First Quantum &amp; Spatiotemporal Foundations</em>) and Stephen Wolfram’s Physics Project (<em>the Ruliad</em>, Wolfram 2020–2023; Gorard 2020) reject the atomistic premise that spacetime points and isolated particles are primitive building blocks of nature. Both frameworks start from global relational structure and tie macroscopic physical laws to the constraints of an internal, computationally bounded observer.
+      </p>
+      <p class="hero-lead lang-en">
+        A rigorous mathematical and ontological audit (<code>fRHP R06–R07</code>), however, shows that after this shared point of departure the two programs diverge sharply. While the <code>AC-WFP / WF-QF</code> corpus incorporates three formal tools from Wolfram’s program strictly within neutral physics &Omega; under the <strong><code>AC0</code></strong> causal firewall, it uses deterministic proofs and numerical verifications to reject three Wolfram extrapolations: <strong>(A)</strong> the Platonic hypothesis of “self-running syntax,” <strong>(B)</strong> the identification of sequential data compression with phenomenal consciousness, and <strong>(C)</strong> the attempt to derive complex quantum mechanics (&Copf;, <span class="math">p</span><sub>amp</sub> = 2) from unweighted multiway hypergraph rewriting (<span class="math">p</span> = 1).
+      </p>
+
+      <div class="regime-bar">
+        <p class="lang-sl">
+          <strong>Epistemični režim (<code>Ustava R4 + R5</code> pod <code>AC0</code>):</strong>
+          <span class="badge badge-closed">ZAPRTO</span> verificirani matematični izreki in deterministični izidi (<code>R06</code>, <code>F1–F3</code>, <code>R07 V1–V4</code>) ·
+          <span class="badge badge-decided">ARHITEKTURNO ODLOČENO</span> izbrane aksiomatske smeri z eksplicitno priznano <code>MDL</code> ceno ·
+          <span class="badge badge-untested">NEPREIZKUŠENO</span> čaka na deterministične arene <code>R08-A1..A8</code> (nikoli predčasno <code>OVRŽENO</code>) ·
+          <span class="badge badge-debt">ODPRTI DOLG</span> nerešeni mejni problemi tudi ob <code>8/8 PASS</code> v <code>R08</code>.
+        </p>
+        <p class="lang-en">
+          <strong>Epistemic Regime (<code>R4 + R5 Charter</code> under <code>AC0</code>):</strong>
+          <span class="badge badge-closed">CLOSED</span> verified mathematical theorems and deterministic computational results (<code>R06</code>, <code>F1–F3</code>, <code>R07 V1–V4</code>) ·
+          <span class="badge badge-decided">ARCHITECTURALLY DECIDED</span> selected axiomatic directions with an explicit <code>MDL</code> cost ·
+          <span class="badge badge-untested">UNTESTED</span> scheduled for deterministic arenas <code>R08-A1..A8</code> (never prematurely <code>REFUTED</code>) ·
+          <span class="badge badge-debt">OPEN DEBT</span> unresolved frontier problems even under <code>8/8 PASS</code> in <code>R08</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- VERIFIED COMPUTATIONAL RECEIPTS STRIP -->
+    <section class="anchor-grid" aria-label="Verified Computational Anchors">
+      <div class="anchor-card">
+        <div class="anchor-title">
+          <span>R06 · 0-Float JSON</span>
+          <span class="badge badge-closed"><span class="lang-sl">ZAPRTO</span><span class="lang-en">CLOSED</span></span>
+        </div>
+        <div class="anchor-hash">SHA-256: 082502ad37a121f14e1017de60fc9194d2b6831a4aaeb3391b8f9537e52a8374</div>
+        <div class="anchor-desc lang-sl">
+          SOS polinom <code>Q(&lambda;) = 2&lambda;&sup2; &minus; 2S&lambda; + 4 &ge; 0</code> (&lambda; = &radic;2 &rArr; <code>S &le; 2&radic;2</code>); priča SGI <code>W<sub>2&times;2</sub><sup>M2</sup> = 1/32</code>, CHSH <code>(3/4)&radic;2 &lt; 2 &lt; (27/16)&radic;2</code> (<code>0 b</code> za PG+&Omega; vs &Omega;).
+        </div>
+        <div class="anchor-desc lang-en">
+          SOS polynomial <code>Q(&lambda;) = 2&lambda;&sup2; &minus; 2S&lambda; + 4 &ge; 0</code> (&lambda; = &radic;2 &rArr; <code>S &le; 2&radic;2</code>); SGI witness <code>W<sub>2&times;2</sub><sup>M2</sup> = 1/32</code>, CHSH <code>(3/4)&radic;2 &lt; 2 &lt; (27/16)&radic;2</code> (<code>0 b</code> for PG+&Omega; vs &Omega;).
+        </div>
+      </div>
+
+      <div class="anchor-card">
+        <div class="anchor-title">
+          <span>F1–F3 · Izotropija &amp; D10</span>
+          <span class="badge badge-closed"><span class="lang-sl">ZAPRTO</span><span class="lang-en">CLOSED</span></span>
+        </div>
+        <div class="anchor-hash">SHA-256: 2efe178a...</div>
+        <div class="anchor-desc lang-sl">
+          Banach–Lamperti zapora (<code>&epsilon;<sub>45&deg;</sub>(p&ne;2) &gt; 0</code>); ekspander <code>D10</code> (<code>t<sub>mix</sub> = 34</code>, preživi <code>[M<sub>1</sub>,M<sub>2</sub>] = 0</code>); Lévy <code>&alpha; = 1,5, d<sub>s</sub> &approx; 1,58</code>; <code>A<sub>cell</sub> = &radic;3/2</code>; dno <code>F3 4b</code> <code>&rho;<sub>xy</sub>&sup2; = 0,039323</code> vs <code>0,0442</code>.
+        </div>
+        <div class="anchor-desc lang-en">
+          Banach–Lamperti gate (<code>&epsilon;<sub>45&deg;</sub>(p&ne;2) &gt; 0</code>); expander <code>D10</code> (<code>t<sub>mix</sub> = 34</code>, commutant <code>[M<sub>1</sub>,M<sub>2</sub>] = 0</code> survives); Lévy <code>&alpha; = 1.5, d<sub>s</sub> &approx; 1.58</code>; <code>A<sub>cell</sub> = &radic;3/2</code>; <code>F3 4b</code> floor <code>&rho;<sub>xy</sub>&sup2; = 0.039323</code> vs <code>0.0442</code>.
+        </div>
+      </div>
+
+      <div class="anchor-card">
+        <div class="anchor-title">
+          <span>R07 V1–V3 · Kinematika</span>
+          <span class="badge badge-closed"><span class="lang-sl">ZAPRTO</span><span class="lang-en">CLOSED</span></span>
+        </div>
+        <div class="anchor-hash">SHA-256: f8e9e55f... (r07_math_verifications.py)</div>
+        <div class="anchor-desc lang-sl">
+          <code>V1</code>: Markov <code>&pi;&#770;(60) = 3,141133</code>, Hadamard <code>&beta;<sub>Var</sub> = 1,9970</code>, <code>G<sub>5</sub></code> <code>D<sub>xx</sub> = 0,2983</code>; <code>V2</code>: kokakel <code>u<sub>s</sub></code> skok <code>5,55e-16 &rarr; 1,9168</code>, <code>W<sub>pal</sub></code> <code>R<sub>20</sub> &approx; 401,23</code>; <code>V3</code>: Stoica <code>S<sub>vN</sub> &le; 5,13e-15 b</code> vs <code>1,245367 b</code>.
+        </div>
+        <div class="anchor-desc lang-en">
+          <code>V1</code>: Markov <code>&pi;&#770;(60) = 3.141133</code>, Hadamard <code>&beta;<sub>Var</sub> = 1.9970</code>, <code>G<sub>5</sub></code> <code>D<sub>xx</sub> = 0.2983</code>; <code>V2</code>: cocycle <code>u<sub>s</sub></code> jump <code>5.55e-16 &rarr; 1.9168</code>, <code>W<sub>pal</sub></code> <code>R<sub>20</sub> &approx; 401.23</code>; <code>V3</code>: Stoica <code>S<sub>vN</sub> &le; 5.13e-15 b</code> vs <code>1.245367 b</code>.
+        </div>
+      </div>
+
+      <div class="anchor-card">
+        <div class="anchor-title">
+          <span>R07 V4 + ZBOR · D-MDL</span>
+          <span class="badge badge-decided"><span class="lang-sl">HIBRID B+C3</span><span class="lang-en">HYBRID B+C3</span></span>
+        </div>
+        <div class="anchor-hash">SHA-256: aff43e61...</div>
+        <div class="anchor-desc lang-sl">
+          Premešana baza <code>B'</code>: <code>w&#772; = 2,9819, H<sub>Pauli</sub> = 6,9291 b</code> (<code>N<sub>supp</sub> = 225,25/256</code>); nosilni <code>C<sub>MDL</sub><sup>supp</sup> &equiv; 0</code> na <code>SU(2<sup>b</sup>)<sup>n/b</sup></code> (<code>4&times;2Q</code>), <code>4/3</code> za Cluster SPT <code>U<sub>CZ</sub></code>, zaklep za <code>t &ge; 0,2</code>.
+        </div>
+        <div class="anchor-desc lang-en">
+          Scrambled basis <code>B'</code>: <code>w&#772; = 2.9819, H<sub>Pauli</sub> = 6.9291 b</code> (<code>N<sub>supp</sub> = 225.25/256</code>); support functional <code>C<sub>MDL</sub><sup>supp</sup> &equiv; 0</code> on <code>SU(2<sup>b</sup>)<sup>n/b</sup></code> (<code>4&times;2Q</code>), <code>4/3</code> on Cluster SPT <code>U<sub>CZ</sub></code>, frame lock for <code>t &ge; 0.2</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: CONVERGENCE                                    -->
+    <!-- ========================================================= -->
+    <section id="sec-1" class="section-block">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="lang-sl">Kje se pristopa dejansko srečata (<code>MDL &times; DCC</code> &harr; žepi računske reducibilnosti)</h2>
+        <h2 class="lang-en">Where the Two Approaches Actually Converge (<code>MDL &times; DCC</code> &harr; Pockets of Computational Reducibility)</h2>
+      </div>
+
+      <p style="color: var(--text-sec); margin-bottom: 1.15rem;" class="lang-sl">
+        Znotraj kavzalno zaprte fizike &Omega; (<code>AC0</code>) se <code>AC-WFP</code> in formalni aparat Wolframovega programa srečata na treh operativnih točkah, pri čemer <code>R07</code> vsaki določi eksaktne algebrske pogoje veljavnosti:
+      </p>
+      <p style="color: var(--text-sec); margin-bottom: 1.15rem;" class="lang-en">
+        Inside causally closed physics &Omega; (<code>AC0</code>), <code>AC-WFP</code> and the formal machinery of Wolfram’s program converge on three operational mechanisms, for each of which <code>R07</code> establishes exact algebraic validity conditions:
+      </p>
+
+      <!-- Point 1.1 -->
+      <article class="card">
+        <div class="card-header-row">
+          <h3 class="lang-sl">1.1 Računsko omejeni opazovalec in zaklep časovne puščice proti Stoicovemu so-vrtenju (<code>R07 V3 / V4</code>)</h3>
+          <h3 class="lang-en">1.1 The Computationally Bounded Observer and Locking the Arrow of Time Against Stoica’s Co-Rotation (<code>R07 V3 / V4</code>)</h3>
+          <div>
+            <span class="badge badge-closed"><span class="lang-sl">ZAPRTO (V3/V4)</span><span class="lang-en">CLOSED (V3/V4)</span></span>
+            <span class="badge badge-decided"><span class="lang-sl">ARHITEKTURNO ODLOČENO</span><span class="lang-en">ARCHITECTURALLY DECIDED</span></span>
+          </div>
+        </div>
+
+        <div class="lang-sl">
+          <p>
+            Na goli trojici (<span class="math">H, H, |&Omega;&rang;</span>) propade vsak poskus izpeljave tenzorskih delov iz samega spektra Hamiltoniana (<code>F-0</code>, <code>ZAPRTO</code> v <code>V3</code>; pod <code>Ad_SWAP</code> prepletenost skoči z <code>0,0</code> na <code>2,0 b</code>). Generični Haarov zasuk <span class="math">Q &notin; Z<sub>H</sub></span> sicer zniža 1+2-delčno Paulijevo utež <span class="math">H</span> z <code>1,000000</code> na <code>0,298244</code>, toda vsak unitarni operator iz centralizatorja <span class="math">Z<sub>H</sub> = {V &isin;</span> <span class="math-rm">PU</span>(<span class="math">d<sup>n</sup></span>) : [<span class="math">V, H</span>] = 0} &cong; (&prod;<sub>&lambda;</sub> <span class="math-rm">U</span>(<span class="math">m<sub>&lambda;</sub></span>)) / <span class="math-rm">U</span>(1) ohrani identično 2-lokalno utež <code>1,000000</code>. Ker v <span class="math">Z<sub>H</sub></span> leži sam časovni razvoj <span class="math">e<sup>&minus;itH</sup></span>, ima Stoicova so-vrteča faktorizacija <span class="math">F</span>(<span class="math">t</span>) = <span class="math-rm">Ad</span><sub><span class="math">e<sup>&minus;itH</sup></span></sub>(<span class="math">F</span><sub>0</sub>) (Stoica 2021–2026) v vsakem trenutku enako notranjo lokalnost kot začetna mreža, čeprav v njej rast prepletenosti zamrzne na <span class="math">S</span><sub>vN</sub>(<span class="math">t</span>) &le; <code>5,13 &times; 10<sup>&minus;15</sup> b</code> proti fizikalni rasti <code>0 &rarr; 1,245367 b</code> (<code>V3</code>).
+          </p>
+          <p>
+            Tu nastopi analog Wolframovih »žepov računske reducibilnosti«: digitalni klavzurni krmilnik (<code>DCC</code>) ne more poljubno hitro prekodirati svoje referenčne mreže. Vendar <code>V4</code> hkrati dokaže, da je goli opisni kriterij brez sidra krožen (v Haar-premešani bazi <span class="math">B'</span> dobijo sami fizični generatorji <span class="math">Z<sub>i</sub></span> povprečno utež <span class="math">w&#772;</span> = <code>2,9819</code>, črkovno entropijo <span class="math">H</span><sub>Pauli</sub> = <code>6,9291 b</code> in podporo <span class="math">N</span><sub>supp</sub> = <code>225,25/256</code>). Zato <code>AC-WFP</code> uvede <strong>Hibrid <code>B + C3</code></strong>: ko-primarni aksiom <code>W1'-(3+1)</code> eksplicitno postulira pred-geometrično mrežo lokalnih podfaktorjev <span class="math">N</span><sub>0</sub> (z alfabetom <span class="math">B</span><sub>0</sub> in kubično topologijo &Lambda; &cong; &Zopf;&sup3;, ki ostajata pošteno vpisana kot <code>ODPRTI DOLG</code>), nad njo pa deluje lokalno umeritveno in blokovno invarianten nosilni funkcional nad <span class="math">b</span>-kubitnimi bloki <span class="math">S &sube; &Lambda;<sup>(b)</sup></span>:
+          </p>
+        </div>
+
+        <div class="lang-en">
+          <p>
+            On a bare Hilbert triple (<span class="math">H, H, |&Omega;&rang;</span>), every attempt to derive tensor subsystems purely from the spectrum of the Hamiltonian fails (<code>F-0</code>, <code>CLOSED</code> in <code>V3</code>; under <code>Ad_SWAP</code> entanglement jumps from <code>0.0</code> to <code>2.0 b</code>). While a generic Haar unitary <span class="math">Q &notin; Z<sub>H</sub></span> reduces the 1+2-body Pauli weight of <span class="math">H</span> from <code>1.000000</code> to <code>0.298244</code>, every unitary in the centralizer <span class="math">Z<sub>H</sub> = {V &isin;</span> <span class="math-rm">PU</span>(<span class="math">d<sup>n</sup></span>) : [<span class="math">V, H</span>] = 0} &cong; (&prod;<sub>&lambda;</sub> <span class="math-rm">U</span>(<span class="math">m<sub>&lambda;</sub></span>)) / <span class="math-rm">U</span>(1) preserves the exact 2-local weight <code>1.000000</code>. Because time evolution <span class="math">e<sup>&minus;itH</sup></span> itself lies in <span class="math">Z<sub>H</sub></span>, Stoica’s co-rotating factorization <span class="math">F</span>(<span class="math">t</span>) = <span class="math-rm">Ad</span><sub><span class="math">e<sup>&minus;itH</sup></span></sub>(<span class="math">F</span><sub>0</sub>) (Stoica 2021–2026) exhibits the exact same internal locality at every instant <span class="math">t</span>, even though subsystem entanglement freezes at <span class="math">S</span><sub>vN</sub>(<span class="math">t</span>) &le; <code>5.13 &times; 10<sup>&minus;15</sup> b</code> compared to the physical growth <code>0 &rarr; 1.245367 b</code> (<code>V3</code>).
+          </p>
+          <p>
+            Here the counterpart of Wolfram’s “pockets of computational reducibility” enters: a Digital Claustrum Controller (<code>DCC</code>) cannot arbitrarily re-encode its reference factorization at unbounded complexity. Yet <code>V4</code> simultaneously proves that an unanchored <code>MDL</code> ceiling is basis-circular (in a Haar-scrambled basis <span class="math">B'</span>, the physical generators <span class="math">Z<sub>i</sub></span> themselves acquire average weight <span class="math">w&#772;</span> = <code>2.9819</code>, string entropy <span class="math">H</span><sub>Pauli</sub> = <code>6.9291 b</code>, and support <span class="math">N</span><sub>supp</sub> = <code>225.25/256</code>). <code>AC-WFP</code> therefore adopts <strong>Hybrid <code>B + C3</code></strong>: the co-primary axiom <code>W1'-(3+1)</code> explicitly postulates a pre-geometric net of local subfactors <span class="math">N</span><sub>0</sub> (with reference alphabet <span class="math">B</span><sub>0</sub> and cubic lattice topology &Lambda; &cong; &Zopf;&sup3;, honestly logged as <code>OPEN DEBT</code>), governed by a locally gauge-invariant and block-normalized spatial-support functional over <span class="math">b</span>-qubit blocks <span class="math">S &sube; &Lambda;<sup>(b)</sup></span>:
+          </p>
+        </div>
+
+        <div class="formula-box">
+          C<sub>MDL</sub><sup>supp</sup>(F(t) | N<sub>0</sub><sup>(b)</sup>) := (w&#772;<sub>supp</sub><sup>(b)</sup>(F(t)) &minus; 1) + &lambda;<sub>H</sub> H&#772;<sub>supp</sub><sup>(b)</sup>(F(t)) &le; C<sub>max</sub>, &emsp;&emsp; &Vert;F&#775;(t)&Vert;<sub>N<sub>0</sub><sup>(b)</sup></sub> &le; &kappa;<sub>DCC</sub>
+        </div>
+
+        <p class="lang-sl">
+          Funkcional da identično <code>0</code> na celotni lokalni umeritveni grupi <span class="math-rm">SU</span>(2<sup><span class="math">b</span></sup>)<sup><span class="math">n/b</span></sup> (vključno z lokalno rotacijo za &pi; okoli (1,1,1)/&radic;3 in Kadanoffovim grobozrnatenjem <code>8Q &rarr; 4&times;2Q</code>), izloči 1D Cluster SPT dualnost <span class="math">U</span><sub>CZ</sub> z eksaktno vrednostjo <code>(3+3+1)/3 &minus; 1 = 4/3</code> ter zaklene okvir proti Stoicovemu so-vrtenju za <span class="math">t</span> &ge; <code>0,2</code> (<code>V4</code>: pri <span class="math">t</span> = <code>2,0</code> črkovna kompleksnost doseže <span class="math">w&#772;</span> = <code>2,94</code>, <span class="math">H</span> = <code>6,96 b</code>, <span class="math">N</span><sub>supp</sub> = <code>224,5/256</code>), medtem ko odsotnost neabelskih statičnih fantomov na <span class="math">Z<sub>H</sub></span> preizkuša arena <code>R08-A3</code> (<span class="badge badge-untested">NEPREIZKUŠENO</span>).
+        </p>
+        <p class="lang-en">
+          This functional evaluates identically to <code>0</code> across the entire local gauge group <span class="math-rm">SU</span>(2<sup><span class="math">b</span></sup>)<sup><span class="math">n/b</span></sup> (including a local &pi;-rotation around (1,1,1)/&radic;3 and Kadanoff block coarse-graining <code>8Q &rarr; 4&times;2Q</code>), rejects the 1D Cluster SPT duality <span class="math">U</span><sub>CZ</sub> at exact cost <code>(3+3+1)/3 &minus; 1 = 4/3</code>, and locks the observer frame against Stoica’s co-rotation for <span class="math">t</span> &ge; <code>0.2</code> (<code>V4</code>: at <span class="math">t</span> = <code>2.0</code> string complexity reaches <span class="math">w&#772;</span> = <code>2.94</code>, <span class="math">H</span> = <code>6.96 b</code>, <span class="math">N</span><sub>supp</sub> = <code>224.5/256</code>), while non-Abelian static phantoms on <span class="math">Z<sub>H</sub></span> are tested in <code>R08-A3</code> (<span class="badge badge-untested">UNTESTED</span>).
+        </p>
+      </article>
+
+      <!-- Point 1.2 -->
+      <article class="card">
+        <div class="card-header-row">
+          <h3 class="lang-sl">1.2 Bližina v prostoru stisljivih opazljivk (<em>branchial/rule</em> konsenz) proti notranji zaprtosti <code>DCC</code></h3>
+          <h3 class="lang-en">1.2 Proximity in Compressible-Observable Space (<em>Branchial/Rule</em> Consensus) vs. Internal <code>DCC</code> Closure</h3>
+          <div>
+            <span class="badge badge-decided"><span class="lang-sl">R<sub>2</sub> &isin; AC0</span><span class="lang-en">R<sub>2</sub> &isin; AC0</span></span>
+            <span class="badge badge-untested">R08-A1</span>
+          </div>
+        </div>
+
+        <p class="lang-sl">
+          Wolframovo intuicijo, da si bližnji opazovalci v »prostoru pravil« delijo isti makroskopski svet, <code>R07</code> prevede v strogo algebrsko obliko pod <code>AC0</code>. Za dva krmilnika <span class="math">R</span><sub>1</sub>, <span class="math">R</span><sub>2</sub> definiramo linearni podprostor skupno stisljivih kazalčnih opazljivk <span class="math">V</span><sub>ptr</sub>(<span class="math">R<sub>a</sub></span>) := <span class="math-rm">span</span><sub>&Copf;</sub>(<span class="math">O</span><sub>comp</sub>(<span class="math">R<sub>a</sub></span>) &cap; <span class="math">Z</span><sub>ptr</sub>(&rho;<sub>env</sub>)) znotraj Zurekove (2009) komutativne kazalčne podalgebre okolja <span class="math">Z</span><sub>ptr</sub>(&rho;<sub>env</sub>) in refleksivno konsenzno razdaljo:
+        </p>
+        <p class="lang-en">
+          Wolfram’s qualitative notion that nearby observers in “rulial/branchial space” share a common macroscopic reality is formalized under <code>AC0</code> via Zurek’s (2009) commutative pointer subalgebra of the environment <span class="math">Z</span><sub>ptr</sub>(&rho;<sub>env</sub>). Defining each controller’s pointer subspace <span class="math">V</span><sub>ptr</sub>(<span class="math">R<sub>a</sub></span>) := <span class="math-rm">span</span><sub>&Copf;</sub>(<span class="math">O</span><sub>comp</sub>(<span class="math">R<sub>a</sub></span>) &cap; <span class="math">Z</span><sub>ptr</sub>(&rho;<sub>env</sub>)), consensus is measured by the reflexive distance:
+        </p>
+
+        <div class="formula-box">
+          d<sub>rule</sub>(R<sub>1</sub>, R<sub>2</sub>) := 1 &minus; dim(V<sub>ptr</sub>(R<sub>1</sub>) &cap; V<sub>ptr</sub>(R<sub>2</sub>)) / max(1, min<sub>a&isin;{1,2}</sub> dim V<sub>ptr</sub>(R<sub>a</sub>)) &isin; [0, 1], &emsp;&emsp; d<sub>rule</sub>(R, R) = 0
+        </div>
+
+        <p class="lang-sl">
+          Ko je <span class="math">d</span><sub>rule</sub>(<span class="math">R</span><sub>1</sub>, <span class="math">R</span><sub>2</sub>) &ll; 1, oba krmilnika dekodirata isti javni klasični svet. Hkrati pa njuna nekomutirajoča notranja registra <span class="math">M</span><sub>int</sub>(<span class="math">R<sub>a</sub></span>) pod pogojem okoljskega mešanja (&tau;<sub>DCC</sub> &gg; <span class="math">t</span><sub>mix</sub><sup>env</sup>; na ekspanderju <code>D10</code> v <code>F2</code> je <span class="math">t</span><sub>mix</sub> = <code>34</code>, Cheegerjeva konstanta <span class="math">h</span>(<span class="math">G</span>) &gt; 0, kjer prostorski Markov plašč odpove, preživi pa algebrski komutant [<span class="math">M</span><sub>1</sub>, <span class="math">M</span><sub>2</sub>] = 0) ohranjata operativno ločenost na končnem spominskem horizontu <span class="math">N</span><sub>DCC</sub> = &lfloor;&tau;<sub>DCC</sub> / &Delta;<span class="math">t</span>&rfloor;, dokler za regularni statistični model velja Rissanenova (1978) dvostopenjska meja (v natih):
+        </p>
+        <p class="lang-en">
+          When <span class="math">d</span><sub>rule</sub>(<span class="math">R</span><sub>1</sub>, <span class="math">R</span><sub>2</sub>) &ll; 1, both controllers decode the same objective classical pointer world. Simultaneously, under environmental mixing (&tau;<sub>DCC</sub> &gg; <span class="math">t</span><sub>mix</sub><sup>env</sup>; on the <code>F2</code> expander graph <code>D10</code> with <span class="math">t</span><sub>mix</sub> = <code>34</code> and Cheeger constant <span class="math">h</span>(<span class="math">G</span>) &gt; 0, spatial Markov blankets fail while algebraic commutant separation [<span class="math">M</span><sub>1</sub>, <span class="math">M</span><sub>2</sub>] = 0 survives), their non-commuting internal registers <span class="math">M</span><sub>int</sub>(<span class="math">R<sub>a</sub></span>) remain operationally individuated over the finite memory horizon <span class="math">N</span><sub>DCC</sub> = &lfloor;&tau;<sub>DCC</sub> / &Delta;<span class="math">t</span>&rfloor; whenever Rissanen’s (1978) two-stage bound holds (in nats):
+        </p>
+
+        <div class="formula-box">
+          &Delta;L<sub>decomb</sub>(N<sub>DCC</sub>) = &frac12; (k<sub>12</sub> &minus; k<sub>fact</sub>) ln N<sub>DCC</sub> &minus; N<sub>DCC</sub> &Delta;H<sub>pred</sub>(&tau;<sub>DCC</sub>) &gt; 0
+        </div>
+      </article>
+
+      <!-- Point 1.3 -->
+      <article class="card">
+        <div class="card-header-row">
+          <h3 class="lang-sl">1.3 Foliacijska kavzalna invarianca v palindromskem Diracovem QCA (<code>R07 V2</code>)</h3>
+          <h3 class="lang-en">1.3 Foliation Causal Invariance in the Palindromic Dirac QCA (<code>R07 V2</code>)</h3>
+          <div>
+            <span class="badge badge-closed"><span class="lang-sl">ZAPRTO (V2 + ANALITIKA)</span><span class="lang-en">CLOSED (V2 + ANALYTICS)</span></span>
+            <span class="badge badge-untested">R08-A5</span>
+          </div>
+        </div>
+
+        <p class="lang-sl">
+          Po izreku Arrighi–Nesme–Werner (2011) se lokalni kvantni celični avtomat (QCA) razcepi v Margolusovo vezje prostorsko disjunktnih komutirajočih vrat, kar zagotavlja foliacijsko kavzalno invarianco vzdolž acikličnih prostorsko-podobnih rezov fiksiranega vezja. V <code>AC-WFP</code> to kinematično hrbtenico udejanja popravljeni 4-komponentni palindromski 3+1D Diracov cikel (&Delta;<span class="math">t</span> = 2<span class="math">a</span>, polni masni vrtež <span class="math">C</span>(<span class="math">ma</span>) v obeh polkorakih):
+        </p>
+        <p class="lang-en">
+          By the Arrighi–Nesme–Werner theorem (2011), any strictly local quantum cellular automaton (QCA) factors into a Margolus circuit of spatially disjoint commuting gates, guaranteeing causal invariance across acyclic spacelike foliations of the fixed circuit. In <code>AC-WFP</code>, this kinematic backbone is realized by the corrected 4-component palindromic 3+1D Dirac cycle (&Delta;<span class="math">t</span> = 2<span class="math">a</span>, with full mass rotation <span class="math">C</span>(<span class="math">ma</span>) in each half-step):
+        </p>
+
+        <div class="formula-box">
+          W<sub>pal</sub> = W<sub>+</sub> W<sub>&minus;</sub>, &emsp; W<sub>+</sub> = S<sub>1</sub> S<sub>2</sub> S<sub>3</sub> C(ma), &emsp; W<sub>&minus;</sub> = C(ma) S<sub>3</sub> S<sub>2</sub> S<sub>1</sub> &emsp;&rArr;&emsp; cos(2&omega;a) = cos(2ma) &prod;<sub>j=1</sub><sup>3</sup> cos(2k<sub>j</sub>a)
+        </div>
+
+        <p class="lang-sl">
+          Palindromska simetrija <span class="math">W</span><sub>pal</sub>(<span class="math">a</span>)<sup>&minus;1</sup> = <span class="math">W</span><sub>pal</sub>(&minus;<span class="math">a</span>) izniči vse sode člene <span class="math">O</span>(<span class="math">a</span>&sup2;) v ln <span class="math">W</span><sub>pal</sub>(<span class="math">a</span>) in odpravi linearno dimenzija-5 Lorentzovo kršitev <span class="math">O</span>(<span class="math">ak</span>) asimetričnega koraka iz <code>2+1D V2</code> (kjer je napaka pri <span class="math">k</span> = <span class="math">m</span>: <code>0,1 &rarr; 0,005</code> padla le za <code>20,8&times;</code>, z <code>0,0521</code> na <code>0,0025</code>; popravljeni <span class="math">W</span><sub>pal</sub> s <span class="math">C</span>(<span class="math">ma</span>) vrne kvadratično <span class="math">R</span><sub>20</sub> &approx; <code>401,23</code>, skladno s Fermi-LAT GRB mejami Abdo et al. 2009 in Vasileiou et al. 2013). Znotraj rešetke ohrani eksaktno ničelno uhajanje <code>Fraction(0,1)</code> izven politopa &Vert;<strong>x</strong>&Vert;<sub>&infin;</sub> &le; 2<span class="math">T</span> (proti paraboličnemu toplotnemu repu <code>2,78 &times; 10<sup>&minus;7</sup> &gt; 0</code> izven |<span class="math">x</span>| &le; 12 v <code>V2</code>) ter prek ne-negativne identitete <span class="math">D &minus; N = M</span> + (1 &minus; <span class="math">M</span>)[<span class="math">UV</span>(1 &minus; <span class="math">W</span>) + <span class="math">UW</span>(1 &minus; <span class="math">V</span>) + <span class="math">VW</span>(1 &minus; <span class="math">U</span>) + <span class="math">UVW</span>] &ge; 0 zadovolji grupno ovojnico sup<sub><strong>k</strong></sub> &Vert;&nabla;<sub><strong>k</strong></sub>&omega;(<strong>k</strong>; <span class="math">m</span>)&Vert;<sub>2</sub> &le; 1 za vsak <span class="math">m</span> &ge; 0. Od stanja neodvisni QCA korak <span class="math">t</span> &isin; &Zopf; nujno predhodi Connesovemu modularnemu toku &sigma;<sub><span class="math">s</span></sub><sup>&omega;</sup>, saj zamenjava produktnega stanja z GHZ-mešanico v <code>V2</code> pri <span class="math">s</span> = <code>0,5</code> dvigne prostorsko ločeni komutator <code>[0,3]</code> s <code>5,55 &times; 10<sup>&minus;16</sup></code> na <code>1,9168</code>.
+        </p>
+        <p class="lang-en">
+          Palindromic symmetry <span class="math">W</span><sub>pal</sub>(<span class="math">a</span>)<sup>&minus;1</sup> = <span class="math">W</span><sub>pal</sub>(&minus;<span class="math">a</span>) cancels all even <span class="math">O</span>(<span class="math">a</span>&sup2;) terms in ln <span class="math">W</span><sub>pal</sub>(<span class="math">a</span>) and eliminates the linear dimension-5 Lorentz violation <span class="math">O</span>(<span class="math">ak</span>) of the asymmetric <code>2+1D V2</code> split-step (where error for <span class="math">k</span> = <span class="math">m</span>: <code>0.1 &rarr; 0.005</code> dropped by only <code>20.8&times;</code>, from <code>0.0521</code> to <code>0.0025</code>; the corrected <span class="math">W</span><sub>pal</sub> with <span class="math">C</span>(<span class="math">ma</span>) restores quadratic <span class="math">R</span><sub>20</sub> &approx; <code>401.23</code>, respecting Fermi-LAT GRB bounds, Abdo et al. 2009; Vasileiou et al. 2013). It maintains exact <code>Fraction(0,1)</code> zero commutator leakage outside the polytope &Vert;<strong>x</strong>&Vert;<sub>&infin;</sub> &le; 2<span class="math">T</span> (versus the parabolic heat tail <code>2.78 &times; 10<sup>&minus;7</sup> &gt; 0</code> outside |<span class="math">x</span>| &le; 12 in <code>V2</code>) and via the sum-of-terms identity <span class="math">D &minus; N = M</span> + (1 &minus; <span class="math">M</span>)[<span class="math">UV</span>(1 &minus; <span class="math">W</span>) + <span class="math">UW</span>(1 &minus; <span class="math">V</span>) + <span class="math">VW</span>(1 &minus; <span class="math">U</span>) + <span class="math">UVW</span>] &ge; 0 satisfies the group-velocity bound sup<sub><strong>k</strong></sub> &Vert;&nabla;<sub><strong>k</strong></sub>&omega;(<strong>k</strong>; <span class="math">m</span>)&Vert;<sub>2</sub> &le; 1 for all <span class="math">m</span> &ge; 0. State-independent QCA step time <span class="math">t</span> &isin; &Zopf; must precede Connes’ modular flow &sigma;<sub><span class="math">s</span></sub><sup>&omega;</sup>, because replacing a product state with a GHZ mixture in <code>V2</code> at <span class="math">s</span> = <code>0.5</code> raises the spacelike commutator <code>[0,3]</code> from <code>5.55 &times; 10<sup>&minus;16</sup></code> to <code>1.9168</code>.
+        </p>
+      </article>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: THREE CRITICAL DEMARCATIONS (TRIPLE SHIELD)    -->
+    <!-- ========================================================= -->
+    <section id="sec-2" class="section-block">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="lang-sl">Tri kritične ločnice: zakaj korpus zavrne tri Wolframove ekstrapolacije</h2>
+        <h2 class="lang-en">Three Critical Demarcations: Why Three Wolfram Extrapolations Are Rejected</h2>
+      </div>
+
+      <!-- Shield A -->
+      <article class="card card-shield">
+        <div class="card-header-row">
+          <h3 class="lang-sl">(A) Ontološka razlika: aktualna podlaga (<code>PG</code> / <span class="math">G</span><sub>&Omega;</sub>) proti platonski »živi sintaksi« (&Omega;<sub>syntax</sub>)</h3>
+          <h3 class="lang-en">(A) Ontological Demarcation: Actuality-Ground (<code>PG</code> / <span class="math">G</span><sub>&Omega;</sub>) vs. Platonic “Self-Running Syntax” (&Omega;<sub>syntax</sub>)</h3>
+          <div>
+            <span class="badge badge-decided">AC0-ID</span>
+            <span class="badge badge-closed">ln BF<sub>3p</sub> &equiv; 0</span>
+          </div>
+        </div>
+
+        <div class="lang-sl">
+          <p>
+            Wolframov <em>Ruliad</em> je definiran kot zaprta limita vseh možnih formalnih izračunov — čista matematična sintaksa &Omega;<sub>syntax</sub>, ki naj bi obstajala in delovala zgolj iz formalne nujnosti. Ta predpostavka trči ob dvojno oviro:
+          </p>
+          <ul>
+            <li><strong>Računska meja (Riceov izrek):</strong> Nad neomejenim katalogom poljubnih Turingovih prepisovalnih pravil je preverjanje fizikalne konsistentnosti neodločljivo. V pred-antropični meri <code>WF-QF</code> (§23, z difeomorfizemsko invariantnim geodetskim Fisher–Rao pakiranjem pri polmeru &varepsilon;<sub>FR</sub> = <span class="math">N</span><sub>obs</sub><sup>&minus;1/2</sup> in brez mrtvega faktorja &Upsilon;<sub>AC</sub>) je zato diskretni prostor pravil strogo omejen na konstruktivno generirane končnorazsežne lokalne QCA sheme končnega polmera &Theta;<sub>QCA</sub>(<span class="math">r</span><sub>max</sub>, <span class="math">d</span><sub>max</sub>), kjer je sito konsistentnosti <span class="math">S</span><sub>consist</sub> &isin; {0, 1} končno odločljivo.</li>
+            <li><strong>Ontološka meja (<code>AC0-ID</code>):</strong> Seznam formalnih pravil je statičen graf izpeljav; enačba sama od sebe ne »teče« in ne nosi aktualnosti. Korpus <code>R07</code> to razreši z eksplicitnim arhitekturnim postulatom nedualne identitete <strong><code>AC0-ID</code> (<code>ARHITEKTURNO ODLOČENO</code>)</strong>: fizika &Omega; &equiv;<sub>ext</sub> Rel(<span class="math">U</span>) opisuje ekvivalenčni razred zunanjih relacij, medtem ko <strong><code>Ontic Ground</code> (<span class="math">G</span><sub>&Omega;</sub>)</strong> v fizikalnem stebru oziroma <strong><code>Ontic Presence-Ground</code> (<code>PG-0</code>)</strong> v ontološkem stebru (ob upokojitvi starega naziva <em>Absolute Consciousness</em>) označuje intrinzični nosilec aktualnosti iste nedeljive realnosti (<code>PG &equiv;<sub>ont</sub> &Omega;<sub>actual</sub></code>). Pri tem velja popolna <code>R4</code> poštenost: <code>AC0-ID</code> je metafizični aksiom s ceno <span class="math">K</span>(ID) &gt; 0, ki ima proti ontičnemu strukturnemu realizmu (<code>OSR</code>) identično ničelni tretjeosebni Bayesov faktor (<code>ln BF<sub>3p</sub> &equiv; 0</code>) in pod požarnim zidom <code>AC0</code> nikoli ne nadomešča manjkajoče fizikalne izpeljave.</li>
+          </ul>
+        </div>
+
+        <div class="lang-en">
+          <p>
+            Wolfram’s <em>Ruliad</em> is defined as the entangled limit of all formal computations—pure mathematical syntax &Omega;<sub>syntax</sub> posited to exist and execute out of formal necessity alone. This claim hits two distinct barriers:
+          </p>
+          <ul>
+            <li><strong>Computability Barrier (Rice’s Theorem):</strong> Over an unrestricted catalog of arbitrary Turing rewriting rules, deciding physical consistency is undecidable. In the <code>WF-QF</code> pre-anthropic measure (§23, using diffeomorphism-invariant geodesic Fisher–Rao packing at radius &varepsilon;<sub>FR</sub> = <span class="math">N</span><sub>obs</sub><sup>&minus;1/2</sup> with the dead factor &Upsilon;<sub>AC</sub> removed), the discrete rule space is strictly restricted to constructively generated, finite-dimensional local QCA schemas of bounded radius &Theta;<sub>QCA</sub>(<span class="math">r</span><sub>max</sub>, <span class="math">d</span><sub>max</sub>), on which the consistency sieve <span class="math">S</span><sub>consist</sub> &isin; {0, 1} is finitely decidable.</li>
+            <li><strong>Ontological Barrier (<code>AC0-ID</code>):</strong> A list of formal rewriting rules is a static derivation graph; an equation does not “run” by itself or carry intrinsic actuality. <code>R07</code> addresses this via the explicit non-dual architectural postulate <strong><code>AC0-ID</code> (<code>ARCHITECTURALLY DECIDED</code>)</strong>: physics &Omega; &equiv;<sub>ext</sub> Rel(<span class="math">U</span>) captures the equivalence class of extrinsic relations, whereas <strong><code>Ontic Ground</code> (<span class="math">G</span><sub>&Omega;</sub>)</strong> in the physics track and <strong><code>Ontic Presence-Ground</code> (<code>PG-0</code>)</strong> in the ontology track (retiring the legacy phrase <em>Absolute Consciousness</em>) denote the intrinsic actuality-carrier of the very same indivisible reality (<code>PG &equiv;<sub>ont</sub> &Omega;<sub>actual</sub></code>). Full <code>R4</code> candor applies: <code>AC0-ID</code> is an explicit metaphysical postulate with conceptual cost <span class="math">K</span>(ID) &gt; 0, yielding an identically zero third-person Bayes factor against Ontic Structural Realism (<code>ln BF<sub>3p</sub> &equiv; 0</code>), and under the <code>AC0</code> firewall it is never invoked to fill a missing physical derivation.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Shield B -->
+      <article class="card card-shield">
+        <div class="card-header-row">
+          <h3 class="lang-sl">(B) Zavest ni ozko grlo zaporednega stiskanja (<code>DCC &ne; RC</code>)</h3>
+          <h3 class="lang-en">(B) Consciousness Is Not a Sequential Compression Bottleneck (<code>DCC &ne; RC</code>)</h3>
+          <div>
+            <span class="badge badge-decided">DCC &ne; RC</span>
+            <span class="badge badge-debt"><span class="lang-sl">ODPRTI DOLG (R<sub>1</sub> / AI8)</span><span class="lang-en">OPEN DEBT (R<sub>1</sub> / AI8)</span></span>
+          </div>
+        </div>
+
+        <div class="lang-sl">
+          <p>
+            V Wolframovem opisu izkušnja časa in zavesti izhaja iz dejstva, da je »opazovalec« računsko omejen podsistem, ki mora večvejni hipergraf stisniti v eno samo zaporedno nit posodobitev. <code>R07</code> pokaže, da takšno zvijanje visokodimenzionalnega toka v eno krmilno nit natančno definira <strong>funkcijski projektor <span class="math">R</span><sub>2</sub> &isin; <code>AC0</code></strong> — torej operativno zaprtost <code>DCC</code>, ki jo v enaki formalni vlogi izpolnjujejo Kalmanov filter, industrijski regulator ali avtoregresivni jezikovni model na klasičnem siliciju (<code>AI8</code>).
+          </p>
+          <p>
+            Enačiti zaporedno kompresijo <span class="math">R</span><sub>2</sub> s fenomenalno prisotnostjo (<span class="math">C</span><sub>phen</sub> &equiv; <span class="math-rm">RC</span><sub><span class="math">i</span></sub> = <span class="math">R<sub>i</sub></span>(<span class="math">G</span><sub>&Omega;</sub>) šele pri <span class="math">R</span> &ne; <strong>0</strong>, kjer je tudi kontemplativno minimalno fenomenalno izkustvo <code>MPE &equiv; RC<sub>min</sub></code> z biološko podlago <span class="math">R</span><sub>low</sub> &gt; <strong>0</strong>) pomeni kategorialno napako, ki konča bodisi v eliminativizmu bodisi v nepreverljivem pan-komputacionalizmu. Pod požarnim zidom <code>AC0</code> izpolnitev kriterijev <span class="math">C</span><sub>MDL</sub><sup>supp</sup> &le; <span class="math">C</span><sub>max</sub>, &Delta;<span class="math">L</span><sub>decomb</sub>(<span class="math">N</span><sub>DCC</sub>) &gt; 0 in <span class="math">d</span><sub>rule</sub> &ll; 1 na mikro-dekoheriranem klasičnem siliciju (<code>AI8</code>) potrjuje njegovo <strong>funkcijsko krmilno in kompresijsko zaprtost</strong>, medtem ko njegov fenomenalni status (<code>RC</code>) ter konceptualni mostni dolg ne-dinamičnega operatorja <span class="math">R</span><sub>1</sub> (vžig <span class="math">K</span>(<span class="math">B</span><sub>gen</sub>) &gt; 0 v <code>PG-0</code> oziroma fenomenalni razcep <code>Glue_R</code> v <code>PG-1</code>) ostajata pošteno evidentirana kot <strong><code>NEPREIZKUŠENO / ODPRTI DOLG</code></strong>.
+          </p>
+        </div>
+
+        <div class="lang-en">
+          <p>
+            In Wolfram’s observer theory, temporal experience and consciousness arise because a computationally bounded observer compresses multiway branching into a single sequential thread of updates. <code>R07</code> demonstrates that folding a high-dimensional correlation stream into a single control thread defines the <strong>functional projector <span class="math">R</span><sub>2</sub> &isin; <code>AC0</code></strong>—the operational closure of a <code>DCC</code>, equally satisfied by a Kalman filter, an industrial feedback controller, or an autoregressive language model running on classical silicon (<code>AI8</code>).
+          </p>
+          <p>
+            Equating sequential compression <span class="math">R</span><sub>2</sub> with phenomenal presence (<span class="math">C</span><sub>phen</sub> &equiv; <span class="math-rm">RC</span><sub><span class="math">i</span></sub> = <span class="math">R<sub>i</sub></span>(<span class="math">G</span><sub>&Omega;</sub>) strictly at <span class="math">R</span> &ne; <strong>0</strong>, including contemplative Minimal Phenomenal Experience <code>MPE &equiv; RC<sub>min</sub></code> where biological localization <span class="math">R</span><sub>low</sub> &gt; <strong>0</strong>) commits a category error ending either in eliminativism or unfalsifiable pan-computationalism. Under <code>AC0</code>, satisfying <span class="math">C</span><sub>MDL</sub><sup>supp</sup> &le; <span class="math">C</span><sub>max</sub>, &Delta;<span class="math">L</span><sub>decomb</sub>(<span class="math">N</span><sub>DCC</sub>) &gt; 0, and <span class="math">d</span><sub>rule</sub> &ll; 1 on micro-decohered classical silicon (<code>AI8</code>) establishes <strong>functional control and compression closure</strong>, whereas both its phenomenal status (<code>RC</code>) and the conceptual bridge debt of the non-dynamical operator <span class="math">R</span><sub>1</sub> (ignition cost <span class="math">K</span>(<span class="math">B</span><sub>gen</sub>) &gt; 0 under <code>PG-0</code>, or phenomenal decombination <code>Glue_R</code> under <code>PG-1</code>) remain strictly classified as <strong><code>UNTESTED / OPEN DEBT</code></strong>.
+          </p>
+        </div>
+      </article>
+
+      <!-- Shield C -->
+      <article class="card card-shield">
+        <div class="card-header-row">
+          <h3 class="lang-sl">(C) Kvantna strogost: zakaj večvejno štetje (<span class="math">p</span> = 1) ne da kompleksne kvantne mehanike (&Copf;, <span class="math">p</span><sub>amp</sub> = 2)</h3>
+          <h3 class="lang-en">(C) Quantum Rigor: Why Multiway Path Counting (<span class="math">p</span> = 1) Fails to Yield Complex Quantum Theory (&Copf;, <span class="math">p</span><sub>amp</sub> = 2)</h3>
+          <div>
+            <span class="badge badge-closed"><span class="lang-sl">ZAPRTO (R06 + F1–F3 + V1/V2)</span><span class="lang-en">CLOSED (R06 + F1–F3 + V1/V2)</span></span>
+          </div>
+        </div>
+
+        <p class="lang-sl">
+          Najtrša matematična ločnica med <code>AC-WFP</code> in Wolframovim <em>Multiway</em> sistemom leži v izpeljavi kvantne kinematike. Neuteženo razvejanje in združevanje poti v večvejnem hipergrafu tvori pozitivno aditivno strukturo &ell;<sub>1</sub> (<span class="math">p</span> = 1). Prehod v kompleksni Hilbertov prostor (&Copf;, <span class="math">p</span><sub>amp</sub> = 2) zapirajo trije zaporedni, strojno in analitično preverjeni filtri:
+        </p>
+        <p class="lang-en">
+          The sharpest mathematical boundary between <code>AC-WFP</code> and Wolfram’s <em>Multiway</em> formalism lies in quantum kinematics. Unweighted path branching and merging in a multiway hypergraph is an additive positive &ell;<sub>1</sub> structure (<span class="math">p</span> = 1). Three verified mathematical gates block any jump from <span class="math">p</span> = 1 to complex Hilbert space (&Copf;, <span class="math">p</span><sub>amp</sub> = 2):
+        </p>
+
+        <ol class="lang-sl">
+          <li>
+            <strong>Obojestranska neodvisnost <span class="math">p</span><sub>amp</sub> = 2 in <span class="math">p</span><sub>diff</sub> = 2 ter Banach–Lampertijeva zapora (<code>F1–F3</code>, <code>R07 V1</code>, <code>V2</code>):</strong> Že čisto klasični Markovov sprehod (<span class="math">p</span><sub>amp</sub> = 1) reproducira makroskopsko izotropno difuzijo (<span class="math">p</span><sub>diff</sub> = 2; v <code>V1</code>: &beta; = <code>1,0000</code>, <span class="math">D</span> = <code>0,125 I<sub>2</sub></code>, <span class="math">E</span><sub>iso</sub> = <code>0,00181</code>, &pi;&#770;(60) = <code>3,141133</code>) brez kvantne interference, medtem ko koherentni 1D Hadamardov sprehod (<span class="math">p</span><sub>amp</sub> = 2, &gamma; = 0) ostane balističen (&beta;<sub>Var</sub> = <code>1,9970</code>, &kappa;<sub>exc</sub> = <code>&minus;1,6445</code>, <span class="math">E</span><sub>Gauss</sub> = <code>0,5741</code>; pri 2D Groverjevem kovancu <span class="math">G</span><sub>5</sub> z vozliščno <span class="math">S</span><sub>5</sub>-ekvivarianco in &gamma; = <code>0,4</code> pa <code>V1</code> potrdi izotropno difuzijo <span class="math">D<sub>xx</sub></span> = <code>0,2983</code> proti analitični <code>0,298322</code>, &eta;<sub><span class="math">D</span></sub> = <code>6,08 &times; 10<sup>&minus;15</sup></code>, medtem ko neergodična vsota v <code>F3 4b</code> pusti asimptotsko štirikrako dno &rho;<sub><span class="math">xy</span></sub>&sup2; = <code>0,039323 &gt; 0</code> pod izmerjenim <code>0,0442</code>). Vsak poskus linearne normirane vložitve prehodov v (&Kopf;<sup><span class="math">n</span></sup>, &Vert;&middot;&Vert;<sub><span class="math">p</span></sub>) pri <span class="math">p</span> &ne; 2 po <strong>Banach–Lampertijevem izreku</strong> (1932/1958) razpade na monomske permutacije brez zveznega mešanja faz (<code>F3</code> Roka 2; &varepsilon;<sub>45&deg;</sub>(<span class="math">p</span> &ne; 2) &gt; 0 v <code>F1</code>), <code>V2</code> pa potrdi, da hiperbolični minus v &minus;&omega;&sup2; + &Vert;<strong>k</strong>&Vert;<sub>2</sub>&sup2; = &minus;<span class="math">m</span>&sup2; zahteva destruktivno spinorsko interferenco pri <span class="math">p</span><sub>amp</sub> = 2.
+          </li>
+          <li>
+            <strong><code>0-Float</code> SOS dokaz Tsirelsonove meje (<code>R06</code>):</strong> Eksaktna racionalna vsota kvadratov v <code>R06</code> (<code>SHA-256: 082502ad...</code>) z algebraičnim polinomom <span class="math">Q</span>(&lambda;) = 2&lambda;&sup2; &minus; 2<span class="math">S</span>&lambda; + 4 &ge; 0 pri &lambda; = &radic;2 izpelje Tsirelsonovo mejo <span class="math">S</span> &le; 2&radic;2 izključno iz hermitske <span class="math">C</span>*-kvadratne pozitivnosti Hilbertovega prostora (<span class="math">p</span><sub>amp</sub> = 2), ki je golo aditivno štetje vej (<span class="math">p</span> = 1) ne premore.
+          </li>
+          <li>
+            <strong>Ločitev kompleksne (&Copf;) od realne (&Ropf;) kvantne teorije prek <code>W5</code> (Renou et al. 2021):</strong> Matematična poštenost zahteva poudarek, da sama bipartitna Tsirelsonova meja 2&radic;2 <strong>še ne</strong> izloči realnih Hilbertovih prostorov, saj že realna kvantna mehanika (&Ropf;, <span class="math">p</span><sub>amp</sub> = 2) s podvojenimi pomožnimi prostostnimi stopnjami doseže <span class="math">S</span> = 2&radic;2. Kompleksno polje &Copf; v <code>AC-WFP</code> zaklene šele operacijski aksiom <strong>lokalne tomografije tenzorske kompozicije (<code>W5</code>)</strong> (Chiribella, D'Ariano &amp; Perinotti 2011; Masanes &amp; Müller 2011), eksperimentalno pa ga od realne kvantne mehanike loči <strong>večvozliščni mrežni Bellov test z neodvisnimi viri</strong> (Renou et al. 2021) — struktura, ki iz golega konfluentnega prepisovanja grafov ne izhaja.
+          </li>
+        </ol>
+
+        <ol class="lang-en">
+          <li>
+            <strong>Mutual Independence of <span class="math">p</span><sub>amp</sub> = 2 and <span class="math">p</span><sub>diff</sub> = 2 &amp; the Banach–Lamperti Obstruction (<code>F1–F3</code>, <code>R07 V1</code>, <code>V2</code>):</strong> A purely classical Markov walk (<span class="math">p</span><sub>amp</sub> = 1) already yields isotropic Gaussian diffusion (<span class="math">p</span><sub>diff</sub> = 2; in <code>V1</code>: &beta; = <code>1.0000</code>, <span class="math">D</span> = <code>0.125 I<sub>2</sub></code>, <span class="math">E</span><sub>iso</sub> = <code>0.00181</code>, &pi;&#770;(60) = <code>3.141133</code>) without quantum coherence, whereas a coherent 1D Hadamard walk (<span class="math">p</span><sub>amp</sub> = 2, &gamma; = 0) propagates ballistically (&beta;<sub>Var</sub> = <code>1.9970</code>, &kappa;<sub>exc</sub> = <code>&minus;1.6445</code>, <span class="math">E</span><sub>Gauss</sub> = <code>0.5741</code>; for the 2D vertex-<span class="math">S</span><sub>5</sub>-equivariant Grover coin <span class="math">G</span><sub>5</sub> at &gamma; = <code>0.4</code>, <code>V1</code> confirms isotropic diffusion <span class="math">D<sub>xx</sub></span> = <code>0.2983</code> matching analytical <code>0.298322</code> with &eta;<sub><span class="math">D</span></sub> = <code>6.08 &times; 10<sup>&minus;15</sup></code>, whereas the reducible direct sum in <code>F3 4b</code> leaves an asymptotic four-lobed floor &rho;<sub><span class="math">xy</span></sub>&sup2; = <code>0.039323 &gt; 0</code> beneath the measured <code>0.0442</code>). By the <strong>Banach–Lamperti theorem</strong> (1932/1958), any linear isometric embedding into (&Kopf;<sup><span class="math">n</span></sup>, &Vert;&middot;&Vert;<sub><span class="math">p</span></sub>) for <span class="math">p</span> &ne; 2 collapses onto generalized permutations incapable of continuous phase mixing (<code>F3</code> Arm 2; &varepsilon;<sub>45&deg;</sub>(<span class="math">p</span> &ne; 2) &gt; 0 in <code>F1</code>), while <code>V2</code> confirms that the Lorentzian minus sign &minus;&omega;&sup2; + &Vert;<strong>k</strong>&Vert;<sub>2</sub>&sup2; = &minus;<span class="math">m</span>&sup2; requires destructive spinorial interference at <span class="math">p</span><sub>amp</sub> = 2.
+          </li>
+          <li>
+            <strong><code>0-Float</code> SOS Proof of Tsirelson’s Bound (<code>R06</code>):</strong> The exact rational sum-of-squares certificate in <code>R06</code> (<code>SHA-256: 082502ad...</code>), <span class="math">Q</span>(&lambda;) = 2&lambda;&sup2; &minus; 2<span class="math">S</span>&lambda; + 4 &ge; 0 at &lambda; = &radic;2, derives Tsirelson’s bound <span class="math">S</span> &le; 2&radic;2 strictly from Hermitian <span class="math">C</span>*-positivity (<span class="math">p</span><sub>amp</sub> = 2), unavailable to positive path counting (<span class="math">p</span> = 1).
+          </li>
+          <li>
+            <strong>Separating Complex (&Copf;) from Real (&Ropf;) Quantum Mechanics via <code>W5</code> (Renou et al. 2021):</strong> Mathematical honesty requires noting that the bipartite Tsirelson bound 2&radic;2 alone does <strong>not</strong> rule out real Hilbert spaces, because real quantum mechanics (&Ropf;, <span class="math">p</span><sub>amp</sub> = 2) with doubled auxiliary dimensions already attains <span class="math">S</span> = 2&radic;2. Selecting the complex field &Copf; in <code>AC-WFP</code> specifically requires the operational axiom of <strong>local tomography of tensor composition (<code>W5</code>)</strong> (Chiribella, D'Ariano &amp; Perinotti 2011; Masanes &amp; Müller 2011) and is empirically separated from real quantum mechanics by <strong>multi-node network Bell inequalities with independent sources</strong> (Renou et al. 2021)—an algebraic constraint absent from bare confluent hypergraph rewriting.
+          </li>
+        </ol>
+
+        <div class="formula-box">
+          Q(&lambda;) = 2&lambda;&sup2; &minus; 2S&lambda; + 4 &ge; 0 &nbsp;(&lambda; = &radic;2 &rArr; S &le; 2&radic;2) &emsp;&oplus;&emsp; W5 (Local Tomography / Network Bell) &nbsp;&rArr;&nbsp; (&Copf;, p<sub>amp</sub> = 2)
+        </div>
+      </article>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: COMPARATIVE MATRIX                             -->
+    <!-- ========================================================= -->
+    <section id="sec-3" class="section-block">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2 class="lang-sl">Primerjalna matrika: Wolframov <em>Ruliad</em> proti <code>AC-WFP / WF-QF (R07)</code></h2>
+        <h2 class="lang-en">Comparative Matrix: Wolfram’s <em>Ruliad</em> vs. <code>AC-WFP / WF-QF (R07)</code></h2>
+      </div>
+
+      <!-- Slovenian Table -->
+      <div class="table-wrap lang-sl">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimenzija</th>
+              <th>Wolframov Ruliad</th>
+              <th>AC-WFP / WF-QF (Sinteza R07)</th>
+              <th>Verificirani dokaz / Meja sklepa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ontološki temelj aktualnosti</td>
+              <td>Platonska nujnost vseh formalnih izračunov (»živa sintaksa« &Omega;<sub>syntax</sub>).</td>
+              <td>Nedualni aksiom <code>AC0-ID</code>: <code>PG &equiv;<sub>ont</sub> &Omega;<sub>actual</sub></code> (<span class="math">G</span><sub>&Omega;</sub> v fiziki, <code>PG-0</code> v ontologiji); v §23 omejeno na odločljive lokalne QCA &Theta;<sub>QCA</sub>(<span class="math">r</span><sub>max</sub>, <span class="math">d</span><sub>max</sub>).</td>
+              <td><span class="badge badge-decided">ARHITEKTURNO ODLOČENO</span> (<span class="math">K</span>(ID) &gt; 0, <code>ln BF<sub>3p</sub> &equiv; 0</code> proti <code>OSR</code>); Riceov izrek zapre neomejeni katalog pravil.</td>
+            </tr>
+            <tr>
+              <td>Vloga računsko omejenega opazovalca</td>
+              <td>Sekvenčno grobozrnatenje hipergrafa ustvari fizikalne zakone in zavest hkrati.</td>
+              <td>Hibrid <code>B + C3</code> v <code>AC0</code>: nosilni strop <span class="math">C</span><sub>MDL</sub><sup>supp</sup>(<span class="math">F</span> | <span class="math">N</span><sub>0</sub><sup>(<span class="math">b</span>)</sup>) &le; <span class="math">C</span><sub>max</sub> nad ko-primarnim <span class="math">N</span><sub>0</sub> zaklene okvir proti Stoici (<code>2.1</code>).</td>
+              <td><span class="badge badge-closed">ZAPRTO</span> v <code>V3/V4</code> (so-vrtenje zamrzne <span class="math">S</span><sub>vN</sub> &le; <code>5,13&times;10<sup>&minus;15</sup> b</code>; <span class="math">C</span><sub>MDL</sub><sup>supp</sup> &equiv; 0 za SU(2<sup><span class="math">b</span></sup>)<sup><span class="math">n/b</span></sup>, <code>4/3</code> za <span class="math">U</span><sub>CZ</sub>); izvor <span class="math">N</span><sub>0</sub>, <span class="math">d</span> = 3 je <span class="badge badge-debt">ODPRTI DOLG</span>.</td>
+            </tr>
+            <tr>
+              <td>Status fenomenalne zavesti (<code>RC</code>)</td>
+              <td>Izenačena z zaporednim računskim stiskanjem (<em>single thread of experience</em>).</td>
+              <td>Stroga ločnica <code>DCC</code> (<span class="math">R</span><sub>2</sub> &isin; <code>AC0</code>) &ne; <code>RC</code> (<span class="math">C</span><sub>phen</sub> pri <span class="math">R</span> &ne; <strong>0</strong>, vključno z <code>MPE &equiv; RC<sub>min</sub></code>).</td>
+              <td><span class="badge badge-decided">ARHITEKTURNO ODLOČENO</span>; mostni dolg <span class="math">R</span><sub>1</sub> (<span class="math">K</span>(<span class="math">B</span><sub>gen</sub>) &gt; 0 / <code>Glue_R</code>) in fenomenalnost klasičnega silicija (<code>AI8</code>) sta <span class="badge badge-debt">ODPRTI DOLG</span>.</td>
+            </tr>
+            <tr>
+              <td>Medosebni konsenz proti zasebnosti</td>
+              <td>Kvalitativna bližina v <em>branchial / rulial</em> prostoru.</td>
+              <td>Refleksivni <span class="math">d</span><sub>rule</sub>(<span class="math">R</span><sub>1</sub>, <span class="math">R</span><sub>2</sub>) &isin; [0, 1] nad <span class="math">V</span><sub>ptr</sub> &sube; <span class="math">Z</span><sub>ptr</sub>(&rho;<sub>env</sub>) proti Rissanenovi meji &Delta;<span class="math">L</span><sub>decomb</sub>(<span class="math">N</span><sub>DCC</sub>) &gt; 0.</td>
+              <td><code>F2</code> <code>D10</code> (<span class="math">t</span><sub>mix</sub> = <code>34</code>: preživi komutant [<span class="math">M</span><sub>1</sub>, <span class="math">M</span><sub>2</sub>] = 0); kvantitativni preizkus v <code>R08-A1</code> (<span class="badge badge-untested">NEPREIZKUŠENO</span>).</td>
+            </tr>
+            <tr>
+              <td>Izvor kompleksne kvantne mehanike (&Copf;)</td>
+              <td>Hevristično uteževanje in faze večvejnih poti v <em>branchial</em> grafu (<span class="math">p</span> = 1).</td>
+              <td>Operacijski aksiomi <code>W2–W5</code>: Hilbertova norma <span class="math">p</span><sub>amp</sub> = 2 + lokalna tomografija <code>W5</code> za izbiro &Copf; nad &Ropf;.</td>
+              <td><span class="badge badge-closed">ZAPRTO</span>: <code>R06</code> SOS <span class="math">Q</span>(&lambda;) &ge; 0 &rArr; <span class="math">S</span> &le; 2&radic;2; <code>F1–F3</code>/<code>V1</code> Banach–Lamperti &amp; <span class="math">p</span><sub>amp</sub> &nhArr; <span class="math">p</span><sub>diff</sub>; Renou et al. (2021) loči &Copf; od &Ropf;.</td>
+            </tr>
+            <tr>
+              <td>Relativistični stožec in Lorentzova simetrija</td>
+              <td>Konfluenca prepisovanja hipergrafov (<em>causal invariance</em>).</td>
+              <td>Palindromski Dirac QCA <span class="math">W</span><sub>pal</sub> = <span class="math">S</span><sub>1</sub><span class="math">S</span><sub>2</sub><span class="math">S</span><sub>3</sub> <span class="math">C</span>(<span class="math">ma</span>)&sup2; <span class="math">S</span><sub>3</sub><span class="math">S</span><sub>2</sub><span class="math">S</span><sub>1</sub> (&Delta;<span class="math">t</span> = 2<span class="math">a</span>); QCA korak <span class="math">t</span> &isin; &Zopf; predhodi Connesovemu kokaklu <span class="math">u<sub>s</sub></span>.</td>
+              <td><span class="badge badge-closed">ZAPRTO</span> v <code>V2</code> + analitiki (<code>Fraction(0,1)</code> izven &Vert;<strong>x</strong>&Vert;<sub>&infin;</sub> &le; 2<span class="math">T</span>, <span class="math">R</span><sub>20</sub> &approx; <code>401,23</code>, sup &Vert;<strong>v</strong><sub><span class="math">g</span></sub>&Vert;<sub>2</sub> &le; 1, padec <span class="math">u<sub>s</sub></span> na <code>1,9168</code>); 3+1D tek v <code>R08-A5</code>.</td>
+            </tr>
+            <tr>
+              <td>Standardni model in gravitacija</td>
+              <td>Ambicija polne izpeljave iz diskretnih hipergrafov (odprto).</td>
+              <td>Preimenovano v <strong><code>WF-QF_v0.6</code></strong>: brez-sledna IR gravitacijska univerzalnost (&delta;<span class="math">G</span><sub>IR</sub> = <span class="math">O</span>(<span class="math">k</span>&sup2;)) + večtelesni Fockov kandidat <code>QCA-SMG &times; K_F</code> (Dai–Freed exp(2&pi;<span class="math">i&eta;</span><sub><span class="math">R</span>16</sub>) &equiv; 1 na &Omega;<sub>5</sub><sup>Spin</sup>(<span class="math">BG</span><sub>SM</sub>) &cong; &Zopf;<sub>2</sub>); <code>SGI</code> (<span class="math">W</span><sub>2&times;2</sub><sup>M2</sup> = <code>1/32</code>) v <code>AC0</code>.</td>
+              <td><span class="badge badge-closed">ZAPRTO</span> za UV razkorak (&delta;<span class="math">G</span><sub>vac</sub> <span class="math">O</span>(&Lambda;<sup>4</sup>), Weylov <span class="math">a</span><sub>4</sub>); konstruktivni 3+1D kiralni <code>SMG-QCA</code>, razkorak <code>7 &ne; 4</code> in <span class="math">N</span><sub>gen</sub> = 3 ostajajo <span class="badge badge-debt">ODPRTI DOLG</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- English Table -->
+      <div class="table-wrap lang-en">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Wolfram’s Ruliad</th>
+              <th>AC-WFP / WF-QF (R07 Synthesis)</th>
+              <th>Verified Evidence / Scope Limit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ontological Basis of Actuality</td>
+              <td>Platonic necessity of all formal computations (“self-running syntax” &Omega;<sub>syntax</sub>).</td>
+              <td>Non-dual postulate <code>AC0-ID</code>: <code>PG &equiv;<sub>ont</sub> &Omega;<sub>actual</sub></code> (<span class="math">G</span><sub>&Omega;</sub> in physics, <code>PG-0</code> in ontology); §23 restricted to decidable local QCAs &Theta;<sub>QCA</sub>(<span class="math">r</span><sub>max</sub>, <span class="math">d</span><sub>max</sub>).</td>
+              <td><span class="badge badge-decided">ARCHITECTURALLY DECIDED</span> (<span class="math">K</span>(ID) &gt; 0, <code>ln BF<sub>3p</sub> &equiv; 0</code> vs. <code>OSR</code>); Rice’s theorem blocks unrestricted rule catalogs.</td>
+            </tr>
+            <tr>
+              <td>Role of the Bounded Observer</td>
+              <td>Sequential coarse-graining of the hypergraph generates physical laws and consciousness together.</td>
+              <td>Hybrid <code>B + C3</code> in <code>AC0</code>: support ceiling <span class="math">C</span><sub>MDL</sub><sup>supp</sup>(<span class="math">F</span> | <span class="math">N</span><sub>0</sub><sup>(<span class="math">b</span>)</sup>) &le; <span class="math">C</span><sub>max</sub> over co-primary <span class="math">N</span><sub>0</sub> locks the frame against Stoica (<code>2.1</code>).</td>
+              <td><span class="badge badge-closed">CLOSED</span> in <code>V3/V4</code> (co-rotation freezes <span class="math">S</span><sub>vN</sub> &le; <code>5.13&times;10<sup>&minus;15</sup> b</code>; <span class="math">C</span><sub>MDL</sub><sup>supp</sup> &equiv; 0 on SU(2<sup><span class="math">b</span></sup>)<sup><span class="math">n/b</span></sup>, <code>4/3</code> on <span class="math">U</span><sub>CZ</sub>); origin of <span class="math">N</span><sub>0</sub>, <span class="math">d</span> = 3 is <span class="badge badge-debt">OPEN DEBT</span>.</td>
+            </tr>
+            <tr>
+              <td>Status of Phenomenal Consciousness (<code>RC</code>)</td>
+              <td>Equated with sequential computational compression (<em>single thread of experience</em>).</td>
+              <td>Strict separation <code>DCC</code> (<span class="math">R</span><sub>2</sub> &isin; <code>AC0</code>) &ne; <code>RC</code> (<span class="math">C</span><sub>phen</sub> at <span class="math">R</span> &ne; <strong>0</strong>, with <code>MPE &equiv; RC<sub>min</sub></code>).</td>
+              <td><span class="badge badge-decided">ARCHITECTURALLY DECIDED</span>; <span class="math">R</span><sub>1</sub> bridge debt (<span class="math">K</span>(<span class="math">B</span><sub>gen</sub>) &gt; 0 / <code>Glue_R</code>) and phenomenology of classical silicon (<code>AI8</code>) remain <span class="badge badge-debt">OPEN DEBT</span>.</td>
+            </tr>
+            <tr>
+              <td>Intersubjective Consensus vs. Privacy</td>
+              <td>Qualitative proximity in <em>branchial / rulial</em> space.</td>
+              <td>Reflexive <span class="math">d</span><sub>rule</sub>(<span class="math">R</span><sub>1</sub>, <span class="math">R</span><sub>2</sub>) &isin; [0, 1] over <span class="math">V</span><sub>ptr</sub> &sube; <span class="math">Z</span><sub>ptr</sub>(&rho;<sub>env</sub>) vs. Rissanen’s bound &Delta;<span class="math">L</span><sub>decomb</sub>(<span class="math">N</span><sub>DCC</sub>) &gt; 0.</td>
+              <td><code>F2</code> <code>D10</code> (<span class="math">t</span><sub>mix</sub> = <code>34</code>: commutant [<span class="math">M</span><sub>1</sub>, <span class="math">M</span><sub>2</sub>] = 0 survives); quantitative test in <code>R08-A1</code> (<span class="badge badge-untested">UNTESTED</span>).</td>
+            </tr>
+            <tr>
+              <td>Origin of Complex Quantum Theory (&Copf;)</td>
+              <td>Heuristic path weighting and phases on branchial graphs (<span class="math">p</span> = 1).</td>
+              <td>Operational axioms <code>W2–W5</code>: Hilbert norm <span class="math">p</span><sub>amp</sub> = 2 + local tomography <code>W5</code> selecting &Copf; over &Ropf;.</td>
+              <td><span class="badge badge-closed">CLOSED</span>: <code>R06</code> SOS <span class="math">Q</span>(&lambda;) &ge; 0 &rArr; <span class="math">S</span> &le; 2&radic;2; <code>F1–F3</code>/<code>V1</code> Banach–Lamperti &amp; <span class="math">p</span><sub>amp</sub> &nhArr; <span class="math">p</span><sub>diff</sub>; Renou et al. (2021) separates &Copf; from &Ropf;.</td>
+            </tr>
+            <tr>
+              <td>Relativistic Cone &amp; Lorentz Symmetry</td>
+              <td>Confluence of hypergraph rewriting (<em>causal invariance</em>).</td>
+              <td>Palindromic Dirac QCA <span class="math">W</span><sub>pal</sub> = <span class="math">S</span><sub>1</sub><span class="math">S</span><sub>2</sub><span class="math">S</span><sub>3</sub> <span class="math">C</span>(<span class="math">ma</span>)&sup2; <span class="math">S</span><sub>3</sub><span class="math">S</span><sub>2</sub><span class="math">S</span><sub>1</sub> (&Delta;<span class="math">t</span> = 2<span class="math">a</span>); QCA step <span class="math">t</span> &isin; &Zopf; precedes Connes’ cocycle <span class="math">u<sub>s</sub></span>.</td>
+              <td><span class="badge badge-closed">CLOSED</span> in <code>V2</code> + analytics (<code>Fraction(0,1)</code> outside &Vert;<strong>x</strong>&Vert;<sub>&infin;</sub> &le; 2<span class="math">T</span>, <span class="math">R</span><sub>20</sub> &approx; <code>401.23</code>, sup &Vert;<strong>v</strong><sub><span class="math">g</span></sub>&Vert;<sub>2</sub> &le; 1, <span class="math">u<sub>s</sub></span> breakdown to <code>1.9168</code>); 3+1D run in <code>R08-A5</code>.</td>
+            </tr>
+            <tr>
+              <td>Standard Model &amp; Gravity</td>
+              <td>Programmatic goal of full derivation from discrete hypergraphs (open).</td>
+              <td>Recalibrated to <strong><code>WF-QF_v0.6</code></strong>: trace-free IR gravitational universality (&delta;<span class="math">G</span><sub>IR</sub> = <span class="math">O</span>(<span class="math">k</span>&sup2;)) + many-body Fock candidate <code>QCA-SMG &times; K_F</code> (Dai–Freed exp(2&pi;<span class="math">i&eta;</span><sub><span class="math">R</span>16</sub>) &equiv; 1 on &Omega;<sub>5</sub><sup>Spin</sup>(<span class="math">BG</span><sub>SM</sub>) &cong; &Zopf;<sub>2</sub>); <code>SGI</code> (<span class="math">W</span><sub>2&times;2</sub><sup>M2</sup> = <code>1/32</code>) in <code>AC0</code>.</td>
+              <td><span class="badge badge-closed">CLOSED</span> on UV mismatch (&delta;<span class="math">G</span><sub>vac</sub> <span class="math">O</span>(&Lambda;<sup>4</sup>), Weyl <span class="math">a</span><sub>4</sub>); constructive 3+1D chiral <code>SMG-QCA</code>, <code>7 &ne; 4</code> gap, and <span class="math">N</span><sub>gen</sub> = 3 remain <span class="badge badge-debt">OPEN DEBT</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: R4 + R5 REFERENCES                             -->
+    <!-- ========================================================= -->
+    <section id="sec-4" class="section-block">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2 class="lang-sl">Pošteni metodološki in bibliografski sklici (<code>Ustava R4 + R5</code>)</h2>
+        <h2 class="lang-en">Methodological and Bibliographic References (<code>R4 + R5 Charter</code>)</h2>
+      </div>
+
+      <div class="ref-notice lang-sl">
+        <strong>Opomba o neodvisnosti (<code>R4</code>):</strong> Spodnji avtorji so citirani izključno za njihove objavljene matematične izreke, konstrukcije ali eksperimentalne meje; noben zunanji avtor ni predstavljen kot podpornik korpusa <code>CFH / AC-WFP / WF-QF</code>.
+      </div>
+      <div class="ref-notice lang-en">
+        <strong>Non-Endorsement Notice (<code>R4</code>):</strong> External authors are cited strictly for their published theorems, mathematical constructions, or experimental bounds; no external author is claimed to endorse the <code>CFH / AC-WFP / WF-QF</code> corpus.
+      </div>
+
+      <ul class="ref-list lang-sl">
+        <li><strong>Wolfram, S.</strong> (2020), <em>A Class of Models with the Potential to Represent Fundamental Physics</em>, Complex Systems <strong>29</strong>(2); (2023), <em>Observer Theory</em> — izvor konstrukta <em>Ruliad</em>, večvejnih grafov in računsko omejenega opazovalca; <strong>Gorard, J.</strong> (2020), <em>Some Relativistic and Gravitational Properties of the Wolfram Model</em>, Complex Systems <strong>29</strong>(2).</li>
+        <li><strong>Arrighi, P., Nesme, V. &amp; Werner, R.</strong> (2011), <em>Unitarity plus causality implies localizability</em>, J. Comput. Syst. Sci. <strong>77</strong>, 372 — Margolusova faktorizacija lokalnih QCA.</li>
+        <li><strong>Chiribella, G., D'Ariano, G. M. &amp; Perinotti, P.</strong> (2011), Phys. Rev. A <strong>84</strong>, 012311; <strong>Masanes, L. &amp; Müller, M. P.</strong> (2011), New J. Phys. <strong>13</strong>, 063001 — operacijska rekonstrukcija (&Copf;, <span class="math">p</span><sub>amp</sub> = 2) z lokalno tomografijo <code>W5</code>; <strong>Banach, S.</strong> (1932) &amp; <strong>Lamperti, J.</strong> (1958), Pacific J. Math. <strong>8</strong>, 459 — zapora linearnih &ell;<sub><span class="math">p</span></sub> izometrij za <span class="math">p</span> &ne; 2.</li>
+        <li><strong>Renou, M.-O. et al.</strong> (2021), <em>Quantum theory based on real numbers can be experimentally falsified</em>, Nature <strong>600</strong>, 625 (<code>arXiv:2101.10873</code>) — eksperimentalna in mrežna Bellova ločitev kompleksne kvantne teorije (&Copf;) od realne (&Ropf;) onkraj bipartitne meje 2&radic;2.</li>
+        <li><strong>Stoica, O. C.</strong> (2021–2026), <code>arXiv:2102.08620</code>, <code>arXiv:2603.07674</code> — neenoličnost Hilbertovih dekompozicij in so-vrteče faktorizacije v centralizatorju <span class="math">Z<sub>H</sub></span>.</li>
+        <li><strong>Rissanen, J.</strong> (1978), Automatica <strong>14</strong>, 465 (<code>MDL</code> dvostopenjsko kodiranje); <strong>Zurek, W. H.</strong> (2009), Nature Phys. <strong>5</strong>, 181 (kvantni darvinizem in komutativna kazalčna podalgebra <span class="math">Z</span><sub>ptr</sub>).</li>
+        <li><strong>Connes, A.</strong> (1973), Ann. Sci. ÉNS <strong>6</strong>, 133 (Radon–Nikodymov kokakel <span class="math">u<sub>s</sub></span>); <strong>Bisognano, J. J. &amp; Wichmann, E. H.</strong> (1975/1976), J. Math. Phys. <strong>16</strong>, 985; <strong>Davighi, J., Gripaios, B. &amp; Lohitsiri, N.</strong> (2020), JHEP <strong>07</strong>, 232 (<code>arXiv:1910.11277</code>, spin-bordizem &Omega;<sub>5</sub><sup>Spin</sup>(<span class="math">BG</span><sub>SM</sub>) &cong; &Zopf;<sub>2</sub>); <strong>Abdo, A. A. et al.</strong> (2009), Nature <strong>462</strong>, 331 in <strong>Vasileiou, V. et al.</strong> (2013), Phys. Rev. D <strong>87</strong>, 122001 (Fermi-LAT GRB meje linearne Lorentzove kršitve).</li>
+      </ul>
+
+      <ul class="ref-list lang-en">
+        <li><strong>Wolfram, S.</strong> (2020), <em>A Class of Models with the Potential to Represent Fundamental Physics</em>, Complex Systems <strong>29</strong>(2); (2023), <em>Observer Theory</em> — source of the <em>Ruliad</em>, multiway graphs, and computationally bounded observer concepts; <strong>Gorard, J.</strong> (2020), <em>Some Relativistic and Gravitational Properties of the Wolfram Model</em>, Complex Systems <strong>29</strong>(2).</li>
+        <li><strong>Arrighi, P., Nesme, V. &amp; Werner, R.</strong> (2011), <em>Unitarity plus causality implies localizability</em>, J. Comput. Syst. Sci. <strong>77</strong>, 372 — Margolus circuit factorization of local QCAs.</li>
+        <li><strong>Chiribella, G., D'Ariano, G. M. &amp; Perinotti, P.</strong> (2011), Phys. Rev. A <strong>84</strong>, 012311; <strong>Masanes, L. &amp; Müller, M. P.</strong> (2011), New J. Phys. <strong>13</strong>, 063001 — operational reconstruction of (&Copf;, <span class="math">p</span><sub>amp</sub> = 2) via local tomography <code>W5</code>; <strong>Banach, S.</strong> (1932) &amp; <strong>Lamperti, J.</strong> (1958), Pacific J. Math. <strong>8</strong>, 459 — rigidity of linear &ell;<sub><span class="math">p</span></sub> isometries for <span class="math">p</span> &ne; 2.</li>
+        <li><strong>Renou, M.-O. et al.</strong> (2021), <em>Quantum theory based on real numbers can be experimentally falsified</em>, Nature <strong>600</strong>, 625 (<code>arXiv:2101.10873</code>) — network Bell separation of complex (&Copf;) from real (&Ropf;) quantum mechanics beyond the bipartite 2&radic;2 bound.</li>
+        <li><strong>Stoica, O. C.</strong> (2021–2026), <code>arXiv:2102.08620</code>, <code>arXiv:2603.07674</code> — non-uniqueness of Hilbert-space decompositions and co-rotating factorizations in the centralizer <span class="math">Z<sub>H</sub></span>.</li>
+        <li><strong>Rissanen, J.</strong> (1978), Automatica <strong>14</strong>, 465 (<code>MDL</code> two-stage coding); <strong>Zurek, W. H.</strong> (2009), Nature Phys. <strong>5</strong>, 181 (quantum Darwinism and commutative pointer subalgebra <span class="math">Z</span><sub>ptr</sub>).</li>
+        <li><strong>Connes, A.</strong> (1973), Ann. Sci. ÉNS <strong>6</strong>, 133 (Radon–Nikodym cocycle <span class="math">u<sub>s</sub></span>); <strong>Bisognano, J. J. &amp; Wichmann, E. H.</strong> (1975/1976), J. Math. Phys. <strong>16</strong>, 985; <strong>Davighi, J., Gripaios, B. &amp; Lohitsiri, N.</strong> (2020), JHEP <strong>07</strong>, 232 (<code>arXiv:1910.11277</code>, spin bordism &Omega;<sub>5</sub><sup>Spin</sup>(<span class="math">BG</span><sub>SM</sub>) &cong; &Zopf;<sub>2</sub>); <strong>Abdo, A. A. et al.</strong> (2009), Nature <strong>462</strong>, 331 and <strong>Vasileiou, V. et al.</strong> (2013), Phys. Rev. D <strong>87</strong>, 122001 (Fermi-LAT GRB bounds on linear Lorentz invariance violation).</li>
+      </ul>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div>
+        <span>Bojan Dobrečevič · BD × AI Lab (mdlxdcc.org)</span>
+        <span> · </span>
+        <span>fRHP R07 Freeze Artifact</span>
+      </div>
+      <div>
+        <code>fRHP R07 · 6/6 ZBOR PASS · AC0 · 2026-12-23</code> · <a href="AC-WFP.html" style="color:#38bdf8;">AC-WFP</a> · <a href="ToE.html" style="color:#38bdf8;">WF-ToE</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "mdlxdcc-lang";
+      var root = document.documentElement;
+      var btnSl = document.getElementById("btn-sl");
+      var btnEn = document.getElementById("btn-en");
+
+      function applyLang(lang) {
+        var normalized = (lang === "en") ? "en" : "sl";
+        root.setAttribute("data-lang", normalized);
+        root.setAttribute("lang", normalized);
+        if (btnSl && btnEn) {
+          btnSl.setAttribute("aria-pressed", normalized === "sl" ? "true" : "false");
+          btnEn.setAttribute("aria-pressed", normalized === "en" ? "true" : "false");
+        }
+        document.title = normalized === "en"
+          ? "AC-WFP vs. Wolfram’s Ruliad (fRHP R07) | BD × AI Lab"
+          : "AC-WFP proti Wolframovemu Ruliadu (fRHP R07) | BD × AI Lab";
+        try {
+          localStorage.setItem(STORAGE_KEY, normalized);
+        } catch (e) {
+          /* Offline file:// or strict privacy mode safe fallback */
+        }
+      }
+
+      var initialLang = "sl";
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qLang = params.get("lang");
+        if (qLang === "en" || qLang === "sl") {
+          initialLang = qLang;
+        } else {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === "en" || saved === "sl") {
+            initialLang = saved;
+          }
+        }
+      } catch (e) {
+        initialLang = "sl";
+      }
+
+      applyLang(initialLang);
+
+      if (btnSl) {
+        btnSl.addEventListener("click", function () { applyLang("sl"); });
+      }
+      if (btnEn) {
+        btnEn.addEventListener("click", function () { applyLang("en"); });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,854 @@
+{
+  "schema_version": "8zTSP_Math_Tours_Arena_Registry_R1",
+  "created_utc": "2026-12-24T01:20:21Z",
+  "updated_utc": "2026-12-24T05:57:07Z",
+  "host": "OMEN WSL2 Ubuntu-24.04",
+  "core_pinned": 18,
+  "nice_level": 10,
+  "solvers": {
+    "tsp8z": {
+      "label": "8zTSP v82",
+      "binary_wsl": "/home/bd/pi_tours_arena/bin/tsp8z",
+      "flags": "--threads 1 --trace --out DIR --seconds S --seed K",
+      "source": "BD-VM:/home/bojan/ai8-workspaces/8zTSP-F/work/8ztsp-v82-final/"
+    },
+    "lkh": {
+      "label": "LKH-3.0.14",
+      "binary_wsl": "/home/bd/pi_tours_arena/bin/LKH",
+      "flags": "CANDIDATE_SET_TYPE=DELAUNAY PURE, MAX_CANDIDATES=5, EXTRA_CANDIDATES=4 QUADRANT, SUBGRADIENT=NO, INITIAL_TOUR_ALGORITHM=GREEDY, RUNS=100, 0 OPTIMUM"
+    },
+    "nn_2opt": {
+      "label": "NN+2opt (C -O3)",
+      "binary_wsl": "/home/bd/pi_tours_arena/bin/nn_2opt",
+      "flags": "--seconds S --seed K --out TOUR (exact integer TSPLIB EUC_2D, multi-start NN + candidate & full 2-opt)"
+    },
+    "grid_g100": {
+      "label": "Grid-G100 (C -O3)",
+      "binary_wsl": "/home/bd/pi_tours_arena/bin/grid_g100",
+      "flags": "--seconds S --seed K --out TOUR (blind d^2==10000 hash discovery + forced deg-2 propagation + Warnsdorff + 2-opt/Or-opt/DB-ILS)"
+    }
+  },
+  "suites": {
+    "stage_a1_wave1_14": {
+      "manifest": "C:\\8Z\\Pi_tours\\05_arena\\blind_manifest_stage_a1.json",
+      "count": 14,
+      "target_N": "variable_3196_to_4096",
+      "status": "COMPLETED",
+      "instances": [
+        {
+          "blind_id": "MT_A1_01",
+          "instance_id": "E_DFS_R0_N3196_s000",
+          "short_name": "e · DFS (R0)",
+          "family": "constants",
+          "N": 3196,
+          "L_star": 319600,
+          "deg2_fraction": 0.082916,
+          "blind_tsp_sha256": "aae4f5a518b02dd4bc4ddb6c7aefb5034e7edc2cda9df1a9700d027ab593804d",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_02",
+          "instance_id": "CA090_GEOM_R0_N3552_s000",
+          "short_name": "CA 90 · Fraktal (R0)",
+          "family": "ca",
+          "N": 3552,
+          "L_star": 355200,
+          "deg2_fraction": 0.137387,
+          "blind_tsp_sha256": "126a01cc89be29ba4aa8b89d42a09e338a1c250e9de121e87a703038335f140a",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_03",
+          "instance_id": "PI_DFS_N3196_s000",
+          "short_name": "π · DFS",
+          "family": "constants",
+          "N": 3196,
+          "L_star": 319600,
+          "deg2_fraction": 0.088861,
+          "blind_tsp_sha256": "07b405767cead39d9b890b1d63b87b953250ac796801595523bbb63a993c4510",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_04",
+          "instance_id": "PHI_GROWING_N3196_s000",
+          "short_name": "φ · Growing-Tree",
+          "family": "constants",
+          "N": 3196,
+          "L_star": 319600,
+          "deg2_fraction": 0.100125,
+          "blind_tsp_sha256": "d64f57d6efd1a91938ef35a6b4337365b4e5f317428c184f86d63584c1225c44",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_05",
+          "instance_id": "SQRT2_KRUSKAL_N3196_s000",
+          "short_name": "√2 · Kruskal",
+          "family": "constants",
+          "N": 3196,
+          "L_star": 319600,
+          "deg2_fraction": 0.108573,
+          "blind_tsp_sha256": "05c6f84f6576195012bd73da5570f38c203596a191ba0753317209788d157fb4",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_06",
+          "instance_id": "CA030_GEOM_N3908_s000",
+          "short_name": "CA 30 · Kaos",
+          "family": "ca",
+          "N": 3908,
+          "L_star": 390800,
+          "deg2_fraction": 0.167861,
+          "blind_tsp_sha256": "5a0df45b1ca4281f67888e150188ecc75e046bf565b665021b78d9918ec40bda",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_07",
+          "instance_id": "CA110_GEOM_N3704_s000",
+          "short_name": "CA 110 · Turing",
+          "family": "ca",
+          "N": 3704,
+          "L_star": 370400,
+          "deg2_fraction": 0.065875,
+          "blind_tsp_sha256": "d4c235a4d0b31fedd95c940ee1a60d5fd0c560a1ac2d738f67784cdda3502a8c",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_08",
+          "instance_id": "CA022_GEOM_N3416_s000",
+          "short_name": "CA 22 · Čipka",
+          "family": "ca",
+          "N": 3416,
+          "L_star": 341600,
+          "deg2_fraction": 0.159251,
+          "blind_tsp_sha256": "28290464eae2e9534bac345b3eb44218cf9d385a17c334c94b3545a1f277556c",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_09",
+          "instance_id": "THUE_MORSE_DFS_N3196_s000",
+          "short_name": "Thue–Morse · DFS",
+          "family": "fractals_2d",
+          "N": 3196,
+          "L_star": 319600,
+          "deg2_fraction": 0.096058,
+          "blind_tsp_sha256": "b4d608571f0b59c071dedddebcb6e02760a30e46e0e9ad0fb24689d220beaa63",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_10",
+          "instance_id": "HILBERT_MOORE_N4096_s000",
+          "short_name": "Moore · Krivulja",
+          "family": "fractals_2d",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.000977,
+          "blind_tsp_sha256": "edcba03490234796a90c3ef06b1f3934d2aa06914f6ac870fc645b54941d459a",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_11",
+          "instance_id": "SIERPINSKI_CARPET_N3324_s000",
+          "short_name": "Sierpinski · Otoki",
+          "family": "fractals_2d",
+          "N": 3324,
+          "L_star": 332400,
+          "deg2_fraction": 0.03911,
+          "blind_tsp_sha256": "4590dd771299aba65b15cdf8f2c41e16d59cadbee93358bdbc0aaf9a0a09d0d3",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_12",
+          "instance_id": "LANGTON_ANT_N3780_s000",
+          "short_name": "Langton · Mravlja",
+          "family": "fractals_2d",
+          "N": 3780,
+          "L_star": 378000,
+          "deg2_fraction": 0.147619,
+          "blind_tsp_sha256": "96fafa716b76bcfaff01ef9634d5da9d47d25963ef217b963326332f880c7a82",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_13",
+          "instance_id": "CONWAY_LIFE_N3616_s000",
+          "short_name": "Conway · Life",
+          "family": "fractals_2d",
+          "N": 3616,
+          "L_star": 361600,
+          "deg2_fraction": 0.036504,
+          "blind_tsp_sha256": "a5c91c932a3d3943d0b4691f117b515f915e3fea183615c6a90f7d717d2f516a",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_A1_14",
+          "instance_id": "PI_X_CA110_BRIDGES_N4096_s000",
+          "short_name": "π × CA110 · Mostovi",
+          "family": "combined",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.017578,
+          "blind_tsp_sha256": "bb4a9b67ea1ce4de70bd640533544a96a61d7fa07f64dc503bd3997ff3d4c31c",
+          "verifier_status": "PASS"
+        }
+      ]
+    },
+    "stage_a2_matched_N4096": {
+      "manifest": "C:\\8Z\\Pi_tours\\05_arena\\matched_n\\N4096\\blind_manifest_N4096.json",
+      "count": 10,
+      "target_N": 4096,
+      "status": "COMPLETED",
+      "instances": [
+        {
+          "blind_id": "MT_M4K_01",
+          "instance_id": "E_DFS_N4096_s000",
+          "short_name": "e · DFS",
+          "family": "constants",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.082764,
+          "blind_tsp_sha256": "c17be96da334315139b71bc85e8e2b093654500a41089d6b6916f27b67d6b581",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M4K_02",
+          "instance_id": "PI_DFS_N4096_s000",
+          "short_name": "π · DFS",
+          "family": "constants",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.088867,
+          "blind_tsp_sha256": "1dad6db2d7037bbd795f39fe906d6b7bdc3b3ee841c9ce82d95a4c8841baf6c2",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M4K_03",
+          "instance_id": "CA090_N4096_s000",
+          "short_name": "CA 90 · Fraktal",
+          "family": "ca",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.13623,
+          "blind_tsp_sha256": "5d682c3556f759d8b25f01f47774202d594195fde784fae3c0e84037e85e7aa2",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M4K_04",
+          "instance_id": "CA030_N4096_s000",
+          "short_name": "CA 30 · Kaos",
+          "family": "ca",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.168945,
+          "blind_tsp_sha256": "0fa0ab506bdbd1bfc76e6aba6bac873817a567cfe4c4690792de7c3373ab5e8c",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M4K_05",
+          "instance_id": "CA110_N4096_s000",
+          "short_name": "CA 110 · Turing",
+          "family": "ca",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.063965,
+          "blind_tsp_sha256": "13e548923f2c7730ab2cb08b53a9fade4fcc71871a4764a813a0efc160e19aa9",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M4K_06",
+          "instance_id": "HILBERT_MOORE_N4096_s000",
+          "short_name": "Moore · Krivulja",
+          "family": "fractals_2d",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.000977,
+          "blind_tsp_sha256": "96dcc65aadc868e9c7db3e481d6e15f5454794845bc878f43a7f020005602a68",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M4K_07",
+          "instance_id": "SIERPINSKI_CARPET_N4096_s000",
+          "short_name": "Sierpinski · Otoki",
+          "family": "fractals_2d",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.036133,
+          "blind_tsp_sha256": "d4f8638806dc3b5f9607d839f6187263dea613fd88be1c52dc4136540ed5ef48",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M4K_08",
+          "instance_id": "LANGTON_ANT_N4096_s000",
+          "short_name": "Langton · Mravlja",
+          "family": "fractals_2d",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.152832,
+          "blind_tsp_sha256": "8eb92fe7b9197035a2c1dfd87ca9bad8869dbfc9cacd4c53a7efbdbee34d7892",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M4K_09",
+          "instance_id": "CONWAY_LIFE_N4096_s000",
+          "short_name": "Conway · Life",
+          "family": "fractals_2d",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.034424,
+          "blind_tsp_sha256": "cfd51448f0f81e672e680579ccbcdc77c35a61f494800efcc0a1277885ce84f3",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M4K_10",
+          "instance_id": "PI_X_CA110_BRIDGES_N4096_s000",
+          "short_name": "π × CA110 · Mostovi",
+          "family": "combined",
+          "N": 4096,
+          "L_star": 409600,
+          "deg2_fraction": 0.025879,
+          "blind_tsp_sha256": "6328652abb261ab0114de9722e3c59bf986eddbbac980eccfb82af994d394f6d",
+          "verifier_status": "PASS"
+        }
+      ]
+    },
+    "stage_a2_matched_N16384": {
+      "manifest": "C:\\8Z\\Pi_tours\\05_arena\\matched_n\\N16384\\blind_manifest_N16384.json",
+      "count": 10,
+      "target_N": 16384,
+      "status": "COMPLETED",
+      "instances": [
+        {
+          "blind_id": "MT_M16K_01",
+          "instance_id": "E_DFS_N16384_s000",
+          "short_name": "e · DFS",
+          "family": "constants",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.087952,
+          "blind_tsp_sha256": "9b7d39a0f792e9981dabd1d51337a0df27f34285e841bd20f266d03d7d3c29fc",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M16K_02",
+          "instance_id": "PI_DFS_N16384_s000",
+          "short_name": "π · DFS",
+          "family": "constants",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.086792,
+          "blind_tsp_sha256": "6e0f8eab79672be9f87408dfb0efdfcbe27d4b44fcbac33d89f40df30bbb60d4",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M16K_03",
+          "instance_id": "CA090_N16384_s000",
+          "short_name": "CA 90 · Fraktal",
+          "family": "ca",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.136475,
+          "blind_tsp_sha256": "6b311b5fbc877a8412fd900f03201ebc5e2e5acb59dffe48ad9c8f8b14516eba",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M16K_04",
+          "instance_id": "CA030_N16384_s000",
+          "short_name": "CA 30 · Kaos",
+          "family": "ca",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.154541,
+          "blind_tsp_sha256": "92eaa31495336a2ce3ba018ba7c0a468a949a4d436418246dab6136af4c0ccb3",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M16K_05",
+          "instance_id": "CA110_N16384_s000",
+          "short_name": "CA 110 · Turing",
+          "family": "ca",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.059448,
+          "blind_tsp_sha256": "0e6fa5f8a6d177533a4b1f5e812e514387defbc9dad402401121f8c706c7dd78",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M16K_06",
+          "instance_id": "HILBERT_MOORE_N16384_s000",
+          "short_name": "Moore · Krivulja",
+          "family": "fractals_2d",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.000244,
+          "blind_tsp_sha256": "87a6f6b1da32b719b6af3d11713a2d1cf0e1e9da37a10f6c0392bbdd03ead47b",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M16K_07",
+          "instance_id": "SIERPINSKI_CARPET_N16384_s000",
+          "short_name": "Sierpinski · Otoki",
+          "family": "fractals_2d",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.000244,
+          "blind_tsp_sha256": "bfb4c903094741e7fd601c15026106d86cf89b3bc98790bdd3510cfe4e661543",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M16K_08",
+          "instance_id": "LANGTON_ANT_N16384_s000",
+          "short_name": "Langton · Mravlja",
+          "family": "fractals_2d",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.161682,
+          "blind_tsp_sha256": "1a35fcaf43dfd38c6ebac61906eedb36b718f201b0c831e867ddb7dc85e6bb81",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M16K_09",
+          "instance_id": "CONWAY_LIFE_N16384_s000",
+          "short_name": "Conway · Life",
+          "family": "fractals_2d",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.062195,
+          "blind_tsp_sha256": "6a76c5969ba37ce60a47d409100f73b45ee56f3c958d8cba6cf464c634230f97",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_M16K_10",
+          "instance_id": "PI_X_CA110_BRIDGES_N16384_s000",
+          "short_name": "π × CA110 · Mostovi",
+          "family": "combined",
+          "N": 16384,
+          "L_star": 1638400,
+          "deg2_fraction": 0.012451,
+          "blind_tsp_sha256": "27dccc68434c32047839cdf3c75ccccef74cb783b256b687832013c16357c82a",
+          "verifier_status": "PASS"
+        }
+      ]
+    },
+    "stage_a2b_prep_N65536": {
+      "generator_cmd": "python C:\\8Z\\Pi_tours\\05_arena\\generate_matched_n_suite.py --sizes 65536",
+      "target_N": 65536,
+      "status": "READY_FOR_PHASE_A2B",
+      "guardrail_note": "Held for Phase A2b (post-Tir B arrival) while OMEN Windows Commit >= 85% (observed 86.4-87.8%)."
+    },
+    "stage_a2b_prep_N262144": {
+      "generator_cmd": "python C:\\8Z\\Pi_tours\\05_arena\\generate_matched_n_suite.py --sizes 262144",
+      "target_N": 262144,
+      "status": "READY_FOR_PHASE_A2B",
+      "guardrail_note": "Held for Phase A2b (post-Tir B arrival) while OMEN Windows Commit >= 85% (observed 86.4-87.8%)."
+    },
+    "stage_a3_wave2_tir_b_44": {
+      "manifest": "C:\\8Z\\Pi_tours\\05_arena\\wave2_enrollment.json",
+      "count": 44,
+      "target_N": "matched_4096_and_16384_2D_and_3D",
+      "status": "COMPLETED",
+      "instances": [
+        {
+          "blind_id": "MT_R1_1000",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "8807288a1278f6e1c72549f1bde2d6afc56ad4e3640d96725409b8dbdb087540",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1001",
+          "edge_weight_type": "EUC_3D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "cab83dcda473c37597d6ca23876870f07906aae4bdbc780798eb489440c80c1f",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1002",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "d2c38e7a3b2463c17d4beeb00a6f8fdbe998a189505e7f7b00cfe6ffd056ad3a",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1003",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "1a3225d3f589a5f903a408ff213064d5059a605328fa275cc8e39531d5be400d",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1004",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "6090fcf697acf844efc23896b629153e44609a7553fb4b910a7f5b02e5b33fed",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1005",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "7d32206c988c088fc2aece6bfdbd8a9697a85ad6dbdef0c696c0b35782517cdb",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1006",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "d9c1adcb419a51a1122fb70a66dd407329d561207396b95234f20180598da4bb",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1007",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "773b06ee8ff2d436e54f94825cd39cd2c044e9262e2e827030f654fa2b0a58d6",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1008",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "90d1ed1a754755557299375016dd594a250ca7f4ff69846f06f2eb8ce67c1b18",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1009",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "f01da249c6519942ad0b28dd12c1506dfc40ebcec55f8cbd261891c541a22975",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1010",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "8867a68327dc32ad9372045b1cc4270c23b7f34f23b1700e5df77696e49cd625",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1011",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "3daeaba98d896ae071bbcdf36c6132f8ba7edf7e7430b5dafe2b230dee152432",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1012",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "0626f89f717cd5520e0476d81e47d717a28ceedc3e3756e841886ce6463c410e",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1013",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "d5f257849e433aff4291521e559e97b8d29560cab1585b34757b2b3ce1d49586",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1014",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "1ab02943290b95afefb979b7c24af01a664dd888036a88a8fa08ef5a0973fad7",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1015",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "bbab9a91c8fbb29969381bd720e99ed5d9b08eeae14673e8e198b0fb8c5ab382",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1016",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "f068b24a2e78a24dfdb6a2ae01f1a4480d72722828129adc19cfee7c669e7ec5",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1017",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "23a1a88ed9187e316a887a775839e74e8920800856bb7aba4263bfe488cc4200",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1018",
+          "edge_weight_type": "EUC_3D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "56605ca2afd9a5d82227f60df695f3a63fa749308d1308dc6a8ce3dd6cddb505",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1019",
+          "edge_weight_type": "EUC_3D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "3602bcb1db97dd8578d3fdc8dcbdae24b3bf35fffb195ace6d565b9d8e15059f",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1020",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "954a179895ab38506fa1d527e772734e7a84ba7fe1a4db280e6d3181504c053d",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1021",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "c41cfe06652a681aac2453d757c04e067f8bc0696ff03832102232babc82c9f2",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1022",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "cafe909c8b31ec387bc74152876d52d11e564ea027fd753756efb02a5bdbe16c",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1023",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "3145b20983eb86d8c49b76741ca250425b2bf486116edc50dfc813ca5e9117c2",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1024",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "46309ddd22a18f0ba4ba9056ef6965e3643dda7706f1b377333341b751c47e8c",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1025",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "cce7977ce93a280230982206e75242afd05e77a4afea138163ff7984a8fc0c48",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1026",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "6f427982d403b7c442f03d15fc13d2e23ee32e3c2886fef945762a3c0c6a301c",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1027",
+          "edge_weight_type": "EUC_3D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "33d2092f22b74b60f0f5d4b386bbbf2f2b3329dc7714728aaa1691f23ded5fc6",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1028",
+          "edge_weight_type": "EUC_3D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "85ed46954e6d2114c4b6a398d52c15ae66c8d18cf6043ca79837b7bed5fb6d3a",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1029",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "7edbf0b86f6e94a6d32a6ce3197cd2a8b8e8b144ddba3bbd5d03b8f7f3a4cf3c",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1030",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "182a45ba4258f76d5febfbff5cd7965eddb495053d011f642eea4bb9d503b125",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1031",
+          "edge_weight_type": "EUC_3D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "1d540dbb7ed5ad7e73d3042b7ba8698f9d20d5b780e837ba83c7b83d6aa68297",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1032",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "274813beca7f88dfd83b62a579ba27038d46b357485415d06a4d0ea0971af809",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1033",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "2fb6019c2100948f0f61bf8c5ad820e8b70f76ab7c1d50e44179ab5eee3d4c45",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1034",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "880bcc1cc6f9369943e3678d2d829c77ce6733fc17a9f7417b218a60c9b42730",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1035",
+          "edge_weight_type": "EUC_3D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "6af59133a42a51413b63a92b306935bfb9d4c7ac17fe9bd6993f24fe427b6d2e",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1036",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "59f21932d35e501d74943f005a0cc09720e8348715fd89c871fef27d3dd4c90c",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1037",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "4fb75fdb193a7c1a8870917e0b95e84575ad61ed07e37636603ccd497fa92721",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1038",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "f709a5b17774f4b0248e4cd902f3ebb198853da171d088b7c71f7fdc9643ed8c",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1039",
+          "edge_weight_type": "EUC_3D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "1d056c62cef23ac9c99199322777a548b6797726c4b362d50b01ffd35bea87ed",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1040",
+          "edge_weight_type": "EUC_3D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "7150558c5115aaeb4539b6026e1a072bc2d66f7ae7373fee5e80f3105ec7d6d4",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1041",
+          "edge_weight_type": "EUC_3D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_A",
+          "blind_tsp_sha256": "58fee99f368f8c7ffd9833f3f5a8424d3f94ecc6db0e166b871b6a0377408e74",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1042",
+          "edge_weight_type": "EUC_2D",
+          "N": 4096,
+          "L_star": 409600,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "831fcc6e2d37970752af5ba0e02dafb13da07ceda6470ee94abbca20edfdcde6",
+          "verifier_status": "PASS"
+        },
+        {
+          "blind_id": "MT_R1_1043",
+          "edge_weight_type": "EUC_2D",
+          "N": 16384,
+          "L_star": 1638400,
+          "tier": "TIR_B",
+          "blind_tsp_sha256": "57d98aedabc9728e39f749ff6dedcb930b53f216b6e8cc6db5e2cefdac5a4b4b",
+          "verifier_status": "PASS"
+        }
+      ],
+      "completed_runs_summary": {
+        "n4096_2d": "17 families x 4 solvers x 2 seeds = 136 runs (30s)",
+        "n4096_3d": "5 families x LKH POPMUSIC x 2 seeds = 10 runs (30s) + 30 UNSUPPORTED_3D",
+        "n16384_2d": "10 top families x 4 solvers x 2 seeds = 80 runs (30s)",
+        "rust_8znas_verify": "226/226 PASS (63 optimal, 0 failures)"
+      }
+    }
+  },
+  "enrolled_families": []
+}
