@@ -1578,6 +1578,84 @@ body[data-theme="light"] #dec10-breakthroughs {
       </div>
     </div>
 
+    <div class="ai-sec" id="mirror-f2-20261225">
+      <span class="ai-flag">04B · 8zAI-Mirror F2 + F2.5 (2026-12-25)</span>
+      <h3>
+        <span lang="sl">8zAI-Mirror F2 + F2.5 — deterministična sonda bele škatle &amp; selektivna verifikacija Gate-4</span>
+        <span lang="en">8zAI-Mirror F2 + F2.5 — Deterministic White-Box Probe &amp; Selective Gate-4 Verification</span>
+      </h3>
+      <p>
+        <span lang="sl">Izvedeno na modelu <span class="ai-mono">Qwen3-4B BF16</span> čez <span class="ai-mono">N = 360</span> združenih slepih nalog (<span class="ai-mono">180</span> parov, <span class="ai-mono">0</span> prekrivanja, <span class="ai-mono">unlocks_spent = 0</span>): pasivna celoštevilska sonda <span class="ai-mono">0-Float Q16 L1_POST</span> v kombinaciji s tekstovnim signalom <span class="ai-mono">L0_Ctext</span> (<span class="ai-mono">Hybrid_L1_L0</span>) usmerja deterministični verifikator <span class="ai-mono">Gate-4 Direct v05</span> pod strogim 30-odstotnim proračunom.</span>
+        <span lang="en">Evaluated on <span class="ai-mono">Qwen3-4B BF16</span> across <span class="ai-mono">N = 360</span> pooled blind tasks (<span class="ai-mono">180</span> pairs, <span class="ai-mono">0</span> overlap, <span class="ai-mono">unlocks_spent = 0</span>): the passive integer probe <span class="ai-mono">0-Float Q16 L1_POST</span> combined with post-generation text signal <span class="ai-mono">L0_Ctext</span> (<span class="ai-mono">Hybrid_L1_L0</span>) routes the deterministic <span class="ai-mono">Gate-4 Direct v05</span> verifier under a strict 30% verification budget.</span>
+      </p>
+
+      <div class="ai-grid">
+        <div class="ai-kpi green">
+          <b>73,33 % (+40,55 pp)</b>
+          <small>
+            <span lang="sl">Gate-4 Direct v05 PairPass (32,78 % → 73,33 %) · ItemPass 48,61 % → 81,11 % · R→W −26,3 %</span>
+            <span lang="en">Gate-4 Direct v05 PairPass (32.78% → 73.33%) · ItemPass 48.61% → 81.11% · R→W −26.3%</span>
+          </small>
+        </div>
+        <div class="ai-kpi green">
+          <b>52,22 % · 0/108 R→W</b>
+          <small>
+            <span lang="sl">Hybrid_L1_L0 pri 30 % proračunu (−32,0 % manj žetonov): ItemPass 69,44 % · W→R = 75 · R→W = 0,00 %</span>
+            <span lang="en">Hybrid_L1_L0 at 30% budget (−32.0% fewer tokens): ItemPass 69.44% · W→R = 75 · R→W = 0.00%</span>
+          </small>
+        </div>
+        <div class="ai-kpi">
+          <b>AUROC 0,8787 · ECE 0,0482</b>
+          <small>
+            <span lang="sl">Najboljši celotni model Hybrid_L1_L0 · R2.2 pasivni 0-Float dnevnik 3.600/3.600 PASS</span>
+            <span lang="en">Best overall model Hybrid_L1_L0 · R2.2 passive 0-Float logger 3,600/3,600 PASS</span>
+          </small>
+        </div>
+      </div>
+
+      <div class="ai-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th><span lang="sl">Režim / model (N = 360, 180 parov)</span><span lang="en">Mode / Model (N = 360, 180 Pairs)</span></th>
+              <th>PairPass</th>
+              <th>ItemPass</th>
+              <th>W→R / R→W</th>
+              <th><span lang="sl">Ključni primerjalni izid (R4)</span><span lang="en">Key Comparative Finding (R4)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><code>Gate-4 Direct v05</code></strong> (100 % determ.)</td>
+              <td class="ai-num ai-win"><span lang="sl">32,78 % → 73,33 % (+40,55 pp)</span><span lang="en">32.78% → 73.33% (+40.55 pp)</span></td>
+              <td class="ai-num ai-win"><span lang="sl">48,61 % → 81,11 %</span><span lang="en">48.61% → 81.11%</span></td>
+              <td class="ai-num"><span lang="sl">R→W −26,3 %</span><span lang="en">R→W −26.3%</span></td>
+              <td><span lang="sl">Polna deterministična zgornja meja verifikacije (<code>0</code> prekrivanja, <code>unlocks_spent = 0</code>).</span><span lang="en">Full deterministic verification ceiling (<code>0</code> overlap, <code>unlocks_spent = 0</code>).</span></td>
+            </tr>
+            <tr>
+              <td><strong><code>Hybrid_L1_L0</code></strong> (30 % proračun · −32,0 % žetonov)</td>
+              <td class="ai-num ai-win"><span lang="sl">52,22 %</span><span lang="en">52.22%</span></td>
+              <td class="ai-num ai-win"><span lang="sl">69,44 %</span><span lang="en">69.44%</span></td>
+              <td class="ai-num"><span lang="sl">W→R = 75 · R→W = 0/108 (0,00 %)</span><span lang="en">W→R = 75 · R→W = 0/108 (0.00%)</span></td>
+              <td><span lang="sl">Statistično značilno pred <code>C_L0text</code> na <code>dev_hard_240</code> (<code>ΔPairPass +3,33 pp</code>), pred <code>Margin_only</code> (<code>+9,44 pp</code>) in <code>Random P95</code> (<code>+8,33 pp</code>).</span><span lang="en">Statistically significant over <code>C_L0text</code> on <code>dev_hard_240</code> (<code>ΔPairPass +3.33 pp</code>), over <code>Margin_only</code> (<code>+9.44 pp</code>), and <code>Random P95</code> (<code>+8.33 pp</code>).</span></td>
+            </tr>
+            <tr>
+              <td><code>L1_POST</code> (samostojna <code>0-Float Q16</code> sonda)</td>
+              <td class="ai-num">AUROC 0,8674</td>
+              <td class="ai-num">|ΔAUROC| = 0,000031</td>
+              <td class="ai-num"><span lang="sl">3.600/3.600 PASS</span><span lang="en">3,600/3,600 PASS</span></td>
+              <td><span lang="sl"><em>Pošten R4 zapis:</em> na surovem AUROC izenačen z močnim post-gen <code>L0_Ctext</code> (<code>0,8675</code>, <code>p = 0,993</code>); močno premaga <code>L1_PRE</code> (<code>+0,0431</code>, <code>p = 0,0007</code>) in <code>Margin_only</code> (<code>+0,2700</code>).</span><span lang="en"><em>Honest R4 record:</em> tied on raw AUROC with strong post-gen <code>L0_Ctext</code> (<code>0.8675</code>, <code>p = 0.993</code>); strongly beats <code>L1_PRE</code> (<code>+0.0431</code>, <code>p = 0.0007</code>) and <code>Margin_only</code> (<code>+0.2700</code>).</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ai-note">
+        <span lang="sl"><strong>Pošten R4 povzetek:</strong> sam notranji signal <code>L1_POST</code> ne premaga močnega post-gen tekstovnega detektorja <code>L0_Ctext</code> v surovem AUROC (<code>0,8674</code> vs <code>0,8675</code>, <code>p = 0,993</code>), vendar združitev obeh v <strong><code>Hybrid_L1_L0</code></strong> doseže najboljši celotni rezultat (<code>AUROC 0,8787</code>, <code>ECE 0,0482</code>, <code>R→W = 0/108 = 0,00 %</code> pri 30 % proračunu in <code>−32,0 %</code> manj žetonov), pasivni <code>0-Float</code> dnevnik <code>R2.2</code> pa prestane vseh <code>3.600/3.600</code> preverjanj. <a href="/BDxAI/8zmind/">Poglej arhitekturo 8zMind × 8zAI-Mirror →</a></span>
+        <span lang="en"><strong>Honest R4 summary:</strong> standalone <code>L1_POST</code> does not beat strong post-gen <code>L0_Ctext</code> on raw AUROC (<code>0.8674</code> vs <code>0.8675</code>, <code>p = 0.993</code>), yet combining both in <strong><code>Hybrid_L1_L0</code></strong> yields the best overall model (<code>AUROC 0.8787</code>, <code>ECE 0.0482</code>, <code>R→W = 0/108 = 0.00%</code> at 30% budget with <code>−32.0%</code> fewer tokens), while the <code>R2.2</code> passive <code>0-Float</code> logger passes <code>3,600/3,600</code> checks. <a href="/BDxAI/8zmind/">Inspect 8zMind × 8zAI-Mirror architecture →</a></span>
+      </div>
+    </div>
+
     <div class="ai-sec" id="dt-v2-20261217">
       <span class="ai-flag">05 · D&amp;T v2 (SL + EN) &amp; D&amp;T v2.1</span>
       <h3>
@@ -1639,8 +1717,8 @@ body[data-theme="light"] #dec10-breakthroughs {
     </div>
 
     <div class="ai-foot">
-      <span lang="sl">Metodologija: slepi testi z razslepilom 8zNAS, ločeno ocenjevanje SL in EN, tehnični EOS kot kazalnik zaključka. Vse meritve so opravljene lokalno na lastni strojni opremi. Objavljeno 2026-12-17, osnova R4.</span>
-      <span lang="en">Methodology: blind tests with 8zNAS blinding, separate SL and EN scoring, technical EOS as the completion indicator. All measurements were run locally on our own hardware. Published 2026-12-17, base R4.</span>
+      <span lang="sl">Metodologija: slepi testi z razslepilom 8zNAS, ločeno ocenjevanje SL in EN, tehnični EOS kot kazalnik zaključka. Vse meritve so opravljene lokalno na lastni strojni opremi. Objavljeno 2026-12-17, posodobljeno 2026-12-25 (8zAI-Mirror F2 + F2.5), osnova R4.</span>
+      <span lang="en">Methodology: blind tests with 8zNAS blinding, separate SL and EN scoring, technical EOS as the completion indicator. All measurements were run locally on our own hardware. Published 2026-12-17, updated 2026-12-25 (8zAI-Mirror F2 + F2.5), base R4.</span>
     </div>
 
   </div>
