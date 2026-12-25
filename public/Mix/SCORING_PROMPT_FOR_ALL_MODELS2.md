@@ -1,4 +1,9 @@
-# Copy/Paste Prompt for LLM Review of www.MDLxDCC.org
+# Copy/Paste Prompt for LLM Review of www.MDLxDCC.org (Archival v2 · June 2026)
+
+> **Arhivska oznaka (SL · BD × AI Lab, posodobljeno december 2026):** Druga generacija javnega ocenjevalnega poziva (`junij 2026`), ki odstrani sidranje na predhodne številke ter uvede strogo 4-osno ločitev ocen, obvezni vzorec prebranih strani, oznake zrelosti in strojno berljiv `JSON` povzetek (uporabljeno v krogu W1/W2 na `/BD/BD_Idea_Atlas_AI_Reviews.html` in povezano s 5 arhivskimi recenzijami `/Mix/MDLxDCC_Review_{Claude,GPT,Gemini,Grok,Qwen}.html`).
+> Za aktualni produkcijski standard preverjanja in odločanja glej **`TEAMWORK R7.1` + `fRHP 11+1 + Meta-Carbon` + slepi `ZBOR6`** (`/BDxAI/teamwork/`), deterministično verifikacijo **`8zNAS`** (`/8znas/`), primerjavo *Položaj proti svetovnemu vrhu (R4)* (`/BDxAI/garage-vs-world/`) in stanje flote v živo (`/status/`).
+>
+> **Archival Note (EN · BD × AI Lab, updated December 2026):** Second-generation blind evidence-based website review prompt (`June 2026`) removing numeric anchoring and enforcing 4 separated score axes, minimum live-browsing coverage, 10 maturity labels, 12 anti-error rules, and a machine-readable `JSON` block (used in the W1/W2 synthesis at `/BD/BD_Idea_Atlas_AI_Reviews.html` alongside `/Mix/MDLxDCC_Review_*.html`). For today's production verification architecture see **`TEAMWORK R7.1` + `fRHP 11+1 + Meta-Carbon` + blind `ZBOR6`** (`/BDxAI/teamwork/`), deterministic **`8zNAS`** auditing (`/8znas/`), *Standing vs. Public World SOTA (R4)* (`/BDxAI/garage-vs-world/`), and live telemetry (`/status/`).
 
 Use this prompt in a **fresh chat** when asking GPT, Claude, Gemini, Grok, Qwen, DeepSeek, or another strong LLM to evaluate the public website.
 
@@ -62,7 +67,7 @@ Please inspect the homepage and a representative sample across branches. At mini
 
 - https://www.mdlxdcc.org/
 - https://www.mdlxdcc.org/BD/  
-  If lowercase `/BD/` fails, try `/BD/`.
+  If lowercase `/bd/` fails, try `/BD/`.
 - https://www.mdlxdcc.org/crp/
 - https://www.mdlxdcc.org/acp/
 - https://www.mdlxdcc.org/8Z/

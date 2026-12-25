@@ -1,11 +1,19 @@
+# Archival Web Portfolio Gap Audit (`BD_Papers.zip` vs `Web-slim.zip` · June 2026)
+
+> **Arhivska oznaka (SL · BD × AI Lab, posodobljeno december 2026):** Zgodovinski delovni načrt širitve javnega portfelja iz junija 2026 (primerjava lokalnega arhiva `BD_Papers.zip` z javnim paketom `Web-slim.zip`). Več ključnih predlaganih sklopov je bilo od takrat objavljenih in nadgrajenih na `mdlxdcc.org` (npr. Nara / Illuminara na `/illuminara/`, protokoli AIM³ / RHP / `TEAMWORK R7.1` na `/AIm3/` in `/BDxAI/teamwork/`, knjiga in zgodba BD × AI na `/BD/knjiga/` ter `/BD/zgodba/`, živo stanje na `/status/`). Dokument je ohranjen nespremenjen kot arhivski zapis razvoja spletnega atlasa.
+>
+> **Archival Note (EN · BD × AI Lab, updated December 2026):** Historical June 2026 gap-audit plan comparing the offline `BD_Papers.zip` corpus against the `Web-slim.zip` public build. Major proposed additions have since launched and evolved across `mdlxdcc.org` (including Illuminara at `/illuminara/`, AIM³ / `fRHP 11+1` / `TEAMWORK R7.1` at `/AIm3/` and `/BDxAI/teamwork/`, the BD × AI book and story at `/BD/knjiga/` & `/BD/story/`, and live telemetry at `/status/`). Preserved as an authentic archival planning record.
+
+---
+
 Sem pregledal `BD_Papers.zip` proti `Web-slim.zip`.
 
 Kratek rezultat: **da, nekaj močnejših stvari še manjka kot HTML strani**. Ne pri MAT/Hydrofoils/DGTE/PiX — to je zdaj večinoma pokrito. Manjka predvsem nekaj **močnih portfolio/essay/story/protocol strani**.
 
-Naredil sem tudi audit fajla:
+Naredil sem tudi audit fajla (lokalna izvoza seje junij 2026):
 
-* [BD_Papers_vs_Web_slim_gap_audit.md](sandbox:/mnt/data/BD_Papers_vs_Web_slim_gap_audit.md)
-* [BD_Papers_vs_Web_slim_similarity.csv](sandbox:/mnt/data/BD_Papers_vs_Web_slim_similarity.csv)
+* `BD_Papers_vs_Web_slim_gap_audit.md` *(lokalni izvoz analize vrzeli)*
+* `BD_Papers_vs_Web_slim_similarity.csv` *(lokalna matrika podobnosti)*
 
 ## Največje manjkajoče vsebine
 
@@ -162,7 +170,7 @@ To ne bi ponovno delal:
 
 ## Ena tehnična opomba
 
-V tem `Web-slim.zip` vidim `BD/index.html`, ne pa lowercase `bd/index.html`. Mi smo prej že naredili `/BD/index.html` v v4.2 paketu, ampak v tem konkretnem `Web-slim.zip` ga ne vidim. Če je Netlify case-sensitive, potem je treba paziti, da se lowercase `/BD/` res deploya.
+V tem `Web-slim.zip` vidim `BD/index.html`, ne pa lowercase `bd/index.html`. Mi smo prej že naredili `/bd/index.html` (oz. preusmeritev na `/BD/index.html`) v v4.2 paketu, ampak v tem konkretnem `Web-slim.zip` ga ne vidim. Če je Netlify case-sensitive, potem je treba paziti, da se lowercase `/bd/` res pravilno preusmeri na `/BD/`.
 
 ## Moj predlagani vrstni red
 

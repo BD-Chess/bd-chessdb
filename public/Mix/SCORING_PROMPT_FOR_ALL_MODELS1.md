@@ -1,4 +1,9 @@
-# Copy/Paste Prompt for Any LLM Reviewing www.MDLxDCC.org
+# Copy/Paste Prompt for Any LLM Reviewing www.MDLxDCC.org (Archival v1 · June 2026)
+
+> **Arhivska oznaka (SL · BD × AI Lab, posodobljeno december 2026):** Ta zgodnji ocenjevalni poziv (v1, `4. junij 2026`) je uvedel korekcijski okvir **BD Idea Umbrella / BD Idea Atlas** z utežjo **90 % vsebina in izvirnost / 10 % predstavitev in higiena arhiva** ter ločitvijo vsebinske izvirnosti od zunanje validacije. Iz tega poziva izvirajo arhivske enomodelne recenzije v tej mapi (`MDLxDCC_Review_Gemini.html`, `MDLxDCC_Review_Grok.html`, `MDLxDCC_Review_Qwen.html`; glej tudi `MDLxDCC_Review_Claude.html`, `MDLxDCC_Review_GPT.html` in razširjeni slepi poziv v2 `SCORING_PROMPT_FOR_ALL_MODELS2.md`).
+> Danes (`december 2026`) v produkcijskem razvoju BD × AI Lab enosejne spletne recenzije nadomeščajo **slepi 6-družinski `ZBOR6`**, **`fRHP 11+1 + Meta-Carbon`** pod ciklom **`TEAMWORK R7.1`** (`/BDxAI/teamwork/`), deterministični revizor **`8zNAS`** (`SHA-256 == 100 % PASS`, `0-Float`, `VAULT / OOD` na `/8znas/`), javna primerjava *Položaj proti svetovnemu vrhu (R4)* (`/BDxAI/garage-vs-world/`) in telemetrija v živo (`/status/`).
+>
+> **Archival Note (EN · BD × AI Lab, updated December 2026):** This early scoring prompt (v1, `June 4, 2026`) introduced the **BD Idea Umbrella / BD Idea Atlas** framing (**90% substance & originality / 10% presentation & archive hygiene**) and decoupled invention substance from external validation maturity. It produced the verbatim June 2026 single-model reviews in `/Mix/` (`Gemini`, `Grok`, `Qwen`; see also `Claude`, `GPT`, and the expanded v2 blind rubric `SCORING_PROMPT_FOR_ALL_MODELS2.md`). Today (`December 2026`), production evaluation uses **blind 6-family `ZBOR6`**, **`fRHP 11+1 + Meta-Carbon`** (`TEAMWORK R7.1` at `/BDxAI/teamwork/`), deterministic **`8zNAS`** `SHA-256` / `0-Float` verification (`/8znas/`), *Standing vs. Public World SOTA (R4)* (`/BDxAI/garage-vs-world/`), and live telemetry (`/status/`).
 
 Use this prompt when asking an LLM to rescore the website.
 

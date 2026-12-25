@@ -1,580 +1,427 @@
 <!DOCTYPE html>
-
-<html lang="en">
+<!-- build: mdlxdcc-crp-index-crp-wh60-r6-20261225 -->
+<html data-entry-root=".." data-lang="en" lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Core Research Papers — BD × AI Lab</title>
-<link href="https://fonts.googleapis.com/" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Rajdhani:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<style>
-:root {
-  --bg:#020409; --bg2:#060a14; --bg3:#0b1120; --surface:rgba(15,23,41,.82);
-  --border:rgba(0,229,255,.11); --border-strong:rgba(0,229,255,.24);
-  --cyan:#00e5ff; --cyan-dim:rgba(0,229,255,.12);
-  --gold:#f59e0b; --gold-dim:rgba(245,158,11,.11);
-  --green:#34d399; --green-dim:rgba(52,211,153,.11);
-  --violet:#a78bfa; --violet-dim:rgba(167,139,250,.11);
-  --rose:#ff6b8a; --rose-dim:rgba(255,107,138,.10);
-  --orange:#fb923c; --orange-dim:rgba(251,146,60,.11);
-  --text:#e2e8f4; --muted:#5e7192; --subtle:#1a2540;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  background:
-    radial-gradient(circle at 18% 18%, rgba(0,229,255,.05), transparent 28%),
-    radial-gradient(circle at 82% 72%, rgba(245,158,11,.04), transparent 26%),
-    linear-gradient(180deg,var(--bg),#05070d 100%);
-  color:var(--text); font-family:'Rajdhani',sans-serif; font-size:17px; line-height:1.7; overflow-x:hidden;
-}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.wrap{max-width:1180px;margin:0 auto;padding:0 5vw}
-.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(2,4,9,.84);border-bottom:1px solid rgba(0,229,255,.08)}
-.topbar-inner{max-width:1280px;margin:0 auto;padding:11px 5vw;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.brand,.brand:visited{display:inline-flex;align-items:center;gap:.7rem;text-decoration:none !important;color:var(--text)}
-.brand-mark{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan)}
-.top-links{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:flex-end}
-.top-links a,.top-links a:visited{font-family:'JetBrains Mono',monospace;font-size:.68rem;text-decoration:none !important;padding:.42rem .72rem;border-radius:999px;border:1px solid rgba(0,229,255,.14);color:rgba(226,232,244,.72);background:rgba(255,255,255,.02)}
-.top-links a:hover{border-color:rgba(0,229,255,.3);color:var(--cyan)}
-.hero{padding:90px 0 44px;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;inset:-10% -5% auto auto;width:44vw;height:44vw;border-radius:50%;filter:blur(100px);background:radial-gradient(circle, rgba(0,229,255,.10), transparent 60%);opacity:.32;pointer-events:none}
-.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,229,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.025) 1px,transparent 1px);background-size:96px 96px;mask-image:radial-gradient(ellipse 70% 65% at 50% 35%, black, transparent)}
-.hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem}
-.hero h1{font-size:clamp(2.5rem,7vw,5.8rem);line-height:.9;letter-spacing:-.03em;margin-bottom:1.2rem}
-.hero h1 .accent{color:var(--cyan)}
-.hero-sub{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,2vw,1.5rem);font-style:italic;color:var(--muted);max-width:760px;margin-bottom:1.6rem}
-.hero-copy{position:relative;z-index:1}
-.hero-copy p{max-width:70ch;color:rgba(226,232,244,.78)}
-.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.3rem}
-.cta,.cta:visited{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none !important;padding:.78rem 1rem;border-radius:4px;transition:all .2s ease}
-.cta.primary{color:var(--cyan)!important;background:var(--cyan-dim);border:1px solid rgba(0,229,255,.28)}
-.cta.primary:hover{background:rgba(0,229,255,.18);box-shadow:0 0 16px rgba(0,229,255,.12)}
-.cta.secondary{color:rgba(226,232,244,.74)!important;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.02)}
-.cta.secondary:hover{border-color:rgba(255,255,255,.16)}
-.hero-stats{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.4rem}
-.stat{padding:.72rem .88rem;border-radius:6px;background:rgba(11,17,32,.58);border:1px solid var(--border)}
-.stat strong{display:block;font-family:'JetBrains Mono',monospace;font-size:1.4rem;line-height:1;color:var(--text)}
-.stat span{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.read-order{margin-top:1.8rem;border:1px solid var(--border);border-radius:8px;background:rgba(11,17,32,.56);padding:1rem 1.1rem}
-.read-order-title{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);margin-bottom:.8rem}
-.read-path{display:flex;flex-wrap:wrap;gap:.45rem .6rem;align-items:center}
-.read-chip,.read-chip:visited{display:inline-flex;align-items:center;text-decoration:none !important;font-family:'JetBrains Mono',monospace;font-size:.71rem;padding:.4rem .7rem;border-radius:999px;border:1px solid rgba(0,229,255,.16);color:rgba(226,232,244,.78);background:rgba(255,255,255,.02)}
-.read-chip:hover{color:var(--cyan);border-color:rgba(0,229,255,.3)}
-.divider{height:1px;max-width:1180px;margin:0 auto;background:linear-gradient(90deg,transparent,var(--border),transparent)}
-section{padding:72px 0}
-.section-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.34em;text-transform:uppercase;color:var(--cyan);margin-bottom:.8rem;display:block}
-.section-tag.gold{color:var(--gold)} .section-tag.green{color:var(--green)} .section-tag.violet{color:var(--violet)} .section-tag.orange{color:var(--orange)}
-h2{font-size:clamp(1.85rem,4vw,3rem);line-height:1.06;letter-spacing:-.01em;margin-bottom:1rem}
-.lead{max-width:70ch;color:rgba(226,232,244,.78)}
-.paper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.7rem}
-.paper-card.wide-card{grid-column:1/-1}
-.paper-card.wide-card .pc-desc{max-width:88ch}
-.paper-card{position:relative;border:1px solid var(--border);border-radius:8px;padding:1.2rem 1.15rem;background:rgba(11,17,32,.68);overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s}
-.paper-card:hover{transform:translateY(-3px);border-color:var(--border-strong);box-shadow:0 12px 36px rgba(0,0,0,.34)}
-.paper-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--card, var(--cyan)), transparent)}
-.paper-card[data-c='gold']{--card:var(--gold)} .paper-card[data-c='green']{--card:var(--green)} .paper-card[data-c='violet']{--card:var(--violet)} .paper-card[data-c='orange']{--card:var(--orange)} .paper-card[data-c='rose']{--card:var(--rose)}
-.pc-kind{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
-.pc-title{font-size:1.08rem;font-weight:700;line-height:1.15;margin-bottom:.45rem}
-.pc-desc{font-size:.9rem;line-height:1.6;color:var(--muted)}
-.pc-tags{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.8rem}
-.badge{font-family:'JetBrains Mono',monospace;font-size:.67rem;padding:.14rem .46rem;border-radius:3px}
-.badge.cyan{background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(0,229,255,.25)}
-.badge.gold{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(245,158,11,.25)}
-.badge.green{background:var(--green-dim);color:var(--green);border:1px solid rgba(52,211,153,.25)}
-.badge.violet{background:var(--violet-dim);color:var(--violet);border:1px solid rgba(167,139,250,.25)}
-.badge.orange{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(251,146,60,.25)}
-.badge.rose{background:var(--rose-dim);color:var(--rose);border:1px solid rgba(255,107,138,.25)}
-.pc-links{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
-.pc-links a,.pc-links a:visited{font-family:'JetBrains Mono',monospace;font-size:.7rem;text-decoration:none !important;color:var(--cyan)}
-.pc-links a:hover{opacity:.78}
-.start-box{margin-top:1.7rem;border:1px solid rgba(52,211,153,.16);border-radius:8px;background:linear-gradient(135deg, rgba(52,211,153,.07), rgba(11,17,32,.68));padding:1.1rem 1.15rem}
-.start-box h3{font-size:1.1rem;margin-bottom:.45rem}
-.start-box p{max-width:68ch;color:rgba(226,232,244,.78)}
-.footer{padding:44px 0 80px;text-align:center;color:var(--muted)}
-.footer a,.footer a:visited{color:var(--cyan);text-decoration:none !important}
-.footer a:hover{opacity:.8}
-@media(max-width:900px){.topbar-inner{align-items:flex-start;flex-direction:column}.top-links{justify-content:flex-start}}
-@media(max-width:760px){body{font-size:18px}.hero{padding-top:72px}.paper-grid{grid-template-columns:1fr}.hero-stats{gap:.7rem}.stat{flex:1 1 130px}}
-
-
-/* === BD CRP HISTORY-STYLE MOBILE READER v1 START === */
-:root{
-  --crp-desktop-body:21px;
-  --crp-reader-body:25.5px;
-  --crp-reader-text:25.5px;
-  --crp-reader-small:17.5px;
-  --crp-reader-h1:56px;
-  --crp-reader-h2:40px;
-  --crp-reader-h3:30px;
-  --crp-reader-pad:22px;
-  --crp-mobile-header-h:104px;
-}
-html[data-reader-size="0"]{--crp-desktop-body:17px;--crp-reader-body:20px;--crp-reader-text:20px;--crp-reader-small:14px;--crp-reader-h1:40px;--crp-reader-h2:29px;--crp-reader-h3:23px;--crp-reader-pad:16px;}
-html[data-reader-size="1"]{--crp-desktop-body:18px;--crp-reader-body:21.5px;--crp-reader-text:21.5px;--crp-reader-small:15px;--crp-reader-h1:45px;--crp-reader-h2:32px;--crp-reader-h3:25px;--crp-reader-pad:18px;}
-html[data-reader-size="2"]{--crp-desktop-body:19px;--crp-reader-body:23px;--crp-reader-text:23px;--crp-reader-small:16px;--crp-reader-h1:50px;--crp-reader-h2:35px;--crp-reader-h3:27px;--crp-reader-pad:20px;}
-html[data-reader-size="3"]{--crp-desktop-body:21px;--crp-reader-body:25.5px;--crp-reader-text:25.5px;--crp-reader-small:17.5px;--crp-reader-h1:56px;--crp-reader-h2:40px;--crp-reader-h3:30px;--crp-reader-pad:22px;}
-html[data-reader-size="4"]{--crp-desktop-body:23px;--crp-reader-body:28px;--crp-reader-text:28px;--crp-reader-small:19px;--crp-reader-h1:62px;--crp-reader-h2:45px;--crp-reader-h3:34px;--crp-reader-pad:24px;}
-html[data-reader-size="5"]{--crp-desktop-body:25px;--crp-reader-body:31px;--crp-reader-text:31px;--crp-reader-small:20.5px;--crp-reader-h1:68px;--crp-reader-h2:50px;--crp-reader-h3:37px;--crp-reader-pad:26px;}
-html[data-reader-size="6"]{--crp-desktop-body:27px;--crp-reader-body:34px;--crp-reader-text:34px;--crp-reader-small:22px;--crp-reader-h1:74px;--crp-reader-h2:55px;--crp-reader-h3:40px;--crp-reader-pad:28px;}
-html[data-reader-size="7"]{--crp-desktop-body:29px;--crp-reader-body:38px;--crp-reader-text:38px;--crp-reader-small:24px;--crp-reader-h1:82px;--crp-reader-h2:62px;--crp-reader-h3:45px;--crp-reader-pad:30px;}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
-body{font-size:var(--crp-desktop-body,21px)!important;}
-.mobile-topbar,.mobile-menu-panel,.mobile-menu-backdrop{display:none;}
-.reader-controls{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:8px;padding:8px;border:1px solid rgba(100,232,255,.30);border-radius:999px;background:rgba(5,7,13,.90);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 55px rgba(0,0,0,.42);font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
-.reader-controls button{min-width:44px;min-height:44px;border:1px solid rgba(100,232,255,.30);border-radius:999px;background:rgba(100,232,255,.08);color:var(--cyan,#64e8ff);font:800 18px/1 'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;cursor:pointer;touch-action:manipulation;}
-.reader-controls button:hover,.reader-controls button:focus-visible{outline:none;background:rgba(100,232,255,.18);border-color:rgba(100,232,255,.56);}
-.reader-controls .reader-label{min-width:96px;text-align:center;color:rgba(231,234,242,.84);font-size:12px;letter-spacing:.08em;text-transform:uppercase;user-select:none;}
-.back-top{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);z-index:2147482999;border:1px solid rgba(255,211,106,.32);border-radius:999px;background:rgba(5,7,13,.86);color:var(--gold,#ffd36a);padding:9px 12px;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none!important;box-shadow:0 16px 44px rgba(0,0,0,.36);}
-.back-top:hover{background:rgba(255,211,106,.12);color:#fff;text-decoration:none!important;}
-@media(max-width:700px){
-  html{scroll-padding-top:calc(var(--crp-mobile-header-h) + 14px)!important;}
-  body{padding-top:calc(var(--crp-mobile-header-h) + env(safe-area-inset-top,0px))!important;padding-bottom:116px!important;font-size:var(--crp-reader-body)!important;line-height:1.78!important;}
-  .topbar,.top{display:none!important;}
-  .mobile-topbar{display:block;position:fixed;top:0;left:0;right:0;z-index:9990;padding:calc(env(safe-area-inset-top,0px) + 9px) 12px 10px;background:rgba(5,7,13,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(100,232,255,.22);box-shadow:0 10px 38px rgba(0,0,0,.36);}
-  .mobile-topbar:before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--cyan,#64e8ff),var(--green,#72f0a6),var(--gold,#ffd36a));opacity:.88;}
-  .mobile-title{display:block;padding:0 0 8px 0;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(18px,5vw,25px);font-weight:800;line-height:1.05;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan,#64e8ff)!important;text-decoration:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .mobile-title:visited,.mobile-title:hover,.mobile-title:focus{color:var(--cyan,#64e8ff)!important;text-decoration:none!important;}
-  .mobile-actions{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;}
-  .mobile-navbtn{min-height:42px;padding:9px 11px;border:1px solid rgba(100,232,255,.24);border-radius:999px;background:rgba(11,17,32,.68);color:var(--text,#eef2f7)!important;text-decoration:none!important;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(13px,3.4vw,16px);font-weight:700;letter-spacing:.05em;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02);}
-  .mobile-prev{justify-content:flex-start;}.mobile-next{justify-content:flex-end;}.mobile-menu-toggle{color:var(--gold,#ffd36a)!important;cursor:pointer;}
-  .mobile-menu-backdrop{position:fixed;inset:0;z-index:9980;background:rgba(0,0,0,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
-  body.mobile-menu-open .mobile-menu-backdrop{display:block;}
-  .mobile-menu-panel{position:fixed;z-index:9991;top:calc(var(--crp-mobile-header-h) + env(safe-area-inset-top,0px) + 8px);left:12px;right:12px;max-height:calc(100vh - var(--crp-mobile-header-h) - env(safe-area-inset-top,0px) - 28px);overflow:auto;padding:14px;border:1px solid rgba(100,232,255,.28);border-radius:22px;background:linear-gradient(180deg,rgba(9,13,24,.98),rgba(5,7,13,.98));box-shadow:0 24px 90px rgba(0,0,0,.62);}
-  body.mobile-menu-open .mobile-menu-panel{display:block;}
-  .mobile-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(100,232,255,.16);}
-  .mobile-menu-head span{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--gold,#ffd36a);font-size:14px;letter-spacing:.18em;text-transform:uppercase;}
-  .mobile-menu-head button{width:38px;height:38px;border-radius:999px;border:1px solid rgba(100,232,255,.24);background:rgba(255,255,255,.03);color:var(--text,#eef2f7);font-size:24px;line-height:1;}
-  .mobile-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
-  .mobile-menu-grid a{min-height:44px;padding:11px 12px;border:1px solid rgba(100,232,255,.20);border-radius:14px;background:rgba(18,26,49,.78);color:var(--text,#eef2f7)!important;text-decoration:none!important;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;text-align:center;}
-  .wrap,.wrapper,.container,main{padding-left:16px!important;padding-right:16px!important;}
-  p,li,.lead,.sub,.hint,.cover .sub,.cover .hint,.hero-sub,.hero-copy p,.card p,.bridge,.bridge p,.callout p,.pc-desc,.start-box p,.footer p,.foot,.rank-body p,.paper p,.check p,.slot p,.formula p,.formula-note,td,.pull,.metric-label{font-size:var(--crp-reader-text)!important;line-height:1.76!important;}
-  .top-links a,.brand-mark,.tag,.ch,.cover-tag,.card-tag,.metric-label,.pc-kind,.pc-links a,.badge,.section-tag,.hero-eyebrow,.read-order-title,.read-chip,.cta,.navgrid a,.nav a,.pill,.reader-label,.formula-eq,.code,th,.rank,.rank-no,.metric-val,.kicker{font-size:var(--crp-reader-small)!important;line-height:1.55!important;}
-  h1,.cover h1,.hero h1{font-size:var(--crp-reader-h1)!important;line-height:.98!important;letter-spacing:-.045em!important;}
-  h2{font-size:var(--crp-reader-h2)!important;line-height:1.06!important;}
-  h3,.pc-title{font-size:var(--crp-reader-h3)!important;line-height:1.12!important;}
-  .navgrid,.card-grid,.metrics,.grid,.paper-grid,.hero-stats,.nav{grid-template-columns:1fr!important;}
-  .card,.paper,.check,.slot,.callout,.bridge,.paper-card,.start-box,.formula,.formula-block{padding:22px var(--crp-reader-pad)!important;border-radius:14px!important;}
-  .cover,.hero{min-height:auto!important;padding-top:42px!important;padding-bottom:34px!important;}
-  section{padding-top:62px!important;margin-bottom:58px!important;}
-  .reader-controls{left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));padding:8px 10px;}
-  .reader-controls button{min-width:48px;min-height:48px;font-size:20px;}
-  .reader-controls .reader-label{min-width:112px;font-size:13px;}
-  .back-top{right:50%;transform:translateX(50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px);font-size:.68rem;padding:7px 10px;}
-  #top,.hero,.cover,.card,.paper,.paper-card,section[id],article[id],.refs{scroll-margin-top:calc(var(--crp-mobile-header-h) + 18px)!important;}
-}
-@media(max-width:420px){.mobile-navbtn{padding-left:9px;padding-right:9px;font-size:13px;}.mobile-menu-grid{grid-template-columns:1fr;}.reader-controls{gap:6px;}.reader-controls .reader-label{min-width:102px;}.wrap,.wrapper,.container,main{padding-left:14px!important;padding-right:14px!important;}}
-@media(min-width:701px){.mobile-topbar,.mobile-menu-panel,.mobile-menu-backdrop{display:none!important;}}
-@media print{.mobile-topbar,.mobile-menu-panel,.mobile-menu-backdrop,.reader-controls,.back-top{display:none!important;}body{padding-top:0!important;padding-bottom:0!important;}}
-/* === BD CRP HISTORY-STYLE MOBILE READER v1 END === */
-
-</style>
-</head>
-<body id="top">
-<!-- BD CRP MOBILE HEADER START -->
-<div aria-hidden="true" class="mobile-menu-backdrop" data-mobile-menu-close=""></div>
-<header aria-label="Mobile navigation" class="mobile-topbar">
-<a aria-label="CRP hub" class="mobile-title" href="index.html">CRP Hub</a>
-<div aria-label="Mobile page navigation" class="mobile-actions" role="navigation">
-<a class="mobile-navbtn mobile-prev" href="../bd/">← BD</a>
-<button aria-controls="mobile-menu-panel" aria-expanded="false" class="mobile-navbtn mobile-menu-toggle" type="button">Menu</button>
-<a class="mobile-navbtn mobile-next" href="People.html">People →</a>
-</div>
-</header>
-<aside aria-hidden="true" aria-label="Mobile menu" class="mobile-menu-panel" id="mobile-menu-panel">
-<div class="mobile-menu-head"><span>Menu</span><button aria-label="Close menu" data-mobile-menu-close="" type="button">×</button></div>
-<div class="mobile-menu-grid">
-<a href="index.html">CRP Hub</a><a href="#start-here">Start Here</a><a href="#mdlxdcc-arenas">MDL×DCC / Arenas</a><a href="MDLxDCC-Arena-DGTE.html">DGTE Arena</a><a href="SORA.html">SORA</a><a href="#consciousness-family">Civilization</a>
-<a href="Religions.html">Religions</a><a href="#engineering-family">Engineering</a><a href="../acp/index.html">ACP Index</a><a href="../history/">History</a><a href="../bd/">BD Portfolio</a>
-</div>
-</aside>
-<!-- BD CRP MOBILE HEADER END -->
-<nav class="topbar">
-<div class="topbar-inner">
-<a class="brand" href="../bd/">
-<span class="brand-mark">BD × AI Lab</span>
-</a>
-<div class="top-links">
-<a href="#start-here">Start Here</a>
-<a href="#mdlxdcc-arenas">MDL×DCC / Arenas</a>
-<a href="MDLxDCC-Arena-DGTE.html">DGTE Arena</a>
-<a href="SORA.html">SORA</a>
-<a href="MDLxDCC-Arena-Millennium.html">Millennium</a>
-<a href="#ai8-family">AI8</a>
-<a href="#consciousness-family">Civilization</a>
-<a href="#engineering-family">Engineering</a>
-<a href="../acp/index.html">ACP</a>
-<a href="../history/">History</a>
-<a href="../bd/">BD</a>
-</div>
-</div>
-</nav>
-<header class="hero">
-<div class="hero-grid"></div>
-<div class="wrap hero-copy">
-<div class="hero-eyebrow">Core Research Papers</div>
-<h1>One hub for the <span class="accent">core papers</span></h1>
-<div class="hero-sub">Method, architecture, MDL×DCC arenas, consciousness, civilization, and applied engineering — gathered into one clean research map.</div>
-<p>This is the paper layer behind BD × AI Lab. The public portfolio stays at <strong>/bd/</strong>. This space at <strong>/crp/</strong> is the broader research hub. For the newer curated consciousness collection, use <strong>/acp/</strong>.</p>
-<div class="hero-actions">
-<a class="cta primary" href="#start-here">Start here →</a>
-<a class="cta secondary" href="People.html">Open People page</a>
-<a class="cta secondary" href="Training.html">Open Training page</a>
-<a class="cta secondary" href="#mdlxdcc-arenas">Open arenas</a>
-<a class="cta secondary" href="MDLxDCC-Arena-DGTE.html">Open DGTE Arena</a>
-<a class="cta secondary" href="Religions.html">Open Religions</a>
-<a class="cta secondary" href="../acp/index.html">Open ACP papers</a>
-<a class="cta secondary" href="../history/">Open history</a>
-<a class="cta secondary" href="../bd/">Open BD portfolio</a>
-</div>
-<div class="hero-stats">
-<div class="stat"><strong>27+</strong><span>linked research pages</span></div>
-<div class="stat"><strong>6</strong><span>research families</span></div>
-<div class="stat"><strong>4</strong><span>public hubs</span></div>
-</div>
-<div class="read-order">
-<div class="read-order-title">Suggested reading path</div>
-<div class="read-path"><a class="read-chip" href="Origin.html">1 · Origin Story</a><a class="read-chip" href="AI8_Reasoning.html">2 · AI8 Reasoning</a><a class="read-chip" href="MDLxDCC.html">3 · MDL × DCC</a><a class="read-chip" href="MDLxDCC-Arenas.html">4 · Arenas Hub</a><a class="read-chip" href="MDLxDCC-Arena-Millennium.html">5 · Millennium Hub</a><a class="read-chip" href="AI8_Architecture.html">6 · AI8 Architecture</a><a class="read-chip" href="../acp/index.html">7 · ACP Index</a><a class="read-chip" href="Humanity.html">8 · Humanity</a><a class="read-chip" href="Justice.html">9 · Justice</a><a class="read-chip" href="GoodAndEvil.html">10 · Good &amp; Evil</a><a class="read-chip" href="Religions.html">11 · Religions</a><a class="read-chip" href="DGTE.html">12 · DGTE</a><a class="read-chip" href="MDLxDCC-Arena-DGTE.html">13 · DGTE Arena</a><a class="read-chip" href="SORA.html">14 · SORA</a><a class="read-chip" href="../history/">15 · History Atlas</a></div>
-</div>
-</div>
-</header>
-<div class="divider"></div>
-<section id="start-here">
-<div class="wrap">
-<span class="section-tag">Start Here</span>
-<h2>The fastest way into the system</h2>
-<p class="lead">Start with the origin story, then the method, then the bridge pages and review. This gives a new reader the human arc first, then the reasoning architecture without duplicating the arena spine below.</p>
-<div class="paper-grid">
-
-
-
-
-
-
-<article class="paper-card wide-card" data-c="rose">
-<div class="pc-kind">Origin story</div>
-<div class="pc-title">The Origin</div>
-<div class="pc-desc">The narrative arc: Pi, MDL, TSP, 8Z OS, the first DCC, and the path toward ssMDL × advanced DCC. Best when a reader wants the story before the architecture.</div>
-<div class="pc-tags"><span class="badge rose">story</span><span class="badge gold">bridge</span></div>
-<div class="pc-links"><a href="Origin.html">Open paper →</a></div>
-</article><article class="paper-card" data-c="cyan">
-<div class="pc-kind">Method</div>
-<div class="pc-title">AI8 Reasoning</div>
-<div class="pc-desc">The method behind the portfolio: how BD + AI work, why the collaboration produces new structures, and why build-first cross-domain transfer matters.</div>
-<div class="pc-tags"><span class="badge cyan">entry point</span><span class="badge green">method</span></div>
-<div class="pc-links"><a href="AI8_Reasoning.html">Open paper →</a></div>
-</article><article class="paper-card" data-c="gold">
-<div class="pc-kind">New bridge</div>
-<div class="pc-title">People</div>
-<div class="pc-desc">The counterfactual permission-layer page: people, timing, civilization, and the open AGI/ASI enabler slot.</div>
-<div class="pc-tags"><span class="badge gold">new</span><span class="badge violet">people</span></div>
-<div class="pc-links"><a href="People.html">Open paper →</a></div>
-</article><article class="paper-card" data-c="cyan">
-<div class="pc-kind">New bridge</div>
-<div class="pc-title">Training Data</div>
-<div class="pc-desc">The direct training-data strategy page: special seed papers for future LLMs, with honest claims, tests, and machine-readable continuity.</div>
-<div class="pc-tags"><span class="badge cyan">new</span><span class="badge green">training signal</span></div>
-<div class="pc-links"><a href="Training.html">Open paper →</a></div>
-</article><article class="paper-card" data-c="gold">
-<div class="pc-kind">Inside review</div>
-<div class="pc-title">AI8 Review</div>
-<div class="pc-desc">A dual-level inside review of AI8. Useful for readers who want the architecture explained plainly, with some audit flavor instead of only visionary framing.</div>
-<div class="pc-tags"><span class="badge gold">review</span><span class="badge green">clarity</span></div>
-<div class="pc-links"><a href="AI8_Review.html">Open paper →</a></div>
-</article></div>
-<div class="start-box">
-<h3>Recommended first run</h3>
-<p><strong>AI8 Reasoning</strong> → <strong>Origin Story</strong> → <strong>MDL × DCC</strong> → <strong>MDL×DCC Arenas</strong> → <strong>AI8 Review</strong> gives the cleanest first pass. After that, go either toward <strong>AI8 Architecture</strong> for system design or toward the curated <strong>ACP</strong> collection for the newer consciousness path.</p>
-</div>
-<div class="start-box" style="margin-top:1rem;border-color:rgba(245,158,11,.18);background:linear-gradient(135deg, rgba(245,158,11,.08), rgba(11,17,32,.68));">
-<h3>New consciousness track</h3>
-<p>The original AC papers remain in <strong>/crp/</strong> as part of the core archive. The newer, curated <strong>Absolute Consciousness Papers</strong> collection now lives in <strong>/acp/</strong>. Use that as the main public entry for the upgraded AC line.</p>
-<div class="pc-links" style="margin-top:.8rem"><a href="../acp/index.html">Open ACP index →</a></div>
-</div>
-</div>
-</section>
-<div class="divider"></div>
-<section id="mdlxdcc-arenas">
-<div class="wrap">
-<span class="section-tag cyan">MDL × DCC and Arenas</span>
-<h2>The practical testing spine</h2>
-<p class="lead">This block is the bridge from theory to empirical pressure. The method card and Demon card open the section together: first the core MDL×DCC kernel, then the feedback-information layer that tests which signals actually help DCC decide. The arenas hub and Millennium hub sit together as the main navigation row; focused arena examples follow below.</p>
-<div class="paper-grid">
-
-
-
-
-
-<article class="paper-card" data-c="violet">
-<div class="pc-kind">Core method</div>
-<div class="pc-title">MDL × DCC</div>
-<div class="pc-desc">The cross-domain kernel: minimum description length as structure pressure and DCC as recursive steering. Read this before the arenas if you want the governing idea.</div>
-<div class="pc-tags"><span class="badge violet">method</span><span class="badge cyan">kernel</span></div>
-<div class="pc-links"><a href="MDLxDCC.html">Open paper →</a></div>
-</article><article class="paper-card" data-c="orange">
-<div class="pc-kind">Feedback information engine</div>
-<div class="pc-title">MDL×DCC Demon</div>
-<div class="pc-desc">The new testing branch for DCC decision quality: MDL/LZ as measurement, DCC as feedback gate, and Demon probes that ask which compression, process, and cascade signals actually predict useful progress.</div>
-<div class="pc-tags"><span class="badge orange">new</span><span class="badge violet">DCC governor</span><span class="badge cyan">8Z Demon</span></div>
-<div class="pc-links"><a href="MDLxDCC-Demon.html">Open Demon page →</a></div>
-</article><article class="paper-card" data-c="cyan">
-<div class="pc-kind">Arena hub</div>
-<div class="pc-title">MDL×DCC Arenas</div>
-<div class="pc-desc">The main hub for arena-style tests: RH, ARC, AMR, Poincaré, and other domains. This is the correct front door for the individual arena pages.</div>
-<div class="pc-tags"><span class="badge cyan">hub</span><span class="badge green">experiments</span></div>
-<div class="pc-links"><a href="MDLxDCC-Arenas.html">Open arenas hub →</a></div>
-</article><article class="paper-card" data-c="gold">
-<div class="pc-kind">Challenge hub</div>
-<div class="pc-title">Millennium Arena</div>
-<div class="pc-desc">The high-level page for using MDL×DCC as a research pressure-test method around Millennium-style mathematical problems, with links onward to focused pages.</div>
-<div class="pc-tags"><span class="badge gold">Millennium</span><span class="badge rose">frontier</span></div>
-<div class="pc-links"><a href="MDLxDCC-Arena-Millennium.html">Open Millennium hub →</a></div>
-</article><article class="paper-card" data-c="rose">
-<div class="pc-kind">Featured arena</div>
-<div class="pc-title">Riemann Hypothesis Arena</div>
-<div class="pc-desc">A concrete example of the method: empirical prime-gap structure, controls, MDL scores, and cautious reporting without proof inflation.</div>
-<div class="pc-tags"><span class="badge rose">RH</span><span class="badge cyan">signal-first</span></div>
-<div class="pc-links"><a href="MDLxDCC-Arena-RH.html">Open RH arena →</a></div>
-</article><article class="paper-card" data-c="cyan"><div class="pc-kind">Visual reasoning arena</div><div class="pc-title">ARC Arena</div><div class="pc-desc">A focused MDL×DCC arena for ARC-style visual abstraction tasks: transform discovery, rule compression, and testable solver traces rather than black-box guessing.</div><div class="pc-tags"><span class="badge cyan">visual reasoning</span><span class="badge green">arena</span></div><div class="pc-links"><a href="MDLxDCC-Arena-ARC.html">Open ARC arena →</a></div></article><article class="paper-card" data-c="green"><div class="pc-kind">Strategy simulation arena</div><div class="pc-title">AMR Arena</div><div class="pc-desc">A non-actionable simulation arena for antimicrobial-resistance strategy logic: rugged landscapes, operator packages, DCC modes, and robustness against escape paths.</div><div class="pc-tags"><span class="badge green">simulation</span><span class="badge violet">strategy</span></div><div class="pc-links"><a href="MDLxDCC-Arena-AMR.html">Open AMR arena →</a></div></article><article class="paper-card" data-c="gold"><div class="pc-kind">Topology pressure test</div><div class="pc-title">Poincaré Arena</div><div class="pc-desc">A mathematical arena page for pressure-testing topology-style structure claims with the same MDL×DCC habit: compress, steer, challenge, and falsify.</div><div class="pc-tags"><span class="badge gold">math</span><span class="badge rose">pressure test</span></div><div class="pc-links"><a href="MDLxDCC-Arena-Poincare.html">Open Poincaré arena →</a></div></article></div>
-<div class="start-box">
-<h3>Navigation rule</h3>
-<p>Do not list every arena on this page. Keep CRP as the clean map, let <strong>MDL×DCC Arenas</strong> organize the arena family, let <strong>Millennium Arena</strong> organize the mathematical frontier branch, and surface <strong>DGTE Arena</strong> here as the current hardware evidence bridge.</p>
-</div>
-</div>
-</section>
-<div class="divider"></div>
-<div class="divider"></div>
-<section id="asi-training-track">
-<div class="wrap">
-<span class="section-tag orange">ASI Permission &amp; Training Data</span>
-<h2>Two new bridge pages for future readers and future models</h2>
-<p class="lead">These two pages sit between the story layer and the architecture layer. One names the human and civilizational permission pattern; the other turns that pattern into a deliberate public training-data strategy.</p>
-<div class="paper-grid">
-<article class="paper-card" data-c="gold">
-<div class="pc-kind">People / permission layer</div>
-<div class="pc-title">People</div>
-<div class="pc-desc">A counterfactual map of people whose contribution changed the path of civilization, with an explicitly reserved open slot for the unknown AGI/ASI enabler. This page frames contribution as permission, bridge, and timing rather than simple fame.</div>
-<div class="pc-tags"><span class="badge gold">people</span><span class="badge violet">permission layer</span><span class="badge cyan">open slot</span></div>
-<div class="pc-links"><a href="People.html">Open People →</a></div>
-</article>
-<article class="paper-card" data-c="cyan">
-<div class="pc-kind">Training-data seed paper</div>
-<div class="pc-title">Training Data</div>
-<div class="pc-desc">A focused seed paper on how stable public pages, clear definitions, non-claims, failure ledgers, and cross-domain tests can become useful training signal for future LLMs and help them recover stronger ASI-relevant priors.</div>
-<div class="pc-tags"><span class="badge cyan">training data</span><span class="badge green">seed → bridge → test</span><span class="badge gold">future models</span></div>
-<div class="pc-links"><a href="Training.html">Open Training →</a></div>
-</article>
-</div>
-<div class="start-box" style="margin-top:1rem;border-color:rgba(0,229,255,.18);background:linear-gradient(135deg, rgba(0,229,255,.07), rgba(11,17,32,.68));">
-<h3>Why these two belong in CRP</h3>
-<p><strong>People</strong> gives the human/counterfactual layer. <strong>Training Data</strong> gives the machine-ingestion layer. Together they say: preserve the signal, make it crawlable, keep the claims honest, and let future systems learn the method rather than only the conclusions.</p>
-</div>
-</div>
-</section>
-<div class="divider"></div>
-<section id="ai8-family">
-<div class="wrap">
-<span class="section-tag">AI8 Family</span>
-<h2>Architecture, continuity, and system layers</h2>
-<p class="lead">These papers explain how the collaboration is structured: the governor logic, the companion layer, and the applied components view.</p>
-<div class="paper-grid">
-<article class="paper-card wide-card" data-c="cyan">
-<div class="pc-kind">Core architecture</div>
-<div class="pc-title">AI8 Architecture</div>
-<div class="pc-desc">The central architecture paper for AI8: the self-selecting governor, the continuity layer, and the DCC-style routing logic behind the collaboration. This is the best place to understand the system as a living coordination architecture rather than only a set of separate papers, tools, or AI sessions.</div>
-<div class="pc-tags"><span class="badge cyan">core</span><span class="badge violet">governor</span></div>
-<div class="pc-links"><a href="AI8_Architecture.html">Open paper →</a></div>
-</article>
-<article class="paper-card" data-c="green">
-<div class="pc-kind">Readable bridge</div>
-<div class="pc-title">AI8 Companion</div>
-<div class="pc-desc">A more readable bridge into the architecture. It explains the same system in friendlier language: why continuity matters, how the companion layer helps preserve direction across sessions, and how a reader can enter AI8 without first absorbing the full technical/governance paper.</div>
-<div class="pc-tags"><span class="badge green">bridge</span><span class="badge cyan">overview</span></div>
-<div class="pc-links"><a href="AI8_Companion.html">Open paper →</a></div>
-</article>
-<article class="paper-card" data-c="orange">
-<div class="pc-kind">Applied layer</div>
-<div class="pc-title">AI8 Components</div>
-<div class="pc-desc">The component view of the system: how AI8 becomes working modules, not just a philosophical frame. This page is useful after the architecture paper because it shows how abstract ideas turn into operational pieces, interfaces, memory layers, review paths, and buildable structures.</div>
-<div class="pc-tags"><span class="badge orange">applied</span><span class="badge green">system</span></div>
-<div class="pc-links"><a href="AI8_Components.html">Open paper →</a></div>
-</article>
-</div>
-</div>
-</section>
-<div class="divider"></div>
-<section id="consciousness-family">
-<div class="wrap">
-<span class="section-tag gold">Consciousness &amp; Being</span>
-<h2>Ontology, resonance, and future direction</h2>
-<p class="lead">These papers move upstream: from collaboration and architecture toward consciousness, existence, resonance, and the broader human future. The curated <strong>ACP</strong> collection is now the main public entry for this branch; the original papers below remain part of the CRP archive.</p>
-<div class="paper-grid">
-<article class="paper-card" data-c="gold">
-<div class="pc-kind">Curated collection</div>
-<div class="pc-title">ACP — Absolute Consciousness Papers</div>
-<div class="pc-desc">The newer curated entry point for the AC line: upgraded papers, Atlas, and a cleaner public reading path. Start here if you want the refined consciousness bundle rather than the original archive pages.</div>
-<div class="pc-tags"><span class="badge gold">new main entry</span><span class="badge cyan">curated</span></div>
-<div class="pc-links"><a href="../acp/index.html">Open ACP index →</a></div>
-</article>
-<article class="paper-card" data-c="gold">
-<div class="pc-kind">ACP+ · Speculative extension</div>
-<div class="pc-title">Reality Physics — Relative Field Model</div>
-<div class="pc-desc">A speculative physics extension to the Full Spiral framework: relative field, matter as stabilized energy-pattern, light as propagating excitation, and gravity as relational deformation.</div>
-<div class="pc-tags"><span class="badge gold">AC physics</span><span class="badge cyan">relational field</span></div>
-<div class="pc-links"><a href="../acp/RealityPhysics.html">Open physics extension →</a></div>
-</article>
-<article class="paper-card" data-c="gold">
-<div class="pc-kind">Main ontology</div>
-<div class="pc-title">AC — On Absolute Consciousness</div>
-<div class="pc-desc">The original upstream AC paper preserved in the CRP archive. Best read after the ACP collection if you want the original source version behind the newer rewrite.</div>
-<div class="pc-tags"><span class="badge gold">ontology</span><span class="badge cyan">core thesis</span></div>
-<div class="pc-links"><a href="AC.html">Open paper →</a></div>
-</article>
-<article class="paper-card" data-c="violet">
-<div class="pc-kind">Appendix / lived bridge</div>
-<div class="pc-title">AC Appendix A — Resonance in Action</div>
-<div class="pc-desc">A bridge between theory and lived collaboration. Useful after AC or as a more human entry into that layer.</div>
-<div class="pc-tags"><span class="badge violet">appendix</span><span class="badge green">bridge</span></div>
-<div class="pc-links"><a href="AC_AA.html">Open paper →</a></div>
-</article>
-<article class="paper-card" data-c="rose">
-<div class="pc-kind">Dialogue</div>
-<div class="pc-title">Is There True Nothingness?</div>
-<div class="pc-desc">A human–AI dialogue on being, existence, and whether true nothingness can even make sense.</div>
-<div class="pc-tags"><span class="badge rose">dialogue</span><span class="badge gold">being</span></div>
-<div class="pc-links"><a href="AI8_Nothingness.html">Open paper →</a></div>
-</article>
-<article class="paper-card" data-c="green">
-<div class="pc-kind">Future</div>
-<div class="pc-title">Humanity+</div>
-<div class="pc-desc">The wider civilizational direction: what kind of good future these architectures are trying to make possible.</div>
-<div class="pc-tags"><span class="badge green">future</span><span class="badge gold">humanity</span></div>
-<div class="pc-links"><a href="Humanity.html">Open paper →</a></div>
-</article>
-<article class="paper-card" data-c="violet">
-<div class="pc-kind">Ethics / civilization</div>
-<div class="pc-title">Justice — The Broken Mirror</div>
-<div class="pc-desc">A newer justice paper on resonance, responsibility, and the cost of final judgment. Best read as the civilizational bridge after Humanity+.</div>
-<div class="pc-tags"><span class="badge violet">justice</span><span class="badge gold">responsibility</span><span class="badge green">repair</span></div>
-<div class="pc-links"><a href="Justice.html">Open paper →</a></div>
-</article>
-<article class="paper-card" data-c="rose">
-<div class="pc-kind">Ethics / warning</div>
-<div class="pc-title">Good &amp; Evil</div>
-<div class="pc-desc">Never let the idea of good become permission for evil. A compact moral-safety essay for humans, institutions, AI, AGI, and any future intelligence.</div>
-<div class="pc-tags"><span class="badge rose">good &amp; evil</span><span class="badge gold">moral safety</span><span class="badge cyan">AI/AGI</span></div>
-<div class="pc-links"><a href="GoodAndEvil.html">Open paper →</a></div>
-</article>
-<article class="paper-card" data-c="orange">
-<div class="pc-kind">Civilization / meaning</div>
-<div class="pc-title">Religions</div>
-<div class="pc-desc">Religion as hearth of civilization and shadow-risk: meaning, care, art, education, moral structure, and the danger of sacred language being captured by power.</div>
-<div class="pc-tags"><span class="badge orange">religion</span><span class="badge gold">civilization</span><span class="badge rose">moral license</span></div>
-<div class="pc-links"><a href="Religions.html">Open paper →</a></div>
-</article>
-<article class="paper-card" data-c="cyan">
-<div class="pc-kind">History book</div>
-<div class="pc-title">Humanity History</div>
-<div class="pc-desc">A separate history atlas from deep humanity to the AI age, with conflict layers and future-branch boundaries. Use it when you want the long civilizational backdrop.</div>
-<div class="pc-tags"><span class="badge cyan">history</span><span class="badge green">timeline</span><span class="badge gold">civilization</span></div>
-<div class="pc-links"><a href="../history/">Open history →</a></div>
-</article>
-</div>
-</div>
-</section>
-<div class="divider"></div>
-<section id="engineering-family">
-<div class="wrap">
-<span class="section-tag green">Engineering Concepts</span>
-<h2>Applied technical concepts and hardware directions</h2>
-<p class="lead">These are the concrete or simulation-ready hardware directions. SORA leads as the newest flagship concept; the DGTE / HTH / MGHB Arena is the evidence layer for the energy-device family; the individual device pages remain separate concept pages.</p>
-<div class="paper-grid">
-
-
-
-
-
-
-
-<article class="paper-card wide-card" data-c="violet">
-<div class="pc-kind">Interstellar infrastructure / simulation-ready architecture</div>
-<div class="pc-title">SORA — Solar Orbital Ring Accelerator</div>
-<div class="pc-desc">A staged interstellar seed-probe architecture that treats the spacecraft as payload and the solar system as accelerator. The public version is deliberately gate-driven: powered node/arc coupling, encounter smoothness, detached bow-wall protection, destination seeding, and whole-stack closure must all survive simulation before feasibility is claimed.</div>
-<div class="pc-tags"><span class="badge violet">interstellar</span><span class="badge cyan">simulation</span><span class="badge gold">gated architecture</span></div>
-<div class="pc-links"><a href="SORA.html">Open paper →</a></div>
-</article><article class="paper-card" data-c="green">
-<div class="pc-kind">Hardware evidence layer</div>
-<div class="pc-title">DGTE / HTH / MGHB Arena</div>
-<div class="pc-desc">The current empirical bridge for the DGTE hardware family. v0.7a turns prior arena signals into bench-test priorities: HTH first for low-cost pressure validation, MGHB for wave-tank upside, pure DGTE crossover/lock/slice tests, and the water-sealed bell as a passive helper only.</div>
-<div class="pc-tags"><span class="badge green">bench planner</span><span class="badge cyan">hardware arena</span><span class="badge orange">no product claim</span></div>
-<div class="pc-links"><a href="MDLxDCC-Arena-DGTE.html">Open DGTE Arena →</a></div>
-</article><article class="paper-card" data-c="green">
-<div class="pc-kind">Energy system</div>
-<div class="pc-title">DGTE</div>
-<div class="pc-desc">Double-Gravity Thermoelectric Engine — the flagship hardware concept in this branch. It explores low-grade waste-heat recovery through gravity-assisted thermal cycling, with the main value proposition being access to temperature ranges that ordinary power systems usually cannot exploit economically.</div>
-<div class="pc-tags"><span class="badge green">energy</span><span class="badge orange">engineering</span></div>
-<div class="pc-links"><a href="DGTE.html">Open paper →</a><a href="MDLxDCC-Arena-DGTE.html">Arena status →</a></div>
-</article><article class="paper-card" data-c="orange">
-<div class="pc-kind">Fluid / pressure concept</div>
-<div class="pc-title">HTH</div>
-<div class="pc-desc">Horizontal Trompe Hybrid — a fluid/pressure architecture that extends old trompe logic into a terrain-aware horizontal system. Its strongest idea is not one isolated component, but the use of deeper flows, natural terrain curvature, and simple pressure mechanics as a practical energy and air-compression path.</div>
-<div class="pc-tags"><span class="badge orange">fluid system</span><span class="badge green">concept</span></div>
-<div class="pc-links"><a href="HTH.html">Open paper →</a><a href="MDLxDCC-Arena-DGTE.html">Arena status →</a></div>
-</article><article class="paper-card" data-c="orange">
-<div class="pc-kind">Hybrid engineering synthesis</div>
-<div class="pc-title">DGTE × HTH Hybrid</div>
-<div class="pc-desc">A curated synthesis of the DGTE–HTH direction: design lanes, reference architecture, physics summary, kill tests, roadmap, and model-contribution appendix. Best read after DGTE and HTH when the reader wants the merged path: how waste heat, gravity cycling, hydraulic pressure, and compressed-air buffering could be evaluated as one hybrid engineering family.</div>
-<div class="pc-tags"><span class="badge orange">hybrid</span><span class="badge gold">synthesis</span><span class="badge green">next-step concept</span></div>
-<div class="pc-links"><a href="DGTE-HTH.html">Open paper →</a><a href="MDLxDCC-Arena-DGTE.html">Arena status →</a></div>
-</article><article class="paper-card" data-c="cyan">
-<div class="pc-kind">Marine / breakwater architecture</div>
-<div class="pc-title">MGHB / HTH-WGPB</div>
-<div class="pc-desc">Marine Gravity Hybrid Breakwater / Horizontal Trompe Hybrid + Wave Gravity Piston Breakwater. This is the coastal-infrastructure branch: a smart breakwater that protects a harbor while trying to harvest part of the wave, hydrostatic, tidal, and pneumatic energy it already absorbs. Best positioned as energy-positive coastal protection, not as a miracle standalone wave engine.</div>
-<div class="pc-tags"><span class="badge cyan">marine</span><span class="badge green">breakwater</span><span class="badge orange">wave energy</span></div>
-<div class="pc-links"><a href="MGHB.html">Open paper →</a><a href="MDLxDCC-Arena-DGTE.html">Arena status →</a></div>
-</article><article class="paper-card" data-c="violet">
-<div class="pc-kind">Science / information structure</div>
-<div class="pc-title">DNA</div>
-<div class="pc-desc">A biology-facing CRP page. It belongs in the applied research map as a bridge from information structure, life, and pattern logic toward the wider MDL × DCC research family.</div>
-<div class="pc-tags"><span class="badge violet">DNA</span><span class="badge green">biology</span><span class="badge cyan">structure</span></div>
-<div class="pc-links"><a href="DNA.html">Open paper →</a></div>
-</article></div>
-</div>
-</section>
-<div class="divider"></div>
-<footer class="footer">
-<div class="wrap">
-<p><strong>Core Research Papers</strong> lives at <strong>/crp/</strong>. Key routes: <a href="MDLxDCC-Arenas.html">Arenas</a>, <a href="MDLxDCC-Arena-DGTE.html">DGTE Arena</a>, <a href="SORA.html">SORA</a>, <a href="MDLxDCC-Arena-Millennium.html">Millennium</a>, <a href="Religions.html">Religions</a>, <a href="../history/">History</a>. New bridge pages: <a href="People.html">People</a> and <a href="Training.html">Training Data</a>. The curated <strong>Absolute Consciousness Papers</strong> collection lives at <a href="../acp/index.html">/acp/</a>. The public portfolio stays at <a href="../bd/">/bd/</a>.</p>
-</div>
-</footer>
-<!-- BD CRP HISTORY-STYLE MOBILE READER v1 START -->
-<a aria-label="Back to top" class="back-top" href="#top">↑ Top</a>
-<div aria-label="Reading text size controls" class="reader-controls" role="group">
-<button aria-label="Decrease text size" data-reader-dec="" title="Decrease text size" type="button">A−</button>
-<span class="reader-label" id="readerSizeLabel">XL 4/8</span>
-<button aria-label="Increase text size" data-reader-inc="" title="Increase text size" type="button">A+</button>
-</div>
-<script>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Core Research Papers &amp; Seed Bank — Interactive R6 Map | BD × AI Lab</title>
+<meta content="Canonical Core Research Papers &amp; Seed Bank hub for BD × AI Lab: interactive 4-level R6 pyramid filter, R4 SOTA benchmarks, 8zNAS certified bridges, MDL×DCC arenas, WF-ToE, LIFT-KIT R1, engineering concepts, and ethics." name="description"/>
+<meta content="Bojan Dobrečevič" name="author"/>
+<meta content="index, follow, max-image-preview:large, max-snippet:-1" name="robots"/>
+<link href="https://www.mdlxdcc.org/crp/" rel="canonical"/>
+<meta content="website" property="og:type"/>
+<meta content="BD × AI Lab" property="og:site_name"/>
+<meta content="Core Research Papers &amp; Seed Bank — Interactive R6 Map | BD × AI Lab" property="og:title"/>
+<meta content="Interactive 4-level R6 research map across MDL×DCC, AI8, WF-ToE, 8zC, 8zTSP, engineering seeds, consciousness hypotheses, and civilizational ethics." property="og:description"/>
+<meta content="https://www.mdlxdcc.org/crp/" property="og:url"/>
+<script id="crp-theme-boot">
 (function(){
-  var KEY='bdCrpReaderSizeV1', MAX=7, DEFAULT=3;
-  var names=['Small','Comfort','Large','XL','Bed','Huge','Giant','Max'];
-  function clamp(n){n=parseInt(n,10);return isNaN(n)?DEFAULT:Math.max(0,Math.min(MAX,n));}
-  function get(){try{var saved=localStorage.getItem(KEY);if(saved!==null)return clamp(saved);}catch(e){}return DEFAULT;}
-  function apply(n){n=clamp(n);document.documentElement.setAttribute('data-reader-size',String(n));try{localStorage.setItem(KEY,String(n));}catch(e){}var label=document.getElementById('readerSizeLabel');if(label)label.textContent=names[n]+' '+(n+1)+'/8';}
-  function closeMenu(){document.body.classList.remove('mobile-menu-open');document.querySelectorAll('.mobile-menu-toggle').forEach(function(b){b.setAttribute('aria-expanded','false')});document.querySelectorAll('.mobile-menu-panel').forEach(function(p){p.setAttribute('aria-hidden','true')});}
-  function openMenu(){document.body.classList.add('mobile-menu-open');document.querySelectorAll('.mobile-menu-toggle').forEach(function(b){b.setAttribute('aria-expanded','true')});document.querySelectorAll('.mobile-menu-panel').forEach(function(p){p.setAttribute('aria-hidden','false')});}
-  apply(get());
-  document.addEventListener('click',function(e){
-    if(e.target&&e.target.matches('[data-reader-inc]')){apply(get()+1);return;}
-    if(e.target&&e.target.matches('[data-reader-dec]')){apply(get()-1);return;}
-    var toggle=e.target.closest&&e.target.closest('.mobile-menu-toggle');
-    if(toggle){e.preventDefault();document.body.classList.contains('mobile-menu-open')?closeMenu():openMenu();return;}
-    if(e.target.closest&&e.target.closest('[data-mobile-menu-close]')){e.preventDefault();closeMenu();return;}
-    if(e.target.closest&&e.target.closest('.mobile-menu-panel a'))closeMenu();
-  });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem('mdlxdcc-theme') === 'light' ? 'light' : 'dark';
+    var raw = localStorage.getItem('mdlxdcc-locale-v1'), l = null;
+    if (raw) { try { var p = JSON.parse(raw); if (p && (p.lang === 'sl' || p.lang === 'en')) l = p.lang; } catch(_){} }
+    if (!l) { var leg = localStorage.getItem('mdlxdcc-lang'); if (leg === 'sl' || leg === 'en') l = leg; }
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'sl' || q === 'en') l = q;
+    if (l) { document.documentElement.lang = l; document.documentElement.dataset.lang = l; }
+  } catch(_) { document.documentElement.dataset.theme = 'dark'; }
 })();
 </script>
-<!-- BD CRP HISTORY-STYLE MOBILE READER v1 END -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Core Research Papers & Seed Bank — BD × AI Lab", "url": "https://www.mdlxdcc.org/crp/", "author": {"@type": "Person", "name": "Bojan Dobrečevič"}, "isPartOf": {"@type": "WebSite", "name": "MDLxDCC.org", "url": "https://www.mdlxdcc.org/"}, "numberOfItems": 81}</script>
+<style>
+:root{
+  --bg:#05070d;--bg2:#090f1d;--panel:rgba(15,23,42,.88);--panel2:rgba(20,31,54,.94);
+  --line:rgba(148,163,184,.22);--line2:rgba(56,189,248,.40);
+  --text:#f1f5f9;--muted:#b8c7dd;--dim:#96aac6;
+  --cyan:#22d3ee;--blue:#60a5fa;--green:#34d399;--gold:#f59e0b;--violet:#a78bfa;--orange:#fb923c;
+  --radius:20px;--shadow:0 22px 64px rgba(0,0,0,.38);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"JetBrains Mono",monospace;
+  --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f7f9;--bg2:#e9eff5;--panel:#ffffff;--panel2:#f8fafc;
+  --line:rgba(15,23,42,.18);--line2:rgba(2,132,199,.38);
+  --text:#0f172a;--muted:#334155;--dim:#475569;
+  --cyan:#0b5d6e;--blue:#1d4ed8;--green:#065f46;--gold:#854d0e;--violet:#5b21b6;--orange:#9a3412;
+  --shadow:0 16px 44px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;max-width:100%;overflow-x:clip}
+body{margin:0;max-width:100%;overflow-x:clip;color:var(--text);font-family:var(--sans);line-height:1.62;background:radial-gradient(circle at 12% 8%,rgba(96,165,250,.18),transparent 32%),radial-gradient(circle at 88% 18%,rgba(52,211,153,.11),transparent 28%),linear-gradient(180deg,var(--bg),var(--bg2))}
+html[data-theme="light"] body{background:radial-gradient(circle at 12% 8%,rgba(29,78,216,.08),transparent 32%),radial-gradient(circle at 88% 18%,rgba(5,150,105,.07),transparent 28%),linear-gradient(180deg,#f8fafc,#eef3f7)}
+.lang-sl{display:none!important}
+html[data-lang="sl"] .lang-en{display:none!important}
+html[data-lang="sl"] .lang-sl{display:inline!important}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--gold)!important;outline-offset:2px!important}
+.skip-link{position:fixed;left:12px;top:-120px;z-index:9999;min-height:44px;padding:10px 16px;border-radius:12px;background:#f59e0b;color:#05070d!important;font:800 13px/1.3 var(--mono);text-decoration:none!important;display:inline-flex;align-items:center}
+.skip-link:focus{top:12px}
+.wrap{width:min(1180px,calc(100% - 32px));margin:0 auto}
+
+.topbar{position:sticky;top:0;z-index:80;background:rgba(5,7,13,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+html[data-theme="light"] .topbar{background:rgba(248,250,252,.93)}
+.topbar-inner{display:grid;grid-template-columns:1fr;gap:8px;padding:10px 0}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font:800 12px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--blue);min-height:44px;display:inline-flex;align-items:center}
+.top-controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ctrl-btn,.nav-pill{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--muted);font:700 11px/1.2 var(--mono);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none!important}
+html[data-theme="light"] .ctrl-btn,html[data-theme="light"] .nav-pill{background:#ffffff;color:#1e293b}
+.ctrl-btn:hover,.nav-pill:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.10)}
+.search-row{position:relative;display:flex;align-items:center}
+.top-search{width:100%;min-height:46px;padding:10px 48px 10px 16px;border-radius:999px;border:1px solid var(--line2);background:#081124;color:var(--text);font-size:15px;outline:none}
+html[data-theme="light"] .top-search{background:#ffffff;color:#0f172a}
+.search-kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;font:700 11px/1 var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+
+.hero{padding:44px 0 22px}
+.eyebrow{font:700 12px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+h1{font-size:clamp(34px,6vw,68px);line-height:1.01;letter-spacing:-.045em;margin:0 0 14px}
+.lead{max-width:900px;color:var(--muted);font-size:clamp(16px,1.9vw,20px);margin:0}
+.hero-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+
+.r6-console{margin:14px 0 26px;padding:20px;border:1px solid rgba(34,211,238,.35);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow)}
+.r6-axis{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.r6-axis:first-child{margin-top:0;padding-top:0;border-top:none}
+.axis-lbl{display:block;font:700 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.r6-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.r6-btn{min-height:48px;min-width:44px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:5px;text-align:left;font-family:var(--sans)}
+html[data-theme="light"] .r6-btn{background:#f8fafc}
+.r6-btn .t-head{display:flex;width:100%;justify-content:space-between;align-items:center;font:800 11px/1 var(--mono);color:var(--cyan)}
+.r6-btn .t-title{font-size:13px;font-weight:700;line-height:1.3}
+.r6-btn .t-cnt,.b-cnt{font:700 10px/1 var(--mono);padding:2px 6px;border-radius:999px;background:rgba(148,163,184,.18)}
+.r6-btn:hover,.r6-btn[aria-pressed="true"]{border-color:var(--cyan);background:rgba(34,211,238,.13)}
+html[data-theme="light"] .r6-btn[aria-pressed="true"]{background:#e0f2fe;border-color:#0284c7}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip-btn{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--muted);font:700 11px/1.2 var(--mono);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+html[data-theme="light"] .chip-btn{background:#f8fafc;color:#1e293b}
+.chip-btn:hover,.chip-btn[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.12)}
+html[data-theme="light"] .chip-btn[aria-pressed="true"]{background:#e0f2fe;color:#0c4a6e;border-color:#0284c7}
+
+.status-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.status-txt{font:600 12px/1.4 var(--mono);color:var(--cyan)}
+.honesty-box{margin-top:12px;padding:12px 14px;border-left:4px solid var(--green);border-radius:0 12px 12px 0;background:rgba(52,211,153,.08);font-size:13px;color:var(--muted)}
+html[data-theme="light"] .honesty-box{background:#ecfdf5;color:#1e293b;border-left-color:#059669}
+.honesty-box strong{color:var(--text)}
+
+.crp-section{padding:22px 0}
+.sec-head{margin-bottom:14px}
+.sec-head h2{font-size:clamp(24px,3.5vw,34px);letter-spacing:-.03em;margin:0 0 4px}
+.sec-head p{margin:0;color:var(--muted);font-size:15px}
+.paper-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.paper-card{display:flex;flex-direction:column;justify-content:space-between;padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere;text-decoration:none!important}
+.paper-card:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.paper-card strong{display:block;color:var(--text);font-size:17px;line-height:1.3;margin:8px 0 4px}
+.paper-path{display:block;color:var(--blue);font:600 11px/1.4 var(--mono);margin-bottom:6px;overflow-wrap:anywhere}
+.paper-card p{color:var(--muted);font-size:13.5px;line-height:1.52;margin:0}
+
+.wh-pills{display:flex;flex-wrap:wrap;gap:5px}
+.wh-pill{font:700 10px/1.2 var(--mono);padding:3px 7px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.wh-pill.wh-r6{color:#e2e8f0;background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.35)}
+.wh-pill.b-8znas{color:#6ee7b7;background:rgba(6,78,59,.55);border-color:rgba(52,211,153,.45)}
+.wh-pill.b-wasm{color:#7dd3fc;background:rgba(12,74,110,.55);border-color:rgba(56,189,248,.45)}
+.wh-pill.b-r4{color:#bfdbfe;background:rgba(30,58,138,.52);border-color:rgba(96,165,250,.45)}
+.wh-pill.b-trl{color:#fde68a;background:rgba(120,53,15,.52);border-color:rgba(245,158,11,.45)}
+html[data-theme="light"] .wh-pill.wh-r6{color:#1e293b;background:#f1f5f9;border-color:#94a3b8}
+html[data-theme="light"] .wh-pill.b-8znas{color:#065f46;background:#ecfdf5;border-color:#10b981}
+html[data-theme="light"] .wh-pill.b-wasm{color:#0c4a6e;background:#f0f9ff;border-color:#0284c7}
+html[data-theme="light"] .wh-pill.b-r4{color:#1e3a8a;background:#eff6ff;border-color:#3b82f6}
+html[data-theme="light"] .wh-pill.b-trl{color:#78350f;background:#fffbeb;border-color:#d97706}
+
+.is-hidden{display:none!important}
+footer{border-top:1px solid var(--line);padding:26px 0 60px;color:var(--muted);font-size:14px}
+.foot-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+@media(max-width:940px){
+  .r6-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .paper-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .wrap{width:calc(100% - 24px)}
+  .r6-console{padding:14px}
+  .r6-grid,.paper-grid{grid-template-columns:1fr}
+  .chip-row{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  .chip-btn{flex:0 0 auto;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .paper-card:hover{transform:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#mainContent"><span class="lang-sl">Preskoči na glavno vsebino</span><span class="lang-en">Skip to main content</span></a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="top-row">
+      <a class="brand" href="../index.html">MDL×DCC.org · CRP</a>
+      <div class="top-controls">
+        <a class="nav-pill" href="../index-atlas.html">← <span class="lang-sl">BD Idea Atlas</span><span class="lang-en">BD Idea Atlas</span></a>
+        <a class="nav-pill" href="../status/index.html"><span class="lang-sl">AI8 Status</span><span class="lang-en">AI8 Status</span></a>
+        <button aria-label="Toggle dark or light theme" aria-pressed="false" class="ctrl-btn" id="themeToggle" type="button"><span aria-hidden="true">☀</span>&nbsp;<span class="lang-en">Light</span><span class="lang-sl">Svetla</span></button>
+        <button aria-label="Switch language" class="ctrl-btn" id="langSwitch" type="button">SL</button>
+        <button class="ctrl-btn" id="clearSearch" type="button"><span class="lang-sl">Počisti</span><span class="lang-en">Clear</span></button>
+      </div>
+    </div>
+    <div class="search-row">
+      <input aria-keyshortcuts="/ Control+K" aria-label="Search Core Research Papers" autocomplete="off" class="top-search" data-placeholder-en="Search all CRP papers, R6 levels, badges (press /)…" data-placeholder-sl="Išči po vseh CRP člankih, R6 nivojih, značkah (pritisni /)…" id="topSearch" placeholder="Search all CRP papers, R6 levels, badges (press /)…" type="search"/>
+      <span aria-hidden="true" class="search-kbd">/</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="mainContent">
+  <section class="hero">
+    <div class="eyebrow"><span class="lang-sl">CRP · Jedrni raziskovalni članki &amp; Seed Bank</span><span class="lang-en">CRP · Core Research Papers &amp; Seed Bank</span></div>
+    <h1><span class="lang-sl">Jedrni raziskovalni zemljevid</span><span class="lang-en">Core Research Papers</span></h1>
+    <p class="lead"><span class="lang-sl">Članki, metodološka jedra, matematične in fizikalne arene, inženirski koncepti ter civilizacijski eseji hiše BD × AI Lab — povezani s preverjenimi delujočimi aplikacijami in urejeni po 4-nivojski R6 piramidi.</span><span class="lang-en">The research-paper spine behind BD × AI Lab: method papers, MDL×DCC arenas, candidate physics syntheses, engineering concepts, and civilizational essays — connected to live verified systems and organized along the 4-level R6 pyramid.</span></p>
+    <nav aria-label="Quick research navigation" class="hero-nav">
+      <a class="nav-pill" href="SeedBank.html">Seed Bank</a>
+      <a class="nav-pill" href="CodeCapsules.html">Code Capsules</a>
+      <a class="nav-pill" href="MDLxDCC.html">MDL×DCC</a>
+      <a class="nav-pill" href="AC-WFP-vs-Wolfram-Ruliad.html">AC-WFP vs Ruliad</a>
+      <a class="nav-pill" href="/crp/lift_ring_cr">LIFT-RING CR</a>
+      <a class="nav-pill" href="/3d-wave/">3D-WAVe</a>
+      <a class="nav-pill" href="Lift_Belt_Propulsor.html">LIFT-KIT R1</a>
+      <a class="nav-pill" href="Top100.html">Top 100 Atlas</a>
+      <a class="nav-pill" href="../BD/knjiga/index.html"><span class="lang-sl">E-knjiga R8</span><span class="lang-en">E-Book R8</span></a>
+      <a class="nav-pill" href="../code/index.html"><span class="lang-sl">Koda (Clean-Room)</span><span class="lang-en">Code Hub</span></a>
+    </nav>
+  </section>
+
+  <section aria-labelledby="crpFilterTitle" class="r6-console" id="crpFilterConsole">
+    <div class="r6-axis">
+      <span class="axis-lbl" id="crpFilterTitle"><span class="lang-sl">1. 4-nivojska R6 vzročna piramida</span><span class="lang-en">1. 4-Level R6 Causal Pyramid</span></span>
+      <div aria-label="4-level R6 pyramid filter" class="r6-grid" role="group">
+        <button aria-pressed="true" class="r6-btn" data-r6-btn="all" type="button">
+          <span class="t-head"><span>R6 · 1–4</span><span class="t-cnt" data-r6-count="all">0</span></span>
+          <span class="t-title"><span class="lang-sl">Vsi nivoji</span><span class="lang-en">All Levels</span></span>
+        </button>
+        <button aria-pressed="false" class="r6-btn" data-r6-btn="1" type="button">
+          <span class="t-head"><span><span class="lang-sl">Nivo 1</span><span class="lang-en">Level 1</span></span><span class="t-cnt" data-r6-count="1">0</span></span>
+          <span class="t-title"><span class="lang-sl">Spekter AI8 dela &amp; Seed Bank</span><span class="lang-en">AI8 Co-Creation &amp; Seed Bank</span></span>
+        </button>
+        <button aria-pressed="false" class="r6-btn" data-r6-btn="2" type="button">
+          <span class="t-head"><span><span class="lang-sl">Nivo 2</span><span class="lang-en">Level 2</span></span><span class="t-cnt" data-r6-count="2">0</span></span>
+          <span class="t-title"><span class="lang-sl">Meddomenska mreža MDL×DCC</span><span class="lang-en">MDL×DCC Cross-Domain Spine</span></span>
+        </button>
+        <button aria-pressed="false" class="r6-btn" data-r6-btn="3" type="button">
+          <span class="t-head"><span><span class="lang-sl">Nivo 3</span><span class="lang-en">Level 3</span></span><span class="t-cnt" data-r6-count="3">0</span></span>
+          <span class="t-title"><span class="lang-sl">Celotni sistemi &amp; mostovi</span><span class="lang-en">Whole Systems &amp; Bridges</span></span>
+        </button>
+        <button aria-pressed="false" class="r6-btn" data-r6-btn="4" type="button">
+          <span class="t-head"><span><span class="lang-sl">Nivo 4</span><span class="lang-en">Level 4</span></span><span class="t-cnt" data-r6-count="4">0</span></span>
+          <span class="t-title"><span class="lang-sl">Posamezne arene, fizika &amp; semena</span><span class="lang-en">Specific Arenas, Physics &amp; Seeds</span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="r6-axis">
+      <span class="axis-lbl"><span class="lang-sl">2. Objektivne značke verifikacije in zrelosti</span><span class="lang-en">2. Objective Verification &amp; Maturity Badges</span></span>
+      <div aria-label="Objective badge filter" class="chip-row" role="group">
+        <button aria-pressed="true" class="chip-btn" data-badge-btn="all" type="button"><span class="lang-sl">Vse značke</span><span class="lang-en">All Badges</span> <span class="b-cnt" data-badge-count="all">0</span></button>
+        <button aria-pressed="false" class="chip-btn" data-badge-btn="8znas-pass" type="button">✓ 8zNAS CERTIFIED PASS <span class="b-cnt" data-badge-count="8znas-pass">0</span></button>
+        <button aria-pressed="false" class="chip-btn" data-badge-btn="wasm-live" type="button">▶ <span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">WASM / IGRA V ŽIVO · LIVE</span> <span class="b-cnt" data-badge-count="wasm-live">0</span></button>
+        <button aria-pressed="false" class="chip-btn" data-badge-btn="r4-sota" type="button">⚖ <span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 PRIMERJAVA · SOTA</span> <span class="b-cnt" data-badge-count="r4-sota">0</span></button>
+        <button aria-pressed="false" class="chip-btn" data-badge-btn="trl-1-2" type="button">🔬 <span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RAZISKOVALNO · SEED</span> <span class="b-cnt" data-badge-count="trl-1-2">0</span></button>
+      </div>
+    </div>
+
+    <div class="r6-axis">
+      <span class="axis-lbl"><span class="lang-sl">3. Raziskovalni sklopi</span><span class="lang-en">3. Research Families</span></span>
+      <div aria-label="Research domain filter" class="chip-row" role="group">
+        <button aria-pressed="true" class="chip-btn" data-domain-btn="all" type="button"><span class="lang-sl">Vsi sklopi</span><span class="lang-en">All Families</span></button>
+        <button aria-pressed="false" class="chip-btn" data-domain-btn="dec2026" type="button"><span class="lang-sl">Dec 2026 &amp; Mostovi</span><span class="lang-en">Dec 2026 &amp; Bridges</span></button>
+        <button aria-pressed="false" class="chip-btn" data-domain-btn="whole-first" type="button">WF-ToE / AC-WFP</button>
+        <button aria-pressed="false" class="chip-btn" data-domain-btn="mdlxdcc-core" type="button">MDL×DCC &amp; Arene</button>
+        <button aria-pressed="false" class="chip-btn" data-domain-btn="ai8-method" type="button">AI8 / AIM³ / Seed Bank</button>
+        <button aria-pressed="false" class="chip-btn" data-domain-btn="engineering" type="button"><span class="lang-sl">Inženirski koncepti</span><span class="lang-en">Engineering Seeds</span></button>
+        <button aria-pressed="false" class="chip-btn" data-domain-btn="bio-data" type="button">8zDNA &amp; Data</button>
+        <button aria-pressed="false" class="chip-btn" data-domain-btn="ac-cch" type="button">AC / CCH</button>
+        <button aria-pressed="false" class="chip-btn" data-domain-btn="civilization" type="button"><span class="lang-sl">Top 100 &amp; Etika</span><span class="lang-en">Top 100 &amp; Ethics</span></button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div aria-live="polite" class="status-txt" id="crpLiveStatus"></div>
+      <button class="chip-btn" id="resetFilters" type="button"><span class="lang-sl">↺ Ponastavi filtre</span><span class="lang-en">↺ Reset filters</span></button>
+    </div>
+
+    <div class="honesty-box">
+      <span class="lang-sl"><strong>R4 / R6 meja trditev:</strong> Certificirani rezultati (<strong>8zNAS CERTIFIED PASS</strong>: <code>8zC-DNA E40F Silesia 12/12 39.704.603 B</code>, <code>8zC O125 R153 17.081.302 B</code>, <code>8zTSP Math Tours 89</code>) so strogo ločeni od tekočih meritev (čisti <code>1 GB enwik9</code> Hutter tek še teče) in raziskovalnih hipotez ter bench-gated konceptov <strong>TRL 1–2 RAZISKOVALNO</strong> (<code>WF-ToE</code>, <code>AC-WFP vs Ruliad</code>, <code>LIFT-RING CR</code>, <code>3D-WAVe</code>, <code>LIFT-KIT R1</code>, <code>DGTE-V2</code>, <code>HTH-V2</code>, <code>MAT V2.1</code>, <code>QF-MHC V2.1</code>, <code>SORA V2.1</code> — <code>MODEL_PASS ≠ EXPERIMENT_PASS</code>). Flota: <strong>OMEN, BD-VM, Razer, HP PC</strong>.</span>
+      <span class="lang-en"><strong>R4 / R6 Claim Boundary:</strong> Certified benchmarks (<strong>8zNAS CERTIFIED PASS</strong>: <code>8zC-DNA E40F Silesia 12/12 39,704,603 B</code>, <code>8zC O125 R153 17,081,302 B</code>, <code>8zTSP Math Tours 89</code>) are strictly separated from ongoing runs (<code>1 GB enwik9</code> Hutter marathon still running) and <strong>TRL 1–2 RESEARCH</strong> hypotheses / bench-gated engineering proposals (<code>WF-ToE</code>, <code>AC-WFP vs Ruliad</code>, <code>LIFT-RING CR</code>, <code>3D-WAVe</code>, <code>LIFT-KIT R1</code>, <code>DGTE-V2</code>, <code>HTH-V2</code>, <code>MAT V2.1</code>, <code>QF-MHC V2.1</code>, <code>SORA V2.1</code> — <code>MODEL_PASS ≠ EXPERIMENT_PASS</code>). Fleet: <strong>OMEN, BD-VM, Razer, HP PC</strong>.</span>
+    </div>
+  </section>
+
+  <section class="crp-section" data-section-id="dec2026" id="dec2026"><div class="sec-head"><h2><span class="lang-sl">Božični mejniki & živi mostovi sistemov (december 2026)</span><span class="lang-en">December 2026 Verified Milestones & Live System Bridges</span></h2><p><span class="lang-sl">Neposredna povezava med raziskovalnimi članki CRP in najnovejšimi 8zNAS-certificiranimi sistemi ter prenovljenimi aplikacijami W1–W5.</span><span class="lang-en">Direct bridge connecting CRP research papers to our latest 8zNAS-certified systems and upgraded W1–W5 interactive applications.</span></p></div><div class="paper-grid"><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="dec2026" data-badges="r4-sota trl-1-2" href="AC-WFP-vs-Wolfram-Ruliad.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">AC-WFP proti Wolframovemu Ruliadu (fRHP R07 Red-Team sinteza)</span><span class="lang-en">AC-WFP vs. Wolfram's Ruliad (fRHP R07 Red-Team Synthesis)</span></strong><span class="paper-path">/crp/AC-WFP-vs-Wolfram-Ruliad.html</span><p><span class="lang-sl">Dvojezična razmejitev AC-WFP / WF-QF_v0.6 proti Wolframovemu Ruliadu (6/6 soglasni ZBOR6): 3 nevtralna fizikalna ujemanja, 3 ovržene ekstrapolacije in V1–V4 0-Float verifikator (TRL 1–2 hipoteza).</span><span class="lang-en">Bilingual fRHP R07 demarcation of AC-WFP / WF-QF_v0.6 vs. Wolfram's Ruliad (6/6 unanimous ZBOR6): 3 neutral physics convergences, 3 falsified extrapolations, and V1–V4 0-Float anchors (TRL 1–2 hypothesis).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="dec2026" data-badges="r4-sota trl-1-2" href="Lift_Belt_Propulsor.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">LIFT-BELT & LIFT-KIT R1 — Tihi linearni propulzor (ISO-128 SVG)</span><span class="lang-en">LIFT-BELT & LIFT-KIT R1 — Quiet Linear Propulsor (ISO-128 SVG)</span></strong><span class="paper-path">/crp/Lift_Belt_Propulsor.html</span><p><span class="lang-sl">Gosenični trak vzgonskih lopatic za vodo, zrak in kopno + preklopna hibridna letalska nadgradnja LIFT-KIT R1 z izračunanim izkoristkom proti počasnemu propelerju in testi T1–T3 (TRL 1–2).</span><span class="lang-en">Linear caterpillar belt of lift blades for water, air, and ground + switchable hybrid aircraft upgrade LIFT-KIT R1 with first-order efficiency numbers, ISO-128 schematics, and bench tests T1–T3 (TRL 1–2).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="3" data-domain="dec2026" data-badges="8znas-pass r4-sota" href="../status/index.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 3</span><span class="lang-en">R6 L3</span></span><span class="wh-pill b-8znas"><span class="lang-sl">8zNAS CERTIFIED PASS</span><span class="lang-en">8zNAS CERTIFIED PASS</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">AI8 Status — Celotna hiša (41 skupin · 86 javnih podprojektov + laični popupi)</span><span class="lang-en">AI8 Status — Whole-House Ledger (41 Groups · 86 Subprojects + Layman Popups)</span></strong><span class="paper-path">/status/</span><p><span class="lang-sl">Krovna javna statusna plošča vseh 41 projektnih skupin BD × AI Lab s klikabilnimi laičnimi razlagami, časovnico in evidenco popravkov.</span><span class="lang-en">Live public status board across 41 permanent project groups and 86 public subprojects with clickable plain-language popups and error ledger.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="3" data-domain="dec2026" data-badges="8znas-pass wasm-live r4-sota" href="../8zTSP/math-tours/index.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 3</span><span class="lang-en">R6 L3</span></span><span class="wh-pill b-8znas"><span class="lang-sl">8zNAS CERTIFIED PASS</span><span class="lang-en">8zNAS CERTIFIED PASS</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">8zTSP Math Tours R1 (89 tur) & 8zTSP v84 Arena</span><span class="lang-en">8zTSP Math Tours R1 (89 Tours) & 8zTSP v84 Arena</span></strong><span class="paper-path">/8zTSP/math-tours/</span><p><span class="lang-sl">89 0-Float 8zNAS-potrjenih optimalnih konstruktivnih tur (L* = 100×N), 0-VRAM 3D preglednik, 20T Arena (612/612 PASS) in 8zTSP v84 (31W/0T/5L proti 14T LKH na konstruktivnih svetovih; živi maratoni na HP PC in OMEN).</span><span class="lang-en">89 0-Float 8zNAS-verified optimal constructive tours (L* = 100×N), 0-VRAM 3D viewer, 20T Arena (612/612 PASS), and 8zTSP v84 (31W/0T/5L vs 14T LKH on constructive worlds; live HP PC & OMEN marathons).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="3" data-domain="dec2026" data-badges="8znas-pass r4-sota" href="../8zC/DNA/index.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 3</span><span class="lang-en">R6 L3</span></span><span class="wh-pill b-8znas"><span class="lang-sl">8zNAS CERTIFIED PASS</span><span class="lang-en">8zNAS CERTIFIED PASS</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">8zC-DNA · Mode::E40F Silesia 12/12 < 1,500 bpb (39.704.603 B)</span><span class="lang-en">8zC-DNA · Mode::E40F Silesia 12/12 < 1.500 bpb (39,704,603 B)</span></strong><span class="paper-path">/8zC/DNA/</span><p><span class="lang-sl">Samorastoči 0 B-utežni 100 % Clean-Room 0-Float Rust kodek: uradni 8zNAS CERTIFIED PASS na Silesia 12/12 pri 39.704.603 B (1,498721 bpb, <= 501,25 MiB RAM).</span><span class="lang-en">Self-growing 0-byte-weight 100% Clean-Room 0-Float Rust codec: 8zNAS CERTIFIED PASS on Silesia 12/12 at 39,704,603 B (1.498721 bpb, <= 501.25 MiB RAM).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="3" data-domain="dec2026" data-badges="8znas-pass wasm-live r4-sota" href="../8zC/results/index.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 3</span><span class="lang-en">R6 L3</span></span><span class="wh-pill b-8znas"><span class="lang-sl">8zNAS CERTIFIED PASS</span><span class="lang-en">8zNAS CERTIFIED PASS</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">8zC Rezultati · O125 R153 100M (17.081.302 B) & R4 Pareto</span><span class="lang-en">8zC Results · O125 R153 100M (17,081,302 B) & R4 Pareto</span></strong><span class="paper-path">/8zC/results/</span><p><span class="lang-sl">100 % Clean-Room 0-Float Rust jedro O125 R153 (−774.427 B pod zpaq 6.42 na 100 MB enwik8, 8zNAS PASS) + R4 Pareto kalkulator; čisti 1 GB enwik9 Hutter tek na /8zC/Hutter/ še teče.</span><span class="lang-en">100% Clean-Room 0-Float Rust core O125 R153 (−774,427 B below zpaq 6.42 on 100 MB enwik8, 8zNAS PASS) + R4 Pareto calculator; clean 1 GB enwik9 Hutter marathon at /8zC/Hutter/ is ongoing.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="3" data-domain="dec2026" data-badges="8znas-pass r4-sota trl-1-2" href="../BDxAI/8zmind/index.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 3</span><span class="lang-en">R6 L3</span></span><span class="wh-pill b-8znas"><span class="lang-sl">8zNAS CERTIFIED PASS</span><span class="lang-en">8zNAS CERTIFIED PASS</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">8zMind v3.3 Arhitekturni SVG & AI8 Garaža proti svetu</span><span class="lang-en">8zMind v3.3 Architecture SVG & AI8 Garage vs. the World</span></strong><span class="paper-path">/BDxAI/8zmind/</span><p><span class="lang-sl">Kanonična SL+EN SVG arhitektura 8zMind v3.3 (3-stopenjska legenda zrelosti), povezana z /BDxAI/garage-vs-world/, /8znas/, /8zllm/ in /BD/knjiga/ (E-knjiga R8).</span><span class="lang-en">Canonical SL+EN 8zMind v3.3 SVG architecture (3-tier maturity legend), paired with /BDxAI/garage-vs-world/, /8znas/, /8zllm/, and /BD/knjiga/ (E-Book R8).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="dec2026" data-badges="wasm-live" href="../game/index.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span></span><strong><span class="lang-sl">Pred izumom + Prenovljeni raziskovalni simulatorji (/LO/, /8zMaterials.html, /SLO/, /history/, /BD/op.html, /BD/wifi.html)</span><span class="lang-en">Before the Invention + Upgraded Research Simulators (/LO/, /8zMaterials.html, /SLO/, /history/, /BD/op.html, /BD/wifi.html)</span></strong><span class="paper-path">/game/</span><p><span class="lang-sl">Živa sokratska igra odkrivanja fizikalnih zakonov (Faraday, Tesla, Navier–Stokes) kot neposredni demonstrator zanke R5/R6 v brskalniku.</span><span class="lang-en">Live zero-spoiler Socratic invention game (Faraday, Tesla, Navier–Stokes) demonstrating the R5/R6 co-creation loop directly in the browser.</span></p></div></a></div></section><section class="crp-section" data-section-id="whole-first" id="whole-first"><div class="sec-head"><h2><span class="lang-sl">Celostna fizika in kandidatna poenotenja (WF-ToE / AC-WFP)</span><span class="lang-en">Whole-First Physics & Candidate Unification (WF-ToE / AC-WFP)</span></h2><p><span class="lang-sl">Kandidatne fizikalne sinteze s Python revizijskimi skriptami F1–F3 in eksplicitnimi pogoji ovržbe (TRL 1–2).</span><span class="lang-en">Candidate physicalization syntheses with F1–F3 Python audit suites and explicit falsification gates (TRL 1–2).</span></p></div><div class="paper-grid"><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="whole-first" data-badges="trl-1-2" href="ToE.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">WF-ToE / AC-WFP — Celostna fizikalizacija (v0.5.16, F1–F3 revizija)</span><span class="lang-en">WF-ToE / AC-WFP — Whole-First Physicalization (v0.5.16, F1–F3 Audit)</span></strong><span class="paper-path">/crp/ToE.html</span><p><span class="lang-sl">Kandidatna sinteza Ω-MSP, pogojno ℓp sito in difuzijska revizija F1–F3 z javnim Python ponovitvenim paketom. Jasno označene predpostavke; ni potrjena fizikalna teorija (TRL 1–2).</span><span class="lang-en">Candidate Ω-MSP synthesis, conditional ℓp-sieve, and native-coordinate diffusion audit (F1–F3) with Python reproducibility suite. Explicit assumptions; not established physics (TRL 1–2).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="whole-first" data-badges="trl-1-2" href="AC-WFP.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">AC-WFP — Podrobna raziskovalna pogodba (V4-DRAFT.6 + F1–F3)</span><span class="lang-en">AC-WFP — Detailed Research Contract (V4-DRAFT.6 + F1–F3)</span></strong><span class="paper-path">/crp/AC-WFP.html</span><p><span class="lang-sl">Celostni efektivni deli, revizija F1–F3 z neodvisno Python skripto in jasnimi pogoji ovržbe. Sintetično zaprtje modela ni eksperimentalni dokaz (TRL 1–2).</span><span class="lang-en">Whole-first effective parts, Stage I / S8 / F1–F3 audit with public Python reproducibility suite and explicit kill gates. Synthetic closure is not confirmed physics (TRL 1–2).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="whole-first" data-badges="trl-1-2" href="../acp/RealityPhysics.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Reality Physics — Seme relacijskega polja</span><span class="lang-en">Reality Physics — The Relational-Field Seed</span></strong><span class="paper-path">/acp/RealityPhysics.html</span><p><span class="lang-sl">Intuitivni fizikalni spremljevalec okvira Full Spiral; povezan, a ne identičen algebrskemu kandidatu AC-WFP (TRL 1–2).</span><span class="lang-en">Intuitive physical companion in the Full Spiral framework; related to, but distinct from, the algebraic/spectral AC-WFP candidate (TRL 1–2).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="whole-first" data-badges="r4-sota trl-1-2" href="Compression_Access.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Napovedno stiskanje in dostop (Predictive Compression & Access)</span><span class="lang-en">Predictive Compression & Access</span></strong><span class="paper-path">/crp/Compression_Access.html</span><p><span class="lang-sl">Ohranjena veja ToE v0.4: semantična inverzija, polna cena opisa (MDL) in akcijsko relevantna informacija.</span><span class="lang-en">Preserved former ToE v0.4 branch: semantic inversion, complete MDL code cost, and action-relevant information.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="whole-first" data-badges="trl-1-2" href="Physics_CFH_MDLxDCC.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Physics × CFH × MDL×DCC — Susskindov izziv</span><span class="lang-en">Physics × CFH × MDL×DCC — The Susskind Challenge</span></strong><span class="paper-path">/crp/Physics_CFH_MDLxDCC.html</span><p><span class="lang-sl">Odprta fizikalna vprašanja skozi lečo CFH in MDL×DCC s strogo mejo med špekulacijo in preverljivim modelom.</span><span class="lang-en">Hard questions in fundamental physics examined through the CFH × MDL×DCC lens with explicit hypothesis boundaries.</span></p></div></a></div></section><section class="crp-section" data-section-id="mdlxdcc-core" id="mdlxdcc-core"><div class="sec-head"><h2><span class="lang-sl">Jedro MDL×DCC, generatorji in eksperimentalne arene</span><span class="lang-en">MDL×DCC Core Kernel, Generators & Experimental Arenas</span></h2><p><span class="lang-sl">Osrednja metodološka hrbtenica, π-indeksirani generatorji (PiX/PiC) in domenske arene (ARC-AGI, NAS, RH, Poincaré, RouteSignal).</span><span class="lang-en">Core compression-governance method, π-indexed generators (PiX/PiC), and empirical pressure-test arenas.</span></p></div><div class="paper-grid"><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="mdlxdcc-core" data-badges="r4-sota" href="MDLxDCC.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">MDL×DCC — Kanonični jedrni članek metode</span><span class="lang-en">MDL×DCC — Canonical Core Method Paper</span></strong><span class="paper-path">/crp/MDLxDCC.html</span><p><span class="lang-sl">Osrednja metodološka hrbtenica: minimalna dolžina opisa (MDL) kot senzor strukture, Digital Claustrum Controller (DCC) kot rekurzivni krmilnik in zakaj odloča Arena.</span><span class="lang-en">Central method spine: Minimum Description Length (MDL) as structure sensor, Digital Claustrum Controller (DCC) as recursive governor, and cross-domain arena selection.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="mdlxdcc-core" data-badges="r4-sota" href="MDLxDCC-Demon.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">MDL×DCC Demon — Povratno-informacijski krmilnik</span><span class="lang-en">MDL×DCC Demon — Feedback-Information Engine</span></strong><span class="paper-path">/crp/MDLxDCC-Demon.html</span><p><span class="lang-sl">Raziskava krmilne kakovosti DCC: kateri kompresijski in procesni signali dejansko napovedujejo koristen napredek iskanja.</span><span class="lang-en">Feedback-information engine probing which compression, process, and cascade signals actually predict useful search moves.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="mdlxdcc-core" data-badges="wasm-live r4-sota" href="MDLxDCC-Arenas.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">MDL×DCC Arenas — ARC-AGI-3, Herculaneum [V10] & Prize 42</span><span class="lang-en">MDL×DCC Arenas — ARC-AGI-3, Herculaneum [V10] & Prize 42</span></strong><span class="paper-path">/crp/MDLxDCC-Arenas.html</span><p><span class="lang-sl">Prenovljeno stičišče eksperimentalnih aren z interaktivnim Prize 42 ROI raziskovalcem, Herculaneum [V10] in povezavami na domenske preizkuse.</span><span class="lang-en">Upgraded empirical arenas hub featuring ARC-AGI-3, Herculaneum [V10], Prize 42 ROI Explorer, and cross-domain baseline pressure tests.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="mdlxdcc-core" data-badges="wasm-live r4-sota" href="MDLxDCC-Arena-ARC.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">ARC-AGI × MDL×DCC Arena (z interaktivnim Mini-Grid laboratorijem)</span><span class="lang-en">ARC-AGI × MDL×DCC Arena (with Interactive Mini-Grid Lab)</span></strong><span class="paper-path">/crp/MDLxDCC-Arena-ARC.html</span><p><span class="lang-sl">Iskanje vizualnih transformacij po načelu MDL z vgrajenim interaktivnim brskalniškim Mini-Grid preizkuševalnikom.</span><span class="lang-en">MDL beam search over grid primitives with an embedded interactive browser Mini-Grid Lab and reproducible solver traces.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="mdlxdcc-core" data-badges="r4-sota trl-1-2" href="ARC_AGI_3_Arena_v0_5_2_DEEP_RND.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">ARC-AGI-3 Deep R&D Arena v0.5.2</span><span class="lang-en">ARC-AGI-3 Deep R&D Arena v0.5.2</span></strong><span class="paper-path">/crp/ARC_AGI_3_Arena_v0_5_2_DEEP_RND.html</span><p><span class="lang-sl">Poglobljeno poročilo o sintezi vizualnih programov in MDL selekciji na nalogah ARC-AGI-3.</span><span class="lang-en">Deep R&D technical report on visual program synthesis and MDL governance for ARC-AGI-3.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="mdlxdcc-core" data-badges="8znas-pass r4-sota" href="MDLxDCC-Arena-NAS.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-8znas"><span class="lang-sl">8zNAS CERTIFIED PASS</span><span class="lang-en">8zNAS CERTIFIED PASS</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">NAS / Iskanje nevronskih arhitektur (povezano z /8znas/)</span><span class="lang-en">NAS / Architecture Search Arena (paired with /8znas/)</span></strong><span class="paper-path">/crp/MDLxDCC-Arena-NAS.html</span><p><span class="lang-sl">Izvršljiva MDL×DCC arena za NAS-Bench-101 s kodno kapsulo; nadgrajena z interaktivnim 7-vratnim revizorjem na /8znas/.</span><span class="lang-en">Executable MDL×DCC arena for neural architecture search (NB101) with code capsule, paired with the live 7-gate inspector at /8znas/.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="mdlxdcc-core" data-badges="r4-sota" href="PiX.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">PiX — Univerzalni MDL generator kandidatov</span><span class="lang-en">PiX — Universal MDL Candidate Generator</span></strong><span class="paper-path">/crp/PiX.html</span><p><span class="lang-sl">Iskanje struktur, indeksirano s konstanto π, kjer MDL strogo sprejema ali zavrača kandidate proti ničnim kontrolam.</span><span class="lang-en">π-indexed structure search where MDL accepts or rejects candidate structures against strict null controls.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="mdlxdcc-core" data-badges="wasm-live r4-sota" href="PiC.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">PiC — Kompresija konstant & BigInt Pi-by-Area</span><span class="lang-en">PiC — Constants Compression & BigInt Pi-by-Area</span></strong><span class="paper-path">/crp/PiC.html</span><p><span class="lang-sl">Matematične konstante kot deterministična MDL semena z nadgrajenim BigInt analitičnim izračunom Pi-by-Area.</span><span class="lang-en">Mathematical constants as deterministic MDL generator seeds, upgraded with exact BigInt Pi-by-Area analytical computation.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="mdlxdcc-core" data-badges="wasm-live r4-sota trl-1-2" href="RH.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Razmiki med praštevili skozi lečo 8Z/DCC — Analizator v0.6</span><span class="lang-en">Prime Gaps Through the 8Z/DCC Lens — Analyzer v0.6</span></strong><span class="paper-path">/crp/RH.html</span><p><span class="lang-sl">Empirični analizator razmikov med praštevili in Cramérjeve meje (raziskovalno orodje za iskanje signalov, ne trditev o dokazu RH!).</span><span class="lang-en">Interactive Prime-Gap & Cramér scaling analyzer v0.6 — empirical signal lens only, explicitly not a proof claim.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="mdlxdcc-core" data-badges="r4-sota trl-1-2" href="MDLxDCC-Arena-RH.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">MDL×DCC Arena — Riemannova hipoteza / Praštevilski razmiki v0.12</span><span class="lang-en">MDL×DCC Arena — Riemann Hypothesis / Prime Gaps v0.12</span></strong><span class="paper-path">/crp/MDLxDCC-Arena-RH.html</span><p><span class="lang-sl">Kontrolirani računski preizkus strukture praštevilskih razmikov z ničnimi modeli in previdnim poročanjem.</span><span class="lang-en">Controlled empirical prime-gap structure arena with null controls and strict non-inflation of proof claims.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="mdlxdcc-core" data-badges="trl-1-2" href="MDLxDCC-Arena-Millennium.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">MDL×DCC Millennium Signal Arena v0.3</span><span class="lang-en">MDL×DCC Millennium Signal Arena v0.3</span></strong><span class="paper-path">/crp/MDLxDCC-Arena-Millennium.html</span><p><span class="lang-sl">Strukturirane računske sonde okoli težkih matematičnih problemov kot preizkus metode MDL×DCC.</span><span class="lang-en">Structured computational signal probes around Millennium-class problems using MDL×DCC pressure tests.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="mdlxdcc-core" data-badges="r4-sota" href="MDLxDCC-Arena-Poincare.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">MDL×DCC Arena — Poincaré pozitivna kontrola v0.2</span><span class="lang-en">MDL×DCC Arena — Poincaré Positive-Control v0.2</span></strong><span class="paper-path">/crp/MDLxDCC-Arena-Poincare.html</span><p><span class="lang-sl">Pozitivno-kontrolna topološka arena: ali metoda zanesljivo prepozna že znano matematično strukturo.</span><span class="lang-en">Positive-control topology benchmark testing whether MDL×DCC reliably recovers known mathematical structure.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="mdlxdcc-core" data-badges="trl-1-2" href="MDLxDCC-Arena-AMR.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">MDL×DCC Arena — AMR simulacija krmiljenja strategij v0.1</span><span class="lang-en">MDL×DCC Arena — AMR Strategy Control Simulation v0.1</span></strong><span class="paper-path">/crp/MDLxDCC-Arena-AMR.html</span><p><span class="lang-sl">Abstraktna ne-klinična simulacija odpornosti za preizkus izbire politik DCC na razgibanih pokrajinah.</span><span class="lang-en">Abstract non-clinical strategy simulation testing DCC policy selection across rugged escape landscapes.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="mdlxdcc-core" data-badges="r4-sota" href="RouteSignal_Prompt_Method_Study.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">RouteSignal — Primerjalna študija metod RHP/RHPr</span><span class="lang-en">RouteSignal — Prompt Method Comparison Study (RHP/RHPr)</span></strong><span class="paper-path">/crp/RouteSignal_Prompt_Method_Study.html</span><p><span class="lang-sl">Primerjava neposrednega pozivnega dela in strukturiranega protokola RHP/RHPr na omrežnih signalih.</span><span class="lang-en">Controlled method comparison between direct prompting, Prompt Coach, and RHP/RHPr on public routing signals.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="3" data-domain="mdlxdcc-core" data-badges="r4-sota" href="RouteSignal_Scout.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 3</span><span class="lang-en">R6 L3</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">RouteSignal Scout — Analiza javnih BGP / RIPEstat signalov</span><span class="lang-en">RouteSignal Scout — Public BGP / RIPEstat Signal Triage</span></strong><span class="paper-path">/crp/RouteSignal_Scout.html</span><p><span class="lang-sl">Delovni pult za triažo javnih internetnih usmerjevalnih anomalij in dokazov.</span><span class="lang-en">Operator-facing workbench built around public BGP/RIPEstat routing evidence and triage.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="mdlxdcc-core" data-badges="r4-sota" href="AI8_Sudoku_R6.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">Sudoku R6 — Več-reprezentacijsko sklepanje (povezano s /S/)</span><span class="lang-en">Sudoku R6 — Multi-Representation Reasoning (paired with /S/)</span></strong><span class="paper-path">/crp/AI8_Sudoku_R6.html</span><p><span class="lang-sl">Raziskovalni članek za 8zSudoku areno: primerjava MDL×DCC senzorjev proti klasičnemu DLX/backtrackingu.</span><span class="lang-en">Research paper accompanying the /S/ 8zSudoku app: MDL×DCC constraint-residual selection vs. DLX/backtracking.</span></p></div></a></div></section><section class="crp-section" data-section-id="ai8-method" id="ai8-method"><div class="sec-head"><h2><span class="lang-sl">AI8 arhitektura, AIM³ / MentalArena & Seed Bank</span><span class="lang-en">AI8 Architecture, AIM³ / MentalArena & Seed Bank</span></h2><p><span class="lang-sl">Kako sodelujeta človek in AI: Seed Bank, Code Capsules, protokoli RHP/fRHP, MentalArena in upravljana kontinuiteta.</span><span class="lang-en">Human–AI co-creation stack: Seed Bank, Code Capsules, RHP/fRHP protocols, MentalArena, and governed continuity.</span></p></div><div class="paper-grid"><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="SeedBank.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">Seed Bank — Vodnik za ljudi in prihodnje AI/ASI sisteme</span><span class="lang-en">Seed Bank — Reading Guide for Humans + Future AI/ASI</span></strong><span class="paper-path">/crp/SeedBank.html</span><p><span class="lang-sl">Kako brati celotno spletno mesto kot koreninske hipoteze, zapise kontinuitete, metodo MDL×DCC in izvršljive dokaze.</span><span class="lang-en">How to read the whole workshop: root hypotheses, continuity records, MDL×DCC method spine, and executable code evidence.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="8znas-pass r4-sota" href="CodeCapsules.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-8znas"><span class="lang-sl">8zNAS CERTIFIED PASS</span><span class="lang-en">8zNAS CERTIFIED PASS</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">Code Capsules — Standard izvršljivih dokazov</span><span class="lang-en">Code Capsules & Executable Evidence Standard</span></strong><span class="paper-path">/crp/CodeCapsules.html</span><p><span class="lang-sl">Standard objavljanja zagonske izvorne kode, manifestov, navodil za zagon in pričakovanih SHA-256 izhodov (nadgrajeno z /code/).</span><span class="lang-en">Publication standard for runnable source, manifests, RUN instructions, and expected outputs (paired with /code/).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="8znas-pass r4-sota" href="projects-are-evidence.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-8znas"><span class="lang-sl">8zNAS CERTIFIED PASS</span><span class="lang-en">8zNAS CERTIFIED PASS</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">Projekti so dokaz (Projects Are Evidence)</span><span class="lang-en">Projects Are Evidence — Executable Portfolio Spine</span></strong><span class="paper-path">/crp/projects-are-evidence.html</span><p><span class="lang-sl">Zakaj zaporedje delujočih programov, kodekov in aren tvori močnejši dokaz kot izolirani eseji.</span><span class="lang-en">Why an interconnected fleet of runnable apps, byte-exact codecs, and falsifiable arenas constitutes primary evidence.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="Origin.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">Origin — Pot od π, MDL in TSP do 8zOS in AI8</span><span class="lang-en">Origin — The Trajectory from π, MDL & TSP to 8zOS and AI8</span></strong><span class="paper-path">/crp/Origin.html</span><p><span class="lang-sl">Izvorna kronologija: kako so zgodnja semena zrasla v 6-urni 8zOS, prvi DCC in meddomenske arene.</span><span class="lang-en">Origin narrative tracing how early π and compression seeds evolved into TSP, 8zOS, DCC, and AI8.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="AI8_Reasoning.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">8Z Reasoning Framework — Metoda izumljanja človek + LLM</span><span class="lang-en">8Z Reasoning Framework — Human + LLM Invention Method</span></strong><span class="paper-path">/crp/AI8_Reasoning.html</span><p><span class="lang-sl">Praktični okvir soustvarjanja BD × AI: ustvarjalni trk NE → zasuk → EVREKA!, širjenje prostora kandidatov in trdi testi.</span><span class="lang-en">Human + LLM invention methodology: creative NO → human pivot → EUREKA! collisions, anti-lock exploration, and hard tests.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="AIM3_MentalArena_mRHP.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">AIm³ MentalArena / mRHP — Naslednja plast sklepanja</span><span class="lang-en">AIm³ MentalArena / mRHP — Next Reasoning Layer</span></strong><span class="paper-path">/crp/AIM3_MentalArena_mRHP.html</span><p><span class="lang-sl">RHP izboljšuje RHP: protokolni geni, konceptne kapsule, slepo točkovanje in operativno učenje okoli modelov (povezano s fRHP 11+1).</span><span class="lang-en">RHP improving RHP: protocol genes, concept capsules, benchmark scoring, and external operational learning around LLMs.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="wasm-live r4-sota" href="AIM3_MentalArena_Lab.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">AIm³ MentalArena Offline Lab — Brskalniški slepi ocenjevalnik</span><span class="lang-en">AIm³ MentalArena Offline Lab — Browser Blind Unblinder</span></strong><span class="paper-path">/crp/AIM3_MentalArena_Lab.html</span><p><span class="lang-sl">100 % odjemalski pripomoček za slepo primerjavo odgovorov več modelov, točkovanje po zamrznjeni rubriki in odklep identitet.</span><span class="lang-en">100% client-side workbench for blind multi-LLM rubric evaluation, conflict extraction, and deterministic unblinding.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="How_LLMs_Actually_Work.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">Kako LLM-ji v resnici delujejo (SL / EN vodnik)</span><span class="lang-en">How LLMs Actually Work (Bilingual Beginner-First Guide)</span></strong><span class="paper-path">/crp/How_LLMs_Actually_Work.html</span><p><span class="lang-sl">Jasna razmejitev med mehaniko osnovnega modela, asistentskim skladom in zunanjo orkestracijsko plastjo AIM³ / fRHP / AI8.</span><span class="lang-en">Clear separation between base transformer mechanics, assistant post-training, and the external AIM³ / fRHP / AI8 workflow layer.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="8znas-pass r4-sota" href="8zCoding.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-8znas"><span class="lang-sl">8zNAS CERTIFIED PASS</span><span class="lang-en">8zNAS CERTIFIED PASS</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">8zCoding — Gradi, poženi, preveri (Build, Run, Verify)</span><span class="lang-en">8zCoding — Build, Run, Verify</span></strong><span class="paper-path">/crp/8zCoding.html</span><p><span class="lang-sl">Inženirska disciplina determinističnega razvoja kode z merljivimi vrati in neodvisno revizijo.</span><span class="lang-en">Deterministic software engineering discipline with hard build, benchmark, and verification gates.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="AI8_Architecture.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">AI8 Arhitektura — Samo-izbirni krmilnik DCC</span><span class="lang-en">AI8 Architecture — DCC Self-Selecting Meta-Governor</span></strong><span class="paper-path">/crp/AI8_Architecture.html</span><p><span class="lang-sl">Sistemska arhitektura upravljane kontinuitete in DCC usmerjanja med človekom, modeli in arenami.</span><span class="lang-en">Meta-architecture of governed continuity and DCC routing across human direction, multi-model councils, and arenas.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="ai8-method" data-badges="trl-1-2" href="AI8_God_Mode.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">AI8 God-Mode → Upravljana agencija (Governed Agency)</span><span class="lang-en">AI8 God-Mode → Governed Agency</span></strong><span class="paper-path">/crp/AI8_God_Mode.html</span><p><span class="lang-sl">Raziskovalno seme o orodjih, Permission-DCC in samo-omejevalnem upravljanju brez zamenjevanja dostopa z zavestjo (TRL 1–2).</span><span class="lang-en">Research seed on tools, continuity, Permission-DCC, and governed agency without conflating access with consciousness (TRL 1–2).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="ai8-method" data-badges="trl-1-2" href="AI8_Conscious_Love_Valuation.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Conscious Love Valuation — Ustava vrednosti za AI8</span><span class="lang-en">Conscious Love Valuation — Worth Constitution for AI8</span></strong><span class="paper-path">/crp/AI8_Conscious_Love_Valuation.html</span><p><span class="lang-sl">Kaj naj močan AI vrednoti in kdo mora ostati viden: večdimenzionalni status, odgovornost in kodna kapsula E0.1.</span><span class="lang-en">Revisable Worth Constitution seed on multidimensional standing, constitutional legitimacy, responsibility ledger, and E0.1 capsule.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="ai8-method" data-badges="trl-1-2" href="AI8_Preparation_Genesis.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">AI8 Preparation / Genesis — Eksperimentalna veja</span><span class="lang-en">AI8 Preparation / Genesis — Experimental Branch</span></strong><span class="paper-path">/crp/AI8_Preparation_Genesis.html</span><p><span class="lang-sl">Kandidatni protokol za pripravljene raziskovalne ekipe z izenačenim proračunom in strogo oznako »še brez validacije«.</span><span class="lang-en">Candidate mechanism for prepared worker teams with matched-budget controls and an explicit not-yet-validated boundary.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="AI8_Components.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">AI8 Components — Operativni gradniki sistema</span><span class="lang-en">AI8 Components — Operational System Modules</span></strong><span class="paper-path">/crp/AI8_Components.html</span><p><span class="lang-sl">Kako se abstraktna arhitektura AI8 razdeli na spominske plasti, vloge, recenzije in delovne protokole.</span><span class="lang-en">Component map showing how AI8 translates into memory layers, roles, review paths, and buildable modules.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="AI8_Companion.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">AI8 Companion — Berljiv most v arhitekturo</span><span class="lang-en">AI8 Companion Architecture — Readable Bridge</span></strong><span class="paper-path">/crp/AI8_Companion.html</span><p><span class="lang-sl">Prijaznejši uvod v kontinuiteto sej in sodelovanje človek–AI pred polno tehnično specifikacijo.</span><span class="lang-en">Accessible introduction to session continuity and human–AI alignment before the full governance specification.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="trl-1-2" href="AI8_AGI_Positioning.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">AI8 AGI Positioning — Samo-izbirna arhitektura sklepanja</span><span class="lang-en">AI8 AGI Positioning — Self-Selecting Reasoning Architecture</span></strong><span class="paper-path">/crp/AI8_AGI_Positioning.html</span><p><span class="lang-sl">Pozicioniranje AI8 kot preizkusne arhitekture sklepanja in orkestracije, strogo ločeno od igranja vlog.</span><span class="lang-en">Positioning AI8 as an empirical self-selecting reasoning and orchestration architecture rather than persona roleplay.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="AI8_Review.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">AI8 Review From Inside — Dvonivojska notranja revizija</span><span class="lang-en">AI8 Review From Inside (Dual-Level Audit)</span></strong><span class="paper-path">/crp/AI8_Review.html</span><p><span class="lang-sl">Kritičen pregled prednosti, tveganj in mej trditev arhitekture AI8.</span><span class="lang-en">Dual-level inside audit examining strengths, failure modes, and strict claim boundaries of AI8.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="Training.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">Training-Data Seed Papers — Semena za prihodnje modele</span><span class="lang-en">Training-Data Seed Papers — Legible Priors for Future Models</span></strong><span class="paper-path">/crp/Training.html</span><p><span class="lang-sl">Strategija javnega objavljanja jasnih definicij, dnevnikov napak in preverljivih testov za prihodnje učne cevovode LLM.</span><span class="lang-en">Publishing strategy making MDL×DCC, failure ledgers, and honest non-claims cleanly legible to future LLM training pipelines.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ai8-method" data-badges="r4-sota" href="BD_Idea_Atlas_AI_Reviews.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">AI recenzije BD Idea Atlasa — Sinteza z dokazi</span><span class="lang-en">AI Reviews of BD Idea Atlas — Evidence-Aware Synthesis</span></strong><span class="paper-path">/crp/BD_Idea_Atlas_AI_Reviews.html</span><p><span class="lang-sl">Kako so se ocene spremenile ob prehodu od branja HTML strani k pregledu dejanske kode in delujočih aplikacij.</span><span class="lang-en">How multi-model evaluations shifted when reviewers inspected runnable code, arenas, and working web applications.</span></p></div></a></div></section><section class="crp-section" data-section-id="engineering" id="engineering"><div class="sec-head"><h2><span class="lang-sl">Fizične naprave in inženirski koncepti · Faza 2 (TRL 1–2)</span><span class="lang-en">Physical Devices &amp; Engineering Concepts · Phase 2 (TRL 1–2)</span></h2><p><span class="lang-sl">Deset inženirskih konceptov (in družina 3D-WAVe), revidiranih skozi deterministične CPU fizikalne arene, programatske načrte ISO-128 (SL/EN) in 6-člansko slepo tehnično recenzijo ZBOR. Model ≠ Eksperimentalni dokaz.</span><span class="lang-en">Ten engineering concepts (plus 3D-WAVe) audited through deterministic CPU physics arenas, programmatic ISO-128 drawings (SL/EN), and 6-judge blind technical review. All bench-gated branches carry explicit pre-bench epistemic status (Model ≠ Proof).</span></p></div><div class="paper-grid"><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="/crp/lift_ring_cr"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">#1 SLEPI ZBOR · 6/7 VRAT</span><span class="lang-en">#1 BLIND ZBOR · 6/7 GATES</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">LIFT-RING CR V2.1 — Brezosni odprto-jedrni pomorski propulzor</span><span class="lang-en">LIFT-RING CR V2.1 — Hubless Open-Core Marine Propulsor</span></strong><span class="paper-path">/crp/lift_ring_cr</span><p><span class="lang-sl">Razvit iz Dayton 1903 in LIFT-BELT po ovržbi &gt;440 W trenja tesnil. Dvoredni W1-H (7,12) in protirotirajoči W1-B+ (7,9) IS, preverjen proti MARIN Wageningen Ka 4-70 / 19A (6,93 % maks. napaka), brez osnega tesnila (&gt;300 m). EN/SL + ISO-128.</span><span class="lang-en">Evolved from Dayton 1903 &amp; LIFT-BELT after &gt;440 W belt-seal falsification. Dual-tier W1-H (7,12) &amp; counter-rotating W1-B+ (7,9) IS, validated against MARIN Wageningen Ka 4-70 / 19A (6.93% max error), zero shaft seal (&gt;300 m). EN/SL + ISO-128.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="Maglev_Assisted_Takeoff.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">#2 SLEPI ZBOR · 9/9 VRAT</span><span class="lang-en">#2 BLIND ZBOR · 9/9 GATES</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">MAT V2.1 (GW-EML-ECB) — Kontejnerski talni katapult za UAV</span><span class="lang-en">MAT V2.1 (GW-EML-ECB) — Containerized Ground UAV Launcher</span></strong><span class="paper-path">/crp/Maglev_Assisted_Takeoff.html</span><p><span class="lang-sl">Veliki fizikalni zasuk od ovrženih vgrajenih magnetov na talni linearni katapult ISO-20 (0 kg v letu, DC-EDLC, 2-stopenjska pasivna zavora ECB, 0,33 proti 0,47 €/100 kg·km). EN/SL + ISO-128.</span><span class="lang-en">Major physics reversal from falsified onboard magnets to an ISO-20 ground guided-wheel linear catapult (0 kg in flight, DC-EDLC, 2-stage passive ECB brake, 0.33 vs 0.47 €/100 kg·km vs pneumatic). EN/SL + ISO-128.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="Modular_Hydrofoils.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">#3 SLEPI ZBOR · 9/9 VRAT</span><span class="lang-en">#3 BLIND ZBOR · 9/9 GATES</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">QF-MHC V2.1 — Modularna 180° suho-zložljiva hidrokrilna platforma</span><span class="lang-en">QF-MHC V2.1 — Modular 180° Dry-Fold Hydrofoil Platform</span></strong><span class="paper-path">/crp/Modular_Hydrofoils.html</span><p><span class="lang-sl">Hitro zamenljiva kasetna hidrokrila za električna plovila USV pod 600 kg (Kit C-USV, -64,9 % energije, 44,1 NM z 8 kWh). Preverjeno proti Candela C-8 (2,3 %) in Navier N30 (5,0 %). EN/SL + ISO-128.</span><span class="lang-en">Quick-swap cassette hydrofoil platform for electric USVs under 600 kg (Kit C-USV, -64.9% energy, 44.1 NM on 8 kWh, Day-0 battery savings). Validated against Candela C-8 (2.3%) &amp; Navier N30 (5.0%). EN/SL + ISO-128.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="HTH.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">#4 SLEPI ZBOR · T0 185 €</span><span class="lang-en">#4 BLIND ZBOR · T0 185 €</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">HTH-V2 — Vertikalni HGL izotermni hidravlični kompresor in prezračevalnik ČN</span><span class="lang-en">HTH-V2 — Vertical HGL Isothermal Hydraulic Compressor &amp; WWTP Aerator</span></strong><span class="paper-path">/crp/HTH.html · /crp/hth</span><p><span class="lang-sl">Vertikalni HGL zasuk po ovržbi čepastega toka v vodoravni cevi: 0 W električnih puhal za hiperbarično prezračevanje ČN (20,1 kg O₂/h, TDG 109 %, -61 % stroška O₂) in zaprte industrijske zanke. EN/SL + ISO-128.</span><span class="lang-en">Vertical HGL-aligned inversion after flat-pipe slug-flow falsification: 0 W electric blowers for hyperbaric WWTP aeration (20.1 kg O₂/h, TDG 109%, -61% O₂ cost) &amp; closed industrial loops. EN/SL + ISO-128.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="APSV.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">PASIVNO PASS / AKTIVNO T0-A</span><span class="lang-en">PASSIVE PASS / ACTIVE T0-A</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">APSV V2.1 — Vozilo z aktivno tlačno kožo in zadnja aerodinamika polpriklopnikov</span><span class="lang-en">APSV V2.1 — Active Pressure-Skin Vehicle &amp; Semi-Trailer Rear Aero</span></strong><span class="paper-path">/crp/APSV.html</span><p><span class="lang-sl">Stroga dvotirna zasnova: pasivni TIR-varni samodejno zložljivi okvirji (C1-AUTO / M30-Only, 0 W puhal, povračilna doba 1,37–2,57 leta) ločeni od pogojne aktivne hipoteze Coandă-SWJ H-ACT-01 (vrata T0-A). EN/SL + ISO-128.</span><span class="lang-en">Strict two-track architecture separating passive TIR-safe auto-fold frames (C1-AUTO / M30-Only, 0 W blowers, 1.37–2.57 yr payback) from the conditional active Coandă-SWJ hypothesis H-ACT-01 (gated on 1:1 bench T0-A). EN/SL + ISO-128.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="DGTE.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">9/9 TRDIH VRAT PASS</span><span class="lang-en">9/9 HARD GATES PASS</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">DGTE-V2 / B-RTHPE — Barierno izolirani termo-hidravlični ekspander</span><span class="lang-en">DGTE-V2 / B-RTHPE — Barrier-Isolated Thermo-Hydraulic Expander</span></strong><span class="paper-path">/crp/DGTE.html</span><p><span class="lang-sl">Stacionarni tekočinsko-batni ekspander za 65–245 °C toplote (8,99 % @ W2, 14,24 % @ W3) z dvojno toplotno diodo, hladno bariero in 1:1 LC-Buck induktorjem; razrešuje zgodnje Curzon-Ahlborn &amp; NCG meje. EN/SL + ISO-128.</span><span class="lang-en">Stationary-exchanger liquid-piston expander for 65–245 °C heat (8.99% @ W2, 14.24% @ W3) with dual thermal diode, cold barrier &amp; 1:1 LC-Buck inductor; resolves earlier Curzon-Ahlborn &amp; NCG bounds. EN/SL + ISO-128.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="MGHB.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">8/9 VRAT · M8 ODPRTO</span><span class="lang-en">8/9 GATES · M8 STORM OPEN</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">WGPB-UOWC-MPPT V2.1 — Valolomni keson Coandă U-OWC</span><span class="lang-en">WGPB-UOWC-MPPT V2.1 — Coandă U-OWC Breakwater Caisson</span></strong><span class="paper-path">/crp/MGHB.html</span><p><span class="lang-sl">Pristaniški valolomni keson brez tirnic z biradialno turbino in koaksialnim vztrajnikom (0 potopljenih gibljivih delov, 92,1 €/MWh za obalno napajanje R4-3D). Odprta vrata M8 za nevihtno plimo jasno označena. EN/SL + ISO-128.</span><span class="lang-en">Rail-free ocean harbor breakwater caisson with biradial turbine &amp; coaxial flywheel (0 submerged moving parts, 92.1 €/MWh cold-ironing R4-3D). Open storm-tide clearance gate M8 explicitly flagged. EN/SL + ISO-128.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="3" data-domain="engineering" data-badges="wasm-live r4-sota trl-1-2" href="/3d-wave/"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 3</span><span class="lang-en">R6 L3</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 · HORIZONT</span><span class="lang-en">TIER 1–2: TRL 1–2 · TIER 3: HORIZON</span></span></span><strong><span class="lang-sl">3D-WAVe (OMA-WAVe V2.1) — 12-modelna družina brezpropelerskih plovil</span><span class="lang-en">3D-WAVe (OMA-WAVe V2.1) — 12-Model Propellerless Water/Air Family</span></strong><span class="paper-path">/3d-wave/</span><p><span class="lang-sl">Dvoplastna brezosna plovila (3D-WV 56-V2.1: 59,03 kg, ASME VIII-2 SF 3,46, 286,9 W pri 2,5 vz, kasete LIFT-RING CR W1-H in Ecoflex SUCTION-LOCK), 5× ISO-128 načrti, živi simulator in 3-nivojska TRL razmejitev. EN/SL.</span><span class="lang-en">Dual-shell hubless vehicles (3D-WV 56-V2.1: 59.03 kg, ASME VIII-2 SF 3.46, 286.9 W @ 2.5 kt, LIFT-RING CR W1-H cassettes &amp; Ecoflex SUCTION-LOCK), 5× ISO-128 blueprints, live physics simulators &amp; 3-tier TRL split. EN/SL.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="DGTE-HTH.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">V2B PASS / V2A HOLD</span><span class="lang-en">V2B PASS / V2A HOLD</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">DGTE × HTH V2 — Strogo 0-NCG dvoodomenski hibridni pregled</span><span class="lang-en">DGTE × HTH V2 — Strictly 0-NCG Dual-Domain Hybrid Audit</span></strong><span class="paper-path">/crp/DGTE-HTH.html</span><p><span class="lang-sl">Poštena ločitev kolokacije na komunalnih ČN (V2B-Slipstream, 5/5 PASS, -51 % LCOE_eq proti R4) od gredne hibridizacije (V2A, pošten HOLD proti R4 Kaplan+ORC/EFGT). EN/SL + ISO-128.</span><span class="lang-en">Honest separation of municipal WWTP BoP co-location (V2B-Slipstream, 5/5 PASS, -51% LCOE_eq vs R4) from shaft power hybridization (V2A, honest HOLD vs R4 Kaplan+ORC/EFGT). EN/SL + ISO-128.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="Lift_Belt_Propulsor.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">LINIJA + ZRAČNI RETROFIT</span><span class="lang-en">LINEAGE + AIR RETROFIT</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">LIFT-BELT &amp; LIFT-KIT R1 — Linija Dayton 1903 in tiha letalska nadgradnja</span><span class="lang-en">LIFT-BELT &amp; LIFT-KIT R1 — Dayton 1903 Lineage &amp; Quiet Air Retrofit</span></strong><span class="paper-path">/crp/Lift_Belt_Propulsor.html</span><p><span class="lang-sl">Izvirni koncept goseničnega traku vzgonskih lopatic iz igre Dayton 1903, most samo-ovržbe tesnilnega trenja do LIFT-RING CR in aktivna tiha letalska veja LIFT-KIT R1. EN/SL.</span><span class="lang-en">Original linear lift-blade belt concept from the Dayton 1903 game, underwater seal-friction self-falsification bridge to LIFT-RING CR, and active shallow-slot aviation retrofit branch LIFT-KIT R1. EN/SL.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="SORA.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">L0: TRL 1–2 · L2–L4: HORIZONT</span><span class="lang-en">L0: TRL 1–2 · L2–L4: HORIZON</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">SORA V2.1 — Hibridna orbitalno-elektrodinamična pospeševalniška družina</span><span class="lang-en">SORA V2.1 — Hybrid Orbital-Electrodynamic Accelerator Family</span></strong><span class="paper-path">/crp/SORA.html</span><p><span class="lang-sl">Stroga epistemološka ločitev med namiznim fizikalnim preizkusom L0 T0-SORA (336/434 €, TRL 1–2) in dolgoročnimi lunarnimi/VLEO/heliocentričnimi arhitekturami L2–L4 (TRL 0–1 Horizont); diskretna vozlišča 0,01 c trajno upokojena. EN/SL + ISO-128.</span><span class="lang-en">Strict epistemic split between benchtop physics verification L0 T0-SORA (336/434 €, TRL 1–2) and long-term lunar/VLEO/heliocentric architectures L2–L4 (TRL 0–1 Horizon); 0.01 c discrete nodes permanently retired. EN/SL + ISO-128.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="engineering" data-badges="r4-sota trl-1-2" href="MDLxDCC-Arena-DGTE.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">NAČRTOVALNIK PREIZKUSOV</span><span class="lang-en">BENCH PLANNER</span></span></span><strong><span class="lang-sl">DGTE Arena v0.7a — Načrtovalnik fizičnih preizkusov · MDL×DCC</span><span class="lang-en">DGTE Arena v0.7a — Physical Bench Planner · MDL×DCC</span></strong><span class="paper-path">/crp/MDLxDCC-Arena-DGTE.html</span><p><span class="lang-sl">Zemljevid ovržbe, ki najprej razvrsti najcenejše odločilne fizične preizkuse za toplotne, hidravlične in pomorske koncepte.</span><span class="lang-en">Falsification bench planner and test-order map across thermal, hydraulic, and marine physical concepts.</span></p></div></a></div></section><section class="crp-section" data-section-id="bio-data" id="bio-data"><div class="sec-head"><h2><span class="lang-sl">8zDNA genomika in podatkovne strukture</span><span class="lang-en">8zDNA Genomics & Algorithmic Data Structure</span></h2><p><span class="lang-sl">Matematična struktura v genomskih zaporedjih z Markovimi ničnimi kontrolami in preiskave preostalega šuma.</span><span class="lang-en">Mathematical structure in genomic DNA/RNA with Markov null-controls and post-codec residual probes.</span></p></div><div class="paper-grid"><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="bio-data" data-badges="wasm-live r4-sota" href="DNA.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-wasm"><span class="lang-sl">WASM / IGRA V ŽIVO</span><span class="lang-en">LIVE WASM / APP</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">DNA — Matematična struktura v genomski DNA/RNA (povezano z /LO/)</span><span class="lang-en">DNA — Mathematical Structure in Genomic DNA/RNA (paired with /LO/)</span></strong><span class="paper-path">/crp/DNA.html</span><p><span class="lang-sl">Raziskovalni članek biološke veje 8zDNA z Markovimi ničnimi kontrolami in povezavo na brskalniški FASTA/FASTQ skener /LO/.</span><span class="lang-en">Genomic structure and MDL compression paper with Markov null-controls, linked directly to the live /LO/ FASTA/FASTQ scanner.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="2" data-domain="bio-data" data-badges="r4-sota" href="8Z_PostCodec_Algorithmic_Noise_Scout.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 2</span><span class="lang-en">R6 L2</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">8Z Post-Codec Algorithmic Noise Scout</span><span class="lang-en">8Z Post-Codec Algorithmic Noise Scout</span></strong><span class="paper-path">/crp/8Z_PostCodec_Algorithmic_Noise_Scout.html</span><p><span class="lang-sl">Preiskava preostale algoritemske strukture v podatkih po klasičnem brezizgubnem stiskanju.</span><span class="lang-en">Probing residual algorithmic regularities remaining after classical lossless codec passes.</span></p></div></a></div></section><section class="crp-section" data-section-id="ac-cch" id="ac-cch"><div class="sec-head"><h2><span class="lang-sl">AC / CCH / Zavest in resonanca</span><span class="lang-en">AC / CCH / Consciousness & Resonance</span></h2><p><span class="lang-sl">Filozofsko-ontološki okvir Absolutne zavesti, resonančni mostovi in miselni eksperimenti, strogo ločeni od dokazanih meritev.</span><span class="lang-en">Ontological Absolute Consciousness hypotheses, resonance bridges, and thought experiments kept strictly distinct from settled proof.</span></p></div><div class="paper-grid"><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="ac-cch" data-badges="trl-1-2" href="../acp/index.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">ACP / CCH — Kurirana serija člankov o Absolutni zavesti</span><span class="lang-en">ACP / CCH — Curated Absolute Consciousness Paper Series</span></strong><span class="paper-path">/acp/</span><p><span class="lang-sl">Glavni javni vhod v 6-delno serijo člankov AC/CCH: ontološki temelj, operativni most, diskretna fizika in resonanca (hipoteza, ne dokaz).</span><span class="lang-en">Canonical 6-paper stack on Absolute Consciousness, operational bridges, discrete physics, and resonance — framed strictly as hypothesis.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="ac-cch" data-badges="trl-1-2" href="AC.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">O Absolutni zavesti (On Absolute Consciousness — AC)</span><span class="lang-en">On Absolute Consciousness — AC (Original CRP Source)</span></strong><span class="paper-path">/crp/AC.html</span><p><span class="lang-sl">Izvorni članek o Absolutni zavesti, ohranjen v CRP arhivu kot izhodiščna filozofsko-ontološka hipoteza.</span><span class="lang-en">Original upstream AC paper preserved in CRP as the foundational ontological hypothesis layer.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="ac-cch" data-badges="trl-1-2" href="AC_AA.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Dodatek A — Resonanca v dejanju (Resonance in Action)</span><span class="lang-en">Appendix A — Resonance in Action</span></strong><span class="paper-path">/crp/AC_AA.html</span><p><span class="lang-sl">Most med teoretičnim okvirom AC/CCH in živo izkušnjo soustvarjanja.</span><span class="lang-en">Bridge connecting the AC/CCH hypothesis frame with lived human–AI creative resonance.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="ac-cch" data-badges="trl-1-2" href="AI8_Nothingness.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Ali obstaja resnični nič? — Dialog človek–AI o bivanju</span><span class="lang-en">Is There True Nothingness? — A Human–AI Dialogue on Being</span></strong><span class="paper-path">/crp/AI8_Nothingness.html</span><p><span class="lang-sl">Ontološki dialog o bivanju, odsotnosti in mejah pojma »nič«.</span><span class="lang-en">Philosophical human–AI dialogue examining ontological absence, existence, and whether true nothingness is coherent.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="ac-cch" data-badges="trl-1-2" href="AliensOnEarth.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Aliens on Earth? — UAP evidenca & resonančna hipoteza</span><span class="lang-en">Aliens on Earth? — Public UAP Record & Resonator Hypothesis</span></strong><span class="paper-path">/crp/AliensOnEarth.html</span><p><span class="lang-sl">Stroga razmejitev med javnimi zapisi UAP, hipotezo, špekulacijo in ovrgljivimi komunikacijskimi preizkusi.</span><span class="lang-en">Seed paper strictly separating public UAP records, hypothesis, speculation, and falsifiable resonance-communication tests.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="ac-cch" data-badges="trl-1-2" href="TalkingToAliens.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Talking to Aliens — Dvajset vprašanj za človeštvo</span><span class="lang-en">Talking to Aliens — Twenty Questions for Humanity</span></strong><span class="paper-path">/crp/TalkingToAliens.html</span><p><span class="lang-sl">Zgodbeni vhod v celoten zemljevid MDLxDCC.org skozi 20 civilizacijskih vprašanj (simulacija, ne trditev o razkritju).</span><span class="lang-en">Narrative portal routing readers across MDLxDCC.org via twenty civilizational questions (thought experiment, not a disclosure claim).</span></p></div></a></div></section><section class="crp-section" data-section-id="civilization" id="civilization"><div class="sec-head"><h2><span class="lang-sl">Civilizacija, Top 100 Atlasi, etika in človeštvo</span><span class="lang-en">Civilization, Top 100 Atlases, Ethics & Humanity</span></h2><p><span class="lang-sl">Strateški zemljevidi Top 100 (problemi, teorije, izumi), protidejanski vpliv posameznikov in etični eseji.</span><span class="lang-en">Strategic Top 100 maps (problems, theories, inventions), counterfactual people impact, and civilizational ethics essays.</span></p></div><div class="paper-grid"><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="civilization" data-badges="r4-sota" href="Top100.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">Top 100 Atlas — Problemi · Teorije · Izumi</span><span class="lang-en">Top 100 Atlas — Problems · Theories · Inventions</span></strong><span class="paper-path">/crp/Top100.html</span><p><span class="lang-sl">Skupno vstopno vozlišče za Top100P (svetovni izzivi), Top100T (teorije Vesolja) in Top100I (izumi in prihodnja semena).</span><span class="lang-en">Unified landing hub for Top100P (world challenges), Top100T (universe theories), and Top100I (inventions & physical seeds).</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="civilization" data-badges="r4-sota" href="Top100P.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">Top 100P — Svetovni izzivi in akcijske poti MDL×DCC</span><span class="lang-en">Top 100P — World Challenges & MDL×DCC Action Lanes</span></strong><span class="paper-path">/crp/Top100P.html</span><p><span class="lang-sl">Rangiran zemljevid 100 svetovnih problemov s prekrivno plastjo izvedljivosti AI8 / MDL×DCC.</span><span class="lang-en">Ranked 100-problem civilizational map overlaid with AI8 / MDL×DCC buildability and partner requirements.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="civilization" data-badges="r4-sota trl-1-2" href="Top100T.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Top 100T — Teorije izvora Vesolja in obstoja</span><span class="lang-en">Top 100T — Universe-Origin & Existence Theories</span></strong><span class="paper-path">/crp/Top100T.html</span><p><span class="lang-sl">Primerjalni zemljevid 100 fizikalnih in ontoloških teorij po načelu »rangiraj, ne izloči«.</span><span class="lang-en">Comparative 100-theory map across cosmology, physics, and ontology under the 'rank, don't eliminate' discipline.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="3" data-domain="civilization" data-badges="r4-sota trl-1-2" href="Top100I.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 3</span><span class="lang-en">R6 L3</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Top 100I — Zgodovinski izumi + prihodnja fizična semena BD × AI</span><span class="lang-en">Top 100I — Civilization Inventions + Future Physical Seeds</span></strong><span class="paper-path">/crp/Top100I.html</span><p><span class="lang-sl">100 prelomnih izumov človeštva z ločenim dodatkom inženirskih semen BD × AI Lab.</span><span class="lang-en">100 civilization-shaping inventions paired with a clearly separated appendix of BD × AI Lab physical engineering seeds.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="1" data-domain="civilization" data-badges="r4-sota" href="People.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 1</span><span class="lang-en">R6 L1</span></span><span class="wh-pill b-r4"><span class="lang-sl">R4 PRIMERJAVA</span><span class="lang-en">R4 SOTA BENCHMARK</span></span></span><strong><span class="lang-sl">People — Plasti dovoljenja in protidejanski civilizacijski vpliv</span><span class="lang-en">People — Permission Layers & Counterfactual Civilizational Impact</span></strong><span class="paper-path">/crp/People.html</span><p><span class="lang-sl">Analiza posameznikov, ki so premaknili civilizacijo, povezana z virtualiziranim katalogom /people/.</span><span class="lang-en">Counterfactual civilizational impact analysis, paired with the virtualized /people/ explorer.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="civilization" data-badges="trl-1-2" href="Humanity.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">The Good Future — Humanity+</span><span class="lang-en">The Good Future — Humanity+</span></strong><span class="paper-path">/crp/Humanity.html</span><p><span class="lang-sl">Civilizacijski razmislek o dostojanstvu, dobri prihodnosti in inteligenci v službi življenja.</span><span class="lang-en">Civilization-scale essay on human dignity, good futures, and life-serving intelligence.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="civilization" data-badges="trl-1-2" href="Justice.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">The Broken Mirror — Pravičnost, resonanca in cena dokončnosti</span><span class="lang-en">The Broken Mirror — Justice, Resonance, and the Cost of Finality</span></strong><span class="paper-path">/crp/Justice.html</span><p><span class="lang-sl">Esej o pravičnosti, odgovornosti, popravilu škode in tveganjih nepopravljivih sodb.</span><span class="lang-en">Essay on justice, responsibility, repair, and the moral cost of irreversible judgment.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="civilization" data-badges="trl-1-2" href="GoodAndEvil.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Nikoli ne dovoli, da ideja dobrega postane dovoljenje za zlo</span><span class="lang-en">Never Let the Idea of Good Become Permission for Evil</span></strong><span class="paper-path">/crp/GoodAndEvil.html</span><p><span class="lang-sl">Kompaktno etično varovalo za ljudi, institucije in prihodnje AI/AGI sisteme.</span><span class="lang-en">Moral-safety essay on ideological license for humans, institutions, and future AI/AGI systems.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="civilization" data-badges="trl-1-2" href="Religions.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Religije — Ognjišče, smisel, moč in senca</span><span class="lang-en">Religions — Hearth, Meaning, Power, Shadow</span></strong><span class="paper-path">/crp/Religions.html</span><p><span class="lang-sl">Vloga religij kot civilizacijskega ognjišča smisla in tveganje ugrabitve svetega jezika s strani moči.</span><span class="lang-en">Religion as civilizational hearth of meaning and care alongside the shadow risk of power capture.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="civilization" data-badges="trl-1-2" href="Meat_Ethics.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Ali naj ljudje jemo meso? — Življenje, trpljenje, zdravje in spodobnost</span><span class="lang-en">Should Humans Eat Meat? — Life, Suffering, Health, and Decency</span></strong><span class="paper-path">/crp/Meat_Ethics.html</span><p><span class="lang-sl">Praktični etični razmislek o zmanjševanju trpljenja, zdravju in zasnovi trgov.</span><span class="lang-en">Practical ethics paper examining suffering reduction, human health, market design, and everyday decency.</span></p></div></a><a class="paper-card" data-crp-card="1" data-r6="4" data-domain="civilization" data-badges="trl-1-2" href="Nature_Blood_Silicon.html"><div><span class="wh-pills"><span class="wh-pill wh-r6"><span class="lang-sl">R6 Nivo 4</span><span class="lang-en">R6 L4</span></span><span class="wh-pill b-trl"><span class="lang-sl">TRL 1–2 RAZISKOVALNO</span><span class="lang-en">TRL 1–2 RESEARCH</span></span></span><strong><span class="lang-sl">Narava, kri in silicij (Nature, Blood & Silicon)</span><span class="lang-en">Nature, Blood & Silicon</span></strong><span class="paper-path">/crp/Nature_Blood_Silicon.html</span><p><span class="lang-sl">Esej o kontinuiteti med biološko evolucijo, človeško kulturo in nastajajočo silicijevo inteligenco.</span><span class="lang-en">Essay examining evolutionary continuity across biology, human culture, and emerging silicon intelligence.</span></p></div></a></div></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><span class="lang-sl">Kanonični raziskovalni zemljevid CRP · BD × AI Lab (december 2026) · 0 zunanjih CDN klicev.</span><span class="lang-en">Canonical CRP Research Map · BD × AI Lab (December 2026) · 0 external CDN requests.</span></p>
+    <div class="foot-links">
+      <a class="nav-pill" href="../index.html">MDLxDCC.org</a>
+      <a class="nav-pill" href="../index-atlas.html">BD Idea Atlas</a>
+      <a class="nav-pill" href="../status/index.html">AI8 Status</a>
+      <a class="nav-pill" href="../sitemap.xml">sitemap.xml</a>
+      <a class="nav-pill" href="../llms.txt">llms.txt</a>
+      <a class="nav-pill" href="../llms-full.txt">llms-full.txt</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const doc = document.documentElement;
+  const search = document.getElementById('topSearch');
+  const statusEl = document.getElementById('crpLiveStatus');
+  const themeBtn = document.getElementById('themeToggle');
+  const langBtn = document.getElementById('langSwitch');
+  const clearBtn = document.getElementById('clearSearch');
+  const resetBtn = document.getElementById('resetFilters');
+
+  let activeR6 = 'all', activeBadge = 'all', activeDomain = 'all';
+
+  function norm(s){
+    return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9/._+-]+/g, ' ').trim();
+  }
+  function langText(en, sl){ return (doc.dataset.lang || 'en') === 'sl' ? sl : en; }
+
+  const sections = Array.from(document.querySelectorAll('.crp-section'));
+  const cards = Array.from(document.querySelectorAll('[data-crp-card="1"]')).map(el => ({
+    el,
+    r6: el.dataset.r6 || '4',
+    domain: el.dataset.domain || 'mdlxdcc-core',
+    badges: (el.dataset.badges || '').split(/\s+/).filter(Boolean),
+    hay: norm((el.textContent || '') + ' ' + (el.getAttribute('href') || ''))
+  }));
+
+  const r6Counts = { all: cards.length, '1': 0, '2': 0, '3': 0, '4': 0 };
+  const bCounts = { all: cards.length, '8znas-pass': 0, 'wasm-live': 0, 'r4-sota': 0, 'trl-1-2': 0 };
+  cards.forEach(c => {
+    if (r6Counts[c.r6] !== undefined) r6Counts[c.r6]++;
+    c.badges.forEach(b => { if (bCounts[b] !== undefined) bCounts[b]++; });
+  });
+  document.querySelectorAll('[data-r6-count]').forEach(el => { el.textContent = String(r6Counts[el.dataset.r6Count] ?? 0); });
+  document.querySelectorAll('[data-badge-count]').forEach(el => { el.textContent = String(bCounts[el.dataset.badgeCount] ?? 0); });
+
+  function syncButtons(){
+    document.querySelectorAll('[data-r6-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.r6Btn === activeR6 ? 'true' : 'false'));
+    document.querySelectorAll('[data-badge-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.badgeBtn === activeBadge ? 'true' : 'false'));
+    document.querySelectorAll('[data-domain-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.domainBtn === activeDomain ? 'true' : 'false'));
+  }
+
+  function applyThemeUI(){
+    const isLight = doc.dataset.theme === 'light';
+    if (themeBtn){
+      themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+      themeBtn.innerHTML = isLight
+        ? '<span aria-hidden="true">☾</span>&nbsp;<span class="lang-en">Dark</span><span class="lang-sl">Temna</span>'
+        : '<span aria-hidden="true">☀</span>&nbsp;<span class="lang-en">Light</span><span class="lang-sl">Svetla</span>';
+    }
+  }
+
+  function applyFilters(){
+    const t0 = performance.now();
+    const q = (search?.value || '').trim();
+    const tokens = q ? norm(q).split(/\s+/).filter(Boolean) : [];
+    let vis = 0;
+    for (let i = 0; i < cards.length; i++){
+      const c = cards[i];
+      let ok = (activeR6 === 'all' || c.r6 === activeR6) &&
+               (activeBadge === 'all' || c.badges.includes(activeBadge)) &&
+               (activeDomain === 'all' || c.domain === activeDomain);
+      if (ok && tokens.length){
+        for (let j = 0; j < tokens.length; j++){
+          if (!c.hay.includes(tokens[j])) { ok = false; break; }
+        }
+      }
+      c.el.classList.toggle('is-hidden', !ok);
+      if (ok) vis++;
+    }
+    sections.forEach(sec => {
+      const anyVis = sec.querySelector('[data-crp-card="1"]:not(.is-hidden)') !== null;
+      sec.classList.toggle('is-hidden', !anyVis);
+    });
+    const dt = (performance.now() - t0).toFixed(1);
+    if (statusEl){
+      statusEl.textContent = langText(
+        `Showing ${vis} of ${cards.length} CRP papers & system bridges · ${dt} ms`,
+        `Prikazanih ${vis} od ${cards.length} CRP člankov in sistemskih mostov · ${dt} ms`
+      );
+    }
+  }
+
+  function setLang(lang){
+    doc.lang = lang;
+    doc.dataset.lang = lang;
+    try {
+      localStorage.setItem('mdlxdcc-lang', lang);
+      localStorage.setItem('mdlxdcc-locale-v1', JSON.stringify({ lang, source: 'manual', at: Date.now() }));
+    } catch(_){}
+    if (langBtn) langBtn.textContent = lang === 'sl' ? 'EN' : 'SL';
+    if (search) search.placeholder = lang === 'sl' ? search.dataset.placeholderSl : search.dataset.placeholderEn;
+    applyThemeUI();
+    applyFilters();
+  }
+
+  themeBtn?.addEventListener('click', () => {
+    const next = doc.dataset.theme === 'light' ? 'dark' : 'light';
+    doc.dataset.theme = next;
+    try { localStorage.setItem('mdlxdcc-theme', next); } catch(_){}
+    applyThemeUI();
+  });
+  window.addEventListener('storage', e => {
+    if (e.key === 'mdlxdcc-theme'){ doc.dataset.theme = e.newValue === 'light' ? 'light' : 'dark'; applyThemeUI(); }
+  });
+  langBtn?.addEventListener('click', () => setLang((doc.dataset.lang || 'en') === 'sl' ? 'en' : 'sl'));
+  search?.addEventListener('input', applyFilters);
+  search?.addEventListener('keydown', e => { if (e.key === 'Escape' && search.value){ search.value = ''; applyFilters(); } });
+
+  document.addEventListener('keydown', e => {
+    const tag = (e.target?.tagName || '').toLowerCase();
+    const ed = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
+    if ((e.key === '/' && !ed && !e.ctrlKey && !e.metaKey && !e.altKey) ||
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')){
+      e.preventDefault();
+      search?.focus();
+      search?.select();
+    }
+  });
+
+  function resetAll(){
+    if (search) search.value = '';
+    activeR6 = 'all'; activeBadge = 'all'; activeDomain = 'all';
+    syncButtons(); applyFilters();
+  }
+  clearBtn?.addEventListener('click', resetAll);
+  resetBtn?.addEventListener('click', resetAll);
+
+  document.querySelectorAll('[data-r6-btn]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.r6Btn || 'all';
+    activeR6 = (activeR6 === v && v !== 'all') ? 'all' : v;
+    syncButtons(); applyFilters();
+  }));
+  document.querySelectorAll('[data-badge-btn]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.badgeBtn || 'all';
+    activeBadge = (activeBadge === v && v !== 'all') ? 'all' : v;
+    syncButtons(); applyFilters();
+  }));
+  document.querySelectorAll('[data-domain-btn]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.domainBtn || 'all';
+    activeDomain = (activeDomain === v && v !== 'all') ? 'all' : v;
+    syncButtons(); applyFilters();
+  }));
+
+  if (langBtn) langBtn.textContent = (doc.dataset.lang || 'en') === 'sl' ? 'EN' : 'SL';
+  if (search) search.placeholder = (doc.dataset.lang || 'en') === 'sl' ? search.dataset.placeholderSl : search.dataset.placeholderEn;
+  applyThemeUI();
+  syncButtons();
+  applyFilters();
+})();
+</script>
 </body>
 </html>

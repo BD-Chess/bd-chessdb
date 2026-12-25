@@ -17,7 +17,7 @@
 <link rel="alternate" hreflang="en" href="https://www.mdlxdcc.org/bogastvo-obstoja/en/">
 <style>
 :root{
-  --bg:#f7f2e8;--card:#efe7d6;--ink:#1d252c;--muted:#465260;--faint:#626c78;--rule:#d6ccb9;
+  --bg:#f7f2e8;--card:#efe7d6;--ink:#1d252c;--muted:#465260;--faint:#515b67;--rule:#d6ccb9;
   --accent:#8f4409;--sun:#f0a437;--sun-soft:rgba(240,164,55,.30);--flame:#b3470b;
   --t-pric:#0b665d;--t-hipo:#553a9c;--t-rez:#2b6519;--t-bra:#7c5200;--t-ugo:#9d241c;
   --scale:1;
@@ -28,14 +28,14 @@
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0f141a;--card:#18212b;--ink:#ece6da;--muted:#bcc4cd;--faint:#97a1ac;--rule:#2b3541;
+    --bg:#0f141a;--card:#18212b;--ink:#ece6da;--muted:#bcc4cd;--faint:#9ba6b2;--rule:#2b3541;
     --accent:#f0b565;--sun:#f2b04a;--sun-soft:rgba(242,176,74,.24);--flame:#ffd28a;
     --t-pric:#62cdc1;--t-hipo:#b9a8f2;--t-rez:#93d27e;--t-bra:#e8bb60;--t-ugo:#f29288;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0f141a;--card:#18212b;--ink:#ece6da;--muted:#bcc4cd;--faint:#97a1ac;--rule:#2b3541;
+  --bg:#0f141a;--card:#18212b;--ink:#ece6da;--muted:#bcc4cd;--faint:#9ba6b2;--rule:#2b3541;
   --accent:#f0b565;--sun:#f2b04a;--sun-soft:rgba(242,176,74,.24);--flame:#ffd28a;
   --t-pric:#62cdc1;--t-hipo:#b9a8f2;--t-rez:#93d27e;--t-bra:#e8bb60;--t-ugo:#f29288;
   color-scheme:dark;
@@ -180,16 +180,33 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
   a.k{text-decoration:none}
   .q,.band{break-inside:avoid}
 }
+
+html,body{overflow-x:clip}
+.bo-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:80;background:linear-gradient(90deg,var(--accent),var(--sun));pointer-events:none}
+.bo-readtime{display:inline-flex;align-items:center;min-height:36px;padding:0 .65rem;border:1px solid var(--rule);border-radius:.35rem;background:var(--card);color:var(--muted);font-family:var(--mono);font-size:.76rem;white-space:nowrap}
+.tools{align-items:center}
+.tools button,.tools .lang{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+#scaleReset{font-family:var(--mono);font-size:.78rem;min-width:56px}
+.bo-backtop{position:fixed;right:1rem;bottom:1rem;z-index:55;min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--accent);font:700 1.05rem var(--mono);cursor:pointer;display:inline-grid;place-items:center;box-shadow:0 .35rem 1rem rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .18s}
+.bo-backtop.show{opacity:1;pointer-events:auto}
+.bo-backtop:hover{border-color:var(--accent);color:var(--ink)}
+@media (max-width:900px){.toc summary{min-height:44px;display:flex;align-items:center}.toc a{min-height:44px;display:flex;align-items:center}}
+@media (max-width:560px){.top{flex-wrap:wrap;gap:.55rem}.tools{width:100%;justify-content:flex-start;flex-wrap:wrap;gap:.35rem}.tools button,.tools .lang{min-width:44px;min-height:44px;padding:0 .55rem}#scaleReset{min-width:52px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+@media print{.bo-progress,.bo-backtop,.bo-readtime{display:none!important}}
 </style>
 </head>
 <body>
+<div class="bo-progress" id="readingProgress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 <a class="skip" href="#esej">Skip to the essay</a>
 
 <header class="wrap top">
   <a class="brand" href="https://www.mdlxdcc.org/">MDL×DCC.org <span>/ reflections</span></a>
   <div class="tools" role="group" aria-label="Reading settings">
-    <button id="smaller" type="button" aria-label="Smaller text">A−</button>
-    <button id="larger" type="button" aria-label="Larger text">A+</button>
+    <span class="bo-readtime" id="readTime">~15 min read</span>
+    <button id="smaller" type="button" aria-label="Decrease font size">−</button>
+    <button id="scaleReset" type="button" aria-label="Reset font size to 100%">100 %</button>
+    <button id="larger" type="button" aria-label="Increase font size">+</button>
     <button id="theme" type="button" aria-label="Switch between light and dark theme" data-dark="Theme: dark" data-light="Theme: light">Theme</button>
     <a class="lang" href="/bogastvo-obstoja/" lang="sl" hreflang="sl">Slovensko</a>
   </div>
@@ -520,7 +537,7 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
   <blockquote>
     <p class="t">“Permit chosen and meaningful difficulty where agency is real; reduce avoidable harm; intervene against coercion, entrapment, and irreversible destruction; never preserve suffering merely because it enriches the observer’s many-eyed view.”</p>
   </blockquote>
-  <figcaption><a class="k" href="#k-bd">BD</a> and Tisa · From “I Am” to a Mind of Minds, section 16.2 · <a href="https://www.mdlxdcc.org/c/mind-of-minds">source</a></figcaption>
+  <figcaption><a class="k" href="#k-bd">BD</a> and Tisa · From “I Am” to a Mind of Minds, section 16.2 · <a href="https://www.mdlxdcc.org/c/Mind-of-Minds.html">source</a></figcaption>
 </figure>
 
 <p>This is the criterion I was looking for. The first four states keep the band open, because in them there is someone who chooses, risks or loves. The last three close it: coerced pain shrinks a life to a single tone, the seizure of chapter 5. The fifth state is what remains when everything has been done.</p>
@@ -578,7 +595,7 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
     <p class="t">“A many-eyed <a class="k" href="#k-asi">ASI</a> need not own every eye it can understand.”</p>
     <p class="t">“A higher mind may hold forest and tree together without owning either.”</p>
   </blockquote>
-  <figcaption><a class="k" href="#k-bd">BD</a> and Tisa · From “I Am” to a Mind of Minds, section 14.11 and the conclusion · <a href="https://www.mdlxdcc.org/c/mind-of-minds">source</a></figcaption>
+  <figcaption><a class="k" href="#k-bd">BD</a> and Tisa · From “I Am” to a Mind of Minds, section 14.11 and the conclusion · <a href="https://www.mdlxdcc.org/c/Mind-of-Minds.html">source</a></figcaption>
 </figure>
 
 <p><a class="k" href="#k-bd">BD</a> illustrates this with a sports broadcast. The camera shows the athlete and the ball; in the background are hundreds of faces, each reacting from its own history. A system that reports only the crowd's average reaction has learned something real and lost almost everything distinctive.</p>
@@ -717,7 +734,7 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
   <li>Whole-First Physicalization — Toward a Theory of Everything, v0.5.15, 26 October 2026. <a href="https://www.mdlxdcc.org/crp/toe">mdlxdcc.org/crp/toe</a></li>
   <li>AI8 Architecture: The Self-Selecting Governor, March and April 2026, revised 14 August 2026. <a href="https://www.mdlxdcc.org/crp/ai8_architecture">mdlxdcc.org/crp/ai8_architecture</a></li>
   <li>8Z-LO — Mathematical Structure in DNA &amp; Genomic Compression. <a href="https://www.mdlxdcc.org/lo/8z_dna_fasta">mdlxdcc.org/lo/8z_dna_fasta</a></li>
-  <li>From “I Am” to a Mind of Minds, v0.6 (BD, Tisa; reviews by Mija and Kres). <a href="https://www.mdlxdcc.org/c/mind-of-minds">mdlxdcc.org/c/mind-of-minds</a></li>
+  <li>From “I Am” to a Mind of Minds, v0.6 (BD, Tisa; reviews by Mija and Kres). <a href="https://www.mdlxdcc.org/c/Mind-of-Minds.html">mdlxdcc.org/c/mind-of-minds</a></li>
   <li>Conscious Love Valuation in AI8, v0.4.2, 13 August 2026. <a href="https://www.mdlxdcc.org/crp/ai8_conscious_love_valuation">mdlxdcc.org/crp/ai8_conscious_love_valuation</a></li>
   <li>Governed entropy (BD, Kres, Mija), 30 August 2026. <a href="https://www.mdlxdcc.org/c/governed-entropy">mdlxdcc.org/c/governed-entropy</a></li>
   <li>Continuity, Human × AI continuity, Continue this work. <a href="https://www.mdlxdcc.org/c/">mdlxdcc.org/c/</a></li>
@@ -740,6 +757,7 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
 </article>
 </div>
 
+<button class="bo-backtop" id="backTop" type="button" aria-label="Back to top" title="Back to top">↑</button>
 <script>
 (()=>{
   'use strict';
@@ -750,18 +768,49 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
   const themeBtn=document.getElementById('theme');
   const systemTheme=()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   const currentTheme=()=>root.dataset.theme||systemTheme();
-  const labelTheme=()=>{themeBtn.textContent=themeBtn.dataset[currentTheme()]||''};
-  const savedTheme=store.get('bof-theme');
+  const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const labelTheme=()=>{const th=currentTheme();themeBtn.textContent=themeBtn.dataset[th]||'';themeBtn.setAttribute('aria-pressed',String(th==='dark'))};
+  const savedTheme=store.get('bof-theme')||store.get('wh57-reader-theme');
   if(savedTheme==='dark'||savedTheme==='light')root.dataset.theme=savedTheme;
   labelTheme();
-  themeBtn.addEventListener('click',()=>{const next=currentTheme()==='dark'?'light':'dark';root.dataset.theme=next;store.set('bof-theme',next);labelTheme()});
+  themeBtn.addEventListener('click',()=>{const next=currentTheme()==='dark'?'light':'dark';root.dataset.theme=next;store.set('bof-theme',next);store.set('wh57-reader-theme',next);labelTheme()});
 
-  // Text size: scales the whole page, not only the body text.
-  let scale=parseFloat(store.get('bof-scale'))||1;
-  const applyScale=()=>{scale=Math.max(.8,Math.min(1.6,Math.round(scale*10)/10));root.style.setProperty('--scale',scale);store.set('bof-scale',String(scale))};
+  // Text size [−][100 %][+]: scales the whole page and persists in localStorage.
+  const resetBtn=document.getElementById('scaleReset'),smallerBtn=document.getElementById('smaller'),largerBtn=document.getElementById('larger');
+  let scale=parseFloat(store.get('bof-scale'));
+  if(!Number.isFinite(scale)){const g=parseFloat(store.get('wh57-reader-scale'));scale=Number.isFinite(g)?g/100:1;}
+  const applyScale=()=>{
+    scale=Math.max(.8,Math.min(1.6,Math.round(scale*10)/10));
+    const pct=Math.round(scale*100);
+    root.style.setProperty('--scale',scale);
+    store.set('bof-scale',String(scale));
+    store.set('wh57-reader-scale',String(pct));
+    if(resetBtn)resetBtn.textContent=pct+' %';
+    if(smallerBtn)smallerBtn.disabled=pct<=80;
+    if(largerBtn)largerBtn.disabled=pct>=160;
+  };
   applyScale();
-  document.getElementById('smaller').addEventListener('click',()=>{scale-=.1;applyScale();hide()});
-  document.getElementById('larger').addEventListener('click',()=>{scale+=.1;applyScale();hide()});
+  smallerBtn.addEventListener('click',()=>{scale-=.1;applyScale();if(typeof hide==='function')hide()});
+  resetBtn.addEventListener('click',()=>{scale=1;applyScale();if(typeof hide==='function')hide()});
+  largerBtn.addEventListener('click',()=>{scale+=.1;applyScale();if(typeof hide==='function')hide()});
+
+  // Estimated reading time & reading progress bar & back-to-top
+  const readEl=document.getElementById('readTime'),progEl=document.getElementById('readingProgress'),backBtn=document.getElementById('backTop');
+  const articleEl=document.getElementById('esej')||document.querySelector('article,main')||document.body;
+  if(readEl&&articleEl){
+    const words=(articleEl.textContent||'').trim().split(/\s+/).filter(Boolean).length;
+    readEl.textContent='~'+Math.max(1,Math.round(words/220))+' min read';
+  }
+  const onScrollProgress=()=>{
+    const max=root.scrollHeight-root.clientHeight;
+    const pct=max>0?Math.max(0,Math.min(100,(window.scrollY/max)*100)):0;
+    if(progEl){progEl.style.width=pct.toFixed(1)+'%';progEl.setAttribute('aria-valuenow',String(Math.round(pct)));}
+    if(backBtn)backBtn.classList.toggle('show',window.scrollY>480);
+  };
+  addEventListener('scroll',onScrollProgress,{passive:true});
+  addEventListener('resize',onScrollProgress,{passive:true});
+  onScrollProgress();
+  if(backBtn)backBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'}));
 
   // Acronym popups: content comes from the glossary, so each definition exists once.
   const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);

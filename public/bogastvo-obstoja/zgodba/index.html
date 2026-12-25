@@ -17,7 +17,7 @@
 <link rel="alternate" hreflang="en" href="https://www.mdlxdcc.org/bogastvo-obstoja/zgodba/en/">
 <style>
 :root{
-  --bg:#f7f2e8;--card:#efe7d6;--ink:#1d252c;--muted:#465260;--faint:#626c78;--rule:#d6ccb9;
+  --bg:#f7f2e8;--card:#efe7d6;--ink:#1d252c;--muted:#465260;--faint:#515b67;--rule:#d6ccb9;
   --accent:#8f4409;--sun:#f0a437;--sun-soft:rgba(240,164,55,.30);--flame:#b3470b;
   --t-pric:#0b665d;--t-hipo:#553a9c;--t-rez:#2b6519;--t-bra:#7c5200;--t-ugo:#9d241c;
   --scale:1;
@@ -28,14 +28,14 @@
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0f141a;--card:#18212b;--ink:#ece6da;--muted:#bcc4cd;--faint:#97a1ac;--rule:#2b3541;
+    --bg:#0f141a;--card:#18212b;--ink:#ece6da;--muted:#bcc4cd;--faint:#9ba6b2;--rule:#2b3541;
     --accent:#f0b565;--sun:#f2b04a;--sun-soft:rgba(242,176,74,.24);--flame:#ffd28a;
     --t-pric:#62cdc1;--t-hipo:#b9a8f2;--t-rez:#93d27e;--t-bra:#e8bb60;--t-ugo:#f29288;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0f141a;--card:#18212b;--ink:#ece6da;--muted:#bcc4cd;--faint:#97a1ac;--rule:#2b3541;
+  --bg:#0f141a;--card:#18212b;--ink:#ece6da;--muted:#bcc4cd;--faint:#9ba6b2;--rule:#2b3541;
   --accent:#f0b565;--sun:#f2b04a;--sun-soft:rgba(242,176,74,.24);--flame:#ffd28a;
   --t-pric:#62cdc1;--t-hipo:#b9a8f2;--t-rez:#93d27e;--t-bra:#e8bb60;--t-ugo:#f29288;
   color-scheme:dark;
@@ -189,17 +189,34 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
 .sep{text-align:center;color:var(--accent);font-size:1.25rem;line-height:1;margin:2.2rem 0}
 .story .last{font-size:1.14rem;line-height:1.55;margin-top:1.6rem}
 .story #viri{margin-top:4rem;padding-top:1.4rem;border-top:.18rem solid var(--ink)}
+
+html,body{overflow-x:clip}
+.bo-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:80;background:linear-gradient(90deg,var(--accent),var(--sun));pointer-events:none}
+.bo-readtime{display:inline-flex;align-items:center;min-height:36px;padding:0 .65rem;border:1px solid var(--rule);border-radius:.35rem;background:var(--card);color:var(--muted);font-family:var(--mono);font-size:.76rem;white-space:nowrap}
+.tools{align-items:center}
+.tools button,.tools .lang{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+#scaleReset{font-family:var(--mono);font-size:.78rem;min-width:56px}
+.bo-backtop{position:fixed;right:1rem;bottom:1rem;z-index:55;min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--accent);font:700 1.05rem var(--mono);cursor:pointer;display:inline-grid;place-items:center;box-shadow:0 .35rem 1rem rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .18s}
+.bo-backtop.show{opacity:1;pointer-events:auto}
+.bo-backtop:hover{border-color:var(--accent);color:var(--ink)}
+@media (max-width:900px){.toc summary{min-height:44px;display:flex;align-items:center}.toc a{min-height:44px;display:flex;align-items:center}}
+@media (max-width:560px){.top{flex-wrap:wrap;gap:.55rem}.tools{width:100%;justify-content:flex-start;flex-wrap:wrap;gap:.35rem}.tools button,.tools .lang{min-width:44px;min-height:44px;padding:0 .55rem}#scaleReset{min-width:52px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+@media print{.bo-progress,.bo-backtop,.bo-readtime{display:none!important}}
 </style>
 </head>
 
 <body>
+<div class="bo-progress" id="readingProgress" role="progressbar" aria-label="Napredek branja" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 <a class="skip" href="#esej">Na besedilo</a>
 
 <header class="wrap top">
   <a class="brand" href="https://www.mdlxdcc.org/">MDL×DCC.org <span>/ razmisleki</span></a>
   <div class="tools" role="group" aria-label="Nastavitve branja">
-    <button id="smaller" type="button" aria-label="Manjše besedilo">A−</button>
-    <button id="larger" type="button" aria-label="Večje besedilo">A+</button>
+    <span class="bo-readtime" id="readTime">~15 min branja</span>
+    <button id="smaller" type="button" aria-label="Zmanjšaj pisavo">−</button>
+    <button id="scaleReset" type="button" aria-label="Ponastavi velikost pisave na 100 %">100 %</button>
+    <button id="larger" type="button" aria-label="Povečaj pisavo">+</button>
     <button id="theme" type="button" aria-label="Zamenjaj svetlo in temno temo" data-dark="Tema: temna" data-light="Tema: svetla">Tema</button>
     <a class="lang" href="/bogastvo-obstoja/zgodba/en/" lang="en" hreflang="en">English</a>
   </div>
@@ -304,7 +321,7 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
   <li>Humanity, Ljubljanski protokol 2026. Bolnišnica in zadnja vrstica o ljubezni. <a href="https://www.mdlxdcc.org/crp/Humanity">mdlxdcc.org/crp/Humanity</a></li>
   <li>Justice. Pravilo o negotovosti. <a href="https://www.mdlxdcc.org/crp/Justice">mdlxdcc.org/crp/Justice</a></li>
   <li>Good and Evil. Ustavi škodo; višja inteligenca mora biti bolj natančna. <a href="https://www.mdlxdcc.org/crp/GoodAndEvil">mdlxdcc.org/crp/GoodAndEvil</a></li>
-  <li>From “I Am” to a Mind of Minds, v0.6. Mnogooki um, gozd in drevo, športni prenos. <a href="https://www.mdlxdcc.org/c/mind-of-minds">mdlxdcc.org/c/mind-of-minds</a></li>
+  <li>From “I Am” to a Mind of Minds, v0.6. Mnogooki um, gozd in drevo, športni prenos. <a href="https://www.mdlxdcc.org/c/Mind-of-Minds.html">mdlxdcc.org/c/mind-of-minds</a></li>
   <li>Conscious Love Valuation in AI8, v0.4.2. Predlog ustave vrednot in edini preizkus doslej. <a href="https://www.mdlxdcc.org/crp/ai8_conscious_love_valuation">mdlxdcc.org/crp/ai8_conscious_love_valuation</a></li>
   <li>Whole-First Physicalization — Toward a Theory of Everything, razdelek 09B. Preizkus z izbrisom bralca. <a href="https://www.mdlxdcc.org/crp/toe">mdlxdcc.org/crp/toe</a></li>
   <li>Portret Bojana Dobrečeviča. Darilo, ime, črta proti njemu samemu, padec, »nič«. <a href="https://www.mdlxdcc.org/bd/">mdlxdcc.org/bd</a></li>
@@ -316,6 +333,7 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
 <div class="colophon">
   <p>Zgodba: Bojan Dobrečevič in Fable (Claude Fable 5.2, Anthropic), 11. november 2026; objavljeno 15. novembra 2026. To je tretja različica. <a href="/bogastvo-obstoja/">Druga</a>, esej s poglavji in viri, in <a href="/bogastvo-obstoja/gpt-r2/">prva</a>, ki jo je napisal GPT, ostajata na svojih naslovih.</p>
   <p>Po pravilih nadaljevanja s strani <span lang="en">Continue this work</span>: besedilo sta na Bojanovo pobudo napisali dve seji modela Fable, iz njegovih objavljenih besedil in z njegovimi popravki. Stavki v narekovajih so njegovi; angleški so prevedeni. Bojan je besedilo bral in objavo odobril 11. novembra 2026.</p>
+  <p>Četrta različica eseja (Zbor G Luna, 22. november 2026): <a href="/bogastvo-obstoja/zbor/">Kdo obrne list?</a></p>
   <p>Samostojna datoteka, brez sledenja in brez zunanjih virov. Nastavitve branja se shranijo samo v brskalniku.</p>
   <p>Violinski ključ, nižaji, pavza in korona v uvodni sliki so obrisi znakov iz pisave Noto Music (licenca SIL Open Font License 1.1).</p>
 </div>
@@ -324,6 +342,7 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
 </article>
 </div>
 
+<button class="bo-backtop" id="backTop" type="button" aria-label="Na vrh strani" title="Na vrh strani">↑</button>
 <script>
 (()=>{
   'use strict';
@@ -334,18 +353,49 @@ a.k:hover,a.k:focus-visible,a.k[aria-describedby]{background:var(--sun-soft);out
   const themeBtn=document.getElementById('theme');
   const systemTheme=()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   const currentTheme=()=>root.dataset.theme||systemTheme();
-  const labelTheme=()=>{themeBtn.textContent=themeBtn.dataset[currentTheme()]||''};
-  const savedTheme=store.get('bof-theme');
+  const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const labelTheme=()=>{const th=currentTheme();themeBtn.textContent=themeBtn.dataset[th]||'';themeBtn.setAttribute('aria-pressed',String(th==='dark'))};
+  const savedTheme=store.get('bof-theme')||store.get('wh57-reader-theme');
   if(savedTheme==='dark'||savedTheme==='light')root.dataset.theme=savedTheme;
   labelTheme();
-  themeBtn.addEventListener('click',()=>{const next=currentTheme()==='dark'?'light':'dark';root.dataset.theme=next;store.set('bof-theme',next);labelTheme()});
+  themeBtn.addEventListener('click',()=>{const next=currentTheme()==='dark'?'light':'dark';root.dataset.theme=next;store.set('bof-theme',next);store.set('wh57-reader-theme',next);labelTheme()});
 
-  // Text size: scales the whole page, not only the body text.
-  let scale=parseFloat(store.get('bof-scale'))||1;
-  const applyScale=()=>{scale=Math.max(.8,Math.min(1.6,Math.round(scale*10)/10));root.style.setProperty('--scale',scale);store.set('bof-scale',String(scale))};
+  // Text size [−][100 %][+]: scales the whole page and persists in localStorage.
+  const resetBtn=document.getElementById('scaleReset'),smallerBtn=document.getElementById('smaller'),largerBtn=document.getElementById('larger');
+  let scale=parseFloat(store.get('bof-scale'));
+  if(!Number.isFinite(scale)){const g=parseFloat(store.get('wh57-reader-scale'));scale=Number.isFinite(g)?g/100:1;}
+  const applyScale=()=>{
+    scale=Math.max(.8,Math.min(1.6,Math.round(scale*10)/10));
+    const pct=Math.round(scale*100);
+    root.style.setProperty('--scale',scale);
+    store.set('bof-scale',String(scale));
+    store.set('wh57-reader-scale',String(pct));
+    if(resetBtn)resetBtn.textContent=pct+' %';
+    if(smallerBtn)smallerBtn.disabled=pct<=80;
+    if(largerBtn)largerBtn.disabled=pct>=160;
+  };
   applyScale();
-  document.getElementById('smaller').addEventListener('click',()=>{scale-=.1;applyScale();hide()});
-  document.getElementById('larger').addEventListener('click',()=>{scale+=.1;applyScale();hide()});
+  smallerBtn.addEventListener('click',()=>{scale-=.1;applyScale();if(typeof hide==='function')hide()});
+  resetBtn.addEventListener('click',()=>{scale=1;applyScale();if(typeof hide==='function')hide()});
+  largerBtn.addEventListener('click',()=>{scale+=.1;applyScale();if(typeof hide==='function')hide()});
+
+  // Estimated reading time & reading progress bar & back-to-top
+  const readEl=document.getElementById('readTime'),progEl=document.getElementById('readingProgress'),backBtn=document.getElementById('backTop');
+  const articleEl=document.getElementById('esej')||document.querySelector('article,main')||document.body;
+  if(readEl&&articleEl){
+    const words=(articleEl.textContent||'').trim().split(/\s+/).filter(Boolean).length;
+    readEl.textContent='~'+Math.max(1,Math.round(words/220))+' min branja';
+  }
+  const onScrollProgress=()=>{
+    const max=root.scrollHeight-root.clientHeight;
+    const pct=max>0?Math.max(0,Math.min(100,(window.scrollY/max)*100)):0;
+    if(progEl){progEl.style.width=pct.toFixed(1)+'%';progEl.setAttribute('aria-valuenow',String(Math.round(pct)));}
+    if(backBtn)backBtn.classList.toggle('show',window.scrollY>480);
+  };
+  addEventListener('scroll',onScrollProgress,{passive:true});
+  addEventListener('resize',onScrollProgress,{passive:true});
+  onScrollProgress();
+  if(backBtn)backBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'}));
 
   // Acronym popups: content comes from the glossary, so each definition exists once.
   const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);
