@@ -1,0 +1,649 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1920 1260"
+     width="1920"
+     height="1260"
+     role="img"
+     aria-labelledby="diagram-title diagram-desc"
+     lang="sl">
+
+  <title id="diagram-title">8zMMM / Kognitivna arhitektura 8zMind · v3.3 (Dream Mode × CDTE × Mirror F2.5)</title>
+  <desc id="diagram-desc">
+    Kanonična arhitekturna shema 8zMMM / 8zMind v3.3: polni kognitivni cikel REM (samostojno sanjanje Dream Mode ON/OFF,
+    ločeno od infrastrukturnega Hibernate; Dreamer LLM A in Observer LLM B s strogo enosmerno diodo INV-BOUNDED-DIODE
+    I_intra(B-&gt;A) == 0, dvotirni sprejem WAKE_EXECUTABLE in R5_INCUBATION_QUARANTINE, append-only SHA-256 DreamJournalWAL
+    ter eksperimentalna 384 B pregrada AC-Sync pod požarnim zidom AC0 brez trditev o zavesti, N=12 NS, Faza 2 N=48 predregistrirana),
+    konsolidacija NREM (AST 3-gram + besedilno združevanje, Morning Brief, GRAVEYARD in R2.2 pasivni 0-Float dnevnik
+    3.600/3.600 PASS z rose_meta_head == ZERO_HASH), prehod v WAKE in verifikacijska vrata (8zMind v0.3 jedro, Falsifier +
+    8zAI-Mirror F2/F2.5 s 30 % Hybrid_L1_L0 pri R-&gt;W = 0/108, Gate-4 Direct v05 s PairPass 73,3 % in HMAC-SHA256 atestatom
+    ob trdi blokadi SELF_AUTHORED ter deterministični revizor 8zNAS), promocijska zapora INV-ROSE-LOCK pred neodvisno
+    dostavo Preverjene Eureke in eksperimentalno avtonomno promocijo RoSE-World / živega demona v0.5-dream, prečni modul
+    Cross-Domain Transfer Engine (CDTE, aktiven v WAKE in REM, privzeti režim ISOLATED_GRAVEYARD_ONLY s 7/8 = 87,5 % pri
+    3,25x manj vhodnih žetonov in 5/5 CPU Arena pilotov) ter absolutna prednost uporabnika in GPU varovalka SEQ_1GPU_ISOLATED.
+  </desc>
+
+  <!--
+    BD × AI LAB / AI8 / 8zMMM · 8zMind
+    Kanonična arhitektura v3.3 (SL) · 2026-12-25
+    Platno: 1920 × 1260 · Samostojni čistovektorski SVG · Brez zunanjih odvisnosti.
+    Strogo ločeni 3 statusni nivoji obrob in značk (R4 / R6):
+      1. Zelena polna obroba          = IMPLEMENTIRANO & VERIFICIRANO
+      2. Modra/rumena črtkana obroba  = VERIFICIRAN PROTOTIP / STAGING
+      3. Oranžna pikčasta obroba      = EKSPERIMENTALNI / RAZVOJNI KANDIDAT
+  -->
+
+  <defs>
+    <!-- PUŠČICE -->
+    <marker id="arrow-cyan" markerWidth="11" markerHeight="11" refX="9.5" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L10 5.5 L1 10 Z" fill="#55d6e8"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="11" markerHeight="11" refX="9.5" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L10 5.5 L1 10 Z" fill="#3fd896"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="11" markerHeight="11" refX="9.5" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L10 5.5 L1 10 Z" fill="#5ca8ff"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="11" markerHeight="11" refX="9.5" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L10 5.5 L1 10 Z" fill="#b9a2ff"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="11" markerHeight="11" refX="9.5" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L10 5.5 L1 10 Z" fill="#f27c85"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="11" markerHeight="11" refX="9.5" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L10 5.5 L1 10 Z" fill="#ff8c42"/>
+    </marker>
+
+    <!-- PRELIVI -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090f18"/>
+      <stop offset="100%" stop-color="#0c1320"/>
+    </linearGradient>
+    <linearGradient id="header-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#112235"/>
+      <stop offset="100%" stop-color="#0f1826"/>
+    </linearGradient>
+    <linearGradient id="cdte-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f1d33"/>
+      <stop offset="50%" stop-color="#122138"/>
+      <stop offset="100%" stop-color="#0f1c30"/>
+    </linearGradient>
+
+    <style><![CDATA[
+      text {
+        font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+        fill: #e8eef7;
+        font-weight: 400;
+      }
+      .mono {
+        font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .center { text-anchor: middle; }
+      .end { text-anchor: end; }
+      .title-main { font-size: 33px; font-weight: 760; letter-spacing: -0.5px; }
+      .subtitle-main { font-size: 13px; font-weight: 600; letter-spacing: 1.1px; fill: #9bb1cb; }
+      .eyebrow { font-size: 11px; font-weight: 750; letter-spacing: 1.3px; fill: #9bb1cb; }
+      .card-title { font-size: 16px; font-weight: 740; }
+      .sub-title { font-size: 14px; font-weight: 730; }
+      .body { font-size: 12.6px; }
+      .small { font-size: 11.8px; }
+      .badge-txt { font-size: 10.6px; font-weight: 760; letter-spacing: 0.25px; }
+
+      .muted { fill: #9bb1cb; }
+      .cyan { fill: #55d6e8; }
+      .green { fill: #5ef0b0; }
+      .blue { fill: #8fc4ff; }
+      .gold { fill: #f5d06c; }
+      .purple { fill: #c6b3ff; }
+      .red { fill: #ff969e; }
+      .orange { fill: #ffa766; }
+      .peach { fill: #ffd2b0; }
+
+      /* 3 OBVEZNI STATUSNI TIPI OBROB */
+      .tier-verified {
+        fill: #0f211e;
+        stroke: #3fd896;
+        stroke-width: 2.3;
+      }
+      .tier-staging {
+        fill: #101d31;
+        stroke: #5ca8ff;
+        stroke-width: 2.3;
+        stroke-dasharray: 10 5;
+      }
+      .tier-experimental {
+        fill: #241711;
+        stroke: #ff8c42;
+        stroke-width: 2.7;
+        stroke-dasharray: 2.5 5.5;
+        stroke-linecap: round;
+      }
+
+      /* ZNAČKE STATUSA */
+      .pill-verified {
+        fill: #0d3627;
+        stroke: #3fd896;
+        stroke-width: 1.2;
+      }
+      .pill-staging {
+        fill: #142a46;
+        stroke: #5ca8ff;
+        stroke-width: 1.2;
+        stroke-dasharray: 6 3;
+      }
+      .pill-experimental {
+        fill: #392012;
+        stroke: #ff8c42;
+        stroke-width: 1.3;
+        stroke-dasharray: 2 3.5;
+        stroke-linecap: round;
+      }
+      .pill-dark {
+        fill: #0c1421;
+        stroke: #344a66;
+        stroke-width: 1;
+      }
+
+      .divider { stroke: #2b3f57; stroke-width: 1; }
+      .divider-green { stroke: #245746; stroke-width: 1; }
+      .divider-orange { stroke: #633b22; stroke-width: 1; }
+
+      .flow-cyan { fill: none; stroke: #55d6e8; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .flow-green { fill: none; stroke: #3fd896; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .flow-blue { fill: none; stroke: #5ca8ff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .flow-purple { fill: none; stroke: #b9a2ff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .flow-red { fill: none; stroke: #f27c85; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .flow-orange { fill: none; stroke: #ff8c42; stroke-width: 2.3; stroke-dasharray: 3 5.5; stroke-linecap: round; stroke-linejoin: round; }
+    ]]></style>
+  </defs>
+
+  <!-- =========================================================
+       00 · OZADJE IN GLAVA
+       ========================================================= -->
+  <g id="background">
+    <rect x="0" y="0" width="1920" height="1260" fill="url(#bg-grad)"/>
+    <rect x="0" y="0" width="1920" height="96" fill="url(#header-grad)"/>
+    <path d="M40 96 H1880" stroke="#2c415c" stroke-width="1.2"/>
+    <rect x="40" y="18" width="5" height="60" rx="2.5" fill="#55d6e8"/>
+  </g>
+
+  <g id="header-title">
+    <text x="58" y="50" class="title-main">
+      8zMMM<tspan fill="#55d6e8"> / </tspan><tspan font-size="27" font-weight="600">Kognitivna arhitektura 8zMind · v3.3</tspan>
+    </text>
+    <text x="58" y="76" class="subtitle-main">
+      BD × AI LAB · DREAM MODE (REM) · NREM · MIRROR F2.5 · GATE-4 DIRECT · CDTE · 0-FLOAT &amp; 8zNAS
+    </text>
+
+    <!-- Hitra 3-stopenjska vizualna legenda v glavi -->
+    <g id="header-quick-key">
+      <rect x="1096" y="21" width="252" height="54" rx="9" class="tier-verified"/>
+      <text x="1222" y="44" class="badge-txt green center">● IMPLEMENTIRANO &amp; VERIFICIRANO</text>
+      <text x="1222" y="62" class="small muted center">Zelena polna obroba</text>
+
+      <rect x="1362" y="21" width="252" height="54" rx="9" class="tier-staging"/>
+      <text x="1488" y="44" class="badge-txt blue center"><tspan class="gold">◆</tspan> VERIFICIRAN PROTOTIP / STAGING</text>
+      <text x="1488" y="62" class="small muted center">Modra/rumena črtkana obroba</text>
+
+      <rect x="1628" y="21" width="252" height="54" rx="9" class="tier-experimental"/>
+      <text x="1754" y="44" class="badge-txt orange center">◌ EKSPERIMENTALNI KANDIDAT</text>
+      <text x="1754" y="62" class="small peach center">Oranžna pikčasta obroba</text>
+    </g>
+  </g>
+
+  <!-- =========================================================
+       01 · NADZOR UPORABNIKA & GPU VAROVALKA (ABSOLUTNA PREDNOST)
+       ========================================================= -->
+  <g id="user-gpu-priority">
+    <rect x="40" y="108" width="1840" height="66" rx="11" class="tier-staging"/>
+    <rect x="40" y="108" width="6" height="66" rx="3" fill="#f27c85"/>
+
+    <circle cx="66" cy="131" r="9.5" fill="#331922" stroke="#f27c85" stroke-width="1.6"/>
+    <path d="M66 125.5 V132.5 M66 136 V137" stroke="#f27c85" stroke-width="2" stroke-linecap="round"/>
+
+    <text x="86" y="136" font-size="15.2" font-weight="750" class="red">
+      NADZOR UPORABNIKA &amp; GPU · ABSOLUTNA PREDNOST
+    </text>
+
+    <rect x="512" y="119" width="236" height="23" rx="6" class="pill-staging"/>
+    <text x="630" y="134" class="badge-txt blue center"><tspan class="gold">◆</tspan> PROTOTIP / STAGING · 5/5 PASS</text>
+
+    <path d="M764 121 V142" stroke="#364e6c" stroke-width="1.2"/>
+
+    <text x="780" y="135" font-size="12.8" font-weight="600" fill="#dce8f7">
+      Stikalo <tspan class="purple">Dream Mode [ON / OFF]</tspan> ⊥ <tspan class="cyan">Hibernate (C: NVMe, 0 MiB VRAM)</tspan> · trde meje: <tspan class="mono gold">VRAM ≤ 21,5 GiB · T ≤ 82 °C</tspan>
+    </text>
+
+    <text x="86" y="160" font-size="12.2" class="mono" fill="#c7d8ec">
+      GPU_PAUSE.flag / Prevzemi GPU → atomarni gen_N checkpoint (5/5 PASS, 0 izgubljenih WAL semen)   |   SEQ_1GPU_ISOLATED: Tir S1 (≤ 21 GiB) / Tir S2 (paketni preklop) · lokalni RTX 5090 / 8 GiB GPU
+    </text>
+  </g>
+
+  <!-- =========================================================
+       02 · STOLPEC 1: REM · SAMOSTOJNO SANJANJE (DreamModeEngine)
+       ========================================================= -->
+  <g id="col-rem">
+    <rect x="40" y="194" width="540" height="600" rx="14" class="tier-staging"/>
+    <rect x="40" y="194" width="5" height="600" rx="2.5" fill="#b9a2ff"/>
+
+    <text x="58" y="216" class="eyebrow purple">01 / REM · DREAM MODE [ON/OFF] ⊥ HIBERNATE</text>
+    <rect x="386" y="201" width="178" height="22" rx="5" class="pill-staging"/>
+    <text x="475" y="216" class="badge-txt blue center"><tspan class="gold">◆</tspan> STAGING · 12/12 8zNAS</text>
+    <path d="M58 232 H564" class="divider"/>
+
+    <!-- Dreamer (LLM A) -->
+    <g id="rem-dreamer">
+      <rect x="96" y="244" width="468" height="86" rx="10" fill="#181733" stroke="#9e87ea" stroke-width="1.6"/>
+      <text x="112" y="268" class="card-title purple">Dreamer (LLM A)</text>
+      <rect x="388" y="252" width="162" height="21" rx="5" fill="#251f47" stroke="#8972d4" stroke-width="1"/>
+      <text x="469" y="266" class="badge-txt mono purple center">max_tokens_step ≤ 512</text>
+      <text x="112" y="292" class="body">Neprekinjen sanjski tok · 0-Float DCC (CR_bp 2200..7800)</text>
+      <text x="112" y="314" class="small mono muted">DreamerContextBuilder: stroga bela lista 10 dovoljenih polj</text>
+    </g>
+
+    <!-- Enosmerna dioda INV-BOUNDED-DIODE -->
+    <g id="rem-diode">
+      <path d="M180 330 V390" class="flow-cyan" stroke-width="2.8" marker-end="url(#arrow-cyan)"/>
+      <!-- Diodni simbol na toku (blokada obratne smeri) -->
+      <path d="M168 364 H192" stroke="#f27c85" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="173,352 187,352 180,362" fill="#55d6e8"/>
+
+      <rect x="206" y="340" width="358" height="42" rx="7" fill="#2b1620" stroke="#f27c85" stroke-width="1.6"/>
+      <text x="385" y="357" font-size="11.6" font-weight="760" class="red center">INV-BOUNDED-DIODE · STROGO ENOSMERNA DIODA</text>
+      <text x="385" y="374" font-size="11.5" class="mono center" fill="#ffd8dc">
+        I<tspan dy="2.5" font-size="9">intra</tspan><tspan dy="-2.5">(B → A) ≡ 0   (0 bitov povratno znotraj epohe)</tspan>
+      </text>
+    </g>
+
+    <!-- Observer (LLM B) -->
+    <g id="rem-observer">
+      <rect x="96" y="392" width="468" height="86" rx="10" fill="#112436" stroke="#55b8e8" stroke-width="1.6"/>
+      <text x="112" y="416" class="card-title cyan">Observer (LLM B)</text>
+      <rect x="388" y="400" width="162" height="21" rx="5" fill="#123042" stroke="#459cb8" stroke-width="1"/>
+      <text x="469" y="414" class="badge-txt mono cyan center">tools = [] · zaprt JSON</text>
+      <text x="112" y="440" class="body">Tihi zapisovalec (O_RDONLY) · 0-Float točkovanje · 0 dostopa v RoSE</text>
+      <text x="112" y="462" class="small muted">Dvotirni ne-destruktivni sprejem (ohrani tudi mostove brez kode):</text>
+    </g>
+
+    <!-- Dvotirni sprejem -->
+    <path d="M210 478 V492" class="flow-green" marker-end="url(#arrow-green)"/>
+    <path d="M448 478 V492" class="flow-purple" marker-end="url(#arrow-purple)"/>
+
+    <g id="rem-dual-track">
+      <rect x="96" y="494" width="226" height="68" rx="8" fill="#0f2923" stroke="#3fd896" stroke-width="1.5"/>
+      <text x="209" y="514" font-size="11.8" font-weight="750" class="mono green center">WAKE_EXECUTABLE</text>
+      <text x="209" y="533" class="small center">izvršljiva semena (f_hook ≥ 4000)</text>
+      <text x="209" y="551" class="small muted center">→ WAL → NREM → Gate-4</text>
+
+      <rect x="338" y="494" width="226" height="68" rx="8" fill="#231c38" stroke="#a992ee" stroke-width="1.5"/>
+      <text x="451" y="514" font-size="11.2" font-weight="750" class="mono purple center">R5_INCUBATION_QUARANTINE</text>
+      <text x="451" y="533" class="small center">konceptualni mostovi brez kode</text>
+      <text x="451" y="551" class="small muted center">→ človeški R5 · 0 v RoSE-World</text>
+    </g>
+
+    <!-- DreamJournalWAL -->
+    <path d="M209 562 V576" class="flow-blue" marker-end="url(#arrow-blue)"/>
+    <path d="M451 562 V576" class="flow-blue" marker-end="url(#arrow-blue)"/>
+
+    <g id="rem-wal">
+      <rect x="96" y="578" width="468" height="66" rx="9" fill="#0e1e30" stroke="#5ca8ff" stroke-width="1.5" stroke-dasharray="7 4"/>
+      <text x="112" y="601" class="sub-title blue">DreamJournalWAL · Append-Only SHA-256</text>
+      <rect x="424" y="586" width="126" height="20" rx="5" class="pill-staging"/>
+      <text x="487" y="600" class="badge-txt blue center"><tspan class="gold">◆</tspan> STAGING · WAL</text>
+      <text x="112" y="626" class="small mono" fill="#c3d5e8">C: NVMe · CRC32 + SHA-256 veriga · gen_N/gen_N-1 obnova repa</text>
+    </g>
+
+    <!-- AC-Sync · EKSPERIMENTALNI MEHANIZEM (TIER 3 ORANŽNA PIKČASTA OBROBA) -->
+    <g id="rem-ac-sync">
+      <rect x="96" y="660" width="468" height="120" rx="10" class="tier-experimental"/>
+      <text x="112" y="684" font-size="15" font-weight="750" class="orange">AC-Sync · 384 B periodična pregrada</text>
+      <rect x="394" y="667" width="156" height="22" rx="5" class="pill-experimental"/>
+      <text x="472" y="682" class="badge-txt orange center">◌ EKSPERIMENTALNO</text>
+      <path d="M112 695 H550" class="divider-orange"/>
+      <text x="112" y="715" font-size="12.2" font-weight="650" class="peach">
+        AC0: brez trditev o zavesti (zgolj BSP koordinator · I<tspan dy="2" font-size="9">inter</tspan><tspan dy="-2"> ≤ 3.072 b)</tspan>
+      </text>
+      <text x="112" y="738" font-size="12.2" class="mono" fill="#f3e6da">
+        Pilot N=12: 12/12 ExactPass — VSE primerjave NS (Holm m=6)
+      </text>
+      <text x="112" y="762" font-size="11.8" class="orange">
+        Faza 2: N=48 (7 rok, r ≥ 3) predregistrirana · privzeto OFF
+      </text>
+    </g>
+
+    <!-- Povratni kanal AC-Sync OB MEJI EPOHE (ločen levi kanal x=68, ničelno sekanje) -->
+    <path d="M96 720 H68 V288 H94" class="flow-orange" marker-end="url(#arrow-orange)"/>
+    <g transform="translate(68, 504) rotate(-90)">
+      <rect x="-102" y="-10" width="204" height="20" rx="5" fill="#261710" stroke="#ff8c42" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="0" y="3.5" font-size="10.2" font-weight="700" class="orange center">samo meja epohe · ≤ 384 B (AC0)</text>
+    </g>
+  </g>
+
+  <!-- =========================================================
+       03 · STOLPEC 2: NREM KONSOLIDACIJA, R2.2 DNEVNIK & GRAVEYARD
+       ========================================================= -->
+  <g id="col-nrem">
+    <!-- NREM Konsolidacija (Tier 2 Staging) -->
+    <g id="nrem-card">
+      <rect x="614" y="194" width="404" height="308" rx="14" class="tier-staging"/>
+      <text x="632" y="216" class="eyebrow blue">02 / NREM · KONSOLIDACIJA</text>
+      <rect x="844" y="201" width="158" height="22" rx="5" class="pill-staging"/>
+      <text x="923" y="216" class="badge-txt blue center"><tspan class="gold">◆</tspan> PROTOTIP / STAGING</text>
+      <text x="632" y="246" class="card-title">Združevanje, Dedup &amp; Jutranji pregled</text>
+      <path d="M632 258 H1002" class="divider"/>
+
+      <text x="632" y="280" class="body" font-weight="650">• Odstranjevanje dvojnikov (AST + besedilo)</text>
+      <text x="644" y="299" class="small mono muted">AST 3-gram + NCD · Complete-Linkage · polarity_tag</text>
+
+      <text x="632" y="324" class="body" font-weight="650">• GRAVEYARD sito &amp; obrezovanje</text>
+      <text x="644" y="343" class="small muted">Takoj izloči že ovržene poti (IDEA_FALSIFIED)</text>
+
+      <text x="632" y="368" class="body" font-weight="650">• Priprava jutranjega pregleda (Morning Brief)</text>
+      <text x="644" y="387" class="small muted">Top-5 (≤ 2 grozda / domenski par) + R5 karantena Top-3</text>
+
+      <rect x="630" y="408" width="372" height="78" rx="8" fill="#0b1524" stroke="#365578" stroke-width="1.2"/>
+      <text x="644" y="428" font-size="10.8" font-weight="750" class="blue">5-FAZNI KARANTENSKI AVTOMAT (BREZ VPISA V RoSE)</text>
+      <text x="644" y="450" font-size="11.4" class="mono" fill="#dce8f7">EPHEMERAL_REM → QUARANTINED_SEED</text>
+      <text x="644" y="471" font-size="11.4" class="mono green">→ CONSOLIDATED_BRIEF → WAKE_TESTING</text>
+    </g>
+
+    <!-- R2.2 Pasivni 0-Float dnevnik (Tier 1 Verified) -->
+    <g id="r22-passive-log">
+      <rect x="614" y="518" width="404" height="132" rx="13" class="tier-verified"/>
+      <text x="632" y="544" class="card-title green">R2.2 Pasivni 0-Float dnevnik</text>
+      <rect x="872" y="527" width="130" height="22" rx="5" class="pill-verified"/>
+      <text x="937" y="542" class="badge-txt green center">● VERIFICIRANO</text>
+      <path d="M632 556 H1002" class="divider-green"/>
+      <text x="632" y="578" font-size="12.4" font-weight="700" class="mono">3.600 / 3.600 PASS · 27/27 polj</text>
+      <text x="632" y="601" font-size="12.4" font-weight="700" class="mono green">rose_meta_head == ZERO_HASH (0 mutacij)</text>
+      <text x="632" y="624" class="small muted">Shema 8zmind.meta_outcome/1 · deterministična SHA-256 veriga</text>
+      <text x="632" y="641" class="small mono muted">0 IEEE-754 float · 0 torn_tail · strogi audit PASS</text>
+    </g>
+
+    <!-- GRAVEYARD Negativni spomin (Tier 1 Verified + rdeči levi rob) -->
+    <g id="graveyard-card">
+      <rect x="614" y="666" width="404" height="128" rx="13" class="tier-verified"/>
+      <rect x="614" y="666" width="5" height="128" rx="2.5" fill="#f27c85"/>
+      <text x="634" y="692" font-size="14.6" font-weight="740" class="red">GRAVEYARD · Negativni spomin</text>
+      <rect x="880" y="675" width="122" height="22" rx="5" class="pill-verified"/>
+      <text x="941" y="690" class="badge-txt green center">● VERIFICIRANO</text>
+      <path d="M634 704 H1002" class="divider-green"/>
+      <text x="634" y="726" class="body">Beleži <tspan class="mono red">IDEA_FALSIFIED</tspan> &amp; <tspan class="mono gold">IMPL_BLOCKED</tspan> (40 G-D1..8)</text>
+      <text x="634" y="749" class="small muted">Prepreči ponavljanje slepih ulic; reciklira obnovljiva semena</text>
+      <text x="634" y="773" class="small mono blue">→ Hrani NREM sito in CDTE (ISOLATED_GRAVEYARD_ONLY)</text>
+    </g>
+
+    <!-- Notranja pasivna povezava NREM -> R2.2 -->
+    <path d="M740 502 V516" class="flow-green" marker-end="url(#arrow-green)"/>
+  </g>
+
+  <!-- =========================================================
+       04 · STOLPEC 3: PREHOD V WAKE & VERIFIKACIJSKA VRATA (TIER 1)
+       ========================================================= -->
+  <g id="col-wake">
+    <rect x="1052" y="194" width="488" height="600" rx="14" fill="#0c1718" stroke="#2c6953" stroke-width="1.6"/>
+    <text x="1070" y="216" class="eyebrow green">03 / WAKE · VERIFIKACIJSKA VRATA</text>
+    <rect x="1376" y="201" width="148" height="22" rx="5" class="pill-verified"/>
+    <text x="1450" y="216" class="badge-txt green center">● VERIFICIRANO JEDRO</text>
+
+    <!-- 3A · 8zMind v0.3 Jedro -->
+    <g id="wake-v03">
+      <rect x="1068" y="230" width="456" height="128" rx="11" class="tier-verified"/>
+      <text x="1084" y="254" class="card-title green">8zMind v0.3 Jedro (WAKE)</text>
+      <rect x="1380" y="237" width="130" height="22" rx="5" class="pill-verified"/>
+      <text x="1445" y="252" class="badge-txt green center">● VERIFICIRANO</text>
+      <path d="M1084 266 H1510" class="divider-green"/>
+      <text x="1084" y="287" class="body">4 zaporedne mikroniti · vodilo 8z-Lingua · DCC (LZ76)</text>
+      <text x="1084" y="309" font-size="12.2" font-weight="700" class="mono">117/117 CPU testov · 271/271 datotek · GATE-V3-A PASS</text>
+      <text x="1084" y="331" class="small muted">100 % nedotaknjena zamrznjena osnova (READ-ONLY za REM)</text>
+      <text x="1084" y="349" class="small cyan">Neposredni tok v Gate-4 nikoli blokiran</text>
+    </g>
+
+    <path d="M1296 358 V380" class="flow-green" marker-end="url(#arrow-green)"/>
+
+    <!-- 3B · Falsifier + 8zAI-Mirror F2/F2.5 -->
+    <g id="wake-mirror">
+      <rect x="1068" y="382" width="456" height="170" rx="11" class="tier-verified"/>
+      <text x="1084" y="406" class="card-title green">Falsifier + 8zAI-Mirror F2 / F2.5</text>
+      <rect x="1380" y="389" width="130" height="22" rx="5" class="pill-verified"/>
+      <text x="1445" y="404" class="badge-txt green center">● VERIFICIRANO</text>
+      <path d="M1084 418 H1510" class="divider-green"/>
+      <text x="1084" y="439" class="body">Ovržni Falsifier + 0-Float Q16 sonda (A_MEAN_LAST8 L23)</text>
+      <text x="1084" y="461" font-size="12.3" font-weight="700" class="mono">Hybrid_L1_L0: AUROC 0,8787 · ECE 0,0482 (N=360 slepo)</text>
+
+      <rect x="1084" y="472" width="424" height="30" rx="6" fill="#0d3627" stroke="#3fd896" stroke-width="1.3"/>
+      <text x="1296" y="492" font-size="12.4" font-weight="750" class="mono green center">
+        30 % Hybrid_L1_L0 (-32 % žetonov): R→W = 0 / 108
+      </text>
+
+      <text x="1084" y="522" class="small muted">0 B izvoženih tenzorjev · 0 poti v Eureko / RoSE · samo usmerjanje</text>
+      <text x="1084" y="541" class="small mono blue">← Pasivni zapis v R2.2 dnevnik (3.600/3.600 PASS)</text>
+    </g>
+
+    <path d="M1296 552 V574" class="flow-green" marker-end="url(#arrow-green)"/>
+
+    <!-- 3C · Gate-4 Direct v05 + Arena / 8zNAS -->
+    <g id="wake-gate4">
+      <rect x="1068" y="576" width="456" height="206" rx="11" class="tier-verified"/>
+      <text x="1084" y="600" class="card-title green">Gate-4 Direct v05 + Arena / 8zNAS</text>
+      <rect x="1380" y="583" width="130" height="22" rx="5" class="pill-verified"/>
+      <text x="1445" y="598" class="badge-txt green center">● VERIFICIRANO</text>
+      <path d="M1084 612 H1510" class="divider-green"/>
+      <text x="1084" y="633" font-size="12.6" font-weight="700">
+        Gate-4 Direct v05: <tspan class="mono green">PairPass 73,3 %</tspan> (+40,6 pp vs D0; brez 4C)
+      </text>
+      <text x="1084" y="655" font-size="12.1" class="mono green">
+        HMAC-SHA256 podpisani atestat · 0-Float sanity · ≤ 2000 ms
+      </text>
+
+      <rect x="1084" y="667" width="424" height="29" rx="6" fill="#321720" stroke="#f27c85" stroke-width="1.4"/>
+      <text x="1296" y="686" font-size="11.4" font-weight="760" class="mono red center">
+        SELF_AUTHORED TRDO BLOKIRAN (le eksogeni / človeški orakelj)
+      </text>
+
+      <text x="1084" y="717" class="body" font-weight="700">Arena / 8zNAS deterministični revizor:</text>
+      <text x="1084" y="738" font-size="11.8" class="mono" fill="#c7d8ec">
+        rustc + clippy + objdump (0 FP) + fuzz + SHA-256 + CMA_PASS
+      </text>
+      <text x="1084" y="762" font-size="11.8" font-weight="650" class="red">
+        ← FAIL / ovrženo: takojšen odtok v GRAVEYARD
+      </text>
+    </g>
+  </g>
+
+  <!-- =========================================================
+       05 · STOLPEC 4: PREVERJENA EUREKA, INV-ROSE-LOCK & RoSE-WORLD
+       ========================================================= -->
+  <g id="col-output">
+    <!-- 4A · Preverjena Eureka (Tier 1 Verified — neodvisna veja) -->
+    <g id="out-eureka">
+      <rect x="1574" y="194" width="306" height="146" rx="13" class="tier-verified"/>
+      <text x="1590" y="216" class="eyebrow green">04 / IZHOD</text>
+      <rect x="1742" y="201" width="124" height="22" rx="5" class="pill-verified"/>
+      <text x="1804" y="216" class="badge-txt green center">● VERIFICIRANO</text>
+      <text x="1590" y="246" class="card-title green">Preverjena Eureka → Uporabnik</text>
+      <path d="M1590 258 H1864" class="divider-green"/>
+      <text x="1590" y="280" class="body">Neposredna dostava preverjenih odkritij</text>
+      <text x="1590" y="303" class="small muted">Popolnoma neodvisna od zapisa v RoSE</text>
+      <text x="1590" y="325" class="small mono blue">CE-3 0-LEAK · SHA-256 potrdilnice</text>
+    </g>
+
+    <!-- 4B · INV-ROSE-LOCK Promocijska zapora (Tier 2 Staging) -->
+    <g id="out-rose-lock">
+      <rect x="1574" y="366" width="306" height="190" rx="13" class="tier-staging"/>
+      <text x="1590" y="388" font-size="10.2" font-weight="750" letter-spacing="1.0" class="blue">ZAPORA PROMOCIJE</text>
+      <rect x="1744" y="373" width="122" height="22" rx="5" class="pill-staging"/>
+      <text x="1805" y="388" class="badge-txt blue center"><tspan class="gold">◆</tspan> STAGING · 9/9</text>
+      <text x="1590" y="416" class="card-title gold">INV-ROSE-LOCK</text>
+      <text x="1590" y="435" font-size="11.6" font-weight="720" class="red">Nepreverjena semena nikoli ne vstopijo!</text>
+      <path d="M1590 444 H1864" class="divider"/>
+      <text x="1590" y="462" font-size="11" class="mono">1. namespace == VERIFIED_DECLARATIVE</text>
+      <text x="1590" y="478" font-size="11" class="mono">2. knowledge_type == DECLARATIVE</text>
+      <text x="1590" y="494" font-size="11" class="mono">3. wake_falsifier_status == PASS</text>
+      <text x="1590" y="510" font-size="11" class="mono">4. Veljaven HMAC Gate-4 atestat</text>
+      <text x="1590" y="526" font-size="11" class="mono red">5. oracle != SELF_AUTHORED</text>
+      <text x="1590" y="542" font-size="11" class="mono green">6. CMA_PASS (zmaga nad baseline)</text>
+    </g>
+
+    <!-- 4C · Avtonomna promocija RoSE-World & živi demon v0.5-dream (Tier 3 Experimental) -->
+    <g id="out-rose-world">
+      <rect x="1574" y="588" width="306" height="206" rx="13" class="tier-experimental"/>
+      <text x="1590" y="610" font-size="10" font-weight="750" letter-spacing="0.9" class="orange">RoSE &amp; PROD DEMON</text>
+      <rect x="1726" y="595" width="140" height="22" rx="5" class="pill-experimental"/>
+      <text x="1796" y="610" class="badge-txt orange center">◌ EKSPERIMENTALNO</text>
+      <text x="1590" y="639" font-size="15" font-weight="750" class="orange">RoSE-World &amp; v0.5-dream</text>
+      <path d="M1590 650 H1864" class="divider-orange"/>
+      <text x="1590" y="671" font-size="11.8" font-weight="650" class="green">MCNC-CL RoSE v3.1 (0 B backprop):</text>
+      <text x="1590" y="690" font-size="11.4" class="mono muted">samostojno: 0/100 (9B) · 0/500 (1.5B)</text>
+      <text x="1590" y="714" font-size="12" font-weight="700" class="peach">Avtonomna promocija &amp; živi demon</text>
+      <text x="1590" y="735" font-size="11.2" class="mono orange">CONTRACT_READY_LIVE_BLOCKED</text>
+      <text x="1590" y="757" font-size="11.4" class="muted">Pogoji: Job Object, GPU kanarček, N=48</text>
+      <text x="1590" y="778" font-size="10.8" class="mono peach">scope = EXOGENOUS_ORACLE_ONLY</text>
+    </g>
+
+    <!-- Šele po 6/6 PASS: INV-ROSE-LOCK -> RoSE-World -->
+    <path d="M1727 556 V586" class="flow-orange" marker-end="url(#arrow-orange)"/>
+    <rect x="1655" y="561" width="144" height="19" rx="4" fill="#261710" stroke="#ff8c42" stroke-width="1"/>
+    <text x="1727" y="574" font-size="10" font-weight="750" class="orange center">šele po 6/6 PASS</text>
+  </g>
+
+  <!-- =========================================================
+       06 · POVEZAVE MED STOLPCI (ČISTI KANALI · 0 SEKANJ)
+       ========================================================= -->
+  <g id="column-connectors">
+    <!-- Kanal 1->2: DreamJournalWAL (.sealed) -> NREM Konsolidacija -->
+    <path d="M564 611 H597 V346 H612" class="flow-blue" marker-end="url(#arrow-blue)"/>
+    <g transform="translate(597, 480) rotate(-90)">
+      <rect x="-54" y="-9" width="108" height="18" rx="4" class="pill-dark"/>
+      <text x="0" y="3.5" font-size="10" font-weight="700" class="blue center">WAL (.sealed)</text>
+    </g>
+
+    <!-- Kanal 2->3: NREM (WAKE_TESTING) -> WAKE -->
+    <path d="M1018 294 H1066" class="flow-cyan" marker-end="url(#arrow-cyan)"/>
+    <!-- Kanal 2->3: Mirror F2.5 -> R2.2 pasivni dnevnik -->
+    <path d="M1068 541 H1036 V584 H1020" class="flow-green" stroke-dasharray="5 4" marker-end="url(#arrow-green)"/>
+    <!-- Kanal 2->3: Gate-4 / Arena FAIL -> GRAVEYARD -->
+    <path d="M1068 730 H1020" class="flow-red" marker-end="url(#arrow-red)"/>
+
+    <!-- Kanal 3->4: Gate-4 / 8zNAS PASS -> razcep v Preverjeno Eureko in INV-ROSE-LOCK -->
+    <path d="M1524 636 H1557 V267 H1572" class="flow-green" marker-end="url(#arrow-green)"/>
+    <path d="M1557 461 H1572" class="flow-green" marker-end="url(#arrow-green)"/>
+    <circle cx="1557" cy="461" r="4" fill="#3fd896" stroke="#090f18" stroke-width="1.2"/>
+    <g transform="translate(1557, 548) rotate(-90)">
+      <rect x="-32" y="-9" width="64" height="18" rx="4" fill="#0d3627" stroke="#3fd896" stroke-width="1"/>
+      <text x="0" y="3.5" font-size="10" font-weight="760" class="green center">PASS</text>
+    </g>
+
+    <!-- Kanal iz Nadzora uporabnika navzdol v cikel (3 subtilne spuščene puščice) -->
+    <path d="M310 174 V192" class="flow-red" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-red)"/>
+    <path d="M816 174 V192" class="flow-red" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-red)"/>
+    <path d="M1296 174 V192" class="flow-red" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-red)"/>
+  </g>
+
+  <!-- =========================================================
+       07 · NAMENSKI KORIDOR CDTE <-> REM / GRAVEYARD / WAKE / RoSE
+       ========================================================= -->
+  <g id="cdte-corridor">
+    <!-- CDTE -> Observer (REM) -->
+    <path d="M310 854 V796" class="flow-blue" marker-end="url(#arrow-blue)"/>
+    <rect x="176" y="812" width="268" height="24" rx="6" fill="#0f2136" stroke="#5ca8ff" stroke-width="1.2"/>
+    <text x="310" y="828" font-size="11.2" font-weight="720" class="blue center">↑ hrani Observer (aktiven v REM)</text>
+
+    <!-- GRAVEYARD -> CDTE -->
+    <path d="M816 794 V852" class="flow-red" marker-end="url(#arrow-red)"/>
+    <rect x="688" y="812" width="256" height="24" rx="6" fill="#27161e" stroke="#f27c85" stroke-width="1.2"/>
+    <text x="816" y="828" font-size="11.2" font-weight="720" class="red center">↓ negativni spomin GRAVEYARD</text>
+
+    <!-- CDTE -> Falsifier / Gate-4 / Arena (WAKE) -->
+    <path d="M1296 854 V796" class="flow-green" marker-end="url(#arrow-green)"/>
+    <rect x="1136" y="812" width="320" height="24" rx="6" fill="#0d2b22" stroke="#3fd896" stroke-width="1.2"/>
+    <text x="1296" y="828" font-size="11.2" font-weight="720" class="green center">↑ kandidati → Falsifier → Arena (WAKE)</text>
+
+    <!-- RoSE-World -> CDTE (read-only katalog 24 principov) -->
+    <path d="M1727 794 V852" class="flow-blue" stroke-dasharray="5 4" marker-end="url(#arrow-blue)"/>
+    <rect x="1592" y="812" width="270" height="24" rx="6" fill="#0f2136" stroke="#5ca8ff" stroke-width="1.2"/>
+    <text x="1727" y="828" font-size="11.2" font-weight="720" class="blue center">↓ katalog 24 principov (read-only)</text>
+  </g>
+
+  <!-- =========================================================
+       08 · PREČNI MODUL: CROSS-DOMAIN TRANSFER ENGINE (CDTE)
+       ========================================================= -->
+  <g id="cdte-cross-cutting">
+    <rect x="40" y="854" width="1840" height="218" rx="14" fill="url(#cdte-grad)" stroke="#5ca8ff" stroke-width="2.4" stroke-dasharray="10 5"/>
+    <rect x="40" y="854" width="6" height="218" rx="3" fill="#f5d06c"/>
+
+    <text x="62" y="883" font-size="17" font-weight="760" class="blue">
+      PREČNI MODUL · CROSS-DOMAIN TRANSFER ENGINE (CDTE)
+    </text>
+
+    <rect x="614" y="865" width="224" height="24" rx="6" fill="#103240" stroke="#55d6e8" stroke-width="1.3"/>
+    <text x="726" y="881" font-size="11.4" font-weight="760" class="cyan center">AKTIVEN V WAKE IN REM</text>
+
+    <rect x="1554" y="865" width="308" height="24" rx="6" class="pill-staging"/>
+    <text x="1708" y="881" class="badge-txt blue center"><tspan class="gold">◆</tspan> VERIFICIRAN PROTOTIP / STAGING · 8zNAS PASS</text>
+
+    <path d="M62 898 H1862" class="divider"/>
+
+    <!-- CDTE 1: Katalog -->
+    <rect x="60" y="910" width="438" height="148" rx="10" fill="#0c1626" stroke="#365578" stroke-width="1.3"/>
+    <text x="76" y="934" class="sub-title cyan">1. Katalog 24 principov RoSE + GRAVEYARD</text>
+    <text x="76" y="960" class="body">• 24 atomarnih principov (P01..P24) + 7 izomorfizmov</text>
+    <text x="76" y="984" class="body">• 40 ovrženih prenosov (G-D1..G-D8) prepreči ponavljanje</text>
+    <text x="76" y="1008" class="small mono blue">• 0-Float strukturni pred-filter (structural_pre_retrieve)</text>
+    <text x="76" y="1034" class="small muted">• Orphan-Principle Scan (odkrivanje slepih peg, npr. P20)</text>
+
+    <!-- CDTE 2: Privzeti zmagovalni režim -->
+    <rect x="514" y="910" width="438" height="148" rx="10" fill="#0c1626" stroke="#365578" stroke-width="1.3"/>
+    <text x="530" y="934" class="sub-title gold">2. Privzeti zmagovalni režim</text>
+    <rect x="528" y="946" width="410" height="30" rx="6" fill="#172c48" stroke="#5ca8ff" stroke-width="1.3"/>
+    <text x="733" y="966" font-size="13.5" font-weight="760" class="mono gold center">ISOLATED_GRAVEYARD_ONLY</text>
+    <text x="530" y="998" class="body">• Pozitivna izolacija sprintov (prepreči AC_SYNC sidranje)</text>
+    <text x="530" y="1022" class="body">• Deljen izključno GRAVEYARD + 0-Float Falsifier</text>
+    <text x="530" y="1044" class="small muted">• Neposredno hrani Observer (REM) &amp; Falsifier (WAKE)</text>
+
+    <!-- CDTE 3: Slepi 4-kraki benchmark -->
+    <rect x="968" y="910" width="438" height="148" rx="10" fill="#0c1626" stroke="#365578" stroke-width="1.3"/>
+    <text x="984" y="934" class="sub-title green">3. Slepi 4-kraki benchmark (0 namigov)</text>
+    <rect x="982" y="946" width="410" height="30" rx="6" fill="#0d3627" stroke="#3fd896" stroke-width="1.3"/>
+    <text x="1187" y="966" font-size="12.6" font-weight="760" class="mono green center">7/8 = 87,5 % · 3,25× manj vhodnih žetonov</text>
+    <text x="984" y="998" font-size="12" class="mono">37.959 vs 123.243 vhod. žetonov · +66 % / 1k izh.</text>
+    <text x="984" y="1022" class="body">7× več 3+ principnih mostov (7 proti 1 Vanilla LLM)</text>
+    <text x="984" y="1044" class="small muted">LEAK_AUDIT = 0 · 0/2 pastem ušlih · ne-Gemini sodnik</text>
+
+    <!-- CDTE 4: CPU Arena piloti -->
+    <rect x="1422" y="910" width="438" height="148" rx="10" fill="#0c1626" stroke="#365578" stroke-width="1.3"/>
+    <text x="1438" y="934" class="sub-title cyan">4. CPU Arena piloti (5/5 · 8zNAS PASS · 0 % GPU)</text>
+    <text x="1438" y="960" class="body">• M01+M11 RQA/D₂: <tspan class="mono green">8,99×</tspan> vs SciPy · <tspan class="mono green">12,37×</tspan> plato</text>
+    <text x="1438" y="984" class="body">• M02 dwPLI: <tspan class="mono green">40×</tspan> nižji FPR @ 49 µs · M05 qLDPC: <tspan class="mono green">2,54×</tspan></text>
+    <text x="1438" y="1008" class="body">• M04 0-ULP Q-DAG: <tspan class="mono green">-5,8 %</tspan> PMU / <tspan class="mono green">-5,3 %</tspan> CFD vs R4</text>
+    <text x="1438" y="1034" class="small gold">• M08 (poštena R4 delna ovržba): Lex-Sort &gt; MinHash JSON</text>
+  </g>
+
+  <!-- =========================================================
+       09 · OBVEZNA 3-STOPENJSKA LEGENDA STATUSA (R4 / R6)
+       ========================================================= -->
+  <g id="status-legend">
+    <path d="M40 1090 H1880" stroke="#2c415c" stroke-width="1.2"/>
+    <text x="40" y="1110" class="eyebrow">LEGENDA STATUSA IZVEDBE · STROGA VIZUALNA LOČITEV DOKAZOV (R4 / R6)</text>
+
+    <!-- Legenda 1: Zelena polna -->
+    <rect x="40" y="1122" width="598" height="118" rx="11" class="tier-verified"/>
+    <text x="58" y="1146" font-size="12.6" font-weight="760" class="green">● ZELENA POLNA OBROBA · IMPLEMENTIRANO &amp; VERIFICIRANO</text>
+    <text x="58" y="1172" class="small">• 8zMind v0.3 jedro (117/117 CPU, 271 datotek) · 8zNAS deterministični revizor</text>
+    <text x="58" y="1196" class="small">• Mirror F2/F2.5: Gate-4 Direct v05 (73,3 %) · 30 % Hybrid_L1_L0 (R→W = 0/108)</text>
+    <text x="58" y="1220" class="small">• R2.2 pasivni 0-Float dnevnik (3.600/3.600 PASS, ZERO_HASH) · GRAVEYARD · Eureka</text>
+
+    <!-- Legenda 2: Modra/rumena črtkana -->
+    <rect x="661" y="1122" width="598" height="118" rx="11" class="tier-staging"/>
+    <text x="679" y="1146" font-size="12.6" font-weight="760" class="blue"><tspan class="gold">◆</tspan> MODRA/RUMENA ČRTKANA OBROBA · VERIFICIRAN PROTOTIP / STAGING</text>
+    <text x="679" y="1172" class="small">• DreamModeEngine (12/12 8zNAS PASS, INV-BOUNDED-DIODE, INV-ROSE-LOCK)</text>
+    <text x="679" y="1196" class="small">• SEQ_1GPU_ISOLATED · GPU_PAUSE.flag / gen_N (5/5 PASS) · NREM AST + besedilo</text>
+    <text x="679" y="1220" class="small">• CDTE (ISOLATED_GRAVEYARD_ONLY: 7/8 slepi bench, 3,25× manj žet., 5/5 pilotov)</text>
+
+    <!-- Legenda 3: Oranžna pikčasta -->
+    <rect x="1282" y="1122" width="598" height="118" rx="11" class="tier-experimental"/>
+    <text x="1300" y="1146" font-size="12.6" font-weight="760" class="orange">◌ ORANŽNA PIKČASTA OBROBA · EKSPERIMENTALNI / RAZVOJNI KANDIDAT</text>
+    <text x="1300" y="1172" class="small">• AC-Sync (384 B pregrada): AC0 (0 trditev o zavesti) · N=12: 12/12 NS · Faza 2 N=48</text>
+    <text x="1300" y="1196" class="small">• Integracija živega demona v0.5-dream v produkcijo (čaka živi GPU + Job Object)</text>
+    <text x="1300" y="1220" class="small">• Avtonomna promocija v RoSE-World (CONTRACT_READY_LIVE_BLOCKED)</text>
+  </g>
+</svg>

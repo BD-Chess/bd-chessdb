@@ -745,6 +745,10 @@
       transition:border-color 0.2s ease;
     }
 
+    .arch-panel[data-active-version="v3.3"] {
+      border-color:var(--accent);
+    }
+
     .arch-panel[data-active-version="v0.4"] {
       border-color:var(--cand-line);
     }
@@ -789,6 +793,12 @@
     .ver-btn:hover {
       color:var(--ink);
       background:var(--surface);
+    }
+
+    .ver-btn[data-version="v3.3"].is-active {
+      background:rgba(85, 214, 232, 0.14);
+      color:var(--accent);
+      border-color:var(--accent);
     }
 
     .ver-btn[data-version="v3.2"].is-active {
@@ -1812,22 +1822,23 @@
           <div class="eyebrow">RAZDELEK 01 · ARHITEKTURA SISTEMA</div>
           <h2 class="section-title">Interaktivni pregledovalnik arhitekture: zamrznjena resnica proti kandidatu</h2>
           <p class="section-lead">
-            Preklapljajte med usklajeno zamrznjeno arhitekturo <strong><code>v3.2</code></strong> (ki natančno odraža zamrznjeno kodo
-            <code>v0.3</code>) in ločenim arhitekturnim predogledom <strong><code>v0.4-candidate (× 8zAI-Mirror)</code></strong>.
+            Privzeti pogled prikazuje posodobljeno kanonično arhitekturo <strong><code>v3.3 (8zMMM · Dream Mode × CDTE × Mirror F2.5)</code></strong>
+            z jasno 3-stopenjsko barvno ločitvijo statusa; zgoraj lahko kadar koli preklopite tudi na arhivska pogleda
+            <strong><code>v0.4-candidate (× 8zAI-Mirror)</code></strong> in <strong><code>v3.2 (zamrznjena resnica v0.3)</code></strong>.
             Kliknite na diagram ali gumb <em>Povečaj</em> za celozaslonski pregled.
           </p>
         </div>
 
-        <div class="arch-panel" id="archPanel" data-active-version="v3.2">
+        <div class="arch-panel" id="archPanel" data-active-version="v3.3">
           <div class="arch-toolbar">
             <div class="version-switch" role="group" aria-label="Preklop različice arhitekturnega diagrama">
               <button
                 type="button"
                 class="ver-btn is-active"
-                id="btnVerV32"
-                data-version="v3.2"
+                id="btnVerV33"
+                data-version="v3.3"
                 aria-pressed="true">
-                v3.2 (zamrznjena resnica v0.3)
+                v3.3 (8zMMM · Dream × CDTE)
               </button>
               <button
                 type="button"
@@ -1836,6 +1847,14 @@
                 data-version="v0.4"
                 aria-pressed="false">
                 v0.4-candidate (× 8zAI-Mirror)
+              </button>
+              <button
+                type="button"
+                class="ver-btn"
+                id="btnVerV32"
+                data-version="v3.2"
+                aria-pressed="false">
+                v3.2 (zamrznjena resnica v0.3)
               </button>
             </div>
 
@@ -1848,14 +1867,14 @@
                 <span>Povečaj</span>
               </button>
 
-              <a class="btn btn-sm" id="linkOpenSvg" href="./8zMind_Architecture_v3_2_SL.svg" target="_blank" rel="noopener">
+              <a class="btn btn-sm" id="linkOpenSvg" href="./8zMind_Architecture_v3_3_Dream_CDTE_SL.svg" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M14 3h7v7M10 14L21 3M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/>
                 </svg>
                 <span>Odpri SVG</span>
               </a>
 
-              <a class="btn btn-sm" id="linkDownloadSvg" href="./8zMind_Architecture_v3_2_SL.svg" download="8zMind_Architecture_v3_2_SL.svg">
+              <a class="btn btn-sm" id="linkDownloadSvg" href="./8zMind_Architecture_v3_3_Dream_CDTE_SL.svg" download="8zMind_Architecture_v3_3_Dream_CDTE_SL.svg">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
                 </svg>
@@ -1866,10 +1885,10 @@
 
           <div class="arch-meta-bar">
             <div class="arch-meta-title">
-              <span id="archTitle">8zMind Arhitektura v3.2 · Usklajena zamrznjena resnica v0.3</span>
-              <span class="badge built" id="archBadge">ZAMRZNJENA RESNICA v0.3</span>
+              <span id="archTitle">8zMMM / 8zMind Arhitektura v3.3 · Dream Mode × CDTE × Mirror F2.5</span>
+              <span class="badge built" id="archBadge">KANONIČNA v3.3 · 3-STOPENJSKI STATUS</span>
             </div>
-            <span class="dim-chip" id="archDimChip">1920 × 1080 · 16:9</span>
+            <span class="dim-chip" id="archDimChip">1920 × 1260 · 32:21</span>
           </div>
 
           <div class="arch-stage-wrap">
@@ -1878,26 +1897,27 @@
               id="archStageFrame"
               role="button"
               tabindex="0"
+              style="aspect-ratio: 1920 / 1260;"
               aria-label="Odpri arhitekturni diagram v celozaslonskem povečevalnem pogledu">
               <img
                 id="archImg"
-                src="./8zMind_Architecture_v3_2_SL.svg"
+                src="./8zMind_Architecture_v3_3_Dream_CDTE_SL.svg"
                 width="1920"
-                height="1080"
-                alt="Arhitekturni diagram 8zMind v3.2 (zamrznjena resnica v0.3): neposreden tok z vodila 8z-Lingua v eksogeni orakelj Gate-4 (G4), povratna regulacija iz DCC v Biološki ritem in mikroniti, neodvisni izhodni veji v Preverjeno Eureko in MCNC-CL RoSE v3.1 ter jantarni status pilota OL01–OL08.">
+                height="1260"
+                alt="Kanonični arhitekturni diagram 8zMMM / 8zMind v3.3: REM Dream Mode (Dreamer proti Observer z enosmerno diodo INV-BOUNDED-DIODE, dvotirni sprejem, append-only SHA-256 WAL in eksperimentalna 384 B pregrada AC-Sync pod AC0), NREM konsolidacija z GRAVEYARD in R2.2 pasivnim 0-Float dnevnikom, WAKE verifikacijska vrata (8zMind v0.3, Mirror F2.5 30 % Hybrid R->W=0/108, Gate-4 Direct v05 73,3 % s trdo blokado SELF_AUTHORED in 8zNAS), zapora INV-ROSE-LOCK, prečni modul Cross-Domain Transfer Engine (CDTE) in absolutna prednost uporabnika.">
               <div class="arch-fallback" id="archFallback" aria-live="polite">
                 <strong>Lokalna datoteka SVG v trenutni mapi ni zaznana</strong>
-                <span class="mono" id="archFallbackPath">./8zMind_Architecture_v3_2_SL.svg</span>
-                <span>Postavite oba slovenska SVG diagrama v isto mapo kot <code>index_sl.html</code> za neposredni izris.</span>
+                <span class="mono" id="archFallbackPath">./8zMind_Architecture_v3_3_Dream_CDTE_SL.svg</span>
+                <span>Postavite slovenske SVG diagrame v isto mapo kot <code>index_sl.html</code> za neposredni izris.</span>
               </div>
             </div>
           </div>
 
           <div class="arch-caption" id="archCaption" aria-live="polite">
-            <strong>Usklajena zamrznjena resnica v0.3 (diagram v3.2):</strong> prikazuje dejansko topologijo zamrznjenega jedra
-            <code>orchestrator.py</code> — neposreden tok kandidatov <code>Vodilo 8z-Lingua → Gate-4 (G4)</code>, povratno regulacijo
-            <code>DCC → Biološki ritem / mikroniti</code> (brez serijskega zadrževanja pred <code>Gate-4</code>), jantarni status
-            živega GPU pilota <code>OL01–OL08</code> ter strogo ločen status mostu v živi demon za <code>MCNC-CL RoSE v3.1</code>.
+            <strong>Kanonična arhitektura 8zMMM v3.3 (<code>1920 × 1260</code>):</strong>
+            <strong>Zelena polna obroba (implementirano &amp; verificirano)</strong>: <code>8zMind v0.3</code> jedro (<code>117/117</code> CPU), <code>Mirror F2/F2.5</code> (<code>Gate-4 Direct 73,3 %</code>, <code>30 % Hybrid_L1_L0 R→W = 0/108</code>), <code>R2.2</code> pasivni <code>0-Float</code> dnevnik (<code>3.600/3.600 PASS</code>, <code>ZERO_HASH</code>) in <code>8zNAS</code>.
+            <strong>Modra/rumena črtkana obroba (verificiran prototip / staging)</strong>: <code>DreamModeEngine</code> (<code>12/12 8zNAS PASS</code>, <code>INV-BOUNDED-DIODE</code>, <code>INV-ROSE-LOCK</code>, <code>SEQ_1GPU_ISOLATED</code>, <code>5/5</code> <code>GPU_PAUSE.flag</code>) in prečni <code>Cross-Domain Transfer Engine (CDTE)</code> (aktiven v <code>WAKE</code> in <code>REM</code>; <code>ISOLATED_GRAVEYARD_ONLY</code> <code>7/8 = 87,5 %</code> pri <code>3,25×</code> manj vhodnih žetonov, <code>5/5</code> CPU Arena pilotov).
+            <strong>Oranžna pikčasta obroba (eksperimentalni kandidat)</strong>: <code>AC-Sync</code> (<code>384 B</code>, <code>AC0</code> brez trditev o zavesti, pilot <code>N=12: 12/12 NS</code>, Faza 2 <code>N=48</code> predregistrirana), integracija živega demona <code>v0.5-dream</code> in avtonomna promocija <code>RoSE-World</code>.
           </div>
         </div>
 
@@ -2657,6 +2677,7 @@
 
       <nav class="footer-links" aria-label="Hitre povezave do artefaktov">
         <a href="./index_en.html" lang="en" hreflang="en">Angleška različica (index_en.html)</a>
+        <a href="./8zMind_Architecture_v3_3_Dream_CDTE_SL.svg" target="_blank" rel="noopener">SVG v3.3 (8zMMM · Dream × CDTE)</a>
         <a href="./8zMind_Architecture_v3_2_SL.svg" target="_blank" rel="noopener">SVG v3.2 (SL)</a>
         <a href="./8zMind_Architecture_v0_4_Mirror_Candidate_SL.svg" target="_blank" rel="noopener">SVG v0.4-candidate (SL)</a>
       </nav>
@@ -2670,8 +2691,8 @@
     <div class="modal-shell">
       <div class="modal-toolbar">
         <div class="modal-title-group">
-          <span id="modalTitle">8zMind Arhitektura v3.2 · Usklajena zamrznjena resnica v0.3</span>
-          <span class="dim-chip" id="modalDimChip">1920 × 1080 · 16:9</span>
+          <span id="modalTitle">8zMMM / 8zMind Arhitektura v3.3 · Dream Mode × CDTE × Mirror F2.5</span>
+          <span class="dim-chip" id="modalDimChip">1920 × 1260 · 32:21</span>
         </div>
 
         <div class="modal-controls">
@@ -2684,16 +2705,16 @@
       </div>
 
       <div class="modal-viewport" id="modalViewport">
-        <div class="modal-canvas" id="modalCanvas">
+        <div class="modal-canvas" id="modalCanvas" style="aspect-ratio: 1920 / 1260;">
           <img
             id="modalImg"
-            src="./8zMind_Architecture_v3_2_SL.svg"
+            src="./8zMind_Architecture_v3_3_Dream_CDTE_SL.svg"
             width="1920"
-            height="1080"
-            alt="Arhitekturni diagram 8zMind v3.2 v celozaslonskem pogledu">
+            height="1260"
+            alt="Arhitekturni diagram 8zMMM / 8zMind v3.3 v celozaslonskem pogledu">
           <div class="arch-fallback" id="modalFallback">
             <strong>Lokalna datoteka SVG v trenutni mapi ni zaznana</strong>
-            <span class="mono" id="modalFallbackPath">./8zMind_Architecture_v3_2_SL.svg</span>
+            <span class="mono" id="modalFallbackPath">./8zMind_Architecture_v3_3_Dream_CDTE_SL.svg</span>
           </div>
         </div>
       </div>
@@ -2745,9 +2766,23 @@
       }
 
       /* ---------------------------------------------------------
-         2 · PREKLOPNIK ARHITEKTURE (v3.2 proti v0.4-candidate)
+         2 · PREKLOPNIK ARHITEKTURE (v3.3 kanonična · v0.4 · v3.2)
          --------------------------------------------------------- */
       var DIAGRAMS = {
+        "v3.3": {
+          key: "v3.3",
+          src: "./8zMind_Architecture_v3_3_Dream_CDTE_SL.svg",
+          download: "8zMind_Architecture_v3_3_Dream_CDTE_SL.svg",
+          width: 1920,
+          height: 1260,
+          aspectRatio: "1920 / 1260",
+          dimText: "1920 × 1260 · 32:21",
+          title: "8zMMM / 8zMind Arhitektura v3.3 · Dream Mode × CDTE × Mirror F2.5",
+          badgeText: "KANONIČNA v3.3 · 3-STOPENJSKI STATUS",
+          badgeClass: "badge built",
+          alt: "Kanonični arhitekturni diagram 8zMMM / 8zMind v3.3: REM Dream Mode (Dreamer proti Observer z enosmerno diodo INV-BOUNDED-DIODE, dvotirni sprejem, append-only SHA-256 WAL in eksperimentalna 384 B pregrada AC-Sync pod AC0), NREM konsolidacija z GRAVEYARD in R2.2 pasivnim 0-Float dnevnikom, WAKE verifikacijska vrata (8zMind v0.3, Mirror F2.5 30 % Hybrid R->W=0/108, Gate-4 Direct v05 73,3 % s trdo blokado SELF_AUTHORED in 8zNAS), zapora INV-ROSE-LOCK, prečni modul Cross-Domain Transfer Engine (CDTE) in absolutna prednost uporabnika.",
+          captionHtml: "<strong>Kanonična arhitektura 8zMMM v3.3 (<code>1920 × 1260</code>):</strong> <strong>Zelena polna obroba (implementirano &amp; verificirano)</strong>: <code>8zMind v0.3</code> jedro (<code>117/117</code> CPU), <code>Mirror F2/F2.5</code> (<code>Gate-4 Direct 73,3 %</code>, <code>30 % Hybrid_L1_L0 R→W = 0/108</code>), <code>R2.2</code> pasivni <code>0-Float</code> dnevnik (<code>3.600/3.600 PASS</code>, <code>ZERO_HASH</code>) in <code>8zNAS</code>. <strong>Modra/rumena črtkana obroba (verificiran prototip / staging)</strong>: <code>DreamModeEngine</code> (<code>12/12 8zNAS PASS</code>, <code>INV-BOUNDED-DIODE</code>, <code>INV-ROSE-LOCK</code>, <code>SEQ_1GPU_ISOLATED</code>, <code>5/5</code> <code>GPU_PAUSE.flag</code>) in prečni <code>Cross-Domain Transfer Engine (CDTE)</code> (aktiven v <code>WAKE</code> in <code>REM</code>; <code>ISOLATED_GRAVEYARD_ONLY</code> <code>7/8 = 87,5 %</code> pri <code>3,25×</code> manj vhodnih žetonov, <code>5/5</code> CPU Arena pilotov). <strong>Oranžna pikčasta obroba (eksperimentalni kandidat)</strong>: <code>AC-Sync</code> (<code>384 B</code>, <code>AC0</code> brez trditev o zavesti, pilot <code>N=12: 12/12 NS</code>, Faza 2 <code>N=48</code> predregistrirana), integracija živega demona <code>v0.5-dream</code> in avtonomna promocija <code>RoSE-World</code>."
+        },
         "v3.2": {
           key: "v3.2",
           src: "./8zMind_Architecture_v3_2_SL.svg",
@@ -2778,11 +2813,13 @@
         }
       };
 
-      var currentVersion = "v3.2";
+      var currentVersion = "v3.3";
 
       var archPanel = document.getElementById("archPanel");
+      var btnVerV33 = document.getElementById("btnVerV33");
       var btnVerV32 = document.getElementById("btnVerV32");
       var btnVerV04 = document.getElementById("btnVerV04");
+      var versionButtons = document.querySelectorAll(".ver-btn[data-version]");
       var heroSwitchV04 = document.getElementById("heroSwitchV04");
       var archTitle = document.getElementById("archTitle");
       var archBadge = document.getElementById("archBadge");
@@ -2822,6 +2859,9 @@
       function normalizeVersionParam(raw) {
         if (!raw) return null;
         var val = String(raw).toLowerCase().trim();
+        if (val === "v3.3" || val === "3.3" || val === "v33" || val === "dream" || val === "cdte") {
+          return "v3.3";
+        }
         if (val === "v0.4" || val === "0.4" || val === "v0.4-candidate" || val === "mirror") {
           return "v0.4";
         }
@@ -2832,19 +2872,18 @@
       }
 
       function applyDiagramVersion(verKey, updateUrl) {
-        var cfg = DIAGRAMS[verKey] || DIAGRAMS["v3.2"];
+        var cfg = DIAGRAMS[verKey] || DIAGRAMS["v3.3"];
         currentVersion = cfg.key;
 
         if (archPanel) {
           archPanel.setAttribute("data-active-version", cfg.key);
         }
 
-        if (btnVerV32 && btnVerV04) {
-          var isV32 = cfg.key === "v3.2";
-          btnVerV32.classList.toggle("is-active", isV32);
-          btnVerV32.setAttribute("aria-pressed", isV32 ? "true" : "false");
-          btnVerV04.classList.toggle("is-active", !isV32);
-          btnVerV04.setAttribute("aria-pressed", !isV32 ? "true" : "false");
+        for (var i = 0; i < versionButtons.length; i++) {
+          var vb = versionButtons[i];
+          var active = vb.getAttribute("data-version") === cfg.key;
+          vb.classList.toggle("is-active", active);
+          vb.setAttribute("aria-pressed", active ? "true" : "false");
         }
 
         if (archTitle) archTitle.textContent = cfg.title;
@@ -2907,6 +2946,12 @@
             /* file:// ali omejeno okolje brez spremembe URL */
           }
         }
+      }
+
+      if (btnVerV33) {
+        btnVerV33.addEventListener("click", function () {
+          applyDiagramVersion("v3.3", true);
+        });
       }
 
       if (btnVerV32) {
