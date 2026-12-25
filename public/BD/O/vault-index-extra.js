@@ -21,6 +21,7 @@ const sections=[
     title:'ZDAJ · NOW',
     note:'Najpogostejši vhodi v tvoj sistem.',
     cards:[
+      ['📊','AI8 Status (41/89)','Popolna interna plošča AI8 hiše · 41 skupin / 89 podprojektov + PREJ→POTEM.','status.html','VAULT'],
       ['⚙️','8Z Control','Kaj teče, kaj čaka in naslednji koraki.','/index-todo.html','PUBLIC'],
       ['✦','IMPULZ 2026','Moja agenda, ocene in potencialni sogovorniki.','impulz-2026.html','PUBLIC'],
       ['◎','AI8 State','Izpeljano trenutno stanje AI8.','/AI8/AI8-state.html','PROTECTED'],

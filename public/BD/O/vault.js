@@ -6,7 +6,7 @@ const TE=new TextEncoder(), TD=new TextDecoder('utf-8',{fatal:true});
 const $=id=>document.getElementById(id);
 const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const to64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
-const allowedNotes=['bd-o-font-size','bd-cardio-prep-v1','bd-cardio-prep-v1-size','bd-o-reader-percent-v1'];
+const allowedNotes=['bd-o-font-size','bd-cardio-prep-v1','bd-cardio-prep-v1-size','bd-o-reader-percent-v1','ai8_status_font_scale_pct'];
 let cfg, extraCfg={format:'BD-O-EXTRA-1',release:null,pages:{}}, master, bundle, sessionValue, storeData={}, queue=Promise.resolve();
 let nativeStore, nativeSession;
 const aad=kind=>TE.encode('BD/O:v2:'+kind+':'+(kind==='data'?cfg.release:cfg.vault));
