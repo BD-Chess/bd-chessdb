@@ -1,13 +1,14 @@
-/* Flip4M Lab 2.1.0. Shared, policy-neutral analyzer derived from v2.0.0.
+/* Flip4M Lab 2.7.0. Shared, policy-neutral analyzer with TT-first move ordering
+ * and post-rotation threat telemetry for rDCC v4b.
  * Complete root iterations only; work = executed state transitions (including sensors).
  * No symmetry folding: the preserved legacy magnet precedence is orientation-sensitive.
  */
 (function(root){'use strict';
 const E=root.F4M||(typeof require==='function'?require('./f4m-core.js'):null);
-const VERSION='2.1.1', M=E.MATE;
+const VERSION='2.7.0', M=E.MATE;
 const LIMITS=Object.freeze({ms:120000,work:2000000,depth:320});
 const LEVELS=Object.freeze(Object.fromEntries(Object.entries({
- beginner:{ms:150,depth:1},casual:{ms:500,depth:5},strong:{ms:1600,depth:9},master:{ms:4500,depth:14},
+ beginner:{ms:150,depth:2},casual:{ms:500,depth:5},strong:{ms:1600,depth:9},master:{ms:4500,depth:14},
  grandmaster:{ms:60000,depth:320},champion:{ms:120000,depth:320}
 }).map(([k,v])=>[k,Object.freeze(v)])));
 function normalizeBudget(options={}){
@@ -32,24 +33,29 @@ function analyze(raw,options={},progress=()=>{}){
   if(work>=maxWork){stopReason='work-limit';throw STOP;}
   if(at>=deadline){stopReason='time-limit';throw STOP;}
   // Lightweight liveness only. Never expose a partially searched root score.
-  if(at-lastPulse>=250){lastPulse=at;progress({progressOnly:true,version:VERSION,depth,searchingDepth,
+  if(at-lastPulse>=200){lastPulse=at;progress({progressOnly:true,version:VERSION,depth,searchingDepth,
    phase,rootDone,rootTotal:roots.length,work,nodes,hits,elapsed:at-start});}
  };
  const apply=(st,a)=>{check();work++;return E.action(st,a);};
  const ev=(st,p)=>{evals++;return E.evaluate(st,p);};
  const terminal=(st,p,ply)=>st.result?(st.result===3?0:st.result===p?M-ply:-M+ply):null;
  const sample=(st,p,ply)=>terminal(st,p,ply)??ev(st,p);
+ const rootAudit=E.rotationAudit?E.rotationAudit(s):null;
+ const baseFlipBalance=rootAudit?((rootAudit.threatsAfterFlip[s.curPlayer]||0)-(rootAudit.threatsAfterFlip[3-s.curPlayer]||0)):0;
  const roots=[];
  // A legal fallback must exist even under a tiny deadline. At most 42 transitions.
  for(const [order,a] of E.legal(s).entries()){
   work++;const n=E.action(s,a),value=sample(n,s.curPlayer,1);
+  let diff=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(s.grid[r][c]!==n.grid[r][c])diff++;
   roots.push({move:a,id:E.moveId(a),order,state:n,score:value,depth:0,byDepth:[],safe:null,
    terminalResult:n.result,immediateWin:n.result===s.curPlayer,immediateLoss:n.result===3-s.curPlayer,
-   sensors:{status:'unknown',replies:0,totalReplies:0,winningReplies:0,nonWinningReplies:0,gs:null,mr:null,gsCount:0,mrCount:0,volatility:s.grid.flat().filter((v,i)=>v!==n.grid[i>>3][i%8]).length/64}});
+   sensors:{status:'unknown',replies:0,totalReplies:0,winningReplies:0,nonWinningReplies:0,
+    gs:null,mr:null,gsCount:0,mrCount:0,oppFlipWin:false,oppDropWin:false,oppMagWin:false,
+    flipSafe:true,flipThreatDelta:0,volatility:diff/64}});
  }
  function output(){return {schema:'f4m.analysis.v1',version:VERSION,rules:E.RULES,stateKey:E.key(s),rootPlayer:s.curPlayer,
   mode,budget:{ms:mode==='time'?ms:null,work:Number.isFinite(maxWork)?maxWork:null,depth:maxDepth},depth,work,nodes,hits,cutoffs,evals,
-  elapsed:performance.now()-start,aborted,safetyComplete,stopReason,
+  elapsed:performance.now()-start,aborted,safetyComplete,stopReason,rotationAudit:rootAudit,
   candidates:roots.map(({state,...m})=>({...m,byDepth:m.byDepth.slice(),sensors:{...m.sensors}}))};}
  if(!roots.length){stopReason='terminal';return output();}
  if(roots.some(m=>m.immediateWin)){stopReason='immediate-win';return output();}
@@ -59,12 +65,26 @@ function analyze(raw,options={},progress=()=>{}){
    const sen=m.sensors;
    if(m.state.result){m.safe=!m.immediateLoss;sen.status='complete';continue;}
    const replies=E.legal(m.state);sen.totalReplies=replies.length;
+   let flipOwnThreats=0, flipOppThreats=0;
    for(const a of replies){
     const n=apply(m.state,a),v=sample(n,s.curPlayer,2);sen.replies++;
-    if(n.result===3-s.curPlayer)sen.winningReplies++;else sen.nonWinningReplies++;
-    if(a.type==='flip'){sen.gs=sen.gs===null?v:Math.min(sen.gs,v);sen.gsCount++;}
+    const oppWins=n.result===3-s.curPlayer;
+    if(oppWins){
+     sen.winningReplies++;
+     if(a.type==='flip'){sen.oppFlipWin=true;sen.flipSafe=false;}
+     else if(a.type==='drop')sen.oppDropWin=true;
+     else sen.oppMagWin=true;
+    }else sen.nonWinningReplies++;
+    if(a.type==='flip'){
+     sen.gs=sen.gs===null?v:Math.min(sen.gs,v);sen.gsCount++;
+     if(E.countThreats){
+      flipOwnThreats=Math.max(flipOwnThreats,E.countThreats(n.grid,s.curPlayer));
+      flipOppThreats=Math.max(flipOppThreats,E.countThreats(n.grid,3-s.curPlayer));
+     }
+    }
     if(a.type==='magnet'){sen.mr=sen.mr===null?v:Math.min(sen.mr,v);sen.mrCount++;}
    }
+   sen.flipThreatDelta=(flipOwnThreats-flipOppThreats)-baseFlipBalance;
    sen.status='complete';m.safe=sen.winningReplies===0;
   }
   safetyComplete=true;
@@ -76,12 +96,51 @@ function analyze(raw,options={},progress=()=>{}){
   // Reuse only identical depth semantics, and never reuse root-relative mate distances.
   if(hit&&hit.depth===d){hits++;if(hit.flag===0)return hit.value;if(hit.flag===1)alpha=Math.max(alpha,hit.value);else beta=Math.min(beta,hit.value);if(alpha>=beta)return hit.value;}
   const lo=alpha,hi=beta,p=st.curPlayer;
-  const children=E.legal(st).map((a,order)=>{const n=apply(st,a);return {a,n,order,v:sample(n,p,ply)};});
-  children.sort((a,b)=>(E.moveId(b.a)===hit?.best)-(E.moveId(a.a)===hit?.best)||b.v-a.v||a.order-b.order);
-  let value=-Infinity,best='';
-  if(!children.length)return 0;
-  for(const c of children){check();const v=terminal(c.n,p,ply)??-nm(c.n,d-1,-beta,-alpha,ply+1);if(v>value){value=v;best=E.moveId(c.a);}alpha=Math.max(alpha,v);if(alpha>=beta){cutoffs++;break;}}
-  if(tt.size<60000&&Math.abs(value)<M-2048)tt.set(key,{depth:d,value,best,flag:value<=lo?2:value>=hi?1:0});
+  const moves=E.legal(st);
+  if(!moves.length)return 0;
+  let value=-Infinity,best='',triedId='';
+  // TT best-move-first: try cached refutation before expanding remaining moves!
+  if(hit&&hit.best){
+   const idx=moves.findIndex(a=>E.moveId(a)===hit.best);
+   if(idx>=0){
+    const a=moves[idx],n=apply(st,a);triedId=hit.best;
+    const v=terminal(n,p,ply)??-nm(n,d-1,-beta,-alpha,ply+1);
+    value=v;best=triedId;
+    if(v>alpha)alpha=v;
+    if(alpha>=beta){
+     cutoffs++;
+     if(tt.size<80000&&Math.abs(value)<M-2048)tt.set(key,{depth:d,value,best,flag:1});
+     return value;
+    }
+   }
+  }
+  // Order remaining drops + flips first by static score; evaluate magnets lazily if still needed.
+  const primary=[], magnets=[];
+  for(let i=0;i<moves.length;i++){
+   const a=moves[i];if(triedId&&E.moveId(a)===triedId)continue;
+   if(a.type==='magnet')magnets.push({a,order:i});
+   else{const n=apply(st,a);primary.push({a,n,order:i,v:sample(n,p,ply)});}
+  }
+  primary.sort((a,b)=>b.v-a.v||a.order-b.order);
+  for(let i=0;i<primary.length;i++){
+   check();const c=primary[i];
+   const v=terminal(c.n,p,ply)??-nm(c.n,d-1,-beta,-alpha,ply+1);
+   if(v>value){value=v;best=E.moveId(c.a);}
+   if(v>alpha)alpha=v;
+   if(alpha>=beta){cutoffs++;break;}
+  }
+  if(alpha<beta&&magnets.length){
+   const magNodes=magnets.map(item=>{const n=apply(st,item.a);return {a:item.a,n,order:item.order,v:sample(n,p,ply)};});
+   magNodes.sort((a,b)=>b.v-a.v||a.order-b.order);
+   for(let i=0;i<magNodes.length;i++){
+    check();const c=magNodes[i];
+    const v=terminal(c.n,p,ply)??-nm(c.n,d-1,-beta,-alpha,ply+1);
+    if(v>value){value=v;best=E.moveId(c.a);}
+    if(v>alpha)alpha=v;
+    if(alpha>=beta){cutoffs++;break;}
+   }
+  }
+  if(tt.size<80000&&Math.abs(value)<M-2048)tt.set(key,{depth:d,value,best,flag:value<=lo?2:value>=hi?1:0});
   return value;
  }
  if(!aborted)try{

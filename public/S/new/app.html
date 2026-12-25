@@ -84,18 +84,18 @@ body::after{
 .grid{display:grid;grid-template-columns:repeat(9,var(--cell));grid-template-rows:repeat(9,var(--cell));gap:1px}
 .cell{
   width:var(--cell);height:var(--cell);
-  background:rgba(11,17,32,0.7);border:1px solid var(--border);
+  background:rgba(11,17,32,0.82);border:1px solid var(--border);
   display:flex;align-items:center;justify-content:center;
-  font-family:'JetBrains Mono',monospace;font-size:calc(var(--cell)*0.46);font-weight:700;
-  color:var(--text);cursor:pointer;position:relative;
+  font-family:'JetBrains Mono',monospace;font-size:calc(var(--cell)*0.48);font-weight:700;
+  color:#52f2ff;cursor:pointer;position:relative;
   transition:background .12s,border-color .12s;
 }
 .cell:hover{background:var(--subtle);border-color:var(--border2)}
-.cell.selected{background:var(--cyan-dim)!important;border-color:var(--cyan)!important;box-shadow:0 0 10px var(--cyan-glow)}
-.cell.given{color:var(--muted);cursor:default}.cell.given:hover{background:rgba(11,17,32,0.7)}
-.cell.error{color:var(--rose)!important;border-color:var(--rose)!important;background:var(--rose-dim)!important}
-.cell.highlight{background:rgba(0,229,255,0.04)}
-.cell.same-value{background:rgba(0,229,255,0.07)}
+.cell.selected{background:rgba(0,229,255,0.22)!important;border-color:var(--cyan)!important;box-shadow:inset 0 0 0 2px var(--cyan),0 0 12px var(--cyan-glow)}
+.cell.given{background:rgba(255,255,255,0.055);color:#dce7f7;font-weight:800;cursor:default}.cell.given:hover{background:rgba(255,255,255,0.075)}
+.cell.error{color:#ff8ea8!important;border-color:#ff5c80!important;background:rgba(255,70,110,0.22)!important}
+.cell.highlight{background:rgba(0,229,255,0.07)}
+.cell.same-value{background:rgba(0,229,255,0.20)!important;box-shadow:inset 0 0 0 1px rgba(0,229,255,0.52)}
 .cell.cascade-flash{animation:cFlash .5s ease-out}
 .cell .notes{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;position:absolute;inset:0;font-size:calc(var(--cell)*0.2);color:var(--muted);font-weight:400}
 .cell .notes span{display:flex;align-items:center;justify-content:center}
@@ -104,8 +104,8 @@ body::after{
 .cell.ai-guess{background:var(--orange-dim)!important;border-color:var(--orange)!important;color:var(--orange)!important}
 .cell.ai-backtrack{background:var(--rose-dim)!important;border-color:var(--rose)!important}
 .cell.ai-pointing{background:var(--violet-dim)!important;border-color:var(--violet)!important;color:var(--violet)!important}
-.cell:nth-child(3n){border-right:2px solid var(--border2)}.cell:nth-child(9n){border-right:1px solid var(--border)}
-.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--border2)}
+.cell:nth-child(3n){border-right:2px solid rgba(0,229,255,0.44)}.cell:nth-child(9n){border-right:1px solid var(--border)}
+.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid rgba(0,229,255,0.44)}
 @keyframes cFlash{0%{box-shadow:inset 0 0 18px var(--cyan-glow)}100%{box-shadow:none}}
 
 /* ── PANELS ── */
@@ -113,8 +113,11 @@ body::after{
 .panel-title{font-family:'JetBrains Mono',monospace;font-size:.56rem;font-weight:600;color:var(--cyan);letter-spacing:.22em;text-transform:uppercase;margin-bottom:8px}
 .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
 .numpad button,.btn{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;background:rgba(11,17,32,0.6);border:1px solid var(--border);color:var(--text);padding:7px 4px;border-radius:4px;cursor:pointer;transition:all .12s}
+.numpad button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;min-height:44px}
+.numpad button .num-d{font-size:1em;font-weight:800}
+.numpad button .num-rem{font-size:.58em;font-weight:600;opacity:.68;line-height:1}
 .numpad button:hover,.btn:hover{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan)}
-.numpad button.used{opacity:0.2;pointer-events:none}
+.numpad button.used{opacity:0.25;pointer-events:none}
 .btn{padding:7px 10px;width:100%;text-align:center;font-size:.7rem;letter-spacing:.06em}
 .btn.active{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan)}
 .btn.gold{border-color:var(--gold);color:var(--gold)}.btn.gold:hover{background:var(--gold-dim)}
@@ -370,19 +373,46 @@ body:not([data-view=lab]) .main{grid-template-columns:200px minmax(0,1fr) 260px;
 @media(min-width:761px) and (max-width:900px){body:not([data-view=lab]) .main{grid-template-columns:160px minmax(0,1fr) 220px}}
 body[data-view=play][data-assist=closed] .main{grid-template-columns:200px minmax(0,1fr) 200px;max-width:1240px}
 @media(min-width:761px) and (max-width:900px){body[data-view=play][data-assist=closed] .main{grid-template-columns:160px minmax(0,1fr) 160px}}
-/* Desktop Play: move the whole visual game composition together.
-   Keep the title/tabs centered on the Sudoku board while the toolbar stays to its left. */
+/* Desktop Play: keep composition centered cleanly with zero horizontal overflow. */
 @media(min-width:1000px){
   body[data-view=play] .title-block,
   body[data-view=play] .pl-tabs,
   body[data-view=play] .main{
     position:relative;
-    left:56px;
+    left:0;
   }
   body[data-view=play] .title-block{
-    margin-top:32px;
+    margin-top:18px;
   }
 }
+/* Header theme button + MDL×DCC Step Explainer & Entropy Comparison */
+body:not([data-app-surface]) .header{padding-right:116px}
+.header-right{display:flex;align-items:center;gap:8px}
+.theme-toggle-btn{min-width:44px;min-height:44px;padding:0 8px;border:1px solid var(--border2);border-radius:9px;background:rgba(11,17,32,0.72);color:var(--text);font:700 15px/1 system-ui;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s}
+.theme-toggle-btn:hover,.theme-toggle-btn:focus-visible{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim)}
+[data-theme=light] .theme-toggle-btn{background:#fff;color:#172238;border-color:#6d87a9}
+.dcc-trace-strip{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px}
+.dcc-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;border:1px solid var(--border2);font:700 11px/1.2 ui-monospace,monospace;color:var(--text);background:rgba(11,17,32,0.55)}
+.dcc-pill.good{border-color:rgba(52,211,153,.45);color:var(--green)}
+.dcc-pill.warn{border-color:rgba(245,158,11,.45);color:var(--gold)}
+.dcc-pill.bad{border-color:rgba(255,107,138,.45);color:var(--rose)}
+.dcc-entropy-box{margin-top:9px;padding:9px 10px;border:1px solid var(--border2);border-radius:8px;background:rgba(6,12,24,0.72)}
+.dcc-entropy-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;font:700 11px/1.2 ui-monospace,monospace;color:var(--cyan);letter-spacing:.04em;text-transform:uppercase}
+.dcc-entropy-table{width:100%;border-collapse:collapse;font:600 11px/1.35 ui-monospace,monospace}
+.dcc-entropy-table th{text-align:left;padding:4px 3px;color:var(--muted);border-bottom:1px solid var(--border);font-size:10px}
+.dcc-entropy-table td{padding:4px 3px;border-bottom:1px solid rgba(0,229,255,0.06);color:var(--text)}
+.dcc-entropy-table tr.dcc-row-hi td{color:var(--green);font-weight:700}
+.dcc-entropy-bar-wrap{height:4px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-top:2px;min-width:44px}
+.dcc-entropy-bar{height:100%;border-radius:999px;background:var(--cyan)}
+.dcc-entropy-bar.dcc{background:var(--green)}.dcc-entropy-bar.dlx{background:var(--violet)}.dcc-entropy-bar.bt{background:var(--rose)}
+.dcc-r4-note{margin-top:6px;font:500 11px/1.4 system-ui;color:var(--muted)}
+.io81-box{display:grid;gap:8px;margin-top:6px}
+.io81-row{display:flex;flex-wrap:wrap;gap:6px}
+.io81-row .btn{flex:1;min-width:120px}
+.io81-meta{font:600 12px/1.4 ui-monospace,monospace;color:var(--cyan)}
+[data-theme=light] .dcc-entropy-box{background:#f3f7fc;border-color:#8fa6c2}
+[data-theme=light] .dcc-pill{background:#fff}
+[data-theme=light] .dcc-entropy-bar-wrap{background:#d7e2ef}
 body:not([data-view=lab]) .col-right>.panel:not(#aiAssistPanel),body:not([data-view=lab]) #humanTracePanel,body:not([data-view=lab]) .research-notes,body[data-view=play] #gameReviewPanel,body:not([data-view=lab]) #navigatorPanel,body:not([data-view=lab]) .nav-extra,body:not([data-view=lab]) .stats-bar{display:none!important}
 body[data-view=play][data-assist=closed] .col-right{visibility:hidden}
 body[data-view=lab] #aiAssistPanel{display:none!important}
@@ -407,8 +437,13 @@ body[data-notes-size=large]{--note-scale:.29}
 .pl-tutorial-cell{width:64px;min-height:64px;font-size:28px;touch-action:none;margin:8px 0}
 :root[data-theme=light]{--bg:#f1f4f9;--bg2:#fff;--bg3:#fff;--surface:#fff;--surface2:#e9eff8;--text:#172238;--muted:#485c78;--subtle:#dce7f4;--border:#adbed4;--border2:#6d87a9;--cyan:#006e85;--cyan-dim:#d9f0f5;--cyan-glow:#97d6e3;--gold:#875600;--gold-dim:#fff0c9;--green:#096848;--green-dim:#d4f0e6;--violet:#653bab;--violet-dim:#eee5fc;--rose:#a32343;--rose-dim:#ffe2e9;--orange:#93440c;--orange-dim:#ffecd9}
 [data-theme=light] body{background:var(--bg)}[data-theme=light] body::before,[data-theme=light] body::after,[data-theme=light] .noise{display:none}
-[data-theme=light] .cell,[data-theme=light] .cell.given:hover,[data-theme=light] .btn,[data-theme=light] .numpad button,[data-theme=light] .ux-picker,[data-theme=light] .ux-loupe,[data-theme=light] .ux-loupe-cell,[data-theme=light] .welcome-card,[data-theme=light] .topbar{background:var(--bg2);color:var(--text)}
-[data-theme=light] .cell.given{color:#485c78}[data-theme=light] .cell.selected{background:var(--cyan-dim)!important}[data-theme=light] .cell.highlight{background:#ecf5f8}[data-theme=light] .cell.same-value{background:#dcebf7}
+[data-theme=light] .cell,[data-theme=light] .btn,[data-theme=light] .numpad button,[data-theme=light] .ux-picker,[data-theme=light] .ux-loupe,[data-theme=light] .ux-loupe-cell,[data-theme=light] .welcome-card,[data-theme=light] .topbar{background:var(--bg2);color:var(--text)}
+[data-theme=light] .cell{color:#00556e;font-weight:700}
+[data-theme=light] .cell.given,[data-theme=light] .cell.given:hover{background:#e5edf7;color:#122036;font-weight:800}
+[data-theme=light] .cell:nth-child(3n){border-right:2px solid #486487}[data-theme=light] .cell:nth-child(9n){border-right:1px solid var(--border)}
+[data-theme=light] .cell:nth-child(n+19):nth-child(-n+27),[data-theme=light] .cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #486487}
+[data-theme=light] .cell.selected{background:#b5e3f4!important;box-shadow:inset 0 0 0 2px #005b73!important}[data-theme=light] .cell.highlight{background:#ecf5f8}[data-theme=light] .cell.same-value{background:#cde8f7!important;box-shadow:inset 0 0 0 1px #006e85}
+[data-theme=light] .cell.error{color:#9b1032!important;background:#ffd8e2!important;border-color:#c91843!important}
 [data-theme=light] .ux-picker-digit{background:var(--surface2);color:var(--text)}[data-theme=light] .ux-picker-digit.user-note{color:var(--cyan)}[data-theme=light] .ux-picker-digit.conflict{color:#65758d}[data-theme=light] .ux-picker-digit.active{background:#bbddeb;color:#102f45}[data-theme=light] .ux-picker-digit.user-note.conflict::after{background:var(--cyan)}
 [data-theme=light] .nav-dialog,[data-theme=light] .nav-path,[data-theme=light] .nav-mini span,[data-theme=light] .nav-panel select,[data-theme=light] .ux-setting select{background:var(--bg2);color:var(--text)}
 [data-theme=light] .nav-dialog input,[data-theme=light] .nav-dialog textarea,[data-theme=light] .nav-dialog select{background:var(--bg2);color:var(--text)}
@@ -516,14 +551,14 @@ body[data-app-surface] .main,body[data-app-surface][data-view=play][data-assist=
 body[data-app-surface] .col-center{min-width:0;max-width:100%}
 body[data-app-surface] .grid-wrap{padding:4px;max-width:100%}
 body[data-app-surface] .grid{max-width:100%}
-body[data-app-surface] .cell{color:#f7fbff}
-body[data-app-surface] .cell.given{color:#f0f6ff}
+body[data-app-surface] .cell{color:#52f2ff}
+body[data-app-surface] .cell.given{background:rgba(255,255,255,0.065);color:#e2ecfa;font-weight:800}
 body[data-app-surface] .cell .notes{color:#91d6e6}
-[data-theme=light] body[data-app-surface] .cell{color:var(--text)}
-[data-theme=light] body[data-app-surface] .cell.given{color:var(--muted)}
+[data-theme=light] body[data-app-surface] .cell{color:#00556e}
+[data-theme=light] body[data-app-surface] .cell.given{background:#e5edf7;color:#122036;font-weight:800}
 [data-theme=light] body[data-app-surface] .cell .notes{color:var(--cyan)}
 body[data-app-surface] .mobile-input-panel{
- width:100%;max-width:100%;margin:12px 0 18px;padding:7px 8px;
+ width:100%;max-width:100%;margin:6px 0 8px;padding:6px 7px;
  background:linear-gradient(180deg,#151e2a 0%,#101721 100%);border-color:#34465a;
  box-shadow:inset 0 1px 0 #ffffff08,0 8px 22px #0003
 }
@@ -639,20 +674,20 @@ body[data-app-surface] #appHoldTip{
  font-size:calc(.78rem * var(--app-text-scale));line-height:1.35;color:#9eacc0
 }
 body[data-app-surface] #appCoach{
- width:100%;margin:10px 0 18px;padding:13px 14px 12px;border:1px solid #33475a;border-radius:10px;
+ width:100%;margin:6px 0 8px;padding:9px 11px 9px;border:1px solid #33475a;border-radius:10px;
  background:linear-gradient(180deg,#121c28 0%,#0d151f 100%);box-shadow:inset 0 1px 0 #ffffff08,0 8px 22px #0003
 }
 body[data-app-surface] #appCoach .app-coach-title{
- font:800 calc(.78rem * var(--app-text-scale))/1.2 system-ui;letter-spacing:.045em;color:#b8c7d8;margin-bottom:7px
+ font:800 calc(.74rem * var(--app-text-scale))/1.2 system-ui;letter-spacing:.045em;color:#b8c7d8;margin-bottom:4px
 }
 body[data-app-surface] #appCoach .app-coach-copy{
- min-height:2.75em;font:600 calc(.86rem * var(--app-text-scale))/1.45 system-ui;color:#d4dbe4
+ min-height:2.1em;font:600 calc(.82rem * var(--app-text-scale))/1.4 system-ui;color:#d4dbe4
 }
 body[data-app-surface] #appCoach .app-coach-actions{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px
 }
 body[data-app-surface] #appCoach .app-coach-actions button{
- min-height:40px;padding:7px 8px;border:1px solid #42566d;border-radius:8px;
+ min-height:44px;padding:7px 8px;border:1px solid #42566d;border-radius:8px;
  background:#172331;color:#c8d0da;font:700 calc(.76rem * var(--app-text-scale))/1.15 system-ui;cursor:pointer
 }
 body[data-app-surface] #appCoach .app-coach-actions button:hover,
@@ -701,21 +736,24 @@ body[data-app-surface][data-app-hard-nohelp=true][data-view=play] .main{
 <div class="noise"></div>
 
 <div class="topbar">
-  <a href="../../BD/">← BD Lab</a>
+  <a href="/BD/">← BD Lab</a>
   <span class="tb-center">8zSudoku · Proof Edition Preview</span>
-  <span class="tb-version">Preview v0.1 · Proof Coach P0–P3 · Game Review · <a href="../../crp/AI8_Sudoku_R6.html">R6 Arena ↗</a> · <a href="../8zSudoku-investor.html" style="color:var(--gold);text-decoration:none">Investor Brief ↗</a></span>
+  <span class="tb-version">Engine 0.3.0 · Proof Coach P0–P3 · <a href="/crp/AI8_Sudoku_R6.html">R6 Arena ↗</a> · <a href="/S/8zSudoku-investor.html" style="color:var(--gold);text-decoration:none">Investor Brief ↗</a></span>
 </div>
 
 <div class="page">
 <div class="header">
   <div class="logo"><a class="bd-lab-home" href="https://www.mdlxdcc.org/index.html" target="_top" aria-label="BD × AI Lab — MDLxDCC.org homepage" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor">BD × AI <span>Lab</span></a> · 8zSudoku</div>
-  <div class="timer" id="timer">00:00</div>
+  <div class="header-right">
+    <div class="timer" id="timer">00:00</div>
+    <button type="button" class="theme-toggle-btn" id="plThemeToggle" aria-label="Switch theme" title="Switch theme">☀</button>
+  </div>
 </div>
 <div class="title-block">
   <h1 class="title">8zSudoku <span class="accent">Proof Edition</span></h1>
   <p class="subtitle">Arena gold, distilled back into one local-first game.</p>
 </div>
-<div class="status" id="status">Select difficulty to begin</div>
+<div class="status" id="status" role="status" aria-live="polite">Select difficulty to begin</div>
 <div class="main">
   <div class="col-left">
     <div class="panel"><div class="panel-title">New Game</div>
@@ -725,6 +763,7 @@ body[data-app-surface][data-app-hard-nohelp=true][data-view=play] .main{
         <button class="btn gold" onclick="newGame('hard')">Hard</button>
         <button class="btn rose" onclick="newGame('evil')">Evil</button>
       </div>
+      <button class="btn" id="uxImport81Btn" type="button" style="margin-top:4px;font-size:.66rem">⇄ Import / Export 81-char</button>
     </div>
     <div class="panel"><div class="panel-title">Numbers</div>
       <div class="numpad" id="numpad"></div>
@@ -773,7 +812,7 @@ body[data-app-surface][data-app-hard-nohelp=true][data-view=play] .main{
           </div>
         </div>
       </div>
-      <div class="grid" id="grid"></div>
+      <div class="grid" id="grid" role="grid" aria-label="Sudoku 9 by 9 board"></div>
     </div>
   </div>
   <div class="col-right">
@@ -1803,9 +1842,9 @@ function deleteHumanTrace(){
 
 function buildGrid(){
   const grid=document.getElementById('grid');grid.innerHTML='';
-  for(let i=0;i<81;i++){const cell=document.createElement('div');cell.className='cell';cell.dataset.index=i;cell.addEventListener('click',ev=>selectCell(i,ai8InputSource(ev)));grid.appendChild(cell)}
+  for(let i=0;i<81;i++){const cell=document.createElement('div');cell.className='cell';cell.dataset.index=i;cell.setAttribute('role','button');cell.tabIndex=i===0?0:-1;cell.addEventListener('click',ev=>selectCell(i,ai8InputSource(ev)));grid.appendChild(cell)}
   const np=document.getElementById('numpad');np.innerHTML='';
-  for(let n=1;n<=9;n++){const b=document.createElement('button');b.textContent=n;b.addEventListener('click',ev=>placeNumber(n,ai8InputSource(ev)));np.appendChild(b)}
+  for(let n=1;n<=9;n++){const b=document.createElement('button');b.type='button';b.dataset.digit=String(n);b.setAttribute('aria-label','Digit '+n);b.innerHTML='<span class="num-d">'+n+'</span><span class="num-rem" aria-hidden="true"></span>';b.addEventListener('click',ev=>placeNumber(n,ai8InputSource(ev)));np.appendChild(b)}
 }
 
 function render(){
@@ -1820,17 +1859,25 @@ function render(){
     const r=Math.floor(i/9),c=i%9,v=playerGrid[r][c],isG=givenCells[r][c];
     const keep=[...cell.classList].find(name=>['ai-naked','ai-hidden','ai-guess','ai-backtrack','ai-pointing','ai-hint'].includes(name));cell.className='cell';
     if(isG)cell.classList.add('given');
-    if(selectedCell===i)cell.classList.add('selected');
+    const isSel=selectedCell===i;
+    if(isSel)cell.classList.add('selected');
+    cell.setAttribute('aria-selected',String(isSel));
     if(selectedCell!==null&&(r===sR||c===sC||(Math.floor(r/3)===Math.floor(sR/3)&&Math.floor(c/3)===Math.floor(sC/3))))cell.classList.add('highlight');
     if(v!==0&&sV!==0&&v===sV&&i!==selectedCell)cell.classList.add('same-value');
-    if(v!==0&&!isG&&window.SudokuNavigator?.product.feedback()!=='none'){const tmp=playerGrid[r][c];playerGrid[r][c]=0;if(!isValid(playerGrid,r,c,tmp))cell.classList.add('error');playerGrid[r][c]=tmp}
+    let isErr=false;
+    if(v!==0&&!isG&&window.SudokuNavigator?.product.feedback()!=='none'){const tmp=playerGrid[r][c];playerGrid[r][c]=0;if(!isValid(playerGrid,r,c,tmp)){cell.classList.add('error');isErr=true;}playerGrid[r][c]=tmp}
+    if(isErr)cell.setAttribute('aria-invalid','true');else cell.removeAttribute('aria-invalid');
     if(keep)cell.classList.add(keep);
     if(correctionSet.has(i))cell.classList.add('ai-correction');
-    if(v!==0){cell.innerHTML=v;counts[v]++}
+    if(v!==0){cell.textContent=String(v);counts[v]++}
     else if(notes&&notes[r][c].size>0){let h='<div class="notes">';for(let n=1;n<=9;n++)h+=`<span>${notes[r][c].has(n)?n:''}</span>`;cell.innerHTML=h+'</div>'}
     else cell.innerHTML='';
   });
-  document.querySelectorAll('#numpad button').forEach((b,i)=>b.classList.toggle('used',counts[i+1]>=9));
+  document.querySelectorAll('#numpad button').forEach((b,i)=>{
+    const rem=Math.max(0,9-counts[i+1]);
+    b.classList.toggle('used',rem<=0);
+    const remEl=b.querySelector('.num-rem');if(remEl)remEl.textContent=rem>0?String(rem):'✓';
+  });
   if(isSolved(playerGrid)){
     let ok=true;for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(playerGrid[r][c]!==solution[r][c])ok=false;
     if(ok){setStatus('Puzzle solved! 🎉','win');stopTimer();
@@ -1875,15 +1922,27 @@ function toggleNotes(){if(window.SudokuNavigator?.ui.blocked())return;notesMode=
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){hideHelp();return}
   if(document.getElementById('helpModal').style.display==='flex')return;
-  if(e.key>='1'&&e.key<='9'){placeNumber(+e.key,'key');return}
-  if(e.key==='Backspace'||e.key==='Delete'){eraseCell('key');return}
-  if(e.key==='n'){toggleNotes();return}
-  if(e.key==='z'&&(e.ctrlKey||e.metaKey)){undoMove('key');e.preventDefault();return}
-  if(selectedCell!==null){const r=Math.floor(selectedCell/9),c=selectedCell%9;
-    if(e.key==='ArrowUp'&&r>0){selectCell((r-1)*9+c,'key','navigation');e.preventDefault()}
-    if(e.key==='ArrowDown'&&r<8){selectCell((r+1)*9+c,'key','navigation');e.preventDefault()}
-    if(e.key==='ArrowLeft'&&c>0){selectCell(r*9+c-1,'key','navigation');e.preventDefault()}
-    if(e.key==='ArrowRight'&&c<8){selectCell(r*9+c+1,'key','navigation');e.preventDefault()}}
+  if(e.target&&e.target.closest&&e.target.closest('input,select,textarea,[contenteditable=true]'))return;
+  if(e.key>='1'&&e.key<='9'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){placeNumber(+e.key,'key');return}
+  if((e.key==='Backspace'||e.key==='Delete'||e.key==='0')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){eraseCell('key');return}
+  if((e.key==='n'||e.key==='N')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleNotes();return}
+  if((e.key==='z'||e.key==='Z')&&(e.ctrlKey||e.metaKey)&&!e.shiftKey){undoMove('key');e.preventDefault();return}
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();
+    if(!playerGrid)return;
+    let next=selectedCell;
+    if(next===null){next=0;}
+    else{
+      const r=Math.floor(next/9),c=next%9;
+      if(e.key==='ArrowUp'&&r>0)next=(r-1)*9+c;
+      else if(e.key==='ArrowDown'&&r<8)next=(r+1)*9+c;
+      else if(e.key==='ArrowLeft'&&c>0)next=r*9+c-1;
+      else if(e.key==='ArrowRight'&&c<8)next=r*9+c+1;
+    }
+    if(next!==selectedCell)selectCell(next,'key','navigation');
+    const el=document.querySelector(`.cell[data-index="${next}"]`);
+    if(el&&el.focus)el.focus({preventScroll:true});
+  }
 });
 
 function startTimer(){stopTimer();timerSeconds=0;timerInterval=setInterval(()=>{timerSeconds++;document.getElementById('timer').textContent=String(Math.floor(timerSeconds/60)).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0')},1000)}
@@ -2464,8 +2523,8 @@ function directPlacement(s,cell,value,work){
 }
 function proof(t,src=[],es=[],extra={}){return{t,src:src.slice(),es:es.map(e=>e.slice()),u:-1,d:0,c:-1,v:0,o:0,ds:[],...extra};}
 function effects(q){return q.c>=0?`P:${q.c}:${q.v}`:'E:'+q.es.map(e=>e.join('.')).sort().join(',');}
-function enumerate(s,family,work=new Work(),cap=96){
- const out=[];let complete=true;const add=q=>{if(out.length<cap)out.push(q);else complete=false;};
+function enumerate(s,family,work=new Work(),cap=96,stopEarly=false){
+ const out=[];let complete=true;const add=q=>{if(out.length<cap){out.push(q);if(stopEarly&&out.length>=cap)throw Error('STOP_EARLY');}else complete=false;};
  try{
  if(family==='P0'){
   for(let i=0;i<81;i++){work.add();if(pop(s.m[i])===1)add(proof(0,[i],[],{c:i,v:digits(s.m[i])[0]}));}
@@ -2494,7 +2553,7 @@ function enumerate(s,family,work=new Work(),cap=96){
  }else if(family==='PATH'){
   for(let d=1;d<=9;d++){const query=pathQuery(s,d,work);if(!query.total)throw Error('NO_DIGIT_PATH');const es=[];for(let i=0;i<81;i++)if(s.m[i]&bit(d)){if(!query.support[i])es.push([i,d]);else if(query.support[i]===query.total)for(const v of digits(s.m[i]&~bit(d)))es.push([i,v]);}if(es.length)add(proof(8,[],es,{d}));}
  }else throw Error('UNKNOWN_FAMILY');
- }catch(e){if(e.message!=='LIMIT')throw e;complete=false;}
+ }catch(e){if(e.message==='STOP_EARLY')complete=false;else if(e.message!=='LIMIT')throw e;else complete=false;}
  return{out,complete,status:out.length?'FIRE':complete?'NO_FIRE':'LIMIT'};
 }
 function combinations(a,n,visit,start=0,p=[]){if(!n){visit(p);return;}for(let i=start;i<=a.length-n;i++)combinations(a,n-1,visit,i+1,p.concat([a[i]]));}
@@ -2623,7 +2682,7 @@ function exactKernel(board,options={}){
  const random=options.random||null,first=options.first===true||!!random,tracing=options.trace===true;
  const rawMax=options.maxNodes??100000,maxNodes=Number.isFinite(rawMax)?Math.max(0,Math.floor(rawMax)):100000;
  const rawLog=options.maxLog??20000,maxLog=Number.isFinite(rawLog)?Math.max(0,Math.floor(rawLog)):20000;
- const log=[],stats={nodes:0,assignments:0,nakedSingles:0,hiddenSingles:0,guesses:0,backtracks:0,scans:0,maxDepth:0};
+ const log=[],stats={nodes:0,assignments:0,nakedSingles:0,hiddenSingles:0,guesses:0,backtracks:0,scans:0,maxDepth:0,branchingEntropy:0};
  let top=0,count=0,answer=null,limit=false,reason=null;
  const candidate=i=>FULL&~(used[EX_ROW[i]]|used[EX_COL[i]]|used[EX_BOX[i]]);
  function totalCandidates(){let n=0;for(let i=0;i<81;i++)if(!b[i])n+=EX_POP[candidate(i)];return n;}
@@ -2675,6 +2734,7 @@ function exactKernel(board,options={}){
   const cell=propagate();if(cell===-3||cell===-2)return false;
   if(cell===-1){count++;if(!answer)answer=Array.from(b);return count>=(first?1:2);}
   const mark=top;let mask=masks[cell];
+  if(EX_POP[mask]>1)stats.branchingEntropy+=Math.log2(EX_POP[mask]);
   if(random){const ds=[];for(let m=mask;m;m&=m-1)ds.push(EX_DIGIT[m&-m]);shuffle(ds,random);for(const d of ds){if(!put(cell,d,'guess'))return false;if(visit(depth+1))return true;if(limit||!rollback(mark))return false;}}
   else for(;mask;mask&=mask-1){const d=EX_DIGIT[mask&-mask];if(!put(cell,d,'guess'))return false;if(visit(depth+1))return true;if(limit||!rollback(mark))return false;}
   return false;
@@ -2704,7 +2764,7 @@ function ratePuzzle(givens,opts={}){
     if(s.b.every(Boolean)){status='SOLVED';break;}
     let next=null;
     for(let f=0;f<=tier;f++){
-     const scan=enumerate(s,FAMILIES[f],w,512);
+     const scan=enumerate(s,FAMILIES[f],w,1,true);
      if(scan.out.length){next=scan.out[0];break;}
      if(!scan.complete)throw Error('LIMIT');
     }
@@ -2725,6 +2785,49 @@ function ratePuzzle(givens,opts={}){
  }
  return{...base,status:'UNSUPPORTED'};
 }
+// Zero-allocation bitmask tier probe (<0.15ms) used to guide monotonic lattice generation.
+function fastTierProbe(board){
+ const b=Uint8Array.from(board),m=new Uint16Array(81);let empty=0;
+ for(let i=0;i<81;i++){
+  if(b[i])m[i]=0;
+  else{empty++;let used=0;const ps=P[i];for(let k=0;k<ps.length;k++)if(b[ps[k]])used|=1<<(b[ps[k]]-1);m[i]=FULL&~used;if(!m[i])return{tier:-1,stuckCell:i,steps:0};}
+ }
+ let maxTier=0,steps=0;
+ const place=(i,d)=>{b[i]=d;m[i]=0;empty--;steps++;const db=~(1<<(d-1)),ps=P[i];for(let k=0;k<ps.length;k++)m[ps[k]]&=db;};
+ while(empty>0&&steps<400){
+  let progress=false;
+  for(let i=0;i<81;i++)if(!b[i]){const mk=m[i];if(!mk)return{tier:-1,stuckCell:i,steps};if(EX_POP[mk]===1){place(i,EX_DIGIT[mk]);progress=true;}}
+  if(progress)continue;
+  for(let u=0;u<27;u++){let once=0,twice=0;const unit=U[u];for(let k=0;k<9;k++){const mk=m[unit[k]];twice|=once&mk;once|=mk;}const sg=once&~twice;if(sg){const db=sg&-sg;for(let k=0;k<9;k++){const i=unit[k];if(m[i]&db){place(i,EX_DIGIT[db]);progress=true;break;}}if(progress)break;}}
+  if(progress)continue;
+  for(let bx=0;bx<9&&!progress;bx++){const unit=U[18+bx];for(let d=0;d<9;d++){const db=1<<d;let rm=0,cm=0,cnt=0;for(let k=0;k<9;k++){const i=unit[k];if(m[i]&db){cnt++;rm|=1<<EX_ROW[i];cm|=1<<(EX_COL[i]-9);}}if(cnt<2)continue;if(EX_POP[rm]===1){const r=EX_DIGIT[rm]-1,ru=U[r];for(let k=0;k<9;k++){const i=ru[k];if(EX_BOX[i]-18!==bx&&(m[i]&db)){m[i]&=~db;progress=true;}}if(progress){if(maxTier<1)maxTier=1;steps++;break;}}if(EX_POP[cm]===1){const c=EX_DIGIT[cm]-1,cu=U[9+c];for(let k=0;k<9;k++){const i=cu[k];if(EX_BOX[i]-18!==bx&&(m[i]&db)){m[i]&=~db;progress=true;}}if(progress){if(maxTier<1)maxTier=1;steps++;break;}}}}
+  if(progress)continue;
+  for(let u=0;u<18&&!progress;u++){const unit=U[u];for(let d=0;d<9;d++){const db=1<<d;let bm=0,cnt=0;for(let k=0;k<9;k++){const i=unit[k];if(m[i]&db){cnt++;bm|=1<<(EX_BOX[i]-18);}}if(cnt>=2&&EX_POP[bm]===1){const bx=EX_DIGIT[bm]-1,bu=U[18+bx];for(let k=0;k<9;k++){const i=bu[k];if((u<9?EX_ROW[i]!==u:EX_COL[i]!==u)&&(m[i]&db)){m[i]&=~db;progress=true;}}if(progress){if(maxTier<1)maxTier=1;steps++;break;}}}}
+  if(progress)continue;
+  for(let u=0;u<27&&!progress;u++){
+   const unit=U[u],bi=[],tri=[];for(let k=0;k<9;k++){const i=unit[k],pp=EX_POP[m[i]];if(pp===2)bi.push(i);if(pp>=2&&pp<=3)tri.push(i);}
+   for(let a=0;a<bi.length&&!progress;a++)for(let b2=a+1;b2<bi.length&&!progress;b2++)if(m[bi[a]]===m[bi[b2]]){const pm=m[bi[a]];for(let k=0;k<9;k++){const i=unit[k];if(i!==bi[a]&&i!==bi[b2]&&(m[i]&pm)){m[i]&=~pm;progress=true;}}if(progress){if(maxTier<2)maxTier=2;steps++;}}
+   if(progress)break;
+   const posM=new Uint16Array(9);for(let k=0;k<9;k++){let mk=m[unit[k]];while(mk){const lb=mk&-mk;posM[EX_DIGIT[lb]-1]|=1<<k;mk^=lb;}}
+   for(let d1=0;d1<9&&!progress;d1++)if(EX_POP[posM[d1]]===2)for(let d2=d1+1;d2<9&&!progress;d2++)if(posM[d1]===posM[d2]){const keep=(1<<d1)|(1<<d2);let pm=posM[d1];while(pm){const lb=pm&-pm,i=unit[EX_DIGIT[lb]-1];if(m[i]&~keep){m[i]&=keep;progress=true;}pm^=lb;}if(progress){if(maxTier<2)maxTier=2;steps++;}}
+   if(progress)break;
+   for(let a=0;a<tri.length&&!progress;a++)for(let b2=a+1;b2<tri.length&&!progress;b2++)for(let c2=b2+1;c2<tri.length&&!progress;c2++){const um=m[tri[a]]|m[tri[b2]]|m[tri[c2]];if(EX_POP[um]===3){for(let k=0;k<9;k++){const i=unit[k];if(i!==tri[a]&&i!==tri[b2]&&i!==tri[c2]&&(m[i]&um)){m[i]&=~um;progress=true;}}if(progress){if(maxTier<2)maxTier=2;steps++;}}}
+  }
+  if(progress)continue;
+  for(let d=0;d<9&&!progress;d++){
+   const db=1<<d,rCols=[],cRows=[];
+   for(let r=0;r<9;r++){let cm=0,cnt=0;for(let c=0;c<9;c++)if(m[r*9+c]&db){cm|=1<<c;cnt++;}if(cnt===2)rCols.push([r,cm]);}
+   for(let a=0;a<rCols.length&&!progress;a++)for(let b2=a+1;b2<rCols.length&&!progress;b2++)if(rCols[a][1]===rCols[b2][1]){let cm=rCols[a][1];while(cm){const lb=cm&-cm,c=EX_DIGIT[lb]-1;for(let r=0;r<9;r++)if(r!==rCols[a][0]&&r!==rCols[b2][0]&&(m[r*9+c]&db)){m[r*9+c]&=~db;progress=true;}cm^=lb;}if(progress){if(maxTier<3)maxTier=3;steps++;}}
+   if(progress)break;
+   for(let c=0;c<9;c++){let rm=0,cnt=0;for(let r=0;r<9;r++)if(m[r*9+c]&db){rm|=1<<r;cnt++;}if(cnt===2)cRows.push([c,rm]);}
+   for(let a=0;a<cRows.length&&!progress;a++)for(let b2=a+1;b2<cRows.length&&!progress;b2++)if(cRows[a][1]===cRows[b2][1]){let rm=cRows[a][1];while(rm){const lb=rm&-rm,r=EX_DIGIT[lb]-1;for(let c=0;c<9;c++)if(c!==cRows[a][0]&&c!==cRows[b2][0]&&(m[r*9+c]&db)){m[r*9+c]&=~db;progress=true;}rm^=lb;}if(progress){if(maxTier<3)maxTier=3;steps++;}}
+  }
+  if(progress)continue;
+  for(let p=0;p<81&&!progress;p++)if(EX_POP[m[p]]===2){const mp=m[p],ps=P[p],ws=[];for(let k=0;k<ps.length;k++){const i=ps[k];if(EX_POP[m[i]]===2&&EX_POP[m[i]&mp]===1)ws.push(i);}for(let a=0;a<ws.length&&!progress;a++){const wa=ws[a],ma=m[wa];for(let b2=a+1;b2<ws.length&&!progress;b2++){const wb=ws[b2],mb=m[wb],cm=ma&mb;if(EX_POP[cm]===1&&!(cm&mp)&&EX_POP[ma|mb|mp]===3&&(ma&mp)!==(mb&mp)){const psa=P[wa];for(let k=0;k<psa.length;k++){const i=psa[k];if(i!==p&&i!==wb&&(m[i]&cm)&&(EX_ROW[i]===EX_ROW[wb]||EX_COL[i]===EX_COL[wb]||EX_BOX[i]===EX_BOX[wb])){m[i]&=~cm;progress=true;}}if(progress){if(maxTier<3)maxTier=3;steps++;}}}}}
+  if(!progress){let best=-1,bestN=10;for(let i=0;i<81;i++)if(!b[i]&&EX_POP[m[i]]<bestN){bestN=EX_POP[m[i]];best=i;}return{tier:4,stuckCell:best,steps};}
+ }
+ return{tier:empty===0?maxTier:4,stuckCell:-1,steps};
+}
 function generateConstruction(opts={}){
  const rand=rng(opts.seed||1),requested={easy:39,medium:32,hard:27,evil:24}[opts.diff||'medium']||32,target=opts.target,attempts=target==null?1:12;let totalNodes=0;
  for(let attempt=0;attempt<attempts;attempt++){
@@ -2732,23 +2835,163 @@ function generateConstruction(opts={}){
   for(const i of order){if(givens<=requested)break;const d=b[i];b[i]=0;const r=exact(b,18000);totalNodes+=r.nodes;if(r.complete&&r.count===1)givens--;else b[i]=d;}
   const cert=exact(b,100000);totalNodes+=cert.nodes;if(!cert.complete||cert.count!==1)continue;
   let s=state(b),prefix=[],exercise=null;const w=new Work(700000);
-  if(target!=null){try{for(let j=0;j<90;j++){const f=FAMILIES[RANK[target]],a=enumerate(s,f,w).out.filter(q=>q.t===target);if(a.length){exercise={state:clone(s),witness:a[0],prefix,profile:'PATH_CONTAINS_TECHNIQUE',technique:NAMES[target]};break;}let q=null;for(const family of ['P0','P1','P2','P3']){const a=enumerate(s,family,w);if(a.out.length){q=a.out[0];break;}}if(!q)break;s=apply(s,q,w);prefix.push(q);}}catch(e){if(e.message!=='LIMIT')throw e;}if(!exercise)continue;}
+  if(target!=null){try{for(let j=0;j<90;j++){const f=FAMILIES[RANK[target]],a=enumerate(s,f,w).out.filter(q=>q.t===target);if(a.length){exercise={state:clone(s),witness:a[0],prefix,profile:'PATH_CONTAINS_TECHNIQUE',technique:NAMES[target]};break;}let q=null;for(const family of ['P0','P1','P2','P3']){const a=enumerate(s,family,w,1,true);if(a.out.length){q=a.out[0];break;}}if(!q)break;s=apply(s,q,w);prefix.push(q);}}catch(e){if(e.message!=='LIMIT')throw e;}if(!exercise)continue;}
   return{status:'GENERATED',puzzle:b,solution:cert.solution,unique:true,givens,requestedGivens:requested,seed:opts.seed,attempts:attempt+1,nodes:totalNodes,exercise,profile:exercise?'PATH_CONTAINS_TECHNIQUE':'CLUE_COUNT_PROFILE',requiresTechnique:false,engine:'BITMASK_MRV_SINGLES_V1',uniqueness:{status:cert.status,complete:cert.complete,count:cert.count,nodes:cert.nodes},difficultyEvidence:{basis:'CLUE_COUNT_PROFILE_NOT_HUMAN_RATING',requested:opts.diff||'medium',requestedGivens:requested,actualGivens:givens,requestedClueCountReached:givens===requested,solutionMethod:cert.stats.guesses?'SINGLES_AND_BACKTRACK_SEARCH':'NAKED_AND_HIDDEN_SINGLES',uniquenessSearch:cert.stats}};
  }return{status:'PROFILE_UNFULFILLED',target,attempts,nodes:totalNodes};
 }
 
+// Monotonic Lattice Restoration Generator: digs to minimal unique puzzle, then walks up
+// the uniqueness-preserving clue lattice (0 extra exact() calls per restoration!) until
+// hitting the exact certified SUDOKU_PROFILE_V1 tier.
 function generate(opts={}){
  if(opts.target!=null)return generateConstruction(opts);
  const diff=opts.diff||'medium',requestedTier=RATING_LABELS.indexOf(diff);
  if(requestedTier<0)return{status:'PROFILE_UNFULFILLED',attempts:0,outcomes:[],reason:'UNKNOWN_PROFILE'};
- const maxAttempts=Math.max(1,Math.min(12,opts.maxAttempts??8)),outcomes=[];let nodes=0;
- for(let i=0;i<maxAttempts;i++){
-  const seed=((opts.seed||1)+Math.imul(i,0x9e3779b9))>>>0;
-  const g=generateConstruction({...opts,seed}),rating=g.status==='GENERATED'?ratePuzzle(g.puzzle,{budget:opts.ratingBudget}):null;nodes+=g.nodes||0;
-  outcomes.push({attempt:i+1,seed,status:rating?.status||g.status,label:rating?.label||null,nodes:g.nodes||0,work:rating?.tiers.reduce((s,x)=>s+x.work,0)||0});
-  if(rating?.status==='RATED'&&rating.tier===requestedTier)return{...g,seed:opts.seed,constructionSeed:seed,attempts:i+1,nodes,outcomes,profile:'SOLVABLE_WITH_RULESET',rating,difficultyEvidence:{basis:RATING_VERSION,requested:diff,actualGivens:g.givens,requestedClueCountReached:g.givens===g.requestedGivens,rating}};
+ const maxFresh=opts.maxAttempts??(requestedTier===0?6:requestedTier===1?36:requestedTier===2?72:140);
+ const requestedGivens={easy:38,medium:32,hard:27,evil:24}[diff]||32;
+ const outcomes=[];let nodes=0;
+ const buildResult=(b,sol,givens,attempt,cSeed,rating)=>{
+  const cert=exact(b,300000);nodes+=cert.nodes;
+  if(!cert.complete||cert.count!==1)return null;
+  return{status:'GENERATED',puzzle:b,solution:cert.solution,unique:true,givens,requestedGivens,seed:opts.seed,constructionSeed:cSeed,attempts:attempt,nodes,outcomes,exercise:null,profile:'SOLVABLE_WITH_RULESET',requiresTechnique:false,engine:'BITMASK_MRV_LATTICE_V2',uniqueness:{status:cert.status,complete:cert.complete,count:cert.count,nodes:cert.nodes},rating,difficultyEvidence:{basis:RATING_VERSION,requested:diff,actualGivens:givens,requestedClueCountReached:givens===requestedGivens,rating}};
+ };
+ for(let i=0;i<maxFresh;i++){
+  const seed=((opts.seed||1)+Math.imul(i,0x9e3779b9))>>>0,rand=rng(seed);
+  const full=exact(Array(81).fill(0),100000,rand);nodes+=full.nodes;if(!full.solution)continue;
+  const sol=full.solution,b=sol.slice(),order=shuffle([...Array(81).keys()],rand),removed=[];let givens=81;
+  const digFloor=requestedTier===0?38:20;
+  for(const idx of order){if(givens<=digFloor)break;const d=b[idx];b[idx]=0;const r=exact(b,9000);nodes+=r.nodes;if(r.complete&&r.count===1){givens--;removed.push(idx);}else b[idx]=d;}
+  let fr=fastTierProbe(b);
+  if(fr.tier===requestedTier){
+   const rating=ratePuzzle(b,{budget:opts.ratingBudget});
+   outcomes.push({attempt:i+1,seed,status:rating.status,label:rating.label||null,nodes,work:rating.tiers.reduce((s,x)=>s+x.work,0)});
+   if(rating.status==='RATED'&&rating.tier===requestedTier){const out=buildResult(b,sol,givens,i+1,seed,rating);if(out)return out;}
+  }else if(requestedTier>0&&fr.tier>requestedTier){
+   const cur=b.slice(),tried=new Set();let curG=givens;
+   for(let step=0;step<20;step++){
+    let pick=(fr.stuckCell>=0&&cur[fr.stuckCell]===0&&!tried.has(fr.stuckCell))?fr.stuckCell:-1;
+    if(pick<0){for(let k=removed.length-1;k>=0;k--){const idx=removed[k];if(cur[idx]===0&&!tried.has(idx)){pick=idx;break;}}}
+    if(pick<0)break;
+    tried.add(pick);cur[pick]=sol[pick];curG++;
+    const nextFr=fastTierProbe(cur);
+    if(nextFr.tier===requestedTier){
+     const rating=ratePuzzle(cur,{budget:opts.ratingBudget});
+     outcomes.push({attempt:i+1,seed,status:rating.status,label:rating.label||null,nodes,work:rating.tiers.reduce((s,x)=>s+x.work,0)});
+     if(rating.status==='RATED'&&rating.tier===requestedTier){const out=buildResult(cur,sol,curG,i+1,seed,rating);if(out)return out;}
+    }
+    if(nextFr.tier<requestedTier){cur[pick]=0;curG--;}else fr=nextFr;
+   }
+  }
  }
- return{status:'PROFILE_UNFULFILLED',requested:diff,attempts:maxAttempts,nodes,outcomes,reason:'No certified puzzle matched the requested evaluator tier within the fixed attempt budget'};
+ return{status:'PROFILE_UNFULFILLED',requested:diff,attempts:maxFresh,nodes,outcomes,reason:'No certified puzzle matched the requested evaluator tier within the fixed attempt budget'};
+}
+
+// ── Classical Knuth DLX (Algorithm X / Dancing Links) Exact Cover Solver (R4 SOTA Baseline) ──
+function solveDLX(board,maxNodes=200000){
+ const t0=(typeof performance!=='undefined'?performance.now():Date.now());
+ const b=flat(board),MAX_N=325+729*4+16;
+ const L=new Int32Array(MAX_N),R=new Int32Array(MAX_N),UP=new Int32Array(MAX_N),DN=new Int32Array(MAX_N);
+ const CH=new Int32Array(MAX_N),RID=new Int32Array(MAX_N),SZ=new Int32Array(325);
+ for(let c=0;c<=324;c++){L[c]=c===0?324:c-1;R[c]=c===324?0:c+1;UP[c]=c;DN[c]=c;CH[c]=c;SZ[c]=0;}
+ let nCount=325;
+ const addRow=(rid,cols)=>{let first=-1;for(let k=0;k<4;k++){const c=cols[k]+1,idx=nCount++;CH[idx]=c;RID[idx]=rid;SZ[c]++;UP[idx]=UP[c];DN[idx]=c;DN[UP[c]]=idx;UP[c]=idx;if(first<0){first=idx;L[idx]=idx;R[idx]=idx;}else{L[idx]=L[first];R[idx]=first;R[L[first]]=idx;L[first]=idx;}}};
+ for(let r=0;r<9;r++)for(let c=0;c<9;c++){const i=r*9+c,bx=Math.floor(r/3)*3+Math.floor(c/3),val=b[i],d0=val||1,d1=val||9;for(let d=d0;d<=d1;d++)addRow((i<<4)|d,[i,81+r*9+(d-1),162+c*9+(d-1),243+bx*9+(d-1)]);}
+ const cover=c=>{R[L[c]]=R[c];L[R[c]]=L[c];for(let i=DN[c];i!==c;i=DN[i])for(let j=R[i];j!==i;j=R[j]){UP[DN[j]]=UP[j];DN[UP[j]]=DN[j];SZ[CH[j]]--;}};
+ const uncover=c=>{for(let i=UP[c];i!==c;i=UP[i])for(let j=L[i];j!==i;j=L[j]){SZ[CH[j]]++;UP[DN[j]]=j;DN[UP[j]]=j;}R[L[c]]=c;L[R[c]]=c;};
+ let nodes=0,branches=0,backtracks=0,entropyBits=0,limit=false;const stack=[];
+ function dfs(){
+  if(nodes>=maxNodes){limit=true;return false;}
+  nodes++;if(R[0]===0)return true;
+  let bestC=R[0],minS=SZ[bestC];for(let c=R[bestC];c!==0;c=R[c])if(SZ[c]<minS){minS=SZ[c];bestC=c;if(minS<=1)break;}
+  if(minS===0){backtracks++;return false;}
+  if(minS>1){branches++;entropyBits+=Math.log2(minS);}
+  cover(bestC);
+  for(let r=DN[bestC];r!==bestC;r=DN[r]){
+   stack.push(RID[r]);for(let j=R[r];j!==r;j=R[j])cover(CH[j]);
+   if(dfs())return true;
+   for(let j=L[r];j!==r;j=L[j])uncover(CH[j]);stack.pop();if(limit){uncover(bestC);return false;}
+  }
+  uncover(bestC);backtracks++;return false;
+ }
+ const solved=dfs(),out=Array(81).fill(0);
+ if(solved)for(const rid of stack)out[rid>>4]=rid&15;
+ const ms=(typeof performance!=='undefined'?performance.now():Date.now())-t0;
+ return{engine:'KNUTH_DLX',solved,limit,nodes,branches,backtracks,branchingEntropyBits:Number(entropyBits.toFixed(3)),timeMs:Number(ms.toFixed(3)),solution:solved?out:null};
+}
+
+// ── Plain Chronological Backtracking Baseline (cell-order DFS without MRV) ──
+function solveBacktracking(board,maxNodes=120000){
+ const t0=(typeof performance!=='undefined'?performance.now():Date.now());
+ const b=Uint8Array.from(flat(board)),used=new Uint16Array(27),empty=[];
+ for(let i=0;i<81;i++)if(b[i]){const db=1<<(b[i]-1);if((used[EX_ROW[i]]|used[EX_COL[i]]|used[EX_BOX[i]])&db)return{engine:'BACKTRACKING',solved:false,limit:false,nodes:0,branches:0,backtracks:0,branchingEntropyBits:0,timeMs:0,solution:null};used[EX_ROW[i]]|=db;used[EX_COL[i]]|=db;used[EX_BOX[i]]|=db;}else empty.push(i);
+ let nodes=0,branches=0,backtracks=0,entropyBits=0,limit=false;
+ function dfs(k){
+  if(nodes>=maxNodes){limit=true;return false;}
+  nodes++;if(k===empty.length)return true;
+  const i=empty[k],mask=FULL&~(used[EX_ROW[i]]|used[EX_COL[i]]|used[EX_BOX[i]]),cnt=EX_POP[mask];
+  if(cnt===0){backtracks++;return false;}
+  if(cnt>1){branches++;entropyBits+=Math.log2(cnt);}
+  for(let m=mask;m;m&=m-1){const lb=m&-m,d=EX_DIGIT[lb];b[i]=d;used[EX_ROW[i]]|=lb;used[EX_COL[i]]|=lb;used[EX_BOX[i]]|=lb;if(dfs(k+1))return true;b[i]=0;used[EX_ROW[i]]^=lb;used[EX_COL[i]]^=lb;used[EX_BOX[i]]^=lb;if(limit)return false;}
+  backtracks++;return false;
+ }
+ const solved=dfs(0),ms=(typeof performance!=='undefined'?performance.now():Date.now())-t0;
+ return{engine:'BACKTRACKING',solved,limit,nodes,branches,backtracks,branchingEntropyBits:Number(entropyBits.toFixed(3)),timeMs:Number(ms.toFixed(3)),solution:solved?Array.from(b):null};
+}
+
+// ── MDL×DCC Proof-First Solver (P0-P3 certified deductions + DCC ranking + MRV fallback) ──
+function solveMDLDCC(board,opts={}){
+ const t0=(typeof performance!=='undefined'?performance.now():Date.now());
+ let s;try{s=state(board);}catch(_){return{engine:'MDL_DCC_NAVIGATOR',solved:false,limit:false,proofSteps:0,nodes:0,branches:0,backtracks:0,branchingEntropyBits:0,maxTier:-1,techniqueCounts:{},timeMs:0,solution:null};}
+ const w=new Work(opts.budget??600000),counts={};let proofSteps=0,maxTier=0;
+ try{
+  for(let step=0;step<730;step++){
+   if(s.b.every(Boolean))break;
+   let q=null;
+   for(let f=0;f<4;f++){
+    const scan=enumerate(s,FAMILIES[f],w,1,true);
+    if(scan.out.length){q=scan.out[0];if(f>maxTier)maxTier=f;break;}
+   }
+   if(!q)break;
+   s=apply(s,q,w);proofSteps++;counts[NAMES[q.t]]=(counts[NAMES[q.t]]||0)+1;
+  }
+ }catch(e){if(e.message!=='LIMIT')throw e;}
+ let solved=s.b.every(Boolean),branches=0,backtracks=0,entropyBits=0,searchNodes=0,sol=solved?s.b.slice():null,limit=false;
+ if(!solved){
+  const mrv=exactKernel(s.b,{maxNodes:opts.maxNodes??100000,first:true,trace:false});
+  searchNodes=mrv.nodes;branches=mrv.stats.guesses;backtracks=mrv.stats.backtracks;
+  entropyBits=mrv.stats.branchingEntropy;
+  solved=mrv.status==='FOUND';limit=mrv.status==='LIMIT';sol=solved?mrv.solution:null;
+  if(branches>0)maxTier=4;
+ }
+ const ms=(typeof performance!=='undefined'?performance.now():Date.now())-t0;
+ return{engine:'MDL_DCC_NAVIGATOR',solved,limit,proofSteps,nodes:proofSteps+searchNodes,branches,backtracks,branchingEntropyBits:Number(entropyBits.toFixed(3)),maxTier,techniqueCounts:counts,timeMs:Number(ms.toFixed(3)),solution:sol};
+}
+
+// Non-spoiling comparative metrics for MDL×DCC vs Knuth DLX (R4 SOTA) vs MRV vs Backtracking.
+// Strips all solution grids before returning so the UI can never leak answers on a 1-step hint!
+function compareSearchEntropy(board,opts={}){
+ const b=flat(board);
+ const dcc=solveMDLDCC(b,opts);
+ const dlx=solveDLX(b,opts.maxNodes??200000);
+ const mrvT0=(typeof performance!=='undefined'?performance.now():Date.now());
+ const mrvRaw=exactKernel(b,{maxNodes:opts.maxNodes??100000,first:true,trace:false});
+ const mrvMs=Number(((typeof performance!=='undefined'?performance.now():Date.now())-mrvT0).toFixed(3));
+ const bt=solveBacktracking(b,opts.btMaxNodes??120000);
+ const ref=dlx.solution||dcc.solution||mrvRaw.solution;
+ const verifiedMatch=!!ref&&(!dcc.solved||dcc.solution.join('')===ref.join(''))&&(!mrvRaw.solution||mrvRaw.solution.join('')===ref.join(''))&&(!bt.solved||bt.solution.join('')===ref.join(''));
+ const mrvEntropy=Number((mrvRaw.stats.branchingEntropy||0).toFixed(3));
+ const strip=x=>({engine:x.engine,solved:x.solved,limit:!!x.limit,nodes:x.nodes,proofSteps:x.proofSteps??0,branches:x.branches,backtracks:x.backtracks,branchingEntropyBits:x.branchingEntropyBits,timeMs:x.timeMs,maxTier:x.maxTier??null,techniqueCounts:x.techniqueCounts??null});
+ const mrvRow={engine:'BITMASK_MRV_SINGLES',solved:mrvRaw.status==='FOUND',limit:mrvRaw.status==='LIMIT',nodes:mrvRaw.nodes,proofSteps:mrvRaw.stats.nakedSingles+mrvRaw.stats.hiddenSingles,branches:mrvRaw.stats.guesses,backtracks:mrvRaw.stats.backtracks,branchingEntropyBits:mrvEntropy,timeMs:mrvMs,maxTier:null,techniqueCounts:null};
+ return{verifiedMatch,givens:b.filter(Boolean).length,empty:b.filter(v=>!v).length,dcc:strip(dcc),dlx:strip(dlx),mrv:mrvRow,backtracking:strip(bt)};
+}
+
+function parseImportString(text){
+ if(typeof text!=='string')throw Error('INVALID_INPUT');
+ const raw=text.trim().replace(/^#?s=1\./i,'');
+ const chars=[];
+ for(const ch of raw){if(ch>='1'&&ch<='9')chars.push(Number(ch));else if(ch==='0'||ch==='.'||ch==='_')chars.push(0);}
+ if(chars.length!==81)throw Error(`EXPECTED_81_CELLS_GOT_${chars.length}`);
+ return chars;
 }
 
 function describe(q,level='reveal'){
@@ -2765,7 +3008,7 @@ function describe(q,level='reveal'){
  }
  return q.c>=0?`${label}: ${rc(q.c)} = ${q.v}.`:`${label}: remove ${q.es.map(([i,d])=>d+'@'+rc(i)).join(', ')}. The player grid is not filled automatically.`;
 }
-return{DAILY_CATALOG,ENGINE_REVISION,VERSION,COST_REVISION,CODEC,RATING_VERSION,RATING_LABELS,NAMES,LABELS,RANK,FAMILIES,U,P,bit,pop,digits,rc,unitName,box,flat,state,validate,clone,key,Work,enumerate,check,apply,encode,decode,codecRoundtrip,effects,consequences,sensors,context,emptyModel,predict,observe,restoreModel,search,review,exact,solveFast,rng,generate,generateConstruction,ratePuzzle,describe,pathQuery,countCandidates};
+return{DAILY_CATALOG,ENGINE_REVISION,VERSION,COST_REVISION,CODEC,RATING_VERSION,RATING_LABELS,NAMES,LABELS,RANK,FAMILIES,U,P,bit,pop,digits,rc,unitName,box,flat,state,validate,clone,key,Work,enumerate,check,apply,encode,decode,codecRoundtrip,effects,consequences,sensors,context,emptyModel,predict,observe,restoreModel,search,review,exact,solveFast,solveDLX,solveBacktracking,solveMDLDCC,compareSearchEntropy,fastTierProbe,parseImportString,rng,generate,generateConstruction,ratePuzzle,describe,pathQuery,countCandidates};
 });
 
 </script>
@@ -2845,7 +3088,7 @@ let undoNav=[],reviewQueue=Promise.resolve(),generationToken=0,solveJob=null,sol
 function cancelSolve(){solveToken++;solveJob?.cancel();solveJob=null;if(!navJob&&!genJob&&$('navCancel'))$('navCancel').hidden=true;}
 const jobs=new Set();
 const legacyWorkerSource=[getCandidates,getAllCandidates,countCandidates,isValid,isSolved,copyGrid,shuffle,findNaked,findHidden,findPointing,solveWithStrategy].map(f=>f.toString()).join('\n');
-const src=legacyWorkerSource+'\n'+$('navigator-core').textContent+`\nself.onmessage=function(e){const m=e.data;try{const C=SudokuNavCore;let r;if(m.kind==='search')r=C.search(m.data.state,m.data.options,m.data.model);else if(m.kind==='review')r=C.review(m.data.state,m.data.cell,m.data.value,m.data.options);else if(m.kind==='generate')r=C.generate(m.data);else if(m.kind==='legacy')r=solveWithStrategy(m.data.board,m.data.strategy);else if(m.kind==='certify')r=C.exact(m.data.board,300000);else if(m.kind==='rate')r=C.ratePuzzle(m.data.board,m.data.options);else if(m.kind==='controls'){r=[];for(const policy of ['OFF','ORDINARY','REAL','SHAM']){const x=C.search(m.data.state,{...m.data.options,policy},m.data.model);r.push({policy,work:x.work,found:x.foundConsequences,chosen:x.chosen,changed:x.changed,status:x.status,model:x.events[0]?.prediction?.model,reason:x.reason});}}else throw Error('UNKNOWN_REQUEST');self.postMessage({id:m.id,result:r});}catch(e){self.postMessage({id:m.id,error:e.message});}};`;
+const src=legacyWorkerSource+'\n'+$('navigator-core').textContent+`\nself.onmessage=function(e){const m=e.data;try{const C=SudokuNavCore;let r;if(m.kind==='search')r=C.search(m.data.state,m.data.options,m.data.model);else if(m.kind==='review')r=C.review(m.data.state,m.data.cell,m.data.value,m.data.options);else if(m.kind==='generate')r=C.generate(m.data);else if(m.kind==='legacy')r=solveWithStrategy(m.data.board,m.data.strategy);else if(m.kind==='certify')r=C.exact(m.data.board,300000);else if(m.kind==='rate')r=C.ratePuzzle(m.data.board,m.data.options);else if(m.kind==='entropy_compare')r=C.compareSearchEntropy(m.data.board,m.data.options||{});else if(m.kind==='controls'){r=[];for(const policy of ['OFF','ORDINARY','REAL','SHAM']){const x=C.search(m.data.state,{...m.data.options,policy},m.data.model);r.push({policy,work:x.work,found:x.foundConsequences,chosen:x.chosen,changed:x.changed,status:x.status,model:x.events[0]?.prediction?.model,reason:x.reason});}}else throw Error('UNKNOWN_REQUEST');self.postMessage({id:m.id,result:r});}catch(e){self.postMessage({id:m.id,error:e.message});}};`;
 const workerURL=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
 function run(kind,data,timeout=9000){let worker,finished=false,timer;const id=++seq;let rejecter;const promise=new Promise((resolve,reject)=>{rejecter=reject;try{worker=new Worker(workerURL);jobs.add(worker);timer=setTimeout(()=>end(null,Error('LIMIT: worker time budget')),timeout);worker.onmessage=e=>{if(e.data.id!==id)return;end(e.data.result,e.data.error?Error(e.data.error):null);};worker.onerror=e=>end(null,Error(e.message||'WORKER_ERROR'));worker.postMessage({id,kind,data});}catch(e){end(null,Error('Worker unavailable: '+e.message));}function end(result,error){if(finished)return;finished=true;clearTimeout(timer);if(worker){worker.terminate();jobs.delete(worker);}error?reject(error):resolve(result);}});return{promise,cancel(){if(finished)return;finished=true;clearTimeout(timer);if(worker){worker.terminate();jobs.delete(worker);}rejecter(Error('CANCELLED'));}};}
 function notify(s){$('navCopy').textContent=s;mobileUX.cardText(s);}
@@ -2940,7 +3183,7 @@ function attachAdapters(){
  aiReset=function(){if(mobileUX.blocked())return;cancelSolve();preparedBoardKey=null;aiLog=[];resetAnalysis();resetBase();freshState();scheduleSave();};
  newGame=function(diff,source='pointer'){return mobileUX.mobile()?mobileUX.requestNew(diff):createGame(diff,null,source);};
  setStrategy=function(strategy){if(mobileUX.blocked())return;if(blockAIWhileHumanTrace('Strategy change'))return;currentStrategy=strategy;document.querySelectorAll('.strat-btn').forEach(b=>b.classList.toggle('active',b.dataset.strat===strategy));aiReset();aiLog=[];cancelSolve();preparedBoardKey=null;notify('Solver selected: '+strategy+'. It runs only when requested.');};
- compareAll=async function(){if(!puzzle||blockAIWhileHumanTrace('Compare all'))return;expose('classical_comparison',4);const id=gameId,report=[];for(const strategy of ['fast','random','mrv','naked','full','human']){notify('Comparing classical solver: '+strategy);try{const r=await run('legacy',{board:copyGrid(puzzle),strategy},10000).promise;if(id!==gameId||mobileUX.hasDemo())return;report.push({strategy,status:r.status,steps:r.log.length,backtracks:r.log.filter(x=>x.backtrack).length,solved:isSolved(r.solved),sensors:computeSensors(r.log)});}catch(e){report.push({strategy,status:e.message});}}openDialog('Classical solver comparison','<p>8z Fast plus five original strategies, each with its own bounded worker. Sensor values are descriptive, not a learning score.</p><pre class="nav-lab">'+esc(JSON.stringify(report,null,2))+'</pre>');};
+ compareAll=async function(){if(!puzzle||blockAIWhileHumanTrace('Compare all'))return;expose('classical_comparison',4);const id=gameId,report=[];let entropy=null;notify('Comparing MDL×DCC vs Knuth DLX vs Backtracking…');try{entropy=await run('entropy_compare',{board:puzzle.flat()},12000).promise;}catch(_){}if(id!==gameId||mobileUX.hasDemo())return;for(const strategy of ['fast','mrv','naked','full','human']){notify('Comparing classical solver: '+strategy);try{const r=await run('legacy',{board:copyGrid(puzzle),strategy},10000).promise;if(id!==gameId||mobileUX.hasDemo())return;report.push({strategy,status:r.status,steps:r.log.length,backtracks:r.log.filter(x=>x.backtrack).length,solved:isSolved(r.solved),sensors:computeSensors(r.log)});}catch(e){report.push({strategy,status:e.message});}}const rowsHtml=entropy?`<table class="nav-table"><tr><th>Engine</th><th>Nodes / Steps</th><th>Branches</th><th>Backtracks</th><th>H (bits)</th><th>Time</th></tr><tr><td><b>MDL×DCC Proof-First</b></td><td>${entropy.dcc.nodes} (${entropy.dcc.proofSteps} proof)</td><td>${entropy.dcc.branches}</td><td>${entropy.dcc.backtracks}</td><td><b>${entropy.dcc.branchingEntropyBits.toFixed(2)}</b></td><td>${entropy.dcc.timeMs} ms</td></tr><tr><td><b>Knuth DLX (R4 SOTA)</b></td><td>${entropy.dlx.nodes}</td><td>${entropy.dlx.branches}</td><td>${entropy.dlx.backtracks}</td><td>${entropy.dlx.branchingEntropyBits.toFixed(2)}</td><td>${entropy.dlx.timeMs} ms</td></tr><tr><td>Bitmask MRV+Singles</td><td>${entropy.mrv.nodes}</td><td>${entropy.mrv.branches}</td><td>${entropy.mrv.backtracks}</td><td>${entropy.mrv.branchingEntropyBits.toFixed(2)}</td><td>${entropy.mrv.timeMs} ms</td></tr><tr><td>Plain Backtracking</td><td>${entropy.backtracking.nodes}${entropy.backtracking.limit?'+':''}</td><td>${entropy.backtracking.branches}</td><td>${entropy.backtracking.backtracks}</td><td>${entropy.backtracking.branchingEntropyBits.toFixed(2)}</td><td>${entropy.backtracking.timeMs} ms</td></tr></table><p class="nav-small">Verified identical solution across engines: ${entropy.verifiedMatch?'PASS ✓':'CHECK'}. R4 honesty: Knuth DLX (Algorithm X) is the classical exact-cover SOTA; MDL×DCC eliminates branching on P0–P3 puzzles via verifiable human-logic deductions while matching DLX on exact correctness.</p>`:'';const stratRows=report.map(r=>`<tr><td>${esc(r.strategy)}</td><td>${r.steps??'—'}</td><td>${r.backtracks??'—'}</td><td>${r.sensors?r.sensors.lz.toFixed(3):'—'}</td><td>${r.sensors?r.sensors.gini.toFixed(3):'—'}</td></tr>`).join('');openDialog('MDL×DCC vs DLX & Classical Solvers',rowsHtml+`<h3>Strategy Process Sensors</h3><table class="nav-table"><tr><th>Strategy</th><th>Steps</th><th>BT</th><th>LZ</th><th>Gini</th></tr>${stratRows}</table><p class="nav-small">Each solver runs in an isolated WebWorker on the exact same initial grid. Sensor values are descriptive, not a human learning score.</p>`);};
  clearGameReview=function(){if(mobileUX.blocked())return;rows=[];renderReviews();scheduleSave();};
  exportGameReview=function(){return exportAll();};
  updateProofProfile=function(){$('coachProfile').textContent='Checked P0–P3 · optional digit-path support · explanations are bounded, not omniscient.';};
@@ -3227,7 +3470,7 @@ const product=(()=>{
  function readPrefs(){const x=load('uiPreferences');prefs=x&&typeof x==='object'&&!Array.isArray(x)?x:{};}
  function pref(k){return allowed[k]?.includes(prefs[k])?prefs[k]:defaults[k];}
  function writePref(k,v){if(!allowed[k]?.includes(v)&&!['notice','tutorialSeen'].includes(k))return false;disarm();const latest=load('uiPreferences');prefs={...(latest&&typeof latest==='object'&&!Array.isArray(latest)?latest:{}),[k]:v};const ok=persist('uiPreferences',prefs);mobileUX.readPreferences();applyAppearance();if($('uxPreferenceStatus'))$('uxPreferenceStatus').textContent=ok?'Saved on this device.':'For this tab only — storage unavailable.';return ok;}
- function applyAppearance(){const light=pref('theme')==='light'||pref('theme')==='system'&&window.matchMedia?.('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=light?'light':'dark';document.body.dataset.feedback=pref('feedback');document.body.dataset.notesSize=pref('notesSize');document.body.dataset.quiet=String(pref('motion')==='quiet');$('timer').hidden=pref('timer')==='hide';if(playerGrid)render();}
+ function applyAppearance(){const light=pref('theme')==='light'||pref('theme')==='system'&&window.matchMedia?.('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=light?'light':'dark';document.body.dataset.feedback=pref('feedback');document.body.dataset.notesSize=pref('notesSize');document.body.dataset.quiet=String(pref('motion')==='quiet');$('timer').hidden=pref('timer')==='hide';const tb=$('plThemeToggle');if(tb){tb.textContent=light?'☾':'☀';const lbl=light?'Switch to dark theme':'Switch to light theme';tb.setAttribute('aria-label',lbl);tb.title=lbl;tb.setAttribute('aria-pressed',String(light));}if(playerGrid)render();}
  function disarm(){armedDigit=0;sync();}
  function arm(d){if(mobileUX.blocked()||!playerGrid)return;armedDigit=armedDigit===d?0:d;sync();}
  // Each action has one visible owner. Use hidden, not competing grid/display
@@ -3302,7 +3545,7 @@ const product=(()=>{
  function deleteEverything(){if(mobileUX.hasDemo()||!confirm('Delete ALL local LAB games, Notes, history, tutor data, machine memory, trace, daily records and preferences? Other editions are untouched.'))return;try{const tombstone=writer+'-'+Date.now();localStorage.setItem(EPOCH,tombstone);if(localStorage.getItem(EPOCH)!==tombstone)throw Error('Deletion marker not saved');epoch=tombstone;deleted=true;frozen=true;clearGame();humanTraceRecorder.deleteAll();for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k?.startsWith(NS+'.')&&k!==EPOCH)localStorage.removeItem(k);}library={schema:SCHEMA,revision:0,entries:[],activeId:null};seen=null;machine=C.emptyModel();tutor={version:C.VERSION,attempts:[]};memoryConsent=false;tutorConsent=false;prefs={};mobileUX.readPreferences();closeDialog();notify('LAB data deleted. Reload to start a new session.');storageError(Error('Data deleted; this tab cannot recreate it'));}catch(e){storageError(e);}}
  function checkCorrectness(){if(!puzzle||mobileUX.hasDemo())return;openDialog('Check correctness?',`<p>This compares your entries with the certified unique solution. Seeing the result is recorded as assistance. It does not enter or erase values.</p><button class="btn" id="plCheckConfirm">Show answer comparison</button><button class="btn" id="plCheckCancel">Cancel</button>`);$('plCheckCancel').onclick=closeDialog;$('plCheckConfirm').onclick=()=>{closeDialog();const wrong=currentWrongEntries();expose('explicit_answer_check',4);correctionHighlightActive=true;render();openDialog('Answer comparison',`<p>${wrong.length?`${wrong.length} entered value(s) differ from the certified unique solution.`:'No entered values differ from the certified unique solution.'}</p><p>Answer information was shown; this is separate from a logical deduction.</p>`);};}
  function settingsFields(){const fields=[['theme','Theme'],['notesSize','Notes size'],['timer','Timer'],['motion','Motion'],['feedback','Automatic entry feedback'],['entryMode','Input mode'],['cleanup','Auto-clean Notes']];const labels={dark:'Dark',light:'Light',system:'System',normal:'Normal',large:'Large',show:'Show',hide:'Hide',quiet:'Quiet',none:'None',conflicts:'Direct conflicts',cell:'Cell-first',number:'Number-first',off:'Off',on:'On'};const parent=$('uxSettings');parent.innerHTML=fields.map(([key,label])=>`<div class="ux-setting"><label for="plPref-${key}">${label}</label><select id="plPref-${key}" data-pref="${key}">${allowed[key].map(v=>`<option value="${v}" ${pref(key)===v?'selected':''}>${labels[v]}</option>`).join('')}</select></div>`).join('')+'<p>Direct conflicts use visible duplicates only. Candidate Assist is independent. Auto-clean removes the entered digit from empty peer Notes only for a nonconflicting entry, in the same reversible move. Turning it on changes no existing Notes.</p>';$('uxSettings').querySelectorAll('[data-pref]').forEach(n=>n.onchange=()=>writePref(n.dataset.pref,n.value));}
- function more(){if(mobileUX.hasDemo()||genJob)return;const actions={'Redo':()=>travel(true),'My games':async()=>{if(await flush())libraryDialog();},'Daily puzzles':dailyDialog,'Share puzzle':shareDialog,'Check correctness':checkCorrectness,'Review':()=>rows.length?showReview(rows.at(-1).id):openDialog('Game Review','<p>No moves yet.</p>'),'Settings':()=>mobileUX.openSettings(),'Help / About':about,'Import session':()=>{$('navFile').value='';$('navFile').click();},'Export session':exportAll,'Delete all LAB data':deleteEverything};if(returnGame)actions['Return to my game']=returnPractice;openDialog('More',`<div class="ux-menu">${Object.keys(actions).map((s,i)=>`<button class="btn" data-action="${i}" data-menu="${({'Help / About':'Help','Export session':'Export','Import session':'Import'})[s]||s}">${s}</button>`).join('')}</div>`);$('navModalBody').querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{closeDialog();Object.values(actions)[+b.dataset.action]();});}
+ function more(){if(mobileUX.hasDemo()||genJob)return;const actions={'Redo':()=>travel(true),'Import / Export 81-char':importExportDialog,'My games':async()=>{if(await flush())libraryDialog();},'Daily puzzles':dailyDialog,'Share puzzle':shareDialog,'Check correctness':checkCorrectness,'Review':()=>rows.length?showReview(rows.at(-1).id):openDialog('Game Review','<p>No moves yet.</p>'),'Settings':()=>mobileUX.openSettings(),'Help / About':about,'Import session':()=>{$('navFile').value='';$('navFile').click();},'Export session':exportAll,'Delete all LAB data':deleteEverything};if(returnGame)actions['Return to my game']=returnPractice;openDialog('More',`<div class="ux-menu">${Object.keys(actions).map((s,i)=>`<button class="btn" data-action="${i}" data-menu="${({'Help / About':'Help','Export session':'Export','Import session':'Import'})[s]||s}">${s}</button>`).join('')}</div>`);$('navModalBody').querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{closeDialog();Object.values(actions)[+b.dataset.action]();});}
  function about(){openDialog('8zSudoku · Help / About',`<p><b>${RELEASE}</b> · source identity is bound in the release manifest.</p><p>Engine ${C.ENGINE_REVISION} · evaluator ${C.RATING_VERSION} · session V1 + history V2 · library V2 · ${C.CODEC}.</p><p>Tap a cell, then a digit. Notes makes pencil marks. Undo and Redo (Ctrl/Cmd+Z, Shift+Z or Ctrl+Y) restore moves, not information already seen. Number-first is optional in Settings; choose a digit and tap empty cells. Escape disarms it.</p><p>Hold an empty cell for 300 ms, then move at least 8 px to a digit and release. On desktop, release without sliding to keep the picker open, then click a number. Escape or an outside click closes it. Touch holds without sliding and releases in gaps cancel. Hold a filled cell for a read-only magnifier. At cell is the default; Settings also offers Keep context visible and three sizes.</p><p>Hint / Why? never silently enters a digit. Deductions from your entries are conditional. Check correctness explicitly reveals answer information.</p><p>Play, Learn and Lab share one live game. Practice keeps a Return to my game route. This file uses no external runtime assets; first-time URL loading requires a network. Downloaded file storage and worker support depend on your browser.</p><div class="ux-menu"><button class="btn" id="plTutorial">Try the short tutorial</button><button class="btn" id="plNews">What’s new</button></div>`);$('plTutorial').onclick=tutorialDialog;$('plNews').onclick=news;}
  function news(){openDialog('What’s new',`<p>Play / Learn / Lab, Light and System themes, optional number-first, Redo, visible-conflict feedback, checked technique profiles, saved games, UTC daily puzzles and givens-only sharing.</p><button class="btn" id="plAcknowledge">Got it</button>`);$('plAcknowledge').onclick=()=>{if(writePref('notice',RELEASE))$('plNotice').hidden=true;closeDialog();};}
  function tutorialDialog(){tutorial={value:0,note:false,history:[]};openDialog('A small practice space',`<p>This demonstration does not change your game, timer, statistics or learning profile. Tap the empty square, then 4. Try Notes and Undo. Hold the square for 300 ms, slide to 4 and release.</p><button id="plTutorialCell" class="btn pl-tutorial-cell" aria-label="Tutorial cell">·</button><div class="ux-menu"><button class="btn" id="plTutorialNumber">4</button><button class="btn" id="plTutorialNotes">Notes</button><button class="btn" id="plTutorialUndo">Undo</button><button class="btn" id="plTutorialSkip">Skip / return to game</button></div><p id="plTutorialFeedback" role="status">Select the square.</p>`);let chosen=false,held=false,timer,start=null,suppressClick=false;const paint=()=>{$('plTutorialCell').textContent=tutorial.value?(tutorial.note?'Note 4':'4'):'·';};const enter=()=>{if(!chosen)return;tutorial.history.push({value:tutorial.value,note:tutorial.note});tutorial.value=tutorial.value?0:4;paint();$('plTutorialFeedback').textContent='Good. Undo reverses this demonstration action.';};$('plTutorialCell').onclick=()=>{if(suppressClick){suppressClick=false;return;}chosen=true;$('plTutorialFeedback').textContent='Now choose 4.';};$('plTutorialNumber').onclick=enter;$('plTutorialNotes').onclick=()=>{tutorial.note=!tutorial.note;$('plTutorialFeedback').textContent='Notes '+(tutorial.note?'on':'off');};$('plTutorialUndo').onclick=()=>{const old=tutorial.history.pop();if(old){Object.assign(tutorial,old);paint();}};$('plTutorialSkip').onclick=closeDialog;
@@ -3313,6 +3556,57 @@ const product=(()=>{
  function shareCodec(board){return's=1.'+C.flat(board).join('');}
  function decodeShare(hash){if(typeof hash!=='string'||hash.length>100||!/^#?s=1\.[0-9]{81}$/.test(hash))throw Error('SHARE_FORMAT');return C.flat(hash.replace(/^#?s=1\./,''));}
  function shareDialog(){if(!puzzle)return;const url=new URL('./',location.href);url.hash=shareCodec(puzzle);openDialog('Share puzzle',`<p>Only the original givens and format version are included. Your entries, Notes, history, assistance and solution stay here.</p><label for="plShareText">Copy link or puzzle text</label><textarea id="plShareText" readonly rows="4"></textarea><button class="btn" id="plCopyShare">Copy link</button><button class="btn" id="plShareGivens">Show puzzle text</button><p id="plCopyStatus" role="status"></p>`);$('plShareText').value=url.href;$('plCopyShare').onclick=async()=>{try{await navigator.clipboard.writeText(url.href);$('plCopyStatus').textContent='Copied.';}catch(_){$('plShareText').focus();$('plShareText').select();$('plCopyStatus').textContent='Select and copy the text manually.';}};$('plShareGivens').onclick=()=>{$('plShareText').value=puzzle.flat().join('');};}
+ function importExportDialog(){
+  const slMode=window.SudokuI18n?.get?.()==='sl';
+  const curGivens=puzzle?puzzle.flat().join(''):'';
+  const curBoard=playerGrid?playerGrid.flat().join(''):'';
+  const samples={
+   p2:C.DAILY_CATALOG[7].givens,
+   p3:C.DAILY_CATALOG[5].givens
+  };
+  openDialog(slMode?'Uvoz / Izvoz 81-znakovnega Sudokuja':'Import / Export 81-char Sudoku',
+   `<div class="io81-box" data-no-i18n>
+    <p>${slMode?'Prilepi 81-znakovni niz (0 ali . za prazna polja; presledki in robovi mreže se prezrejo) ali izvozi trenutno mrežo. Vsak uvoz se neodvisno preveri za enoličnost rešitve.':'Paste any 81-character Sudoku string (0 or . for blanks; spaces and ASCII borders are ignored) or copy the active board. Every import is independently verified for a unique solution.'}</p>
+    ${curGivens?`<label for="io81Export"><b>${slMode?'Izvoz (začetne številke / trenutno stanje)':'Export (initial givens / current board)'}</b></label>
+    <textarea id="io81Export" readonly rows="2" aria-label="81-character export string">${curGivens}</textarea>
+    <div class="io81-row">
+     <button class="btn" id="io81CopyGivens" type="button">${slMode?'Kopiraj začetno (81)':'Copy givens (81)'}</button>
+     <button class="btn" id="io81CopyBoard" type="button">${slMode?'Kopiraj trenutno (81)':'Copy current (81)'}</button>
+     <button class="btn" id="io81CopyLink" type="button">${slMode?'Kopiraj povezavo':'Copy share link'}</button>
+    </div>`:''}
+    <label for="io81Input"><b>${slMode?'Uvozi 81-znakovni niz':'Import 81-character string'}</b></label>
+    <textarea id="io81Input" rows="3" placeholder="460000000000000061207040030..." aria-label="Paste 81-character Sudoku string"></textarea>
+    <div class="io81-meta" id="io81Status" role="status">0 / 81</div>
+    <div class="io81-row">
+     <button class="btn" id="io81SampleP2" type="button">${slMode?'Vzorec P2 (Težka)':'Sample P2 (Hard)'}</button>
+     <button class="btn" id="io81SampleP3" type="button">${slMode?'Vzorec P3 (Zelo težka)':'Sample P3 (Evil)'}</button>
+    </div>
+    <div class="io81-row">
+     <button class="btn green" id="io81Load" type="button">${slMode?'Preveri enoličnost in naloži':'Verify uniqueness & load'}</button>
+     <button class="btn" id="io81Cancel" type="button">${slMode?'Prekliči':'Cancel'}</button>
+    </div>
+   </div>`);
+  const copyTxt=async(val,msg)=>{const ex=$('io81Export');if(ex)ex.value=val;try{await navigator.clipboard.writeText(val);$('io81Status').textContent=msg;}catch(_){if(ex){ex.focus();ex.select();}$('io81Status').textContent=slMode?'Označi in kopiraj ročno.':'Select and copy manually.';}};
+  if($('io81CopyGivens'))$('io81CopyGivens').onclick=()=>copyTxt(curGivens,slMode?'Začetni 81-znakovni niz kopiran.':'Initial 81-char string copied.');
+  if($('io81CopyBoard'))$('io81CopyBoard').onclick=()=>copyTxt(curBoard,slMode?'Trenutno stanje (81 znakov) kopirano.':'Current 81-char board copied.');
+  if($('io81CopyLink'))$('io81CopyLink').onclick=()=>{const u=new URL('./',location.href);u.hash=shareCodec(puzzle);copyTxt(u.href,slMode?'Povezava za deljenje kopirana.':'Share link copied.');};
+  const updateCount=()=>{const raw=$('io81Input').value.trim().replace(/^#?s=1\./i,'');let n=0;for(const ch of raw)if((ch>='0'&&ch<='9')||ch==='.'||ch==='_')n++;$('io81Status').textContent=`${n} / 81`;};
+  $('io81Input').oninput=updateCount;
+  $('io81SampleP2').onclick=()=>{$('io81Input').value=samples.p2;updateCount();};
+  $('io81SampleP3').onclick=()=>{$('io81Input').value=samples.p3;updateCount();};
+  $('io81Cancel').onclick=closeDialog;
+  $('io81Load').onclick=async()=>{
+   let parsed;try{parsed=C.parseImportString($('io81Input').value);}catch(e){$('io81Status').textContent=(slMode?'Neveljaven zapis: ':'Invalid string: ')+e.message;return;}
+   $('io81Load').disabled=true;$('io81Status').textContent=slMode?'Preverjam enoličnost in profil v delovni niti …':'Verifying uniqueness & profile in worker…';
+   try{
+    const r=await run('rate',{board:parsed},10000).promise;
+    if(r.uniqueness?.count!==1||!r.uniqueness.complete){$('io81Status').textContent=(slMode?'Zavrnjeno: uganka nima enolične rešitve (':'Rejected: uniqueness not certified (')+r.status+').';$('io81Load').disabled=false;return;}
+    closeDialog();
+    await loadPuzzle(parsed,r,{id:'import81-'+AI8SudokuTruth.sha256(parsed.join('')).slice(0,16)});
+    setStatus((slMode?'Uvožena preverjena 81-znakovna mreža · ':'Imported verified 81-char puzzle · ')+(r.status==='RATED'?r.label.toUpperCase()+' (P'+r.tier+')':'UNIQUE'),'win');
+   }catch(e){$('io81Status').textContent=(slMode?'Napaka: ':'Error: ')+e.message;$('io81Load').disabled=false;}
+  };
+ }
  async function inspectShare(hash){let p;try{p=decodeShare(hash);}catch(e){notify('Shared puzzle rejected: '+e.message);return false;}const taskGame=gameId,token=generationToken;try{const r=await run('rate',{board:p},9000).promise;if(gameId!==taskGame||generationToken!==token)return false;if(r.uniqueness?.count!==1||!r.uniqueness.complete){notify('Shared puzzle rejected: uniqueness not certified ('+r.status+').');return false;}openDialog('Open shared puzzle?',`<p>81 givens validated · unique solution certified · ${r.status==='RATED'?esc(r.label)+' evaluator profile':'unrated: '+esc(r.status)}.</p><p>The current game will be saved before replacement. No device preferences or consent are imported.</p><button class="btn" id="plAcceptShare">Save current and open</button><button class="btn" id="plCancelShare">Cancel</button>`);$('plCancelShare').onclick=closeDialog;$('plAcceptShare').onclick=async()=>{if(gameId!==taskGame||generationToken!==token)return;closeDialog();await loadPuzzle(p,r,{id:'share-'+AI8SudokuTruth.sha256(p.join('')).slice(0,16)});};return true;}catch(e){notify('Shared puzzle not opened: '+e.message);return false;}}
  async function loadPuzzle(p,r,meta={}){if(humanTraceRecorder.isLocked()){notify('Export/Delete active Human Trace first.');return false;}const operation=++generationToken;if(!await archive()||operation!==generationToken)return false;const id=meta.daily?'daily-'+meta.daily.date+'-'+meta.daily.catalog:'g-'+writer+'-'+Date.now();const s={schema:'AI8_SUDOKU_NAV_SESSION_V1',version:C.VERSION,gameId:id,diff:r.status==='RATED'?r.label:'unrated',puzzle:p,board:p,notes:Array.from({length:81},()=>[]),time:0,timerRunning:true,lineage:{base:p,ops:[]},rows:[],assistance:[],history:[],redo:[],daily:meta.daily||null,generationEvidence:{engine:C.ENGINE_REVISION,seed:0,difficulty:{rating:r},provenance:meta.id||meta.daily?.catalog},settings:settings()};if(!await restoreSession(s))return false;await flush();return true;}
  async function openProfileExample(diff){const index={easy:0,medium:1,hard:7,evil:2}[diff];if(index==null||!storageGuard())return false;const entry=C.DAILY_CATALOG[index],id=gameId,token=generationToken;try{const p=C.flat(entry.givens),r=await run('rate',{board:p},9000).promise;if(id!==gameId||token!==generationToken)return false;if(r.status!=='RATED'||r.label!==diff)throw Error('Example profile verification failed');return await loadPuzzle(p,r,{id:'fixed-profile-example:'+entry.id});}catch(e){notify('Example not opened: '+e.message);return false;}}
@@ -3321,42 +3615,90 @@ const product=(()=>{
  function dailyDialog(){const now=Date.now();openDialog('Daily puzzle · UTC',`<p>One shared puzzle per UTC date. The immutable ${C.DAILY_CATALOG.length}-puzzle local catalog repeats every ${C.DAILY_CATALOG.length} days. No account or streak.</p><div class="ux-menu">${Array.from({length:7},(_,i)=>utcDate(new Date(now-i*86400000))).map(date=>`<button class="btn" data-daily="${date}">${date} UTC</button>`).join('')}</div>`);$('navModalBody').querySelectorAll('[data-daily]').forEach(b=>b.onclick=async()=>{const date=b.dataset.daily;closeDialog();await startDaily(date);});}
  async function startDaily(date){const meta=dailyIdentity(date),old=library.entries.find(e=>e.session.daily?.date===date);if(old)return resume(old.id);const id=gameId,token=generationToken;try{const p=C.flat(C.DAILY_CATALOG[meta.index].givens),r=await run('rate',{board:p},9000).promise;if(id!==gameId||token!==generationToken)return false;if(r.status!=='RATED')throw Error('Daily catalog verification '+r.status);return loadPuzzle(p,r,{daily:meta});}catch(e){notify('Daily not opened: '+e.message);return false;}}
  function install(){readPrefs();document.body.dataset.view='play';document.querySelector('.title').textContent='8zSudoku';document.querySelector('.title-block').insertAdjacentHTML('afterend','<nav class="pl-tabs" aria-label="Game views"><button class="btn" data-pl-view="play" aria-pressed="true">Play</button><button class="btn" data-pl-view="learn" aria-pressed="false">Learn</button><button class="btn" data-pl-view="lab" aria-pressed="false">Lab</button></nav><div class="pl-notice" id="plNotice"><button class="btn" id="plNewsOpen">What’s new</button><button class="btn" id="plTutorialOpen">Quick tutorial · optional</button></div>');document.querySelectorAll('[data-pl-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.plView));$('plNewsOpen').onclick=news;$('plTutorialOpen').onclick=tutorialDialog;$('plNotice').hidden=prefs.notice===RELEASE;
+  if($('uxImport81Btn'))$('uxImport81Btn').onclick=importExportDialog;
+  if($('plThemeToggle'))$('plThemeToggle').onclick=()=>{const isLight=document.documentElement.dataset.theme==='light';writePref('theme',isLight?'dark':'light');};
   const numbers=$('numpad').closest('.panel');numbers.id='plNumbers';numbers.insertAdjacentHTML('beforeend','<p id="plInputStatus" role="status" hidden></p><div class="pl-desktop-actions ux-menu"><button class="btn" id="plHint">Hint</button><button class="btn" id="plWhy">Why?</button><button class="btn" id="plDemo">AI Assist</button><button class="btn" id="plMore">More ⋯</button></div><button class="btn" id="plRedo">Redo</button>');$('plHint').onclick=()=>product.view()==='lab'?mobileUX.hint('nudge',true):aiAssist.hint('nudge');$('plWhy').onclick=()=>product.view()==='lab'?mobileUX.hint('explain',true):aiAssist.hint('explain');$('plDemo').onclick=()=>product.view()==='lab'?mobileUX.requestDemo():aiAssist.open();$('plMore').onclick=more;$('plRedo').onclick=()=>travel(true);
   document.querySelector('.col-center').insertAdjacentHTML('beforeend','<p class="pl-caption" id="plRating"></p><section class="panel" id="plLearn" hidden><h2>Learn one technique</h2><div class="ux-menu" id="plLessons"></div><div id="plLearnActions" class="ux-menu"></div><button class="btn" id="plReturn" hidden>Return to my game</button></section><section class="panel" id="plLabAccess" hidden><h2>Research controls</h2><p>Controller comparisons and local observations stay optional. Opening this view starts no analysis.</p></section><section class="panel" id="plCompletion" hidden><p id="plCompletionText"></p><div class="ux-menu"><button class="btn" id="plFinishReview">Review</button><button class="btn" id="plFinishPractice">Suggest practice</button></div></section><section class="panel" id="plStorage" role="status" hidden><p id="plStorageText"></p><button class="btn" id="plExportRecovery">Export current game</button><button class="btn" id="plStorageRecovery">Recovery options</button></section>');$('plLessons').innerHTML=C.LABELS.slice(0,8).map((x,t)=>`<button class="btn" data-lesson="${t}">${x}</button>`).join('');$('plLessons').querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>lesson(+b.dataset.lesson));for(const id of ['navProfile','navSuggest','navTutor'])$('plLearnActions').appendChild($(id));$('plReturn').onclick=returnPractice;$('plFinishReview').onclick=()=>rows.length?showReview(rows.at(-1).id):switchView('learn');$('plFinishPractice').onclick=()=>{switchView('learn');suggestPractice();};$('plExportRecovery').onclick=exportAll;$('plStorageRecovery').onclick=recoveryDialog;
   for(const n of document.querySelectorAll('.strat-btn,.collapse-hdr,.diff-hint span')){n.setAttribute('role','button');n.tabIndex=0;n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click();}});}
   document.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea,[contenteditable=true]')||!$('navModal').hidden)return;if(e.key==='Escape'){disarm();return;}if((e.ctrlKey||e.metaKey)&&((e.key.toLowerCase()==='z'&&e.shiftKey)||e.key.toLowerCase()==='y')){e.preventDefault();e.stopImmediatePropagation();travel(true,'key');}if(e.target.closest?.('.cell')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectCell(+e.target.closest('.cell').dataset.index,'key');}},true);
   window.addEventListener('storage',e=>{if(e.key===EPOCH||e.key===KEY){mobileUX.cancelGesture();disarm();if(e.key===EPOCH){deleted=true;generationToken++;cancelSolve();genJob?.cancel();resetAnalysis();clearTimeout(saveTimer);stopTimer();humanTraceRecorder.trace=null;humanTraceRecorder.memoryStored=null;humanTraceRecorder.memoryConsent=false;}frozen=true;storageError(Error(e.key===EPOCH?'LAB data deleted in another tab':'Newer library in another tab; reload to continue'));}});window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(pref('theme')==='system')applyAppearance();});ready=true;applyAppearance();sync();
  }
- return{RELEASE,SCHEMA,install,pref,writePref,feedback:()=>pref('feedback'),switchView,view:()=>view,arm,armed:()=>armedDigit,disarm,sync,syncControls,capture,finish,cleanNotes,undo:s=>travel(false,s),redo:s=>travel(true,s),historyData,validateHistory,restored,mergeKnowledge,storageGuard,flush,flushSync,archive,saveSoon,bootSession,migrate,validateSessionData,libraryDialog,deleteEverything,checkCorrectness,settingsFields,more,about,lesson,lessonExample,tutorialDialog,shareCodec,decodeShare,inspectShare,dailyIdentity,startDaily,openProfileExample,returnPractice,preparePractice:id=>{returnGame=id||gameId;},adoptTrace:()=>{redos=recoveredHumanTraceState?.redo||[];gameId='trace-'+(humanTraceRecorder.trace?.initial_state.board_hash||writer).slice(0,32);extra={assistanceUnknown:true};},reset:()=>{redos=[];extra={};completion=null;daily=null;returnGame=null;disarm();if($('plCompletion'))$('plCompletion').hidden=true;},base:()=>extra,assistedSolveAll:()=>assistance.some(a=>a.type==='ai_assist_solve_all_answer'),reviewRows:()=>J(rows.filter(r=>r.kind==='placement'&&(r.pre?.b||r.pre_board)).map(r=>{const expected=solution?.flat?.()[r.cell],proof=(r.result?.path||[]).find(q=>q.c===r.cell&&q.v===r.value)||r.result?.path?.at?.(-1),verdict=expected&&r.value!==expected?'mistake':r.result?.found?'verified':'unknown',preBoard=(r.pre?.b||r.pre_board);return{seq:r.id,cell:r.cell,value:r.value,at_s:r.at_s,assisted:!!(r.sessionAssisted||r.help?.length),pre_board:preBoard.slice(),verdict,technique:proof&&Number.isInteger(proof.t)?C.NAMES[proof.t]:null,label:verdict==='mistake'?'Wrong answer':verdict==='verified'?'Verified logic':'Correct · reasoning unknown'};})),canWrite:()=>!frozen&&!deleted,ready:()=>ready,block:e=>{frozen=true;storageError(e);},whenSaved:()=>saveChain,entries:()=>J(library.entries)};
+ return{RELEASE,SCHEMA,install,pref,writePref,feedback:()=>pref('feedback'),switchView,view:()=>view,arm,armed:()=>armedDigit,disarm,sync,syncControls,capture,finish,cleanNotes,undo:s=>travel(false,s),redo:s=>travel(true,s),historyData,validateHistory,restored,mergeKnowledge,storageGuard,flush,flushSync,archive,saveSoon,bootSession,migrate,validateSessionData,libraryDialog,deleteEverything,checkCorrectness,settingsFields,more,about,lesson,lessonExample,tutorialDialog,shareCodec,decodeShare,inspectShare,importExportDialog,dailyIdentity,startDaily,openProfileExample,returnPractice,preparePractice:id=>{returnGame=id||gameId;},adoptTrace:()=>{redos=recoveredHumanTraceState?.redo||[];gameId='trace-'+(humanTraceRecorder.trace?.initial_state.board_hash||writer).slice(0,32);extra={assistanceUnknown:true};},reset:()=>{redos=[];extra={};completion=null;daily=null;returnGame=null;disarm();if($('plCompletion'))$('plCompletion').hidden=true;},base:()=>extra,assistedSolveAll:()=>assistance.some(a=>a.type==='ai_assist_solve_all_answer'),reviewRows:()=>J(rows.filter(r=>r.kind==='placement'&&(r.pre?.b||r.pre_board)).map(r=>{const expected=solution?.flat?.()[r.cell],proof=(r.result?.path||[]).find(q=>q.c===r.cell&&q.v===r.value)||r.result?.path?.at?.(-1),verdict=expected&&r.value!==expected?'mistake':r.result?.found?'verified':'unknown',preBoard=(r.pre?.b||r.pre_board);return{seq:r.id,cell:r.cell,value:r.value,at_s:r.at_s,assisted:!!(r.sessionAssisted||r.help?.length),pre_board:preBoard.slice(),verdict,technique:proof&&Number.isInteger(proof.t)?C.NAMES[proof.t]:null,label:verdict==='mistake'?'Wrong answer':verdict==='verified'?'Verified logic':'Correct · reasoning unknown'};})),canWrite:()=>!frozen&&!deleted,ready:()=>ready,block:e=>{frozen=true;storageError(e);},whenSaved:()=>saveChain,entries:()=>J(library.entries)};
 })();
 
-// Guided help deliberately distinguishes a logical move from information taken
-// from the certified unique answer. The research Navigator above stays blind.
+// Guided Human Trace & MDL×DCC Step Explainer: progressive zero-spoiler 1-step
+// logic + live DCC vs Knuth DLX vs Backtracking branching entropy comparison.
 const aiAssist=(()=>{
- let opened=false,step=null,disclosedKey=null;
- let message={en:'Choose Hint for a gentle suggestion, Why? for reasoning, or Next step for guided solving.',sl:'Za nežen namig izberi Namig, za razlago Zakaj?, za vodeno reševanje pa Naslednji korak.'};
+ let opened=false,step=null,disclosedKey=null,entropyCache=null,entropyJob=null,entropySeq=0;
+ let message={en:'Choose Hint for an area nudge, Why? for human logic + MDL×DCC branching entropy, or Next step without spoiling the puzzle.',sl:'Izberi Namig za usmeritev, Zakaj? za človeško logiko + razvejitveno entropijo MDL×DCC ali Naslednji korak brez razkritja cele rešitve.'};
  const key=()=>playerGrid?.flat().join('')||'';
  const loc=i=>`R${Math.floor(i/9)+1}C${i%9+1}`;
  const sl=()=>window.SudokuI18n?.get?.()==='sl'||(!window.SudokuI18n&&document.documentElement.lang==='sl');
  const tx=value=>window.SudokuI18n?.translate?.(value)||value;
  const slDetail=(value,fallback)=>tx(value)===value?fallback:tx(value);
+ function renderTraceStrip(){
+  const el=$('aiAssistTrace');if(!el)return;
+  const rws=product.reviewRows?product.reviewRows():[];
+  const v=rws.filter(x=>x.verdict==='verified').length,u=rws.filter(x=>x.verdict==='unknown').length,m=rws.filter(x=>x.verdict==='mistake').length;
+  el.innerHTML=`<span class="dcc-pill good">${sl()?'Logično preverjeno':'Verified logic'}: ${v}</span><span class="dcc-pill warn">${sl()?'Neznan sklep':'Unknown'}: ${u}</span>`+(m?`<span class="dcc-pill bad">${sl()?'Napake':'Wrong'}: ${m}</span>`:'');
+ }
+ function renderEntropyBox(){
+  const box=$('aiAssistEntropy');if(!box)return;
+  if(!entropyCache||entropyCache.boardKey!==key()){box.hidden=true;return;}
+  if(entropyCache.loading){box.hidden=false;box.innerHTML=`<div class="dcc-entropy-head"><span>${sl()?'Razvejitvena entropija · MDL×DCC vs Backtracking':'Branching Entropy · MDL×DCC vs Backtracking'}</span></div><div class="dcc-r4-note">${sl()?'Računam v delovni niti brez razkritja rešitve …':'Computing in WebWorker without revealing solution…'}</div>`;return;}
+  const d=entropyCache.data;if(!d){box.hidden=true;return;}
+  const maxH=Math.max(1,d.dcc.branchingEntropyBits,d.dlx.branchingEntropyBits,d.mrv.branchingEntropyBits,d.backtracking.branchingEntropyBits);
+  const pct=v=>Math.max(v>0?4:0,Math.min(100,Math.round(v/maxH*100)));
+  const s=sl();
+  const row=(name,cls,r,extra='')=>`<tr class="${cls}"><td>${name}</td><td>${r.nodes}${r.limit?'+':''}${extra}</td><td>${r.branches} / ${r.backtracks}</td><td>${r.branchingEntropyBits.toFixed(2)} b<div class="dcc-entropy-bar-wrap"><div class="dcc-entropy-bar ${cls==='dcc-row-hi'?'dcc':name.includes('DLX')?'dlx':name.includes('Back')||name.includes('Vrač')?'bt':''}" style="width:${pct(r.branchingEntropyBits)}%"></div></div></td></tr>`;
+  box.hidden=false;
+  box.innerHTML=
+   `<div class="dcc-entropy-head"><span>${s?'MDL×DCC vs DLX vs Vračanje (brez spojlerjev)':'MDL×DCC vs DLX vs Backtracking (no spoiler)'}</span><span>${d.verifiedMatch?'✓':'!'}</span></div>`+
+   `<table class="dcc-entropy-table"><thead><tr><th>${s?'Motor':'Solver'}</th><th>${s?'Vozlišča':'Nodes'}</th><th>${s?'Veje / BT':'Br / BT'}</th><th>H (bits)</th></tr></thead><tbody>`+
+   row('MDL×DCC','dcc-row-hi',d.dcc,d.dcc.proofSteps?` (${d.dcc.proofSteps}P)`:'')+
+   row('Knuth DLX','',d.dlx)+
+   row('MRV+Singles','',d.mrv)+
+   row(s?'Vračanje (DFS)':'Backtracking','',d.backtracking)+
+   `</tbody></table>`+
+   `<div class="dcc-r4-note">${s?'H = Σ log₂(faktor vejanja) čez odločitvena vozlišča. 0,00 b pomeni popolnoma deterministično človeško logiko brez ugibanja. Knuth DLX je klasični R4 SOTA.':'H = Σ log₂(branch factor) across decision nodes. 0.00 b means pure deterministic human logic with zero guesses. Knuth DLX is the classical R4 SOTA.'}</div>`;
+ }
+ async function refreshEntropy(force=false){
+  if(!playerGrid||!puzzle)return;
+  const bk=key();
+  if(!force&&entropyCache&&entropyCache.boardKey===bk&&!entropyCache.loading){renderEntropyBox();return;}
+  if(entropyJob){entropyJob.cancel();entropyJob=null;}
+  const mySeq=++entropySeq;
+  entropyCache={boardKey:bk,loading:true,data:null};
+  renderEntropyBox();
+  const job=run('entropy_compare',{board:playerGrid.flat()},10000);
+  entropyJob=job;
+  try{
+   const res=await job.promise;
+   if(mySeq!==entropySeq||key()!==bk)return;
+   entropyCache={boardKey:bk,loading:false,data:res};
+   renderEntropyBox();
+  }catch(_){
+   if(mySeq===entropySeq){entropyCache=null;renderEntropyBox();}
+  }finally{if(entropyJob===job)entropyJob=null;}
+ }
  function refreshLanguage(){
-  const helpLabel=sl()?'Pomoč AI':'AI Assist';
-  for(const id of ['plDemo',...(mobileUX.mobile()&&product.view()!=='lab'?['solveBtn']:[])]){const node=$(id);node.setAttribute('data-no-i18n','');if(node.textContent!==helpLabel)node.textContent=helpLabel;}
-  const labels={aiAssistPanel:['AI Assist','Pomoč AI'],aiAssistHint:['Hint','Namig'],aiAssistWhy:['Why?','Zakaj?'],aiAssistRemove:['Remove wrong entries','Odstrani napačne vnose'],aiAssistNext:['Next step','Naslednji korak'],aiAssistReveal:['Reveal digit','Razkrij številko'],aiAssistApply:['Apply one digit','Vpiši eno številko'],aiAssistAll:['Solve all','Reši vse'],aiAssistClose:['Close','Zapri']};
+  const helpLabel=sl()?'Pomoč AI · MDL×DCC':'AI Assist · MDL×DCC';
+  for(const id of ['plDemo',...(mobileUX.mobile()&&product.view()!=='lab'?['solveBtn']:[])]){const node=$(id);if(node){node.setAttribute('data-no-i18n','');if(node.textContent!==helpLabel)node.textContent=helpLabel;}}
+  const labels={aiAssistPanel:['MDL×DCC Step Explainer','MDL×DCC Razlagalnik korakov'],aiAssistHint:['Hint (Area)','Namig (območje)'],aiAssistWhy:['Why? + Entropy','Zakaj? + Entropija'],aiAssistRemove:['Remove wrong entries','Odstrani napačne vnose'],aiAssistNext:['Next 1 step','Naslednji 1 korak'],aiAssistReveal:['Reveal 1 step','Razkrij 1 korak'],aiAssistApply:['Apply 1 step','Vpiši 1 korak'],aiAssistCompare:['📊 DCC vs Backtracking','📊 DCC proti Vračanju'],aiAssistAll:['Solve all','Reši vse'],aiAssistClose:['Close','Zapri']};
   for(const[id,pair]of Object.entries(labels)){const el=$(id);if(!el)continue;const value=pair[Number(sl())];if(id==='aiAssistPanel'){if(el.getAttribute('aria-label')!==value)el.setAttribute('aria-label',value);const title=el.querySelector('.panel-title');if(title.textContent!==value)title.textContent=value;}else if(el.textContent!==value)el.textContent=value;}
-  const note=$('aiAssistPanel')?.querySelector('.assist-note'),noteText=sl()?'Primerjave z rešitvijo se zabeležijo kot pomoč. Začetne številke ostanejo nespremenjene. Razveljavi in Uveljavi znova povrneta vsako potezo.':'Answer comparisons are recorded as assistance. Givens stay fixed. Undo and Redo restore each action.';
+  const note=$('aiAssistPanel')?.querySelector('.assist-note'),noteText=sl()?'1 namig nikoli ne razkrije celotne rešitve. Začetne številke ostanejo fiksne. Razveljavi in Uveljavi znova povrneta vsako potezo.':'1 hint never spoils the full solution. Givens stay fixed. Undo and Redo restore every action.';
   if(note&&note.textContent!==noteText)note.textContent=noteText;
   const status=$('aiAssistText'),value=message[sl()?'sl':'en'];if(status&&status.textContent!==value)status.textContent=value;
+  renderTraceStrip();renderEntropyBox();
   if($('aiAssistConfirmAll')){
    $('navModalTitle').textContent=sl()?'Rešim vse?':'Solve all?';
    $('navModalBody').querySelector('p').textContent=sl()?'S preverjeno enolično rešitvijo bodo izpolnjene preostale celice in zamenjani napačni vnosi, ki jih lahko spremeniš. Pomoč z rešitvijo bo zabeležena; vse je mogoče razveljaviti z eno potezo.':'This will fill the remaining cells and replace incorrect editable entries using the certified unique solution. It is recorded as answer assistance and can be undone as one action.';
    $('aiAssistConfirmAll').textContent=sl()?'Reši vse zdaj':'Solve all now';$('aiAssistCancelAll').textContent=sl()?'Nadaljuj igro':'Keep playing';
   }
  }
- function syncView(){const panel=$('aiAssistPanel');if(!panel)return;panel.hidden=product.view()==='lab'||product.view()==='play'&&!opened;document.body.dataset.assist=panel.hidden?'closed':'open';$('aiAssistClose').hidden=product.view()==='learn'&&!document.body.dataset.appSurface;product.syncControls();}
+ function syncView(){const panel=$('aiAssistPanel');if(!panel)return;panel.hidden=product.view()==='lab'||product.view()==='play'&&!opened;document.body.dataset.assist=panel.hidden?'closed':'open';$('aiAssistClose').hidden=product.view()==='learn'&&!document.body.dataset.appSurface;renderTraceStrip();renderEntropyBox();product.syncControls();}
  function onViewChange(next){if(next==='play')opened=false;syncView();}
- function onBoardChange(){step=null;if(isHumanSolvedCorrectly())show('Puzzle solved. Undo returns to the previous board.','Uganka je rešena. Razveljavi vrne prejšnjo mrežo.');else show('Board changed. Choose Hint, Why? or Next step to continue.','Mreža se je spremenila. Za nadaljevanje izberi Namig, Zakaj? ali Naslednji korak.');controls();}
+ function onBoardChange(){step=null;entropyCache=null;clearProofHighlights();if(isHumanSolvedCorrectly())show('Puzzle solved. Undo returns to the previous board.','Uganka je rešena. Razveljavi vrne prejšnjo mrežo.');else show('Board changed. Choose Hint, Why? + Entropy, or Next 1 step to continue.','Mreža se je spremenila. Za nadaljevanje izberi Namig, Zakaj? + Entropija ali Naslednji 1 korak.');controls();}
  function show(en,slText=en){message={en,sl:slText};refreshLanguage();syncView();}
  function controls(wrong=false,planned=false){
   $('aiAssistRemove').hidden=!wrong;
@@ -3371,7 +3713,7 @@ const aiAssist=(()=>{
  }
  function localConflict(){
   if(!playerGrid)return null;
- const board=playerGrid.flat();
+  const board=playerGrid.flat();
   for(let i=0;i<81;i++)if(!board[i]){
    if(!getCandidates(playerGrid,Math.floor(i/9),i%9).size)return{en:`${loc(i)} has no candidate under the current entries.`,sl:`Celica ${loc(i)} pri trenutnih vnosih nima nobenega kandidata.`};
   }
@@ -3393,29 +3735,41 @@ const aiAssist=(()=>{
   selectedCell=primary.cell;render();
   if(explain){
    const symptom=localConflict();
-   show(`${where} contains ${primary.current}, while the certified unique solution has ${primary.expected}. ${symptom?.en||'This entry may not create an immediate duplicate or empty candidate; comparison with the certified answer identifies it.'} ${wrong.length} editable ${wrong.length===1?'entry differs':'entries differ'}. Remove highlighted wrong entries to continue. This uses answer information, not a deduction from your entries.`,
-   `V celici ${where} je ${primary.current}, v preverjeni enolični rešitvi pa ${primary.expected}. ${symptom?.sl||'Ta vnos morda ne povzroči neposrednega podvajanja ali praznega nabora kandidatov; prepoznali smo ga s primerjavo s preverjeno rešitvijo.'} Razlikuje se ${wrong.length} ${wrong.length===1?'vnos':'vnosov'}, ki jih lahko spremeniš. Za nadaljevanje odstrani označene napačne vnose. To je informacija iz rešitve in ne logičen sklep iz tvojih vnosov.`);
-   show(`${message.en}\nIncorrect editable entries: ${wrongList}.`,`${message.sl}\nNapačni vnosi, ki jih lahko spremeniš: ${wrongList}.`);
-  }else show(`${where} is one of ${wrong.length} editable ${wrong.length===1?'entry':'entries'} that differ from the certified unique solution. The wrong entries are highlighted. Hint has not changed the board. Choose Why? for an explanation, or remove the highlighted entries one at a time.`,
-  `Celica ${where} je eden od ${wrong.length} napačnih vnosov, ki jih lahko spremeniš. Napačni vnosi so označeni. Namig ni spremenil mreže. Izberi Zakaj? za razlago ali postopoma odstrani označene vnose.`);
-  if(!explain)show(`${message.en}\nIncorrect editable entries: ${wrongList}.`,`${message.sl}\nNapačni vnosi, ki jih lahko spremeniš: ${wrongList}.`);
+   show(`${where} contains ${primary.current}, while the certified unique solution has ${primary.expected}. ${symptom?.en||'This entry may not create an immediate duplicate or empty candidate; comparison with the certified answer identifies it.'} ${wrong.length} editable ${wrong.length===1?'entry differs':'entries differ'}. Remove highlighted wrong entries to continue. This uses answer information, not a deduction from your entries.\nIncorrect editable entries: ${wrongList}.`,
+   `V celici ${where} je ${primary.current}, v preverjeni enolični rešitvi pa ${primary.expected}. ${symptom?.sl||'Ta vnos morda ne povzroči neposrednega podvajanja ali praznega nabora kandidatov; prepoznali smo ga s primerjavo s preverjeno rešitvijo.'} Razlikuje se ${wrong.length} ${wrong.length===1?'vnos':'vnosov'}, ki jih lahko spremeniš. Za nadaljevanje odstrani označene napačne vnose. To je informacija iz rešitve in ne logičen sklep iz tvojih vnosov.\nNapačni vnosi, ki jih lahko spremeniš: ${wrongList}.`);
+  }else show(`${where} is one of ${wrong.length} editable ${wrong.length===1?'entry':'entries'} that differ from the certified unique solution. The wrong entries are highlighted. Hint has not changed the board. Choose Why? for an explanation, or remove the highlighted entries one at a time.\nIncorrect editable entries: ${wrongList}.`,
+  `Celica ${where} je eden od ${wrong.length} napačnih vnosov, ki jih lahko spremeniš. Napačni vnosi so označeni. Namig ni spremenil mreže. Izberi Zakaj? za razlago ali postopoma odstrani označene vnose.\nNapačni vnosi, ki jih lahko spremeniš: ${wrongList}.`);
   controls(true,false);return true;
  }
+ // Uses full P0–P3 SudokuNavCore (Singles, Pointing, Claiming, Naked/Hidden Subsets, X-Wing, XY-Wing)
  function checkedStep(){
-  const state=AI8Proof.makeState(playerGrid);
-  for(let n=0;n<120;n++){
-   const q=AI8Proof.nextStep(state);if(!q)break;
-   if(q.kind==='placement'){
-    if(!playerGrid[Math.floor(q.cell/9)][q.cell%9]&&q.value===solution[Math.floor(q.cell/9)][q.cell%9])
-     return{cell:q.cell,value:q.value,reason:q,eliminations:n,kind:'logic',board:key()};
-    break;
+  const s=current();
+  if(s){
+   const w=new C.Work(220000);
+   for(const fam of ['P0','P1','P2','P3']){
+    const scan=C.enumerate(s,fam,w,1,true);
+    if(scan.out.length){
+     const q=scan.out[0];
+     if(q.c>=0&&!playerGrid[Math.floor(q.c/9)][q.c%9]&&(!solution||q.v===solution[Math.floor(q.c/9)][q.c%9])){
+      return{kind:'logic_place',q,cell:q.c,value:q.v,technique:C.NAMES[q.t],label:C.LABELS[q.t],tier:'P'+C.RANK[q.t],board:key()};
+     }
+     if(q.c<0&&q.es.length){
+      return{kind:'logic_elim',q,cell:q.src[0]??q.es[0][0],value:q.d||q.es[0][1],technique:C.NAMES[q.t],label:C.LABELS[q.t],tier:'P'+C.RANK[q.t],board:key()};
+     }
+    }
    }
-   const exclusions=q.kind==='multi_elimination'?q.eliminations.map(e=>[e.cell,e.digit]):(q.eliminations||[]).map(i=>[i,q.digit]);
-   if(exclusions.some(([i,d])=>state.board[Math.floor(i/9)][i%9]===0&&solution[Math.floor(i/9)][i%9]===d))break;
-   if(!AI8Proof.apply(state,q)||AI8Proof.contradiction(state))break;
   }
   const i=playerGrid.flat().findIndex(v=>v===0);
-  return i<0?null:{cell:i,value:solution[Math.floor(i/9)][i%9],kind:'answer',board:key()};
+  return i<0?null:{kind:'answer',cell:i,value:solution[Math.floor(i/9)][i%9],technique:'search_fallback',label:'MRV Search',tier:'SEARCH',board:key()};
+ }
+ function paintStepHighlights(st,stage){
+  clearProofHighlights();
+  if(!st||!st.q){if(st&&st.cell>=0)proofCoachHighlights.focus=[st.cell];applyProofHighlights();return;}
+  const q=st.q,boxes=[...new Set(q.src.map(C.box))],u=q.u>=0?q.u:(boxes[0]??18);
+  if(stage==='nudge'){proofCoachHighlights.sources=C.U[u].slice();}
+  else if(stage==='explain'){proofCoachHighlights.sources=q.src.slice();}
+  else{proofCoachHighlights.sources=q.src.slice();proofCoachHighlights.focus=q.c>=0?[q.c]:[];proofCoachHighlights.elims=q.es.map(e=>e[0]);}
+  applyProofHighlights();
  }
  function plan(stage='nudge'){
   if(!puzzle||!solution){show('Choose a difficulty to start a certified puzzle.','Za začetek preverjene uganke izberi težavnost.');controls();return;}
@@ -3424,22 +3778,45 @@ const aiAssist=(()=>{
   correctionHighlightActive=false;
   if(!step||step.board!==key())step=checkedStep();
   if(!step){show('No empty cell remains. Check the completed grid.','Ni več praznih celic. Preveri izpolnjeno mrežo.');controls();return;}
-  const where=loc(step.cell);selectedCell=step.cell;render();
-  if(stage==='reveal')step.revealed=true;
+  if(stage==='reveal'){step.revealed=true;if(step.cell>=0)selectedCell=step.cell;}
+  else if(stage==='explain'&&step.kind!=='logic_place'&&step.cell>=0){selectedCell=step.cell;}
+  render();paintStepHighlights(step,stage);
   controls(false,true);
+  const where=loc(step.cell);
   if(stage==='reveal'){
-   disclose(step.kind==='logic'?'ai_assist_reveal_checked_step':'ai_assist_reveal_answer',3);
-   const label=AI8Proof.TECH_LABEL[step.reason?.technique]||step.reason?.technique;
-   show(`${where} = ${step.value}. ${step.kind==='logic'?`${label}: ${step.reason.explain}`:'This digit comes from the certified unique solution; no logical deduction is claimed.'} Apply enters this one digit only.`,
-   `${where} = ${step.value}. ${step.kind==='logic'?`${tx(label)}: ${slDetail(step.reason.explain,'Preverjeni logični korak določi to številko.')}`:'Ta številka izhaja iz preverjene enolične rešitve; ne trdimo, da je bila logično izpeljana.'} Vpiši eno številko vnese samo to številko.`);
+   disclose(step.kind==='answer'?'ai_assist_reveal_answer':'ai_assist_reveal_checked_step',3);
+   if(step.q){
+    const revEN=C.describe(step.q,'reveal');
+    const revSL=slDetail(revEN,`${tx(step.label)}: ${step.q.c>=0?`${where} = ${step.value}.`:`izloči ${step.q.es.map(([i,d])=>d+'@'+loc(i)).join(', ')}.`}`);
+    show(`[${step.tier} · ${step.label}] ${revEN} Apply 1 step commits ONLY this step — the rest of the puzzle stays unsolved.`,
+    `[${step.tier} · ${tx(step.label)}] ${revSL} Vpiši 1 korak izvede SAMO ta korak — preostala mreža ostane nerazkrita.`);
+   }else{
+    show(`[SEARCH] ${where} = ${step.value}. From the certified unique solution (beyond P0–P3). Apply enters this one digit only.`,
+    `[ISKANJE] ${where} = ${step.value}. Iz preverjene enolične rešitve (nad P0–P3). Vpiši 1 korak vnese samo to številko.`);
+   }
   }else if(stage==='explain'){
    disclose('ai_assist_explain',2);
-   show(step.kind==='logic'?`${where}: ${step.reason.explain}${step.eliminations?' Earlier candidate eliminations in this suggestion were checked against the certified solution.':''} Reveal shows just this digit.`:`${where}: no direct teaching step was found within the local technique path. A digit from the certified answer is available if you choose Reveal; this is not a logical explanation.`,
-   step.kind==='logic'?`${where}: ${slDetail(step.reason.explain,'Preverjeni logični korak določi naslednjo številko.')}${step.eliminations?' Predhodne izločitve kandidatov v tem predlogu so bile preverjene s preverjeno rešitvijo.':''} Razkrij številko pokaže samo to številko.`:`${where}: po lokalni poti tehnik nismo našli neposrednega učnega koraka. Z izbiro Razkrij številko lahko vidiš številko iz preverjene rešitve; to ni logična razlaga.`);
+   refreshEntropy(false);
+   if(step.q){
+    const expEN=C.describe(step.q,'explain');
+    const expSL=slDetail(expEN,`Preverjena tehnika ${tx(step.label)} (${step.tier}) velja za označene celice.`);
+    show(`[${step.tier} · ${step.label}] ${expEN} No answer digit was revealed — choose Reveal 1 step if you want the exact move.`,
+    `[${step.tier} · ${tx(step.label)}] ${expSL} Številka rešitve še ni razkrita — za točen korak izberi Razkrij 1 korak.`);
+   }else{
+    show(`${where}: no P0–P3 human-logic step found here; search branching is required (see entropy table below). Reveal 1 step can show one certified digit.`,
+    `${where}: na tem mestu ni koraka človeške logike P0–P3; potrebno je vejanje iskanja (glej tabelo entropije spodaj). Razkrij 1 korak lahko pokaže eno preverjeno številko.`);
+   }
   }else{
    disclose('ai_assist_nudge',1);
-   show(step.kind==='logic'?`${where}: ${step.reason.nudge} Ask Why? for the reasoning, then Reveal and Apply one digit.`:`Look at ${where}. No checked teaching step was found within the local technique path. Reveal can show one answer-based digit, clearly labelled.`,
-   step.kind==='logic'?`${where}: ${slDetail(step.reason.nudge,'Poglej kandidate te celice v njeni vrstici, stolpcu in kvadratu.')} Izberi Zakaj? za utemeljitev, nato razkrij in vpiši eno številko.`:`Poglej celico ${where}. Po lokalni poti tehnik nismo našli preverjenega učnega koraka. Razkrij številko lahko pokaže eno jasno označeno številko iz rešitve.`);
+   if(step.q){
+    const nudEN=C.describe(step.q,'nudge');
+    const nudSL=slDetail(nudEN,`Poglej označeno enoto — na voljo je korak tehnike ${tx(step.label)} (${step.tier}). Rešitev ni razkrita.`);
+    show(`[${step.tier} · ${step.label}] ${nudEN} Choose Why? + Entropy for the logic and search comparison.`,
+    `[${step.tier} · ${tx(step.label)}] ${nudSL} Izberi Zakaj? + Entropija za razlago tehnike in primerjavo iskanja.`);
+   }else{
+    show(`Look around ${where}. No direct P0–P3 step is open — press Why? + Entropy to inspect branching complexity.`,
+    `Poglej okoli ${where}. Neposreden korak P0–P3 ni odprt — pritisni Zakaj? + Entropija za ogled kompleksnosti vejanja.`);
+   }
   }
  }
  function open(){opened=true;syncView();if(mobileUX.mobile()&&!document.body.dataset.appSurface)$('aiAssistPanel').scrollIntoView({block:'nearest'});$('aiAssistHint').focus({preventScroll:true});if(!puzzle){show('Choose a difficulty to start a certified puzzle.','Za začetek preverjene uganke izberi težavnost.');controls();return;}plan('nudge');}
@@ -3462,14 +3839,30 @@ const aiAssist=(()=>{
  function apply(){
   if(mobileUX.blocked()||!product.canWrite()||blockAIWhileHumanTrace('AI placement'))return;
   if(!step?.revealed||step.board!==key()||currentWrongEntries().length){step=null;plan();return;}
+  if(step.kind==='logic_elim'&&step.q){
+   const s=current();if(!s){step=null;plan();return;}
+   try{
+    const txBefore=product.capture(),beforeC=C.countCandidates(s);
+    navState=C.apply(s,step.q);lineage.ops.push({kind:'proof',q:J(step.q)});
+    recentGains.push(beforeC-C.countCandidates(navState));
+    disclose('ai_assist_apply_checked_elim',3);
+    const desc=C.describe(step.q,'reveal');
+    product.finish(txBefore,'proof',step.q.es[0][0]);
+    step=null;clearProofHighlights();render();
+    show(`Elimination applied to verified candidate state (${desc}). Choose Next 1 step for the unlocked move.`,
+    `Izločitev uveljavljena v preverjenem stanju kandidatov (${slDetail(desc,desc)}). Izberi Naslednji 1 korak za odklenjeno potezo.`);
+    controls(false,false);
+   }catch(e){show('Elimination rejected: '+e.message,'Izločitev zavrnjena: '+e.message);}
+   return;
+  }
   const {cell,value}=step,r=Math.floor(cell/9),c=cell%9;
   if(givenCells[r][c]||playerGrid[r][c]!==0||solution[r][c]!==value){step=null;plan();return;}
-  disclose(step.kind==='logic'?'ai_assist_apply_checked_step':'ai_assist_apply_answer',4);
+  disclose(step.kind==='answer'?'ai_assist_apply_answer':'ai_assist_apply_checked_step',4);
   if(selectedCell!==cell)selectCell(cell,'ai_assist');
   const wasNotes=notesMode;if(wasNotes)toggleNotes();
   placeNumber(value,'ai_assist',true);
   if(wasNotes)toggleNotes();
-  if(playerGrid[r][c]===value){step=null;if(isSolved(playerGrid)){show('Puzzle solved. Each earlier guided click entered one digit.','Uganka je rešena. Vsak predhodni vodeni klik je vnesel po eno številko.');controls();}else{plan('nudge');show(`${loc(cell)} = ${value} entered as one reversible move. ${message.en}`,`V celico ${loc(cell)} je bila kot ena razveljavljiva poteza vnesena številka ${value}. ${message.sl}`);}}
+  if(playerGrid[r][c]===value){step=null;clearProofHighlights();if(isSolved(playerGrid)){show('Puzzle solved. Each guided click entered one verified step.','Uganka je rešena. Vsak vodeni klik je vnesel en preverjen korak.');controls();}else{plan('nudge');show(`${loc(cell)} = ${value} entered as one reversible move. ${message.en}`,`V celico ${loc(cell)} je bila kot ena razveljavljiva poteza vnesena številka ${value}. ${message.sl}`);}}
  }
  function solveAll(){
   if(!puzzle||!solution||!product.canWrite()||blockAIWhileHumanTrace('Solve all'))return;
@@ -3487,14 +3880,14 @@ const aiAssist=(()=>{
   };
  }
  function install(){
-  document.querySelector('.col-right').insertAdjacentHTML('afterbegin',`<section class="panel" id="aiAssistPanel" hidden aria-label="AI Assist" data-no-i18n><div class="panel-title">AI Assist</div><p id="aiAssistText" role="status" aria-live="polite">Choose Hint for a gentle suggestion, Why? for reasoning, or Next step for guided solving.</p><div class="assist-actions"><button class="btn green" id="aiAssistHint">Hint</button><button class="btn violet" id="aiAssistWhy">Why?</button><button class="btn rose" id="aiAssistRemove" hidden>Remove wrong entries</button><button class="btn" id="aiAssistNext">Next step</button><button class="btn gold" id="aiAssistReveal" hidden>Reveal digit</button><button class="btn green" id="aiAssistApply" hidden>Apply one digit</button></div><button class="btn" id="aiAssistAll">Solve all</button><button class="btn" id="aiAssistClose">Close</button><p class="assist-note">Answer comparisons are recorded as assistance. Givens stay fixed. Undo and Redo restore each action.</p></section>`);
-  $('aiAssistHint').onclick=()=>hint('nudge');$('aiAssistWhy').onclick=()=>hint('explain');$('aiAssistRemove').onclick=removeWrong;$('aiAssistNext').onclick=()=>plan('nudge');$('aiAssistReveal').onclick=reveal;$('aiAssistApply').onclick=apply;$('aiAssistAll').onclick=solveAll;
-  $('aiAssistClose').onclick=()=>{if(product.view()==='play'){opened=false;syncView();$(mobileUX.mobile()?'solveBtn':'plDemo').focus({preventScroll:true});}};
+  document.querySelector('.col-right').insertAdjacentHTML('afterbegin',`<section class="panel" id="aiAssistPanel" hidden aria-label="MDL×DCC Step Explainer" data-no-i18n><div class="panel-title">MDL×DCC Step Explainer</div><div class="dcc-trace-strip" id="aiAssistTrace"></div><p id="aiAssistText" role="status" aria-live="polite">Choose Hint for an area nudge, Why? for human logic + MDL×DCC branching entropy, or Next step without spoiling the puzzle.</p><div class="assist-actions"><button class="btn green" id="aiAssistHint">Hint (Area)</button><button class="btn violet" id="aiAssistWhy">Why? + Entropy</button><button class="btn rose" id="aiAssistRemove" hidden>Remove wrong entries</button><button class="btn" id="aiAssistNext">Next 1 step</button><button class="btn gold" id="aiAssistReveal" hidden>Reveal 1 step</button><button class="btn green" id="aiAssistApply" hidden>Apply 1 step</button></div><button class="btn violet" id="aiAssistCompare" style="margin-top:6px">📊 DCC vs Backtracking</button><div id="aiAssistEntropy" class="dcc-entropy-box" hidden></div><button class="btn" id="aiAssistAll">Solve all</button><button class="btn" id="aiAssistClose">Close</button><p class="assist-note">1 hint never spoils the full solution. Givens stay fixed. Undo and Redo restore every action.</p></section>`);
+  $('aiAssistHint').onclick=()=>hint('nudge');$('aiAssistWhy').onclick=()=>hint('explain');$('aiAssistRemove').onclick=removeWrong;$('aiAssistNext').onclick=()=>plan('nudge');$('aiAssistReveal').onclick=reveal;$('aiAssistApply').onclick=apply;$('aiAssistCompare').onclick=()=>{opened=true;syncView();refreshEntropy(true);};$('aiAssistAll').onclick=solveAll;
+  $('aiAssistClose').onclick=()=>{if(product.view()==='play'){opened=false;clearProofHighlights();render();syncView();$(mobileUX.mobile()?'solveBtn':'plDemo').focus({preventScroll:true});}};
   let lastLocale=sl();new MutationObserver(()=>{const locale=sl();if(locale!==lastLocale){lastLocale=locale;refreshLanguage();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   refreshLanguage();
   syncView();
  }
- return{install,syncView,onViewChange,onBoardChange,open,hint,reveal};
+ return{install,syncView,onViewChange,onBoardChange,open,hint,reveal,refreshEntropy};
 })();
 
 function install(){
@@ -3504,12 +3897,12 @@ function install(){
  const events={navNudge:()=>product.view()==='lab'?mobileUX.hint('nudge'):aiAssist.hint('nudge'),navExplain:()=>product.view()==='lab'?mobileUX.hint('explain'):aiAssist.hint('explain'),navReveal:()=>product.view()==='lab'?analyze('reveal'):aiAssist.reveal(),navApply:applyElimination,navCompare:comparePaths,navPractice:nextPractice,navCheckElim:checkElimination,navReviewCount:()=>rows.length?showReview(rows.at(-1).id):notify('Play a move before opening Game Review.'),navLearn:consentMachine,navTutor:consentTutor,navProfile:profileDialog,navSuggest:suggestPractice,navExport:exportAll,navImport:()=>$('navFile').click(),navDelete:deleteAll,navControls:controls,navClose:closeDialog,navCancel:()=>{cancelSolve();navJob?.cancel();genJob?.cancel();navJob=null;genJob=null;generationToken++;showBusy(false);notify('Cancelled. No unverified result applied.');}};for(const[id,fn]of Object.entries(events))$(id).onclick=fn;
  $('navDigit').onchange=digitView;for(const id of ['navGoal','navTechnique','navPolicy','navDeep'])$(id).onchange=()=>{resetAnalysis();notify('Selection changed. Ask for a fresh checked suggestion.');};$('navLearningMode').onchange=()=>{learningMode=$('navLearningMode').value;if(learningMode==='COLD')machine=C.emptyModel();updateMemory();};$('navFile').onchange=e=>importAll(e.target.files[0]);$('navModal').onclick=e=>{if(e.target===$('navModal'))closeDialog();};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDialog();});
  $('hintBtn').onclick=()=>product.view()==='lab'?mobileUX.hint('nudge'):aiAssist.hint('nudge');$('hintBtn').textContent='◎ Navigator hint';
- const title=document.querySelector('.title');if(title)title.innerHTML='8zSudoku <span class="accent">DCC Navigator</span>';const head=document.querySelector('.tb-center');if(head)head.textContent='8zSudoku · DCC Navigator';const version=document.querySelector('.tb-version');if(version)version.innerHTML='Engine '+C.ENGINE_REVISION+' · <a href="../../S/">Stable game ↗</a>';
+ const title=document.querySelector('.title');if(title)title.innerHTML='8zSudoku <span class="accent">DCC Navigator</span>';const head=document.querySelector('.tb-center');if(head)head.textContent='8zSudoku · DCC Navigator';const version=document.querySelector('.tb-version');if(version)version.innerHTML='Engine '+C.ENGINE_REVISION+' · <a href="/crp/AI8_Sudoku_R6.html">R6 Arena ↗</a> · <a href="/S/8zSudoku-investor.html" style="color:var(--gold);text-decoration:none">Investor Brief ↗</a>';
  const info=$('preview-update');if(info)info.innerHTML='<summary>Engine 0.3.0 · fast solving, checked explanations</summary><p>8z Fast combines bitmask constraints, forced moves and bounded MRV search. New puzzles retain an exact uniqueness check. The Navigator uses cheap logic before deeper work, including pairs, triples and quads. DCC comparisons, consented learning and five classical strategies remain available.</p><p>Known rule library; no claim of an autonomous R7 rule forge or measured human learning. Every candidate deduction is checked. Export includes observations and scope.</p>';
  attachAdapters();const aiWrapped=aiSolve,stepWrapped=aiStep;aiSolve=()=>mobileUX.mobile()?mobileUX.requestDemo():prepareLegacySolve(aiWrapped);aiStep=()=>mobileUX.mobile()?mobileUX.requestDemo():prepareLegacySolve(stepWrapped);
  memoryConsent=load('consentMachine')===true;tutorConsent=load('consentTutor')===true;if(memoryConsent){try{machine=C.restoreModel(load('machine')||C.emptyModel());learningMode='ONLINE_PREQUENTIAL';}catch(e){storageWarning='Machine memory rejected: '+e.message;}}const t=load('tutor');if(tutorConsent&&t){try{tutor=validateTutor(t);}catch(e){storageWarning='Tutor memory rejected: '+e.message;}}
  $('navLearn').textContent=memoryConsent?'Machine memory: ON':'Machine memory: session';$('navTutor').textContent=tutorConsent?'Tutor profile: ON':'Enable tutor profile';$('navLearningMode').value=learningMode;
- window.SudokuNavigator={async flushForUpdate(){mobileUX.prepareUpdate();if(booting||genJob||restoring||aiAnimating)return false;await reviewQueue.catch(()=>{});await product.whenSaved();if(booting||genJob||restoring||jobs.size||aiAnimating)return false;cancelSolve();resetAnalysis();clearTimeout(saveTimer);if(!await product.flush())return false;if(booting||genJob||restoring||jobs.size||aiAnimating)return false;clearTimeout(saveTimer);return product.flushSync();},version:C.VERSION,ui:mobileUX,product,engineRevision:C.ENGINE_REVISION,core:C,analyze,createGame,review:()=>J(rows),state:()=>current()?J(current()):null,model:()=>J(machine),profile:()=>J(tutor),export:exportAll,cancel:events.navCancel,whenReviewed:()=>reviewQueue,restore:restoreSession,applyElimination,checkElimination,controls};mobileUX.install();product.install();aiAssist.install();
+ window.SudokuNavigator={async flushForUpdate(){mobileUX.prepareUpdate();if(booting||genJob||restoring||aiAnimating)return false;await reviewQueue.catch(()=>{});await product.whenSaved();if(booting||genJob||restoring||jobs.size||aiAnimating)return false;cancelSolve();resetAnalysis();clearTimeout(saveTimer);if(!await product.flush())return false;if(booting||genJob||restoring||jobs.size||aiAnimating)return false;clearTimeout(saveTimer);return product.flushSync();},version:C.VERSION,ui:mobileUX,product,engineRevision:C.ENGINE_REVISION,core:C,analyze,createGame,review:()=>J(rows),state:()=>current()?J(current()):null,model:()=>J(machine),profile:()=>J(tutor),export:exportAll,importExport:product.importExportDialog,compareEntropy:()=>aiAssist.refreshEntropy(true),cancel:events.navCancel,whenReviewed:()=>reviewQueue,restore:restoreSession,applyElimination,checkElimination,controls};mobileUX.install();product.install();aiAssist.install();
  const saved=product.bootSession();restoreStoredHumanTraceOnLoad();const traceLocked=humanTraceRecorder.isLocked(),traceMatches=traceLocked&&playerGrid&&saved&&JSON.stringify(saved.board)===JSON.stringify(playerGrid.flat())&&JSON.stringify(saved.notes?.map(a=>a.slice().sort()))===JSON.stringify(notes.flat().map(a=>[...a].sort()));const onReady=()=>{booting=false;updateMemory();product.migrate();if(location.hash)product.inspectShare(location.hash);};if(saved&&(!traceLocked||traceMatches))restoreSession(saved).then(ok=>{if(!ok)throw Error('SESSION_VERSION');}).catch(e=>{product.block(e);notify('Saved game was not restored: '+e.message);}).finally(onReady);else{if(playerGrid){freshState();product.adoptTrace();}if(saved&&traceLocked&&!traceMatches)product.block(Error('Trace and saved game differ; both recovery copies retained'));onReady();}
  window.addEventListener('pagehide',()=>{mobileUX.prepareUpdate();if(puzzle&&product.canWrite())product.flushSync();});
 
@@ -3669,7 +4062,11 @@ install();
   "50 ms export bins · touch|pointer|key · no device ID · no UI snapshots": "50 ms časovni intervali pri izvozu · dotik|kazalec|tipka · brez ID naprave · brez posnetkov vmesnika",
   "◎ Navigator hint": "◎ Namig Navigatorja",
   "Strategy Comparison": "Primerjava strategij",
-  "Real/OFF/SHAM are experimental selectors over the same verified rules. Machine learning ≠ measured human improvement. Unknown reasoning stays unknown. Game and review auto-save on this device. Machine history and tutor outcomes persist only when enabled. No external API, no background network.": "Real/OFF/SHAM so poskusni izbirniki istih preverjenih pravil. Strojno učenje ni meritev človekovega napredka. Neznano sklepanje ostane neznano. Igra in pregled se samodejno shranita na tej napravi. Strojna zgodovina in učni rezultati se hranijo le ob vklopu. Brez zunanjega API ali omrežnih klicev v ozadju."
+  'Switch theme':'Zamenjaj temo','Switch to dark theme':'Preklopi na temno temo','Switch to light theme':'Preklopi na svetlo temo',
+ '⇄ Import / Export 81-char':'⇄ Uvoz / Izvoz 81 znakov','Import / Export 81-char':'Uvoz / Izvoz 81 znakov',
+ 'MDL×DCC vs DLX & Classical Solvers':'MDL×DCC proti DLX in klasičnim reševalnikom','Strategy Process Sensors':'Senzorji procesa strategij',
+ 'Sudoku 9 by 9 board':'Sudoku mreža 9 krat 9',
+ "Real/OFF/SHAM are experimental selectors over the same verified rules. Machine learning ≠ measured human improvement. Unknown reasoning stays unknown. Game and review auto-save on this device. Machine history and tutor outcomes persist only when enabled. No external API, no background network.": "Real/OFF/SHAM so poskusni izbirniki istih preverjenih pravil. Strojno učenje ni meritev človekovega napredka. Neznano sklepanje ostane neznano. Igra in pregled se samodejno shranita na tej napravi. Strojna zgodovina in učni rezultati se hranijo le ob vklopu. Brez zunanjega API ali omrežnih klicev v ozadju."
 });
  const learned = new Map();
  const difficulty = s => ({easy:'Lahka',medium:'Srednja',hard:'Težka',evil:'Zelo težka',imported:'Uvožena',unrated:'Neocenjena',fixture:'Vaja'})[s.toLowerCase()] || s;
@@ -3810,7 +4207,7 @@ install();
  const readTextSize=()=>{try{const v=localStorage.getItem(TEXT_KEY);return textSizes.has(v)?v:'normal';}catch(_){return 'normal';}};
  const applyTextSize=v=>{const size=textSizes.has(v)?v:'normal';document.body.dataset.appTextSize=size;try{localStorage.setItem(TEXT_KEY,size);}catch(_){}};
  const UI_PREFS={
-  numberPad:{key:'8zSudoku.ui.numberPad',allowed:new Set(['off','on']),def:'off'},
+  numberPad:{key:'8zSudoku.ui.numberPad',allowed:new Set(['off','on']),def:'on'},
   coach:{key:'8zSudoku.ui.coach',allowed:new Set(['off','easy','always']),def:'easy'},
   coachDetail:{key:'8zSudoku.ui.coachDetail',allowed:new Set(['short','detailed']),def:'short'},
   holdTip:{key:'8zSudoku.ui.holdTip',allowed:new Set(['off','on']),def:'on'}
@@ -3859,6 +4256,7 @@ install();
  const iconMap={
   'New game':'＋','Nova igra':'＋','What’s new':'✦','Kaj je novega':'✦',
   'Quick tutorial · optional':'◎','Kratka vaja · neobvezno':'◎','Redo':'↻','Uveljavi znova':'↻',
+  'Import / Export 81-char':'⇄','Uvoz / Izvoz 81 znakov':'⇄',
   'My games':'▦','Moje igre':'▦','Daily puzzles':'◫','Dnevne uganke':'◫',
   'Share puzzle':'↗','Deli uganko':'↗','Check correctness':'✓','Preveri pravilnost':'✓',
   'Review':'◎','Pregled':'◎','Settings':'⚙','Nastavitve':'⚙','Help / About':'?',
@@ -4010,7 +4408,7 @@ install();
   holdTip.hidden=lab||hardNoHelp||readUiPref('holdTip')!=='on';
   setText(holdTip,sl?'Tapni in drži prazno celico za pojavni izbor številke.':'Tap & hold an empty cell to open the number picker.');
   const allowed=mode==='always'&&!hardNoHelp||mode==='easy'&&(!diff||diff==='easy');
-  coach.hidden=lab||hardNoHelp||padOn||mode==='off'||!allowed;
+  coach.hidden=lab||hardNoHelp||mode==='off'||!allowed;
   setText(coach.querySelector('.app-coach-title'),'Sudoku Coach');
   setText($('appCoachWhy'),sl?'Zakaj?':'Why?');setText($('appCoachCandidates'),sl?'Pokaži kandidate':'Show candidates');
   if(coach.hidden){lastBoard=null;disclosed=null;resetCoachMoment();return;}

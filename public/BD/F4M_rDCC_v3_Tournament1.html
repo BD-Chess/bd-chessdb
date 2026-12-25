@@ -4,30 +4,29 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Flip4M · rDCC v3 Tournament</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="icon" href="../F4M/_shared/petrol-2.6.2/icon-192.png"/>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap');
-
 :root {
   --bg: #0a0c10;
   --card: #12151c;
   --card2: #181c26;
-  --border: rgba(255,255,255,0.06);
-  --border2: rgba(255,255,255,0.1);
-  --text: #e0e6f0;
-  --muted: #6b7a90;
+  --border: rgba(255,255,255,0.09);
+  --border2: rgba(255,255,255,0.16);
+  --text: #eaf0f8;
+  --muted: #9eb0c8;
   --gold: #ffd740;
   --gold-dim: rgba(255,215,64,0.15);
-  --cyan: #00e5ff;
+  --cyan: #22e6ff;
   --cyan-dim: rgba(0,229,255,0.12);
-  --red: #e53935;
+  --red: #f0625d;
   --yel: #fdd835;
-  --green: #4caf50;
+  --green: #58d67a;
   --green-dim: rgba(76,175,80,0.15);
 }
 
 * { margin:0; padding:0; box-sizing:border-box; }
-html, body { height:100%; background:var(--bg); color:var(--text); font-family:'JetBrains Mono',monospace; overflow-x:hidden; }
+html, body { min-height:100%; background:var(--bg); color:var(--text); font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace; overflow-x:clip; }
+a { color:var(--cyan); text-decoration:none; } a:hover { text-decoration:underline; }
 
 .header {
   padding: 18px 24px 14px;
@@ -133,9 +132,14 @@ html, body { height:100%; background:var(--bg); color:var(--text); font-family:'
 .status-done    { background:var(--gold-dim); color:var(--gold); }
 
 @media (max-width: 900px) {
-  .main { grid-template-columns:1fr; grid-template-rows:auto auto auto; height:auto; overflow-y:auto; }
+  .header { padding: 14px 12px; }
+  .main { grid-template-columns:1fr; grid-template-rows:auto auto auto; height:auto; overflow-y:auto; padding: 12px; }
   .board-panel { grid-row:auto; }
   .stats-row { grid-template-columns: repeat(2,1fr); }
+  .bottom-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .running .stat-gold, .running .stat-cyan { animation: none !important; }
 }
 </style>
 </head>
@@ -144,7 +148,7 @@ html, body { height:100%; background:var(--bg); color:var(--text); font-family:'
 <div class="header">
   <div>
     <h1>Flip4M · <span class="gold">rDCC v3</span> vs <span class="cyan">Classical</span></h1>
-    <div class="meta">8Z Research Program · AIM³ Institute · CCH Prediction P5 · DCC v3 Cross-Game Memory</div>
+    <div class="meta">8Z Research Program · Archive v3 · <a href="../F4M/">Play Flip4M (rDCC v4b) ↗</a> · <a href="../F4M/F4M_rDCC_v4_Tournament.html">Upgrade: rDCC v4b WebWorker Arena ↗</a> · <a href="./BD_8Z_Flip4M_DCC.html">Theory ↗</a></div>
   </div>
   <div class="controls">
     <div><label>Games</label><br><input type="number" id="cfgGames" value="100" min="2" max="1000" step="2"></div>
@@ -1212,15 +1216,23 @@ function exportCSV(){
   downloadFile('F4M_'+modeTag+'_tournament_'+new Date().toISOString().slice(0,16).replace(':','')+'.csv',csv);
 }
 
-// ── EXPORT SCREENSHOT ──
+// ── EXPORT SCREENSHOT (Native Canvas — 0 external CDN) ──
 function exportScreenshot(){
-  const el=document.getElementById('mainArea');
-  if(typeof html2canvas==='undefined'){alert('html2canvas not loaded — check internet connection');return;}
-  html2canvas(el,{backgroundColor:'#0a0c10',scale:2,useCORS:true,logging:false}).then(function(canvas){
-    const link=document.createElement('a');
-    link.download='F4M_rDCC_v3_tournament_'+new Date().toISOString().slice(0,16).replace(':','')+'.png';
-    link.href=canvas.toDataURL('image/png');link.click();
-  }).catch(function(e){alert('Screenshot failed: '+e.message);});
+  const c=document.createElement('canvas');c.width=820;c.height=340;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#0a0c10';ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(bCanvas,24,48,256,256);
+  ctx.fillStyle='#ffd740';ctx.font='bold 20px monospace';
+  ctx.fillText('Flip4M · rDCC v3 vs Classical Tournament',24,32);
+  ctx.fillStyle='#eaf0f8';ctx.font='15px monospace';
+  ctx.fillText('Games: '+T.games+' / '+T.totalGames,304,88);
+  ctx.fillText('rDCC Wins: '+T.rWins+' ('+document.getElementById('statRDCCpct').textContent+')',304,122);
+  ctx.fillText('Classical Wins: '+T.cWins+' ('+document.getElementById('statClassicalPct').textContent+')',304,156);
+  ctx.fillText('Draws: '+T.draws,304,190);
+  ctx.fillText(document.getElementById('ciText').textContent,304,224);
+  const link=document.createElement('a');
+  link.download='F4M_rDCC_v3_tournament_'+new Date().toISOString().slice(0,16).replace(':','')+'.png';
+  link.href=c.toDataURL('image/png');link.click();
 }
 
 function downloadFile(name,content){

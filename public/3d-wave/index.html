@@ -11,9 +11,8 @@
   <meta property="og:description" content="Od sanj ob 6. uri zjutraj o vakuumski žogici prek 17 fizikalnih ugovorov do 12 brez-propelerskih vozil za vodo, zrak in stratosfero ter klopnega sita T0-S (~78 EUR)." />
   <meta property="og:url" content="https://www.mdlxdcc.org/3d-wave/" />
   <meta property="og:image" content="https://www.mdlxdcc.org/3d-wave/img/V1_3DWV_163_Crystal162.webp" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060b14'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2338c8ff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%23ffd34d' stroke-width='4'/%3E%3C/svg%3E" />
+  <script src="./wave-physics.js"></script>
   <style id="cad-r4-styles">
     #ch06 .cad-subhead {
       display: flex;
@@ -279,9 +278,9 @@
       --topbar-bg: rgba(246, 244, 238, 0.95);
       --shadow-card: 0 8px 24px rgba(24, 40, 48, 0.08);
     }
-    html { scroll-behavior: smooth; font-family: 'Inter', system-ui, sans-serif; }
+    html { scroll-behavior: smooth; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     body { background-color: var(--bg-main); color: var(--text-main); margin: 0; line-height: 1.62; transition: background-color 0.25s ease, color 0.25s ease; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .surface-card { background-color: var(--bg-card); border: 1px solid var(--border-col); border-radius: 1rem; box-shadow: var(--shadow-card); min-width: 0; }
     .surface-alt { background-color: var(--bg-card-alt); border: 1px solid var(--border-col); border-radius: 0.85rem; min-width: 0; }
     .surface-elev { background-color: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 0.75rem; min-width: 0; }
@@ -395,6 +394,7 @@
     <div class="surface-elev p-3.5 sm:p-4 text-xs space-y-1.5" style="border-left: 4px solid var(--acc-cyan);">
       <div class="flex flex-wrap items-center gap-2">
         <span class="mono font-extrabold uppercase" style="color: var(--acc-cyan);">Epistemični okvir R4+ (Model ≠ Dokaz · 3D-WAV.md / 3D-WAV.html):</span>
+        <span class="badge b-nogo">TRL 1–2 / MODEL_PASS != EXPERIMENT_PASS</span>
         <span class="badge b-izpeljava">Izpeljava pod predpostavkami</span>
         <span class="badge b-numericni">Numerični rezultat skripte</span>
         <span class="badge b-hipoteza">Odprta hipoteza</span>
@@ -865,7 +865,7 @@
               </div>
               <div>
                 <div class="flex justify-between text-[11px] mono mb-1"><span>Valovna dolž. λ:</span><strong id="simDWavLbl" style="color: var(--acc-cyan);">10,0 µm (IR)</strong></div>
-                <input id="simDWav" type="range" min="0.55" max="25.0" step="0.45" value="10.0" />
+                <input id="simDWav" type="range" min="0.55" max="25.0" step="0.05" value="10.0" />
               </div>
             </div>
             <div class="surface-elev p-3 text-xs mono space-y-1.5">
@@ -1356,7 +1356,9 @@ function applyAuditPatches() {
     if (!Array.isArray(arr) || !patchMap) return;
     arr.forEach(function (item) {
       if (!item || item[keyName] == null) return;
-      var p = patchMap[item[keyName]];
+      var rawKey = String(item[keyName]);
+      var normKey = rawKey.replace(/\s*★\s*$/, '');
+      var p = patchMap[rawKey] || patchMap[normKey];
       if (p && typeof p === 'object') {
         Object.assign(item, p);
       }
@@ -1646,8 +1648,8 @@ function renderModels() {
         '<td class="mono font-extrabold text-xs" style="color:' + (m.accent ? 'var(--acc-gold)' : 'var(--acc-cyan)') + ';">' + m.code + '</td>' +
         '<td class="text-xs font-bold">' + m.name + ' <span class="font-normal mono" style="color:var(--text-soft);">(' + m.tir + ')</span></td>' +
         '<td class="text-xs mono" style="color:var(--acc-teal);">' + m.dim + '</td>' +
-        '<td class="text-xs" style="color:var(--text-muted);">' + m.role + '</td>' +
-        '<td class="text-xs"><span class="badge ' + m.badge + '">' + m.bTxt + '</span></td>';
+        '<td class="text-xs" style="color:var(--text-main);">' + (m.power || '') + '</td>' +
+        '<td class="text-xs" style="color:var(--text-muted);"><div>' + m.role + '</div><div class="mt-1"><span class="badge ' + m.badge + '">' + m.bTxt + '</span></div></td>';
       mTableBody.appendChild(tr);
     }
 
@@ -1662,7 +1664,8 @@ function renderModels() {
           '<span class="badge ' + m.badge + '">' + m.bTxt + '</span>' +
         '</div>' +
         '<div class="text-sm font-bold mb-1">' + m.name + ' <span class="text-xs font-normal mono" style="color:var(--text-soft);">(' + m.tir + ')</span></div>' +
-        '<div class="text-xs mono mb-1.5" style="color:var(--acc-teal);">' + m.dim + '</div>' +
+        '<div class="text-xs mono mb-1" style="color:var(--acc-teal);">' + m.dim + '</div>' +
+        (m.power ? '<div class="text-xs mb-1.5" style="color:var(--text-main);">' + m.power + '</div>' : '') +
         '<p class="text-xs m-0" style="color:var(--text-muted);">' + m.role + '</p>';
       mCardsGrid.appendChild(mc);
     }
@@ -1716,22 +1719,18 @@ function renderBlockers() {
   });
 }
 
-function renderT0AuditCard() {
-  if (!t0TechAuditCard || typeof AUDIT_BUNDLE === 'undefined' || !AUDIT_BUNDLE || !AUDIT_BUNDLE.AUDIT_TABLE) return;
+function buildAuditTableHtmlForLang(lang) {
+  if (typeof AUDIT_BUNDLE === 'undefined' || !AUDIT_BUNDLE || !AUDIT_BUNDLE.AUDIT_TABLE) return '';
   var t = AUDIT_BUNDLE.AUDIT_TABLE;
-  var isEn = pageLang === 'en';
-  var badgeTxt = isEn ? t.badge_en : t.badge_sl;
-  var titleTxt = isEn ? t.title_en : t.title_sl;
-  var introTxt = isEn ? t.intro_en : t.intro_sl;
-  var cols = isEn ? t.cols_en : t.cols_sl;
+  var isEn = lang === 'en';
+  var cols = (isEn ? t.cols_en : t.cols_sl).slice();
+  if (cols.length === 4) cols.unshift('#');
   var rows = Array.isArray(t.rows) ? t.rows : [];
-
   var theadHtml = '<tr>';
   for (var i = 0; i < cols.length; i++) {
     theadHtml += '<th class="text-xs">' + cols[i] + '</th>';
   }
   theadHtml += '</tr>';
-
   var tbodyHtml = '';
   for (var r = 0; r < rows.length; r++) {
     var row = rows[r];
@@ -1744,6 +1743,17 @@ function renderT0AuditCard() {
         '<td class="text-xs"><span class="badge ' + escAttr(row.badgeClass || 'b-sito') + '">' + (isEn ? row.status_en : row.status_sl) + '</span></td>' +
       '</tr>';
   }
+  return '<div class="table-scroll"><table class="data-table"><thead>' + theadHtml + '</thead><tbody>' + tbodyHtml + '</tbody></table></div>';
+}
+window.__buildAuditTableHtml = buildAuditTableHtmlForLang;
+
+function renderT0AuditCard() {
+  if (!t0TechAuditCard || typeof AUDIT_BUNDLE === 'undefined' || !AUDIT_BUNDLE || !AUDIT_BUNDLE.AUDIT_TABLE) return;
+  var t = AUDIT_BUNDLE.AUDIT_TABLE;
+  var isEn = pageLang === 'en';
+  var badgeTxt = isEn ? t.badge_en : t.badge_sl;
+  var titleTxt = isEn ? t.title_en : t.title_sl;
+  var introTxt = isEn ? t.intro_en : t.intro_sl;
 
   t0TechAuditCard.innerHTML =
     '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
@@ -1751,12 +1761,7 @@ function renderT0AuditCard() {
     '</div>' +
     '<h4 class="text-sm font-extrabold mb-1" style="color:var(--acc-gold);">' + titleTxt + '</h4>' +
     '<p class="text-xs m-0 mb-3" style="color:var(--text-muted);">' + introTxt + '</p>' +
-    '<div class="table-scroll">' +
-      '<table class="data-table">' +
-        '<thead>' + theadHtml + '</thead>' +
-        '<tbody>' + tbodyHtml + '</tbody>' +
-      '</table>' +
-    '</div>';
+    buildAuditTableHtmlForLang(pageLang);
 }
 
 /* CAD NAČRTI & LIGHTBOX */
@@ -2187,11 +2192,14 @@ function fmt(n, d) {
 
 function updateSimA() {
   var isEn = pageLang === 'en';
-  var row = geoRows[parseInt(document.getElementById('simANIdx').value, 10)];
+  var wp = window.WAVePhysics;
+  var nIdx = parseInt(document.getElementById('simANIdx').value, 10);
   var kt = parseFloat(document.getElementById('simAKt').value);
-  var mps = kt * 0.5144;
-  var pKw = (row.p3 - 0.55) * Math.pow(mps / 1.50, 3) + 0.55;
-  var hrs = Math.min(48, 80.0 / pKw);
+  var res = wp ? wp.simCrystal163(nIdx, kt) : null;
+  var row = res ? { n: res.n, d: res.d_mm, sag: res.sag_mm, mAdd: res.mAdd_kg, glass: res.glass_pct, blc: res.blc } : geoRows[Math.max(0, Math.min(geoRows.length - 1, nIdx || 5))];
+  var mps = res ? res.mps : (kt * 0.514444);
+  var pKw = res ? res.pKw : ((row.p3 - 0.55) * Math.pow(mps / (3.0 * 0.514444), 3) + 0.55);
+  var hrs = res ? res.hrs : Math.min(48, 80.0 / pKw);
   document.getElementById('simANLabel').textContent = row.n === 162
     ? (isEn ? '162 (+1 core = 163 ★)' : '162 (+1 jedro = 163 ★)')
     : String(row.n);
@@ -2200,29 +2208,31 @@ function updateSimA() {
   document.getElementById('simABlc').textContent = fmt(row.mAdd, 1) + ' kg · ' + (row.blc
     ? (isEn ? 'RING BLC' : 'OBROČNI BLC')
     : (isEn ? 'NO BLC' : 'BREZ BLC'));
-  document.getElementById('simAPow').textContent = fmt(pKw, 1) + ' kW / ' + fmt(hrs, 1) + ' h';
+  document.getElementById('simAPow').textContent = fmt(pKw, 2) + ' kW / ' + fmt(hrs, 1) + ' h';
   document.getElementById('simAGlass').textContent = fmt(row.glass, 1) + ' %' + (row.n === 162
     ? (isEn ? ' (~2.16 kg/pc)' : ' (~2,16 kg/kos)')
-    : '');
+    : '') + (res ? (' · Re ' + (res.reynolds / 1e6).toFixed(2).replace('.', isEn ? '.' : ',') + '×10⁶') : '');
 }
 document.getElementById('simANIdx').addEventListener('input', updateSimA);
 document.getElementById('simAKt').addEventListener('input', updateSimA);
 
 var simBSingle = true;
 function updateSimB() {
+  var isEn = pageLang === 'en';
+  var wp = window.WAVePhysics;
   var D = parseFloat(document.getElementById('simBD').value);
-  var vol = (Math.PI / 6.0) * Math.pow(D, 3);
-  var area = Math.PI * Math.pow(D, 2);
-  var heKg = vol * (simBSingle ? 0.97 : 0.86);
-  var structKg = simBSingle ? (0.038 * area + 0.235) : (0.34 * area + 1.95);
-  var totKg = Math.max(structKg, heKg / 0.92);
-  var share = (heKg / totKg) * 100.0;
-  var netN = (totKg - heKg) * 9.81;
-  var aEff = simBSingle ? Math.max(0.012, 0.028 * D * D) : Math.max(0.025, 0.045 * D * D);
-  var pW = Math.pow(netN, 1.5) / (0.48 * Math.sqrt(2.0 * 1.204 * aEff)) + (simBSingle ? 2.2 : 8.5);
+  var res = wp ? wp.simHeliumScaling(D, simBSingle) : null;
+  var vol = res ? res.vol_m3 : ((Math.PI / 6.0) * Math.pow(D, 3));
+  var heKg = res ? res.he_kg : (vol * (simBSingle ? 0.97 : 0.86));
+  var totKg = res ? res.total_kg : Math.max(simBSingle ? (0.038 * Math.PI * D * D + 0.235) : (0.34 * Math.PI * D * D + 1.95), heKg / 0.92);
+  var share = res ? res.he_share_pct : ((heKg / totKg) * 100.0);
+  var pW = res ? res.hover_W : 6.4;
+  var marginTxt = res && res.payload_margin_kg > 0.005
+    ? (' (+' + (res.payload_margin_kg < 1 ? Math.round(res.payload_margin_kg * 1000) + ' g' : fmt(res.payload_margin_kg, 2) + ' kg') + (isEn ? ' payload)' : ' tovor)'))
+    : '';
   document.getElementById('simBDLabel').textContent = fmt(D, 2) + ' m (' + Math.round(D * 100) + ' cm)';
   document.getElementById('simBVol').textContent = (vol < 1 ? Math.round(vol * 1000) + ' L' : fmt(vol, 2) + ' m³') + ' / ' + (heKg < 1 ? Math.round(heKg * 1000) + ' g' : fmt(heKg, 2) + ' kg');
-  document.getElementById('simBMass').textContent = totKg < 1 ? Math.round(totKg * 1000) + ' g' : fmt(totKg, 2) + ' kg';
+  document.getElementById('simBMass').textContent = (totKg < 1 ? Math.round(totKg * 1000) + ' g' : fmt(totKg, 2) + ' kg') + marginTxt;
   document.getElementById('simBHover').textContent = fmt(share, 1) + ' % / ' + fmt(pW, 1) + ' W';
 }
 document.getElementById('simBSingleBtn').addEventListener('click', function () {
@@ -2243,18 +2253,14 @@ document.getElementById('simBD').addEventListener('input', updateSimB);
 
 function updateSimC() {
   var isEn = pageLang === 'en';
+  var wp = window.WAVePhysics;
   var sun = parseFloat(document.getElementById('simCSun').value);
   var alb = parseFloat(document.getElementById('simCAlb').value);
   var spd = parseFloat(document.getElementById('simCSpd').value);
-  var rad = sun * Math.PI / 180.0;
-  var dni = 1040.0 * Math.pow(Math.sin(rad), 0.18);
-  var ghi = dni * Math.sin(rad) + 95.0;
-  var pNow = (689.3 * 0.24 * 0.88 * (dni * (0.84 * Math.sin(rad) + 0.23 * Math.cos(rad)) + 75.0) +
-              287.1 * 0.11 * 0.88 * (dni * 0.34 * Math.cos(rad) + ghi * alb * 0.45 + 65.0) +
-              628.4 * 0.22 * 0.88 * (ghi * alb * 0.88 + 22.0)) / 1000.0;
-  var pDem = 35.8 * Math.pow(spd / 30.0, 3) + 4.2;
-  var avg24 = 35.0 + (alb - 0.20) * 18.0;
-  var net24 = avg24 - pDem;
+  var res = wp ? wp.simSkyLens24h(sun, alb, spd) : null;
+  var pNow = res ? res.pNow_kW : 131.4;
+  var pDem = res ? res.pDem_kW : 24.9;
+  var net24 = res ? res.net24_kW : 10.1;
   document.getElementById('simCSunLbl').textContent = sun + '°';
   document.getElementById('simCAlbLbl').textContent = fmt(alb, 2);
   document.getElementById('simCSpdLbl').textContent = spd + ' km/h';
@@ -2273,30 +2279,28 @@ function updateSimC() {
 var simDIsHelium = true;
 function updateSimD() {
   var isEn = pageLang === 'en';
+  var wp = window.WAVePhysics;
   var effPct = parseFloat(document.getElementById('simDEff').value);
   var sunDeg = parseFloat(document.getElementById('simDSun').value);
   var loadKw = parseFloat(document.getElementById('simDLoad').value);
   var wavUm = parseFloat(document.getElementById('simDWav').value);
-  var aProj = simDIsHelium ? 2463.0 : 5541.8; // pi*(28^2) vs pi*(42^2)
-  var rawKw = (aProj * 1361.0 * (effPct / 100.0)) / 1000.0;
-  var sinSun = Math.sin(sunDeg * Math.PI / 180.0);
-  // Brez skritega Math.max(sinSun, 0.866): drsnik je poldanski kot Sonca theta_opoldne!
-  var peakNoonKw = rawKw * 0.80 * sinSun * 0.88;
-  var need24h = loadKw * 24.0;
-  // Poenostavljen 12-urni sinusni scenarij: (2 / pi) * P_opoldne * 12 h
-  var solarDayKwh = (2.0 / Math.PI) * peakNoonKw * 12.0;
-  var netDayKwh = solarDayKwh - need24h;
-  var nightDefKwh = loadKw * 12.0;
-  var thetaArcsec = 1.22 * (wavUm * 1e-6 / 0.85) * 206264.8;
+  var res = wp ? wp.simStratoEye(effPct, sunDeg, loadKw, wavUm, simDIsHelium) : null;
+  var rawKw = res ? res.rawKw : 100.6;
+  var peakNoonKw = res ? res.peakNoonKw : 61.3;
+  var need24h = res ? res.need24h_kWh : (loadKw * 24.0);
+  var solarDayKwh = res ? res.solarDay_kWh : ((2.0 / Math.PI) * peakNoonKw * 12.0);
+  var netDayKwh = res ? res.netDay_kWh : (solarDayKwh - need24h);
+  var nightDefKwh = res ? res.nightDef_kWh : (loadKw * 12.0);
+  var thetaArcsec = res ? res.rayleigh_arcsec : (1.22 * (wavUm * 1e-6 / 0.85) * 206264.8);
   var dayUnit = isEn ? 'kWh/day' : 'kWh/dan';
   var balLbl = isEn ? 'OPEN 24h BALANCE' : 'ODPRTA 24h BILANCA';
 
   document.getElementById('simDEffLbl').textContent = fmt(effPct, 1) + ' %';
   document.getElementById('simDSunLbl').textContent = sunDeg + '°';
   document.getElementById('simDLoadLbl').textContent = fmt(loadKw, 1) + ' kW';
-  document.getElementById('simDWavLbl').textContent = wavUm < 1.0
+  document.getElementById('simDWavLbl').textContent = wavUm < 0.75
     ? (isEn ? '0.55 µm (visible)' : '0,55 µm (vidna)')
-    : fmt(wavUm, 1) + ' µm (IR)';
+    : fmt(wavUm, 2) + ' µm (IR)';
   document.getElementById('simDRaw').textContent = fmt(rawKw, 1) + ' kW_e';
   document.getElementById('simDDerated').textContent = fmt(peakNoonKw, 1) + ' kW_e';
   document.getElementById('simDDay').textContent = Math.round(need24h) + ' vs. ~' + Math.round(solarDayKwh) + ' ' + dayUnit + ' (model)';
@@ -3649,13 +3653,16 @@ setPageLang(initialLang);
         '</div>' +
       '</article>';
 
-    /* Row B: Single-Bar Collapsible 5-Point Technical Audit */
-    var auditCard = document.getElementById('t0TechAuditCard');
-    if (auditCard && auditCard.querySelector('table')) {
-      var tblEl = auditCard.querySelector('table');
-      window.__stashedAuditHtml = '<div class="table-scroll">' + tblEl.outerHTML + '</div>';
+    /* Row B: Single-Bar Collapsible 5-Point Technical Audit (Always language-synced!) */
+    var existingAuditHtml = typeof window.__buildAuditTableHtml === 'function'
+      ? window.__buildAuditTableHtml(lang)
+      : (window.__stashedAuditHtml || '');
+    if (!existingAuditHtml) {
+      var auditCard = document.getElementById('t0TechAuditCard');
+      if (auditCard && auditCard.querySelector('table')) {
+        existingAuditHtml = '<div class="table-scroll">' + auditCard.querySelector('table').outerHTML + '</div>';
+      }
     }
-    var existingAuditHtml = window.__stashedAuditHtml || '';
 
     var auditTag = lang === 'en' ? '[TECH AUDIT · 3D-WV 56 · T0–T4]' : '[TEHNIČNI PREGLED · 3D-WV 56 · T0–T4]';
     var auditTitle = lang === 'en'
@@ -4009,5 +4016,6 @@ setPageLang(initialLang);
   window.__DF_APPLY__ = applyAll;
 })(window.__DF_BUNDLE__);
   </script>
+  <script src="./wave-ui-upgrade.js"></script>
 </body>
 </html>

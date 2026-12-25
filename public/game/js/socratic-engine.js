@@ -108,6 +108,7 @@ const STR = {
     liftBeltNeutral: 'LIFT-BELT je prvo Raziskovalno seme igre: izvirna alternativna pot, ki jo je predlagal igralec in se je izkazala za fizikalno veljavno. To je dokaz obstoja (n = 1): izvirna pot iz igre je lahko resnična — ni pa še statistika, da je vsaka taka. Zato vsako seme potrebuje najcenejši ovrgljiv test.',
     md: {
       created: 'Ustvarjeno', episode: 'Epizoda', level: 'Stopnja', lang: 'Jezik', idea: 'Zamisel igralca',
+      sim: 'Parametri in meritve simulacije',
       breakdown: 'Epistemska razčlenitev', DOKAZ: 'DOKAZ', IZRACUN: 'IZRAČUN', HIPOTEZA: 'HIPOTEZA', NEZNANKA: 'NEZNANKA',
       baseline: 'Izhodišče R4', questions: 'Odprta vprašanja', test: 'Najcenejši ovrgljiv test', lift: 'Navdih: LIFT-BELT (n = 1)'
     }
@@ -186,6 +187,7 @@ const STR = {
     liftBeltNeutral: 'LIFT-BELT is the game\'s first Research Seed: an original alternative path proposed by a player that turned out to be physically valid. This is an existence proof (n = 1): an original path from the game can be real — but it is not yet a statistic that every such path is. That is why every seed needs a cheapest falsifiable test.',
     md: {
       created: 'Created', episode: 'Episode', level: 'Level', lang: 'Language', idea: 'Player idea',
+      sim: 'Simulation parameters & measurements',
       breakdown: 'Epistemic breakdown', DOKAZ: 'EVIDENCE (DOKAZ)', IZRACUN: 'CALCULATION (IZRACUN)', HIPOTEZA: 'HYPOTHESIS (HIPOTEZA)', NEZNANKA: 'UNKNOWN (NEZNANKA)',
       baseline: 'R4 baseline', questions: 'Open questions', test: 'Cheapest falsifiable test', lift: 'Inspiration: LIFT-BELT (n = 1)'
     }
@@ -316,7 +318,28 @@ function matchKw(n, toks, kw, raw = '') {
     return String(raw).toLowerCase().includes(original.toLowerCase());
   }
   if (!k || k.length < 2) return false;
-  if (k.includes(' ')) return (' ' + n + ' ').includes(' ' + k);
+  if (k.includes(' ')) {
+    if ((' ' + n + ' ').includes(' ' + k)) return true;
+    const parts = k.split(' ').filter(Boolean);
+    if (parts.length < 2 || toks.length < parts.length) return false;
+    const matchTok = (t, w) => (w.length <= 3 ? t === w : t.startsWith(w));
+    for (let i = 0; i < toks.length; i++) {
+      if (!matchTok(toks[i], parts[0])) continue;
+      let pos = i;
+      let ok = true;
+      for (let j = 1; j < parts.length; j++) {
+        let found = -1;
+        const limit = Math.min(toks.length, pos + 4);
+        for (let m = pos + 1; m < limit; m++) {
+          if (matchTok(toks[m], parts[j])) { found = m; break; }
+        }
+        if (found < 0) { ok = false; break; }
+        pos = found;
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
   if (k.length <= 3) return toks.includes(k);
   return toks.some(t => t.startsWith(k));
 }
@@ -377,7 +400,8 @@ export function anachronismHit(message, scenario, lang = 'sl') {
   const hits = [];
   for (const a of list) {
     const entry = typeof a === 'string' ? { terms: [a] } : (a || {});
-    const terms = kwAll(entry.terms ?? entry.keywords ?? entry.term);
+    const terms = kwAll(entry.terms ?? entry.keywords ?? entry.term)
+      .flatMap(t => String(t).split(/[,;]+/).map(x => x.trim()).filter(Boolean));
     const found = terms.find(t => matchKw(n, toks, t, raw));
     if (found) {
       hits.push({
@@ -545,6 +569,25 @@ export class SocraticSession {
     const achieved = [...this.achieved].filter(id => ids.has(id)).length;
     const unaided = [...this.unaided].filter(id => ids.has(id)).length;
     return { achieved, unaided, total: ms.length, ratio: ms.length ? achieved / ms.length : 0 };
+  }
+
+  getProgress() {
+    const prog = this._progress();
+    return {
+      reached: prog.achieved,
+      total: prog.total,
+      unaided: prog.unaided,
+      stars: prog.unaided,
+      maxStars: Math.max(prog.total, 1),
+      hintsUsed: this.hintsOpened.length,
+      maxHints: Math.min(MAX_HINTS, this._hints().length || MAX_HINTS),
+      canReveal: this.pendingRevealConfirm || (prog.total > 0 && prog.ratio >= 0.75),
+      revealed: this.revealed,
+      seedUnlocked: this.seedUnlocked,
+      alternativesMatched: [...this.alternativesMatched],
+      spoilerChecksPassed: this.spoilerChecksPassed,
+      spoilerChecksBlocked: this.spoilerChecksBlocked
+    };
   }
 
   _ui() {
@@ -848,6 +891,10 @@ export class SocraticSession {
       ? 'A'
       : (this.alternativesMatched.length ? 'B' : 'partial');
 
+    const revealText = typeof sc.reveal === 'object' && sc.reveal && ('summary' in sc.reveal || 'historical' in sc.reveal)
+      ? locStr(sc.reveal.summary ?? sc.reveal.historical, L, this.level)
+      : locStr(sc.reveal, L, this.level);
+
     const comparison = {
       card,
       score,
@@ -868,7 +915,7 @@ export class SocraticSession {
         limit: this._altLimit(a)
       })),
       originalIdeas: this.originalIdeas.map(i => ({ ...i })),
-      reveal: locStr(sc.reveal, L, this.level) || tr(L, 'noReveal'),
+      reveal: revealText || tr(L, 'noReveal'),
       canExportSeed: true
     };
 
@@ -911,7 +958,7 @@ export class SocraticSession {
     return { comparison: c, reply };
   }
 
-  buildSeedCard(customTitle, customHypothesis) {
+  buildSeedCard(customTitle, customHypothesis, simulationSnapshot = null) {
     const sc = this.scenario;
     const L = this.lang;
     const lv = this.level;
@@ -921,9 +968,8 @@ export class SocraticSession {
 
     const candidate = [...this.originalIdeas].reverse().find(i => i.seedCandidate || i.matchedAlternatives.length)
       || this.originalIdeas[this.originalIdeas.length - 1];
-    const player_idea = candidate
-      ? candidate.text
-      : (altObjs[0] ? this._altLabel(altObjs[0]) : tr(L, 'ideaPlaceholder'));
+    const player_idea = (customHypothesis && String(customHypothesis).trim())
+      || (candidate ? candidate.text : (altObjs[0] ? this._altLabel(altObjs[0]) : tr(L, 'ideaPlaceholder')));
 
     const baseTitle = altObjs[0] ? this._altLabel(altObjs[0]) : tr(L, 'ideaTitle');
     const title = (customTitle && String(customTitle).trim()) || `${baseTitle} — ${this._title()}`;
@@ -938,7 +984,21 @@ export class SocraticSession {
     }
     for (const a of altObjs) DOKAZ.push(tr(L, 'dokazAlt', { label: this._altLabel(a), core: this._altCore(a) }));
 
-    const IZRACUN = uniq([...locArr(sc.seed_calculations, L, lv), tr(L, `calc_${lv}`)]);
+    const simEntries = [];
+    if (simulationSnapshot && typeof simulationSnapshot === 'object') {
+      if (simulationSnapshot.summary) simEntries.push(String(simulationSnapshot.summary));
+      if (simulationSnapshot.params && typeof simulationSnapshot.params === 'object') {
+        for (const [k, v] of Object.entries(simulationSnapshot.params)) {
+          simEntries.push(`${k}: ${v}`);
+        }
+      }
+    }
+
+    const IZRACUN = uniq([
+      ...(simulationSnapshot?.summary ? [String(simulationSnapshot.summary)] : []),
+      ...locArr(sc.seed_calculations, L, lv),
+      tr(L, `calc_${lv}`)
+    ]);
 
     const shortIdea = player_idea.length > 160 ? player_idea.slice(0, 157).trimEnd() + '…' : player_idea;
     const HIPOTEZA = [
@@ -962,8 +1022,12 @@ export class SocraticSession {
       locStr(sc.cheapest_test, L, lv) ||
       tr(L, `test_${lv}`);
 
+    const revealText = typeof sc.reveal === 'object' && sc.reveal && ('summary' in sc.reveal || 'historical' in sc.reveal)
+      ? locStr(sc.reveal.summary ?? sc.reveal.historical, L, lv)
+      : locStr(sc.reveal, L, lv);
+
     const r4_baseline = this.revealed
-      ? (locStr(sc.r4_baseline, L, lv) || locStr(sc.reveal, L, lv) || tr(L, 'noReveal'))
+      ? (locStr(sc.r4_baseline, L, lv) || revealText || tr(L, 'noReveal'))
       : tr(L, 'baselineLocked');
 
     let lift_belt_inspiration = locStr(sc.lift_belt_story, L, lv) || tr(L, 'liftBelt');
@@ -985,6 +1049,7 @@ export class SocraticSession {
       level: lv,
       lang: L,
       player_idea,
+      simulation_snapshot: simulationSnapshot && typeof simulationSnapshot === 'object' ? simulationSnapshot : null,
       alternatives_matched: altObjs.map(a => ({ id: a.id, label: this._altLabel(a) })),
       epistemic_breakdown: { DOKAZ, IZRACUN, HIPOTEZA, NEZNANKA },
       r4_baseline,
@@ -996,6 +1061,7 @@ export class SocraticSession {
     const md = STR[L].md;
     const list = arr => (arr.length ? arr.map(x => `- ${x}`).join('\n') : '- —');
     const quote = String(player_idea).split('\n').map(l => `> ${l}`).join('\n');
+    const simBlock = simEntries.length ? ['', `## ${md.sim}`, list(simEntries)] : [];
     const markdown = [
       `# 🌱 R5 Seed Card — ${title}`,
       '',
@@ -1006,6 +1072,7 @@ export class SocraticSession {
       '',
       `## ${md.idea}`,
       quote,
+      ...simBlock,
       '',
       `## ${md.breakdown}`,
       `### ${md.DOKAZ}`,

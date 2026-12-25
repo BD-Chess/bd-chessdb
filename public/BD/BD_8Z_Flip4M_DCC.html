@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BD × AI Lab — The Game That Proves the Theory · Flip4M × DCC</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com/" />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>BD × AI Lab — Flip4M × rDCC v4b · The Game That Tests the Theory</title>
+  <link rel="icon" href="../F4M/_shared/petrol-2.6.2/icon-192.png" />
   <style>
     :root{
       --bg:#020409;
@@ -13,37 +12,42 @@
       --bg3:#0b1120;
       --surface:#0f1729;
       --surface2:#11192d;
-      --border:rgba(0,229,255,0.10);
-      --border-strong:rgba(0,229,255,0.18);
-      --cyan:#00e5ff;
+      --border:rgba(0,229,255,0.14);
+      --border-strong:rgba(0,229,255,0.24);
+      --cyan:#2ee8ff;
       --cyan-dim:rgba(0,229,255,0.12);
-      --gold:#f59e0b;
-      --gold-dim:rgba(245,158,11,0.12);
-      --green:#34d399;
-      --green-dim:rgba(52,211,153,0.10);
-      --violet:#a78bfa;
-      --violet-dim:rgba(167,139,250,0.10);
-      --rose:#ff6b8a;
-      --rose-dim:rgba(255,107,138,0.10);
-      --orange:#fb923c;
-      --orange-dim:rgba(251,146,60,0.10);
-      --text:#e2e8f4;
-      --muted:#5e7192;
-      --muted-2:rgba(226,232,244,0.62);
+      --gold:#f7b32b;
+      --gold-dim:rgba(245,158,11,0.14);
+      --green:#42e3a4;
+      --green-dim:rgba(52,211,153,0.12);
+      --violet:#b69cff;
+      --violet-dim:rgba(167,139,250,0.12);
+      --rose:#ff7894;
+      --rose-dim:rgba(255,107,138,0.12);
+      --orange:#fda055;
+      --orange-dim:rgba(251,146,60,0.12);
+      --text:#e8eef8;
+      --muted:#98abc7;
+      --muted-2:rgba(232,238,248,0.82);
       --subtle:#1a2540;
       --shadow:0 10px 30px rgba(0,0,0,0.35);
       --radius:6px;
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    html{scroll-behavior:smooth}
+    html{scroll-behavior:smooth;overflow-x:clip}
     body{
       background:var(--bg);
       color:var(--text);
-      font-family:'Rajdhani',sans-serif;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
       font-size:17px;
       line-height:1.72;
-      overflow-x:hidden;
+      overflow-x:clip;
     }
+    a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+    .lang-bar{position:fixed;top:14px;right:16px;z-index:250;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(11,17,32,.92);border:1px solid var(--border-strong);backdrop-filter:blur(8px)}
+    .lang-bar button{min-width:44px;min-height:44px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);font:700 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace;cursor:pointer}
+    .lang-bar button[aria-pressed="true"]{background:var(--rose-dim);border-color:var(--rose);color:var(--text)}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1!important;transform:none!important}}
     body::after{
       content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0.02;
       background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -230,30 +234,35 @@
 </head>
 <body>
   <div class="scroll-prog"><div class="scroll-prog-bar" id="spb"></div></div>
+  <div class="lang-bar" role="group" aria-label="Language / Jezik">
+    <button type="button" id="bdLangSL" aria-pressed="false">SL</button>
+    <button type="button" id="bdLangEN" aria-pressed="true">EN</button>
+  </div>
 
   <!-- ===== HERO ===== -->
   <header class="hero" id="top">
     <div class="hero-bg"></div>
     <div class="hero-grid"></div>
     <div class="hero-shell">
-      <div class="hero-eyebrow">BD &times; AI Lab &middot; Consciousness &middot; Flip4M &times; DCC</div>
-      <h1 class="hero-title">The <span class="accent">Game</span> That<br>Proves the <span class="gold">Theory</span></h1>
-      <p class="hero-subtitle">Every AI evaluator looked at this game and filed it under entertainment. It tests the consciousness hypothesis.</p>
-      <p class="hero-copy">12 AI models from 7 companies independently evaluated the BD&nbsp;&times;&nbsp;AI Lab portfolio under a frozen protocol. All rated it highly. All identified consciousness as highest-impact. And <strong>all 12 filed Flip4M under &ldquo;Games&rdquo;</strong>&thinsp;&mdash;&thinsp;missing that it&rsquo;s a falsifiable consciousness experiment already labelled as an AGI benchmark on its own research page.</p>
+      <div class="hero-eyebrow" data-sl="BD × AI Lab · Flip4M × rDCC v4b · Živi preizkus" data-en="BD × AI Lab · Consciousness Hypothesis · Flip4M × rDCC v4b">BD &times; AI Lab &middot; Consciousness Hypothesis &middot; Flip4M &times; rDCC v4b</div>
+      <h1 class="hero-title" data-sl="Igra, ki <span class='accent'>preizkuša</span><br><span class='gold'>teorijo</span> v živo" data-en="The <span class='accent'>Game</span> That<br>Tests the <span class='gold'>Theory</span>">The <span class="accent">Game</span> That<br>Tests the <span class="gold">Theory</span></h1>
+      <p class="hero-subtitle" data-sl="Vsak AI ocenjevalec je to igro uvrstil med zabavo. V resnici preizkuša ohranjanje koherence Cₙ skozi globalno rotacijo plošče." data-en="Every AI evaluator looked at this game and filed it under entertainment. It tests coherence maintenance Cₙ under global board perturbation.">Every AI evaluator looked at this game and filed it under entertainment. It tests coherence maintenance C<sub>n</sub> under global board perturbation.</p>
+      <p class="hero-copy" data-sl="Flip4M (rDCC v4b) je zdaj nadgrajen z neblokirajočim WebWorker iskanjem (&lt; 50 ms odzivnost), taktičnim &amp; entropijskim trenerjem v živo (90° rotacijski radar, rDCC entropija H, prelomne poteze) ter parno areno Classical vs rDCC v4b neposredno v brskalniku." data-en="12 AI models from 7 companies independently evaluated the BD × AI Lab portfolio under a frozen protocol — all filed Flip4M under 'Games'. Flip4M now runs rDCC v4b off-thread in a WebWorker (&lt; 50 ms UI latency) with a live Tactical &amp; Entropy Coach, 90° Rotation Radar, compact game sharing, and paired Classical vs rDCC Sim.">12 AI models from 7 companies independently evaluated the BD&nbsp;&times;&nbsp;AI Lab portfolio under a frozen protocol&thinsp;&mdash;&thinsp;all filed Flip4M under &ldquo;Games.&rdquo; Flip4M now runs <strong>rDCC v4b</strong> off-thread in a WebWorker (&lt; 50 ms UI latency) with a live <strong>Tactical &amp; Entropy Coach</strong>, 90&deg; Rotation Radar, compact game sharing, and paired Classical vs rDCC Sim.</p>
 
       <div class="hero-metrics">
-        <div class="hm"><div class="n" style="color:var(--rose)">12 / 12</div><div class="l">Evaluators missed it</div></div>
-        <div class="hm"><div class="n" style="color:var(--gold)">10<sup>12</sup>&times;</div><div class="l">Larger sensible tree</div></div>
-        <div class="hm"><div class="n" style="color:var(--cyan)">0.54</div><div class="l">Avg board volatility</div></div>
-        <div class="hm"><div class="n" style="color:var(--green)">CCH P5</div><div class="l">Prediction tested</div></div>
-        <div class="hm"><div class="n" style="color:var(--violet)">C<sub>n</sub></div><div class="l">What it measures</div></div>
-        <div class="hm"><div class="n" style="color:var(--orange)">Live</div><div class="l">Play it now</div></div>
+        <div class="hm"><div class="n" style="color:var(--rose)">12 / 12</div><div class="l" data-sl="Ocenjevalcev zgrešilo" data-en="Evaluators missed it">Evaluators missed it</div></div>
+        <div class="hm"><div class="n" style="color:var(--gold)">10<sup>12</sup>&times;</div><div class="l" data-sl="Smiselno drevo" data-en="Larger sensible tree">Larger sensible tree</div></div>
+        <div class="hm"><div class="n" style="color:var(--cyan)">0.54</div><div class="l" data-sl="Nestanovitnost V" data-en="Avg board volatility">Avg board volatility</div></div>
+        <div class="hm"><div class="n" style="color:var(--green)">rDCC v4b</div><div class="l" data-sl="WebWorker motor" data-en="WebWorker engine">WebWorker engine</div></div>
+        <div class="hm"><div class="n" style="color:var(--violet)">Coach</div><div class="l" data-sl="Entropija &amp; Radar" data-en="Entropy &amp; Radar">Entropy &amp; Radar</div></div>
+        <div class="hm"><div class="n" style="color:var(--orange)">&lt; 50 ms</div><div class="l" data-sl="Odzivnost UI" data-en="UI responsiveness">UI responsiveness</div></div>
       </div>
 
       <div class="hero-actions">
-        <a class="btn btn-primary" href="https://chessbest.org/f4m/f4m" target="_blank" rel="noopener">Play Flip4M &nearr;</a>
-        <a class="btn btn-secondary" href="#blind-spot">The blind spot &darr;</a>
-        <a class="btn btn-secondary" href="index.html">Back to portfolio &rarr;</a>
+        <a class="btn btn-primary" href="../F4M/" data-sl="Igraj Flip4M (rDCC v4b) →" data-en="Play Flip4M (rDCC v4b) →">Play Flip4M (rDCC v4b) &rarr;</a>
+        <a class="btn btn-secondary" href="../F4M/F4M_rDCC_v4_Tournament.html" data-sl="Turnirska arena rDCC v4b ↗" data-en="rDCC v4b Tournament Arena ↗">rDCC v4b Tournament Arena &nearr;</a>
+        <a class="btn btn-secondary" href="#blind-spot" data-sl="Slepa pega ↓" data-en="The blind spot ↓">The blind spot &darr;</a>
+        <a class="btn btn-secondary" href="index.html" data-sl="Nazaj na portfelj →" data-en="Back to portfolio →">Back to portfolio &rarr;</a>
       </div>
       <div class="hero-tags">
         <span class="tag rose">Consciousness test</span>
@@ -499,8 +508,8 @@
       </div>
 
       <div class="highlight rv" style="margin-top:2rem;border-color:rgba(0,229,255,.22);background:linear-gradient(135deg,rgba(0,229,255,.05),rgba(167,139,250,.03))">
-        <h3 style="color:var(--cyan)">Results &mdash; Placeholder</h3>
-        <p style="color:var(--muted-2)">Tournament in progress. The rDCC engine and classical engine are implemented in JavaScript with identical evaluation functions. The tournament infrastructure&thinsp;&mdash;&thinsp;time controls, alternating colors, game logging&thinsp;&mdash;&thinsp;is built. Preliminary runs are underway. This section will be updated with full statistical results including win rates, confidence intervals, rotation-density correlation, and resource efficiency metrics. The experiment is designed to be <strong>fully reproducible</strong>: the game is live, the engine is open, the protocol is fixed.</p>
+        <h3 style="color:var(--cyan)">Live Reproducible Harness &amp; Honest Status (Dec 2026)</h3>
+        <p style="color:var(--muted-2)">Both the <strong>playable Flip4M PWA (<a href="../F4M/" style="color:var(--cyan)">/F4M/</a>)</strong> and the <strong>rDCC v4b Tournament Arena (<a href="../F4M/F4M_rDCC_v4_Tournament.html" style="color:var(--cyan)">F4M_rDCC_v4_Tournament.html</a>)</strong> are live and run 100% client-side in non-blocking WebWorkers with identical physics rules and paired color-swapping experiments. In the playable app, <strong>rDCC v4b</strong> adds bounded safety-band re-ranking (GS/C<sub>n</sub> rotation resilience, magnet robustness, resource thrift, Shannon entropy <em>H</em>) and a live <strong>Tactical &amp; Entropy Coach</strong>. Large-scale multi-control statistical victory over Classical AI and CCH consciousness interpretations remain <strong>open falsifiable experiments</strong> — anyone can run reproducible seeded batches locally in Sim right now.</p>
       </div>
     </div>
   </section>
@@ -566,10 +575,13 @@
   <section id="play">
     <div class="wrap" style="text-align:center">
       <span class="sec-tag rose rv">Chapter 8</span>
-      <h2 class="rv">Play It Yourself</h2>
-      <p class="rv" style="margin:0 auto 2rem">Play Flip4M against the CPU. Then ask any AI to play it. Notice the difference. That difference is what this page explains.</p>
-      <a class="btn btn-primary rv" href="https://chessbest.org/f4m/f4m" target="_blank" rel="noopener" style="font-size:.9rem;padding:1.1rem 2.2rem;margin-bottom:1rem">Play Flip4M &nearr;</a>
-      <p class="rv" style="margin:0 auto;font-size:.88rem;color:var(--muted)">No download. No account. Desktop and mobile. Built-in AI opponent.</p>
+      <h2 class="rv" data-sl="Preizkusi v živo" data-en="Play It Yourself">Play It Yourself</h2>
+      <p class="rv" style="margin:0 auto 2rem" data-sl="Odigraj partijo proti rDCC v4b, vklopi Trenerja za 90° rotacijski radar in entropijo H, nato pa izzovi še svoj najljubši LLM." data-en="Play Flip4M against rDCC v4b, toggle the Tactical &amp; Entropy Coach for the 90° rotation radar, then challenge any LLM.">Play Flip4M against rDCC v4b, toggle the Tactical &amp; Entropy Coach for the 90&deg; rotation radar, then challenge any LLM.</p>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:1rem">
+        <a class="btn btn-primary rv" href="../F4M/" style="font-size:.9rem;padding:1.05rem 2rem" data-sl="Igraj Flip4M (rDCC v4b) →" data-en="Play Flip4M (rDCC v4b) →">Play Flip4M (rDCC v4b) &rarr;</a>
+        <a class="btn btn-secondary rv" href="../F4M/F4M_rDCC_v4_Tournament.html" style="font-size:.85rem;padding:1.05rem 1.6rem" data-sl="Turnirska arena rDCC v4b ↗" data-en="rDCC v4b Tournament Arena ↗">rDCC v4b Tournament Arena &nearr;</a>
+      </div>
+      <p class="rv" style="margin:0 auto;font-size:.88rem;color:var(--muted)" data-sl="Brez prenosa. Brez računa. Namizje in telefon (PWA). WebWorker AI + Trener." data-en="No download. No account. Desktop and mobile PWA. WebWorker AI + live Coach.">No download. No account. Desktop and mobile PWA. WebWorker AI + live Coach.</p>
     </div>
   </section>
   <div class="divider"></div>
@@ -583,19 +595,20 @@
       <div class="claim-grid rv">
         <div class="claim-box verified"><div class="claim-label">Verified</div><ul>
           <li>Flip4M volatility V &asymp; 0.54 (measured from simulation)</li>
+          <li>0-Float deterministic physics oracle, WebWorker rDCC v4b &amp; live Coach verified via unit + E2E tests</li>
           <li>Current LLMs struggle with Flip4M (testable by anyone&thinsp;&mdash;&thinsp;try it)</li>
           <li>12/12 evaluators categorized Flip4M as non-research</li>
           <li>Sensible decision tree is 10<sup>12</sup>&times; larger than chess</li>
         </ul></div>
         <div class="claim-box reasoned"><div class="claim-label">Reasoned</div><ul>
           <li>CCH mapping: C<sub>n</sub> maintenance is why AI fails at Flip4M</li>
-          <li>rDCC should outperform classical engines</li>
-          <li>The 4 board regimes may correspond to consciousness-relevant complexity states</li>
+          <li>rDCC v4b bounded sensors (GS, MR, entropy, thrift) avoid rotation traps within near-equal bands</li>
+          <li>The 4 board regimes may correspond to complexity states</li>
         </ul></div>
-        <div class="claim-box speculative"><div class="claim-label">Speculative / Predicted</div><ul>
-          <li>DCC-7 with Flip4M as potential consciousness indicator</li>
-          <li>Tournament results (placeholder until available)</li>
-          <li>rDCC advantage increases with time control</li>
+        <div class="claim-box speculative"><div class="claim-label">Speculative / Open Test</div><ul>
+          <li>DCC-7 with Flip4M as potential consciousness indicator (hypothesis only, not proven)</li>
+          <li>Statistically significant long-time-control win-rate advantage (testable live in Sim &amp; Tournament Arena)</li>
+          <li>rDCC advantage scaling with time control</li>
         </ul></div>
       </div>
     </div>
@@ -608,8 +621,9 @@
       <span class="sec-tag rv">Explore Further</span>
       <h2 class="rv">Connected pages</h2>
       <div class="closing-links rv">
-        <a class="mini-link" href="https://chessbest.org/f4m/f4m" target="_blank" rel="noopener"><div class="k" style="color:var(--rose)">Play</div><div class="t">Flip4M Live Game</div><div class="d">Play against the AI. Then ask any LLM to play.</div></a>
-        <a class="mini-link" href="https://chessbest.org/f4m/" target="_blank" rel="noopener"><div class="k" style="color:var(--gold)">Research</div><div class="t">Flip4M &mdash; Sensible Shannon</div><div class="d">The 10<sup>12</sup>&times; analysis and AGI benchmark spec.</div></a>
+        <a class="mini-link" href="../F4M/"><div class="k" style="color:var(--rose)">Play</div><div class="t">Flip4M Live Game (rDCC v4b)</div><div class="d">Play against WebWorker rDCC v4b with live Tactical &amp; Entropy Coach.</div></a>
+        <a class="mini-link" href="../F4M/F4M_rDCC_v4_Tournament.html"><div class="k" style="color:var(--cyan)">Arena</div><div class="t">rDCC v4b Tournament Arena</div><div class="d">Run reproducible paired rDCC v4b vs Classical batches locally in browser.</div></a>
+        <a class="mini-link" href="../F4M/f4m/"><div class="k" style="color:var(--gold)">Research</div><div class="t">Flip4M &mdash; Sensible Shannon</div><div class="d">The 10<sup>12</sup>&times; analysis and AGI benchmark spec.</div></a>
         <a class="mini-link" href="BD_CCH_Science.html"><div class="k" style="color:var(--violet)">Theory</div><div class="t">CCH Science</div><div class="d">The S-metric, predictions, and claustrum hypothesis.</div></a>
         <a class="mini-link" href="BD_8Z_DCC7_Testbed.html"><div class="k" style="color:var(--cyan)">Testbed</div><div class="t">DCC-7 Consciousness Testbed</div><div class="d">Seven parallel threads. One governor. Experiment 6 = Flip4M.</div></a>
         <a class="mini-link" href="BD_8Z_DCC_Recursive.html"><div class="k" style="color:var(--green)">Architecture</div><div class="t">Recursive DCC</div><div class="d">Self-governing governance. Flip4M becomes domain #10.</div></a>
@@ -630,7 +644,8 @@
       <div class="foot-col">
         <h4>Navigation</h4>
         <ul class="foot-links">
-          <li><a href="https://chessbest.org/f4m/f4m" target="_blank" rel="noopener">Play Flip4M &nearr;</a></li>
+          <li><a href="../F4M/">Play Flip4M (rDCC v4b) &rarr;</a></li>
+          <li><a href="../F4M/F4M_rDCC_v4_Tournament.html">rDCC v4b Tournament Arena &nearr;</a></li>
           <li><a href="BD_CCH_Science.html">CCH Science</a></li>
           <li><a href="BD_8Z_DCC7_Testbed.html">DCC-7 Testbed</a></li>
           <li><a href="BD_8Z_DCC_Recursive.html">Recursive DCC</a></li>
@@ -723,6 +738,25 @@
     }
     render(before,'board-before');
     render(after,'board-after');
+  })();
+
+  /* Bilingual SL/EN switcher */
+  (function(){
+    function setLang(l){
+      const lang=l==='sl'?'sl':'en';
+      document.documentElement.lang=lang;
+      document.querySelectorAll('[data-sl][data-en]').forEach(el=>{
+        el.innerHTML=el.getAttribute('data-'+lang);
+      });
+      const bSL=document.getElementById('bdLangSL'), bEN=document.getElementById('bdLangEN');
+      if(bSL)bSL.setAttribute('aria-pressed',String(lang==='sl'));
+      if(bEN)bEN.setAttribute('aria-pressed',String(lang==='en'));
+    }
+    const bSL=document.getElementById('bdLangSL'), bEN=document.getElementById('bdLangEN');
+    if(bSL)bSL.addEventListener('click',()=>setLang('sl'));
+    if(bEN)bEN.addEventListener('click',()=>setLang('en'));
+    const q=new URLSearchParams(location.search).get('lang');
+    if(q==='sl'||q==='en')setLang(q);
   })();
   </script>
 </body>

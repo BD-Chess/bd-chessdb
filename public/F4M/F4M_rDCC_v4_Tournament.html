@@ -4,30 +4,31 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Flip4M · rDCC v4b Tournament</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="icon" href="./_shared/petrol-2.6.2/icon-192.png"/>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap');
-
 :root {
   --bg: #0a0c10;
   --card: #12151c;
   --card2: #181c26;
-  --border: rgba(255,255,255,0.06);
-  --border2: rgba(255,255,255,0.1);
-  --text: #e0e6f0;
-  --muted: #6b7a90;
+  --border: rgba(255,255,255,0.09);
+  --border2: rgba(255,255,255,0.16);
+  --text: #eaf0f8;
+  --muted: #9eb0c8;
   --gold: #ffd740;
   --gold-dim: rgba(255,215,64,0.15);
-  --cyan: #00e5ff;
+  --cyan: #22e6ff;
   --cyan-dim: rgba(0,229,255,0.12);
-  --red: #e53935;
+  --red: #f0625d;
   --yel: #fdd835;
-  --green: #4caf50;
-  --green-dim: rgba(76,175,80,0.15);
+  --green: #58d67a;
+  --green-dim: rgba(76,175,80,0.16);
 }
 
 * { margin:0; padding:0; box-sizing:border-box; }
-html, body { height:100%; background:var(--bg); color:var(--text); font-family:'JetBrains Mono',monospace; overflow-x:hidden; }
+html, body { min-height:100%; background:var(--bg); color:var(--text); font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace; overflow-x:clip; }
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+a { color:var(--cyan); text-decoration:none; }
+a:hover { text-decoration:underline; }
 
 .header {
   padding: 18px 24px 14px;
@@ -43,14 +44,16 @@ html, body { height:100%; background:var(--bg); color:var(--text); font-family:'
 .controls label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
 .controls select, .controls input[type=number] {
   background: var(--card2); border: 1px solid var(--border2); color: var(--text);
-  padding: 5px 8px; border-radius: 6px; font-family: inherit; font-size: 12px; width: 76px;
+  padding: 6px 8px; border-radius: 6px; font-family: inherit; font-size: 12px; width: 76px; min-height: 40px;
 }
-.controls select { width: 110px; cursor: pointer; }
+.controls select { width: 118px; cursor: pointer; }
 .btn {
-  padding: 7px 16px; border: 1px solid var(--border2); border-radius: 8px;
-  font-family: inherit; font-weight: 700; font-size: 11px; cursor: pointer;
-  transition: all 0.15s; text-transform: uppercase; letter-spacing: 0.5px; background: var(--card2); color: var(--muted);
+  padding: 8px 14px; min-height: 44px; border: 1px solid var(--border2); border-radius: 8px;
+  font-family: inherit; font-weight: 700; font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: all 0.15s; text-transform: uppercase; letter-spacing: 0.5px; background: var(--card2); color: var(--text);
 }
+.btn-lang { min-width: 44px; padding: 8px 10px; }
+.btn-lang[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: scale(0.97); }
 .btn-start { background: var(--green-dim); border-color: var(--green); color: var(--green); }
@@ -133,9 +136,16 @@ html, body { height:100%; background:var(--bg); color:var(--text); font-family:'
 .status-done    { background:var(--gold-dim); color:var(--gold); }
 
 @media (max-width: 900px) {
-  .main { grid-template-columns:1fr; grid-template-rows:auto auto auto; height:auto; overflow-y:auto; }
+  .header { padding: 14px 12px; }
+  .main { grid-template-columns:1fr; grid-template-rows:auto auto auto; height:auto; overflow-y:auto; padding: 12px; }
   .board-panel { grid-row:auto; }
   .stats-row { grid-template-columns: repeat(2,1fr); }
+  .bottom-grid { grid-template-columns: 1fr; }
+  .log-panel { min-height: 180px; max-height: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .running .stat-gold, .running .stat-cyan { animation: none !important; }
+  * { transition: none !important; }
 }
 </style>
 </head>
@@ -144,22 +154,23 @@ html, body { height:100%; background:var(--bg); color:var(--text); font-family:'
 <div class="header">
   <div>
     <h1>Flip4M · <span class="gold">rDCC v4b</span> vs <span class="cyan">Classical</span></h1>
-    <div class="meta">8Z Research Program · AIM³ Institute · CCH Prediction P5 · DCC v4b Continuous Memory Coupling</div>
+    <div class="meta" id="hdrMeta">8Z Research Program · WebWorker Arena · <a href="./">Play Flip4M (rDCC v4b) ↗</a> · <a href="../BD/BD_8Z_Flip4M_DCC.html">Theory &amp; Analysis ↗</a></div>
   </div>
   <div class="controls">
-    <div><label>Games</label><br><input type="number" id="cfgGames" value="100" min="2" max="1000" step="2"></div>
-    <div><label>Time/Move</label><br><select id="cfgTime"><option value="200">200ms</option><option value="500" selected>500ms</option><option value="1000">1s</option><option value="2000">2s</option><option value="5000">5s</option><option value="10000">10s</option><option value="20000">20s</option><option value="30000">30s</option></select></div>
-    <div><label>Flips</label><br><select id="cfgFlips"><option value="0">0</option><option value="2" selected>2</option><option value="3">3</option></select></div>
-    <div><label>Magnets</label><br><select id="cfgMags"><option value="0">0</option><option value="2" selected>2</option><option value="3">3</option></select></div>
-    <div><label>Strength</label><br><select id="cfgStr" onchange="syncStrTime()"><option value="1">1 · Blitz</option><option value="2">2 · Fast</option><option value="3" selected>3 · Strong</option><option value="4">4 · Expert</option><option value="5">5 · Max</option><option value="6">6 · Med-Deep</option><option value="7">7 · Serious</option><option value="8">8 · Deep</option><option value="9">9 · SF-feel</option></select></div>
-    <div><label>Mode</label><br><select id="cfgMode"><option value="rdcc">rDCC vs Classical</option><option value="baseline">Classical vs Classical</option></select></div>
-    <button class="btn btn-start" id="btnStart" onclick="T.start()">▶ START</button>
-    <button class="btn btn-stop" id="btnStop" onclick="T.stop()" style="display:none">■ STOP</button>
-    <button class="btn" onclick="T.reset()">↺ RESET</button>
-    <button class="btn" onclick="resetMemory()" style="background:rgba(253,216,53,0.08);border-color:rgba(253,216,53,0.3);color:var(--yel)">🧠 RESET MEM</button>
-    <button class="btn btn-exp" onclick="exportCSV()">💾 CSV</button>
-    <button class="btn btn-exp" onclick="exportScreenshot()">📸 PNG</button>
-    <span class="status-badge status-idle" id="statusBadge">IDLE</span>
+    <div role="group" aria-label="Language" style="display:flex;gap:4px"><button type="button" class="btn btn-lang" id="langSL" aria-pressed="false" onclick="setTourneyLang('sl')">SL</button><button type="button" class="btn btn-lang" id="langEN" aria-pressed="true" onclick="setTourneyLang('en')">EN</button></div>
+    <div><label for="cfgGames" id="lblGames">Games</label><br><input type="number" id="cfgGames" value="100" min="2" max="1000" step="2"></div>
+    <div><label for="cfgTime" id="lblTime">Time/Move</label><br><select id="cfgTime"><option value="200">200ms</option><option value="500" selected>500ms</option><option value="1000">1s</option><option value="2000">2s</option><option value="5000">5s</option><option value="10000">10s</option><option value="20000">20s</option><option value="30000">30s</option></select></div>
+    <div><label for="cfgFlips" id="lblFlips">Flips</label><br><select id="cfgFlips"><option value="0">0</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+    <div><label for="cfgMags" id="lblMags">Magnets</label><br><select id="cfgMags"><option value="0">0</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+    <div><label for="cfgStr" id="lblStr">Strength</label><br><select id="cfgStr" onchange="syncStrTime()"><option value="1">1 · Blitz</option><option value="2">2 · Fast</option><option value="3" selected>3 · Strong</option><option value="4">4 · Expert</option><option value="5">5 · Max</option><option value="6">6 · Med-Deep</option><option value="7">7 · Serious</option><option value="8">8 · Deep</option><option value="9">9 · SF-feel</option></select></div>
+    <div><label for="cfgMode" id="lblMode">Mode</label><br><select id="cfgMode"><option value="rdcc">rDCC vs Classical</option><option value="baseline">Classical vs Classical</option></select></div>
+    <button type="button" class="btn btn-start" id="btnStart" onclick="T.start()">▶ START</button>
+    <button type="button" class="btn btn-stop" id="btnStop" onclick="T.stop()" style="display:none">■ STOP</button>
+    <button type="button" class="btn" id="btnReset" onclick="T.reset()">↺ RESET</button>
+    <button type="button" class="btn" id="btnResetMem" onclick="resetMemory()" style="background:rgba(253,216,53,0.08);border-color:rgba(253,216,53,0.3);color:var(--yel)">🧠 RESET MEM</button>
+    <button type="button" class="btn btn-exp" onclick="exportCSV()">💾 CSV</button>
+    <button type="button" class="btn btn-exp" onclick="exportScreenshot()">📸 PNG</button>
+    <span class="status-badge status-idle" id="statusBadge" role="status" aria-live="polite">IDLE</span>
   </div>
 </div>
 
@@ -995,6 +1006,7 @@ const T={
 
   stop(){
     this.abortFlag=true;this.running=false;
+    if(typeof stopTourneyWorker==='function')stopTourneyWorker();
     document.getElementById('btnStart').style.display='';
     document.getElementById('btnStop').style.display='none';
     document.getElementById('statusBadge').className='status-badge status-idle';
@@ -1060,40 +1072,39 @@ const T={
     const MAX_MOVES=200;
     let rDCCrots=0, classRots=0; // rotation count per engine
 
-    const playMove=()=>new Promise(resolve=>{
-      setTimeout(()=>{
-        if(this.abortFlag){resolve('abort');return}
-        const isRDCC=st.curPlayer===rDCCp;
-        // Baseline mode: both sides use engineA (classical). rDCC mode: engine B for rDCC side.
-        let move=(!isBaseline&&isRDCC)?engineB(st,this.timeBudget,dcc):engineA(st,this.timeBudget);
-        if(!move){resolve('no_move');return}
-        if(move.type==='flip'){if(isRDCC)rDCCrots++;else classRots++;}
-        applyMove(st,move);
+    const playMove=async()=>{
+      if(this.abortFlag)return 'abort';
+      const isRDCC=st.curPlayer===rDCCp;
+      const res=await computeMoveAsync(!isBaseline&&isRDCC,st,this.timeBudget,dcc,CUR_STR);
+      if(this.abortFlag)return 'abort';
+      if(res&&res.dcc)Object.assign(dcc,res.dcc);
+      const move=res?res.move:null;
+      if(!move)return 'no_move';
+      if(move.type==='flip'){if(isRDCC)rDCCrots++;else classRots++;}
+      applyMove(st,move);
 
-        // Update display every 4 moves to reduce DOM thrash
-        if(st.moveCount%4===0||st.moveCount<8){
-          renderBoard(st.grid,st.gravityDir,st.boardAngle);
-          document.getElementById('infoMove').textContent=st.moveCount;
-          document.getElementById('infoGrav').textContent=['↓','←','↑','→'][st.gravityDir];
-          document.getElementById('infoRedToks').textContent='F:'+st.tokens[P_RED].flip+' M:'+st.tokens[P_RED].mag;
-          document.getElementById('infoYelToks').textContent='F:'+st.tokens[P_YEL].flip+' M:'+st.tokens[P_YEL].mag;
-          if(!isBaseline&&isRDCC){
-            document.getElementById('dccL1').textContent=dcc.lastL1;
-            document.getElementById('dccL2').textContent=dcc.lastL2;
-            document.getElementById('dccL3').textContent=dcc.lastL3;
-            document.getElementById('dccThrift').textContent=dcc.lastThrift;
-          }
+      // Update display every 2 moves for smooth responsiveness without DOM thrash
+      if(st.moveCount%2===0||st.moveCount<8){
+        renderBoard(st.grid,st.gravityDir,st.boardAngle);
+        document.getElementById('infoMove').textContent=st.moveCount;
+        document.getElementById('infoGrav').textContent=['↓','←','↑','→'][st.gravityDir];
+        document.getElementById('infoRedToks').textContent='F:'+st.tokens[P_RED].flip+' M:'+st.tokens[P_RED].mag;
+        document.getElementById('infoYelToks').textContent='F:'+st.tokens[P_YEL].flip+' M:'+st.tokens[P_YEL].mag;
+        if(!isBaseline&&isRDCC){
+          document.getElementById('dccL1').textContent=dcc.lastL1;
+          document.getElementById('dccL2').textContent=dcc.lastL2;
+          document.getElementById('dccL3').textContent=dcc.lastL3;
+          document.getElementById('dccThrift').textContent=dcc.lastThrift;
         }
+      }
 
-        // Log DCC decisions (sample: every 8th rDCC move, suppress in baseline)
-        if(!isBaseline&&isRDCC&&st.moveCount%8<2)this.logDCC(gn+1,st.moveCount,dcc);
+      if(!isBaseline&&isRDCC&&st.moveCount%8<2)this.logDCC(gn+1,st.moveCount,dcc);
 
-        let w=checkWin(st.grid);
-        if(w){resolve(w);return}
-        if(isBoardFull(st.grid)||st.moveCount>=MAX_MOVES){resolve('draw');return}
-        resolve('continue');
-      },0);
-    });
+      let w=checkWin(st.grid);
+      if(w)return w;
+      if(isBoardFull(st.grid)||st.moveCount>=MAX_MOVES)return 'draw';
+      return 'continue';
+    };
 
     let result='continue';
     while(result==='continue')result=await playMove();
@@ -1301,15 +1312,111 @@ function exportCSV(){
   downloadFile('F4M_'+modeTag+'_tournament_'+new Date().toISOString().slice(0,16).replace(':','')+'.csv',csv);
 }
 
-// ── EXPORT SCREENSHOT ──
+// ── BLOB WEBWORKER BRIDGE (Non-blocking UI + deterministic fallback) ──
+let _tWorker=null, _tWorkerURL=null, _tPending=null;
+function stopTourneyWorker(){
+  if(_tPending){const r=_tPending; _tPending=null; r(null);}
+  if(_tWorker){_tWorker.terminate();_tWorker=null;}
+  if(_tWorkerURL){URL.revokeObjectURL(_tWorkerURL);_tWorkerURL=null;}
+}
+function ensureTourneyWorker(){
+  if(_tWorker)return _tWorker;
+  if(typeof Worker==='undefined')return null;
+  try{
+    const src=[
+      '"use strict";',
+      'const ROWS=8,COLS=8,P_EMPTY=0,P_RED=1,P_YEL=2,MAGNET_LIFE=6;',
+      'const CW_MAP={0:3,1:0,2:1,3:2},CCW_MAP={0:1,1:2,2:3,3:0};',
+      'let CUR_STR={maxDepth:8,nodeCap:500000,ttMax:80000};',
+      emptyGrid.toString(),cloneGrid.toString(),cloneMagArr.toString(),cloneMag.toString(),getMag.toString(),
+      isPinned.toString(),physicsStep.toString(),settle.toString(),decayMagnets.toString(),
+      checkWin.toString(),isBoardFull.toString(),getDropTarget.toString(),
+      'const ALL_LINES=(()=>{let L=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS-3;c++)L.push([{r,c},{r,c:c+1},{r,c:c+2},{r,c:c+3}]);for(let r=0;r<ROWS-3;r++)for(let c=0;c<COLS;c++)L.push([{r,c},{r:r+1,c},{r:r+2,c},{r:r+3,c}]);for(let r=0;r<ROWS-3;r++)for(let c=0;c<COLS-3;c++)L.push([{r,c},{r:r+1,c:c+1},{r:r+2,c:c+2},{r:r+3,c:c+3}]);for(let r=3;r<ROWS;r++)for(let c=0;c<COLS-3;c++)L.push([{r,c},{r:r-1,c:c+1},{r:r-2,c:c+2},{r:r-3,c:c+3}]);return L;})();',
+      analyzeLines.toString(),countThreats.toString(),canWinByRotating.toString(),evaluate.toString(),
+      getDropMoves.toString(),getToolMoves.toString(),moveId.toString(),createSS.toString(),stateKey.toString(),
+      negamax.toString(),engineA.toString(),engineB.toString(),
+      'self.onmessage=function(e){const d=e.data;CUR_STR=d.str;try{const mv=d.useRDCC?engineB(d.st,d.budget,d.dcc):engineA(d.st,d.budget);const clean=mv?{type:mv.type,col:mv.col,delta:mv.delta,side:mv.side,idx:mv.idx}:null;self.postMessage({ok:true,move:clean,dcc:d.dcc});}catch(err){self.postMessage({ok:false,err:String(err)});}};'
+    ].join('\n');
+    _tWorkerURL=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    _tWorker=new Worker(_tWorkerURL);
+    return _tWorker;
+  }catch(_){return null;}
+}
+function computeMoveAsync(useRDCC,st,budget,dcc,str){
+  const w=ensureTourneyWorker();
+  if(!w){
+    return new Promise(resolve=>setTimeout(()=>{
+      const mv=useRDCC?engineB(st,Math.min(budget,60),dcc):engineA(st,Math.min(budget,60));
+      resolve({move:mv,dcc});
+    },0));
+  }
+  return new Promise(resolve=>{
+    _tPending=resolve;
+    w.onmessage=e=>{
+      const r=_tPending;_tPending=null;
+      if(!r)return;
+      if(e.data&&e.data.ok)r({move:e.data.move,dcc:e.data.dcc});
+      else r({move:useRDCC?engineB(st,Math.min(budget,60),dcc):engineA(st,Math.min(budget,60)),dcc});
+    };
+    w.onerror=()=>{
+      const r=_tPending;_tPending=null;stopTourneyWorker();
+      if(r)r({move:useRDCC?engineB(st,Math.min(budget,60),dcc):engineA(st,Math.min(budget,60)),dcc});
+    };
+    w.postMessage({useRDCC,st,budget,dcc,str});
+  });
+}
+
+// ── BILINGUAL SL / EN SUPPORT ──
+const T_I18N={
+  en:{games:'Games',time:'Time/Move',flips:'Flips',mags:'Magnets',str:'Strength',mode:'Mode',start:'▶ START',stop:'■ STOP',reset:'↺ RESET',resetMem:'🧠 RESET MEM',meta:'8Z Research Program · WebWorker Arena · <a href="./">Play Flip4M (rDCC v4b) ↗</a> · <a href="../BD/BD_8Z_Flip4M_DCC.html">Theory &amp; Analysis ↗</a>'},
+  sl:{games:'Partij',time:'Čas/potezo',flips:'Obrati',mags:'Magneti',str:'Moč',mode:'Način',start:'▶ ZAČNI',stop:'■ USTAVI',reset:'↺ PONASTAVI',resetMem:'🧠 SPOMIN',meta:'Raziskovalni program 8Z · WebWorker Arena · <a href="./">Igraj Flip4M (rDCC v4b) ↗</a> · <a href="../BD/BD_8Z_Flip4M_DCC.html">Teorija in analiza ↗</a>'}
+};
+function setTourneyLang(l){
+  const lang=l==='sl'?'sl':'en';
+  document.documentElement.lang=lang;
+  const d=T_I18N[lang];
+  document.getElementById('lblGames').textContent=d.games;
+  document.getElementById('lblTime').textContent=d.time;
+  document.getElementById('lblFlips').textContent=d.flips;
+  document.getElementById('lblMags').textContent=d.mags;
+  document.getElementById('lblStr').textContent=d.str;
+  document.getElementById('lblMode').textContent=d.mode;
+  document.getElementById('btnStart').textContent=d.start;
+  document.getElementById('btnStop').textContent=d.stop;
+  document.getElementById('btnReset').textContent=d.reset;
+  document.getElementById('btnResetMem').textContent=d.resetMem;
+  document.getElementById('hdrMeta').innerHTML=d.meta;
+  document.getElementById('langSL').setAttribute('aria-pressed',String(lang==='sl'));
+  document.getElementById('langEN').setAttribute('aria-pressed',String(lang==='en'));
+}
+
+// ── EXPORT SCREENSHOT (100% Native HTML5 Canvas — zero external CDN) ──
 function exportScreenshot(){
-  const el=document.getElementById('mainArea');
-  if(typeof html2canvas==='undefined'){alert('html2canvas not loaded — check internet connection');return;}
-  html2canvas(el,{backgroundColor:'#0a0c10',scale:2,useCORS:true,logging:false}).then(function(canvas){
-    const link=document.createElement('a');
-    link.download='F4M_rDCC_v4b_tournament_'+new Date().toISOString().slice(0,16).replace(':','')+'.png';
-    link.href=canvas.toDataURL('image/png');link.click();
-  }).catch(function(e){alert('Screenshot failed: '+e.message);});
+  const c=document.createElement('canvas');c.width=840;c.height=360;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#0a0c10';ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#223044';ctx.lineWidth=2;ctx.strokeRect(10,10,c.width-20,c.height-20);
+  ctx.drawImage(bCanvas,28,56,260,260);
+  ctx.fillStyle='#ffd740';ctx.font='bold 22px monospace';
+  ctx.fillText('Flip4M · rDCC v4b vs Classical (WebWorker Arena)',28,38);
+  ctx.fillStyle='#eaf0f8';ctx.font='16px monospace';
+  const lines=[
+    'Games played: '+T.games+' / '+T.totalGames+'  ('+T.mode+')',
+    'rDCC Wins:      '+T.rWins+' ('+document.getElementById('statRDCCpct').textContent+')',
+    'Classical Wins: '+T.cWins+' ('+document.getElementById('statClassicalPct').textContent+')',
+    'Draws:          '+T.draws+' ('+document.getElementById('statDrawsPct').textContent+')',
+    document.getElementById('ciText').textContent,
+    document.getElementById('avgGameLen').textContent,
+    'L4 Memory: '+DCC_MEMORY.games_played+'g · u_memory='+DCC_MEMORY.u_memory.toFixed(2)+' ('+uMode(DCC_MEMORY.u_memory)+')',
+    'Generated locally · BD x AI Lab · '+new Date().toISOString().slice(0,19)+'Z'
+  ];
+  lines.forEach((ln,i)=>{
+    ctx.fillStyle=i===1?'#ffd740':i===2?'#22e6ff':i===7?'#9eb0c8':'#eaf0f8';
+    ctx.fillText(ln,316,86+i*32);
+  });
+  const link=document.createElement('a');
+  link.download='F4M_rDCC_v4b_tournament_'+new Date().toISOString().slice(0,16).replace(':','')+'.png';
+  link.href=c.toDataURL('image/png');link.click();
 }
 
 function downloadFile(name,content){

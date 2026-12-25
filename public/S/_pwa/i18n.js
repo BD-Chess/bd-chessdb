@@ -126,7 +126,11 @@
   "50 ms export bins · touch|pointer|key · no device ID · no UI snapshots": "50 ms časovni intervali pri izvozu · dotik|kazalec|tipka · brez ID naprave · brez posnetkov vmesnika",
   "◎ Navigator hint": "◎ Namig Navigatorja",
   "Strategy Comparison": "Primerjava strategij",
-  "Real/OFF/SHAM are experimental selectors over the same verified rules. Machine learning ≠ measured human improvement. Unknown reasoning stays unknown. Game and review auto-save on this device. Machine history and tutor outcomes persist only when enabled. No external API, no background network.": "Real/OFF/SHAM so poskusni izbirniki istih preverjenih pravil. Strojno učenje ni meritev človekovega napredka. Neznano sklepanje ostane neznano. Igra in pregled se samodejno shranita na tej napravi. Strojna zgodovina in učni rezultati se hranijo le ob vklopu. Brez zunanjega API ali omrežnih klicev v ozadju."
+   'Switch theme':'Zamenjaj temo','Switch to dark theme':'Preklopi na temno temo','Switch to light theme':'Preklopi na svetlo temo',
+ '⇄ Import / Export 81-char':'⇄ Uvoz / Izvoz 81 znakov','Import / Export 81-char':'Uvoz / Izvoz 81 znakov',
+ 'MDL×DCC vs DLX & Classical Solvers':'MDL×DCC proti DLX in klasičnim reševalnikom','Strategy Process Sensors':'Senzorji procesa strategij',
+ 'Sudoku 9 by 9 board':'Sudoku mreža 9 krat 9',
+ "Real/OFF/SHAM are experimental selectors over the same verified rules. Machine learning ≠ measured human improvement. Unknown reasoning stays unknown. Game and review auto-save on this device. Machine history and tutor outcomes persist only when enabled. No external API, no background network.": "Real/OFF/SHAM so poskusni izbirniki istih preverjenih pravil. Strojno učenje ni meritev človekovega napredka. Neznano sklepanje ostane neznano. Igra in pregled se samodejno shranita na tej napravi. Strojna zgodovina in učni rezultati se hranijo le ob vklopu. Brez zunanjega API ali omrežnih klicev v ozadju."
 });
  const learned = new Map();
  const difficulty = s => ({easy:'Lahka',medium:'Srednja',hard:'Težka',evil:'Zelo težka',imported:'Uvožena',unrated:'Neocenjena',fixture:'Vaja'})[s.toLowerCase()] || s;

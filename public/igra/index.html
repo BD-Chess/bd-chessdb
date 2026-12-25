@@ -2,93 +2,110 @@
 <html lang="sl" data-theme="dark" data-title-sl="Pred izumom · Inventing with AI" data-title-en="Inventing with AI · Before the invention">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0b1220">
-  <meta name="description" content="Pred izumom je igra, v kateri razmišljaš tik pred zgodovinskim prebojem. Brez računa in brez plačljivega API-ja.">
+  <meta name="description" content="Pred izumom (Inventing with AI): interaktivna igra odkrivanja pred zgodovinskim prebojem — 9 epizod, 9 determinističnih mikro-laboratorijev, 852 oseb in izvoz semena R5.">
   <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="/game/favicon.svg">
   <link rel="canonical" href="https://www.mdlxdcc.org/igra/">
   <title>Pred izumom · Inventing with AI</title>
-  <script>try{var r=document.documentElement,t=localStorage.getItem('mdlxdcc-theme'),n=Number(localStorage.getItem('mdlxdcc-font'));r.dataset.theme=t==='light'?'light':'dark';if(Number.isFinite(n)&&n>=.8&&n<=1.5)r.style.setProperty('--scale',n)}catch(_){}</script>
+  <script>try{var r=document.documentElement,t=localStorage.getItem('mdlxdcc-theme'),n=Number(localStorage.getItem('mdlxdcc-font'));r.dataset.theme=t==='light'?'light':'dark';if(Number.isFinite(n)&&n>=.8&&n<=1.5)r.style.setProperty('--scale',String(n))}catch(_){}</script>
   <style>
-    :root { color-scheme: dark; --bg:#0b1220; --ink:#eff5fc; --muted:#b9c8d7; --surface:#16263a; --panel:#121e2e; --line:#304359; --accent:#7ae3ce; --plan:#f0c070; --plan-soft:#2e2614; --scale:1; }
-    html[data-theme="light"] { color-scheme:light; --bg:#f5f7f9; --ink:#15233a; --muted:#42556a; --surface:#e5edf2; --panel:#fff; --line:#b8c8d2; --accent:#166c61; --plan:#7a4a00; --plan-soft:#fbefd9; }
+    :root { color-scheme: dark; --bg:#0b1220; --ink:#eff5fc; --muted:#b9c8d7; --surface:#16263a; --panel:#121e2e; --line:#304359; --accent:#7ae3ce; --accent-ink:#07201c; --gold:#f0c070; --ok:#34d399; --plan:#f0c070; --plan-soft:#2e2614; --scale:1; }
+    html[data-theme="light"] { color-scheme:light; --bg:#f5f7f9; --ink:#15233a; --muted:#3f5266; --surface:#e5edf2; --panel:#ffffff; --line:#b2c3ce; --accent:#13665c; --accent-ink:#ffffff; --gold:#8a5000; --ok:#136c48; --plan:#7a4a00; --plan-soft:#fbefd9; }
     * { box-sizing:border-box; }
     html { font-size:calc(100% * var(--scale)); scroll-behavior:smooth; scroll-padding-top:1rem; -webkit-text-size-adjust:100%; }
-    body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; overflow-wrap:break-word; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; overflow-wrap:break-word; overflow-x:clip; }
     a { color:var(--accent); }
-    button, select, textarea { font:inherit; }
+    button, select, textarea, input { font:inherit; }
     button { cursor:pointer; }
-    button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+    button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
     [hidden], [data-lang][hidden] { display:none !important; }
     .skip { position:absolute; left:-9999px; }
-    .skip:focus { position:fixed; top:.5rem; left:.5rem; z-index:100; background:var(--panel); color:var(--ink); padding:.5rem .8rem; border:1px solid var(--line); border-radius:.5rem; }
+    .skip:focus { position:fixed; top:.5rem; left:.5rem; z-index:100; background:var(--accent); color:var(--accent-ink); font-weight:700; padding:.6rem .9rem; border-radius:.5rem; text-decoration:none; }
     .shell { max-width:76rem; margin:0 auto; padding:0 clamp(1rem,4vw,3rem); }
     .site-header { background:var(--bg); border-bottom:1px solid var(--line); z-index:20; }
-    .header-inner { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem 1rem; padding-top:.5rem; padding-bottom:.5rem; }
+    .header-inner { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem 1rem; padding-top:.55rem; padding-bottom:.55rem; }
     .brand { color:var(--ink); font-weight:700; text-decoration:none; white-space:nowrap; min-height:44px; display:inline-flex; align-items:center; }
     .brand .dot { color:var(--accent); margin:0 .3em; }
     .site-nav { display:flex; flex-wrap:wrap; gap:0 .9rem; margin-right:auto; }
-    .site-nav a { color:var(--muted); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+    .site-nav a { color:var(--muted); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; font-weight:500; }
     .site-nav a:hover { color:var(--accent); }
-    .ai8-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.2rem; }
-    .ai8-toolbar .ai8-divider { width:1px; height:1.6rem; background:var(--line); margin:0 .3rem; }
-    .ai8-toolbar button { min-width:44px; min-height:44px; border:1px solid transparent; border-radius:.5rem; padding:.3rem .45rem; background:transparent; color:inherit; font-size:.875rem; }
-    .ai8-toolbar button:hover:not(:disabled) { background:var(--surface); border-color:var(--line); }
-    .ai8-toolbar button[aria-pressed="true"] { background:var(--surface); border-color:var(--line); font-weight:600; }
-    .ai8-toolbar button:disabled { opacity:.45; }
+    .ai8-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.25rem; }
+    .ai8-toolbar .ai8-divider { width:1px; height:1.6rem; background:var(--line); margin:0 .25rem; }
+    .ai8-toolbar button { min-width:44px; min-height:44px; border:1px solid var(--line); border-radius:.5rem; padding:.3rem .5rem; background:var(--panel); color:var(--ink); font-size:.875rem; font-weight:600; }
+    .ai8-toolbar button:hover:not(:disabled):not([aria-pressed="true"]) { background:var(--surface); border-color:var(--accent); }
+    .ai8-toolbar button[aria-pressed="true"], .ai8-toolbar button[aria-pressed="true"]:hover { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+    .ai8-toolbar button:disabled { opacity:.45; cursor:not-allowed; }
     .ai8-toolbar [data-ai8-reset] { min-width:3.6rem; font-variant-numeric:tabular-nums; }
     @media (min-width:760px) { .site-header { position:sticky; top:0; } html { scroll-padding-top:5.5rem; } }
-    @media (max-width:600px) { .ai8-toolbar { justify-content:flex-start; } .site-nav { gap:0 .75rem; } }
-    @media (max-width:420px) { .ai8-toolbar .ai8-divider { display:none; } .ai8-toolbar { gap:.1rem; } .ai8-toolbar button { padding:.3rem .35rem; } }
-    .draft { background:var(--plan-soft); color:var(--plan); border-bottom:1px solid var(--line); font-size:.92rem; }
-    .draft .shell { padding-top:.5rem; padding-bottom:.5rem; }
-    .draft strong { letter-spacing:.04em; }
-    .intro { padding:clamp(2rem,6vw,4.5rem) 0 2rem; }
+    @media (max-width:600px) { .ai8-toolbar { justify-content:flex-start; } .site-nav { gap:0 .7rem; } }
+    @media (max-width:420px) { .ai8-toolbar .ai8-divider { display:none; } .ai8-toolbar { gap:.2rem; } .ai8-toolbar button { padding:.3rem .4rem; } }
+    .intro { padding:clamp(2rem,5.5vw,4rem) 0 2rem; }
     .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.11em; font-size:.8rem; font-weight:700; }
-    h1 { font-size:clamp(2.3rem,6vw,4.5rem); line-height:1.08; margin:.5rem 0 1rem; }
-    h2 { font-size:clamp(1.55rem,2.7vw,2.2rem); line-height:1.2; margin:.2rem 0 .9rem; }
-    h3 { font-size:1.15rem; line-height:1.3; margin:.2rem 0 .45rem; }
+    h1 { font-size:clamp(2.2rem,6vw,4.2rem); line-height:1.08; margin:.5rem 0 1rem; }
+    h2 { font-size:clamp(1.5rem,2.7vw,2.1rem); line-height:1.2; margin:.2rem 0 .9rem; }
+    h3 { font-size:1.12rem; line-height:1.3; margin:.2rem 0 .45rem; }
     p { margin:0 0 1rem; }
-    .lead { color:var(--muted); max-width:72ch; font-size:1.14rem; }
-    .pill { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:.25rem .7rem; color:var(--muted); font-size:.88rem; margin:.2rem .4rem .2rem 0; }
-    main > section { padding:2.5rem 0; border-top:1px solid var(--line); }
+    .lead { color:var(--muted); max-width:72ch; font-size:1.12rem; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:.75rem; margin:1.35rem 0 1.15rem; }
+    .cta-link { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:46px; padding:.7rem 1.2rem; border-radius:.6rem; border:1px solid var(--accent); font-weight:700; text-decoration:none; }
+    .cta-link.primary { background:var(--accent); color:var(--accent-ink); }
+    .cta-link.secondary { background:var(--panel); color:var(--ink); border-color:var(--line); }
+    .cta-link:hover { filter:brightness(1.08); }
+    .pill { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:.25rem .7rem; color:var(--muted); font-size:.86rem; margin:.2rem .4rem .2rem 0; }
+    main > section { padding:2.4rem 0; border-top:1px solid var(--line); }
     .prose { max-width:76ch; }
     .muted { color:var(--muted); }
     .small { font-size:.92rem; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1rem; margin:1.2rem 0; }
-    .card { min-width:0; border:1px solid var(--line); border-radius:.8rem; background:var(--panel); padding:1.15rem; }
+    .card { min-width:0; border:1px solid var(--line); border-radius:.85rem; background:var(--panel); padding:1.15rem; display:flex; flex-direction:column; gap:.5rem; }
     .card p:last-child, .card ul:last-child { margin-bottom:0; }
     .card strong { color:var(--accent); }
+    .card-kicker { font-size:.76rem; text-transform:uppercase; letter-spacing:.09em; font-weight:700; color:var(--gold); }
+    .card-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:auto; padding-top:.5rem; }
+    .card-btn { display:inline-flex; align-items:center; min-height:44px; padding:.45rem .85rem; border-radius:.5rem; border:1px solid var(--line); background:var(--surface); color:var(--ink); text-decoration:none; font-size:.9rem; font-weight:600; }
+    .card-btn.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+    .card-btn:hover { filter:brightness(1.07); }
+    .chip-grid { display:flex; flex-wrap:wrap; gap:.55rem; margin:1rem 0 0; }
+    .chip-link { display:inline-flex; align-items:center; min-height:44px; padding:.45rem .85rem; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); text-decoration:none; font-size:.9rem; font-weight:600; }
+    .chip-link:hover { border-color:var(--accent); color:var(--accent); }
     .steps { list-style:none; counter-reset:step; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.8rem; }
     .steps li { counter-increment:step; border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:.7rem; background:var(--panel); padding:.85rem 1rem; min-width:0; }
     .steps li::before { content:counter(step) " · "; color:var(--accent); font-weight:700; }
-    .builder { max-width:54rem; border:1px solid var(--line); background:var(--panel); border-radius:.9rem; padding:clamp(1rem,3vw,1.6rem); }
-    .builder label { display:block; font-weight:700; margin-bottom:.35rem; }
-    .builder select, .builder textarea { display:block; width:100%; min-width:0; border:1px solid var(--line); border-radius:.5rem; background:var(--bg); color:var(--ink); padding:.75rem; }
-    .builder select { margin-bottom:1rem; }
-    .builder textarea { min-height:18rem; resize:vertical; line-height:1.45; font-size:.94rem; }
-    .actions { display:flex; flex-wrap:wrap; gap:.65rem; margin:.9rem 0 .3rem; }
-    .action { border:1px solid var(--accent); border-radius:.55rem; background:var(--accent); color:var(--bg); font-weight:700; padding:.65rem 1rem; min-height:44px; }
-    .action.secondary { background:transparent; color:var(--accent); }
-    .action:hover { filter:brightness(1.12); }
+    .builder { max-width:56rem; border:1px solid var(--line); background:var(--panel); border-radius:.9rem; padding:clamp(1rem,3vw,1.6rem); }
+    .builder-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.9rem; margin-bottom:.9rem; }
+    .builder label { display:block; font-weight:700; margin-bottom:.35rem; font-size:.94rem; }
+    .builder select, .builder textarea, .builder input[type="search"], .builder input[type="text"] { display:block; width:100%; min-width:0; min-height:44px; border:1px solid var(--line); border-radius:.5rem; background:var(--bg); color:var(--ink); padding:.65rem .75rem; }
+    .builder textarea { min-height:17rem; resize:vertical; line-height:1.45; font-size:.92rem; }
+    .builder .seed-hyp { min-height:6rem; }
+    .seed-preview { margin:.5rem 0 0; padding:.85rem; border:1px solid var(--line); border-radius:.55rem; background:var(--bg); color:var(--ink); font:.84rem/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; word-break:break-word; max-height:18rem; overflow:auto; }
+    .fmt-row { display:flex; flex-wrap:wrap; gap:1rem; margin:.6rem 0; }
+    .fmt-row label { display:inline-flex; align-items:center; gap:.4rem; margin:0; min-height:44px; font-weight:600; cursor:pointer; }
+    .actions { display:flex; flex-wrap:wrap; gap:.65rem; margin:.9rem 0 .35rem; }
+    .action { border:1px solid var(--accent); border-radius:.55rem; background:var(--accent); color:var(--accent-ink); font-weight:700; padding:.65rem 1rem; min-height:44px; }
+    .action.secondary { background:var(--surface); color:var(--ink); border-color:var(--line); }
+    .action:hover { filter:brightness(1.08); }
     .note { border-left:4px solid var(--accent); padding:.65rem 1rem; background:var(--surface); border-radius:0 .5rem .5rem 0; max-width:78ch; }
     .note.plan { border-left-color:var(--plan); background:var(--plan-soft); }
     .score { font-variant-numeric:tabular-nums; font-size:1.05rem; color:var(--accent); font-weight:700; }
+    .ok-msg { color:var(--ok); }
     .site-footer { border-top:1px solid var(--line); padding:1.6rem 0 2.4rem; color:var(--muted); font-size:.92rem; }
+    @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
   </style>
 </head>
 <body>
   <a class="skip" href="#content"><span data-lang="sl">Na vsebino</span><span data-lang="en" hidden>Skip to content</span></a>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="/start/">BD<span class="dot">·</span><span data-lang="sl">Pred izumom</span><span data-lang="en" hidden>Inventing with AI</span></a>
+      <a class="brand" href="/Start/">BD<span class="dot">·</span><span data-lang="sl">Pred izumom</span><span data-lang="en" hidden>Inventing with AI</span></a>
       <nav class="site-nav" aria-label="Razdelki" data-aria-sl="Razdelki" data-aria-en="Sections">
-        <a href="#igraj"><span data-lang="sl">Igraj</span><span data-lang="en" hidden>Play</span></a>
-        <a href="#osebe"><span data-lang="sl">Osebe</span><span data-lang="en" hidden>People</span></a>
+        <a href="#epizode"><span data-lang="sl">Epizode</span><span data-lang="en" hidden>Episodes</span></a>
+        <a href="#igraj"><span data-lang="sl">Poziv AI</span><span data-lang="en" hidden>AI Prompt</span></a>
+        <a href="#seme-r5"><span data-lang="sl">Seme R5</span><span data-lang="en" hidden>R5 Seed</span></a>
         <a href="#pravila"><span data-lang="sl">Pravila</span><span data-lang="en" hidden>Rules</span></a>
         <a href="#glas"><span data-lang="sl">Zasebnost</span><span data-lang="en" hidden>Privacy</span></a>
-        <a href="#primeri"><span data-lang="sl">Primeri</span><span data-lang="en" hidden>Examples</span></a>
       </nav>
       <div class="ai8-toolbar" data-ai8-toolbar role="group" aria-label="Jezik, velikost in tema" data-aria-sl="Jezik, velikost in tema" data-aria-en="Language, text size and appearance">
         <button type="button" data-ai8-down aria-label="Manjše besedilo" data-aria-sl="Manjše besedilo" data-aria-en="Smaller text">A−</button>
@@ -98,159 +115,351 @@
         <button type="button" data-ai8-lang="en" aria-label="English" aria-pressed="false">EN</button>
         <button type="button" data-ai8-lang="sl" aria-label="Slovenščina" aria-pressed="true">SL</button>
         <span class="ai8-divider" aria-hidden="true"></span>
-        <button type="button" data-ai8-theme="dark" aria-pressed="true">Dark</button>
-        <button type="button" data-ai8-theme="light" aria-pressed="false">Light</button>
+        <button type="button" data-ai8-theme="dark" aria-pressed="true" aria-label="Temna tema" data-aria-sl="Temna tema" data-aria-en="Dark theme">Dark</button>
+        <button type="button" data-ai8-theme="light" aria-pressed="false" aria-label="Svetla tema" data-aria-sl="Svetla tema" data-aria-en="Light theme">Light</button>
       </div>
     </div>
   </header>
-  <div class="draft" role="note"><div class="shell"><strong>OSNUTEK · DRAFT</strong> — <span data-lang="sl">Stran se še dopolnjuje. Igranje in kopiranje poziva delujeta; ta stran ne zbira odgovorov.</span><span data-lang="en" hidden>This page is still being developed. You can play and copy the prompt; this page does not collect answers.</span></div></div>
+
   <main class="shell" id="content">
     <div class="intro">
-      <div class="eyebrow">BD × AI Lab · <span data-lang="sl">igra razmišljanja</span><span data-lang="en" hidden>a game of ideas</span></div>
+      <div class="eyebrow">BD × AI Lab · <span data-lang="sl">igra odkrivanja brez spojlerjev</span><span data-lang="en" hidden>spoiler-free discovery game</span></div>
       <h1><span data-lang="sl">Pred izumom</span><span data-lang="en" hidden>Inventing with AI</span></h1>
-      <p class="lead" data-lang="sl">Postavi se v trenutek tik pred zgodovinskim prebojem. Svet ti da cilj, omejitve in vprašanja. Rešitev iščeš sam, vodja igre pa pomaga, ko želiš.</p>
-      <p class="lead" data-lang="en" hidden>Step into the moment just before a historical breakthrough. You get the goal, constraints, and questions. You search for a solution; the game guide helps when you ask.</p>
-      <span class="pill"><span data-lang="sl">Igralec je prvi</span><span data-lang="en" hidden>Player first</span></span>
-      <span class="pill"><span data-lang="sl">Brez časovne omejitve</span><span data-lang="en" hidden>No time limit</span></span>
-      <span class="pill"><span data-lang="sl">Brez plačljivega API-ja na tej strani</span><span data-lang="en" hidden>No paid API on this page</span></span>
+      <p class="lead" data-lang="sl">Stopi v trenutek tik pred zgodovinskim prebojem. Imaš samo orodja tistega časa, interaktivni fizikalni ali matematični mikro-laboratorij in Sokratovega vodnika z 0 % spojlerjev. Svojo lastno zamisel lahko izvoziš kot raziskovalno seme R5.</p>
+      <p class="lead" data-lang="en" hidden>Step into the moment just before a historical breakthrough. You have only the tools of that era, an interactive physics or CS/math micro-lab, and a 0%-spoiler Socratic guide. Export your own idea as an R5 Seed Card.</p>
+      <div class="cta-row">
+        <a id="cta-full-game" class="cta-link primary" href="/game/?lang=sl">▶ <span data-lang="sl">Odpri vseh 9 epizod in mikro-labov (/game/)</span><span data-lang="en" hidden>Open all 9 episodes &amp; micro-labs (/game/)</span></a>
+        <a class="cta-link secondary" href="#igraj">📋 <span data-lang="sl">V2 poziv za zunanji AI (852 oseb)</span><span data-lang="en" hidden>V2 external AI prompt (852 people)</span></a>
+        <a class="cta-link secondary" href="#seme-r5">🌱 <span data-lang="sl">Izvozi seme R5</span><span data-lang="en" hidden>Export R5 Seed Card</span></a>
+      </div>
+      <span class="pill"><span data-lang="sl">0 % spojlerjev · Kartica B za druge poti</span><span data-lang="en" hidden>0% spoilers · Card B for alternative paths</span></span>
+      <span class="pill"><span data-lang="sl">OŠ / SŠ / Fakulteta</span><span data-lang="en" hidden>Middle / High School / University</span></span>
+      <span class="pill"><span data-lang="sl">Deluje tudi 100 % offline brez računa</span><span data-lang="en" hidden>Works 100% offline, no account needed</span></span>
     </div>
-    <p class="note plan small" id="razvoj"><strong>razvoj · samo za BD</strong> — <a href="/game/dayton1903/">Dayton 1903 · brata Wright</a> · <a href="/game/faraday1831/">Faraday 1831</a> · <a href="/game/navierstokes1845/">Navier–Stokes 1845</a> · <a href="/game/tesla1888/">Tesla 1888</a></p>
-    <section id="osebe" aria-labelledby="osebe-title">
-      <div class="eyebrow">01 · <span data-lang="sl">Osebe</span><span data-lang="en" hidden>People</span></div>
-      <h2 id="osebe-title"><span data-lang="sl">Izberi osebo</span><span data-lang="en" hidden>Choose a person</span></h2>
-      <p data-lang="sl">Spoznaj ljudi in njihove poti do zamisli v <a href="/people/">katalogu oseb</a>. Ko bo javni katalog na voljo, bo njegova izbira prikazana tudi v spodnjem izboru zgodovinskih trenutkov.</p>
-      <p data-lang="en" hidden>Explore people and their paths to new ideas in the <a href="/people/">people catalogue</a>. When the public catalogue is available, its entries will also appear in the moment selector below.</p>
-      <p id="people-status" class="small muted" aria-live="polite"></p>
+
+    <section id="epizode" aria-labelledby="epizode-title">
+      <div class="eyebrow">01 · <span data-lang="sl">Igraj takoj v brskalniku</span><span data-lang="en" hidden>Play immediately in browser</span></div>
+      <h2 id="epizode-title"><span data-lang="sl">4 globoke 5-dejanske zgodbe in 9 hitrih mikro-labov</span><span data-lang="en" hidden>4 deep 5-act stories &amp; 9 interactive micro-labs</span></h2>
+      <p class="prose muted" data-lang="sl">Globoke zgodbe te vodijo skozi 5 dejanj z arhivskimi slikami, vgrajenim fizikalnim laboratorijem in Sokratovim vodnikom. Hitri način v2 pa ponuja vseh 9 epizod fizike, računalništva in matematike na treh zahtevnostnih stopnjah.</p>
+      <p class="prose muted" data-lang="en" hidden>Deep stories guide you across 5 acts with archival visuals, an embedded physics workbench, and a Socratic guide. Quick mode v2 offers all 9 physics, CS, and math episodes across three difficulty levels.</p>
+
+      <div class="grid">
+        <article class="card">
+          <span class="card-kicker">1831 · <span data-lang="sl">Elektromagnetizem</span><span data-lang="en" hidden>Electromagnetism</span></span>
+          <h3>Faraday 1831</h3>
+          <p class="small muted" data-lang="sl">Od Ørstedove igle do indukcijskega obroča in generatorja. Vključuje balistični galvanometer in graf Φ(t) / I(t).</p>
+          <p class="small muted" data-lang="en" hidden>From Ørsted's needle to the induction ring and disk generator. Includes ballistic galvanometer and Φ(t) / I(t) strip chart.</p>
+          <div class="card-actions">
+            <a class="card-btn primary" href="/game/faraday1831/"><span data-lang="sl">5 dejanj</span><span data-lang="en" hidden>5 Acts</span></a>
+            <a class="card-btn" data-play-slug="faraday1831" href="/game/play.html?slug=faraday1831&amp;lang=sl"><span data-lang="sl">Hitri način + Lab</span><span data-lang="en" hidden>Quick Mode + Lab</span></a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="card-kicker">1888 · <span data-lang="sl">Večfazni stroji</span><span data-lang="en" hidden>Polyphase Machines</span></span>
+          <h3>Tesla 1888</h3>
+          <p class="small muted" data-lang="sl">Od iskrečega komutatorja do vrtečega se magnetnega polja in Niagare. Vključuje 2-/3-fazni stator in zdrs rotorja.</p>
+          <p class="small muted" data-lang="en" hidden>From the sparking commutator to the rotating magnetic field and Niagara. Includes 2-/3-phase stator and rotor slip sim.</p>
+          <div class="card-actions">
+            <a class="card-btn primary" href="/game/tesla1888/"><span data-lang="sl">5 dejanj</span><span data-lang="en" hidden>5 Acts</span></a>
+            <a class="card-btn" data-play-slug="tesla1888" href="/game/play.html?slug=tesla1888&amp;lang=sl"><span data-lang="sl">Hitri način + Lab</span><span data-lang="en" hidden>Quick Mode + Lab</span></a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="card-kicker">1845 · <span data-lang="sl">Mehanika tekočin</span><span data-lang="en" hidden>Fluid Mechanics</span></span>
+          <h3>Navier–Stokes 1845</h3>
+          <p class="small muted" data-lang="sl">Od d'Alembertovega paradoksa do viskoznega striga in pogoja ob steni. Vključuje cevni lab (Q ∝ R⁴, τ<sub>w</sub>, Re).</p>
+          <p class="small muted" data-lang="en" hidden>From d'Alembert's paradox to viscous shear and wall boundary conditions. Includes pipe lab (Q ∝ R⁴, τ<sub>w</sub>, Re).</p>
+          <div class="card-actions">
+            <a class="card-btn primary" href="/game/navierstokes1845/"><span data-lang="sl">5 dejanj</span><span data-lang="en" hidden>5 Acts</span></a>
+            <a class="card-btn" data-play-slug="navierstokes1845" href="/game/play.html?slug=navierstokes1845&amp;lang=sl"><span data-lang="sl">Hitri način + Lab</span><span data-lang="en" hidden>Quick Mode + Lab</span></a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="card-kicker">1903 · <span data-lang="sl">Aerodinamika</span><span data-lang="en" hidden>Aerodynamics</span></span>
+          <h3>Dayton 1903 · <span data-lang="sl">Brata Wright</span><span data-lang="en" hidden>Wright Brothers</span></h3>
+          <p class="small muted" data-lang="sl">Vetrovnik, Smeatonov koeficient, profil krila in krmiljenje v treh oseh. Iz te epizode je zrasla zamisel LIFT-BELT.</p>
+          <p class="small muted" data-lang="en" hidden>Wind tunnel, Smeaton's coefficient, airfoil lift, and three-axis control. This episode sparked the LIFT-BELT research seed.</p>
+          <div class="card-actions">
+            <a class="card-btn primary" href="/game/dayton1903/"><span data-lang="sl">5 dejanj</span><span data-lang="en" hidden>5 Acts</span></a>
+            <a class="card-btn" data-play-slug="dayton1903" href="/game/play.html?slug=dayton1903&amp;lang=sl"><span data-lang="sl">Hitri način + Lab</span><span data-lang="en" hidden>Quick Mode + Lab</span></a>
+          </div>
+        </article>
+      </div>
+
+      <p class="small muted" style="margin-top:1.1rem"><strong><span data-lang="sl">Še 5 epizod računalništva in matematike v hitrem načinu (/game/play.html):</span><span data-lang="en" hidden>Plus 5 CS &amp; Math episodes in Quick Mode (/game/play.html):</span></strong></p>
+      <div class="chip-grid">
+        <a class="chip-link" data-play-slug="euler1736" href="/game/play.html?slug=euler1736&amp;lang=sl">🌉 Euler 1736 (<span data-lang="sl">Mostovi</span><span data-lang="en" hidden>Bridges</span>)</a>
+        <a class="chip-link" data-play-slug="turing1936" href="/game/play.html?slug=turing1936&amp;lang=sl">📼 Turing 1936 (<span data-lang="sl">Trak</span><span data-lang="en" hidden>Tape</span>)</a>
+        <a class="chip-link" data-play-slug="huffman1951" href="/game/play.html?slug=huffman1951&amp;lang=sl">🌲 Huffman 1951 (<span data-lang="sl">Kodi</span><span data-lang="en" hidden>Codes</span>)</a>
+        <a class="chip-link" data-play-slug="fortran1954" href="/game/play.html?slug=fortran1954&amp;lang=sl">⚙️ Backus / FORTRAN 1954</a>
+        <a class="chip-link" data-play-slug="dijkstra1956" href="/game/play.html?slug=dijkstra1956&amp;lang=sl">🗺️ Dijkstra 1956 (<span data-lang="sl">Najkrajša pot</span><span data-lang="en" hidden>Shortest Path</span>)</a>
+      </div>
     </section>
+
     <section id="igraj" aria-labelledby="igraj-title">
-      <div class="eyebrow">02 · <span data-lang="sl">Začni</span><span data-lang="en" hidden>Start</span></div>
-      <h2 id="igraj-title"><span data-lang="sl">Izberi trenutek in odnesi poziv v svoj klepet</span><span data-lang="en" hidden>Choose a moment and take the prompt to your chat</span></h2>
+      <div class="eyebrow">02 · <span data-lang="sl">852 oseb · zunanji AI poziv v2</span><span data-lang="en" hidden>852 People · External AI Prompt v2</span></div>
+      <h2 id="igraj-title"><span data-lang="sl">Izberi osebo iz kataloga in odnesi poziv v svoj klepet</span><span data-lang="en" hidden>Choose a person from the catalogue and paste into your AI chat</span></h2>
+      <p class="prose muted" data-lang="sl">Spoznaj vseh 852 izumiteljev, znanstvenikov in ustvarjalcev v <a href="/people/">katalogu Top ljudje</a> ali pa spodaj poišči poljubno osebo in ustvari 0-spoiler V2 poziv za svoj izbrani AI klepet.</p>
+      <p class="prose muted" data-lang="en" hidden>Explore all 852 inventors, scientists, and creators in the <a href="/people/">Top People catalogue</a>, or search below to generate a 0-spoiler V2 prompt for your own AI chat.</p>
+      <p id="people-status" class="small muted" aria-live="polite"></p>
       <ol class="steps">
-        <li><span data-lang="sl">Izberi osebo ali zgodovinski trenutek. Lahko prepustiš izbiro naključju.</span><span data-lang="en" hidden>Choose a person or moment, or let the page surprise you.</span></li>
-        <li><span data-lang="sl">Kopiraj pripravljen poziv v klepet po svoji izbiri. Ta stran ne kliče modela.</span><span data-lang="en" hidden>Copy the prepared prompt into a chat of your choice. This page does not call a model.</span></li>
-        <li><span data-lang="sl">Razmišljaj, sprašuj in zahtevaj namig, kadar želiš. Vodja razkrije zgodovino ob koncu.</span><span data-lang="en" hidden>Think, ask questions, and request a hint when you want one. The guide reveals history at the end.</span></li>
+        <li><span data-lang="sl">Poišči osebo ali zgodovinski trenutek (ali klikni Preseneti me) in izberi stopnjo OŠ / SŠ / Fakulteta.</span><span data-lang="en" hidden>Search a person or historical moment (or click Surprise me) and pick Middle / High School / University level.</span></li>
+        <li><span data-lang="sl">Kopiraj pripravljen V2 poziv v klepet po svoji izbiri. Ta stran ne kliče zunanjega API-ja.</span><span data-lang="en" hidden>Copy the prepared V2 prompt into a chat of your choice. This page makes no paid API calls.</span></li>
+        <li><span data-lang="sl">Razmišljaj, preizkušaj drugačne poti (Kartica B) in na koncu izvozi svoje raziskovalno seme R5.</span><span data-lang="en" hidden>Think aloud, test alternative paths (Card B), and export your R5 Seed Card at the end.</span></li>
       </ol>
       <div class="builder">
-        <label for="moment"><span data-lang="sl">Oseba / trenutek</span><span data-lang="en" hidden>Person / moment</span></label>
-        <select id="moment">
-          <option value="faraday">Michael Faraday · 1831</option>
-          <option value="wright1899">Wright · 1899</option>
-          <option value="wright1903">Wright · 1903</option>
-          <option value="tesla">Nikola Tesla · zgodnje zamisli o motorjih</option>
-        </select>
-        <div class="actions">
-          <button class="action secondary" type="button" id="surprise"><span data-lang="sl">Preseneti me</span><span data-lang="en" hidden>Surprise me</span></button>
+        <div class="builder-row">
+          <div>
+            <label for="people-search"><span data-lang="sl">Iskanje po 852 osebah</span><span data-lang="en" hidden>Search 852 people</span></label>
+            <input id="people-search" type="search" autocomplete="off" placeholder="npr. Curie, Tesla, Euler, Ada …">
+          </div>
+          <div>
+            <label for="prompt-level"><span data-lang="sl">Zahtevnostna stopnja</span><span data-lang="en" hidden>Difficulty level</span></label>
+            <select id="prompt-level">
+              <option value="os" data-sl="OŠ (6.–9. r. · 10–14 let)" data-en="Middle School (ages 10–14)">OŠ (6.–9. r. · 10–14 let)</option>
+              <option value="ss" selected data-sl="SŠ / Gimnazija (15–18 let)" data-en="High School (ages 15–18)">SŠ / Gimnazija (15–18 let)</option>
+              <option value="uni" data-sl="Fakulteta / Raziskovalec (18+)" data-en="University / Researcher (18+)">Fakulteta / Raziskovalec (18+)</option>
+            </select>
+          </div>
         </div>
-        <label for="prompt"><span data-lang="sl">Poziv za vodjo igre</span><span data-lang="en" hidden>Prompt for the game guide</span></label>
+        <label for="moment"><span data-lang="sl">Oseba / trenutek</span><span data-lang="en" hidden>Person / moment</span></label>
+        <select id="moment"></select>
+        <div class="actions">
+          <button class="action secondary" type="button" id="surprise">🎲 <span data-lang="sl">Preseneti me</span><span data-lang="en" hidden>Surprise me</span></button>
+        </div>
+        <label for="prompt"><span data-lang="sl">V2 poziv za vodjo igre (0 % spojlerjev)</span><span data-lang="en" hidden>V2 prompt for the game guide (0% spoilers)</span></label>
         <textarea id="prompt" readonly spellcheck="false"></textarea>
         <div class="actions">
-          <button class="action" type="button" id="copy"><span data-lang="sl">Kopiraj poziv</span><span data-lang="en" hidden>Copy prompt</span></button>
+          <button class="action" type="button" id="copy">📋 <span data-lang="sl">Kopiraj poziv</span><span data-lang="en" hidden>Copy prompt</span></button>
         </div>
-        <p id="copy-status" role="status" aria-live="polite" class="small muted"></p>
+        <p id="copy-status" role="status" aria-live="polite" class="small ok-msg"></p>
       </div>
-      <p class="note small" data-lang="sl">Za klepet uporabi ponudnika, ki mu zaupaš. Ko tja prilepiš poziv in svoje odgovore, zanje veljajo pravila izbranega ponudnika. Ne vnašaj osebnih podatkov.</p>
-      <p class="note small" data-lang="en" hidden>Choose a chat provider you trust. Once you paste the prompt and your answers there, that provider's terms apply. Do not enter personal information.</p>
+      <p class="note small" style="margin-top:1rem" data-lang="sl">Za klepet uporabi ponudnika, ki mu zaupaš. Ko tja prilepiš poziv in svoje odgovore, zanje veljajo pravila izbranega ponudnika. Ne vnašaj osebnih podatkov.</p>
+      <p class="note small" style="margin-top:1rem" data-lang="en" hidden>Choose a chat provider you trust. Once you paste the prompt and your answers there, that provider's terms apply. Do not enter personal information.</p>
     </section>
+
+    <section id="seme-r5" aria-labelledby="seme-r5-title">
+      <div class="eyebrow">03 · <span data-lang="sl">Iz igre v resnično raziskovanje</span><span data-lang="en" hidden>From game to real research</span></div>
+      <h2 id="seme-r5-title"><span data-lang="sl">Izvozi raziskovalno seme R5 (R5 Seed Card)</span><span data-lang="en" hidden>Export an R5 Seed Card</span></h2>
+      <p class="prose" data-lang="sl">Prvi pogovori v tej igri so od bratov Wright in Tesle pripeljali do resničnih raziskovalnih zamisli, kot so <a href="/crp/Lift_Belt_Propulsor.html">LIFT-BELT</a>, <a href="/crp/APSV.html">APSV</a>, <a href="/crp/Maglev_Assisted_Takeoff.html">MAT</a> in <a href="/crp/SORA.html">SORA</a> (raziskovalni predlogi, ne potrjeni rezultati naprav). Spodaj lahko svojo zamisel iz igre takoj zapakiraš v standardno datoteko <code>ai8.r5.seed.v1</code> (Markdown ali JSON) za nadaljnjo preverbo proti javnemu SOTA (R4).</p>
+      <p class="prose" data-lang="en" hidden>Early games moved from the Wright brothers and Tesla to real research seeds such as <a href="/crp/Lift_Belt_Propulsor.html">LIFT-BELT</a>, <a href="/crp/APSV.html">APSV</a>, <a href="/crp/Maglev_Assisted_Takeoff.html">MAT</a>, and <a href="/crp/SORA.html">SORA</a> (research proposals, not verified device claims). Below you can package your own idea into a clean <code>ai8.r5.seed.v1</code> card (Markdown or JSON) for public SOTA (R4) checking.</p>
+      <div class="builder">
+        <div class="builder-row">
+          <div>
+            <label for="r5-title"><span data-lang="sl">Naslov ideje</span><span data-lang="en" hidden>Idea title</span></label>
+            <input id="r5-title" type="text" maxlength="160" placeholder="npr. Dvo-fazni linearni pospeševalnik z nizkim zdrsom">
+          </div>
+          <div>
+            <label for="r5-source"><span data-lang="sl">Izvorna epizoda / oseba</span><span data-lang="en" hidden>Source episode / person</span></label>
+            <input id="r5-source" type="text" maxlength="120" value="Faraday 1831">
+          </div>
+        </div>
+        <label for="r5-hyp"><span data-lang="sl">Jedrna hipoteza ali analogija (kaj želiš preveriti?)</span><span data-lang="en" hidden>Core hypothesis or analogy (what do you want to test?)</span></label>
+        <textarea id="r5-hyp" class="seed-hyp" rows="3" maxlength="1200" placeholder="Opiši zamisel v 2–4 stavkih in kako bi jo ovrgel ali potrdil …"></textarea>
+        <div class="fmt-row" role="radiogroup" aria-label="Format izvoza" data-aria-sl="Format izvoza" data-aria-en="Export format">
+          <label><input type="radio" name="r5-fmt" value="md" checked> Markdown (.md)</label>
+          <label><input type="radio" name="r5-fmt" value="json"> JSON (.json)</label>
+        </div>
+        <pre id="r5-preview" class="seed-preview" tabindex="0"></pre>
+        <div class="actions">
+          <button type="button" class="action" id="r5-copy">📋 <span data-lang="sl">Kopiraj Seme R5</span><span data-lang="en" hidden>Copy R5 Seed</span></button>
+          <button type="button" class="action secondary" id="r5-dl-md">⬇ <span data-lang="sl">Prenesi .md</span><span data-lang="en" hidden>Download .md</span></button>
+          <button type="button" class="action secondary" id="r5-dl-json">⬇ <span data-lang="sl">Prenesi .json</span><span data-lang="en" hidden>Download .json</span></button>
+        </div>
+        <p id="r5-status" role="status" aria-live="polite" class="small ok-msg"></p>
+      </div>
+    </section>
+
     <section id="pravila" aria-labelledby="pravila-title">
-      <div class="eyebrow">03 · <span data-lang="sl">Poštena igra</span><span data-lang="en" hidden>Fair play</span></div>
+      <div class="eyebrow">04 · <span data-lang="sl">Poštena igra</span><span data-lang="en" hidden>Fair play</span></div>
       <h2 id="pravila-title"><span data-lang="sl">Šteje pot, ne samo končni odgovor</span><span data-lang="en" hidden>The path matters, not just the final answer</span></h2>
       <div class="grid">
         <div class="card"><h3><span data-lang="sl">Prizor brez spojlerja</span><span data-lang="en" hidden>A scene without spoilers</span></h3><p data-lang="sl">Vodja pove, kaj je bilo tedaj znano, kaj je cilj in kaj imaš na voljo. Oblike zgodovinske rešitve ne izda. Fotografije imajo vir; rekonstrukcije so označene.</p><p data-lang="en" hidden>The guide explains what was known, your goal, and your resources without revealing the historical solution. Photos have sources; reconstructions are labelled.</p></div>
         <div class="card"><h3><span data-lang="sl">Namigi so pomoč</span><span data-lang="en" hidden>Hints help</span></h3><p data-lang="sl">Če obtičiš, prosi za namig. Namigi gredo od šibkega do močnejšega. Mejnik, dosežen brez namiga, dobi oznako ✦ samostojno; namig ne odvzame doseženega mejnika.</p><p data-lang="en" hidden>Ask for a hint when you get stuck. Hints grow from gentle to stronger. A step reached without a hint earns a ✦ Unaided mark; a hint never erases a step you reached.</p></div>
-        <div class="card"><h3><span data-lang="sl">Mejniki pred začetkom</span><span data-lang="en" hidden>Milestones before play</span></h3><p data-lang="sl">Vodja vnaprej določi 3–5 korakov razmišljanja. Ob koncu jih razkrije; enakovredna druga pot se prizna. Zgrešene ideje in vprašanja ne znižajo ocene.</p><p data-lang="en" hidden>The guide sets 3–5 reasoning milestones before play and reveals them at the end. A different working path counts. Wrong turns and questions do not lower the score.</p></div>
+        <div class="card"><h3><span data-lang="sl">Kartica B &amp; Mejniki</span><span data-lang="en" hidden>Card B &amp; Milestones</span></h3><p data-lang="sl">Vodja vnaprej določi 3–5 korakov razmišljanja. Če najdeš drugačno, fizikalno veljavno rešitev (Kartica B), jo prizna kot enakovredno. Zgrešene ideje ne znižajo ocene.</p><p data-lang="en" hidden>The guide sets 3–5 reasoning milestones before play. Any different physically valid solution earns Card B credit. Wrong turns and questions never lower your score.</p></div>
       </div>
       <p class="score" data-lang="sl">Ocena = 5 × doseženi mejniki / vsi mejniki, zaokroženo na ½; poleg nje štejejo ✦.</p>
       <p class="score" data-lang="en" hidden>Score = 5 × milestones reached / all milestones, rounded to ½; ✦ marks sit alongside it.</p>
-      <p class="prose" data-lang="sl">Ob koncu vodja primerja tvojo rešitev z zgodovino: zadetek, drugače a deluje, boljše od zgodovine ali zgrešeno. Tudi prizor brez rešitve je lahko dober izid. Časa ne merimo.</p>
-      <p class="prose" data-lang="en" hidden>At the end the guide compares your idea with history: a match, a different working solution, better than history, or a miss. A scene without a final solution can still be worthwhile. Time is not scored.</p>
     </section>
+
     <section id="glas" aria-labelledby="glas-title">
-      <div class="eyebrow">04 · <span data-lang="sl">Dvojni cilj</span><span data-lang="en" hidden>Two aims</span></div>
-      <h2 id="glas-title"><span data-lang="sl">Razmišljaj na glas, če želiš</span><span data-lang="en" hidden>Think aloud, if you wish</span></h2>
-      <p class="prose" data-lang="sl">Igra je najprej zate: vprašanja, poskusi in veselje ob odkritju. Drugi možni cilj je, da AI8 iz prostovoljno deljenega razmišljanja bolje razume ustvarjalne poti ljudi. Igra deluje enako, če tega ne želiš.</p>
-      <p class="prose" data-lang="en" hidden>The game is for you first: questions, attempts, and the joy of discovery. A second possible aim is for AI8 to learn from reasoning that people voluntarily share. The game works the same if you do not wish to share it.</p>
-      <p class="note plan" data-lang="sl"><strong>Besedilo prihodnjega soglasja:</strong> »Ali dovoliš, da tvoje razmišljanje (brez tvojega imena) uporabimo za izboljšave te igre in naših AI orodij?« Privzeti odgovor je NE. Ta osnutek soglasja ne sprejema, ne snema in ne pošilja. Morebitni zapisi bi bili samo za interno analizo AI8, nikoli za javno objavo.</p>
-      <p class="note plan" data-lang="en" hidden><strong>Text of a future consent request:</strong> “Do you allow us to use your thinking (without your name) to improve this game and our AI tools?” The default is NO. This draft does not accept, record, or send consent. Any future records would be for internal AI8 analysis only, never public release.</p>
-      <p class="small muted" data-lang="sl">»Povej, kaj opaziš in zakaj« je povabilo, ne pogoj za igranje ali oceno.</p>
-      <p class="small muted" data-lang="en" hidden>“Tell me what you notice and why” is an invitation, not a condition for playing or scoring.</p>
-    </section>
-    <section id="primeri" aria-labelledby="primeri-title">
-      <div class="eyebrow">05 · <span data-lang="sl">Iz prvih iger</span><span data-lang="en" hidden>From early games</span></div>
-      <h2 id="primeri-title"><span data-lang="sl">Zgodovinski prizori lahko odprejo nove ideje</span><span data-lang="en" hidden>Historical scenes can open new ideas</span></h2>
-      <p class="prose" data-lang="sl">Prvi pogovori so šli od Tesle in bratov Wright do zamisli, kot sta <a href="/crp/lift_belt_propulsor">LIFT-BELT</a> in <a href="/crp/APSV.html">APSV</a>. To so raziskovalne zamisli, ne potrjeni dosežki naprav. Igra jih uporablja kot primer skupnega razmišljanja, ne kot spojlerje za novega igralca.</p>
-      <p class="prose" data-lang="en" hidden>Early conversations moved from Tesla and the Wright brothers to ideas such as <a href="/crp/lift_belt_propulsor">LIFT-BELT</a> and <a href="/crp/APSV.html">APSV</a>. These are research ideas, not verified device results. The game shows them as examples of collaborative thinking, not spoilers for a new player.</p>
+      <div class="eyebrow">05 · <span data-lang="sl">Zasebnost</span><span data-lang="en" hidden>Privacy</span></div>
+      <h2 id="glas-title"><span data-lang="sl">Brez računa, brez sledenja, 100 % pri tebi</span><span data-lang="en" hidden>No account, no tracking, 100% client-side</span></h2>
+      <p class="prose" data-lang="sl">Igra teče v celoti v tvojem brskalniku. Nastavitve jezika, teme, pisave in napredek epizod se hranijo izključno v lokalnem pomnilniku brskalnika (<code>localStorage</code>) in se nikamor ne pošiljajo.</p>
+      <p class="prose" data-lang="en" hidden>The game runs entirely in your browser. Language, theme, font size, and episode progress are stored only in your browser's <code>localStorage</code> and are never transmitted.</p>
     </section>
   </main>
+
   <footer class="site-footer"><div class="shell">
-    <p><strong>OSNUTEK · DRAFT</strong> · 29. 10. 2026 · BD × AI Lab</p>
-    <p><span data-lang="sl">Na tej strani ni obrazca za oddajo razmišljanja, analitike ali klica modela.</span><span data-lang="en" hidden>This page has no reasoning submission form, analytics, or model call.</span> <a href="/start/">BD Start</a> · <a href="/ai8/about/">AI8</a></p>
+    <p><strong>Pred izumom · Inventing with AI</strong> · BD × AI Lab</p>
+    <p><a href="/game/">/game/ (<span data-lang="sl">9 epizod</span><span data-lang="en" hidden>9 episodes</span>)</a> · <a href="/people/"><span data-lang="sl">Top ljudje (852)</span><span data-lang="en" hidden>Top People (852)</span></a> · <a href="/Start/">BD Start</a> · <a href="/AI8/about/">AI8</a></p>
   </div></footer>
+
   <script>
   "use strict";
   (function () {
     var root=document.documentElement, bar=document.querySelector("[data-ai8-toolbar]");
     function get(k){try{return localStorage.getItem(k)}catch(_){return null}}
     function put(k,v){try{localStorage.setItem(k,String(v))}catch(_){}}
-    var lang=/^\/game(?:\/|$)/.test(window.location.pathname)?"en":"sl",theme="dark",scale=1;
+    var lang="sl",theme="dark",scale=1;
+    var urlLang=new URLSearchParams(window.location.search).get("lang");
     var savedLang=get("mdlxdcc-lang"),savedTheme=get("mdlxdcc-theme"),savedScale=Number(get("mdlxdcc-font"));
-    if(savedLang==="sl"||savedLang==="en")lang=savedLang;
+    if(urlLang==="en"||urlLang==="sl")lang=urlLang;
+    else if(savedLang==="sl"||savedLang==="en")lang=savedLang;
     if(savedTheme==="dark"||savedTheme==="light")theme=savedTheme;
     if(Number.isFinite(savedScale)&&savedScale>=.8&&savedScale<=1.5)scale=savedScale;
-    var scenes=[
-      {id:"faraday",sl:"Michael Faraday, 1831",en:"Michael Faraday, 1831"},
-      {id:"wright1899",sl:"brata Wright, 1899",en:"the Wright brothers, 1899"},
-      {id:"wright1903",sl:"brata Wright, 1903",en:"the Wright brothers, 1903"},
-      {id:"tesla",sl:"Nikola Tesla, zgodnje zamisli o motorjih",en:"Nikola Tesla, early motor ideas"}
+
+    var baseScenes=[
+      {id:"faraday",sl:"Michael Faraday · 1831 (elektromagnetna indukcija)",en:"Michael Faraday · 1831 (electromagnetic induction)",search:"faraday 1831 magnet indukcija induction"},
+      {id:"tesla",sl:"Nikola Tesla · 1888 (večfazni motor brez komutatorja)",en:"Nikola Tesla · 1888 (polyphase brushless motor)",search:"tesla 1888 motor stator phase"},
+      {id:"navierstokes",sl:"Navier, Saint-Venant & Stokes · 1845 (notranje trenje tekočin)",en:"Navier, Saint-Venant & Stokes · 1845 (fluid viscosity)",search:"navier stokes 1845 voda tekočina fluid"},
+      {id:"wright1903",sl:"Brata Wright · 1903 (krmiljen pogonski let, Dayton)",en:"Wright Brothers · 1903 (controlled powered flight, Dayton)",search:"wright 1903 dayton letalo flight"},
+      {id:"euler1736",sl:"Leonhard Euler · 1736 (sedem mostov Königsberga)",en:"Leonhard Euler · 1736 (Seven Bridges of Königsberg)",search:"euler 1736 mostovi bridges graf"},
+      {id:"turing1936",sl:"Alan Turing · 1936 (univerzalni računski stroj)",en:"Alan Turing · 1936 (universal computing machine)",search:"turing 1936 trak tape"},
+      {id:"huffman1951",sl:"David Huffman · 1951 (optimalno predponsko kodiranje)",en:"David Huffman · 1951 (optimal prefix coding)",search:"huffman 1951 kodiranje compression"},
+      {id:"fortran1954",sl:"John Backus · 1954 (prevajalnik formul FORTRAN)",en:"John Backus · 1954 (FORTRAN formula compiler)",search:"backus fortran 1954 compiler prevajalnik"},
+      {id:"dijkstra1956",sl:"Edsger Dijkstra · 1956 (najkrajša pot v grafu)",en:"Edsger Dijkstra · 1956 (shortest path in graph)",search:"dijkstra 1956 pot shortest path"}
     ];
-    var moment=document.getElementById("moment"),prompt=document.getElementById("prompt"),status=document.getElementById("copy-status"),peopleStatus=document.getElementById("people-status"),peopleCount=0;
-    function setPeopleStatus(){peopleStatus.textContent=peopleCount?(lang==="sl"?(peopleCount===1?"Iz javnega kataloga je na voljo še ena oseba in trenutek.":"Iz javnega kataloga je na voljo še "+peopleCount+" oseb in trenutkov."):peopleCount+" more people and moments are available from the public catalogue."):(lang==="sl"?"Trenutno lahko začneš s štirimi pripravljenimi trenutki spodaj.":"For now, start with one of the four prepared moments below.")}
+    var allScenes=baseScenes.slice();
+    var moment=document.getElementById("moment"),promptEl=document.getElementById("prompt"),statusEl=document.getElementById("copy-status"),peopleStatus=document.getElementById("people-status"),searchEl=document.getElementById("people-search"),levelEl=document.getElementById("prompt-level"),peopleCount=0;
+    var r5Title=document.getElementById("r5-title"),r5Source=document.getElementById("r5-source"),r5Hyp=document.getElementById("r5-hyp"),r5Pre=document.getElementById("r5-preview"),r5Status=document.getElementById("r5-status");
+
     function short(value,limit){return typeof value==="string"?value.replace(/[\x00-\x1f]+/g," ").trim().slice(0,limit):""}
+    function labelOf(s){return lang==="en"?(s.en||s.sl):(s.sl||s.en)}
+    function detailsOf(s){return lang==="en"?(s.detailsEn||s.detailsSl||""):(s.detailsSl||s.detailsEn||"")}
+
+    function rebuildMomentOptions(){
+      var prev=moment.value||"faraday";
+      var q=(searchEl.value||"").trim().toLowerCase();
+      var list=q?allScenes.filter(function(s){return (s.search||"").indexOf(q)>=0||labelOf(s).toLowerCase().indexOf(q)>=0}):allScenes;
+      if(!list.length)list=baseScenes;
+      var frag=document.createDocumentFragment();
+      list.forEach(function(s){
+        var opt=document.createElement("option");
+        opt.value=s.id;
+        opt.textContent=labelOf(s);
+        frag.appendChild(opt);
+      });
+      moment.innerHTML="";
+      moment.appendChild(frag);
+      var found=list.some(function(s){return s.id===prev});
+      moment.value=found?prev:list[0].id;
+      setPeopleStatus(list.length);
+      makePrompt();
+    }
+
+    function setPeopleStatus(shown){
+      var total=allScenes.length;
+      if(!peopleCount){
+        peopleStatus.textContent=lang==="sl"?"Pripravljenih je 9 osnovnih epizod; nalagam katalog 852 oseb …":"9 core episodes ready; loading 852-person catalogue …";
+        return;
+      }
+      if((searchEl.value||"").trim()){
+        peopleStatus.textContent=lang==="sl"?("Prikazanih "+shown+" zadetkov izmed "+total+" trenutkov ("+peopleCount+" oseb iz kataloga)."):("Showing "+shown+" matches out of "+total+" moments ("+peopleCount+" catalogue people).");
+      } else {
+        peopleStatus.textContent=lang==="sl"?("Naloženih "+peopleCount+" oseb iz kataloga Top ljudje (+ 9 osnovnih epizod)."):("Loaded "+peopleCount+" people from the Top People catalogue (+ 9 core episodes).");
+      }
+    }
+
     function loadPeople(){
       if(!window.fetch)return;
-      fetch("/people/people.json",{credentials:"omit",cache:"no-cache"}).then(function(response){if(!response.ok)throw Error("catalogue unavailable");return response.json()}).then(function(data){
-        var list=Array.isArray(data)?data:Array.isArray(data.people)?data.people:[];
-        // All catalogue entries (R4: 852 interleaved popularity + contribution ranks); a 300 cap dropped e.g. michael-faraday.
-        var fragment=document.createDocumentFragment();
+      function parseJson(res){if(!res.ok)throw Error("http "+res.status);return res.json()}
+      fetch("/game/assets/people.json",{credentials:"omit"}).then(parseJson).catch(function(){
+        return fetch("/people/people.json",{credentials:"omit"}).then(parseJson);
+      }).then(function(data){
+        var list=Array.isArray(data)?data:(Array.isArray(data.people)?data.people:(Array.isArray(data.osebe)?data.osebe:[]));
         list.forEach(function(person,index){
           if(!person||typeof person!=="object")return;
-          var name=short(person.ime||person.name,100),category=short(person.kategorija||person.category,80),description=short(person.kratek_opis||person["kratek opis"]||person.short_description,240),period=short(person.obdobje||person.period,80),keyMoment=short(person.kljucni_trenutek||person["kljucni trenutek"]||person.key_moment,160);
-          if(!name||!keyMoment)return;
-          var id="catalogue-"+index,label=name+" · "+keyMoment;
-          if(period)label+=" ("+period+")";
-          scenes.push({id:id,sl:label,en:label,details:[category,description].filter(Boolean).join("; ")});
-          var option=document.createElement("option");option.value=id;option.textContent=label;option.setAttribute("data-person-id",short(person.id,120));fragment.appendChild(option);peopleCount++;
+          var nameSl=short(person.ime||person.name,100), nameEn=short(person.ime_en||person.name||person.ime,100);
+          var catSl=short(person.kategorija||person.category,80), catEn=short(person.kategorija_en||person.category||person.kategorija,80);
+          var descSl=short(person.kratek_opis||person["kratek opis"]||person.short_description,240);
+          var descEn=short(person.kratek_opis_en||person.short_description||descSl,240);
+          var perSl=short(person.obdobje||person.period,80), perEn=short(person.obdobje_en||person.period||perSl,80);
+          var kmSl=short(person.kljucni_trenutek||person["kljucni trenutek"]||person.key_moment,160);
+          var kmEn=short(person.kljucni_trenutek_en||person.key_moment||kmSl,160);
+          if(!nameSl&&!nameEn)return;
+          var lblSl=(nameSl||nameEn)+(kmSl?" · "+kmSl:"")+(perSl?" ("+perSl+")":"");
+          var lblEn=(nameEn||nameSl)+(kmEn?" · "+kmEn:"")+(perEn?" ("+perEn+")":"");
+          allScenes.push({
+            id:"catalogue-"+index,
+            sl:lblSl,
+            en:lblEn,
+            detailsSl:[catSl,descSl].filter(Boolean).join("; "),
+            detailsEn:[catEn,descEn].filter(Boolean).join("; "),
+            search:[nameSl,nameEn,catSl,catEn,kmSl,kmEn,perSl,perEn].join(" ").toLowerCase()
+          });
+          peopleCount++;
         });
-        moment.appendChild(fragment);
-        setPeopleStatus();
-      }).catch(function(){setPeopleStatus()});
+        rebuildMomentOptions();
+      }).catch(function(){setPeopleStatus(allScenes.length)});
     }
-    function scene(){for(var i=0;i<scenes.length;i++)if(scenes[i].id===moment.value)return scenes[i];return scenes[0]}
+
+    function currentScene(){for(var i=0;i<allScenes.length;i++)if(allScenes[i].id===moment.value)return allScenes[i];return allScenes[0]}
     function makePrompt(){
-      var s=scene(), lines;
+      var s=currentScene(), lv=levelEl.value||"ss", det=detailsOf(s);
+      var lvText=lang==="sl"
+        ?(lv==="os"?"Osnovna šola (10–14 let, konkretne analogije brez višje matematike)":lv==="uni"?"Fakulteta / Raziskovalec (18+, formalna analiza, robni pogoji in R4 primerjava)":"Srednja šola / Gimnazija (15–18 let, fizikalni in logični sklepi)")
+        :(lv==="os"?"Middle school (ages 10–14, vivid concrete analogies)":lv==="uni"?"University / Researcher (18+, formal equations, boundary conditions, R4 check)":"High school (ages 15–18, clear quantitative reasoning)");
+      var lines;
       if(lang==="sl")lines=[
-        "Vodi igro Pred izumom / Inventing with AI. Izbrani trenutek: "+s.sl+"."+(s.details?" Kontekst javnega kataloga: "+s.details+".":""),
-        "Postavi me tik pred resničnim zgodovinskim prebojem. Preveri dejstva. Povej leto, vlogo, cilj, tedanje znanje in omejitve, vendar ne izdaj oblike zgodovinske rešitve. Če je prizor kaj-če, ga tako označi.",
-        "Najprej ponudi kratek vizualni paket: povezave do arhivskih fotografij z virom, kjer obstajajo, ter jasne sheme ali označene rekonstrukcije. Pred razkritjem ne pokaži slik ali naslovov, ki izdajo rešitev.",
-        "Pred igro določi 3–5 mejnikov razmišljanja. Če imaš resnično orodje za SHA3-256, zapečati ključ in ob koncu pokaži isti ključ; sicer odkrito napiši, da ključ ni kriptografsko zapečaten. Med igro ga ne spreminjaj.",
-        "Igralec odgovarja prosto in lahko sprašuje o svetu tistega časa. Tak odgovor ni namig. Namige ponudi od šibkega do močnejšega le na prošnjo ali ko igralec pove, da je obtičal. Po namigu preveri, kaj je iz njega sklepal.",
-        "Na začetku enkrat povej: Imam nekaj namigov. Če obtičiš, mi reci in ti pomagam. Če prideš do korakov brez njih, dobiš oznako ✦ samostojno. Časa ne štejem. Povej, kaj opaziš in zakaj; tudi zgrešene ideje štejejo kot pot.",
-        "Ob koncu razkrij zgodovino in ključ. Priznaj enakovredne drugačne poti. Ocena je 5 × doseženi mejniki / vsi mejniki, zaokroženo na polovico; vsak mejnik brez namiga dobi ✦. Namigi in zgrešene hipoteze ne odvzamejo doseženih mejnikov. Časa ne ocenjuj.",
-        "Primerjaj izid: zadetek / drugače, a deluje / boljše od zgodovine / zgrešeno. Priznaj, ko ima igralec prav. Po želji odpri naslednjo zgodovinsko oviro. Ne zahtevaj osebnih podatkov, ne zbiraj soglasja za AI8 in ničesar ne objavljaj.",
-        "Začni samo s prizorom, brez rešitve."
+        "Vodi igro Pred izumom / Inventing with AI (V2 protokol). Izbrani trenutek: "+labelOf(s)+"."+(det?" Kontekst kataloga: "+det+".":""),
+        "Stopnja zahtevnosti: "+lvText+".",
+        "1. PRIZOR BREZ SPOJLERJA (0 %): Postavi me tik pred resničnim zgodovinskim prebojem. Povej leto, vlogo, cilj, tedanje znanje in omejitve. NIKOLI ne izdaj oblike zgodovinske rešitve ali poznejših imen zakonov pred mojim izrecnim zahtevkom za razkritje.",
+        "2. KONTRASTNA PRIMERA (A/B): Ponudi 2 kratka kontrastna opazovanja iz tistega časa, ki razkrijeta jedro problema brez rešitve.",
+        "3. SOKRATOV DIALOG & KARTICA B: Odzivaj se z vprašanji, ne z odgovori. Namige (1–3, od šibkega do močnejšega) daj izključno na mojo prošnjo. Če predlagam drugačno, fizikalno ali logično delujočo pot, jo oceni kot Kartico B (enakovredna alternativna rešitev). Zgrešene ideje nikoli ne znižajo ocene.",
+        "4. RAZKRITJE & R5 SEED CARD: Ob koncu razkrij zgodovino, moje mejnike (✦ brez namiga), oceno 5 × doseženi/vsi, kratek transferni test brez pomoči in pripravi strukturirano raziskovalno seme R5 (shema ai8.r5.seed.v1) iz moje lastne zamisli.",
+        "Začni samo s prizorom in prvim izzivom, brez rešitve."
       ];else lines=[
-        "Guide the game Inventing with AI / Before the invention. Chosen moment: "+s.en+"."+(s.details?" Public catalogue context: "+s.details+".":""),
-        "Place me just before a real historical breakthrough. Check the facts. Explain the year, role, goal, knowledge of the time, and constraints without revealing the historical solution. Label any what-if scene clearly.",
-        "First offer a compact visual pack: links to archival photographs with sources where available, plus clear diagrams or labelled reconstructions. Before the reveal, avoid images or titles that spoil the answer.",
-        "Set 3–5 reasoning milestones before play. If you have a real SHA3-256 tool, seal the key and reveal the same key at the end; otherwise clearly say that the key is not cryptographically sealed. Do not change it during play.",
-        "I may answer freely and ask about the world of the time. A factual answer is not a hint. Give hints from gentle to stronger only when asked or when I say I am stuck. After a hint, check what I inferred from it.",
-        "Say once at the start: I have some hints in my pocket. If you get stuck, just ask and I will help. Each step reached without a hint earns a ✦ Unaided mark. There is no clock. Tell me what you notice and why; wrong turns are part of the path.",
-        "At the end reveal the history and milestone key. Recognize different working paths. Score = 5 × milestones reached / all milestones, rounded to half a point; each milestone without a hint gets ✦. Hints and wrong hypotheses never erase reached milestones. Do not score time.",
-        "Compare the outcome: match / different but works / better than history / miss. Admit when the player is right. Offer the next historical obstacle if wanted. Do not request personal data, collect AI8 consent, or publish anything.",
-        "Start with the scene only, without the solution."
+        "Guide the game Inventing with AI / Before the Invention (V2 protocol). Chosen moment: "+labelOf(s)+"."+(det?" Catalogue context: "+det+".":""),
+        "Difficulty level: "+lvText+".",
+        "1. ZERO-SPOILER SCENE (0%): Place me just before the real historical breakthrough. State the year, role, goal, knowledge of the time, and constraints. NEVER reveal the historical solution or later law names until I explicitly confirm reveal.",
+        "2. CONTRASTING CASES (A/B): Offer 2 short era-authentic contrasting observations that sharpen the core tension without spoiling the answer.",
+        "3. SOCRATIC DIALOGUE & CARD B: Respond with probing questions rather than answers. Give progressive hints (1–3) ONLY when asked. If I propose a different physically or logically working path, award Card B (valid alternative path). Wrong turns never reduce score.",
+        "4. REVEAL & R5 SEED CARD: At the end reveal history, my milestones (✦ unaided), score = 5 × reached/total, a short unaided transfer check, and package my own idea into an R5 Seed Card (schema ai8.r5.seed.v1).",
+        "Start with the scene and first challenge only — zero spoilers."
       ];
-      prompt.value=lines.join("\n\n");
-      status.textContent="";
+      promptEl.value=lines.join("\n\n");
+      statusEl.textContent="";
     }
+
+    function r5Fmt(){var c=document.querySelector('input[name="r5-fmt"]:checked');return c&&c.value==="json"?"json":"md"}
+    function buildR5(){
+      var en=lang==="en";
+      var title=(r5Title.value||"").trim()||(en?"R5 Seed from Inventing with AI":"Raziskovalno seme R5 iz igre Pred izumom");
+      var src=(r5Source.value||"").trim()||labelOf(currentScene());
+      var hyp=(r5Hyp.value||"").trim()||(en?"State one falsifiable hypothesis or analogy inspired by this historical challenge.":"Zapiši eno preverljivo hipotezo ali analogijo, ki je zrasla iz tega izziva.");
+      var obj={
+        schema:"ai8.r5.seed.v1",
+        source_game:"Pred izumom / Inventing with AI",
+        source_moment:src,
+        created_at:new Date().toISOString(),
+        lang:lang,
+        level:levelEl.value||"ss",
+        idea_title:title,
+        hypothesis:hyp,
+        next_r4_step:en?"Compare against public SOTA (R4) before building or claiming novelty.":"Primerjaj proti javnemu SOTA (R4) pred gradnjo ali trditvijo o novosti."
+      };
+      var md=[
+        "# "+title,
+        "",
+        (en?"**Source moment:** ":"**Izvorni trenutek:** ")+src,
+        (en?"**Date:** ":"**Datum:** ")+obj.created_at,
+        "",
+        en?"## Core hypothesis (R5 Seed)":"## Jedrna hipoteza (Seme R5)",
+        hyp,
+        "",
+        en?"## Next R4 verification step":"## Naslednji korak preverjanja (R4)",
+        obj.next_r4_step,
+        ""
+      ].join("\n");
+      return {md:md,json:JSON.stringify(obj,null,2)};
+    }
+    function updateR5Preview(){var d=buildR5();r5Pre.textContent=r5Fmt()==="json"?d.json:d.md;}
+    function dlFile(content,name,mime){var b=new Blob([content],{type:mime+";charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);}
+
     function apply(){
       root.lang=lang;root.dataset.theme=theme;root.style.setProperty("--scale",String(scale));
       document.querySelectorAll("[data-lang]").forEach(function(n){if(n.getAttribute("data-lang")===lang)n.removeAttribute("hidden");else n.setAttribute("hidden","")});
@@ -261,9 +470,14 @@
       bar.querySelector("[data-ai8-down]").disabled=scale<=.8;bar.querySelector("[data-ai8-up]").disabled=scale>=1.5;
       document.title=root.getAttribute(lang==="en"?"data-title-en":"data-title-sl");
       var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==="dark"?"#0b1220":"#f5f7f9";
-      moment.options[3].text=lang==="sl"?"Nikola Tesla · zgodnje zamisli o motorjih":"Nikola Tesla · early motor ideas";
-      setPeopleStatus();
-      makePrompt();
+      var cta=document.getElementById("cta-full-game");if(cta)cta.href="/game/?lang="+lang;
+      document.querySelectorAll("[data-play-slug]").forEach(function(a){a.href="/game/play.html?slug="+encodeURIComponent(a.getAttribute("data-play-slug"))+"&lang="+lang;});
+      Array.prototype.forEach.call(levelEl.options,function(opt){opt.textContent=opt.getAttribute(lang==="en"?"data-en":"data-sl")||opt.textContent;});
+      searchEl.placeholder=lang==="en"?"e.g. Curie, Tesla, Euler, Ada …":"npr. Curie, Tesla, Euler, Ada …";
+      r5Title.placeholder=lang==="en"?"e.g. Low-slip linear polyphase accelerator":"npr. Dvo-fazni linearni pospeševalnik z nizkim zdrsom";
+      r5Hyp.placeholder=lang==="en"?"Describe the idea in 2–4 sentences and how to test or falsify it …":"Opiši zamisel v 2–4 stavkih in kako bi jo ovrgel ali potrdil …";
+      rebuildMomentOptions();
+      updateR5Preview();
     }
     function setScale(v){scale=Math.round(Math.min(1.5,Math.max(.8,v))*100)/100;put("mdlxdcc-font",scale);apply()}
     bar.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b||!bar.contains(b))return;
@@ -273,9 +487,18 @@
       else if(b.hasAttribute("data-ai8-up"))setScale(scale+.05);
       else if(b.hasAttribute("data-ai8-reset"))setScale(1);
     });
-    moment.addEventListener("change",makePrompt);
-    document.getElementById("surprise").addEventListener("click",function(){var old=moment.selectedIndex,next=Math.floor(Math.random()*(moment.options.length-1));if(next>=old)next++;moment.selectedIndex=next;makePrompt()});
-    document.getElementById("copy").addEventListener("click",async function(){try{await navigator.clipboard.writeText(prompt.value);status.textContent=lang==="sl"?"Poziv je kopiran.":"Prompt copied."}catch(_){prompt.focus();prompt.select();status.textContent=lang==="sl"?"Izberi in kopiraj besedilo ročno.":"Select and copy the text manually."}});
+    moment.addEventListener("change",function(){makePrompt();r5Source.value=labelOf(currentScene());updateR5Preview();});
+    levelEl.addEventListener("change",function(){makePrompt();updateR5Preview();});
+    searchEl.addEventListener("input",rebuildMomentOptions);
+    document.getElementById("surprise").addEventListener("click",function(){if(moment.options.length<2)return;var old=moment.selectedIndex,next=Math.floor(Math.random()*(moment.options.length-1));if(next>=old)next++;moment.selectedIndex=next;makePrompt();r5Source.value=labelOf(currentScene());updateR5Preview();});
+    document.getElementById("copy").addEventListener("click",async function(){try{await navigator.clipboard.writeText(promptEl.value);statusEl.textContent=lang==="sl"?"Poziv je kopiran.":"Prompt copied."}catch(_){promptEl.focus();promptEl.select();statusEl.textContent=lang==="sl"?"Izberi in kopiraj besedilo ročno.":"Select and copy the text manually."}});
+    r5Title.addEventListener("input",updateR5Preview);
+    r5Source.addEventListener("input",updateR5Preview);
+    r5Hyp.addEventListener("input",updateR5Preview);
+    document.querySelectorAll('input[name="r5-fmt"]').forEach(function(r){r.addEventListener("change",updateR5Preview)});
+    document.getElementById("r5-copy").addEventListener("click",async function(){var d=buildR5(),txt=r5Fmt()==="json"?d.json:d.md;try{await navigator.clipboard.writeText(txt);r5Status.textContent=lang==="sl"?"Seme R5 je kopirano.":"R5 Seed Card copied."}catch(_){r5Status.textContent=lang==="sl"?"Izberi besedilo predogleda za kopiranje.":"Select preview text to copy."}});
+    document.getElementById("r5-dl-md").addEventListener("click",function(){dlFile(buildR5().md,"r5-seed-card.md","text/markdown");r5Status.textContent=lang==="sl"?"Prenesena datoteka r5-seed-card.md.":"Downloaded r5-seed-card.md."});
+    document.getElementById("r5-dl-json").addEventListener("click",function(){dlFile(buildR5().json,"r5-seed-card.json","application/json");r5Status.textContent=lang==="sl"?"Prenesena datoteka r5-seed-card.json.":"Downloaded r5-seed-card.json."});
     window.addEventListener("storage",function(ev){if(["mdlxdcc-lang","mdlxdcc-theme","mdlxdcc-font",null].indexOf(ev.key)<0)return;var l=get("mdlxdcc-lang"),t=get("mdlxdcc-theme"),s=Number(get("mdlxdcc-font"));lang=l==="en"?"en":"sl";theme=t==="light"?"light":"dark";scale=Number.isFinite(s)&&s>=.8&&s<=1.5?s:1;apply()});
     apply();
     loadPeople();

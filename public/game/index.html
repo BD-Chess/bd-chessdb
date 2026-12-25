@@ -101,6 +101,10 @@
         <li data-i18n="bridge.step2"><strong>2. Izvozi Raziskovalno seme (R5 Seed Card .md/.json)</strong> – tvoja zamisel, predpostavke in odprta vprašanja v prenosni obliki.</li>
         <li data-i18n="bridge.step3"><strong>3. Preveri z najcenejšim ovrgljivim preizkusom</strong> – najprej poišči poskus, ki bi idejo najhitreje in najceneje ovrgel.</li>
       </ol>
+      <div class="hero-actions">
+        <button type="button" id="btn-hub-seed" class="btn btn-gold" aria-haspopup="dialog" aria-controls="hub-seed-modal">🌱 <span data-i18n="bridge.openSeed">Ustvari R5 Seed Card</span></button>
+        <a class="btn btn-ghost" href="/crp/Lift_Belt_Propulsor.html" data-i18n="bridge.liftbeltLink">Poglej primer LIFT-BELT →</a>
+      </div>
     </section>
 
     <!-- SEKCIJA 3: KATALOG OSEB + GENERATOR POZIVA -->
@@ -155,5 +159,30 @@
       <p data-i18n="footer">Pred izumom · BD × AI Lab · enojna javna AI8-Cvetka, brez sledenja in brez prijave</p>
     </div>
   </footer>
+
+  <div id="hub-seed-modal" class="seed-modal" hidden role="dialog" aria-modal="true" aria-labelledby="hub-seed-title">
+    <div class="seed-modal-card">
+      <h2 id="hub-seed-title" data-i18n="hubSeed.title">🌱 Raziskovalno seme R5 (Seed Card)</h2>
+      <label for="hub-seed-ep" data-i18n="hubSeed.epLabel">Izvorna epizoda</label>
+      <select id="hub-seed-ep"></select>
+      <label for="hub-seed-idea-title" data-i18n="hubSeed.ideaTitle">Naslov tvoje zamisli</label>
+      <input id="hub-seed-idea-title" type="text" maxlength="160" autocomplete="off">
+      <label for="hub-seed-hyp" data-i18n="hubSeed.hyp">Jedrna hipoteza / alternativna pot</label>
+      <textarea id="hub-seed-hyp" rows="3" maxlength="1200"></textarea>
+      <fieldset class="seed-format">
+        <legend data-i18n="hubSeed.format">Format</legend>
+        <label><input type="radio" name="hub-seed-format" value="md" checked> Markdown (.md)</label>
+        <label><input type="radio" name="hub-seed-format" value="json"> JSON (.json)</label>
+      </fieldset>
+      <label for="hub-seed-preview" data-i18n="hubSeed.preview">Predogled</label>
+      <pre id="hub-seed-preview" class="seed-preview" tabindex="0"></pre>
+      <div class="seed-actions">
+        <button id="hub-seed-copy" class="btn btn-primary" type="button" data-i18n="hubSeed.copy">Kopiraj</button>
+        <button id="hub-seed-dl-md" class="btn" type="button" data-i18n="hubSeed.dlMd">Prenesi .md</button>
+        <button id="hub-seed-dl-json" class="btn" type="button" data-i18n="hubSeed.dlJson">Prenesi .json</button>
+        <button id="hub-seed-close" class="btn btn-ghost" type="button" data-i18n="hubSeed.close">Zapri</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

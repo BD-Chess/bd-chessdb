@@ -23,7 +23,7 @@
     }catch(e){$('updateText').textContent=text('updateFail');$('updateButton').disabled=false;console.warn('Flip4M update refused:',e.message);}
   };
   if(!('serviceWorker'in navigator)||!window.isSecureContext){showState('offlineUnavailable');return;}
-  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='PAGE_BUILD')e.ports[0]?.postMessage({build:'2.6.2-petrol-current-20261009'});});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='PAGE_BUILD')e.ports[0]?.postMessage({build:'2.7.0-petrol-current-20261225-rdcc4b'});});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(reloadRequested){location.reload();return;}
     const nowControlled=!!navigator.serviceWorker.controller;

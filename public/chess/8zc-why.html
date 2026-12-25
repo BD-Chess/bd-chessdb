@@ -60,16 +60,25 @@
       margin:0 0 16px; padding:10px 12px; border:1px solid #444; border-radius:8px;
       background:#242424; font-size:.92em;
     }
-    .mini-nav a { color:#90caf9; text-decoration:none; border:1px solid #555; border-radius:999px; padding:4px 9px; }
-    .mini-nav a:hover { border-color:#90caf9; }
+    .mini-nav a { color:#90caf9; text-decoration:none; border:1px solid #555; border-radius:999px; padding:6px 12px; min-height:44px; display:inline-flex; align-items:center; }
+    .mini-nav a:hover, .mini-nav a:focus-visible { border-color:#90caf9; outline:2px solid #90caf9; outline-offset:2px; }
+    .skip-link { position:absolute; left:-9999px; top:8px; background:#00e5ff; color:#000; padding:10px 14px; border-radius:6px; font-weight:700; text-decoration:none; }
+    .skip-link:focus { left:8px; }
+    .detail-block h3:focus-visible { outline:2px solid #00e5ff; outline-offset:3px; border-radius:4px; }
+    .r4-box { border-left: 3px solid #34d399; background: #1e2d29; padding: 12px 14px; border-radius: 6px; margin: 16px 0; color: #d8f3ea; }
+    @media (prefers-reduced-motion: reduce) { .detail-block .cb, .detail-block h3::before { transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="mini-nav">
-  <a href="./">← ChessBest home</a>
-  <a href="./">Open 8ZC board</a>
-  <a href="../">MDL×DCC home / full map</a>
-</div>
+<a class="skip-link" href="#main-why">Skip to content</a>
+<nav class="mini-nav" aria-label="ChessBest navigation">
+  <a href="./">← ChessBest Board</a>
+  <a href="dcc-visualizer.html">DCC Fragility Visualizer</a>
+  <a href="8zc-help.html">Help</a>
+  <a href="../gui/">GUI Gallery</a>
+  <a href="../">MDL×DCC Home</a>
+</nav>
+<main id="main-why" tabindex="-1">
 
 
 <h1>Why ChessDCC</h1>
@@ -165,18 +174,20 @@
 </div>
 
 <div class="detail-block dcc-section">
-<h3>One Kernel, Twelve Domains</h3>
+<h3>One Kernel, Multiple Domains — and Honest R4 Boundaries</h3>
 <div class="cb">
 <p>
-  The MDL+DCC architecture powering ChessDCC is the same mathematical kernel that
-  solves traveling salesman problems (1.2% gap on 3,496 cities),
-  detects structure in DNA (Z-scores 28–74),
-  predicts Sudoku difficulty (ρ = −0.50),
-  governs board game AI (60% win rate),
-  and compresses audio beyond FLAC.
-  Chess is domain #12. Software development is domain #12.
-  The kernel doesn't change — only the alphabet does.
+  The MDL×DCC governance idea links research across multiple BD × AI Lab projects —
+  TSP optimization (8zTSP), lossless compression (8zC), Sudoku difficulty analysis,
+  strategy games (Flip4M rDCC) and chess analysis (ChessBest / 8zChess).
 </p>
+<div class="r4-box" role="note">
+  <strong>R4 Public SOTA Boundary:</strong> ChessDCC is an explanatory stability and fragility layer
+  over engine scores (ChessDB, Stockfish 18/19, LCZero Maia1900, Berserk, Reckless).
+  It does <em>not</em> claim to be a stronger chess engine than Stockfish or LCZero.
+  Inspect the measured <a href="dcc-visualizer.html">LCZero–Stockfish LA5 vs LA10 Fragility Visualizer</a>
+  to see exactly where measured scores stop and experimental heuristics begin.
+</div>
 </div>
 </div>
 
@@ -225,17 +236,27 @@
 </div>
 </div>
 
+</main>
 <div class="footer-note">
-  <strong>v0.5.0</strong> — ChessDCC · MDL+DCC eval layer over ChessDB
+  <strong>ChessDCC 0.8 · 8zChess</strong> — MDL×DCC explanatory stability layer over ChessDB &amp; local WASM engines
   · Author: <a href="../BD/">Bojan Dobrečevič</a>, BD × AI Lab, Ljubljana
   · ChessDB by <a href="https://github.com/noobpwnftw/chessdb">Bojun Guo</a>
-  <br><em>One kernel. Twelve domains. Everything else is a different alphabet.</em>
+  · <a href="dcc-visualizer.html">Open Fragility Visualizer →</a>
 </div>
 
 <script>
 document.querySelectorAll('.detail-block h3').forEach(h3 => {
-  h3.addEventListener('click', () => {
-    h3.closest('.detail-block').classList.toggle('open');
+  const block = h3.closest('.detail-block');
+  h3.setAttribute('role', 'button');
+  h3.setAttribute('tabindex', '0');
+  h3.setAttribute('aria-expanded', String(block.classList.contains('open')));
+  const toggle = () => {
+    const open = block.classList.toggle('open');
+    h3.setAttribute('aria-expanded', String(open));
+  };
+  h3.addEventListener('click', toggle);
+  h3.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
   });
 });
 </script>

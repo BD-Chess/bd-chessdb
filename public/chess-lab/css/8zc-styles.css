@@ -1788,6 +1788,53 @@ body::-webkit-scrollbar-thumb:hover, body *::-webkit-scrollbar-thumb:hover { bac
 .chess-data-dialog dd{margin:0 0 8px;overflow-wrap:anywhere}
 .chess-data-dialog dt{font-weight:bold}
 .chess-data-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* WH-28: responsive touch targets (>=44px) & zero horizontal overflow on 390px viewports */
+@media (max-width: 790px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .header-nav a,
+  .desktop-language button,
+  .new-badge,
+  .gemini-toggle {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-kicker a.bd-lab-home {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 2px;
+  }
+  body:not(.app-mobile) .analysis-source-row select,
+  body:not(.app-mobile) .analysis-source-row .btn,
+  body:not(.app-mobile) .analysis-source-row .analyze-all,
+  body:not(.app-mobile) .analysis-source-row .analysis-dcc-toggle,
+  body:not(.app-mobile) .analysis-source-row .analysis-cdb-toggle,
+  body:not(.app-mobile) .analysis-source-row .sf-full-toggle,
+  body:not(.app-mobile) .analysis-source-row .analysis-follow-toggle,
+  body:not(.app-mobile) .analysis-source-row .analysis-link-toggle {
+    min-height: 44px;
+    height: auto;
+  }
+  body:not(.app-mobile) .analysis-source-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  body:not(.app-mobile) .board-engine-row,
+  body:not(.app-mobile) .analysis-primary-row,
+  body:not(.app-mobile) .analysis-options-row {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  body:not(.app-mobile) .analysis-dcc-actions {
+    flex-wrap: wrap;
+  }
+}
 .chess-data-actions .btn{white-space:normal;min-height:40px}
 body.light-theme .chess-data-dialog,body[data-theme="light"] .chess-data-dialog{background:#f7faf7;color:#18231d}
 #workspaceDataActions{flex-wrap:wrap}

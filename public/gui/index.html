@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChessBest / 8zChess — Visual GUI Gallery &amp; Interface Tour</title>
+  <meta name="description" content="Interface screenshots and feature tour of ChessBest / 8zChess: desktop &amp; mobile analysis board, DCC branch highlighting, curated game libraries and local WASM engine settings.">
+  <meta name="theme-color" content="#16382b">
+  <link rel="canonical" href="https://www.mdlxdcc.org/gui/">
+  <style>
+    :root {
+      --bg: #121816;
+      --surface: #19221f;
+      --raised: #22302b;
+      --border: #334840;
+      --text: #edf5f0;
+      --muted: #a6bdb2;
+      --accent: #5eead4;
+      --accent-ink: #07221c;
+    }
+    body.light-theme {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --raised: #e6efe9;
+      --border: #bad0c4;
+      --text: #12231c;
+      --muted: #425b50;
+      --accent: #0f766e;
+      --accent-ink: #ffffff;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-x: hidden; }
+    .skip-link { position: absolute; left: -9999px; top: 8px; padding: 10px 14px; background: var(--accent); color: var(--accent-ink); border-radius: 8px; font-weight: 700; text-decoration: none; z-index: 99; }
+    .skip-link:focus { left: 8px; }
+    .shell { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 4px 0 6px; font-size: clamp(22px, 4vw, 34px); line-height: 1.15; }
+    .lead { margin: 0; color: var(--muted); max-width: 720px; font-size: 14.5px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--raised); color: var(--text); font: 600 13px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible, .card-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn--primary:hover { color: var(--accent-ink); filter: brightness(1.06); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0 24px; }
+    .card { margin: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; display: flex; flex-direction: column; }
+    .card-btn { padding: 0; border: 0; background: transparent; cursor: zoom-in; display: block; width: 100%; text-align: left; }
+    .card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #0c1210; border-bottom: 1px solid var(--border); }
+    .card figcaption { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .card strong { font-size: 14.5px; color: var(--text); }
+    .card span { font-size: 13px; color: var(--muted); }
+    .r4-note { padding: 12px 14px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--surface); font-size: 13px; color: var(--muted); }
+    .r4-note strong { color: var(--text); }
+    footer { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+    footer a { color: var(--accent); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+    dialog.lightbox { max-width: min(1040px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); margin: auto; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); }
+    dialog.lightbox::backdrop { background: rgba(5, 10, 8, 0.84); }
+    .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .lb-img { display: block; max-width: 100%; max-height: calc(100dvh - 140px); width: auto; height: auto; margin: 0 auto; border-radius: 8px; }
+    .lb-cap { margin: 8px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .grid { grid-template-columns: 1fr; } .shell { padding: 12px; } }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#gallery">Skip to gallery</a>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="kicker" data-i18n="kicker">BD × AI LAB · CHESSBEST / 8ZCHESS</div>
+        <h1 data-i18n="title">ChessBest Interface &amp; GUI Gallery</h1>
+        <p class="lead" data-i18n="lead">Visual tour of the ChessBest / 8zChess browser analysis lab, DCC branch overlays, curated champion &amp; TCEC collections, and workspace settings.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn--primary" href="../chess/" data-i18n="openBoard">Open ChessBest Board →</a>
+        <a class="btn" href="../chess/dcc-visualizer.html" data-i18n="openViz">DCC Fragility Visualizer</a>
+        <a class="btn" href="../chess-lab/" data-i18n="openLab">Analysis LAB</a>
+        <button type="button" class="btn" id="btnLang" aria-label="Switch language EN / SL">SL</button>
+        <button type="button" class="btn" id="btnTheme" aria-label="Toggle light or dark theme">☀/☾</button>
+      </div>
+    </header>
+
+    <main id="gallery" tabindex="-1">
+      <div class="grid" id="galleryGrid"></div>
+      <div class="r4-note" role="note" data-i18n="r4Note">
+        <strong>R4 Transparency:</strong> ChessBest combines ChessDB evaluations and local browser WASM engines (Stockfish 18/19, LCZero Maia1900, Berserk, Reckless) with the experimental DCC stability layer. DCC explains line stability and fragility over engine scores — it does not claim higher playing strength than Stockfish or LCZero.
+      </div>
+    </main>
+
+    <footer>
+      <span data-i18n="footerMeta">BD × AI Lab · Ljubljana · ChessBest / 8zChess Visual Archive</span>
+      <div class="actions">
+        <a href="gui.7z" data-i18n="downloadPack">Download screenshot pack (gui.7z)</a>
+        <a href="../chess/8zc-help.html" data-i18n="helpLink">Help &amp; Field Guide</a>
+        <a href="../index.html" data-i18n="homeLink">MDL×DCC Home</a>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lbTitle">
+    <div class="lb-head">
+      <strong id="lbTitle"></strong>
+      <button type="button" class="btn" id="lbClose" aria-label="Close image preview">× Close</button>
+    </div>
+    <img id="lbImg" class="lb-img" alt="">
+    <p id="lbCap" class="lb-cap"></p>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+      const ITEMS = [
+        { file: 'interface-overview-desktop.jpg', enTitle: 'Desktop Workspace Overview', slTitle: 'Pregled namiznega delovnega prostora', enDesc: 'Full desktop board with evaluation bar, engine source cards, moves/DCC pane and quick navigation.', slDesc: 'Polna namizna šahovnica z eval stolpcem, karticami motorjev, pogledom potez/DCC in hitro navigacijo.' },
+        { file: 'interface-overview.jpg', enTitle: 'Compact Interface Layout', slTitle: 'Kompaktna postavitev vmesnika', enDesc: 'Responsive single-column view adapting board badges and controls cleanly to smaller viewports.', slDesc: 'Odzivni enostolpčni prikaz, ki oznake in kontrole čisto prilagodi manjšim zaslonom.' },
+        { file: 'board-eval-preview.jpg', enTitle: 'Board Candidate & Eval Overlays', slTitle: 'Prikaz ocen kandidatov na šahovnici', enDesc: 'Color-coded top candidate moves, raw centipawn scores and DCC stability indicators directly on squares.', slDesc: 'Barvno označene kandidatne poteze, surovi centipioni in DCC kazalniki stabilnosti neposredno na poljih.' },
+        { file: 'branch-highlight.jpg', enTitle: 'Variation & Branch Highlighting', slTitle: 'Označevanje variant in razvejitev', enDesc: 'Exploring deviations from a loaded PGN while keeping the original branch point one click away.', slDesc: 'Raziskovanje odklonov iz naloženega PGN z ohranjeno točko razvejitve na en klik.' },
+        { file: 'games-menu.jpg', enTitle: 'Curated Game Library Menu', slTitle: 'Meni izbrane knjižnice partij', enDesc: 'Instant access to Top Picks, World Champions, TCEC Superfinal games and opening books.', slDesc: 'Takojšen dostop do Top Picks, svetovnih prvakov, partij TCEC Superfinal in otvoritvenih knjig.' },
+        { file: 'game-selection-carlsen.jpg', enTitle: 'Magnus Carlsen Selected Games', slTitle: 'Izbrane partije Magnusa Carlsena', enDesc: 'Structured 18-game player collections spanning early career, peak classics and rapid/blitz highlights.', slDesc: 'Strukturirane 18-partijne zbirke od zgodnje kariere do vrhunskih klasikov in hitropoteznih biserov.' },
+        { file: 'game-selection-fischer.jpg', enTitle: 'Bobby Fischer Selected Games', slTitle: 'Izbrane partije Bobbyja Fischerja', enDesc: 'Historical games ready for immediate ChessDB, local Stockfish and DCC stability inspection.', slDesc: 'Zgodovinske partije, pripravljene za takojšnjo analizo s ChessDB, lokalnim Stockfishem in DCC.' },
+        { file: 'game-selection-engines.jpg', enTitle: 'TCEC Engine Games (LCZero vs Stockfish)', slTitle: 'Motorne partije TCEC (LCZero vs Stockfish)', enDesc: 'Superfinal engine battles used to study ADSR collapse points and LA5 vs LA10 depth stability.', slDesc: 'Superfinalni dvoboji motorjev za preučevanje točk zloma ADSR in stabilnosti LA5 proti LA10.' },
+        { file: 'settings-panel.jpg', enTitle: 'DCC, Engine & Appearance Settings', slTitle: 'Nastavitve DCC, motorjev in videza', enDesc: 'Fine-grained controls for lookahead depth, candidate window, local WASM engines and themes.', slDesc: 'Natančne nastavitve za globino lookaheada, okno kandidatov, lokalne WASM motorje in teme.' }
+      ];
+      const COPY = {
+        en: {
+          kicker: 'BD × AI LAB · CHESSBEST / 8ZCHESS',
+          title: 'ChessBest Interface & GUI Gallery',
+          lead: 'Visual tour of the ChessBest / 8zChess browser analysis lab, DCC branch overlays, curated champion & TCEC collections, and workspace settings.',
+          openBoard: 'Open ChessBest Board →',
+          openViz: 'DCC Fragility Visualizer',
+          openLab: 'Analysis LAB',
+          r4Note: '<strong>R4 Transparency:</strong> ChessBest combines ChessDB evaluations and local browser WASM engines (Stockfish 18/19, LCZero Maia1900, Berserk, Reckless) with the experimental DCC stability layer. DCC explains line stability and fragility over engine scores — it does not claim higher playing strength than Stockfish or LCZero.',
+          footerMeta: 'BD × AI Lab · Ljubljana · ChessBest / 8zChess Visual Archive',
+          downloadPack: 'Download screenshot pack (gui.7z)',
+          helpLink: 'Help & Field Guide',
+          homeLink: 'MDL×DCC Home',
+          close: '× Close'
+        },
+        sl: {
+          kicker: 'BD × AI LAB · CHESSBEST / 8ZCHESS',
+          title: 'Galerija vmesnika ChessBest / 8zChess',
+          lead: 'Vizualni pregled brskalniškega šahovskega laboratorija ChessBest / 8zChess, oznak razvejitev DCC, zbirk svetovnih prvakov in TCEC ter nastavitev motorjev.',
+          openBoard: 'Odpri šahovnico ChessBest →',
+          openViz: 'DCC Vizualizator krhkosti',
+          openLab: 'Analitični LAB',
+          r4Note: '<strong>R4 poštenost:</strong> ChessBest združuje ocene ChessDB in lokalne brskalniške WASM motorje (Stockfish 18/19, LCZero Maia1900, Berserk, Reckless) z eksperimentalno plastjo stabilnosti DCC. DCC razlaga stabilnost in krhkost linij nad ocenami motorjev — ne trdi večje igralne moči od Stockfisha ali LCZero.',
+          footerMeta: 'BD × AI Lab · Ljubljana · Vizualni arhiv ChessBest / 8zChess',
+          downloadPack: 'Prenesi paket slik (gui.7z)',
+          helpLink: 'Pomoč in vodnik',
+          homeLink: 'Domov MDL×DCC',
+          close: '× Zapri'
+        }
+      };
+      let lang = /^sl/i.test(navigator.language || '') ? 'sl' : 'en';
+      const grid = document.getElementById('galleryGrid');
+      const dialog = document.getElementById('lightbox');
+      const lbTitle = document.getElementById('lbTitle');
+      const lbImg = document.getElementById('lbImg');
+      const lbCap = document.getElementById('lbCap');
+      const lbClose = document.getElementById('lbClose');
+      let lastFocus = null;
+
+      function openLightbox(item) {
+        lastFocus = document.activeElement;
+        lbTitle.textContent = lang === 'sl' ? item.slTitle : item.enTitle;
+        lbImg.src = item.file;
+        lbImg.alt = lbTitle.textContent;
+        lbCap.textContent = lang === 'sl' ? item.slDesc : item.enDesc;
+        dialog.showModal();
+        lbClose.focus();
+      }
+      lbClose.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', e => {
+        if (e.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        lbImg.removeAttribute('src');
+        if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+      });
+
+      function render() {
+        document.documentElement.lang = lang;
+        const c = COPY[lang];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.dataset.i18n;
+          if (k === 'r4Note') el.innerHTML = c[k];
+          else if (c[k]) el.textContent = c[k];
+        });
+        document.getElementById('btnLang').textContent = lang === 'sl' ? 'EN' : 'SL';
+        lbClose.textContent = c.close;
+        grid.innerHTML = '';
+        ITEMS.forEach(item => {
+          const title = lang === 'sl' ? item.slTitle : item.enTitle;
+          const desc = lang === 'sl' ? item.slDesc : item.enDesc;
+          const fig = document.createElement('figure');
+          fig.className = 'card';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'card-btn';
+          btn.setAttribute('aria-label', title);
+          const img = document.createElement('img');
+          img.src = item.file;
+          img.alt = title;
+          img.loading = 'lazy';
+          btn.appendChild(img);
+          btn.addEventListener('click', () => openLightbox(item));
+          const cap = document.createElement('figcaption');
+          const st = document.createElement('strong');
+          st.textContent = title;
+          const sp = document.createElement('span');
+          sp.textContent = desc;
+          cap.append(st, sp);
+          fig.append(btn, cap);
+          grid.appendChild(fig);
+        });
+      }
+      document.getElementById('btnLang').addEventListener('click', () => { lang = lang === 'sl' ? 'en' : 'sl'; render(); });
+      document.getElementById('btnTheme').addEventListener('click', () => document.body.classList.toggle('light-theme'));
+      render();
+    })();
+  </script>
+</body>
+</html>

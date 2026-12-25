@@ -2,25 +2,63 @@
 <html lang="sl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <title>Pred izumom: Tesla 1888</title>
 <meta name="description" content="Igra Pred izumom: v čevljih Nikole Tesle od iskrečega komutatorja do vrtečega se polja, večfaznega motorja in prenosa moči z Niagare.">
-<style>:root{--bg:#F1EEE6;--surface:#E7E2D6;--ink:#1F2A28;--muted:#5B6663;--line:#C9C2B2;--copper:#A24A1A;--verdigris:#2A766C;--link:#1F5F8B;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121917;--surface:#1B2422;--ink:#E3EBE9;--muted:#9AABA7;--line:#33433F;--copper:#E58C57;--verdigris:#62C2B4;--link:#8CC4EE;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121917;--surface:#1B2422;--ink:#E3EBE9;--muted:#9AABA7;--line:#33433F;--copper:#E58C57;--verdigris:#62C2B4;--link:#8CC4EE;color-scheme:dark}
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>try{var r=document.documentElement,t=localStorage.getItem('mdlxdcc-theme'),n=Number(localStorage.getItem('mdlxdcc-font'));if(t==='dark'||t==='light')r.dataset.theme=t;if(Number.isFinite(n)&&n>=.8&&n<=1.5)r.style.setProperty('--scale',String(n))}catch(_){}</script>
+<style>:root{--bg:#F1EEE6;--panel:#FFFFFF;--surface:#E7E2D6;--ink:#172220;--muted:#475451;--line:#C2B9A7;--copper:#9B3F12;--verdigris:#17645A;--accent:#17645A;--accent-ink:#FFFFFF;--gold:#8A5000;--ok:#156A48;--err:#B42318;--warn:#B42318;--link:#18527A;--scale:1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101715;--panel:#16201E;--surface:#1E2B28;--ink:#E7F0EE;--muted:#A5B6B2;--line:#334641;--copper:#EE9662;--verdigris:#69CFC1;--accent:#69CFC1;--accent-ink:#07201C;--gold:#F2C472;--ok:#3FD89F;--err:#FF7B89;--warn:#FF7B89;--link:#8CC7F0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101715;--panel:#16201E;--surface:#1E2B28;--ink:#E7F0EE;--muted:#A5B6B2;--line:#334641;--copper:#EE9662;--verdigris:#69CFC1;--accent:#69CFC1;--accent-ink:#07201C;--gold:#F2C472;--ok:#3FD89F;--err:#FF7B89;--warn:#FF7B89;--link:#8CC7F0;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Georgia,"Iowan Old Style","Times New Roman",serif;padding:32px 16px 56px}
-main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+html{font-size:calc(100% * var(--scale));-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.06rem/1.62 Georgia,"Iowan Old Style","Times New Roman",serif;padding:24px 16px 64px;overflow-x:clip}
+.skip-link{position:absolute;left:-9999px;top:0}
+.skip-link:focus{position:fixed;left:12px;top:12px;z-index:200;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px;font:700 14px/1.2 system-ui,sans-serif;text-decoration:none}
+main{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:26px;min-width:0}
+.ep-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-bottom:14px;border-bottom:1px solid var(--line);font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}
+.ep-nav-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ep-nav-link{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600}
+.ep-nav-link:hover,.ep-nav-link:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.ep-nav-link.ep-nav-accent{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.ep-nav-link.ep-nav-accent:hover,.ep-nav-link.ep-nav-accent:focus-visible{filter:brightness(1.08);color:var(--accent-ink)}
+.ep-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ep-ctrl-group{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.ep-ctrl-btn{min-width:44px;min-height:44px;padding:6px 10px;border:0;background:transparent;color:var(--ink);font:600 13px/1 system-ui,-apple-system,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.ep-ctrl-btn+.ep-ctrl-btn{border-left:1px solid var(--line)}
+.ep-ctrl-btn:hover:not(:disabled):not([aria-pressed="true"]){background:var(--surface)}
+.ep-ctrl-btn[aria-pressed="true"],.ep-ctrl-btn[aria-pressed="true"]:hover{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.ep-ctrl-btn:disabled{opacity:.45;cursor:not-allowed}
+.ep-ctrl-btn:focus-visible,.g-wb-btn:focus-visible,.g-wb-summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 main>header{border-bottom:1px solid var(--line);padding-bottom:20px;display:flex;flex-direction:column;gap:8px}
 .g-eyebrow,.g-act,.g-kind,.g-badge{font:600 12px/1.4 ui-monospace,Consolas,"Courier New",monospace;letter-spacing:.12em;text-transform:uppercase}
 .g-eyebrow{color:var(--copper);margin:0}
-main h1{font-weight:400;font-size:clamp(36px,8vw,60px);line-height:1.05;margin:0}
+main h1{font-weight:400;font-size:clamp(34px,8vw,58px);line-height:1.06;margin:0}
 main h1 em{color:var(--copper)}
 .g-sub{color:var(--muted);margin:0}
-.g-badge{display:inline-block;align-self:flex-start;color:var(--verdigris);border:1px solid var(--verdigris);border-radius:3px;padding:2px 8px}
+.g-badge{display:inline-block;align-self:flex-start;color:var(--verdigris);border:1px solid var(--verdigris);border-radius:4px;padding:3px 9px}
+.g-workbench{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px 18px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-width:0}
+.g-wb-summary{cursor:pointer;font:700 15px/1.35 system-ui,-apple-system,sans-serif;color:var(--ink);list-style:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.g-wb-summary::-webkit-details-marker{display:none}
+.g-wb-pill{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:4px 9px}
+.g-wb-lead{margin:8px 0 12px;font-size:.94rem;color:var(--muted);line-height:1.5}
+.g-wb-lab{min-width:0;max-width:100%;overflow-x:auto}
+.g-wb-seed{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.g-wb-seed summary{cursor:pointer;font:700 14px/1.35 system-ui,-apple-system,sans-serif;color:var(--accent);min-height:44px;display:flex;align-items:center;gap:6px}
+.g-wb-seed-grid{display:grid;gap:10px;margin-top:10px}
+.g-wb-seed-grid label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.g-wb-seed-grid input[type="text"],.g-wb-seed-grid textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,sans-serif}
+.g-wb-seed-fmt{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--ink)}
+.g-wb-seed-fmt label{display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;min-height:44px}
+.g-wb-pre{margin:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+.g-wb-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.g-wb-btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer}
+.g-wb-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.g-wb-btn:hover{filter:brightness(1.06)}
+.g-wb-status{font-size:13px;color:var(--ok);margin:0;min-height:1.2em}
 .g-step{min-width:0}
 .g-act{color:var(--muted);margin:8px 0 0}
 .g-act-title{font-weight:400;font-size:clamp(28px,6vw,40px);line-height:1.1;margin:4px 0 18px}
@@ -41,29 +79,84 @@ main a{color:var(--link)}
 .g-fig img{width:100%;height:auto;display:block;border-radius:10px}
 .g-fig figcaption{font-size:15px;line-height:1.45;color:var(--muted)}
 .g-tag{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--verdigris);border:1px solid var(--verdigris);border-radius:3px;padding:2px 6px;white-space:nowrap}
-.g-src{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 14px}
-.g-src a{color:var(--muted)}
-.g-src summary{cursor:pointer;width:fit-content;font:600 12px/1.4 ui-monospace,Consolas,"Courier New",monospace;letter-spacing:.1em;text-transform:uppercase}
+.g-src{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}
+.g-src a{color:var(--link)}
+.g-src summary{cursor:pointer;width:fit-content;min-height:44px;display:inline-flex;align-items:center;font:600 12px/1.4 ui-monospace,Consolas,"Courier New",monospace;letter-spacing:.1em;text-transform:uppercase}
 .g-src[open] summary{margin-bottom:4px}
 .g-src summary:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 .g-answer{padding:12px 16px;background:var(--surface);border-left:3px solid var(--copper);font-size:17px}
 .g-answer b{color:var(--copper)}
 .g-start{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px 18px;margin:8px 0 16px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
 .g-start span{font-size:15px;line-height:1.45;color:var(--muted)}
-.g-start button{font:600 17px/1.2 Georgia,"Iowan Old Style","Times New Roman",serif;padding:10px 20px;border:0;border-radius:6px;background:var(--copper);color:var(--bg);cursor:pointer}
+.g-start button{font:600 17px/1.2 Georgia,"Iowan Old Style","Times New Roman",serif;min-height:44px;padding:10px 20px;border:0;border-radius:6px;background:var(--copper);color:var(--bg);cursor:pointer}
 .g-start button:hover{filter:brightness(1.08)}
 .g-start button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-main>footer{border-top:1px solid var(--line);padding-top:14px;font:13px/1.6 ui-monospace,Consolas,monospace;color:var(--muted)}</style>
+main>footer{border-top:1px solid var(--line);padding-top:14px;font:13px/1.6 ui-monospace,Consolas,monospace;color:var(--muted)}
+@media (max-width:600px){body{padding:16px 12px 56px}.g-workbench{padding:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 <link rel="stylesheet" href="/assets/game-guide/game-guide.css">
 </head>
 <body>
+<a class="skip-link" href="#s1">Na zgodbo</a>
 <main>
+<nav class="ep-topbar" aria-label="Navigacija in nastavitve epizode">
+<div class="ep-nav-links">
+<a class="ep-nav-link" href="/game/">← Vse epizode</a>
+<a class="ep-nav-link ep-nav-accent" href="/game/play.html?slug=tesla1888">⚡ Hitri način (v2)</a>
+</div>
+<div class="ep-controls">
+<div class="ep-ctrl-group" role="group" aria-label="Velikost pisave">
+<button type="button" class="ep-ctrl-btn" id="ep-font-down" aria-label="Manjša pisava">A−</button>
+<button type="button" class="ep-ctrl-btn" id="ep-font-reset" aria-label="Ponastavi velikost pisave">100%</button>
+<button type="button" class="ep-ctrl-btn" id="ep-font-up" aria-label="Večja pisava">A+</button>
+</div>
+<div class="ep-ctrl-group" role="group" aria-label="Jezik laboratorija">
+<button type="button" class="ep-ctrl-btn" data-ep-lang="sl" aria-pressed="true">SL</button>
+<button type="button" class="ep-ctrl-btn" data-ep-lang="en" aria-pressed="false">EN</button>
+</div>
+<div class="ep-ctrl-group" role="group" aria-label="Tema strani">
+<button type="button" class="ep-ctrl-btn" data-ep-theme="dark" aria-pressed="false" aria-label="Temna tema">🌙</button>
+<button type="button" class="ep-ctrl-btn" data-ep-theme="light" aria-pressed="true" aria-label="Svetla tema">☀️</button>
+</div>
+</div>
+</nav>
 <header>
-<p class="g-eyebrow">Pred izumom · igra</p>
+<p class="g-eyebrow">Pred izumom · 5-dejanska epizoda</p>
 <h1>Tesla, <em>1888</em></h1>
 <p class="g-sub">Stroj brez iskrenja: trinajst let v čevljih Nikole Tesle, od Gradca do Niagare</p>
-<span class="g-badge">Osnutek R1 · 30. 10. 2026</span>
+<span class="g-badge">5 dejanj · 0 % spojlerjev · Interaktivni laboratorij + Sokratov vodnik</span>
 </header>
+<section class="g-workbench" aria-labelledby="wb-title">
+<details open>
+<summary class="g-wb-summary" id="wb-title"><span>🔬 Interaktivni večfazni stator &amp; Seme R5</span><span class="g-wb-pill">0 % spojlerjev</span></summary>
+<p class="g-wb-lead" id="wb-lead">Preklapljaj med 2-faznim (90°) in 3-faznim (120°) statorjem, spreminjaj fazni zamik φ, obrni zaporedje faz A↔B in opazuj krožnost polja (B<sub>+</sub>/B<sub>−</sub>) ter zdrs bakrenega rotorja pod obremenitvijo. Zabeleži meritev in izvozi seme R5.</p>
+<div id="ep-microlab" class="g-wb-lab"></div>
+<details class="g-wb-seed" id="ep-seed-panel">
+<summary id="wb-seed-summary">🌱 Izvozi raziskovalno seme R5 (Markdown / JSON s parametri laboratorija)</summary>
+<div class="g-wb-seed-grid">
+<div>
+<label for="ep-seed-title" id="wb-seed-title-lbl">Naslov tvoje zamisli</label>
+<input id="ep-seed-title" type="text" maxlength="160" placeholder="npr. Linearni večfazni potujoči val ali 5-fazni stator">
+</div>
+<div>
+<label for="ep-seed-hyp" id="wb-seed-hyp-lbl">Tvoja hipoteza ali opažanje iz poskusa</label>
+<textarea id="ep-seed-hyp" rows="3" maxlength="1200" placeholder="Opiši, pri katerem faznem zamiku se rotor zažene, zakaj potrebuje zdrs in kaj se zgodi pri obratu faz …"></textarea>
+</div>
+<div class="g-wb-seed-fmt" role="radiogroup" aria-label="Format izvoza">
+<label><input type="radio" name="ep-seed-fmt" value="md" checked> Markdown (.md)</label>
+<label><input type="radio" name="ep-seed-fmt" value="json"> JSON (.json)</label>
+</div>
+<pre id="ep-seed-preview" class="g-wb-pre" tabindex="0"></pre>
+<div class="g-wb-actions">
+<button type="button" class="g-wb-btn primary" id="ep-seed-copy">Kopiraj R5 Seed Card</button>
+<button type="button" class="g-wb-btn" id="ep-seed-dl-md">Prenesi .md</button>
+<button type="button" class="g-wb-btn" id="ep-seed-dl-json">Prenesi .json</button>
+</div>
+<p id="ep-seed-status" class="g-wb-status" role="status" aria-live="polite"></p>
+</div>
+</details>
+</details>
+</section>
 <section class="g-step g-story" id="s1" data-step="1" data-act="1" data-kind="story">
 <p class="g-act">1. dejanje · 1856; 1875–1878 · Smiljan (prolog), Gradec</p><h2 class="g-act-title">Stroj, ki noče sodelovati</h2>
 <p class="g-kind">Zgodba</p>
@@ -332,15 +425,83 @@ main>footer{border-top:1px solid var(--line);padding-top:14px;font:13px/1.6 ui-m
 <p data-ref="s38.p3"><b>Mostovi po igri — brez točk</b></p>
 <p data-ref="s38.p4">Za zgodovinskim epilogom ostanejo nove raziskovalne smeri, ne nova Teslova dejanja. Naslednje primerjave so BD-jevi predlogi; njihove naprave niso potrjene kot boljše od zgodovinskih rešitev.</p>
 <ul data-ref="s38.list1">
-<li><b>MAT — Maglev-Assisted Takeoff.</b> BD predlaga magnetno pomoč pri vzletu, zlasti delno razbremenitev letalskih koles. Odseki približno 2–2,5 km in cilj 5–20 % so zasnova, ne meritev; privlačne sile lahko obremenitev celo povečajo. Preveriti je treba sile, energijo, zaviranje in varnost. Izid: <b>POHVALA_BREZ_POTRDITVE</b>. <a href="https://bd-chess.github.io/mdlxdcc-ai8-lab/crp/Maglev_Assisted_Takeoff.html">BD-jev opis MAT</a>.</li>
-<li><b>SORA.</b> V BD-jevem predlogu je plovilo tovor, zunanja magnetna vozlišča oziroma loki okoli Sonca pa zamišljena pospeševalna infrastruktura. Prenos gibalne količine je fizikalno smiseln, vendar zahtevajo energija, reakcijske sile, toplota in orbitalna stabilnost izračune; status je C0–C1, C2 ni potrjen. Izid: <b>POHVALA_BREZ_POTRDITVE</b>. <a href="https://bd-chess.github.io/mdlxdcc-ai8-lab/crp/SORA.html">BD-jev opis SORA</a>.</li>
+<li><b>MAT — Maglev-Assisted Takeoff.</b> BD predlaga magnetno pomoč pri vzletu, zlasti delno razbremenitev letalskih koles. Odseki približno 2–2,5 km in cilj 5–20 % so zasnova, ne meritev; privlačne sile lahko obremenitev celo povečajo. Preveriti je treba sile, energijo, zaviranje in varnost. Izid: <b>POHVALA_BREZ_POTRDITVE</b>. <a href="/crp/Maglev_Assisted_Takeoff.html">BD-jev opis MAT</a>.</li>
+<li><b>SORA.</b> V BD-jevem predlogu je plovilo tovor, zunanja magnetna vozlišča oziroma loki okoli Sonca pa zamišljena pospeševalna infrastruktura. Prenos gibalne količine je fizikalno smiseln, vendar zahtevajo energija, reakcijske sile, toplota in orbitalna stabilnost izračune; status je C0–C1, C2 ni potrjen. Izid: <b>POHVALA_BREZ_POTRDITVE</b>. <a href="/crp/SORA.html">BD-jev opis SORA</a>.</li>
 <li><b>Rdeča nit.</b> Vrteče se polje vodi do zamisli linearno potujočega polja. Zehdenov patent iz let 1902/1905 je predhodnik magnetne podpore vozil, ne dokaz prvenstva vseh linearnih strojev. MAT bi potreboval opredeljeno fazno potujočo izvedbo, SORA pa ustrezno magnetno sklopitev, da bi ju lahko primerjali z linearnim večfaznim pogonom. To je BD-jeva hipoteza o sorodnosti, ne dokaz delovanja naprav.</li>
 </ul>
 <figure data-ref="s38.fig1" class="g-fig"><img src="img/a5_adams_1965.jpg" alt="Dokumentacijska fotografija zgodovinske stavbe elektrarne Edward D. Adams pri Niagarskih slapovih." loading="lazy"><figcaption>Elektrarna Edward D. Adams na Niagari. Dokumentacijska fotografija: Jack Boucher, HAER, 1965 (ne posnetek iz leta 1895). Javna last, Wikimedia Commons. <span class="g-tag">arhiv</span></figcaption></figure>
 <details class="g-src"><summary>Viri (6)</summary><a href="https://ethw.org/Early_Electrification_of_Buffalo">Craig A. Woodworth, Early Electrification of Buffalo, IEEE Engineering and Technology History Wiki.</a> · <a href="https://reference.insulators.info/publications/view/?id=10265">Electrical Age, Power from Niagara Falls, 5. junij 1897.</a> · <a href="https://www.eti.kit.edu/english/1390.php">The invention of the electric motor 1856–1893, Karlsruhe Institute of Technology</a> · <a href="https://www.bipm.org/en/committees/cg/cgpm/11-1960/resolution-12">BIPM, Resolution 12 of the 11th CGPM (1960).</a> · <a href="https://teslasciencecenter.org/teslas-wireless-power/">Tesla Science Center at Wardenclyffe, Tesla’s Wireless Power.</a> · <a href="https://www.torp.esrc.unimelb.edu.au/biogs/E000015b.htm">University of Melbourne, Tesla, Nikola – Biographical Entry.</a></details>
 </section>
-<footer>Slike z oznako »rekonstrukcija« so narisane za to igro; slike z oznako »arhiv« so javna last, vir je v napisu. Pred izumom · BD × AI Lab · osnutek R1</footer>
+<footer>Slike z oznako »rekonstrukcija« so narisane za to igro; slike z oznako »arhiv« so javna last, vir je v napisu. Pred izumom · BD × AI Lab · Tesla 1888 · <a href="/game/">Vse epizode</a></footer>
 </main>
 <script type="module" src="/assets/game-guide/game-guide.js"></script>
+<script type="module">
+import { mountMicroLab } from '../js/microlabs.js';
+const SLUG='tesla1888', LAB_ID='rotating_field', EP_TITLE='Tesla 1888';
+const root=document.documentElement;
+let theme=root.dataset.theme||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+let scale=Number(localStorage.getItem('mdlxdcc-font'))||1;
+if(!Number.isFinite(scale)||scale<.8||scale>1.5)scale=1;
+let labLang=localStorage.getItem('mdlxdcc-lang')==='en'?'en':'sl';
+let lastSnap=null;
+const labHost=document.getElementById('ep-microlab');
+const titleEl=document.getElementById('ep-seed-title');
+const hypEl=document.getElementById('ep-seed-hyp');
+const preEl=document.getElementById('ep-seed-preview');
+const stEl=document.getElementById('ep-seed-status');
+const leadEl=document.getElementById('wb-lead');
+const seedSumEl=document.getElementById('wb-seed-summary');
+const seedTitleLbl=document.getElementById('wb-seed-title-lbl');
+const seedHypLbl=document.getElementById('wb-seed-hyp-lbl');
+const btnCopy=document.getElementById('ep-seed-copy');
+const btnMd=document.getElementById('ep-seed-dl-md');
+const btnJson=document.getElementById('ep-seed-dl-json');
+function applyTheme(next){theme=next==='dark'?'dark':'light';root.dataset.theme=theme;try{localStorage.setItem('mdlxdcc-theme',theme)}catch(_){}document.querySelectorAll('[data-ep-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.epTheme===theme)));}
+function applyScale(next){scale=Math.round(Math.min(1.5,Math.max(.8,next))*100)/100;root.style.setProperty('--scale',String(scale));try{localStorage.setItem('mdlxdcc-font',String(scale))}catch(_){}const r=document.getElementById('ep-font-reset'),d=document.getElementById('ep-font-down'),u=document.getElementById('ep-font-up');if(r)r.textContent=Math.round(scale*100)+'%';if(d)d.disabled=scale<=.8;if(u)u.disabled=scale>=1.5;}
+function getFmt(){const c=document.querySelector('input[name="ep-seed-fmt"]:checked');return c&&c.value==='json'?'json':'md';}
+function buildSeedData(){
+  const en=labLang==='en';
+  const title=(titleEl?.value||'').trim()||(en?'R5 Seed: '+EP_TITLE:'Seme R5: '+EP_TITLE);
+  const hyp=(hypEl?.value||'').trim()||(en?'Record your hypothesis from the polyphase stator & copper rotor slip experiment.':'Zapiši svojo hipotezo iz poskusa večfaznega statorja in zdrsa bakrenega rotorja.');
+  const snap=(labHost&&typeof labHost.__microLabGetSnapshot==='function'?labHost.__microLabGetSnapshot():null)||lastSnap;
+  const jsonObj={schema:'ai8.r5.seed.v1',source_game:'Pred izumom / Inventing with AI',episode_slug:SLUG,episode_title:EP_TITLE,created_at:new Date().toISOString(),lang:labLang,level:'ss',idea_title:title,hypothesis:hyp,simulation_snapshot:snap||null,next_r5_step:en?'Check public SOTA (R4) and run a falsifiable calculation or experiment.':'Preveri javni SOTA (R4) in pripravi preverljiv izračun ali poskus.'};
+  const lines=['# '+title,'',en?'**Source episode:** '+EP_TITLE+' (`'+SLUG+'`)':'**Izvorna epizoda:** '+EP_TITLE+' (`'+SLUG+'`)',en?'**Date:** '+jsonObj.created_at:'**Datum:** '+jsonObj.created_at,'',en?'## Core hypothesis (R5 Seed)':'## Jedrna hipoteza (Seme R5)',hyp];
+  if(snap){
+    lines.push('',en?'## Simulation parameters & measurements':'## Parametri in meritve simulacije');
+    if(snap.summary)lines.push('- '+snap.summary);
+    if(snap.params&&typeof snap.params==='object')Object.keys(snap.params).forEach(k=>lines.push('- `'+k+'`: '+snap.params[k]));
+    if(Array.isArray(snap.logged)&&snap.logged.length){lines.push('',en?'### Logged lab runs':'### Zabeležene laboratorijske meritve');snap.logged.forEach((row,i)=>lines.push((i+1)+'. '+row));}
+  }
+  lines.push('',en?'## Next R4/R5 verification step':'## Naslednji R4/R5 korak preverjanja',jsonObj.next_r5_step,'');
+  return{md:lines.join('\n'),json:JSON.stringify(jsonObj,null,2)};
+}
+function updateSeedPreview(){if(!preEl)return;const d=buildSeedData();preEl.textContent=getFmt()==='json'?d.json:d.md;}
+function renderLab(){
+  const en=labLang==='en';
+  if(leadEl)leadEl.textContent=en?'Switch between 2-phase (90°) and 3-phase (120°) stators, vary phase shift φ, swap phases A↔B, and observe field circularity (B+/B−) and conductive copper rotor slip under load. Log runs into your R5 Seed Card.':'Preklapljaj med 2-faznim (90°) in 3-faznim (120°) statorjem, spreminjaj fazni zamik φ, obrni zaporedje faz A↔B in opazuj krožnost polja (B+/B−) ter zdrs bakrenega rotorja pod obremenitvijo. Zabeleži meritev in izvozi seme R5.';
+  if(seedSumEl)seedSumEl.textContent=en?'🌱 Export R5 Seed Card (Markdown / JSON with lab parameters)':'🌱 Izvozi raziskovalno seme R5 (Markdown / JSON s parametri laboratorija)';
+  if(seedTitleLbl)seedTitleLbl.textContent=en?'Your idea title':'Naslov tvoje zamisli';
+  if(seedHypLbl)seedHypLbl.textContent=en?'Your hypothesis or observation':'Tvoja hipoteza ali opažanje iz poskusa';
+  if(btnCopy)btnCopy.textContent=en?'Copy R5 Seed Card':'Kopiraj R5 Seed Card';
+  if(btnMd)btnMd.textContent=en?'Download .md':'Prenesi .md';
+  if(btnJson)btnJson.textContent=en?'Download .json':'Prenesi .json';
+  document.querySelectorAll('[data-ep-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.epLang===labLang)));
+  if(labHost)mountMicroLab(labHost,LAB_ID,labLang,'ss',{onSnapshot:(s)=>{lastSnap=s;updateSeedPreview();}});
+  updateSeedPreview();
+}
+function dl(content,name,mime){const b=new Blob([content],{type:mime+';charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+document.getElementById('ep-font-down')?.addEventListener('click',()=>applyScale(scale-.1));
+document.getElementById('ep-font-up')?.addEventListener('click',()=>applyScale(scale+.1));
+document.getElementById('ep-font-reset')?.addEventListener('click',()=>applyScale(1));
+document.querySelectorAll('[data-ep-theme]').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.epTheme)));
+document.querySelectorAll('[data-ep-lang]').forEach(b=>b.addEventListener('click',()=>{labLang=b.dataset.epLang==='en'?'en':'sl';try{localStorage.setItem('mdlxdcc-lang',labLang)}catch(_){}renderLab();}));
+titleEl?.addEventListener('input',updateSeedPreview);
+hypEl?.addEventListener('input',updateSeedPreview);
+document.querySelectorAll('input[name="ep-seed-fmt"]').forEach(r=>r.addEventListener('change',updateSeedPreview));
+btnCopy?.addEventListener('click',async()=>{const d=buildSeedData(),txt=getFmt()==='json'?d.json:d.md;try{await navigator.clipboard.writeText(txt);if(stEl)stEl.textContent=labLang==='en'?'R5 Seed Card copied.':'Seme R5 je kopirano.';}catch(_){if(stEl)stEl.textContent=labLang==='en'?'Select preview text to copy.':'Izberi besedilo predogleda za kopiranje.';}});
+btnMd?.addEventListener('click',()=>{dl(buildSeedData().md,'r5-seed-'+SLUG+'.md','text/markdown');if(stEl)stEl.textContent=labLang==='en'?'Downloaded .md file.':'Prenesena datoteka .md.';});
+btnJson?.addEventListener('click',()=>{dl(buildSeedData().json,'r5-seed-'+SLUG+'.json','application/json');if(stEl)stEl.textContent=labLang==='en'?'Downloaded .json file.':'Prenesena datoteka .json.';});
+applyTheme(theme);applyScale(scale);renderLab();
+</script>
 </body>
 </html>

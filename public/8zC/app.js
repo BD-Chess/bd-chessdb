@@ -292,7 +292,44 @@ const translations = {
   "Posamični 8zC (Max / Ultra)": "Individual 8zC (Max / Ultra)",
   "Kohortni arhiv 8ZCC\\x01 (Max / Ultra)": "Cohort archive 8ZCC\\x01 (Max / Ultra)",
   "Prihranek kohorte in preboji v2.0.0": "Cohort savings & v2.0.0 breakthroughs",
+  "Preskoči na vsebino": "Skip to content",
+  "100 % lokalno v brskalniku · 0 B poslano na strežnik": "100% local in browser · 0 B uploaded to server",
+  "← 8zC Središče": "← 8zC Hub",
+  "Znanje (K)": "Knowledge (K)",
+  "Zgodba": "Story",
+  "Interaktivni R4 Pareto kalkulator →": "Interactive R4 Pareto Calculator →",
+  "Vhodne datoteke (PDF · ELF · DLL · WASM · WAV · BMP · CSV · JSONL · Auto-DCC)": "Input files (PDF · ELF · DLL · WASM · WAV · BMP · CSV · JSONL · Auto-DCC)",
+  "Takojšnji 8zC vs gzip + SHA-256 ob spustu datoteke (≤16 MiB)": "Auto-compare 8zC vs gzip + SHA-256 on drop (≤16 MiB)",
+  "Preveri vse vzorce (encode → decode → SHA-256)": "Verify all samples (encode → decode → SHA-256)",
+  "Samoverifikacija vseh vgrajenih vzorcev (WASM encode → decode → SHA-256)": "Self-verification of all built-in samples (WASM encode → decode → SHA-256)",
+  "Vsak vzorec (ELF, PDF, DLL, WASM, CSV, JSONL, WAV, BMP, Auto-DCC) se v WebWorkerju lokalno stisne z WASM, razširi nazaj in bitno preveri s SHA-256 ter primerja z vgrajenim brskalniškim CompressionStream('gzip').":
+    "Each built-in sample (ELF, PDF, DLL, WASM, CSV, JSONL, WAV, BMP, Auto-DCC) is compressed locally in a WebWorker with WASM, decoded back, bit-verified with SHA-256, and benchmarked live against browser CompressionStream('gzip').",
+  "Profil:": "Profile:",
+  "Ponovi test": "Re-run suite",
+  "Kopiraj JSON": "Copy JSON",
+  "Kopirano ✓": "Copied ✓",
+  "Vzorec in format": "Sample & format",
+  "Brskalniški gzip": "Browser gzip",
+  "8zC WASM (.8zc)": "8zC WASM (.8zc)",
+  "Proti gzip": "vs. gzip",
+  "Čas (enc / dec)": "Time (enc / dec)",
+  "Obnova SHA-256": "SHA-256 restore",
 };
+
+const PDF_EXTRA_SAMPLE = {
+  id: "sample_pdf",
+  url: "/8zC/samples/sample_document.pdf",
+  filename: "sample_document.pdf",
+  badge: "PDF",
+  chip_sl: "PDF (44 KB)",
+  chip_en: "PDF (44 KB)",
+  sha256: "c8c9d5c9d550f45c5a3ee5909cfb2e1e8d21ab31a6370200ea6505a6aa32d2c4",
+  title_sl: "sample_document.pdf (12-stranski PDF-1.4 · FlateDecode + vektorske tabele)",
+  title_en: "sample_document.pdf (12-page PDF-1.4 · FlateDecode + vector tables)",
+  raw_B: 43917,
+};
+
+const ALL_CHIP_SAMPLES = [QUICK_SAMPLES[0], PDF_EXTRA_SAMPLE, ...QUICK_SAMPLES.slice(1)];
 
 function safeGetStorage(key) {
   try {
@@ -336,6 +373,11 @@ const start = byId("start");
 const cancel = byId("cancel");
 const sampleChips = byId("sample-chips");
 const compareBtn = byId("compare-btn");
+const verifyAllBtn = byId("verify-all-btn");
+const verifyRerunBtn = byId("verify-rerun-btn");
+const verifyCopyBtn = byId("verify-copy-btn");
+const verifySuiteLevel = byId("verify-suite-level");
+const autoCompareCheck = byId("auto-compare");
 const runSampleLiveBtn = byId("run-sample-live");
 const statusLine = byId("status");
 const download = byId("download");
@@ -349,6 +391,9 @@ let activeSampleId = null;
 let worker = null;
 let objectUrls = [];
 let lastCompareData = null;
+let lastSingleResultData = null;
+let lastVerifySuiteData = null;
+let verifySuiteRows = [];
 
 // --- Minimal zero-dependency IEEE 802.3 CRC-32 + STORE .zip builder for "Save all (.zip)" ---
 const CRC32_TABLE = (() => {
@@ -453,6 +498,7 @@ function buildStoreZip(entries) {
 function inferBadge(name) {
   if (!name) return "8zC";
   const lower = name.toLowerCase();
+  if (lower.endsWith(".pdf")) return "PDF";
   if (lower.endsWith(".elf") || lower.endsWith(".so")) return "ELF";
   if (lower.endsWith(".dll") || lower.endsWith(".exe")) return "PE64";
   if (lower.endsWith(".wasm")) return "WASM";
@@ -480,7 +526,7 @@ function outputFileNameFor(origName, op) {
 
 function renderSampleChips() {
   sampleChips.textContent = "";
-  for (const s of QUICK_SAMPLES) {
+  for (const s of ALL_CHIP_SAMPLES) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "chip-btn" + (activeSampleId === s.id ? " active" : "");
@@ -744,6 +790,9 @@ function renderLiveCompare(data) {
           : "✓ Vsi obnovljeni bajti se ujemajo z vhodom · SHA-256 v tem brskalniku ni na voljo.");
   box.hidden = false;
   byId("compare-panel").hidden = false;
+  if (typeof renderLiveGzipStrip === "function") {
+    renderLiveGzipStrip(data);
+  }
 }
 
 function updateSelectionLabels() {
@@ -801,6 +850,26 @@ function setLanguage(lang) {
 
   byId("results-link").textContent = t("Rezultati 8zC");
   byId("results-link").href = "/8zC/results/?lang=" + lang;
+  if (byId("skip-link")) byId("skip-link").textContent = t("Preskoči na vsebino");
+  if (byId("privacy-pill")) byId("privacy-pill").textContent = t("100 % lokalno v brskalniku · 0 B poslano na strežnik");
+  if (byId("hub-link")) {
+    byId("hub-link").textContent = t("← 8zC Središče");
+    byId("hub-link").href = "/8zC/?lang=" + lang;
+  }
+  if (byId("knowledge-link")) {
+    byId("knowledge-link").textContent = t("Znanje (K)");
+    byId("knowledge-link").href = "/8zC/K/?lang=" + lang;
+  }
+  if (byId("story-link")) {
+    byId("story-link").textContent = t("Zgodba");
+    byId("story-link").href = "/8zC/story/?lang=" + lang;
+  }
+  if (byId("hutter-link")) byId("hutter-link").href = "/8zC/Hutter/?lang=" + lang;
+  if (byId("dna-link")) byId("dna-link").href = "/8zC/DNA/?lang=" + lang;
+  if (byId("pareto-jump-link")) {
+    byId("pareto-jump-link").textContent = t("Interaktivni R4 Pareto kalkulator →");
+    byId("pareto-jump-link").href = "/8zC/results/?lang=" + lang + "#r4-pareto-calculator";
+  }
   byId("author-credit").textContent = t("Ideje, raziskovalne povezave in arhitektura · Bojan Dobrečevič (BD). Skupni razvoj in preverjanje · BD × AI Lab.");
   byId("origin-link").textContent = t("Izvor in celotna zgodba BD × AI Lab");
   byId("origin-link").href = "/8zC/story/?lang=" + lang;
@@ -826,13 +895,31 @@ function setLanguage(lang) {
   if (lvlSpans[2]) lvlSpans[2].textContent = t("Hitro (Fast)");
 
   const encoding = mode === "encode";
-  byId("input-heading").textContent = t(encoding ? "Vhodne datoteke (6 družin formatov)" : "Vhodni arhivi .8zc / 8zC ZIP");
+  byId("input-heading").textContent = t(
+    encoding
+      ? "Vhodne datoteke (PDF · ELF · DLL · WASM · WAV · BMP · CSV · JSONL · Auto-DCC)"
+      : "Vhodni arhivi .8zc / 8zC ZIP"
+  );
   byId("samples-caption").textContent = t("1-klik vzorci:");
   byId("limits").textContent = t(
     encoding
       ? "1–100 datotek · do 256 MiB / datoteko (1 GiB skupaj)"
       : "1–100 arhivov · do 256 MiB / arhiv (1 GiB skupaj)"
   );
+  if (byId("auto-compare-label")) byId("auto-compare-label").textContent = t("Takojšnji 8zC vs gzip + SHA-256 ob spustu datoteke (≤16 MiB)");
+  if (byId("verify-all-label")) byId("verify-all-label").textContent = t("Preveri vse vzorce (encode → decode → SHA-256)");
+  if (byId("verify-suite-heading")) byId("verify-suite-heading").textContent = t("Samoverifikacija vseh vgrajenih vzorcev (WASM encode → decode → SHA-256)");
+  if (byId("verify-suite-sub")) byId("verify-suite-sub").textContent = t("Vsak vzorec (ELF, PDF, DLL, WASM, CSV, JSONL, WAV, BMP, Auto-DCC) se v WebWorkerju lokalno stisne z WASM, razširi nazaj in bitno preveri s SHA-256 ter primerja z vgrajenim brskalniškim CompressionStream('gzip').");
+  if (byId("suite-level-label")) byId("suite-level-label").textContent = t("Profil:");
+  if (byId("verify-rerun-label")) byId("verify-rerun-label").textContent = t("Ponovi test");
+  if (byId("verify-copy-label")) byId("verify-copy-label").textContent = t("Kopiraj JSON");
+  if (byId("th-vs-file")) byId("th-vs-file").textContent = t("Vzorec in format");
+  if (byId("th-vs-raw")) byId("th-vs-raw").textContent = t("Surovo");
+  if (byId("th-vs-gz")) byId("th-vs-gz").textContent = t("Brskalniški gzip");
+  if (byId("th-vs-8zc")) byId("th-vs-8zc").textContent = t("8zC WASM (.8zc)");
+  if (byId("th-vs-save")) byId("th-vs-save").textContent = t("Proti gzip");
+  if (byId("th-vs-time")) byId("th-vs-time").textContent = t("Čas (enc / dec)");
+  if (byId("th-vs-sha")) byId("th-vs-sha").textContent = t("Obnova SHA-256");
   byId("compare-label").textContent = t("Primerjaj kompresije");
   cancel.textContent = t("Prekliči");
   byId("licenses-link").textContent = t("Licence knjižnic");
@@ -904,6 +991,448 @@ function setLanguage(lang) {
   renderV4Matrix();
   renderElfMatrix();
   if (lastCompareData) renderLiveCompare(lastCompareData);
+  if (lastSingleResultData) renderResultGzipStrip(lastSingleResultData);
+  if (verifySuiteRows.length) renderVerifySuiteTable(verifySuiteRows, lastVerifySuiteData);
+}
+
+function makeKpiCard(label, value, sub, isPass = false) {
+  const card = document.createElement("div");
+  card.className = "kpi-card" + (isPass ? " kpi-pass" : "");
+  const l = document.createElement("span");
+  l.className = "kpi-label";
+  l.textContent = label;
+  const v = document.createElement("span");
+  v.className = "kpi-value";
+  v.textContent = value;
+  card.appendChild(l);
+  card.appendChild(v);
+  if (sub) {
+    const s = document.createElement("span");
+    s.className = "kpi-sub";
+    s.textContent = sub;
+    card.appendChild(s);
+  }
+  return card;
+}
+
+function renderGzipStripInto(container, info) {
+  if (!container) return;
+  if (!info || !info.inputBytes) {
+    container.hidden = true;
+    container.textContent = "";
+    return;
+  }
+  container.textContent = "";
+  const z8cOut = info.z8cOutBytes;
+  const gzBytes = info.browserGzipBytes;
+  const gzMs = info.browserGzipMs;
+
+  container.appendChild(
+    makeKpiCard(
+      language === "en" ? "Input (raw)" : "Vhod (surovo)",
+      fmtB(info.inputBytes),
+      language === "en" ? "100% local in browser" : "100 % lokalno v brskalniku"
+    )
+  );
+  container.appendChild(
+    makeKpiCard(
+      language === "en" ? "Browser gzip" : "Brskalniški gzip",
+      typeof gzBytes === "number" ? fmtB(gzBytes) : "—",
+      typeof gzMs === "number"
+        ? `${gzMs} ms · ${fmtPct(gzBytes - info.inputBytes, info.inputBytes)}`
+        : (language === "en" ? "CompressionStream unavailable" : "CompressionStream ni na voljo")
+    )
+  );
+  if (typeof z8cOut === "number") {
+    const vsGz =
+      typeof gzBytes === "number" && gzBytes > 0
+        ? `${(z8cOut - gzBytes).toLocaleString(language === "en" ? "en-US" : "sl-SI")} B (${fmtPct(z8cOut - gzBytes, gzBytes)} vs gzip)`
+        : fmtPct(z8cOut - info.inputBytes, info.inputBytes);
+    container.appendChild(
+      makeKpiCard(
+        language === "en" ? "8zC WASM output" : "Izhod 8zC WASM",
+        fmtB(z8cOut),
+        vsGz,
+        typeof gzBytes === "number" && z8cOut <= gzBytes
+      )
+    );
+  }
+  const timeText =
+    typeof info.encMs === "number" && typeof info.decMs === "number"
+      ? `${info.encMs} ms / ${info.decMs} ms`
+      : "—";
+  container.appendChild(
+    makeKpiCard(
+      language === "en" ? "Roundtrip SHA-256" : "Obnova SHA-256",
+      info.verified
+        ? (info.sha256Verified ? "✓ PASS" : (language === "en" ? "✓ Bytes match" : "✓ Bajti enaki"))
+        : "✗ FAIL",
+      `${timeText} · ${info.restoredDigest ? info.restoredDigest.slice(0, 12) + "…" : ""}`,
+      Boolean(info.verified)
+    )
+  );
+  container.hidden = false;
+}
+
+function renderLiveGzipStrip(data) {
+  const container = byId("live-gzip-strip");
+  if (!container || typeof data.browserGzipBytes !== "number") return;
+  const best8zc =
+    typeof data.z8cNativeBytes === "number"
+      ? data.z8cNativeBytes
+      : typeof data.z8cNativeUltraBytes === "number"
+      ? data.z8cNativeUltraBytes
+      : data.z8cZipBytes;
+  renderGzipStripInto(container, {
+    inputBytes: data.inputBytes,
+    browserGzipBytes: data.browserGzipBytes,
+    browserGzipMs: data.browserGzipMs,
+    z8cOutBytes: best8zc,
+    encMs: data.encodeNativeMs ?? data.encodeMs,
+    decMs: data.decodeNativeMs ?? data.decodeMs,
+    verified: data.verified,
+    sha256Verified: data.sha256Verified,
+    restoredDigest: data.restoredDigest,
+  });
+}
+
+function renderResultGzipStrip(data) {
+  const container = byId("result-gzip-strip");
+  if (!container) return;
+  if (!data || data.outputOp === "decode" || !data.inputBytes) {
+    container.hidden = true;
+    container.textContent = "";
+    return;
+  }
+  renderGzipStripInto(container, {
+    inputBytes: data.inputBytes,
+    browserGzipBytes: data.browserGzipBytes,
+    browserGzipMs: data.browserGzipMs,
+    z8cOutBytes: data.outBytes,
+    encMs: data.encodeMs,
+    decMs: data.decodeMs,
+    verified: data.verified,
+    sha256Verified: data.sha256Verified,
+    restoredDigest: data.restoredDigest,
+  });
+}
+
+function renderVerifySuiteTable(rows, doneInfo) {
+  const tbody = byId("verify-suite-body");
+  const kpiGrid = byId("verify-kpi-grid");
+  if (!tbody || !kpiGrid) return;
+  tbody.textContent = "";
+
+  let totRaw = 0;
+  let totGz = 0;
+  let gzCount = 0;
+  let tot8zc = 0;
+  let totEncMs = 0;
+  let totDecMs = 0;
+  let totGzMs = 0;
+  let passCount = 0;
+
+  for (const r of rows) {
+    totRaw += r.rawBytes || 0;
+    tot8zc += r.z8cBytes || 0;
+    totEncMs += r.encodeMs || 0;
+    totDecMs += r.decodeMs || 0;
+    if (typeof r.gzipBytes === "number") {
+      totGz += r.gzipBytes;
+      totGzMs += r.gzipMs || 0;
+      gzCount++;
+    }
+    if (r.pass) passCount++;
+
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    const pill = document.createElement("span");
+    pill.className = "fmt-pill";
+    pill.textContent = r.badge || "8zC";
+    th.appendChild(pill);
+    th.appendChild(document.createTextNode(r.filename));
+    tr.appendChild(th);
+
+    const tdRaw = document.createElement("td");
+    tdRaw.textContent = r.rawBytes ? fmtB(r.rawBytes) : "—";
+    tr.appendChild(tdRaw);
+
+    const tdGz = document.createElement("td");
+    tdGz.textContent =
+      typeof r.gzipBytes === "number"
+        ? `${fmtB(r.gzipBytes)} (${r.gzipMs} ms)`
+        : "—";
+    tr.appendChild(tdGz);
+
+    const td8zc = document.createElement("td");
+    if (r.error) {
+      td8zc.textContent = r.error;
+    } else {
+      const strong = document.createElement("strong");
+      strong.textContent = fmtB(r.z8cBytes);
+      td8zc.appendChild(strong);
+    }
+    tr.appendChild(td8zc);
+
+    const tdSave = document.createElement("td");
+    if (!r.error && typeof r.gzipBytes === "number" && r.gzipBytes > 0) {
+      const diff = r.z8cBytes - r.gzipBytes;
+      const bdg = document.createElement("span");
+      bdg.className = "badge";
+      bdg.textContent = `${diff.toLocaleString(language === "en" ? "en-US" : "sl-SI")} B (${fmtPct(diff, r.gzipBytes)})`;
+      tdSave.appendChild(bdg);
+    } else {
+      tdSave.textContent = "—";
+    }
+    tr.appendChild(tdSave);
+
+    const tdTime = document.createElement("td");
+    tdTime.textContent = r.error ? "—" : `${r.encodeMs} ms / ${r.decodeMs} ms`;
+    tr.appendChild(tdTime);
+
+    const tdSha = document.createElement("td");
+    const bdgPass = document.createElement("span");
+    bdgPass.className = r.pass ? "pass-badge" : "fail-badge";
+    bdgPass.textContent = r.pass
+      ? (r.sha256Verified ? "✓ SHA-256 PASS" : "✓ BYTES PASS")
+      : "✗ FAIL";
+    tdSha.appendChild(bdgPass);
+    if (r.restoredDigest) {
+      const code = document.createElement("code");
+      code.className = "hash-code";
+      code.textContent = r.restoredDigest.slice(0, 12) + "…";
+      code.title = r.restoredDigest;
+      tdSha.appendChild(code);
+    }
+    tr.appendChild(tdSha);
+
+    tbody.appendChild(tr);
+  }
+
+  if (rows.length > 0) {
+    const trTot = document.createElement("tr");
+    const thT = document.createElement("th");
+    thT.scope = "row";
+    const stT = document.createElement("strong");
+    stT.textContent =
+      language === "en"
+        ? `TOTAL (${passCount}/${rows.length} PASS)`
+        : `SKUPAJ (${passCount}/${rows.length} PASS)`;
+    thT.appendChild(stT);
+    trTot.appendChild(thT);
+
+    const tdRT = document.createElement("td");
+    const stRT = document.createElement("strong");
+    stRT.textContent = fmtB(totRaw);
+    tdRT.appendChild(stRT);
+    trTot.appendChild(tdRT);
+
+    const tdGT = document.createElement("td");
+    tdGT.textContent = gzCount === rows.length ? `${fmtB(totGz)} (${totGzMs} ms)` : "—";
+    trTot.appendChild(tdGT);
+
+    const td8T = document.createElement("td");
+    const st8T = document.createElement("strong");
+    st8T.textContent = fmtB(tot8zc);
+    td8T.appendChild(st8T);
+    trTot.appendChild(td8T);
+
+    const tdST = document.createElement("td");
+    if (gzCount === rows.length && totGz > 0) {
+      const diffT = tot8zc - totGz;
+      const bdgT = document.createElement("span");
+      bdgT.className = "badge";
+      bdgT.textContent = `${diffT.toLocaleString(language === "en" ? "en-US" : "sl-SI")} B (${fmtPct(diffT, totGz)})`;
+      tdST.appendChild(bdgT);
+    } else {
+      tdST.textContent = "—";
+    }
+    trTot.appendChild(tdST);
+
+    const tdTT = document.createElement("td");
+    tdTT.textContent = `${totEncMs} ms / ${totDecMs} ms`;
+    trTot.appendChild(tdTT);
+
+    const tdShT = document.createElement("td");
+    const bdgAll = document.createElement("span");
+    bdgAll.className = passCount === rows.length ? "pass-badge" : "fail-badge";
+    bdgAll.textContent = `${passCount}/${rows.length} SHA-256 == ${passCount === rows.length ? "PASS" : "CHECK"}`;
+    tdShT.appendChild(bdgAll);
+    trTot.appendChild(tdShT);
+
+    tbody.appendChild(trTot);
+  }
+
+  kpiGrid.textContent = "";
+  const allOk = rows.length > 0 && passCount === rows.length;
+  kpiGrid.appendChild(
+    makeKpiCard(
+      language === "en" ? "Bit-exact roundtrip" : "Bitno točna obnova",
+      `${passCount} / ${ALL_CHIP_SAMPLES.length} PASS`,
+      language === "en" ? "encode → decode → SHA-256" : "stisk → obnova → SHA-256",
+      allOk
+    )
+  );
+  kpiGrid.appendChild(
+    makeKpiCard(
+      language === "en" ? "Total raw input" : "Skupaj surovo",
+      fmtB(totRaw),
+      language === "en" ? `${rows.length} format families` : `${rows.length} družin formatov`
+    )
+  );
+  kpiGrid.appendChild(
+    makeKpiCard(
+      language === "en" ? "Browser gzip" : "Brskalniški gzip",
+      gzCount > 0 ? fmtB(totGz) : "—",
+      gzCount > 0 ? `${totGzMs} ms · ${fmtPct(totGz - totRaw, totRaw)}` : ""
+    )
+  );
+  kpiGrid.appendChild(
+    makeKpiCard(
+      language === "en" ? "8zC WASM (.8zc)" : "8zC WASM (.8zc)",
+      fmtB(tot8zc),
+      gzCount > 0 && totGz > 0
+        ? `${fmtPct(tot8zc - totGz, totGz)} vs gzip · ${(totRaw / Math.max(1, tot8zc)).toFixed(2)}×`
+        : `${(totRaw / Math.max(1, tot8zc)).toFixed(2)}×`,
+      gzCount > 0 && tot8zc < totGz
+    )
+  );
+  kpiGrid.appendChild(
+    makeKpiCard(
+      language === "en" ? "WASM total time" : "Skupni čas WASM",
+      `${totEncMs + totDecMs} ms`,
+      doneInfo
+        ? `${totEncMs} ms enc / ${totDecMs} ms dec · ${doneInfo.encodeLevel.toUpperCase()}`
+        : `${totEncMs} ms enc / ${totDecMs} ms dec`
+    )
+  );
+}
+
+function runVerifySuite() {
+  if (worker) return;
+  const panel = byId("verify-suite-panel");
+  const prog = byId("verify-progress");
+  const progText = byId("verify-progress-text");
+  const suiteLevel = verifySuiteLevel ? verifySuiteLevel.value : "fast";
+
+  verifySuiteRows = [];
+  lastVerifySuiteData = null;
+  if (panel) panel.hidden = false;
+  if (verifyCopyBtn) verifyCopyBtn.disabled = true;
+  if (prog) {
+    prog.max = ALL_CHIP_SAMPLES.length;
+    prog.value = 0;
+  }
+  if (progText) {
+    progText.textContent =
+      language === "en"
+        ? `Running 0/${ALL_CHIP_SAMPLES.length} samples in WebWorker (${suiteLevel}) …`
+        : `Izvajam 0/${ALL_CHIP_SAMPLES.length} vzorcev v WebWorkerju (${suiteLevel}) …`;
+  }
+  renderVerifySuiteTable([], null);
+
+  try {
+    worker = new Worker("/8zC/worker.js?v=20261225-wh31");
+    const current = worker;
+    worker.onmessage = ({ data }) => {
+      if (worker !== current) return;
+      if (data.verifyProgress) {
+        if (progText) {
+          progText.textContent =
+            language === "en"
+              ? `[${data.index}/${data.total}] Testing ${data.filename} (WASM encode → decode → SHA-256 + gzip) …`
+              : `[${data.index}/${data.total}] Preverjam ${data.filename} (WASM stisk → obnova → SHA-256 + gzip) …`;
+        }
+        return;
+      }
+      if (data.verifyRow) {
+        verifySuiteRows.push(data.row);
+        if (prog) prog.value = data.index;
+        renderVerifySuiteTable(verifySuiteRows, null);
+        return;
+      }
+      finish();
+      if (data.error) {
+        status(data.error, true);
+        return;
+      }
+      if (data.verifySuiteDone) {
+        lastVerifySuiteData = data;
+        verifySuiteRows = data.rows;
+        if (prog) prog.value = data.rows.length;
+        const okCount = data.rows.filter((r) => r.pass).length;
+        if (progText) {
+          progText.textContent =
+            language === "en"
+              ? `Done: ${okCount}/${data.rows.length} samples passed bit-exact SHA-256 roundtrip in ${data.totalMs} ms (100% local in browser).`
+              : `Zaključeno: ${okCount}/${data.rows.length} vzorcev uspešno preverjenih s SHA-256 v ${data.totalMs} ms (100 % lokalno v brskalniku).`;
+        }
+        renderVerifySuiteTable(verifySuiteRows, data);
+        if (verifyCopyBtn) verifyCopyBtn.disabled = false;
+        status(
+          okCount === data.rows.length
+            ? (language === "en"
+                ? `Self-verification PASS: ${okCount}/${data.rows.length} samples bit-exact (SHA-256 match) in ${data.totalMs} ms.`
+                : `Samoverifikacija PASS: ${okCount}/${data.rows.length} vzorcev bitno točnih (ujemanje SHA-256) v ${data.totalMs} ms.`)
+            : (language === "en"
+                ? `Self-verification completed with issues: ${okCount}/${data.rows.length} passed.`
+                : `Samoverifikacija končana z napakami: ${okCount}/${data.rows.length} uspelo.`),
+          okCount !== data.rows.length
+        );
+      }
+    };
+    worker.onerror = () => {
+      if (worker !== current) return;
+      finish();
+      status(
+        t("Opravila ni bilo mogoče dokončati. Preverite, ali so datoteke spletnega kodeka dostopne."),
+        true
+      );
+    };
+    busy(true);
+    status(
+      language === "en"
+        ? `Running 1-click WASM self-verification across ${ALL_CHIP_SAMPLES.length} samples …`
+        : `Zaganjam 1-klikno WASM samoverifikacijo nad ${ALL_CHIP_SAMPLES.length} vzorci …`
+    );
+    worker.postMessage({
+      mode: "verify_suite",
+      encodeLevel: suiteLevel,
+      samples: ALL_CHIP_SAMPLES.map((s) => ({ id: s.id, url: s.url, filename: s.filename, badge: s.badge })),
+    });
+  } catch {
+    finish();
+    status(
+      t("Brskalnik ni mogel zagnati opravila. Odprite aplikacijo prek lokalnega spletnega strežnika."),
+      true
+    );
+  }
+}
+
+async function copyVerifyJson() {
+  if (!lastVerifySuiteData) return;
+  const payload = {
+    tool: "8zC Browser WASM Self-Verification",
+    timestamp_utc: new Date().toISOString(),
+    profile: lastVerifySuiteData.encodeLevel,
+    total_ms: lastVerifySuiteData.totalMs,
+    passed: lastVerifySuiteData.rows.filter((r) => r.pass).length,
+    total: lastVerifySuiteData.rows.length,
+    rows: lastVerifySuiteData.rows,
+  };
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+    const lbl = byId("verify-copy-label");
+    if (lbl) {
+      lbl.textContent = t("Kopirano ✓");
+      setTimeout(() => {
+        lbl.textContent = t("Kopiraj JSON");
+      }, 1800);
+    }
+  } catch {
+    status(language === "en" ? "Clipboard write unavailable." : "Kopiranje v odložišče ni na voljo.", true);
+  }
 }
 
 function setTheme(theme) {
@@ -913,7 +1442,12 @@ function setTheme(theme) {
 }
 
 function clearResult() {
+  lastSingleResultData = null;
   byId("result").hidden = true;
+  if (byId("result-gzip-strip")) {
+    byId("result-gzip-strip").hidden = true;
+    byId("result-gzip-strip").textContent = "";
+  }
   byId("digest-row").hidden = true;
   byId("batch-result").hidden = true;
   byId("batch-body").textContent = "";
@@ -991,6 +1525,11 @@ function acceptFiles(rawFileList) {
   selectFiles(arr, null);
   if (arr.length === 1) {
     status((language === "en" ? "Selected file: " : "Izbrana datoteka: ") + arr[0].name);
+    const autoOn = autoCompareCheck && autoCompareCheck.checked;
+    if (autoOn && mode === "encode" && arr[0].size <= 16 * 1024 * 1024) {
+      byId("compare-panel").hidden = false;
+      runWorker("compare");
+    }
   } else {
     status(
       language === "en"
@@ -1022,7 +1561,12 @@ function switchMode() {
   fileInput.value = "";
   sampleChips.hidden = !encoding;
   byId("samples-caption").hidden = !encoding;
-  byId("input-heading").textContent = t(encoding ? "Vhodne datoteke (6 družin formatov)" : "Vhodni arhivi .8zc / 8zC ZIP");
+  if (byId("auto-compare-wrap")) byId("auto-compare-wrap").hidden = !encoding;
+  byId("input-heading").textContent = t(
+    encoding
+      ? "Vhodne datoteke (PDF · ELF · DLL · WASM · WAV · BMP · CSV · JSONL · Auto-DCC)"
+      : "Vhodni arhivi .8zc / 8zC ZIP"
+  );
   byId("limits").textContent = t(
     encoding
       ? "1–100 datotek · do 256 MiB / datoteko (1 GiB skupaj)"
@@ -1037,6 +1581,9 @@ function busy(active) {
   if (encLevels) encLevels.disabled = active;
   choose.disabled = active;
   compareBtn.disabled = active;
+  if (verifyAllBtn) verifyAllBtn.disabled = active;
+  if (verifyRerunBtn) verifyRerunBtn.disabled = active;
+  if (verifySuiteLevel) verifySuiteLevel.disabled = active;
   runSampleLiveBtn.disabled = active;
   start.hidden = active;
   cancel.hidden = !active;
@@ -1063,7 +1610,8 @@ function trackUrl(blob) {
   return u;
 }
 
-function showResult({ bytes, digest, outputOp }) {
+function showResult(payload) {
+  const { bytes, digest, outputOp } = payload;
   const resolvedOp =
     outputOp || (mode === "encode" ? (encodeFormat === "zip" ? "encode" : "encode_native") : "decode");
   const encoding = resolvedOp !== "decode";
@@ -1086,6 +1634,19 @@ function showResult({ bytes, digest, outputOp }) {
     name + " · " + bytes.byteLength.toLocaleString(language === "en" ? "en-US" : "sl-SI") + " B";
   byId("digest").textContent = digest || "";
   byId("digest-row").hidden = !digest;
+  lastSingleResultData = {
+    outputOp: resolvedOp,
+    inputBytes: payload.inputBytes,
+    outBytes: bytes.byteLength,
+    browserGzipBytes: payload.browserGzipBytes,
+    browserGzipMs: payload.browserGzipMs,
+    encodeMs: payload.encodeNativeMs ?? payload.encodeMs,
+    decodeMs: payload.decodeNativeMs ?? payload.decodeMs,
+    verified: payload.verified,
+    sha256Verified: payload.sha256Verified,
+    restoredDigest: payload.restoredDigest,
+  };
+  renderResultGzipStrip(lastSingleResultData);
   byId("result").hidden = false;
   status(
     t(encoding ? "Arhiv je pripravljen za shranjevanje." : "Izvirna datoteka je pripravljena za shranjevanje.")
@@ -1270,7 +1831,7 @@ function showBatchResult(items) {
 
 async function loadSampleById(sampleId, autoCompare = false) {
   if (worker) return;
-  const s = QUICK_SAMPLES.find((x) => x.id === sampleId) || QUICK_SAMPLES[0];
+  const s = ALL_CHIP_SAMPLES.find((x) => x.id === sampleId) || QUICK_SAMPLES[0];
   if (mode !== "encode") {
     modes.querySelector('input[value="encode"]').checked = true;
     switchMode();
@@ -1296,7 +1857,7 @@ function runWorker(workerMode) {
   clearResult();
   const isBatch = selectedFiles.length > 1 && workerMode !== "compare";
   try {
-    worker = new Worker("/8zC/worker.js");
+    worker = new Worker("/8zC/worker.js?v=20261225-wh31");
     const current = worker;
     worker.onmessage = ({ data }) => {
       if (worker !== current) return;
@@ -1396,6 +1957,9 @@ start.addEventListener("click", () =>
   runWorker(mode === "encode" ? (encodeFormat === "zip" ? "encode" : "encode_native") : "decode")
 );
 compareBtn.addEventListener("click", handleCompareClick);
+if (verifyAllBtn) verifyAllBtn.addEventListener("click", runVerifySuite);
+if (verifyRerunBtn) verifyRerunBtn.addEventListener("click", runVerifySuite);
+if (verifyCopyBtn) verifyCopyBtn.addEventListener("click", copyVerifyJson);
 runSampleLiveBtn.addEventListener("click", () => loadSampleById("00_data_endian", true));
 cancel.addEventListener("click", stop);
 document.addEventListener("keydown", (event) => {

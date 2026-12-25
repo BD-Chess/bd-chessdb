@@ -7,6 +7,12 @@
   const preserve='script,style,code,pre,textarea,[translate="no"],[data-no-i18n],.deep-pv,.chess-study-pv,.chess-study-comment-summary,.chess-study-preview h3,.game-review-detail,.game-review-teaser,.game-review-intro h3,.game-review-moment>strong,.game-review-decision>strong,.game-review-fact dd,.tournament-current,.research-summary,#appGameName,#boardGameTitle,.library-game-name,.library-result,.tournament-event-title';
   const ignored=node=>!!(node.nodeType===1?node:node.parentElement)?.closest?.(preserve);
   const TO_SL = new Map(Object.entries({
+    "DCC Fragility":"DCC Krhkost",
+    "Fragility Lab":"Laboratorij krhkosti",
+    "Fragility Visualizer":"Vizualizator krhkosti",
+    "GUI Gallery":"Galerija vmesnika",
+    "Open DCC Move-Survival & Fragility Visualizer":"Odpri DCC vizualizator preživetja potez in krhkosti",
+    "Open Visualizer ↗":"Odpri vizualizator ↗",
     "Pin":"Pripni",
     "Use offline replies":"Uporabi zajete odgovore",
     "Offline replay keeps the current game and cursor. Only captured full-FEN queries are available.":"Ponovitev ohrani trenutno partijo in kazalec. Na voljo so le zajeta vprašanja za celoten FEN.",

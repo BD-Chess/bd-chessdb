@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DCC Move-Survival &amp; Fragility Visualizer — ChessBest.org (8zChess)</title>
+  <meta name="description" content="Pure client-side SVG/JS visualizer for DCC move survival, fragility breakpoints, LA5 vs LA10 depth comparison over LCZero–Stockfish, and arbitrary PGN/FEN analysis.">
+  <meta name="theme-color" content="#16382b">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2d606fada1cf">
+  <link rel="canonical" href="https://www.mdlxdcc.org/chess/dcc-visualizer.html">
+  <link rel="stylesheet" href="css/8zc-dcc-visualizer.css?v=20261225-wh28">
+  <style>
+    html, body { margin: 0; padding: 0; background: var(--dccv-bg); color: var(--dccv-text); min-height: 100dvh; overflow-x: hidden; }
+    .skip-link { position: absolute; left: -9999px; top: 8px; padding: 10px 14px; background: var(--dccv-accent); color: var(--dccv-accent-ink); border-radius: 8px; font-weight: 700; z-index: 9999; text-decoration: none; }
+    .skip-link:focus { left: 8px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .dccv-page-footer { max-width: 1160px; margin: 0 auto; padding: 12px 16px 28px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--dccv-muted); border-top: 1px solid var(--dccv-border); }
+    .dccv-page-footer a { color: var(--dccv-accent); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+    .dccv-page-footer a:hover { text-decoration: underline; }
+    .dccv-page-footer-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  </style>
+</head>
+<body class="dccv-standalone">
+  <a class="skip-link" href="#dccvApp">Skip to visualizer</a>
+  <main id="dccvApp" tabindex="-1"></main>
+  <footer class="dccv-page-footer">
+    <span>ChessBest.org · 8zChess · BD × AI Lab (MDL×DCC) · Zero-server client-side deterministic visualizer</span>
+    <nav class="dccv-page-footer-links" aria-label="Related chess pages">
+      <a href="./">← ChessBest Board</a>
+      <a href="8zc-why.html">Why DCC?</a>
+      <a href="8zc-help.html#dcc">Help</a>
+      <a href="../gui/">GUI Gallery</a>
+      <a href="../0-1_LCZero-Stockfish_DCC_eval_LA10.pgn">Raw LA10 PGN</a>
+    </nav>
+  </footer>
+
+  <script src="js/chess.min.js"></script>
+  <script src="js/8zc-dcc-core.js?v=20260913-lab1"></script>
+  <script src="js/8zc-deep-engine.js?v=20261013-r9"></script>
+  <script src="js/8zc-dcc-visualizer.js?v=20261225-wh28"></script>
+  <script>
+    (function () {
+      'use strict';
+      const mountEl = document.getElementById('dccvApp');
+      if (window.ChessDCCVisualizer && mountEl) {
+        const params = new URLSearchParams(window.location.search);
+        const tab = params.get('tab') || 'trajectory';
+        const ctrl = window.ChessDCCVisualizer.mount(mountEl, { Chess: window.Chess, standalone: true, initialTab: tab });
+        const fen = params.get('fen');
+        if (fen && ctrl) ctrl.loadCustomText(fen);
+      }
+    })();
+  </script>
+</body>
+</html>

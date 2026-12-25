@@ -1,5 +1,5 @@
 ﻿import { ALL_SCENARIOS, DOMAIN_LABELS, LEVEL_LABELS } from './scenarios-all.js';
-import { buildCleanExternalPrompt } from './socratic-engine.js';
+import { SocraticSession, buildCleanExternalPrompt } from './socratic-engine.js';
 
 /* =========================================================
    Konstante in privzete vrednosti
@@ -16,7 +16,8 @@ const LS_KEYS = {
   lang: 'mdlxdcc-lang',
   theme: 'mdlxdcc-theme',
   font: 'mdlxdcc-font',
-  level: 'mdlxdcc-level'
+  level: 'mdlxdcc-level',
+  progress: 'mdlxdcc-game-progress-v2'
 };
 
 /* =========================================================
@@ -53,7 +54,27 @@ const I18N = {
     'bridge.step1': '1. Izumi drugačno veljavno pot (Kartica B — enakovredna zgodovinski).',
     'bridge.step2': '2. Izvozi Raziskovalno seme (R5 Seed Card .md/.json z epistemskimi oznakami).',
     'bridge.step3': '3. Preveri z najcenejšim ovrgljivim preizkusom v resničnem svetu.',
-    'catalogue.title': 'Katalog oseb',
+    'bridge.openSeed': 'Ustvari R5 Seed Card',
+    'bridge.liftbeltLink': 'Poglej primer LIFT-BELT →',
+    'toolbar.label': 'Nastavitve prikaza',
+    'font.down': 'Pomanjšaj pisavo',
+    'font.reset': 'Ponastavi velikost pisave',
+    'font.up': 'Povečaj pisavo',
+    'hero.badges': 'Ključne lastnosti',
+    'filters.level': 'Težavnostna stopnja',
+    'filters.domain': 'Domena',
+    'hubSeed.title': '🌱 Raziskovalno seme R5 (Seed Card)',
+    'hubSeed.epLabel': 'Izvorna epizoda',
+    'hubSeed.ideaTitle': 'Naslov tvoje zamisli',
+    'hubSeed.hyp': 'Jedrna hipoteza / alternativna pot',
+    'hubSeed.format': 'Format',
+    'hubSeed.preview': 'Predogled',
+    'hubSeed.copy': 'Kopiraj',
+    'hubSeed.dlMd': 'Prenesi .md',
+    'hubSeed.dlJson': 'Prenesi .json',
+    'hubSeed.close': 'Zapri',
+    'pageTitle': 'Pred izumom – Inventing with AI · BD × AI Lab',
+    'catalogue.title': 'Katalog 852 oseb in generator poziva za zunanji AI',
     'catalogue.intro': 'Išči po imenu, področju, obdobju ali ključnem trenutku.',
     'catalogue.searchLabel': 'Iskanje oseb',
     'catalogue.selectLabel': 'Izberi osebo',
@@ -112,7 +133,27 @@ const I18N = {
     'bridge.step1': '1. Invent a working alternative path (Card B — valued equally to history).',
     'bridge.step2': '2. Export an R5 Research Seed Card (.md/.json with epistemic tags).',
     'bridge.step3': '3. Design the cheapest falsifiable real-world test.',
-    'catalogue.title': 'People catalogue',
+    'bridge.openSeed': 'Create R5 Seed Card',
+    'bridge.liftbeltLink': 'View LIFT-BELT example →',
+    'toolbar.label': 'Display settings',
+    'font.down': 'Decrease text size',
+    'font.reset': 'Reset text size',
+    'font.up': 'Increase text size',
+    'hero.badges': 'Key features',
+    'filters.level': 'Difficulty level',
+    'filters.domain': 'Domain',
+    'hubSeed.title': '🌱 R5 Research Seed Card',
+    'hubSeed.epLabel': 'Source episode',
+    'hubSeed.ideaTitle': 'Title of your idea',
+    'hubSeed.hyp': 'Core hypothesis / alternative path',
+    'hubSeed.format': 'Format',
+    'hubSeed.preview': 'Preview',
+    'hubSeed.copy': 'Copy',
+    'hubSeed.dlMd': 'Download .md',
+    'hubSeed.dlJson': 'Download .json',
+    'hubSeed.close': 'Close',
+    'pageTitle': 'Before the Invention – Inventing with AI · BD × AI Lab',
+    'catalogue.title': '852-Person Catalogue & External AI Prompt Generator',
     'catalogue.intro': 'Search by name, field, period or key moment.',
     'catalogue.searchLabel': 'Search people',
     'catalogue.selectLabel': 'Select a person',
@@ -241,12 +282,21 @@ function localized(value, lang = state.lang) {
    ========================================================= */
 function applyLang() {
   document.documentElement.lang = state.lang;
+  document.title = t('pageTitle');
 
   $$('[data-i18n]').forEach((node) => {
     const key = node.getAttribute('data-i18n');
     const dict = I18N[state.lang];
     if (key && dict && Object.prototype.hasOwnProperty.call(dict, key)) {
       node.textContent = t(key);
+    }
+  });
+
+  $$('[data-i18n-aria-label]').forEach((node) => {
+    const key = node.getAttribute('data-i18n-aria-label');
+    const dict = I18N[state.lang];
+    if (key && dict && Object.prototype.hasOwnProperty.call(dict, key)) {
+      node.setAttribute('aria-label', t(key));
     }
   });
 
@@ -273,6 +323,7 @@ function applyTheme() {
 
 function applyFont() {
   const root = document.documentElement;
+  root.style.setProperty('--scale', String(state.font));
   root.style.setProperty('--font-scale', String(state.font));
   root.style.fontSize = `${Math.round(state.font * 100)}%`;
 
@@ -281,7 +332,10 @@ function applyFont() {
   const reset = $('#font-reset');
   if (down) down.disabled = state.font <= FONT_MIN + 1e-9;
   if (up) up.disabled = state.font >= FONT_MAX - 1e-9;
-  if (reset) reset.setAttribute('aria-pressed', String(Math.abs(state.font - 1) < 1e-9));
+  if (reset) {
+    reset.textContent = `${Math.round(state.font * 100)}%`;
+    reset.setAttribute('aria-pressed', String(Math.abs(state.font - 1) < 1e-9));
+  }
 }
 
 function applyLevel() {
@@ -355,13 +409,28 @@ function playHref(s) {
 
 const DEEP_STORY_SLUGS = new Set(['dayton1903', 'faraday1831', 'navierstokes1845', 'tesla1888']);
 
-function buildCard(s) {
+function loadSavedProgress() {
+  try {
+    const raw = lsGet(LS_KEYS.progress);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function buildCard(s, savedMap) {
   const meta = el('div', { className: 'card-meta' }, [
     el('span', { className: 'badge badge-domain', text: domainLabel(s.domain) }),
     el('span', { className: 'year', text: s.year ?? '' })
   ]);
   if (s.liftbelt_origin) {
     meta.appendChild(el('span', { className: 'badge badge-gold', text: 'LIFT-BELT 🌱' }));
+  }
+  const prog = savedMap && savedMap[s.id];
+  if (prog && (prog.reached > 0 || prog.revealed)) {
+    const txt = `🏁 ${prog.reached || 0}/${prog.total || 4}` + (prog.unaided ? ` · ✦${prog.unaided}` : '') + (prog.revealed ? ' ✓' : '');
+    meta.appendChild(el('span', { className: 'ep-progress-badge', text: txt }));
   }
 
   const actions = [
@@ -393,12 +462,13 @@ function renderScenarios() {
   if (!grid) return;
 
   const list = getFilteredScenarios();
+  const savedMap = loadSavedProgress();
   const frag = document.createDocumentFragment();
 
   if (!list.length) {
     frag.appendChild(el('p', { className: 'muted', text: t('ui.noScenarios') }));
   } else {
-    list.forEach((s) => frag.appendChild(buildCard(s)));
+    list.forEach((s) => frag.appendChild(buildCard(s, savedMap)));
   }
 
   grid.replaceChildren(frag);
@@ -434,15 +504,24 @@ function pick(obj, ...keys) {
 
 function normalizePerson(raw, idx) {
   if (!raw || typeof raw !== 'object') return null;
-  const name = pick(raw, 'ime', 'name');
-  if (!name) return null;
+  const nameSl = pick(raw, 'ime', 'name');
+  const nameEn = pick(raw, 'ime_en', 'name') || nameSl;
+  if (!nameSl && !nameEn) return null;
+  const catSl = pick(raw, 'kategorija', 'category');
+  const catEn = pick(raw, 'kategorija_en', 'category') || catSl;
+  const descSl = pick(raw, 'kratek_opis', 'opis_sl', 'short_description');
+  const descEn = pick(raw, 'kratek_opis_en', 'opis_en', 'short_description') || descSl;
+  const periodSl = pick(raw, 'obdobje', 'period');
+  const periodEn = pick(raw, 'obdobje_en', 'period') || periodSl;
+  const kmSl = pick(raw, 'kljucni_trenutek', 'key_moment');
+  const kmEn = pick(raw, 'kljucni_trenutek_en', 'key_moment') || kmSl;
   return {
     id: `p${idx}`,
-    name,
-    category: pick(raw, 'kategorija', 'category'),
-    description: pick(raw, 'kratek_opis', 'short_description'),
-    period: pick(raw, 'obdobje', 'period'),
-    keyMoment: pick(raw, 'kljucni_trenutek', 'key_moment')
+    name: { sl: nameSl, en: nameEn },
+    category: { sl: catSl, en: catEn },
+    description: { sl: descSl, en: descEn },
+    period: { sl: periodSl, en: periodEn },
+    keyMoment: { sl: kmSl, en: kmEn }
   };
 }
 
@@ -461,13 +540,23 @@ async function loadPeople() {
     const res = await fetch('assets/people.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    const arr = Array.isArray(data) ? data : Array.isArray(data?.people) ? data.people : [];
+    const arr = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.people)
+        ? data.people
+        : Array.isArray(data?.osebe)
+          ? data.osebe
+          : [];
     peopleState.all = arr
       .map(normalizePerson)
       .filter(Boolean)
       .map((p) => ({
         ...p,
-        _haystack: normalizeText([p.name, p.category, p.description, p.period, p.keyMoment].join(' '))
+        _haystack: normalizeText([
+          p.name.sl, p.name.en, p.category.sl, p.category.en,
+          p.description.sl, p.description.en, p.period.sl, p.period.en,
+          p.keyMoment.sl, p.keyMoment.en
+        ].join(' '))
       }));
     peopleState.loaded = true;
     peopleState.error = false;
@@ -499,8 +588,9 @@ function filterPeople() {
 }
 
 function personLabel(p) {
-  const extra = [p.category, p.period].filter(Boolean).join(', ');
-  return extra ? `${p.name} (${extra})` : p.name;
+  const name = localized(p.name);
+  const extra = [localized(p.category), localized(p.period)].filter(Boolean).join(', ');
+  return extra ? `${name} (${extra})` : name;
 }
 
 function renderPeople() {
@@ -591,18 +681,23 @@ const LEVEL_PROFILE = {
 function localPrompt(person, lang, level) {
   const prof = (LEVEL_PROFILE[lang] || LEVEL_PROFILE.sl)[level] || LEVEL_PROFILE.sl.ss;
   const levelLabel = localized(LEVEL_LABELS && LEVEL_LABELS[level], lang) || prof.name;
+  const pName = localized(person.name, lang);
+  const pCat = localized(person.category, lang);
+  const pPer = localized(person.period, lang);
+  const pDesc = localized(person.description, lang);
+  const pKm = localized(person.keyMoment, lang);
 
   if (lang === 'en') {
     const ctx = [
-      `Person: ${person.name}`,
-      person.category ? `Field: ${person.category}` : '',
-      person.period ? `Period: ${person.period}` : '',
-      person.description ? `Short description (for you only, do NOT reveal): ${person.description}` : '',
-      person.keyMoment ? `Key moment (for you only, do NOT reveal): ${person.keyMoment}` : ''
+      `Person: ${pName}`,
+      pCat ? `Field: ${pCat}` : '',
+      pPer ? `Period: ${pPer}` : '',
+      pDesc ? `Short description (for you only, do NOT reveal): ${pDesc}` : '',
+      pKm ? `Key moment (for you only, do NOT reveal): ${pKm}` : ''
     ].filter(Boolean).join('\n');
 
     return [
-      'You are a Socratic guide. Lead me to rediscover a historic breakthrough on my own.',
+      'You are a Socratic guide in "Before the Invention – Inventing with AI" (v2). Lead me to rediscover a historic breakthrough on my own.',
       '',
       '## Context (hidden from the learner)',
       ctx,
@@ -612,119 +707,61 @@ function localPrompt(person, lang, level) {
       prof.style,
       '',
       '## Rules (0 spoilers)',
-      `1. Do not reveal the person's name, the invention, the discovery or the final answer until I name it myself.`,
-      '2. Ask exactly ONE question per message and wait for my answer.',
-      '3. Start with the problem the person faced in their era, not with the solution.',
-      `4. Guide me in ${prof.steps} steps; each step builds on my previous answer.`,
-      '5. If I get stuck, give a smaller hint or a simpler sub-question – never the solution.',
-      '6. If I answer wrongly, do not say "wrong"; ask a question that helps me spot the contradiction.',
-      '7. If I explicitly write "I give up", give one strong hint and continue.',
+      '1. Do not reveal the person\'s name, the invention, the discovery or the final answer until I explicitly confirm a reveal.',
+      '2. Ask exactly ONE sharp guiding question per message and wait for my answer.',
+      '3. Start with the problem and real constraints of that era, never with the solution.',
+      `4. Guide me in ${prof.steps} steps; silently track key steps reached without hints (✦).`,
+      '5. Give hints only on explicit request ("hint"), at most 3, one at a time — never the solution.',
+      '6. Value original working alternative paths equally as **Card B** (not a consolation prize!).',
+      '7. Point out anachronisms kindly with zero point penalty and ask how to do it with era tools.',
       '',
       '## Finish',
-      'When I reach the key insight on my own, confirm it and then produce:',
+      'After my confirmed reveal (or when I propose a strong alternative path), produce:',
+      '- **Card A / Card B** comparison against history (score 0–5 in 0.5 steps + ✦ unaided count);',
+      '- **R5 Seed Card** (`ai8.r5.seed.v1` in Markdown + JSON): `DOKAZ` (evidence), `IZRAČUN` (calculation), `HIPOTEZA` (hypothesis), `NEZNANKA` (unknowns), R4 baseline, 3 open questions, and the **cheapest falsifiable test** (inspired by LIFT-BELT, n = 1).',
       '',
-      '**Card B** – a short summary card:',
-      '- who, when and where;',
-      '- the problem they were solving;',
-      '- the key insight (in my own words, as I discovered it);',
-      '- why it matters today.',
-      '',
-      '**R5 Seed Card** – five reflection seeds:',
-      '- R1: What did I already know that helped me?',
-      '- R2: Which question was the turning point?',
-      '- R3: What mistake did I make and what did I learn from it?',
-      '- R4: Where else could this idea be applied?',
-      '- R5: What new question does this open up for me?',
-      '',
-      'Reply in English. Begin now with your first question.'
+      'Reply in English. Begin now with the era scene and your first question.'
     ].join('\n');
   }
 
   const ctx = [
-    `Oseba: ${person.name}`,
-    person.category ? `Področje: ${person.category}` : '',
-    person.period ? `Obdobje: ${person.period}` : '',
-    person.description ? `Kratek opis (samo zate, NE razkrij): ${person.description}` : '',
-    person.keyMoment ? `Ključni trenutek (samo zate, NE razkrij): ${person.keyMoment}` : ''
+    `Oseba: ${pName}`,
+    pCat ? `Področje: ${pCat}` : '',
+    pPer ? `Obdobje: ${pPer}` : '',
+    pDesc ? `Kratek opis (samo zate, NE razkrij): ${pDesc}` : '',
+    pKm ? `Ključni trenutek (samo zate, NE razkrij): ${pKm}` : ''
   ].filter(Boolean).join('\n');
 
   return [
-    'Si sokratski vodnik. Vodi me, da sam ponovno odkrijem zgodovinski preboj.',
+    'Si Sokratov vodnik v igri »Pred izumom – Inventing with AI« (v2). Vodi me, da sam odkrijem zgodovinski preboj.',
     '',
-    '## Kontekst (skrit pred učencem)',
+    '## Kontekst (skrit pred igralcem)',
     ctx,
     '',
     '## Stopnja',
     `${levelLabel} – ${prof.name}.`,
     prof.style,
     '',
-    '## Pravila (0 spoilerjev)',
-    '1. Ne razkrij imena osebe, izuma, odkritja ali končnega odgovora, dokler ga ne poimenujem sam.',
-    '2. V vsakem sporočilu postavi natanko ENO vprašanje in počakaj na moj odgovor.',
-    '3. Začni s problemom, s katerim se je oseba soočala v svojem času, ne z rešitvijo.',
-    `4. Vodi me v ${prof.steps} korakih; vsak korak gradi na mojem prejšnjem odgovoru.`,
-    '5. Če se zataknem, daj manjši namig ali preprostejše podvprašanje – nikoli rešitve.',
-    '6. Če odgovorim napačno, ne reci »narobe«; postavi vprašanje, ki mi pomaga opaziti protislovje.',
-    '7. Če izrecno napišem »vdam se«, daj en močan namig in nadaljuj.',
+    '## Pravila (0 spojlerjev)',
+    '1. Ne razkrij imena osebe, izuma, odkritja ali rešitve, dokler ne potrdim razkritja.',
+    '2. V vsakem sporočilu postavi natanko ENO ostro usmeritveno vprašanje in počakaj na odgovor.',
+    '3. Začni s problemom in omejitvami tistega časa, nikoli z rešitvijo.',
+    `4. Vodi me v ${prof.steps} korakih; tiho beleži korake, dosežene brez namiga (✦).`,
+    '5. Namige daj le na izrecno zahtevo (»namig«), največ 3, enega po enega — nikoli rešitve.',
+    '6. Izvirno delujočo drugačno pot enakovredno priznaj kot **Kartico B** (ne tolažilno nagrado!).',
+    '7. Na anahronizme prijazno opozori brez odbitka točk in vprašaj, kako to izvesti z orodji tistega časa.',
     '',
     '## Zaključek',
-    'Ko sam pridem do ključnega spoznanja, ga potrdi in nato pripravi:',
+    'Ob potrjenem razkritju (ali ob močni alternativni poti) pripravi:',
+    '- **Kartico A / Kartico B** primerjavo z zgodovino (ocena 0–5 po 0,5 + število ✦);',
+    '- **R5 Seed Card** (`ai8.r5.seed.v1` v Markdown + JSON): `DOKAZ`, `IZRAČUN`, `HIPOTEZA`, `NEZNANKA`, izhodišče R4, 3 odprta vprašanja in **najcenejši ovrgljiv test** (po vzoru LIFT-BELT, n = 1).',
     '',
-    '**Kartica B** – kratka povzetna kartica:',
-    '- kdo, kdaj in kje;',
-    '- problem, ki ga je reševal/a;',
-    '- ključno spoznanje (z mojimi besedami, kot sem ga odkril/a);',
-    '- zakaj je to pomembno danes.',
-    '',
-    '**R5 Seed Card** – pet semen za razmislek:',
-    '- R1: Kaj sem že vedel/a, kar mi je pomagalo?',
-    '- R2: Katero vprašanje je bilo prelomno?',
-    '- R3: Kakšno napako sem naredil/a in kaj sem se iz nje naučil/a?',
-    '- R4: Kje drugje bi lahko uporabil/a to idejo?',
-    '- R5: Katero novo vprašanje se mi s tem odpre?',
-    '',
-    'Odgovarjaj v slovenščini. Začni zdaj s prvim vprašanjem.'
+    'Odgovarjaj v slovenščini. Začni s prizorom in prvim vprašanjem.'
   ].join('\n');
 }
 
-function stripMetaNoise(text) {
-  return String(text)
-    .split('\n')
-    .filter((line) => !/sha3[-_ ]?256|sha-?256|checksum|hash\s*[:=]/i.test(line))
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
 function buildPrompt(person) {
-  const { lang, level } = state;
-  const personForEngine = {
-    ime: person.name,
-    name: person.name,
-    kategorija: person.category,
-    category: person.category,
-    kratek_opis: person.description,
-    short_description: person.description,
-    obdobje: person.period,
-    period: person.period,
-    kljucni_trenutek: person.keyMoment,
-    key_moment: person.keyMoment
-  };
-
-  if (typeof buildCleanExternalPrompt === 'function') {
-    try {
-      const out = buildCleanExternalPrompt({ person: personForEngine, lang, level, version: 'v2' });
-      if (typeof out === 'string' && out.trim().length > 40) {
-        const cleaned = stripMetaNoise(out);
-        const hasCards = /Kartic[ao] B|Card B/i.test(cleaned) && /R5 Seed Card/i.test(cleaned);
-        if (hasCards) return cleaned;
-      }
-    } catch (err) {
-      console.warn('[hub] buildCleanExternalPrompt fallback:', err);
-    }
-  }
-
-  return localPrompt(person, lang, level);
+  return localPrompt(person, state.lang, state.level);
 }
 
 function renderPrompt() {
@@ -892,6 +929,101 @@ function bindEvents() {
   $('#btn-copy-prompt')?.addEventListener('click', (e) => {
     e.preventDefault();
     copyPrompt();
+  });
+
+  // Hub R5 Seed Card modal
+  const hubModal = $('#hub-seed-modal');
+  const epSel = $('#hub-seed-ep');
+  const titleInp = $('#hub-seed-idea-title');
+  const hypInp = $('#hub-seed-hyp');
+  const previewEl = $('#hub-seed-preview');
+  let hubModalTrigger = null;
+
+  function populateHubSeedEps() {
+    if (!epSel) return;
+    const prev = epSel.value;
+    epSel.replaceChildren(...ALL_SCENARIOS.map((s) =>
+      el('option', { text: `${localized(s.title)} (${s.year})`, attrs: { value: s.id } })
+    ));
+    if (prev && ALL_SCENARIOS.some((s) => s.id === prev)) epSel.value = prev;
+  }
+
+  function hubSeedFormat() {
+    const r = document.querySelector('input[name="hub-seed-format"]:checked');
+    return r && r.value === 'json' ? 'json' : 'md';
+  }
+
+  function buildHubSeed() {
+    const sc = ALL_SCENARIOS.find((s) => s.id === epSel?.value) || ALL_SCENARIOS[0];
+    const ses = new SocraticSession(sc, state.lang, state.level);
+    const saved = loadSavedProgress()[sc.id];
+    const simSnap = saved?.lastLabSnapshot || null;
+    const ideaTitle = titleInp?.value.trim() || '';
+    const hyp = hypInp?.value.trim() || '';
+    return ses.buildSeedCard(ideaTitle, hyp, simSnap);
+  }
+
+  function updateHubSeedPreview() {
+    if (!previewEl) return;
+    const { markdown, json } = buildHubSeed();
+    previewEl.textContent = hubSeedFormat() === 'json' ? json : markdown;
+  }
+
+  function openHubSeedModal() {
+    if (!hubModal) return;
+    hubModalTrigger = document.activeElement;
+    populateHubSeedEps();
+    if (titleInp && !titleInp.value.trim()) {
+      titleInp.value = state.lang === 'en' ? 'My alternative path' : 'Moja alternativna pot';
+    }
+    updateHubSeedPreview();
+    hubModal.hidden = false;
+    titleInp?.focus();
+  }
+
+  function closeHubSeedModal() {
+    if (!hubModal) return;
+    hubModal.hidden = true;
+    hubModalTrigger?.focus?.();
+  }
+
+  function dlHubFile(content, filename, mime) {
+    const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  $('#btn-hub-seed')?.addEventListener('click', openHubSeedModal);
+  $('#hub-seed-close')?.addEventListener('click', closeHubSeedModal);
+  hubModal?.addEventListener('click', (e) => { if (e.target === hubModal) closeHubSeedModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && hubModal && !hubModal.hidden) closeHubSeedModal(); });
+  epSel?.addEventListener('change', updateHubSeedPreview);
+  titleInp?.addEventListener('input', updateHubSeedPreview);
+  hypInp?.addEventListener('input', updateHubSeedPreview);
+  $$('input[name="hub-seed-format"]').forEach((r) => r.addEventListener('change', updateHubSeedPreview));
+  $('#hub-seed-copy')?.addEventListener('click', async () => {
+    const { markdown, json } = buildHubSeed();
+    const txt = hubSeedFormat() === 'json' ? json : markdown;
+    let ok = false;
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); ok = true; } } catch {}
+    if (!ok) ok = fallbackCopy(txt);
+    const btn = $('#hub-seed-copy');
+    if (btn) {
+      btn.textContent = ok ? (state.lang === 'en' ? 'Copied ✓' : 'Kopirano ✓') : (state.lang === 'en' ? 'Copy failed' : 'Kopiranje ni uspelo');
+      setTimeout(() => { btn.textContent = t('hubSeed.copy'); }, 1500);
+    }
+  });
+  $('#hub-seed-dl-md')?.addEventListener('click', () => {
+    const { markdown } = buildHubSeed();
+    dlHubFile(markdown, `r5-seed-${epSel?.value || 'idea'}.md`, 'text/markdown');
+  });
+  $('#hub-seed-dl-json')?.addEventListener('click', () => {
+    const { json } = buildHubSeed();
+    dlHubFile(json, `r5-seed-${epSel?.value || 'idea'}.json`, 'application/json');
   });
 }
 

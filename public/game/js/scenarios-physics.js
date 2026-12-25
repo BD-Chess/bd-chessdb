@@ -90,111 +90,135 @@
       {
         id: "cc3",
         a: {
-          sl: "Ladijski vijak potiska vodo nazaj kot zavit vijak v matico.",
-          en: "A ship's screw pushes water backwards like a screw turning in a nut."
+          sl: "Ladijski vijak v vodi graditelji izdelujejo po izkušnjah: naredijo ga, preizkusijo in popravijo.",
+          en: "Shipbuilders design marine propellers by trial and error: build one, test it in water, then reshape it."
         },
         b: {
-          sl: "Lopatica, ki se vrti v zraku, se giblje skozi zrak natanko tako kot krilo, le da po krožnici.",
-          en: "A blade spinning in air moves through the air exactly like a wing, only along a circle."
+          sl: "V zraku je motor šibek in vsak kilogram šteje; zračnega potiska ne moreš ugibati na slepo.",
+          en: "In air the engine is tiny and every kilogram counts; you cannot guess an air propulsor by trial and error."
         },
         question: {
-          sl: "Če je lopatica propelerja krilo, kam kaže njen vzgon? In zakaj bi morala biti zvita?",
-          en: "If a propeller blade is a wing, which way does its lift point? And why should it be twisted?"
+          sl: "Kaj iz tvoje delavnice in meritev že znaš izračunati za gibanje v zraku — in kako bi to prenesel na pogon naprej?",
+          en: "What from your workshop and measurements do you already know how to calculate in air — and how could you apply it to forward thrust?"
         },
         insight: {
-          sl: "Vzgon lopatice je potisk. Ker je hitrost na konici večja kot ob osi, mora biti kot nastavitve vzdolž lopatice različen.",
-          en: "The blade's lift is the thrust. Because the tip moves faster than the root, the blade angle must change along its length."
+          sl: "Vsaka lopatica v zraku deluje po istem fizikalnem zakonu kot površina, ki ustvarja vzgon.",
+          en: "Every blade moving through air obeys the same aerodynamic law as a lifting surface."
         }
       },
       {
         id: "cc4",
         a: {
-          sl: "Zvijanje kril dvigne levo krilo, letalo se nagne v desno – in se nato zasuka v napačno smer.",
-          en: "Wing warping raises the left wing and the aircraft banks right – then yaws the wrong way."
+          sl: "Na sipini 1901 jadralnik uspešno nagne eno stran navzgor — a nos letala nepričakovano zavije v nasprotno smer.",
+          en: "On the 1901 dune the glider tilts one side upward — yet the nose unexpectedly swings the opposite way."
         },
         b: {
-          sl: "Ko je zvijanje povezano z gibljivim navpičnim krmilom, se letalo lepo zavije v zavoj.",
-          en: "When warping is linked to a movable vertical rudder, the aircraft turns smoothly into the bank."
+          sl: "Stran, ki ustvari več vzgona, hkrati ustvari tudi večji zračni upor in zaostane.",
+          en: "The side producing more lift also produces more air drag and lags behind."
         },
         question: {
-          sl: "Zakaj bolj obremenjeno krilo zaostaja? Katera tretja os mora biti nadzorovana?",
-          en: "Why does the more heavily loaded wing lag behind? Which third axis must be controlled?"
+          sl: "Zakaj bolj obremenjena stran krila zaostaja in katera tretja os gibanja ostaja brez nadzora?",
+          en: "Why does the more heavily loaded wing lag behind, and which third axis of motion remains uncontrolled?"
         },
         insight: {
-          sl: "Večji vzgon pomeni tudi večji upor (nasprotni zasuk). Nadzor potrebuješ v vseh treh oseh: nagib, naklon in zasuk.",
-          en: "More lift also means more drag (adverse yaw). You need control about all three axes: roll, pitch and yaw."
+          sl: "Potrebuješ usklajen nadzor okoli vseh treh osi: nagiba, naklona in zasuka.",
+          en: "You need coordinated control about all three axes: roll, pitch and yaw."
         }
       }
     ],
     levels: {
       os: {
         label: { sl: "OŠ (10–14 let)", en: "Primary/Lower secondary (10–14)" },
+        scene: {
+          sl: "Dayton, Ohio, 1900–1901. V delavnici koles gradita veliko dvokrilno jadralno letalo iz smrekovega lesa, platna in kolesarskih delov. Na sipinah pri Kitty Hawku veter sunkovito nagiba krila, jadralnik pa dvigne le tretjino pričakovane teže.",
+          en: "Dayton, Ohio, 1900–1901. In a bicycle workshop you are building a large biplane glider from spruce, muslin and bicycle hardware. On the dunes at Kitty Hawk, wind gusts tip the wings and the glider lifts only a third of the expected weight."
+        },
         prompt: {
           sl: "Si izdelovalec koles leta 1900. Zgradil si veliko krilo iz lesa in platna. Kako ga boš v zraku obdržal vodoravno, ko ga veter nagne? In kako ga boš potisnil naprej z majhnim motorjem?",
           en: "You build bicycles in 1900. You have made a big wing of wood and cloth. How will you keep it level in the air when the wind tips it? And how will you push it forward with a small engine?"
         },
+        math_note: {
+          sl: "Preveri v mikro-laboratoriju spodaj: kako se s kotom napada spreminjata vzgon in upor ter zakaj večji premer pogona potrebuje manj moči.",
+          en: "Explore in the micro-lab below: how angle of attack changes lift and drag, and why a larger swept propulsion area requires less power."
+        },
         goal: {
-          sl: "Ugotovi, da lahko eno stran krila dvigneš tako, da ji spremeniš nagib proti vetru, in da je propeler v resnici vrteče se krilo.",
-          en: "Discover that you can lift one side of the wing by changing its angle to the wind, and that a propeller is really a spinning wing."
+          sl: "Ugotovi, da lahko eno stran krila dvigneš tako, da ji spremeniš nagib proti vetru, in da je pogon v zraku mogoče izračunati iz podatkov o krilih.",
+          en: "Discover that you can lift one side of the wing by changing its angle to the wind, and that air propulsion can be calculated from wing data."
         },
         success: {
           sl: [
             "opiše, da se en konec krila nagne bolj proti vetru kot drugi",
             "pove, da je treba stvari najprej preizkusiti na majhnih modelih",
-            "poveže propeler z obliko krila"
+            "poveže pogon v zraku z obliko krila"
           ],
           en: [
             "describes tilting one wingtip more into the wind than the other",
             "says that ideas should first be tested on small models",
-            "connects the propeller with the shape of a wing"
+            "connects air propulsion with the shape of a wing"
           ]
         }
       },
       ss: {
         label: { sl: "SŠ/Gimnazija (15–18 let)", en: "Upper secondary (15–18)" },
+        scene: {
+          sl: "Zima 1901 v Daytonu. Jadralnik iz leta 1901 je dal le tretjino vzgona, napovedanega po Lilienthalovih tabelah in Smeatonovi konstanti (k ≈ 0,005), med zavijanjem pa je zdrsnil v stran. Za polet z lahkim motorjem (~9 kW) potrebuješ zanesljive meritve, nadzor v treh oseh in učinkovit pogon.",
+          en: "Winter 1901 in Dayton. Your 1901 glider delivered only a third of the lift predicted by Lilienthal's tables and Smeaton's constant (k ≈ 0.005), and slipped sideways in turns. To fly with a small ~9 kW engine you need reliable measurements, three-axis control and efficient propulsion."
+        },
         prompt: {
-          sl: "Vzgon krila je L = ½·ρ·v²·S·C_L. Tvoje jadralno letalo iz leta 1901 daje tretjino napovedanega vzgona. Predlagaj sistem nadzora nagiba, metodo za pridobitev zanesljivih podatkov in zasnovo propelerja za motor z okoli 9 kW.",
-          en: "Wing lift is L = ½·ρ·v²·S·C_L. Your 1901 glider gives a third of the predicted lift. Propose a roll-control system, a method for obtaining reliable data, and a propeller design for an engine of about 9 kW."
+          sl: "Vzgon krila je L = ½·ρ·v²·S·C_L. Tvoje jadralno letalo iz leta 1901 daje tretjino napovedanega vzgona. Predlagaj sistem nadzora nagiba, metodo za pridobitev zanesljivih podatkov in zasnovo pogona za motor z okoli 9 kW.",
+          en: "Wing lift is L = ½·ρ·v²·S·C_L. Your 1901 glider gives a third of the predicted lift. Propose a roll-control system, a method for obtaining reliable data, and a propulsion design for an engine of about 9 kW."
+        },
+        math_note: {
+          sl: "Količinski odnos: moč pogona P = T^(3/2)/√(2ρA) pada s površino A; razmerje L/D doseže vrh precej pred zlomom vzgona.",
+          en: "Quantitative relation: ideal propulsion power P = T^(3/2)/√(2ρA) decreases as swept area A grows; L/D peaks well before stall."
         },
         goal: {
-          sl: "Povezati diferencialni vpadni kot z navorom okoli vzdolžne osi, uvesti vetrovnik kot merilni instrument in zasnovati propeler kot krilo z zvitostjo.",
-          en: "Link a differential angle of attack to a torque about the longitudinal axis, introduce the wind tunnel as a measuring instrument, and design the propeller as a twisted wing."
+          sl: "Povezati diferencialni vpadni kot z navorom okoli vzdolžne osi, uvesti merilni instrument v zaprtem toku in zasnovati pogon iz aerodinamičnih podatkov.",
+          en: "Link a differential angle of attack to a torque about the longitudinal axis, introduce an indoor flow balance, and design propulsion from aerodynamic data."
         },
         success: {
           sl: [
             "izpelje navor nagiba iz razlike vzgona na obeh krilih",
-            "prepozna nasprotni zasuk in predlaga gibljivo smerno krmilo",
+            "prepozna nasprotni zasuk in predlaga nadzor tretje osi",
             "utemelji, zakaj se kot lopatice spreminja s polmerom"
           ],
           en: [
             "derives the roll torque from the lift difference between the two wings",
-            "recognises adverse yaw and proposes a movable rudder",
+            "recognises adverse yaw and proposes third-axis control",
             "explains why the blade angle varies with radius"
           ]
         }
       },
       uni: {
         label: { sl: "Fakulteta/Raziskovalec (18+)", en: "University/Researcher (18+)" },
+        scene: {
+          sl: "Dayton, 1901–1903. Objavljene tabele in Smeatonov koeficient k ≈ 0,005 dajejo 3× previsok vzgon, na sipinah pa nihanje vetra kvari vsako primerjavo. Na voljo imaš kolesarsko delavnico brez moderne aerodinamike (Prandtlova mejna plast še ne obstaja).",
+          en: "Dayton, 1901–1903. Published tables and Smeaton's coefficient k ≈ 0.005 overpredict lift by 3×, while gusting dune winds ruin every field comparison. You have a bicycle workshop with no modern aerodynamics (Prandtl's boundary layer does not yet exist)."
+        },
         prompt: {
-          sl: "Ob vrednostih iz leta 1901 (Smeatonov k ≈ 0,005 v anglosaksonskih enotah) ugotovi izvor sistematične napake, zasnuj vetrovniški poskus z ločenim merjenjem vzgona in upora (ničelna metoda z izravnavo), formuliraj stabilnost in krmiljenje v treh oseh ter optimiziraj propeler z elementno teorijo lopatic, ne da bi uporabil pojme, ki še ne obstajajo.",
-          en: "Given 1901 values (Smeaton's k ≈ 0.005 in imperial units), identify the source of the systematic error, design a wind-tunnel experiment that separates lift and drag (a null-balance method), formulate three-axis stability and control, and optimise the propeller with blade-element reasoning, without using concepts that do not yet exist."
+          sl: "Ob vrednostih iz leta 1901 (Smeatonov k ≈ 0,005 v anglosaksonskih enotah) ugotovi izvor sistematične napake, zasnuj laboratorijski poskus z ločenim merjenjem vzgona in upora (ničelna metoda z izravnavo), formuliraj stabilnost in krmiljenje v treh oseh ter optimiziraj pogon z lokalno analizo hitrosti, ne da bi uporabil pojme, ki še ne obstajajo.",
+          en: "Given 1901 values (Smeaton's k ≈ 0.005 in imperial units), identify the source of the systematic error, design a laboratory experiment that separates lift and drag (a null-balance method), formulate three-axis stability and control, and optimise propulsion using local-velocity analysis, without using concepts that do not yet exist."
+        },
+        math_note: {
+          sl: "Merilna ideja: če v istem toku uravnovesiš silo na model s silo na referenčno ploščo, se neznana hitrost v² okrajša.",
+          en: "Measurement principle: balancing model force against a reference plate in the same airflow cancels the unknown v² term."
         },
         goal: {
-          sl: "Rekonstruirati Wrightovo raziskovalno metodo: korekcija k ≈ 0,0033, sistematično merjenje ~200 profilov, sklopljeno krmiljenje nagiba in zasuka, propeler kot krilo z izkoristkom okoli 70–75 %.",
-          en: "Reconstruct the Wright research method: correcting k to ≈ 0.0033, systematically measuring ~200 airfoils, coupling roll and yaw control, and treating the propeller as a wing with roughly 70–75 % efficiency."
+          sl: "Rekonstruirati raziskovalno metodo: korekcija k ≈ 0,0033, sistematično merjenje profilov, sklopljeno krmiljenje v treh oseh in visoko učinkovit pogon.",
+          en: "Reconstruct the research method: correcting k to ≈ 0.0033, systematically measuring airfoils, coupling three-axis control, and high-efficiency propulsion."
         },
         success: {
           sl: [
             "loči napako v koeficientu od napake v obliki profila",
             "zasnuje tehtnico, ki meri razmerja sil, neodvisno od hitrosti toka",
-            "obravnava propeler kot vsoto elementov krila z lokalno hitrostjo ωr in hitrostjo leta v",
-            "pojasni, zakaj protivrtljiva propelerja izničita giroskopski in reakcijski navor"
+            "obravnava pogon kot vsoto elementov z lokalno hitrostjo ωr in hitrostjo leta v",
+            "pojasni, zakaj nasprotno vrteča pogona izničita reakcijski navor"
           ],
           en: [
             "separates the coefficient error from the airfoil-shape error",
             "designs a balance measuring force ratios independent of flow speed",
-            "treats the propeller as a sum of wing elements with local speed ωr and flight speed v",
-            "explains why counter-rotating propellers cancel gyroscopic and reaction torque"
+            "treats propulsion as a sum of elements with local speed ωr and flight speed v",
+            "explains why counter-rotating propulsors cancel reaction torque"
           ]
         }
       }
@@ -260,8 +284,8 @@
       }
     ],
     spoiler_roots: {
-      sl: ["zvijanje kril", "wing warping", "wright", "kitty hawk", "flyer", "vetrovnik wright", "krilca", "aileron"],
-      en: ["wing warping", "wright brothers", "kitty hawk", "wright flyer", "aileron", "wright wind tunnel"]
+      sl: ["zvijanje kril", "wing warping", "wright flyer", "vetrovnik wright", "krilca", "aileron", "prekrižana veriga"],
+      en: ["wing warping", "wright flyer", "aileron", "wright wind tunnel", "crossed chain"]
     },
     anachronisms: [
       {
@@ -387,6 +411,11 @@
       },
       pass_rule: "single_correct"
     },
+    sources: [
+      { label: "National Air and Space Museum — 1903 Wright Flyer", url: "https://airandspace.si.edu/collection-objects/1903-wright-flyer/nasm_A19610048000" },
+      { label: "US Patent 821,393 — O. & W. Wright, Flying-Machine (1906)", url: "https://patents.google.com/patent/US821393A/en" },
+      { label: "BD × AI Lab — LIFT-BELT Propulsor Research Note (n = 1)", url: "https://www.mdlxdcc.org/crp/Lift_Belt_Propulsor.html" }
+    ],
     r4_baseline: {
       label: { sl: "Tipičen prvi odgovor", en: "Typical first answer" },
       answer: {
@@ -451,86 +480,94 @@
       {
         id: "cc1",
         a: {
-          sl: "Tuljava A je priključena na baterijo in tok teče enakomerno. Galvanometer na tuljavi B miruje.",
-          en: "Coil A is connected to the battery and current flows steadily. The galvanometer on coil B stays still."
+          sl: "Ørsted (1820): ko po žici teče stalen tok iz baterije, se magnetna igla ob žici takoj obrne in ostane obrnjena.",
+          en: "Ørsted (1820): while a steady battery current flows through a wire, a nearby compass needle turns and stays deflected."
         },
         b: {
-          sl: "V trenutku vklopa igla sunkovito zaniha; ob izklopu zaniha v nasprotno smer. Nato spet miruje.",
-          en: "At the moment of switching on, the needle jerks; at switching off it jerks the opposite way. Then it rests again."
+          sl: "Poskus z dvema vzporednima žicama (1825): po prvi teče stalen tok, druga vodi na galvanometer — igla miruje.",
+          en: "Parallel wires experiment (1825): steady current flows in the first wire while the second goes to a galvanometer — the needle stays still."
         },
         question: {
-          sl: "Če magnetizem v obroču obstaja ves čas, zakaj se igla premakne le v trenutku spremembe?",
-          en: "If the magnetism in the ring exists the whole time, why does the needle move only at the moment of change?"
+          sl: "Zakaj enosmerna pot »tok → magnet« deluje pri stalnem toku, obratna pot pa pri stalnem magnetizmu ne pokaže ničesar?",
+          en: "Why does 'current → magnetism' work with a steady current, whereas the reverse produces nothing when magnetism stays steady?"
         },
         insight: {
-          sl: "Tok ne povzroča magnetizem sam po sebi, temveč njegova sprememba.",
-          en: "Current is caused not by magnetism itself but by its change."
+          sl: "Opazuj, kaj se zgodi v trenutku, ko se stanje ne ohranja več enako.",
+          en: "Watch closely what happens at the instant the state is no longer steady."
         }
       },
       {
         id: "cc2",
         a: {
-          sl: "Paličasti magnet leži v tuljavi in miruje: ni toka.",
-          en: "A bar magnet lies inside a coil at rest: no current."
+          sl: "Močan jeklen magnet leži v mirujoči bakreni tuljavi, povezani z galvanometrom: igla kaže 0.",
+          en: "A strong steel magnet lies at rest inside a copper coil wired to a galvanometer: the needle reads 0."
         },
         b: {
-          sl: "Magnet hitro potisneš v tuljavo ali ga izvlečeš: igla zaniha, smer je odvisna od smeri gibanja.",
-          en: "You push the magnet quickly into the coil or pull it out: the needle swings, its direction depending on the direction of motion."
+          sl: "Ampère uči, da je vsak magnet poln drobnih tokov — vendar sam močan magnet v bližini žice še ne požene toka.",
+          en: "Ampère teaches that every magnet is full of tiny currents — yet placing a stronger magnet next to a wire still gives zero reading."
         },
         question: {
-          sl: "Kaj imata skupnega vklop tuljave in premik magneta?",
-          en: "What do switching on a coil and moving a magnet have in common?"
+          sl: "Kaj moraš spremeniti v poskusu z magnetom in tuljavo, če močnejši mirujoči magnet ne pomaga?",
+          en: "What must you change in the magnet-and-coil experiment if simply using a stronger stationary magnet does nothing?"
         },
         insight: {
-          sl: "V obeh primerih se spremeni število magnetnih silnic, ki prehajajo skozi tuljavo.",
-          en: "In both cases the number of magnetic lines of force passing through the coil changes."
+          sl: "Odločilna ni jakost mirujočega magnetizma, temveč sprememba skozi čas.",
+          en: "What matters is not the strength of steady magnetism, but its change over time."
         }
       },
       {
         id: "cc3",
         a: {
-          sl: "Bakreni disk miruje pod magnetno iglo: igla miruje.",
-          en: "A copper disc rests under a magnetic needle: the needle stays still."
+          sl: "Bakreni disk miruje pod obešeno magnetno iglo: baker ni magneten in igla se ne zgane.",
+          en: "A copper disc rests under a suspended magnetic needle: copper is non-magnetic and the needle does not move."
         },
         b: {
-          sl: "Ko se disk vrti, ga igla začne slediti (Aragova rotacija), čeprav baker ni magneten.",
-          en: "When the disc spins, the needle starts to follow it (Arago's rotation), although copper is not magnetic."
+          sl: "Arago (1824): ko isti bakreni disk vrtiš pod iglo, jo začne vleči za seboj v smeri vrtenja.",
+          en: "Arago (1824): when you spin the same copper disc under the needle, it drags the needle along in the direction of rotation."
         },
         question: {
-          sl: "Kaj bi se lahko dogajalo v bakru, ko se giblje glede na magnet?",
-          en: "What might be happening in the copper as it moves relative to the magnet?"
+          sl: "Kaj bi se lahko dogajalo v nemagnetnem bakru šele takrat, ko se giblje glede na magnet?",
+          en: "What could be happening inside non-magnetic copper only while it moves relative to a magnet?"
         },
         insight: {
-          sl: "Gibanje prevodnika skozi magnetno polje v njem požene tokove, ti pa delujejo nazaj na magnet.",
-          en: "Motion of a conductor through a magnetic field drives currents in it, which act back on the magnet."
+          sl: "Relativno gibanje prevodnika glede na magnet sproži pojav, ki ga v mirovanju ni.",
+          en: "Relative motion between a conductor and a magnet triggers an effect absent at rest."
         }
       },
       {
         id: "cc4",
         a: {
-          sl: "Magnet sem in tja v tuljavi: tok kratko teče izmenično v obe smeri.",
-          en: "A magnet moved back and forth in a coil: current flows briefly in alternating directions."
+          sl: "Enkratni premik ali vklop da kvečjemu kratek sunek, ki takoj izgine.",
+          en: "A single push or switch-on produces at best a brief kick that immediately dies away."
         },
         b: {
-          sl: "Bakreni disk se enakomerno vrti med poloma, drsni kontakti na osi in robu: tok teče neprekinjeno v eno smer.",
-          en: "A copper disc spins steadily between the poles with sliding contacts at axle and rim: current flows continuously in one direction."
+          sl: "Na delovni mizi potrebuješ napravo, ki ostane na mestu, a njeno delovanje se nikoli ne ustavi.",
+          en: "On a workbench you need a device that stays in one place yet never runs out of motion."
         },
         question: {
-          sl: "Kako lahko dosežeš stalno spreminjanje, ki ne mine?",
-          en: "How can you achieve a continual change that never runs out?"
+          sl: "Katera vrsta gibanja se lahko ponavlja v nedogled na isti delovni mizi?",
+          en: "What kind of motion can continue indefinitely on the same workbench?"
         },
         insight: {
-          sl: "Pri vrtenju vsak polmer diska neprestano reže silnice – sprememba se nikoli ne ustavi.",
-          en: "With rotation, every radius of the disc continually cuts lines of force – the change never stops."
+          sl: "Neprekinjeno vrtenje ohranja stalno relativno gibanje brez prekinitev.",
+          en: "Continuous rotation maintains uninterrupted relative motion."
         }
       }
     ],
     levels: {
       os: {
         label: { sl: "OŠ (10–14 let)", en: "Primary/Lower secondary (10–14)" },
+        scene: {
+          sl: "London, Royal Institution, avgust 1831. Že deset let vemo, da električni tok v žici obrne magnetno iglo (Ørsted, 1820). Na delovni mizi imaš baterijo, bakreno žico, železne obroče, jeklene magnete in galvanometer — vsi dotedanji poskusi z mirujočimi magneti pa so dali iglo na 0.",
+          en: "London, Royal Institution, August 1831. For ten years everyone has known that electric current turns a compass needle (Ørsted, 1820). On your bench sit a battery, copper wire, soft iron, steel magnets and a galvanometer — yet every test with stationary magnets has left the needle at 0."
+        },
         prompt: {
           sl: "Leto je 1831. Vemo, da električni tok v žici naredi magnet. Imaš magnete, žico, baterijo in iglo, ki zaznava tok. Kako bi iz magneta dobil elektriko?",
           en: "It is 1831. We know an electric current in a wire makes a magnet. You have magnets, wire, a battery and a needle that detects current. How would you get electricity from a magnet?"
+        },
+        math_note: {
+          sl: "Preizkusi spodnji balistični galvanometer: primerjaj mirovanje, počasen premik in hiter premik magneta skozi tuljavo.",
+          en: "Try the ballistic galvanometer lab below: compare resting, slow motion, and fast motion of the magnet through the coil."
         },
         goal: {
           sl: "Ugotovi, da miren magnet ne da toka, gibanje magneta ali vklop in izklop pa da.",
@@ -551,51 +588,67 @@
       },
       ss: {
         label: { sl: "SŠ/Gimnazija (15–18 let)", en: "Upper secondary (15–18)" },
+        scene: {
+          sl: "Royal Institution, 1831. Tvoji poskusi iz let 1824–1828 z mirujočimi magneti in stalnimi tokovi v vzporednih žicah niso dali nobenega odklona. Zdaj imaš močnejšo baterijo, veliko izolirane bakrene žice, mehko železo in občutljiv galvanometer.",
+          en: "Royal Institution, 1831. Your 1824–1828 trials with resting magnets and steady currents in parallel wires produced zero deflection. Now you have a stronger battery, spools of insulated copper wire, soft iron and a sensitive galvanometer."
+        },
         prompt: {
           sl: "Oblikuj niz poskusov, ki ločijo hipotezo »stalen magnetizem povzroča tok« od hipoteze »sprememba magnetizma povzroča tok«. Nato zasnuj napravo, ki daje neprekinjen tok.",
           en: "Design a series of experiments that distinguish the hypothesis 'steady magnetism causes current' from 'a change in magnetism causes current'. Then design a device that delivers continuous current."
         },
+        math_note: {
+          sl: "Opazuj v laboratoriju: kako odklon igle zavisi od števila ovojev N, hitrosti premika v in smeri gibanja (noter proti ven).",
+          en: "Measure in the lab: how needle deflection depends on coil turns N, speed v, and direction of motion (in vs out)."
+        },
         goal: {
-          sl: "Uvesti pojem magnetnega pretoka in povezati inducirano napetost s hitrostjo njegove spremembe; zasnovati homopolarni generator.",
-          en: "Introduce the concept of magnetic flux and link the induced voltage to its rate of change; design a homopolar generator."
+          sl: "Uvesti pojem magnetnega pretoka in povezati inducirano napetost s hitrostjo njegove spremembe; zasnovati napravo za stalen tok.",
+          en: "Introduce magnetic flux and link induced voltage to its rate of change; design a continuous-current device."
         },
         success: {
           sl: [
             "uporabi kontrolni poskus s stalnim tokom",
             "pove, da je odklon večji pri hitrejšem gibanju",
             "pojasni, da smer toka sledi smeri spremembe",
-            "opiše disk z drsnima kontaktoma na osi in obodu"
+            "opiše vrteči se prevodnik z drsnima kontaktoma"
           ],
           en: [
             "uses a control experiment with steady current",
             "says the deflection is larger for faster motion",
             "explains that the current's direction follows the direction of change",
-            "describes a disc with sliding contacts at axle and rim"
+            "describes a rotating conductor with sliding contacts"
           ]
         }
       },
       uni: {
         label: { sl: "Fakulteta/Raziskovalec (18+)", en: "University/Researcher (18+)" },
+        scene: {
+          sl: "London, jesen 1831. Maxwellove enačbe (1865) in elektron (1897) še ne obstajajo; poznaš le eksperimentalne zakone Ørsteda, Ampèra in Aragovo rotacijo (1824). Na mizi imaš galvanometer, bakrene tuljave, mehko železo in trajne magnete.",
+          en: "London, autumn 1831. Maxwell's equations (1865) and the electron (1897) do not exist yet; you know only the experimental findings of Ørsted, Ampère, and Arago's rotation (1824). Your bench holds a galvanometer, copper coils, soft iron and permanent magnets."
+        },
         prompt: {
-          sl: "Brez Maxwellovih enačb (1865) in brez pojma elektrona formuliraj kvantitativni zakon indukcije z jezikom silnic, ki ga je mogoče preveriti z galvanometrom. Obravnavaj tudi primer, ko se spreminja ploskev (gibljivi prevodnik), in pojasni Aragovo rotacijo.",
-          en: "Without Maxwell's equations (1865) and without the electron, formulate a quantitative law of induction in the language of lines of force that can be tested with a galvanometer. Also treat the case of a changing area (moving conductor) and explain Arago's rotation."
+          sl: "Brez Maxwellovih enačb (1865) in brez pojma elektrona formuliraj kvantitativni zakon pojava z jezikom silnic, ki ga je mogoče preveriti z galvanometrom. Obravnavaj tudi primer, ko se giblje prevodnik, in pojasni Aragovo rotacijo.",
+          en: "Without Maxwell's equations (1865) and without the electron, formulate a quantitative law of the phenomenon in the language of lines of force that can be tested with a galvanometer. Also treat a moving conductor and explain Arago's rotation."
+        },
+        math_note: {
+          sl: "Balistični galvanometer integrira kratek tokovni sunek: skupni naboj Q = ∫I dt = −(N/R)ΔΦ je neodvisen od hitrosti, vršni tok pa raste z |dΦ/dt|.",
+          en: "A ballistic galvanometer integrates a brief current pulse: total charge Q = ∫I dt = −(N/R)ΔΦ depends only on ΔΦ, while peak current scales with |dΦ/dt|."
         },
         goal: {
-          sl: "Priti do ekvivalenta ε = −dΦ/dt, razločiti transformatorsko in gibalno indukcijo (ε = ∮(v × B)·dl) ter razumeti homopolarni disk z ε = ½·B·ω·R².",
-          en: "Arrive at the equivalent of ε = −dΦ/dt, distinguish transformer and motional induction (ε = ∮(v × B)·dl), and understand the homopolar disc with ε = ½·B·ω·R²."
+          sl: "Priti do kvantitativne odvisnosti od hitrosti spremembe števila silnic ter pojasniti transformatorsko in gibalno delovanje.",
+          en: "Arrive at the quantitative rate-of-change law for lines of force and distinguish static-coil vs moving-conductor setups."
         },
         success: {
           sl: [
             "operacionalizira silnice kot merljivo količino",
             "loči časovno spremembo polja od gibanja prevodnika",
-            "izpelje napetost homopolarnega diska",
-            "pojasni, da inducirani tokovi zavirajo relativno gibanje (energijska bilanca)"
+            "izpelje napetost vrtečega se prevodnika",
+            "pojasni, da tokovi zavirajo relativno gibanje (energijska bilanca)"
           ],
           en: [
             "operationalises lines of force as a measurable quantity",
             "distinguishes a time-varying field from a moving conductor",
-            "derives the EMF of the homopolar disc",
-            "explains that induced currents oppose the relative motion (energy balance)"
+            "derives the EMF of a rotating conductor",
+            "explains that currents oppose relative motion (energy balance)"
           ]
         }
       }
@@ -661,8 +714,8 @@
       }
     ],
     spoiler_roots: {
-      sl: ["faraday", "faradayev zakon", "elektromagnetna indukcija", "lenz", "homopolarni", "faradayev disk"],
-      en: ["faraday", "faraday's law", "electromagnetic induction", "lenz", "homopolar", "faraday disk", "faraday disc"]
+      sl: ["faradayev zakon", "elektromagnetna indukcija", "lenz", "homopolarni", "faradayev disk", "bakreni disk med poloma"],
+      en: ["faraday's law", "electromagnetic induction", "lenz", "homopolar", "faraday disk", "faraday disc"]
     },
     anachronisms: [
       {
@@ -781,6 +834,11 @@
       },
       pass_rule: "single_correct"
     },
+    sources: [
+      { label: "M. Faraday, Experimental Researches in Electricity, Phil. Trans. R. Soc. 122 (1832)", url: "https://doi.org/10.1098/rstl.1832.0006" },
+      { label: "Royal Institution — Michael Faraday's ring-coil apparatus (1831)", url: "https://www.rigb.org/explore-science/explore/collection/michael-faradays-ring-coil-apparatus" },
+      { label: "G. Giuliani, Electromagnetic induction: physics & historical breakthroughs (arXiv:2102.11036)", url: "https://arxiv.org/abs/2102.11036" }
+    ],
     r4_baseline: {
       label: { sl: "Tipičen prvi odgovor", en: "Typical first answer" },
       answer: {
@@ -922,9 +980,17 @@
     levels: {
       os: {
         label: { sl: "OŠ (10–14 let)", en: "Primary/Lower secondary (10–14)" },
+        scene: {
+          sl: "Pariz in Cambridge, 1821–1845. Eulerjeve enačbe lepo opisujejo »popolno vodo« brez trenja — a po njih bi se čoln po mirnem jezeru moral premikati brez kakršnegakoli upora. Ob Seni vidiš čoln, ki se takoj ustavi, ko ga konj neha vleči.",
+          en: "Paris and Cambridge, 1821–1845. Euler's equations describe a 'perfect water' with zero friction — yet they predict a boat should glide through still water with zero drag. Beside the Seine you watch a barge slow down and stop the instant the tow-horse halts."
+        },
         prompt: {
           sl: "Matematiki so izračunali, da voda ne bi smela zavirati ladje. A ladje se vendar ustavijo, ko jih nehaš veslati. Kaj je narobe z njihovo »popolno vodo«? Zakaj med teče drugače kot voda?",
           en: "Mathematicians calculated that water should not slow a ship down. Yet ships do stop when you stop rowing. What is wrong with their 'perfect water'? Why does honey flow differently from water?"
+        },
+        math_note: {
+          sl: "V spodnjem cevovodu premakni drsnik viskoznosti iz 0 navzgor in opazuj, kaj se zgodi s hitrostjo ob steni in v sredini cevi.",
+          en: "In the pipe lab below, raise viscosity from 0 and watch what happens to the speed at the wall versus the centre."
         },
         goal: {
           sl: "Spoznati, da se plasti tekočine med seboj drgnejo in da se tekočina ob steni oprime.",
@@ -945,38 +1011,54 @@
       },
       ss: {
         label: { sl: "SŠ/Gimnazija (15–18 let)", en: "Upper secondary (15–18)" },
+        scene: {
+          sl: "Pariz & Cambridge, 1822–1845. D'Alembertov paradoks (1752) ostaja nerešen že skoraj stoletje, Hagen in Poiseuille (1839–1846) pa v ozkih ceveh izmerita, da pretok raste kar s četrto potenco polmera (r⁴), ne s presekom (r²).",
+          en: "Paris & Cambridge, 1822–1845. D'Alembert's paradox (1752) has stood unsolved for nearly a century, while Hagen and Poiseuille (1839–1846) measure in narrow tubes that flow rate scales with the fourth power of radius (r⁴), not cross-section (r²)."
+        },
         prompt: {
-          sl: "Formuliraj zakon za silo med dvema sosednjima plastema tekočine. Z njim pojasni, zakaj je hitrostni profil v cevi parabola in zakaj pretok raste z r⁴.",
-          en: "Formulate a law for the force between two neighbouring layers of fluid. Use it to explain why the velocity profile in a pipe is a parabola and why the flow rate grows as r⁴."
+          sl: "Formuliraj zakon za silo med dvema sosednjima plastema tekočine. Z njim pojasni, kakšen je hitrostni profil v cevi in zakaj pretok raste z r⁴.",
+          en: "Formulate a law for the force between two neighbouring layers of fluid. Use it to explain the velocity profile in a pipe and why the flow rate grows as r⁴."
+        },
+        math_note: {
+          sl: "Preveri v laboratoriju: če podvojiš polmer cevi R pri istem tlačnem padcu Δp/L, za kolikokrat naraste pretok Q?",
+          en: "Test in the lab: if you double pipe radius R at fixed pressure drop Δp/L, by what factor does flow rate Q increase?"
         },
         goal: {
-          sl: "Priti do τ = μ·du/dy, uvesti pogoj oprijema ob steni in izpeljati Hagen-Poiseuillov zakon iz ravnovesja sil na valjasto plast.",
-          en: "Arrive at τ = μ·du/dy, introduce the no-slip condition at the wall, and derive the Hagen–Poiseuille law from a force balance on a cylindrical shell."
+          sl: "Priti do τ = μ·du/dy, uvesti robni pogoj ob steni in izpeljati odvisnost pretoka od r⁴ iz ravnovesja sil.",
+          en: "Arrive at τ = μ·du/dy, introduce the wall boundary condition, and derive the r⁴ flow-rate law from a force balance."
         },
         success: {
           sl: [
             "zapiše strižno napetost kot sorazmerno gradientu hitrosti",
             "uporabi robni pogoj u = 0 ob steni",
-            "dobi parabolični profil in Q ∝ r⁴·Δp/(μ·L)",
+            "dobi profil hitrosti in Q ∝ r⁴·Δp/(μ·L)",
             "pojasni, zakaj viskoznost razreši d'Alembertov paradoks"
           ],
           en: [
             "writes shear stress as proportional to the velocity gradient",
             "uses the boundary condition u = 0 at the wall",
-            "obtains a parabolic profile and Q ∝ r⁴·Δp/(μ·L)",
+            "obtains the velocity profile and Q ∝ r⁴·Δp/(μ·L)",
             "explains why viscosity resolves d'Alembert's paradox"
           ]
         }
       },
       uni: {
         label: { sl: "Fakulteta/Raziskovalec (18+)", en: "University/Researcher (18+)" },
+        scene: {
+          sl: "Cambridge, april 1845. Navier (1822) in Poisson (1829) sta iz različnih molekularnih hipotez dobila različni števili konstant. Imaš Cauchyjevo kontinuitetno teorijo napetosti (1822–1828) in meritve dušenja nihal ter toka v ceveh.",
+          en: "Cambridge, April 1845. Navier (1822) and Poisson (1829) derived different numbers of constants from competing molecular hypotheses. You have Cauchy's continuum stress theory (1822–1828) along with pendulum-damping and tube-flow measurements."
+        },
         prompt: {
           sl: "Izhajaj iz Cauchyjeve gibalne enačbe ρ·Du/Dt = ∇·σ + f. Postavi najsplošnejšo linearno, izotropno zvezo med napetostnim tenzorjem in tenzorjem hitrosti deformacije, ne da bi se zanašal na molekularno hipotezo. Razpravljaj o robnem pogoju (oprijem ali zdrs) in o tem, zakaj limita μ → 0 ne vrne Eulerjeve rešitve.",
           en: "Start from Cauchy's equation of motion ρ·Du/Dt = ∇·σ + f. Postulate the most general linear, isotropic relation between the stress tensor and the rate-of-strain tensor without relying on a molecular hypothesis. Discuss the boundary condition (no-slip versus slip) and why the limit μ → 0 does not return Euler's solution."
         },
+        math_note: {
+          sl: "Primerjaj v laboratoriju pogoj oprijema u(R)=0 z delnim Navierovim zdrsom ter spremljaj brezdimenzijsko razmerje vztrajnosti in viskoznosti.",
+          en: "Compare no-slip u(R)=0 vs Navier partial slip in the lab, and watch the dimensionless inertia-to-viscous ratio."
+        },
         goal: {
-          sl: "Izpeljati ρ(∂u/∂t + u·∇u) = −∇p + μ∇²u + (λ + μ)∇(∇·u) + f, uvesti Stokesovo hipotezo (λ = −⅔μ), utemeljiti pogoj oprijema in prepoznati singularno naravo limite majhne viskoznosti.",
-          en: "Derive ρ(∂u/∂t + u·∇u) = −∇p + μ∇²u + (λ + μ)∇(∇·u) + f, introduce Stokes's hypothesis (λ = −⅔μ), justify the no-slip condition and recognise the singular nature of the small-viscosity limit."
+          sl: "Izpeljati kontinuitetno enačbo viskoznega toka iz izotropije in linearnosti ter prepoznati singularno naravo limite μ → 0.",
+          en: "Derive the continuum viscous flow equation from linearity and isotropy and recognise the singular nature of the μ → 0 limit."
         },
         success: {
           sl: [
@@ -1055,8 +1137,8 @@
       }
     ],
     spoiler_roots: {
-      sl: ["navier-stokes", "navier stokes", "navierjeve-stokesove", "stokesova hipoteza", "poiseuille", "hagen-poiseuille"],
-      en: ["navier-stokes", "navier stokes", "stokes hypothesis", "poiseuille", "hagen-poiseuille"]
+      sl: ["navier-stokes", "navier stokes", "navierjeve-stokesove", "stokesova hipoteza", "hagen-poiseuille", "hagen-poiseuillov"],
+      en: ["navier-stokes", "navier stokes", "stokes hypothesis", "hagen-poiseuille"]
     },
     anachronisms: [
       {
@@ -1178,6 +1260,11 @@
       },
       pass_rule: "single_correct"
     },
+    sources: [
+      { label: "C.-L. Navier, Mémoire sur les lois du mouvement des fluides (1822/1827)", url: "https://fr.wikisource.org/wiki/Page:M%C3%A9moires_de_l%E2%80%99Acad%C3%A9mie_des_sciences,_Tome_6.djvu/577" },
+      { label: "G. G. Stokes, On the Theories of the Internal Friction of Fluids in Motion (1845/1847)", url: "https://archive.org/details/transactionsofca08camb" },
+      { label: "L. Prandtl, Der Luftwiderstand von Kugeln (1914), NASA NTRS 19930094763", url: "https://ntrs.nasa.gov/citations/19930094763" }
+    ],
     r4_baseline: {
       label: { sl: "Tipičen prvi odgovor", en: "Typical first answer" },
       answer: {
@@ -1261,20 +1348,20 @@
       {
         id: "cc2",
         a: {
-          sl: "Ena tuljava z izmeničnim tokom: polje utripa naprej in nazaj po isti črti. Rotor brni, a se ne začne vrteti.",
-          en: "One coil with alternating current: the field pulses back and forth along the same line. The rotor hums but does not start to turn."
+          sl: "Ena tuljava z izmeničnim tokom: polje utripa naprej in nazaj po isti črti. Igla kompasa v sredini drhti, a se ne zavrti.",
+          en: "One coil with alternating current: the field pulses back and forth along a single line. A compass needle in the middle shudders without spinning."
         },
         b: {
-          sl: "Dve pravokotni tuljavi, tokova zamaknjena za četrt periode: igla kompasa v sredini se vrti v krogu.",
-          en: "Two perpendicular coils, currents shifted by a quarter period: a compass needle in the middle spins in a circle."
+          sl: "Aragov poskus (1824): ko z roko vrtiš magnet nad bakrenim diskom, mu disk brez dotika neprekinjeno sledi.",
+          en: "Arago's experiment (1824): when you spin a magnet by hand above a copper disc, the disc follows it continuously with no contact."
         },
         question: {
-          sl: "Kaj se zgodi s smerjo skupnega polja, ko ena tuljava doseže vrh, druga pa je ravno na nič?",
-          en: "What happens to the direction of the combined field when one coil peaks while the other is just at zero?"
+          sl: "Zakaj ena izmenična tuljava ne daje smeri vrtenja, in kako bi mirujoče tuljave posnemale vrteči se magnet?",
+          en: "Why does a single AC coil have no preferred spin direction, and how could stationary coils mimic a spinning magnet?"
         },
         insight: {
-          sl: "Seštevek dveh pravokotnih, časovno zamaknjenih nihanj je vrteči se vektor.",
-          en: "The sum of two perpendicular, time-shifted oscillations is a rotating vector."
+          sl: "Potrebuješ več smeri v prostoru in usklajen časovni potek med njimi.",
+          en: "You need multiple spatial directions combined with coordinated timing."
         }
       },
       {
@@ -1292,40 +1379,48 @@
           en: "Why does the disc never reach the magnet's speed? Can you replace the spinning magnet with something that does not move mechanically?"
         },
         insight: {
-          sl: "Inducirani tokovi nastanejo le ob relativnem gibanju (zdrs). Vrteče se polje iz mirujočih tuljav lahko nadomesti vrteči magnet.",
-          en: "Induced currents arise only with relative motion (slip). A rotating field from stationary coils can replace the spinning magnet."
+          sl: "Brez relativnega gibanja ni induciranih tokov v bakru.",
+          en: "Without relative motion no currents are induced in the copper."
         }
       },
       {
         id: "cc4",
         a: {
-          sl: "Baileyjev poskus: elektromagneti, ki jih z ročnim stikalom vklapljaš po vrsti – polje skače korak za korakom.",
-          en: "Baily's experiment: electromagnets switched on in sequence by a hand switch – the field jumps step by step."
+          sl: "Bailyjev poskus (1879): elektromagnete v krogu zaporedno preklapljaš z ročnim stikalom — disk se obrne, a stikalo spet iskri.",
+          en: "Baily's experiment (1879): electromagnets in a circle are switched in turn with a hand switch — the disc turns, but the switch sparks again."
         },
         b: {
-          sl: "Gladki sinusni tokovi v zamaknjenih fazah: polje se vrti zvezno in enakomerno.",
-          en: "Smooth sinusoidal currents in shifted phases: the field rotates continuously and uniformly."
+          sl: "Generator izmeničnega toka daje tok, ki zvezno narašča, pade na nič in obrne smer brez kakršnegakoli preklopnika.",
+          en: "An AC generator outputs current that smoothly rises, crosses zero and reverses without any mechanical switch."
         },
         question: {
-          sl: "Kaj dobiš, če preklapljanje nadomestiš s tokovi, ki se spreminjajo zvezno?",
-          en: "What do you get if you replace switching with currents that vary continuously?"
+          sl: "Kako bi zvezno spreminjanje izmeničnega toka nadomestilo mehansko preklapljanje med tuljavami?",
+          en: "How could smoothly varying alternating currents replace mechanical switching between coils?"
         },
         insight: {
-          sl: "Gladko vrtenje brez stikal, iskric in drsnih kontaktov.",
-          en: "Smooth rotation without switches, sparks or sliding contacts."
+          sl: "Gladko časovno zamaknjeno napajanje več mirujočih tuljav odpravi stikala in ščetke.",
+          en: "Smoothly time-shifted currents in stationary coils eliminate switches and brushes."
         }
       }
     ],
     levels: {
       os: {
         label: { sl: "OŠ (10–14 let)", en: "Primary/Lower secondary (10–14)" },
+        scene: {
+          sl: "Gradec in Budimpešta, 1878–1882. Na predavanju profesor zažene Grammeov električni motor: ščetke ob vrtečem se komutatorju se močno iskrijo, obrabljajo in grejejo. Profesor vztraja, da brez komutatorja motor ne more delovati.",
+          en: "Graz and Budapest, 1878–1882. In lecture the professor runs a Gramme electric motor: the brushes rubbing against the commutator shower sparks, wear down and overheat. The professor insists no motor can work without a commutator."
+        },
         prompt: {
           sl: "Elektromotorji imajo ščetke, ki drsijo po vrtečem se delu in iskrijo. Imaš izmenični tok, žico in železo. Kako bi naredil motor, ki se vrti, a nima ničesar, kar bi drsalo in iskrilo?",
           en: "Electric motors have brushes that slide on the rotating part and spark. You have alternating current, wire and iron. How would you make a motor that turns but has nothing that slides and sparks?"
         },
+        math_note: {
+          sl: "V spodnjem laboratoriju primerjaj φ = 0° in φ = 90° ter opazuj, kdaj se bakreni rotor sploh začne vrteti.",
+          en: "In the lab below, compare φ = 0° and φ = 90° and watch when the copper rotor starts spinning on its own."
+        },
         goal: {
-          sl: "Ugotoviti, da lahko več elektromagnetov, ki se vklapljajo po vrsti, naredi magnet, ki se »vrti«, čeprav se nič ne premika.",
-          en: "Discover that several electromagnets switching on in turn can make a magnet that 'turns' even though nothing moves."
+          sl: "Ugotoviti, da lahko več elektromagnetov, ki dosegajo vrhove po vrsti, premika magnetni vpliv brez gibljivih stikov.",
+          en: "Discover that several electromagnets peaking in turn can move magnetic pull without moving contacts."
         },
         success: {
           sl: [
@@ -1342,13 +1437,21 @@
       },
       ss: {
         label: { sl: "SŠ/Gimnazija (15–18 let)", en: "Upper secondary (15–18)" },
+        scene: {
+          sl: "Budimpešta → Strasbourg → New York, 1882–1888. Enosmerni motorji se iskrijo na komutatorju, ena sama tuljava z izmeničnim tokom pa le brni in nima zagonskega navora. Poznaš Faradayev zakon indukcije, Aragov disk in trigonometrijo sinusov.",
+          en: "Budapest → Strasbourg → New York, 1882–1888. DC motors spark at the commutator, while a single AC coil merely hums with zero starting torque. You know Faraday's law, Arago's disc and basic trigonometry."
+        },
         prompt: {
-          sl: "Dva izmenična tokova I₁ = I₀·cos(ωt) in I₂ = I₀·sin(ωt) tečeta v dveh pravokotnih tuljavah. Izračunaj skupno polje in pojasni, kako bi se vrtel bakren rotor brez kakršnihkoli kontaktov.",
-          en: "Two alternating currents I₁ = I₀·cos(ωt) and I₂ = I₀·sin(ωt) flow in two perpendicular coils. Calculate the combined field and explain how a copper rotor would turn without any contacts."
+          sl: "Dva izmenična tokova I₁ = I₀·cos(ωt) in I₂ = I₀·cos(ωt − φ) tečeta v dveh pravokotnih tuljavah. Pri katerem zamiku φ skupno polje ohranja stalno jakost in se enakomerno vrti — in kako požene bakreni rotor brez kontaktov?",
+          en: "Two alternating currents I₁ = I₀·cos(ωt) and I₂ = I₀·cos(ωt − φ) flow in two perpendicular coils. For which shift φ does the combined field keep constant magnitude and turn uniformly — and how does it drive a contactless copper rotor?"
+        },
+        math_note: {
+          sl: "Izmeri v laboratoriju razmerje |B|_min / |B|_max za φ = 0°, 45° in 90° ter preizkusi, kaj se zgodi ob zamenjavi priključkov obeh faz.",
+          en: "Measure |B|_min / |B|_max in the lab for φ = 0°, 45° and 90°, and test what happens when you swap the two phases."
         },
         goal: {
-          sl: "Pokazati, da je B(t) = B₀(cos ωt, sin ωt) – vektor stalne velikosti, ki se vrti s kotno hitrostjo ω – in da rotor zaradi inducirnih tokov sledi z zdrsom.",
-          en: "Show that B(t) = B₀(cos ωt, sin ωt) – a vector of constant magnitude rotating at angular speed ω – and that the rotor follows with slip because of induced currents."
+          sl: "Pokazati krožno vrtenje vektorja B(t) in pojasniti, zakaj mora prevodni rotor zaostajati za poljem.",
+          en: "Show circular rotation of B(t) and explain why the conductive rotor must lag behind the field."
         },
         success: {
           sl: [
@@ -1367,13 +1470,21 @@
       },
       uni: {
         label: { sl: "Fakulteta/Raziskovalec (18+)", en: "University/Researcher (18+)" },
+        scene: {
+          sl: "New York, 1887–1888. Elektrotehnika še nima polprevodniških razsmernikov niti uveljavljenih večfaznih omrežij. Zasnovati moraš celoten sistem (generator, vod, motor brez komutatorja) in ga kvantitativno utemeljiti.",
+          en: "New York, 1887–1888. Electrical engineering has neither power electronics nor polyphase grids yet. You must design a complete system (generator, transmission lines, brushless motor) and justify it quantitatively."
+        },
         prompt: {
-          sl: "Posploši na m faz, razporejenih prostorsko za 2π/m in časovno za 2π/m. Pokaži, kdaj nastane krožno vrteče se polje s konstantno amplitudo, analiziraj navor induktivnega rotorja v odvisnosti od zdrsa in razpravljaj, kako iz enofaznega omrežja dobiti fazni zamik s sredstvi iz leta 1888.",
-          en: "Generalise to m phases spaced 2π/m in space and 2π/m in time. Show when a circularly rotating field of constant amplitude arises, analyse the torque of an induction rotor as a function of slip, and discuss how to obtain a phase shift from a single-phase supply with the means of 1888."
+          sl: "Posploši na m navitij, razporejenih prostorsko za 2π/m in časovno za 2π/m. Pokaži, kdaj nastane krožno polje s konstantno amplitudo, analiziraj navor prevodnega rotorja v odvisnosti od relativne hitrosti (zdrsa) in razpravljaj, kako dobiti fazni zamik iz enega vira s sredstvi iz leta 1888.",
+          en: "Generalise to m windings spaced 2π/m in space and 2π/m in time. Show when a constant-amplitude circular field arises, analyse the conductive rotor's torque as a function of relative speed (slip), and discuss how to obtain a phase shift from a single supply with 1888 components."
+        },
+        math_note: {
+          sl: "V laboratoriju primerjaj 2-fazni (90°) in 3-fazni (120°) stator pod obremenitvijo rotorja ter preveri mejo navora pri zdrsu s → 0.",
+          en: "Compare 2-phase (90°) and 3-phase (120°) stators under rotor load in the lab and check torque behavior as slip s → 0."
         },
         goal: {
-          sl: "Izpeljati B = (m/2)·B₀·(cos ωt, sin ωt) za m ≥ 2 (m = 2 s 90° zamikom), razstaviti utripajoče polje na dve nasprotno vrteči se komponenti, opisati krivuljo navor–zdrs in predlagati fazni zamik z induktivnostjo ali upornostjo v vzporednih vejah.",
-          en: "Derive B = (m/2)·B₀·(cos ωt, sin ωt) for m ≥ 2 (m = 2 with 90° shift), decompose a pulsating field into two counter-rotating components, describe the torque–slip curve, and propose a phase shift via inductance or resistance in parallel branches."
+          sl: "Izpeljati B = (m/2)·B₀·(cos ωt, sin ωt), razstaviti utripajoče polje na dve nasprotno vrteči se komponenti in opisati krivuljo navor–zdrs.",
+          en: "Derive B = (m/2)·B₀·(cos ωt, sin ωt), decompose a pulsating field into two counter-rotating components, and describe the torque–slip curve."
         },
         success: {
           sl: [
@@ -1452,8 +1563,8 @@
       }
     ],
     spoiler_roots: {
-      sl: ["tesla", "indukcijski motor", "asinhronski motor", "vrtilno magnetno polje", "ferraris", "dvofazni motor", "trifazni"],
-      en: ["tesla", "induction motor", "asynchronous motor", "rotating magnetic field", "ferraris", "two-phase motor", "three-phase"]
+      sl: ["indukcijski motor", "asinhronski motor", "vrtilno magnetno polje", "ferraris", "dvofazni motor", "trifazni motor"],
+      en: ["induction motor", "asynchronous motor", "rotating magnetic field", "ferraris", "two-phase motor", "three-phase motor"]
     },
     anachronisms: [
       {
@@ -1586,6 +1697,11 @@
       },
       pass_rule: "single_correct"
     },
+    sources: [
+      { label: "N. Tesla, Electro-Magnetic Motor, US Patent 381,968 (1888)", url: "https://patents.google.com/patent/US381968A/en" },
+      { label: "N. Tesla, A New System of Alternate Current Motors and Transformers, AIEE Lecture (16 May 1888)", url: "https://www.pbs.org/tesla/res/res_art02.html" },
+      { label: "Karlsruhe Institute of Technology — The Invention of the Electric Motor 1856–1893", url: "https://www.eti.kit.edu/english/1390.php" }
+    ],
     r4_baseline: {
       label: { sl: "Tipičen prvi odgovor", en: "Typical first answer" },
       answer: {

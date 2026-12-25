@@ -12,6 +12,7 @@ const LS = {
   theme: 'mdlxdcc-theme',
   font: 'mdlxdcc-font',
   level: 'mdlxdcc-level',
+  progress: 'mdlxdcc-game-progress-v2',
 };
 
 const LANGS = ['sl', 'en'];
@@ -90,6 +91,15 @@ const I18N = {
     'ext.copy': 'Kopiraj poziv',
     'ext.close': 'Zapri',
     backHub: 'Vse epizode',
+    skipScene: 'Na prizor',
+    ariaFontGroup: 'Velikost pisave',
+    ariaFontDown: 'Manjša pisava',
+    ariaFontReset: 'Ponastavi velikost pisave na 100 %',
+    ariaFontUp: 'Večja pisava',
+    ariaLangGroup: 'Jezik',
+    ariaThemeGroup: 'Tema',
+    ariaDark: 'Temna tema',
+    ariaLight: 'Svetla tema',
     levelOs: 'OŠ (6.–9. r. · 10–14 let)',
     levelSs: 'SŠ / Gimnazija (15–18 let)',
     levelUni: 'Fakulteta / Raziskovalec (18+)',
@@ -185,6 +195,15 @@ const I18N = {
     'ext.copy': 'Copy prompt',
     'ext.close': 'Close',
     backHub: 'All episodes',
+    skipScene: 'Skip to scene',
+    ariaFontGroup: 'Text size',
+    ariaFontDown: 'Smaller text',
+    ariaFontReset: 'Reset text size to 100%',
+    ariaFontUp: 'Larger text',
+    ariaLangGroup: 'Language',
+    ariaThemeGroup: 'Theme',
+    ariaDark: 'Dark theme',
+    ariaLight: 'Light theme',
     levelOs: 'Middle School (ages 10–14)',
     levelSs: 'High School (ages 15–18)',
     levelUni: 'University / Researcher (18+)',
@@ -240,7 +259,7 @@ const MSG = {
     revealWarn:
       'Preden pogledaš rešitev: kaj bi moralo veljati, da bi tvoja trenutna zamisel delovala? Če želiš vseeno videti zgodovinsko rešitev, potrdi z gumbom »Da, razkrij«.',
     revealDone: 'Rešitev je razkrita. Primerjaj jo s svojo potjo — in preizkusi se v transfernem izzivu spodaj.',
-    hintsExhausted: 'Odprl/a si že vse namige.',
+    hintsExhausted: 'Vsi namigi so že odprti.',
     hintLabel: (n) => `Namig ${n}`,
     cardA: 'Kartica A',
     cardB: 'Kartica B',
@@ -313,6 +332,7 @@ const state = {
   transferChoice: null,
   canReveal: false,
   seedAvailable: false,
+  labSnapshot: null,
 };
 
 /* ------------------------------------------------------------------ */
@@ -502,11 +522,13 @@ function applyTheme() {
 
 function applyFont() {
   fontScale = Math.round(Math.max(FONT_MIN, Math.min(FONT_MAX, fontScale)) * 100) / 100;
+  document.documentElement.style.setProperty('--scale', String(fontScale));
   document.documentElement.style.setProperty('--font-scale', String(fontScale));
-  document.documentElement.style.fontSize = `${fontScale * 100}%`;
+  document.documentElement.style.fontSize = `${Math.round(fontScale * 100)}%`;
   lsSet(LS.font, fontScale);
   if (el.fontDown) el.fontDown.disabled = fontScale <= FONT_MIN;
   if (el.fontUp) el.fontUp.disabled = fontScale >= FONT_MAX;
+  if (el.fontReset) el.fontReset.textContent = `${Math.round(fontScale * 100)}%`;
 }
 
 function applyI18n() {
@@ -524,6 +546,13 @@ function applyI18n() {
     const key = n.dataset.i18nPlaceholder;
     const val = ui(key) ?? n.getAttribute(`data-i18n-placeholder-${lang}`) ?? (lang === 'sl' ? n.dataset.i18nPhOrig : null);
     if (val != null) n.setAttribute('placeholder', val);
+  });
+
+  $$('[data-i18n-aria-label]').forEach((n) => {
+    if (!n.dataset.i18nAriaOrig) n.dataset.i18nAriaOrig = n.getAttribute('aria-label') || '';
+    const key = n.dataset.i18nAriaLabel;
+    const val = ui(key) ?? (lang === 'sl' ? n.dataset.i18nAriaOrig : null);
+    if (val != null) n.setAttribute('aria-label', val);
   });
 
   $$('[data-lang-btn]').forEach((b) => {
@@ -707,24 +736,32 @@ function cardNode(card, fallbackLabel, key) {
 function renderContrast() {
   if (!el.epContrast) return;
   clear(el.epContrast);
-  const con = loc(field('contrast', 'contrast_cases', 'cases'));
-  if (!con) {
+  const raw = loc(field('contrast', 'contrast_cases', 'cases'));
+  if (!raw) {
     el.epContrast.hidden = true;
     return;
   }
-  const a = con.a ?? con.A ?? (Array.isArray(con) ? con[0] : null);
-  const b = con.b ?? con.B ?? (Array.isArray(con) ? con[1] : null);
-  if (!a && !b) {
-    el.epContrast.hidden = true;
-    return;
-  }
-  const wrap = make('div', { className: 'contrast-grid' });
-  if (a) wrap.append(cardNode(a, msg().cardA, 'a'));
-  if (b) wrap.append(cardNode(b, msg().cardB, 'b'));
-  el.epContrast.append(wrap);
-  const prompt = tx(con.prompt ?? con.question);
-  if (prompt) el.epContrast.append(make('p', { className: 'contrast-prompt', text: prompt }));
-  el.epContrast.hidden = false;
+  const pairs = Array.isArray(raw) && raw.length && typeof raw[0] === 'object' && ('a' in raw[0] || 'b' in raw[0])
+    ? raw
+    : [{ a: raw.a ?? raw.A ?? (Array.isArray(raw) ? raw[0] : null), b: raw.b ?? raw.B ?? (Array.isArray(raw) ? raw[1] : null), question: raw.question ?? raw.prompt ?? null }];
+
+  let count = 0;
+  pairs.forEach((pair, idx) => {
+    const a = pair.a ?? pair.A;
+    const b = pair.b ?? pair.B;
+    if (!a && !b) return;
+    count += 1;
+    const block = make('div', { className: 'contrast-pair' });
+    const wrap = make('div', { className: 'contrast-grid' });
+    const suf = pairs.length > 1 ? ` ${idx + 1}` : '';
+    if (a) wrap.append(cardNode(a, `${msg().cardA}${suf}`, 'a'));
+    if (b) wrap.append(cardNode(b, `${msg().cardB}${suf}`, 'b'));
+    block.append(wrap);
+    const prompt = tx(pair.question ?? pair.prompt);
+    if (prompt) block.append(make('p', { className: 'contrast-prompt', text: prompt }));
+    el.epContrast.append(block);
+  });
+  el.epContrast.hidden = count === 0;
 }
 
 function renderMicroLab() {
@@ -736,7 +773,12 @@ function renderMicroLab() {
   }
   el.microlabRoot.hidden = false;
   try {
-    mountMicroLab(el.microlabRoot, scenario.microlab, lang, level);
+    mountMicroLab(el.microlabRoot, scenario.microlab, lang, level, {
+      onSnapshot: (snap) => {
+        state.labSnapshot = snap;
+        saveEpisodeProgress();
+      }
+    });
   } catch (err) {
     console.error('[play-app] microlab mount failed', err);
     el.microlabRoot.hidden = true;
@@ -792,10 +834,11 @@ function normalizeHint(res) {
 /* ------------------------------------------------------------------ */
 
 function revealSource() {
-  const base = loc(state.revealData) || {};
-  const sc = loc(scenario.reveal ?? scenario.solution) || {};
-  const lv = loc(levelData().reveal) || {};
-  return { ...sc, ...lv, ...(typeof base === 'object' ? base : {}) };
+  const rawBase = loc(state.revealData);
+  const rawSc = loc(scenario.reveal ?? scenario.solution);
+  const rawLv = loc(levelData().reveal);
+  const toObj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : typeof v === 'string' ? { summary: v } : {});
+  return { ...toObj(rawSc), ...toObj(rawLv), ...toObj(rawBase) };
 }
 
 function renderReveal() {
@@ -805,44 +848,60 @@ function renderReveal() {
     return;
   }
   const r = revealSource();
+  const solParts = [
+    tx(r.historical ?? r.solution ?? r.summary ?? r.text ?? scenario.historical_solution),
+    tx(r.why_it_worked)
+  ].filter(Boolean);
+  fillText(el.revealSolution, solParts.join('\n\n'));
 
-  fillText(el.revealSolution, tx(r.historical ?? r.solution ?? r.text ?? r.summary ?? scenario.historical_solution));
+  if (r.img_reveal && el.revealSolution) {
+    const fig = make('figure', { className: 'reveal-figure' });
+    fig.append(make('img', { attrs: { src: r.img_reveal, alt: tx(r.img_reveal_caption) || tx(scenario.title), loading: 'lazy', decoding: 'async' } }));
+    const cap = tx(r.img_reveal_caption);
+    if (cap) fig.append(make('figcaption', { text: cap }));
+    el.revealSolution.append(fig);
+  }
 
   if (el.revealCompare) {
     clear(el.revealCompare);
-    const a = r.card_a ?? r.cardA ?? r.a;
-    const b = r.card_b ?? r.cardB ?? r.b;
-    if (a || b) {
-      const grid = make('div', { className: 'contrast-grid' });
-      if (a) grid.append(cardNode(a, msg().cardA, 'a'));
-      if (b) grid.append(cardNode(b, msg().cardB, 'b'));
-      el.revealCompare.append(grid);
+    const cmp = session.comparison;
+    if (cmp && Array.isArray(cmp.milestonesStatus) && cmp.milestonesStatus.length) {
+      const cardTag = cmp.card === 'A'
+        ? (lang === 'en' ? '🃏 Card A — Historical path' : '🃏 Kartica A — Zgodovinska pot')
+        : cmp.card === 'B'
+          ? (lang === 'en' ? '🃏 Card B — Original valid alternative' : '🃏 Kartica B — Izvirna veljavna alternativa')
+          : (lang === 'en' ? '🃏 Partial path — exploration open' : '🃏 Delna pot — raziskovanje odprto');
+      el.revealCompare.append(make('p', { className: 'contrast-prompt', text: `${cardTag} · ${cmp.score}/5` }));
+      const ul = make('ul', { className: 'ep-inventory-list' });
+      cmp.milestonesStatus.forEach((ms) => {
+        ul.append(make('li', { text: `${ms.mark} ${ms.label}` }));
+      });
+      el.revealCompare.append(ul);
     }
-    const cmp = tx(r.compare ?? r.comparison);
-    if (cmp) el.revealCompare.append(paragraphs(cmp));
     el.revealCompare.hidden = !el.revealCompare.childNodes.length;
   }
 
   if (el.revealStars) {
     const prog = getProgress();
-    const max = Number(r.max_stars ?? r.maxStars ?? prog.maxStars ?? 3) || 3;
-    const n = r.stars ?? prog.stars;
-    el.revealStars.textContent = starsString(n, max);
-    el.revealStars.setAttribute('aria-label', `${Number(n) || 0} / ${max}`);
+    const max = Math.max(1, Number(prog.total ?? prog.maxStars ?? 4));
+    const n = Number(prog.unaided ?? prog.stars ?? 0);
+    el.revealStars.textContent = `${lang === 'en' ? 'Unaided steps' : 'Samostojni koraki'}: ${starsString(n, max)} (${n}/${max})`;
+    el.revealStars.setAttribute('aria-label', `${n} / ${max}`);
   }
 
   if (el.revealAlternatives) {
     clear(el.revealAlternatives);
-    const alts = loc(r.alternatives ?? scenario.alternatives) || [];
+    const alts = loc(r.alternatives ?? scenario.alternatives_ok ?? scenario.alternatives) || [];
     if (Array.isArray(alts) && alts.length) {
+      el.revealAlternatives.append(make('h3', { text: ui('reveal.alternatives') }));
       const ul = make('ul', { className: 'reveal-alt-list' });
       alts.forEach((alt) => {
         const a = loc(alt) || {};
         const li = make('li', { className: 'reveal-alt' });
-        const title = tx(a.title ?? a.name);
-        const stars = a.stars != null ? ` ${starsString(a.stars, a.max_stars || 3)}` : '';
-        if (title || stars) li.append(make('strong', { text: `${title}${stars}` }));
-        li.append(paragraphs(tx(a.text ?? a.description ?? a.why ?? (typeof a === 'string' ? a : ''))));
+        const title = tx(a.title ?? a.label ?? a.name);
+        if (title) li.append(make('strong', { text: `🃏 ${title}` }));
+        const body = tx(a.text ?? a.evaluation ?? a.valid_because ?? a.description ?? (typeof a === 'string' ? a : ''));
+        if (body) li.append(paragraphs(body));
         ul.append(li);
       });
       el.revealAlternatives.append(ul);
@@ -854,6 +913,7 @@ function renderReveal() {
     clear(el.revealSources);
     const srcs = loc(r.sources ?? scenario.sources) || [];
     if (Array.isArray(srcs) && srcs.length) {
+      el.revealSources.append(make('h3', { text: ui('reveal.sources') }));
       const ol = make('ol', { className: 'reveal-source-list' });
       srcs.forEach((s) => {
         const src = loc(s);
@@ -876,7 +936,7 @@ function renderReveal() {
 }
 
 function transferData() {
-  return loc(levelData().transfer ?? scenario.transfer ?? scenario.z6 ?? revealSource().transfer) || null;
+  return loc(levelData().transfer ?? scenario.transfer ?? scenario.transfer_check ?? scenario.z6 ?? revealSource().transfer) || null;
 }
 
 function renderTransfer() {
@@ -895,7 +955,7 @@ function renderTransfer() {
   const title = tx(t.title);
   if (title) el.transferRoot.append(make('h4', { text: title }));
   el.transferRoot.append(make('p', { className: 'transfer-intro', text: tx(t.intro) || msg().transferIntro }));
-  el.transferRoot.append(paragraphs(tx(t.prompt ?? t.question ?? t.scene), 'transfer-prompt'));
+  el.transferRoot.append(paragraphs(tx(t.question ?? t.stem ?? t.prompt ?? t.scene), 'transfer-prompt'));
 
   const options = loc(t.options ?? t.choices) || [];
   const list = make('div', { className: 'transfer-options', attrs: { role: 'group' } });
@@ -908,9 +968,11 @@ function renderTransfer() {
     const ok = opt.correct === true || correctIdx === i;
     clear(feedback);
     feedback.dataset.result = ok ? 'correct' : 'wrong';
-    const expl = tx(opt.explanation ?? opt.feedback ?? opt.why) || tx(ok ? t.explanation_correct : t.explanation_wrong) || tx(t.explanation);
+    const expl = tx(opt.explanation ?? opt.feedback ?? opt.explain ?? opt.why) || tx(ok ? t.explanation_correct : t.explanation_wrong) || tx(t.explanation);
     feedback.append(make('strong', { text: ok ? msg().correct : msg().wrong }));
     feedback.append(document.createTextNode(expl));
+    const mapText = tx(t.mapping);
+    if (mapText) feedback.append(make('p', { className: 'transfer-mapping', text: mapText }));
     Array.from(list.children).forEach((btn, j) => {
       btn.classList.toggle('is-selected', j === i);
       btn.setAttribute('aria-pressed', String(j === i));
@@ -992,6 +1054,26 @@ function getProgress() {
   };
 }
 
+function saveEpisodeProgress() {
+  try {
+    const raw = lsGet(LS.progress);
+    const map = raw ? JSON.parse(raw) : {};
+    const p = getProgress();
+    const prev = map[scenario.id] || {};
+    map[scenario.id] = {
+      reached: Math.max(prev.reached || 0, p.reached || 0),
+      total: p.total || prev.total || 4,
+      unaided: Math.max(prev.unaided || 0, p.unaided || 0),
+      revealed: Boolean(prev.revealed || state.revealed),
+      lastLabSnapshot: state.labSnapshot || prev.lastLabSnapshot || null,
+      updatedAt: new Date().toISOString()
+    };
+    lsSet(LS.progress, JSON.stringify(map));
+  } catch {
+    /* ignore storage limits */
+  }
+}
+
 function updateProgress() {
   const p = getProgress();
   if (el.ggMilestones) el.ggMilestones.textContent = p.total ? `${p.reached}/${p.total}` : String(p.reached);
@@ -1007,14 +1089,23 @@ function updateProgress() {
     el.btnHint.setAttribute('aria-disabled', String(exhausted));
   }
   if (p.canReveal) state.canReveal = true;
+  const hasPlayerIdea = state.chatLog.some((m) => m.role === 'user');
   show(el.btnConfirmReveal, (state.revealArmed || state.canReveal) && !state.revealed);
-  show(el.btnOpenSeed, state.seedAvailable || state.revealed || p.reached > 0);
+  show(el.btnOpenSeed, state.seedAvailable || state.revealed || p.reached > 0 || hasPlayerIdea);
+  updateSpoilerBadge();
+  saveEpisodeProgress();
 }
 
 function updateSpoilerBadge() {
   if (!el.spoilerBadge) return;
   el.spoilerBadge.dataset.state = state.revealed ? 'off' : 'on';
-  if (!el.spoilerBadge.dataset.i18n) {
+  const span = el.spoilerBadge.querySelector('[data-i18n="spoilerCount"]');
+  const checked = Number(session.spoilerChecksPassed || 0);
+  if (span) {
+    span.textContent = state.revealed
+      ? ui('guide.spoiler.off')
+      : `${ui('spoilerCount')}${checked > 0 ? ` · ✓${checked}` : ''}`;
+  } else if (!el.spoilerBadge.dataset.i18n) {
     el.spoilerBadge.textContent = state.revealed ? ui('guide.spoiler.off') : ui('guide.spoiler');
   }
 }
@@ -1073,11 +1164,21 @@ function handleResponse(res) {
     });
   } else {
     const main = res.text ?? res.reply ?? res.message ?? res.content;
-    if (main != null) appendMessage(normalizeRole(res.role ?? res.type), main);
+    if (main != null) {
+      const role = res.hint && res.hint.ok ? 'hint' : normalizeRole(res.role ?? res.type);
+      const extra = res.label ? { label: tx(res.label) } : (res.hint && res.hint.ok ? { label: msg().hintLabel(res.hint.tier || state.openedHints.length + 1) } : {});
+      appendMessage(role, main, extra);
+    }
   }
 
   if (res.cardB ?? res.card_b) appendMessage('card-b', res.cardB ?? res.card_b, { label: msg().cardB });
-  if (res.hint) appendMessage('hint', res.hint, { label: msg().hintLabel(state.openedHints.length || 1) });
+  if (res.hint && res.hint.ok && res.hint.hint) {
+    const hObj = normalizeHint(res.hint);
+    if (hObj && !state.openedHints.some((x) => x.index === hObj.index)) {
+      state.openedHints.push(hObj);
+      renderHintsStack();
+    }
+  }
 
   if (res.canReveal || res.offerReveal || res.suggestReveal || res.pendingRevealConfirm) {
     state.canReveal = true;
@@ -1302,6 +1403,7 @@ function setMobileView(view) {
     const on = name === v;
     btn.classList.toggle('is-active', on);
     btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-selected', String(on));
   });
   if (v === 'guide') resetUnread();
 }
@@ -1365,9 +1467,10 @@ function seedFormat() {
 function buildSeed() {
   const title = el.seedTitle?.value.trim() || '';
   const hyp = el.seedHyp?.value.trim() || '';
+  const snap = (el.microlabRoot && typeof el.microlabRoot.__microLabGetSnapshot === 'function' ? el.microlabRoot.__microLabGetSnapshot() : null) || state.labSnapshot;
   let card;
   try {
-    card = session.buildSeedCard(title, hyp);
+    card = session.buildSeedCard(title, hyp, snap);
   } catch (err) {
     console.error('[play-app] buildSeedCard failed', err);
     card = null;
@@ -1605,13 +1708,25 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (isModalOpen(el.seedModal)) {
+    const activeModal = isModalOpen(el.seedModal) ? el.seedModal : (isModalOpen(el.extModal) ? el.extModal : null);
+    if (!activeModal) return;
+    if (e.key === 'Escape') {
       e.preventDefault();
-      closeModal(el.seedModal);
-    } else if (isModalOpen(el.extModal)) {
-      e.preventDefault();
-      closeModal(el.extModal);
+      closeModal(activeModal);
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = Array.from(activeModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((n) => !n.hidden && n.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 

@@ -51,16 +51,24 @@
       margin:0 0 16px; padding:10px 12px; border:1px solid #444; border-radius:8px;
       background:#242424; font-size:.92em;
     }
-    .mini-nav a { color:#90caf9; text-decoration:none; border:1px solid #555; border-radius:999px; padding:4px 9px; }
-    .mini-nav a:hover { border-color:#90caf9; }
+    .mini-nav a { color:#90caf9; text-decoration:none; border:1px solid #555; border-radius:999px; padding:6px 12px; min-height:44px; display:inline-flex; align-items:center; }
+    .mini-nav a:hover, .mini-nav a:focus-visible { border-color:#90caf9; outline:2px solid #90caf9; outline-offset:2px; }
+    .skip-link { position:absolute; left:-9999px; top:8px; background:#00e5ff; color:#000; padding:10px 14px; border-radius:6px; font-weight:700; text-decoration:none; }
+    .skip-link:focus { left:8px; }
+    .detail-block h3:focus-visible { outline:2px solid #00e5ff; outline-offset:3px; border-radius:4px; }
+    @media (prefers-reduced-motion: reduce) { .detail-block .cb, .detail-block h3::before { transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="mini-nav">
-  <a href="./">← ChessBest home</a>
-  <a href="./">Open 8ZC board</a>
-  <a href="../">MDL×DCC home / full map</a>
-</div>
+<a class="skip-link" href="#main-pgn">Skip to content</a>
+<nav class="mini-nav" aria-label="ChessBest navigation">
+  <a href="./">← ChessBest Board</a>
+  <a href="../chess/dcc-visualizer.html">DCC Fragility Visualizer</a>
+  <a href="8zc-help.html">Help</a>
+  <a href="../gui/">GUI Gallery</a>
+  <a href="../">MDL×DCC Home</a>
+</nav>
+<main id="main-pgn" tabindex="-1">
 
 
 <!-- ══════════════════════════════════════════════════════════════
@@ -204,15 +212,26 @@
 </div>
 </div>
 
+</main>
 <div class="footer-note">
-  <strong>v0.5.0</strong> — ChessBest 8Z · DCC Opening Lab
+  <strong>ChessBest 8Z · DCC Opening Lab</strong>
   · Author: <a href="../BD/">Bojan Dobrečevič</a>, BD × AI Lab, Ljubljana
+  · <a href="../chess/dcc-visualizer.html">Inspect LCZero–Stockfish in Fragility Visualizer →</a>
 </div>
 
 <script>
 document.querySelectorAll('.detail-block h3').forEach(h3 => {
-  h3.addEventListener('click', () => {
-    h3.closest('.detail-block').classList.toggle('open');
+  const block = h3.closest('.detail-block');
+  h3.setAttribute('role', 'button');
+  h3.setAttribute('tabindex', '0');
+  h3.setAttribute('aria-expanded', String(block.classList.contains('open')));
+  const toggle = () => {
+    const open = block.classList.toggle('open');
+    h3.setAttribute('aria-expanded', String(open));
+  };
+  h3.addEventListener('click', toggle);
+  h3.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
   });
 });
 </script>

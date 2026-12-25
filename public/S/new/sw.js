@@ -2,19 +2,19 @@
 
 // BEGIN GENERATED RELEASE
 const RELEASE = {
-  "id": "bdff59fdb7c945c57499465f43556149fb77e013e56b3715f311604d8711bcb0",
+  "id": "fa7df1f54c793dbd0ef55eed9698304070fb8a0c5008098dc5b9058ca5fa9a48",
   "channel": "LAB",
   "engine": "0.3.0",
   "assets": {
-    "index.html": "4ffec88c9555fbefec44a5f95b6ee831c85c27fcf1cda44f4673096923537803",
+    "index.html": "ce43c62988e725badd2980afd54cd172b6beb06176bea717b55bc2625108d219",
     "manifest.webmanifest": "d7c7f785f2e80cedf1d39e666729d0693587c282a43ce17de6d95ba004d31cfb",
     "../_pwa/client.js": "8d8213622b67fd5b8d8f0819466df6c397036e803ed5414ba6b8555e9065672d",
-    "../_pwa/i18n.js": "a72594e73f198bd46b7b3d347ebcff57506436c7e63fab29244b0fcea87c31cb",
+    "../_pwa/i18n.js": "9d07ae309bc31069cf9449cc8ab2503f3e6dfb5e7355ff90e5da79dc68c8a7cf",
     "../_pwa/shell.css": "c2c4f904e9ddd3558aad392e1a76d75efbd380e20a8e9eb270ffac85955216f9",
     "../_pwa/icon-180.png": "7b37fd37188cdabb964280c0894731403609d361fe84ee86e23d4a9132e5b2aa",
     "../_pwa/icon-192.png": "3b1c7cbba4868a6dcbf32fb0d50475185445950a1cafa11ab2d556aa894d2cfb",
     "../_pwa/icon-512.png": "85649c7a4201e274818dbc808530794ffacb3828195b04d01e69b6686769fdbc",
-    "app.html": "a004da88bccc50afc80a7c0bbdc55db528b90b2cdb34c82ad5a675ef2c2834d4"
+    "app.html": "211ab1343d8d4f06f120fabb2412b39e4eb36eee808eee9269c2555b89b5a2ba"
   }
 };
 // END GENERATED RELEASE

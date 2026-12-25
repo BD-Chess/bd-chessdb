@@ -7,20 +7,25 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Suvereni večformatni kodek 8zC v2.0.0 (.8zc 8ZWX\x01 + 8ZWP\x01 FMT_WIKI_XML=20 Hutter Prize MediaWiki/XML + 8zWRT + 8zTSP Lehmer pogon: enwik9 1 GB 190,03 MB / 5,26x, enwik8 100 MB 22,13 MB / 4,52x, enwik7 10 MB 2,43 MB / 4,11x + 8ZCN\x06/\x05 &lt;1,698 MB + 8ZCC\x01/\x02 kohortni DAG arhiv 8zC×8zTSP z naključnim dostopom O(1) &lt;1,680 MB + 8ZTJ/8ZTM + v4/v3/v2/v1: FMT_F32_ULP_V1=19 + FMT_WAV_V6 v1.8 + X64CausalSubset v2 + Deep-Bt4 + 0 floatov v dekoderju): v brskalniku stisnite eno ali več datotek do 256 MiB v suvereni format .8zc ali .8zc.zip ter obnovite izvirnike s 100 % preverjeno SHA-256.">
   <link rel="canonical" href="https://www.mdlxdcc.org/8zC/8zC.html">
-  <title>Kodek 8zC · v2.35 Web WASM &amp; Native (enwik7 2,198 MB · Silesia 42,84 MB · 8ZWX + 8ZCC)</title>
-  <link rel="stylesheet" href="/8zC/style.css">
-  <script defer src="/8zC/app.js"></script>
+  <title>Kodek 8zC · Web WASM (encode → decode → SHA-256 · 8zC vs gzip)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23162b23'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23bde982'%3E8zC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/8zC/style.css?v=20261225-wh31">
+  <script defer src="/8zC/app.js?v=20261225-wh31"></script>
 </head>
 <body>
+  <a class="skip" href="#main-content" id="skip-link">Preskoči na vsebino</a>
   <header class="mast">
     <a class="brand" href="/8zC/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>8zC</a>
-    <div class="mast-links"><span class="release" id="release-tag">v2.35 Web WASM + Native (.8zc + 8ZAR + 8ZWX + 8ZCC) · 2026-12-05</span><button id="theme" type="button">☀ Light</button><span class="languages"><button type="button" data-lang="en">EN</button> | <button type="button" data-lang="sl">SL</button></span><a href="/8zC/" id="hub-link">← 8zC Središče</a><a href="/8zC/results/" id="results-link">Rezultati</a><a href="/8zC/Hutter/" id="hutter-link">Hutter</a><a href="/8zC/DNA/" id="dna-link">DNA</a><a href="/8zC/K/" id="knowledge-link">Znanje (K)</a><a href="/8zC/story/" id="story-link">Zgodba</a></div>
+    <div class="mast-links"><span class="release" id="release-tag">v2.35 Web WASM · 0-Float · 2026-12-25</span><button id="theme" type="button">☀ Light</button><span class="languages"><button type="button" data-lang="en">EN</button> | <button type="button" data-lang="sl">SL</button></span><a href="/8zC/" id="hub-link">← 8zC Središče</a><a href="/8zC/results/" id="results-link">Rezultati</a><a href="/8zC/Hutter/" id="hutter-link">Hutter</a><a href="/8zC/DNA/" id="dna-link">DNA</a><a href="/8zC/K/" id="knowledge-link">Znanje (K)</a><a href="/8zC/story/" id="story-link">Zgodba</a></div>
   </header>
-  <main>
-<h1>Kodek 8zC</h1>
+  <main id="main-content">
+    <div class="hero-top">
+      <h1>Kodek 8zC</h1>
+      <span class="privacy-pill" id="privacy-pill">100 % lokalno v brskalniku · 0 B poslano na strežnik</span>
+    </div>
     <p class="intro">Stisnite eno ali več datotek hkrati v naš 100 % suvereni večravninski format <strong>.8zc</strong> (<code>8ZWX\x01</code> Hutter MediaWiki/XML pogon: <strong>enwik9 1 GB → 190,03 MB</strong> [5,26×], <strong>enwik8 100 MB → 22,13 MB</strong> [−2,70 MB pod <code>xz -9e</code>], <strong>enwik7 10 MB → 2,43 MB</strong> [−290 KB pod <code>xz -9e</code>] + <code>8ZCN\x06</code>/<code>\x05</code> z vzvratnim branjem <code>v1..v4</code>, 33-datotečni korpus <strong>1,698 MB</strong> samostojno in <strong>1,679 MB</strong> v kohortnem arhivu <code>.8zcc</code> · <strong>16/33</strong> proti <code>paq8px -8</code> · <strong>350/350</strong> na slepem korpusu proti <code>7z</code>) ali v <code>.8zc.zip</code> ter samodejno obnovite izvirnike. Vse teče 100 % lokalno v vašem brskalniku (Rust + WebAssembly). <strong>1 GB: nativna meritev; spletni demo: do 256 MiB na obnovljeno datoteko.</strong></p>
     <p class="hint"><span id="author-credit">Ideje, raziskovalne povezave in arhitektura · Bojan Dobrečevič (BD). Skupni razvoj in preverjanje · BD × AI Lab.</span> <a id="origin-link" href="/8zC/story/">Izvor in celotna zgodba BD × AI Lab</a></p>
-    <p class="hint" id="native-records-20261204"><strong>Posodobitev 2026-12-05 — <code>8zC V2.35</code> v živo v brskalniku (<code>decoder.wasm</code> 3,08 MB, 17 ABI izvozov, &le;215 MiB WASM heap) &amp; neodvisno potrjeni nativni rekordi (čisti Rust, 0 floatov, <code>#![forbid(unsafe_code)]</code>, <code>SHA-256 == PASS</code>):</strong> <code>8zC V2.35</code> <strong>enwik7 = 2.197.553 B</strong> (<strong>prvič pod 2,20 MB</strong>, <code>4,551×</code>, dec <code>25,45 s</code>) · <strong>Silesia 12/12 = 42.844.455 B</strong> (<code>4,947×</code>, <code>12/12 SHA-256 == PASS</code>) · <code>8zC V2.19</code> <strong>enwik8 = 22.293.541 B</strong> (<code>4,486×</code>), <strong>enwik9 = 192.664.614 B</strong> (<code>5,190×</code>), <strong>FASTQ 68 MB = 7.537.164 B</strong> (<code>9,025×</code>) · F1 raziskovalni poligon (<a href="/8zC/Hutter/">/8zC-Hutter/</a>): <code>8zH2 v2.62 P-10M-1a</code> 10 MB <code>enwik7</code> <strong>1.148.649 B</strong> S2 (<code>−6.401 B</code> pod <code>Ex-Girlfriend 2.0</code>) in <code>8zLLM O68</code> (izoliran S2 brez uteži): <code>enwik7 = 2.325.830 B</code>, <code>enwik6 = 246.850 B</code>, <code>EVAL_1MB = 265.720 B</code>.</p>
+    <p class="hint" id="native-records-20261204"><strong>2026-12-25 — <code>8zC</code> v živo v brskalniku (<code>decoder.wasm</code> 3,08 MB, 17 ABI izvozov, 0 floatov, <code>SHA-256 == PASS</code>) &amp; božični certificirani nativni rekordi (<code>100 % Clean-Room Rust</code>, <code>8zNAS PASS</code>):</strong> <code>O125 R153</code> <strong>enwik8 100 MB = 17.081.302 B</strong> (<code>1,3665 bpb</code>, <code>−774.427 B</code> pod <code>zpaq 6.42</code>) · <code>O125 R164</code> <strong>enwik7 10 MB = 1.874.145 B</strong> · <code>8zC-DNA E39IND22</code> <strong>Silesia 6/6 = 24.672.824 B</strong> · <code>8zC-GPU-Zero A-12</code> <strong>enwik7 = 1.977.031 B</strong> (<code>&le;40 µs/B</code>, <code>0 B</code> uteži) · <code>CleanPDF v11</code> <strong>−54,73 %</strong> · <code>Cold Storage .8zcc</code> <strong>32 ms RA</strong> · <a href="/8zC/results/#r4-pareto-calculator" id="pareto-jump-link">Interaktivni R4 Pareto kalkulator →</a></p>
     <div class="controls-bar">
       <fieldset id="modes">
         <legend class="sr-only">Izberite postopek</legend>
@@ -52,8 +57,15 @@
         <span id="filehint" class="hint">ali jih povlecite sem (lahko tudi mešano: navadne datoteke ter arhive *.8zc in *.8zc.zip hkrati!)</span>
       </button>
       <div class="action-row">
-        <span id="limits" class="limits">1–100 datotek · do 256 MiB / datoteko (1 GiB skupaj)</span>
+        <div class="limits-col">
+          <span id="limits" class="limits">1–100 datotek · do 256 MiB / datoteko (1 GiB skupaj)</span>
+          <label class="inline-toggle" id="auto-compare-wrap">
+            <input type="checkbox" id="auto-compare" checked>
+            <span id="auto-compare-label">Takojšnji 8zC vs gzip + SHA-256 ob spustu datoteke (&le;16 MiB)</span>
+          </label>
+        </div>
         <div class="btn-group">
+          <button type="button" id="verify-all-btn" class="accent-btn"><span id="verify-all-label">Preveri vse vzorce (encode → decode → SHA-256)</span></button>
           <button type="button" id="compare-btn" class="secondary"><span id="compare-label">Primerjaj kompresije</span></button>
           <button type="button" id="start" class="primary" disabled><span id="start-label">Stisni</span> <span aria-hidden="true">→</span></button>
           <button type="button" id="cancel" class="secondary" hidden>Prekliči</button>
@@ -61,11 +73,53 @@
       </div>
     </section>
     <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section id="verify-suite-panel" class="panel verify-section" aria-labelledby="verify-suite-heading" hidden>
+      <div class="output-top">
+        <div>
+          <h2 id="verify-suite-heading">Samoverifikacija vseh vgrajenih vzorcev (WASM encode → decode → SHA-256)</h2>
+          <p id="verify-suite-sub" class="hint">Vsak vzorec (ELF, PDF, DLL, WASM, CSV, JSONL, WAV, BMP, Auto-DCC) se v WebWorkerju lokalno stisne z WASM, razširi nazaj in bitno preveri s SHA-256 ter primerja z vgrajenim brskalniškim CompressionStream('gzip').</p>
+        </div>
+        <div class="verify-controls">
+          <label class="suite-level-wrap">
+            <span id="suite-level-label">Profil:</span>
+            <select id="verify-suite-level" aria-label="Profil samoverifikacije / Verification profile">
+              <option value="fast" selected>Hitro / Fast (~2 s)</option>
+              <option value="max">Max (Optimal)</option>
+              <option value="ultra">Ultra (v2.0.0)</option>
+            </select>
+          </label>
+          <button type="button" id="verify-rerun-btn" class="secondary"><span id="verify-rerun-label">Ponovi test</span></button>
+          <button type="button" id="verify-copy-btn" class="secondary" disabled><span id="verify-copy-label">Kopiraj JSON</span></button>
+        </div>
+      </div>
+      <div class="verify-progress-wrap">
+        <progress id="verify-progress" class="verify-progress" max="9" value="0"></progress>
+        <span id="verify-progress-text" class="hint"></span>
+      </div>
+      <div id="verify-kpi-grid" class="kpi-strip" aria-live="polite"></div>
+      <div class="table-wrap verify-table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th scope="col" id="th-vs-file">Vzorec in format</th>
+              <th scope="col" id="th-vs-raw">Surovo</th>
+              <th scope="col" id="th-vs-gz">Brskalniški gzip</th>
+              <th scope="col" id="th-vs-8zc">8zC WASM (.8zc)</th>
+              <th scope="col" id="th-vs-save">Proti gzip</th>
+              <th scope="col" id="th-vs-time">Čas (enc / dec)</th>
+              <th scope="col" id="th-vs-sha">Obnova SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="verify-suite-body"></tbody>
+        </table>
+      </div>
+    </section>
     <section id="result" class="panel output" aria-labelledby="result-heading" hidden>
       <div class="output-top">
         <div><h2 id="result-heading">Obnovljena datoteka</h2><p id="output-name"></p></div>
         <a id="download" class="primary"><span id="save-label">Shrani ZIP</span> <span aria-hidden="true">↓</span></a>
       </div>
+      <div id="result-gzip-strip" class="kpi-strip compact-kpi" hidden></div>
       <div id="digest-row" hidden><span>SHA-256</span><code id="digest"></code></div>
     </section>
     <section id="batch-result" class="panel output batch-section" aria-labelledby="batch-heading" hidden>
@@ -103,6 +157,7 @@
       <div id="live-compare-box" class="live-box" hidden>
         <p id="reference-note" class="hint">Prva vrstica meri trenutno datoteko v brskalniku; velikost neposrednega ZIP je ocenjena iz brskalniškega Deflate in ovojnice ZIP. Druge vrstice so zabeležene meritve zunanjih kodekov za isti SHA-256. Referenčni matriki spodaj prikazujeta te zunanje meritve.</p>
         <h3 id="live-compare-title">Živi izid v vašem brskalniku</h3>
+        <div id="live-gzip-strip" class="kpi-strip compact-kpi" hidden></div>
         <div class="table-wrap">
           <table class="cmp-table">
             <thead>

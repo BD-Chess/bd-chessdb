@@ -13,7 +13,7 @@
  const readTextSize=()=>{try{const v=localStorage.getItem(TEXT_KEY);return textSizes.has(v)?v:'normal';}catch(_){return 'normal';}};
  const applyTextSize=v=>{const size=textSizes.has(v)?v:'normal';document.body.dataset.appTextSize=size;try{localStorage.setItem(TEXT_KEY,size);}catch(_){}};
  const UI_PREFS={
-  numberPad:{key:'8zSudoku.ui.numberPad',allowed:new Set(['off','on']),def:'off'},
+  numberPad:{key:'8zSudoku.ui.numberPad',allowed:new Set(['off','on']),def:'on'},
   coach:{key:'8zSudoku.ui.coach',allowed:new Set(['off','easy','always']),def:'easy'},
   coachDetail:{key:'8zSudoku.ui.coachDetail',allowed:new Set(['short','detailed']),def:'short'},
   holdTip:{key:'8zSudoku.ui.holdTip',allowed:new Set(['off','on']),def:'on'}
@@ -62,6 +62,7 @@
  const iconMap={
   'New game':'＋','Nova igra':'＋','What’s new':'✦','Kaj je novega':'✦',
   'Quick tutorial · optional':'◎','Kratka vaja · neobvezno':'◎','Redo':'↻','Uveljavi znova':'↻',
+  'Import / Export 81-char':'⇄','Uvoz / Izvoz 81 znakov':'⇄',
   'My games':'▦','Moje igre':'▦','Daily puzzles':'◫','Dnevne uganke':'◫',
   'Share puzzle':'↗','Deli uganko':'↗','Check correctness':'✓','Preveri pravilnost':'✓',
   'Review':'◎','Pregled':'◎','Settings':'⚙','Nastavitve':'⚙','Help / About':'?',
@@ -213,7 +214,7 @@
   holdTip.hidden=lab||hardNoHelp||readUiPref('holdTip')!=='on';
   setText(holdTip,sl?'Tapni in drži prazno celico za pojavni izbor številke.':'Tap & hold an empty cell to open the number picker.');
   const allowed=mode==='always'&&!hardNoHelp||mode==='easy'&&(!diff||diff==='easy');
-  coach.hidden=lab||hardNoHelp||padOn||mode==='off'||!allowed;
+  coach.hidden=lab||hardNoHelp||mode==='off'||!allowed;
   setText(coach.querySelector('.app-coach-title'),'Sudoku Coach');
   setText($('appCoachWhy'),sl?'Zakaj?':'Why?');setText($('appCoachCandidates'),sl?'Pokaži kandidate':'Show candidates');
   if(coach.hidden){lastBoard=null;disclosed=null;resetCoachMoment();return;}
