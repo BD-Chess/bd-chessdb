@@ -55,9 +55,36 @@ export function mountAlbum(root, album, baseURL) {
   const dialog = doc.createElement('dialog');
   dialog.id = 'df-album-dialog'; dialog.className = 'df-album-dialog';
   dialog.setAttribute('aria-label', 'DualFrame · ' + album.title);
-  dialog.innerHTML = '<div class="df-album-viewer"><header class="df-viewer-top"><div><b>DualFrame Photos</b><span data-df-count aria-live="polite"></span></div><button type="button" data-df-close aria-label="Zapri album">Zapri ×</button></header><div class="df-viewer-controls"><div role="group" aria-label="Orientacija fotografije"><button type="button" data-df-mode="AUTO" aria-pressed="true">AUTO</button><button type="button" data-df-mode="L" aria-pressed="false">L · ležeče</button><button type="button" data-df-mode="P" aria-pressed="false">P · pokončno</button></div><button type="button" data-df-full aria-pressed="false">Cel zaslon ⛶</button><button type="button" data-df-play aria-pressed="false">Predvajaj ▶</button><label>Interval <select data-df-interval aria-label="Interval diaprojekcije"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label></div><div class="df-viewer-stage" tabindex="0" aria-label="Fotografija; puščici za listanje, dvojni dotik za cel zaslon"><img data-df-image alt=""><button class="df-prev" type="button" data-df-step="-1" aria-label="Prejšnja fotografija">‹</button><button class="df-next" type="button" data-df-step="1" aria-label="Naslednja fotografija">›</button><span class="df-image-status" data-df-status role="status"></span></div><footer class="df-viewer-footer"><div><h3 data-df-title></h3><p data-df-note></p></div><div class="df-viewer-links"><a data-df-original target="_blank" rel="noopener">Izvirnik ↗</a><a data-df-download download>Prenesi izbrano ↓</a></div></footer></div>';
+  dialog.innerHTML = '<div class="df-album-viewer"><header class="df-viewer-top"><div><b>DualFrame Photos</b><span data-df-count aria-live="polite"></span></div><button type="button" data-df-close aria-label="Zapri album">Zapri ×</button></header><div class="df-viewer-controls"><div role="group" aria-label="Orientacija fotografije"><button type="button" data-df-mode="AUTO" aria-pressed="true">AUTO</button><button type="button" data-df-mode="L" aria-pressed="false">L · ležeče</button><button type="button" data-df-mode="P" aria-pressed="false">P · pokončno</button></div><label>Kader <select data-df-jump aria-label="Hiter preskok na kader"></select></label><button type="button" data-df-full aria-pressed="false">Cel zaslon ⛶</button><button type="button" data-df-play aria-pressed="false">Predvajaj ▶</button><label>Interval <select data-df-interval aria-label="Interval diaprojekcije"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label></div><div class="df-viewer-stage" tabindex="0" aria-label="Fotografija; puščici za listanje, F ali dvojni dotik za cel zaslon"><img data-df-image alt=""><button class="df-prev" type="button" data-df-step="-1" aria-label="Prejšnja fotografija">‹</button><button class="df-next" type="button" data-df-step="1" aria-label="Naslednja fotografija">›</button><span class="df-image-status" data-df-status role="status"></span></div><footer class="df-viewer-footer"><div><h3 data-df-title></h3><p data-df-note></p></div><div class="df-viewer-links"><a data-df-original target="_blank" rel="noopener">Izvirnik ↗</a><a data-df-download download>Prenesi izbrano ↓</a></div></footer></div>';
   doc.body.append(dialog);
   const find = s => dialog.querySelector(s);
+  const jumpSelect = find('[data-df-jump]');
+  album.items.forEach((it, n) => {
+    const opt = doc.createElement('option');
+    opt.value = String(n);
+    opt.textContent = `${String(n + 1).padStart(2, '0')} · ${it.title}`;
+    jumpSelect.append(opt);
+  });
+  const preloadMap = new Map();
+  function preloadFrame(idx, orient) {
+    const it = album.items[(idx + album.items.length) % album.items.length];
+    const src = it && asset(it.variants[orient].src);
+    if (!src || preloadMap.has(src)) return preloadMap.get(src);
+    const loader = new win.Image();
+    loader.decoding = 'async';
+    const ready = new Promise(resolve => {
+      loader.onload = async () => {
+        try { if (loader.decode) await loader.decode(); } catch {}
+        resolve(loader);
+      };
+      loader.onerror = () => resolve(null);
+      loader.src = src;
+      if (loader.complete && loader.naturalWidth > 0) loader.onload();
+    });
+    const entry = { src, image: loader, ready };
+    preloadMap.set(src, entry);
+    return entry;
+  }
   const viewer = find('.df-album-viewer'), stage = find('.df-viewer-stage'), image = find('[data-df-image]');
   const status = find('[data-df-status]');
   const caption = doc.createElement('span');
@@ -121,21 +148,31 @@ export function mountAlbum(root, album, baseURL) {
     hideCaption(); loaded = false;
     index = (next + album.items.length) % album.items.length;
     const item = album.items[index], selected = frame(), v = item.variants[selected], serial = ++loadSerial;
+    const targetSrc = asset(v.src);
     find('[data-df-count]').textContent = `${index + 1} / ${album.items.length} · ${selected}`;
+    if (jumpSelect) jumpSelect.value = String(index);
     find('[data-df-title]').textContent = item.title;
     caption.textContent = item.title;
     find('[data-df-note]').textContent = item.note || '';
     find('[data-df-original]').href = asset(item.original);
-    find('[data-df-download]').href = asset(v.src);
+    find('[data-df-download]').href = targetSrc;
     find('[data-df-download]').download = item.id + '-' + selected + '.webp';
     image.alt = item.title + ' · AI kompozicija ' + selected;
     dialog.dataset.orientation = selected;
     status.textContent = 'Nalagam …';
-    const ready = () => { if (serial === loadSerial && !loaded) { loaded = true; status.textContent = ''; schedule(); scheduleCaption(); } };
-    image.onload = ready;
-    image.onerror = () => { if (serial === loadSerial) { loaded = false; hideCaption(); status.textContent = 'Slike ni mogoče naložiti. Odpri izvirnik ali izberi drugo fotografijo.'; setPlaying(false); } };
-    image.width = v.width; image.height = v.height; image.src = asset(v.src);
-    if (image.complete && image.naturalWidth) ready();
+    const pre = preloadFrame(index, selected);
+    const decoded = await pre.ready;
+    if (serial !== loadSerial || !dialog.open) return;
+    if (!decoded) {
+      loaded = false; hideCaption();
+      status.textContent = 'Slike ni mogoče naložiti. Odpri izvirnik ali izberi drugo fotografijo.';
+      setPlaying(false);
+      return;
+    }
+    image.width = v.width; image.height = v.height; image.src = targetSrc;
+    loaded = true; status.textContent = ''; schedule(); scheduleCaption();
+    preloadFrame(index + 1, selected);
+    preloadFrame(index - 1, selected);
   }
   function setMode(value) {
     if (!['AUTO', 'L', 'P'].includes(value)) return;
@@ -182,6 +219,7 @@ export function mountAlbum(root, album, baseURL) {
     if (e.target.matches('select, input, textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(index + (e.key === 'ArrowRight' ? 1 : -1)); }
     if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); show(e.key === 'Home' ? 0 : album.items.length - 1); }
+    if (e.key.toLowerCase() === 'f') { e.preventDefault(); full(); }
     if (e.key === ' ' && (e.target === stage || e.target === image)) { e.preventDefault(); setPlaying(!playing); }
   });
   stage.addEventListener('dblclick', e => { if (e.target === image || e.target === stage) { e.preventDefault(); if (Date.now() - touchDoubleAt > 700) full(); } });
@@ -199,6 +237,7 @@ export function mountAlbum(root, album, baseURL) {
   }, {passive:false});
   stage.addEventListener('touchcancel', () => { touch = null; });
   find('[data-df-interval]').addEventListener('change', schedule);
+  jumpSelect?.addEventListener('change', () => show(Number(jumpSelect.value)));
   doc.addEventListener('visibilitychange', () => { schedule(); scheduleCaption(); });
   doc.addEventListener('fullscreenchange', () => {
     if (!doc.fullscreenElement) { viewer.classList.remove('is-immersive'); syncFull(); stage.focus({preventScroll:true}); }

@@ -1,325 +1,732 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="sl" data-theme="dark" data-title-sl="Zimske olimpijske igre 2026 — Kalkulator medalj (Milano Cortina)" data-title-en="Winter Olympics 2026 — Interactive Medal Calculator (Milano Cortina)">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Winter Olympics 2026 — The Real Medal Table</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0c0e16">
+<meta name="description" content="Interaktivni kalkulator razvrščanja medalj ZOI 2026 (Milano Cortina): surovo (Zlato/Skupaj), na milijon prebivalcev, na BDP (milijarde USD) in poljubne uteži Z/S/B z Δ uvrstitvijo ter izvozom CSV/JSON.">
+<title>Zimske olimpijske igre 2026 — Kalkulator medalj (Milano Cortina)</title>
+<script>try{var r=document.documentElement,t=localStorage.getItem('mdlxdcc-theme'),l=localStorage.getItem('mdlxdcc-lang');r.dataset.theme=t==='light'?'light':'dark';if(l==='en'||l==='sl')r.lang=l;}catch(_){}</script>
 <style>
 :root {
-  --gold:#f5c842; --silver:#c0c8d8; --bronze:#cd7f32;
-  --bg:#0c0c0f; --surface:#13131a; --card:#1a1a24; --border:#2a2a3a;
-  --text:#e8e8f0; --muted:#7070a0; --bar-bg:#232335;
-  --c4:#a0785a; --c5:#7a9a6a;
+  color-scheme: dark;
+  --gold: #f5c842; --silver: #c8d2e2; --bronze: #e09652;
+  --bg: #0c0e16; --surface: #131724; --card: #191f30; --border: #2b344d;
+  --text: #eef1f8; --muted: #a6b2cc; --bar-bg: #252d44;
+  --accent: #67e8f9; --accent-ink: #071b22;
+  --up: #4ade80; --down: #fb7185; --flat: #94a3b8;
+  --c4: #d4a373; --c5: #86c79a;
+  --focus: #ffd166;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh}
-
-header{
-  background:linear-gradient(160deg,#11111e 0%,#0c0c0f 70%);
-  border-bottom:1px solid var(--border);
-  padding:36px 24px 28px;position:relative;overflow:hidden;
+html[data-theme="light"] {
+  color-scheme: light;
+  --gold: #9a6700; --silver: #475569; --bronze: #9a4a12;
+  --bg: #f4f6fa; --surface: #e8edf5; --card: #ffffff; --border: #c2cde0;
+  --text: #121a2b; --muted: #42506b; --bar-bg: #dce3f0;
+  --accent: #0c6b78; --accent-ink: #ffffff;
+  --up: #157347; --down: #b42318; --flat: #475569;
+  --c4: #7f4f24; --c5: #2d6a4f;
+  --focus: #9a5200;
 }
-header::before{content:'🏔';position:absolute;right:-10px;top:-20px;font-size:180px;opacity:0.04;transform:rotate(-10deg);pointer-events:none}
-.hi{max-width:960px;margin:0 auto}
-.eyebrow{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
-h1{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:800;line-height:1.1;color:#fff;margin-bottom:6px}
-h1 span{background:linear-gradient(90deg,var(--gold),#e07b39);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.sub{font-family:'Syne',sans-serif;font-size:.9rem;color:var(--muted);margin-bottom:18px;line-height:1.6;max-width:560px}
-.cbox{
-  background:linear-gradient(135deg,rgba(245,200,66,.07),rgba(245,200,66,.02));
-  border:1px solid rgba(245,200,66,.2);border-radius:10px;
-  padding:14px 18px;font-size:.8rem;color:#c0c0e0;line-height:1.7;max-width:660px;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.55; overflow-x: clip; }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+[hidden], [data-lang][hidden] { display: none !important; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, th:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus { position: fixed; top: 8px; left: 8px; z-index: 200; background: var(--card); color: var(--text); border: 2px solid var(--accent); border-radius: 8px; padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 40;
 }
-.cbox strong{color:var(--gold)}
-
-/* ── PODIUM TOP 5 ── */
-.podium{max-width:960px;margin:24px auto 0;padding:0 24px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.pcard{
-  background:var(--card);border:1px solid var(--border);border-radius:12px;
-  padding:14px 12px 12px;position:relative;overflow:hidden;
-  transition:transform .2s,box-shadow .2s;
+.topbar-inner {
+  max-width: 1120px; margin: 0 auto; padding: 8px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
 }
-.pcard:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.5)}
-.pcard::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0}
-.pcard.r1::after{background:var(--gold)}
-.pcard.r2::after{background:var(--silver)}
-.pcard.r3::after{background:var(--bronze)}
-.pcard.r4::after{background:var(--c4)}
-.pcard.r5::after{background:var(--c5)}
-.pr{font-size:.62rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
-.pf{font-size:1.6rem}
-.pn{font-family:'Syne',sans-serif;font-weight:700;color:#fff;margin:3px 0;font-size:.82rem;line-height:1.2}
-.pv{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;line-height:1}
-.r1 .pv{color:var(--gold)}.r2 .pv{color:var(--silver)}.r3 .pv{color:var(--bronze)}
-.r4 .pv{color:var(--c4)}.r5 .pv{color:var(--c5)}
-.ps{font-size:.65rem;color:var(--muted);margin-top:3px;line-height:1.5}
-
-/* ── CONTROLS ── */
-.ctrl{max-width:960px;margin:22px auto 10px;padding:0 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.tgrp{display:flex;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.tbtn{padding:7px 15px;font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.05em;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all .2s;white-space:nowrap}
-.tbtn.on{background:var(--gold);color:#000;font-weight:500}
-#srch{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 13px;font-family:'DM Mono',monospace;font-size:.78rem;color:var(--text);outline:none;width:170px;transition:border-color .2s}
-#srch:focus{border-color:var(--gold)}
-#srch::placeholder{color:var(--muted)}
-.cap{margin-left:auto;font-size:.7rem;color:var(--muted)}
-
-/* ── TABLE ── */
-.tw{max-width:960px;margin:0 auto;padding:0 24px 40px;overflow-x:auto}
-table{width:100%;border-collapse:separate;border-spacing:0;min-width:640px}
-thead{position:sticky;top:0;z-index:10}
-th{
-  padding:10px 9px;font-family:'DM Mono',monospace;font-size:.65rem;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
-  text-align:right;border-bottom:1px solid var(--border);
-  cursor:pointer;user-select:none;white-space:nowrap;
-  transition:color .15s;background:var(--surface);
+.brand-link {
+  text-decoration: none; color: var(--text); font-weight: 800; font-size: .95rem;
+  min-height: 44px; display: inline-flex; align-items: center; gap: 8px;
 }
-th:first-child{text-align:left;padding-left:14px}
-th:hover{color:var(--gold)}
-th.act{color:var(--gold)}
-.sa{display:inline-block;margin-left:3px;opacity:.4;font-size:.7rem}
-th.act .sa{opacity:1}
-
-tbody tr{transition:background .12s;animation:rin .28s ease both}
-tbody tr:hover{background:rgba(245,200,66,.04)}
-@keyframes rin{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-
-td{padding:9px 9px;border-bottom:1px solid #1e1e2e;text-align:right;font-size:.82rem;vertical-align:middle}
-td:first-child{text-align:left;padding-left:14px}
-tbody tr:last-child td{border-bottom:none}
-
-.cc{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.rk{font-size:.65rem;color:var(--muted);min-width:20px;text-align:right}
-.fl{font-size:1.15rem}
-.cn{font-family:'Syne',sans-serif;font-size:.84rem;font-weight:700;color:#fff}
-
-/* top-5 country name colors */
-.top1 .cn{color:var(--gold)}
-.top2 .cn{color:var(--silver)}
-.top3 .cn{color:var(--bronze)}
-.top4 .cn{color:var(--c4)}
-.top5 .cn{color:var(--c5)}
-
-.gv{color:var(--gold);font-weight:600}
-.sv{color:var(--silver);font-weight:600}
-.bv{color:var(--bronze);font-weight:600}
-.tv{color:var(--text);font-weight:600}
-.pv{color:var(--muted);font-size:.78rem}
-.wv{color:#8080b0}
-
-/* ── M/1M bar cell ── */
-.bc{min-width:110px}
-.bw{display:flex;align-items:center;justify-content:flex-end;gap:7px}
-.bt{flex:1;height:5px;background:var(--bar-bg);border-radius:3px;overflow:hidden;max-width:72px}
-.bf{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),#e07b39);transition:width .5s ease}
-.bn{font-size:.78rem;color:var(--gold);min-width:40px;font-weight:500;text-align:right}
-
-/* official view bar */
-.bw.og .bf{background:linear-gradient(90deg,#7080ff,#a0c0ff)}
-.bw.og .bn{color:#a0c0ff}
-
-/* legend / footer */
-.leg{max-width:960px;margin:0 auto;padding:0 24px 16px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.7rem;color:var(--muted)}
-.leg strong{color:var(--silver)}
-.foot{text-align:center;padding:16px;font-size:.68rem;color:#40405a;border-top:1px solid var(--border)}
-
-@media(max-width:700px){
-  .podium{grid-template-columns:repeat(2,1fr)}
-  .podium .pcard:last-child{grid-column:span 2}
-  header{padding:24px 16px 20px}
-  .ctrl,.tw,.podium,.leg{padding-left:14px;padding-right:14px}
-  .cap{display:none}
-  td,th{padding:8px 6px;font-size:.75rem}
+.brand-link span { color: var(--gold); }
+.bar-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bar-btn {
+  min-width: 44px; min-height: 44px; padding: 6px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  font-family: var(--mono); font-size: .8rem; font-weight: 700;
 }
-@media(max-width:420px){
-  .podium{grid-template-columns:1fr}
-  .podium .pcard:last-child{grid-column:span 1}
+.bar-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.bar-btn:hover { border-color: var(--accent); }
+
+header.hero {
+  background: linear-gradient(160deg, var(--surface) 0%, var(--bg) 80%);
+  border-bottom: 1px solid var(--border);
+  padding: 28px 16px 24px;
+}
+.hi { max-width: 1120px; margin: 0 auto; }
+.eyebrow { font-family: var(--mono); font-size: .74rem; letter-spacing: .15em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; font-weight: 700; }
+h1 { font-size: clamp(1.75rem, 4.6vw, 2.9rem); font-weight: 800; line-height: 1.1; margin-bottom: 8px; letter-spacing: -.03em; }
+h1 span { color: var(--gold); }
+.sub { font-size: 1rem; color: var(--muted); margin-bottom: 14px; max-width: 68ch; }
+.cbox {
+  background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--gold);
+  border-radius: 10px; padding: 12px 16px; font-size: .9rem; color: var(--muted); max-width: 78ch;
+}
+.cbox strong { color: var(--text); }
+
+main { max-width: 1120px; margin: 0 auto; padding: 18px 16px 48px; }
+
+/* Podium Top 5 */
+.podium { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.pcard {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 13px 12px; position: relative; overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.pcard:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+.pcard::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.pcard.r1::after { background: var(--gold); }
+.pcard.r2::after { background: var(--silver); }
+.pcard.r3::after { background: var(--bronze); }
+.pcard.r4::after { background: var(--c4); }
+.pcard.r5::after { background: var(--c5); }
+.pr { font-family: var(--mono); font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.pf { font-size: 1.45rem; margin-top: 4px; }
+.pn { font-weight: 800; margin: 2px 0 4px; font-size: .95rem; line-height: 1.2; }
+.pval { font-family: var(--mono); font-size: 1.55rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.r1 .pval { color: var(--gold); } .r2 .pval { color: var(--silver); } .r3 .pval { color: var(--bronze); }
+.r4 .pval { color: var(--c4); } .r5 .pval { color: var(--c5); }
+.ps { font-family: var(--mono); font-size: .72rem; color: var(--muted); margin-top: 4px; }
+
+/* Mover highlights */
+.movers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; margin-bottom: 16px; }
+.mover-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .88rem; }
+.mover-card .mlbl { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: block; }
+.mover-card .mval { font-weight: 700; }
+
+/* Calculator deck */
+.calc-deck { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+.mode-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.mode-btn {
+  min-height: 48px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-weight: 700; font-size: .86rem;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; text-align: left;
+}
+.mode-btn small { font-family: var(--mono); font-size: .7rem; font-weight: 500; color: var(--muted); }
+.mode-btn:hover { border-color: var(--accent); }
+.mode-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.mode-btn[aria-pressed="true"] small { color: var(--accent-ink); opacity: .88; }
+
+.sub-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; margin-bottom: 12px;
+}
+.raw-opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill-btn {
+  min-height: 44px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  font-family: var(--mono); font-size: .78rem; font-weight: 700;
+}
+.pill-btn[aria-pressed="true"] { background: var(--gold); color: #120e02; border-color: var(--gold); }
+html[data-theme="light"] .pill-btn[aria-pressed="true"] { color: #ffffff; }
+
+.weights-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+.w-ctrl { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+.w-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; font-size: .88rem; }
+.w-inputs { display: flex; align-items: center; gap: 8px; }
+.w-inputs input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); min-height: 36px; }
+.w-inputs input[type="number"] {
+  width: 64px; min-height: 44px; text-align: center; font-family: var(--mono); font-weight: 700;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+}
+.presets-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.presets-lbl { font-family: var(--mono); font-size: .74rem; color: var(--muted); margin-right: 4px; }
+
+.ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.srch-wrap { flex: 1 1 200px; min-width: 0; }
+#srch {
+  width: 100%; min-height: 44px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 9px; padding: 8px 12px; font-size: .92rem;
+}
+#srch::placeholder { color: var(--muted); }
+.base-wrap { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); }
+.base-wrap select { min-height: 44px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; color: var(--text); font-size: .84rem; }
+.export-grp { display: flex; gap: 6px; flex-wrap: wrap; }
+.exp-btn {
+  min-height: 44px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-family: var(--mono); font-size: .8rem; font-weight: 700;
+}
+.exp-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cap { font-family: var(--mono); font-size: .8rem; color: var(--muted); margin-left: auto; }
+
+/* Table */
+.tw { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; max-width: 100%; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 760px; font-variant-numeric: tabular-nums; }
+th {
+  padding: 11px 10px; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); text-align: right;
+  border-bottom: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+th:first-child { text-align: left; padding-left: 14px; }
+th:hover, th.act { color: var(--gold); }
+.sa { margin-left: 4px; opacity: .45; }
+th.act .sa { opacity: 1; }
+
+tbody tr:hover { background: rgba(103, 232, 249, .06); }
+td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: right; font-family: var(--mono); font-size: .84rem; vertical-align: middle; }
+td:first-child { text-align: left; padding-left: 14px; font-family: var(--sans); }
+tbody tr:last-child td { border-bottom: none; }
+
+.cc { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.rk { font-family: var(--mono); font-size: .78rem; color: var(--muted); min-width: 24px; text-align: right; font-weight: 700; }
+.fl { font-size: 1.2rem; }
+.cn { font-weight: 700; font-size: .92rem; }
+.top1 .cn { color: var(--gold); } .top2 .cn { color: var(--silver); } .top3 .cn { color: var(--bronze); }
+
+.delta { display: inline-block; font-family: var(--mono); font-size: .76rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; min-width: 52px; text-align: center; }
+.delta.up { color: var(--up); background: rgba(74, 222, 128, .12); }
+.delta.down { color: var(--down); background: rgba(251, 113, 133, .12); }
+.delta.flat { color: var(--flat); background: rgba(148, 163, 184, .12); }
+
+.gv { color: var(--gold); font-weight: 700; }
+.sv { color: var(--silver); font-weight: 700; }
+.bv { color: var(--bronze); font-weight: 700; }
+.tv { font-weight: 700; }
+.pv { color: var(--muted); font-size: .8rem; }
+
+.bc { min-width: 140px; }
+.bw { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.bt { flex: 1; height: 6px; background: var(--bar-bg); border-radius: 4px; overflow: hidden; max-width: 82px; }
+.bf { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold), var(--accent)); transition: width .25s ease; }
+.bn { font-size: .82rem; color: var(--gold); min-width: 54px; font-weight: 700; text-align: right; }
+
+.leg { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .8rem; color: var(--muted); }
+.leg strong { color: var(--text); }
+.foot { text-align: center; padding: 20px 16px; font-family: var(--mono); font-size: .76rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 24px; }
+
+@media (max-width: 900px) {
+  .podium { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mode-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .podium { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .podium .pcard:last-child { grid-column: span 2; }
+  .weights-grid { grid-template-columns: 1fr; }
+  .cap { margin-left: 0; width: 100%; }
+}
+@media (max-width: 420px) {
+  .podium { grid-template-columns: 1fr; }
+  .podium .pcard:last-child { grid-column: span 1; }
+  .mode-tabs { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#calculator"><span data-lang="sl">Na kalkulator medalj</span><span data-lang="en" hidden>Skip to medal calculator</span></a>
 
-<header>
-<div class="hi">
-  <div class="eyebrow">Milano Cortina · Feb 6–22 2026 · All 116 Events Final</div>
-  <h1>The <span>Real</span> Medal Table</h1>
-  <p class="sub">Winter Olympics 2026 — ranked by medals per million people, not raw totals</p>
-  <div class="cbox">
-    <strong>Raw counts mislead.</strong> Norway's 41 medals vs USA's 33 looks close on paper — but Norway has 5.5M people, the US has 335M. Per capita, Norway is <strong>47× more efficient</strong>. This table reveals which nations truly punch above their weight. <strong>Countries under 1M population are excluded</strong> — tiny wealthy states can recruit world-class athletes globally, making comparison unfair.
+<nav class="topbar" aria-label="Orodna vrstica" data-aria-sl="Orodna vrstica" data-aria-en="Toolbar">
+  <div class="topbar-inner">
+    <a class="brand-link" href="../">🏔 <span>Milano Cortina 2026</span> · AI8</a>
+    <div class="bar-tools" role="group" aria-label="Jezik in tema" data-aria-sl="Jezik in tema" data-aria-en="Language and theme">
+      <button type="button" class="bar-btn" id="lang-sl" aria-pressed="true">SL</button>
+      <button type="button" class="bar-btn" id="lang-en" aria-pressed="false">EN</button>
+      <button type="button" class="bar-btn" id="theme-toggle" aria-pressed="false">☀ <span data-lang="sl">Svetlo</span><span data-lang="en" hidden>Light</span></button>
+    </div>
   </div>
-</div>
+</nav>
+
+<header class="hero">
+  <div class="hi">
+    <div class="eyebrow"><span data-lang="sl">Milano Cortina · 6.–22. februar 2026 · Vseh 116 disciplin zaključenih</span><span data-lang="en" hidden>Milano Cortina · Feb 6–22, 2026 · All 116 Events Final</span></div>
+    <h1><span data-lang="sl">Interaktivni <span>kalkulator</span> medalj 2026</span><span data-lang="en" hidden>The <span>Real</span> Medal Calculator 2026</span></h1>
+    <p class="sub" data-lang="sl">Primerjaj 29 držav na 4 načine: surovo (Zlato/Skupaj), na milijon prebivalcev, na BDP (milijarde USD) in s poljubnimi utežmi Zlato / Srebro / Bron — z izračunom spremembe uvrstitve (Δ mesto) in izvozom CSV/JSON.</p>
+    <p class="sub" data-lang="en" hidden>Compare all 29 medal-winning nations across 4 ranking modes: raw (Gold/Total), per million inhabitants, per GDP (billion USD), and custom Gold / Silver / Bronze weights — with Δ rank shifts and CSV/JSON export.</p>
+    <div class="cbox" data-lang="sl">
+      <strong>Zakaj surove številke zavajajo:</strong> Norveška (41 medalj, 5,5 mio) in Slovenija (4 medalje, 2,1 mio, BDP 74 mrd $) sta po učinkovitosti na prebivalca in na BDP svetovni velesili — ZDA imajo 335 mio prebivalcev in 30.300 mrd $ BDP. Države pod 1 mio prebivalcev so izključene za pošteno primerjavo.
+    </div>
+    <div class="cbox" data-lang="en" hidden>
+      <strong>Why raw counts mislead:</strong> Norway's 41 medals (5.5M pop) and Slovenia's 4 medals (2.1M pop, $74B GDP) reveal dramatic efficiency per capita and per GDP compared to 335M / $30.3T economies. Nations under 1M inhabitants are excluded for fair comparison.
+    </div>
+  </div>
 </header>
 
-<div class="podium" id="pod"></div>
+<main id="calculator">
+  <section aria-label="Prvih 5 držav" data-aria-sl="Prvih 5 držav" data-aria-en="Top 5 nations">
+    <div class="podium" id="pod"></div>
+  </section>
 
-<div class="ctrl">
-  <div class="tgrp">
-    <button class="tbtn on" id="bpc" onclick="setView('pc')">🏔 Per Capita</button>
-    <button class="tbtn" id="bog" onclick="setView('og')">🥇 Official Ranking</button>
+  <section class="movers" id="movers" aria-label="Največji premiki" data-aria-sl="Največji premiki" data-aria-en="Biggest rank shifts"></section>
+
+  <section class="calc-deck" aria-label="Nastavitve kalkulatorja" data-aria-sl="Nastavitve kalkulatorja" data-aria-en="Calculator settings">
+    <div class="mode-tabs" role="group" aria-label="Način razvrščanja" data-aria-sl="Način razvrščanja" data-aria-en="Ranking mode">
+      <button type="button" class="mode-btn" data-mode="raw" aria-pressed="false">
+        <span data-lang="sl">1. Surovo (Zlato / Skupaj)</span><span data-lang="en" hidden>1. Raw (Gold / Total)</span>
+        <small><span data-lang="sl">Uradno MOK ali vsota</span><span data-lang="en" hidden>Official IOC or total</span></small>
+      </button>
+      <button type="button" class="mode-btn" data-mode="capita" aria-pressed="true">
+        <span data-lang="sl">2. Na 1M prebivalcev</span><span data-lang="en" hidden>2. Per 1M Population</span>
+        <small><span data-lang="sl">Medalj na milijon ljudi</span><span data-lang="en" hidden>Medals per million people</span></small>
+      </button>
+      <button type="button" class="mode-btn" data-mode="gdp" aria-pressed="false">
+        <span data-lang="sl">3. Na BDP (mrd USD)</span><span data-lang="en" hidden>3. Per GDP ($B USD)</span>
+        <small><span data-lang="sl">Medalj na 100 mrd $ BDP</span><span data-lang="en" hidden>Medals per $100B GDP</span></small>
+      </button>
+      <button type="button" class="mode-btn" data-mode="weights" aria-pressed="false">
+        <span data-lang="sl">4. Poljubne uteži Z / S / B</span><span data-lang="en" hidden>4. Custom G / S / B Weights</span>
+        <small><span data-lang="sl">3-2-1, 4-2-1, samo zlato …</span><span data-lang="en" hidden>3-2-1, 4-2-1, gold-only…</span></small>
+      </button>
+    </div>
+
+    <div class="sub-panel" id="panel-raw" hidden>
+      <div class="raw-opts" role="group" aria-label="Surovi podnačin" data-aria-sl="Surovi podnačin" data-aria-en="Raw sub-mode">
+        <button type="button" class="pill-btn" id="raw-ioc" aria-pressed="true"><span data-lang="sl">🥇 Po zlatih (MOK)</span><span data-lang="en" hidden>🥇 Gold-first (IOC)</span></button>
+        <button type="button" class="pill-btn" id="raw-total" aria-pressed="false"><span data-lang="sl">🏅 Po skupnem številu</span><span data-lang="en" hidden>🏅 Total medals</span></button>
+      </div>
+    </div>
+
+    <div class="sub-panel" id="panel-weights" hidden>
+      <div class="weights-grid">
+        <div class="w-ctrl">
+          <div class="w-head"><label for="w-gold">🥇 <span data-lang="sl">Utež Zlato</span><span data-lang="en" hidden>Gold weight</span></label><span id="w-gold-lbl">3</span></div>
+          <div class="w-inputs">
+            <input type="range" id="w-gold-r" min="0" max="20" step="1" value="3" aria-label="Drsnik utež zlato">
+            <input type="number" id="w-gold" min="0" max="100" step="1" value="3">
+          </div>
+        </div>
+        <div class="w-ctrl">
+          <div class="w-head"><label for="w-silver">🥈 <span data-lang="sl">Utež Srebro</span><span data-lang="en" hidden>Silver weight</span></label><span id="w-silver-lbl">2</span></div>
+          <div class="w-inputs">
+            <input type="range" id="w-silver-r" min="0" max="20" step="1" value="2" aria-label="Drsnik utež srebro">
+            <input type="number" id="w-silver" min="0" max="100" step="1" value="2">
+          </div>
+        </div>
+        <div class="w-ctrl">
+          <div class="w-head"><label for="w-bronze">🥉 <span data-lang="sl">Utež Bron</span><span data-lang="en" hidden>Bronze weight</span></label><span id="w-bronze-lbl">1</span></div>
+          <div class="w-inputs">
+            <input type="range" id="w-bronze-r" min="0" max="20" step="1" value="1" aria-label="Drsnik utež bron">
+            <input type="number" id="w-bronze" min="0" max="100" step="1" value="1">
+          </div>
+        </div>
+      </div>
+      <div class="presets-row">
+        <span class="presets-lbl"><span data-lang="sl">Prednastavitve:</span><span data-lang="en" hidden>Presets:</span></span>
+        <button type="button" class="pill-btn" data-preset="3,2,1">3–2–1</button>
+        <button type="button" class="pill-btn" data-preset="4,2,1">4–2–1</button>
+        <button type="button" class="pill-btn" data-preset="6,3,1">6–3–1</button>
+        <button type="button" class="pill-btn" data-preset="1,0,0"><span data-lang="sl">Samo zlato (1–0–0)</span><span data-lang="en" hidden>Gold only (1–0–0)</span></button>
+        <button type="button" class="pill-btn" data-preset="10,3,1">10–3–1</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row">
+      <div class="srch-wrap">
+        <label class="skip" for="srch"><span data-lang="sl">Išči državo</span><span data-lang="en" hidden>Search country</span></label>
+        <input id="srch" type="search" autocomplete="off" placeholder="Išči državo … (npr. Slovenija, Norveška, ZDA)" data-ph-sl="Išči državo … (npr. Slovenija, Norveška, ZDA)" data-ph-en="Search country… (e.g. Slovenia, Norway, USA)">
+      </div>
+      <div class="base-wrap">
+        <label for="baseline-sel"><span data-lang="sl">Δ glede na:</span><span data-lang="en" hidden>Δ vs:</span></label>
+        <select id="baseline-sel">
+          <option value="ioc" data-sl="Uradno (MOK Zlato)" data-en="Official (IOC Gold)">Uradno (MOK Zlato)</option>
+          <option value="total" data-sl="Skupaj medalj" data-en="Raw Total">Skupaj medalj</option>
+        </select>
+      </div>
+      <div class="export-grp">
+        <button type="button" class="exp-btn" id="btn-csv">⬇ CSV</button>
+        <button type="button" class="exp-btn" id="btn-json">⬇ JSON</button>
+      </div>
+      <span class="cap" id="cap" role="status" aria-live="polite">29 držav</span>
+    </div>
+  </section>
+
+  <div class="tw" role="region" aria-label="Tabela medalj" data-aria-sl="Tabela medalj" data-aria-en="Medal table">
+    <table>
+      <thead>
+        <tr>
+          <th data-sort="name" tabindex="0"><span data-lang="sl">Država</span><span data-lang="en" hidden>Country</span><span class="sa">↕</span></th>
+          <th data-sort="delta" tabindex="0">Δ <span data-lang="sl">mesto</span><span data-lang="en" hidden>rank</span><span class="sa">↕</span></th>
+          <th data-sort="metric" id="th-metric" tabindex="0">M / 1M<span class="sa">↓</span></th>
+          <th data-sort="p" tabindex="0"><span data-lang="sl">Preb.(M)</span><span data-lang="en" hidden>Pop(M)</span><span class="sa">↕</span></th>
+          <th data-sort="gdp" tabindex="0"><span data-lang="sl">BDP(mrd $)</span><span data-lang="en" hidden>GDP($B)</span><span class="sa">↕</span></th>
+          <th data-sort="total" tabindex="0"><span data-lang="sl">Skupaj</span><span data-lang="en" hidden>Total</span><span class="sa">↕</span></th>
+          <th data-sort="g" tabindex="0" aria-label="Zlato / Gold">🥇<span class="sa">↕</span></th>
+          <th data-sort="s" tabindex="0" aria-label="Srebro / Silver">🥈<span class="sa">↕</span></th>
+          <th data-sort="b" tabindex="0" aria-label="Bron / Bronze">🥉<span class="sa">↕</span></th>
+          <th data-sort="ws" tabindex="0"><span data-lang="sl">Utež. točke</span><span data-lang="en" hidden>W.Score</span><span class="sa">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
   </div>
-  <input id="srch" type="text" placeholder="🔍 Search country…">
-  <span class="cap" id="cap">29 nations</span>
-</div>
 
-<div class="tw">
-<table>
-  <thead><tr>
-    <th onclick="col('name')" style="text-align:left">Country<span class="sa">↕</span></th>
-    <th onclick="col('p')">Pop(M)<span class="sa">↕</span></th>
-    <th onclick="col('pc')" id="thpc">M / 1M<span class="sa">↓</span></th>
-    <th onclick="col('total')">Total<span class="sa">↕</span></th>
-    <th onclick="col('g')">🥇<span class="sa">↕</span></th>
-    <th onclick="col('s')">🥈<span class="sa">↕</span></th>
-    <th onclick="col('b')">🥉<span class="sa">↕</span></th>
-    <th onclick="col('ws')">W.Score<span class="sa">↕</span></th>
-  </tr></thead>
-  <tbody id="tb"></tbody>
-</table>
-</div>
+  <div class="leg" data-lang="sl">
+    <span><strong>Preb.(M)</strong> — ocena prebivalstva v milijonih (2026)</span>
+    <span><strong>BDP(mrd $)</strong> — ocena nominalnega BDP v milijardah USD (IMF/WB 2025–2026)</span>
+    <span><strong>M / 100 mrd $</strong> — število medalj na 100 milijard USD BDP</span>
+    <span><strong>Δ mesto</strong> — sprememba uvrstitve glede na izbrano osnovo (▲ napredek, ▼ padec)</span>
+  </div>
+  <div class="leg" data-lang="en" hidden>
+    <span><strong>Pop(M)</strong> — estimated population in millions (2026)</span>
+    <span><strong>GDP($B)</strong> — estimated nominal GDP in billion USD (IMF/WB 2025–2026)</span>
+    <span><strong>M / $100B</strong> — total medals per $100 billion of GDP</span>
+    <span><strong>Δ rank</strong> — rank shift relative to selected baseline (▲ riser, ▼ dropper)</span>
+  </div>
+</main>
 
-<div class="leg">
-  <span><strong>Pop(M)</strong> — population millions, 2026 est.</span>
-  <span><strong>M/1M</strong> — total medals per million inhabitants (default sort)</span>
-  <span><strong>W.Score</strong> — 🥇×3 + 🥈×2 + 🥉×1</span>
-  <span>Nations &lt;1M pop. excluded</span>
-</div>
-<div class="foot">Source: olympics.com official final results · Milano Cortina 2026 · 116/116 events completed</div>
+<footer class="foot">
+  <span data-lang="sl">Vir medalj: uradni končni rezultati olympics.com · Milano Cortina 2026 · 116/116 disciplin · Države &lt; 1M izključene</span>
+  <span data-lang="en" hidden>Medal source: olympics.com official final results · Milano Cortina 2026 · 116/116 events · Nations &lt; 1M excluded</span>
+</footer>
 
 <script>
-const R=[
-  {f:'🇳🇴',n:'Norway',       p:5.5,  g:18,s:12,b:11},
-  {f:'🇨🇭',n:'Switzerland',  p:8.8,  g:6, s:9, b:8 },
-  {f:'🇦🇹',n:'Austria',      p:9.1,  g:5, s:8, b:5 },
-  {f:'🇸🇮',n:'Slovenia',     p:2.1,  g:2, s:1, b:1 },
-  {f:'🇳🇱',n:'Netherlands',  p:17.9, g:10,s:7, b:3 },
-  {f:'🇸🇪',n:'Sweden',       p:10.6, g:8, s:6, b:4 },
-  {f:'🇫🇮',n:'Finland',      p:5.6,  g:0, s:1, b:5 },
-  {f:'🇱🇻',n:'Latvia',       p:1.9,  g:0, s:1, b:1 },
-  {f:'🇪🇪',n:'Estonia',      p:1.3,  g:0, s:1, b:0 },
-  {f:'🇳🇿',n:'New Zealand',  p:5.2,  g:0, s:2, b:1 },
-  {f:'🇬🇪',n:'Georgia',      p:3.7,  g:0, s:1, b:0 },
-  {f:'🇨🇿',n:'Czechia',      p:10.7, g:2, s:2, b:1 },
-  {f:'🇩🇰',n:'Denmark',      p:5.9,  g:0, s:1, b:0 },
-  {f:'🇦🇺',n:'Australia',    p:26.5, g:3, s:2, b:1 },
-  {f:'🇫🇷',n:'France',       p:68,   g:8, s:9, b:6 },
-  {f:'🇩🇪',n:'Germany',      p:84,   g:8, s:10,b:8 },
-  {f:'🇮🇹',n:'Italy',        p:59,   g:10,s:6, b:14},
-  {f:'🇬🇧',n:'Great Britain',p:67.7, g:3, s:1, b:1 },
-  {f:'🇯🇵',n:'Japan',        p:124,  g:5, s:7, b:12},
-  {f:'🇵🇱',n:'Poland',       p:37.6, g:0, s:3, b:1 },
-  {f:'🇨🇦',n:'Canada',       p:40,   g:5, s:7, b:9 },
-  {f:'🇧🇬',n:'Bulgaria',     p:6.7,  g:0, s:0, b:2 },
-  {f:'🇰🇷',n:'South Korea',  p:52,   g:3, s:4, b:3 },
-  {f:'🇧🇪',n:'Belgium',      p:11.6, g:0, s:0, b:1 },
-  {f:'🇪🇸',n:'Spain',        p:48,   g:1, s:0, b:2 },
-  {f:'🇰🇿',n:'Kazakhstan',   p:19.5, g:1, s:0, b:0 },
-  {f:'🇺🇸',n:'United States',p:335,  g:12,s:12,b:9 },
-  {f:'🇨🇳',n:'China',        p:1410, g:5, s:4, b:6 },
-  {f:'🇧🇷',n:'Brazil',       p:216,  g:1, s:0, b:0 },
-];
+"use strict";
+(function () {
+  var RAW = [
+    {f:'🇳🇴', en:'Norway',        sl:'Norveška',           p:5.5,  gdp:525,   g:18, s:12, b:11},
+    {f:'🇨🇭', en:'Switzerland',   sl:'Švica',              p:8.8,  gdp:940,   g:6,  s:9,  b:8 },
+    {f:'🇦🇹', en:'Austria',       sl:'Avstrija',           p:9.1,  gdp:540,   g:5,  s:8,  b:5 },
+    {f:'🇸🇮', en:'Slovenia',      sl:'Slovenija',          p:2.1,  gdp:74,    g:2,  s:1,  b:1 },
+    {f:'🇳🇱', en:'Netherlands',   sl:'Nizozemska',         p:17.9, gdp:1230,  g:10, s:7,  b:3 },
+    {f:'🇸🇪', en:'Sweden',        sl:'Švedska',            p:10.6, gdp:635,   g:8,  s:6,  b:4 },
+    {f:'🇫🇮', en:'Finland',       sl:'Finska',             p:5.6,  gdp:315,   g:0,  s:1,  b:5 },
+    {f:'🇱🇻', en:'Latvia',        sl:'Latvija',            p:1.9,  gdp:45,    g:0,  s:1,  b:1 },
+    {f:'🇪🇪', en:'Estonia',       sl:'Estonija',           p:1.3,  gdp:44,    g:0,  s:1,  b:0 },
+    {f:'🇳🇿', en:'New Zealand',   sl:'Nova Zelandija',     p:5.2,  gdp:260,   g:0,  s:2,  b:1 },
+    {f:'🇬🇪', en:'Georgia',       sl:'Gruzija',            p:3.7,  gdp:34,    g:0,  s:1,  b:0 },
+    {f:'🇨🇿', en:'Czechia',       sl:'Češka',              p:10.7, gdp:350,   g:2,  s:2,  b:1 },
+    {f:'🇩🇰', en:'Denmark',       sl:'Danska',             p:5.9,  gdp:430,   g:0,  s:1,  b:0 },
+    {f:'🇦🇺', en:'Australia',     sl:'Avstralija',         p:26.5, gdp:1790,  g:3,  s:2,  b:1 },
+    {f:'🇫🇷', en:'France',        sl:'Francija',           p:68.0, gdp:3210,  g:8,  s:9,  b:6 },
+    {f:'🇩🇪', en:'Germany',       sl:'Nemčija',            p:84.0, gdp:4740,  g:8,  s:10, b:8 },
+    {f:'🇮🇹', en:'Italy',         sl:'Italija',            p:59.0, gdp:2380,  g:10, s:6,  b:14},
+    {f:'🇬🇧', en:'Great Britain', sl:'Velika Britanija',   p:67.7, gdp:3640,  g:3,  s:1,  b:1 },
+    {f:'🇯🇵', en:'Japan',         sl:'Japonska',           p:124,  gdp:4190,  g:5,  s:7,  b:12},
+    {f:'🇵🇱', en:'Poland',        sl:'Poljska',            p:37.6, gdp:915,   g:0,  s:3,  b:1 },
+    {f:'🇨🇦', en:'Canada',        sl:'Kanada',             p:40.0, gdp:2280,  g:5,  s:7,  b:9 },
+    {f:'🇧🇬', en:'Bulgaria',      sl:'Bolgarija',          p:6.7,  gdp:110,   g:0,  s:0,  b:2 },
+    {f:'🇰🇷', en:'South Korea',   sl:'Južna Koreja',       p:52.0, gdp:1870,  g:3,  s:4,  b:3 },
+    {f:'🇧🇪', en:'Belgium',       sl:'Belgija',            p:11.6, gdp:665,   g:0,  s:0,  b:1 },
+    {f:'🇪🇸', en:'Spain',         sl:'Španija',            p:48.0, gdp:1760,  g:1,  s:0,  b:2 },
+    {f:'🇰🇿', en:'Kazakhstan',    sl:'Kazahstan',          p:19.5, gdp:295,   g:1,  s:0,  b:0 },
+    {f:'🇺🇸', en:'United States', sl:'ZDA',                p:335,  gdp:30300, g:12, s:12, b:9 },
+    {f:'🇨🇳', en:'China',         sl:'Kitajska',           p:1410, gdp:19500, g:5,  s:4,  b:6 },
+    {f:'🇧🇷', en:'Brazil',        sl:'Brazilija',          p:216,  gdp:2280,  g:1,  s:0,  b:0 }
+  ];
 
-const D=R.map(d=>({...d,total:d.g+d.s+d.b,ws:d.g*3+d.s*2+d.b,pc:(d.g+d.s+d.b)/d.p}));
+  var D = RAW.map(function (d) {
+    var total = d.g + d.s + d.b;
+    return {
+      f: d.f, en: d.en, sl: d.sl, p: d.p, gdp: d.gdp,
+      g: d.g, s: d.s, b: d.b, total: total,
+      pc: total / d.p,
+      perGdp100: (total / d.gdp) * 100,
+      perGdp1: total / d.gdp,
+      iocRank: 0, totalRank: 0
+    };
+  });
 
-// static per-capita top 5 for podium & row coloring
-const byPC=[...D].sort((a,b)=>b.pc-a.pc);
-const maxPC=byPC[0].pc;
-const podiumNames={};
-byPC.slice(0,5).forEach((d,i)=>podiumNames[d.n]=i+1);
+  // Precompute fixed baseline ranks (IOC Gold-first & Raw Total)
+  function iocCmp(a, b) {
+    return (b.g - a.g) || (b.s - a.s) || (b.b - a.b) || a.en.localeCompare(b.en);
+  }
+  function totCmp(a, b) {
+    return (b.total - a.total) || (b.g - a.g) || (b.s - a.s) || a.en.localeCompare(b.en);
+  }
+  D.slice().sort(iocCmp).forEach(function (d, i) { d.iocRank = i + 1; });
+  D.slice().sort(totCmp).forEach(function (d, i) { d.totalRank = i + 1; });
 
-// render podium top 5
-const pod=document.getElementById('pod');
-const medalIcons=['🥇','🥈','🥉','4️⃣','5️⃣'];
-byPC.slice(0,5).forEach((d,i)=>{
-  pod.innerHTML+=`<div class="pcard r${i+1}">
-    <div class="pr">${medalIcons[i]} #${i+1} per capita</div>
-    <div class="pf">${d.f}</div>
-    <div class="pn">${d.n}</div>
-    <div class="pv">${d.pc.toFixed(2)}</div>
-    <div class="ps">${d.total} medals · ${d.p}M people</div>
-  </div>`;
-});
+  var root = document.documentElement;
+  function getStore(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function putStore(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} }
 
-let view='pc', sk='pc', sd=-1, ft='';
+  var lang = getStore("mdlxdcc-lang") === "en" ? "en" : "sl";
+  var theme = getStore("mdlxdcc-theme") === "light" ? "light" : "dark";
+  var mode = "capita"; // raw | capita | gdp | weights
+  var rawSub = "ioc";  // ioc | total
+  var baseline = "ioc";
+  var wG = 3, wS = 2, wB = 1;
+  var sortKey = "metric", sortDir = -1, query = "";
+  var lastRenderedRows = [];
 
-function setView(v){
-  view=v;
-  document.getElementById('bpc').classList.toggle('on',v==='pc');
-  document.getElementById('bog').classList.toggle('on',v==='og');
-  sk=v==='pc'?'pc':'g';
-  sd=-1;
-  render();
-}
+  function countryName(d) { return lang === "en" ? d.en : d.sl; }
+  function baseRankOf(d) { return baseline === "total" ? d.totalRank : d.iocRank; }
+  function wScore(d) { return d.g * wG + d.s * wS + d.b * wB; }
 
-function col(k){
-  if(sk===k){sd*=-1}else{sk=k;sd=k==='name'?1:-1}
-  render();
-}
+  function modeComparator(a, b) {
+    if (mode === "raw") return rawSub === "total" ? totCmp(a, b) : iocCmp(a, b);
+    if (mode === "capita") return (b.pc - a.pc) || iocCmp(a, b);
+    if (mode === "gdp") return (b.perGdp100 - a.perGdp100) || iocCmp(a, b);
+    return (wScore(b) - wScore(a)) || (b.g - a.g) || (b.s - a.s) || (b.b - a.b) || a.en.localeCompare(b.en);
+  }
 
-document.getElementById('srch').addEventListener('input',e=>{ft=e.target.value;render()});
+  function metricValue(d) {
+    if (mode === "raw") return rawSub === "total" ? d.total : d.g;
+    if (mode === "capita") return d.pc;
+    if (mode === "gdp") return d.perGdp100;
+    return wScore(d);
+  }
+  function metricText(d) {
+    if (mode === "raw") return rawSub === "total" ? String(d.total) : (d.g + "🥇");
+    if (mode === "capita") return d.pc.toFixed(2);
+    if (mode === "gdp") return d.perGdp100.toFixed(2);
+    return String(wScore(d));
+  }
+  function metricHeader() {
+    var isEn = lang === "en";
+    if (mode === "raw") return rawSub === "total" ? (isEn ? "Total" : "Skupaj") : (isEn ? "Gold (IOC)" : "Zlato (MOK)");
+    if (mode === "capita") return "M / 1M";
+    if (mode === "gdp") return isEn ? "M / $100B" : "M / 100 mrd $";
+    return (isEn ? "Pts " : "Točke ") + "(" + wG + "-" + wS + "-" + wB + ")";
+  }
+  function formatDelta(delta) {
+    if (delta > 0) return '<span class="delta up">▲ +' + delta + '</span>';
+    if (delta < 0) return '<span class="delta down">▼ ' + delta + '</span>';
+    return '<span class="delta flat">• 0</span>';
+  }
 
-function render(){
-  const rows=D.filter(d=>d.n.toLowerCase().includes(ft.toLowerCase()));
-  rows.sort((a,b)=>{
-    let va=a[sk],vb=b[sk];
-    if(sk==='name'){
-      va=va.toLowerCase();vb=vb.toLowerCase();
-      return sd*(va<vb?-1:va>vb?1:0);
+  function computeRanked() {
+    var ranked = D.slice().sort(modeComparator);
+    return ranked.map(function (d, idx) {
+      var rank = idx + 1;
+      var br = baseRankOf(d);
+      return {
+        d: d, rank: rank, baseRank: br, delta: br - rank,
+        metric: metricValue(d), ws: wScore(d)
+      };
+    });
+  }
+
+  function render() {
+    var isEn = lang === "en";
+    var allRanked = computeRanked();
+
+    // Update podium Top 5 for active mode
+    var pod = document.getElementById("pod");
+    var icons = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"];
+    pod.innerHTML = allRanked.slice(0, 5).map(function (row, i) {
+      var d = row.d;
+      var sub = mode === "gdp"
+        ? (d.total + (isEn ? " medals · $" : " medalj · ") + d.gdp + (isEn ? "B" : " mrd $"))
+        : mode === "weights"
+          ? (d.g + "🥇 " + d.s + "🥈 " + d.b + "🥉")
+          : (d.total + (isEn ? " medals · " : " medalj · ") + d.p + "M");
+      return '<article class="pcard r' + (i + 1) + '">' +
+        '<div class="pr"><span>' + icons[i] + ' #' + row.rank + '</span>' + formatDelta(row.delta) + '</div>' +
+        '<div class="pf">' + d.f + '</div>' +
+        '<div class="pn">' + countryName(d) + '</div>' +
+        '<div class="pval">' + metricText(d) + '</div>' +
+        '<div class="ps">' + sub + '</div>' +
+      '</article>';
+    }).join("");
+
+    // Movers summary
+    var bestUp = allRanked.slice().sort(function (a, b) { return b.delta - a.delta || a.rank - b.rank; })[0];
+    var bestDown = allRanked.slice().sort(function (a, b) { return a.delta - b.delta || b.rank - a.rank; })[0];
+    var moversEl = document.getElementById("movers");
+    moversEl.innerHTML =
+      '<div class="mover-card"><div><span class="mlbl">' + (isEn ? "Biggest Riser" : "Največji skok") + '</span><span class="mval">' +
+      bestUp.d.f + ' ' + countryName(bestUp.d) + ' (#' + bestUp.baseRank + ' → #' + bestUp.rank + ')</span></div>' + formatDelta(bestUp.delta) + '</div>' +
+      '<div class="mover-card"><div><span class="mlbl">' + (isEn ? "Biggest Dropper" : "Največji padec") + '</span><span class="mval">' +
+      bestDown.d.f + ' ' + countryName(bestDown.d) + ' (#' + bestDown.baseRank + ' → #' + bestDown.rank + ')</span></div>' + formatDelta(bestDown.delta) + '</div>';
+
+    // Filter + table sort
+    var q = query.trim().toLowerCase();
+    var rows = allRanked.filter(function (row) {
+      if (!q) return true;
+      return row.d.en.toLowerCase().indexOf(q) !== -1 || row.d.sl.toLowerCase().indexOf(q) !== -1;
+    });
+    if (sortKey !== "metric" || sortDir !== -1) {
+      rows.sort(function (a, b) {
+        if (sortKey === "name") {
+          var na = countryName(a.d).toLowerCase(), nb = countryName(b.d).toLowerCase();
+          return sortDir * (na < nb ? -1 : na > nb ? 1 : 0);
+        }
+        var va = sortKey === "delta" ? a.delta : sortKey === "metric" ? a.metric : sortKey === "ws" ? a.ws : a.d[sortKey];
+        var vb = sortKey === "delta" ? b.delta : sortKey === "metric" ? b.metric : sortKey === "ws" ? b.ws : b.d[sortKey];
+        if (va === vb) return a.rank - b.rank;
+        return sortDir * (va - vb);
+      });
     }
-    if(va===vb) return b.pc-a.pc; // tie-break always by per-capita
-    return sd*(va-vb);
-  });
+    lastRenderedRows = rows;
 
-  const ogMax=Math.max(...rows.map(d=>d.g));
+    var maxM = Math.max.apply(null, allRanked.map(function (r) { return r.metric; }).concat([0.0001]));
+    document.getElementById("tb").innerHTML = rows.map(function (row) {
+      var d = row.d;
+      var topCls = row.rank <= 3 ? (" top" + row.rank) : "";
+      var pct = Math.min(100, Math.round((row.metric / maxM) * 100));
+      return '<tr>' +
+        '<td><div class="cc' + topCls + '"><span class="rk">' + row.rank + '</span><span class="fl">' + d.f + '</span><span class="cn">' + countryName(d) + '</span></div></td>' +
+        '<td>' + formatDelta(row.delta) + '</td>' +
+        '<td class="bc"><div class="bw"><div class="bt"><div class="bf" style="width:' + pct + '%"></div></div><span class="bn">' + metricText(d) + '</span></div></td>' +
+        '<td class="pv">' + (d.p >= 100 ? Math.round(d.p) : d.p) + '</td>' +
+        '<td class="pv">' + d.gdp.toLocaleString(isEn ? "en-US" : "sl-SI") + '</td>' +
+        '<td class="tv">' + d.total + '</td>' +
+        '<td class="gv">' + d.g + '</td>' +
+        '<td class="sv">' + d.s + '</td>' +
+        '<td class="bv">' + d.b + '</td>' +
+        '<td>' + row.ws + '</td>' +
+      '</tr>';
+    }).join("");
 
-  document.getElementById('tb').innerHTML=rows.map((d,i)=>{
-    const tcNum=podiumNames[d.n];
-    const tc=tcNum?`top${tcNum}`:'';
-    const pct=view==='pc'
-      ? Math.min(100,Math.round(d.pc/maxPC*100))
-      : Math.min(100,Math.round(d.g/ogMax*100));
-    const barVal=view==='pc' ? d.pc.toFixed(2) : d.g;
-    const ogClass=view==='og'?' og':'';
+    // Update headers & sort indicators
+    var thM = document.getElementById("th-metric");
+    thM.innerHTML = metricHeader() + '<span class="sa">↕</span>';
+    document.querySelectorAll("thead th").forEach(function (th) {
+      var k = th.getAttribute("data-sort");
+      var act = k === sortKey;
+      th.classList.toggle("act", act);
+      th.setAttribute("aria-sort", act ? (sortDir === -1 ? "descending" : "ascending") : "none");
+      var arrow = th.querySelector(".sa");
+      if (arrow) arrow.textContent = act ? (sortDir === -1 ? "↓" : "↑") : "↕";
+    });
 
-    return `<tr style="animation-delay:${Math.min(i*18,400)}ms">
-      <td><div class="cc ${tc}">
-        <span class="rk">${i+1}</span>
-        <span class="fl">${d.f}</span>
-        <span class="cn">${d.n}</span>
-      </div></td>
-      <td class="pv">${d.p>=100?Math.round(d.p):d.p}</td>
-      <td class="bc"><div class="bw${ogClass}">
-        <div class="bt"><div class="bf" style="width:${pct}%"></div></div>
-        <span class="bn">${barVal}</span>
-      </div></td>
-      <td class="tv">${d.total}</td>
-      <td class="gv">${d.g}</td>
-      <td class="sv">${d.s}</td>
-      <td class="bv">${d.b}</td>
-      <td class="wv">${d.ws}</td>
-    </tr>`;
-  }).join('');
+    // Sub-panels visibility
+    document.getElementById("panel-raw").hidden = mode !== "raw";
+    document.getElementById("panel-weights").hidden = mode !== "weights";
+    document.querySelectorAll(".mode-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === mode));
+    });
+    document.getElementById("raw-ioc").setAttribute("aria-pressed", String(rawSub === "ioc"));
+    document.getElementById("raw-total").setAttribute("aria-pressed", String(rawSub === "total"));
 
-  // update header active state
-  document.querySelectorAll('th').forEach(th=>{
-    th.classList.remove('act');
-    const a=th.querySelector('.sa');
-    if(a) a.textContent='↕';
-  });
-  document.querySelectorAll('th').forEach(th=>{
-    if(th.getAttribute('onclick')===`col('${sk}')`){
-      th.classList.add('act');
-      const a=th.querySelector('.sa');
-      if(a) a.textContent=sd===-1?'↓':'↑';
+    var sumMedals = rows.reduce(function (acc, r) { return acc + r.d.total; }, 0);
+    document.getElementById("cap").textContent = isEn
+      ? (rows.length + " nations · " + sumMedals + " medals")
+      : (rows.length + " držav · " + sumMedals + " medalj");
+
+    window.__OLYMPICS_STATE__ = {
+      mode: mode, rawSub: rawSub, weights: [wG, wS, wB],
+      top5: allRanked.slice(0, 5).map(function (r) { return { country: r.d.en, rank: r.rank, delta: r.delta, metric: Number(r.metric.toFixed(4)) }; })
+    };
+  }
+
+  function applyChrome() {
+    root.lang = lang;
+    root.dataset.theme = theme;
+    var isEn = lang === "en";
+    document.querySelectorAll("[data-lang]").forEach(function (n) {
+      if (n.getAttribute("data-lang") === lang) n.removeAttribute("hidden");
+      else n.setAttribute("hidden", "");
+    });
+    document.querySelectorAll("[data-aria-sl][data-aria-en]").forEach(function (n) {
+      n.setAttribute("aria-label", n.getAttribute(isEn ? "data-aria-en" : "data-aria-sl"));
+    });
+    var srch = document.getElementById("srch");
+    srch.placeholder = srch.getAttribute(isEn ? "data-ph-en" : "data-ph-sl");
+    document.querySelectorAll("#baseline-sel option").forEach(function (opt) {
+      opt.textContent = opt.getAttribute(isEn ? "data-en" : "data-sl");
+    });
+    document.getElementById("lang-sl").setAttribute("aria-pressed", String(!isEn));
+    document.getElementById("lang-en").setAttribute("aria-pressed", String(isEn));
+    var tBtn = document.getElementById("theme-toggle");
+    tBtn.setAttribute("aria-pressed", String(theme === "light"));
+    tBtn.innerHTML = theme === "light"
+      ? (isEn ? "🌙 Dark" : "🌙 Temno")
+      : (isEn ? "☀ Light" : "☀ Svetlo");
+    document.title = root.getAttribute(isEn ? "data-title-en" : "data-title-sl");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === "light" ? "#f4f6fa" : "#0c0e16";
+    render();
+  }
+
+  function exportTable(fmt) {
+    var payload = lastRenderedRows.map(function (r) {
+      return {
+        rank: r.rank, baseline_rank: r.baseRank, delta_rank: r.delta,
+        country_en: r.d.en, country_sl: r.d.sl,
+        gold: r.d.g, silver: r.d.s, bronze: r.d.b, total: r.d.total,
+        population_m: r.d.p, gdp_billion_usd: r.d.gdp,
+        medals_per_1m: Number(r.d.pc.toFixed(4)),
+        medals_per_100b_gdp: Number(r.d.perGdp100.toFixed(4)),
+        weighted_score: r.ws, weights: wG + "-" + wS + "-" + wB, mode: mode
+      };
+    });
+    var blob, filename;
+    if (fmt === "json") {
+      blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      filename = "olympics2026-" + mode + ".json";
+    } else {
+      var headers = Object.keys(payload[0] || { rank: 1 });
+      var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+      var lines = [headers.join(",")];
+      payload.forEach(function (obj) { lines.push(headers.map(function (h) { return q(obj[h]); }).join(",")); });
+      blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      filename = "olympics2026-" + mode + ".csv";
     }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // Event listeners
+  document.getElementById("lang-sl").addEventListener("click", function () { lang = "sl"; putStore("mdlxdcc-lang", "sl"); applyChrome(); });
+  document.getElementById("lang-en").addEventListener("click", function () { lang = "en"; putStore("mdlxdcc-lang", "en"); applyChrome(); });
+  document.getElementById("theme-toggle").addEventListener("click", function () { theme = theme === "light" ? "dark" : "light"; putStore("mdlxdcc-theme", theme); applyChrome(); });
+
+  document.querySelectorAll(".mode-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      mode = btn.getAttribute("data-mode");
+      sortKey = "metric"; sortDir = -1;
+      render();
+    });
+  });
+  document.getElementById("raw-ioc").addEventListener("click", function () { rawSub = "ioc"; sortKey = "metric"; sortDir = -1; render(); });
+  document.getElementById("raw-total").addEventListener("click", function () { rawSub = "total"; sortKey = "metric"; sortDir = -1; render(); });
+
+  function syncWeights(g, s, b) {
+    wG = Math.max(0, Math.min(100, Number(g) || 0));
+    wS = Math.max(0, Math.min(100, Number(s) || 0));
+    wB = Math.max(0, Math.min(100, Number(b) || 0));
+    document.getElementById("w-gold").value = wG; document.getElementById("w-gold-r").value = Math.min(20, wG); document.getElementById("w-gold-lbl").textContent = wG;
+    document.getElementById("w-silver").value = wS; document.getElementById("w-silver-r").value = Math.min(20, wS); document.getElementById("w-silver-lbl").textContent = wS;
+    document.getElementById("w-bronze").value = wB; document.getElementById("w-bronze-r").value = Math.min(20, wB); document.getElementById("w-bronze-lbl").textContent = wB;
+    sortKey = "metric"; sortDir = -1;
+    render();
+  }
+  [["w-gold", "w-gold-r", 0], ["w-silver", "w-silver-r", 1], ["w-bronze", "w-bronze-r", 2]].forEach(function (cfg) {
+    function onChange(val) {
+      var arr = [wG, wS, wB]; arr[cfg[2]] = val; syncWeights(arr[0], arr[1], arr[2]);
+    }
+    document.getElementById(cfg[0]).addEventListener("input", function (e) { onChange(e.target.value); });
+    document.getElementById(cfg[1]).addEventListener("input", function (e) { onChange(e.target.value); });
+  });
+  document.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = btn.getAttribute("data-preset").split(",").map(Number);
+      syncWeights(p[0], p[1], p[2]);
+    });
   });
 
-  document.getElementById('cap').textContent=
-    `${rows.length} nations · ${rows.reduce((s,d)=>s+d.total,0)} medals`;
-}
+  document.getElementById("srch").addEventListener("input", function (e) { query = e.target.value; render(); });
+  document.getElementById("baseline-sel").addEventListener("change", function (e) { baseline = e.target.value; render(); });
+  document.getElementById("btn-csv").addEventListener("click", function () { exportTable("csv"); });
+  document.getElementById("btn-json").addEventListener("click", function () { exportTable("json"); });
 
-render();
+  document.querySelectorAll("thead th[data-sort]").forEach(function (th) {
+    function toggle() {
+      var k = th.getAttribute("data-sort");
+      if (sortKey === k) sortDir *= -1;
+      else { sortKey = k; sortDir = k === "name" ? 1 : -1; }
+      render();
+    }
+    th.addEventListener("click", toggle);
+    th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+
+  applyChrome();
+})();
 </script>
 </body>
 </html>

@@ -37,6 +37,7 @@
     }
     if (persist) {
       writeStorage("8zc-language", chosen);
+      writeStorage("mdlxdcc-lang", chosen);
       if (location.protocol !== "file:") {
         const u = new URL(location.href);
         u.searchParams.set("lang", chosen);
@@ -53,8 +54,9 @@
       btn.setAttribute("aria-pressed", String(btn.dataset.themeChoice === theme));
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", theme === "light" ? "#f6f8fb" : "#0b1220");
+    if (metaTheme) metaTheme.setAttribute("content", theme === "light" ? "#f5f7fb" : "#0b1220");
     writeStorage("8zc-theme", theme);
+    writeStorage("mdlxdcc-theme", theme);
   }
 
   let fontPercent = 100;
@@ -84,8 +86,8 @@
   }
 
   const params = new URLSearchParams(location.search);
-  const initialLang = params.get("lang") || readStorage("8zc-language") || "sl";
-  const initialTheme = readStorage("8zc-theme") || "dark";
+  const initialLang = params.get("lang") || readStorage("mdlxdcc-lang") || readStorage("8zc-language") || "sl";
+  const initialTheme = readStorage("mdlxdcc-theme") || readStorage("8zc-theme") || "dark";
   const initialFont = Number(readStorage("8zc-font")) || 100;
 
   selectTheme(initialTheme);

@@ -1,80 +1,111 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#030508">
 <title>SOMEONE — The Time Says Many Things (1994)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<meta name="description" content="SOMEONE — The Time Says Many Things (1994), concept album and rock opera from Slovenia with full lyrics, narrative, 10 audio tracks, and original CD booklet.">
+<link rel="canonical" href="https://www.mdlxdcc.org/Someone/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23030508'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23e0be6c'%3ES%3C/text%3E%3C/svg%3E" type="image/svg+xml">
+<script>try{var r=document.documentElement,t=localStorage.getItem('someone-theme-v1'),s=Number(localStorage.getItem('someone-scale-v1'));if(t==='light'||t==='dark')r.dataset.theme=t;if(Number.isFinite(s)&&s>=0.8&&s<=1.5)r.style.setProperty('--reader-scale',String(s));}catch(_){}</script>
 <style>
 :root {
   --bg:#030508;--bg2:#080c14;--bg3:#0d1525;--surface:#111827;
-  --border:rgba(210,175,90,0.12);--gold:#d2af5a;--gold-bright:#f5d67b;
-  --gold-dim:rgba(210,175,90,0.15);--rose:#c94060;--rose-dim:rgba(201,64,96,0.15);
-  --green:#2dcc50;--green-dim:rgba(45,204,80,0.10);--cyan:#4a9eb8;
-  --text:#e8edf5;--muted:#6b7a96;--subtle:#1e2a40;
+  --border:rgba(210,175,90,0.20);--gold:#e0be6c;--gold-bright:#f5d67b;
+  --gold-dim:rgba(210,175,90,0.15);--rose:#ea6382;--rose-dim:rgba(201,64,96,0.16);
+  --green:#3ede66;--green-dim:rgba(45,204,80,0.12);--cyan:#67c4e0;
+  --text:#edf2fa;--text-body:rgba(237,242,250,0.88);--muted:#9aa9c4;--subtle:#1e2a40;
+  --narrative:#e4c478;--stage-dir:#c8af76;--toolbar-bg:rgba(3,5,8,0.94);
+  --card-bg:linear-gradient(135deg,rgba(13,21,37,0.82),rgba(8,12,20,0.86));
+  --reader-scale:1;
+  --sans:"Segoe UI",Inter,system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Palatino Linotype","Book Antiqua",Palatino,"Times New Roman",serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="light"] {
+  --bg:#f6f3ec;--bg2:#ede8dc;--bg3:#e4ddce;--surface:#ffffff;
+  --border:rgba(82,63,24,0.22);--gold:#8c5d08;--gold-bright:#704904;
+  --gold-dim:rgba(140,93,8,0.12);--rose:#a31c40;--rose-dim:rgba(163,28,64,0.10);
+  --green:#0e6f3a;--green-dim:rgba(14,111,58,0.10);--cyan:#0e6682;
+  --text:#161e2c;--text-body:#243145;--muted:#4d5c73;--subtle:#d4ccbc;
+  --narrative:#6f4a07;--stage-dir:#5c4824;--toolbar-bg:rgba(246,243,236,0.95);
+  --card-bg:linear-gradient(135deg,#ffffff,#f4efe4);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:17px;line-height:1.7;overflow-x:hidden;padding-top:52px}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:300;opacity:0.022;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html{scroll-behavior:smooth;overflow-x:hidden;background:var(--bg);-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:calc(17px * var(--reader-scale));line-height:1.72;overflow-x:hidden;padding-top:56px}
+body.lb-open{overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.skip{position:fixed;top:10px;left:-9999px;z-index:1000;padding:10px 14px;border-radius:10px;background:#fff;color:#030508;font-weight:800;text-decoration:none}
+.skip:focus{left:10px}
 
-.toolbar{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;background:rgba(3,5,8,0.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:stretch}
-.tb-brand{font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:700;color:var(--gold);letter-spacing:0.15em;text-decoration:none;cursor:pointer;padding:0 1.25rem;display:flex;align-items:center;border-right:1px solid var(--border);flex-shrink:0;transition:background 0.2s}
-.tb-brand:hover{background:rgba(210,175,90,0.06)}
-.tb-nav{display:flex;align-items:stretch;flex:1;overflow-x:auto;scrollbar-width:none}
+.toolbar{position:fixed;top:0;left:0;right:0;z-index:200;min-height:56px;background:var(--toolbar-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:4px;padding:4px 8px}
+.tb-brand{font-family:var(--mono);font-size:0.82rem;font-weight:800;color:var(--gold);letter-spacing:0.14em;text-decoration:none;cursor:pointer;padding:0 0.85rem;min-height:44px;display:inline-flex;align-items:center;border-right:1px solid var(--border);flex-shrink:0}
+.tb-brand:hover{background:var(--gold-dim)}
+.tb-nav{display:flex;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;gap:2px}
 .tb-nav::-webkit-scrollbar{display:none}
-.tb-link{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;padding:0 0.75rem;display:flex;align-items:center;color:var(--muted);text-decoration:none;cursor:pointer;border-right:1px solid var(--border);transition:color 0.2s,background 0.2s;white-space:nowrap;flex-shrink:0;position:relative}
-.tb-link:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+.tb-link{font-family:var(--mono);font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;padding:0 0.65rem;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;cursor:pointer;border-radius:8px;transition:color 0.2s,background 0.2s;white-space:nowrap;flex-shrink:0}
+.tb-link:hover{color:var(--text);background:var(--gold-dim)}
+.tb-tools{display:flex;align-items:center;gap:4px;flex-shrink:0;padding-left:6px;border-left:1px solid var(--border)}
+.tb-tool{min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--text);font-family:var(--mono);font-size:0.74rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.tb-tool:hover,.tb-tool:focus-visible{background:var(--gold-dim);border-color:var(--gold)}
+.tb-tool[aria-pressed="true"]{background:var(--gold);color:#06090f;border-color:var(--gold)}
+html[data-theme="light"] .tb-tool[aria-pressed="true"]{color:#ffffff}
 
-.scroll-progress{position:fixed;top:52px;left:0;right:0;z-index:201;height:2px}
+.scroll-progress{position:fixed;top:56px;left:0;right:0;z-index:201;height:3px;background:transparent;pointer-events:none}
 .scroll-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--rose),var(--green));transition:width 0.1s linear}
 
-/* HERO */
-.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:90px 8vw 80px;position:relative;overflow:hidden}
-.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 60% 35%,rgba(210,175,90,0.045) 0%,transparent 65%),radial-gradient(ellipse 50% 70% at 15% 75%,rgba(201,64,96,0.035) 0%,transparent 55%)}
-.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(210,175,90,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(210,175,90,0.025) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent)}
-.hero-cover{position:absolute;right:6vw;top:50%;transform:translateY(-50%);width:min(320px,28vw);border-radius:10px;overflow:hidden;border:2px solid rgba(210,175,90,0.2);box-shadow:0 30px 80px rgba(0,0,0,0.7),0 0 60px rgba(210,175,90,0.08);opacity:0;animation:fadeIn 1.2s 0.8s forwards;z-index:2}
-.hero-cover img{width:100%;height:auto;display:block}
-.hero-cover::after{content:'';position:absolute;inset:-4px;border-radius:12px;background:conic-gradient(from 0deg,transparent,rgba(210,175,90,0.25),transparent,rgba(201,64,96,0.15),transparent);animation:spin 10s linear infinite;z-index:-1}
-@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-.waveform-wrap{position:absolute;left:0;bottom:0;right:0;height:220px;pointer-events:none;opacity:0;animation:fadeIn 1.4s 1s forwards}
-.waveform-svg{width:100%;height:100%}
-.hero-content{position:relative;z-index:3;max-width:55%}
-.hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gold);letter-spacing:0.3em;text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp 0.8s 0.2s forwards}
-.hero-logo{max-width:400px;width:100%;margin-bottom:0.8rem;filter:drop-shadow(0 0 25px rgba(210,175,90,0.25));opacity:0;animation:fadeUp 0.8s 0.35s forwards}
-.hero-logo img{width:100%;height:auto;display:block}
-.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4.5vw,3.4rem);font-weight:300;font-style:italic;line-height:1.05;margin-bottom:1.5rem;opacity:0;animation:fadeUp 0.8s 0.5s forwards}
-.hero-title span{color:var(--gold)}
-.hero-subtitle{font-size:1rem;color:var(--muted);max-width:500px;margin-bottom:2.5rem;opacity:0;animation:fadeUp 0.8s 0.6s forwards}
-.hero-stats{display:flex;gap:3rem;flex-wrap:wrap;opacity:0;animation:fadeUp 0.8s 0.75s forwards}
-.hero-stat .num{font-size:2.4rem;font-weight:700;color:var(--gold);line-height:1;font-family:'JetBrains Mono',monospace}
-.hero-stat .num.rose{color:var(--rose)}.hero-stat .num.green{color:var(--green)}
-.hero-stat .label{font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted)}
+.resume-bar{max-width:1100px;margin:14px auto 0;padding:10px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card-bg);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:0.76rem;color:var(--text)}
+.resume-bar[hidden]{display:none!important}
+.resume-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.resume-btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:#06090f;font-family:var(--mono);font-size:0.74rem;font-weight:800;cursor:pointer}
+html[data-theme="light"] .resume-btn{color:#ffffff}
+.resume-btn.dismiss{background:transparent;color:var(--muted);border-color:var(--border)}
 
-section{max-width:1100px;margin:0 auto;padding:80px 5vw}
+/* HERO */
+.hero{min-height:min(92vh,820px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:72px 6vw 72px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 60% 35%,rgba(210,175,90,0.06) 0%,transparent 65%),radial-gradient(ellipse 50% 70% at 15% 75%,rgba(201,64,96,0.04) 0%,transparent 55%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(210,175,90,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(210,175,90,0.03) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent)}
+.hero-cover{position:absolute;right:6vw;top:50%;transform:translateY(-50%);width:min(320px,28vw);aspect-ratio:375/369;border-radius:10px;overflow:hidden;border:2px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,0.55);z-index:2;background:#0a0e16}
+.hero-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.waveform-wrap{position:absolute;left:0;bottom:0;right:0;height:200px;pointer-events:none;opacity:.85}
+.waveform-svg{width:100%;height:100%}
+.hero-content{position:relative;z-index:3;max-width:58%}
+.hero-eyebrow{font-family:var(--mono);font-size:0.74rem;color:var(--gold);letter-spacing:0.24em;text-transform:uppercase;margin-bottom:1.25rem;font-weight:700}
+.hero-logo{max-width:400px;width:100%;aspect-ratio:500/105;margin-bottom:0.8rem;border-radius:8px;overflow:hidden}
+.hero-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.hero-title{font-family:var(--serif);font-size:clamp(1.8rem,4.5vw,3.3rem);font-weight:400;font-style:italic;line-height:1.08;margin-bottom:1.3rem}
+.hero-title span{color:var(--gold)}
+.hero-subtitle{font-size:1em;color:var(--muted);max-width:52ch;margin-bottom:2rem}
+.hero-stats{display:flex;gap:2.5rem;flex-wrap:wrap}
+.hero-stat .num{font-size:2.2rem;font-weight:700;color:var(--gold);line-height:1;font-family:var(--mono)}
+.hero-stat .num.rose{color:var(--rose)}.hero-stat .num.green{color:var(--green)}
+.hero-stat .label{font-size:0.76rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+
+section{max-width:1100px;margin:0 auto;padding:64px 5vw}
 .divider{height:1px;max-width:1100px;margin:0 auto;background:linear-gradient(90deg,transparent,var(--border),transparent)}
-.sec-tag{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem;display:block}
+.sec-tag{font-family:var(--mono);font-size:0.72rem;letter-spacing:0.26em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem;display:block;font-weight:700}
 .sec-tag.rose{color:var(--rose)}.sec-tag.green{color:var(--green)}
-h2{font-size:clamp(2rem,4vw,3rem);font-weight:700;line-height:1.1;margin-bottom:1.5rem}
-p{color:rgba(232,237,245,0.7);max-width:66ch}
-strong{color:var(--text);font-weight:600}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;line-height:1.12;margin-bottom:1.25rem}
+p{color:var(--text-body);max-width:66ch}
+strong{color:var(--text);font-weight:700}
 
 /* SONG SECTIONS */
-.song-section{max-width:1100px;margin:0 auto;padding:60px 5vw}
-.song-header{display:flex;align-items:flex-start;gap:24px;margin-bottom:2rem;cursor:pointer;position:relative}
-.song-num{font-family:'JetBrains Mono',monospace;font-size:4.5rem;font-weight:700;line-height:1;color:rgba(210,175,90,0.08);flex-shrink:0;transition:color 0.4s;min-width:80px;text-align:right}
-.song-header:hover .song-num{color:rgba(210,175,90,0.2)}
-.song-header.playing .song-num{color:var(--gold)}
-.song-title-wrap{flex:1;padding-top:0.4rem}
-.song-title{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:700;line-height:1.1;margin-bottom:0.4rem;transition:color 0.3s}
-.song-header:hover .song-title{color:var(--gold)}
-.song-header.playing .song-title{color:var(--gold)}
-.song-meta{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase}
-.song-play-btn{align-self:center;width:56px;height:56px;border-radius:50%;border:2px solid rgba(210,175,90,0.3);background:transparent;color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.3s}
-.song-play-btn:hover{background:var(--gold);color:var(--bg);border-color:var(--gold);box-shadow:0 0 25px rgba(210,175,90,0.4);transform:scale(1.08)}
-.song-play-btn.active{background:var(--gold);color:var(--bg);border-color:var(--gold);animation:pulseGlow 2s ease-in-out infinite}
-@keyframes pulseGlow{0%,100%{box-shadow:0 0 10px rgba(210,175,90,0.3)}50%{box-shadow:0 0 25px rgba(210,175,90,0.6)}}
+.song-section{max-width:1100px;margin:0 auto;padding:52px 5vw;scroll-margin-top:70px}
+.song-header{display:flex;align-items:center;gap:20px;margin-bottom:1.6rem;cursor:pointer;position:relative}
+.song-num{font-family:var(--mono);font-size:3.6rem;font-weight:700;line-height:1;color:rgba(210,175,90,0.22);flex-shrink:0;transition:color 0.3s;min-width:74px;text-align:right}
+html[data-theme="light"] .song-num{color:rgba(140,93,8,0.26)}
+.song-header:hover .song-num,.song-header.playing .song-num{color:var(--gold)}
+.song-title-wrap{flex:1;min-width:0}
+.song-title{font-size:clamp(1.35rem,3vw,2.1rem);font-weight:700;line-height:1.14;margin-bottom:0.3rem;transition:color 0.25s}
+.song-header:hover .song-title,.song-header.playing .song-title{color:var(--gold)}
+.song-meta{font-family:var(--mono);font-size:0.7rem;color:var(--muted);letter-spacing:0.14em;text-transform:uppercase}
+.song-play-btn{align-self:center;width:54px;height:54px;min-width:44px;min-height:44px;border-radius:50%;border:2px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.25s}
+.song-play-btn:hover,.song-play-btn.active{background:var(--gold);color:#06090f;border-color:var(--gold)}
+html[data-theme="light"] .song-play-btn:hover,html[data-theme="light"] .song-play-btn.active{color:#ffffff}
 .song-play-btn svg{width:22px;height:22px}
 .song-eq{display:none;gap:2px;align-items:flex-end;height:22px}
 .song-header.playing .song-eq{display:flex}
@@ -84,113 +115,148 @@ strong{color:var(--text);font-weight:600}
 @keyframes eqB{0%{transform:scaleY(0.3)}100%{transform:scaleY(1)}}
 
 /* LYRICS */
-.lyrics-body{padding-left:104px;position:relative}
-.narrative{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:rgba(210,175,90,0.45);margin-bottom:1.2rem;max-width:60ch;line-height:1.65}
-.dialogue{margin-bottom:1.5rem}
-.d-line{display:flex;gap:12px;margin-bottom:0.25rem;line-height:1.55}
-.d-char{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gold);min-width:100px;flex-shrink:0;text-align:right;padding-top:3px;font-weight:500;letter-spacing:0.05em}
+.lyrics-body{padding-left:94px;position:relative}
+.narrative{font-family:var(--serif);font-style:italic;font-size:1.02em;color:var(--narrative);margin-bottom:1.2rem;max-width:62ch;line-height:1.7}
+.dialogue{margin-bottom:1.4rem}
+.d-line{display:flex;gap:12px;margin-bottom:0.35rem;line-height:1.62}
+.d-char{font-family:var(--mono);font-size:0.78em;color:var(--gold);min-width:104px;flex-shrink:0;text-align:right;padding-top:3px;font-weight:700;letter-spacing:0.04em}
 .d-char.rose{color:var(--rose)}.d-char.green{color:var(--green)}.d-char.cyan{color:var(--cyan)}.d-char.muted{color:var(--muted)}
-.d-text{color:rgba(232,237,245,0.72);max-width:55ch}
-.stage-dir{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.9rem;color:rgba(210,175,90,0.3);margin:1rem 0;padding-left:112px}
-.lyrics-verse{color:rgba(232,237,245,0.72);margin:1rem 0;padding-left:112px;max-width:55ch;line-height:1.65}
+.d-text{color:var(--text-body);max-width:58ch}
+.stage-dir{font-family:var(--serif);font-style:italic;font-size:0.95em;color:var(--stage-dir);margin:1rem 0;padding-left:116px}
+.lyrics-verse{color:var(--text-body);margin:1rem 0;padding-left:116px;max-width:58ch;line-height:1.7}
 
-/* BAND */
-.band-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}
-.band-card{border:1px solid var(--border);border-radius:6px;background:linear-gradient(135deg,rgba(13,21,37,0.7),rgba(8,12,20,0.7));padding:1.25rem;text-align:center;position:relative;overflow:hidden;transition:border-color 0.3s,transform 0.3s}
-.band-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);opacity:0;transition:opacity 0.3s}
-.band-card:hover{border-color:rgba(210,175,90,0.3);transform:translateY(-2px)}
-.band-card:hover::before{opacity:1}
-.bc-icon{font-size:1.6rem;margin-bottom:0.5rem}
-.bc-name{font-weight:700;font-size:1rem;margin-bottom:0.2rem}
-.bc-role{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold)}
+/* BAND & CREDITS */
+.band-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.8rem}
+.band-card{border:1px solid var(--border);border-radius:10px;background:var(--card-bg);padding:1.25rem;text-align:center;position:relative;overflow:hidden;transition:border-color 0.25s,transform 0.25s}
+.band-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.bc-icon{font-size:1.6rem;margin-bottom:0.45rem}
+.bc-name{font-weight:700;font-size:1em;margin-bottom:0.2rem;color:var(--text)}
+.bc-role{font-family:var(--mono);font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
 
-/* CREDITS */
-.credits-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem}
-.credit-block{border:1px solid var(--border);border-radius:6px;background:linear-gradient(135deg,rgba(13,21,37,0.5),rgba(8,12,20,0.5));padding:1.5rem}
-.cb-title{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
-.cb-line{display:flex;gap:8px;margin-bottom:0.3rem;font-size:0.88rem}
-.cb-label{color:var(--muted);min-width:140px;text-align:right;flex-shrink:0}
+.credits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;margin-top:1.8rem}
+.credit-block{border:1px solid var(--border);border-radius:10px;background:var(--card-bg);padding:1.4rem}
+.cb-title{font-family:var(--mono);font-size:0.72rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;font-weight:700}
+.cb-line{display:flex;gap:10px;margin-bottom:0.35rem;font-size:0.9em;flex-wrap:wrap}
+.cb-label{color:var(--muted);min-width:130px;text-align:right;flex-shrink:0}
 .cb-val{color:var(--text);font-weight:600}
 
 /* GALLERY */
-.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:2rem}
-.gallery-item{border-radius:6px;overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:transform 0.3s,box-shadow 0.3s}
-.gallery-item:hover{transform:scale(1.03);box-shadow:0 12px 40px rgba(0,0,0,0.5)}
-.gallery-item img{width:100%;height:auto;display:block}
-.gallery-item.wide{grid-column:span 2}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:1.8rem}
+.gallery-item{display:block;width:100%;padding:0;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:#080c14;cursor:zoom-in;transition:transform 0.25s,border-color 0.25s;aspect-ratio:4/3}
+.gallery-item.wide{grid-column:span 2;aspect-ratio:1000/520}
+.gallery-item:hover,.gallery-item:focus-visible{transform:scale(1.02);border-color:var(--gold)}
+.gallery-item img{width:100%;height:100%;object-fit:contain;display:block}
 
-.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(2,4,9,0.95);backdrop-filter:blur(20px);display:none;align-items:center;justify-content:center;cursor:zoom-out}
-.lightbox.open{display:flex}
-.lightbox img{max-width:92vw;max-height:90vh;object-fit:contain;border-radius:4px;box-shadow:0 0 60px rgba(0,0,0,0.8)}
-.lb-close{position:absolute;top:20px;right:24px;background:none;border:none;color:var(--muted);font-size:2rem;cursor:pointer;z-index:1001}
+/* LIGHTBOX DIALOG */
+.lightbox{position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100vh;width:100dvw;height:100dvh;max-width:none;max-height:none;background:#020408;color:#edf2fa;overflow:hidden}
+.lightbox::backdrop{background:rgba(2,4,9,0.96)}
+.lightbox[open]{display:block}
+.lb-shell{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#020408}
+.lb-top,.lb-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgba(6,10,18,0.95);border-bottom:1px solid rgba(210,175,90,0.22)}
+.lb-foot{border-bottom:0;border-top:1px solid rgba(210,175,90,0.22)}
+.lb-btn{min-width:44px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(210,175,90,0.34);background:rgba(15,23,42,0.9);color:#edf2fa;font-family:var(--mono);font-size:12px;font-weight:700;cursor:pointer}
+.lb-btn:hover,.lb-btn:focus-visible{border-color:#e0be6c;background:rgba(224,190,108,0.18)}
+.lb-stage{position:relative;min-width:0;min-height:0;display:grid;place-items:center;padding:10px 56px;overflow:hidden;touch-action:pan-y pinch-zoom;outline:none}
+.lb-stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;border-radius:4px;user-select:none}
+.lb-arrow{position:absolute;top:50%;transform:translateY(-50%);min-width:46px;min-height:56px;font-size:26px;border-radius:10px;border:1px solid rgba(210,175,90,0.34);background:rgba(6,10,18,0.82);color:#fff;cursor:pointer}
+#lbPrev{left:8px}#lbNext{right:8px}
+.lb-shell.is-imm{grid-template-rows:minmax(0,1fr);background:#000}
+.lb-shell.is-imm .lb-top,.lb-shell.is-imm .lb-foot,.lb-shell.is-imm .lb-arrow{display:none!important}
+.lb-shell.is-imm .lb-stage{padding:0;touch-action:none}
 
 /* MINI PLAYER */
-.mini-player{position:fixed;bottom:0;left:0;right:0;z-index:190;background:rgba(3,5,8,0.96);backdrop-filter:blur(20px);border-top:1px solid var(--border);transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.22,1,0.36,1)}
+.mini-player{position:fixed;bottom:0;left:0;right:0;z-index:190;background:var(--toolbar-bg);backdrop-filter:blur(20px);border-top:1px solid var(--border);transform:translateY(100%);transition:transform 0.35s ease}
 .mini-player.visible{transform:translateY(0)}
-.mp-progress{height:3px;background:rgba(210,175,90,0.1);cursor:pointer}
+.mp-progress{height:6px;background:var(--gold-dim);cursor:pointer}
 .mp-fill{height:100%;background:var(--gold);width:0%}
-.mp-inner{max-width:1100px;margin:0 auto;padding:10px 5vw;display:flex;align-items:center;gap:14px}
-.mp-play{width:40px;height:40px;border-radius:50%;border:none;background:var(--gold);color:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.2s}
-.mp-play:hover{background:var(--gold-bright)}
+.mp-inner{max-width:1100px;margin:0 auto;padding:8px 4vw;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mp-play{width:44px;height:44px;border-radius:50%;border:none;background:var(--gold);color:#06090f;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+html[data-theme="light"] .mp-play{color:#ffffff}
 .mp-play svg{width:18px;height:18px}
-.mp-info{flex:1;min-width:0}
-.mp-title{font-weight:700;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mp-sub{font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted)}
-.mp-time{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);flex-shrink:0}
-.mp-btn{background:none;border:none;color:var(--muted);cursor:pointer;padding:6px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:color 0.2s}
-.mp-btn:hover{color:var(--text)}
+.mp-info{flex:1;min-width:140px}
+.mp-title{font-weight:700;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.mp-sub{font-family:var(--mono);font-size:0.66rem;color:var(--muted)}
+.mp-time{font-family:var(--mono);font-size:0.74rem;color:var(--muted);flex-shrink:0}
+.mp-btn{background:none;border:1px solid transparent;color:var(--muted);cursor:pointer;min-width:44px;min-height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.mp-btn:hover{color:var(--text);border-color:var(--border)}
 .mp-btn svg{width:18px;height:18px}
-.mp-vol{-webkit-appearance:none;appearance:none;width:70px;height:3px;border-radius:2px;background:var(--muted);outline:none;cursor:pointer}
-.mp-vol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--gold);cursor:pointer;border:2px solid var(--bg)}
+.mp-vol{-webkit-appearance:none;appearance:none;width:72px;height:6px;border-radius:3px;background:var(--border);outline:none;cursor:pointer}
+.mp-vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);cursor:pointer;border:2px solid var(--bg)}
 
-footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
-.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;margin-bottom:2rem;max-width:1100px;margin-left:auto;margin-right:auto}
-.foot-col h4{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
-.foot-col p{font-size:0.88rem;color:rgba(232,237,245,0.45);max-width:none}
-.foot-list{list-style:none;font-family:'JetBrains Mono',monospace;font-size:0.78rem}
-.foot-list li{padding:0.25rem 0;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(232,237,245,0.4)}
-.copyright{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:rgba(107,122,150,0.4);letter-spacing:0.1em;text-align:center}
+footer{border-top:1px solid var(--border);padding:3rem 6vw 5rem;max-width:none}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2.5rem;margin-bottom:2rem;max-width:1100px;margin-left:auto;margin-right:auto}
+.foot-col h4{font-family:var(--mono);font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:0.9rem}
+.foot-col p{font-size:0.9em;color:var(--muted);max-width:none}
+.foot-list{list-style:none;font-family:var(--mono);font-size:0.78rem}
+.foot-list li{padding:0.28rem 0;border-bottom:1px solid var(--border);color:var(--muted)}
+.copyright{font-family:var(--mono);font-size:0.7rem;color:var(--muted);letter-spacing:0.08em;text-align:center}
 
-@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease}
-.reveal.visible{opacity:1;transform:translateY(0)}
-.reveal-d1{transition-delay:0.15s}.reveal-d2{transition-delay:0.3s}
+.reveal{opacity:1;transform:none;transition:opacity 0.5s ease,transform 0.5s ease}
 
 @media(max-width:768px){
+  body{padding-top:104px}
+  .toolbar{flex-wrap:wrap;padding:6px 8px}
+  .tb-brand{border-right:0;padding:0 0.5rem}
+  .tb-tools{margin-left:auto;border-left:0;padding-left:0}
+  .tb-nav{order:3;flex-basis:100%;border-top:1px solid var(--border);padding-top:2px}
+  .scroll-progress{top:104px}
   .hero-content{max-width:100%}.hero-cover{display:none}
-  .lyrics-body{padding-left:0}.d-char{min-width:70px;font-size:0.65rem}
-  .stage-dir,.lyrics-verse{padding-left:0}.song-num{font-size:2.5rem;min-width:50px}
-  .band-grid{grid-template-columns:repeat(2,1fr)}.credits-grid{grid-template-columns:1fr}
-  .gallery-grid{grid-template-columns:1fr 1fr}.gallery-item.wide{grid-column:span 1}
-  .foot-grid{grid-template-columns:1fr}.song-header{gap:14px}
+  .lyrics-body{padding-left:0}.d-char{min-width:74px;font-size:0.72em}
+  .stage-dir,.lyrics-verse{padding-left:0}.song-num{font-size:2.4rem;min-width:46px}
+  .band-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.credits-grid{grid-template-columns:1fr}
+  .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-item.wide{grid-column:span 2}
+  .foot-grid{grid-template-columns:1fr}.song-header{gap:12px}
+  .cb-label{min-width:100px;text-align:left}
+  .lb-stage{padding:8px 8px}
 }
-@media(max-width:480px){.band-grid{grid-template-columns:1fr 1fr}.gallery-grid{grid-template-columns:1fr}.tb-nav{display:none}}
+@media(max-width:480px){
+  .gallery-grid{grid-template-columns:1fr}.gallery-item.wide{grid-column:span 1}
+  .d-line{flex-direction:column;gap:2px}.d-char{text-align:left;min-width:0}
+  .tb-tool{padding:0 8px;font-size:0.7rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
 </style>
 </head>
 <body>
-
-<div class="toolbar">
+<a class="skip" href="#story">Skip to story &amp; lyrics</a>
+<header class="toolbar">
   <a class="tb-brand" href="#hero">SOMEONE</a>
-  <div class="tb-nav">
+  <nav class="tb-nav" aria-label="Album chapters">
+    <a class="tb-link" href="../">← Site</a>
     <a class="tb-link" href="#story">Story</a>
     <a class="tb-link" href="#s01">01</a><a class="tb-link" href="#s02">02</a><a class="tb-link" href="#s03">03</a>
     <a class="tb-link" href="#s04">04</a><a class="tb-link" href="#s05">05</a><a class="tb-link" href="#s06">06</a>
     <a class="tb-link" href="#s07">07</a><a class="tb-link" href="#s08">08</a><a class="tb-link" href="#s09">09</a>
     <a class="tb-link" href="#s10">10</a>
     <a class="tb-link" href="#band">Band</a><a class="tb-link" href="#gallery">Gallery</a>
+  </nav>
+  <div class="tb-tools" role="group" aria-label="Reader text size and theme controls">
+    <button type="button" class="tb-tool" id="fontDown" aria-label="Decrease text size">−</button>
+    <button type="button" class="tb-tool" id="fontReset" aria-label="Reset text size to 100%" aria-live="polite">100%</button>
+    <button type="button" class="tb-tool" id="fontUp" aria-label="Increase text size">+</button>
+    <button type="button" class="tb-tool" id="themeBtn" aria-pressed="false" aria-label="Toggle light and dark theme">☀ Light</button>
+  </div>
+</header>
+<div class="scroll-progress" aria-hidden="true"><div class="scroll-bar" id="scrollBar"></div></div>
+<div class="resume-bar" id="resumeBar" role="region" aria-label="Resume reading" hidden>
+  <span id="resumeLabel">Saved reading spot</span>
+  <div class="resume-actions">
+    <button type="button" class="resume-btn" id="resumeGo">Nadaljuj branje / Resume</button>
+    <button type="button" class="resume-btn dismiss" id="resumeDismiss" aria-label="Dismiss resume prompt">✕</button>
   </div>
 </div>
-<div class="scroll-progress"><div class="scroll-bar" id="scrollBar"></div></div>
 
 <!-- HERO -->
 <div class="hero" id="hero">
   <div class="hero-bg"></div><div class="hero-grid"></div>
-  <div class="hero-cover"><img src="CD-front.jpg" alt="Album Cover"></div>
+  <div class="hero-cover"><img src="CD-front.jpg" alt="Album Cover" width="375" height="369" decoding="async"></div>
   <div class="waveform-wrap"><svg class="waveform-svg" viewBox="0 0 800 220" preserveAspectRatio="none"><g id="wv-group"></g></svg></div>
   <div class="hero-content">
     <div class="hero-eyebrow">Pan Records · Bovec · Nova Gorica · 1994</div>
-    <div class="hero-logo"><img src="Someone-logo.jpg" alt="SOMEONE"></div>
+    <div class="hero-logo"><img src="Someone-logo.jpg" alt="SOMEONE" width="500" height="105" decoding="async"></div>
     <h1 class="hero-title"><span>The time</span> says many things</h1>
     <p class="hero-subtitle">A concept album — ten songs telling the story of Richard, Antonio, and Angelo. Violence, loss, and the desperate search for meaning. Recorded at mountain Studio Femix, Bovec, Slovenia. October 1993 – May 1994.</p>
     <div class="hero-stats">
@@ -207,7 +273,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
   <span class="sec-tag reveal">The Story</span>
   <h2 class="reveal">A Rock Opera From the Edge of Europe</h2>
   <p class="reveal">"The time says many things" is a concept album — every song is a chapter in a single story. <strong>Richard</strong> kills his girlfriend Sharon and her lover. His father <strong>Antonio</strong> and brother <strong>Angelo</strong> confront the aftermath: prison, execution, grief, war, and the crushing weight of choices made in greed. The narrative moves between English dialogue and Slovenian stage directions, creating something between a rock opera and a theatrical performance.</p>
-  <p class="reveal" style="margin-top:1rem;font-family:'Cormorant Garamond',serif;font-style:italic;color:rgba(210,175,90,0.5)">"The characters, places and incidents described in 'The time says many things' are product of SOMEONE's imagination."</p>
+  <p class="reveal" style="margin-top:1rem;font-family:var(--serif);font-style:italic;color:var(--stage-dir)">"The characters, places and incidents described in 'The time says many things' are product of SOMEONE's imagination."</p>
 </section>
 <div class="divider"></div>
 
@@ -217,7 +283,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">01</div>
     <div class="song-title-wrap"><div class="song-title">Hands Of Justice</div><div class="song-meta">Track 01</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(0);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 01" onclick="playSong(0);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">Richard je pod vplivom mamil z revolverjem ubil svojo punco Sharon in njenega ljubimca. Odpravil se je proti izhodu stanovanjske hiše, kjer ga je obveščena policija aretirala. Stekla je obravnava zločina.</div>
@@ -237,7 +303,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">02</div>
     <div class="song-title-wrap"><div class="song-title">Aircraft-Carrier</div><div class="song-meta">Track 02 · Longest Track</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(1);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 02" onclick="playSong(1);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">Njegov oče Antonio je preko pisma sporočil svojemu sinu Angelu žalostno resnico, ki je doletela njegovo družino. Še pred tem je na dušek izpil iz steklenice nekaj žganega.</div>
@@ -256,7 +322,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">03</div>
     <div class="song-title-wrap"><div class="song-title">Clouds Always Win</div><div class="song-meta">Track 03</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(2);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 03" onclick="playSong(2);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">Angelo se je iz letalonosilke vrnil domov, kjer se je ob srečanju z očetom soočil z neizmerno žalostjo. Antonio pa se je zavedal, da je za vse to bil delno tudi sam kriv.</div>
@@ -276,7 +342,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">04</div>
     <div class="song-title-wrap"><div class="song-title">The Time Says Many Things</div><div class="song-meta">Track 04 · Title Track</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(3);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 04" onclick="playSong(3);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">Antonio se je bal izpovedal. V sobi je za trenutek zavladala tišina. Dobra kapljica, katera se jima je ponujala, je v njuh vzbudila spomine na Richardovo rojstvo in na nepričakovano smrt njegove matere Jeniffer.</div>
@@ -316,7 +382,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">05</div>
     <div class="song-title-wrap"><div class="song-title">Remembrance On A Great Party</div><div class="song-meta">Track 05</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(4);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 05" onclick="playSong(4);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">V isti noči pa je Richard sedel v celici in tudi on obujal spomine, kako je na silvestrski večer spoznal Sharon Stevens v diskoteki znanega Mr. Wilda.</div>
@@ -336,7 +402,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">06</div>
     <div class="song-title-wrap"><div class="song-title">The Morning Came, But Different</div><div class="song-meta">Track 06</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(5);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 06" onclick="playSong(5);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">Bilo je jutro. Dolgočasni slučajnik Charlie je prebudil neprespano gospoda Antonia, ki jes nevoljeni zagozmojal, zatem pa znova pričel utapljat svojo žalost v alkoholu.</div>
@@ -352,7 +418,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">07</div>
     <div class="song-title-wrap"><div class="song-title">Execution Of A Sentence Of Death</div><div class="song-meta">Track 07</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(6);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 07" onclick="playSong(6);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">Richarda so iz jeniške celice premestili v samico, kjer je čakal na usmrtitev. V zadnjih minutah življenja je fant spovedal svoja zgodšiena.</div>
@@ -370,7 +436,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">08</div>
     <div class="song-title-wrap"><div class="song-title">He's Gone Forever</div><div class="song-meta">Track 08 · Shortest Track</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(7);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 08" onclick="playSong(7);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">Oče in sin sta z strtim srcem zapustila stavbo, v kateri je Richard izgubil življenje.</div>
@@ -388,7 +454,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">09</div>
     <div class="song-title-wrap"><div class="song-title">What Is War And What Is Love</div><div class="song-meta">Track 09</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(8);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 09" onclick="playSong(8);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">Doma je Angelo opazil, da je oče zopet v zunajnem stanju, zato je sklenil, da ga ne bo postulal, čeprav je bilo v otročeskih sdelih veliko resnice.</div>
@@ -414,7 +480,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="song-num">10</div>
     <div class="song-title-wrap"><div class="song-title">Living With Illusion</div><div class="song-meta">Track 10 · Finale</div></div>
     <div class="song-eq"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-    <button class="song-play-btn" onclick="playSong(9);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
+    <button type="button" class="song-play-btn" aria-label="Play track 10" onclick="playSong(9);event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg></button>
   </div>
   <div class="lyrics-body reveal">
     <div class="narrative">Kmalu za tem, ko se je Angelo vrnil na telefonolalice je dobil telegram, da ga je tudi oče za vedno zapustil. S kom bo sedaj delil večere, saj se bližali božični prazniki.</div>
@@ -423,7 +489,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
       <div class="d-line"><span class="d-char green">Angelo:</span><span class="d-text">'Cause I live, I live with illusion. Yes, I live without any cell in my vein. 'Cause I live, I live in the world of confusion. Yes, I live, I live in this world with pain.</span></div>
       <div class="d-line"><span class="d-char green">Angelo:</span><span class="d-text">Hey man, any news? Do you have any change for me? No one said a word. Such is life. Happy new year. Paper is usually white. What a day. Such a pity.</span></div>
     </div>
-    <div class="stage-dir" style="text-align:right;padding-right:20px;color:rgba(210,175,90,0.25)"><em>23.06.1994 — Angelo</em></div>
+    <div class="stage-dir" style="text-align:right;padding-right:20px;color:var(--stage-dir)"><em>23.06.1994 — Angelo</em></div>
   </div>
 </div><div class="divider"></div>
 
@@ -472,14 +538,14 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
   <span class="sec-tag green reveal">Gallery</span>
   <h2 class="reveal">CD Artwork &amp; Booklet</h2>
   <div class="gallery-grid reveal">
-    <div class="gallery-item" onclick="openLB(this)"><img src="CD-front.jpg" alt="Front Cover" loading="lazy"></div>
-    <div class="gallery-item" onclick="openLB(this)"><img src="CD-cover.jpg" alt="Jewel Case" loading="lazy"></div>
-    <div class="gallery-item" onclick="openLB(this)"><img src="CD-inside.jpg" alt="CD Disc" loading="lazy"></div>
-    <div class="gallery-item" onclick="openLB(this)"><img src="CD-back.jpg" alt="Back Cover" loading="lazy"></div>
-    <div class="gallery-item wide" onclick="openLB(this)"><img src="Booklet1-8.jpg" alt="Booklet Cover &amp; Back" loading="lazy"></div>
-    <div class="gallery-item wide" onclick="openLB(this)"><img src="Booklet2-3.jpg" alt="Booklet Credits &amp; Band" loading="lazy"></div>
-    <div class="gallery-item wide" onclick="openLB(this)"><img src="Booklet4-5.jpg" alt="Booklet Lyrics 1" loading="lazy"></div>
-    <div class="gallery-item wide" onclick="openLB(this)"><img src="Booklet6-7.jpg" alt="Booklet Lyrics 2" loading="lazy"></div>
+    <button type="button" class="gallery-item" data-gal-idx="0" aria-label="Open artwork 1: Front Cover" onclick="openLB(0, this)"><img src="CD-front.jpg" alt="Front Cover" loading="lazy" width="375" height="369" decoding="async"></button>
+    <button type="button" class="gallery-item" data-gal-idx="1" aria-label="Open artwork 2: Jewel Case" onclick="openLB(1, this)"><img src="CD-cover.jpg" alt="Jewel Case" loading="lazy" width="500" height="417" decoding="async"></button>
+    <button type="button" class="gallery-item" data-gal-idx="2" aria-label="Open artwork 3: CD Disc" onclick="openLB(2, this)"><img src="CD-inside.jpg" alt="CD Disc" loading="lazy" width="500" height="429" decoding="async"></button>
+    <button type="button" class="gallery-item" data-gal-idx="3" aria-label="Open artwork 4: Back Cover" onclick="openLB(3, this)"><img src="CD-back.jpg" alt="Back Cover" loading="lazy" width="500" height="411" decoding="async"></button>
+    <button type="button" class="gallery-item wide" data-gal-idx="4" aria-label="Open artwork 5: Booklet Cover &amp; Back" onclick="openLB(4, this)"><img src="Booklet1-8.jpg" alt="Booklet Cover &amp; Back" loading="lazy" width="1000" height="521" decoding="async"></button>
+    <button type="button" class="gallery-item wide" data-gal-idx="5" aria-label="Open artwork 6: Booklet Credits &amp; Band" onclick="openLB(5, this)"><img src="Booklet2-3.jpg" alt="Booklet Credits &amp; Band" loading="lazy" width="1000" height="516" decoding="async"></button>
+    <button type="button" class="gallery-item wide" data-gal-idx="6" aria-label="Open artwork 7: Booklet Lyrics 1" onclick="openLB(6, this)"><img src="Booklet4-5.jpg" alt="Booklet Lyrics 1" loading="lazy" width="1000" height="512" decoding="async"></button>
+    <button type="button" class="gallery-item wide" data-gal-idx="7" aria-label="Open artwork 8: Booklet Lyrics 2" onclick="openLB(7, this)"><img src="Booklet6-7.jpg" alt="Booklet Lyrics 2" loading="lazy" width="1000" height="520" decoding="async"></button>
   </div>
 </section>
 
@@ -489,7 +555,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
     <div class="foot-col">
       <h4>About This Album</h4>
       <p>"The time says many things" is a concept album by Slovenian band SOMEONE, released in 1994 on Pan Records. Recorded at mountain Studio Femix in Bovec, Slovenia, between October 1993 and May 1994.</p>
-      <p style="margin-top:0.75rem;font-family:'Cormorant Garamond',serif;font-style:italic;color:rgba(210,175,90,0.3)">"The characters, places and incidents described in 'The time says many things' are product of SOMEONE's imagination."</p>
+      <p style="margin-top:0.75rem;font-family:var(--serif);font-style:italic;color:var(--stage-dir)">"The characters, places and incidents described in 'The time says many things' are product of SOMEONE's imagination."</p>
     </div>
     <div class="foot-col">
       <h4>Band Members</h4>
@@ -512,21 +578,43 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;max-width:none}
 </footer>
 
 <!-- LIGHTBOX -->
-<div class="lightbox" id="lightbox" onclick="closeLB()"><button class="lb-close" onclick="closeLB()">&times;</button><img id="lbImg" src="" alt=""></div>
+<dialog class="lightbox" id="lightbox" aria-label="CD Artwork and Booklet viewer">
+  <div class="lb-shell" id="lbShell">
+    <header class="lb-top">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span id="lbCounter" style="font-family:var(--mono);font-size:13px;font-weight:800;color:#e0be6c" aria-live="polite">01 / 08</span>
+        <select id="lbJump" aria-label="Jump to artwork" style="min-height:44px;background:#0e1522;color:#edf2fa;border:1px solid rgba(210,175,90,0.34);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:12px"></select>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="lb-btn" id="lbFull" aria-pressed="false" aria-label="Toggle fullscreen (F)">⛶ Fullscreen</button>
+        <button type="button" class="lb-btn" id="lbClose" aria-label="Close viewer (Esc)">✕ Close</button>
+      </div>
+    </header>
+    <div class="lb-stage" id="lbStage" tabindex="0" aria-label="Artwork stage. Swipe or use Left and Right arrows, F for fullscreen, Escape to close.">
+      <img id="lbImg" src="" alt="" decoding="async">
+      <button type="button" class="lb-arrow" id="lbPrev" aria-label="Previous artwork">‹</button>
+      <button type="button" class="lb-arrow" id="lbNext" aria-label="Next artwork">›</button>
+    </div>
+    <footer class="lb-foot">
+      <span id="lbCaption" style="font-size:13px;color:#d6deec"></span>
+      <span style="font-family:var(--mono);font-size:11px;color:#9aa9c4">← → Swipe · F Fullscreen · Esc Close</span>
+    </footer>
+  </div>
+</dialog>
 
 <!-- MINI PLAYER -->
 <div class="mini-player" id="miniPlayer">
   <div class="mp-progress" id="mpProgress" onclick="seekMini(event)"><div class="mp-fill" id="mpFill"></div></div>
   <div class="mp-inner">
-    <button class="mp-play" id="mpPlay" onclick="togglePlay()">
+    <button type="button" class="mp-play" id="mpPlay" onclick="togglePlay()" aria-label="Play or pause track">
       <svg id="mpIconPlay" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>
       <svg id="mpIconPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>
     </button>
     <div class="mp-info"><div class="mp-title" id="mpTitle">—</div><div class="mp-sub">Someone · The Time Says Many Things</div></div>
     <div class="mp-time" id="mpTime">0:00 / 0:00</div>
-    <button class="mp-btn" onclick="prevTrack()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
-    <button class="mp-btn" onclick="nextTrack()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
-    <input type="range" class="mp-vol" min="0" max="1" step="0.01" value="0.8" oninput="audio.volume=this.value">
+    <button type="button" class="mp-btn" onclick="prevTrack()" aria-label="Previous track"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+    <button type="button" class="mp-btn" onclick="nextTrack()" aria-label="Next track"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+    <input type="range" class="mp-vol" aria-label="Volume" min="0" max="1" step="0.01" value="0.8" oninput="audio.volume=this.value">
   </div>
 </div>
 <audio id="audio" preload="metadata"></audio>
@@ -549,14 +637,14 @@ let curIdx=-1,isPlaying=false;
 
 function playSong(idx){
   if(curIdx===idx&&isPlaying){audio.pause();return}
-  if(curIdx===idx&&!isPlaying){audio.play();return}
+  if(curIdx===idx&&!isPlaying){audio.play().catch(()=>{});return}
   curIdx=idx;audio.src=TRACKS[idx].file;
-  audio.play().then(()=>{}).catch(()=>{});
+  audio.play().catch(()=>{});
   document.getElementById('mpTitle').textContent=TRACKS[idx].title;
   document.getElementById('miniPlayer').classList.add('visible');
   updateUI();
 }
-function togglePlay(){if(curIdx<0){playSong(0);return}isPlaying?audio.pause():audio.play()}
+function togglePlay(){if(curIdx<0){playSong(0);return}isPlaying?audio.pause():audio.play().catch(()=>{})}
 function prevTrack(){playSong(curIdx>0?curIdx-1:TRACKS.length-1)}
 function nextTrack(){playSong(curIdx<TRACKS.length-1?curIdx+1:0)}
 
@@ -580,42 +668,192 @@ audio.ontimeupdate=()=>{
 function seekMini(e){if(!audio.duration)return;const r=e.currentTarget.getBoundingClientRect();audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration}
 function fmt(s){if(!s||isNaN(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 
-function openLB(el){document.getElementById('lbImg').src=el.querySelector('img').src;document.getElementById('lightbox').classList.add('open')}
-function closeLB(){document.getElementById('lightbox').classList.remove('open')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB();if(e.key===' '&&!e.target.matches('input,textarea')){e.preventDefault();togglePlay()}});
+// Reader controls: font size [−] [100%] [+], WCAG AA dark/light theme, auto-saved reading position
+(function(){
+  const root=document.documentElement;
+  const SCALE_KEY='someone-scale-v1',THEME_KEY='someone-theme-v1',POS_KEY='someone-pos-v1';
+  const safeGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
+  const safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+  let scale=Number(safeGet(SCALE_KEY)||'1');
+  if(!Number.isFinite(scale)||scale<0.8||scale>1.5)scale=1;
+  const fontReset=document.getElementById('fontReset');
+  const applyScale=v=>{
+    scale=Math.round(Math.min(1.5,Math.max(0.8,v))*100)/100;
+    root.style.setProperty('--reader-scale',String(scale));
+    if(fontReset)fontReset.textContent=Math.round(scale*100)+'%';
+    safeSet(SCALE_KEY,String(scale));
+  };
+  document.getElementById('fontDown').addEventListener('click',()=>applyScale(scale-0.08));
+  document.getElementById('fontUp').addEventListener('click',()=>applyScale(scale+0.08));
+  fontReset.addEventListener('click',()=>applyScale(1));
+  applyScale(scale);
 
-// Waveform
+  const themeBtn=document.getElementById('themeBtn');
+  const applyTheme=t=>{
+    const mode=t==='light'?'light':'dark';
+    root.dataset.theme=mode;
+    safeSet(THEME_KEY,mode);
+    themeBtn.setAttribute('aria-pressed',String(mode==='light'));
+    themeBtn.textContent=mode==='light'?'☾ Dark':'☀ Light';
+    const meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.content=mode==='light'?'#f6f3ec':'#030508';
+  };
+  themeBtn.addEventListener('click',()=>applyTheme(root.dataset.theme==='light'?'dark':'light'));
+  applyTheme(safeGet(THEME_KEY)||root.dataset.theme||'dark');
+
+  // Auto-save reading position (chapter/track + scrollY)
+  const sids=['story','s01','s02','s03','s04','s05','s06','s07','s08','s09','s10','band','credits','gallery'];
+  let activeSection='story',saveTimer=0;
+  const tbls=document.querySelectorAll('.tb-link');
+  const so=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        activeSection=e.target.id;
+        tbls.forEach(l=>{l.style.color=l.getAttribute('href')==='#'+e.target.id?'var(--gold)':''});
+      }
+    });
+  },{threshold:0.15,rootMargin:'-60px 0px -50% 0px'});
+  sids.forEach(id=>{const el=document.getElementById(id);if(el)so.observe(el)});
+
+  const savePos=()=>{
+    const y=Math.round(window.scrollY);
+    if(y<80)return;
+    const el=document.getElementById(activeSection);
+    const titleEl=el?.querySelector('.song-title, h2');
+    safeSet(POS_KEY,JSON.stringify({y,section:activeSection,label:titleEl?titleEl.textContent.trim():activeSection,ts:Date.now()}));
+  };
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    document.getElementById('scrollBar').style.width=h>0?((window.scrollY/h)*100)+'%':'0%';
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(savePos,220);
+  };
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('pagehide',savePos);
+  onScroll();
+
+  // Restore prompt on reload
+  try{
+    const raw=safeGet(POS_KEY);
+    if(raw){
+      const saved=JSON.parse(raw);
+      if(saved&&Number(saved.y)>120){
+        const bar=document.getElementById('resumeBar');
+        document.getElementById('resumeLabel').textContent='Saved spot: '+(saved.label||saved.section);
+        bar.hidden=false;
+        document.getElementById('resumeGo').addEventListener('click',()=>{
+          window.scrollTo({top:Number(saved.y),behavior:'smooth'});
+          bar.hidden=true;
+        });
+        document.getElementById('resumeDismiss').addEventListener('click',()=>{bar.hidden=true});
+      }
+    }
+  }catch(_){}
+
+  // Gallery Lightbox (swipe, ←/→/F/Esc, counter, quick-jump, preloading)
+  const galBtns=[...document.querySelectorAll('.gallery-item')];
+  const galItems=galBtns.map((btn,i)=>{
+    const im=btn.querySelector('img');
+    return {index:i,src:im.getAttribute('src'),alt:im.alt||('Artwork '+(i+1)),w:Number(im.getAttribute('width'))||1000,h:Number(im.getAttribute('height'))||520,btn};
+  });
+  const lb=document.getElementById('lightbox'),lbShell=document.getElementById('lbShell'),lbStage=document.getElementById('lbStage');
+  const lbImg=document.getElementById('lbImg'),lbCounter=document.getElementById('lbCounter'),lbJump=document.getElementById('lbJump');
+  const lbCaption=document.getElementById('lbCaption'),lbFull=document.getElementById('lbFull'),lbClose=document.getElementById('lbClose');
+  const preCache=new Map();
+  window.__someonePreloaded=preCache;
+  let lbIdx=0,lbTrigger=null,lbTouch=null;
+  galItems.forEach((it,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=String(i+1).padStart(2,'0')+' · '+it.alt;lbJump.appendChild(o)});
+  const preSrc=src=>{if(!src||preCache.has(src))return;const im=new Image();im.decoding='async';im.src=src;preCache.set(src,im);};
+  const showLB=idx=>{
+    const n=galItems.length;
+    lbIdx=((idx%n)+n)%n;
+    const it=galItems[lbIdx];
+    lbCounter.textContent=String(lbIdx+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
+    lbJump.value=String(lbIdx);
+    lbCaption.textContent=it.alt;
+    lbImg.width=it.w;lbImg.height=it.h;lbImg.alt=it.alt;lbImg.src=it.src;
+    preSrc(galItems[(lbIdx+1)%n].src);
+    preSrc(galItems[(lbIdx-1+n)%n].src);
+  };
+  const setLBImm=async on=>{
+    lbShell.classList.toggle('is-imm',on);
+    lbFull.setAttribute('aria-pressed',String(on));
+    if(on){lbStage.focus({preventScroll:true});try{if(!document.fullscreenElement&&lbShell.requestFullscreen)await lbShell.requestFullscreen()}catch(_){}}
+    else{try{if(document.fullscreenElement===lbShell&&document.exitFullscreen)await document.exitFullscreen()}catch(_){}}
+  };
+  window.openLB=function(idx,trig){
+    lbTrigger=trig||galItems[idx]?.btn||null;
+    if(!lb.open)lb.showModal();
+    document.body.classList.add('lb-open');
+    showLB(Number(idx)||0);
+    lbClose.focus({preventScroll:true});
+  };
+  window.closeLB=function(){
+    if(!lb.open)return;
+    if(lbShell.classList.contains('is-imm'))setLBImm(false);
+    lb.close();
+  };
+  document.getElementById('lbPrev').addEventListener('click',()=>showLB(lbIdx-1));
+  document.getElementById('lbNext').addEventListener('click',()=>showLB(lbIdx+1));
+  lbJump.addEventListener('change',()=>showLB(Number(lbJump.value)));
+  lbFull.addEventListener('click',()=>setLBImm(!lbShell.classList.contains('is-imm')));
+  lbClose.addEventListener('click',window.closeLB);
+  lb.addEventListener('cancel',e=>{if(lbShell.classList.contains('is-imm')){e.preventDefault();setLBImm(false)}});
+  lb.addEventListener('close',()=>{
+    lbShell.classList.remove('is-imm');lbFull.setAttribute('aria-pressed','false');
+    document.body.classList.remove('lb-open');lbTrigger?.focus({preventScroll:true});
+  });
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&lbShell.classList.contains('is-imm')){lbShell.classList.remove('is-imm');lbFull.setAttribute('aria-pressed','false')}});
+  lbStage.addEventListener('touchstart',e=>{lbTouch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+  lbStage.addEventListener('touchend',e=>{
+    if(!lbTouch||!e.changedTouches.length)return;
+    const dx=e.changedTouches[0].clientX-lbTouch.x,dy=e.changedTouches[0].clientY-lbTouch.y;lbTouch=null;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25){e.preventDefault();showLB(lbIdx+(dx<0?1:-1));}
+  },{passive:false});
+
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const tag=e.target&&e.target.tagName;
+    if(lb.open){
+      if(e.key==='ArrowRight'){e.preventDefault();showLB(lbIdx+1)}
+      else if(e.key==='ArrowLeft'){e.preventDefault();showLB(lbIdx-1)}
+      else if(e.key==='Home'){e.preventDefault();showLB(0)}
+      else if(e.key==='End'){e.preventDefault();showLB(galItems.length-1)}
+      else if(e.key.toLowerCase()==='f'&&tag!=='SELECT'){e.preventDefault();setLBImm(!lbShell.classList.contains('is-imm'))}
+      else if(e.key==='Escape'){e.preventDefault();if(lbShell.classList.contains('is-imm'))setLBImm(false);else window.closeLB()}
+      return;
+    }
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag||''))return;
+    if(e.key===' '&&tag!=='BUTTON'&&tag!=='A'){e.preventDefault();togglePlay()}
+    else if(e.key==='+'||e.key==='=')applyScale(scale+0.08);
+    else if(e.key==='-')applyScale(scale-0.08);
+    else if(e.key==='0')applyScale(1);
+  });
+})();
+
+// Waveform (respects prefers-reduced-motion)
 (function(){
   const svg=document.getElementById('wv-group'),W=800,H=220;
+  if(!svg)return;
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const layers=[
-    {amp:60,freq:0.015,phase:0,opacity:0.06,stroke:'#d2af5a',width:1},
-    {amp:40,freq:0.025,phase:1.2,opacity:0.1,stroke:'#d2af5a',width:1.5},
-    {amp:25,freq:0.04,phase:0.5,opacity:0.18,stroke:'#d2af5a',width:2},
-    {amp:15,freq:0.065,phase:2.1,opacity:0.25,stroke:'#d2af5a',width:2},
-    {amp:10,freq:0.1,phase:0.8,opacity:0.15,stroke:'#c94060',width:1.5},
-    {amp:6,freq:0.16,phase:3.0,opacity:0.1,stroke:'#c94060',width:1},
+    {amp:60,freq:0.015,phase:0,opacity:0.08,stroke:'#d2af5a',width:1},
+    {amp:40,freq:0.025,phase:1.2,opacity:0.12,stroke:'#d2af5a',width:1.5},
+    {amp:25,freq:0.04,phase:0.5,opacity:0.2,stroke:'#d2af5a',width:2},
+    {amp:15,freq:0.065,phase:2.1,opacity:0.26,stroke:'#d2af5a',width:2},
+    {amp:10,freq:0.1,phase:0.8,opacity:0.16,stroke:'#c94060',width:1.5},
+    {amp:6,freq:0.16,phase:3.0,opacity:0.12,stroke:'#c94060',width:1},
   ];
   const paths=layers.map(l=>{const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('fill','none');el.setAttribute('stroke',l.stroke);el.setAttribute('stroke-width',l.width);el.setAttribute('opacity',l.opacity);svg.appendChild(el);return{el,...l}});
   let t=0;
   function bp(l){const pts=[];for(let x=0;x<=W;x+=4){const n=Math.sin(x*0.007+t*0.8)*0.35;const y=H/2+Math.sin(x*l.freq+l.phase+t)*l.amp+Math.sin(x*l.freq*2.3+t*1.3+l.phase)*l.amp*0.3+n*l.amp*0.15;pts.push(x===0?`M${x},${y}`:`L${x},${y}`)}return pts.join(' ')}
-  function anim(){t+=0.012;paths.forEach(p=>p.el.setAttribute('d',bp(p)));requestAnimationFrame(anim)}
-  anim();
+  function drawOnce(){paths.forEach(p=>p.el.setAttribute('d',bp(p)))}
+  drawOnce();
+  if(!reduced){
+    function anim(){t+=0.012;drawOnce();requestAnimationFrame(anim)}
+    requestAnimationFrame(anim);
+  }
 })();
-
-// Scroll reveal
-const reveals=document.querySelectorAll('.reveal');
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}})},{threshold:0,rootMargin:'0px 0px -40px 0px'});
-reveals.forEach(r=>io.observe(r));
-setTimeout(()=>{reveals.forEach(r=>{if(!r.classList.contains('visible'))r.classList.add('visible')})},3000);
-
-// Scroll progress
-window.addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('scrollBar').style.width=h>0?((window.scrollY/h)*100)+'%':'0%'},{passive:true});
-
-// Active toolbar section
-const sids=['story','s01','s02','s03','s04','s05','s06','s07','s08','s09','s10','band','gallery'];
-const tbls=document.querySelectorAll('.tb-link');
-const so=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tbls.forEach(l=>{l.style.color=l.getAttribute('href')==='#'+e.target.id?'var(--gold)':''})}})},{threshold:0.15,rootMargin:'-52px 0px -50% 0px'});
-sids.forEach(id=>{const el=document.getElementById(id);if(el)so.observe(el)});
 </script>
 </body>
 </html>

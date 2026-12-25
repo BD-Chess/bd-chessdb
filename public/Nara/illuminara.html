@@ -5,7 +5,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<meta content="dark" name="color-scheme"/>
+<meta content="dark light" name="color-scheme"/>
+<script>try{var t=localStorage.getItem("nara-theme-v1");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}</script>
 <meta content="#03060d" name="theme-color"/>
 <title>Illuminara — The Impossible Conversation · Hybrid Character Profile</title>
 <meta content="A hybrid character profile for Illuminara: a former court interpreter whose AC relation can shelter bodies, preserve choice and offer the wide window—without supplying its content, proof or conclusion." name="description" data-description-en="A hybrid character profile for Illuminara: a former court interpreter whose AC relation can shelter bodies, preserve choice and offer the wide window—without supplying its content, proof or conclusion." data-description-sl="Hibridni profil lika Illuminare: nekdanje sodne tolmačke, katere povezava z AC lahko zavaruje telesa, ohrani izbiro in ponudi široko okno – ne da bi dodala njegovo vsebino, dokaz ali sklep."/>
@@ -47,6 +48,96 @@
   .hero-copy { container-type: inline-size; }
   .hero-copy .illuminara-title { font-size: min(clamp(2.75rem, 7.5vw, 6.2em), 20cqi); white-space: nowrap; overflow-wrap: normal; text-wrap: nowrap; }
 </style>
+
+<style id="nara-wh56-enhance-css">
+html[data-theme="light"] {
+  --bg: #f4f7fb; --bg-deep: #e7eef6; --bg-blue: #edf3fa;
+  --panel: rgba(255, 255, 255, 0.94); --panel-strong: rgba(255, 255, 255, 0.98);
+  --ink: #101c2d; --muted: #3b4f68; --soft: #526782;
+  --line: rgba(16, 28, 45, 0.16); --line-strong: rgba(14, 116, 144, 0.55);
+  --cyan: #0e7490; --blue: #0369a1; --gold: #9a5b04; --amber: #b45309; --green: #047857;
+  --shadow: 0 18px 46px rgba(16, 28, 45, 0.10);
+}
+html[data-theme="light"] body {
+  background: radial-gradient(circle at 8% 2%, rgba(14,116,144,0.08), transparent 32rem),
+              radial-gradient(circle at 92% 12%, rgba(154,91,4,0.06), transparent 30rem),
+              linear-gradient(180deg, var(--bg), var(--bg-blue) 50%, var(--bg-deep));
+}
+html[data-theme="light"] body::before { opacity: 0.12; }
+html[data-theme="light"] .topbar { background: rgba(244, 247, 251, 0.94); }
+html[data-theme="light"] .brand, html[data-theme="light"] h1, html[data-theme="light"] h2, html[data-theme="light"] h3,
+html[data-theme="light"] .fact .value, html[data-theme="light"] .note-box strong, html[data-theme="light"] .scene-menu summary { color: #101c2d; }
+html[data-theme="light"] .hero-card, html[data-theme="light"] .card, html[data-theme="light"] .chapter-card,
+html[data-theme="light"] .fact, html[data-theme="light"] .image-frame { background: linear-gradient(155deg, #ffffff, #f2f6fc); }
+html[data-theme="light"] .story-prose, html[data-theme="light"] .story-prose .opening, html[data-theme="light"] .line p { color: #142235; }
+html[data-theme="light"] .beat { color: #5c3a04; background: rgba(154, 91, 4, 0.08); }
+html[data-theme="light"] .quote-card { color: #101c2d; background: linear-gradient(155deg, #e8f4fa, #ffffff); }
+html[data-theme="light"] .note-box { background: rgba(14, 116, 144, 0.07); color: #263950; }
+html[data-theme="light"] .btn { color: #0e7490; background: rgba(14, 116, 144, 0.08); border-color: rgba(14, 116, 144, 0.35); }
+html[data-theme="light"] .btn.primary { color: #ffffff; }
+html[data-theme="light"] .btn.gold { color: #ffffff; background: linear-gradient(135deg, #b45309, #92400e); }
+html[data-theme="light"] .nav a, html[data-theme="light"] .tool, html[data-theme="light"] .scene-index a { background: rgba(16, 28, 45, 0.04); color: #364a63; }
+html[data-theme="light"] .nav a[aria-current="page"], html[data-theme="light"] .language-switch .tool[aria-pressed="true"],
+html[data-theme="light"] .tool:hover, html[data-theme="light"] .tool:focus-visible { color: #ffffff; }
+html[data-theme="light"] .scene-number { color: #ffffff; }
+html[data-theme="light"] .image-frame figcaption { background: #eef3fa; color: #3b4f68; }
+html[data-theme="light"] .reader-rating { background: #ffffff; color: #142235; border-color: var(--line); }
+.tool, .nav a, .btn, .scene-index a, .brand { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.reader-score-button { min-height: 44px !important; min-width: 44px !important; }
+.nara-resume-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  width: min(var(--page, 1240px), calc(100% - 28px)); margin: 10px auto 0; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: rgba(103, 232, 249, 0.10);
+  font-family: var(--mono); font-size: 0.72em;
+}
+.nara-resume-bar[hidden] { display: none !important; }
+.nara-resume-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nara-resume-btn {
+  min-height: 44px; min-width: 44px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--cyan); background: var(--cyan); color: #06111d; font-weight: 800; cursor: pointer;
+}
+html[data-theme="light"] .nara-resume-btn { color: #ffffff; }
+.nara-resume-btn.dismiss { background: transparent; color: var(--muted); border-color: var(--line); }
+.nara-lb-nav-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nara-lb-jump { min-height: 44px; max-width: 210px; padding: 6px 10px; border-radius: 10px; background: #0c1626; color: #eef5ff; border: 1px solid rgba(255,255,255,.28); font-family: var(--mono); font-size: 0.72em; }
+.nara-lb-counter { font-family: var(--mono); font-size: 0.76em; font-weight: 800; color: #67e8f9; white-space: nowrap; }
+.nara-lb-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
+  min-width: 46px; min-height: 56px; font-size: 26px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.32); background: rgba(3,6,13,.82); color: #fff; cursor: pointer;
+}
+.nara-lb-arrow.prev { left: 10px; } .nara-lb-arrow.next { right: 10px; }
+.image-lightbox.is-immersive .image-lightbox__bar, .image-lightbox.is-immersive .nara-lb-arrow { display: none !important; }
+.nara-frame-open-btn {
+  position: absolute; bottom: 12px; right: 12px; z-index: 4;
+  min-height: 44px; min-width: 44px; padding: 8px 13px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.36); background: rgba(3,6,13,.84); color: #fff;
+  font-family: var(--mono); font-size: .64em; font-weight: 800; cursor: pointer; backdrop-filter: blur(8px);
+}
+.nara-frame-open-btn:hover, .nara-frame-open-btn:focus-visible { border-color: #67e8f9; background: rgba(14,116,144,.9); }
+.image-frame { position: relative; }
+.nara-fv-dialog {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+  width: 100vw; height: 100vh; width: 100dvw; height: 100dvh; max-width: none; max-height: none;
+  background: #02040a; color: #eef5ff; overflow: hidden;
+}
+.nara-fv-dialog::backdrop { background: rgba(2,4,10,.96); }
+.nara-fv-dialog[open] { display: block; }
+.nara-fv-shell { width: 100%; height: 100%; display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.nara-fv-top, .nara-fv-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; background: rgba(5,10,19,.95); border-bottom: 1px solid rgba(177,205,235,.22);
+}
+.nara-fv-foot { border-bottom: 0; border-top: 1px solid rgba(177,205,235,.22); }
+.nara-fv-stage { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; padding: 10px 58px; overflow: hidden; touch-action: pan-y pinch-zoom; outline: none; }
+.nara-fv-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; user-select: none; }
+.nara-fv-btn { min-width: 44px; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(177,205,235,.34); background: rgba(15,26,44,.92); color: #eef5ff; font-family: var(--mono); font-size: 0.72em; font-weight: 700; cursor: pointer; }
+.nara-fv-shell.is-imm { grid-template-rows: minmax(0,1fr); background: #000; }
+.nara-fv-shell.is-imm .nara-fv-top, .nara-fv-shell.is-imm .nara-fv-foot, .nara-fv-shell.is-imm .nara-lb-arrow { display: none !important; }
+.nara-fv-shell.is-imm .nara-fv-stage { padding: 0; touch-action: none; }
+@media (max-width: 560px) { .nara-fv-stage { padding: 8px; } .nara-lb-arrow { min-width: 44px; min-height: 48px; font-size: 20px; } }
+</style>
+
 </head>
 <body>
 <a class="skip" href="#main"><span data-language-content="en" lang="en">Skip to Illuminara’s biography</span><span data-language-content="sl" lang="sl" hidden>Preskoči na Illuminarin življenjepis</span></a>
@@ -70,6 +161,7 @@
 <span aria-live="polite" class="scale-label" data-reader-scale-label="">100%</span>
 <button aria-label="Increase text size" data-aria-en="Increase text size" data-aria-sl="Povečaj pisavo" class="tool" data-reader-scale="0.08" type="button">A+</button>
 <button aria-label="Reset text size" data-aria-en="Reset text size" data-aria-sl="Ponastavi velikost pisave" class="tool" data-reader-scale="reset" type="button">A</button>
+<button aria-label="Toggle dark and light theme" data-aria-en="Toggle dark and light theme" data-aria-sl="Preklopi temno in svetlo temo" aria-pressed="false" class="tool" id="nara-theme-toggle" type="button"><span data-language-content="en" lang="en">☀ Light</span><span data-language-content="sl" lang="sl" hidden>☀ Svetla</span></button>
 </div>
 </div>
 </div>
@@ -84,7 +176,7 @@
 <p class="lead"><span data-language-content="en" lang="en">In another universe Absolute Consciousness (AC) is a real field relation. Illuminara can survive forces that would erase an ordinary hero, preserve a bounded place for choice and offer the wide window: shelter for a consciousness meeting more reality than it could otherwise bear.</span><span data-language-content="sl" lang="sl" hidden>V drugem vesolju je absolutna zavest (AC) resničen odnos s poljem. Illuminara lahko preživi sile, ki bi izbrisale običajnega junaka, ohrani omejen prostor za izbiro in ponudi široko okno: zavetje za zavest, ki se sreča z več resničnosti, kot bi je sicer zmogla prenesti.</span></p>
 <p class="muted"><span data-language-content="en" lang="en">She supplies the protection, never the content. She wants to be answered, not obeyed. Her gift is exact representation. Her vice is authorship. Her hardest discipline is leaving the room, the argument and the other person unfinished.</span><span data-language-content="sl" lang="sl" hidden>Zagotovi zaščito, nikoli vsebine. Želi, da ji odgovorijo, ne da jo ubogajo. Njen dar je natančno predstavljanje. Njena slabost je avtorstvo. Njena najtežja disciplina je pustiti sobo, razpravo in drugega človeka nedokončane.</span></p>
 <p class="publication-status note-box"><span data-language-content="en" lang="en"><strong>Illuminara Episode 01 is available in a text-first edition.</strong> <em>Let Me Leave Angry</em> introduces the wide window through the right to refuse it; seven final scene images remain in production.</span><span data-language-content="sl" lang="sl" hidden><strong>Illuminarina epizoda 01 je na voljo v izdaji, kjer je na prvem mestu besedilo.</strong> <em>Pusti, da odidem jezna</em> predstavi široko okno prek pravice, da ga zavrneš; sedem končnih slik prizorov je še v izdelavi.</span></p>
-<div class="actions"><a class="btn gold" href="illuminara-episode-01-let-me-leave-angry.html"><span data-language-content="en" lang="en">Read Episode 01</span><span data-language-content="sl" lang="sl" hidden>Preberi epizodo 01</span></a><a class="btn gold" href="illuminara-visual-series.html"><span data-language-content="en" lang="en">Explore the 30-image visual series · HD / 4K</span><span data-language-content="sl" lang="sl" hidden>Razišči vizualno serijo s 30 slikami · HD / 4K</span></a><a class="btn primary" href="#wide-window-title"><span data-language-content="en" lang="en">The wide window</span><span data-language-content="sl" lang="sl" hidden>Široko okno</span></a><a class="btn" href="nara.html"><span data-language-content="en" lang="en">Meet grounded Nara</span><span data-language-content="sl" lang="sl" hidden>Spoznaj prizemljeno Naro</span></a><a class="btn" href="index.html"><span data-language-content="en" lang="en">Two-universe hub</span><span data-language-content="sl" lang="sl" hidden>Stičišče obeh vesolij</span></a></div>
+<div class="actions"><a class="btn gold" href="illuminara-episode-01-let-me-leave-angry.html"><span data-language-content="en" lang="en">Read Episode 01</span><span data-language-content="sl" lang="sl" hidden>Preberi epizodo 01</span></a><a class="btn gold" href="living-cartoon-e01-let-me-leave-angry.html"><span data-language-content="en" lang="en">Living Cartoon · Episode 01</span><span data-language-content="sl" lang="sl" hidden>Živi strip · Epizoda 01</span></a><a class="btn gold" href="illuminara-visual-series.html"><span data-language-content="en" lang="en">Explore the 30-image visual series · HD / 4K</span><span data-language-content="sl" lang="sl" hidden>Razišči vizualno serijo s 30 slikami · HD / 4K</span></a><a class="btn primary" href="#wide-window-title"><span data-language-content="en" lang="en">The wide window</span><span data-language-content="sl" lang="sl" hidden>Široko okno</span></a><a class="btn" href="nara.html"><span data-language-content="en" lang="en">Meet grounded Nara</span><span data-language-content="sl" lang="sl" hidden>Spoznaj prizemljeno Naro</span></a><a class="btn" href="index.html"><span data-language-content="en" lang="en">Two-universe hub</span><span data-language-content="sl" lang="sl" hidden>Stičišče obeh vesolij</span></a></div>
 </div>
 <figure class="hero-card hero-image">
 <img alt="Illuminara, recognizably the same woman as Nara, wearing a restrained white and gold cosmic garment" data-alt-sl="Illuminara, prepoznavno ista ženska kot Nara, v zadržanem belo-zlatem kozmičnem oblačilu" fetchpriority="high" height="1402" src="assets/img/shared/Illuminara_front.webp" width="1122"/>
@@ -238,5 +330,232 @@
 <footer class="footer"><div class="wrap footer-inner"><div><span data-language-content="en" lang="en">© 2026 Bojan Dobrečevič · Original Nara / Illuminara elements</span><span data-language-content="sl" lang="sl" hidden>© 2026 Bojan Dobrečevič · izvirni elementi Nara / Illuminara</span></div><div><span data-language-content="en" lang="en">Original AC continuity · Episode 01 text-first release</span><span data-language-content="sl" lang="sl" hidden>Izvirna kontinuiteta AC · epizoda 01 v izdaji z besedilom na prvem mestu</span></div></div></footer>
 <script defer="" src="assets/js/nara-language.js"></script>
 <script defer="" src="assets/js/nara-reader.js"></script>
+
+<script id="nara-wh56-enhance-js">
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const THEME_KEY = 'nara-theme-v1';
+  const POS_KEY = 'nara-pos-illuminara-v1';
+  const safeGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+  const isSl = () => root.lang === 'sl';
+
+  // 1. Dark / Light WCAG AA theme toggle
+  const tools = document.querySelector('.reader-tools') || document.querySelector('.vs-header-tools');
+  let themeBtn = document.getElementById('nara-theme-toggle');
+  if (!themeBtn) {
+    themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'tool';
+    themeBtn.id = 'nara-theme-toggle';
+    if (tools) tools.appendChild(themeBtn);
+  }
+  const applyTheme = (t) => {
+    const mode = t === 'light' ? 'light' : 'dark';
+    root.dataset.theme = mode;
+    safeSet(THEME_KEY, mode);
+    themeBtn.setAttribute('aria-pressed', String(mode === 'light'));
+    themeBtn.textContent = mode === 'light' ? (isSl() ? '☾ Temna' : '☾ Dark') : (isSl() ? '☀ Svetla' : '☀ Light');
+    themeBtn.setAttribute('aria-label', isSl() ? 'Preklopi temno in svetlo temo' : 'Toggle dark and light theme');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'light' ? '#f4f7fb' : '#03060d');
+  };
+  themeBtn.addEventListener('click', () => applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light'));
+  applyTheme(safeGet(THEME_KEY) || root.dataset.theme || 'dark');
+  document.addEventListener('nara:language', () => applyTheme(root.dataset.theme || 'dark'));
+
+  // 2. Auto-saved reading position (scene/section + scrollY) + Resume bar
+  const anchors = [...document.querySelectorAll('.scene[id], main section[id]')];
+  let saveTimer = 0;
+  const detectSection = () => {
+    let best = '';
+    for (const el of anchors) { if (el.getBoundingClientRect().top <= 200) best = el.id; }
+    return best;
+  };
+  const savePos = () => {
+    const y = Math.round(window.scrollY);
+    if (y < 80) return;
+    const sec = detectSection();
+    const secEl = sec ? document.getElementById(sec) : null;
+    const h = secEl?.querySelector('h3, h2');
+    safeSet(POS_KEY, JSON.stringify({ y, section: sec, label: h ? h.textContent.trim() : sec, ts: Date.now() }));
+  };
+  window.addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePos, 220); }, { passive: true });
+  window.addEventListener('pagehide', savePos);
+
+  try {
+    const raw = safeGet(POS_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && Number(saved.y) > 120) {
+        const header = document.querySelector('.topbar');
+        const bar = document.createElement('div');
+        bar.className = 'nara-resume-bar';
+        bar.id = 'nara-resume-bar';
+        bar.setAttribute('role', 'region');
+        const renderBar = () => {
+          bar.setAttribute('aria-label', isSl() ? 'Nadaljuj branje' : 'Resume reading');
+          const lbl = saved.label ? ' · ' + saved.label : '';
+          bar.querySelector('[data-rl]').textContent = (isSl() ? 'Shranjeno mesto branja' : 'Saved reading spot') + lbl;
+          bar.querySelector('[data-rg]').textContent = isSl() ? 'Nadaljuj branje' : 'Resume reading';
+        };
+        bar.innerHTML = '<span data-rl></span><div class="nara-resume-actions"><button type="button" class="nara-resume-btn" data-rg></button><button type="button" class="nara-resume-btn dismiss" data-rd aria-label="Dismiss">✕</button></div>';
+        renderBar();
+        if (header) header.after(bar);
+        bar.querySelector('[data-rg]').addEventListener('click', () => { window.scrollTo({ top: Number(saved.y), behavior: 'smooth' }); bar.hidden = true; });
+        bar.querySelector('[data-rd]').addEventListener('click', () => { bar.hidden = true; });
+        document.addEventListener('nara:language', renderBar);
+      }
+    }
+  } catch (_) {}
+
+  // 3. Frame Viewer / Lightbox upgrade (swipe, ←/→/F/Esc, counter, quick-jump, smart preloading)
+  if (true) {
+    const figs = [...document.querySelectorAll('figure.image-frame, figure.hero-image')].filter(f => f.querySelector('img'));
+    if (figs.length) {
+      const frames = figs.map((fig, i) => {
+        const img = fig.querySelector('img');
+        const picSource = fig.querySelector('picture source[media*="portrait"]');
+        const cap = fig.querySelector('figcaption');
+        return {
+          index: i, fig, img,
+          srcL: img.getAttribute('src'),
+          srcP: picSource ? picSource.getAttribute('srcset') : '',
+          title: () => (cap ? cap.textContent.trim() : img.alt || ('Frame ' + (i + 1))),
+          w: Number(img.getAttribute('width')) || 1672,
+          h: Number(img.getAttribute('height')) || 941
+        };
+      });
+      const preCache = new Map();
+      window.__naraPreloaded = preCache;
+      const pickSrc = (f) => {
+        const portrait = window.matchMedia && window.matchMedia('(orientation: portrait)').matches;
+        return (portrait && f.srcP) ? f.srcP : f.srcL;
+      };
+      const preload = (src) => {
+        if (!src || preCache.has(src)) return;
+        const im = new Image(); im.decoding = 'async'; im.src = src; preCache.set(src, im);
+      };
+
+      const dlg = document.createElement('dialog');
+      dlg.className = 'nara-fv-dialog'; dlg.id = 'nara-fv-dialog';
+      dlg.setAttribute('aria-label', 'Frame viewer');
+      dlg.innerHTML = `<div class="nara-fv-shell" id="nara-fv-shell">
+        <header class="nara-fv-top">
+          <div class="nara-lb-nav-wrap">
+            <span class="nara-lb-counter" id="nara-fv-counter" aria-live="polite">01 / ${String(frames.length).padStart(2,'0')}</span>
+            <select class="nara-lb-jump" id="nara-fv-jump" aria-label="Jump to frame"></select>
+          </div>
+          <div class="nara-lb-nav-wrap">
+            <button type="button" class="nara-fv-btn" id="nara-fv-full" aria-pressed="false" aria-label="Toggle fullscreen (F)">⛶ Fullscreen</button>
+            <button type="button" class="nara-fv-btn" id="nara-fv-close" aria-label="Close viewer (Esc)">✕ Close</button>
+          </div>
+        </header>
+        <div class="nara-fv-stage" id="nara-fv-stage" tabindex="0">
+          <img id="nara-fv-img" src="" alt="" decoding="async"/>
+          <button type="button" class="nara-lb-arrow prev" id="nara-fv-prev" aria-label="Previous frame">‹</button>
+          <button type="button" class="nara-lb-arrow next" id="nara-fv-next" aria-label="Next frame">›</button>
+        </div>
+        <footer class="nara-fv-foot">
+          <span id="nara-fv-cap" style="font-size:.82em;color:#d6e3f2"></span>
+          <span style="font-family:var(--mono);font-size:.68em;color:#93a6bd">← → Swipe · F Fullscreen · Esc Close</span>
+        </footer>
+      </div>`;
+      document.body.appendChild(dlg);
+      const shell = dlg.querySelector('#nara-fv-shell'), stage = dlg.querySelector('#nara-fv-stage');
+      const vImg = dlg.querySelector('#nara-fv-img'), vCounter = dlg.querySelector('#nara-fv-counter');
+      const vJump = dlg.querySelector('#nara-fv-jump'), vCap = dlg.querySelector('#nara-fv-cap');
+      const vFull = dlg.querySelector('#nara-fv-full'), vClose = dlg.querySelector('#nara-fv-close');
+      let cur = 0, lastTrig = null, touchPt = null;
+      const populateJump = () => {
+        vJump.innerHTML = '';
+        frames.forEach((f, i) => {
+          const o = document.createElement('option');
+          o.value = String(i);
+          o.textContent = String(i + 1).padStart(2, '0') + ' · ' + f.title().slice(0, 48);
+          vJump.appendChild(o);
+        });
+        vJump.value = String(cur);
+      };
+      populateJump();
+      document.addEventListener('nara:language', populateJump);
+
+      const showFrame = (idx) => {
+        const n = frames.length;
+        cur = ((idx % n) + n) % n;
+        const f = frames[cur];
+        const src = pickSrc(f);
+        vCounter.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
+        vJump.value = String(cur);
+        vCap.textContent = f.title();
+        vImg.width = f.w; vImg.height = f.h; vImg.alt = f.img.alt || f.title(); vImg.src = src;
+        preload(pickSrc(frames[(cur + 1) % n]));
+        preload(pickSrc(frames[(cur - 1 + n) % n]));
+      };
+      const setImm = async (on) => {
+        shell.classList.toggle('is-imm', on);
+        vFull.setAttribute('aria-pressed', String(on));
+        if (on) { stage.focus({ preventScroll: true }); try { if (!document.fullscreenElement && shell.requestFullscreen) await shell.requestFullscreen(); } catch (_) {} }
+        else { try { if (document.fullscreenElement === shell && document.exitFullscreen) await document.exitFullscreen(); } catch (_) {} }
+      };
+      const openFV = (idx, trig) => {
+        lastTrig = trig || null;
+        if (!dlg.open) dlg.showModal();
+        showFrame(idx);
+        vClose.focus({ preventScroll: true });
+      };
+
+      frames.forEach((f, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'nara-frame-open-btn';
+        b.textContent = '⛶ Frame ' + String(i + 1).padStart(2, '0');
+        b.setAttribute('aria-label', 'Open frame viewer for artwork ' + (i + 1));
+        b.addEventListener('click', (ev) => { ev.stopPropagation(); openFV(i, b); });
+        f.fig.appendChild(b);
+      });
+
+      if (false) {
+        // Redirect existing lightbox triggers to the upgraded swipe/keyboard/preloading Frame Viewer
+        window.addEventListener('load', () => {
+          document.querySelectorAll('[data-lightbox-image]').forEach((trig, i) => {
+            trig.addEventListener('click', (ev) => {
+              ev.stopImmediatePropagation();
+              ev.preventDefault();
+              openFV(i, trig);
+            }, true);
+          });
+        });
+      }
+
+      dlg.querySelector('#nara-fv-prev').addEventListener('click', () => showFrame(cur - 1));
+      dlg.querySelector('#nara-fv-next').addEventListener('click', () => showFrame(cur + 1));
+      vJump.addEventListener('change', () => showFrame(Number(vJump.value)));
+      vFull.addEventListener('click', () => setImm(!shell.classList.contains('is-imm')));
+      vClose.addEventListener('click', () => { if (shell.classList.contains('is-imm')) setImm(false); dlg.close(); });
+      dlg.addEventListener('cancel', e => { if (shell.classList.contains('is-imm')) { e.preventDefault(); setImm(false); } });
+      dlg.addEventListener('close', () => { shell.classList.remove('is-imm'); vFull.setAttribute('aria-pressed', 'false'); lastTrig?.focus({ preventScroll: true }); });
+      document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && shell.classList.contains('is-imm')) { shell.classList.remove('is-imm'); vFull.setAttribute('aria-pressed', 'false'); } });
+      stage.addEventListener('touchstart', e => { touchPt = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+      stage.addEventListener('touchend', e => {
+        if (!touchPt || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchPt.x, dy = e.changedTouches[0].clientY - touchPt.y; touchPt = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.25) { e.preventDefault(); showFrame(cur + (dx < 0 ? 1 : -1)); }
+      }, { passive: false });
+      document.addEventListener('keydown', e => {
+        if (!dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = e.target && e.target.tagName;
+        if (e.key === 'ArrowRight') { e.preventDefault(); showFrame(cur + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); showFrame(cur - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); showFrame(0); }
+        else if (e.key === 'End') { e.preventDefault(); showFrame(frames.length - 1); }
+        else if (e.key.toLowerCase() === 'f' && tag !== 'SELECT') { e.preventDefault(); setImm(!shell.classList.contains('is-imm')); }
+        else if (e.key === 'Escape') { e.preventDefault(); if (shell.classList.contains('is-imm')) setImm(false); else dlg.close(); }
+      });
+    }
+  }
+})();
+</script>
+
 </body>
 </html>

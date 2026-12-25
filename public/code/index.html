@@ -1,54 +1,167 @@
 <!doctype html>
-<html lang="sl" data-theme="dark" data-title-sl="Koda · BD × AI Lab (osnutek)" data-title-en="Code · BD × AI Lab (draft)">
+<html lang="sl" data-theme="dark" data-title-sl="Koda &amp; Clean-Room katalog · BD × AI Lab" data-title-en="Code &amp; Clean-Room Catalog · BD × AI Lab">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0b1220">
-  <meta name="description" content="Kazalo kode BD × AI Lab: projekti, datoteke, vrstice kode in jeziki z domače (HOME) in druge (WORK) delovne postaje. Code index of BD × AI Lab: projects, files, lines of code and languages.">
+  <meta name="description" content="Filtrirni katalog Clean-Room paketov, repro skript in kode BD × AI Lab z ločnico 100 % Clean-Room IP vs GPL-3.0-only Hutter karantena, preverljivimi SHA-256 in božičnimi rezultati 2026-12-25. Filterable catalog of Clean-Room packages, repro scripts and code index.">
   <link rel="canonical" href="https://www.mdlxdcc.org/code/">
-  <title>Koda · BD × AI Lab (osnutek)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%237ae3ce' stroke-width='2'/%3E%3Ctext x='32' y='40' font-family='ui-monospace,Consolas,monospace' font-size='24' font-weight='700' fill='%237ae3ce' text-anchor='middle'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E">
+  <title>Koda &amp; Clean-Room katalog · BD × AI Lab</title>
   <script>try{var r=document.documentElement,t=localStorage.getItem('mdlxdcc-theme'),n=Number(localStorage.getItem('mdlxdcc-font'));r.dataset.theme=t==='light'?'light':'dark';if(Number.isFinite(n)&&n>=.8&&n<=1.5)r.style.setProperty('--scale',n)}catch(_){}</script>
   <style>
-    :root { color-scheme: dark; --bg: #0b1220; --ink: #eff5fc; --muted: #b9c8d7; --surface: #16263a; --panel: #121e2e; --line: #304359; --accent: #7ae3ce; --plan: #f0c070; --plan-soft: #2e2614; --scale: 1; }
-    html[data-theme="light"] { color-scheme: light; --bg: #f5f7f9; --ink: #15233a; --muted: #42556a; --surface: #e5edf2; --panel: #fff; --line: #b8c8d2; --accent: #166c61; --plan: #7a4a00; --plan-soft: #fbefd9; }
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --ink: #eff5fc;
+      --muted: #b9c8d7;
+      --surface: #16263a;
+      --panel: #121e2e;
+      --panel-alt: #0e1826;
+      --line: #304359;
+      --accent: #7ae3ce;
+      --clean: #4ade80;
+      --clean-soft: #102b22;
+      --clean-border: #2a7a56;
+      --gpl: #fbbf24;
+      --gpl-soft: #2e2210;
+      --gpl-border: #9a6515;
+      --cert: #60c5f1;
+      --cert-soft: #10253a;
+      --plan: #f0c070;
+      --plan-soft: #2e2614;
+      --scale: 1;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f7f9;
+      --ink: #132238;
+      --muted: #3c4f65;
+      --surface: #e4edf3;
+      --panel: #ffffff;
+      --panel-alt: #f0f4f8;
+      --line: #b4c5d2;
+      --accent: #0f6258;
+      --clean: #0e6036;
+      --clean-soft: #e5f6ec;
+      --clean-border: #2e8458;
+      --gpl: #854d0e;
+      --gpl-soft: #fef3c7;
+      --gpl-border: #b45309;
+      --cert: #075985;
+      --cert-soft: #e0f2fe;
+      --plan: #7a4a00;
+      --plan-soft: #fbefd9;
+    }
     * { box-sizing: border-box; }
-    html { font-size: calc(100% * var(--scale)); scroll-behavior: smooth; scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow-wrap: break-word; }
-    a { color: var(--accent); }
-    code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace; font-size: .9em; overflow-wrap: anywhere; }
+    html { font-size: calc(100% * var(--scale)); scroll-behavior: smooth; scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow-wrap: break-word; overflow-x: clip; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace; font-size: .88em; overflow-wrap: anywhere; }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     [hidden], [data-lang][hidden] { display: none !important; }
     .skip { position: absolute; left: -9999px; }
-    .skip:focus { position: fixed; top: .5rem; left: .5rem; z-index: 100; background: var(--panel); color: var(--ink); padding: .5rem .8rem; border: 1px solid var(--line); border-radius: .5rem; }
-    .shell { max-width: 76rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
+    .skip:focus { position: fixed; top: .5rem; left: .5rem; z-index: 100; background: var(--panel); color: var(--ink); padding: .6rem .9rem; border: 2px solid var(--accent); border-radius: .5rem; }
+    .shell { max-width: 78rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.8rem); }
 
-    /* top toolbar – same look and storage keys as the shared AI8 toolbar */
+    /* Top bar */
     .site-header { background: var(--bg); border-bottom: 1px solid var(--line); z-index: 20; }
-    .header-inner { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1rem; padding-top: .5rem; padding-bottom: .5rem; }
-    .brand { color: var(--ink); font-weight: 700; text-decoration: none; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+    .header-inner { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .9rem; padding-top: .45rem; padding-bottom: .45rem; }
+    .brand { color: var(--ink); font-weight: 750; text-decoration: none; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
     .brand .dot { color: var(--accent); margin: 0 .3em; }
-    .site-nav { display: flex; flex-wrap: wrap; gap: 0 .9rem; margin-right: auto; }
-    .site-nav a { color: var(--muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-    .site-nav a:hover { color: var(--accent); }
+    .site-nav { display: flex; flex-wrap: wrap; gap: .15rem .75rem; margin-right: auto; }
+    .site-nav a { color: var(--muted); text-decoration: none; min-height: 44px; min-width: 44px; padding: 0 .25rem; display: inline-flex; align-items: center; }
+    .site-nav a:hover { color: var(--accent); text-decoration: underline; }
+    .site-nav a.nav-pill { border: 1px solid var(--line); border-radius: .5rem; padding: 0 .65rem; background: var(--panel); color: var(--ink); font-size: .88rem; }
+    .site-nav a.nav-pill:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
     .ai8-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .2rem; }
-    .ai8-toolbar .ai8-divider { width: 1px; height: 1.6rem; background: var(--line); margin: 0 .3rem; }
+    .ai8-toolbar .ai8-divider { width: 1px; height: 1.6rem; background: var(--line); margin: 0 .25rem; }
     .ai8-toolbar button { min-width: 44px; min-height: 44px; border: 1px solid transparent; border-radius: .5rem; padding: .3rem .45rem; background: transparent; color: inherit; font-size: .875rem; }
     .ai8-toolbar button:hover:not(:disabled) { background: var(--surface); border-color: var(--line); }
-    .ai8-toolbar button[aria-pressed="true"] { background: var(--surface); border-color: var(--line); font-weight: 600; }
+    .ai8-toolbar button[aria-pressed="true"] { background: var(--surface); border-color: var(--accent); font-weight: 700; }
     .ai8-toolbar button:disabled { opacity: .45; }
     .ai8-toolbar [data-ai8-reset] { min-width: 3.6rem; font-variant-numeric: tabular-nums; }
-    @media (min-width: 760px) { .site-header { position: sticky; top: 0; } html { scroll-padding-top: 5.5rem; } }
-    @media (max-width: 600px) { .ai8-toolbar { justify-content: flex-start; } .site-nav { gap: 0 .75rem; } }
-    @media (max-width: 420px) { .ai8-toolbar .ai8-divider { display: none; } .ai8-toolbar { gap: .1rem; } .ai8-toolbar button { padding: .3rem .35rem; } }
+    @media (min-width: 760px) { .site-header { position: sticky; top: 0; } }
+    @media (max-width: 600px) { .ai8-toolbar { justify-content: flex-start; } .site-nav { gap: .2rem .55rem; } }
+    @media (max-width: 420px) { .ai8-toolbar .ai8-divider { display: none; } .ai8-toolbar button { padding: .3rem .35rem; } }
 
-    .draft { background: var(--plan-soft); color: var(--plan); border-bottom: 1px solid var(--line); font-size: .92rem; }
-    .draft .shell { padding-top: .5rem; padding-bottom: .5rem; }
-    .draft strong { letter-spacing: .02em; }
-    .draft .changelog { display: block; font-size: .85rem; opacity: .9; }
+    /* Release status strip */
+    .release-strip { background: var(--surface); border-bottom: 1px solid var(--line); font-size: .92rem; }
+    .release-strip .shell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-top: .55rem; padding-bottom: .55rem; }
+    .release-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .release-links a { display: inline-flex; align-items: center; min-height: 44px; padding: .25rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); color: var(--ink); text-decoration: none; font-size: .86rem; font-weight: 600; }
+    .release-links a:hover { border-color: var(--accent); color: var(--accent); }
 
+    /* Typography & Layout */
+    .intro { padding: clamp(1.6rem, 4vw, 3rem) 0 1.4rem; }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; font-weight: 750; }
+    h1 { font-size: clamp(1.9rem, 4.2vw, 3.2rem); line-height: 1.12; margin: .35rem 0 .75rem; }
+    h2 { font-size: clamp(1.4rem, 2.4vw, 1.95rem); line-height: 1.2; margin: .2rem 0 .6rem; }
+    h3 { font-size: 1.08rem; line-height: 1.3; margin: 0 0 .35rem; }
+    p { margin: 0 0 .9rem; }
+    .lead { color: var(--muted); max-width: 72ch; font-size: 1.06rem; }
+    .note { border-left: 4px solid var(--accent); padding: .6rem 1rem; background: var(--surface); max-width: 78ch; border-radius: 0 .5rem .5rem 0; }
+    main > section { padding: 2.1rem 0; border-top: 1px solid var(--line); }
+    .muted { color: var(--muted); }
+    .small { font-size: .9rem; }
+    blockquote { margin: 1.1rem 0 0; padding: .75rem 1.1rem; border-left: 4px solid var(--plan); background: var(--plan-soft); border-radius: 0 .6rem .6rem 0; max-width: 68ch; }
+    blockquote p { font-size: 1.12rem; margin: 0 0 .2rem; }
+    blockquote footer { color: var(--muted); font-size: .88rem; }
+
+    /* IP Boundary Banner */
+    .ip-boundary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin: 1.25rem 0 1.4rem; }
+    .ip-box { border: 1px solid var(--line); border-radius: .85rem; padding: 1rem 1.15rem; background: var(--panel); }
+    .ip-box.clean { border-color: var(--clean-border); background: linear-gradient(180deg, var(--clean-soft), var(--panel) 70%); }
+    .ip-box.gpl { border-color: var(--gpl-border); background: linear-gradient(180deg, var(--gpl-soft), var(--panel) 70%); }
+    .ip-tag { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 999px; margin-bottom: .45rem; }
+    .ip-tag.clean { color: var(--clean); background: var(--clean-soft); border: 1px solid var(--clean-border); }
+    .ip-tag.gpl { color: var(--gpl); background: var(--gpl-soft); border: 1px solid var(--gpl-border); }
+    .ip-tag.cert { color: var(--cert); background: var(--cert-soft); border: 1px solid var(--cert); }
+    .ip-box p { margin: 0; font-size: .92rem; color: var(--muted); }
+    @media (max-width: 720px) { .ip-boundary { grid-template-columns: 1fr; } }
+
+    /* Catalog Filter Bar */
+    .ip-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .85rem; }
+    .ip-tab { min-height: 44px; min-width: 44px; padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font-weight: 650; font-size: .9rem; display: inline-flex; align-items: center; gap: .45rem; }
+    .ip-tab:hover { border-color: var(--accent); }
+    .ip-tab[aria-pressed="true"] { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+    .ip-tab.clean[aria-pressed="true"] { background: var(--clean-soft); border-color: var(--clean-border); color: var(--clean); }
+    .ip-tab.gpl[aria-pressed="true"] { background: var(--gpl-soft); border-color: var(--gpl-border); color: var(--gpl); }
+    .ip-tab .cnt { font-variant-numeric: tabular-nums; font-size: .82rem; opacity: .9; }
+
+    .pkg-controls { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr)) auto; gap: .6rem; align-items: end; margin: .5rem 0 .6rem; }
+    .pkg-controls label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: .2rem; }
+    .pkg-controls input, .pkg-controls select { width: 100%; min-height: 44px; padding: .4rem .65rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); color: var(--ink); }
+    .pkg-reset { min-height: 44px; min-width: 44px; padding: .45rem .9rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); color: var(--ink); font-weight: 600; white-space: nowrap; }
+    .pkg-reset:hover { border-color: var(--accent); color: var(--accent); }
+    @media (max-width: 900px) { .pkg-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pkg-controls .pq { grid-column: 1 / -1; } }
+    @media (max-width: 520px) { .pkg-controls { grid-template-columns: 1fr; } }
+
+    /* Package Cards Grid */
+    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22.5rem), 1fr)); gap: 1rem; margin-top: .8rem; }
+    .pkg-card { display: flex; flex-direction: column; gap: .55rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--panel); padding: 1.1rem 1.15rem; min-width: 0; }
+    .pkg-card[data-license="clean-room"] { border-top: 3px solid var(--clean-border); }
+    .pkg-card[data-license="gpl-quarantine"] { border-top: 3px solid var(--gpl-border); }
+    .pkg-top { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+    .pkg-chip { display: inline-block; font-size: .74rem; font-weight: 650; padding: .14rem .5rem; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-alt); color: var(--muted); }
+    .pkg-card h3 { margin: .15rem 0 0; font-size: 1.12rem; color: var(--ink); }
+    .pkg-metric { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; color: var(--accent); background: var(--panel-alt); border: 1px solid var(--line); border-radius: .55rem; padding: .5rem .65rem; overflow-wrap: anywhere; }
+    .pkg-card[data-license="gpl-quarantine"] .pkg-metric { color: var(--gpl); }
+    .pkg-desc { margin: 0; font-size: .92rem; color: var(--muted); }
+    .pkg-sha { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; background: var(--panel-alt); border: 1px solid var(--line); border-radius: .55rem; padding: .35rem .55rem; font-size: .8rem; }
+    .pkg-sha code { flex: 1 1 11rem; min-width: 0; color: var(--ink); }
+    .copy-btn { min-height: 44px; min-width: 44px; padding: .3rem .65rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--surface); color: var(--ink); font-size: .8rem; font-weight: 600; }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .pkg-repro { border: 1px solid var(--line); border-radius: .55rem; background: var(--panel-alt); padding: .35rem .65rem; font-size: .85rem; }
+    .pkg-repro summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--ink); }
+    .pkg-repro pre { margin: .35rem 0 .45rem; padding: .55rem; background: var(--bg); border: 1px solid var(--line); border-radius: .4rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: .79rem; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pkg-foot { margin-top: auto; padding-top: .45rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; font-size: .86rem; }
+    .pkg-foot a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+
+    /* Existing Code Census Styles */
     .allv { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); }
     .allv .stat b { color: var(--accent); }
     .avt-wrap { max-width: 48rem; overflow-x: auto; }
@@ -66,25 +179,10 @@
     .avtop li { margin-bottom: .2rem; }
     .avtop li span { color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    .intro { padding: clamp(1.8rem, 5vw, 3.6rem) 0 1.2rem; }
-    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; font-weight: 700; }
-    h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.12; margin: .4rem 0 .8rem; }
-    h2 { font-size: clamp(1.45rem, 2.4vw, 2rem); line-height: 1.2; margin: .2rem 0 .6rem; }
-    h3 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 .35rem; }
-    p { margin: 0 0 .9rem; }
-    .lead { color: var(--muted); max-width: 70ch; font-size: 1.08rem; }
-    .note { border-left: 4px solid var(--accent); padding: .55rem 1rem; background: var(--surface); max-width: 78ch; border-radius: 0 .5rem .5rem 0; }
-    main > section { padding: 2.2rem 0; border-top: 1px solid var(--line); }
-    .muted { color: var(--muted); }
-    .small { font-size: .92rem; }
-    blockquote { margin: 1.2rem 0; padding: .8rem 1.1rem; border-left: 4px solid var(--plan); background: var(--plan-soft); border-radius: 0 .6rem .6rem 0; max-width: 70ch; }
-    blockquote p { font-size: 1.2rem; margin: 0 0 .3rem; }
-    blockquote footer { color: var(--muted); font-size: .9rem; }
-
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: .8rem; margin: 1rem 0; padding: 0; list-style: none; }
     .stat { border: 1px solid var(--line); background: var(--panel); border-radius: .8rem; padding: .8rem 1rem; min-width: 0; }
-    .stat b { display: block; font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
-    .stat span { color: var(--muted); font-size: .9rem; }
+    .stat b { display: block; font-size: clamp(1.35rem, 2.8vw, 1.85rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--muted); font-size: .88rem; }
     .langbar { display: flex; height: .8rem; border-radius: .4rem; overflow: hidden; border: 1px solid var(--line); margin: .6rem 0 .4rem; max-width: 48rem; }
     .langbar i { display: block; height: 100%; }
     .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: 0; margin: 0 0 .6rem; list-style: none; font-size: .9rem; color: var(--muted); }
@@ -102,7 +200,7 @@
     th { color: var(--muted); font-weight: 600; font-size: .85rem; white-space: nowrap; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .projects > tbody > tr.p:hover { background: var(--surface); }
-    .pbtn { display: inline-flex; align-items: flex-start; gap: .4rem; background: none; border: 0; color: var(--accent); padding: .1rem 0; text-align: left; font-weight: 700; min-height: 32px; }
+    .pbtn { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; color: var(--accent); padding: .2rem 0; text-align: left; font-weight: 700; min-height: 44px; }
     .pbtn .chev { display: inline-block; transition: transform .15s; width: 1em; }
     .pbtn[aria-expanded="true"] .chev { transform: rotate(90deg); }
     .pname { overflow-wrap: anywhere; }
@@ -115,7 +213,7 @@
     .ftable .path { overflow-wrap: anywhere; }
     .ftable .private { color: var(--plan); }
     .more { margin: .5rem 0 0; }
-    .more button { min-height: 40px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: .5rem; padding: .3rem .8rem; }
+    .more button { min-height: 44px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: .5rem; padding: .35rem .85rem; }
 
     @media (max-width: 760px) {
       .projects thead { display: none; }
@@ -145,8 +243,12 @@
     @media (max-width: 480px) { dl.src { grid-template-columns: minmax(0, 1fr); gap: .1rem; } dl.src dd { margin-bottom: .5rem; } }
 
     .site-footer { border-top: 1px solid var(--line); padding: 1.6rem 0 2.4rem; color: var(--muted); font-size: .92rem; }
-    .site-footer p { margin: 0 0 .4rem; }
-    .site-footer strong { color: var(--plan); }
+    .site-footer p { margin: 0 0 .5rem; }
+    .site-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .2rem; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -154,13 +256,14 @@
 
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="/start/">BD × AI Lab<span class="dot">·</span><span data-lang="sl">Koda</span><span data-lang="en" hidden>Code</span></a>
+      <a class="brand" href="/Start/">BD × AI Lab<span class="dot">·</span><span data-lang="sl">Koda</span><span data-lang="en" hidden>Code</span></a>
       <nav class="site-nav" aria-label="Razdelki" data-aria-sl="Razdelki" data-aria-en="Sections">
-        <a href="#pregled"><span data-lang="sl">Pregled</span><span data-lang="en" hidden>Overview</span></a>
+        <a href="#katalog"><span data-lang="sl">Katalog</span><span data-lang="en" hidden>Catalog</span></a>
+        <a href="#pregled"><span data-lang="sl">Popis kode</span><span data-lang="en" hidden>Census</span></a>
         <a href="#iskanje"><span data-lang="sl">Iskanje</span><span data-lang="en" hidden>Search</span></a>
-        <a href="#area-home">HOME</a>
-        <a href="#area-work">WORK</a>
         <a href="#pravila"><span data-lang="sl">Pravila</span><span data-lang="en" hidden>Rules</span></a>
+        <a class="nav-pill" href="/status/">/status/</a>
+        <a class="nav-pill" href="/8zNAS/">/8zNAS/</a>
       </nav>
       <div class="ai8-toolbar" data-ai8-toolbar role="group" aria-label="Jezik, velikost in tema" data-aria-sl="Jezik, velikost in tema" data-aria-en="Language, text size and appearance">
         <button type="button" data-ai8-down aria-label="Manjše besedilo" data-aria-sl="Manjše besedilo" data-aria-en="Smaller text">A−</button>
@@ -176,21 +279,28 @@
     </div>
   </header>
 
-  <div class="draft" role="note">
+  <div class="release-strip" role="region" aria-label="Stanje izdaje" data-aria-sl="Stanje izdaje" data-aria-en="Release status">
     <div class="shell">
-      <strong>OSNUTEK · DRAFT</strong> —
-      <span data-lang="sl">Stran se še dopolnjuje. Številke in opisi so iz prvega popisa (R1) in se bodo še spreminjali.</span><span data-lang="en" hidden>This page is still being filled in. Numbers and descriptions come from the first census (R1) and will change.</span>
-      <span class="changelog"><span data-lang="sl">R1.1: WORK brez dvojnikov (sha256), dodane vse verzije.</span><span data-lang="en" hidden>R1.1: WORK without duplicates (sha256), all versions added.</span></span>
+      <div>
+        <strong>2026-12-25</strong> ·
+        <span data-lang="sl">Preverjeni katalog paketov in repro skript (<code>100 % Clean-Room IP</code> vs <code>GPL-3.0-only</code> Hutter karantena) + celoten popis kode (<code>code-index.json</code>).</span>
+        <span data-lang="en" hidden>Verified package &amp; repro catalog (<code>100% Clean-Room IP</code> vs <code>GPL-3.0-only</code> Hutter quarantine) + full code census (<code>code-index.json</code>).</span>
+      </div>
+      <div class="release-links">
+        <a href="/status/"><span data-lang="sl">Živa statusna plošča →</span><span data-lang="en" hidden>Live Status Board →</span></a>
+        <a href="/8zNAS/"><span data-lang="sl">8zNAS Certifikati →</span><span data-lang="en" hidden>8zNAS Certificates →</span></a>
+        <a href="/8zC/">/8zC/</a>
+      </div>
     </div>
   </div>
 
   <main id="content">
     <div class="shell">
       <div class="intro">
-        <div class="eyebrow">BD × AI Lab · <span data-lang="sl">kazalo kode</span><span data-lang="en" hidden>code index</span></div>
-        <h1><span data-lang="sl">Koda</span><span data-lang="en" hidden>Code</span></h1>
-        <p class="lead" data-lang="sl">Kazalo vse kode, ki sta jo BD in njegova AI družina napisala v laboratoriju BD × AI Lab: projekti, datoteke, vrstice kode in jeziki z dveh delovnih postaj. Sama koda je zaenkrat v zasebnem repozitoriju in bo javna pozneje; tu je njen zemljevid.</p>
-        <p class="lead" data-lang="en" hidden>An index of all the code BD and his AI family wrote in the BD × AI Lab: projects, files, lines of code and languages from two workstations. The code itself is in a private repository for now and will become public later; this is its map.</p>
+        <div class="eyebrow">BD × AI Lab · <span data-lang="sl">katalog kode, paketov in repro skript</span><span data-lang="en" hidden>code, package &amp; repro catalog</span></div>
+        <h1><span data-lang="sl">Koda &amp; Clean-Room katalog</span><span data-lang="en" hidden>Code &amp; Clean-Room Catalog</span></h1>
+        <p class="lead" data-lang="sl">Odjemalski katalog preverjenih Clean-Room jeder, repro skript in božičnih rezultatov 2026-12-25 s strogo pravno in tehnično ločnico med 100 % Clean-Room IP ter GPL-3.0-only Hutter karanteno — skupaj s celotnim popisom kode z domače (HOME) in HP PC delovne postaje.</p>
+        <p class="lead" data-lang="en" hidden>Client-side catalog of verified Clean-Room cores, reproducible scripts, and Christmas 2026-12-25 results with a strict boundary between 100% Clean-Room IP and the GPL-3.0-only Hutter quarantine — paired with the full code census across the HOME and HP PC workstations.</p>
         <blockquote>
           <p data-lang="sl">»Koda je moj dokaz svetu.«</p>
           <p data-lang="en" hidden>“Code is my proof to the world.”</p>
@@ -199,10 +309,58 @@
       </div>
     </div>
 
+    <section id="katalog" aria-labelledby="katalog-title">
+      <div class="shell">
+        <div class="eyebrow">01 · <span data-lang="sl">Clean-Room paketi &amp; repro skripte</span><span data-lang="en" hidden>Clean-Room packages &amp; repro scripts</span></div>
+        <h2 id="katalog-title"><span data-lang="sl">Filtrirni katalog paketov (božična izdaja 2026-12-25)</span><span data-lang="en" hidden>Filterable Package Catalog (Christmas 2026-12-25 Edition)</span></h2>
+
+        <div class="ip-boundary" role="region" aria-label="Ločnica intelektualne lastnine" data-aria-sl="Ločnica intelektualne lastnine" data-aria-en="Intellectual property boundary">
+          <div class="ip-box clean">
+            <span class="ip-tag clean">100 % Clean-Room IP</span>
+            <p data-lang="sl">Vsa jedra <code>8zC</code>, <code>8zC-DNA</code>, <code>8zTSP</code>, <code>Bitshift-MSE</code>, <code>8zAI-Mirror</code>, <code>Tir B</code> in <code>8zNAS</code> so napisana iz nič brez GPL odvisnosti (`#![forbid(unsafe_code)]`, `0-Float`, `0 B` zunanjih uteži kjer je navedeno). Polna lastnina BD × AI Lab.</p>
+            <p data-lang="en" hidden>All cores — <code>8zC</code>, <code>8zC-DNA</code>, <code>8zTSP</code>, <code>Bitshift-MSE</code>, <code>8zAI-Mirror</code>, <code>Tir B</code>, and <code>8zNAS</code> — are built clean-room from scratch with zero GPL dependencies (`#![forbid(unsafe_code)]`, `0-Float`, `0 B` external weights where noted). Owned by BD × AI Lab.</p>
+          </div>
+          <div class="ip-box gpl">
+            <span class="ip-tag gpl">GPL-3.0-only Hutter karantena</span>
+            <p data-lang="sl">Eksperimentalni <code>1 GB enwik9</code> R4 preizkusi nad odprtokodnimi osnovami (<code>cmix</code>, <code>Brainfreeze</code>, <code>Ex-Girlfriend</code>, <code>eternal-sunshine</code>) živijo strogo v ločeni <code>GPL-3.0-only</code> karanteni. Nobena vrstica GPL kode ne vstopa v Clean-Room jedra.</p>
+            <p data-lang="en" hidden>Experimental <code>1 GB enwik9</code> R4 runs derived from open-source baselines (<code>cmix</code>, <code>Brainfreeze</code>, <code>Ex-Girlfriend</code>, <code>eternal-sunshine</code>) stay strictly isolated in a <code>GPL-3.0-only</code> quarantine. Zero GPL lines enter any Clean-Room core.</p>
+          </div>
+        </div>
+
+        <div class="ip-tabs" id="pkg-ip-tabs" role="group" aria-label="Filter licence" data-aria-sl="Filter licence" data-aria-en="License filter">
+          <button type="button" class="ip-tab" data-ip-filter="all" aria-pressed="true"><span data-lang="sl">Vsi paketi</span><span data-lang="en" hidden>All packages</span> <span class="cnt" data-cnt="all"></span></button>
+          <button type="button" class="ip-tab clean" data-ip-filter="clean-room" aria-pressed="false">100 % Clean-Room IP <span class="cnt" data-cnt="clean-room"></span></button>
+          <button type="button" class="ip-tab gpl" data-ip-filter="gpl-quarantine" aria-pressed="false"><span data-lang="sl">GPL-3.0-only Hutter karantena</span><span data-lang="en" hidden>GPL-3.0-only Hutter Quarantine</span> <span class="cnt" data-cnt="gpl-quarantine"></span></button>
+        </div>
+
+        <div class="pkg-controls">
+          <div class="pq">
+            <label for="pkg-q"><span data-lang="sl">Išči paket, rezultat ali SHA-256</span><span data-lang="en" hidden>Search package, benchmark or SHA-256</span></label>
+            <input id="pkg-q" type="search" autocomplete="off" spellcheck="false" placeholder="npr. E40F, v84, Bitshift, Mirror, A-12, GPL" data-ph-sl="npr. E40F, v84, Bitshift, Mirror, A-12, GPL" data-ph-en="e.g. E40F, v84, Bitshift, Mirror, A-12, GPL">
+          </div>
+          <div>
+            <label for="pkg-lang"><span data-lang="sl">Jezik</span><span data-lang="en" hidden>Language</span></label>
+            <select id="pkg-lang"></select>
+          </div>
+          <div>
+            <label for="pkg-domain"><span data-lang="sl">Domena</span><span data-lang="en" hidden>Domain</span></label>
+            <select id="pkg-domain"></select>
+          </div>
+          <div>
+            <label for="pkg-status"><span data-lang="sl">Status</span><span data-lang="en" hidden>Status</span></label>
+            <select id="pkg-status"></select>
+          </div>
+          <button type="button" class="pkg-reset" id="pkg-reset"><span data-lang="sl">Ponastavi</span><span data-lang="en" hidden>Reset</span></button>
+        </div>
+        <p class="status-line" id="pkg-status-line" role="status" aria-live="polite"></p>
+        <div class="pkg-grid" id="pkg-grid"></div>
+      </div>
+    </section>
+
     <section id="pregled" aria-labelledby="pregled-title">
       <div class="shell">
-        <div class="eyebrow">01 · <span data-lang="sl">Pregled</span><span data-lang="en" hidden>Overview</span></div>
-        <h2 id="pregled-title"><span data-lang="sl">Koliko kode</span><span data-lang="en" hidden>How much code</span></h2>
+        <div class="eyebrow">02 · <span data-lang="sl">Popis kode</span><span data-lang="en" hidden>Code Census</span></div>
+        <h2 id="pregled-title"><span data-lang="sl">Koliko kode (HOME + HP PC popis)</span><span data-lang="en" hidden>How much code (HOME + HP PC census)</span></h2>
         <ul class="stats" id="stats" aria-live="polite"><li class="stat"><b>…</b><span data-lang="sl">nalagam</span><span data-lang="en" hidden>loading</span></li></ul>
         <div id="langs"></div>
         <p class="small muted" data-lang="sl">LOC = vrstice kode, ki niso prazne in niso samo komentar (pri JSON: neprazne vrstice). Datoteka z isto vsebino (isti sha256) je v območju šteta enkrat; če je v več projektih, je navedena pri vsakem, v vsoti pa enkrat.</p>
@@ -221,7 +379,7 @@
 
     <section id="iskanje" aria-labelledby="iskanje-title">
       <div class="shell">
-        <div class="eyebrow">02 · <span data-lang="sl">Iskanje</span><span data-lang="en" hidden>Search</span></div>
+        <div class="eyebrow">03 · <span data-lang="sl">Iskanje po popisu</span><span data-lang="en" hidden>Census Search</span></div>
         <h2 id="iskanje-title"><span data-lang="sl">Poišči projekt ali datoteko</span><span data-lang="en" hidden>Find a project or file</span></h2>
         <div class="controls">
           <div class="q">
@@ -229,8 +387,8 @@
             <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="npr. TSP, arena, encoder" data-ph-sl="npr. TSP, arena, encoder" data-ph-en="e.g. TSP, arena, encoder">
           </div>
           <div>
-            <label for="area"><span data-lang="sl">Območje</span><span data-lang="en" hidden>Area</span></label>
-            <select id="area"><option value="">HOME + WORK</option><option value="home">HOME</option><option value="work">WORK</option></select>
+            <label for="area"><span data-lang="sl">Delovna postaja</span><span data-lang="en" hidden>Workstation</span></label>
+            <select id="area"><option value="">HOME + HP PC</option><option value="home">HOME</option><option value="work">HP PC (WORK)</option></select>
           </div>
           <div>
             <label for="lang"><span data-lang="sl">Jezik</span><span data-lang="en" hidden>Language</span></label>
@@ -245,21 +403,21 @@
 
     <section id="pravila" aria-labelledby="pravila-title">
       <div class="shell">
-        <div class="eyebrow">03 · <span data-lang="sl">Pravila</span><span data-lang="en" hidden>Rules</span></div>
+        <div class="eyebrow">04 · <span data-lang="sl">Pravila in viri</span><span data-lang="en" hidden>Rules &amp; Sources</span></div>
         <h2 id="pravila-title"><span data-lang="sl">Kaj je tu in česa ni</span><span data-lang="en" hidden>What is here and what is not</span></h2>
         <ul class="rules" data-lang="sl">
-          <li>Samo BD-jevi osebni projekti in projekti AI8. Koda, povezana s službo, ni vključena.</li>
-          <li>Trgovalni projekti so navedeni z imenom, kratkim opisom namena in številom vrstic. Parametri, pravila vstopa in izstopa, strategije, formule, nastavitve in izseki kode so zasebni.</li>
-          <li>Poti so relativne glede na repozitorij. Brez e-poštnih naslovov, IP naslovov, uporabniških imen in lokalnih absolutnih poti.</li>
-          <li>Povezave do posameznih datotek bodo na voljo ob objavi repozitorija.</li>
-          <li>Dodatne datoteke, ki že živijo v svojih repozitorijih BD-Chess, so štete posebej in tu niso naštete.</li>
+          <li><strong>Ločnica IP (Širše od Hutterja):</strong> vsa lastna jedra BD × AI Lab ostajajo <code>100 % Clean-Room IP</code>; eksperimentalni <code>cmix</code> / Hutter derivati so strogo v <code>GPL-3.0-only</code> karanteni.</li>
+          <li>Samo BD-jevi osebni projekti in projekti AI8 (domača postaja HOME ter osebni projekti na HP PC). Službena koda ni vključena.</li>
+          <li>Trgovalni projekti so navedeni le z imenom, kratkim opisom namena in številom vrstic. Parametri, strategije in formule ostajajo zasebni.</li>
+          <li>Poti so relativne brez e-poštnih naslovov, IP naslovov, uporabniških imen ali lokalnih absolutnih poti.</li>
+          <li>Neodvisno verifikacijo (<code>0-Float</code>, <code>forbid(unsafe)</code>, <code>cmp</code>, <code>SHA-256</code>) opravlja deterministični revizor <a href="/8zNAS/">/8zNAS/</a>; sprotni pregled flote je na <a href="/status/">/status/</a>.</li>
         </ul>
         <ul class="rules" data-lang="en" hidden>
-          <li>Only BD's personal projects and AI8 projects. Code related to his employment is not included.</li>
-          <li>Trading projects are listed with name, a short description of purpose and line count. Parameters, entry and exit rules, strategies, formulas, settings and code excerpts stay private.</li>
-          <li>Paths are relative to the repository. No e-mail addresses, IP addresses, user names or local absolute paths.</li>
-          <li>Links to individual files will be available when the repository is published.</li>
-          <li>Extra files that already live in their own BD-Chess repositories are counted separately and not listed here.</li>
+          <li><strong>IP Boundary (Beyond Hutter):</strong> all BD × AI Lab cores stay <code>100% Clean-Room IP</code>; experimental <code>cmix</code> / Hutter derivatives remain strictly inside the <code>GPL-3.0-only</code> quarantine.</li>
+          <li>Only BD's personal projects and AI8 projects (HOME workstation and personal projects on HP PC). Employment-related code is excluded.</li>
+          <li>Trading projects list only name, short purpose, and LOC. Parameters, strategies, and formulas remain private.</li>
+          <li>All paths are relative with zero e-mails, IP addresses, usernames, or local absolute paths.</li>
+          <li>Independent verification (<code>0-Float</code>, <code>forbid(unsafe)</code>, <code>cmp</code>, <code>SHA-256</code>) is performed by the deterministic auditor <a href="/8zNAS/">/8zNAS/</a>; live fleet status lives at <a href="/status/">/status/</a>.</li>
         </ul>
         <dl class="src" id="sources"></dl>
       </div>
@@ -268,9 +426,9 @@
 
   <footer class="site-footer">
     <div class="shell">
-      <p><strong>OSNUTEK · DRAFT</strong> · BD × AI Lab · <a href="/knjiga/"><span data-lang="sl">Knjiga</span><span data-lang="en" hidden>Book</span></a> · <a href="/ai8/about/">AI8</a> · <a href="/start/">Start</a></p>
-      <p data-lang="sl">Podatki: <a href="/code/code-index.json">code-index.json</a> · repozitorij s kodo: na voljo ob objavi repozitorija.</p>
-      <p data-lang="en" hidden>Data: <a href="/code/code-index.json">code-index.json</a> · code repository: available when the repository is published.</p>
+      <p><strong>BD × AI Lab</strong> · <a href="/status/">/status/</a> · <a href="/8zNAS/">/8zNAS/</a> · <a href="/8zC/">/8zC/</a> · <a href="/AI8E/">/AI8E/</a> · <a href="/AI8/">/AI8/</a> · <a href="/BD/knjiga/"><span data-lang="sl">Knjiga</span><span data-lang="en" hidden>Book</span></a> · <a href="/Start/">Start</a></p>
+      <p data-lang="sl">Podatki popisa: <a href="/code/code-index.json">code-index.json</a> · božični katalog preverjen 2026-12-25.</p>
+      <p data-lang="en" hidden>Census data: <a href="/code/code-index.json">code-index.json</a> · Christmas catalog verified 2026-12-25.</p>
     </div>
   </footer>
 
@@ -278,31 +436,353 @@
   (function () {
     "use strict";
     var root = document.documentElement;
-    var DATA = null, LANGS = [];
-    var PAGE = 200;
-    var open = {};      // "area|project" -> shown item count
-    var T = {
-      sl: { projects: "projektov", files: "datotek", loc: "vrstic kode (LOC)", total: "Skupaj", project: "Projekt", nfiles: "Datoteke", nloc: "LOC", langs: "Jeziki", desc: "Opis", file: "Datoteka", lang: "Jezik",
-            trading: "trgovanje · podrobnosti zasebne", private: "podrobnosti zasebne", hits: "zadetkov", more: "Pokaži še", of: "od", loading: "Nalagam podatke …",
-            failed: "Podatkov ni bilo mogoče naložiti.", noResults: "Ni zadetkov. Poskusi drugo besedo.", shown: "Prikazano", prj: "projektov", ext: "datotek v ločenih repozitorijih (štete posebej)",
-            src_home: "HOME vir", src_work: "WORK vir", generated: "Ustvarjeno", toggle: "Pokaži datoteke projekta", all: "Vsi jeziki", tradingFiles: "datotek s trgovalnimi podrobnostmi zasebnih",
-            shared: "datotek je v več projektih: pri vsakem projektu so navedene, v vsoti območja štete enkrat",
-            avLoc: "vrstic Python, vse verzije", avFiles: "datotek .py, vse verzije", avMore: "več vrstic kot zadnje verzije", avArea: "Območje", avLatest: "Zadnje verzije", avAll: "Vse verzije",
-            avRatio: "Razmerje", avMoreShort: "več vrstic", nfilesShort: "datotek", avTopHome: "Največ verzij · HOME", avTopWork: "Največ vrstic vseh verzij · WORK", older: "starejših verzij" },
-      en: { projects: "projects", files: "files", loc: "lines of code (LOC)", total: "Total", project: "Project", nfiles: "Files", nloc: "LOC", langs: "Languages", desc: "Description", file: "File", lang: "Language",
-            trading: "trading · details private", private: "details private", hits: "matches", more: "Show more", of: "of", loading: "Loading data …",
-            failed: "The data could not be loaded.", noResults: "No matches. Try another word.", shown: "Showing", prj: "projects", ext: "files in separate repositories (counted separately)",
-            src_home: "HOME source", src_work: "WORK source", generated: "Generated", toggle: "Show project files", all: "All languages", tradingFiles: "files with trading details kept private",
-            shared: "files sit in several projects: listed in each project, counted once in the area total",
-            avLoc: "Python lines, all versions", avFiles: ".py files, all versions", avMore: "more lines than latest versions", avArea: "Area", avLatest: "Latest versions", avAll: "All versions",
-            avRatio: "Ratio", avMoreShort: "more lines", nfilesShort: "files", avTopHome: "Most versions · HOME", avTopWork: "Most lines across all versions · WORK", older: "older versions" }
-    };
-    var PRIVATE_DESC = { sl: "Trading modul (podrobnosti zasebne)", en: "Trading module (details private)" };
     function L() { return root.lang === "en" ? "en" : "sl"; }
-    function t(k) { return T[L()][k]; }
-    function fmt(n) { return new Intl.NumberFormat(L() === "en" ? "en-GB" : "sl-SI").format(n); }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function el(id) { return document.getElementById(id); }
+
+    /* ---- 1. Verified Christmas 2026-12-25 Clean-Room & GPL Quarantine Package Catalog ---- */
+    var PACKAGES = [
+      {
+        id: "8zc-o125-r153",
+        name: "8zC O125 R153 (+ R164)",
+        license: "clean-room",
+        lang: "Rust",
+        domain_sl: "Kompresija",
+        domain_en: "Compression",
+        status: "8zNAS CERTIFIED",
+        metric_sl: "100 MB enwik8 → 17.081.302 B (1,366504 bpb · −774.427 B vs zpaq 6.42) · R164 enwik7 = 1.874.145 B",
+        metric_en: "100 MB enwik8 → 17,081,302 B (1.366504 bpb · −774,427 B vs zpaq 6.42) · R164 enwik7 = 1,874,145 B",
+        desc_sl: "100 % Clean-Room 0-Float Rust kontekstno-mešalni kodek (7/7 vrat 8zNAS PASS, MaxRSS 4.578,42 MiB <= 4,50 GiB, forbid(unsafe)=3/3, deny(float)=3/3, CMP + SHA-256 PASS).",
+        desc_en: "100% Clean-Room 0-Float Rust context-mixing codec (7/7 8zNAS gates PASS, MaxRSS 4,578.42 MiB <= 4.50 GiB, forbid(unsafe)=3/3, deny(float)=3/3, CMP + SHA-256 PASS).",
+        sha256: "10dd6437 (8zNAS cert · Drive 12ID4oeri7nbAQzdZGkuQNbD5a7TPHvAE)",
+        sha_copy: "10dd6437",
+        repro: "rustc --edition=2021 -O -D warnings 8zc_o125_r153.rs -o 8zc_o125_r153\n./8zc_o125_r153 encode enwik8 enwik8.8zc && ./8zc_o125_r153 decode enwik8.8zc enwik8.dec\ncmp enwik8 enwik8.dec && sha256sum enwik8 enwik8.dec",
+        links: [
+          { href: "/8zC/results/", sl: "Rezultati 8zC →", en: "8zC Results →" },
+          { href: "/8zNAS/", sl: "8zNAS revizija →", en: "8zNAS Audit →" }
+        ]
+      },
+      {
+        id: "8zc-dna-e40f",
+        name: "8zC-DNA Mode::E40F (r96 · 8ZDNA121)",
+        license: "clean-room",
+        lang: "Rust",
+        domain_sl: "Kompresija",
+        domain_en: "Compression",
+        status: "8zNAS CERTIFIED",
+        metric_sl: "Silesia 6/6 = 24.629.815 B (1,444029 bpb · 501,25 MiB) · Silesia 12/12 = 39.704.603 B (1,498721 bpb < 1,500)",
+        metric_en: "Silesia 6/6 = 24,629,815 B (1.444029 bpb · 501.25 MiB) · Silesia 12/12 = 39,704,603 B (1.498721 bpb < 1.500)",
+        desc_sl: "Samorastoči 0 B-utežni 0-Float Rust kodek (`#![forbid(unsafe_code)]`, FP_ARITH_OPCODES=0, FP_X87_OPCODES=0). Silesia 6/6 certificirano 8zNAS PASS; preostalih 6/12 (rest6) izmerjenih s 20/20 SHA-256 OK.",
+        desc_en: "Self-growing 0 B-weight 0-Float Rust codec (`#![forbid(unsafe_code)]`, FP_ARITH_OPCODES=0, FP_X87_OPCODES=0). Silesia 6/6 certified 8zNAS PASS; remaining 6/12 (rest6) measured with 20/20 SHA-256 OK.",
+        sha256: "d63481b123885cdd7879e8cc276893dbb3c4b08e1e5ec9a9754d11eddc15526d",
+        sha_copy: "d63481b123885cdd7879e8cc276893dbb3c4b08e1e5ec9a9754d11eddc15526d",
+        repro: "# Source SHA-256: 7bce62c3243e941fd8f6398d5e9815ba905c4371f4af3d0447f706e947993403\nrustc --edition=2021 -O -D warnings 8zc_dna_r96_e40.rs -o 8zc_dna_r96_e40\nclippy-driver --edition=2021 -O -D clippy::float_arithmetic -D clippy::float_cmp 8zc_dna_r96_e40.rs\n./8zc_dna_r96_e40 encode --mode E40F webster webster.8zdna && ./8zc_dna_r96_e40 decode webster.8zdna webster.dec && cmp webster webster.dec",
+        links: [
+          { href: "/8zC/DNA/", sl: "8zC-DNA stran →", en: "8zC-DNA Page →" },
+          { href: "/8zNAS/", sl: "8zNAS revizija →", en: "8zNAS Audit →" }
+        ]
+      },
+      {
+        id: "8ztsp-v84",
+        name: "8zTSP v84 (MSVB + H-GPX2 + DCC-V2)",
+        license: "clean-room",
+        lang: "Rust",
+        domain_sl: "Optimizacija / TSP",
+        domain_en: "Optimization / TSP",
+        status: "8zNAS CERTIFIED",
+        metric_sl: "31W/0T/5L (86,1 %) vs 14T LKH pri 12×–24× manj RAM · OOD 16W/0T/0L vs v82 · CONWAY_LIFE 256k 0,002 %",
+        metric_en: "31W/0T/5L (86.1%) vs 14T LKH at 12×–24× less RAM · OOD 16W/0T/0L vs v82 · CONWAY_LIFE 256k 0.002%",
+        desc_sl: "100 % splošna 2D Rust koda (`#![forbid(unsafe_code)]`, 0 hardkodiranja, 142/142 unit testov, 72/72 + 84/84 verify_8znas PASS na OOD in realnih TSPLIB do 115k vozlišč).",
+        desc_en: "100% general 2D Rust solver (`#![forbid(unsafe_code)]`, zero hardcoding, 142/142 unit tests, 72/72 + 84/84 verify_8znas PASS across OOD and real TSPLIB instances up to 115k nodes).",
+        sha256: "609e18f4 / 44c0a05b (Arena & OOD/TSPLIB poročili)",
+        sha_copy: "609e18f4",
+        repro: "cargo test --release -- --test-threads=1\n./8ztsp_v84 --threads 8 --budget 120 --instance MT_M256K_01.tsp --out tour.txt\n./verify_8znas --instance MT_M256K_01.tsp --tour tour.txt",
+        links: [
+          { href: "/8zTSP/math-tours/", sl: "8zTSP Math Tours →", en: "8zTSP Math Tours →" },
+          { href: "/TSP/8ztsp/", sl: "8zTSP Arena →", en: "8zTSP Arena →" }
+        ]
+      },
+      {
+        id: "bitshift-mse-v011",
+        name: "Bitshift-MSE v0.1.1",
+        license: "clean-room",
+        lang: "Rust + Python",
+        domain_sl: "Signali / MSE",
+        domain_en: "Signals / MSE",
+        status: "8zNAS CERTIFIED",
+        metric_sl: "23.733/23.733 Win + 1.950/1.950 Linux deterministični PASS · 17×–1.299× pospešitev",
+        metric_en: "23,733/23,733 Win + 1,950/1,950 Linux deterministic PASS · 17×–1,299× speedup",
+        desc_sl: "Večmerilna vzorčna entropija z bitnim premikom (prenos Zoom/Bitshift iz 8zTSP v analizo EEG in časovnih vrst). Bitno enako preverjeno proti O(N²) in Fenwick oraklju.",
+        desc_en: "Multiscale Sample Entropy using bitshift bucketing (cross-domain transfer from 8zTSP Zoom/Bitshift to EEG & time-series). Bit-exact verified against O(N²) and Fenwick oracles.",
+        sha256: "5bd8b6c06903b3542957b4d74e77b7df41ea8f9cfe6c3eada71e3eb77d4e3f79",
+        sha_copy: "5bd8b6c06903b3542957b4d74e77b7df41ea8f9cfe6c3eada71e3eb77d4e3f79",
+        repro: "# bitshift.rs SHA-256: 1ebedb754170e5e867dc14940962e3ddabe0d5cf83d5c9b8f9816a81edf572e9\ncargo build --release --workspace\npython tests/verify_bitshift_mse_8znas.py --seed 82025",
+        links: [
+          { href: "/8zNAS/", sl: "8zNAS certifikat →", en: "8zNAS Certificate →" },
+          { href: "/status/", sl: "Status projekta →", en: "Project Status →" }
+        ]
+      },
+      {
+        id: "8zai-mirror-f25",
+        name: "8zAI-Mirror F2.5 (Gate-4 Direct + Q16)",
+        license: "clean-room",
+        lang: "Python",
+        domain_sl: "AI / Mirror",
+        domain_en: "AI / Mirror",
+        status: "PASS",
+        metric_sl: "Slepi N=360: Hybrid AUROC 0,8858 · Gate-4 PairPass 32,78 % → 73,33 % · 30 % Hybrid R→W = 0/108",
+        metric_en: "Blind N=360: Hybrid AUROC 0.8858 · Gate-4 PairPass 32.78% → 73.33% · 30% Hybrid R→W = 0/108",
+        desc_sl: "0-Float Q16 detektor notranje negotovosti in samopreverjanja (`L1_POST` + `L0_Ctext`), s pasivnim R2.2 dnevnikom (`3.600/3.600 PASS`, `rose_meta_head == ZERO_HASH`).",
+        desc_en: "0-Float Q16 internal uncertainty & self-verification detector (`L1_POST` + `L0_Ctext`), paired with passive R2.2 log (`3,600/3,600 PASS`, `rose_meta_head == ZERO_HASH`).",
+        sha256: "327f4207 (F2.5 poročilo · Drive 1qICTQUg8CC3DApJlL9oSsgva9nFNUQ2D)",
+        sha_copy: "327f4207",
+        repro: "python mirror_f25_eval.py --split combined_360 --mode hybrid_l1_l0 --q16\npython verify_r22_passive_log.py --checks 3600",
+        links: [
+          { href: "/8zAI/", sl: "8zAI stran →", en: "8zAI Page →" },
+          { href: "/AI8E/", sl: "AI8 Evolving →", en: "AI8 Evolving →" }
+        ]
+      },
+      {
+        id: "tir-b-a12",
+        name: "Tir B · A-12 (0-Weight GPU Codec)",
+        license: "clean-room",
+        lang: "C++ / CUDA PTX",
+        domain_sl: "Kompresija",
+        domain_en: "Compression",
+        status: "PASS",
+        metric_sl: "10 MB enwik7 = 1.977.031 B (1,5816 bpb · 5,0581×) pri 37,19/36,93 µs/B <= 40 µs/B (0 B uteži)",
+        metric_en: "10 MB enwik7 = 1,977,031 B (1.5816 bpb · 5.0581×) at 37.19/36.93 µs/B <= 40 µs/B (0 B weights)",
+        desc_sl: "Prvič pod 2,00 MB na polnih 10 MB enwik7 pod strogo mejo G0-LAT <= 40 µs/B (`dwt_top2k + gru768_v2`, −319.659 B pod 7z-PPMd o16, 0 FP PTX, DET-0..2b 100 % PASS).",
+        desc_en: "First sub-2.00 MB result on full 10 MB enwik7 under strict G0-LAT <= 40 µs/B (`dwt_top2k + gru768_v2`, −319,659 B vs 7z-PPMd o16, 0 FP PTX, DET-0..2b 100% PASS).",
+        sha256: "cfdfd94b (A-12 poročilo · Drive 1mwH25REhWHe0YMHv-K_Swv1yTkXUx_mG)",
+        sha_copy: "cfdfd94b",
+        repro: "python tirb_a12_codec.py encode --preproc dwt_top2k --model gru768_v2 enwik7 enwik7.a12\npython tirb_a12_codec.py decode enwik7.a12 enwik7.dec && cmp enwik7 enwik7.dec\npython verify_det_gates.py --gates DET-0,DET-1,DET-1b,DET-2,DET-2b",
+        links: [
+          { href: "/8zC/results/", sl: "Primerjava 8zC →", en: "8zC Results →" },
+          { href: "/status/", sl: "Status Tir B →", en: "Tier B Status →" }
+        ]
+      },
+      {
+        id: "8znas-auditor",
+        name: "8zNAS Deterministic Auditor & WASM Verifier",
+        license: "clean-room",
+        lang: "Rust + Python",
+        domain_sl: "Verifikacija / 8zNAS",
+        domain_en: "Verification / 8zNAS",
+        status: "PASS",
+        metric_sl: "Neodvisni Korak 5 revizor (0-Float objdump · clippy -D float · MaxRSS · cmp · SHA-256) + 9/9 WASM",
+        metric_en: "Independent Step-5 auditor (0-Float objdump · clippy -D float · MaxRSS · cmp · SHA-256) + 9/9 WASM",
+        desc_sl: "Deterministična verifikacijska cev za vse Clean-Room izdaje po standardu TEAMWORK R7.1 ter živi brskalniški WASM dekoder za neposredno preverjanje na strani obiskovalca.",
+        desc_en: "Deterministic verification harness for all Clean-Room releases under TEAMWORK R7.1 plus the live in-browser WASM decoder for direct visitor verification.",
+        sha256: "f98bfdbac1517a7c418ffa388b4708c7bd3cf6e4e48b228baaca982e8b33013c",
+        sha_copy: "f98bfdbac1517a7c418ffa388b4708c7bd3cf6e4e48b228baaca982e8b33013c",
+        repro: "objdump -d -C -M intel ./binary | python check_zero_float.py\nsha256sum -c SHA256SUMS.txt && python scripts/check_secret_boundary.py",
+        links: [
+          { href: "/8zNAS/", sl: "Odpri /8zNAS/ →", en: "Open /8zNAS/ →" },
+          { href: "/8zC/8zC.html", sl: "Živi WASM dekoder →", en: "Live WASM Decoder →" }
+        ]
+      },
+      {
+        id: "8zc-h-hutter-quarantine",
+        name: "8zC-H · Hutter R4 Arena (cmix / Brainfreeze)",
+        license: "gpl-quarantine",
+        lang: "C++ (GPL)",
+        domain_sl: "Hutter R4 Karantena",
+        domain_en: "Hutter R4 Quarantine",
+        status: "KARANTENA",
+        metric_sl: "1 GB enwik9 R4 primerjalni tir · strogo izolirano pod GPL-3.0-only (0 deljene kode z 8zC-C/DNA)",
+        metric_en: "1 GB enwik9 R4 benchmark track · strictly isolated under GPL-3.0-only (0 shared code with 8zC-C/DNA)",
+        desc_sl: "Karantenska arena za pošteno primerjavo proti svetovnemu vrhu Hutter Prize (pravilo R4). Uporablja izključno zunanjo GPL-3.0 osnovo v ločenem delovnem drevesu brez dotika Clean-Room jeder.",
+        desc_en: "Quarantined arena for honest comparison against Hutter Prize public SOTA (Rule R4). Uses external GPL-3.0 baselines in a separate workspace with zero crossover into Clean-Room cores.",
+        sha256: "GPL-3.0-only · ločen Hutter R4 manifest (/8zC/Hutter/)",
+        sha_copy: "GPL-3.0-only-Hutter-R4-Quarantine",
+        repro: "# Izključno v ločeni GPL-3.0-only mapi (nikoli v Clean-Room repozitoriju!)\ncd gpl_quarantine/hutter_r4 && ./comp9 -c enwik9 enwik9.h4\n# Velja NO-WASTE BASELINE: tujih javnih referenc ne ponavljamo brez potrebe.",
+        links: [
+          { href: "/8zC/Hutter/", sl: "Hutter R4 arena →", en: "Hutter R4 Arena →" },
+          { href: "/status/", sl: "Status tekov →", en: "Run Status →" }
+        ]
+      },
+      {
+        id: "8zc-h-max-quarantine",
+        name: "8zC-H-Max · Ex-Girlfriend / Eternal-Sunshine Ovoj",
+        license: "gpl-quarantine",
+        lang: "C++ (GPL)",
+        domain_sl: "Hutter R4 Karantena",
+        domain_en: "Hutter R4 Quarantine",
+        status: "KARANTENA",
+        metric_sl: "GPL-3.0-only referenčni ovoj za R4 merila · 100 % ločen od lastniške Clean-Room kode BD",
+        metric_en: "GPL-3.0-only reference wrapper for R4 benchmarking · 100% separated from BD proprietary Clean-Room code",
+        desc_sl: "Referenčna karantena za primerjalne meritve maks-kompresije proti zunanjim Hutter zmagovalcem. Vse naše inovacije (8zC-C, 8zC-M, 8zC-DNA, 8zC-K, Tir B) se razvijajo izključno v Clean-Room stebrih.",
+        desc_en: "Reference quarantine for max-compression benchmarking against external Hutter winners. All BD innovations (8zC-C, 8zC-M, 8zC-DNA, 8zC-K, Tier B) are engineered exclusively in Clean-Room pillars.",
+        sha256: "GPL-3.0-only · karantenski ovoj (brez prenosa v Clean-Room)",
+        sha_copy: "GPL-3.0-only-8zC-H-Max-Quarantine",
+        repro: "# Stroga karantena GPL-3.0-only (glej 8zC/THIRD-PARTY-NOTICES.txt)\nsha256sum THIRD-PARTY-NOTICES.txt",
+        links: [
+          { href: "/8zC/Hutter/", sl: "Hutter R4 arena →", en: "Hutter R4 Arena →" },
+          { href: "/8zC/THIRD-PARTY-NOTICES.txt", sl: "Obvestila o licencah →", en: "Third-Party Notices →" }
+        ]
+      }
+    ];
+
+    var pkgState = { ip: "all", q: "", lang: "", domain: "", status: "" };
+    var PKGT = {
+      sl: {
+        allLangs: "Vsi jeziki", allDomains: "Vse domene", allStatuses: "Vsi statusi",
+        cleanTag: "100 % Clean-Room IP", gplTag: "GPL-3.0-only KARANTENA",
+        copySha: "Kopiraj SHA-256", copied: "Kopirano ✓", copyFail: "Kopiraj ročno",
+        reproTitle: "Repro ukaz & verifikacija",
+        showing: "Prikazanih paketov:", of: "od", cleanWord: "Clean-Room", gplWord: "GPL karantena",
+        empty: "Noben paket ne ustreza izbranim filtrom. Klikni »Ponastavi«."
+      },
+      en: {
+        allLangs: "All languages", allDomains: "All domains", allStatuses: "All statuses",
+        cleanTag: "100% Clean-Room IP", gplTag: "GPL-3.0-only QUARANTINE",
+        copySha: "Copy SHA-256", copied: "Copied ✓", copyFail: "Copy manually",
+        reproTitle: "Repro command & verification",
+        showing: "Showing packages:", of: "of", cleanWord: "Clean-Room", gplWord: "GPL quarantine",
+        empty: "No packages match the selected filters. Click “Reset”."
+      }
+    };
+    function pt(k) { return PKGT[L()][k]; }
+
+    function populatePkgSelects() {
+      var langs = [], domains = [], statuses = [];
+      PACKAGES.forEach(function (p) {
+        if (langs.indexOf(p.lang) < 0) langs.push(p.lang);
+        var dKey = p.domain_en;
+        if (!domains.some(function (x) { return x.key === dKey; })) domains.push({ key: dKey, sl: p.domain_sl, en: p.domain_en });
+        if (statuses.indexOf(p.status) < 0) statuses.push(p.status);
+      });
+      var selL = el("pkg-lang"), curL = pkgState.lang;
+      selL.innerHTML = '<option value="">' + esc(pt("allLangs")) + '</option>' + langs.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join("");
+      selL.value = curL;
+
+      var selD = el("pkg-domain"), curD = pkgState.domain;
+      selD.innerHTML = '<option value="">' + esc(pt("allDomains")) + '</option>' + domains.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(L() === "en" ? x.en : x.sl) + '</option>'; }).join("");
+      selD.value = curD;
+
+      var selS = el("pkg-status"), curS = pkgState.status;
+      selS.innerHTML = '<option value="">' + esc(pt("allStatuses")) + '</option>' + statuses.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join("");
+      selS.value = curS;
+
+      var qInput = el("pkg-q");
+      qInput.placeholder = qInput.getAttribute(L() === "en" ? "data-ph-en" : "data-ph-sl");
+    }
+
+    function updateIpCounts() {
+      var cleanN = PACKAGES.filter(function (p) { return p.license === "clean-room"; }).length;
+      var gplN = PACKAGES.filter(function (p) { return p.license === "gpl-quarantine"; }).length;
+      var m = { all: PACKAGES.length, "clean-room": cleanN, "gpl-quarantine": gplN };
+      document.querySelectorAll("[data-cnt]").forEach(function (node) {
+        var k = node.getAttribute("data-cnt");
+        node.textContent = "(" + m[k] + ")";
+      });
+      document.querySelectorAll("[data-ip-filter]").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-ip-filter") === pkgState.ip));
+      });
+    }
+
+    function renderPackages() {
+      populatePkgSelects();
+      updateIpCounts();
+      var q = pkgState.q.trim().toLowerCase();
+      var list = PACKAGES.filter(function (p) {
+        if (pkgState.ip !== "all" && p.license !== pkgState.ip) return false;
+        if (pkgState.lang && p.lang !== pkgState.lang) return false;
+        if (pkgState.domain && p.domain_en !== pkgState.domain) return false;
+        if (pkgState.status && p.status !== pkgState.status) return false;
+        if (!q) return true;
+        var hay = (p.id + " " + p.name + " " + p.lang + " " + p.domain_sl + " " + p.domain_en + " " + p.status + " " + p.metric_sl + " " + p.metric_en + " " + p.desc_sl + " " + p.desc_en + " " + p.sha256 + " " + (p.license === "gpl-quarantine" ? "gpl quarantine karantena hutter" : "clean-room")).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+
+      var cleanVis = list.filter(function (p) { return p.license === "clean-room"; }).length;
+      var gplVis = list.filter(function (p) { return p.license === "gpl-quarantine"; }).length;
+      el("pkg-status-line").textContent = list.length
+        ? pt("showing") + " " + list.length + " " + pt("of") + " " + PACKAGES.length + " (" + cleanVis + " " + pt("cleanWord") + " · " + gplVis + " " + pt("gplWord") + ")"
+        : pt("empty");
+
+      if (!list.length) {
+        el("pkg-grid").innerHTML = '<p class="muted">' + esc(pt("empty")) + '</p>';
+        return;
+      }
+
+      var lang = L();
+      el("pkg-grid").innerHTML = list.map(function (p) {
+        var isClean = p.license === "clean-room";
+        var licBadge = '<span class="ip-tag ' + (isClean ? "clean" : "gpl") + '">' + esc(isClean ? pt("cleanTag") : pt("gplTag")) + '</span>';
+        var stBadge = '<span class="ip-tag ' + (p.status === "KARANTENA" ? "gpl" : "cert") + '">' + esc(p.status) + '</span>';
+        var linksHtml = p.links.map(function (lk) {
+          return '<a href="' + esc(lk.href) + '">' + esc(lang === "en" ? lk.en : lk.sl) + '</a>';
+        }).join("");
+        return '<article class="pkg-card" data-pkg-id="' + esc(p.id) + '" data-license="' + esc(p.license) + '">' +
+          '<div class="pkg-top">' + licBadge + stBadge + '<span class="pkg-chip">' + esc(p.lang) + '</span><span class="pkg-chip">' + esc(lang === "en" ? p.domain_en : p.domain_sl) + '</span></div>' +
+          '<h3>' + esc(p.name) + '</h3>' +
+          '<div class="pkg-metric">' + esc(lang === "en" ? p.metric_en : p.metric_sl) + '</div>' +
+          '<p class="pkg-desc">' + esc(lang === "en" ? p.desc_en : p.desc_sl) + '</p>' +
+          '<div class="pkg-sha"><span>SHA-256:</span> <code>' + esc(p.sha256) + '</code><button type="button" class="copy-btn" data-copy="' + esc(p.sha_copy) + '">' + esc(pt("copySha")) + '</button></div>' +
+          '<details class="pkg-repro"><summary>' + esc(pt("reproTitle")) + '</summary><pre>' + esc(p.repro) + '</pre></details>' +
+          '<div class="pkg-foot">' + linksHtml + '</div>' +
+        '</article>';
+      }).join("");
+    }
+
+    el("pkg-ip-tabs").addEventListener("click", function (ev) {
+      var b = ev.target.closest("button[data-ip-filter]");
+      if (!b) return;
+      pkgState.ip = b.getAttribute("data-ip-filter");
+      renderPackages();
+    });
+    el("pkg-q").addEventListener("input", function (ev) { pkgState.q = ev.target.value; renderPackages(); });
+    el("pkg-lang").addEventListener("change", function (ev) { pkgState.lang = ev.target.value; renderPackages(); });
+    el("pkg-domain").addEventListener("change", function (ev) { pkgState.domain = ev.target.value; renderPackages(); });
+    el("pkg-status").addEventListener("change", function (ev) { pkgState.status = ev.target.value; renderPackages(); });
+    el("pkg-reset").addEventListener("click", function () {
+      pkgState = { ip: "all", q: "", lang: "", domain: "", status: "" };
+      el("pkg-q").value = "";
+      renderPackages();
+    });
+    el("pkg-grid").addEventListener("click", function (ev) {
+      var b = ev.target.closest("button[data-copy]");
+      if (!b) return;
+      var val = b.getAttribute("data-copy");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(function () {
+          b.textContent = pt("copied");
+          setTimeout(function () { b.textContent = pt("copySha"); }, 1600);
+        }).catch(function () {
+          b.textContent = pt("copyFail");
+        });
+      } else {
+        b.textContent = pt("copied");
+        setTimeout(function () { b.textContent = pt("copySha"); }, 1600);
+      }
+    });
+
+    /* ---- 2. Code Census (code-index.json) ---- */
+    var DATA = null, LANGS = [];
+    var PAGE = 200;
+    var open = {};
+    var T = {
+      sl: { projects: "projektov", files: "datotek", loc: "vrstic kode (LOC)", total: "Skupaj", project: "Projekt", nfiles: "Datoteke", nloc: "LOC", langs: "Jeziki", desc: "Opis", file: "Datoteka", lang: "Jezik",
+            trading: "trgovanje · podrobnosti zasebne", private: "podrobnosti zasebne", hits: "zadetkov", more: "Pokaži še", of: "od", loading: "Nalagam podatke popisa …",
+            failed: "Podatkov popisa ni bilo mogoče naložiti.", noResults: "Ni zadetkov. Poskusi drugo besedo.", shown: "Prikazano", prj: "projektov", ext: "datotek v ločenih repozitorijih (štete posebej)",
+            src_home: "HOME vir", src_work: "HP PC (WORK) vir", generated: "Ustvarjeno", toggle: "Pokaži datoteke projekta", all: "Vsi jeziki", tradingFiles: "datotek s trgovalnimi podrobnostmi zasebnih",
+            shared: "datotek je v več projektih: pri vsakem projektu so navedene, v vsoti območja štete enkrat",
+            avLoc: "vrstic Python, vse verzije", avFiles: "datotek .py, vse verzije", avMore: "več vrstic kot zadnje verzije", avArea: "Postaja", avLatest: "Zadnje verzije", avAll: "Vse verzije",
+            avRatio: "Razmerje", avMoreShort: "več vrstic", nfilesShort: "datotek", avTopHome: "Največ verzij · HOME", avTopWork: "Največ vrstic vseh verzij · HP PC", older: "starejših verzij" },
+      en: { projects: "projects", files: "files", loc: "lines of code (LOC)", total: "Total", project: "Project", nfiles: "Files", nloc: "LOC", langs: "Languages", desc: "Description", file: "File", lang: "Language",
+            trading: "trading · details private", private: "details private", hits: "matches", more: "Show more", of: "of", loading: "Loading census data …",
+            failed: "Census data could not be loaded.", noResults: "No matches. Try another word.", shown: "Showing", prj: "projects", ext: "files in separate repositories (counted separately)",
+            src_home: "HOME source", src_work: "HP PC (WORK) source", generated: "Generated", toggle: "Show project files", all: "All languages", tradingFiles: "files with trading details kept private",
+            shared: "files sit in several projects: listed in each project, counted once in the area total",
+            avLoc: "Python lines, all versions", avFiles: ".py files, all versions", avMore: "more lines than latest versions", avArea: "Station", avLatest: "Latest versions", avAll: "All versions",
+            avRatio: "Ratio", avMoreShort: "more lines", nfilesShort: "files", avTopHome: "Most versions · HOME", avTopWork: "Most lines across all versions · HP PC", older: "older versions" }
+    };
+    var PRIVATE_DESC = { sl: "Trading modul (podrobnosti zasebne)", en: "Trading module (details private)" };
+    function t(k) { return T[L()][k]; }
+    function fmt(n) { return new Intl.NumberFormat(L() === "en" ? "en-GB" : "sl-SI").format(n); }
+    function areaLabel(id) { return id === "work" ? "HP PC (WORK)" : id.toUpperCase(); }
 
     function langList(langs, total) {
       return langs.map(function (x) { return LANGS[x[0]] + " " + Math.max(1, Math.round(100 * x[1] / Math.max(1, total))) + "%"; }).join(", ");
@@ -317,7 +797,7 @@
       var d = DATA, h = d.areas[0], w = d.areas[1];
       var cards = [
         [fmt(d.totals.loc), t("loc")], [fmt(d.totals.files), t("files")], [fmt(d.totals.projects), t("projects")],
-        [fmt(h.loc), "HOME · LOC"], [fmt(w.loc), "WORK · LOC"]
+        [fmt(h.loc), "HOME · LOC"], [fmt(w.loc), "HP PC · LOC"]
       ];
       el("stats").innerHTML = cards.map(function (c) { return '<li class="stat"><b>' + esc(c[0]) + '</b><span>' + esc(c[1]) + '</span></li>'; }).join("");
       var tot = d.totals.loc, bar = "", leg = "";
@@ -347,7 +827,7 @@
           '<td class="v"><span class="x">' + esc(fx(a.ratio_loc)) + '</span><small>' + esc(t("avMoreShort")) + '</small></td></tr>';
       }
       el("allv-table").innerHTML = '<thead><tr><th>' + esc(t("avArea")) + '</th><th class="num">' + esc(t("avLatest")) + ' · LOC</th><th class="num">' + esc(t("avAll")) + ' · LOC</th><th class="num">' + esc(t("avRatio")) + '</th></tr></thead><tbody>' +
-        av.areas.map(function (a) { return row(a.id.toUpperCase(), a); }).join("") + row(t("total"), tt, "tot") + '</tbody>';
+        av.areas.map(function (a) { return row(areaLabel(a.id), a); }).join("") + row(t("total"), tt, "tot") + '</tbody>';
       var h = av.top_home_by_versions.map(function (p) { return '<li>' + esc(p.name) + ' <span>· ' + fmt(p.older_versions) + ' ' + esc(t("older")) + ' · ' + fmt(p.files_all) + ' ' + esc(t("nfilesShort")) + ' · ' + fmt(p.loc_all) + ' LOC</span></li>'; }).join("");
       var w = av.top_work_by_loc_all.map(function (p) { return '<li>' + esc(p.name) + ' <span>· ' + fmt(p.loc_all) + ' LOC · ' + fmt(p.files_all) + ' ' + esc(t("nfilesShort")) + '</span></li>'; }).join("");
       el("allv-top").innerHTML = '<div><h4>' + esc(t("avTopHome")) + '</h4><ol>' + h + '</ol></div><div><h4>' + esc(t("avTopWork")) + '</h4><ol>' + w + '</ol></div>';
@@ -408,9 +888,11 @@
             rows += '<tr class="files"><td colspan="5"><table class="ftable"><thead><tr><th>' + esc(t("file")) + '</th><th>' + esc(t("lang")) + '</th><th class="num">LOC</th><th>' + esc(t("desc")) + '</th></tr></thead><tbody>' + fr + '</tbody></table>' + more + '</td></tr>';
           }
         });
-        var label = lang === "en" ? a.label_en : a.label_sl;
+        var label = a.id === "work"
+          ? (lang === "en" ? "HP PC · second workstation (personal projects)" : "HP PC · druga delovna postaja (osebni projekti)")
+          : (lang === "en" ? a.label_en : a.label_sl);
         html += '<section id="area-' + a.id + '" aria-labelledby="area-' + a.id + '-title"' + (hidden ? " hidden" : "") + '><div class="shell">' +
-          '<div class="eyebrow">' + esc(a.id.toUpperCase()) + '</div><h2 id="area-' + a.id + '-title">' + esc(label) + '</h2>' +
+          '<div class="eyebrow">' + esc(areaLabel(a.id)) + '</div><h2 id="area-' + a.id + '-title">' + esc(label) + '</h2>' +
           '<p class="muted">' + fmt(a.projects) + ' ' + esc(t("projects")) + ' · ' + fmt(a.files) + ' ' + esc(t("files")) + ' · ' + fmt(a.loc) + ' LOC · ' + esc(langList(a.languages, a.loc)) +
           (a.trading_files ? ' · ' + fmt(a.trading_files) + ' ' + esc(t("tradingFiles")) : '') + '</p>' +
           (a.shared_files ? '<p class="small muted">' + fmt(a.shared_files) + ' ' + esc(t("shared")) + '.</p>' : '') +
@@ -430,6 +912,7 @@
     }
 
     function renderAll() {
+      renderPackages();
       if (!DATA) return;
       renderStats(); renderSources(); renderLangOptions(); renderAreas();
     }
@@ -454,6 +937,7 @@
     });
     new MutationObserver(function () { renderAll(); }).observe(root, { attributes: true, attributeFilter: ["lang"] });
 
+    renderPackages();
     el("status").textContent = t("loading");
     fetch("/code/code-index.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })

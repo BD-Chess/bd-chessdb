@@ -1,36 +1,38 @@
 :root {
+  color-scheme: dark;
   --bg: #070b14;
   --bg-elev: #0d1424;
   --panel: #10192b;
   --panel-alt: #0c1322;
   --ink: #ecf2ff;
-  --muted: #a6b4d0;
-  --line: rgba(148, 179, 255, 0.18);
-  --line-strong: rgba(110, 212, 255, 0.42);
-  --accent: #4cc9f0;
-  --accent-2: #34d399;
+  --muted: #b4c2dc;
+  --line: rgba(148, 179, 255, 0.20);
+  --line-strong: rgba(110, 212, 255, 0.45);
+  --accent: #56d4f8;
+  --accent-2: #4ade80;
   --accent-warm: #fbbf24;
-  --accent-purple: #a78bfa;
-  --active: rgba(76, 201, 240, 0.12);
+  --accent-purple: #b49cfa;
+  --active: rgba(86, 212, 248, 0.14);
   --shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
   --font-percent: 100%;
   --mast-height: 68px;
 }
 
 html[data-theme="light"] {
+  color-scheme: light;
   --bg: #f5f7fb;
   --bg-elev: #ffffff;
   --panel: #ffffff;
   --panel-alt: #eef2fa;
   --ink: #0f172a;
-  --muted: #475569;
-  --line: rgba(15, 23, 42, 0.14);
-  --line-strong: rgba(2, 132, 199, 0.45);
-  --accent: #0284c7;
-  --accent-2: #059669;
-  --accent-warm: #b45309;
-  --accent-purple: #6d28d9;
-  --active: rgba(2, 132, 199, 0.10);
+  --muted: #3f4f66;
+  --line: rgba(15, 23, 42, 0.16);
+  --line-strong: rgba(3, 105, 161, 0.45);
+  --accent: #0369a1;
+  --accent-2: #047857;
+  --accent-warm: #92400e;
+  --accent-purple: #5b21b6;
+  --active: rgba(3, 105, 161, 0.11);
   --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
 }
 
@@ -50,6 +52,7 @@ body {
   color: var(--ink);
   font: 400 1rem/1.68 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 /* Bilingual toggle — never hide the EN/SL switcher buttons themselves */
@@ -87,6 +90,7 @@ code {
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 1px 6px;
+  overflow-wrap: anywhere;
 }
 
 .wrap {
@@ -124,6 +128,9 @@ code {
   font: 800 1.05rem/1 ui-monospace, monospace;
   letter-spacing: 0.04em;
   color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .brand span { color: var(--accent); }
 
@@ -159,13 +166,18 @@ code {
 }
 
 .hub {
-  padding: 5px 10px;
-  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 11px;
+  border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--ink);
   font-size: 0.84rem;
-  font-weight: 500;
+  font-weight: 550;
 }
 .hub:hover {
   border-color: var(--line-strong);
@@ -176,7 +188,7 @@ code {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--panel);
 }
@@ -186,9 +198,17 @@ code {
   border: 0;
   background: transparent;
   color: var(--muted);
-  padding: 5px 9px;
-  font: 600 0.78rem/1.2 system-ui, sans-serif;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font: 600 0.82rem/1.2 system-ui, sans-serif;
   cursor: pointer;
+}
+.mast-controls button:focus-visible,
+.hub:focus-visible,
+.nav-chips a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 .mast-controls button[aria-pressed="true"] {
   background: var(--active);
@@ -272,6 +292,7 @@ code {
 .hero-kv li {
   border-bottom: 1px solid var(--line);
   padding-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 .hero-kv li:last-child { border-bottom: 0; padding-bottom: 0; }
 .hero-kv strong { color: var(--ink); }
@@ -283,7 +304,10 @@ code {
   margin-top: 16px;
 }
 .nav-chips a {
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 13px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--panel);
@@ -494,4 +518,14 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 }
 .pwa-install-btn:hover {
   background: rgba(52, 211, 153, 0.14);
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

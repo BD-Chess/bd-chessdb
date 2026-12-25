@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<!DOCTYPE html>
-
-<html lang="sl">
+<html lang="sl" data-theme="dark">
 <head>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070d'/%3E%3Ctext x='16' y='21.5' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='%2322d3ee' text-anchor='middle'%3EBD%3C/text%3E%3C/svg%3E">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-<meta content="dark" name="color-scheme"/>
+<meta content="dark light" name="color-scheme"/>
 <title>BDAA v0.5.1-RHP — S13 v teku + RHP predprojekt v0.5.2</title>
 <meta content="BDAA v0.5.1-RHP: delni S13 posnetek z 1.844.747 rezultati in 219 process-feasible kandidati; RHP predprojekt v0.5.2 razširi magnetni koncept, Product-B deployment, shared hub in FAST2." name="description"/>
 <style>
@@ -93,12 +92,24 @@ details{margin:13px 0;border:1px solid var(--line);border-radius:14px;background
 .signal.good{color:var(--green);border-color:rgba(101,214,155,.34);background:rgba(101,214,155,.07)}
 .signal.warn{color:var(--gold);border-color:rgba(246,209,128,.34);background:rgba(246,209,128,.07)}
 .signal.bad{color:var(--red);border-color:rgba(255,121,111,.34);background:rgba(255,121,111,.07)}
+html{overflow-x:hidden}body{overflow-x:hidden}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.actions a,.actions button,.backtop{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.theme-btn{font:800 11px/1 var(--mono);padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--amber);background:rgba(255,189,91,.09);cursor:pointer}
+html[data-theme="light"]{--bg:#faf7f4;--bg2:#f2ece6;--panel:#ffffff;--panel2:#f7f2ed;--text:#1d1614;--muted:#4d3f39;--dim:#6b5952;--line:#d6c7be;--amber:#9a4e00;--gold:#824f00;--red:#a62420;--wine:#8c2a53;--green:#0f6b3e;--cyan:#0a6a7d;--shadow:0 16px 38px rgba(45,25,18,.09)}
+html[data-theme="light"] body{background:linear-gradient(180deg,var(--bg),var(--bg2))}
+html[data-theme="light"] .topbar{background:rgba(250,247,244,.94)}
+html[data-theme="light"] .sidebar,html[data-theme="light"] .hero,html[data-theme="light"] .info-card,html[data-theme="light"] .metric-card,html[data-theme="light"] .table-wrap,html[data-theme="light"] details,html[data-theme="light"] .why-now,html[data-theme="light"] .rhp-now,html[data-theme="light"] .backtop{background:var(--panel)}
+html[data-theme="light"] .hero h1,html[data-theme="light"] .article h2,html[data-theme="light"] .article strong,html[data-theme="light"] .metric-card b,html[data-theme="light"] .lead,html[data-theme="light"] .why-quote,html[data-theme="light"] .why-verdict p{color:var(--text)!important}
+html[data-theme="light"] th{background:#efe5dc;color:var(--gold)}
+html[data-theme="light"] .article code{background:#f3e7d8;color:#5c2d00}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 </style>
 </head>
 <body id="top">
 <header class="topbar"><div class="topbar-inner">
 <div class="brand">8Z · BDAA · Beverage Dealcoholization 2026</div>
-<div class="actions"><a href="#teza">Teza</a><a href="#zakaj-smisel">Zakaj ima smisel</a><a href="#originalnost">Kaj je originalno</a><a href="#postopek">Postopek</a><a href="#dvojni-produkt">Dva produkta</a><a href="#metode">18 metod</a><a href="#arena">BDAA v0.5.1-RHP</a><a href="#v051-release">Validacija v0.5.1</a><a href="#v051-long-run">Dolgi v0.5.1 tek</a><a href="#rhp-v040-rezultati">v0.4 dolgi tek</a><a href="#v052-rhp-predesign">RHP v0.5.2 / To-do</a><a href="#naslednji-test">Naslednji test</a></div>
+<div class="actions"><a href="#teza">Teza</a><a href="#zakaj-smisel">Zakaj ima smisel</a><a href="#originalnost">Kaj je originalno</a><a href="#postopek">Postopek</a><a href="#dvojni-produkt">Dva produkta</a><a href="#metode">18 metod</a><a href="#arena">BDAA v0.5.1-RHP</a><a href="#v051-release">Validacija v0.5.1</a><a href="#v051-long-run">Dolgi v0.5.1 tek</a><a href="#rhp-v040-rezultati">v0.4 dolgi tek</a><a href="#v052-rhp-predesign">RHP v0.5.2 / To-do</a><a href="#naslednji-test">Naslednji test</a><button type="button" class="theme-btn" id="themeToggle" aria-pressed="false" aria-label="Preklopi temo">☀ Svetlo</button></div>
 </div></header>
 <div class="layout">
 <aside class="sidebar"><h2>Vsebina</h2><nav><a href="#teza">Produktna teza</a><a href="#zakaj-smisel">Zakaj ima raziskava smisel</a><a href="#originalnost">Kaj je pri BDAA originalno</a><a href="#problem">Zakaj je problem težak</a><a href="#postopek">Naš hibridni postopek</a><a href="#dvojni-produkt">Pijača + alkoholni produkt</a><a href="#metode">18 metodnih družin</a><a href="#primerjava">Primerjava metod</a><a href="#svetovna-primerjava">Naš pristop vs svet</a><a href="#produkt">Produktne oblike</a><a href="#arena">BDAA v0.5.1-RHP</a><a href="#v051-release">Validacija v0.5.1</a><a href="#v051-long-run">Rezultati dolgega v0.5.1 teka</a><a href="#v052-rhp-predesign">RHP predprojekt v0.5.2 + To-do</a><a href="#rhp-v040-rezultati">Zgodovinski v0.4 dolgi tek</a><a href="#rezultati">Zgodovinski rezultati v0.2.1</a><a href="#dokazi">Kaj je dokazano</a><a href="#odprto">Kaj ostaja odprto</a><a href="#zgodovina">Razvoj arene</a><a href="#naslednji-test">Naslednji testi</a><a href="#sklep">Sklep</a></nav></aside>
@@ -630,5 +641,8 @@ python BDAA.py campaign --workers 6 --max-cycles 1 --no-auto-extract --run-dir r
 </main>
 </div>
 <a aria-label="Na vrh" class="backtop" href="#top">↑</a>
+<script>
+(function(){var btn=document.getElementById('themeToggle');if(!btn)return;function apply(t){var l=t==='light';document.documentElement.setAttribute('data-theme',l?'light':'dark');btn.textContent=l?'🌙 Temno':'☀ Svetlo';btn.setAttribute('aria-pressed',String(l));try{localStorage.setItem('mdlxdcc-theme',l?'light':'dark');}catch(e){}}var saved='dark';try{if(localStorage.getItem('mdlxdcc-theme')==='light')saved='light';}catch(e){}apply(saved);btn.addEventListener('click',function(){apply(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');});})();
+</script>
 </body>
 </html>

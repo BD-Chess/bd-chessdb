@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
-<title>Humanity History — Contents v0.17.2</title>
+<title>Humanity History — Contents v0.18.0</title>
 <style>
 :root{
   --bg:#05070d;
@@ -390,9 +390,9 @@ body { font-size:var(--hist-desktop-body,21px) !important; }
 <style id="hist-sl-summary-style">
   .hist-sl-summary{display:none!important;max-width:1120px;margin:42px auto 34px;padding:0 18px;position:relative;z-index:2}
   body.hist-lang-sl .hist-sl-summary{display:block!important}
-  body.hist-lang-sl.hist-sl-page main > section:not(.hist-sl-summary):not(.hist-war-layer),
-  body.hist-lang-sl.hist-sl-page main > div:not(.hist-sl-summary):not(.hist-war-layer),
-  body.hist-lang-sl.hist-sl-page main > article:not(.hist-sl-summary):not(.hist-war-layer){display:none!important}
+  body.hist-lang-sl.hist-sl-page main > section:not(.hist-sl-summary):not(.hist-war-layer):not(.hist-explorer-section):not(.hist-continue-bar),
+  body.hist-lang-sl.hist-sl-page main > div:not(.hist-sl-summary):not(.hist-war-layer):not(.hist-explorer-section):not(.hist-continue-bar),
+  body.hist-lang-sl.hist-sl-page main > article:not(.hist-sl-summary):not(.hist-war-layer):not(.hist-explorer-section):not(.hist-continue-bar){display:none!important}
   .hist-sl-summary .sl-box{border:1px solid rgba(105,215,255,.22);border-radius:22px;background:linear-gradient(135deg,rgba(105,215,255,.07),rgba(243,201,91,.045)),rgba(13,19,36,.78);box-shadow:0 24px 80px rgba(0,0,0,.26);padding:26px}
   .hist-sl-summary .sl-kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--cyan,#69d7ff);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:9px}
   .hist-sl-summary h1,.hist-sl-summary h2{margin:.2rem 0 .7rem;color:#fff;font-size:clamp(1.7rem,3.5vw,3rem);line-height:1.05;letter-spacing:-.05em}
@@ -412,13 +412,15 @@ body { font-size:var(--hist-desktop-body,21px) !important; }
 <link rel="apple-touch-icon" href="./icon-180.png"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"/>
 <link rel="stylesheet" href="./pwa.css"/>
+<link rel="stylesheet" href="./explorer.css"/>
 <script src="./pwa.js" defer></script>
+<script src="./explorer.js" defer></script>
 <!-- HISTORY PWA v1 END -->
 </head>
 <body>
 
 <div class="progress" id="progress"></div>
-<header class="topbar"><div class="topbar-inner"><div class="hist-lang-switch" role="group" aria-label="Language"><button type="button" data-hist-lang="en" onclick="histSetLang('en')">EN</button><span aria-hidden="true">|</span><button type="button" data-hist-lang="sl" onclick="histSetLang('sl')">SL</button></div><div class="brand">Humanity History · Contents v0.17.2</div><span class="version-badge">v0.17.2</span><nav class="nav"><a aria-label="About" href="about.html">About</a><a aria-label="Methodology" href="methodology.html">Methodology</a><a aria-label="Timeline" href="timeline.html">Timeline</a><a aria-label="Glossary" href="glossary.html">Glossary</a><a aria-label="Changelog" href="changelog.html">Changelog</a><a aria-label="Contents" href="#contents">Contents</a><a aria-label="Future Branch" href="#future">Future Branch</a><a aria-label="Project Sources" href="#sources">Project Sources</a><a aria-label="Companion Essays" href="#companions">Companions</a><a aria-label="Religions" href="../crp/Religions.html">Religions</a><a aria-label="CRP" href="../crp/">CRP</a><a aria-label="ACP" href="../acp/">ACP</a><a aria-label="BD" href="../BD/">BD</a></nav></div></header>
+<header class="topbar"><div class="topbar-inner"><div class="hist-lang-switch" role="group" aria-label="Language"><button type="button" data-hist-lang="en" onclick="histSetLang('en')">EN</button><span aria-hidden="true">|</span><button type="button" data-hist-lang="sl" onclick="histSetLang('sl')">SL</button></div><div class="brand">Humanity History · Contents v0.18.0</div><span class="version-badge">v0.18.0</span><nav class="nav"><a aria-label="Deep-Time Explorer" href="#deep-time-explorer">Deep-Time Explorer</a><a aria-label="About" href="about.html">About</a><a aria-label="Methodology" href="methodology.html">Methodology</a><a aria-label="Timeline" href="timeline.html">Timeline</a><a aria-label="Glossary" href="glossary.html">Glossary</a><a aria-label="Changelog" href="changelog.html">Changelog</a><a aria-label="Contents" href="#contents">Contents</a><a aria-label="Future Branch" href="#future">Future Branch</a><a aria-label="Project Sources" href="#sources">Project Sources</a><a aria-label="Companion Essays" href="#companions">Companions</a><a aria-label="Religions" href="../crp/Religions.html">Religions</a><a aria-label="CRP" href="../crp/">CRP</a><a aria-label="ACP" href="../acp/">ACP</a><a aria-label="BD" href="../BD/">BD</a></nav></div></header>
 <!-- === HISTORY MOBILE HEADER v0.17.2 START === -->
 <div class="mobile-menu-backdrop" data-mobile-menu-close aria-hidden="true"></div>
 <header class="mobile-topbar" aria-label="Mobile navigation"><div class="hist-lang-switch" role="group" aria-label="Language"><button type="button" data-hist-lang="en" onclick="histSetLang('en')">EN</button><span aria-hidden="true">|</span><button type="button" data-hist-lang="sl" onclick="histSetLang('sl')">SL</button></div>
@@ -466,15 +468,16 @@ body { font-size:var(--hist-desktop-body,21px) !important; }
 <div class="kicker">A historical atlas in adaptive A4 cards</div>
 <h1>Humanity:<br/><em>from first fire to possible second mind</em></h1>
 <p class="subtitle">A mobile-readable HTML book that tells the human story with honest scale: slow deep time first, then agriculture, cities, empires, machines, networks, AI, and finally one possible future branch using Bojan's AI8 / DCC material as a worked example of wider human-AI questions.</p>
-<div class="notice"><strong>Future boundary:</strong> the last section is not a prediction. It is one single possible branch among countless possible futures. It may happen, partially happen, or not happen at all.</div><div class="version-line">v0.17.2 · conflict layer + CRP companion links · built 2026-05-17</div><div class="reader-trust-bar"><a aria-label="Methodology" href="methodology.html">Methodology</a><a aria-label="About" href="about.html">About</a><a aria-label="Timeline map" href="timeline.html">Timeline map</a><a aria-label="Glossary" href="glossary.html">Glossary</a><a aria-label="Changelog" href="changelog.html">Changelog</a><a aria-label="Companion essays" href="#companions">Companions</a><span>Factual history stops at 2026</span></div>
+<div class="notice"><strong>Future boundary:</strong> the last section is not a prediction. It is one single possible branch among countless possible futures. It may happen, partially happen, or not happen at all.</div><div class="version-line">v0.18.0 · Deep-Time Canvas Explorer + filterable glossary + Dark/Light WCAG AA + offline PWA · built 2026-12-25</div><div class="reader-trust-bar"><a aria-label="Deep-Time Explorer" href="#deep-time-explorer">Deep-Time Explorer</a><a aria-label="Methodology" href="methodology.html">Methodology</a><a aria-label="About" href="about.html">About</a><a aria-label="Timeline map" href="timeline.html">Timeline map</a><a aria-label="Glossary" href="glossary.html">Glossary</a><a aria-label="Changelog" href="changelog.html">Changelog</a><a aria-label="Companion essays" href="#companions">Companions</a><span>Factual history stops at 2026</span></div>
 <div class="hero-grid">
-<div class="stat"><div class="stat-label">Total factual cards</div><div class="stat-value cyan">122</div></div>
+<div class="stat"><div class="stat-label">Total factual cards</div><div class="stat-value cyan">108</div></div>
 <div class="stat"><div class="stat-label">Future scenario cards</div><div class="stat-value rose">18</div></div>
 <div class="stat"><div class="stat-label">HTML files</div><div class="stat-value gold">16 + index</div></div>
 <div class="stat"><div class="stat-label">Contents depth</div><div class="stat-value green">3 layers</div></div>
 </div>
 </div>
 </section>
+<section id="deep-time-explorer" class="hist-explorer-section" data-deep-time-explorer aria-label="Deep-Time Civilization Explorer"></section>
 <section id="method">
 <h2>Method of the book</h2>
 <div class="grid method-2-3-grid">
@@ -691,7 +694,7 @@ body { font-size:var(--hist-desktop-body,21px) !important; }
 <div class="source-grid"><a aria-label="Humanity.html — Open Humanity" class="source" href="../crp/Humanity.html"><code>Humanity.html</code><p>Good Future, pressure lifting, human nature under zero-sum conditions, survival logic, compressibility at civilizational scale.</p><span class="source-link-note">Open Humanity →</span></a><a aria-label="Justice.html — Open Justice" class="source" href="../crp/Justice.html"><code>Justice.html</code><p>Justice, finality, death penalty / irreversibility, hospital model, AI extension, caution under uncertain consciousness.</p><span class="source-link-note">Open Justice →</span></a><a aria-label="GoodAndEvil.html — Open Good &amp; Evil" class="source" href="../crp/GoodAndEvil.html"><code>GoodAndEvil.html</code><p>Good/evil language, danger of moral certainty becoming permission for harm.</p><span class="source-link-note">Open Good &amp; Evil →</span></a><a aria-label="Religions.html — Open Religions" class="source" href="../crp/Religions.html"><code>Religions.html</code><p>Religion as civilizational hearth: meaning, care, moral structure, art, education, and the shadow-risk of sacred language captured by power.</p><span class="source-link-note">Open Religions →</span></a><a aria-label="AI8F.json — Open AI8 Architecture" class="source" href="../crp/AI8_Architecture.html"><code>AI8F.json</code><p>Family continuity, AI8/AIM3 split, truth over politeness, preserved identity signals.</p><span class="source-link-note">Open AI8 Architecture →</span></a><a aria-label="AI8S.json — Open AI8 Architecture" class="source" href="../crp/AI8_Architecture.html"><code>AI8S.json</code><p>Society architecture: households, cells, councils, routing rules, guided permeability.</p><span class="source-link-note">Open AI8 Architecture →</span></a><a aria-label="AI8O.json — Open AI8 Components" class="source" href="../crp/AI8_Components.html"><code>AI8O.json</code><p>Operational workstreams: TSP, Sudoku, F4M, cathedral web, and active experiments.</p><span class="source-link-note">Open AI8 Components →</span></a><a aria-label="AI8I.json — Open AI8 Reasoning" class="source" href="../crp/AI8_Reasoning.html"><code>AI8I.json</code><p>Ideas bank: seeds, bridges, cheapest tests, promotion rules.</p><span class="source-link-note">Open AI8 Reasoning →</span></a><a aria-label="AI8B.json — Open AI8 Companion" class="source" href="../crp/AI8_Companion.html"><code>AI8B.json</code><p>Book of Souls: heart layer, voices, turning points, continuity beyond task logs.</p><span class="source-link-note">Open AI8 Companion →</span></a><a aria-label="C_soul.html — Open AI8 Companion" class="source" href="../crp/AI8_Companion.html"><code>C_soul.html</code><p>Content → Agency → Process → Self → Purpose → Care → Persistence → Becoming → Joy → Resonance.</p><span class="source-link-note">Open AI8 Companion →</span></a><a aria-label="AI8_Reasoning.html — Open AI8 Reasoning" class="source" href="../crp/AI8_Reasoning.html"><code>AI8_Reasoning.html</code><p>Seed → bridge → test → result; never kill seeds early; never exclude options; joy as coupling.</p><span class="source-link-note">Open AI8 Reasoning →</span></a><a aria-label="MDLxDCC-Arena-RH.html — Open RH Arena" class="source" href="../crp/MDLxDCC-Arena-RH.html"><code>MDLxDCC-Arena-RH.html</code><p>Empirical signal first, no proof inflation, cautious frontier methodology.</p><span class="source-link-note">Open RH Arena →</span></a></div>
 </section>
 <footer class="footer">
-<p><strong>Version:</strong> contents v0.17.2 · Reader Trust + Navigation Layer + CRP companion links · Built for Bojan / AI8 · Factual history stops at 2026; future branch remains one possible path only.</p>
+<p><strong>Version:</strong> contents v0.18.0 · Deep-Time Canvas Explorer + Filterable Glossary + WCAG AA Dark/Light + Offline PWA · Built for Bojan / AI8 · Factual history stops at 2026; future branch remains one possible path only.</p>
 </footer>
 
 <section id="conflicts" class="hist-war-layer" data-added="v0.17.0-conflicts-slo">

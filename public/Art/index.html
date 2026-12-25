@@ -1,16 +1,680 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BD Art Gallery — AI-assisted images & visual experiments</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#05070d" />
+<title>BD Art Gallery — AI-assisted images &amp; visual experiments</title>
 <meta name="description" content="Original/AI-assisted visual works by BD, connected to MDL×DCC / CFH / creative experiments." />
 <meta name="author" content="Bojan Dobrečevič" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="https://www.mdlxdcc.org/Art/" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305070d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23f59e0b'/%3E%3C/svg%3E" type="image/svg+xml" />
+<script>try{var t=localStorage.getItem('mdlxdcc-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(_){}</script>
 <style>
-:root{--bg:#05070d;--panel:#0f172a;--line:rgba(148,163,184,.22);--text:#e5edf8;--muted:#9fb0c8;--cyan:#22d3ee;--gold:#f59e0b;--green:#34d399;--radius:22px;--shadow:0 24px 70px rgba(0,0,0,.36);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:Inter,"Segoe UI",system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;color:var(--text);font-family:var(--sans);line-height:1.65;background:radial-gradient(circle at 15% 10%,rgba(34,211,238,.18),transparent 34%),radial-gradient(circle at 85% 18%,rgba(245,158,11,.12),transparent 28%),linear-gradient(180deg,#05070d,#080b14)}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(1180px,calc(100% - 32px));margin:0 auto}.top{padding:18px 0;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.top a{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);background:rgba(255,255,255,.025)}header{padding:68px 0 30px;border-bottom:1px solid var(--line)}.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}h1{font-size:clamp(40px,7vw,82px);line-height:.98;letter-spacing:-.055em;margin:0 0 18px}.lead{max-width:850px;color:var(--muted);font-size:20px}.meta{font-family:var(--mono);font-size:12px;color:var(--muted)}.gallery-section{padding:34px 0}h2{font-size:clamp(26px,4vw,40px);margin:0 0 16px;letter-spacing:-.03em}.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}figure{margin:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:rgba(15,23,42,.82);box-shadow:var(--shadow)}figure a{display:block}img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#0b1020}figcaption{padding:12px 14px;color:var(--muted);font-family:var(--mono);font-size:12px}footer{border-top:1px solid var(--line);padding:28px 0 70px;color:var(--muted);font-size:14px}@media(max-width:900px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.gallery-grid{grid-template-columns:1fr}header{padding-top:40px}}
+:root{
+  --bg:#05070d;--bg2:#080b14;--panel:rgba(15,23,42,.88);--panel-solid:#0f172a;
+  --stage:#03060c;--line:rgba(148,163,184,.24);--line-strong:rgba(34,211,238,.52);
+  --text:#edf3fc;--muted:#a9bad0;--cyan:#22d3ee;--gold:#f59e0b;--green:#34d399;
+  --radius:20px;--shadow:0 24px 70px rgba(0,0,0,.36);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fb;--bg2:#e8eef6;--panel:rgba(255,255,255,.94);--panel-solid:#ffffff;
+  --stage:#080c14;--line:rgba(15,23,42,.16);--line-strong:rgba(14,116,144,.55);
+  --text:#101c2d;--muted:#42556d;--cyan:#0e7490;--gold:#a16207;--green:#047857;
+  --shadow:0 18px 48px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg);overflow-x:hidden}
+body{
+  margin:0;min-height:100vh;overflow-x:hidden;color:var(--text);font-family:var(--sans);line-height:1.65;
+  background:radial-gradient(circle at 15% 10%,rgba(34,211,238,.14),transparent 34%),radial-gradient(circle at 85% 18%,rgba(245,158,11,.10),transparent 28%),linear-gradient(180deg,var(--bg),var(--bg2));
+}
+html[data-theme="light"] body{
+  background:radial-gradient(circle at 15% 10%,rgba(14,116,144,.08),transparent 34%),radial-gradient(circle at 85% 18%,rgba(161,98,7,.06),transparent 28%),linear-gradient(180deg,var(--bg),var(--bg2));
+}
+body.art-viewer-open{overflow:hidden}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+button,select{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.skip{position:fixed;top:10px;left:-9999px;z-index:1000;padding:10px 14px;border-radius:10px;background:#fff;color:#05070d;font-weight:800}
+.skip:focus{left:10px}
+.wrap{width:min(1180px,calc(100% - 32px));margin:0 auto}
+.top{
+  position:sticky;top:0;z-index:40;padding:12px 0;margin-inline:calc(-50vw + 50%);padding-inline:calc(50vw - 50%);
+  background:rgba(5,7,13,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+}
+html[data-theme="light"] .top{background:rgba(244,247,251,.92)}
+.top-inner{width:min(1180px,calc(100% - 32px));margin:0 auto;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.top-links,.top-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill-btn,.top-links a{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;min-width:44px;padding:8px 14px;font-family:var(--mono);font-size:12px;font-weight:700;
+  border:1px solid var(--line);border-radius:999px;color:var(--muted);background:rgba(255,255,255,.03);cursor:pointer;text-decoration:none;
+  transition:border-color .18s ease,color .18s ease,background .18s ease;
+}
+html[data-theme="light"] .pill-btn,html[data-theme="light"] .top-links a{background:rgba(15,23,42,.03)}
+.pill-btn:hover,.top-links a:hover{color:var(--text);border-color:var(--line-strong);text-decoration:none}
+.pill-btn.primary{background:var(--cyan);color:#041018;border-color:transparent;font-weight:800}
+html[data-theme="light"] .pill-btn.primary{color:#ffffff}
+.pill-btn[aria-pressed="true"]{background:var(--cyan);color:#041018;border-color:transparent;font-weight:800}
+html[data-theme="light"] .pill-btn[aria-pressed="true"]{color:#ffffff}
+header{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:800}
+h1{font-size:clamp(36px,7vw,76px);line-height:.98;letter-spacing:-.05em;margin:0 0 16px}
+.lead{max-width:780px;color:var(--muted);font-size:clamp(16px,2.2vw,20px);margin:0 0 14px}
+.meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.gallery-section{padding:30px 0}
+.gallery-section[hidden]{display:none!important}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+h2{font-size:clamp(24px,4vw,36px);margin:0;letter-spacing:-.03em}
+.section-count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+figure.art-card{
+  margin:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--panel);box-shadow:var(--shadow);display:flex;flex-direction:column;
+  transition:border-color .18s ease,transform .18s ease;
+}
+figure.art-card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.art-trigger{
+  position:relative;display:block;width:100%;padding:0;border:0;background:#070c17;cursor:zoom-in;text-align:left;overflow:hidden;
+  aspect-ratio:4/3;
+}
+.art-trigger img{
+  display:block;width:100%;height:100%;object-fit:contain;background:#070c17;
+  transition:transform .25s ease;
+}
+.art-trigger:hover img{transform:scale(1.025)}
+.art-badge{
+  position:absolute;right:10px;bottom:10px;padding:4px 9px;border-radius:999px;
+  background:rgba(5,7,13,.82);border:1px solid rgba(255,255,255,.22);color:#eef4fc;
+  font-family:var(--mono);font-size:11px;font-weight:700;pointer-events:none;
+}
+figcaption{
+  padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  color:var(--muted);font-family:var(--mono);font-size:12px;border-top:1px solid var(--line);
+}
+figcaption strong{color:var(--text);font-weight:700}
+figcaption a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;border-radius:8px;font-size:11px}
+footer{border-top:1px solid var(--line);padding:28px 0 64px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Lightbox / Frame Viewer */
+.art-dialog{
+  position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100vh;width:100dvw;height:100dvh;
+  max-width:none;max-height:none;background:var(--stage);color:#eef4fc;overflow:hidden;overscroll-behavior:contain;
+}
+.art-dialog::backdrop{background:rgba(2,4,9,.96)}
+.art-dialog[open]{display:block}
+.art-viewer{
+  width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--stage);
+}
+.art-v-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));
+  border-bottom:1px solid rgba(148,163,184,.22);background:rgba(5,9,17,.94);
+}
+.art-v-left,.art-v-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.art-counter{
+  font-family:var(--mono);font-size:13px;font-weight:800;color:#22d3ee;
+  padding:8px 12px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.32);white-space:nowrap;
+}
+.art-jump{
+  min-height:44px;max-width:min(240px,46vw);padding:6px 10px;border-radius:10px;
+  background:#0e1726;color:#edf3fc;border:1px solid rgba(148,163,184,.34);font-family:var(--mono);font-size:12px;cursor:pointer;
+}
+.art-v-btn{
+  min-height:44px;min-width:44px;padding:8px 13px;border-radius:10px;cursor:pointer;
+  background:rgba(15,23,42,.92);color:#eef4fc;border:1px solid rgba(148,163,184,.34);
+  font-family:var(--mono);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  touch-action:manipulation;transition:border-color .15s ease,background .15s ease;
+}
+.art-v-btn:hover,.art-v-btn:focus-visible{border-color:#22d3ee;background:rgba(34,211,238,.16)}
+.art-v-btn[aria-pressed="true"]{background:#22d3ee;color:#041018;border-color:#22d3ee}
+.art-stage{
+  position:relative;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden;
+  background:#020408;padding:12px 64px;touch-action:pan-y pinch-zoom;outline:none;
+}
+.art-stage img{
+  max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;
+  user-select:none;-webkit-user-drag:none;border-radius:6px;transition:opacity .16s ease;
+}
+.art-stage.is-loading img{opacity:.72}
+.art-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:4;
+  min-width:48px;min-height:60px;font-size:28px;line-height:1;padding:0;
+  background:rgba(8,14,25,.82);color:#fff;border:1px solid rgba(148,163,184,.36);border-radius:12px;cursor:pointer;
+  display:grid;place-items:center;touch-action:manipulation;
+}
+.art-arrow:hover,.art-arrow:focus-visible{border-color:#22d3ee;background:rgba(34,211,238,.22)}
+#art-prev{left:max(10px,env(safe-area-inset-left))}
+#art-next{right:max(10px,env(safe-area-inset-right))}
+.art-v-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  border-top:1px solid rgba(148,163,184,.22);background:rgba(5,9,17,.94);
+}
+.art-v-meta h3{margin:0 0 2px;font-size:16px;color:#fff}
+.art-v-meta p{margin:0;font-family:var(--mono);font-size:11px;color:#9fb0c8}
+.art-v-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.art-v-links a{
+  min-height:44px;padding:8px 13px;border-radius:10px;border:1px solid rgba(34,211,238,.45);
+  background:rgba(34,211,238,.10);color:#67e8f9;font-family:var(--mono);font-size:12px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+}
+.art-v-links a:hover{background:rgba(34,211,238,.2);text-decoration:none}
+
+/* Flicker-free fullscreen / clean immersive view */
+.art-viewer.is-immersive,.art-viewer:fullscreen{grid-template-rows:minmax(0,1fr);background:#000}
+.art-viewer.is-immersive .art-v-top,.art-viewer.is-immersive .art-v-foot,.art-viewer.is-immersive .art-arrow{display:none!important}
+.art-viewer.is-immersive .art-stage{padding:0;background:#000;touch-action:none}
+.art-viewer.is-immersive .art-stage img{border-radius:0}
+.art-imm-hint{
+  position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.22);
+  color:#e5edf8;font-family:var(--mono);font-size:11px;pointer-events:none;opacity:0;transition:opacity .25s ease;
+}
+.art-viewer.is-immersive.show-hint .art-imm-hint{opacity:1}
+
+@media(max-width:900px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  .wrap,.top-inner{width:calc(100% - 24px)}
+  .gallery-grid{grid-template-columns:1fr}
+  header{padding-top:30px}
+  .art-stage{padding:8px 10px}
+  .art-arrow{min-width:44px;min-height:52px;font-size:22px;background:rgba(5,9,17,.68)}
+  .art-v-top{padding:8px 10px;gap:6px}
+  .art-jump{max-width:150px}
+  .art-v-foot{padding:8px 10px max(10px,env(safe-area-inset-bottom))}
+  .art-v-btn{padding:8px 10px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  figure.art-card:hover,.art-trigger:hover img{transform:none}
+}
 </style>
 </head>
-<body><div class="wrap"><nav class="top"><a href="../">← MDLxDCC.org</a><a href="../BD/">BD portfolio</a><a href="../crp/">Core papers</a></nav><header><div class="eyebrow">BD × AI Lab · Visual experiments</div><h1>BD Art Gallery</h1><p class="lead">Original and AI-assisted visual works connected to MDL×DCC, CFH / consciousness, landscapes, symbolic creation, and creative experiments.</p><p class="meta">26 image references · images are linked as relative files inside /Art/</p></header><section class="gallery-section"><h2>Slovenia / Bled</h2><div class="gallery-grid"><figure><a href="Bled1.jpg"><img src="Bled1.jpg" alt="Bled1" loading="lazy" decoding="async" /></a><figcaption>Bled1</figcaption></figure><figure><a href="Bled2.jpg"><img src="Bled2.jpg" alt="Bled2" loading="lazy" decoding="async" /></a><figcaption>Bled2</figcaption></figure></div></section><section class="gallery-section"><h2>Consciousness / CFH</h2><div class="gallery-grid"><figure><a href="CFH-Brains.png"><img src="CFH-Brains.png" alt="CFH-Brains" loading="lazy" decoding="async" /></a><figcaption>CFH Brains</figcaption></figure></div></section><section class="gallery-section"><h2>Cloudy landscapes</h2><div class="gallery-grid"><figure><a href="CloudyCanyon.jpg"><img src="CloudyCanyon.jpg" alt="CloudyCanyon" loading="lazy" decoding="async" /></a><figcaption>CloudyCanyon</figcaption></figure><figure><a href="CloudyCountryside.jpg"><img src="CloudyCountryside.jpg" alt="CloudyCountryside" loading="lazy" decoding="async" /></a><figcaption>CloudyCountryside</figcaption></figure><figure><a href="CloudyMountain.jpg"><img src="CloudyMountain.jpg" alt="CloudyMountain" loading="lazy" decoding="async" /></a><figcaption>CloudyMountain</figcaption></figure><figure><a href="CloudyRiver.jpg"><img src="CloudyRiver.jpg" alt="CloudyRiver" loading="lazy" decoding="async" /></a><figcaption>CloudyRiver</figcaption></figure></div></section><section class="gallery-section"><h2>Creation / abstract</h2><div class="gallery-grid"><figure><a href="Creation1.jpg"><img src="Creation1.jpg" alt="Creation1" loading="lazy" decoding="async" /></a><figcaption>Creation1</figcaption></figure><figure><a href="Creation2.jpg"><img src="Creation2.jpg" alt="Creation2" loading="lazy" decoding="async" /></a><figcaption>Creation2</figcaption></figure><figure><a href="Creation3.jpg"><img src="Creation3.jpg" alt="Creation3" loading="lazy" decoding="async" /></a><figcaption>Creation3</figcaption></figure></div></section><section class="gallery-section"><h2>Dreamy trees</h2><div class="gallery-grid"><figure><a href="DreamyTree1.jpg"><img src="DreamyTree1.jpg" alt="DreamyTree1" loading="lazy" decoding="async" /></a><figcaption>DreamyTree1</figcaption></figure><figure><a href="DreamyTree2.jpg"><img src="DreamyTree2.jpg" alt="DreamyTree2" loading="lazy" decoding="async" /></a><figcaption>DreamyTree2</figcaption></figure><figure><a href="DreamyTree3.jpg"><img src="DreamyTree3.jpg" alt="DreamyTree3" loading="lazy" decoding="async" /></a><figcaption>DreamyTree3</figcaption></figure><figure><a href="DreamyTree4.jpg"><img src="DreamyTree4.jpg" alt="DreamyTree4" loading="lazy" decoding="async" /></a><figcaption>DreamyTree4</figcaption></figure></div></section><section class="gallery-section"><h2>Sailing / water</h2><div class="gallery-grid"><figure><a href="Sailing1.jpg"><img src="Sailing1.jpg" alt="Sailing1" loading="lazy" decoding="async" /></a><figcaption>Sailing1</figcaption></figure><figure><a href="Sailing2.jpg"><img src="Sailing2.jpg" alt="Sailing2" loading="lazy" decoding="async" /></a><figcaption>Sailing2</figcaption></figure></div></section><section class="gallery-section"><h2>Forest / rocks / sunsets</h2><div class="gallery-grid"><figure><a href="RainyWoman.jpg"><img src="RainyWoman.jpg" alt="RainyWoman" loading="lazy" decoding="async" /></a><figcaption>RainyWoman</figcaption></figure><figure><a href="SunnyForest.jpg"><img src="SunnyForest.jpg" alt="SunnyForest" loading="lazy" decoding="async" /></a><figcaption>SunnyForest</figcaption></figure><figure><a href="SunnyRock.jpg"><img src="SunnyRock.jpg" alt="SunnyRock" loading="lazy" decoding="async" /></a><figcaption>SunnyRock</figcaption></figure><figure><a href="SunsetMist.jpg"><img src="SunsetMist.jpg" alt="SunsetMist" loading="lazy" decoding="async" /></a><figcaption>SunsetMist</figcaption></figure><figure><a href="SunsetRainbow.jpg"><img src="SunsetRainbow.jpg" alt="SunsetRainbow" loading="lazy" decoding="async" /></a><figcaption>SunsetRainbow</figcaption></figure><figure><a href="SunsetRainbowD.jpg"><img src="SunsetRainbowD.jpg" alt="SunsetRainbowD" loading="lazy" decoding="async" /></a><figcaption>SunsetRainbowD</figcaption></figure><figure><a href="eLandscape1.jpg"><img src="eLandscape1.jpg" alt="eLandscape1" loading="lazy" decoding="async" /></a><figcaption>eLandscape1</figcaption></figure><figure><a href="eLandscape2.jpg"><img src="eLandscape2.jpg" alt="eLandscape2" loading="lazy" decoding="async" /></a><figcaption>eLandscape2</figcaption></figure></div></section><section class="gallery-section"><h2>Universe / Uni</h2><div class="gallery-grid"><figure><a href="Uni1.jpg"><img src="Uni1.jpg" alt="Uni1" loading="lazy" decoding="async" /></a><figcaption>Uni1</figcaption></figure><figure><a href="Uni2.jpg"><img src="Uni2.jpg" alt="Uni2" loading="lazy" decoding="async" /></a><figcaption>Uni2</figcaption></figure></div></section><footer>© BD × AI Lab · <a href="../">Back to full site map</a></footer></div></body></html>
+<body>
+<a class="skip" href="#main">Skip to gallery</a>
+<div class="wrap">
+  <nav class="top" aria-label="Gallery navigation">
+    <div class="top-inner">
+      <div class="top-links">
+        <a href="../">← MDLxDCC.org</a>
+        <a href="../BD/">BD portfolio</a>
+        <a href="../crp/">Core papers</a>
+      </div>
+      <div class="top-tools">
+        <button class="pill-btn primary" type="button" id="art-open-first">⛶ Open Viewer (26)</button>
+        <button class="pill-btn" type="button" id="art-theme-toggle" aria-pressed="false" aria-label="Switch color theme">☀ Light</button>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="eyebrow">BD × AI Lab · Visual experiments</div>
+    <h1>BD Art Gallery</h1>
+    <p class="lead">Original and AI-assisted visual works connected to MDL×DCC, CFH / consciousness, landscapes, symbolic creation, and creative experiments.</p>
+    <p class="meta">26 original artworks · Click any frame for full-screen swipe/keyboard viewer (← / → / F / Esc) with smart preloading</p>
+    <div class="filter-bar" role="group" aria-label="Filter gallery by category" id="art-filters">
+      <button class="pill-btn" type="button" data-filter="all" aria-pressed="true">All (26)</button>
+      <button class="pill-btn" type="button" data-filter="bled" aria-pressed="false">Slovenia / Bled (2)</button>
+      <button class="pill-btn" type="button" data-filter="cfh" aria-pressed="false">CFH (1)</button>
+      <button class="pill-btn" type="button" data-filter="cloudy" aria-pressed="false">Cloudy (4)</button>
+      <button class="pill-btn" type="button" data-filter="creation" aria-pressed="false">Creation (3)</button>
+      <button class="pill-btn" type="button" data-filter="trees" aria-pressed="false">Dreamy trees (4)</button>
+      <button class="pill-btn" type="button" data-filter="sailing" aria-pressed="false">Sailing (2)</button>
+      <button class="pill-btn" type="button" data-filter="nature" aria-pressed="false">Forest &amp; sunsets (8)</button>
+      <button class="pill-btn" type="button" data-filter="uni" aria-pressed="false">Universe (2)</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="gallery-section" data-cat="bled">
+      <div class="section-head"><h2>Slovenia / Bled</h2><span class="section-count">2 works</span></div>
+      <div class="gallery-grid">
+        <figure class="art-card" data-index="0" data-cat-label="Slovenia / Bled" data-src="Bled1.jpg" data-title="Bled1" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 01: Bled1"><img src="Bled1.jpg" alt="Bled1" width="1024" height="1536" loading="eager" fetchpriority="high" decoding="async" /><span class="art-badge" aria-hidden="true">01 · ⛶</span></button>
+          <figcaption><strong>Bled1</strong><a href="Bled1.jpg" download aria-label="Download Bled1">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="1" data-cat-label="Slovenia / Bled" data-src="Bled2.jpg" data-title="Bled2" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 02: Bled2"><img src="Bled2.jpg" alt="Bled2" width="1024" height="1536" loading="eager" fetchpriority="high" decoding="async" /><span class="art-badge" aria-hidden="true">02 · ⛶</span></button>
+          <figcaption><strong>Bled2</strong><a href="Bled2.jpg" download aria-label="Download Bled2">↓ JPG</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="gallery-section" data-cat="cfh">
+      <div class="section-head"><h2>Consciousness / CFH</h2><span class="section-count">1 work</span></div>
+      <div class="gallery-grid">
+        <figure class="art-card" data-index="2" data-cat-label="Consciousness / CFH" data-src="CFH-Brains.png" data-title="CFH Brains" data-w="1370" data-h="783">
+          <button class="art-trigger" type="button" aria-label="Open artwork 03: CFH Brains"><img src="CFH-Brains.png" alt="CFH-Brains" width="1370" height="783" loading="eager" decoding="async" /><span class="art-badge" aria-hidden="true">03 · ⛶</span></button>
+          <figcaption><strong>CFH Brains</strong><a href="CFH-Brains.png" download aria-label="Download CFH Brains">↓ PNG</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="gallery-section" data-cat="cloudy">
+      <div class="section-head"><h2>Cloudy landscapes</h2><span class="section-count">4 works</span></div>
+      <div class="gallery-grid">
+        <figure class="art-card" data-index="3" data-cat-label="Cloudy landscapes" data-src="CloudyCanyon.jpg" data-title="CloudyCanyon" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 04: CloudyCanyon"><img src="CloudyCanyon.jpg" alt="CloudyCanyon" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">04 · ⛶</span></button>
+          <figcaption><strong>CloudyCanyon</strong><a href="CloudyCanyon.jpg" download aria-label="Download CloudyCanyon">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="4" data-cat-label="Cloudy landscapes" data-src="CloudyCountryside.jpg" data-title="CloudyCountryside" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 05: CloudyCountryside"><img src="CloudyCountryside.jpg" alt="CloudyCountryside" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">05 · ⛶</span></button>
+          <figcaption><strong>CloudyCountryside</strong><a href="CloudyCountryside.jpg" download aria-label="Download CloudyCountryside">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="5" data-cat-label="Cloudy landscapes" data-src="CloudyMountain.jpg" data-title="CloudyMountain" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 06: CloudyMountain"><img src="CloudyMountain.jpg" alt="CloudyMountain" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">06 · ⛶</span></button>
+          <figcaption><strong>CloudyMountain</strong><a href="CloudyMountain.jpg" download aria-label="Download CloudyMountain">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="6" data-cat-label="Cloudy landscapes" data-src="CloudyRiver.jpg" data-title="CloudyRiver" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 07: CloudyRiver"><img src="CloudyRiver.jpg" alt="CloudyRiver" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">07 · ⛶</span></button>
+          <figcaption><strong>CloudyRiver</strong><a href="CloudyRiver.jpg" download aria-label="Download CloudyRiver">↓ JPG</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="gallery-section" data-cat="creation">
+      <div class="section-head"><h2>Creation / abstract</h2><span class="section-count">3 works</span></div>
+      <div class="gallery-grid">
+        <figure class="art-card" data-index="7" data-cat-label="Creation / abstract" data-src="Creation1.jpg" data-title="Creation1" data-w="1024" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 08: Creation1"><img src="Creation1.jpg" alt="Creation1" width="1024" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">08 · ⛶</span></button>
+          <figcaption><strong>Creation1</strong><a href="Creation1.jpg" download aria-label="Download Creation1">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="8" data-cat-label="Creation / abstract" data-src="Creation2.jpg" data-title="Creation2" data-w="1024" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 09: Creation2"><img src="Creation2.jpg" alt="Creation2" width="1024" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">09 · ⛶</span></button>
+          <figcaption><strong>Creation2</strong><a href="Creation2.jpg" download aria-label="Download Creation2">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="9" data-cat-label="Creation / abstract" data-src="Creation3.jpg" data-title="Creation3" data-w="1024" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 10: Creation3"><img src="Creation3.jpg" alt="Creation3" width="1024" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">10 · ⛶</span></button>
+          <figcaption><strong>Creation3</strong><a href="Creation3.jpg" download aria-label="Download Creation3">↓ JPG</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="gallery-section" data-cat="trees">
+      <div class="section-head"><h2>Dreamy trees</h2><span class="section-count">4 works</span></div>
+      <div class="gallery-grid">
+        <figure class="art-card" data-index="10" data-cat-label="Dreamy trees" data-src="DreamyTree1.jpg" data-title="DreamyTree1" data-w="1792" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 11: DreamyTree1"><img src="DreamyTree1.jpg" alt="DreamyTree1" width="1792" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">11 · ⛶</span></button>
+          <figcaption><strong>DreamyTree1</strong><a href="DreamyTree1.jpg" download aria-label="Download DreamyTree1">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="11" data-cat-label="Dreamy trees" data-src="DreamyTree2.jpg" data-title="DreamyTree2" data-w="1792" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 12: DreamyTree2"><img src="DreamyTree2.jpg" alt="DreamyTree2" width="1792" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">12 · ⛶</span></button>
+          <figcaption><strong>DreamyTree2</strong><a href="DreamyTree2.jpg" download aria-label="Download DreamyTree2">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="12" data-cat-label="Dreamy trees" data-src="DreamyTree3.jpg" data-title="DreamyTree3" data-w="1792" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 13: DreamyTree3"><img src="DreamyTree3.jpg" alt="DreamyTree3" width="1792" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">13 · ⛶</span></button>
+          <figcaption><strong>DreamyTree3</strong><a href="DreamyTree3.jpg" download aria-label="Download DreamyTree3">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="13" data-cat-label="Dreamy trees" data-src="DreamyTree4.jpg" data-title="DreamyTree4" data-w="1792" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 14: DreamyTree4"><img src="DreamyTree4.jpg" alt="DreamyTree4" width="1792" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">14 · ⛶</span></button>
+          <figcaption><strong>DreamyTree4</strong><a href="DreamyTree4.jpg" download aria-label="Download DreamyTree4">↓ JPG</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="gallery-section" data-cat="sailing">
+      <div class="section-head"><h2>Sailing / water</h2><span class="section-count">2 works</span></div>
+      <div class="gallery-grid">
+        <figure class="art-card" data-index="14" data-cat-label="Sailing / water" data-src="Sailing1.jpg" data-title="Sailing1" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 15: Sailing1"><img src="Sailing1.jpg" alt="Sailing1" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">15 · ⛶</span></button>
+          <figcaption><strong>Sailing1</strong><a href="Sailing1.jpg" download aria-label="Download Sailing1">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="15" data-cat-label="Sailing / water" data-src="Sailing2.jpg" data-title="Sailing2" data-w="1792" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 16: Sailing2"><img src="Sailing2.jpg" alt="Sailing2" width="1792" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">16 · ⛶</span></button>
+          <figcaption><strong>Sailing2</strong><a href="Sailing2.jpg" download aria-label="Download Sailing2">↓ JPG</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="gallery-section" data-cat="nature">
+      <div class="section-head"><h2>Forest / rocks / sunsets</h2><span class="section-count">8 works</span></div>
+      <div class="gallery-grid">
+        <figure class="art-card" data-index="16" data-cat-label="Forest / rocks / sunsets" data-src="RainyWoman.jpg" data-title="RainyWoman" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 17: RainyWoman"><img src="RainyWoman.jpg" alt="RainyWoman" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">17 · ⛶</span></button>
+          <figcaption><strong>RainyWoman</strong><a href="RainyWoman.jpg" download aria-label="Download RainyWoman">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="17" data-cat-label="Forest / rocks / sunsets" data-src="SunnyForest.jpg" data-title="SunnyForest" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 18: SunnyForest"><img src="SunnyForest.jpg" alt="SunnyForest" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">18 · ⛶</span></button>
+          <figcaption><strong>SunnyForest</strong><a href="SunnyForest.jpg" download aria-label="Download SunnyForest">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="18" data-cat-label="Forest / rocks / sunsets" data-src="SunnyRock.jpg" data-title="SunnyRock" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 19: SunnyRock"><img src="SunnyRock.jpg" alt="SunnyRock" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">19 · ⛶</span></button>
+          <figcaption><strong>SunnyRock</strong><a href="SunnyRock.jpg" download aria-label="Download SunnyRock">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="19" data-cat-label="Forest / rocks / sunsets" data-src="SunsetMist.jpg" data-title="SunsetMist" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 20: SunsetMist"><img src="SunsetMist.jpg" alt="SunsetMist" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">20 · ⛶</span></button>
+          <figcaption><strong>SunsetMist</strong><a href="SunsetMist.jpg" download aria-label="Download SunsetMist">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="20" data-cat-label="Forest / rocks / sunsets" data-src="SunsetRainbow.jpg" data-title="SunsetRainbow" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 21: SunsetRainbow"><img src="SunsetRainbow.jpg" alt="SunsetRainbow" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">21 · ⛶</span></button>
+          <figcaption><strong>SunsetRainbow</strong><a href="SunsetRainbow.jpg" download aria-label="Download SunsetRainbow">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="21" data-cat-label="Forest / rocks / sunsets" data-src="SunsetRainbowD.jpg" data-title="SunsetRainbowD" data-w="1024" data-h="1536">
+          <button class="art-trigger" type="button" aria-label="Open artwork 22: SunsetRainbowD"><img src="SunsetRainbowD.jpg" alt="SunsetRainbowD" width="1024" height="1536" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">22 · ⛶</span></button>
+          <figcaption><strong>SunsetRainbowD</strong><a href="SunsetRainbowD.jpg" download aria-label="Download SunsetRainbowD">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="22" data-cat-label="Forest / rocks / sunsets" data-src="eLandscape1.jpg" data-title="eLandscape1" data-w="1792" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 23: eLandscape1"><img src="eLandscape1.jpg" alt="eLandscape1" width="1792" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">23 · ⛶</span></button>
+          <figcaption><strong>eLandscape1</strong><a href="eLandscape1.jpg" download aria-label="Download eLandscape1">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="23" data-cat-label="Forest / rocks / sunsets" data-src="eLandscape2.jpg" data-title="eLandscape2" data-w="1792" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 24: eLandscape2"><img src="eLandscape2.jpg" alt="eLandscape2" width="1792" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">24 · ⛶</span></button>
+          <figcaption><strong>eLandscape2</strong><a href="eLandscape2.jpg" download aria-label="Download eLandscape2">↓ JPG</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="gallery-section" data-cat="uni">
+      <div class="section-head"><h2>Universe / Uni</h2><span class="section-count">2 works</span></div>
+      <div class="gallery-grid">
+        <figure class="art-card" data-index="24" data-cat-label="Universe / Uni" data-src="Uni1.jpg" data-title="Uni1" data-w="1024" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 25: Uni1"><img src="Uni1.jpg" alt="Uni1" width="1024" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">25 · ⛶</span></button>
+          <figcaption><strong>Uni1</strong><a href="Uni1.jpg" download aria-label="Download Uni1">↓ JPG</a></figcaption>
+        </figure>
+        <figure class="art-card" data-index="25" data-cat-label="Universe / Uni" data-src="Uni2.jpg" data-title="Uni2" data-w="1024" data-h="1024">
+          <button class="art-trigger" type="button" aria-label="Open artwork 26: Uni2"><img src="Uni2.jpg" alt="Uni2" width="1024" height="1024" loading="lazy" decoding="async" /><span class="art-badge" aria-hidden="true">26 · ⛶</span></button>
+          <figcaption><strong>Uni2</strong><a href="Uni2.jpg" download aria-label="Download Uni2">↓ JPG</a></figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© BD × AI Lab · Original &amp; AI-assisted visual archive</span>
+    <a href="../">Back to full site map</a>
+  </footer>
+</div>
+
+<dialog class="art-dialog" id="art-dialog" aria-label="BD Art Gallery frame viewer">
+  <div class="art-viewer" id="art-viewer">
+    <header class="art-v-top">
+      <div class="art-v-left">
+        <span class="art-counter" id="art-counter" aria-live="polite">01 / 26</span>
+        <select class="art-jump" id="art-jump" aria-label="Jump to artwork"></select>
+      </div>
+      <div class="art-v-right">
+        <button class="art-v-btn" type="button" id="art-full" aria-pressed="false" aria-label="Toggle fullscreen (F)">⛶ Fullscreen</button>
+        <button class="art-v-btn" type="button" id="art-close" aria-label="Close viewer (Esc)">✕ Close</button>
+      </div>
+    </header>
+    <div class="art-stage" id="art-stage" tabindex="0" aria-label="Artwork stage. Use Left and Right arrows or swipe to browse, F for fullscreen, Escape to close.">
+      <img id="art-img" src="" alt="" decoding="async" />
+      <button class="art-arrow" type="button" id="art-prev" aria-label="Previous artwork">‹</button>
+      <button class="art-arrow" type="button" id="art-next" aria-label="Next artwork">›</button>
+      <span class="art-imm-hint" aria-hidden="true">Swipe or ← → · Double-tap / F / Esc to exit</span>
+    </div>
+    <footer class="art-v-foot">
+      <div class="art-v-meta">
+        <h3 id="art-title"></h3>
+        <p id="art-sub"></p>
+      </div>
+      <div class="art-v-links">
+        <a id="art-open-raw" href="#" target="_blank" rel="noopener">Original ↗</a>
+        <a id="art-download" href="#" download>Download ↓</a>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('art-theme-toggle');
+  const syncTheme = (t) => {
+    const mode = t === 'light' ? 'light' : 'dark';
+    root.dataset.theme = mode;
+    themeBtn.setAttribute('aria-pressed', String(mode === 'light'));
+    themeBtn.textContent = mode === 'light' ? '☾ Dark' : '☀ Light';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = mode === 'light' ? '#f4f7fb' : '#05070d';
+    try { localStorage.setItem('mdlxdcc-theme', mode); } catch (_) {}
+  };
+  syncTheme(root.dataset.theme || 'dark');
+  themeBtn.addEventListener('click', () => syncTheme(root.dataset.theme === 'light' ? 'dark' : 'light'));
+
+  // Category filter
+  const sections = [...document.querySelectorAll('.gallery-section')];
+  const filterBtns = [...document.querySelectorAll('#art-filters [data-filter]')];
+  filterBtns.forEach((btn) => btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    sections.forEach((sec) => { sec.hidden = f !== 'all' && sec.dataset.cat !== f; });
+  }));
+
+  // Frame Viewer
+  const cards = [...document.querySelectorAll('.art-card')];
+  const items = cards.map((card, i) => ({
+    index: i,
+    src: card.dataset.src,
+    title: card.dataset.title,
+    cat: card.dataset.catLabel,
+    w: Number(card.dataset.w) || 1024,
+    h: Number(card.dataset.h) || 1024,
+    trigger: card.querySelector('.art-trigger')
+  }));
+
+  const dialog = document.getElementById('art-dialog');
+  const viewer = document.getElementById('art-viewer');
+  const stage = document.getElementById('art-stage');
+  const img = document.getElementById('art-img');
+  const counter = document.getElementById('art-counter');
+  const jump = document.getElementById('art-jump');
+  const titleEl = document.getElementById('art-title');
+  const subEl = document.getElementById('art-sub');
+  const openRaw = document.getElementById('art-open-raw');
+  const downloadEl = document.getElementById('art-download');
+  const fullBtn = document.getElementById('art-full');
+  const closeBtn = document.getElementById('art-close');
+  const prevBtn = document.getElementById('art-prev');
+  const nextBtn = document.getElementById('art-next');
+
+  items.forEach((it, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = `${String(idx + 1).padStart(2, '0')} · ${it.title}`;
+    jump.appendChild(opt);
+  });
+
+  const preloadCache = new Map();
+  window.__artPreloaded = preloadCache;
+  let active = 0;
+  let loadSeq = 0;
+  let lastTrigger = null;
+  let hintTimer = null;
+  let touchStart = null;
+  let lastTap = 0;
+
+  const preloadSrc = (src) => {
+    if (!src || preloadCache.has(src)) return preloadCache.get(src);
+    const loader = new Image();
+    loader.decoding = 'async';
+    const promise = new Promise((resolve) => {
+      loader.onload = async () => {
+        try { if (loader.decode) await loader.decode(); } catch (_) {}
+        resolve(loader);
+      };
+      loader.onerror = () => resolve(null);
+      loader.src = src;
+      if (loader.complete && loader.naturalWidth > 0) loader.onload();
+    });
+    const entry = { src, image: loader, promise };
+    preloadCache.set(src, entry);
+    return entry;
+  };
+
+  const preloadNeighbors = (idx) => {
+    const n = items.length;
+    [1, -1, 2].forEach((d) => {
+      const target = items[(idx + d + n) % n];
+      if (target) preloadSrc(target.src);
+    });
+  };
+
+  const updateMeta = (it) => {
+    counter.textContent = `${String(it.index + 1).padStart(2, '0')} / ${items.length}`;
+    jump.value = String(it.index);
+    titleEl.textContent = it.title;
+    subEl.textContent = `${it.cat} · ${it.w}×${it.h} px · ← → Swipe · F Fullscreen · Esc Close`;
+    openRaw.href = it.src;
+    downloadEl.href = it.src;
+    downloadEl.download = it.src;
+    stage.dataset.activeIndex = String(it.index);
+  };
+
+  const show = async (idx) => {
+    const n = items.length;
+    active = ((idx % n) + n) % n;
+    const it = items[active];
+    const seq = ++loadSeq;
+    updateMeta(it);
+    stage.classList.add('is-loading');
+    const entry = preloadSrc(it.src);
+    await entry.promise;
+    if (seq !== loadSeq || !dialog.open) return;
+    img.width = it.w;
+    img.height = it.h;
+    img.alt = `${it.title} — ${it.cat}`;
+    img.src = it.src;
+    stage.classList.remove('is-loading');
+    preloadNeighbors(active);
+  };
+
+  const setImmersive = async (on) => {
+    const activeImm = viewer.classList.contains('is-immersive');
+    if (on === activeImm) return;
+    if (on) {
+      viewer.classList.add('is-immersive', 'show-hint');
+      fullBtn.setAttribute('aria-pressed', 'true');
+      fullBtn.textContent = '⛶ Exit';
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => viewer.classList.remove('show-hint'), 2200);
+      stage.focus({ preventScroll: true });
+      try { if (!document.fullscreenElement && viewer.requestFullscreen) await viewer.requestFullscreen(); } catch (_) {}
+    } else {
+      viewer.classList.remove('is-immersive', 'show-hint');
+      fullBtn.setAttribute('aria-pressed', 'false');
+      fullBtn.textContent = '⛶ Fullscreen';
+      try { if (document.fullscreenElement === viewer && document.exitFullscreen) await document.exitFullscreen(); } catch (_) {}
+      fullBtn.focus({ preventScroll: true });
+    }
+  };
+
+  const openViewer = (idx, trigger) => {
+    lastTrigger = trigger || items[idx]?.trigger || null;
+    if (!dialog.open) {
+      if (dialog.showModal) dialog.showModal();
+      else dialog.setAttribute('open', '');
+      document.body.classList.add('art-viewer-open');
+    }
+    show(idx);
+    closeBtn.focus({ preventScroll: true });
+  };
+
+  const closeViewer = () => {
+    if (!dialog.open) return;
+    if (viewer.classList.contains('is-immersive')) setImmersive(false);
+    if (dialog.close) dialog.close();
+    else dialog.removeAttribute('open');
+  };
+
+  items.forEach((it) => it.trigger.addEventListener('click', () => openViewer(it.index, it.trigger)));
+  document.getElementById('art-open-first').addEventListener('click', (e) => openViewer(0, e.currentTarget));
+  prevBtn.addEventListener('click', () => show(active - 1));
+  nextBtn.addEventListener('click', () => show(active + 1));
+  jump.addEventListener('change', () => show(Number(jump.value)));
+  fullBtn.addEventListener('click', () => setImmersive(!viewer.classList.contains('is-immersive')));
+  closeBtn.addEventListener('click', closeViewer);
+
+  dialog.addEventListener('cancel', (e) => {
+    if (viewer.classList.contains('is-immersive')) {
+      e.preventDefault();
+      setImmersive(false);
+    }
+  });
+  dialog.addEventListener('close', () => {
+    ++loadSeq;
+    viewer.classList.remove('is-immersive', 'show-hint');
+    fullBtn.setAttribute('aria-pressed', 'false');
+    fullBtn.textContent = '⛶ Fullscreen';
+    if (document.fullscreenElement === viewer) { try { document.exitFullscreen?.(); } catch (_) {} }
+    document.body.classList.remove('art-viewer-open');
+    lastTrigger?.focus({ preventScroll: true });
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && viewer.classList.contains('is-immersive')) {
+      viewer.classList.remove('is-immersive', 'show-hint');
+      fullBtn.setAttribute('aria-pressed', 'false');
+      fullBtn.textContent = '⛶ Fullscreen';
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = e.target && e.target.tagName;
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(active + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); show(active - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(items.length - 1); }
+    else if (e.key.toLowerCase() === 'f' && tag !== 'SELECT' && tag !== 'INPUT') {
+      e.preventDefault();
+      setImmersive(!viewer.classList.contains('is-immersive'));
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      if (viewer.classList.contains('is-immersive')) setImmersive(false);
+      else closeViewer();
+    }
+  });
+
+  // Touch swipe & double-tap fullscreen
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1 && !e.target.closest('button')) {
+      touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    } else {
+      touchStart = null;
+    }
+  }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (!touchStart || !e.changedTouches.length) return;
+    const pt = e.changedTouches[0];
+    const dx = pt.clientX - touchStart.x;
+    const dy = pt.clientY - touchStart.y;
+    const dt = Date.now() - touchStart.t;
+    touchStart = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      e.preventDefault();
+      show(active + (dx < 0 ? 1 : -1));
+      lastTap = 0;
+      return;
+    }
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18 && dt < 340) {
+      const now = Date.now();
+      if (lastTap && now - lastTap < 330) {
+        e.preventDefault();
+        setImmersive(!viewer.classList.contains('is-immersive'));
+        lastTap = 0;
+      } else {
+        lastTap = now;
+      }
+    }
+  }, { passive: false });
+  stage.addEventListener('touchcancel', () => { touchStart = null; });
+  stage.addEventListener('dblclick', (e) => {
+    if (!e.target.closest('button')) {
+      e.preventDefault();
+      setImmersive(!viewer.classList.contains('is-immersive'));
+    }
+  });
+})();
+</script>
+</body>
+</html>

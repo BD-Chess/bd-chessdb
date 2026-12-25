@@ -1,23 +1,719 @@
-/* Humanity History PWA reader shell v1 */
-.reader-controls{top:64px!important;bottom:auto!important;transition:opacity .18s ease,transform .18s ease!important;will-change:opacity,transform}
-body.history-reader-controls-hidden .reader-controls{opacity:0!important;pointer-events:none!important;transform:translateY(-150%)!important}
-.history-install-link{cursor:pointer}
-.history-install-modal{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.history-install-card{width:min(440px,100%);border:1px solid rgba(105,215,255,.28);border-radius:22px;background:linear-gradient(180deg,rgba(13,19,36,.99),rgba(5,7,13,.99));color:#e7eaf2;padding:22px;box-shadow:0 30px 100px rgba(0,0,0,.58);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.history-install-card h2{margin:0 0 10px;font-size:1.35rem;color:#fff}.history-install-card p{margin:.6em 0;color:#b8c0d7;line-height:1.55}
-.history-install-card button{margin-top:10px;min-height:44px;padding:9px 15px;border:1px solid rgba(105,215,255,.32);border-radius:999px;background:rgba(105,215,255,.10);color:#69d7ff;font:700 15px/1 system-ui,sans-serif}
-@media(max-width:700px){.reader-controls{left:50%!important;right:auto!important;top:calc(var(--mobile-hist-header-h,104px) + env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;transform:translateX(-50%)!important}body.history-reader-controls-hidden .reader-controls{transform:translate(-50%,-155%)!important}}
-@media(prefers-reduced-motion:reduce){.reader-controls{transition:none!important}}@media print{.history-install-modal{display:none!important}}
-/* HISTORY HEADER LANGUAGE SWITCH v1 */
-.hist-lang-switch{display:flex;align-items:center;gap:5px;flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;white-space:nowrap}
-.hist-lang-switch button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted,#9ca6c1);font:inherit;font-weight:650;letter-spacing:inherit;padding:5px 3px;cursor:pointer;border-radius:7px}
-.hist-lang-switch span{color:var(--dim,#68728f);opacity:.75}
-.hist-lang-switch button:hover,.hist-lang-switch button:focus-visible{color:var(--text,#e7eaf2);outline:1px solid rgba(105,215,255,.35);outline-offset:1px}
-body:not(.hist-lang-sl) .hist-lang-switch [data-hist-lang="en"],body.hist-lang-sl .hist-lang-switch [data-hist-lang="sl"]{color:var(--cyan,#69d7ff);font-weight:850}
-.topbar .hist-lang-switch{order:99;margin-left:auto}
-@media(max-width:700px){.topbar .hist-lang-switch{display:none!important}.mobile-topbar .hist-lang-switch{position:absolute;top:calc(env(safe-area-inset-top,0px) + 7px);right:12px;z-index:2}.mobile-topbar .mobile-title{padding-right:82px!important}}
-@media(min-width:701px){.mobile-topbar .hist-lang-switch{display:none!important}}
-@media print{.hist-lang-switch{display:none!important}}
+/* Humanity History PWA & Accessibility Shell v2 (WH-54) */
 
-/* HISTORY SL BODY VISIBILITY HOTFIX v1 */
-body.hist-lang-sl{display:block!important}
+/* --- WCAG AA Dark Theme contrast refinements --- */
+:root {
+  --hist-focus: #69d7ff;
+  --muted: #b3bdd6;
+  --dim: #92a0be;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--hist-focus, #69d7ff) !important;
+  outline-offset: 2px !important;
+}
+
+/* --- Reader controls positioning & motion --- */
+.reader-controls {
+  top: 68px !important;
+  bottom: auto !important;
+  transition: opacity .18s ease, transform .18s ease !important;
+  will-change: opacity, transform;
+}
+body.history-reader-controls-hidden .reader-controls {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(-150%) !important;
+}
+
+/* --- Accessible >= 44x44 px targets across navigation and shell --- */
+.topbar-inner {
+  align-items: center;
+}
+.nav a,
+.reader-trust-bar a,
+.footer-nav a,
+.back-top,
+.fast-path .fast-links a {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav a {
+  padding: 6px 11px !important;
+}
+.back-top {
+  padding: 10px 14px !important;
+}
+
+.history-install-link {
+  cursor: pointer;
+}
+
+/* --- Install modal --- */
+.history-install-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(0, 0, 0, .62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.history-install-card {
+  width: min(440px, 100%);
+  border: 1px solid rgba(105, 215, 255, .32);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(13, 19, 36, .99), rgba(5, 7, 13, .99));
+  color: #e7eaf2;
+  padding: 22px;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, .58);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.history-install-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+  color: #fff;
+}
+.history-install-card p {
+  margin: .6em 0;
+  color: #c2cadf;
+  line-height: 1.55;
+}
+.history-install-card button {
+  margin-top: 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 9px 18px;
+  border: 1px solid rgba(105, 215, 255, .36);
+  border-radius: 999px;
+  background: rgba(105, 215, 255, .12);
+  color: #69d7ff;
+  font: 700 15px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+/* --- Header Language + Theme Utility Cluster (>= 44x44 px) --- */
+.hist-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.hist-lang-switch button,
+.hist-theme-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(105, 215, 255, .22);
+  background: rgba(13, 19, 36, .66);
+  color: var(--muted, #b3bdd6);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  padding: 0 10px;
+  cursor: pointer;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  touch-action: manipulation;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.hist-lang-switch span {
+  display: none;
+}
+.hist-lang-switch button:hover,
+.hist-theme-btn:hover {
+  color: #fff;
+  border-color: rgba(105, 215, 255, .55);
+  background: rgba(105, 215, 255, .14);
+}
+body:not(.hist-lang-sl) .hist-lang-switch [data-hist-lang="en"],
+body.hist-lang-sl .hist-lang-switch [data-hist-lang="sl"] {
+  color: #05070d;
+  background: var(--cyan, #69d7ff);
+  border-color: var(--cyan, #69d7ff);
+  font-weight: 800;
+}
+.topbar .hist-lang-switch {
+  order: 99;
+  margin-left: auto;
+}
+.hist-theme-btn {
+  color: var(--gold, #f3c95b);
+  border-color: rgba(243, 201, 91, .32);
+}
+.hist-theme-btn:hover {
+  border-color: rgba(243, 201, 91, .68);
+  background: rgba(243, 201, 91, .16);
+}
+.hist-theme-btn .hist-theme-label {
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+/* --- Mobile header layout: 0 overflow on 390px, >= 44px touch targets --- */
+@media (max-width: 700px) {
+  :root {
+    --mobile-hist-header-h: 116px !important;
+  }
+  .topbar .hist-lang-switch {
+    display: none !important;
+  }
+  .mobile-topbar {
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px 8px !important;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    row-gap: 6px;
+  }
+  .mobile-topbar .mobile-title {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 8px 0 2px !important;
+    font-size: clamp(13px, 3.8vw, 19px) !important;
+    letter-spacing: .1em !important;
+    min-height: 44px;
+    display: flex !important;
+    align-items: center;
+  }
+  .mobile-topbar .hist-lang-switch {
+    order: 2;
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    z-index: 2;
+    gap: 4px;
+  }
+  .mobile-topbar .hist-lang-switch button,
+  .mobile-topbar .hist-theme-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .mobile-topbar .hist-theme-btn .hist-theme-label {
+    display: none;
+  }
+  .mobile-topbar .mobile-actions {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+  }
+  .mobile-navbtn {
+    min-height: 44px !important;
+  }
+  .mobile-menu-head button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .reader-controls {
+    left: 50% !important;
+    right: auto !important;
+    top: calc(var(--mobile-hist-header-h, 116px) + env(safe-area-inset-top, 0px) + 8px) !important;
+    bottom: auto !important;
+    transform: translateX(-50%) !important;
+  }
+  body.history-reader-controls-hidden .reader-controls {
+    transform: translate(-50%, -155%) !important;
+  }
+  .timeline-item {
+    grid-template-columns: 1fr !important;
+  }
+  .card-jump select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  p, li, h1, h2, h3, code, a, .timeline-item, .card, .panel, .a4-card, .source, .person-card {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+@media (min-width: 701px) {
+  .mobile-topbar .hist-lang-switch {
+    display: none !important;
+  }
+}
+
+/* --- Continue reading banner & chapter visited badges --- */
+.hist-continue-bar {
+  margin: 18px 0 22px;
+  padding: 14px 16px;
+  border: 1px solid rgba(87, 227, 159, .30);
+  border-left: 4px solid var(--green, #57e39f);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(87, 227, 159, .09), rgba(105, 215, 255, .05));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hist-continue-meta {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.hist-continue-kicker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--green, #57e39f);
+  font-weight: 700;
+}
+.hist-continue-title {
+  margin-top: 2px;
+  font-weight: 700;
+  color: var(--text, #e7eaf2);
+  font-size: .98rem;
+}
+.hist-continue-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hist-continue-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(87, 227, 159, .45);
+  background: rgba(87, 227, 159, .14);
+  color: var(--green, #57e39f);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.hist-continue-btn:hover {
+  background: rgba(87, 227, 159, .24);
+  text-decoration: none;
+}
+.hist-continue-reset {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(105, 215, 255, .24);
+  background: transparent;
+  color: var(--muted, #b3bdd6);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+.hist-read-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(87, 227, 159, .35);
+  background: rgba(87, 227, 159, .12);
+  color: var(--green, #57e39f);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* --- SL visibility exemptions so bilingual explorer & continue bar remain visible --- */
+body.hist-lang-sl {
+  display: block !important;
+}
+html body.hist-lang-sl.hist-sl-page main > section#deep-time-explorer.hist-explorer-section,
+html body.hist-lang-sl.hist-sl-page main > section.hist-explorer-section[data-deep-time-explorer] {
+  display: block !important;
+}
+html body.hist-lang-sl.hist-sl-page main > section#histContinueBar.hist-continue-bar,
+html body.hist-lang-sl.hist-sl-page main > div.hist-continue-bar {
+  display: flex !important;
+}
+
+/* --- Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reader-controls {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   WCAG AA LIGHT THEME (html[data-theme="light"]) — Covers all 17 /history/ pages
+   Contrast targets: body ink #0f172a on #f5f7fb (>15:1), muted #334155 (>9.5:1),
+   dim #475569 (>6.8:1), cyan/blue #0369a1 (>5.8:1), amber/gold #92400e (>6.8:1),
+   green #047857 (>5.4:1), rose #be123c (>6.2:1), violet #5b21b6 (>8.5:1).
+   ========================================================================== */
+html[data-theme="light"] {
+  --bg: #f5f7fb;
+  --bg2: #edf1f8;
+  --surface: #ffffff;
+  --surface2: #f1f5f9;
+  --panel: #ffffff;
+  --panel2: #f1f5f9;
+  --paper: #ffffff;
+  --line: #cbd5e1;
+  --line2: #94a3b8;
+  --text: #0f172a;
+  --muted: #334155;
+  --dim: #475569;
+  --cyan: #0369a1;
+  --gold: #92400e;
+  --green: #047857;
+  --rose: #be123c;
+  --violet: #5b21b6;
+  --orange: #b45309;
+  --blue: #1d4ed8;
+  --hist-focus: #0369a1;
+  --shadow: 0 12px 32px rgba(15, 23, 42, .08);
+  color-scheme: light;
+}
+
+html[data-theme="light"] body {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 55%, #eef2f7 100%) !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] body::before,
+html[data-theme="light"] body::after {
+  opacity: 0 !important;
+}
+
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] .part-name,
+html[data-theme="light"] .stat-value,
+html[data-theme="light"] .hero-stat b,
+html[data-theme="light"] .timeline-item b,
+html[data-theme="light"] .person-card b,
+html[data-theme="light"] .reader-link-card b,
+html[data-theme="light"] .hist-war-title,
+html[data-theme="light"] .hist-war-card h3,
+html[data-theme="light"] .hist-sl-summary h1,
+html[data-theme="light"] .hist-sl-summary h2,
+html[data-theme="light"] .hist-sl-summary .sl-card strong,
+html[data-theme="light"] .notice strong,
+html[data-theme="light"] .warning b,
+html[data-theme="light"] .scope-note strong,
+html[data-theme="light"] .trust-note strong,
+html[data-theme="light"] .omissions-note strong,
+html[data-theme="light"] .climate-thread strong,
+html[data-theme="light"] .balance-note strong,
+html[data-theme="light"] .fast-path strong,
+html[data-theme="light"] .toc-grid b,
+html[data-theme="light"] .toc .t {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] h1 em,
+html[data-theme="light"] h1 span {
+  color: #92400e !important;
+}
+
+html[data-theme="light"] p,
+html[data-theme="light"] li,
+html[data-theme="light"] .subtitle,
+html[data-theme="light"] .story p,
+html[data-theme="light"] .mini div:last-child,
+html[data-theme="light"] .bridge,
+html[data-theme="light"] .card p,
+html[data-theme="light"] .panel p,
+html[data-theme="light"] .source p,
+html[data-theme="light"] .person-card p,
+html[data-theme="light"] .hist-war-sub,
+html[data-theme="light"] .hist-war-card p,
+html[data-theme="light"] .hist-sl-summary p,
+html[data-theme="light"] .hist-sl-summary .sl-card,
+html[data-theme="light"] .toc-grid em {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] a {
+  color: #0369a1;
+}
+
+html[data-theme="light"] .topbar {
+  background: rgba(248, 250, 252, .94) !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+html[data-theme="light"] .brand {
+  color: #92400e !important;
+}
+html[data-theme="light"] .nav a {
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+  background: #ffffff !important;
+}
+html[data-theme="light"] .nav a:hover {
+  color: #0369a1 !important;
+  border-color: #0369a1 !important;
+  background: #e0f2fe !important;
+}
+
+html[data-theme="light"] .mobile-topbar {
+  background: rgba(248, 250, 252, .97) !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, .08) !important;
+}
+html[data-theme="light"] .mobile-title,
+html[data-theme="light"] .mobile-title:visited,
+html[data-theme="light"] .mobile-title:hover,
+html[data-theme="light"] .mobile-title:focus {
+  color: #0369a1 !important;
+}
+html[data-theme="light"] .mobile-navbtn {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] .mobile-menu-toggle {
+  color: #92400e !important;
+}
+html[data-theme="light"] .mobile-menu-panel {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, .18) !important;
+}
+html[data-theme="light"] .mobile-menu-head {
+  border-bottom-color: #e2e8f0 !important;
+}
+html[data-theme="light"] .mobile-menu-head span {
+  color: #92400e !important;
+}
+html[data-theme="light"] .mobile-menu-head button {
+  border-color: #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] .mobile-menu-grid a {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .hist-lang-switch button,
+html[data-theme="light"] .hist-theme-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+html[data-theme="light"] .hist-lang-switch button:hover,
+html[data-theme="light"] .hist-theme-btn:hover {
+  background: #e0f2fe;
+  border-color: #0369a1;
+  color: #0f172a;
+}
+html[data-theme="light"] body:not(.hist-lang-sl) .hist-lang-switch [data-hist-lang="en"],
+html[data-theme="light"] body.hist-lang-sl .hist-lang-switch [data-hist-lang="sl"] {
+  background: #0369a1;
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+html[data-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .stat,
+html[data-theme="light"] .hero-stat,
+html[data-theme="light"] .metric,
+html[data-theme="light"] .toc-part,
+html[data-theme="light"] .reader-link-card,
+html[data-theme="light"] .source,
+html[data-theme="light"] .sources,
+html[data-theme="light"] .people,
+html[data-theme="light"] .person-card,
+html[data-theme="light"] .a4-card,
+html[data-theme="light"] .intro,
+html[data-theme="light"] .contents,
+html[data-theme="light"] .closing-note,
+html[data-theme="light"] .search-box,
+html[data-theme="light"] .card-jump,
+html[data-theme="light"] .hist-war-shell,
+html[data-theme="light"] .hist-sl-summary .sl-box,
+html[data-theme="light"] .timeline-item {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, .06) !important;
+}
+
+html[data-theme="light"] .card-list li,
+html[data-theme="light"] .toc-grid a,
+html[data-theme="light"] .toc a,
+html[data-theme="light"] .mini,
+html[data-theme="light"] .hist-war-card,
+html[data-theme="light"] .hist-sl-summary .sl-card,
+html[data-theme="light"] .footer-nav a {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] .card-list li:hover,
+html[data-theme="light"] .toc-grid a:hover,
+html[data-theme="light"] .toc a:hover {
+  background: #e0f2fe !important;
+  border-color: #0369a1 !important;
+}
+
+html[data-theme="light"] .notice,
+html[data-theme="light"] .warning,
+html[data-theme="light"] .pattern,
+html[data-theme="light"] .fast-path,
+html[data-theme="light"] .archive-note {
+  background: #fef3c7 !important;
+  border-color: #d97706 !important;
+  color: #451a03 !important;
+}
+html[data-theme="light"] .pattern b,
+html[data-theme="light"] .fast-path .fast-links a,
+html[data-theme="light"] .archive-note code {
+  color: #92400e !important;
+}
+html[data-theme="light"] .focus,
+html[data-theme="light"] .scope-note,
+html[data-theme="light"] .trust-note,
+html[data-theme="light"] .omissions-note,
+html[data-theme="light"] .balance-note,
+html[data-theme="light"] .scenario-bridge {
+  background: #e0f2fe !important;
+  border-color: #0284c7 !important;
+  color: #0c4a6e !important;
+}
+html[data-theme="light"] .climate-thread,
+html[data-theme="light"] .falsifiability {
+  background: #dcfce7 !important;
+  border-color: #059669 !important;
+  color: #064e3b !important;
+}
+html[data-theme="light"] .alt-futures {
+  background: #ffe4e6 !important;
+  border-color: #e11d48 !important;
+  color: #881337 !important;
+}
+html[data-theme="light"] .bridge {
+  background: #f3e8ff !important;
+  border-color: #7c3aed !important;
+  color: #3b0764 !important;
+}
+
+html[data-theme="light"] .search-box input,
+html[data-theme="light"] .card-jump select {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+html[data-theme="light"] .reader-controls,
+html[data-theme="light"] .back-top {
+  background: rgba(255, 255, 255, .96) !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .12) !important;
+}
+html[data-theme="light"] .reader-controls button {
+  background: #e0f2fe !important;
+  border-color: #0284c7 !important;
+  color: #0369a1 !important;
+}
+html[data-theme="light"] .reader-controls .reader-label {
+  color: #334155 !important;
+}
+html[data-theme="light"] .history-install-card {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .history-install-card h2 {
+  color: #0f172a !important;
+}
+html[data-theme="light"] .history-install-card p {
+  color: #334155 !important;
+}
+html[data-theme="light"] .history-install-card button {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+  border-color: #0369a1 !important;
+}
+
+html[data-theme="light"] .hist-continue-bar {
+  background: #ecfdf5 !important;
+  border-color: #10b981 !important;
+}
+html[data-theme="light"] .hist-continue-btn {
+  background: #047857 !important;
+  border-color: #047857 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .hist-read-badge {
+  background: #d1fae5 !important;
+  border-color: #059669 !important;
+  color: #065f46 !important;
+}
+
+html[data-theme="light"] .ready-pill,
+html[data-theme="light"] .version-badge {
+  background: #d1fae5 !important;
+  border-color: #059669 !important;
+  color: #065f46 !important;
+}
+html[data-theme="light"] .scenario-pill {
+  background: #ffe4e6 !important;
+  border-color: #e11d48 !important;
+  color: #9f1239 !important;
+}
+html[data-theme="light"] .file-line code {
+  background: #d1fae5 !important;
+  border-color: #059669 !important;
+  color: #065f46 !important;
+}
+html[data-theme="light"] .log-svg rect[fill^="rgba(5,7,13"] {
+  fill: #f8fafc !important;
+}
+html[data-theme="light"] .log-svg text[fill="#e7eaf2"] {
+  fill: #0f172a !important;
+}
+html[data-theme="light"] .log-svg text[fill="#9ca6c1"] {
+  fill: #334155 !important;
+}
+
+@media print {
+  .history-install-modal,
+  .hist-lang-switch,
+  .hist-theme-btn,
+  .hist-continue-bar {
+    display: none !important;
+  }
+}

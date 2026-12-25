@@ -272,7 +272,24 @@
       $('archive-latest').href = 'archive.html?date=' + encodeURIComponent(date); $('archive-date').textContent = 'Zadnja lastna izdaja: ' + date.split('-').reverse().join('. ') + '.';
     } catch (_) { /* The archive remains reachable without its optional date. */ }
   }
-  if (new URLSearchParams(location.search).has('date')) { location.replace(new URL('archive.html' + location.search + location.hash, location.href).href); return; }
+  if (new URLSearchParams(location.search).has('date') || new URLSearchParams(location.search).has('section')) { location.replace(new URL('archive.html' + location.search + location.hash, location.href).href); return; }
+  function initHubTheme() {
+    const root = document.documentElement, btn = $('ai8-theme');
+    if (!root || !root.dataset) return;
+    const meta = typeof document.querySelector === 'function' ? document.querySelector('meta[name="theme-color"]') : null;
+    const apply = (t, persist) => {
+      const next = t === 'light' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      if (meta) meta.content = next === 'light' ? '#f4f6f8' : '#0d141b';
+      if (btn) { btn.setAttribute('aria-pressed', String(next === 'light')); btn.textContent = next === 'light' ? '🌙 Temno' : '☀ Svetlo'; }
+      if (persist && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        try { window.dispatchEvent(new CustomEvent('ai8-news-theme', {detail: next})); } catch (_) {}
+      }
+    };
+    apply(root.dataset.theme === 'light' ? 'light' : 'dark', false);
+    if (btn) btn.addEventListener('click', () => apply(root.dataset.theme === 'light' ? 'dark' : 'light', true));
+  }
+  initHubTheme();
   $('ai8-load').addEventListener('click', loadSource);
   $('ai8-url').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); loadSource(); } });
   $('ai8-url').addEventListener('change', () => loadSource({automatic: true}));

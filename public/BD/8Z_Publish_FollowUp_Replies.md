@@ -175,7 +175,7 @@ LLM GROK
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>8Z Reader — Your Permanent Offline Library</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<!-- system font stacks used offline (no external Google Fonts CDN) -->
 <style>
 :root {
   --bg:#0a0c10;--bg2:#12151c;--bg3:#1a1e28;--card:#161a24;

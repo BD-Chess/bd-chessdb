@@ -1,47 +1,236 @@
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang="en" data-lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b1417">
-<meta name="description" content="Thirteen interactive visual studies of DCC, Minimum Description Length and generator-assisted compression. A BD × AI Lab preview gallery.">
+<meta name="description" content="Thirteen interactive 60 FPS visual studies of DCC, Minimum Description Length and generator-assisted compression. A BD × AI Lab preview gallery.">
 <title>Curiosity Lab · Visual DCC / MDL / 8z</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1417'/%3E%3Cpath d='M12 32Q22 4 32 32T52 32M12 32Q22 60 32 32T52 32' fill='none' stroke='%23b7d9bb' stroke-width='3'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('mdlxdcc-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(_){}</script>
 <style>
-:root{color-scheme:dark;--bg:#0b1417;--surface:#101e22;--ink:#e7ece5;--muted:#a7b5b5;--faint:#667f83;--line:#273d42;--sage:#b7d9bb;--blue:#84cddc;--gold:#e8ba77;--rose:#df9ea8;--mono:Consolas,'SFMono-Regular',monospace;--sans:'Avenir Next','Segoe UI',Arial,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px}button,a,input,select{ -webkit-tap-highlight-color:transparent}button,select{font:inherit;color:inherit;cursor:pointer}button,a{touch-action:manipulation}button{background:transparent;border:1px solid var(--line);border-radius:7px;min-height:40px;padding:8px 13px}button:hover,button[aria-pressed=true]{border-color:var(--sage);color:var(--sage);background:#b7d9bb09}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:4px}select{max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px}input[type=range]{accent-color:var(--sage);width:130px}button:disabled{opacity:.35;cursor:default}[hidden]{display:none!important}header{max-width:1600px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:23px 4vw 20px;border-bottom:1px solid var(--line)}.brand{font-size:19px;letter-spacing:-.06em}.brand span{color:var(--sage)}.brand small{display:block;margin-top:7px;font:10px/1.3 var(--mono);letter-spacing:.16em;color:var(--muted)}.top-actions{display:flex;gap:7px;align-items:center}.top-actions button,.top-actions a{font:11px/1.2 var(--mono);padding:10px;min-height:38px;display:inline-flex;align-items:center;justify-content:center}.quiet{border-color:transparent;color:var(--muted)}main{max-width:1600px;margin:auto;padding:26px 4vw 0}.heading{display:flex;justify-content:space-between;gap:32px;align-items:end;margin-bottom:22px;min-height:107px}.eyebrow{font:10px/1.5 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--sage);margin-bottom:10px;display:flex;align-items:center;gap:10px}.eyebrow:before{content:'';width:20px;height:1px;background:var(--sage)}h1{font-size:clamp(29px,3.5vw,51px);line-height:1.08;letter-spacing:-.055em;margin:0;font-weight:450}h1 em{font-family:Georgia,'Times New Roman',serif;font-weight:400;color:var(--sage)}.summary{max-width:485px;color:var(--muted);font-size:13px;line-height:1.65;margin:0}.scene-shell{position:relative;border:1px solid var(--line);border-radius:12px;background:#081115;overflow:hidden}.scene-top{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:58px;padding:11px 20px;border-bottom:1px solid #213239}.evidence{font:10px/1.5 var(--mono);letter-spacing:.05em;display:flex;align-items:center;gap:8px;color:var(--muted)}.evidence:before{content:'';width:5px;height:5px;border-radius:50%;background:var(--sage);flex:none}.controls{display:flex;gap:7px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.controls button,.controls select{font:11px/1.4 var(--mono);min-height:32px;padding:6px 10px}.controls label{display:flex;gap:10px;align-items:center;font:10px/1.4 var(--mono);color:var(--muted)}.controls output{min-width:28px;text-align:right;color:var(--ink)}.viewport{height:clamp(390px,51vh,660px);position:relative;touch-action:pan-y;overflow:hidden}canvas{display:block;width:100%;height:100%}.rail{height:2px;background:var(--line)}.rail span{display:block;width:0;height:100%;background:var(--sage)}.readout{padding:16px 20px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px;border-top:1px solid var(--line);min-height:90px;align-items:center}.formula{font:12px/1.65 var(--mono);color:var(--sage);overflow-wrap:anywhere}.metric{font:11px/1.6 var(--mono);color:var(--muted);text-align:right;overflow-wrap:anywhere}.metric strong{color:var(--ink);font-weight:500}.under{display:flex;justify-content:space-between;gap:24px;margin-top:14px;align-items:start}.note{font-size:11px;line-height:1.6;color:var(--muted);max-width:860px;margin:0}.note a{text-decoration:underline;text-underline-offset:3px}.favorite{font:11px/1.4 var(--mono);min-width:95px;white-space:nowrap}.navigator{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0;background:var(--bg);border-top:1px solid var(--line);margin-top:24px}.nav-main{display:flex;gap:12px;align-items:center}.arrow{width:54px;height:44px;font-size:25px;padding:0}.counter{min-width:77px;text-align:center;font:13px var(--mono);letter-spacing:.04em}.counter span{color:var(--faint)}.transport{display:flex;align-items:center;gap:7px}.transport button{font:11px var(--mono);min-height:39px}.browse{display:flex;gap:8px;align-items:center}.browse button{font:11px var(--mono)}.hint{font:10px/1.5 var(--mono);color:var(--faint)}footer{max-width:1600px;margin:auto;padding:10px 4vw 24px;display:flex;justify-content:space-between;gap:20px;color:var(--faint);font:10px/1.5 var(--mono)}dialog{width:min(920px,94vw);max-height:88dvh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:28px;overflow:auto}dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}dialog h2{font-size:30px;letter-spacing:-.04em;font-weight:450;margin:0 0 20px}.dialog-top{display:flex;justify-content:space-between;gap:15px;align-items:start}.dialog-top button{min-width:40px}.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.menu-grid button{text-align:left;padding:16px;min-height:105px}.menu-grid small{display:block;color:var(--faint);font:10px var(--mono);margin-bottom:10px}.menu-grid b{font-size:14px;line-height:1.4;font-weight:500}.about-text{font-size:14px;line-height:1.75;color:var(--muted)}.about-text strong{color:var(--ink)}.about-text code{font:12px var(--mono);color:var(--sage)}.about-text a{text-decoration:underline}.error{padding:30px;color:var(--rose)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}body.theater header,body.theater .heading,body.theater .under,body.theater footer{display:none}body.theater main{padding:0 16px;max-width:none}body.theater .scene-shell{border-radius:0;border-top:0}body.theater .viewport{height:calc(100dvh - 232px)}body.theater .navigator{margin-top:0;padding:13px 0}body.theater .readout{min-height:77px}
+:root{
+  color-scheme:dark;
+  --bg:#0b1417;--surface:#101e22;--canvas-bg:#081115;--canvas-border:#213239;
+  --ink:#e7ece5;--muted:#b2c0c0;--faint:#839ca0;--line:#273d42;
+  --sage:#b7d9bb;--blue:#84cddc;--gold:#e8ba77;--rose:#df9ea8;
+  --hover-bg:#b7d9bb14;
+  --mono:ui-monospace,Consolas,'SFMono-Regular',monospace;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f7f6;--surface:#ffffff;--canvas-bg:#edf3f2;--canvas-border:#bfd0cf;
+  --ink:#132428;--muted:#3c5358;--faint:#536b70;--line:#b8cbca;
+  --sage:#176542;--blue:#0b6178;--gold:#8a5308;--rose:#9c2c42;
+  --hover-bg:#17654214;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;overflow-x:clip}
+button,a,input,select{-webkit-tap-highlight-color:transparent}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button,a{touch-action:manipulation}
+button{background:transparent;border:1px solid var(--line);border-radius:8px;min-height:44px;min-width:44px;padding:8px 13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,button[aria-pressed=true]{border-color:var(--sage);color:var(--sage);background:var(--hover-bg)}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+select{max-width:100%;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type=range]{accent-color:var(--sage);width:128px;min-height:36px}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-9999px}
+.skip:focus{position:fixed;top:8px;left:8px;z-index:100;background:var(--surface);color:var(--ink);border:2px solid var(--sage);border-radius:8px;padding:8px 12px}
+
+header{max-width:1600px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 20px;padding:18px 4vw 16px;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.04em;min-height:44px;display:inline-flex;flex-direction:column;justify-content:center}
+.brand span{color:var(--sage)}
+.brand small{display:block;margin-top:4px;font:10px/1.3 var(--mono);letter-spacing:.15em;color:var(--muted)}
+.top-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.top-actions button,.top-actions a{font:11px/1.2 var(--mono);padding:8px 11px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}
+.top-actions a{border:1px solid var(--line)}
+.top-actions a:hover{border-color:var(--sage);color:var(--sage);background:var(--hover-bg)}
+.quiet{border-color:transparent;color:var(--muted)}
+.quiet:hover{border-color:var(--line);color:var(--ink)}
+
+main{max-width:1600px;margin:auto;padding:22px 4vw 0}
+.heading{display:flex;justify-content:space-between;gap:28px;align-items:end;margin-bottom:20px;min-height:96px}
+.eyebrow{font:11px/1.5 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--sage);margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:'';width:20px;height:1px;background:var(--sage)}
+h1{font-size:clamp(28px,3.5vw,50px);line-height:1.08;letter-spacing:-.045em;margin:0;font-weight:500}
+h1 em{font-family:Georgia,'Times New Roman',serif;font-weight:400;color:var(--sage)}
+.summary{max-width:490px;color:var(--muted);font-size:13.5px;line-height:1.65;margin:0}
+
+.scene-shell{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--canvas-bg);overflow:hidden}
+.scene-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 14px;min-height:58px;padding:10px 18px;border-bottom:1px solid var(--canvas-border);background:var(--surface)}
+.evidence{font:10.5px/1.5 var(--mono);letter-spacing:.04em;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.evidence:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--sage);flex:none}
+.controls{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.controls button,.controls select{font:11px/1.3 var(--mono);min-height:44px;padding:6px 11px}
+.controls label{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:11px/1.3 var(--mono);color:var(--muted)}
+.controls output{min-width:34px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.viewport{height:clamp(390px,51vh,660px);position:relative;touch-action:pan-y;overflow:hidden;background:var(--canvas-bg)}
+canvas{display:block;width:100%;height:100%}
+.rail{height:3px;background:var(--line)}
+.rail span{display:block;width:0;height:100%;background:var(--sage)}
+.readout{padding:14px 18px;display:grid;grid-template-columns:1.3fr 1fr;gap:18px;border-top:1px solid var(--line);background:var(--surface);min-height:84px;align-items:center}
+.formula{font:12px/1.65 var(--mono);color:var(--sage);overflow-wrap:anywhere}
+.metric{font:11.5px/1.6 var(--mono);color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.metric strong{color:var(--ink);font-weight:600}
+
+.under{display:flex;justify-content:space-between;gap:20px;margin-top:14px;align-items:center}
+.note{font-size:12px;line-height:1.6;color:var(--muted);max-width:860px;margin:0}
+.note a{text-decoration:underline;text-underline-offset:3px}
+.favorite{font:11px/1.3 var(--mono);min-width:110px;white-space:nowrap}
+
+.navigator{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 18px;padding:14px 0;background:var(--bg);border-top:1px solid var(--line);margin-top:20px}
+.nav-main{display:flex;gap:10px;align-items:center}
+.arrow{width:52px;height:44px;font-size:22px;padding:0}
+.counter{min-width:74px;text-align:center;font:13px var(--mono);letter-spacing:.04em}
+.counter span{color:var(--faint)}
+.transport{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.transport button{font:11px var(--mono);min-height:44px;padding:8px 11px}
+.browse{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.browse button{font:11px var(--mono)}
+.hint{font:10.5px/1.5 var(--mono);color:var(--faint)}
+
+footer{max-width:1600px;margin:auto;padding:12px 4vw 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;color:var(--faint);font:11px/1.6 var(--mono)}
+footer .foot-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+footer a{min-height:44px;display:inline-flex;align-items:center;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+footer a:hover{color:var(--sage)}
+
+dialog{width:min(920px,94vw);max-height:88dvh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:26px;overflow:auto}
+dialog::backdrop{background:#000a;backdrop-filter:blur(6px)}
+dialog h2{font-size:28px;letter-spacing:-.035em;font-weight:500;margin:0 0 18px}
+.dialog-top{display:flex;justify-content:space-between;gap:15px;align-items:start}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.menu-grid button{text-align:left;padding:15px;min-height:100px;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.menu-grid small{display:block;color:var(--faint);font:10px var(--mono);margin-bottom:8px}
+.menu-grid b{font-size:14px;line-height:1.4;font-weight:600}
+.about-text{font-size:14px;line-height:1.75;color:var(--muted)}
+.about-text strong{color:var(--ink)}
+.about-text code{font:12px var(--mono);color:var(--sage)}
+.about-text a{text-decoration:underline}
+.error{padding:26px;color:var(--rose)}
+
+body.theater header,body.theater .heading,body.theater .under,body.theater footer{display:none}
+body.theater main{padding:0 16px;max-width:none}
+body.theater .scene-shell{border-radius:0;border-top:0}
+body.theater .viewport{height:calc(100dvh - 240px)}
+body.theater .navigator{margin-top:0;padding:12px 0}
+body.theater .readout{min-height:74px}
+
 @media(min-width:2000px){main,header,footer{max-width:2100px}.viewport{height:64vh}.summary{font-size:16px;max-width:600px}.formula{font-size:15px}.metric{font-size:13px}.note{font-size:13px}.controls button{font-size:13px}}
-@media(max-width:800px){header{padding:17px 5vw}.brand{font-size:17px}.heading{display:block;min-height:0}.summary{margin-top:15px;max-width:100%;font-size:12px}main{padding:23px 5vw 0;display:flex;flex-direction:column}.heading{order:0}.scene-shell{order:2}.under{order:3}.scene-top{display:block;padding:12px}.controls{justify-content:flex-start;margin-top:10px}.viewport{height:420px}.readout{grid-template-columns:1fr;gap:7px;padding:13px;min-height:112px}.metric{text-align:left;font-size:10px}.formula{font-size:11px}.under{gap:8px}.favorite{min-width:auto;font-size:10px;padding:7px}.navigator{order:1;top:0;bottom:auto;gap:8px;flex-wrap:wrap;padding:10px 0;margin:0 0 14px}.nav-main{gap:7px}.arrow{width:43px}.counter{min-width:63px;font-size:12px}.transport button{padding:7px 9px}.browse{width:100%;justify-content:space-between;order:-1}.hint{font-size:9px}.menu-grid{grid-template-columns:repeat(2,1fr)}dialog{padding:20px}.top-actions{gap:0}.top-actions .home-label{display:none}.evidence{font-size:9px}.note{font-size:10px}.controls label input{width:115px}body.theater .viewport{height:max(360px,calc(100dvh - 300px))}body.theater main{padding:0 6px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(max-width:800px){
+  header{padding:14px 4vw}
+  .brand{font-size:17px}
+  .heading{display:block;min-height:0}
+  .summary{margin-top:12px;max-width:100%;font-size:13px}
+  main{padding:18px 4vw 0;display:flex;flex-direction:column}
+  .heading{order:0}.navigator{order:1}.scene-shell{order:2}.under{order:3}
+  .scene-top{display:block;padding:12px}
+  .controls{justify-content:flex-start;margin-top:10px}
+  .controls label{width:100%;justify-content:space-between}
+  .controls label input{width:130px;flex:1 1 auto;max-width:170px}
+  .viewport{height:420px}
+  .readout{grid-template-columns:1fr;gap:7px;padding:13px;min-height:106px}
+  .metric{text-align:left;font-size:11px}
+  .formula{font-size:11.5px}
+  .under{flex-direction:column;align-items:flex-start;gap:10px}
+  .navigator{position:static;gap:8px;padding:10px 0;margin:0 0 14px;border-top:0;border-bottom:1px solid var(--line)}
+  .nav-main{gap:7px}
+  .arrow{width:46px}
+  .counter{min-width:64px;font-size:12px}
+  .transport button{padding:7px 10px}
+  .browse{width:100%;justify-content:space-between;order:3}
+  .hint{font-size:10px}
+  .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  dialog{padding:18px}
+  .top-actions .home-label{display:none}
+  .evidence{font-size:10px}
+  body.theater .viewport{height:max(360px,calc(100dvh - 300px))}
+  body.theater main{padding:0 6px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><a class="brand" href="index.html" aria-label="MDLxDCC home">MDL<span>×</span>DCC<small>BD × AI LAB / CURIOSITY STUDIES</small></a><div class="top-actions"><button class="quiet" id="lang" aria-label="Switch language">SL</button><button class="quiet" id="about">About</button><button id="theater" aria-pressed="false" title="Theater view · F">⛶</button><a href="index.html" title="Back to landing page">↖ <span class="home-label">&nbsp;Home</span></a></div></header>
-<main>
-<section class="heading"><div><div class="eyebrow" id="eyebrow">01 / VISUAL STUDIES</div><h1 id="title">Field. Law. <em>Code.</em></h1></div><p class="summary" id="summary"></p></section>
-<section class="scene-shell" aria-label="Interactive visual study">
-<div class="scene-top"><div class="evidence" id="evidence"></div><div class="controls" id="controls"></div></div>
-<div class="viewport" id="viewport"><canvas id="canvas" role="img" aria-describedby="summary formula metric note">Interactive DCC, MDL and compression visualization. The formula and measurements are available below.</canvas><div class="error" id="error" hidden></div></div>
-<div class="rail" aria-hidden="true"><span id="progress"></span></div>
-<div class="readout"><div class="formula" id="formula"></div><div class="metric" id="metric" role="status" aria-live="off"></div></div>
-</section>
-<div class="under"><p class="note" id="note"></p><button class="favorite" id="favorite" aria-pressed="false">☆ Shortlist</button></div>
-<nav class="navigator" aria-label="Browse visual variants"><div class="nav-main"><button class="arrow" id="prev" aria-label="Previous variant">←</button><div class="counter" id="counter">01 <span>/ 13</span></div><button class="arrow" id="next" aria-label="Next variant">→</button></div><div class="browse"><button class="quiet" id="all">All studies · 13</button><span class="hint" id="hint">← → Browse · Space Pause · F Theater</span></div><div class="transport"><button id="play" aria-pressed="false">Ⅱ Pause</button><button id="restart">↺ Replay</button><button id="tour" aria-pressed="false">Auto tour</button></div></nav>
+<a class="skip" href="#main-content">Skip to interactive canvas</a>
+<header>
+  <a class="brand" href="/" aria-label="MDLxDCC home">MDL<span>×</span>DCC<small>BD × AI LAB / CURIOSITY LAB</small></a>
+  <div class="top-actions" role="group" aria-label="Display &amp; navigation controls">
+    <button class="quiet" id="lang" type="button" aria-label="Switch language">SL</button>
+    <button class="quiet" id="theme" type="button" aria-pressed="false" aria-label="Switch theme">☀ Light</button>
+    <button class="quiet" id="about" type="button">About</button>
+    <button id="theater" type="button" aria-pressed="false" aria-label="Theater view" title="Theater view · F">⛶</button>
+    <a href="/" title="Back to landing page">↖ <span class="home-label">&nbsp;Home</span></a>
+  </div>
+</header>
+<main id="main-content">
+  <section class="heading">
+    <div>
+      <div class="eyebrow" id="eyebrow">01 / VISUAL STUDIES</div>
+      <h1 id="title">Field. Law. <em>Code.</em></h1>
+    </div>
+    <p class="summary" id="summary"></p>
+  </section>
+
+  <section class="scene-shell" aria-label="Interactive visual study">
+    <div class="scene-top">
+      <div class="evidence" id="evidence"></div>
+      <div class="controls" id="controls"></div>
+    </div>
+    <div class="viewport" id="viewport">
+      <canvas id="canvas" role="img" aria-describedby="summary formula metric note">Interactive DCC, MDL and compression visualization. The formula and measurements are available below.</canvas>
+      <div class="error" id="error" hidden></div>
+    </div>
+    <div class="rail" aria-hidden="true"><span id="progress"></span></div>
+    <div class="readout">
+      <div class="formula" id="formula"></div>
+      <div class="metric" id="metric" role="status" aria-live="off"></div>
+    </div>
+  </section>
+
+  <div class="under">
+    <p class="note" id="note"></p>
+    <button class="favorite" id="favorite" type="button" aria-pressed="false">☆ Shortlist</button>
+  </div>
+
+  <nav class="navigator" aria-label="Browse visual variants">
+    <div class="nav-main">
+      <button class="arrow" id="prev" type="button" aria-label="Previous variant">←</button>
+      <div class="counter" id="counter">01 <span>/ 13</span></div>
+      <button class="arrow" id="next" type="button" aria-label="Next variant">→</button>
+    </div>
+    <div class="browse">
+      <button class="quiet" id="all" type="button">All studies · 13</button>
+      <span class="hint" id="hint">← → Browse · Space Pause · F Theater</span>
+    </div>
+    <div class="transport">
+      <button id="play" type="button" aria-pressed="false">Ⅱ Pause</button>
+      <button id="restart" type="button">↺ Reset</button>
+      <button id="tour" type="button" aria-pressed="false">Auto tour</button>
+    </div>
+  </nav>
 </main>
-<footer><span>Independent work. Shared with curiosity.</span><span>BD × ChatGPT · Preview R1 · 2026-09-23</span></footer>
-<dialog id="menu"><div class="dialog-top"><h2 id="menu-title">Thirteen ways to see it.</h2><button data-close aria-label="Close">×</button></div><div class="menu-grid" id="menu-grid"></div></dialog>
-<dialog id="information"><div class="dialog-top"><h2 id="about-title">A workshop, not a benchmark.</h2><button data-close aria-label="Close">×</button></div><div class="about-text" id="about-text"></div></dialog>
-<noscript><p class="error">JavaScript is required for these interactive studies. The main website is unchanged. <a href="index.html">Return home.</a></p></noscript>
+<footer>
+  <span>Independent work. Shared with curiosity. · BD × AI Lab</span>
+  <div class="foot-links">
+    <a href="/code/">/code/</a>
+    <a href="/status/">/status/</a>
+    <a href="/8zNAS/">/8zNAS/</a>
+    <a href="/AI8E/">/AI8E/</a>
+    <a href="/index-intro.html">Intro</a>
+  </div>
+</footer>
+<dialog id="menu"><div class="dialog-top"><h2 id="menu-title">Thirteen ways to see it.</h2><button type="button" data-close aria-label="Close">×</button></div><div class="menu-grid" id="menu-grid"></div></dialog>
+<dialog id="information"><div class="dialog-top"><h2 id="about-title">A workshop, not a benchmark.</h2><button type="button" data-close aria-label="Close">×</button></div><div class="about-text" id="about-text"></div></dialog>
+<noscript><p class="error">JavaScript is required for these interactive studies. The main website is unchanged. <a href="/">Return home.</a></p></noscript>
+
 <script id="visual-lab-core">
 'use strict';
-/* Visual Lab R1, BD × ChatGPT, 2026-09-23.
- * Educational codec, NOT the production 8z format. All shown byte counts are
- * serialized Uint8Array lengths. Shared decoder is assumed installed.
- * Block tags: 0 raw, 1 RLE, 2 small LZ77, 3 affine, 4 quadratic.
- * Header: tag:u8, decodedLength:u16le. Generator residuals: count:u16le,
- * then {index:u16le, replacement:u8}. Container: 'VL', version:u8, count:u16le.
- */
 const LabCodec=(()=>{
  const mod=x=>((x%256)+256)%256,u16=n=>[n&255,(n>>>8)&255];
  const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
@@ -84,15 +273,29 @@ const LabCodec=(()=>{
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=LabCodec;
 </script>
+
 <script id="visual-lab-runtime">
 (()=>{'use strict';
-const $=s=>document.querySelector(s),TAU=Math.PI*2,C={ink:'#e7ece5',muted:'#a7b5b5',faint:'#58757d',line:'#244047',sage:'#b7d9bb',blue:'#84cddc',gold:'#e8ba77',rose:'#df9ea8',bg:'#081115'},font="Consolas, 'SFMono-Regular', monospace";
+const $=s=>document.querySelector(s),TAU=Math.PI*2,font="ui-monospace, Consolas, 'SFMono-Regular', monospace";
+const PALETTES={
+  dark:{ink:'#e7ece5',muted:'#b2c0c0',faint:'#6d8a90',line:'#244047',sage:'#b7d9bb',blue:'#84cddc',gold:'#e8ba77',rose:'#df9ea8',bg:'#081115',panel:'#0b1a1e',panelSoft:'#0a171bcc',gridDot:'#7fb5c022',overlay:'#081115cc',card:'#102125',barBg:'#14292e',cellOff:'#112027',gridLine:'#1d3238',hueLight:13,hueRange:55},
+  light:{ink:'#132428',muted:'#3c5358',faint:'#5f777c',line:'#b5c9c8',sage:'#176542',blue:'#0b6178',gold:'#8a5308',rose:'#9c2c42',bg:'#edf3f2',panel:'#ffffff',panelSoft:'#ffffffea',gridDot:'#1a495224',overlay:'#edf3f2d6',card:'#ffffff',barBg:'#d4e1e0',cellOff:'#dce7e6',gridLine:'#cfdedd',hueLight:82,hueRange:-45}
+};
 const safeGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+let theme=safeGet('mdlxdcc-theme')==='light'?'light':'dark';
+let C=PALETTES[theme];
+let kindColors=[C.faint,C.blue,C.blue,C.sage,C.gold];
 let lang=new URLSearchParams(location.search).get('lang')||safeGet('mdlxdcc-lang')||'en';lang=lang==='sl'?'sl':'en';
 const tr=(en,sl)=>lang==='sl'?sl:en;
-const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},pulse=(t,a,b)=>smooth((t-a)/(b-a)),pad=n=>String(n).padStart(2,'0');
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},pad=n=>String(n).padStart(2,'0');
+
+// Precomputed 90-step ellipse LUT for 60 FPS rosette rendering
+const ROSETTE_STEPS=90;
+const ELLIPSE_COS=new Float32Array(ROSETTE_STEPS+1),ELLIPSE_SIN=new Float32Array(ROSETTE_STEPS+1);
+for(let k=0;k<=ROSETTE_STEPS;k++){const t=k*TAU/ROSETTE_STEPS;ELLIPSE_COS[k]=Math.cos(t);ELLIPSE_SIN[k]=Math.sin(t);}
+
 const studies=[
- {id:'triptych',cat:['ONE STORY / THREE ROLES','ENA ZGODBA / TRI VLOGE'],title:['Field. Law. <em>Code.</em>','Polje. Pravilo. <em>Zapis.</em>'],desc:['Three simultaneous windows: a living controller, a concise geometric description, and a reconstructible packet.','Trije sočasni pogledi: živ krmilnik, kratek geometrijski opis in zapis, iz katerega obnovimo podatke.'],type:0,note:['A visual bridge, not a mandatory DCC → MDL → 8z pipeline. The Lorenz field, rosette and byte packet are distinct teaching examples.','Vizualni most, ne obvezni cevovod DCC → MDL → 8z. Lorenzovo polje, rozeta in bajtni zapis so ločeni učni primeri.']},
+ {id:'triptych',cat:['ONE STORY / THREE ROLES','ENA ZGODBA / TRI VLOGE'],title:['Field. Law. <em>Code.</em>','Polje. Pravilo. <em>Zapis.</em>'],desc:['Three simultaneous windows: a living DCC Lorenz controller, a concise geometric law, and a reconstructible 8z packet. Adjust DCC Target or Speed live.','Trije sočasni pogledi: živ DCC Lorenzov krmilnik, kratek geometrijski zakon in obnovljiv 8z zapis. V živo prilagajaj cilj DCC ali hitrost.'],type:0,note:['A visual bridge, not a mandatory DCC → MDL → 8z pipeline. The Lorenz field, rosette and byte packet are distinct teaching examples.','Vizualni most, ne obvezni cevovod DCC → MDL → 8z. Lorenzovo polje, rozeta in bajtni zapis so ločeni učni primeri.']},
  {id:'lenses',cat:['ONE CANVAS / THREE LENSES','ENO PLATNO / TRI LEČE'],title:['One world. <em>Three readings.</em>','En svet. <em>Trije pogledi.</em>'],desc:['Keep the same rosette on screen. Switch between moving traces, its generating rule and a compact symbolic recipe.','Ista rozeta ostane na zaslonu. Preklopi med gibajočimi sledmi, pravilom nastanka in kratkim simbolnim receptom.'],type:0,note:['The Field lens is an artistic motion view, not an additional DCC algorithm. The Code lens is a geometric recipe, not a measured image codec.','Polje je umetniški pogled gibanja, ne dodaten DCC-algoritem. Zapis je geometrijski recept, ne izmerjen slikovni kodek.']},
  {id:'cinema',cat:['CINEMATIC TRANSFORMATION','FILMSKA PREOBRAZBA'],title:['From pattern <em>to packet.</em>','Od vzorca <em>do zapisa.</em>'],desc:['A continuous visual story: scattered samples find a structure, the structure folds into a recipe, then opens again.','Neprekinjena zgodba: razpršeni vzorci najdejo strukturo, ta se zloži v recept in se nato ponovno razpre.'],type:0,note:['The morph illustrates a change of representation. It does not claim that every cloud has a short exact description.','Preobrazba ponazarja menjavo predstavitve. Ne trdi, da ima vsak oblak kratek natančen opis.']},
  {id:'one-rule',cat:['VISUAL MDL / SYMMETRY','VIZUALNI MDL / SIMETRIJA'],title:['Many curves. <em>One rule.</em>','Mnogo krivulj. <em>Eno pravilo.</em>'],desc:['Watch a whole garden collapse into one offset ellipse and its rotations. Change the count; the description follows.','Cel vrt se zloži v eno zamaknjeno elipso in njene zasuke. Spremeni število; opis mu sledi.'],type:0,note:['This is exact geometric construction. Pixel-perfect raster compression would also need a specified renderer, precision and any residual.','To je natančna geometrijska konstrukcija. Brezizgubno stiskanje rastra bi potrebovalo še določen izris, natančnost in morebitni ostanek.']},
@@ -106,14 +309,50 @@ const studies=[
  {id:'garden',cat:['GENERATOR GARDEN / FOUR SEEDS','VRT GENERATORJEV / ŠTIRI SEMENA'],title:['A small seed. <em>A rich world.</em>','Majhno seme. <em>Bogat svet.</em>'],desc:['Explore four families: rotating ellipses, a Lissajous curve, a phyllotaxis spiral and Rule 90. The live formula follows the shape.','Razišči štiri družine: zasukane elipse, Lissajousovo krivuljo, filotaktično spiralo in pravilo 90. Formula sledi obliki.'],type:0,note:['Generator-family ideas, not claims that these codecs are shipped in 8z. A visual match alone is insufficient: an exact encoder must also pay for parameters and residuals.','Ideje generatorskih družin, ne trditve o že vgrajenih 8z-kodekih. Vizualno ujemanje ne zadošča: natančen zapis plača tudi parametre in ostanke.']},
  {id:'noise',cat:['VISUAL MDL / WHEN A RULE STOPS PAYING','VIZUALNI MDL / KO PRAVILO NE PRIHRANI VEČ'],title:['Let the data <em>say no.</em>','Naj podatki <em>rečejo ne.</em>'],desc:['Add byte changes to a structured source. Watch residuals grow until a conventional or raw representation becomes cheaper.','Strukturiranemu izvirniku dodajaj spremembe bajtov. Ostanki rastejo, dokler običajen ali surov zapis ne postane cenejši.'],type:1,note:['Deterministic test noise, not a proof of incompressibility. The hybrid never exceeds its included classical candidate set, but framing can make either packet larger than the original.','Determinističen testni šum, ne dokaz nestisljivosti. Hibrid ni daljši od vključenih klasičnih kandidatov, vendar je zaradi glav lahko zapis daljši od izvirnika.']}
 ];
-const names=['RAW','RLE','LZ77','AFFINE','QUADRATIC'],kindColors=[C.faint,C.blue,C.blue,C.sage,C.gold];
-let active=Math.max(0,studies.findIndex(s=>s.id===location.hash.slice(1))),time=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,tour=false,lens=0,petals=48,cloudNoise=30,garden=0,dataType='mixed',noise=0,model=3,block=1,raf=0,last=0,lastUi=-1,dirty=true,transitionStart=0,shortlist=new Set();
+
+const names=['RAW','RLE','LZ77','AFFINE','QUADRATIC'];
+const reducedMQ=matchMedia('(prefers-reduced-motion: reduce)');
+let active=Math.max(0,studies.findIndex(s=>s.id===location.hash.slice(1))),time=0,playing=!reducedMQ.matches,tour=false,lens=0,petals=48,cloudNoise=30,garden=0,dataType='mixed',noise=0,model=3,block=1,simSpeed=100,raf=0,last=0,lastUi=-1,dirty=true,shortlist=new Set();
 try{shortlist=new Set(JSON.parse(safeGet('mdlxdcc-visual-shortlist-r1')||'[]'))}catch(_){}
 let data=LabCodec.analyze(LabCodec.sample(dataType,noise));
-const canvas=$('#canvas'),ctx=canvas.getContext('2d');if(!ctx){$('#error').hidden=false;$('#error').textContent='Canvas 2D is unavailable in this browser.';return}let W=1000,H=450,DPR=1;
+
+const canvas=$('#canvas'),ctx=canvas.getContext('2d');
+if(!ctx){$('#error').hidden=false;$('#error').textContent='Canvas 2D is unavailable in this browser.';return}
+let W=1000,H=450,DPR=1;
+const bgCanvas=document.createElement('canvas'),bgCtx=bgCanvas.getContext('2d');
+
+function rebuildBg(){
+  bgCanvas.width=Math.max(1,Math.round(W*DPR));
+  bgCanvas.height=Math.max(1,Math.round(H*DPR));
+  bgCtx.setTransform(DPR,0,0,DPR,0,0);
+  bgCtx.fillStyle=C.bg;bgCtx.fillRect(0,0,W,H);
+  bgCtx.fillStyle=C.gridDot;
+  for(let y=24;y<H;y+=38)for(let x=24;x<W;x+=38)bgCtx.fillRect(x,y,1.5,1.5);
+}
+
 const particles=(()=>{const r=LabCodec.rng(194);return Array.from({length:672},(_,i)=>({x:r(),y:r(),z:r(),a:r()*TAU,i}))})();
 function lzc(h){let c=1,l=1,i=0,k=1,kmax=1;while(true){if(i+k>=h.length||l+k>=h.length){c++;break}if(h[i+k]===h[l+k])k++;else{if(k>kmax)kmax=k;i++;if(i===l){c++;l+=kmax;if(l+1>=h.length)break;i=0;k=1;kmax=1}else k=1}}return c}
-const dcc={target:15,c:0,l:0,hi:0,h:new Uint8Array(64),o:[{x:.9,y:.975,z:19.98},{x:1,y:1,z:20},{x:1.1,y:1.025,z:20.02}],paths:[[],[],[]],step(){const mean=this.o.reduce((s,o)=>s+o.x,0)/3;for(let j=0;j<3;j++){const o=this.o[j],dx=10*(o.y-o.x)+this.c*(mean-o.x),dy=o.x*(28-o.z)-o.y,dz=o.x*o.y-(8/3)*o.z;o.x+=dx*.01;o.y+=dy*.01;o.z+=dz*.01;this.paths[j].push({x:o.x,y:o.y,z:o.z});if(this.paths[j].length>680)this.paths[j].shift()}this.h[this.hi]=this.o[0].x>0?1:0;this.hi=(this.hi+1)%64;if(!this.hi){this.l=lzc(this.h);const e=this.l-this.target;if(e<-2)this.c-=.5;else if(e>2)this.c+=.5;this.c=clamp(this.c,0,5)}}};for(let i=0;i<600;i++)dcc.step();
+const dcc={
+  target:15,c:0,l:0,hi:0,h:new Uint8Array(64),o:[],paths:[[],[],[]],
+  reset(t=15){
+    this.target=t;this.c=0;this.l=0;this.hi=0;this.h.fill(0);
+    this.o=[{x:.9,y:.975,z:19.98},{x:1,y:1,z:20},{x:1.1,y:1.025,z:20.02}];
+    this.paths=[[],[],[]];
+    for(let i=0;i<600;i++)this.step();
+  },
+  step(){
+    const mean=(this.o[0].x+this.o[1].x+this.o[2].x)/3;
+    for(let j=0;j<3;j++){
+      const o=this.o[j],dx=10*(o.y-o.x)+this.c*(mean-o.x),dy=o.x*(28-o.z)-o.y,dz=o.x*o.y-(8/3)*o.z;
+      o.x+=dx*.01;o.y+=dy*.01;o.z+=dz*.01;
+      const p=this.paths[j];p.push({x:o.x,y:o.y,z:o.z});if(p.length>560)p.shift();
+    }
+    this.h[this.hi]=this.o[0].x>0?1:0;this.hi=(this.hi+1)&63;
+    if(!this.hi){this.l=lzc(this.h);const e=this.l-this.target;if(e<-2)this.c-=.5;else if(e>2)this.c+=.5;this.c=clamp(this.c,0,5)}
+  }
+};
+dcc.reset(15);
+
 function alpha(color,a){return color+Math.round(clamp(a)*255).toString(16).padStart(2,'0')}
 function text(s,x,y,size=12,color=C.muted,align='left',max){ctx.save();ctx.fillStyle=color;ctx.font=`${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='middle';if(max)ctx.fillText(s,x,y,max);else ctx.fillText(s,x,y);ctx.restore()}
 function line(x1,y1,x2,y2,col=C.line,width=1){ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
@@ -122,66 +361,218 @@ function box(x,y,w,h,col=C.line,fill=null,r=8){ctx.beginPath();ctx.roundRect(x,y
 function arrow(x,y,x2,y2,col=C.faint){line(x,y,x2,y2,col);const a=Math.atan2(y2-y,x2-x);line(x2,y2,x2-7*Math.cos(a-.45),y2-7*Math.sin(a-.45),col);line(x2,y2,x2-7*Math.cos(a+.45),y2-7*Math.sin(a+.45),col)}
 function label(s,x,y,color=C.sage){text(s,x,y,11,color)}
 function petalPoint(a,t,r,cx,cy){const ex=r*(54/210)+r*(63/210)*Math.cos(t),ey=r*(168/210)*Math.sin(t);return[cx+ex*Math.cos(a)-ey*Math.sin(a),cy+ex*Math.sin(a)+ey*Math.cos(a)]}
-function rosette(cx,cy,r,n=48,unfold=1,rotation=0,highlight=false){for(let j=n-1;j>=0;j--){const a=rotation+j*TAU/n*unfold;ctx.beginPath();for(let k=0;k<=90;k++){const p=petalPoint(a,k*TAU/90,r,cx,cy);if(k===0)ctx.moveTo(...p);else ctx.lineTo(...p)}ctx.strokeStyle=j===0&&highlight?C.gold:alpha(j%3===0?C.blue:C.sage,highlight?.1:.27);ctx.lineWidth=j===0&&highlight?2:1;ctx.stroke()}}
-function dccDraw(x,y,w,h){const size=Math.min(w,h);const ox=x+w/2,oy=y+h*.91;dcc.paths.forEach((path,j)=>{ctx.beginPath();path.forEach((p,i)=>{const px=ox+p.x/50*size,py=oy-p.z/58*size*.88;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)});ctx.lineWidth=1.1;ctx.strokeStyle=alpha([C.sage,C.blue,C.gold][j],.6);ctx.stroke();const p=path[path.length-1];dot(ox+p.x/50*size,oy-p.z/58*size*.88,3.4,[C.sage,C.blue,C.gold][j])})}
-function gridBytes(a,x,y,w,h,reveal=1,tint=null,columns=32){const rows=Math.ceil(a.length/columns),cw=w/columns,ch=h/rows,gap=Math.max(.7,Math.min(2,cw*.14));for(let i=0;i<a.length;i++){const xx=x+i%columns*cw,yy=y+Math.floor(i/columns)*ch;ctx.fillStyle=i<a.length*reveal?(tint?alpha(tint,.15+a[i]/255*.73):`hsl(${175+a[i]/255*32} 32% ${13+a[i]/255*55}%)`):'#112027';ctx.fillRect(xx,yy,Math.max(.7,cw-gap),Math.max(.7,ch-gap))}}
-function packetGlyph(x,y,w,h,progress=1){const n=data.hybrid.length,pad=10;box(x,y,w,h,C.line,'#0c1c20');text('VL · 01',x+12,y+18,10,C.faint);const avail=w-24;let at=x+12;data.hybrid.forEach((m,i)=>{const bw=avail*m.bytes/(data.hp.length-5);box(at,y+34,Math.max(3,bw-3),h-47,null,alpha(kindColors[m.kind],progress>.1?.23:.07),3);if(bw>45)text(names[m.kind],at+bw/2,y+h/2+12,9,kindColors[m.kind],'center',bw-8);at+=bw});}
+function rosette(cx,cy,r,n=48,unfold=1,rotation=0,highlight=false){
+  const rx=r*(54/210),ra=r*(63/210),rb=r*(168/210);
+  for(let j=n-1;j>=0;j--){
+    const a=rotation+j*TAU/n*unfold,ca=Math.cos(a),sa=Math.sin(a);
+    ctx.beginPath();
+    for(let k=0;k<=ROSETTE_STEPS;k++){
+      const ex=rx+ra*ELLIPSE_COS[k],ey=rb*ELLIPSE_SIN[k];
+      const px=cx+ex*ca-ey*sa,py=cy+ex*sa+ey*ca;
+      if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.strokeStyle=j===0&&highlight?C.gold:alpha(j%3===0?C.blue:C.sage,highlight?(theme==='light'?.18:.12):(theme==='light'?.36:.28));
+    ctx.lineWidth=j===0&&highlight?2.2:1;ctx.stroke();
+  }
+}
+function dccDraw(x,y,w,h){const size=Math.min(w,h),ox=x+w/2,oy=y+h*.91,cols=[C.sage,C.blue,C.gold];dcc.paths.forEach((path,j)=>{ctx.beginPath();for(let i=0;i<path.length;i++){const p=path[i],px=ox+p.x/50*size,py=oy-p.z/58*size*.88;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.lineWidth=1.2;ctx.strokeStyle=alpha(cols[j],theme==='light'?.8:.65);ctx.stroke();const p=path[path.length-1];dot(ox+p.x/50*size,oy-p.z/58*size*.88,3.5,cols[j])})}
+function gridBytes(a,x,y,w,h,reveal=1,tint=null,columns=32){const rows=Math.ceil(a.length/columns),cw=w/columns,ch=h/rows,gap=Math.max(.7,Math.min(2,cw*.14)),lim=a.length*reveal;for(let i=0;i<a.length;i++){const xx=x+i%columns*cw,yy=y+Math.floor(i/columns)*ch;ctx.fillStyle=i<lim?(tint?alpha(tint,.2+a[i]/255*.72):`hsl(${175+a[i]/255*32} 36% ${C.hueLight+a[i]/255*C.hueRange}%)`):C.cellOff;ctx.fillRect(xx,yy,Math.max(.7,cw-gap),Math.max(.7,ch-gap))}}
+function packetGlyph(x,y,w,h,progress=1){box(x,y,w,h,C.line,C.panel);text('VL · 01',x+12,y+18,10,C.faint);const avail=w-24;let at=x+12;data.hybrid.forEach(m=>{const bw=avail*m.bytes/(data.hp.length-5);box(at,y+34,Math.max(3,bw-3),h-47,null,alpha(kindColors[m.kind],progress>.1?.25:.08),3);if(bw>45)text(names[m.kind],at+bw/2,y+h/2+12,9,kindColors[m.kind],'center',bw-8);at+=bw});}
 function caption(s,x,y,w,col=C.muted){text(s,x+w/2,y,11,col,'center',w-16)}
 function panelTitle(n,s,x,y,w,col){text(n,x+16,y+24,10,C.faint);text(s,x+40,y+24,12,col,'left',w-57)}
-function darkGrid(){ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);ctx.fillStyle='#7fb5c019';for(let y=24;y<H;y+=38)for(let x=24;x<W;x+=38)ctx.fillRect(x,y,1,1)}
-function columns(count,vertical=false){const p=22,g=18;if(vertical){const h=(H-p*2-g*(count-1))/count;return Array.from({length:count},(_,i)=>({x:p,y:p+i*(h+g),w:W-2*p,h}))}const w=(W-2*p-g*(count-1))/count;return Array.from({length:count},(_,i)=>({x:p+i*(w+g),y:p,w,h:H-2*p}))}
-function drawTriptych(){const panels=columns(3,W<650);panels.forEach((p,i)=>{box(p.x,p.y,p.w,p.h,C.line,'#0a171bcc');panelTitle(pad(i+1),[tr('FIELD / DCC','POLJE / DCC'),tr('LAW / MDL','PRAVILO / MDL'),tr('CODE / 8z','ZAPIS / 8z')][i],p.x,p.y,p.w,[C.blue,C.sage,C.gold][i]);if(i===0){dccDraw(p.x,p.y+25,p.w,p.h-64);caption(tr('measure ↔ regulate','meri ↔ uravnavaj'),p.x,p.y+p.h-24,p.w,C.blue)}if(i===1){const r=Math.min(p.w*.43,(p.h-72)*.53);rosette(p.x+p.w/2,p.y+p.h*.51,r,48,.25+.75*(.5+.5*Math.sin(time*.27)),0,true);caption('1 × E(a,b,d) · Rⱼ',p.x,p.y+p.h-24,p.w,C.sage)}if(i===2){gridBytes(data.source,p.x+24,p.y+58,p.w-48,(p.h-104)*.36,1,null,32);arrow(p.x+p.w/2,p.y+p.h*.48,p.x+p.w/2,p.y+p.h*.57);packetGlyph(p.x+24,p.y+p.h*.61,p.w-48,Math.min(89,p.h*.25));caption(`${data.source.length} B → ${data.hp.length} B`,p.x,p.y+p.h-24,p.w,C.gold)}})}
-function drawLenses(){const cx=W/2,cy=H*.46,r=Math.min(W*.37,H*.44);if(lens===0){rosette(cx,cy,r,48,1,time*.045);for(let j=0;j<12;j++){const p=petalPoint(j*TAU/12+time*.045,(time*.65+j*.7)%TAU,r,cx,cy);dot(...p,2.5,[C.sage,C.blue,C.gold][j%3])}}else if(lens===1){line(cx-r,cy,cx+r,cy,C.line);line(cx,cy-r,cx,cy+r,C.line);rosette(cx,cy,r,48,1,0,true);label('a',cx+r*.55,cy+12);label('b',cx+r*.25,cy-r*.78);text('θⱼ = j · 2π / 48',cx,cy+r+29,12,C.gold,'center')}else{rosette(cx,cy,r,48,1,0,false);ctx.fillStyle='#081115c9';ctx.fillRect(0,0,W,H);box(cx-Math.min(W*.4,220),cy-68,Math.min(W*.8,440),136,C.sage,'#102125');text('G(ellipse, rotations)',cx,cy-34,16,C.sage,'center',W*.74);text('a = 63   b = 168   offset = 54',cx,cy+1,11,C.muted,'center',W*.73);text('count = 48    step = 7.5°',cx,cy+31,12,C.gold,'center',W*.73)}caption([tr('Follow the moving traces','Sledi gibajočim sledem'),tr('One source curve + transformations','Izvorna krivulja + transformacije'),tr('A symbolic recipe, not a bitmap','Simbolni recept, ne bitna slika')][lens],0,H-30,W)}
-function drawCinema(){const phase=(time%24)/6,stage=Math.floor(phase),p=smooth(phase%1),cx=W/2,cy=H*.44,r=Math.min(W*.35,H*.41);for(const part of particles){const ring=part.i%24,k=Math.floor(part.i/24);const target=petalPoint(ring*TAU/24,k*TAU/28,r,cx,cy);let x,y;if(stage===0){x=mix(part.x*W,target[0],p);y=mix(part.y*(H-75)+20,target[1],p)}else if(stage===1){const rule=petalPoint(ring*TAU/24*(1-p),k*TAU/28,r,cx,cy);x=rule[0];y=rule[1]}else if(stage===2){const rule=petalPoint(0,k*TAU/28,r,cx,cy);x=mix(rule[0],cx+(part.i%32-15.5)*Math.min(W/50,9),p);y=mix(rule[1],cy+(Math.floor(part.i/32)-10)*4,p)}else{x=mix(cx+(part.i%32-15.5)*Math.min(W/50,9),target[0],p);y=mix(cy+(Math.floor(part.i/32)-10)*4,target[1],p)}dot(x,y,1.5,alpha([C.blue,C.sage,C.gold][stage%3],.25+part.z*.65))}const labels=[tr('SAMPLES','VZORCI'),tr('RULE','PRAVILO'),tr('RECIPE','RECEPT'),tr('REBUILD','OBNOVA')];for(let j=0;j<4;j++){const x=(j+.5)*W/4;text(labels[j],x,H-43,10,j===stage?C.sage:C.faint,'center',W/4-8);line(x-W/10,H-24,x+W/10,H-24,j===stage?C.sage:C.line,2)}if(stage===2&&p>.6)text('G(E, n=24, Δθ=15°)',cx,cy+90,13,C.gold,'center',W*.8)}
-function drawRule(){const u=.5+.5*Math.cos(time*.32),unfold=smooth(u),r=Math.min(W*.34,H*.4);rosette(W/2,H*.43,r,petals,unfold,0,true);const theta=360/petals;caption(`${petals} × E → E + R(j · ${theta.toFixed(2)}°)`,0,H-43,W,C.sage);text(tr('THE WHOLE','CELOTA'),W*.12,H*.47,10,C.faint,'center');text(tr('THE SEED','SEME'),W*.88,H*.47,10,C.gold,'center')}
-function drawCloud(){const cx=W/2,cy=H*.44,r=Math.min(W*.32,H*.32),amount=cloudNoise/100,phase=smooth(.5+.5*Math.sin(time*.24));ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.strokeStyle=alpha(C.sage,.2+.5*phase);ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);particles.slice(0,140).forEach((q,i)=>{const a=i/140*TAU,dev=(q.z-.5)*r*.9*amount,ideal=[cx+Math.cos(a)*r,cy+Math.sin(a)*r],actual=[cx+Math.cos(a)*(r+dev),cy+Math.sin(a)*(r+dev)];if(phase>.05)line(...ideal,...actual,alpha(C.gold,.65*phase));dot(...actual,2.3,Math.abs(dev)>r*.08?C.gold:C.blue)});line(cx,cy,cx+r,cy,alpha(C.sage,.6));text('r',cx+r/2,cy-12,12,C.sage,'center');dot(cx,cy,3,C.sage);caption(tr('The gold distances are not discarded.','Zlate razdalje niso zavržene.'),0,H-35,W,C.gold)}
-function signal(a,pred,x,y,w,h){box(x,y,w,h,C.line,'#0b1a1e');for(let j=1;j<4;j++)line(x,y+j*h/4,x+w,y+j*h/4,'#1d3238');if(pred){ctx.beginPath();pred.forEach((v,i)=>{const px=x+i/(a.length-1)*w,py=y+h-v/255*h;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.strokeStyle=alpha(C.gold,.8);ctx.lineWidth=1.4;ctx.stroke()}ctx.beginPath();a.forEach((v,i)=>{const px=x+i/(a.length-1)*w,py=y+h-v/255*h;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.strokeStyle=C.blue;ctx.lineWidth=1.1;ctx.stroke();if(pred)a.forEach((v,i)=>{if(v!==pred[i])dot(x+i/(a.length-1)*w,y+h-v/255*h,2,C.rose)})}
-function drawMdl(){const xs=data.all[block],selected=xs[model],x=28,w=W-56,chartH=H*.29;signal(data.blocks[block],selected.prediction,x,36,w,chartH);label(tr('INPUT / BLUE','VHOD / MODRO'),x,20,C.blue);text(tr('PREDICTION / GOLD','NAPOVED / ZLATO'),W-28,20,10,C.gold,'right');const max=Math.max(...xs.map(q=>q.bytes)),startY=chartH+83,dy=Math.min(37,(H-startY-20)/5);xs.forEach((q,i)=>{const yy=startY+i*dy,barX=x+(W<650?80:117),barW=w-(W<650?137:190),factor=barW/max;const bw=q.bytes*factor;line(barX,yy,barX+barW,yy,'#14292e',14);ctx.fillStyle=i===model?C.sage:alpha(C.sage,.36);ctx.fillRect(barX,yy-7,Math.max(2,q.modelBytes*factor),14);ctx.fillStyle=i===model?C.gold:alpha(C.gold,.3);ctx.fillRect(barX+q.modelBytes*factor,yy-7,Math.max(0,q.residualBytes*factor),14);text(names[q.kind],x,yy,W<650?10:11,i===model?C.ink:C.muted);text(`${q.bytes} B`,W-28,yy,11,i===model?C.ink:C.muted,'right');if(q===data.hybrid[block])text('✓',barX+bw+9,yy,12,C.sage)});}
-function drawConveyor(){const p=smooth((time%12)/8),pad=26,bh=Math.min(67,H*.13),gap=17,w=W-2*pad;data.blocks.forEach((a,i)=>{const y=45+i*(bh+gap);const m=data.hybrid[i],srcW=w*.56,dstW=Math.max(70,w*.27*m.bytes/Math.max(...data.hybrid.map(z=>z.bytes))),xx=mix(pad,pad+w*.69,p),ww=mix(srcW,dstW,p);text(`${padNumber(i)} · ${a.length} B`,pad,y-18,10,C.faint);gridBytes(a,pad,y,srcW,bh,1-p*.96,null,32);arrow(pad+srcW+12,y+bh/2,pad+w*.68-10,y+bh/2);box(xx,y,ww,bh,alpha(kindColors[m.kind],p),alpha(kindColors[m.kind],p*.18),5);if(p>.35){text(names[m.kind],xx+ww/2,y+bh*.36,10,kindColors[m.kind],'center',ww-8);text(`${m.bytes} B`,xx+ww/2,y+bh*.68,11,C.ink,'center',ww-6)}});caption(tr('Same bytes. Different ways to write them.','Isti bajti. Različni načini zapisa.'),0,H-26,W)}
+function columns(count,vertical=false){const p=20,g=16;if(vertical){const h=(H-p*2-g*(count-1))/count;return Array.from({length:count},(_,i)=>({x:p,y:p+i*(h+g),w:W-2*p,h}))}const w=(W-p*2-g*(count-1))/count;return Array.from({length:count},(_,i)=>({x:p+i*(w+g),y:p,w,h:H-2*p}))}
 const padNumber=i=>'B'+(i+1);
-function drawComparison(){const panels=columns(2,W<650),max=Math.max(data.cp.length,data.hp.length,data.source.length);panels.forEach((p,i)=>{box(p.x,p.y,p.w,p.h,C.line,'#0b1a1e');panelTitle(pad(i+1),i?tr('CLASSICAL + GENERATORS','KLASIČNO + GENERATORJI'):tr('CLASSICAL CANDIDATES','KLASIČNI KANDIDATI'),p.x,p.y,p.w,i?C.sage:C.blue);const arr=i?data.hybrid:data.classic,total=i?data.hp.length:data.cp.length;const compact=W<650;const start=p.y+(compact?51:76),dy=compact?25:49;arr.forEach((m,j)=>{if(!compact&&p.w>380){const barX=p.x+165,barW=p.w-257,maxBlock=Math.max(...data.all.flat().filter(q=>q.kind===0).map(q=>q.bytes));line(barX,start+j*dy,barX+barW,start+j*dy,C.line,9);line(barX,start+j*dy,barX+barW*m.bytes/maxBlock,start+j*dy,alpha(kindColors[m.kind],.68),9);}text(padNumber(j),p.x+16,start+j*dy,10,C.faint);text(names[m.kind],p.x+52,start+j*dy,11,kindColors[m.kind],'left',p.w-130);text(`${m.bytes} B`,p.x+p.w-16,start+j*dy,11,C.ink,'right')});const yy=p.y+p.h-64;line(p.x+17,yy,p.x+p.w-17,yy,C.line,8);line(p.x+17,yy,p.x+17+(p.w-34)*total/max,yy,i?C.sage:C.blue,8);text(`${total} B`,p.x+17,p.y+p.h-29,20,i?C.sage:C.blue);text(tr('full packet','cel zapis'),p.x+p.w-17,p.y+p.h-29,10,C.faint,'right')})}
-function drawDecode(){const mobile=W<650,p=columns(2,mobile),reveal=clamp((time%11)/6);p.forEach((q,i)=>{text(i?tr('RESTORED','OBNOVLJENO'):tr('SOURCE','IZVIRNIK'),q.x,q.y+5,11,i?C.sage:C.blue);const gh=q.h-66;gridBytes(i?data.restored:data.source,q.x,q.y+29,q.w,gh,i?reveal:1,i?C.sage:C.blue,mobile?32:32);text('FNV-1a · '+data.hash,q.x,q.y+q.h-12,11,C.muted);if(i){const scanY=q.y+29+gh*reveal;line(q.x,scanY,q.x+q.w,scanY,C.gold,2)}});if(reveal===1){box(W/2-48,H/2-20,96,40,C.sage,C.bg);text('PASS',W/2,H/2,15,C.sage,'center')}}
-function drawIslands(){const pad=27,gap=18,ww=(W-pad*2-gap)/2,hh=(H-pad*2-gap)/2;data.blocks.forEach((a,i)=>{const x=pad+(i%2)*(ww+gap),y=pad+Math.floor(i/2)*(hh+gap),m=data.hybrid[i];gridBytes(a,x,y,ww,hh-38,1,null,16);box(x,y,ww,hh-38,kindColors[m.kind],null,0);text(`${padNumber(i)} · ${names[m.kind]}`,x,y+hh-19,11,kindColors[m.kind],'left',ww-47);text(`${m.bytes} B`,x+ww,y+hh-19,10,C.muted,'right');const q=(time*.11+i*.22)%1;line(x+q*ww,y,x+q*ww,y+hh-38,alpha(C.ink,.25))})}
+
+function drawTriptych(){const panels=columns(3,W<650);panels.forEach((p,i)=>{box(p.x,p.y,p.w,p.h,C.line,C.panelSoft);panelTitle(pad(i+1),[tr('FIELD / DCC','POLJE / DCC'),tr('LAW / MDL','PRAVILO / MDL'),tr('CODE / 8z','ZAPIS / 8z')][i],p.x,p.y,p.w,[C.blue,C.sage,C.gold][i]);if(i===0){dccDraw(p.x,p.y+25,p.w,p.h-64);caption(`LZC ${dcc.l} / ${dcc.target} · c=${dcc.c.toFixed(1)}`,p.x,p.y+p.h-24,p.w,C.blue)}if(i===1){const r=Math.min(p.w*.43,(p.h-72)*.53);rosette(p.x+p.w/2,p.y+p.h*.51,r,48,.25+.75*(.5+.5*Math.sin(time*.27)),0,true);caption('1 × E(a,b,d) · Rⱼ',p.x,p.y+p.h-24,p.w,C.sage)}if(i===2){gridBytes(data.source,p.x+24,p.y+58,p.w-48,(p.h-104)*.36,1,null,32);arrow(p.x+p.w/2,p.y+p.h*.48,p.x+p.w/2,p.y+p.h*.57);packetGlyph(p.x+24,p.y+p.h*.61,p.w-48,Math.min(89,p.h*.25));caption(`${data.source.length} B → ${data.hp.length} B`,p.x,p.y+p.h-24,p.w,C.gold)}})}
+function drawLenses(){const cx=W/2,cy=H*.46,r=Math.min(W*.37,H*.44);if(lens===0){rosette(cx,cy,r,48,1,time*.045);for(let j=0;j<12;j++){const p=petalPoint(j*TAU/12+time*.045,(time*.65+j*.7)%TAU,r,cx,cy);dot(...p,2.6,[C.sage,C.blue,C.gold][j%3])}}else if(lens===1){line(cx-r,cy,cx+r,cy,C.line);line(cx,cy-r,cx,cy+r,C.line);rosette(cx,cy,r,48,1,0,true);label('a',cx+r*.55,cy+12);label('b',cx+r*.25,cy-r*.78);text('θⱼ = j · 2π / 48',cx,cy+r+29,12,C.gold,'center')}else{rosette(cx,cy,r,48,1,0,false);ctx.fillStyle=C.overlay;ctx.fillRect(0,0,W,H);box(cx-Math.min(W*.42,220),cy-68,Math.min(W*.84,440),136,C.sage,C.card);text('G(ellipse, rotations)',cx,cy-34,16,C.sage,'center',W*.76);text('a = 63   b = 168   offset = 54',cx,cy+1,11,C.muted,'center',W*.75);text('count = 48    step = 7.5°',cx,cy+31,12,C.gold,'center',W*.75)}caption([tr('Follow the moving traces','Sledi gibajočim sledem'),tr('One source curve + transformations','Izvorna krivulja + transformacije'),tr('A symbolic recipe, not a bitmap','Simbolni recept, ne bitna slika')][lens],0,H-30,W)}
+function drawCinema(){const phase=(time%24)/6,stage=Math.floor(phase),p=smooth(phase%1),cx=W/2,cy=H*.44,r=Math.min(W*.35,H*.41);for(const part of particles){const ring=part.i%24,k=Math.floor(part.i/24),target=petalPoint(ring*TAU/24,k*TAU/28,r,cx,cy);let x,y;if(stage===0){x=mix(part.x*W,target[0],p);y=mix(part.y*(H-75)+20,target[1],p)}else if(stage===1){const rule=petalPoint(ring*TAU/24*(1-p),k*TAU/28,r,cx,cy);x=rule[0];y=rule[1]}else if(stage===2){const rule=petalPoint(0,k*TAU/28,r,cx,cy);x=mix(rule[0],cx+(part.i%32-15.5)*Math.min(W/50,9),p);y=mix(rule[1],cy+(Math.floor(part.i/32)-10)*4,p)}else{x=mix(cx+(part.i%32-15.5)*Math.min(W/50,9),target[0],p);y=mix(cy+(Math.floor(part.i/32)-10)*4,target[1],p)}dot(x,y,1.6,alpha([C.blue,C.sage,C.gold][stage%3],.3+part.z*.65))}const labels=[tr('SAMPLES','VZORCI'),tr('RULE','PRAVILO'),tr('RECIPE','RECEPT'),tr('REBUILD','OBNOVA')];for(let j=0;j<4;j++){const x=(j+.5)*W/4;text(labels[j],x,H-43,10,j===stage?C.sage:C.faint,'center',W/4-8);line(x-W/10,H-24,x+W/10,H-24,j===stage?C.sage:C.line,2)}if(stage===2&&p>.6)text('G(E, n=24, Δθ=15°)',cx,cy+90,13,C.gold,'center',W*.8)}
+function drawRule(){const u=.5+.5*Math.cos(time*.32),unfold=smooth(u),r=Math.min(W*.34,H*.4);rosette(W/2,H*.43,r,petals,unfold,0,true);const theta=360/petals;caption(`${petals} × E → E + R(j · ${theta.toFixed(2)}°)`,0,H-43,W,C.sage);text(tr('THE WHOLE','CELOTA'),W*.12,H*.47,10,C.faint,'center');text(tr('THE SEED','SEME'),W*.88,H*.47,10,C.gold,'center')}
+function drawCloud(){const cx=W/2,cy=H*.44,r=Math.min(W*.32,H*.32),amount=cloudNoise/100,phase=smooth(.5+.5*Math.sin(time*.24));ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.strokeStyle=alpha(C.sage,.25+.55*phase);ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);particles.slice(0,140).forEach((q,i)=>{const a=i/140*TAU,dev=(q.z-.5)*r*.9*amount,ideal=[cx+Math.cos(a)*r,cy+Math.sin(a)*r],actual=[cx+Math.cos(a)*(r+dev),cy+Math.sin(a)*(r+dev)];if(phase>.05)line(...ideal,...actual,alpha(C.gold,.7*phase));dot(...actual,2.4,Math.abs(dev)>r*.08?C.gold:C.blue)});line(cx,cy,cx+r,cy,alpha(C.sage,.7));text('r',cx+r/2,cy-12,12,C.sage,'center');dot(cx,cy,3,C.sage);caption(tr('The gold distances are not discarded.','Zlate razdalje niso zavržene.'),0,H-35,W,C.gold)}
+function signal(a,pred,x,y,w,h){box(x,y,w,h,C.line,C.panel);for(let j=1;j<4;j++)line(x,y+j*h/4,x+w,y+j*h/4,C.gridLine);if(pred){ctx.beginPath();pred.forEach((v,i)=>{const px=x+i/(a.length-1)*w,py=y+h-v/255*h;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.strokeStyle=alpha(C.gold,.85);ctx.lineWidth=1.5;ctx.stroke()}ctx.beginPath();a.forEach((v,i)=>{const px=x+i/(a.length-1)*w,py=y+h-v/255*h;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.strokeStyle=C.blue;ctx.lineWidth=1.2;ctx.stroke();if(pred)a.forEach((v,i)=>{if(v!==pred[i])dot(x+i/(a.length-1)*w,y+h-v/255*h,2.1,C.rose)})}
+function drawMdl(){const xs=data.all[block],selected=xs[model],x=24,w=W-48,chartH=H*.29;signal(data.blocks[block],selected.prediction,x,36,w,chartH);label(tr('INPUT / BLUE','VHOD / MODRO'),x,20,C.blue);text(tr('PREDICTION / GOLD','NAPOVED / ZLATO'),W-24,20,10,C.gold,'right');const max=Math.max(...xs.map(q=>q.bytes)),startY=chartH+82,dy=Math.min(37,(H-startY-20)/5);xs.forEach((q,i)=>{const yy=startY+i*dy,barX=x+(W<650?78:116),barW=w-(W<650?134:188),factor=barW/max,bw=q.bytes*factor;line(barX,yy,barX+barW,yy,C.barBg,14);ctx.fillStyle=i===model?C.sage:alpha(C.sage,.4);ctx.fillRect(barX,yy-7,Math.max(2,q.modelBytes*factor),14);ctx.fillStyle=i===model?C.gold:alpha(C.gold,.35);ctx.fillRect(barX+q.modelBytes*factor,yy-7,Math.max(0,q.residualBytes*factor),14);text(names[q.kind],x,yy,W<650?10:11,i===model?C.ink:C.muted);text(`${q.bytes} B`,W-24,yy,11,i===model?C.ink:C.muted,'right');if(q===data.hybrid[block])text('✓',barX+bw+9,yy,12,C.sage)});}
+function drawConveyor(){const p=smooth((time%12)/8),pad=24,bh=Math.min(67,H*.13),gap=17,w=W-2*pad;data.blocks.forEach((a,i)=>{const y=45+i*(bh+gap),m=data.hybrid[i],srcW=w*.56,dstW=Math.max(70,w*.27*m.bytes/Math.max(...data.hybrid.map(z=>z.bytes))),xx=mix(pad,pad+w*.69,p),ww=mix(srcW,dstW,p);text(`${padNumber(i)} · ${a.length} B`,pad,y-18,10,C.faint);gridBytes(a,pad,y,srcW,bh,1-p*.96,null,32);arrow(pad+srcW+10,y+bh/2,pad+w*.68-10,y+bh/2);box(xx,y,ww,bh,alpha(kindColors[m.kind],p),alpha(kindColors[m.kind],p*.2),5);if(p>.35){text(names[m.kind],xx+ww/2,y+bh*.36,10,kindColors[m.kind],'center',ww-8);text(`${m.bytes} B`,xx+ww/2,y+bh*.68,11,C.ink,'center',ww-6)}});caption(tr('Same bytes. Different ways to write them.','Isti bajti. Različni načini zapisa.'),0,H-26,W)}
+function drawComparison(){const panels=columns(2,W<650),max=Math.max(data.cp.length,data.hp.length,data.source.length);panels.forEach((p,i)=>{box(p.x,p.y,p.w,p.h,C.line,C.panel);panelTitle(pad(i+1),i?tr('CLASSICAL + GENERATORS','KLASIČNO + GENERATORJI'):tr('CLASSICAL CANDIDATES','KLASIČNI KANDIDATI'),p.x,p.y,p.w,i?C.sage:C.blue);const arr=i?data.hybrid:data.classic,total=i?data.hp.length:data.cp.length,compact=W<650,start=p.y+(compact?51:76),dy=compact?25:49;arr.forEach((m,j)=>{if(!compact&&p.w>380){const barX=p.x+165,barW=p.w-257,maxBlock=Math.max(...data.all.flat().filter(q=>q.kind===0).map(q=>q.bytes));line(barX,start+j*dy,barX+barW,start+j*dy,C.line,9);line(barX,start+j*dy,barX+barW*m.bytes/maxBlock,start+j*dy,alpha(kindColors[m.kind],.72),9);}text(padNumber(j),p.x+16,start+j*dy,10,C.faint);text(names[m.kind],p.x+52,start+j*dy,11,kindColors[m.kind],'left',p.w-130);text(`${m.bytes} B`,p.x+p.w-16,start+j*dy,11,C.ink,'right')});const yy=p.y+p.h-64;line(p.x+17,yy,p.x+p.w-17,yy,C.line,8);line(p.x+17,yy,p.x+17+(p.w-34)*total/max,yy,i?C.sage:C.blue,8);text(`${total} B`,p.x+17,p.y+p.h-29,20,i?C.sage:C.blue);text(tr('full packet','cel zapis'),p.x+p.w-17,p.y+p.h-29,10,C.faint,'right')})}
+function drawDecode(){const mobile=W<650,p=columns(2,mobile),reveal=clamp((time%11)/6);p.forEach((q,i)=>{text(i?tr('RESTORED','OBNOVLJENO'):tr('SOURCE','IZVIRNIK'),q.x,q.y+5,11,i?C.sage:C.blue);const gh=q.h-66;gridBytes(i?data.restored:data.source,q.x,q.y+29,q.w,gh,i?reveal:1,i?C.sage:C.blue,32);text('FNV-1a · '+data.hash,q.x,q.y+q.h-12,11,C.muted);if(i){const scanY=q.y+29+gh*reveal;line(q.x,scanY,q.x+q.w,scanY,C.gold,2)}});if(reveal===1){box(W/2-48,H/2-20,96,40,C.sage,C.bg);text('PASS',W/2,H/2,15,C.sage,'center')}}
+function drawIslands(){const pad=24,gap=16,ww=(W-pad*2-gap)/2,hh=(H-pad*2-gap)/2;data.blocks.forEach((a,i)=>{const x=pad+(i%2)*(ww+gap),y=pad+Math.floor(i/2)*(hh+gap),m=data.hybrid[i];gridBytes(a,x,y,ww,hh-38,1,null,16);box(x,y,ww,hh-38,kindColors[m.kind],null,0);text(`${padNumber(i)} · ${names[m.kind]}`,x,y+hh-19,11,kindColors[m.kind],'left',ww-47);text(`${m.bytes} B`,x+ww,y+hh-19,10,C.muted,'right');const q=(time*.11+i*.22)%1;line(x+q*ww,y,x+q*ww,y+hh-38,alpha(C.ink,.25))})}
 function governorTrace(){const xs=data.all[block],order=[0,1,2,3,4],trace=[];let best=xs[0],stall=0;for(const kind of order){const cand=xs[kind],gain=best.bytes-cand.bytes;const before=best;if(gain>0){best=cand;stall=0}else stall++;trace.push({cand,best,before,gain,stall,opened:stall>0})}return trace}
-function drawGovernor(){const rows=governorTrace(),count=Math.min(5,1+Math.floor(time%18/2.6)),pad=26,w=W-2*pad,start=58,dy=Math.min(50,(H-152)/5),max=Math.max(...rows.map(r=>r.cand.bytes));rows.forEach((r,i)=>{const y=start+i*dy,seen=i<count;dot(pad+7,y,5,seen?(r.gain>0?C.sage:C.gold):C.line);text(names[i],pad+25,y,11,seen?C.ink:C.faint);const x=pad+(W<650?113:180),bw=w-(W<650?170:245);line(x,y,x+bw,y,C.line,10);if(seen)line(x,y,x+bw*r.cand.bytes/max,y,r.gain>0?C.sage:C.gold,10);text(seen?`${r.cand.bytes} B`:'—',W-pad,y,11,seen?C.ink:C.faint,'right')});const r=rows[count-1];box(pad,H-94,w,65,C.line,'#0d1f23');text(tr('BEST COMPLETE DESCRIPTION','NAJBOLJŠI CELOTNI OPIS'),pad+14,H-75,9,C.faint);text(`${names[r.best.kind]} · ${r.best.bytes} B`,pad+14,H-49,16,C.sage);text(r.opened?tr('No gain → open next family','Brez napredka → nova družina'):tr('Improvement → retain','Izboljšanje → ohrani'),W-pad-14,H-49,W<650?9:11,C.muted,'right',w*.48)}
-function drawGarden(){const cx=W/2,cy=H*.46,r=Math.min(W*.34,H*.4),reveal=clamp((time%16)/8,.12,1);if(garden===0)rosette(cx,cy,r,48,1,time*.025,true);else if(garden===1){ctx.beginPath();for(let i=0;i<=900*reveal;i++){const t=i/900*TAU,x=cx+r*Math.sin(3*t+Math.PI/2),y=cy+r*.8*Math.sin(4*t);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=C.blue;ctx.lineWidth=1.8;ctx.stroke()}else if(garden===2){for(let j=1;j<600*reveal;j++){const a=j*Math.PI*(3-Math.sqrt(5)),rr=r*Math.sqrt(j/600);dot(cx+rr*Math.cos(a),cy+rr*Math.sin(a),2.2,alpha(j%3===0?C.gold:C.sage,.3+.7*j/600))}}else{const n=63,rows=32,cell=Math.min(W/(n+6),(H-85)/(rows+2));let row=new Uint8Array(n);row[Math.floor(n/2)]=1;for(let y=0;y<rows;y++){for(let x=0;x<n;x++)if(row[x]&&y<rows*reveal){ctx.fillStyle=y%3?C.blue:C.sage;ctx.fillRect(cx-n*cell/2+x*cell,cy-rows*cell/2+y*cell,cell*.8,cell*.8)}row=Uint8Array.from(row,(_,i)=>(row[i-1]||0)^(row[i+1]||0))}}caption([tr('Symmetry / rotating ellipses','Simetrija / zasukane elipse'),'Lissajous',tr('Phyllotaxis / golden angle','Filotaksa / zlati kot'),'Rule 90 / XOR'][garden],0,H-25,W,C.sage)}
-function drawNoise(){const pad=28,w=W-2*pad,gh=H*.43;gridBytes(data.source,pad,34,w,gh,1,null,W<650?32:64);const totals=[data.source.length,data.cp.length,data.hp.length],labels=[tr('INPUT','VHOD'),tr('CLASSICAL','KLASIČNO'),tr('HYBRID','HIBRID')],max=Math.max(...totals);totals.forEach((v,i)=>{const y=gh+87+i*41,x=pad+(W<650?82:150),bw=w-(W<650?146:231);text(labels[i],pad,y,10,[C.faint,C.blue,C.sage][i]);line(x,y,x+bw,y,C.line,13);line(x,y,x+bw*v/max,y,[C.faint,C.blue,C.sage][i],13);text(`${v} B`,W-pad,y,12,C.ink,'right')})}
+function drawGovernor(){const rows=governorTrace(),count=Math.min(5,1+Math.floor(time%18/2.6)),pad=24,w=W-2*pad,start=58,dy=Math.min(50,(H-152)/5),max=Math.max(...rows.map(r=>r.cand.bytes));rows.forEach((r,i)=>{const y=start+i*dy,seen=i<count;dot(pad+7,y,5,seen?(r.gain>0?C.sage:C.gold):C.line);text(names[i],pad+25,y,11,seen?C.ink:C.faint);const x=pad+(W<650?110:180),bw=w-(W<650?166:245);line(x,y,x+bw,y,C.line,10);if(seen)line(x,y,x+bw*r.cand.bytes/max,y,r.gain>0?C.sage:C.gold,10);text(seen?`${r.cand.bytes} B`:'—',W-pad,y,11,seen?C.ink:C.faint,'right')});const r=rows[count-1];box(pad,H-94,w,65,C.line,C.panel);text(tr('BEST COMPLETE DESCRIPTION','NAJBOLJŠI CELOTNI OPIS'),pad+14,H-75,9,C.faint);text(`${names[r.best.kind]} · ${r.best.bytes} B`,pad+14,H-49,16,C.sage);text(r.opened?tr('No gain → open next family','Brez napredka → nova družina'):tr('Improvement → retain','Izboljšanje → ohrani'),W-pad-14,H-49,W<650?9:11,C.muted,'right',w*.48)}
+function drawGarden(){const cx=W/2,cy=H*.46,r=Math.min(W*.34,H*.4),reveal=clamp((time%16)/8,.12,1);if(garden===0)rosette(cx,cy,r,48,1,time*.025,true);else if(garden===1){ctx.beginPath();for(let i=0;i<=900*reveal;i++){const t=i/900*TAU,x=cx+r*Math.sin(3*t+Math.PI/2),y=cy+r*.8*Math.sin(4*t);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=C.blue;ctx.lineWidth=1.9;ctx.stroke()}else if(garden===2){for(let j=1;j<600*reveal;j++){const a=j*Math.PI*(3-Math.sqrt(5)),rr=r*Math.sqrt(j/600);dot(cx+rr*Math.cos(a),cy+rr*Math.sin(a),2.2,alpha(j%3===0?C.gold:C.sage,.35+.65*j/600))}}else{const n=63,rows=32,cell=Math.min(W/(n+6),(H-85)/(rows+2));let row=new Uint8Array(n);row[Math.floor(n/2)]=1;for(let y=0;y<rows;y++){for(let x=0;x<n;x++)if(row[x]&&y<rows*reveal){ctx.fillStyle=y%3?C.blue:C.sage;ctx.fillRect(cx-n*cell/2+x*cell,cy-rows*cell/2+y*cell,cell*.8,cell*.8)}row=Uint8Array.from(row,(_,i)=>(row[i-1]||0)^(row[i+1]||0))}}caption([tr('Symmetry / rotating ellipses','Simetrija / zasukane elipse'),'Lissajous',tr('Phyllotaxis / golden angle','Filotaksa / zlati kot'),'Rule 90 / XOR'][garden],0,H-25,W,C.sage)}
+function drawNoise(){const pad=24,w=W-2*pad,gh=H*.43;gridBytes(data.source,pad,34,w,gh,1,null,W<650?32:64);const totals=[data.source.length,data.cp.length,data.hp.length],labels=[tr('INPUT','VHOD'),tr('CLASSICAL','KLASIČNO'),tr('HYBRID','HIBRID')],max=Math.max(...totals);totals.forEach((v,i)=>{const y=gh+87+i*41,x=pad+(W<650?82:150),bw=w-(W<650?142:228);text(labels[i],pad,y,10,[C.faint,C.blue,C.sage][i]);line(x,y,x+bw,y,C.line,13);line(x,y,x+bw*v/max,y,[C.faint,C.blue,C.sage][i],13);text(`${v} B`,W-pad,y,12,C.ink,'right')})}
+
 const renderers=[drawTriptych,drawLenses,drawCinema,drawRule,drawCloud,drawMdl,drawConveyor,drawComparison,drawDecode,drawIslands,drawGovernor,drawGarden,drawNoise];
-function metrics(){const s=studies[active],sel=data.all[block][model],total=data.hp.length,raw=data.source.length,exact=data.exact?'PASS':'FAIL';let f='',m='';if(active===0){f='DCC: measure ↔ control   ·   MDL: L(M) + L(D|M)   ·   8z: encode ↔ decode';m=`LZC ${dcc.l} / ${dcc.target} · c ${dcc.c.toFixed(1)} | ${raw} B → ${total} B · ${exact}`}
-else if(active===1){f=['Eⱼ(t) = R(j·2π/48 + ωτ) · (54+63cos t, 168sin t)','E(t) = (54+63cos t, 168sin t); θⱼ = j·2π/48','G: ellipse(a=63, b=168, d=54), rotations(n=48)'][lens];m=tr('Same geometric seed · three visual interpretations','Isto geometrijsko seme · trije vizualni pogledi')}
-else if(active===2){f='samples → structure → G(E, n, Δθ) → reconstruction';m=tr('24-second visual cycle · symbolic recipe, no byte claim','24-sekundni vizualni cikel · simbolni recept, brez bajtne trditve')}
-else if(active===3){f=`E(t)=(54+63cos t,168sin t) · θⱼ=λ·j·2π/${petals} · λ=${smooth(.5+.5*Math.cos(time*.32)).toFixed(2)}`;m=`${petals} ${tr('curves','krivulj')} · ${tr('step','korak')} ${(360/petals).toFixed(3)}° · ${tr('one generating ellipse','ena generatorska elipsa')}`}
-else if(active===4){f='D = G(circle; cx, cy, r) + residual';m=tr('The residual preserves deviations; it is not discarded error.','Ostanek ohrani odstopanja; ni zavržena napaka.')}
-else if(active===5){f=`${names[model]} · L = ${sel.modelBytes} B + ${sel.residualBytes} B = ${sel.bytes} B`;m=`${tr('Block','Blok')} ${block+1}: ${data.blocks[block].length} B · ${tr('winner','zmagovalec')} ${names[data.hybrid[block].kind]} (${data.hybrid[block].bytes} B) · ${tr('container','vsebnik')} +5 B`}
-else if(active===6){f=data.hybrid.map((x,i)=>`${padNumber(i)}:${names[x.kind]}(${x.bytes}B)`).join(' + ')+' + 5B';m=`${tr('INPUT','VHOD')} ${raw} B → ${tr('PACKET','ZAPIS')} ${total} B · ${exact}`}
-else if(active===7){f='argmin { RAW, RLE, LZ77, G_affine + R, G_quadratic + R }';m=`${tr('Classical','Klasično')} ${data.cp.length} B · ${tr('hybrid','hibrid')} ${total} B · Δ ${data.cp.length-total} B · ${exact}`}
-else if(active===8){f=`decode(packet) === source · ${data.restored.length}/${raw} ${tr('bytes equal','enakih bajtov')}`;m=`FNV-1a ${data.hash} = ${LabCodec.checksum(data.restored)} · ${exact}`}
-else if(active===9){f='packet = header + Σ shortest_exact_encoding(blockᵢ)';m=data.hybrid.map((q,i)=>`${padNumber(i)} ${names[q.kind]} ${q.bytes}B`).join(' · ')}
-else if(active===10){const n=Math.min(5,1+Math.floor(time%18/2.6)),r=governorTrace()[n-1];f='candidate → full byte cost → retain / reopen → next candidate';m=`${tr('Evaluations','Ovrednotenja')} ${n}/5 · ${tr('best','najboljši')} ${r.best.bytes} B · ${tr('block','blok')} ${block+1}`}
-else if(active===11){f=['Eⱼ(t)=R(j·2π/48)·(54+63cos t,168sin t)','x(t)=sin(3t+π/2), y(t)=0.8sin(4t)','rₙ=c√n, θₙ=nπ(3−√5)','s(t+1,x)=s(t,x−1) XOR s(t,x+1)'][garden];m=tr('Live geometric generator · parameters are explicit','Živ geometrijski generator · parametri so eksplicitni')}
-else{f=`${tr('Mutations','Spremembe')} ${noise}% · best complete packet: ${total} B`;m=`${raw} B ${tr('input','vhod')} · ${data.cp.length} B ${tr('classical','klasično')} · ${total} B ${tr('hybrid','hibrid')} · ${exact}`}
-$('#formula').textContent=f;$('#metric').textContent=m;$('#progress').style.width=((time%(active===2?24:18))/(active===2?24:18)*100)+'%';}
+
+function metrics(){
+  const sel=data.all[block][model],total=data.hp.length,raw=data.source.length,exact=data.exact?'PASS':'FAIL';
+  let f='',m='';
+  if(active===0){f='DCC: measure ↔ control   ·   MDL: L(M) + L(D|M)   ·   8z: encode ↔ decode';m=`LZC ${dcc.l} / ${dcc.target} · c ${dcc.c.toFixed(1)} · ${simSpeed}% | ${raw} B → ${total} B · ${exact}`}
+  else if(active===1){f=['Eⱼ(t) = R(j·2π/48 + ωτ) · (54+63cos t, 168sin t)','E(t) = (54+63cos t, 168sin t); θⱼ = j·2π/48','G: ellipse(a=63, b=168, d=54), rotations(n=48)'][lens];m=tr('Same geometric seed · three visual interpretations','Isto geometrijsko seme · trije vizualni pogledi')}
+  else if(active===2){f='samples → structure → G(E, n, Δθ) → reconstruction';m=tr('24-second visual cycle · symbolic recipe, no byte claim','24-sekundni vizualni cikel · simbolni recept, brez bajtne trditve')}
+  else if(active===3){f=`E(t)=(54+63cos t,168sin t) · θⱼ=λ·j·2π/${petals} · λ=${smooth(.5+.5*Math.cos(time*.32)).toFixed(2)}`;m=`${petals} ${tr('curves','krivulj')} · ${tr('step','korak')} ${(360/petals).toFixed(3)}° · ${tr('one generating ellipse','ena generatorska elipsa')}`}
+  else if(active===4){f='D = G(circle; cx, cy, r) + residual';m=tr('The residual preserves deviations; it is not discarded error.','Ostanek ohrani odstopanja; ni zavržena napaka.')}
+  else if(active===5){f=`${names[model]} · L = ${sel.modelBytes} B + ${sel.residualBytes} B = ${sel.bytes} B`;m=`${tr('Block','Blok')} ${block+1}: ${data.blocks[block].length} B · ${tr('winner','zmagovalec')} ${names[data.hybrid[block].kind]} (${data.hybrid[block].bytes} B) · ${tr('container','vsebnik')} +5 B`}
+  else if(active===6){f=data.hybrid.map((x,i)=>`${padNumber(i)}:${names[x.kind]}(${x.bytes}B)`).join(' + ')+' + 5B';m=`${tr('INPUT','VHOD')} ${raw} B → ${tr('PACKET','ZAPIS')} ${total} B · ${exact}`}
+  else if(active===7){f='argmin { RAW, RLE, LZ77, G_affine + R, G_quadratic + R }';m=`${tr('Classical','Klasično')} ${data.cp.length} B · ${tr('hybrid','hibrid')} ${total} B · Δ ${data.cp.length-total} B · ${exact}`}
+  else if(active===8){f=`decode(packet) === source · ${data.restored.length}/${raw} ${tr('bytes equal','enakih bajtov')}`;m=`FNV-1a ${data.hash} = ${LabCodec.checksum(data.restored)} · ${exact}`}
+  else if(active===9){f='packet = header + Σ shortest_exact_encoding(blockᵢ)';m=data.hybrid.map((q,i)=>`${padNumber(i)} ${names[q.kind]} ${q.bytes}B`).join(' · ')}
+  else if(active===10){const n=Math.min(5,1+Math.floor(time%18/2.6)),r=governorTrace()[n-1];f='candidate → full byte cost → retain / reopen → next candidate';m=`${tr('Evaluations','Ovrednotenja')} ${n}/5 · ${tr('best','najboljši')} ${r.best.bytes} B · ${tr('block','blok')} ${block+1}`}
+  else if(active===11){f=['Eⱼ(t)=R(j·2π/48)·(54+63cos t,168sin t)','x(t)=sin(3t+π/2), y(t)=0.8sin(4t)','rₙ=c√n, θₙ=nπ(3−√5)','s(t+1,x)=s(t,x−1) XOR s(t,x+1)'][garden];m=tr('Live geometric generator · parameters are explicit','Živ geometrijski generator · parametri so eksplicitni')}
+  else{f=`${tr('Mutations','Spremembe')} ${noise}% · best complete packet: ${total} B`;m=`${raw} B ${tr('input','vhod')} · ${data.cp.length} B ${tr('classical','klasično')} · ${total} B ${tr('hybrid','hibrid')} · ${exact}`}
+  $('#formula').textContent=f;$('#metric').textContent=m;
+  $('#progress').style.width=((time%(active===2?24:18))/(active===2?24:18)*100)+'%';
+}
+
+function applyTheme(next,persist=true){
+  theme=next==='light'?'light':'dark';
+  C=PALETTES[theme];
+  kindColors=[C.faint,C.blue,C.blue,C.sage,C.gold];
+  document.documentElement.dataset.theme=theme;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=theme==='light'?'#f4f7f6':'#0b1417';
+  const tb=$('#theme');
+  if(tb){
+    tb.textContent=theme==='dark'?tr('☀ Light','☀ Svetlo'):tr('◐ Dark','◐ Temno');
+    tb.setAttribute('aria-pressed',String(theme==='light'));
+  }
+  if(persist)safeSet('mdlxdcc-theme',theme);
+  rebuildBg();dirty=true;requestDraw();
+}
+
 function updateData(){data=LabCodec.analyze(LabCodec.sample(active===12?'structured':dataType,noise));if(!data.exact)throw Error('Reconstruction failed');dirty=true;metrics();requestDraw()}
 function button(txt,fn,pressed=false){const b=document.createElement('button');b.type='button';b.textContent=txt;b.setAttribute('aria-pressed',String(pressed));b.addEventListener('click',()=>{fn();dirty=true;time=0;last=0;controls();metrics();requestDraw()});return b}
-function slider(txt,min,max,value,fn){const l=document.createElement('label'),span=document.createElement('span'),i=document.createElement('input'),o=document.createElement('output');span.textContent=txt;i.type='range';i.min=min;i.max=max;i.step=1;i.value=value;i.setAttribute('aria-label',txt);o.value=value;i.addEventListener('input',()=>{o.value=i.value;fn(Number(i.value));dirty=true;metrics();requestDraw()});l.append(span,i,o);return l}
+function slider(txt,min,max,value,fn,unit=''){const l=document.createElement('label'),span=document.createElement('span'),i=document.createElement('input'),o=document.createElement('output');span.textContent=txt;i.type='range';i.min=min;i.max=max;i.step=1;i.value=value;i.setAttribute('aria-label',txt);o.value=value+unit;i.addEventListener('input',()=>{o.value=i.value+unit;fn(Number(i.value));dirty=true;metrics();requestDraw()});l.append(span,i,o);return l}
 function selectControl(opts,val,fn,title){const el=document.createElement('select');el.setAttribute('aria-label',title);opts.forEach(([v,t])=>{const opt=document.createElement('option');opt.value=v;opt.textContent=t;el.append(opt)});el.value=val;el.addEventListener('change',()=>{fn(el.value);time=0;last=0;dirty=true;metrics();requestDraw()});return el}
-function controls(){const el=$('#controls');el.replaceChildren();if(active===1)[tr('Field','Polje'),tr('Law','Pravilo'),tr('Code','Zapis')].forEach((t,i)=>el.append(button(t,()=>lens=i,lens===i)));if(active===2){el.append(button(tr('Start the morph','Začni preobrazbo'),()=>{time=0;playing=true;transport()}))}if(active===3)el.append(slider(tr('Curves','Krivulje'),8,64,petals,v=>petals=v));if(active===4)el.append(slider(tr('Deviation','Odstopanje'),0,100,cloudNoise,v=>cloudNoise=v));if([5,6,7,8,9,10].includes(active)){el.append(selectControl([['structured',tr('Structured','Strukturirano')],['mixed',tr('Mixed','Mešano')],['noise',tr('Noise','Šum')],['short',tr('Short blocks','Kratki bloki')]],dataType,v=>{dataType=v;noise=0;updateData()},tr('Input sample','Vhodni vzorec')))}if([5,10].includes(active))el.append(selectControl([0,1,2,3].map(i=>[i,tr('Block ','Blok ')+(i+1)]),block,v=>block=+v,tr('Block','Blok')));if(active===5)el.append(selectControl(names.map((n,i)=>[i,n]),model,v=>model=+v,tr('Candidate encoding','Kandidatni zapis')));if(active===11)[tr('Ellipse','Elipsa'),'Lissajous',tr('Spiral','Spirala'),'Rule 90'].forEach((s,i)=>el.append(button(s,()=>garden=i,garden===i)));if(active===12)el.append(slider(tr('Noise %','Šum %'),0,100,noise,v=>{noise=v;updateData()}));}
-function resize(){const el=$('#viewport'),w=el.clientWidth;let h=0;if(w<650){if(active===0)h=790;else if(active===7)h=550;else if(active===8)h=515;else if(active===5)h=430;else h=410;el.style.height=h+'px'}else el.style.height='';const rect=el.getBoundingClientRect();W=Math.max(200,rect.width);H=Math.max(150,rect.height);DPR=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);dirty=true;requestDraw()}
-function render(){ctx.save();darkGrid();renderers[active]();ctx.restore();dirty=false;}
-function frame(now){raf=0;if(document.hidden){last=0;return}if(last===0)last=now;const dt=Math.min((now-last)/1000,.08);if(playing){time+=dt;if([0,10].includes(active))for(let k=0;k<3;k++)dcc.step();dirty=true}last=now;try{if(dirty)render();if(time-lastUi>.2||lastUi<0){metrics();lastUi=time}if(tour&&time>30){navigate(1);return}}catch(e){playing=false;$('#error').hidden=false;$('#error').textContent=tr('This study encountered an error: ','Napaka prikaza: ')+e.message;console.error(e)}if(playing&&!document.hidden)raf=requestAnimationFrame(frame)}
+
+function controls(){
+  const el=$('#controls');el.replaceChildren();
+  if(active===0){
+    el.append(slider(tr('DCC Target','Cilj DCC'),8,24,dcc.target,v=>{dcc.target=v;for(let k=0;k<64;k++)dcc.step()}));
+    el.append(slider(tr('Speed','Hitrost'),25,250,simSpeed,v=>{simSpeed=v},'%'));
+  }
+  if(active===1)[tr('Field','Polje'),tr('Law','Pravilo'),tr('Code','Zapis')].forEach((t,i)=>el.append(button(t,()=>lens=i,lens===i)));
+  if(active===2){el.append(button(tr('Start the morph','Začni preobrazbo'),()=>{time=0;playing=true;transport()}))}
+  if(active===3)el.append(slider(tr('Curves','Krivulje'),8,64,petals,v=>petals=v));
+  if(active===4)el.append(slider(tr('Deviation','Odstopanje'),0,100,cloudNoise,v=>cloudNoise=v,'%'));
+  if([5,6,7,8,9,10].includes(active)){el.append(selectControl([['structured',tr('Structured','Strukturirano')],['mixed',tr('Mixed','Mešano')],['noise',tr('Noise','Šum')],['short',tr('Short blocks','Kratki bloki')]],dataType,v=>{dataType=v;noise=0;updateData()},tr('Input sample','Vhodni vzorec')))}
+  if([5,10].includes(active))el.append(selectControl([0,1,2,3].map(i=>[i,tr('Block ','Blok ')+(i+1)]),block,v=>block=+v,tr('Block','Blok')));
+  if(active===5)el.append(selectControl(names.map((n,i)=>[i,n]),model,v=>model=+v,tr('Candidate encoding','Kandidatni zapis')));
+  if(active===11)[tr('Ellipse','Elipsa'),'Lissajous',tr('Spiral','Spirala'),'Rule 90'].forEach((s,i)=>el.append(button(s,()=>garden=i,garden===i)));
+  if(active===12)el.append(slider(tr('Noise %','Šum %'),0,100,noise,v=>{noise=v;updateData()},'%'));
+}
+
+function resize(){
+  const el=$('#viewport'),w=el.clientWidth;
+  if(w<650){let h=410;if(active===0)h=790;else if(active===7)h=550;else if(active===8)h=515;else if(active===5)h=430;el.style.height=h+'px'}else el.style.height='';
+  const rect=el.getBoundingClientRect();
+  W=Math.max(200,rect.width);H=Math.max(150,rect.height);DPR=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  rebuildBg();dirty=true;requestDraw();
+}
+
+function render(){
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.drawImage(bgCanvas,0,0);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  renderers[active]();
+  ctx.restore();
+  dirty=false;
+}
+
+function frame(now){
+  raf=0;
+  if(document.hidden){last=0;return}
+  if(last===0)last=now;
+  const dt=Math.min((now-last)/1000,.05)*(simSpeed/100);
+  if(playing){
+    time+=dt;
+    if([0,10].includes(active)){const steps=Math.max(1,Math.round(3*(simSpeed/100)));for(let k=0;k<steps;k++)dcc.step();}
+    dirty=true;
+  }
+  last=now;
+  try{
+    if(dirty)render();
+    if(Math.abs(time-lastUi)>.18||lastUi<0){metrics();lastUi=time}
+    if(tour&&time>30){navigate(1);return}
+  }catch(e){
+    playing=false;$('#error').hidden=false;$('#error').textContent=tr('This study encountered an error: ','Napaka prikaza: ')+e.message;console.error(e);
+  }
+  if(playing&&!document.hidden)raf=requestAnimationFrame(frame);
+}
 function requestDraw(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
-function transport(){$('#play').textContent=playing?tr('Ⅱ Pause','Ⅱ Pavza'):tr('▶ Play','▶ Predvajaj');$('#play').setAttribute('aria-pressed',String(!playing));$('#tour').textContent=tr('Auto tour','Samodejni ogled');$('#tour').setAttribute('aria-pressed',String(tour));$('#restart').textContent=tr('↺ Replay','↺ Ponovi')}
+
+function transport(){
+  $('#play').textContent=playing?tr('Ⅱ Pause','Ⅱ Pavza'):tr('▶ Play','▶ Predvajaj');
+  $('#play').setAttribute('aria-pressed',String(!playing));
+  $('#tour').textContent=tr('Auto tour','Samodejni ogled');
+  $('#tour').setAttribute('aria-pressed',String(tour));
+  $('#restart').textContent=tr('↺ Reset','↺ Ponastavi');
+}
 function favorite(){const chosen=shortlist.has(studies[active].id);$('#favorite').textContent=chosen?tr('★ Shortlisted','★ V izboru'):tr('☆ Shortlist','☆ V izbor');$('#favorite').setAttribute('aria-pressed',String(chosen))}
-function change(i){active=(i+studies.length)%studies.length;time=playing?0:5;last=0;lastUi=-1;noise=0;const s=studies[active];try{history.replaceState(null,'','#'+s.id)}catch(_){}document.documentElement.lang=lang;document.documentElement.dataset.lang=lang;$('#title').innerHTML=s.title[lang==='sl'?1:0];$('#summary').textContent=s.desc[lang==='sl'?1:0];$('#eyebrow').textContent=pad(active+1)+' / '+s.cat[lang==='sl'?1:0];$('#counter').innerHTML=pad(active+1)+' <span>/ '+studies.length+'</span>';$('#note').textContent=s.note[lang==='sl'?1:0];$('#evidence').textContent=[tr('VISUAL CONCEPT / NO COMPRESSION CLAIM','VIZUALNI KONCEPT / BREZ KOMPRESIJSKE TRDITVE'),tr('MEASURED TOY CODEC / EXACT ROUND TRIP','IZMERJEN UČNI KODEK / NATANČNA OBNOVA'),tr('TEACHING CONTROLLER / REAL BYTE SCORES','UČNI KRMILNIK / PRAVE BAJTNE CENE')][s.type];canvas.setAttribute('aria-label',s.desc[lang==='sl'?1:0]);$('#lang').textContent=lang==='en'?'SL':'EN';$('#about').textContent=tr('About','O prikazu');$('#all').textContent=tr('All studies · 13','Vse variante · 13');$('#hint').textContent=tr('← → Browse · Space Pause · F Theater','← → Izbor · Presledek Pavza · F Kino');$('#prev').setAttribute('aria-label',tr('Previous variant','Prejšnja varianta'));$('#next').setAttribute('aria-label',tr('Next variant','Naslednja varianta'));updateData();controls();favorite();transport();resize();}
+
+function change(i){
+  active=(i+studies.length)%studies.length;time=playing?0:5;last=0;lastUi=-1;noise=0;
+  const s=studies[active];
+  try{history.replaceState(null,'','#'+s.id)}catch(_){}
+  document.documentElement.lang=lang;document.documentElement.dataset.lang=lang;
+  $('#title').innerHTML=s.title[lang==='sl'?1:0];
+  $('#summary').textContent=s.desc[lang==='sl'?1:0];
+  $('#eyebrow').textContent=pad(active+1)+' / '+s.cat[lang==='sl'?1:0];
+  $('#counter').innerHTML=pad(active+1)+' <span>/ '+studies.length+'</span>';
+  $('#note').textContent=s.note[lang==='sl'?1:0];
+  $('#evidence').textContent=[tr('VISUAL CONCEPT / NO COMPRESSION CLAIM','VIZUALNI KONCEPT / BREZ KOMPRESIJSKE TRDITVE'),tr('MEASURED TOY CODEC / EXACT ROUND TRIP','IZMERJEN UČNI KODEK / NATANČNA OBNOVA'),tr('TEACHING CONTROLLER / REAL BYTE SCORES','UČNI KRMILNIK / PRAVE BAJTNE CENE')][s.type];
+  canvas.setAttribute('aria-label',s.desc[lang==='sl'?1:0]);
+  $('#lang').textContent=lang==='en'?'SL':'EN';
+  $('#theme').textContent=theme==='dark'?tr('☀ Light','☀ Svetlo'):tr('◐ Dark','◐ Temno');
+  $('#about').textContent=tr('About','O prikazu');
+  $('#all').textContent=tr('All studies · 13','Vse variante · 13');
+  $('#hint').textContent=tr('← → Browse · Space Pause · F Theater','← → Izbor · Presledek Pavza · F Kino');
+  $('#prev').setAttribute('aria-label',tr('Previous variant','Prejšnja varianta'));
+  $('#next').setAttribute('aria-label',tr('Next variant','Naslednja varianta'));
+  updateData();controls();favorite();transport();resize();
+}
 function navigate(n){change(active+n)}
-function openMenu(){const grid=$('#menu-grid');grid.replaceChildren();studies.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<small>${pad(i+1)} / ${shortlist.has(s.id)?'★ ':''}${s.type===0?'CONCEPT':'LAB'}</small><b>${s.title[lang==='sl'?1:0].replace(/<\/?em>/g,'')}</b>`;b.setAttribute('aria-current',String(i===active));b.addEventListener('click',()=>{change(i);$('#menu').close()});grid.append(b)});$('#menu-title').textContent=tr('Thirteen ways to see it.','Trinajst načinov pogleda.');$('#menu').showModal()}
-function openAbout(){$('#about-title').textContent=tr('A workshop, not a benchmark.','Delavnica, ne benchmark.');$('#about-text').innerHTML=lang==='en'?`<p><strong>Purpose.</strong> Compare visual directions before choosing anything for the main landing page. Use the arrows, keyboard, swipe or study index. Shortlisting is stored only in this browser.</p><p><strong>DCC.</strong> The first study adapts the existing VisualDCC: three coupled Lorenz systems, σ=10, ρ=28, β=8/3, dt=.01. A 64-bit sign history feeds the existing LZC-style sensor; c changes by .5 outside the ±2 deadband and is clamped to 0…5. This is a specific visual adaptation, not the definition of every DCC application.</p><p><strong>MDL.</strong> Prefer a complete short description: <code>L(M)+L(D|M)</code>. Residuals are information that must still be encoded, not an excuse to silently lose data. In the byte ledger, every candidate reconstructs exactly; the candidates differ in length.</p><p><strong>8z-inspired codec.</strong> This page contains its own small educational codec, not production 8z. Classical candidates are RAW, run-length coding and a deliberately small LZ77 (64-byte lookback). Mathematical candidates are affine <code>a+b·i mod 256</code> and quadratic <code>a+b·i+c·i(i−1)/2 mod 256</code>, with explicit replacement residuals. Classic and hybrid packets share the same framing.</p><p><strong>Accounting.</strong> A container costs 5 bytes. Each block pays a 1-byte tag and 2-byte length. Generator blocks also pay their 2 or 3 parameter bytes, a 2-byte residual count, and 3 bytes per replacement. All displayed sizes are serialized byte lengths. The fixed shared decoder is assumed installed; its implementation bytes are not charged per file. FNV-1a is only a display checksum. The lossless test compares all original and decoded bytes.</p><p><strong>Scope.</strong> Synthetic, deterministic examples. No claims of superiority over ZIP/Zstandard, no production 8z benchmarks, no assumption that DCC → MDL → 8z is a fixed architecture. Cloud/rosette/garden scenes are clearly labeled geometric concepts.</p><p><strong>Provenance.</strong> BD's requested visual ideas and generator-assisted-compression framing; BD × ChatGPT gallery implementation, R1, 2026-09-23. DCC and rosette adapted from the existing <a href="index.html">landing study</a>. Project context: <a href="crp/8z_MDLxDCC.html">8z–MDL×DCC</a>. No tracking, external libraries, paid APIs or background downloads.</p>`:`<p><strong>Namen.</strong> Primerjaj vizualne smeri pred izbiro za glavno stran. Uporabi puščice, tipkovnico, poteg ali seznam variant. Ožji izbor se shrani samo v ta brskalnik.</p><p><strong>DCC.</strong> Prvi prikaz prilagodi obstoječi VisualDCC: trije sklopljeni Lorenzovi sistemi, σ=10, ρ=28, β=8/3, dt=.01. 64-bitna zgodovina predznakov napaja obstoječi LZC-senzor; c se izven mrtvega območja ±2 spremeni za .5 in je omejen na 0…5. To je določena vizualna prilagoditev, ne definicija vseh DCC-aplikacij.</p><p><strong>MDL.</strong> Prednost ima kratek celotni opis: <code>L(M)+L(D|M)</code>. Ostanki so informacije, ki jih moramo zapisati, ne opravičilo za tiho izgubo podatkov. V bajtnem računu vsi kandidati obnovijo izvirnik; razlikujejo se po dolžini.</p><p><strong>Kodek po ideji 8z.</strong> Stran vsebuje lasten mali učni kodek, ne produkcijskega 8z. Klasični kandidati so RAW, RLE in namenoma mali LZ77 (64-bajtni pogled nazaj). Matematična kandidata sta afini <code>a+b·i mod 256</code> in kvadratni <code>a+b·i+c·i(i−1)/2 mod 256</code> generator z eksplicitnimi popravki. Klasični in hibridni zapis imata enako uokvirjanje.</p><p><strong>Račun.</strong> Vsebnik stane 5 bajtov. Vsak blok plača bajt oznake in 2 bajta dolžine. Generator plača še 2 ali 3 parametre, 2 bajta števila popravkov ter 3 bajte na popravek. Prikazane velikosti so dolžine dejanskih zapisov. Skupni dekoder je predpostavljen kot nameščen; njegove implementacije ne plačujemo pri vsaki datoteki. FNV-1a je le prikazna kontrolna vsota. Test brezizgubnosti primerja vse bajte.</p><p><strong>Obseg.</strong> Sintetični deterministični primeri. Brez trditev o premoči nad ZIP/Zstandard, brez benchmarkov produkcijskega 8z in brez predpostavke fiksne arhitekture DCC → MDL → 8z. Oblak, rozeta in vrt so označeni kot geometrijski koncepti.</p><p><strong>Izvor.</strong> BD-jeve vizualne zamisli in okvir kompresije z generatorji; izvedba galerije BD × ChatGPT, R1, 23. 9. 2026. DCC in rozeta izhajata iz obstoječega <a href="index.html">prikaza na glavni strani</a>. Kontekst: <a href="crp/8z_MDLxDCC.html">8z–MDL×DCC</a>. Brez sledenja, zunanjih knjižnic, plačljivih API-jev ali prenosov v ozadju.</p>`;$('#information').showModal()}
-$('#prev').addEventListener('click',()=>navigate(-1));$('#next').addEventListener('click',()=>navigate(1));$('#play').addEventListener('click',()=>{playing=!playing;last=0;transport();requestDraw()});$('#restart').addEventListener('click',()=>{time=0;last=0;lastUi=-1;dirty=true;metrics();requestDraw()});$('#tour').addEventListener('click',()=>{tour=!tour;if(tour)playing=true;transport();requestDraw()});$('#all').addEventListener('click',openMenu);$('#about').addEventListener('click',openAbout);$('#lang').addEventListener('click',()=>{lang=lang==='en'?'sl':'en';safeSet('mdlxdcc-lang',lang);change(active)});$('#theater').addEventListener('click',()=>{const on=document.body.classList.toggle('theater');$('#theater').setAttribute('aria-pressed',String(on));resize()});$('#favorite').addEventListener('click',()=>{const id=studies[active].id;shortlist.has(id)?shortlist.delete(id):shortlist.add(id);safeSet('mdlxdcc-visual-shortlist-r1',JSON.stringify([...shortlist]));favorite()});document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+
+function openMenu(){
+  const grid=$('#menu-grid');grid.replaceChildren();
+  studies.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<small>${pad(i+1)} / ${shortlist.has(s.id)?'★ ':''}${s.type===0?'CONCEPT':'LAB'}</small><b>${s.title[lang==='sl'?1:0].replace(/<\/?em>/g,'')}</b>`;b.setAttribute('aria-current',String(i===active));b.addEventListener('click',()=>{change(i);$('#menu').close()});grid.append(b)});
+  $('#menu-title').textContent=tr('Thirteen ways to see it.','Trinajst načinov pogleda.');
+  $('#menu').showModal();
+}
+function openAbout(){
+  $('#about-title').textContent=tr('A workshop, not a benchmark.','Delavnica, ne benchmark.');
+  $('#about-text').innerHTML=lang==='en'
+    ? `<p><strong>Purpose.</strong> Compare visual directions before choosing anything for the main landing page. Use the arrows, keyboard, swipe or study index. Shortlisting is stored only in this browser.</p><p><strong>DCC.</strong> The first study adapts VisualDCC: three coupled Lorenz systems, σ=10, ρ=28, β=8/3, dt=.01. A 64-bit sign history feeds the LZC-style sensor; c changes by .5 outside the ±2 deadband and is clamped to 0…5.</p><p><strong>MDL.</strong> Prefer a complete short description: <code>L(M)+L(D|M)</code>. Residuals are encoded explicitly; every candidate reconstructs byte-for-byte.</p><p><strong>8z-inspired educational codec.</strong> Classical candidates (RAW, RLE, small LZ77) compete against affine and quadratic generators with explicit replacement residuals. See <a href="/crp/8z_MDLxDCC.html">8z–MDL×DCC</a> and <a href="/code/">/code/</a> for production verified artifacts.</p>`
+    : `<p><strong>Namen.</strong> Primerjaj vizualne smeri pred izbiro za glavno stran. Uporabi puščice, tipkovnico, poteg ali seznam variant. Ožji izbor se shrani samo v ta brskalnik.</p><p><strong>DCC.</strong> Prvi prikaz prilagodi VisualDCC: trije sklopljeni Lorenzovi sistemi, σ=10, ρ=28, β=8/3, dt=.01. 64-bitna zgodovina predznakov napaja LZC-senzor; c se izven mrtvega območja ±2 spremeni za .5 in je omejen na 0…5.</p><p><strong>MDL.</strong> Prednost ima kratek celotni opis: <code>L(M)+L(D|M)</code>. Ostanki so zapisani eksplicitno; vsi kandidati obnovijo izvirnik bajt za bajtom.</p><p><strong>Učni kodek po ideji 8z.</strong> Klasični kandidati (RAW, RLE, mali LZ77) tekmujejo z afinim in kvadratnim generatorjem z eksplicitnimi popravki. Za produkcijsko preverjene artefakte glej <a href="/crp/8z_MDLxDCC.html">8z–MDL×DCC</a> in <a href="/code/">/code/</a>.</p>`;
+  $('#information').showModal();
+}
+
+$('#prev').addEventListener('click',()=>navigate(-1));
+$('#next').addEventListener('click',()=>navigate(1));
+$('#play').addEventListener('click',()=>{playing=!playing;last=0;transport();requestDraw()});
+$('#restart').addEventListener('click',()=>{time=0;last=0;lastUi=-1;simSpeed=100;petals=48;cloudNoise=30;noise=0;dcc.reset(15);updateData();controls();metrics();requestDraw()});
+$('#tour').addEventListener('click',()=>{tour=!tour;if(tour)playing=true;transport();requestDraw()});
+$('#all').addEventListener('click',openMenu);
+$('#about').addEventListener('click',openAbout);
+$('#lang').addEventListener('click',()=>{lang=lang==='en'?'sl':'en';safeSet('mdlxdcc-lang',lang);change(active)});
+$('#theme').addEventListener('click',()=>applyTheme(theme==='dark'?'light':'dark',true));
+$('#theater').addEventListener('click',()=>{const on=document.body.classList.toggle('theater');$('#theater').setAttribute('aria-pressed',String(on));resize()});
+$('#favorite').addEventListener('click',()=>{const id=studies[active].id;shortlist.has(id)?shortlist.delete(id):shortlist.add(id);safeSet('mdlxdcc-visual-shortlist-r1',JSON.stringify([...shortlist]));favorite()});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+
+if(reducedMQ&&reducedMQ.addEventListener){
+  reducedMQ.addEventListener('change',e=>{if(e.matches){playing=false;tour=false;if(raf){cancelAnimationFrame(raf);raf=0}transport();dirty=true;render();}});
+}
+window.addEventListener('storage',e=>{if(e.key==='mdlxdcc-theme')applyTheme(e.newValue==='light'?'light':'dark',false)});
+
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest('input,select,textarea,[contenteditable=true]'))return;if(e.key==='ArrowLeft'){e.preventDefault();navigate(-1)}if(e.key==='ArrowRight'){e.preventDefault();navigate(1)}if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();$('#play').click()}if(e.key.toLowerCase()==='f'){e.preventDefault();$('#theater').click()}if(e.key==='Escape'&&document.body.classList.contains('theater'))$('#theater').click()});
 let swipe=null;$('#viewport').addEventListener('pointerdown',e=>{if(e.isPrimary)swipe={x:e.clientX,y:e.clientY,id:e.pointerId}});$('#viewport').addEventListener('pointerup',e=>{if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.6)navigate(dx<0?1:-1)});$('#viewport').addEventListener('pointercancel',()=>swipe=null);
-document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){cancelAnimationFrame(raf);raf=0}else requestDraw()});window.addEventListener('resize',resize);window.addEventListener('hashchange',()=>{const i=studies.findIndex(s=>s.id===location.hash.slice(1));if(i>=0&&i!==active)change(i)});
-// Narrow read-only diagnostics for reproducible browser acceptance.
-window.VisualLab={version:'R1',count:studies.length,ids:studies.map(s=>s.id),snapshot:()=>({active:studies[active].id,playing,time,lang,sourceBytes:data.source.length,classicBytes:data.cp.length,hybridBytes:data.hp.length,exact:data.exact,hash:data.hash,winners:data.hybrid.map(m=>names[m.kind]),canvas:[canvas.width,canvas.height]}),codec:LabCodec};
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){cancelAnimationFrame(raf);raf=0}else requestDraw()});
+window.addEventListener('resize',resize);
+window.addEventListener('hashchange',()=>{const i=studies.findIndex(s=>s.id===location.hash.slice(1));if(i>=0&&i!==active)change(i)});
+
+window.VisualLab={version:'R2-W5',count:studies.length,ids:studies.map(s=>s.id),snapshot:()=>({active:studies[active].id,playing,reducedMotion:reducedMQ.matches,theme,dccTarget:dcc.target,simSpeed,time,lang,sourceBytes:data.source.length,classicBytes:data.cp.length,hybridBytes:data.hp.length,exact:data.exact,hash:data.hash,winners:data.hybrid.map(m=>names[m.kind]),canvas:[canvas.width,canvas.height]}),codec:LabCodec};
+applyTheme(theme,false);
 change(active);
 })();
 </script>
