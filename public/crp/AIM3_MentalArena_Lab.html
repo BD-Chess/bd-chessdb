@@ -1,613 +1,1926 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AIm³ MentalArena Local Lab v0.6.16</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIm³ MentalArena Lab · Offline Manual Council &amp; Blind Unblinder</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230b1220%27/%3E%3Ctext x=%2716%27 y=%2722%27 text-anchor=%27middle%27 font-family=%27monospace%27 font-size=%2715%27 font-weight=%27bold%27 fill=%27%2338d7ff%27%3E8Z%3C/text%3E%3C/svg%3E">
+<meta name="description" content="100% client-side Offline Manual Council and Blind Unblinder Lab for AIm³ MentalArena and fRHP 11+1 workflows: seeded A–F blinding, 0–100 rubric scoring, median/IQR/Kendall's W consensus, sealed key reveal, and JSON/Markdown export.">
 <style>
-:root{--bg:#05070d;--panel:#101827;--panel2:#0b1220;--text:#e5eefb;--soft:#b8c4d8;--muted:#74829c;--line:#22304a;--cyan:#38d7ff;--green:#37d996;--gold:#f2c94c;--red:#ff6b8a;--violet:#a78bfa;--radius:16px}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 8%,rgba(56,215,255,.12),transparent 30%),radial-gradient(circle at 80% 12%,rgba(55,217,150,.09),transparent 28%),linear-gradient(180deg,#05070d,#080b14 55%,#05070d);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:16px;line-height:1.55}.wrap{max-width:1280px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}.brand{font-family:ui-monospace,Consolas,monospace;color:var(--green);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem}h1{margin:.2em 0;font-size:clamp(2rem,5vw,4rem);letter-spacing:-.04em;line-height:1}.sub{color:var(--soft);max-width:980px}.workflow{display:flex;flex-direction:column;gap:16px}.card{background:linear-gradient(180deg,rgba(16,24,39,.92),rgba(11,18,32,.90));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 14px 42px rgba(0,0,0,.25)}.card.step{border-color:rgba(56,215,255,.22)}.stephead{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}.stepnum{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(56,215,255,.13);border:1px solid rgba(56,215,255,.35);color:var(--cyan);font-weight:900}.stephead h2{margin:0;color:#fff}.stephead p{margin:.15rem 0 0;color:var(--muted)}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:900px){.two,.three{grid-template-columns:1fr}.top{display:block}}h2,h3{margin-top:0;color:#fff}label{display:block;margin:10px 0 5px;color:var(--soft);font-weight:650}input,select,textarea{width:100%;background:#07101e;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}textarea{min-height:130px;font-family:ui-monospace,Consolas,monospace;font-size:.9rem}button{cursor:pointer;border:1px solid rgba(56,215,255,.35);background:rgba(56,215,255,.10);color:#e8fbff;border-radius:999px;padding:9px 13px;margin:4px 4px 4px 0;font-weight:700}button:hover{border-color:var(--cyan);background:rgba(56,215,255,.18)}button.green{border-color:rgba(55,217,150,.38);background:rgba(55,217,150,.10)}button.gold{border-color:rgba(242,201,76,.38);background:rgba(242,201,76,.10)}button.red{border-color:rgba(255,107,138,.38);background:rgba(255,107,138,.10)}.pill{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-family:ui-monospace,Consolas,monospace;font-size:.72rem;color:var(--soft);margin:2px}.ok{color:var(--green);border-color:rgba(55,217,150,.35);background:rgba(55,217,150,.09)}.warn{color:var(--gold);border-color:rgba(242,201,76,.35);background:rgba(242,201,76,.09)}.bad{color:var(--red);border-color:rgba(255,107,138,.35);background:rgba(255,107,138,.09)}pre{white-space:pre-wrap;word-break:break-word;background:#07101e;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:520px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:.86rem}details{border:1px solid var(--line);border-radius:12px;background:rgba(7,16,30,.55);margin:10px 0}summary{cursor:pointer;padding:10px 12px;color:#fff;font-weight:800}details>div{padding:0 12px 12px;color:var(--soft)}.muted{color:var(--muted)}.statusline{font-family:ui-monospace,Consolas,monospace;color:var(--soft);font-size:.82rem}.artifacts{max-height:240px;overflow:auto}.artifact{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.05);padding:4px 0;color:var(--soft);font-family:ui-monospace,Consolas,monospace;font-size:.8rem}.small{font-size:.86rem;color:var(--muted)}.responsebox{border-color:rgba(55,217,150,.38);box-shadow:0 0 0 1px rgba(55,217,150,.08),0 14px 42px rgba(0,0,0,.25)}.responsebox h2{color:var(--green)}.metaout{max-height:180px;font-size:.78rem;color:var(--soft)}.answerout{max-height:560px;min-height:120px;border-color:rgba(55,217,150,.30)}.callhint{border-left:3px solid var(--gold);padding-left:10px;color:var(--soft)}.councilbox{border:1px solid rgba(55,217,150,.25);background:rgba(55,217,150,.06);border-radius:14px;padding:12px}.debugbox{border:1px dashed rgba(242,201,76,.35);background:rgba(242,201,76,.04);border-radius:14px;padding:12px}.buttonbar{display:flex;flex-wrap:wrap;gap:4px}.topstatus{text-align:right}@media(max-width:900px){.topstatus{text-align:left;margin-top:10px}}
-.flowcheck{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:999;width:250px;background:rgba(5,7,13,.92);backdrop-filter:blur(14px);border:1px solid rgba(56,215,255,.25);border-radius:16px;padding:12px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
-.flowcheck h3{margin:0 0 8px;font-size:.95rem;color:#fff}.flowcheck .checkrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.055);font-size:.78rem;color:var(--soft)}.flowcheck .checkrow:last-child{border-bottom:none}.flowcheck input{width:auto;accent-color:var(--green)}.flowcheck .active{color:var(--cyan);font-weight:800}.flowcheck .done{color:var(--green)}.flowcheck .small{font-size:.72rem;color:var(--muted);margin-top:8px}.stagebanner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(56,215,255,.25);border-radius:12px;background:rgba(56,215,255,.065);margin:8px 0 12px}.stagebanner strong{color:var(--cyan)}.readonly{opacity:.92}.hiddenCompat{display:none}.advancedStage{margin-top:8px}.flowtools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.flowtools button{font-size:.72rem;padding:5px 8px}@media(max-width:1180px){.flowcheck{position:static;transform:none;width:auto;margin:12px 20px 0}.wrap{padding-top:12px}}
+:root{
+  --bg:#05070d;
+  --bg2:#090e1a;
+  --panel:#101827;
+  --panel2:#0b1220;
+  --input:#07101e;
+  --text:#e8f0fc;
+  --heading:#ffffff;
+  --soft:#c2cfe3;
+  --muted:#8a9ab5;
+  --line:#24344f;
+  --cyan:#38d7ff;
+  --cyanBg:rgba(56,215,255,.12);
+  --green:#37d996;
+  --greenBg:rgba(55,217,150,.12);
+  --gold:#f2c94c;
+  --goldBg:rgba(242,201,76,.13);
+  --red:#ff6b8a;
+  --redBg:rgba(255,107,138,.12);
+  --violet:#a78bfa;
+  --violetBg:rgba(167,139,250,.12);
+  --shadow:0 14px 40px rgba(0,0,0,.32);
+  --radius:16px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fb;
+  --bg2:#e9eff7;
+  --panel:#ffffff;
+  --panel2:#f8fafd;
+  --input:#ffffff;
+  --text:#0f172a;
+  --heading:#091020;
+  --soft:#334155;
+  --muted:#475569;
+  --line:#cbd5e1;
+  --cyan:#0369a1;
+  --cyanBg:rgba(3,105,161,.10);
+  --green:#047857;
+  --greenBg:rgba(4,120,87,.10);
+  --gold:#92400e;
+  --goldBg:rgba(146,64,14,.10);
+  --red:#b91c1c;
+  --redBg:rgba(185,28,28,.10);
+  --violet:#5b21b6;
+  --violetBg:rgba(91,33,182,.10);
+  --shadow:0 8px 26px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+body{
+  margin:0;
+  background:radial-gradient(circle at 18% 6%,var(--cyanBg),transparent 30%),radial-gradient(circle at 82% 10%,var(--greenBg),transparent 28%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg));
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.58;
+  overflow-x:clip;
+}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+  outline:2px solid var(--cyan);
+  outline-offset:2px;
+}
+.skip-link{
+  position:absolute;left:-9999px;top:8px;z-index:2000;
+  background:var(--panel);color:var(--heading);border:2px solid var(--cyan);
+  padding:8px 14px;border-radius:10px;font-weight:700;
+}
+.skip-link:focus{left:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 64px;padding-right:290px}
+@media(max-width:1260px){.wrap{padding-right:20px}}
+@media(max-width:600px){.wrap{padding:12px 12px 54px}}
 
+.top{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
+  border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px;flex-wrap:wrap;
+}
+.brand{font-family:var(--mono);color:var(--green);letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;font-weight:700}
+h1{margin:.18em 0 .25em;font-size:clamp(1.85rem,4.5vw,3.15rem);letter-spacing:-.035em;line-height:1.06;color:var(--heading)}
+.sub{color:var(--soft);max-width:780px;margin:0}
+.controls-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.top-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.top-nav a{
+  font-family:var(--mono);font-size:.74rem;padding:5px 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--soft);
+}
+.top-nav a:hover{border-color:var(--cyan);color:var(--cyan);text-decoration:none}
+
+.topstatus{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:210px}
+@media(max-width:900px){.topstatus{align-items:flex-start;width:100%}}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;
+  padding:4px 10px;font-family:var(--mono);font-size:.74rem;color:var(--soft);background:var(--panel2);
+  max-width:100%;overflow-wrap:anywhere;
+}
+.pill.ok{color:var(--green);border-color:var(--green);background:var(--greenBg)}
+.pill.warn{color:var(--gold);border-color:var(--gold);background:var(--goldBg)}
+.pill.bad{color:var(--red);border-color:var(--red);background:var(--redBg)}
+.pill.cyan{color:var(--cyan);border-color:var(--cyan);background:var(--cyanBg)}
+.pill.violet{color:var(--violet);border-color:var(--violet);background:var(--violetBg)}
+
+.workflow{display:flex;flex-direction:column;gap:16px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);min-width:0;
+}
+.card.step{border-color:var(--line)}
+.card.accent-green{border-color:var(--green)}
+.card.accent-gold{border-color:var(--gold)}
+.stephead{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.stepnum{
+  flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--cyanBg);border:1px solid var(--cyan);color:var(--cyan);font-weight:900;font-family:var(--mono);
+}
+.stephead h2{margin:0;color:var(--heading);font-size:1.3rem;line-height:1.25}
+.stephead p{margin:.2rem 0 0;color:var(--muted);font-size:.94rem}
+h2,h3{margin-top:0;color:var(--heading)}
+h3{font-size:1.05rem;margin-bottom:8px}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.two,.three,.four{grid-template-columns:minmax(0,1fr)}}
+
+label{display:block;margin:10px 0 5px;color:var(--soft);font-weight:650;font-size:.92rem}
+input,select,textarea{
+  width:100%;max-width:100%;background:var(--input);color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;
+}
+input[type="checkbox"]{width:auto;accent-color:var(--green)}
+textarea{min-height:110px;font-family:var(--mono);font-size:.86rem;line-height:1.5;resize:vertical}
+button{
+  cursor:pointer;border:1px solid var(--cyan);background:var(--cyanBg);color:var(--heading);
+  border-radius:999px;padding:8px 13px;font-weight:700;font-size:.86rem;font-family:inherit;
+  display:inline-flex;align-items:center;gap:6px;transition:background .15s ease,border-color .15s ease;
+}
+button:hover{filter:brightness(1.08)}
+button.green{border-color:var(--green);background:var(--greenBg);color:var(--green)}
+button.gold{border-color:var(--gold);background:var(--goldBg);color:var(--gold)}
+button.red{border-color:var(--red);background:var(--redBg);color:var(--red)}
+button.violet{border-color:var(--violet);background:var(--violetBg);color:var(--violet)}
+button.ghost{border-color:var(--line);background:var(--panel2);color:var(--soft)}
+button.sm{padding:5px 10px;font-size:.78rem}
+button.active-toggle{border-color:var(--cyan);background:var(--cyan);color:#04101c}
+html[data-theme="light"] button.active-toggle{color:#ffffff}
+.buttonbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+
+.banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:11px 14px;border:1px solid var(--line);border-left:4px solid var(--green);
+  border-radius:12px;background:var(--panel2);margin:10px 0 14px;font-size:.92rem;
+}
+.banner.gold{border-left-color:var(--gold)}
+.banner.cyan{border-left-color:var(--cyan)}
+.banner.violet{border-left-color:var(--violet)}
+
+pre{
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  background:var(--input);border:1px solid var(--line);border-radius:12px;
+  padding:12px;max-height:420px;overflow:auto;font-family:var(--mono);font-size:.82rem;line-height:1.52;margin:8px 0 0;
+}
+.statusline{font-family:var(--mono);color:var(--soft);font-size:.82rem;margin:8px 0;overflow-wrap:anywhere}
+.small{font-size:.86rem;color:var(--muted)}
+
+.cand-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:900px){.cand-list{grid-template-columns:minmax(0,1fr)}}
+.cand-item{
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;
+}
+.cand-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cand-meta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+@media(max-width:520px){.cand-meta{grid-template-columns:minmax(0,1fr)}}
+.cand-item textarea{min-height:92px;font-size:.82rem}
+
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{background:var(--input);color:var(--heading);font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.score-inp{width:68px;min-width:58px;padding:6px 7px;text-align:center;font-family:var(--mono);font-weight:700}
+.judge-name-inp{min-width:120px;padding:6px 8px;font-size:.84rem}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.kpi-grid{grid-template-columns:minmax(0,1fr)}}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .k-label{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .k-val{font-family:var(--mono);font-size:1.35rem;font-weight:800;color:var(--heading);margin-top:4px;overflow-wrap:anywhere}
+.kpi .k-sub{font-size:.8rem;color:var(--soft);margin-top:2px}
+
+.artifacts{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel2)}
+.artifact{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;color:var(--soft);font-family:var(--mono);font-size:.8rem}
+.artifact:last-child{border-bottom:none}
+
+details{border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin:10px 0}
+summary{cursor:pointer;padding:10px 14px;color:var(--heading);font-weight:700}
+details>div{padding:0 14px 14px;color:var(--soft)}
+
+.flowcheck{
+  position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:900;width:254px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);
+}
+.flowcheck h2{margin:0 0 8px;font-size:.95rem;color:var(--heading)}
+.flowcheck .checkrow{
+  display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);
+  font-size:.8rem;color:var(--soft);margin:0;font-weight:500;
+}
+.flowcheck .checkrow:last-of-type{border-bottom:none}
+.flowcheck .active{color:var(--cyan);font-weight:800}
+.flowcheck .done{color:var(--green)}
+.flowtools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:1260px){
+  .flowcheck{position:static;transform:none;width:auto;max-width:1200px;margin:12px 20px 0}
+}
+@media(max-width:600px){.flowcheck{margin:10px 12px 0}}
+
+.sealed-badge{font-family:var(--mono);font-size:.78rem;padding:3px 8px;border-radius:6px;border:1px solid var(--gold);background:var(--goldBg);color:var(--gold);font-weight:700}
+.revealed-badge{font-family:var(--mono);font-size:.78rem;padding:3px 8px;border-radius:6px;border:1px solid var(--green);background:var(--greenBg);color:var(--green);font-weight:700}
+.toast{
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2000;
+  background:var(--panel);border:1px solid var(--cyan);color:var(--heading);
+  padding:9px 16px;border-radius:999px;font-family:var(--mono);font-size:.82rem;box-shadow:var(--shadow);
+}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
 
-<aside class="flowcheck" id="flowChecklist">
-  <h3>Run checklist</h3>
-  <label class="checkrow" data-flow="start"><input type="checkbox" disabled> <span>1. Start run</span></label>
-  <label class="checkrow" data-flow="round1"><input type="checkbox" disabled> <span>2. Round 1 sent</span></label>
-  <label class="checkrow" data-flow="conflict"><input type="checkbox" disabled> <span>3. Conflict map built</span></label>
-  <label class="checkrow" data-flow="round2"><input type="checkbox" disabled> <span>4. Round 2 sent</span></label>
-  <label class="checkrow" data-flow="judge"><input type="checkbox" disabled> <span>5. Judge panel sent</span></label>
-  <label class="checkrow" data-flow="final"><input type="checkbox" disabled> <span>6. Final synthesis sent</span></label>
-  <label class="checkrow" data-flow="export"><input type="checkbox" disabled> <span>7. Export ZIP</span></label>
-  <div class="small" id="flowHint">Current stage: Round 1</div>
-  <div class="flowtools"><button onclick="resetChecklist(false)">Reset checklist</button><button onclick="scrollToCurrentStage()">Go to active stage</button></div>
+<aside class="flowcheck" id="flowChecklist" aria-label="Run workflow checklist">
+  <h2 data-i18n="checklistTitle">Offline Council Checklist</h2>
+  <div class="checkrow" data-flow="start"><input type="checkbox" id="chk-start" disabled aria-label="Step 1"> <span data-i18n="chk1">1. Start offline run</span></div>
+  <div class="checkrow" data-flow="intake"><input type="checkbox" id="chk-intake" disabled aria-label="Step 2"> <span data-i18n="chk2">2. Import model answers</span></div>
+  <div class="checkrow" data-flow="blind"><input type="checkbox" id="chk-blind" disabled aria-label="Step 3"> <span data-i18n="chk3">3. Blind A–F &amp; seal key</span></div>
+  <div class="checkrow" data-flow="packets"><input type="checkbox" id="chk-packets" disabled aria-label="Step 4"> <span data-i18n="chk4">4. Conflict / Judge packet</span></div>
+  <div class="checkrow" data-flow="scores"><input type="checkbox" id="chk-scores" disabled aria-label="Step 5"> <span data-i18n="chk5">5. Enter 0–100 rubric scores</span></div>
+  <div class="checkrow" data-flow="unblind"><input type="checkbox" id="chk-unblind" disabled aria-label="Step 6"> <span data-i18n="chk6">6. Reveal sealed key</span></div>
+  <div class="checkrow" data-flow="export"><input type="checkbox" id="chk-export" disabled aria-label="Step 7"> <span data-i18n="chk7">7. Export JSON / MD</span></div>
+  <div class="small" id="flowHint" style="margin-top:8px" aria-live="polite"></div>
+  <div class="flowtools">
+    <button type="button" class="sm ghost" onclick="scrollToEl('step1')" data-i18n="jumpTop">Step 1</button>
+    <button type="button" class="sm ghost" onclick="scrollToEl('step4')" data-i18n="jumpUnblind">Scoring &amp; Key</button>
+  </div>
 </aside>
 
 <div class="wrap">
 <header class="top">
   <div>
-    <div class="brand">Private Local Lab · v0.6.16</div>
-    <h1>AIm³ MentalArena Lab</h1>
-    <p class="sub">Local council console for BD’s multi‑LLM RHP/RHPr/RHPm workflow. Default mode is now <strong>Top‑5 Council</strong>: ChatGPT, Claude, DeepSeek, Gemini, Grok. Single-provider calls are only a debug/smoke-test tool.</p>
+    <div class="brand" data-i18n="brand">Offline Manual Council &amp; Blind Unblinder · v1.0</div>
+    <h1 data-i18n="pageTitle">AIm³ MentalArena Lab</h1>
+    <p class="sub" data-i18n="pageSub">100% browser-side council workbench for multi-LLM RHP/fRHP workflows. Zero backend dependency, zero dead API calls: generate seeded blind codes (A–F), inspect conflicts, enter 0–100 judge scores, compute Median/IQR/Kendall’s W, and unlock the sealed key.</p>
+    <div class="controls-bar" role="group" aria-label="Language and theme controls">
+      <button type="button" class="sm ghost" id="langEnBtn" onclick="setLang('en')" aria-pressed="true">EN</button>
+      <button type="button" class="sm ghost" id="langSlBtn" onclick="setLang('sl')" aria-pressed="false">SL</button>
+      <button type="button" class="sm ghost" id="themeToggleBtn" onclick="toggleTheme()" aria-pressed="false" data-i18n="themeBtnLight">☀ Light theme</button>
+    </div>
+    <nav class="top-nav" aria-label="Related pages">
+      <a href="../BD/BD_AIM3_RHPm.html">RHPm Prompt Builder</a>
+      <a href="AIM3_MentalArena_mRHP.html">MentalArena mRHP</a>
+      <a href="How_LLMs_Actually_Work.html">How LLMs Actually Work</a>
+      <a href="../BD/BD_AIM3.html">AIM³ OS</a>
+      <a href="../BD/BD_AIM3_RHP.html">RHP Protocol</a>
+    </nav>
   </div>
-  <div class="topstatus"><span id="healthPill" class="pill warn">not checked</span><br><span id="runPill" class="pill">no run</span></div>
+  <div class="topstatus" aria-live="polite">
+    <span id="modePill" class="pill ok" data-i18n="modePillText">100% Client-Side Offline Mode</span>
+    <span id="runPill" class="pill">no run</span>
+    <span id="keyPill" class="pill warn" data-i18n="keyNotSealed">key not generated</span>
+  </div>
 </header>
 
-<div class="workflow">
-  <section class="card step" id="step1">
-    <div class="stephead"><div class="stepnum">1</div><div><h2>Task seed</h2><p>Define the problem once. MentalArena expands it into the working prompt.</p></div></div>
+<main id="main-content" class="workflow">
+
+  <section class="card step" id="step1" aria-labelledby="h-step1">
+    <div class="stephead">
+      <div class="stepnum" aria-hidden="true">1</div>
+      <div>
+        <h2 id="h-step1" data-i18n="s1Title">Task Seed, Protocol &amp; Deterministic Shuffle Seed</h2>
+        <p data-i18n="s1Sub">Define the problem and protocol once. Everything is saved locally in your browser (localStorage) — no server required.</p>
+      </div>
+    </div>
     <div class="two">
       <div>
-        <label>Title</label><input id="title" value="MentalArena council test">
-        <label>BD seed / problem</label><textarea id="seed">Build the next MentalArena step: split public architecture page from private local lab, then add a council engine that automates BD's manual multi-LLM RHP/RHPr/RHPm workflow.</textarea>
+        <label for="title" data-i18n="lblTitle">Run title</label>
+        <input id="title" value="fRHP 11+1 + 6-Judge Blind ZBOR Council Run">
+        <label for="seed" data-i18n="lblSeed">BD seed / problem statement</label>
+        <textarea id="seed">Design and evaluate a clean-room compression or reasoning architecture under R4 public SOTA baselines. Produce a testable, falsifiable specification with an explicit 3-section Open Questions closing block.</textarea>
       </div>
       <div>
         <div class="two">
-          <div><label>Protocol profile</label><select id="profile"><option>MentalArena-Council</option><option>RHPm</option><option>RHPr</option><option>RHP</option><option>Plain</option></select></div>
-          <div><label>Output type</label><select id="outputType"><option>analysis_report</option><option>builder_prompt</option><option>paper_upgrade</option><option>code_spec</option><option>html_update</option><option>experiment_plan</option><option>decision_memo</option></select></div>
+          <div>
+            <label for="profile" data-i18n="lblProfile">Protocol profile</label>
+            <select id="profile">
+              <option value="fRHP-11+1-ZBOR">fRHP 11+1 + Meta-Carbon + 6-Judge ZBOR</option>
+              <option value="MentalArena-Council">MentalArena-Council (Top-5 / Top-6)</option>
+              <option value="RHPm">RHPm (Practical Hybrid)</option>
+              <option value="RHPr">RHPr (Retrieval Repair)</option>
+              <option value="RHP">RHP (Full Multi-Lens)</option>
+            </select>
+          </div>
+          <div>
+            <label for="outputType" data-i18n="lblOutType">Output type</label>
+            <select id="outputType">
+              <option value="architecture_spec">architecture_spec</option>
+              <option value="analysis_report">analysis_report</option>
+              <option value="code_spec">code_spec</option>
+              <option value="experiment_plan">experiment_plan</option>
+              <option value="decision_memo">decision_memo</option>
+              <option value="paper_upgrade">paper_upgrade</option>
+            </select>
+          </div>
         </div>
-        <div class="buttonbar"><button class="green" onclick="startRun()">Start council run</button><button onclick="listRuns()">List runs</button><button onclick="checkHealth()">Check health</button></div>
-        <p class="small">Start here. After a run starts, the expanded prompt appears in Step 2.</p>
+        <label for="shuffleSeed" data-i18n="lblShuffleSeed">Deterministic blind-shuffle seed</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="shuffleSeed" value="ZBOR-2026-12-25">
+          <button type="button" class="ghost sm" onclick="randomizeSeed()" data-i18n="btnRandSeed" style="flex:0 0 auto">Randomize</button>
+        </div>
+        <div class="buttonbar">
+          <button type="button" class="green" id="btnStartRun" onclick="startOfflineRun()" data-i18n="btnStart">Start Offline Run</button>
+          <button type="button" class="gold" id="btnLoadDemo" onclick="loadDemoRun()" data-i18n="btnDemo">Load Demo 6-Model Run</button>
+          <button type="button" class="ghost" onclick="toggleSavedRuns()" data-i18n="btnSavedRuns">Saved runs</button>
+          <button type="button" class="red" onclick="resetLab()" data-i18n="btnReset">Reset lab</button>
+        </div>
+        <p class="small" data-i18n="s1Hint">Same seed + same candidates always produce the exact same A–F blind mapping and SHA-256 seal.</p>
+      </div>
+    </div>
+    <div id="savedRunsPanel" style="display:none;margin-top:12px" class="banner cyan">
+      <div style="width:100%">
+        <strong data-i18n="savedRunsTitle">Saved local runs (localStorage)</strong>
+        <div id="savedRunsList" style="margin-top:8px"></div>
       </div>
     </div>
   </section>
 
-  <section class="card step" id="step2">
-    <div class="stephead"><div class="stepnum">2</div><div><h2>Default Council: Top 5 LLMs</h2><p>This is the main path. It sends the same prompt to GPT, Claude, DeepSeek, Gemini and Grok.</p></div></div>
-    <div class="councilbox">
-      <div id="top5Status"><span class="pill warn">loading provider status…</span></div>
-      <p id="councilStatus" class="statusline">Provider status not checked yet.</p>
-      <div class="two">
-        <div><label>Council target group</label><select id="targetGroup"><option value="top5" selected>Default Top 5: ChatGPT + Claude + DeepSeek + Gemini + Grok</option><option value="top10">All loaded Top 10 providers</option><option value="single">Selected single provider only</option></select></div>
-        <div><label>Active stage (auto)</label><input id="activeStageDisplay" class="readonly" value="Round 1" readonly><select id="batchStage" class="hiddenCompat"><option value="round1">round1</option><option value="round2">round2</option><option value="judge">judge</option><option value="final_synthesis">final_synthesis</option><option value="direct">direct</option></select><p class="small">You no longer need to change Batch stage manually. Buttons below switch it automatically.</p></div>
+  <section class="card step" id="step2" aria-labelledby="h-step2">
+    <div class="stephead">
+      <div class="stepnum" aria-hidden="true">2</div>
+      <div>
+        <h2 id="h-step2" data-i18n="s2Title">Manual Council Intake &amp; Seeded Blind Coding (A–F)</h2>
+        <p data-i18n="s2Sub">Paste answers collected from your LLM web/CLI sessions, then generate deterministic blind codes and lock the mapping key before judging.</p>
       </div>
-      <div class="stagebanner"><div>Current send target: <strong id="sendStageLabel">Round 1</strong></div><span class="pill warn" id="stageGuardPill">stage guard on</span></div>
-      <label>Round prompt / editable prompt</label><textarea id="promptBox" style="min-height:240px" placeholder="Expanded prompt appears after Start council run."></textarea>
-      <div class="buttonbar"><button id="sendTop5Btn" class="green" onclick="sendTop5Council()">Send Round 1 prompt to default Top 5 Council</button><button id="sendSelectedBtn" class="gold" onclick="sendSelectedCouncil()">Send Round 1 prompt to selected target group</button><button onclick="copyPrompt()">Copy prompt</button></div>
-      <details class="advancedStage"><summary>Advanced: manual stage override</summary><div><p class="small">Only use this for recovery/debug. Main workflow changes stage automatically.</p><label>Manual stage</label><select id="manualStageOverride" onchange="setStage(this.value, true)"><option value="round1">round1</option><option value="round2">round2</option><option value="judge">judge</option><option value="final_synthesis">final_synthesis</option><option value="direct">direct</option></select></div></details>
-      <pre id="batchOutput">Batch results will appear here after a council send.</pre>
     </div>
+
+    <div class="banner">
+      <div><strong data-i18n="expandedLabel">Expanded Round-1 Working Prompt</strong> · <span class="small" data-i18n="expandedHint">Copy this identical prompt into each independent model session.</span></div>
+      <button type="button" class="sm" onclick="copyById('promptBox')" data-i18n="btnCopyPrompt">Copy Round-1 prompt</button>
+    </div>
+    <label for="promptBox" data-i18n="lblPromptBox">Editable working prompt</label>
+    <textarea id="promptBox" style="min-height:150px" placeholder="Click 'Start Offline Run' or 'Load Demo 6-Model Run' to expand your seed into a full prompt."></textarea>
+
+    <div class="buttonbar" style="margin-top:16px">
+      <button type="button" class="ghost" onclick="addCandidate()" data-i18n="btnAddCand">+ Add candidate</button>
+      <button type="button" class="green" id="btnBlindSeal" onclick="generateBlindMapping()" data-i18n="btnBlind">Generate Blind Codes (A–F) &amp; Seal Key</button>
+      <button type="button" class="gold" onclick="copyBlindPacket()" data-i18n="btnCopyBlind">Copy Blind Judge Packet</button>
+    </div>
+
+    <div id="blindStatusBanner" class="banner gold" aria-live="polite">
+      <span id="blindStatusText" data-i18n="blindNotYet">No blind codes generated yet. Add/paste at least 2 candidate answers and click "Generate Blind Codes &amp; Seal Key".</span>
+      <span id="leakAuditPill" class="pill">LEAK_AUDIT: —</span>
+    </div>
+
+    <div id="candidatesContainer" class="cand-list" aria-label="Candidate model answers"></div>
+  </section>
+
+  <section class="card step" id="step3" aria-labelledby="h-step3">
+    <div class="stephead">
+      <div class="stepnum" aria-hidden="true">3</div>
+      <div>
+        <h2 id="h-step3" data-i18n="s3Title">Client-Side Conflict Map, Round 2 &amp; Synthesis Packets</h2>
+        <p data-i18n="s3Sub">Inspect structural overlap/divergence across blinded candidates (A–F) and generate ready-to-paste prompts for critique, blind judging, and 2-stage Meta-Carbon synthesis.</p>
+      </div>
+    </div>
+    <div class="buttonbar">
+      <button type="button" class="gold" id="btnConflicts" onclick="buildConflictMap()" data-i18n="btnConflicts">Build Conflict Map</button>
+      <button type="button" onclick="buildRound2Prompt()" data-i18n="btnRound2">Build Round-2 Critique Prompt</button>
+      <button type="button" class="violet" id="btnJudgePrompt" onclick="buildBlindJudgePrompt()" data-i18n="btnJudgePrompt">Build 6-Judge Blind ZBOR Packet</button>
+      <button type="button" class="green" onclick="buildFinalSynthesisPrompt()" data-i18n="btnFinalPrompt">Build Meta-Carbon Synthesis Prompt</button>
+      <button type="button" class="ghost" onclick="copyById('output')" data-i18n="btnCopyOut">Copy output</button>
+    </div>
+    <p class="statusline" id="status" role="status" aria-live="polite">Ready in 100% client-side offline mode.</p>
+    <div class="two">
+      <div>
+        <h3 data-i18n="outTitle">Generated Packet / Output</h3>
+        <pre id="output">Start an offline run or load the 6-model demo in Step 1 to generate packets.</pre>
+      </div>
+      <div>
+        <h3 data-i18n="artTitle">Local Session Artifacts</h3>
+        <div id="artifacts" class="artifacts"><span class="small" data-i18n="noArtifacts">No artifacts generated yet.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card step accent-green" id="step4" aria-labelledby="h-step4">
+    <div class="stephead">
+      <div class="stepnum" aria-hidden="true">4</div>
+      <div>
+        <h2 id="h-step4" data-i18n="s4Title">Blind 0–100 Rubric Scoring, Consensus Stats &amp; Locked Unblinder</h2>
+        <p data-i18n="s4Sub">Score blind codes A–F across up to 6+ judges. Median, IQR, and Kendall’s W update live while true model identities stay cryptographically sealed until you unlock.</p>
+      </div>
+    </div>
+
     <details>
-      <summary>Single-provider debug / smoke test</summary>
-      <div class="debugbox">
-        <p class="small">Use this only to test one API key/model at a time. It is not the main MentalArena workflow.</p>
-        <div class="three"><div><label>Provider</label><select id="provider" onchange="syncProviderDefaults()"></select></div><div><label>Model</label><input id="model"></div><div><label>Endpoint</label><input id="endpoint"></div></div>
-        <label class="small"><input type="checkbox" id="allowModelOverride"> Allow manual model/endpoint override for this debug call. Leave off unless you intentionally want a custom model.</label>
-        <label>Direct prompt</label><textarea id="directPrompt" placeholder="Optional direct prompt to selected provider."></textarea>
-        <div class="buttonbar"><button class="green" onclick="directCall()">Send direct prompt</button><button onclick="fillSmokePrompt()">Fill route-smoke prompt</button><button onclick="listGeminiModels()">Gemini: list available models</button></div>
+      <summary data-i18n="rubricSummary">Frozen 0–100 Scoring Rubric (5 × 20 pts) &amp; Quick Calculator</summary>
+      <div>
+        <p class="small" data-i18n="rubricDesc">Use this frozen rubric across all judges (EOS / stability is tracked separately, never as intelligence score): 1) Technical accuracy &amp; evidence (0–20), 2) Clarity &amp; structure (0–20), 3) Originality &amp; cross-domain transfer (0–20), 4) Falsifiability &amp; R4 SOTA rigor (0–20), 5) Actionability &amp; zero bloat (0–20).</p>
+        <div class="four" style="margin-top:8px">
+          <div><label for="rc1">Accuracy (0–20)</label><input id="rc1" type="number" min="0" max="20" value="17" oninput="updateRubricSum()"></div>
+          <div><label for="rc2">Structure (0–20)</label><input id="rc2" type="number" min="0" max="20" value="17" oninput="updateRubricSum()"></div>
+          <div><label for="rc3">Originality (0–20)</label><input id="rc3" type="number" min="0" max="20" value="16" oninput="updateRubricSum()"></div>
+          <div><label for="rc4">R4 / Tests (0–20)</label><input id="rc4" type="number" min="0" max="20" value="18" oninput="updateRubricSum()"></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:8px">
+          <div style="width:170px"><label for="rc5">Actionability (0–20)</label><input id="rc5" type="number" min="0" max="20" value="17" oninput="updateRubricSum()"></div>
+          <div class="pill ok" id="rubricSumPill" style="margin-bottom:4px">Total = 85 / 100</div>
+        </div>
       </div>
     </details>
-  </section>
 
-  <section class="card step" id="step3">
-    <div class="stephead"><div class="stepnum">3</div><div><h2>Results, conflict map, critique, judge, synthesis</h2><p>After Round 1 answers exist, build the next MentalArena layers.</p></div></div>
-    <div class="buttonbar"><button class="gold" onclick="buildConflicts()">Build conflict map</button><button onclick="buildRound2Prompt()">Build Round 2 critique prompt</button><button onclick="buildJudgePrompt()">Build judge panel prompt</button><button class="green" onclick="buildFinalPrompt()">Build final synthesis prompt</button><button onclick="exportRun()">Export run ZIP</button><button onclick="copyOutput()">Copy output</button></div>
-    <p class="statusline" id="status">Ready.</p>
-    <div class="two">
-      <div><h3>Output</h3><pre id="output">Use Step 1 to start a run. Then use Step 2 to send the prompt to the default Top‑5 Council.</pre></div>
-      <div><h3>Artifacts</h3><div id="artifacts" class="artifacts muted">No artifacts yet.</div></div>
+    <div class="buttonbar">
+      <button type="button" class="ghost" onclick="addJudge()" data-i18n="btnAddJudge">+ Add judge</button>
+      <button type="button" class="gold" id="btnFillScores" onclick="fillSampleScores()" data-i18n="btnFillScores">Fill Sample 6-Judge Scores</button>
+      <button type="button" class="green" id="btnCalcStats" onclick="computeStatistics()" data-i18n="btnCalcStats">Calculate Ranking &amp; Kendall’s W</button>
+      <button type="button" class="red" onclick="clearScores()" data-i18n="btnClearScores">Clear scores</button>
+    </div>
+
+    <div class="table-wrap" aria-label="Blind judge scoring matrix">
+      <table id="scoreMatrixTable">
+        <thead><tr id="scoreMatrixHead"></tr></thead>
+        <tbody id="scoreMatrixBody"></tbody>
+      </table>
+    </div>
+
+    <div class="kpi-grid" id="consensusKpis" aria-live="polite">
+      <div class="kpi">
+        <div class="k-label" data-i18n="kpiW">Kendall’s W (Consensus)</div>
+        <div class="k-val" id="kpiWVal">—</div>
+        <div class="k-sub" id="kpiWSub" data-i18n="kpiWWait">Enter scores for ≥2 judges</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label" data-i18n="kpiChi">Friedman χ² / df</div>
+        <div class="k-val" id="kpiChiVal">—</div>
+        <div class="k-sub" id="kpiChiSub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label" data-i18n="kpiLeader">Current Blind #1</div>
+        <div class="k-val" id="kpiLeaderVal">—</div>
+        <div class="k-sub" id="kpiLeaderSub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label" data-i18n="kpiSeal">Blind Key Status</div>
+        <div class="k-val" id="kpiSealVal">SEALED</div>
+        <div class="k-sub" id="kpiSealSub">SHA-256: —</div>
+      </div>
+    </div>
+
+    <h3 data-i18n="leaderboardTitle">Live Ranked Leaderboard (Blind until Key Unlocked)</h3>
+    <div class="table-wrap" aria-label="Ranked leaderboard">
+      <table id="leaderboardTable">
+        <thead>
+          <tr>
+            <th data-i18n="thRank">Rank</th>
+            <th data-i18n="thCode">Code</th>
+            <th data-i18n="thIdentity">Identity</th>
+            <th data-i18n="thSum">Total</th>
+            <th data-i18n="thMean">Mean</th>
+            <th data-i18n="thNonGem">Non-Gemini Mean</th>
+            <th data-i18n="thMedian">Median</th>
+            <th data-i18n="thIqr">IQR (Q1–Q3)</th>
+            <th data-i18n="thRange">Min–Max</th>
+            <th data-i18n="thWins">#1 Votes</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody">
+          <tr><td colspan="10" class="small" data-i18n="lbEmpty">Generate blind codes and enter scores to compute rankings.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="banner violet" id="unblindPanel">
+      <div>
+        <strong data-i18n="unblindTitle">Sealed Blind Key Control (8zNAS Protocol)</strong>
+        <div class="small" id="unblindMeta" data-i18n="unblindWait">Key remains locked during scoring to prevent bias. Unlock only after all judge scores are entered.</div>
+      </div>
+      <div class="buttonbar" style="margin:0">
+        <button type="button" class="violet" id="btnRevealKey" onclick="revealBlindKey()" data-i18n="btnRevealKey">🔓 Unlock &amp; Reveal Blind Key</button>
+        <button type="button" class="ghost" id="btnRelockKey" onclick="relockBlindKey()" data-i18n="btnRelockKey" style="display:none">🔒 Re-Lock Key</button>
+      </div>
+    </div>
+
+    <div id="revealedKeyBox" style="display:none" class="card accent-gold">
+      <h3 data-i18n="revealedTitle">Certified Unblind Mapping &amp; Verdict</h3>
+      <pre id="revealedKeyOutput"></pre>
+    </div>
+
+    <div class="buttonbar" style="margin-top:14px">
+      <button type="button" class="green" id="btnExportJson" onclick="exportJsonLedger()" data-i18n="btnExportJson">Export JSON Ledger</button>
+      <button type="button" class="gold" id="btnExportMd" onclick="exportMarkdownReport()" data-i18n="btnExportMd">Export Markdown Report</button>
+      <button type="button" class="ghost" onclick="copyMarkdownReport()" data-i18n="btnCopyMd">Copy Markdown Report</button>
     </div>
   </section>
 
-  <section class="card responsebox" id="directResponseCard">
-    <h2>Direct result <span id="directStatusPill" class="pill">no call</span></h2>
-    <p class="small">Only for single-provider debug. Smoke tests verify the API route with a nonce. Provider/model identity comes from API metadata below, not from the model’s self-report. Provider-API.txt is secret-only; Provider-Config.txt stores model/endpoint/settings. API key files are never overwritten by patches. Use <strong>Copy result</strong>; no manual selection needed. Route-smoke verifies the API path by echo token; model identity comes from API metadata, not self-report.</p>
-    <div class="buttonbar"><button onclick="copyDirectResult()">Copy result</button><button onclick="copyDirectAnswer()">Copy answer only</button><button onclick="copyDirectError()">Copy error</button><button onclick="copyDirectImportBlock()">Copy import block</button></div>
-    <pre id="directOutput" class="answerout">No direct call yet.</pre>
-    <h3>Direct call metadata / log files</h3><pre id="directMeta" class="metaout">No direct call metadata yet.</pre>
-  </section>
+  <details class="card">
+    <summary data-i18n="howItWorksTitle">Architecture &amp; Privacy Notice (Zero-Backend Guarantee)</summary>
+    <div>
+      <p data-i18n="howItWorksP1">This page runs 100% locally inside your browser. It makes zero backend API requests or external CDN calls, stores no API keys, and persists working drafts strictly in browser localStorage.</p>
+      <p data-i18n="howItWorksP2">Deterministic blinding uses FNV-1a + Mulberry32 seeded Fisher-Yates shuffling paired with a SHA-256 key fingerprint so any independent auditor with the same seed and candidate list can verify the exact permutation.</p>
+    </div>
+  </details>
 
-  <section class="card">
-    <h2>Manual import</h2>
-    <div class="two"><div><label>Provider/name</label><input id="manualProvider" value="GPT-manual"></div><div><label>Paste answer</label><textarea id="manualAnswer" placeholder="Paste GPT/Claude/Gemini answer here if API not connected yet."></textarea></div></div>
-    <button onclick="manualImport()">Save manual answer</button>
-  </section>
+</main>
 
-  <details class="card" open><summary>What this lab does</summary><div><p>This lab automates the manual workflow: seed → prompt expansion → LLM answers → conflict extraction → targeted critique → judge prompt → final synthesis prompt. Python keeps the ledger; LLMs do semantic judgement; BD keeps final override.</p><p><strong>Main change in v0.6.16:</strong> guided workflow stage control was added. The Lab now auto-selects Round 1 / Round 2 / Judge / Final stages, prevents silent overwrites, and shows a floating checklist. Route-smoke remains available under debug.</p></div></details>
-  <details class="card"><summary>All provider status</summary><div id="allProviderStatus"><span class="pill warn">loading…</span></div></details>
-  <details class="card"><summary>Security</summary><div><p>Do not put real API key files into GitHub/Netlify. For production later, use Netlify Functions + environment secrets. This local lab is for localhost use.</p></div></details>
-</div>
+<footer>
+  <div>BD × AI Lab · AIm³ MentalArena Lab v1.0 · Offline Manual Council &amp; Blind Unblinder</div>
+  <div><a href="../BD/BD_AIM3_RHPm.html">RHPm Builder</a> · <a href="AIM3_MentalArena_mRHP.html">mRHP Architecture</a> · <a href="../BD/How_LLMs_Actually_Work.html">How LLMs Actually Work</a></div>
+</footer>
 </div>
 
 <script>
-const DEFAULT_PROVIDERS = [
-  {
-    "name": "ChatGPT",
-    "api_type": "openai_chat",
-    "endpoint": "https://api.openai.com/v1/chat/completions",
-    "model": "gpt-5.1",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "gpt-",
-      "o"
-    ]
+'use strict';
+
+const STORAGE_RUNS_KEY = 'aim3_mentalarena_offline_runs_v1';
+const STORAGE_STATE_KEY = 'aim3_mentalarena_offline_active_v1';
+const STORAGE_LANG_KEY = 'aim3_mentalarena_lab_lang';
+const STORAGE_THEME_KEY = 'aim3_mentalarena_lab_theme';
+
+const I18N = {
+  en: {
+    skipToMain: 'Skip to main content',
+    brand: 'Offline Manual Council & Blind Unblinder · v1.0',
+    pageTitle: 'AIm³ MentalArena Lab',
+    pageSub: '100% browser-side council workbench for multi-LLM RHP/fRHP workflows. Zero backend dependency, zero dead API calls: generate seeded blind codes (A–F), inspect conflicts, enter 0–100 judge scores, compute Median/IQR/Kendall’s W, and unlock the sealed key.',
+    themeBtnLight: '☀ Light theme',
+    themeBtnDark: '🌙 Dark theme',
+    modePillText: '100% Client-Side Offline Mode',
+    keyNotSealed: 'key not generated',
+    keySealed: 'KEY SEALED 🔒',
+    keyRevealed: 'KEY REVEALED 🔓',
+    checklistTitle: 'Offline Council Checklist',
+    chk1: '1. Start offline run',
+    chk2: '2. Import model answers',
+    chk3: '3. Blind A–F & seal key',
+    chk4: '4. Conflict / Judge packet',
+    chk5: '5. Enter 0–100 rubric scores',
+    chk6: '6. Reveal sealed key',
+    chk7: '7. Export JSON / MD',
+    jumpTop: 'Step 1',
+    jumpUnblind: 'Scoring & Key',
+    s1Title: 'Task Seed, Protocol & Deterministic Shuffle Seed',
+    s1Sub: 'Define the problem and protocol once. Everything is saved locally in your browser (localStorage) — no server required.',
+    lblTitle: 'Run title',
+    lblSeed: 'BD seed / problem statement',
+    lblProfile: 'Protocol profile',
+    lblOutType: 'Output type',
+    lblShuffleSeed: 'Deterministic blind-shuffle seed',
+    btnRandSeed: 'Randomize',
+    btnStart: 'Start Offline Run',
+    btnDemo: 'Load Demo 6-Model Run',
+    btnSavedRuns: 'Saved runs',
+    btnReset: 'Reset lab',
+    s1Hint: 'Same seed + same candidates always produce the exact same A–F blind mapping and SHA-256 seal.',
+    savedRunsTitle: 'Saved local runs (localStorage)',
+    s2Title: 'Manual Council Intake & Seeded Blind Coding (A–F)',
+    s2Sub: 'Paste answers collected from your LLM web/CLI sessions, then generate deterministic blind codes and lock the mapping key before judging.',
+    expandedLabel: 'Expanded Round-1 Working Prompt',
+    expandedHint: 'Copy this identical prompt into each independent model session.',
+    btnCopyPrompt: 'Copy Round-1 prompt',
+    lblPromptBox: 'Editable working prompt',
+    btnAddCand: '+ Add candidate',
+    btnBlind: 'Generate Blind Codes (A–F) & Seal Key',
+    btnCopyBlind: 'Copy Blind Judge Packet',
+    blindNotYet: 'No blind codes generated yet. Add/paste at least 2 candidate answers and click "Generate Blind Codes & Seal Key".',
+    s3Title: 'Client-Side Conflict Map, Round 2 & Synthesis Packets',
+    s3Sub: 'Inspect structural overlap/divergence across blinded candidates (A–F) and generate ready-to-paste prompts for critique, blind judging, and 2-stage Meta-Carbon synthesis.',
+    btnConflicts: 'Build Conflict Map',
+    btnRound2: 'Build Round-2 Critique Prompt',
+    btnJudgePrompt: 'Build 6-Judge Blind ZBOR Packet',
+    btnFinalPrompt: 'Build Meta-Carbon Synthesis Prompt',
+    btnCopyOut: 'Copy output',
+    outTitle: 'Generated Packet / Output',
+    artTitle: 'Local Session Artifacts',
+    noArtifacts: 'No artifacts generated yet.',
+    s4Title: 'Blind 0–100 Rubric Scoring, Consensus Stats & Locked Unblinder',
+    s4Sub: 'Score blind codes A–F across up to 6+ judges. Median, IQR, and Kendall’s W update live while true model identities stay cryptographically sealed until you unlock.',
+    rubricSummary: 'Frozen 0–100 Scoring Rubric (5 × 20 pts) & Quick Calculator',
+    rubricDesc: 'Use this frozen rubric across all judges (EOS / stability is tracked separately, never as intelligence score): 1) Technical accuracy & evidence (0–20), 2) Clarity & structure (0–20), 3) Originality & cross-domain transfer (0–20), 4) Falsifiability & R4 SOTA rigor (0–20), 5) Actionability & zero bloat (0–20).',
+    btnAddJudge: '+ Add judge',
+    btnFillScores: 'Fill Sample 6-Judge Scores',
+    btnCalcStats: 'Calculate Ranking & Kendall’s W',
+    btnClearScores: 'Clear scores',
+    kpiW: 'Kendall’s W (Consensus)',
+    kpiWWait: 'Enter scores for ≥2 judges',
+    kpiChi: 'Friedman χ² / df',
+    kpiLeader: 'Current Blind #1',
+    kpiSeal: 'Blind Key Status',
+    leaderboardTitle: 'Live Ranked Leaderboard (Blind until Key Unlocked)',
+    thRank: 'Rank',
+    thCode: 'Code',
+    thIdentity: 'Identity',
+    thSum: 'Total',
+    thMean: 'Mean',
+    thNonGem: 'Non-Gemini Mean',
+    thMedian: 'Median',
+    thIqr: 'IQR (Q1–Q3)',
+    thRange: 'Min–Max',
+    thWins: '#1 Votes',
+    lbEmpty: 'Generate blind codes and enter scores to compute rankings.',
+    unblindTitle: 'Sealed Blind Key Control (8zNAS Protocol)',
+    unblindWait: 'Key remains locked during scoring to prevent bias. Unlock only after all judge scores are entered.',
+    btnRevealKey: '🔓 Unlock & Reveal Blind Key',
+    btnRelockKey: '🔒 Re-Lock Key',
+    revealedTitle: 'Certified Unblind Mapping & Verdict',
+    btnExportJson: 'Export JSON Ledger',
+    btnExportMd: 'Export Markdown Report',
+    btnCopyMd: 'Copy Markdown Report',
+    howItWorksTitle: 'Architecture & Privacy Notice (Zero-Backend Guarantee)',
+    howItWorksP1: 'This page runs 100% locally inside your browser. It makes zero backend API requests or external CDN calls, stores no API keys, and persists working drafts strictly in browser localStorage.',
+    howItWorksP2: 'Deterministic blinding uses FNV-1a + Mulberry32 seeded Fisher-Yates shuffling paired with a SHA-256 key fingerprint so any independent auditor with the same seed and candidate list can verify the exact permutation.',
+    wWeak: 'Weak agreement',
+    wMod: 'Moderate agreement',
+    wGood: 'Strong agreement',
+    wVeryStrong: 'Very strong consensus',
+    sealedLabel: '🔒 SEALED',
+    toastCopied: 'Copied to clipboard',
+    toastSaved: 'Saved to localStorage',
+    stageHint: 'Active step: '
   },
-  {
-    "name": "Claude",
-    "api_type": "anthropic_messages",
-    "endpoint": "https://api.anthropic.com/v1/messages",
-    "model": "claude-sonnet-4-5",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "claude-"
-    ]
-  },
-  {
-    "name": "DeepSeek",
-    "api_type": "openai_chat",
-    "endpoint": "https://api.deepseek.com/chat/completions",
-    "model": "deepseek-v4-pro",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "deepseek-"
-    ]
-  },
-  {
-    "name": "Gemini",
-    "api_type": "gemini_generate",
-    "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-    "model": "gemini-3.5-flash",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "gemini-",
-      "models/gemini-"
-    ],
-    "model_fallbacks": [
-      "gemini-3.5-flash",
-      "gemini-3.1-pro-preview",
-      "gemini-3.1-pro",
-      "gemini-2.5-pro",
-      "gemini-2.5-flash",
-      "gemini-flash-latest"
-    ]
-  },
-  {
-    "name": "Grok",
-    "api_type": "openai_chat",
-    "endpoint": "https://api.x.ai/v1/chat/completions",
-    "model": "grok-4.3",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "grok-"
-    ]
-  },
-  {
-    "name": "GLM",
-    "api_type": "openai_chat",
-    "endpoint": "https://api.z.ai/api/paas/v4/chat/completions",
-    "model": "glm-4.6",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "glm-"
-    ]
-  },
-  {
-    "name": "MiniMax",
-    "api_type": "openai_chat",
-    "endpoint": "https://api.minimax.io/v1/chat/completions",
-    "model": "MiniMax-M3",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "minimax",
-      "MiniMax",
-      "abab"
-    ]
-  },
-  {
-    "name": "Mistral",
-    "api_type": "openai_chat",
-    "endpoint": "https://api.mistral.ai/v1/chat/completions",
-    "model": "mistral-large-latest",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "mistral-",
-      "codestral-"
-    ]
-  },
-  {
-    "name": "Kimi",
-    "api_type": "openai_chat",
-    "endpoint": "https://api.moonshot.ai/v1/chat/completions",
-    "model": "kimi-k2",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "kimi-",
-      "moonshot-"
-    ]
-  },
-  {
-    "name": "Qwen",
-    "api_type": "openai_chat",
-    "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
-    "model": "qwen-plus",
-    "setup_group": "active_key",
-    "model_prefixes": [
-      "qwen-"
-    ]
+  sl: {
+    skipToMain: 'Preskoči na glavno vsebino',
+    brand: 'Offline ročni svet in slepi odklep · v1.0',
+    pageTitle: 'AIm³ MentalArena Lab',
+    pageSub: '100 % odjemalska delovna miza za več-LLM RHP/fRHP delovne tokove. Brez zalednega strežnika in brez mrtvih API klicev: deterministično slepo šifriranje (A–F), analiza konfliktov, ocenjevanje 0–100, Mediana/IQR/Kendallov W in zaklenjeno razkritje ključa.',
+    themeBtnLight: '☀ Svetla tema',
+    themeBtnDark: '🌙 Temna tema',
+    modePillText: '100 % odjemalski offline način',
+    keyNotSealed: 'ključ še ni ustvarjen',
+    keySealed: 'KLJUČ ZAPEČATEN 🔒',
+    keyRevealed: 'KLJUČ RAZKRIT 🔓',
+    checklistTitle: 'Kontrolni seznam teka',
+    chk1: '1. Zaženi offline tek',
+    chk2: '2. Uvozi odgovore modelov',
+    chk3: '3. Šifriraj A–F in zapečati',
+    chk4: '4. Konflikti / sodniški paket',
+    chk5: '5. Vnesi ocene 0–100',
+    chk6: '6. Razkrij zapečateni ključ',
+    chk7: '7. Izvozi JSON / MD',
+    jumpTop: 'Korak 1',
+    jumpUnblind: 'Ocene in ključ',
+    s1Title: 'Seme naloge, protokol in deterministično seme mešanja',
+    s1Sub: 'Določi problem in protokol enkrat. Vse se sproti shranjuje lokalno v brskalniku (localStorage) — strežnik ni potreben.',
+    lblTitle: 'Naslov teka',
+    lblSeed: 'BD seme / opis problema',
+    lblProfile: 'Protokolni profil',
+    lblOutType: 'Vrsta izhoda',
+    lblShuffleSeed: 'Deterministično seme za slepo mešanje',
+    btnRandSeed: 'Naključno',
+    btnStart: 'Zaženi offline tek',
+    btnDemo: 'Naloži demo 6-modelni tek',
+    btnSavedRuns: 'Shranjeni teki',
+    btnReset: 'Ponastavi lab',
+    s1Hint: 'Enako seme + enaki kandidati vedno dajo popolnoma enako preslikavo A–F in SHA-256 pečat.',
+    savedRunsTitle: 'Shranjeni lokalni teki (localStorage)',
+    s2Title: 'Uvoz odgovorov modelov in slepo šifriranje (A–F)',
+    s2Sub: 'Prilepi odgovore iz svojih spletnih/CLI sej, nato generiraj deterministične slepe šifre in zapečati ključ pred ocenjevanjem.',
+    expandedLabel: 'Razširjeni delovni poziv za 1. krog',
+    expandedHint: 'Ta identičen poziv kopiraj v vsako izolirano sejo modela.',
+    btnCopyPrompt: 'Kopiraj poziv 1. kroga',
+    lblPromptBox: 'Uredljiv delovni poziv',
+    btnAddCand: '+ Dodaj kandidata',
+    btnBlind: 'Generiraj slepe šifre (A–F) in zapečati ključ',
+    btnCopyBlind: 'Kopiraj slepi sodniški paket',
+    blindNotYet: 'Slepe šifre še niso generirane. Vnesi vsaj 2 odgovora in klikni "Generiraj slepe šifre in zapečati ključ".',
+    s3Title: 'Odjemalski zemljevid konfliktov, 2. krog in sintezni paketi',
+    s3Sub: 'Preglej prekrivanja in razhajanja med slepimi kandidati (A–F) ter sestavi pozive za kritiko, 6-članski ZBOR in dvostopenjsko Meta-Carbon sintezo.',
+    btnConflicts: 'Zgradi zemljevid konfliktov',
+    btnRound2: 'Sestavi poziv 2. kroga kritike',
+    btnJudgePrompt: 'Sestavi paket za 6-članski slepi ZBOR',
+    btnFinalPrompt: 'Sestavi Meta-Carbon sintezni poziv',
+    btnCopyOut: 'Kopiraj izpis',
+    outTitle: 'Generirani paket / izpis',
+    artTitle: 'Lokalni artefakti seje',
+    noArtifacts: 'Artefakti še niso ustvarjeni.',
+    s4Title: 'Slepo ocenjevanje 0–100, statistika soglasja in zaklenjeni odklep',
+    s4Sub: 'Oceni slepe šifre A–F pri do 6+ sodnikih. Mediana, IQR in Kendallov W se računajo v živo, prave identitete pa ostanejo zaklenjene do odklepa.',
+    rubricSummary: 'Zamrznjena rubrika 0–100 (5 × 20 točk) in hitri kalkulator',
+    rubricDesc: 'Uporabi enotno zamrznjeno rubriko pri vseh sodnikih (EOS/stabilnost beleži ločeno): 1) Tehnična točnost in dokazi (0–20), 2) Jasnost in struktura (0–20), 3) Izvirnost in prenos (0–20), 4) Ovrgavnost in R4 SOTA strogost (0–20), 5) Uporabnost brez balasta (0–20).',
+    btnAddJudge: '+ Dodaj sodnika',
+    btnFillScores: 'Napolni vzorčne ocene 6 sodnikov',
+    btnCalcStats: 'Izračunaj vrstni red in Kendallov W',
+    btnClearScores: 'Počisti ocene',
+    kpiW: 'Kendallov W (soglasje)',
+    kpiWWait: 'Vnesi ocene za ≥2 sodnika',
+    kpiChi: 'Friedmanov χ² / df',
+    kpiLeader: 'Trenutni slepi #1',
+    kpiSeal: 'Status slepega ključa',
+    leaderboardTitle: 'Živa lestvica (slepa do odklepa ključa)',
+    thRank: 'Mesto',
+    thCode: 'Šifra',
+    thIdentity: 'Identiteta',
+    thSum: 'Seštevek',
+    thMean: 'Povprečje',
+    thNonGem: 'Povp. ne-Gemini',
+    thMedian: 'Mediana',
+    thIqr: 'IQR (Q1–Q3)',
+    thRange: 'Min–Max',
+    thWins: '#1 glasovi',
+    lbEmpty: 'Najprej generiraj slepe šifre in vnesi ocene za izračun lestvice.',
+    unblindTitle: 'Nadzor zapečatenega slepega ključa (8zNAS protokol)',
+    unblindWait: 'Ključ ostane zaklenjen med ocenjevanjem zaradi nepristranskosti. Odkleni ga šele po vnosu vseh ocen.',
+    btnRevealKey: '🔓 Odkleni in razkrij slepi ključ',
+    btnRelockKey: '🔒 Ponovno zakleni ključ',
+    revealedTitle: 'Potrjena razkrita preslikava in razsodba',
+    btnExportJson: 'Izvozi JSON zapisnik',
+    btnExportMd: 'Izvozi Markdown poročilo',
+    btnCopyMd: 'Kopiraj Markdown poročilo',
+    howItWorksTitle: 'Arhitektura in zasebnost (zagotovilo brez strežnika)',
+    howItWorksP1: 'Ta stran deluje 100 % lokalno v brskalniku. Ne pošilja nobenih zalednih API zahtevkov ali zunanjih CDN klicev, ne shranjuje API ključev in delovne osnutke hrani izključno v localStorage.',
+    howItWorksP2: 'Deterministično šifriranje uporablja FNV-1a + Mulberry32 Fisher-Yates mešanje s SHA-256 prstnim odtisom ključa, tako da lahko vsak neodvisni recenzent z istim semenom preveri popolnoma enako permutacijo.',
+    wWeak: 'Šibko ujemanje',
+    wMod: 'Zmerno ujemanje',
+    wGood: 'Močno ujemanje',
+    wVeryStrong: 'Zelo močno soglasje',
+    sealedLabel: '🔒 ZAPEČATENO',
+    toastCopied: 'Kopirano v odložišče',
+    toastSaved: 'Shranjeno v localStorage',
+    stageHint: 'Aktivni korak: '
   }
+};
+
+const DEFAULT_CANDIDATES = [
+  { id: 'c1', name: 'Meta-Carbon 2-Stage (S1+S2+S3)', family: 'Gemini', text: '' },
+  { id: 'c2', name: 'Carbon Visoka 1-Stage', family: 'Gemini', text: '' },
+  { id: 'c3', name: 'Neon Visoka 1-Stage', family: 'Gemini', text: '' },
+  { id: 'c4', name: 'ChatGPT Klepet (High)', family: 'OpenAI', text: '' },
+  { id: 'c5', name: 'Claude (High)', family: 'Anthropic', text: '' },
+  { id: 'c6', name: 'DeepSeek V4.1 Flash High', family: 'DeepSeek', text: '' }
 ];
-const ACTIVE_TOP5 = ['ChatGPT','Claude','DeepSeek','Gemini','Grok'];
-const ACTIVE_TOP10 = DEFAULT_PROVIDERS.map(p => p.name);
-let providers = DEFAULT_PROVIDERS.slice();
-let providerStatus = {};
-let currentRun = '';
-let lastDirectResponse = null;
-let lastSmokeExpected = '';
-const $ = id => document.getElementById(id);
-const STAGE_LABELS = {round1:'Round 1', round2:'Round 2 targeted critique', judge:'Judge panel', final_synthesis:'Final synthesis', direct:'Direct debug'};
-const STAGE_TO_FLOW = {round1:'round1', round2:'round2', judge:'judge', final_synthesis:'final'};
-let currentStage = 'round1';
-let flowDone = {};
-function normStage(s){ s=String(s||'round1').replace(/-/g,'_'); if(s==='final') return 'final_synthesis'; if(s==='critique') return 'round2'; if(s==='judge_panel') return 'judge'; return STAGE_LABELS[s] ? s : 'round1'; }
-function stageLabel(s){ return STAGE_LABELS[normStage(s)] || String(s||'round1'); }
-function setStage(stage, manual=false){
-  currentStage = normStage(stage);
-  if($('batchStage')) $('batchStage').value=currentStage;
-  if($('manualStageOverride')) $('manualStageOverride').value=currentStage;
-  if($('activeStageDisplay')) $('activeStageDisplay').value=stageLabel(currentStage);
-  if($('sendStageLabel')) $('sendStageLabel').textContent=stageLabel(currentStage);
-  const suffix = currentStage === 'round1' ? 'Round 1 prompt' : currentStage === 'round2' ? 'Round 2 critique prompt' : currentStage === 'judge' ? 'Judge panel prompt' : currentStage === 'final_synthesis' ? 'Final synthesis prompt' : 'Direct prompt';
-  if($('sendTop5Btn')) $('sendTop5Btn').textContent='Send '+suffix+' to default Top 5 Council';
-  if($('sendSelectedBtn')) $('sendSelectedBtn').textContent='Send '+suffix+' to selected target group';
-  if($('stageGuardPill')) { $('stageGuardPill').className='pill '+(manual?'warn':'ok'); $('stageGuardPill').textContent=manual?'manual override':'stage guard on'; }
-  if($('flowHint')) $('flowHint').textContent='Current stage: '+stageLabel(currentStage);
-  updateChecklist();
-}
-function markDone(key, val=true){ flowDone[key]=!!val; updateChecklist(); }
-function resetChecklist(clearRun=true){ flowDone={}; if(clearRun){ currentRun=''; if($('runPill')){$('runPill').className='pill'; $('runPill').textContent='no run';} } setStage('round1'); updateChecklist(); }
-function updateChecklist(){
-  document.querySelectorAll('#flowChecklist .checkrow').forEach(row=>{
-    const key=row.dataset.flow; const input=row.querySelector('input'); const span=row.querySelector('span');
-    const done=!!flowDone[key]; if(input) input.checked=done;
-    row.classList.toggle('done', done);
-    row.classList.remove('active');
-  });
-  const active = currentStage==='round1' ? (flowDone.round1?'conflict':'round1') : (currentStage==='round2'?'round2':(currentStage==='judge'?'judge':(currentStage==='final_synthesis'?'final':'')));
-  const row = active ? document.querySelector(`#flowChecklist .checkrow[data-flow="${active}"]`) : null;
-  if(row && !flowDone[active]) row.classList.add('active');
-}
-function scrollToCurrentStage(){ const el = currentStage==='round1' ? $('step2') : $('step3'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
-function setStatus(s, cls){ const el=$('status'); if(el){ el.textContent=s; if(cls){ el.className=cls; } } }
-function setOut(x){ const el=$('output'); if(el){ el.textContent=typeof x==='string'?x:JSON.stringify(x,null,2); } }
-async function post(url,obj){
-  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj||{})});
-  const t=await r.text(); let j;
-  try{j=JSON.parse(t)}catch(e){j={ok:false,error:t}}
-  if(!r.ok && !j.error) j.error='HTTP '+r.status;
-  j.http_status = j.http_status || r.status;
-  return j;
-}
-function providerByName(name){ return (providers||[]).find(x=>x.name===name) || DEFAULT_PROVIDERS.find(x=>x.name===name) || {}; }
 
-function modelLooksWrongForProvider(name, model){
-  const m=String(model||'').trim();
-  if(!m) return false;
-  const ml=m.toLowerCase();
-  const markers={
-    ChatGPT:['claude','deepseek','gemini','grok','glm','minimax','mistral','kimi','qwen'],
-    Claude:['gpt','deepseek','gemini','grok','glm','minimax','mistral','kimi','qwen'],
-    DeepSeek:['gpt','claude','gemini','grok','glm','minimax','mistral','kimi','qwen'],
-    Gemini:['gpt','claude','deepseek','grok','glm','minimax','mistral','kimi','qwen'],
-    Grok:['gpt','claude','deepseek','gemini','glm','minimax','mistral','kimi','qwen'],
-    GLM:['gpt','claude','deepseek','gemini','grok','minimax','mistral','kimi','qwen'],
-    MiniMax:['gpt','claude','deepseek','gemini','grok','glm','mistral','kimi','qwen'],
-    Mistral:['gpt','claude','deepseek','gemini','grok','glm','minimax','kimi','qwen'],
-    Kimi:['gpt','claude','deepseek','gemini','grok','glm','minimax','mistral','qwen'],
-    Qwen:['gpt','claude','deepseek','gemini','grok','glm','minimax','mistral','kimi']
+const DEFAULT_JUDGES = [
+  { id: 'j1', name: 'J1 ChatGPT', isGemini: false },
+  { id: 'j2', name: 'J2 Claude', isGemini: false },
+  { id: 'j3', name: 'J3 Mistral', isGemini: false },
+  { id: 'j4', name: 'J4 DeepSeek', isGemini: false },
+  { id: 'j5', name: 'J5 GLM', isGemini: false },
+  { id: 'j6', name: 'J6 Gemini', isGemini: true }
+];
+
+let state = createEmptyState();
+let currentLang = 'en';
+
+function createEmptyState() {
+  return {
+    runId: '',
+    createdAt: '',
+    title: 'fRHP 11+1 + 6-Judge Blind ZBOR Council Run',
+    seed: 'Design and evaluate a clean-room compression or reasoning architecture under R4 public SOTA baselines. Produce a testable, falsifiable specification with an explicit 3-section Open Questions closing block.',
+    profile: 'fRHP-11+1-ZBOR',
+    outputType: 'architecture_spec',
+    shuffleSeed: 'ZBOR-2026-12-25',
+    expandedPrompt: '',
+    candidates: DEFAULT_CANDIDATES.map(c => ({ ...c })),
+    blindMap: [], // [{ code:'A', candId:'c1', name:'...', family:'...', sanitizedText:'...' }]
+    keySealSha256: '',
+    keyLocked: true,
+    keyRevealedOnce: false,
+    leakCount: 0,
+    judges: DEFAULT_JUDGES.map(j => ({ ...j })),
+    scores: {}, // scores[judgeId][code] = number
+    artifacts: [], // [{ name, bytes, content }]
+    flowDone: { start: false, intake: false, blind: false, packets: false, scores: false, unblind: false, export: false },
+    lastStats: null
   };
-  return (markers[name]||[]).some(x=>ml.includes(x));
-}
-function uiModelForProvider(name){
-  const p=providerByName(name);
-  const st=providerStatus[name]||{};
-  let m=st.model || p.model || '';
-  if(modelLooksWrongForProvider(name,m)) m=p.model||'';
-  return m;
-}
-function uiEndpointForProvider(name){
-  const p=providerByName(name);
-  const st=providerStatus[name]||{};
-  return st.endpoint || p.endpoint || '';
 }
 
-function populateProviders(){
-  const sel=$('provider'); if(!sel) return;
-  const old=sel.value || 'DeepSeek';
-  const list=(providers&&providers.length?providers:DEFAULT_PROVIDERS);
-  sel.innerHTML='';
-  list.forEach(p=>{
-    const st=providerStatus[p.name]||{};
-    const o=document.createElement('option');
-    o.value=p.name;
-    const mark=st.key_loaded?'✓':'·';
-    const suffix=st.key_loaded?' active':(p.setup_group==='setup_later'?' later':(p.setup_group==='waitlist'?' waitlist':''));
-    o.textContent=`${mark} ${p.name}${suffix}`;
-    sel.appendChild(o);
-  });
-  sel.value=[...sel.options].some(o=>o.value===old)?old:'DeepSeek';
-  syncProviderDefaults();
-}
-function syncProviderDefaults(){
-  const sel=$('provider');
-  const name=sel ? sel.value : 'DeepSeek';
-  const p=providerByName(name);
-  const model=uiModelForProvider(name);
-  const endpoint=uiEndpointForProvider(name);
-  if($('model')) $('model').value=model;
-  if($('endpoint')) $('endpoint').value=endpoint;
-  const st=providerStatus[name]||{};
-  setStatus(`Selected ${name} · model ${model || 'missing'}${st.config_warnings ? ' · config warning' : ''}`);
+const $ = id => document.getElementById(id);
+function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key; }
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1700);
 }
 
-function providerChip(name){
-  const st=providerStatus[name] || {};
-  const cls=st.key_loaded ? 'ok' : 'warn';
-  const mark=st.key_loaded ? '✓' : '·';
-  const model=uiModelForProvider(name) || ''; const warn=st.config_warnings ? ' ⚠' : '';
-  return `<span class="pill ${cls}" title="${model}${warn ? ' · ' + st.config_warnings : ''}">${mark} ${name}${warn}</span>`;
+function setStatus(msg) {
+  const el = $('status');
+  if (el) el.textContent = msg;
 }
-function renderCouncilTargets(){
-  const top5=$('top5Status');
-  if(top5) top5.innerHTML = ACTIVE_TOP5.map(providerChip).join(' ');
-  const all=$('allProviderStatus');
-  if(all) all.innerHTML = ACTIVE_TOP10.map(providerChip).join(' ');
-  const loadedTop5 = ACTIVE_TOP5.filter(n => providerStatus[n] && providerStatus[n].key_loaded).length;
-  const loadedTop10 = ACTIVE_TOP10.filter(n => providerStatus[n] && providerStatus[n].key_loaded).length;
-  const c=$('councilStatus');
-  if(c) c.textContent = `Top 5 loaded ${loadedTop5}/5 · All providers loaded ${loadedTop10}/10`;
+
+function scrollToEl(id) {
+  const el = $(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function getTargets(group){
-  const g = group || (($('targetGroup') && $('targetGroup').value) || 'top5');
-  let names = g === 'top10' ? ACTIVE_TOP10.slice() : (g === 'single' ? [($('provider') && $('provider').value) || 'DeepSeek'] : ACTIVE_TOP5.slice());
-  return names.filter(name => providerStatus[name] && providerStatus[name].key_loaded);
-}
-async function checkHealth(){
-  setStatus('Checking health...');
-  try{
-    const r=await fetch('/api/health?t='+Date.now(),{cache:'no-store'});
-    const j=await r.json();
-    providers=(j.providers&&j.providers.length)?j.providers:DEFAULT_PROVIDERS.slice();
-    providerStatus={};
-    (j.provider_status||[]).forEach(p=>providerStatus[p.provider]=p);
-    populateProviders();
-    renderCouncilTargets();
-    const loaded=Number.isFinite(j.keys_loaded)?j.keys_loaded:(j.provider_status||[]).filter(p=>p.key_loaded).length;
-    $('healthPill').className='pill '+(loaded?'ok':'warn');
-    $('healthPill').textContent='helper ok · '+loaded+' keys loaded'+(j.log_dir?' · log '+j.log_dir:'');
-    setOut(j);
-    if(!loaded){setStatus('0 keys loaded. Provider list is visible, but helper did not detect real Provider-API.txt files. Check JSON output for key_search_dirs/config_search_dirs.','warn');}
-    else {setStatus('Health loaded: '+loaded+' key files found.');}
-    return j;
-  } catch(e){
-    providers=DEFAULT_PROVIDERS.slice();
-    populateProviders();
-    renderCouncilTargets();
-    $('healthPill').className='pill bad';
-    $('healthPill').textContent='helper not reachable';
-    setOut({ok:false,error:String(e),fallback_providers:DEFAULT_PROVIDERS.map(p=>p.name)});
-    setStatus('Provider list loaded from HTML fallback. Start RUN_LOCAL_MENTALARENA_LAB.bat to enable API calls.','warn');
-    return {ok:false,error:String(e)};
+
+/* ---------- Pure JS SHA-256 (works synchronously on http://127.0.0.1 and file:// too) ---------- */
+function sha256Hex(ascii) {
+  const bytes = new TextEncoder().encode(ascii);
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen = bytes.length * 8;
+  const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const view = new DataView(buf.buffer);
+  view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+  view.setUint32(padLen - 4, bitLen >>> 0, false);
+  const W = new Uint32Array(64);
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = view.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = ((W[i-15] >>> 7) | (W[i-15] << 25)) ^ ((W[i-15] >>> 18) | (W[i-15] << 14)) ^ (W[i-15] >>> 3);
+      const s1 = ((W[i-2] >>> 17) | (W[i-2] << 15)) ^ ((W[i-2] >>> 19) | (W[i-2] << 13)) ^ (W[i-2] >>> 10);
+      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+    H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
   }
-}
-function payloadBase(){return {run_id:currentRun, provider:$('provider').value, model:$('model').value, endpoint:$('endpoint').value, allow_model_override: !!($('allowModelOverride') && $('allowModelOverride').checked)};}
-function renderArtifacts(list){
-  if(!list||!list.length){$('artifacts').textContent='No artifacts.';return}
-  $('artifacts').innerHTML=list.map(a=>`<div class="artifact"><span>${a.name}</span><span>${a.bytes} B</span></div>`).join('');
-}
-async function startRun(){
-  const seed=$('seed').value.trim(); if(!seed){alert('Seed missing');return}
-  setStatus('Starting run...');
-  const j=await post('/api/council/start',{seed,title:$('title').value,profile:$('profile').value,output_type:$('outputType').value});
-  if(j.ok){
-    currentRun=j.run_id;
-    flowDone={}; markDone('start', true); setStage('round1');
-    $('runPill').className='pill ok'; $('runPill').textContent=currentRun;
-    $('promptBox').value=j.expanded_prompt||''; renderArtifacts(j.artifacts); setOut(j.expanded_prompt||j);
-    const step2=$('step2'); if(step2) step2.scrollIntoView({behavior:'smooth', block:'start'});
-  } else setOut(j);
-  setStatus(j.ok?'Run started. Current stage is Round 1.':'Error.');
-}
-async function sendRound1(){
-  if(!currentRun){alert('Start a run first');return}
-  const prompt=$('promptBox').value.trim(); if(!prompt){alert('Prompt missing');return}
-  setStatus('Sending Round 1 to '+$('provider').value+'...');
-  const j=await post('/api/llm',{...payloadBase(),prompt,stage:'round1'});
-  if(j.ok){setOut(j.answer); await refreshConfArtifacts();} else setOut(j);
-  setStatus(j.ok?'Round 1 answer saved.':'Call failed.');
+  return H.map(x => x.toString(16).padStart(8, '0')).join('');
 }
 
-async function sendRound1ActiveTop10(){ return sendCouncilBatch('round1', 'top10'); }
-async function sendTop5Council(){ return sendCouncilBatch(currentStage, 'top5'); }
-async function sendSelectedCouncil(){ return sendCouncilBatch(currentStage, (($('targetGroup') && $('targetGroup').value) || 'top5')); }
-function markStageSent(stage){
-  stage=normStage(stage);
-  const key=STAGE_TO_FLOW[stage]; if(key) markDone(key,true);
+/* ---------- Deterministic Seeded PRNG (FNV-1a + Mulberry32) ---------- */
+function fnv1a32(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
 }
-async function sendCouncilBatch(stageOverride, groupOverride){
-  if(!currentRun){alert('Start a council run first.');return}
-  const prompt=$('promptBox').value.trim(); if(!prompt){alert('Prompt missing');return}
-  if(!Object.keys(providerStatus).length){await checkHealth()}
-  const stage=normStage(stageOverride || currentStage || 'round1');
-  setStage(stage);
-  const group=groupOverride || (($('targetGroup')&&$('targetGroup').value)||'top5');
-  const targets=getTargets(group);
-  if(!targets.length){
-    alert('No loaded API keys for target group: '+group+'. Run Check health and verify Provider-API.txt files.');
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let r = Math.imul(a ^ (a >>> 15), 1 | a);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(arr, seedStr) {
+  const out = arr.slice();
+  const rnd = mulberry32(fnv1a32(seedStr));
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/* ---------- Language & Theme ---------- */
+function setLang(lang) {
+  currentLang = lang === 'sl' ? 'sl' : 'en';
+  document.documentElement.lang = currentLang;
+  try { localStorage.setItem(STORAGE_LANG_KEY, currentLang); } catch(_) {}
+  $('langEnBtn').classList.toggle('active-toggle', currentLang === 'en');
+  $('langSlBtn').classList.toggle('active-toggle', currentLang === 'sl');
+  $('langEnBtn').setAttribute('aria-pressed', String(currentLang === 'en'));
+  $('langSlBtn').setAttribute('aria-pressed', String(currentLang === 'sl'));
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (k && I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
+  });
+  updateThemeButtonLabel();
+  updateStatusPills();
+  updateChecklist();
+  if (state.blindMap.length) renderLeaderboard();
+}
+
+function applyTheme(theme) {
+  const th = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', th);
+  try { localStorage.setItem(STORAGE_THEME_KEY, th); } catch(_) {}
+  updateThemeButtonLabel();
+}
+function updateThemeButtonLabel() {
+  const th = document.documentElement.getAttribute('data-theme') || 'dark';
+  const btn = $('themeToggleBtn');
+  if (!btn) return;
+  btn.textContent = th === 'dark' ? t('themeBtnLight') : t('themeBtnDark');
+  btn.setAttribute('aria-pressed', String(th === 'light'));
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+/* ---------- Persistence ---------- */
+function saveActiveState() {
+  syncInputsToState();
+  try {
+    localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
+    if (state.runId) {
+      const all = JSON.parse(localStorage.getItem(STORAGE_RUNS_KEY) || '{}');
+      all[state.runId] = {
+        runId: state.runId,
+        title: state.title,
+        createdAt: state.createdAt,
+        profile: state.profile,
+        candidateCount: state.candidates.filter(c => c.text.trim()).length,
+        state
+      };
+      localStorage.setItem(STORAGE_RUNS_KEY, JSON.stringify(all));
+    }
+  } catch(_) {}
+}
+
+function loadActiveState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_STATE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      state = Object.assign(createEmptyState(), parsed);
+      syncStateToInputs();
+      return true;
+    }
+  } catch(_) {}
+  return false;
+}
+
+function syncInputsToState() {
+  if ($('title')) state.title = $('title').value;
+  if ($('seed')) state.seed = $('seed').value;
+  if ($('profile')) state.profile = $('profile').value;
+  if ($('outputType')) state.outputType = $('outputType').value;
+  if ($('shuffleSeed')) state.shuffleSeed = $('shuffleSeed').value;
+  if ($('promptBox')) state.expandedPrompt = $('promptBox').value;
+}
+
+function syncStateToInputs() {
+  if ($('title')) $('title').value = state.title || '';
+  if ($('seed')) $('seed').value = state.seed || '';
+  if ($('profile')) $('profile').value = state.profile || 'fRHP-11+1-ZBOR';
+  if ($('outputType')) $('outputType').value = state.outputType || 'architecture_spec';
+  if ($('shuffleSeed')) $('shuffleSeed').value = state.shuffleSeed || 'ZBOR-2026-12-25';
+  if ($('promptBox')) $('promptBox').value = state.expandedPrompt || '';
+}
+
+function upsertArtifact(name, content) {
+  const bytes = new TextEncoder().encode(content).length;
+  const idx = state.artifacts.findIndex(a => a.name === name);
+  const item = { name, bytes, content };
+  if (idx >= 0) state.artifacts[idx] = item; else state.artifacts.push(item);
+  renderArtifacts();
+}
+
+function renderArtifacts() {
+  const box = $('artifacts');
+  if (!box) return;
+  if (!state.artifacts.length) {
+    box.innerHTML = `<span class="small">${t('noArtifacts')}</span>`;
     return;
   }
-  const label = group === 'top5' ? 'Default Top 5 Council' : (group === 'top10' ? 'All loaded Top 10' : 'Selected single provider');
-  const stLabel = stageLabel(stage);
-  if(!confirm(`Send current prompt as ${stLabel} to ${targets.length} providers in ${label}?
-${targets.join(', ')}`)) return;
-  const results=[];
-  const batchOut=$('batchOutput');
-  if(batchOut) batchOut.textContent='Starting '+label+' batch for '+stLabel+'...';
-  for(const name of targets){
-    const p=providerByName(name); const st=providerStatus[name]||{};
-    setStatus(`${stLabel} · ${name} (${results.length+1}/${targets.length})...`);
-    const j=await post('/api/llm',{run_id:currentRun,provider:name,model:p.model||st.model||'',endpoint:p.endpoint||st.endpoint||'',prompt,stage});
-    results.push({provider:name,stage,ok:!!j.ok,status:j.status||'',http_status:j.http_status||'',model:j.model||p.model||st.model||'',latency_ms:j.latency_ms||'',answer_chars:(j.answer||'').length,saved_artifact:j.saved_artifact||'',error:j.error||''});
-    const text=JSON.stringify(results,null,2);
-    setOut(results);
-    if(batchOut) batchOut.textContent=text;
-  }
-  markStageSent(stage);
-  await refreshConfArtifacts();
-  setStatus(`${label} ${stLabel} batch done: `+results.filter(r=>r.ok).length+'/'+results.length+' ok.');
+  box.innerHTML = state.artifacts.map((a, i) =>
+    `<div class="artifact"><span>${escapeHtml(a.name)}</span><span>${a.bytes} B <button type="button" class="sm ghost" onclick="viewArtifact(${i})" style="margin-left:6px">View</button></span></div>`
+  ).join('');
 }
-function shortError(j){
-  if(!j) return 'No response object.';
-  const provider = j.provider || 'provider';
-  const http = j.http_status ? `HTTP ${j.http_status}` : 'error';
-  const model = j.model || '';
-  let msg = j.error || j.message || JSON.stringify(j, null, 2);
-  let hint = '';
-  if(String(j.http_status)==='401' || /authentication|invalid api key|api key.*invalid/i.test(msg)){
-    hint = `\n\nDiagnosis: ${provider} rejected authentication. The local helper reached the ${provider} endpoint, but the key used for this provider was not accepted. Check ${provider}-API.txt, recreate/copy the API key, and make sure it is an API key for this exact provider, not a web-chat session token.`;
-  } else if(String(j.http_status)==='402' || /balance|credit|payment|quota/i.test(msg)){
-    hint = `\n\nDiagnosis: authentication probably worked, but billing/credits/quota may be missing for ${provider}.`;
-  } else if(String(j.http_status)==='404' || /model/i.test(msg)){
-    hint = `\n\nDiagnosis: endpoint was reached, but the model name may be wrong or unavailable for this account. For Gemini, click 'Gemini: list available models' or try gemini-3.5-flash / gemini-3.1-pro-preview.`;
-  }
-  return `FAILED | provider=${provider} | model=${model} | ${http}\n\n${msg}${hint}`;
+function viewArtifact(i) {
+  const a = state.artifacts[i];
+  if (a) { $('output').textContent = a.content; setStatus(`Viewing artifact: ${a.name} (${a.bytes} B)`); }
 }
 
-function extractSmokeNonce(text){
-  const m = String(text || '').match(/nonce=([A-Za-z0-9_-]+)/);
-  return m ? m[1] : '';
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
 }
-function isSmokePrompt(text){
-  return /MENTALARENA_SMOKE_OK\s*\|\s*nonce=/i.test(String(text || ''));
-}
-function smokeVerdict(prompt, answer){
-  const nonce = extractSmokeNonce(prompt);
-  if(!nonce) return '';
-  const ok = String(answer || '').includes(nonce);
-  return ok
-    ? 'SMOKE_VERDICT=PASS | nonce echoed | route metadata below is the source of truth for provider/model.'
-    : 'SMOKE_VERDICT=CHECK | nonce not echoed exactly | inspect answer and route metadata.';
-}
-function renderDirectResult(j){
-  lastDirectResponse = j || null;
-  const out=$('directOutput');
-  const meta=$('directMeta');
-  const pill=$('directStatusPill');
-  if(pill){
-    if(j && j.ok){ pill.className='pill ok'; pill.textContent=(j.provider||'provider')+' ok'; }
-    else if(j && j.status==='calling'){ pill.className='pill warn'; pill.textContent=(j.provider||'provider')+' calling'; }
-    else if(j){ pill.className='pill bad'; pill.textContent=(j.provider||'provider')+' failed'; }
-    else { pill.className='pill'; pill.textContent='no call'; }
+
+/* ---------- Checklist & Status Pills ---------- */
+function updateStatusPills() {
+  const rp = $('runPill');
+  if (rp) {
+    rp.textContent = state.runId || (currentLang === 'sl' ? 'ni teka' : 'no run');
+    rp.className = 'pill ' + (state.runId ? 'ok' : '');
   }
-  if(out){
-    if(j && j.ok){
-      const smokePass = lastSmokeExpected ? String((j.answer || '').trim() === lastSmokeExpected) : 'not_a_route_smoke';
-      const route = [
-        '--- TRUSTED API ROUTE METADATA ---',
-        'provider=' + (j.provider || ''),
-        'requested_model=' + (j.model || ''),
-        'api_returned_model=' + (j.api_returned_model || 'unknown'),
-        'latency_ms=' + (j.latency_ms || ''),
-        'request_id=' + (j.request_id || ''),
-        'smoke_expected=' + (lastSmokeExpected || ''),
-        'smoke_echo_pass=' + smokePass,
-        'model_source=' + (j.model_source || ''),
-        'config_warnings=' + (j.config_warnings || ''),
-        'note=LLM self-identification can hallucinate; this metadata is the source of truth.'
-      ].join('\n');
-      out.textContent = (j.answer || '(empty answer)') + '\n\n' + route;
-    }
-    else if(j && j.status==='calling'){ out.textContent = 'Calling '+(j.provider||'provider')+'...'; }
-    else { out.textContent = shortError(j || {ok:false,error:'No response'}); }
+  const kp = $('keyPill');
+  if (kp) {
+    if (!state.blindMap.length) { kp.className = 'pill warn'; kp.textContent = t('keyNotSealed'); }
+    else if (state.keyLocked) { kp.className = 'pill warn'; kp.textContent = t('keySealed'); }
+    else { kp.className = 'pill ok'; kp.textContent = t('keyRevealed'); }
   }
-  if(meta){
-    const metaObj = {
-      ok: !!(j && j.ok),
-      provider: j && j.provider,
-      requested_model: j && j.model,
-      api_returned_model: j && j.api_returned_model,
-      model_source: j && j.model_source,
-      config_warnings: j && j.config_warnings,
-      smoke_expected: lastSmokeExpected || '',
-      smoke_echo_pass: (lastSmokeExpected && j && j.answer) ? ((j.answer || '').trim() === lastSmokeExpected) : '',
-      stage: j && j.stage,
-      status: j && j.status,
-      http_status: j && j.http_status,
-      latency_ms: j && j.latency_ms,
-      request_id: j && j.request_id,
-      smoke_nonce: extractSmokeNonce((j && j.prompt) || (($('directPrompt')&&$('directPrompt').value)||'')),
-      prompt_chars: j && j.prompt_chars,
-      answer_chars: j && j.answer_chars,
-      endpoint: j && j.endpoint,
-      api_type: j && j.api_type,
-      chat_file: (j && (j.chat_file || j.provider_chat_log)),
-      stats_file: (j && (j.stats_file || j.provider_stats_log)),
-      global_stats_file: (j && (j.global_stats_file || j.overall_stats_log)),
-      import_blocks_log: j && j.import_blocks_log,
-      error: j && j.error
+  const sealVal = $('kpiSealVal');
+  const sealSub = $('kpiSealSub');
+  if (sealVal) {
+    sealVal.textContent = !state.blindMap.length ? '—' : (state.keyLocked ? 'SEALED 🔒' : 'REVEALED 🔓');
+  }
+  if (sealSub) {
+    sealSub.textContent = state.keySealSha256 ? ('SHA-256: ' + state.keySealSha256.slice(0, 16) + '…') : 'SHA-256: —';
+  }
+}
+
+function updateChecklist() {
+  const order = ['start','intake','blind','packets','scores','unblind','export'];
+  let activeKey = 'export';
+  for (const k of order) { if (!state.flowDone[k]) { activeKey = k; break; } }
+  document.querySelectorAll('#flowChecklist .checkrow').forEach(row => {
+    const k = row.dataset.flow;
+    const cb = row.querySelector('input');
+    const done = !!state.flowDone[k];
+    if (cb) cb.checked = done;
+    row.classList.toggle('done', done);
+    row.classList.toggle('active', k === activeKey && !done);
+  });
+  const hint = $('flowHint');
+  if (hint) {
+    const labels = {
+      start: t('chk1'), intake: t('chk2'), blind: t('chk3'),
+      packets: t('chk4'), scores: t('chk5'), unblind: t('chk6'), export: t('chk7')
     };
-    meta.textContent = JSON.stringify(metaObj, null, 2);
+    hint.textContent = t('stageHint') + (labels[activeKey] || '');
   }
 }
-async function listGeminiModels(){
-  setStatus('Listing Gemini models from Google API...');
-  const out=$('directOutput'); if(out) out.textContent='Calling Gemini ListModels...';
-  try{
-    const r=await fetch('/api/provider-models?provider=Gemini');
-    const j=await r.json();
-    setOut(j);
-    if(j.ok){
-      const names=(j.models||[]).map(m=>m.name);
-      if(out) out.textContent='Gemini generateContent models available to this key:\n\n'+names.join('\n')+'\n\nRecommended smoke default: gemini-3.5-flash. Gemini calls now use x-goog-api-key header per Google quickstart. For stronger reasoning, try gemini-3.1-pro-preview if present in this list.';
-      const current=$('provider')&&$('provider').value;
-      if(current==='Gemini' && names.includes('gemini-3.5-flash')) $('model').value='gemini-3.5-flash';
-      setStatus('Gemini model list loaded: '+names.length+' generateContent models.');
-    } else {
-      if(out) out.textContent='Gemini ListModels failed:\n'+JSON.stringify(j,null,2);
-      setStatus('Gemini model list failed.');
-    }
-  }catch(e){
-    if(out) out.textContent='Gemini ListModels failed: '+String(e);
-    setStatus('Gemini model list failed.');
-  }
-}
-async function directCall(){
-  const prompt=$('directPrompt').value.trim(); if(!prompt){alert('Prompt missing');return}
-  const prov=$('provider').value;
-  setStatus('Direct call to '+prov+'... answer will appear in Direct result.');
-  renderDirectResult({ok:false,status:'calling',provider:prov,message:'Waiting for provider response...'});
-  const card=$('directResponseCard'); if(card) card.scrollIntoView({behavior:'smooth', block:'center'});
-  const j=await post('/api/llm',{...payloadBase(),prompt,stage:'direct'});
-  renderDirectResult(j);
-  setOut(j.ok?j.answer:j);
-  setStatus(j.ok?('Direct answer received from '+prov+'. Saved to '+(j.chat_file||j.provider_chat_log||'provider chat log')+'.'):(prov+' failed. See Direct result; use Copy error if you want to send it to GPT.'));
-}
-function fillSmokePrompt(){
-  const nonce = 'MA' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,7).toUpperCase();
-  lastSmokeExpected = 'MENTALARENA_SMOKE_OK | nonce=' + nonce;
-  $('directPrompt').value = `Reply exactly in one line:
-${lastSmokeExpected}
 
-No explanation. Do not mention your model name. Do not mention provider. Do not add extra text.`;
+/* ---------- Step 1: Offline Run & Demo ---------- */
+function randomizeSeed() {
+  const rand = Math.floor(Math.random() * 0xFFFFFF).toString(16).toUpperCase().padStart(6, '0');
+  const d = new Date().toISOString().slice(0, 10);
+  $('shuffleSeed').value = `ZBOR-${d}-${rand}`;
+  saveActiveState();
 }
-function copyText(txt){ return navigator.clipboard.writeText(txt || ''); }
-function copyDirectResult(){ copyText(($('directOutput')&&$('directOutput').textContent)||''); }
-function copyDirectAnswer(){ copyText((lastDirectResponse&&lastDirectResponse.answer)||''); }
-function copyDirectError(){ copyText((lastDirectResponse&&lastDirectResponse.error)||(($('directOutput')&&$('directOutput').textContent)||'')); }
-function copyDirectImportBlock(){ copyText((lastDirectResponse&&lastDirectResponse.import_block)||''); }
-async function manualImport(){if(!currentRun){alert('Start a run first');return} const answer=$('manualAnswer').value.trim(); if(!answer){alert('Answer missing');return} const j=await post('/api/council/manual-import',{run_id:currentRun,provider:$('manualProvider').value,answer,prompt:$('promptBox').value,stage:'manual-import'}); setOut(j); if(j.ok) renderArtifacts(j.artifacts); setStatus(j.ok?'Manual import saved.':'Manual import failed.');}
-async function buildConflicts(){if(!currentRun){alert('Start a run first');return} setStatus('Building conflict map from Round 1 / Round 2 answer artifacts...'); const j=await post('/api/council/conflicts',{run_id:currentRun}); setOut(j.conflict_text||j); if(j.ok){markDone('conflict', true); setStage('round2'); renderArtifacts(j.artifacts);} setStatus(j.ok?'Conflict map created. Current stage changed to Round 2.':'Conflict map failed.');}
-async function buildRound2Prompt(){if(!currentRun){alert('Start a run first');return} const j=await post('/api/council/round2-prompt',{run_id:currentRun}); setOut(j.prompt||j); if(j.ok){$('promptBox').value=j.prompt; setStage('round2'); renderArtifacts(j.artifacts)} setStatus(j.ok?'Round 2 prompt ready. Send it to the council next.':'Failed.');}
-async function buildJudgePrompt(){if(!currentRun){alert('Start a run first');return} const j=await post('/api/council/judge-prompt',{run_id:currentRun}); setOut(j.prompt||j); if(j.ok){$('promptBox').value=j.prompt; setStage('judge'); renderArtifacts(j.artifacts)} setStatus(j.ok?'Judge panel prompt ready. Send it to judge models next.':'Failed.');}
-async function buildFinalPrompt(){if(!currentRun){alert('Start a run first');return} const j=await post('/api/council/final-synthesis-prompt',{run_id:currentRun}); setOut(j.prompt||j); if(j.ok){$('promptBox').value=j.prompt; setStage('final_synthesis'); renderArtifacts(j.artifacts)} setStatus(j.ok?'Final synthesis prompt ready. Send it to synthesis models next.':'Failed.');}
-async function exportRun(){if(!currentRun){alert('Start a run first');return} const j=await post('/api/council/export',{run_id:currentRun}); setOut(j); if(j.ok) markDone('export', true); setStatus(j.ok?'Export ZIP created locally: '+j.zip_name:'Export failed.');}
-async function listRuns(){const r=await fetch('/api/council/list'); const j=await r.json(); setOut(j); setStatus('Listed runs.');}
-async function refreshConfArtifacts(){if(!currentRun)return; const j=await post('/api/council/conflicts',{run_id:currentRun}); if(j.ok) renderArtifacts(j.artifacts);}
-function copyOutput(){navigator.clipboard.writeText($('output').textContent||'');}
-function copyPrompt(){navigator.clipboard.writeText($('promptBox').value||'');}
-window.addEventListener('DOMContentLoaded',()=>{populateProviders(); renderCouncilTargets(); setStage('round1'); updateChecklist(); checkHealth();});
+
+function buildExpandedPrompt() {
+  syncInputsToState();
+  return [
+    `# AIm³ MentalArena · Round-1 Working Prompt (${state.profile})`,
+    `Run Title: ${state.title}`,
+    `Output Type: ${state.outputType}`,
+    ``,
+    `## Task Seed`,
+    state.seed.trim(),
+    ``,
+    `## Epistemic & Verification Rules (AI8 R4 / fRHP Standard)`,
+    `1. Public SOTA First (R4): Benchmark every claim against the strongest documented public baseline under equal hardware/conditions.`,
+    `2. Sessions propose and critique; the Arena decides. Without an empirical measurement, mark any feasible idea UNTESTED, never REFUTED.`,
+    `3. State exact assumptions, failure modes, and the cheapest falsifier test for every major claim.`,
+    `4. Do not reveal your model name or self-promote; this response will be anonymized under a blind code (A–F) for 6-judge ZBOR scoring.`,
+    ``,
+    `## Required Closing — Section 5: OPEN QUESTIONS (3 Mandatory Subsections)`,
+    `1. For Gem1 #4 (autonomous technical, R4, fleet, and web decisions)`,
+    `2. For BD (max 1–3 strategic/seed/budget/password questions with concrete A / B / C options; D reserved for BD)`,
+    `3. For BD + Gem1 #4 together (joint strategic direction)`
+  ].join('\n');
+}
+
+function startOfflineRun() {
+  syncInputsToState();
+  if (!state.seed.trim()) { setStatus('Please enter a problem seed first.'); return; }
+  const now = new Date();
+  state.runId = 'MA-OFFLINE-' + now.toISOString().replace(/[-:T]/g, '').slice(0, 13);
+  state.createdAt = now.toISOString();
+  state.expandedPrompt = buildExpandedPrompt();
+  $('promptBox').value = state.expandedPrompt;
+  state.flowDone.start = true;
+  state.artifacts = [];
+  upsertArtifact('01_round1_prompt.md', state.expandedPrompt);
+  $('output').textContent = state.expandedPrompt;
+  updateStatusPills();
+  updateChecklist();
+  saveActiveState();
+  setStatus(`Offline run ${state.runId} started. Copy Round-1 prompt or paste answers in Step 2.`);
+  toast(t('toastSaved'));
+}
+
+function loadDemoRun() {
+  state = createEmptyState();
+  const now = new Date();
+  state.runId = 'MA-DEMO-20261225';
+  state.createdAt = now.toISOString();
+  state.title = 'fRHP 11+1 Synthesis Benchmark · Clean-Room Codec Spec';
+  state.seed = 'Design a deterministic, 100% clean-room compression architecture balancing fast multi-threaded decode with strong ratio under R4 SOTA baselines (zstd, xz, paq8px). Include falsifier tests and 3-section Open Questions.';
+  state.profile = 'fRHP-11+1-ZBOR';
+  state.outputType = 'architecture_spec';
+  state.shuffleSeed = 'ZBOR-2026-12-25';
+  state.expandedPrompt = buildExpandedPrompt();
+
+  const demoAnswers = [
+    'Architecture: 2-stage deterministic context mixer with 0-float fixed-point Q15 probability arithmetic and MDL block router. Benchmarked directly against zstd-19, xz-9, and paq8px on Silesia and enwik8 under identical single-thread and 8-thread budgets. Includes exact SHA-256 round-trip gate, fuzz harness, and cheapest falsifier on 4 MiB corpus slice.\n\nSection 5 — Open Questions:\n1. For Gem1 #4: Pin thread-affinity schedule and OOD vault verification.\n2. For BD: Priority tradeoff — A) ratio-first cold storage, B) balanced 8-thread practical codec, C) dual-mode binary.\n3. For BD + Gem1 #4: Freeze clean-room IP boundary vs GPL-3.0 R4 arena.',
+    'Architecture: Single-stage adaptive LZ + order-4 context model with explicit block framing and deterministic parallel chunking (1 MiB blocks). Compared against zstd-19 and xz-9; notes decode speed target >= 250 MB/s. Proposes micro-benchmark falsifier on mixed ELF/JSON/text shards.\n\nSection 5 — Open Questions:\n1. For Gem1 #4: Measure block-size vs ratio knee.\n2. For BD: Choose minimum target RAM footprint (A: 128 MiB, B: 512 MiB, C: 2 GiB).\n3. For BD + Gem1 #4: Publish interactive WASM decoder demo.',
+    'Architecture: Hybrid grammar + bit-level range coder using online logistic mixing with integer-only lookup tables. Compares against xz-9 and zpaq-5. Identifies exact failure mode on high-entropy encrypted blocks and adds a 0-overhead incompressible bypass gate.\n\nSection 5 — Open Questions:\n1. For Gem1 #4: Add synthetic high-entropy bypass regression test.\n2. For BD: Decide whether streaming stdin/stdout mode is mandatory in v1 (A: yes, B: file-only, C: hybrid).\n3. For BD + Gem1 #4: Align v1 milestone with public R4 leaderboard.',
+    'Architecture: Modular pipeline combining domain pre-transforms (BWT/delta/JSON-columnar) with an arithmetic coder. Clear engineering checklist and unit test matrix, though R4 comparison lacks paq8px memory-matched numbers. Proposes quick 10 MB ablation run.\n\nSection 5 — Open Questions:\n1. For Gem1 #4: Add missing R4 memory-normalized baseline.\n2. For BD: Select top 3 priority real-world file formats (A: PDF/JSON/ELF, B: DNA/CSV/Logs, C: Archives).\n3. For BD + Gem1 #4: Define release criteria for v1.0.',
+    'Architecture: Clean-room Rust core with strict zero-unsafe decoder, formal fuzz targets, and structured manifest header with CRC32 + SHA-256 payload verification. Strong security and determinism audit; compression model itself is conservative (LZ77 + ANS).\n\nSection 5 — Open Questions:\n1. For Gem1 #4: Wire cargo-fuzz and deterministic cross-OS hash check.\n2. For BD: License strategy for decoder SDK (A: dual commercial/eval, B: closed binary + WASM, C: source-available).\n3. For BD + Gem1 #4: Set public reproducibility standard.',
+    'Architecture: Fast streaming dictionary + Markov context predictor optimized for low latency. Clear intuition and readable diagrams, but relies on floating-point mixing weights without cross-CPU determinism proof and omits formal OOD vault test.\n\nSection 5 — Open Questions:\n1. For Gem1 #4: Quantize mixer weights to fixed-point Q15 and re-verify.\n2. For BD: Target tier — A) ultra-fast edge, B) archival max, C) general desktop.\n3. For BD + Gem1 #4: Decide whether to merge fast path as mode-0.'
+  ];
+  state.candidates.forEach((c, idx) => { c.text = demoAnswers[idx] || ''; });
+  state.flowDone.start = true;
+  state.flowDone.intake = true;
+  syncStateToInputs();
+  upsertArtifact('01_round1_prompt.md', state.expandedPrompt);
+  renderCandidates();
+  generateBlindMapping();
+  setStatus('Demo 6-model council run loaded and deterministically blinded (A–F). Enter or load judge scores in Step 4!');
+}
+
+function toggleSavedRuns() {
+  const panel = $('savedRunsPanel');
+  const show = panel.style.display === 'none';
+  panel.style.display = show ? 'flex' : 'none';
+  if (!show) return;
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem(STORAGE_RUNS_KEY) || '{}'); } catch(_) {}
+  const keys = Object.keys(all).sort().reverse();
+  const list = $('savedRunsList');
+  if (!keys.length) {
+    list.innerHTML = '<div class="small">No saved runs in localStorage yet.</div>';
+    return;
+  }
+  list.innerHTML = keys.map(k => {
+    const r = all[k];
+    return `<div class="artifact"><span><strong>${escapeHtml(r.runId)}</strong> · ${escapeHtml(r.title || '')} (${r.candidateCount || 0} answers)</span><span><button type="button" class="sm" onclick="restoreSavedRun('${escapeHtml(k)}')">Load</button></span></div>`;
+  }).join('');
+}
+
+function restoreSavedRun(runId) {
+  try {
+    const all = JSON.parse(localStorage.getItem(STORAGE_RUNS_KEY) || '{}');
+    if (all[runId] && all[runId].state) {
+      state = Object.assign(createEmptyState(), all[runId].state);
+      syncStateToInputs();
+      renderAll();
+      $('savedRunsPanel').style.display = 'none';
+      setStatus(`Restored saved run ${runId}.`);
+    }
+  } catch(_) {}
+}
+
+function resetLab() {
+  state = createEmptyState();
+  try { localStorage.removeItem(STORAGE_STATE_KEY); } catch(_) {}
+  syncStateToInputs();
+  renderAll();
+  $('output').textContent = 'Lab reset. Start an offline run or load the demo in Step 1.';
+  setStatus('Lab reset cleanly.');
+}
+
+/* ---------- Step 2: Candidates & Seeded Blinding ---------- */
+function renderCandidates() {
+  const box = $('candidatesContainer');
+  if (!box) return;
+  box.innerHTML = state.candidates.map((c, idx) => {
+    const chars = (c.text || '').trim().length;
+    const blindEntry = state.blindMap.find(b => b.candId === c.id);
+    const badge = blindEntry
+      ? (state.keyLocked ? `<span class="sealed-badge">Mapped → 🔒</span>` : `<span class="revealed-badge">Code ${blindEntry.code}</span>`)
+      : `<span class="pill">Slot #${idx + 1}</span>`;
+    return `<div class="cand-item" data-cand="${c.id}">
+      <div class="cand-head">
+        <strong>#${idx + 1}</strong>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${badge}
+          <span class="small">${chars} chars</span>
+          ${state.candidates.length > 2 ? `<button type="button" class="sm red" onclick="removeCandidate('${c.id}')" aria-label="Remove candidate ${idx + 1}">×</button>` : ''}
+        </div>
+      </div>
+      <div class="cand-meta">
+        <div>
+          <label for="cname-${c.id}" style="margin-top:0">Model / Candidate label</label>
+          <input id="cname-${c.id}" value="${escapeHtml(c.name)}" oninput="updateCandField('${c.id}','name',this.value)">
+        </div>
+        <div>
+          <label for="cfam-${c.id}" style="margin-top:0">Family</label>
+          <select id="cfam-${c.id}" onchange="updateCandField('${c.id}','family',this.value)">
+            ${['Gemini','OpenAI','Anthropic','DeepSeek','Mistral','GLM','xAI','Other'].map(f => `<option value="${f}" ${c.family===f?'selected':''}>${f}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <label for="ctext-${c.id}" style="margin-top:4px">Answer text</label>
+      <textarea id="ctext-${c.id}" placeholder="Paste model answer here..." oninput="updateCandField('${c.id}','text',this.value)">${escapeHtml(c.text)}</textarea>
+    </div>`;
+  }).join('');
+}
+
+function updateCandField(id, field, val) {
+  const c = state.candidates.find(x => x.id === id);
+  if (!c) return;
+  c[field] = val;
+  const filled = state.candidates.filter(x => x.text.trim().length > 0).length;
+  state.flowDone.intake = filled >= 2;
+  updateChecklist();
+  saveActiveState();
+}
+
+function addCandidate() {
+  if (state.candidates.length >= 11) { setStatus('Maximum 11 candidates (A–K) supported in one blind sheet.'); return; }
+  const n = state.candidates.length + 1;
+  state.candidates.push({ id: 'c' + Date.now().toString(36) + n, name: `Candidate ${n}`, family: 'Other', text: '' });
+  renderCandidates();
+  saveActiveState();
+}
+
+function removeCandidate(id) {
+  if (state.candidates.length <= 2) return;
+  state.candidates = state.candidates.filter(c => c.id !== id);
+  renderCandidates();
+  saveActiveState();
+}
+
+function sanitizeForBlind(text, allNames) {
+  let clean = String(text || '');
+  // Strip explicit fRHP voice tags like [V01]..[V11]
+  clean = clean.replace(/\[V\d{2}\]/g, '[REF]');
+  // Count any leak mentions of model family names
+  const leakPatterns = [/\bchatgpt\b/gi, /\bgpt-\d/gi, /\bclaude\b/gi, /\bgemini\b/gi, /\bmeta-carbon\b/gi, /\bcarbon visoka\b/gi, /\bneon visoka\b/gi, /\bhelium visoka\b/gi, /\bdeepseek\b/gi, /\bmistral\b/gi, /\bgrok\b/gi];
+  let leaks = 0;
+  for (const rx of leakPatterns) {
+    const m = clean.match(rx);
+    if (m) {
+      leaks += m.length;
+      clean = clean.replace(rx, '[REDACTED_MODEL]');
+    }
+  }
+  return { clean, leaks };
+}
+
+function generateBlindMapping() {
+  syncInputsToState();
+  const active = state.candidates.filter(c => (c.text || '').trim().length > 0);
+  if (active.length < 2) {
+    setStatus('Need at least 2 candidates with non-empty answer text before generating blind codes.');
+    return;
+  }
+  if (!state.runId) {
+    state.runId = 'MA-OFFLINE-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 13);
+    state.createdAt = new Date().toISOString();
+  }
+  const letters = 'ABCDEFGHIJK';
+  const seedKey = `${state.shuffleSeed || 'DEFAULT'}|${state.runId}|${active.map(c => c.id).join(',')}`;
+  const shuffled = seededShuffle(active, seedKey);
+  let totalLeaks = 0;
+  const allNames = active.map(c => c.name);
+  state.blindMap = shuffled.map((cand, i) => {
+    const res = sanitizeForBlind(cand.text, allNames);
+    totalLeaks += res.leaks;
+    return {
+      code: letters[i],
+      candId: cand.id,
+      name: cand.name,
+      family: cand.family,
+      sanitizedText: res.clean
+    };
+  });
+  state.leakCount = totalLeaks;
+  state.keyLocked = true;
+  const keyPayload = JSON.stringify({
+    runId: state.runId,
+    shuffleSeed: state.shuffleSeed,
+    mapping: state.blindMap.map(b => ({ code: b.code, name: b.name, family: b.family }))
+  });
+  state.keySealSha256 = sha256Hex(keyPayload);
+  state.flowDone.intake = true;
+  state.flowDone.blind = true;
+
+  // Preserve valid scores for existing codes, init missing
+  const newScores = {};
+  for (const j of state.judges) {
+    newScores[j.id] = {};
+    for (const b of state.blindMap) {
+      const prev = state.scores[j.id] && state.scores[j.id][b.code];
+      if (Number.isFinite(prev)) newScores[j.id][b.code] = prev;
+    }
+  }
+  state.scores = newScores;
+
+  const blindPacket = createBlindJudgePacketText();
+  upsertArtifact('02_blind_judge_packet.md', blindPacket);
+  upsertArtifact('02_blind_key_SEALED.sha256.txt', `SEALED_KEY_SHA256=${state.keySealSha256}\nSHUFFLE_SEED=${state.shuffleSeed}\nCODES=${state.blindMap.map(b=>b.code).join(',')}\nSTATUS=LOCKED`);
+
+  $('revealedKeyBox').style.display = 'none';
+  $('btnRevealKey').style.display = 'inline-flex';
+  $('btnRelockKey').style.display = 'none';
+
+  renderCandidates();
+  renderBlindBanner();
+  renderScoreMatrix();
+  computeStatistics();
+  updateStatusPills();
+  updateChecklist();
+  saveActiveState();
+  setStatus(`Generated blind codes ${state.blindMap.map(b=>b.code).join(', ')} with seed "${state.shuffleSeed}". Key SEALED (SHA-256 ${state.keySealSha256.slice(0,12)}…).`);
+}
+
+function renderBlindBanner() {
+  const txt = $('blindStatusText');
+  const lp = $('leakAuditPill');
+  if (!state.blindMap.length) {
+    if (txt) txt.textContent = t('blindNotYet');
+    if (lp) { lp.className = 'pill'; lp.textContent = 'LEAK_AUDIT: —'; }
+    return;
+  }
+  const codes = state.blindMap.map(b => b.code).join(', ');
+  if (txt) {
+    txt.textContent = state.keyLocked
+      ? `Blind codes active: [${codes}] · Seed: ${state.shuffleSeed} · SHA-256 seal: ${state.keySealSha256.slice(0,16)}… · True identities LOCKED.`
+      : `Blind codes [${codes}] UNLOCKED · SHA-256 verified: ${state.keySealSha256.slice(0,16)}…`;
+  }
+  if (lp) {
+    lp.className = state.leakCount === 0 ? 'pill ok' : 'pill warn';
+    lp.textContent = state.leakCount === 0 ? 'LEAK_AUDIT: 0 (PASS)' : `LEAK_AUDIT: ${state.leakCount} scrubbed`;
+  }
+}
+
+/* ---------- Step 3: Conflict Map, Round 2, Judge & Synthesis Packets ---------- */
+function tokenizeKeywords(text) {
+  const stop = new Set(['the','and','for','with','that','this','from','into','your','have','will','are','not','only','each','over','under','when','where','what','which','also','than','then','more','most','some','such','their','there','about','after','before','should','would','could','using','based','must','open','questions','section']);
+  const words = (text.toLowerCase().match(/[a-zčšž0-9][a-zčšž0-9_-]{3,}/g) || []).filter(w => !stop.has(w));
+  return new Set(words);
+}
+
+function buildConflictMap() {
+  if (!state.blindMap.length) { generateBlindMapping(); if (!state.blindMap.length) return; }
+  const sets = state.blindMap.map(b => ({ code: b.code, words: tokenizeKeywords(b.sanitizedText), len: b.sanitizedText.length, hasSec5: /open questions|odprta vprašanja|section 5/i.test(b.sanitizedText), hasR4: /\br4\b|sota|baseline|zstd|xz|paq/i.test(b.sanitizedText) }));
+  const freq = {};
+  sets.forEach(s => s.words.forEach(w => { freq[w] = (freq[w] || 0) + 1; }));
+  const shared = Object.entries(freq).filter(([,n]) => n >= Math.ceil(sets.length * 0.6)).sort((a,b) => b[1]-a[1]).slice(0, 18).map(([w,n]) => `${w} (${n}/${sets.length})`);
+  const lines = [
+    `# Client-Side Conflict & Divergence Map (Blind Codes Only)`,
+    `Run ID: ${state.runId} | Seed: ${state.shuffleSeed} | Key: ${state.keyLocked ? 'SEALED' : 'REVEALED'}`,
+    ``,
+    `## 1. High-Consensus Core Terms (>=60% of candidates)`,
+    shared.length ? shared.join(', ') : '(few overlapping keywords)',
+    ``,
+    `## 2. Candidate Structural Matrix (Blinded)`,
+    `| Code | Chars | R4/Baseline Anchor | 3-Sec Open Questions | Unique High-Signal Terms |`,
+    `|---|---:|:---:|:---:|---|`
+  ];
+  sets.forEach(s => {
+    const uniq = [...s.words].filter(w => freq[w] === 1).slice(0, 8).join(', ') || '(none)';
+    lines.push(`| ${s.code} | ${s.len} | ${s.hasR4 ? 'YES' : 'MISSING'} | ${s.hasSec5 ? 'YES' : 'MISSING'} | ${uniq} |`);
+  });
+  lines.push('', '## 3. Recommended Critique Axes for Round 2',
+    '- Verify any candidate missing R4 SOTA baseline normalization.',
+    '- Inspect unique technical terms above: are they genuine breakthroughs or unsupported complexity?',
+    '- Apply fRHP Epistemic Rule: mark untested ideas UNTESTED and specify the cheapest Arena falsifier.');
+  const txt = lines.join('\n');
+  $('output').textContent = txt;
+  upsertArtifact('03_conflict_map_blind.md', txt);
+  state.flowDone.packets = true;
+  updateChecklist();
+  saveActiveState();
+  setStatus('Built client-side blind conflict map.');
+}
+
+function buildRound2Prompt() {
+  if (!state.blindMap.length) { generateBlindMapping(); if (!state.blindMap.length) return; }
+  const blocks = state.blindMap.map(b => `### Candidate ${b.code}\n${b.sanitizedText}`).join('\n\n---\n\n');
+  const txt = [
+    `# Round-2 Targeted Critique Prompt (Blinded Candidates ${state.blindMap.map(b=>b.code).join('–')})`,
+    `Task: ${state.title}`,
+    ``,
+    `Instructions:`,
+    `1. Compare all blinded candidates below without guessing model identities.`,
+    `2. For every candidate, name its single strongest concrete mechanism AND its single sharpest failure mode.`,
+    `3. Epistemic Rule: Do NOT reject a feasible idea by opinion. State where it could break and specify the cheapest fair Arena test.`,
+    ``,
+    blocks
+  ].join('\n');
+  $('output').textContent = txt;
+  upsertArtifact('04_round2_critique_prompt.md', txt);
+  state.flowDone.packets = true;
+  updateChecklist();
+  saveActiveState();
+  setStatus('Built Round-2 critique prompt.');
+}
+
+function createBlindJudgePacketText() {
+  const blocks = state.blindMap.map(b => `### CANDIDATE ${b.code}\n${b.sanitizedText}`).join('\n\n====================================\n\n');
+  return [
+    `# 6-Judge Blind ZBOR Evaluation Packet`,
+    `Run ID: ${state.runId} | Sealed Key SHA-256: ${state.keySealSha256}`,
+    `Task Seed: ${state.seed.trim()}`,
+    ``,
+    `## Frozen Rubric (0–100 Total per Candidate — 5 × 20 pts)`,
+    `1. Technical Accuracy & Evidence Grounding (0–20)`,
+    `2. Structural Clarity & Precision (0–20)`,
+    `3. Originality & Cross-Domain Transfer (0–20)`,
+    `4. Falsifiability, R4 Public SOTA Rigor & Failure Modes (0–20)`,
+    `5. Actionability, Zero Bloat & 3-Section Open Questions (0–20)`,
+    ``,
+    `## Strict Judging Rules`,
+    `- Evaluate ONLY by blind code (${state.blindMap.map(b=>b.code).join(', ')}). Do NOT guess model names.`,
+    `- EOS/formatting glitches are noted separately, never conflated with intelligence.`,
+    `- Return a markdown table with columns: Code | Acc(20) | Clar(20) | Orig(20) | R4(20) | Act(20) | Total(100) | 1-line Verdict.`,
+    ``,
+    blocks
+  ].join('\n');
+}
+
+function buildBlindJudgePrompt() {
+  if (!state.blindMap.length) { generateBlindMapping(); if (!state.blindMap.length) return; }
+  const txt = createBlindJudgePacketText();
+  $('output').textContent = txt;
+  upsertArtifact('05_blind_zbor_judge_packet.md', txt);
+  state.flowDone.packets = true;
+  updateChecklist();
+  saveActiveState();
+  setStatus('Built 6-Judge Blind ZBOR packet.');
+}
+
+function copyBlindPacket() {
+  if (!state.blindMap.length) { generateBlindMapping(); if (!state.blindMap.length) return; }
+  copyText(createBlindJudgePacketText());
+}
+
+function buildFinalSynthesisPrompt() {
+  if (!state.blindMap.length) { generateBlindMapping(); if (!state.blindMap.length) return; }
+  const blocks = state.blindMap.map(b => `### [${b.code}]\n${b.sanitizedText}`).join('\n\n---\n\n');
+  const txt = [
+    `# 2-Stage Meta-Carbon Final Synthesis Prompt`,
+    `Run ID: ${state.runId} | Profile: ${state.profile}`,
+    ``,
+    `You are the fresh Meta-Carbon synthesis session. Synthesize ONLY what survives falsification across the blinded inputs below.`,
+    `1. Preserve exact provenance tags [${state.blindMap.map(b=>b.code).join('], [')}].`,
+    `2. Do not average contradictions — resolve them or frame an Arena A/B test with explicit pass/fail criteria.`,
+    `3. End with the mandatory 3-section Section 5: OPEN QUESTIONS (1. For Gem1 #4, 2. For BD with A/B/C proposals, 3. For BD + Gem1 #4 together).`,
+    ``,
+    blocks
+  ].join('\n');
+  $('output').textContent = txt;
+  upsertArtifact('06_meta_carbon_synthesis_prompt.md', txt);
+  state.flowDone.packets = true;
+  updateChecklist();
+  saveActiveState();
+  setStatus('Built 2-Stage Meta-Carbon synthesis prompt.');
+}
+
+/* ---------- Step 4: Blind Scoring, Median/IQR/Kendall's W & Unblinder ---------- */
+function updateRubricSum() {
+  const sum = ['rc1','rc2','rc3','rc4','rc5'].reduce((acc, id) => acc + Math.max(0, Math.min(20, Number($(id)?.value || 0))), 0);
+  const pill = $('rubricSumPill');
+  if (pill) pill.textContent = `Total = ${sum} / 100`;
+}
+
+function renderScoreMatrix() {
+  const head = $('scoreMatrixHead');
+  const body = $('scoreMatrixBody');
+  if (!head || !body) return;
+  if (!state.blindMap.length) {
+    head.innerHTML = '<th>Judge</th><th>Status</th>';
+    body.innerHTML = `<tr><td colspan="2" class="small">${t('lbEmpty')}</td></tr>`;
+    return;
+  }
+  head.innerHTML = `<th>Judge</th><th>Non-Gemini</th>` + state.blindMap.map(b => `<th style="text-align:center">Code ${b.code}</th>`).join('') + `<th></th>`;
+  body.innerHTML = state.judges.map((j, jIdx) => {
+    const cells = state.blindMap.map(b => {
+      const val = (state.scores[j.id] && Number.isFinite(state.scores[j.id][b.code])) ? state.scores[j.id][b.code] : '';
+      return `<td style="text-align:center"><input class="score-inp" type="number" min="0" max="100" step="1" aria-label="Score for ${escapeHtml(j.name)} on candidate ${b.code}" data-judge="${j.id}" data-code="${b.code}" value="${val}" oninput="onScoreInput('${j.id}','${b.code}',this.value)"></td>`;
+    }).join('');
+    return `<tr>
+      <td><input class="judge-name-inp" aria-label="Judge ${jIdx+1} name" value="${escapeHtml(j.name)}" oninput="updateJudgeName('${j.id}',this.value)"></td>
+      <td style="text-align:center"><input type="checkbox" aria-label="${escapeHtml(j.name)} is external non-Gemini judge" ${!j.isGemini ? 'checked' : ''} onchange="updateJudgeNonGemini('${j.id}',this.checked)"></td>
+      ${cells}
+      <td>${state.judges.length > 2 ? `<button type="button" class="sm red" onclick="removeJudge('${j.id}')" aria-label="Remove judge">×</button>` : ''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function onScoreInput(judgeId, code, raw) {
+  if (!state.scores[judgeId]) state.scores[judgeId] = {};
+  if (raw === '' || raw === null) {
+    delete state.scores[judgeId][code];
+  } else {
+    const num = Math.max(0, Math.min(100, Number(raw)));
+    if (Number.isFinite(num)) state.scores[judgeId][code] = num;
+  }
+  computeStatistics();
+  saveActiveState();
+}
+
+function updateJudgeName(id, name) {
+  const j = state.judges.find(x => x.id === id);
+  if (j) { j.name = name; saveActiveState(); }
+}
+function updateJudgeNonGemini(id, isNonGem) {
+  const j = state.judges.find(x => x.id === id);
+  if (j) { j.isGemini = !isNonGem; computeStatistics(); saveActiveState(); }
+}
+function addJudge() {
+  const n = state.judges.length + 1;
+  const id = 'j' + Date.now().toString(36) + n;
+  state.judges.push({ id, name: `J${n} Judge`, isGemini: false });
+  state.scores[id] = {};
+  renderScoreMatrix();
+  computeStatistics();
+  saveActiveState();
+}
+function removeJudge(id) {
+  if (state.judges.length <= 2) return;
+  state.judges = state.judges.filter(j => j.id !== id);
+  delete state.scores[id];
+  renderScoreMatrix();
+  computeStatistics();
+  saveActiveState();
+}
+
+function fillSampleScores() {
+  if (!state.blindMap.length) {
+    loadDemoRun();
+  }
+  // Assign realistic scores aligned with quality of each underlying demo answer (without leaking!)
+  const qualityBase = { c1: 88, c2: 80, c3: 79, c4: 75, c5: 77, c6: 68 };
+  const judgeOffsets = [
+    [1, 0, -1, 2, -1, 1],
+    [-1, 1, 2, -1, 2, -2],
+    [2, -1, 0, 1, 0, 1],
+    [0, 2, -2, 0, 1, -1],
+    [-1, 0, 1, -1, 0, 2],
+    [2, 1, 0, -2, -1, 0]
+  ];
+  state.judges.forEach((j, jIdx) => {
+    state.scores[j.id] = {};
+    state.blindMap.forEach((b, bIdx) => {
+      const base = qualityBase[b.candId] || (74 + ((bIdx * 3) % 10));
+      const delta = judgeOffsets[jIdx % judgeOffsets.length][bIdx % 6];
+      state.scores[j.id][b.code] = Math.max(0, Math.min(100, base + delta));
+    });
+  });
+  renderScoreMatrix();
+  computeStatistics();
+  saveActiveState();
+  setStatus('Sample 6-judge scores populated. Median, IQR, and Kendall’s W computed while key remains SEALED.');
+}
+
+function clearScores() {
+  state.scores = {};
+  state.judges.forEach(j => { state.scores[j.id] = {}; });
+  state.flowDone.scores = false;
+  renderScoreMatrix();
+  computeStatistics();
+  saveActiveState();
+}
+
+/* ---------- Mathematical Statistics: Median, Q1/Q3/IQR, Midranks & Kendall's W ---------- */
+function quantileSorted(sorted, q) {
+  if (!sorted.length) return NaN;
+  const pos = (sorted.length - 1) * q;
+  const base = Math.floor(pos);
+  const rest = pos - base;
+  return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
+}
+
+function computeFractionalRanksDesc(values) {
+  // Higher score -> better rank (rank 1 = highest). Ties receive average rank.
+  const indexed = values.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v);
+  const ranks = new Array(values.length);
+  let tieCorrection = 0;
+  let i = 0;
+  while (i < indexed.length) {
+    let j = i;
+    while (j + 1 < indexed.length && indexed[j + 1].v === indexed[i].v) j++;
+    const count = j - i + 1;
+    const avgRank = (i + 1 + j + 1) / 2;
+    for (let k = i; k <= j; k++) ranks[indexed[k].i] = avgRank;
+    if (count > 1) tieCorrection += (count * count * count - count);
+    i = j + 1;
+  }
+  return { ranks, tieCorrection };
+}
+
+function computeStatistics() {
+  if (!state.blindMap.length) {
+    state.lastStats = null;
+    renderLeaderboard();
+    return;
+  }
+  const codes = state.blindMap.map(b => b.code);
+  const n = codes.length;
+  // Complete judges (have numeric scores for every code)
+  const completeJudges = state.judges.filter(j =>
+    codes.every(code => state.scores[j.id] && Number.isFinite(state.scores[j.id][code]))
+  );
+  const m = completeJudges.length;
+
+  const rankSums = new Array(n).fill(0);
+  const winCounts = new Array(n).fill(0);
+  let totalTieTerm = 0;
+
+  completeJudges.forEach(j => {
+    const vals = codes.map(code => state.scores[j.id][code]);
+    const { ranks, tieCorrection } = computeFractionalRanksDesc(vals);
+    totalTieTerm += tieCorrection;
+    const maxVal = Math.max(...vals);
+    ranks.forEach((r, idx) => { rankSums[idx] += r; });
+    vals.forEach((v, idx) => { if (v === maxVal) winCounts[idx] += 1; });
+  });
+
+  // Kendall's W with tie correction
+  let W = NaN, chi2 = NaN;
+  const df = n - 1;
+  if (m >= 2 && n >= 2) {
+    const meanR = m * (n + 1) / 2;
+    const S = rankSums.reduce((acc, r) => acc + Math.pow(r - meanR, 2), 0);
+    const denom = (m * m * (n * n * n - n)) - (m * totalTieTerm);
+    W = denom > 0 ? Math.max(0, Math.min(1, (12 * S) / denom)) : 0;
+    chi2 = m * (n - 1) * W;
+  }
+
+  // Per-candidate stats (using all available numeric scores for that code)
+  const rows = state.blindMap.map((b, idx) => {
+    const allVals = [];
+    const nonGemVals = [];
+    state.judges.forEach(j => {
+      const v = state.scores[j.id] && state.scores[j.id][b.code];
+      if (Number.isFinite(v)) {
+        allVals.push(v);
+        if (!j.isGemini) nonGemVals.push(v);
+      }
+    });
+    const sorted = allVals.slice().sort((a, x) => a - x);
+    const sum = allVals.reduce((a, x) => a + x, 0);
+    const mean = allVals.length ? sum / allVals.length : NaN;
+    const nonGemMean = nonGemVals.length ? nonGemVals.reduce((a, x) => a + x, 0) / nonGemVals.length : NaN;
+    const median = quantileSorted(sorted, 0.5);
+    const q1 = quantileSorted(sorted, 0.25);
+    const q3 = quantileSorted(sorted, 0.75);
+    const iqr = Number.isFinite(q1) && Number.isFinite(q3) ? (q3 - q1) : NaN;
+    const min = sorted.length ? sorted[0] : NaN;
+    const max = sorted.length ? sorted[sorted.length - 1] : NaN;
+    const avgRank = m > 0 ? rankSums[idx] / m : NaN;
+    return {
+      code: b.code,
+      candId: b.candId,
+      name: b.name,
+      family: b.family,
+      count: allVals.length,
+      sum,
+      mean,
+      nonGemMean,
+      nonGemCount: nonGemVals.length,
+      median,
+      q1,
+      q3,
+      iqr,
+      min,
+      max,
+      avgRank,
+      wins: winCounts[idx]
+    };
+  });
+
+  rows.sort((a, b) => {
+    if (Number.isFinite(b.mean) !== Number.isFinite(a.mean)) return Number.isFinite(b.mean) ? 1 : -1;
+    if (Number.isFinite(b.mean) && b.mean !== a.mean) return b.mean - a.mean;
+    if (Number.isFinite(b.median) && b.median !== a.median) return b.median - a.median;
+    return a.code.localeCompare(b.code);
+  });
+
+  state.lastStats = { m, n, df, W, chi2, rows };
+  state.flowDone.scores = m >= 2;
+  renderKpis();
+  renderLeaderboard();
+  updateChecklist();
+}
+
+function renderKpis() {
+  const st = state.lastStats;
+  if (!st || !Number.isFinite(st.W)) {
+    $('kpiWVal').textContent = '—';
+    $('kpiWSub').textContent = t('kpiWWait');
+    $('kpiChiVal').textContent = '—';
+    $('kpiChiSub').textContent = '—';
+  } else {
+    $('kpiWVal').textContent = st.W.toFixed(3);
+    const interp = st.W >= 0.7 ? t('wVeryStrong') : st.W >= 0.5 ? t('wGood') : st.W >= 0.3 ? t('wMod') : t('wWeak');
+    $('kpiWSub').textContent = `${interp} (m=${st.m}, n=${st.n})`;
+    $('kpiChiVal').textContent = `${st.chi2.toFixed(2)} / ${st.df}`;
+    $('kpiChiSub').textContent = `χ² = m(n−1)W · df = ${st.df}`;
+  }
+  const top = st && st.rows && st.rows[0] && Number.isFinite(st.rows[0].mean) ? st.rows[0] : null;
+  if (top) {
+    $('kpiLeaderVal').textContent = state.keyLocked ? `Code ${top.code}` : `${top.code} · ${top.name}`;
+    $('kpiLeaderSub').textContent = `Mean ${top.mean.toFixed(2)} · Med ${top.median.toFixed(1)} · IQR ${top.iqr.toFixed(1)}`;
+  } else {
+    $('kpiLeaderVal').textContent = '—';
+    $('kpiLeaderSub').textContent = '—';
+  }
+  updateStatusPills();
+}
+
+function fmt(x, d = 1) { return Number.isFinite(x) ? x.toFixed(d) : '—'; }
+
+function renderLeaderboard() {
+  const body = $('leaderboardBody');
+  if (!body) return;
+  const st = state.lastStats;
+  if (!st || !st.rows || !st.rows.length) {
+    body.innerHTML = `<tr><td colspan="10" class="small">${t('lbEmpty')}</td></tr>`;
+    return;
+  }
+  body.innerHTML = st.rows.map((r, i) => {
+    const idCell = state.keyLocked
+      ? `<span class="sealed-badge">${t('sealedLabel')}</span>`
+      : `<span class="revealed-badge">${escapeHtml(r.name)}</span> <span class="small">(${escapeHtml(r.family)})</span>`;
+    return `<tr>
+      <td><strong>#${i + 1}</strong></td>
+      <td><span class="pill cyan">${r.code}</span></td>
+      <td>${idCell}</td>
+      <td><strong>${r.count ? r.sum.toFixed(0) : '—'}</strong>/${r.count * 100}</td>
+      <td>${fmt(r.mean, 2)}</td>
+      <td>${fmt(r.nonGemMean, 2)}</td>
+      <td>${fmt(r.median, 1)}</td>
+      <td>${fmt(r.iqr, 1)} <span class="small">(${fmt(r.q1,1)}–${fmt(r.q3,1)})</span></td>
+      <td>${fmt(r.min, 0)}–${fmt(r.max, 0)}</td>
+      <td>${r.wins}/${st.m}</td>
+    </tr>`;
+  }).join('');
+}
+
+function revealBlindKey() {
+  if (!state.blindMap.length) { setStatus('Generate blind codes first.'); return; }
+  state.keyLocked = false;
+  state.keyRevealedOnce = true;
+  state.flowDone.unblind = true;
+  computeStatistics();
+  renderCandidates();
+  renderBlindBanner();
+
+  const st = state.lastStats;
+  const winner = st && st.rows && st.rows[0];
+  const runner = st && st.rows && st.rows[1];
+  const lines = [
+    `=== 8zNAS CERTIFIED BLIND UNBLIND RECORD ===`,
+    `Run ID:           ${state.runId}`,
+    `Shuffle Seed:     ${state.shuffleSeed}`,
+    `Key Seal SHA-256: ${state.keySealSha256}`,
+    `Leak Audit:       ${state.leakCount === 0 ? '0 (PASS)' : state.leakCount + ' scrubbed'}`,
+    `Consensus:        Kendall's W = ${st && Number.isFinite(st.W) ? st.W.toFixed(4) : 'N/A'} (χ² = ${st && Number.isFinite(st.chi2) ? st.chi2.toFixed(2) : 'N/A'}, m=${st ? st.m : 0}, n=${st ? st.n : 0})`,
+    ``,
+    `--- UNBLINDED MAPPING (A..${state.blindMap[state.blindMap.length-1].code}) ---`,
+    ...state.blindMap.map(b => `  Code ${b.code}  =>  ${b.name}  [${b.family}]`),
+    ``,
+    `--- FINAL RANKED VERDICT ---`,
+    ...(st ? st.rows.map((r, i) => `  #${i+1}  [${r.code}] ${r.name}: Mean=${fmt(r.mean,2)} | Non-Gemini=${fmt(r.nonGemMean,2)} | Median=${fmt(r.median,1)} | IQR=${fmt(r.iqr,1)} | #1=${r.wins}/${st.m}`) : [])
+  ];
+  if (winner && runner && Number.isFinite(winner.mean) && Number.isFinite(runner.mean)) {
+    lines.push('', `WINNER: [${winner.code}] ${winner.name} (+${(winner.mean - runner.mean).toFixed(2)} pts over #2 [${runner.code}] ${runner.name})`);
+  }
+  const reportTxt = lines.join('\n');
+  $('revealedKeyOutput').textContent = reportTxt;
+  $('revealedKeyBox').style.display = 'block';
+  $('btnRevealKey').style.display = 'none';
+  $('btnRelockKey').style.display = 'inline-flex';
+  upsertArtifact('07_certified_unblind_key.txt', reportTxt);
+  updateStatusPills();
+  updateChecklist();
+  saveActiveState();
+  setStatus(`Blind key unlocked & verified (SHA-256 ${state.keySealSha256.slice(0,16)}…).`);
+}
+
+function relockBlindKey() {
+  state.keyLocked = true;
+  $('revealedKeyBox').style.display = 'none';
+  $('btnRevealKey').style.display = 'inline-flex';
+  $('btnRelockKey').style.display = 'none';
+  renderCandidates();
+  renderBlindBanner();
+  renderKpis();
+  renderLeaderboard();
+  updateStatusPills();
+  saveActiveState();
+  setStatus('Blind key re-locked.');
+}
+
+/* ---------- Exports ---------- */
+function buildMarkdownReport() {
+  const st = state.lastStats;
+  const lines = [
+    `# AIm³ MentalArena · Offline Council & Blind ZBOR Report`,
+    `- **Run ID:** \`${state.runId || 'unsaved'}\``,
+    `- **Title:** ${state.title}`,
+    `- **Protocol:** ${state.profile}`,
+    `- **Deterministic Shuffle Seed:** \`${state.shuffleSeed}\``,
+    `- **Key Seal SHA-256:** \`${state.keySealSha256 || 'not-generated'}\``,
+    `- **Key State:** ${state.keyLocked ? 'SEALED (Blind)' : 'UNLOCKED (Revealed)'}`,
+    `- **Kendall's W:** ${st && Number.isFinite(st.W) ? `${st.W.toFixed(4)} (χ²=${st.chi2.toFixed(2)}, df=${st.df}, m=${st.m}, n=${st.n})` : 'N/A'}`,
+    ``,
+    `## Leaderboard`,
+    `| Rank | Code | Identity | Total | Mean | Non-Gemini Mean | Median | IQR | Range | #1 Votes |`,
+    `|---:|:---:|---|---:|---:|---:|---:|---:|---:|---:|`
+  ];
+  if (st && st.rows) {
+    st.rows.forEach((r, i) => {
+      const id = state.keyLocked ? 'SEALED' : `${r.name} (${r.family})`;
+      lines.push(`| #${i+1} | ${r.code} | ${id} | ${r.sum}/${r.count*100} | ${fmt(r.mean,2)} | ${fmt(r.nonGemMean,2)} | ${fmt(r.median,1)} | ${fmt(r.iqr,1)} | ${fmt(r.min,0)}–${fmt(r.max,0)} | ${r.wins}/${st.m} |`);
+    });
+  }
+  return lines.join('\n');
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+
+function exportJsonLedger() {
+  const payload = {
+    schema: 'aim3-mentalarena-offline-v1',
+    exportedAt: new Date().toISOString(),
+    runId: state.runId,
+    title: state.title,
+    profile: state.profile,
+    shuffleSeed: state.shuffleSeed,
+    keySealSha256: state.keySealSha256,
+    keyLocked: state.keyLocked,
+    leakCount: state.leakCount,
+    judges: state.judges,
+    scores: state.scores,
+    stats: state.lastStats,
+    mapping: state.keyLocked
+      ? state.blindMap.map(b => ({ code: b.code, status: 'SEALED' }))
+      : state.blindMap.map(b => ({ code: b.code, name: b.name, family: b.family }))
+  };
+  const json = JSON.stringify(payload, null, 2);
+  upsertArtifact('08_council_ledger.json', json);
+  downloadFile(`${state.runId || 'mentalarena_council'}_ledger.json`, json, 'application/json;charset=utf-8');
+  state.flowDone.export = true;
+  updateChecklist();
+  saveActiveState();
+  setStatus('Exported JSON ledger.');
+}
+
+function exportMarkdownReport() {
+  const md = buildMarkdownReport();
+  upsertArtifact('09_council_report.md', md);
+  downloadFile(`${state.runId || 'mentalarena_council'}_report.md`, md, 'text/markdown;charset=utf-8');
+  state.flowDone.export = true;
+  updateChecklist();
+  saveActiveState();
+  setStatus('Exported Markdown report.');
+}
+
+function copyMarkdownReport() { copyText(buildMarkdownReport()); }
+
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt || '').then(() => toast(t('toastCopied'))).catch(() => fallbackCopy(txt));
+  } else { fallbackCopy(txt); }
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt || '';
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(t('toastCopied')); } catch(_) {}
+  ta.remove();
+}
+function copyById(id) {
+  const el = $(id);
+  copyText(el ? (el.value !== undefined ? el.value : el.textContent) : '');
+}
+
+function renderAll() {
+  renderCandidates();
+  renderBlindBanner();
+  renderScoreMatrix();
+  computeStatistics();
+  renderArtifacts();
+  updateStatusPills();
+  updateChecklist();
+  if (!state.keyLocked && state.blindMap.length) {
+    $('btnRevealKey').style.display = 'none';
+    $('btnRelockKey').style.display = 'inline-flex';
+  } else {
+    $('btnRevealKey').style.display = 'inline-flex';
+    $('btnRelockKey').style.display = 'none';
+    $('revealedKeyBox').style.display = 'none';
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    const savedTheme = localStorage.getItem(STORAGE_THEME_KEY);
+    if (savedTheme) applyTheme(savedTheme);
+    const savedLang = localStorage.getItem(STORAGE_LANG_KEY);
+    if (savedLang) currentLang = savedLang === 'sl' ? 'sl' : 'en';
+  } catch(_) {}
+  loadActiveState();
+  ['title','seed','profile','outputType','shuffleSeed','promptBox'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('input', saveActiveState);
+    if (el) el.addEventListener('change', saveActiveState);
+  });
+  setLang(currentLang);
+  renderAll();
+});
 </script>
 </body>
 </html>

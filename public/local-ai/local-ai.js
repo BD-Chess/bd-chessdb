@@ -44,6 +44,7 @@
       }
     }
     updateMastHeight();
+    document.dispatchEvent(new CustomEvent("ai8:langchange", { detail: { lang: chosen } }));
   }
 
   function selectTheme(value) {

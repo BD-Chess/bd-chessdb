@@ -1,585 +1,575 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>8Z Mathematical Compression — Benchmarks and Methods</title>
-<meta name="description" content="8Z mathematical compression: the December 2025 60-image benchmark, complete stored-byte accounting, exact restoration, and scoped audio, FASTA and genomic-repeat research.">
-<link rel="canonical" href="https://www.mdlxdcc.org/8Z/8Z_compression.html">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#020409;--bg2:#060a14;--bg3:#0b1120;
-  --surface:#0f1729;--border:rgba(0,229,255,.10);
-  --cyan:#00e5ff;--cyan-dim:rgba(0,229,255,.12);
-  --gold:#f59e0b;--gold-dim:rgba(245,158,11,.12);
-  --rose:#ff6b8a;--rose-dim:rgba(255,107,138,.10);
-  --green:#34d399;--green-dim:rgba(52,211,153,.10);
-  --violet:#a78bfa;--violet-dim:rgba(167,139,250,.10);
-  --orange:#fb923c;--orange-dim:rgba(251,146,60,.10);
-  --red:#ef4444;--red-dim:rgba(239,68,68,.10);
-  --text:#e2e8f4;--muted:#5e7192;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:17px;line-height:1.7;overflow-x:hidden}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-
-/* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:.7rem 5vw;display:flex;justify-content:space-between;align-items:center;background:rgba(2,4,9,.85);backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,229,255,.06)}
-.nav-logo{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--cyan);letter-spacing:.1em}
-.nav-logo span{color:var(--gold)}
-.nav-links{display:flex;gap:1.5rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase}
-.nav-links a{color:var(--muted);text-decoration:none;transition:color .2s}
-.nav-links a:hover{color:var(--cyan)}
-.nav-links{flex-wrap:wrap;justify-content:flex-end}
-.nav-links a.nav-8zc{color:var(--cyan);font-weight:600}
-.nav-links a.nav-8zc-res{color:var(--green);font-weight:600}
-.nav-links a.nav-8zc-hut{color:var(--gold);font-weight:600}
-.hero-ctas{display:flex;gap:.85rem;flex-wrap:wrap;justify-content:center;margin-top:2.4rem;opacity:0;animation:fadeUp .8s .95s forwards}
-.hero-cta{display:inline-flex;align-items:center;gap:.45rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:.62rem 1.25rem;border-radius:3px;transition:transform .2s,box-shadow .2s,background .2s}
-.hero-cta:hover{transform:translateY(-2px)}
-.hero-cta.cyan{color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,229,255,.35)}
-.hero-cta.cyan:hover{box-shadow:0 6px 22px rgba(0,229,255,.16)}
-.hero-cta.green{color:var(--green);background:var(--green-dim);border:1px solid rgba(52,211,153,.35)}
-.hero-cta.green:hover{box-shadow:0 6px 22px rgba(52,211,153,.16)}
-.hero-cta.gold{color:var(--gold);background:var(--gold-dim);border:1px solid rgba(245,158,11,.35)}
-.hero-cta.gold:hover{box-shadow:0 6px 22px rgba(245,158,11,.16)}
-.scroll-prog{position:fixed;top:0;left:0;right:0;z-index:201;height:2px}
-.scroll-prog-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--gold),var(--green),var(--cyan));transition:width .08s linear}
-
-/* HERO */
-.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 5vw 80px;position:relative;overflow:hidden}
-.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(239,68,68,.04) 0%,transparent 60%),radial-gradient(ellipse 50% 60% at 20% 70%,rgba(0,229,255,.03) 0%,transparent 55%),radial-gradient(ellipse 40% 40% at 80% 75%,rgba(245,158,11,.025) 0%,transparent 50%)}
-.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(239,68,68,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(239,68,68,.015) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)}
-.hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--gold);letter-spacing:.4em;text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .2s forwards}
-.hero-title{font-size:clamp(2.4rem,7vw,5.5rem);font-weight:700;line-height:.9;letter-spacing:-.02em;margin-bottom:1.2rem;opacity:0;animation:fadeUp .8s .4s forwards}
-.hero-title .red{color:var(--red)}.hero-title .gold{color:var(--gold)}.hero-title .cyan{color:var(--cyan)}
-.hero-sub{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2.2vw,1.4rem);font-style:italic;font-weight:300;color:var(--muted);max-width:680px;margin:0 auto 3rem;opacity:0;animation:fadeUp .8s .6s forwards}
-.hero-metrics{display:flex;gap:3rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp .8s .8s forwards}
-.hm{text-align:center}
-.hm-num{font-family:'JetBrains Mono',monospace;font-size:2.4rem;font-weight:700;line-height:1}
-.hm-label{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:.15rem}
-
-/* SECTIONS */
-.wrap{max-width:1100px;margin:0 auto;padding:0 5vw}
-section{padding:100px 0}
-.divider{height:1px;max-width:1100px;margin:0 auto;background:linear-gradient(90deg,transparent,var(--border),transparent)}
-.sec-tag{font-family:'JetBrains Mono',monospace;font-size:.64rem;letter-spacing:.35em;text-transform:uppercase;color:var(--cyan);margin-bottom:.75rem;display:block}
-h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;line-height:1.08;letter-spacing:-.01em;margin-bottom:1.5rem}
-h3{font-size:1.2rem;font-weight:600;color:var(--text);margin-bottom:.5rem}
-p{color:rgba(226,232,244,.78);max-width:66ch}
-p+p{margin-top:1rem}
-strong{color:var(--text);font-weight:600}
-.badge{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.12rem .5rem;border-radius:2px;display:inline-block}
-.badge.red{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.3)}
-.badge.cyan{background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(0,229,255,.25)}
-.badge.gold{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(245,158,11,.25)}
-.badge.green{background:var(--green-dim);color:var(--green);border:1px solid rgba(52,211,153,.25)}
-.badge.violet{background:var(--violet-dim);color:var(--violet);border:1px solid rgba(167,139,250,.25)}
-.badge.muted{background:rgba(94,113,146,.1);color:var(--muted);border:1px solid rgba(94,113,146,.2)}
-
-/* MANIFESTO */
-.manifesto{font-family:'Cormorant Garamond',serif;font-size:clamp(1.3rem,3vw,2rem);font-style:italic;font-weight:300;text-align:center;color:rgba(226,232,244,.55);max-width:750px;margin:0 auto;padding:2.5rem 0;line-height:1.5}
-.manifesto em{color:var(--red);font-style:normal;font-weight:600}
-
-/* BAR CHART (CSS recreation) */
-.chart-wrap{margin:3rem 0;padding:2rem;border:1px solid var(--border);border-radius:6px;background:rgba(6,10,20,.7)}
-.chart-title{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:2rem}
-.bar-row{display:flex;align-items:center;gap:1rem;margin-bottom:.6rem}
-.bar-label{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600;width:90px;text-align:right;flex-shrink:0}
-.bar-track{flex:1;height:32px;background:rgba(255,255,255,.03);border-radius:3px;position:relative;overflow:hidden}
-.bar-fill{height:100%;border-radius:3px;display:flex;align-items:center;justify-content:flex-end;padding-right:.6rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;transition:width 1.5s cubic-bezier(.25,.46,.45,.94)}
-.bar-fill.original{background:linear-gradient(90deg,#dc2626,#b91c1c);color:#fff;width:100%}
-.bar-fill.z8{background:linear-gradient(90deg,#065f46,#059669);color:var(--green);width:38.9%}
-.bar-fill.png{background:linear-gradient(90deg,#047857,#10b981);color:var(--green);width:46.3%}
-.bar-fill.z7{background:linear-gradient(90deg,#0d9488,#14b8a6);color:var(--text);width:49.2%}
-
-/* DOMAIN CARDS */
-.domain-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;margin-top:2rem}
-.domain-card{border:1px solid var(--border);border-radius:5px;padding:1.6rem 1.5rem;position:relative;overflow:hidden;background:rgba(11,17,32,.65);transition:border-color .3s,transform .3s}
-.domain-card:hover{border-color:rgba(0,229,255,.3);transform:translateY(-3px)}
-.domain-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.domain-card[data-c="red"]::before{background:linear-gradient(90deg,var(--red),transparent)}
-.domain-card[data-c="cyan"]::before{background:linear-gradient(90deg,var(--cyan),transparent)}
-.domain-card[data-c="green"]::before{background:linear-gradient(90deg,var(--green),transparent)}
-.domain-card[data-c="gold"]::before{background:linear-gradient(90deg,var(--gold),transparent)}
-.domain-card[data-c="violet"]::before{background:linear-gradient(90deg,var(--violet),transparent)}
-.dc-icon{font-size:1.5rem;margin-bottom:.5rem}
-.dc-domain{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
-.dc-title{font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
-.dc-desc{font-size:.86rem;color:var(--muted);line-height:1.6}
-.dc-stats{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem}
-
-/* TIMELINE */
-.timeline{position:relative;padding-left:2.5rem;margin:2rem 0}
-.timeline::before{content:'';position:absolute;left:.7rem;top:0;bottom:0;width:2px;background:linear-gradient(var(--red),var(--gold),var(--green),var(--cyan))}
-.tl-item{position:relative;margin-bottom:2.5rem}
-.tl-item::before{content:'';position:absolute;left:-2.15rem;top:.35rem;width:14px;height:14px;border-radius:50%;border:2px solid var(--cyan);background:var(--bg)}
-.tl-item[data-c="red"]::before{border-color:var(--red)}
-.tl-item[data-c="gold"]::before{border-color:var(--gold)}
-.tl-item[data-c="green"]::before{border-color:var(--green)}
-.tl-item[data-c="violet"]::before{border-color:var(--violet)}
-.tl-year{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.2em;color:var(--gold);margin-bottom:.2rem}
-.tl-title{font-size:1.05rem;font-weight:700}
-.tl-desc{font-size:.86rem;color:var(--muted);margin-top:.2rem}
-
-/* AI QUOTES */
-.quote-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem;margin-top:2rem}
-.quote-card{border:1px solid var(--border);border-radius:5px;padding:1.5rem;background:rgba(11,17,32,.65);position:relative}
-.quote-card::before{content:'"';position:absolute;top:-.2rem;left:.8rem;font-family:'Cormorant Garamond',serif;font-size:3.5rem;color:rgba(0,229,255,.1);line-height:1}
-.qc-text{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;color:rgba(226,232,244,.7);line-height:1.5;margin-bottom:.8rem;padding-top:.5rem}
-.qc-text em{color:var(--cyan);font-style:normal;font-weight:600}
-.qc-source{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:.1em}
-
-/* SIZES TABLE */
-.sizes-table{width:100%;border-collapse:collapse;margin:2rem 0;font-family:'JetBrains Mono',monospace;font-size:.82rem}
-.sizes-table th{text-align:left;padding:.6rem .8rem;color:var(--muted);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;border-bottom:1px solid var(--border)}
-.sizes-table td{padding:.5rem .8rem;border-bottom:1px solid rgba(255,255,255,.03)}
-.sizes-table tr.winner td{color:var(--green);font-weight:600}
-.sizes-table .val{text-align:right;font-weight:600}
-.sizes-table .bar-mini{display:inline-block;height:6px;border-radius:2px;vertical-align:middle;margin-left:.4rem}
-
-/* STATS BANNER */
-.stat-banner{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;margin:3rem 0;border:1px solid var(--border);border-radius:4px;overflow:hidden;background:var(--border)}
-.sb-cell{padding:1.3rem 1rem;background:var(--bg2);text-align:center}
-.sb-num{font-family:'JetBrains Mono',monospace;font-size:1.7rem;font-weight:700;line-height:1}
-.sb-label{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:.2rem}
-
-/* TRANSFER MAP */
-.transfer-map{margin:3rem 0;padding:2rem;border:1px solid var(--border);border-radius:4px;background:rgba(6,10,20,.7);font-family:'JetBrains Mono',monospace;font-size:.78rem}
-.tm-title{text-align:center;color:var(--muted);font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;margin-bottom:1.5rem}
-.tm-flow{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;justify-content:center}
-.tm-node{padding:.7rem 1rem;border:1px solid rgba(0,229,255,.35);border-radius:3px;background:rgba(0,229,255,.05);color:var(--cyan);text-align:center;min-width:85px;transition:transform .2s}
-.tm-node:hover{transform:translateY(-2px)}
-.tm-node.red{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.06);color:var(--red)}
-.tm-node.gold{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.05);color:var(--gold)}
-.tm-node.green{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.05);color:var(--green)}
-.tm-node.violet{border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.05);color:var(--violet)}
-.tm-node small{display:block;font-size:.58rem;color:var(--muted);margin-top:.15rem}
-.tm-arrow{color:var(--muted);padding:0 .3rem;font-size:1rem}
-
-/* FOOTER */
-footer{border-top:1px solid var(--border);padding:2.5rem 5vw 3rem;text-align:center}
-footer p{font-size:.85rem;color:rgba(226,232,244,.35);max-width:none;margin:0 auto}
-footer a{color:var(--cyan);text-decoration:none}
-
-/* ANIMATIONS */
-@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
-.rv.vis{opacity:1;transform:translateY(0)}
-.rv-d1{transition-delay:.12s}.rv-d2{transition-delay:.24s}.rv-d3{transition-delay:.36s}
-
-/* RESPONSIVE */
-@media(max-width:768px){
-  body{font-size:16px}
-  .hero{padding:90px 5vw 50px;min-height:auto}
-  .hero-title{font-size:clamp(2rem,10vw,3.5rem)}
-  .hero-metrics{gap:1.5rem}
-  .hm-num{font-size:1.7rem}
-  section{padding:60px 0}
-  .domain-grid,.quote-grid{grid-template-columns:1fr}
-  .stat-banner{grid-template-columns:repeat(3,1fr)}
-  .bar-label{width:60px;font-size:.72rem}
-  .tm-flow{gap:.2rem}
-  .tm-node{padding:.4rem .6rem;min-width:65px;font-size:.7rem}
-  .nav-links{gap:.8rem;font-size:.6rem}
-  .timeline{padding-left:2rem}
-}
-@media(max-width:480px){
-  .stat-banner{grid-template-columns:repeat(2,1fr)}
-  .hero-metrics{flex-direction:column;gap:1rem}
-}
-.bar-fill.jxl{background:#a78bfa;color:#102022;width:31.4%}
-.bar-fill.webp{background:#88cbc6;color:#102022;width:34.2%}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8Z Mathematical Compression &amp; 8zC-M Formula DAG Lab</title>
+  <meta name="description" content="8Z &amp; 8zC-M mathematical compression: interactive browser Formula DAG &amp; 0-ULP Float32 splitter, certified FMT_8ZTSP_JSON (+5.40 B over H(Π)) &amp; FMT_F32_ULP_V1 results, 6-pillar /8zC/ architecture, and honest cross-domain benchmarks.">
+  <meta name="theme-color" content="#050a12">
+  <link rel="canonical" href="https://www.mdlxdcc.org/8Z/8Z_compression.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050a12'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='15' fill='%2338e2ff'%3E8Z%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="8Z_compression.css">
 </head>
 <body>
+  <a class="skip-link" href="#formula-dag-lab">
+    <span class="lang-en">Skip to 8zC-M Formula DAG Calculator</span>
+    <span class="lang-sl">Preskoči na 8zC-M Formula DAG kalkulator</span>
+  </a>
+  <div class="scroll-prog" aria-hidden="true"><div class="scroll-prog-bar" id="spb"></div></div>
 
-<div class="scroll-prog"><div class="scroll-prog-bar" id="spb"></div></div>
-
-<nav>
-  <div class="nav-logo">8Z <span>MATH</span></div>
-  <div class="nav-links">
-    <a href="#idea">Idea</a>
-    <a href="#results">Results</a>
-    <a href="#domains">Domains</a>
-    <a href="#timeline">Timeline</a>
-    <a href="#voices">Checks</a>
-    <a class="nav-8zc" href="/8zC/">8zC Codec</a>
-    <a class="nav-8zc-res" href="/8zC-results/">8zC Results</a>
-    <a class="nav-8zc-hut" href="/8zC-Hutter/">8zC Hutter</a>
-    <a href="index.html">8Z Hub</a>
-    <a href="8zip.html">8zip / Lab</a>
-    <a href="../BD/">Portfolio ↗</a>
-  </div>
-</nav>
-
-<!-- ═══════════ HERO ═══════════ -->
-<div class="hero" id="top">
-  <div class="hero-bg"></div>
-  <div class="hero-grid"></div>
-  <div style="position:relative;z-index:2">
-    <div class="hero-eyebrow">AIM³ Institute · Ljubljana · 8Z Framework</div>
-    <h1 class="hero-title">
-      Store <span class="red">Math</span>,<br>Not <span class="gold">Bytes</span>
-    </h1>
-    <p class="hero-sub">
-A research framework for choosing compact deterministic descriptions alongside conventional coding. Compare complete stored bytes and verify exact reconstruction; benchmark performance depends on the input, implementation and comparator.
-</p>
-    <div class="hero-metrics">
-      <div class="hm"><div class="hm-num" style="color:var(--red)">5</div><div class="hm-label">Data Domains</div></div>
-      <div class="hm"><div class="hm-num" style="color:var(--gold)">38.9%</div><div class="hm-label">60-image total</div></div>
-      <div class="hm"><div class="hm-num" style="color:var(--green)">7/15</div><div class="hm-label">Clips Beat FLAC</div></div>
-      <div class="hm"><div class="hm-num" style="color:var(--cyan)">44/50</div><div class="hm-label">Genomes Beat 7-Zip</div></div>
-      <div class="hm"><div class="hm-num" style="color:var(--violet)">60</div><div class="hm-label">Images compared</div></div>
-    </div>
-    <div class="hero-ctas" aria-label="Key 8zC pages">
-      <a class="hero-cta cyan" href="/8zC/">8zC Codec &amp; Live WASM →</a>
-      <a class="hero-cta green" href="/8zC-results/">8zC Verified Results →</a>
-      <a class="hero-cta gold" href="/8zC-Hutter/">8zC-Hutter Track →</a>
-    </div>
-  </div>
-</div>
-
-<div class="divider"></div>
-
-<!-- ═══════════ THE IDEA ═══════════ -->
-<section id="idea">
-  <div class="wrap">
-    <div class="manifesto rv">
-      Data doesn't need to be compressed.<br>
-      It needs to be <em>understood</em> — and expressed as<br>
-      the shortest mathematical truth that generates it.
-    </div>
-
-    <span class="sec-tag rv" style="color:var(--red)">The Core Insight</span>
-    <h2 class="rv">Mathematical Description > Statistical Coding</h2>
-    <p class="rv">
-      8Z explores whether a deterministic description can store an input more compactly than the available conventional candidates. When a representation does not pay for its model and parameters, the encoder can choose a statistical or raw representation. This is a comparison of complete descriptions, not a universal advantage over other codecs.
-    </p>
-    <p class="rv">
-      The framework uses <strong>Minimum Description Length (MDL)</strong> as the arbiter: a mathematical
-      generator is emitted only when the complete cost of encoding the generator parameters is strictly
-      less than both raw bytes and the best entropy coder. Exact reconstruction must be checked against the original bytes. MDL ties resolve to non-MATH within the candidate set; this does not guarantee smaller complete files than every external codec.
-    </p>
-
-    <div class="stat-banner rv">
-      <div class="sb-cell"><div class="sb-num" style="color:var(--red)">MDL</div><div class="sb-label">Arbiter Principle</div></div>
-      <div class="sb-cell"><div class="sb-num" style="color:var(--gold)">SHA3</div><div class="sb-label">Bit-Perfect Verify</div></div>
-      <div class="sb-cell"><div class="sb-num" style="color:var(--green)">MDL</div><div class="sb-label">Complete Cost</div></div>
-      <div class="sb-cell"><div class="sb-num" style="color:var(--cyan)">∞→1</div><div class="sb-label">Bytes → Formula</div></div>
-      <div class="sb-cell"><div class="sb-num" style="color:var(--violet)">Atlas</div><div class="sb-label">Signed Generator Registry</div></div>
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- ═══════════ ACTIVE 8zC SUITE ═══════════ -->
-<section id="8zc-suite">
-  <div class="wrap">
-    <span class="sec-tag rv" style="color:var(--cyan)">Active 8zC Generation · Live Pages</span>
-    <h2 class="rv">Explore the Three Key 8zC Pages</h2>
-    <p class="rv">
-      The 8Z compression research below has evolved into the sovereign <strong>8zC</strong> codec family — with a live in-browser WebAssembly codec, verified cross-corpus benchmarks, and a dedicated Hutter Prize research track.
-    </p>
-    <div class="domain-grid">
-      <a class="domain-card rv rv-d1" data-c="cyan" href="/8zC/" style="text-decoration:none;color:inherit">
-        <div class="dc-icon">⚡</div>
-        <div class="dc-domain">Codec · WebAssembly &amp; Native</div>
-        <div class="dc-title">8zC Codec — Live Browser Demo</div>
-        <div class="dc-desc">Compress and restore files directly in the browser into the sovereign .8zc format with deterministic MDL selection and bit-exact SHA-256 verification.</div>
-        <div class="dc-stats"><span class="badge cyan">Live WASM</span><span class="badge green">Bit-Exact SHA-256</span><span class="badge muted">/8zC/ →</span></div>
-      </a>
-      <a class="domain-card rv rv-d2" data-c="green" href="/8zC-results/" style="text-decoration:none;color:inherit">
-        <div class="dc-icon">📊</div>
-        <div class="dc-domain">Benchmarks · Verified Tables</div>
-        <div class="dc-title">8zC Results — Corpus Comparisons</div>
-        <div class="dc-desc">Complete stored-byte benchmarks across multi-format cohorts, Silesia, and enwik corpora compared head-to-head against ZIP, 7-Zip, zpaq, kanzi, paq8px, and cmix.</div>
-        <div class="dc-stats"><span class="badge green">Verified Bytes</span><span class="badge cyan">Multi-Cohort</span><span class="badge muted">/8zC-results/ →</span></div>
-      </a>
-      <a class="domain-card rv rv-d3" data-c="gold" href="/8zC-Hutter/" style="text-decoration:none;color:inherit">
-        <div class="dc-icon">🏆</div>
-        <div class="dc-domain">Research Track · Wikipedia &amp; MDL</div>
-        <div class="dc-title">8zC-Hutter — Hutter Prize Track</div>
-        <div class="dc-desc">Dedicated lossless Wikipedia research track covering enwik6–enwik9 benchmarks, separated Hutter Prize and LTCB accounting, original research seeds, and roadmap.</div>
-        <div class="dc-stats"><span class="badge gold">Hutter Prize</span><span class="badge violet">enwik6–enwik9</span><span class="badge muted">/8zC-Hutter/ →</span></div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- ═══════════ CURRENT ARCHIVE RESEARCH ═══════════ -->
-<section id="current-research">
-  <div class="wrap">
-    <span class="sec-tag rv" style="color:var(--green)">Current Research · July 2026</span>
-    <h2 class="rv">8zip ReZIP &amp; 8zipLab</h2>
-    <p class="rv">
-      The newest 8Z compression work now follows two deliberately separate branches. <strong>8zip ReZIP</strong>
-      searches for smaller archives while preserving ordinary ZIP compatibility. <strong>8zipLab</strong> explores
-      custom FPLB artifacts with learned dictionaries, exact content deduplication, full MDL accounting, and
-      cryptographically verified restoration. The branches share an evidence-first discipline, but they do not share
-      the same compatibility claim.
-    </p>
-    <div class="domain-grid">
-      <a class="domain-card rv rv-d1" data-c="cyan" href="8zip.html#branches" style="text-decoration:none;color:inherit">
-        <div class="dc-icon">🗜️</div>
-        <div class="dc-domain">Standard ZIP · Cold-storage optimization</div>
-        <div class="dc-title">8zip ReZIP — Smaller ZIP, Same Files</div>
-        <div class="dc-desc">A long 24-archive arena compares fresh 7-Zip, ECT, KZIP and internal mixed-stream candidates. The latest fully verified example saved 10,565,181 bytes (14.45%) while remaining a standard ZIP.</div>
-        <div class="dc-stats"><span class="badge cyan">Archive 20/24 Running</span><span class="badge green">Strict Verify</span><span class="badge muted">1 Worker</span></div>
-      </a>
-      <a class="domain-card rv rv-d2" data-c="violet" href="8zip.html#evidence" style="text-decoration:none;color:inherit">
-        <div class="dc-icon">🧪</div>
-        <div class="dc-domain">Experimental FPLB · MDL×DCC</div>
-        <div class="dc-title">8zipLab — Dictionaries + Exact Dedup</div>
-        <div class="dc-desc">The audited v0.2.1 artifact restored 320/320 files exactly. The FPLB3 migration proof then stored 320 paths as 286 unique content blobs and reduced the artifact by 9.07% versus the v0.2.1 champion.</div>
-        <div class="dc-stats"><span class="badge violet">v0.2.2 Running</span><span class="badge green">Exact Restore</span><span class="badge gold">Group-safe Gates</span></div>
-      </a>
-    </div>
-    <div style="margin-top:1.5rem" class="rv">
-      <a href="/8zC/" style="display:inline-flex;align-items:center;gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:.5rem 1.2rem;border-radius:3px;color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,229,255,.35);transition:all .25s">8zC Codec →</a>
-      <a href="/8zC-results/" style="display:inline-flex;align-items:center;gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:.5rem 1.2rem;border-radius:3px;color:var(--green);background:var(--green-dim);border:1px solid rgba(52,211,153,.35);transition:all .25s">8zC Results →</a>
-      <a href="/8zC-Hutter/" style="display:inline-flex;align-items:center;gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:.5rem 1.2rem;border-radius:3px;color:var(--gold);background:var(--gold-dim);border:1px solid rgba(245,158,11,.35);transition:all .25s">8zC-Hutter →</a>
-      <a href="8zip.html" style="display:inline-flex;align-items:center;gap:.4rem;font-family:JetBrains Mono,monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:.55rem 1.25rem;border-radius:3px;color:var(--green);background:var(--green-dim);border:1px solid rgba(52,211,153,.3)">Read the evidence-first 8zip page →</a>
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- ═══════════ RESULTS — IMAGE ═══════════ -->
-<section id="results">
-<div class="wrap"><span class="sec-tag rv" style="color:var(--gold)">Reported image benchmark · December 2025</span><h2 class="rv">60 Images: Ahead of PNG and 7-Zip in Total</h2><p class="rv">On this mixed 60-image set, 8Z uses 38.9% of the original TIFF bytes in total. JPEG XL is smaller at 31.4%, followed by WebP at 34.2%; PNG uses 46.3% and 7-Zip 49.2%. JPEG XL produces the smallest file on 56 images, WebP on three and 8Z on one.</p><div class="chart-wrap rv"><div class="chart-title">Aggregate output bytes / original TIFF bytes · lower is smaller</div><div class="bar-row"><div class="bar-label">Original</div><div class="bar-track"><div class="bar-fill original">100%</div></div></div><div class="bar-row"><div class="bar-label">JPEG XL</div><div class="bar-track"><div class="bar-fill jxl">31.4%</div></div></div><div class="bar-row"><div class="bar-label">WebP</div><div class="bar-track"><div class="bar-fill webp">34.2%</div></div></div><div class="bar-row"><div class="bar-label">8Z</div><div class="bar-track"><div class="bar-fill z8">38.9%</div></div></div><div class="bar-row"><div class="bar-label">PNG</div><div class="bar-track"><div class="bar-fill png">46.3%</div></div></div><div class="bar-row"><div class="bar-label">7-Zip</div><div class="bar-track"><div class="bar-fill z7">49.2%</div></div></div></div><div class="rv" style="overflow-x:auto"><table class="sizes-table"><caption>December 2025 · 60 images · complete output bytes</caption><thead><tr><th scope="col">Codec</th><th scope="col">Total bytes</th><th scope="col">Share of original total</th><th scope="col">Smallest file</th><th scope="col">8Z smaller than codec</th></tr></thead><tbody><tr><td>JPEG XL</td><td>69,611,921</td><td>31.4%</td><td>56/60</td><td>1/60</td></tr><tr><td>WebP</td><td>75,818,596</td><td>34.2%</td><td>3/60</td><td>2/60</td></tr><tr><td>8Z</td><td>86,042,016</td><td>38.9%</td><td>1/60</td><td>—</td></tr><tr><td>PNG</td><td>102,485,649</td><td>46.3%</td><td>0/60</td><td>53/60</td></tr><tr><td>7-Zip</td><td>108,855,834</td><td>49.2%</td><td>0/60</td><td>56/60</td></tr></tbody></table></div><p class="rv">The original files total 221,471,932 bytes. Percentages are codec total bytes divided by that original total, not the mean of per-image ratios. The figures come from the existing 60-image codec report; no new benchmark is represented here.</p><p class="rv"><strong>Bit-depth limitation:</strong> WebP stores at most 8 bits per channel. Its output for a 16-bit source such as SIPI 2.2.12 is not a like-for-like lossless comparison to the original 16-bit samples. The WebP totals and win counts above describe the report’s outputs with that limitation.</p><p class="rv">Per image, 8Z is smaller than PNG on 53/60, 7-Zip on 56/60, WebP on 2/60 and JPEG XL on 1/60. A win on one image does not establish a general codec ranking. Exact restoration and full container/model costs remain separate requirements.</p><p class="rv">Audio (7/15 clips against FLAC) and FASTA (44/50 genomes against 7-Zip) are reported comparisons against one codec each. They were not independently re-run in this review and are not evidence that 8Z beats every codec.</p></div>
-</section>
-
-<div class="divider"></div>
-
-<!-- ═══════════ CROSS-DOMAIN ═══════════ -->
-<section id="domains">
-  <div class="wrap">
-    <span class="sec-tag rv" style="color:var(--cyan)">Cross-Domain Transfer</span>
-    <h2 class="rv">One Framework, Five Domains</h2>
-    <p class="rv">
-      The same MDL + DCC architecture transfers across fundamentally different data types.
-      Each application needs its own benchmark, null controls and exact-restoration checks; results in one domain do not validate another.
-    </p>
-
-    <div class="transfer-map rv">
-      <div class="tm-title">MDL + DCC Cross-Domain Transfer Map</div>
-      <div class="tm-flow">
-        <div class="tm-node red">8Z-Image<small>38.9% total · 60 images</small></div>
-        <div class="tm-arrow">→</div>
-        <div class="tm-node gold">8Z-TSP<small>DCC Born Here</small></div>
-        <div class="tm-arrow">→</div>
-        <div class="tm-node green">8Z-FASTA<small>Beat 7-Zip 44/50</small></div>
-        <div class="tm-arrow">→</div>
-        <div class="tm-node" style="border-color:rgba(0,229,255,.6);box-shadow:0 0 18px rgba(0,229,255,.08)">8Z-Audio<small>Beat FLAC 7/15</small></div>
-        <div class="tm-arrow">→</div>
-        <div class="tm-node violet">DNA Scanner<small>Within-window repeats</small></div>
-      </div>
-    </div>
-
-    <div class="domain-grid">
-
-      <div class="domain-card rv rv-d1" data-c="red">
-        <div class="dc-icon">🖼️</div>
-        <div class="dc-domain">Image · Scientific Imagery</div>
-        <div class="dc-title">
-8Z-TIF — Image Benchmark
-</div>
-        <div class="dc-desc">
-The December 2025 60-image benchmark gives 38.9% aggregate size: ahead of PNG and 7-Zip, behind JPEG XL and WebP in this set. Image versions use predictors, reversible transforms and entropy coding; a proposed generator catalogue is not proof that every generator is used in this benchmark.
-</div>
-        <div class="dc-stats">
-<span class="badge green">60 Images</span><span class="badge cyan">38.9% Total</span><span class="badge gold">1/60 Smallest</span>
-</div>
-      </div>
-
-      <div class="domain-card rv rv-d1" data-c="cyan">
-        <div class="dc-icon">🎵</div>
-        <div class="dc-domain">Audio · Lossless Codec</div>
-        <div class="dc-title">8Z-Audio — Five Days Against FLAC</div>
-        <div class="dc-desc">Built from scratch in 5 days. Per-frame MDL battles across ~600 candidates. Beats FLAC-12 on 7 of 15 clips. Best win: Lady Gaga "Die With A Smile" — 10.3% smaller. DCC adaptive search settled for the first time on real audio.</div>
-        <div class="dc-stats">
-          <span class="badge cyan">Beat FLAC-12</span>
-          <span class="badge green">10.3% Best Win</span>
-          <span class="badge gold">DCC Settled</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="nav-logo" href="index.html">8Z <span>MATH · 8zC-M</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-accent" href="#formula-dag-lab"><span class="lang-en">Formula DAG Lab</span><span class="lang-sl">Formula DAG Lab</span></a>
+        <a class="nav-green" href="#certified-8zcm"><span class="lang-en">8zC-M Results</span><span class="lang-sl">8zC-M Rezultati</span></a>
+        <a href="#six-pillars"><span class="lang-en">6 Pillars /8zC/</span><span class="lang-sl">6 stebrov /8zC/</span></a>
+        <a href="#results"><span class="lang-en">60-Image &amp; Domains</span><span class="lang-sl">Slike &amp; domene</span></a>
+        <a href="8zip.html">8zip / Lab</a>
+        <a href="8Z_project_files_manager.html"><span class="lang-en">Files</span><span class="lang-sl">Datoteke</span></a>
+        <a href="/8zC/story/"><span class="lang-en">Story</span><span class="lang-sl">Zgodba</span></a>
+      </nav>
+      <div class="topbar-controls">
+        <div class="seg-group" role="group" aria-label="Language">
+          <button type="button" class="seg-btn" data-set-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="seg-btn" data-set-lang="sl" aria-pressed="false">SL</button>
+        </div>
+        <div class="seg-group" role="group" aria-label="Theme">
+          <button type="button" class="seg-btn" data-theme-choice="dark" aria-pressed="true"><span class="lang-en">Dark</span><span class="lang-sl">Temna</span></button>
+          <button type="button" class="seg-btn" data-theme-choice="light" aria-pressed="false"><span class="lang-en">Light</span><span class="lang-sl">Svetla</span></button>
         </div>
       </div>
+    </div>
+  </header>
 
-      <div class="domain-card rv rv-d2" data-c="green">
-        <div class="dc-icon">🧬</div>
-        <div class="dc-domain">Genomics · DNA Compression</div>
-        <div class="dc-title">8Z-FASTA — Beat 7-Zip on 44/50 Genomes</div>
-        <div class="dc-desc">Beat 7-Zip on 44 out of 50 genomes including human chromosome 1 (230 MB) and the complete T2T human genome (3.15 GB, saved 90 MB). Advantage increases on larger genomes: −17.1% vs 7-Zip on 805 MB wheat.</div>
-        <div class="dc-stats">
-          <span class="badge green">44/50 Wins</span>
-          <span class="badge cyan">−17.1% Wheat</span>
-          <span class="badge muted">3.15 GB T2T</span>
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="wrap hero-inner">
+        <div class="hero-eyebrow">BD × AI Lab · Ljubljana · 8Z Framework → 8zC-M Pillar II</div>
+        <h1 class="hero-title">
+          <span class="lang-en">Store <span class="c-red">Math</span>, Not <span class="c-gold">Bytes</span></span>
+          <span class="lang-sl">Shrani <span class="c-red">matematiko</span>, ne <span class="c-gold">bajtov</span></span>
+        </h1>
+        <p class="hero-sub">
+          <span class="lang-en">Discover the shortest deterministic mathematical law, split IEEE-754 residuals into an exact 0-ULP integer lattice, charge every single model bit under strict MDL, and verify bit-identical SHA-256 reconstruction.</span>
+          <span class="lang-sl">Odkrij najkrajši deterministični matematični zakon, razcepi IEEE-754 ostanke v eksaktno celoštevilsko 0-ULP mrežo, pod strogim MDL zaračunaj vsak bit modela in dokaži bitno natančno SHA-256 obnovo.</span>
+        </p>
+
+        <div class="hero-metrics" aria-label="Certified headline benchmarks">
+          <div class="hm">
+            <div class="hm-num" style="color:var(--cyan)">+5.40 B</div>
+            <div class="hm-label"><span class="lang-en">FMT_8ZTSP_JSON over H(Π)</span><span class="lang-sl">FMT_8ZTSP_JSON nad H(Π)</span></div>
+          </div>
+          <div class="hm">
+            <div class="hm-num" style="color:var(--green)">−74.9%</div>
+            <div class="hm-label"><span class="lang-en">FMT_F32_ULP_V1 (12,773 B)</span><span class="lang-sl">FMT_F32_ULP_V1 (12.773 B)</span></div>
+          </div>
+          <div class="hm">
+            <div class="hm-num" style="color:var(--gold)">−44.1%</div>
+            <div class="hm-label"><span class="lang-en">FMT_TSP_MAP vs xz -9e</span><span class="lang-sl">FMT_TSP_MAP pod xz -9e</span></div>
+          </div>
+          <div class="hm">
+            <div class="hm-num" style="color:var(--violet)">0 ULP</div>
+            <div class="hm-label"><span class="lang-en">Bit-exact SHA-256 PASS</span><span class="lang-sl">Bitno natančen SHA-256 PASS</span></div>
+          </div>
+          <div class="hm">
+            <div class="hm-num" style="color:var(--red)">6</div>
+            <div class="hm-label"><span class="lang-en">Unified /8zC/ Pillars</span><span class="lang-sl">Enotnih /8zC/ stebrov</span></div>
+          </div>
+        </div>
+
+        <div class="hero-ctas">
+          <a class="cta-btn primary" href="#formula-dag-lab">
+            <span class="lang-en">Try 8zC-M Formula DAG Calculator ↓</span>
+            <span class="lang-sl">Preizkusi 8zC-M Formula DAG kalkulator ↓</span>
+          </a>
+          <a class="cta-btn green" href="/8zC/8zC.html">
+            <span class="lang-en">8zC Live WASM Codec →</span>
+            <span class="lang-sl">8zC živi WASM kodek →</span>
+          </a>
+          <a class="cta-btn gold" href="/8zC/results/">
+            <span class="lang-en">8zC Verified Results →</span>
+            <span class="lang-sl">8zC preverjeni rezultati →</span>
+          </a>
+          <a class="cta-btn" href="/8zC/story/">
+            <span class="lang-en">Read 8zC Story →</span>
+            <span class="lang-sl">Preberi zgodbo 8zC →</span>
+          </a>
         </div>
       </div>
+    </section>
 
-      <div class="domain-card rv rv-d2" data-c="violet">
-        <div class="dc-icon">🔬</div>
-        <div class="dc-domain">Computational Biology · Discovery</div>
-        <div class="dc-title">
-DNA — Repeat Structure vs Markov-2
-</div>
-        <div class="dc-desc">
-The inspected Detective runs detect within-window repeats against 160 Markov-2 nulls trained on each 1,000-bp window. Annotated yeast peaks lie in FLO1/FLO9 tandem repeats. Comparable merge maxima do not establish a consistent amplification trend; limited controls do not give a universal false-positive guarantee.
-</div>
-        <div class="dc-stats">
-<span class="badge violet">1,000-bp Windows</span><span class="badge green">160 Nulls</span><span class="badge cyan">Known Repeats</span>
-</div>
-      </div>
+    <!-- INTERACTIVE CALCULATOR -->
+    <section class="lab-section" id="formula-dag-lab" aria-labelledby="lab-heading">
+      <div class="wrap">
+        <span class="sec-tag" style="color:var(--cyan)">
+          <span class="lang-en">Interactive Browser Engine · Deterministic BigInt · 0 External CDNs</span>
+          <span class="lang-sl">Interaktivni brskalniški pogon · Deterministični BigInt · 0 zunanjih CDN</span>
+        </span>
+        <h2 id="lab-heading">
+          <span class="lang-en">Store Math, Not Bytes! — 8zC-M Formula DAG &amp; 0-ULP Float Splitter</span>
+          <span class="lang-sl">Shrani matematiko, ne bajtov! — 8zC-M Formula DAG &amp; 0-ULP Float razcepnik</span>
+        </h2>
+        <p>
+          <span class="lang-en">Pick a telemetry preset or paste your own numeric series (decimals or <code>0x</code> IEEE-754 <code>Float32</code> words). The deterministic BigInt arena discovers difference/polynomial laws (<code>Δ¹, Δ², Δ³</code> with exact rational coefficients) and periodic quantized sinusoids, splits every value into an exact bijective <code>Float32</code> <strong>0-ULP integer residual</strong> (<code>DataView.getUint32</code> + ZigZag + adaptive Exp-Golomb / zero-RLE), packs a real lossless archive, decodes it back, and verifies <strong>0 ULP · SHA-256 == PASS</strong> against raw bytes and <code>zlib/DEFLATE</code>. On incompressible random noise, strict MDL honestly rejects every formula and falls back to <code>RAW_F32</code>.</span>
+          <span class="lang-sl">Izberi vzorčni telemetrični niz ali prilepi svoj numerični niz (decimalna števila ali <code>0x</code> IEEE-754 <code>Float32</code> besede). Deterministična BigInt arena odkrije diferenčne/polinomske zakone (<code>Δ¹, Δ², Δ³</code> z eksaktnimi racionalnimi koeficienti) in periodične kvantizirane sinusoide, razcepi vsako vrednost v eksaktni bijektivni <code>Float32</code> <strong>0-ULP celoštevilski ostanek</strong> (<code>DataView.getUint32</code> + ZigZag + adaptivni Exp-Golomb / zero-RLE), zapakira pravi brezizgubni arhiv, ga razpakira nazaj in preveri <strong>0 ULP · SHA-256 == PASS</strong> proti surovim bajtom in <code>zlib/DEFLATE</code>. Na nestisljivem naključnem šumu strogi MDL pošteno zavrne vsako formulo in preklopi na <code>RAW_F32</code>.</span>
+        </p>
 
-      <div class="domain-card rv rv-d3" data-c="gold">
-        <div class="dc-icon">🗺️</div>
-        <div class="dc-domain">Optimization · TSP Solver</div>
-        <div class="dc-title">8Z-rp — Where DCC Was Born</div>
-        <div class="dc-desc">The bridge between compression and the Digital Claustrum Controller. Treats shortest routes as most compressible — the insight that united two independent research streams. DCC adaptive search migrated from here into FASTA, then audio.</div>
-        <div class="dc-stats">
-          <span class="badge gold">DCC Origin</span>
-          <span class="badge muted">Convergence Point</span>
+        <div class="lab-shell">
+          <div class="preset-bar" role="group" aria-label="Sample presets">
+            <button type="button" class="preset-btn" data-preset-id="linear" aria-pressed="false">Linear Ramp (Δ¹)</button>
+            <button type="button" class="preset-btn" data-preset-id="quadratic" aria-pressed="true">Quadratic Curve (Δ²)</button>
+            <button type="button" class="preset-btn" data-preset-id="cubic" aria-pressed="false">Cubic Thermal (Δ³)</button>
+            <button type="button" class="preset-btn" data-preset-id="sinquant" aria-pressed="false">Sinusoid + Quantization</button>
+            <button type="button" class="preset-btn" data-preset-id="sensor" aria-pressed="false">IEEE-754 Sensor + Jitter</button>
+            <button type="button" class="preset-btn preset-noise" data-preset-id="noise" aria-pressed="false">R4 Null: Random Noise</button>
+          </div>
+
+          <div class="lab-input-wrap">
+            <label class="lab-input-label" for="dagInput">
+              <span>
+                <span class="lang-en">Input Float32 series (4–2,048 comma/space/newline values or 0x hex words):</span>
+                <span class="lang-sl">Vhodni niz Float32 (4–2.048 vrednosti, ločenih z vejico/presledkom/novo vrstico, ali 0x besede):</span>
+              </span>
+              <span>IEEE-754 big-endian · BigInt ULP lattice</span>
+            </label>
+            <textarea id="dagInput" class="lab-textarea" rows="3" spellcheck="false"></textarea>
+            <div class="lab-actions">
+              <button type="button" id="dagRunBtn" class="cta-btn primary">
+                <span class="lang-en">Run MDL Arena &amp; Verify 0-ULP</span>
+                <span class="lang-sl">Zaženi MDL areno &amp; preveri 0-ULP</span>
+              </button>
+              <button type="button" id="dagCopyHexBtn" class="cta-btn">
+                <span class="lang-en">Copy Archive Hex</span>
+                <span class="lang-sl">Kopiraj šestnajstiški arhiv</span>
+              </button>
+              <span id="dagCopyMsg" role="status" aria-live="polite" style="font-family:var(--font-mono);font-size:.8rem;color:var(--green)"></span>
+            </div>
+            <div id="dagError" class="lab-error" role="alert" hidden></div>
+          </div>
+
+          <div id="dagVerdict" class="verdict-banner" role="status" aria-live="polite">
+            <div class="verdict-top">
+              <span id="dagVerdictPill" class="verdict-pill">Loading…</span>
+              <span id="dagLatency" class="badge">0 ms</span>
+            </div>
+            <div id="dagFormulaOut" class="verdict-formula">—</div>
+            <p id="dagVerdictSub" class="verdict-sub">—</p>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label"><span class="lang-en">Raw Float32</span><span class="lang-sl">Surovi Float32</span></div>
+              <div class="kpi-val" id="kpiRaw">—</div>
+              <div class="kpi-note" id="kpiRawNote">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span class="lang-en">zlib / DEFLATE</span><span class="lang-sl">zlib / DEFLATE</span></div>
+              <div class="kpi-val gold" id="kpiZlib">—</div>
+              <div class="kpi-note" id="kpiZlibNote">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span class="lang-en">8zC-M Archive</span><span class="lang-sl">8zC-M Arhiv</span></div>
+              <div class="kpi-val cyan" id="kpiDag">—</div>
+              <div class="kpi-note" id="kpiDagNote">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span class="lang-en">Best Formula Gain</span><span class="lang-sl">Prihranek formule</span></div>
+              <div class="kpi-val pos" id="kpiGain">—</div>
+              <div class="kpi-note" id="kpiGainNote">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span class="lang-en">Roundtrip Proof</span><span class="lang-sl">Dokaz obnove</span></div>
+              <div class="kpi-val pos" id="kpiVerify">—</div>
+              <div class="kpi-note" id="kpiVerifyNote">—</div>
+            </div>
+          </div>
+
+          <div class="diff-strip" aria-label="Finite difference order diagnostics">
+            <div class="diff-box" id="diff1">Δ¹</div>
+            <div class="diff-box" id="diff2">Δ²</div>
+            <div class="diff-box" id="diff3">Δ³</div>
+          </div>
+
+          <div class="budget-card">
+            <div class="viz-title">
+              <span><span class="lang-en">Complete MDL Bit-Budget Comparison (Rule Bits + Exact ULP Residual Bits)</span><span class="lang-sl">Primerjava celotnega MDL proračuna (biti pravila + eksaktni ULP ostanki)</span></span>
+              <span>
+                <span class="badge cyan"><span class="lang-en">Cyan = Formula Rule</span><span class="lang-sl">Cian = Pravilo</span></span>
+                <span class="badge green"><span class="lang-en">Green = ULP Residuals</span><span class="lang-sl">Zelena = ULP ostanki</span></span>
+              </span>
+            </div>
+            <div id="budgetBars"></div>
+          </div>
+
+          <div class="viz-grid">
+            <div class="viz-card">
+              <div class="viz-title">
+                <span><span class="lang-en">Signal vs Formula DAG Prediction</span><span class="lang-sl">Signal proti napovedi Formula DAG</span></span>
+                <span class="badge cyan">Float32</span>
+              </div>
+              <div id="sigVizHost"></div>
+            </div>
+            <div class="viz-card">
+              <div class="viz-title">
+                <span><span class="lang-en">Exact Integer ULP Residuals r[n]</span><span class="lang-sl">Eksaktni celoštevilski ULP ostanki r[n]</span></span>
+                <span class="badge green">0-ULP Bijection</span>
+              </div>
+              <div id="resVizHost"></div>
+            </div>
+          </div>
+
+          <div class="table-scroll" role="region" tabindex="0" aria-label="MDL Candidate Arena">
+            <table>
+              <caption>
+                <span class="lang-en">Full MDL Candidate Arena — every candidate is packed into a real lossless "8M" bitstream, unpacked, and verified bit-for-bit (0 ULP, SHA-256).</span>
+                <span class="lang-sl">Celotna MDL arena kandidatov — vsak kandidat je zapakiran v pravi brezizgubni bitni tok »8M«, razpakiran in bitno preverjen (0 ULP, SHA-256).</span>
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span class="lang-en">Candidate</span><span class="lang-sl">Kandidat</span></th>
+                  <th scope="col"><span class="lang-en">Discovered Law / Rule</span><span class="lang-sl">Odkriti zakon / pravilo</span></th>
+                  <th scope="col" class="num"><span class="lang-en">Rule</span><span class="lang-sl">Pravilo</span></th>
+                  <th scope="col" class="num"><span class="lang-en">Residual</span><span class="lang-sl">Ostanek</span></th>
+                  <th scope="col" class="num"><span class="lang-en">Total</span><span class="lang-sl">Skupaj</span></th>
+                  <th scope="col" class="num"><span class="lang-en">vs Raw</span><span class="lang-sl">vs Surovo</span></th>
+                  <th scope="col" class="num"><span class="lang-en">Exact 0-ULP</span><span class="lang-sl">Točno 0-ULP</span></th>
+                  <th scope="col"><span class="lang-en">Verification &amp; Status</span><span class="lang-sl">Verifikacija &amp; status</span></th>
+                </tr>
+              </thead>
+              <tbody id="arenaTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-scroll" role="region" tabindex="0" aria-label="IEEE-754 0-ULP bit-exact inspector">
+            <table>
+              <caption>
+                <span class="lang-en">Bit-Exact Float32 0-ULP Inspector (first 10 samples) — sortable ULP lattice diff r[n] = L(u32) − L(pred), ZigZag coded, exact decode verified.</span>
+                <span class="lang-sl">Bitno natančni Float32 0-ULP inšpektor (prvih 10 vzorcev) — razlika na urejeni ULP mreži r[n] = L(u32) − L(pred), kodiranje ZigZag, preverjena obnova.</span>
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="num">n</th>
+                  <th scope="col" class="num">Float32</th>
+                  <th scope="col"><span class="lang-en">Original Hex</span><span class="lang-sl">Izvirni Hex</span></th>
+                  <th scope="col"><span class="lang-en">Predicted Hex</span><span class="lang-sl">Napoved Hex</span></th>
+                  <th scope="col" class="num">r[n] (ULP)</th>
+                  <th scope="col" class="num">ZigZag</th>
+                  <th scope="col"><span class="lang-en">Decoded Hex</span><span class="lang-sl">Obnovljen Hex</span></th>
+                  <th scope="col"><span class="lang-en">Exact Check</span><span class="lang-sl">Preverba</span></th>
+                </tr>
+              </thead>
+              <tbody id="inspectorTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="proof-box">
+            <div class="proof-row"><strong>SHA-256 (Input Float32):</strong> <code id="proofShaIn">—</code></div>
+            <div class="proof-row"><strong>SHA-256 (Decoded):</strong> <code id="proofShaOut">—</code></div>
+            <div class="proof-row"><strong><span class="lang-en">Packed "8M" Archive Hex:</span><span class="lang-sl">Zapakirani arhiv »8M« (Hex):</span></strong> <code id="proofHex">—</code></div>
+          </div>
         </div>
       </div>
+    </section>
 
-    </div>
-  </div>
-</section>
+    <!-- CERTIFIED 8zC-M RESULTS -->
+    <section id="certified-8zcm" aria-labelledby="cert-heading">
+      <div class="wrap">
+        <span class="sec-tag" style="color:var(--green)">
+          <span class="lang-en">Certified Production Results · 8zC-M Pillar II · 100% Clean-Room BD IP</span>
+          <span class="lang-sl">Certificirani produkcijski rezultati · 8zC-M Steber II · 100 % Clean-Room BD IP</span>
+        </span>
+        <h2 id="cert-heading">
+          <span class="lang-en">Verified 8zC-M Milestones: FMT_8ZTSP_JSON, FMT_TSP_MAP, FMT_F32_ULP_V1 &amp; MdlFormulaDagV2</span>
+          <span class="lang-sl">Preverjeni mejniki 8zC-M: FMT_8ZTSP_JSON, FMT_TSP_MAP, FMT_F32_ULP_V1 in MdlFormulaDagV2</span>
+        </h2>
+        <p>
+          <span class="lang-en">The browser calculator above demonstrates the exact integer principles running natively inside Rust <code>z8c_core v2.0.0</code> (<code>0</code> floats in decoder, <code>cmp + SHA-256 == PASS</code>, audited by <code>8zNAS</code>). Every figure below comes from physical stored-byte runs with complete headers charged.</span>
+          <span class="lang-sl">Zgornji brskalniški kalkulator prikazuje enaka celoštevilska načela, ki nativno tečejo v Rust jedru <code>z8c_core v2.0.0</code> (<code>0</code> floatov v dekoderju, <code>cmp + SHA-256 == PASS</code>, revizija <code>8zNAS</code>). Vsaka številka spodaj izhaja iz fizičnih shranjenih bajtov z vključenimi vsemi glavami.</span>
+        </p>
 
-<div class="divider"></div>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="Certified 8zC-M benchmarks">
+          <table>
+            <caption>
+              <span class="lang-en">Certified standalone 8zC-M benchmarks (z8c_core v1.9.2 / v2.0.0 · 0-float decoder · bit-exact cmp + SHA-256 == PASS).</span>
+              <span class="lang-sl">Certificirane samostojne meritve 8zC-M (z8c_core v1.9.2 / v2.0.0 · 0-float dekoder · bitno enako cmp + SHA-256 == PASS).</span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col"><span class="lang-en">8zC-M Module / Format</span><span class="lang-sl">Modul / format 8zC-M</span></th>
+                <th scope="col" class="num"><span class="lang-en">Raw Size</span><span class="lang-sl">Surovo</span></th>
+                <th scope="col"><span class="lang-en">Public Baseline (R4)</span><span class="lang-sl">Javna osnova (R4)</span></th>
+                <th scope="col" class="num"><span class="lang-en">8zC-M Output</span><span class="lang-sl">Izhod 8zC-M</span></th>
+                <th scope="col"><span class="lang-en">Information Metric &amp; Audit Proof</span><span class="lang-sl">Informacijska metrika &amp; dokaz revizije</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-winner">
+                <td><strong><code>FMT_8ZTSP_JSON</code> (FMT 16)</strong><br><small><span class="lang-en">Standalone <code>.json.8zc</code> tour proof</span><span class="lang-sl">Samostojni <code>.json.8zc</code> dokaz ture</span></small></td>
+                <td class="num">10,427,189 B</td>
+                <td><code>.bz2</code> 4,389,859 B<br><code>.7z</code> 4,463,209 B</td>
+                <td class="num"><strong>3,422,865 B</strong></td>
+                <td><span class="lang-en">Tour = <code>3,415,524 B</code> (<strong>+5.40 B</strong> over uniform permutation bound <code>H(Π) = log₂(N!)/8</code>) + 7,341 B metadata (32.8% of raw).</span><span class="lang-sl">Tura = <code>3.415.524 B</code> (<strong>+5,40 B</strong> nad teoretično mejo permutacij <code>H(Π) = log₂(N!)/8</code>) + 7.341 B metapodatkov (32,8 % surovega).</span></td>
+              </tr>
+              <tr>
+                <td><strong><code>FMT_TSP_MAP</code> (FMT 17)</strong><br><small><span class="lang-en">Standalone <code>.tsp.8zc</code> · 2D Morton trie + <code>gcd=50</code></span><span class="lang-sl">Samostojni <code>.tsp.8zc</code> · 2D Morton trie + <code>gcd=50</code></span></small></td>
+                <td class="num">35,152,838 B</td>
+                <td><code>xz -9e</code> 10,640,088 B<br><code>.gz</code> 15,241,902 B</td>
+                <td class="num"><strong>5,947,751 B</strong></td>
+                <td><span class="lang-en">Coords <code>14.09 b/city</code> + IDs <code>19.01 b/city</code> (16.9% of raw · <strong>−44.1%</strong> below <code>xz -9e</code>). Combined pair: <strong>4.86 : 1</strong> lossless.</span><span class="lang-sl">Koord. <code>14,09 b/mesto</code> + ID <code>19,01 b/mesto</code> (16,9 % surovega · <strong>−44,1 %</strong> pod <code>xz -9e</code>). Celotni par: <strong>4,86 : 1</strong> brezizgubno.</span></td>
+              </tr>
+              <tr class="row-winner">
+                <td><strong><code>FMT_F32_ULP_V1</code> (FMT 19)</strong><br><small><span class="lang-en">Order-32 ULP step + 2D LPC · 0-float</span><span class="lang-sl">Red-32 ULP korak + 2D LPC · 0 floatov</span></small></td>
+                <td class="num">387,156 B<br><small>(Block 6, n=2)</small></td>
+                <td><span class="lang-en">v1.8.4 Cohort: 39,993 B</span><span class="lang-sl">v1.8.4 Kohorta: 39.993 B</span><br>(<code>float32_tensor.bin</code> + <code>autodcc</code>)</td>
+                <td class="num"><strong>12,998 B</strong><br><small>(12,773 B tensor)</small></td>
+                <td><span class="lang-en"><strong>−74.86%</strong> (−26,995 B vs v1.8.4); <code>float32_tensor.bin</code> = <strong>12,773 B (−74.9%)</strong>; <code>sample.autodcc</code> = <strong>216 B</strong>; 33/33 SHA-256 PASS.</span><span class="lang-sl"><strong>−74,86 %</strong> (−26.995 B proti v1.8.4); <code>float32_tensor.bin</code> = <strong>12.773 B (−74,9 %)</strong>; <code>sample.autodcc</code> = <strong>216 B</strong>; 33/33 SHA-256 PASS.</span></td>
+              </tr>
+              <tr>
+                <td><strong><code>MdlFormulaDagV2</code></strong><br><small><span class="lang-en">2-stage bijective integer formula DAG</span><span class="lang-sl">2-stopenjski bijektivni celoštevilski Formula DAG</span></small></td>
+                <td class="num">41 <span class="lang-en">files</span><span class="lang-sl">datotek</span></td>
+                <td><span class="lang-en">Raw MDL vs Formula DAG MDL</span><span class="lang-sl">Surovi MDL proti Formula DAG MDL</span></td>
+                <td class="num"><strong>41/41 PASS</strong></td>
+                <td><span class="lang-en">Zero floats; blind holdout guard (<code>M1-Kontrola F32 StrideDelta2</code>, 16 KiB) rejects 16 B header when net MDL = −16 B, retaining <code>0 B</code> preset (<strong>16,483 B · 0 B overfitting</strong>).</span><span class="lang-sl">0 floatov; slepa holdout kontrola (<code>M1-Kontrola F32 StrideDelta2</code>, 16 KiB) zavrne 16 B glavo pri neto MDL = −16 B in ohrani <code>0 B</code> preset (<strong>16.483 B · 0 B preprileganja</strong>).</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-<!-- ═══════════ TIMELINE ═══════════ -->
-<section id="timeline">
-  <div class="wrap">
-    <span class="sec-tag rv" style="color:var(--gold)">Evolution</span>
-    <h2 class="rv">From Consciousness to Compression</h2>
-    <p class="rv">
-      A research path from early ideas to working prototypes and input-specific benchmarks.
-    </p>
-
-    <div class="timeline rv">
-      <div class="tl-item" data-c="violet">
-        <div class="tl-year">1995</div>
-        <div class="tl-title">Soul Voyage — Consciousness Experience</div>
-        <div class="tl-desc">The origin of the Consciousness Field Hypothesis (CFH) and the S-metric: S = √(Coherence × Complexity). The philosophical foundation that everything connects.</div>
+        <p style="font-size:.9rem;color:var(--muted)">
+          <span class="lang-en"><strong>Separate conditional mode note (<code>--tsp-ref</code>, H(Π | M)):</strong> When the SHA-256-locked source <code>.tsp</code> map is supplied as an explicit reference, the geometric <code>Bitshift k-NN₃₂</code> model shrinks the same 10.43 MB tour proof to <strong>184,850 B</strong> (177,478 B tour = <strong>0.9879 bits/city</strong>, 56.4× smaller). Conditional <code>H(Π | M)</code> is strictly separated from standalone <code>H(Π)</code>.</span>
+          <span class="lang-sl"><strong>Ločena opomba za pogojni način (<code>--tsp-ref</code>, H(Π | M)):</strong> Kadar kodeku priložimo izvorni zemljevid <code>.tsp</code> (zaklenjen s 32-bajtnim SHA-256), geometrijski model <code>Bitshift k-NN₃₂</code> skrči isti 10,43 MB dokaz ture na <strong>184.850 B</strong> (tura 177.478 B = <strong>0,9879 bita/mesto</strong>, 56,4× manj). Pogojni <code>H(Π | M)</code> strogo ločujemo od samostojnega <code>H(Π)</code>.</span>
+        </p>
       </div>
-      <div class="tl-item" data-c="gold">
-        <div class="tl-year">2024</div>
-        <div class="tl-title">8Z-Image Compression Born</div>
-        <div class="tl-desc">Image-codec work explored predictors, reversible transforms and MDL-style selection. The 60-image benchmark above gives the scoped comparison with other codecs.</div>
-      </div>
-      <div class="tl-item" data-c="red">
-        <div class="tl-year">2024</div>
-        <div class="tl-title">8Z-rp TSP Solver & DCC</div>
-        <div class="tl-desc">The Digital Claustrum Controller born in the TSP solver. Adaptive search budget allocation — the key innovation that transfers across all domains.</div>
-      </div>
-      <div class="tl-item" data-c="green">
-        <div class="tl-year">2025</div>
-        <div class="tl-title">8Z-FASTA & DNA Scanner</div>
-        <div class="tl-desc">Beat 7-Zip on 44/50 genomes. The DNA tools explore within-window sequence repeats against specified null models; that finding is distinct from FASTA compression performance.</div>
-      </div>
-      <div class="tl-item">
-        <div class="tl-year">2026 · February</div>
-        <div class="tl-title">8Z-Audio — Five Days Against FLAC</div>
-        <div class="tl-desc">Built from scratch in 5 days. Beats the 25-year-old gold standard on 7/15 clips. DCC settles for the first time on real audio. A reported application of the search-allocation approach; other domains need separate tests.</div>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<div class="divider"></div>
+    <!-- 6 PILLARS OF /8zC/ -->
+    <section id="six-pillars" aria-labelledby="pillars-heading">
+      <div class="wrap">
+        <span class="sec-tag" style="color:var(--cyan)">
+          <span class="lang-en">Unified Architecture · From 8Z Foundations to /8zC/</span>
+          <span class="lang-sl">Enotna arhitektura · Od temeljev 8Z do /8zC/</span>
+        </span>
+        <h2 id="pillars-heading">
+          <span class="lang-en">The Six Pillars of the 8zC Family (3×2)</span>
+          <span class="lang-sl">Šest stebrov družine 8zC (3×2)</span>
+        </h2>
+        <p>
+          <span class="lang-en">The early 8Z mathematical compression experiments and the July 2026 <code>8zip</code> / <code>8zipLab</code> archive branches have unified into six clean pillars under <code>/8zC/</code>, governed by one strict MDL × DCC and bit-exact verification discipline.</span>
+          <span class="lang-sl">Zgodnji poskusi matematične kompresije 8Z in julijski arhivski veji <code>8zip</code> / <code>8zipLab</code> so se združili v šest preglednih stebrov pod enotnim drevesom <code>/8zC/</code> z enotno disciplino MDL × DCC in bitno natančno verifikacijo.</span>
+        </p>
 
-<!-- ═══════════ AI REACTIONS ═══════════ -->
-<section id="voices">
-<div class="wrap"><span class="sec-tag rv" style="color:var(--green)">Human × AI research workflow</span><h2 class="rv">What a Compression Result Must Show</h2><p class="rv">Research partners help develop representations, implement codecs and challenge comparisons. A reaction or a code review is not an independent benchmark.</p><div class="quote-grid"><div class="quote-card rv rv-d1"><div class="qc-text">Count the complete stored artifact, including model parameters, dictionaries, headers and any decoder cost required by the comparison.</div><div class="qc-source">Complete description cost</div></div><div class="quote-card rv rv-d2"><div class="qc-text">Restore original bytes and check equality. A smaller file after reducing sample depth is not the same lossless task.</div><div class="qc-source">Exact restoration</div></div><div class="quote-card rv rv-d3"><div class="qc-text">Report the input set, codec versions and settings. Distinguish aggregate bytes, per-image ratios and image win counts.</div><div class="qc-source">Reproducible comparison</div></div></div></div>
-</section>
+        <div class="grid-3">
+          <a class="card card-link" href="/8zC/">
+            <span class="card-kicker">01 · Classical Codec</span>
+            <h3>8zC-C</h3>
+            <p><span class="lang-en">Multicore lossless codec (<code>V3 --threads N</code>), <code>8zC-L O125</code>, <code>8zC-PDF</code>, ELF/PE/WASM/Docker, JSON/CSV, FASTQ (9.03×), IMG/WAV &amp; <code>.8zcc</code> cohorts.</span><span class="lang-sl">Večjedrni klasični brezizgubni kodek (<code>V3 --threads N</code>), <code>8zC-L O125</code>, <code>8zC-PDF</code>, ELF/PE/WASM/Docker, JSON/CSV, FASTQ (9,03×), IMG/WAV in <code>.8zcc</code> kohorte.</span></p>
+            <div class="card-meta"><span class="badge cyan">Clean-Room IP</span><span class="badge green">/8zC/ →</span></div>
+          </a>
 
-<div class="divider"></div>
+          <a class="card card-link" href="#formula-dag-lab">
+            <span class="card-kicker">02 · Mathematical &amp; Procedural</span>
+            <h3>8zC-M</h3>
+            <p><span class="lang-en">“Store Math, Not Bytes”: <code>MdlFormulaDagV2</code>, <code>FMT_F32_ULP_V1</code>, <code>Auto-DCC</code>, and <code>8zTSP</code> Morton/Lehmer coding (<code>FMT_8ZTSP_JSON</code> +5.40 B over H(Π)).</span><span class="lang-sl">»Shrani matematiko, ne bajtov«: <code>MdlFormulaDagV2</code>, <code>FMT_F32_ULP_V1</code>, <code>Auto-DCC</code> in <code>8zTSP</code> Morton/Lehmer kodiranje (<code>FMT_8ZTSP_JSON</code> +5,40 B nad H(Π)).</span></p>
+            <div class="card-meta"><span class="badge cyan">Clean-Room IP</span><span class="badge green">Live Lab ↑</span></div>
+          </a>
 
-<!-- ═══════════ ARCHITECTURE ═══════════ -->
-<section>
-  <div class="wrap">
-    <span class="sec-tag rv" style="color:var(--red)">Architecture</span>
-    <h2 class="rv">How 8Z Decides</h2>
-    <p class="rv">
-      Every chunk of data goes through a competition. Multiple mathematical generators and entropy
-      coders battle — MDL picks the winner. The result is a file where some chunks are stored as
-      formulas and others as compressed bytes, seamlessly mixed.
-    </p>
+          <a class="card card-link" href="/8zC/Hutter/">
+            <span class="card-kicker">03 · Neural GPU &amp; Hutter Arena</span>
+            <h3>8zC-AI</h3>
+            <p><span class="lang-en">Lossless GPU neural coding (<code>8zC-GPU-LLM</code>, <code>8zC-GPU-Zero</code>, <code>8zSilesia-Hybrid</code>) plus strictly quarantined <code>GPL-3.0</code> Hutter R4 track (<code>8zC-H</code>).</span><span class="lang-sl">Brezizgubno nevronsko GPU stiskanje (<code>8zC-GPU-LLM</code>, <code>8zC-GPU-Zero</code>, <code>8zSilesia-Hybrid</code>) ter strogo ločena <code>GPL-3.0</code> Hutter R4 arena (<code>8zC-H</code>).</span></p>
+            <div class="card-meta"><span class="badge violet">/8zC/Hutter/ →</span></div>
+          </a>
 
-    <div class="chart-wrap rv" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--muted)">
-      <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5rem 1rem">
-        <span style="padding:.5rem 1rem;border:1px solid rgba(239,68,68,.3);border-radius:3px;color:var(--red)">Input Chunk</span>
-        <span>→</span>
-        <span style="padding:.5rem 1rem;border:1px solid rgba(245,158,11,.3);border-radius:3px;color:var(--gold)">Generator Library<br><small style="font-size:.6rem;color:var(--muted)">Predictors · Haar · Plane fit · Other candidates</small></span>
-        <span>→</span>
-        <span style="padding:.5rem 1rem;border:1px solid rgba(0,229,255,.3);border-radius:3px;color:var(--cyan)">MDL Battle<br><small style="font-size:.6rem;color:var(--muted)">MATH vs LZ vs RAW</small></span>
-        <span>→</span>
-        <span style="padding:.5rem 1rem;border:1px solid rgba(52,211,153,.3);border-radius:3px;color:var(--green)">SHA3-256<br><small style="font-size:.6rem;color:var(--muted)">Bit-perfect verify</small></span>
-        <span>→</span>
-        <span style="padding:.5rem 1rem;border:1px solid rgba(167,139,250,.3);border-radius:3px;color:var(--violet)">Winner Emitted<br><small style="font-size:.6rem;color:var(--muted)">Formula or Bytes</small></span>
+          <a class="card card-link" href="/8zC/DNA/">
+            <span class="card-kicker">04 · Self-Growing 0 B Codec</span>
+            <h3>8zC-DNA</h3>
+            <p><span class="lang-en">Self-growing 0 B-weight codec, epigenetic morphogenesis, <code>RoSE v2</code> (60.4× less forgetting), and Cold Storage <code>--mode solid-max</code> / <code>--mode random-access</code>.</span><span class="lang-sl">Samorastoči 0 B kodek, epigenetska morfogeneza, <code>RoSE v2</code> (60,4× manj pozabljanja) in Cold Storage <code>--mode solid-max</code> / <code>--mode random-access</code>.</span></p>
+            <div class="card-meta"><span class="badge green">Clean-Room IP</span><span class="badge">/8zC/DNA/ →</span></div>
+          </a>
+
+          <a class="card card-link" href="/8zC/K/">
+            <span class="card-kicker">05 · Verifiable Knowledge 100:1</span>
+            <h3>8zC-K</h3>
+            <p><span class="lang-en">100:1 knowledge compression (<code>B1_v3_8zc</code> + <code>8zC</code>) with traceable <code>page_id</code> provenance, 20/20 traps avoided, and 0/100 hallucinations on 10 MB &amp; 50 MB pilots.</span><span class="lang-sl">100:1 kompresija znanja (<code>B1_v3_8zc</code> + <code>8zC</code>) s sledljivimi <code>page_id</code> viri, 20/20 obranjenimi pastmi in 0/100 halucinacijami na 10 MB in 50 MB pilotih.</span></p>
+            <div class="card-meta"><span class="badge gold">Clean-Room IP</span><span class="badge">/8zC/K/ →</span></div>
+          </a>
+
+          <a class="card card-link" href="/8zC/results/">
+            <span class="card-kicker">06 · Experimental Meta-Arena</span>
+            <h3>8zC-exp</h3>
+            <p><span class="lang-en">Grand experimental meta-arena fusing top external and internal codecs plus stream splitting, strictly isolated from our 5 Clean-Room BD IP cores.</span><span class="lang-sl">Velika eksperimentalna meta-arena, ki združuje vrhunske tuje in naše kodeke ter razcep tokov — strogo ločena od 5 čistosobnih jeder BD IP.</span></p>
+            <div class="card-meta"><span class="badge red">Separated Arena</span><span class="badge">/8zC/results/ →</span></div>
+          </a>
+        </div>
+
+        <div class="ip-note">
+          <span class="lang-en"><strong>IP Boundary Discipline:</strong> Five standalone pillars (<code>8zC-C</code>, <code>8zC-M</code>, <code>8zC-AI</code> core, <code>8zC-DNA</code>, <code>8zC-K</code>) are 100% Clean-Room BD IP. External <code>GPL-3.0</code> Hutter engines (<code>cmix</code>, <code>Brainfreeze</code>, <code>Ex-Girlfriend</code>, <code>eternal-sunshine</code>) and <code>8zC-exp</code> remain strictly quarantined for R4 benchmarking.</span>
+          <span class="lang-sl"><strong>Disciplina ločnice IP:</strong> Pet samostojnih stebrov (<code>8zC-C</code>, <code>8zC-M</code>, jedro <code>8zC-AI</code>, <code>8zC-DNA</code>, <code>8zC-K</code>) je 100 % Clean-Room BD IP. Zunanji <code>GPL-3.0</code> Hutterjevi motorji (<code>cmix</code>, <code>Brainfreeze</code>, <code>Ex-Girlfriend</code>, <code>eternal-sunshine</code>) in <code>8zC-exp</code> ostajajo strogo v karanteni za R4 primerjave.</span>
+        </div>
       </div>
-      <p style="margin-top:1.5rem;font-size:.72rem;color:var(--muted);max-width:none">
-        Strict MDL: ties resolve to non-MATH · Fail-closed: any hash mismatch → LZ/RAW fallback · Signed Atlas governs allowed generators
+    </section>
+
+    <!-- THE CORE IDEA -->
+    <section id="idea" aria-labelledby="idea-heading">
+      <div class="wrap">
+        <div class="manifesto">
+          <span class="lang-en">Data doesn't need to be compressed.<br>It needs to be <em>understood</em> — and expressed as the shortest mathematical truth that generates it.</span>
+          <span class="lang-sl">Podatkov ni treba zgolj stisniti.<br>Treba jih je <em>razumeti</em> — in zapisati kot najkrajšo matematično resnico, ki jih ustvari.</span>
+        </div>
+
+        <span class="sec-tag" style="color:var(--red)"><span class="lang-en">The Core Principle</span><span class="lang-sl">Jedrno načelo</span></span>
+        <h2 id="idea-heading"><span class="lang-en">Mathematical Description &gt; Statistical Coding (When MDL Proves It)</span><span class="lang-sl">Matematični opis &gt; statistično kodiranje (ko to dokaže MDL)</span></h2>
+        <p>
+          <span class="lang-en">8Z tests whether a deterministic generator can store a stream more compactly than conventional entropy coders. Whenever a formula does not pay for its own parameters and residual cost, the encoder fail-closed falls back to statistical coding or raw bytes. This is an honest accounting of complete stored bytes — never a universal claim over all inputs.</span>
+          <span class="lang-sl">8Z preveri, ali lahko deterministični generator shrani tok krajše od klasičnih entropijskih kodirnikov. Kadarkoli formula ne pokrije stroška lastnih parametrov in ostankov, kodirnik varno preklopi na statistično kodiranje ali surove bajte. To je pošten obračun vseh shranjenih bajtov — nikoli splošna obljuba za poljubne vhode.</span>
+        </p>
+        <p>
+          <span class="lang-en"><strong>Minimum Description Length (MDL)</strong> acts as the sole arbiter: ties resolve to non-MATH, every output must pass bit-exact <code>SHA-256</code> / <code>SHA3-256</code> reconstruction, and every model byte is counted in the final file.</span>
+          <span class="lang-sl"><strong>Minimum Description Length (MDL)</strong> je edini razsodnik: izenačenja gredo v prid ne-MATH rešitvi, vsak izhod mora prestati bitno natančno obnovo <code>SHA-256</code> / <code>SHA3-256</code>, vsak bajt modela pa je vštet v končno datoteko.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- HISTORICAL ARCHIVE & 60-IMAGE BENCHMARKS (HONEST R4 DISCLOSURE) -->
+    <section id="results" aria-labelledby="results-heading">
+      <div class="wrap">
+        <span class="sec-tag" style="color:var(--gold)">
+          <span class="lang-en">Historical Foundational Benchmarks · Full R4 Disclosure</span>
+          <span class="lang-sl">Zgodovinski temeljni preizkusi · Polna R4 transparentnost</span>
+        </span>
+        <h2 id="results-heading">
+          <span class="lang-en">December 2025 60-Image Set &amp; Cross-Domain Foundations</span>
+          <span class="lang-sl">60-slikovni nabor (december 2025) in meddomenski temelji</span>
+        </h2>
+        <p>
+          <span class="lang-en">On the December 2025 60-image set (221,471,932 original TIFF bytes), early 8Z-Image used <strong>38.9%</strong> in total — smaller than PNG (46.3%, beating PNG on 53/60) and 7-Zip (49.2%, beating 7-Zip on 56/60), while <strong>JPEG XL (31.4%, smallest on 56/60) and WebP (34.2%, 3/60; note 8-bit/channel WebP limitation on 16-bit sources like SIPI 2.2.12) remained smaller</strong>. Keeping both wins and losses visible is part of BD × AI Lab's R4 discipline.</span>
+          <span class="lang-sl">Na 60-slikovnem naboru iz decembra 2025 (221.471.932 izvornih bajtov TIFF) je zgodnji 8Z-Image dosegel skupno <strong>38,9 %</strong> — manj od PNG (46,3 %, zmaga 53/60) in 7-Zip (49,2 %, zmaga 56/60), medtem ko sta bila <strong>JPEG XL (31,4 %, najmanjši na 56/60) in WebP (34,2 %, 3/60; ob omejitvi 8 bitov/kanal za 16-bitne vire kot SIPI 2.2.12) manjša</strong>. Pošten prikaz zmag in porazov je temelj discipline R4 v BD × AI Lab.</span>
+        </p>
+
+        <div class="chart-wrap">
+          <div class="bar-row"><div class="bar-label">Original</div><div class="bar-track"><div class="bar-fill original">100.0%</div></div></div>
+          <div class="bar-row"><div class="bar-label">JPEG XL</div><div class="bar-track"><div class="bar-fill jxl">31.4%</div></div></div>
+          <div class="bar-row"><div class="bar-label">WebP*</div><div class="bar-track"><div class="bar-fill webp">34.2%</div></div></div>
+          <div class="bar-row"><div class="bar-label">8Z-Image</div><div class="bar-track"><div class="bar-fill z8">38.9%</div></div></div>
+          <div class="bar-row"><div class="bar-label">PNG</div><div class="bar-track"><div class="bar-fill png">46.3%</div></div></div>
+          <div class="bar-row"><div class="bar-label">7-Zip</div><div class="bar-track"><div class="bar-fill z7">49.2%</div></div></div>
+        </div>
+
+        <div class="table-scroll" role="region" tabindex="0" aria-label="December 2025 60-image benchmark table">
+          <table>
+            <caption>
+              <span class="lang-en">December 2025 · 60 images · 221,471,932 original TIFF bytes (*WebP limited to 8 bits/channel).</span>
+              <span class="lang-sl">December 2025 · 60 slik · 221.471.932 izvornih bajtov TIFF (*WebP omejen na 8 bitov/kanal).</span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Codec</th>
+                <th scope="col" class="num"><span class="lang-en">Total bytes</span><span class="lang-sl">Skupaj bajtov</span></th>
+                <th scope="col" class="num"><span class="lang-en">Share</span><span class="lang-sl">Delež</span></th>
+                <th scope="col" class="num"><span class="lang-en">Smallest</span><span class="lang-sl">Najmanjši</span></th>
+                <th scope="col" class="num"><span class="lang-en">8Z smaller</span><span class="lang-sl">8Z manjši</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>JPEG XL</td><td class="num">69,611,921</td><td class="num">31.4%</td><td class="num">56/60</td><td class="num">1/60</td></tr>
+              <tr><td>WebP*</td><td class="num">75,818,596</td><td class="num">34.2%</td><td class="num">3/60</td><td class="num">2/60</td></tr>
+              <tr class="row-winner"><td>8Z-Image</td><td class="num">86,042,016</td><td class="num">38.9%</td><td class="num">1/60</td><td class="num">—</td></tr>
+              <tr><td>PNG</td><td class="num">102,485,649</td><td class="num">46.3%</td><td class="num">0/60</td><td class="num">53/60</td></tr>
+              <tr><td>7-Zip</td><td class="num">108,855,834</td><td class="num">49.2%</td><td class="num">0/60</td><td class="num">56/60</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tm-flow" aria-label="MDL x DCC Cross-Domain Transfer Map">
+          <div class="tm-node">8Z-Image<small>38.9% · 60 images</small></div>
+          <span class="tm-arrow" aria-hidden="true">→</span>
+          <div class="tm-node">8zTSP<small>DCC + Morton/Lehmer</small></div>
+          <span class="tm-arrow" aria-hidden="true">→</span>
+          <div class="tm-node">8Z-FASTA<small>44/50 vs 7-Zip</small></div>
+          <span class="tm-arrow" aria-hidden="true">→</span>
+          <div class="tm-node">8Z-Audio<small>7/15 vs FLAC-12</small></div>
+          <span class="tm-arrow" aria-hidden="true">→</span>
+          <div class="tm-node">8zip / Lab<small>FPLB3 exact dedup</small></div>
+          <span class="tm-arrow" aria-hidden="true">→</span>
+          <div class="tm-node" style="border-color:var(--cyan)">8zC (6 Pillars)<small>8zC-C·M·AI·DNA·K·exp</small></div>
+        </div>
+
+        <div class="grid-2">
+          <a class="card card-link" href="8zip.html">
+            <span class="card-kicker">July 2026 · Archive Research</span>
+            <h3>8zip ReZIP &amp; 8zipLab (FPLB3)</h3>
+            <p><span class="lang-en">Standard-ZIP optimization (14.45% saved on archive 19) separated cleanly from experimental FPLB3 exact-content deduplication (−9.07% vs v0.2.1 champion). The direct bridge into today's <code>8zC</code> cohort archiver.</span><span class="lang-sl">Optimizacija standardnega ZIP-a (14,45 % prihranka na arhivu 19), strogo ločena od eksperimentalne FPLB3 deduplikacije (−9,07 % proti prvaku v0.2.1). Neposredni most v današnji kohortni arhivar <code>8zC</code>.</span></p>
+            <div class="card-meta"><span class="badge cyan">8zip.html →</span></div>
+          </a>
+
+          <a class="card card-link" href="8Z_project_files_manager.html">
+            <span class="card-kicker">Evidence Shelf · 120 Artifacts</span>
+            <h3><span class="lang-en">8Z Project File Manager</span><span class="lang-sl">Upravljalnik projektnih datotek 8Z</span></h3>
+            <p><span class="lang-en">Interactive keyboard-accessible inventory of the early 8Z Audio, 8za2flac, DNA/RNA, FASTA, Data, and Shared artifacts — with duplicate detection, cleanup export, and instant filtering.</span><span class="lang-sl">Interaktivni, s tipkovnico dostopen inventar zgodnjih artefaktov 8Z Audio, 8za2flac, DNA/RNA, FASTA, podatkov in skupnih modulov — z zaznavo dvojnikov, izvozom čiščenja in takojšnjim filtriranjem.</span></p>
+            <div class="card-meta"><span class="badge violet">File Manager →</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMELINE & VERIFICATION CHECKS -->
+    <section id="timeline" aria-labelledby="tl-heading">
+      <div class="wrap">
+        <span class="sec-tag" style="color:var(--violet)"><span class="lang-en">Evolution &amp; Verification Standard</span><span class="lang-sl">Razvoj in standard verifikacije</span></span>
+        <h2 id="tl-heading"><span class="lang-en">From Early MDL Seeds to Verified Multi-Pillar 8zC</span><span class="lang-sl">Od prvih MDL semen do verificiranega večstebrnega 8zC</span></h2>
+
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-year">2024 · Oct</div>
+            <div class="tl-title"><span class="lang-en">The π Seed &amp; 8Z-Image / 8Z-rp TSP</span><span class="lang-sl">Seme π, 8Z-Image in 8Z-rp TSP</span></div>
+            <div class="tl-desc"><span class="lang-en">“Store Math, Not Bytes” meets the Digital Claustrum Controller (DCC), uniting adaptive search allocation with MDL compression.</span><span class="lang-sl">Načelo »Shrani matematiko, ne bajtov« se sreča s krmilnikom DCC, ki združi prilagodljivo iskanje z MDL kompresijo.</span></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2025 – Feb 2026</div>
+            <div class="tl-title"><span class="lang-en">8Z-FASTA (44/50 vs 7-Zip) &amp; 8Z-Audio (7/15 vs FLAC)</span><span class="lang-sl">8Z-FASTA (44/50 proti 7-Zip) in 8Z-Audio (7/15 proti FLAC)</span></div>
+            <div class="tl-desc"><span class="lang-en">Per-frame MDL arenas and DCC budget allocation migrate across genomes, lossless audio, and scientific imagery.</span><span class="lang-sl">Okvirne MDL arene in DCC razporejanje proračuna se prenesejo na genome, brezizgubni zvok in znanstvene slike.</span></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">Jul 2026</div>
+            <div class="tl-title"><span class="lang-en">8zip ReZIP &amp; 8zipLab FPLB3</span><span class="lang-sl">8zip ReZIP in 8zipLab FPLB3</span></div>
+            <div class="tl-desc"><span class="lang-en">Strict separation of standard-ZIP compatibility from experimental content-addressed FPLB containers with full MDL charging.</span><span class="lang-sl">Stroga ločitev standardne ZIP združljivosti od eksperimentalnih vsebinsko naslovljenih vsebnikov FPLB s polnim MDL obračunom.</span></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">Nov – Dec 2026</div>
+            <div class="tl-title"><span class="lang-en">Sovereign Rust 8zC v2.0.0 &amp; Six Pillars (/8zC/)</span><span class="lang-sl">Suvereni Rust 8zC v2.0.0 in šest stebrov (/8zC/)</span></div>
+            <div class="tl-desc"><span class="lang-en">Zero-float Clean-Room cores (<code>8zC-C</code>, <code>8zC-M</code>, <code>8zC-AI</code>, <code>8zC-DNA</code>, <code>8zC-K</code>) + isolated <code>8zC-exp</code>, featuring <code>FMT_8ZTSP_JSON</code> (+5.40 B over H(Π)), <code>FMT_F32_ULP_V1</code> (−74.9%), and live browser WASM.</span><span class="lang-sl">Čistosobna celoštevilska jedra (<code>8zC-C</code>, <code>8zC-M</code>, <code>8zC-AI</code>, <code>8zC-DNA</code>, <code>8zC-K</code>) + ločena <code>8zC-exp</code> z rezultati <code>FMT_8ZTSP_JSON</code> (+5,40 B nad H(Π)), <code>FMT_F32_ULP_V1</code> (−74,9 %) in živim WASM kodekom.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">8Z Hub</a>
+        <a href="8zip.html">8zip / 8zipLab</a>
+        <a href="8Z_project_files_manager.html"><span class="lang-en">File Manager</span><span class="lang-sl">Upravljalnik datotek</span></a>
+        <a href="/8zC/">8zC Hub</a>
+        <a href="/8zC/8zC.html">8zC WASM</a>
+        <a href="/8zC/results/">8zC Results</a>
+        <a href="/8zC/Hutter/">8zC-Hutter</a>
+        <a href="/8zC/DNA/">8zC-DNA</a>
+        <a href="/8zC/K/">8zC-K</a>
+        <a href="/8zC/story/">8zC Story</a>
+        <a href="../BD/">BD × AI Lab</a>
+      </nav>
+      <p style="max-width:none">
+        © 2026 Bojan Dobrečevič · <a href="../BD/">BD × AI Lab</a> · Ljubljana, Slovenia ·
+        <span class="lang-en">Verified on OMEN, Razer, BD-VM, and HP PC · Deterministic MDL × DCC</span>
+        <span class="lang-sl">Verificirano na OMEN, Razer, BD-VM in HP PC · Deterministični MDL × DCC</span>
       </p>
     </div>
-  </div>
-</section>
+  </footer>
 
-<div class="divider"></div>
-
-<!-- ═══════════ PAPER & LINKS ═══════════ -->
-<section>
-  <div class="wrap">
-    <span class="sec-tag rv" style="color:var(--violet)">Publication & Resources</span>
-    <h2 class="rv">Read the Full Paper</h2>
-    <p class="rv">
-      The 8Z Mathematical Data Compression paper (v2.2) covers the complete framework:
-      architecture, MDL accounting, generator library, Atlas governance, reported experiments,
-      and the research roadmap. Co-authored with six LLM research partners.
-    </p>
-    <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap" class="rv">
-      <a href="8zip.html" style="display:inline-flex;align-items:center;gap:.4rem;font-family:JetBrains Mono,monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:.5rem 1.2rem;border-radius:3px;color:var(--green);background:var(--green-dim);border:1px solid rgba(52,211,153,.3);transition:all .25s">8zip &amp; 8zipLab →</a>
-      <a href="../BD/" style="display:inline-flex;align-items:center;gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:.5rem 1.2rem;border-radius:3px;color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,229,255,.3);transition:all .25s">Full Portfolio →</a>
-      <a href="https://chessbest.org/ac/" target="_blank" style="display:inline-flex;align-items:center;gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:.5rem 1.2rem;border-radius:3px;color:var(--gold);background:var(--gold-dim);border:1px solid rgba(245,158,11,.3);transition:all .25s">8Z-Audio Story →</a>
-      <a href="https://chessbest.org/8z_fasta" target="_blank" style="display:inline-flex;align-items:center;gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:.5rem 1.2rem;border-radius:3px;color:var(--green);background:var(--green-dim);border:1px solid rgba(52,211,153,.3);transition:all .25s">FASTA Benchmark →</a>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════ FOOTER ═══════════ -->
-<footer>
-  <p>
-    © 2026 Bojan Dobrečevič · <a href="../BD/">BD × AI Lab</a> · Ljubljana, Slovenia ·
-    <em style="color:rgba(94,113,146,.4)">Data doesn't need to be compressed. It needs to be understood.</em>
-  </p>
-  <p style="margin-top:.5rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:rgba(94,113,146,.3)">
-    Built with Claude Opus 4.6 · GPT · Gemini · Grok · DeepSeek · Qwen · Kimi · GLM
-  </p>
-</footer>
-
-<script>
-// Scroll Reveal
-const rvs=document.querySelectorAll('.rv');
-const io=new IntersectionObserver(es=>{
-  es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}});
-},{threshold:0,rootMargin:'0px 0px -30px 0px'});
-rvs.forEach(r=>io.observe(r));
-setTimeout(()=>{rvs.forEach(r=>{if(!r.classList.contains('vis'))r.classList.add('vis')})},3000);
-
-// Scroll Progress
-const spb=document.getElementById('spb');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement.scrollHeight-window.innerHeight;
-  spb.style.width=h>0?((window.scrollY/h)*100)+'%':'0%';
-},{passive:true});
-</script>
+  <script src="formula-dag-engine.js"></script>
+  <script src="8Z_compression.js"></script>
 </body>
 </html>

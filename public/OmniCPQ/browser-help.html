@@ -1,11 +1,145 @@
-<!doctype html><html lang="sl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>OmniCPQ · povezava s CPQ</title><link rel="stylesheet" href="app.css"><body><main id="workspace">
-<h1>Poveži pomočnika s CPQ</h1><p>Standalone pomočnik bere in upravlja izbrani CPQ zavihek prek namenske razširitve OmniCPQ. Razširitev ChatGPT je ločena: njen dostop velja za pogovor v ChatGPT in ga spletni model na Netlify ne podeduje.</p>
-<ol><li><a href="./OmniCPQ_Browser_Bridge_R6.zip" download>Prenesi OmniCPQ Browser Bridge R6</a> in ZIP razširi v stalno mapo.</li><li>V Edge odpri meni Razširitve → Upravljanje razširitev. V razvijalskem načinu uporabi »Load unpacked / Naloži razširjeno« in izberi mapo z manifest.json. To je razvojna distribucija; ni objava v trgovini Edge Add-ons.</li><li>V prijavljenem <a href="./">pomočniku OmniCPQ</a> klikni »Preveri povezavo s CPQ«.</li><li>Na odprtem CPQ zavihku klikni ikono »OmniCPQ · povezava«. Izberi zavihek pomočnika in navigacijo »Naročila« ali »Ponudbe«, nato »Poveži izbrana zavihka«.</li><li>V pomočniku ponovno klikni »Preveri povezavo s CPQ«. Preveri prikazani dokument in vsebino. Ob pošiljanju vprašanja se zajame svež kontekst.</li></ol>
-<h2>Posodobitev povezave</h2><p>Različica 1.2.8 podaljša veljavnost odobrene povezave s 30 minut na 3 dni (72 ur). Še naprej prepozna CPQ zavihek na vseh poteh okolja STAGE in ne zahteva dodatnih dovoljenj brskalnika. Posodobi datoteke v isti namestitveni mapi in v Edge pri razširitvi klikni »Znova naloži / Reload«. S tem se trenutna povezava prekine; nato jo v pomočniku in razširitvi znova vzpostavi. Za nove poti mora biti posodobljen tudi pomočnik; pred njegovo posodobitvijo varno shrani pogovor. Odprtega CPQ urejevalnika zaradi posodobitve ne osvežuj.</p>
-<h2>Kaj lahko upravlja?</h2><p>V izbranem CPQ zavihku podpira miško, tipkovnico, obrazce, ikonske gumbe, postavke, validacijo in shranjevanje po uporabnikovem nalogu, kadar je dovoljenje potrjeno in Edge CDP dosegljiv. Vsak korak ponovno preveri dejanski zaslon; uspešno posredovan klik ni dokaz realizacije. Spremenjen zaslon, drug dokument ali nejasen izid zahteva novo preverjanje. Če je odprt konfigurator ali urejevalnik z omogočenim shranjevanjem ali potrjevanjem, so odhodi zadržani zaradi možnih neshranjenih sprememb.</p>
-<p>Pri privzetem vodenju korak potrdiš z gumbom »Izvedi v CPQ«. Po želji vključiš večkorakovno vodenje po uporabnikovem cilju; vsak nadaljnji odgovor je nov klic AI z obstoječim obračunom porabe. »Ustavi odgovor« ustavi nadaljevanje, »Prekini CPQ povezavo« prekine povezavo.</p>
-<h2>Dostop in podatki</h2><p>Dostop je začasen in ga odobri tvoj klik ikone razširitve na CPQ zavihku (activeTab). Razširitev uporablja debugger/CDP za zaupanja vredne dogodke v izbranem zavihku; dodatno dovoljenje in morebitno organizacijsko politiko je treba potrditi. Ne bere piškotkov ali gesel. Povezava je dodatno omejena na isti zavihek pomočnika, izbrani CPQ zavihek, okolje in največ 3 dni (72 ur) od potrditve povezave. Zaprtje povezanega zavihka, ročni odklop ali izguba dovoljenja prekine uporabnost povezave prej. Ponovno nalaganje ali posodobitev razširitve in ponovni zagon brskalnika počistijo shranjeni par; takrat povezavo znova potrdi. Ta rok ne podaljšuje prijave v pomočnika ali CPQ.</p>
-<p>Razširitev nima oddaljenih knjižnic, analitike ali lastnih omrežnih klicev. Prikazano besedilo, vrednosti vidnih polj (razen gesel) in dovoljena navigacija ostanejo lokalni do pošiljanja vprašanja v pomočniku. Takrat jih obdela OpenAI v okviru obstoječe prijave in porabe. Pred pošiljanjem lahko vsebino pregledaš. Prijavna okna, skriti podatki in druga spletna mesta niso podprti.</p>
-<p>Vnos, ustvarjanje, shranjevanje, potrjevanje, brisanje in oddaja so tehnične zmožnosti, toda dejansko izvajanje mora slediti nalogu in potrditvam. Nepovratna poslovna dejanja se posebej pregledajo. Namestitev in prvi priklop opravi uporabnik. Ob blokadi organizacijske politike jo preveri s skrbnikom; povezava te blokade ne obide.</p>
-<p><a href="./OMNICPQ_ZACETNI_POZIVI_12_R6.txt" download>Prenesi vseh 12 začetnih pozivov</a> · <a href="./">Nazaj k pomočniku</a></p>
-</main></body></html>
+<!doctype html>
+<html lang="sl" data-theme="dark" data-title-sl="OmniCPQ · Browser Bridge arhitektura in navodila" data-title-en="OmniCPQ · Browser Bridge Architecture &amp; Guide">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+  <meta name="description" content="Arhitektura povezave Browser Bridge, zaščitne meje dovoljenj in neposredni preizkus v odjemalskem peskovniku.">
+  <title>OmniCPQ · Browser Bridge arhitektura in navodila</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b141f'/%3E%3Cpath d='M7 8h7v7H7zm11 0h7v7h-7zm-5 10h7v7h-7z' fill='%235fe0c0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./demo/shared.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-sl="Preskoči na vsebino" data-en="Skip to main content">Preskoči na vsebino</a>
+  <div id="a11y-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="site-brand" href="./demo/" data-sl="OmniCPQ · Javni Peskovnik" data-en="OmniCPQ · Public Sandbox">OmniCPQ · Javni Peskovnik</a>
+      <nav class="site-nav" aria-label="Glavna navigacija">
+        <a href="./demo/" data-sl="Konfigurator" data-en="Configurator">Konfigurator</a>
+        <a href="/omnicpq/presentation" data-sl="Predstavitev" data-en="Presentation">Predstavitev</a>
+        <a href="/omnicpq/demo-help" data-sl="Demo vodič" data-en="Demo Guide">Demo vodič</a>
+        <a href="/omnicpq/browser-help" aria-current="page" data-sl="Browser Bridge" data-en="Browser Bridge">Browser Bridge</a>
+        <a href="/AI8/omnicpq-origin/" data-sl="Origin zgodba" data-en="Origin Story">Origin zgodba</a>
+      </nav>
+      <div class="chrome-controls">
+        <button type="button" id="btn-theme" class="btn" aria-pressed="false">Svetla tema</button>
+        <button type="button" id="btn-lang" class="btn" aria-label="Switch language to English">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="wrap">
+    <section class="panel">
+      <span class="eyebrow" data-sl="BROWSER BRIDGE · ARHITEKTURA &amp; VAROVALKE" data-en="BROWSER BRIDGE · ARCHITECTURE &amp; SAFEGUARDS">BROWSER BRIDGE · ARHITEKTURA &amp; VAROVALKE</span>
+
+      <div data-i18n-lang="sl">
+        <h1>Kako Browser Bridge poveže pomočnika z brskalniškim zavihkom</h1>
+        <p class="lead">Browser Bridge je lokalna razširitev brez oddaljenih knjižnic, analitike ali lastnih omrežnih klicev. Vsak korak temelji na svežem opazovanju, preverbi cilja in izrecni uporabnikovi potrditvi.</p>
+        <p>
+          <a class="btn btn-primary" href="./demo/">Preizkusi Browser-Bridge peskovnik v živo →</a>
+          <a class="btn" href="/omnicpq/demo-help">Vodič za javni demo</a>
+        </p>
+      </div>
+
+      <div data-i18n-lang="en">
+        <h1>How Browser Bridge Connects an Assistant to a Browser Tab</h1>
+        <p class="lead">Browser Bridge is a local extension with zero remote libraries, zero analytics, and zero background network calls. Every step relies on a fresh screen observation, target validation, and explicit user confirmation.</p>
+        <p>
+          <a class="btn btn-primary" href="./demo/">Try Live Browser-Bridge Sandbox →</a>
+          <a class="btn" href="/omnicpq/demo-help">Public Demo Guide</a>
+        </p>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div data-i18n-lang="sl">
+          <h2>Nadzorovan potek (5 korakov)</h2>
+          <ol>
+            <li><strong>Izrecno parjenje:</strong> Dostop odobri šele uporabnikov klik ikone razširitve na izbranem zavihku (<code>activeTab</code>).</li>
+            <li><strong>Sveže opazovanje:</strong> Pred predlogom se zajame trenutna struktura vidnih kontrol in zgoščena revizija stanja.</li>
+            <li><strong>Preverba pravila:</strong> Predlog mora ustrezati opaženi reviziji, istemu dokumentu in dovoljeni operaciji.</li>
+            <li><strong>Človeška potrditev:</strong> Privzeto se vsak korak potrdi ročno; nejasen zaslon ali neshranjene spremembe zadržijo odhod.</li>
+            <li><strong>Ponovno branje:</strong> Posredovan klik sam po sebi ni dokaz učinka — sledi novo branje dejanskega zaslona.</li>
+          </ol>
+        </div>
+
+        <div data-i18n-lang="en">
+          <h2>Controlled 5-Step Execution Loop</h2>
+          <ol>
+            <li><strong>Explicit Pairing:</strong> Access is granted only when the user clicks the extension icon on a chosen tab (<code>activeTab</code>).</li>
+            <li><strong>Fresh Observation:</strong> Visible controls and a cryptographic revision hash are captured before any proposal.</li>
+            <li><strong>Contract Verification:</strong> Any proposed step must match the active revision, document key, and allow-listed operation.</li>
+            <li><strong>Human Confirmation:</strong> Steps require explicit approval; changed screens or unsaved editors pause navigation.</li>
+            <li><strong>Post-Action Re-Read:</strong> Sending a click never counts as proof of completion — a fresh observation verifies the screen state.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div data-i18n-lang="sl">
+          <h2>Dostop, veljavnost in varnostne meje</h2>
+          <ul>
+            <li><strong>Brez piškotkov in gesel:</strong> Razširitev ne bere piškotkov, prijavnih oken ali polj za gesla.</li>
+            <li><strong>Omejen časovni okvir:</strong> Odobreni par velja izključno za izbrana dva zavihka in največ 72 ur (ali do zaprtja zavihka, ponovnega nalaganja razširitve oziroma klika <code>STOP</code>).</li>
+            <li><strong>Brez zunanjih knjižnic:</strong> Koda je v celoti lokalna, brez zunanjih CDN-jev in brez telemetrije.</li>
+            <li><strong>Spoštovanje politik:</strong> Če organizacijska politika brskalnika blokira namestitev ali <code>debugger</code> dovoljenja, razširitev tega ne obide.</li>
+          </ul>
+        </div>
+
+        <div data-i18n-lang="en">
+          <h2>Access Scope, Lifetime &amp; Hard Boundaries</h2>
+          <ul>
+            <li><strong>No Cookies or Passwords:</strong> The extension never reads cookies, login modals, or password inputs.</li>
+            <li><strong>Bounded Session Lifetime:</strong> Pairing applies strictly to the two selected tabs for at most 72 hours (or until tab close, extension reload, or pressing <code>STOP</code>).</li>
+            <li><strong>Zero External Dependencies:</strong> 100% local code with no third-party CDNs and no telemetry.</li>
+            <li><strong>Policy Compliance:</strong> If an organizational browser policy restricts developer extensions or debugger APIs, the bridge never attempts to bypass it.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div data-i18n-lang="sl">
+        <h2>Namestitev razvojne različice (opcijsko)</h2>
+        <ol>
+          <li>Prenesi izbrani lokalni paket razširitve (<a href="./AI_za_OmniCPQ_DEMO_v1.zip" download>Demo Bridge 1.0.0 ZIP</a> ali <a href="./OmniCPQ_Browser_Bridge_R6.zip" download>Bridge R6 ZIP</a>) in ga razširi v stalno lokalno mapo.</li>
+          <li>V Edge odpri <code>edge://extensions</code> (v Chrome <code>chrome://extensions</code>), omogoči razvijalski način in izberi »Naloži razširjeno / Load unpacked« ter pokaži na mapo z <code>manifest.json</code>.</li>
+          <li>Ob posodobitvi datotek v isti mapi klikni »Reload« in po potrebi znova potrdi parjenje — odprtega konfiguratorja z neshranjenim delom ne osvežuj.</li>
+        </ol>
+        <div class="callout callout-ok">
+          <strong>Brez namestitve?</strong> Celoten tok opazovanja, odstranjevanja cen, blokade prostega besedila in potrjevanja navigacije lahko takoj preizkusiš v <a href="./demo/">odjemalskem Browser-Bridge peskovniku</a>.
+        </div>
+      </div>
+
+      <div data-i18n-lang="en">
+        <h2>Unpacked Developer Installation (Optional)</h2>
+        <ol>
+          <li>Download the local extension package (<a href="./AI_za_OmniCPQ_DEMO_v1.zip" download>Demo Bridge 1.0.0 ZIP</a> or <a href="./OmniCPQ_Browser_Bridge_R6.zip" download>Bridge R6 ZIP</a>) and extract it to a permanent local folder.</li>
+          <li>Open <code>edge://extensions</code> in Edge (or <code>chrome://extensions</code> in Chrome), enable Developer Mode, and click "Load unpacked" targeting the directory containing <code>manifest.json</code>.</li>
+          <li>When updating files in place, click "Reload" and re-approve the tab pair — avoid refreshing an editor tab with unsaved work.</li>
+        </ol>
+        <div class="callout callout-ok">
+          <strong>Want to test without installing?</strong> Try the complete observation minimization, price stripping, free-text guard, and approval workflow right now in the <a href="./demo/">client-side Browser-Bridge Sandbox</a>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer-inner">
+      <span data-sl="BD × AI Lab · OmniCPQ Browser Bridge dokumentacija" data-en="BD × AI Lab · OmniCPQ Browser Bridge Documentation">BD × AI Lab · OmniCPQ Browser Bridge dokumentacija</span>
+      <div class="footer-links">
+        <a href="./demo/" data-sl="Konfigurator" data-en="Configurator">Konfigurator</a>
+        <a href="/omnicpq/presentation" data-sl="Predstavitev" data-en="Presentation">Predstavitev</a>
+        <a href="/omnicpq/demo-help" data-sl="Demo vodič" data-en="Demo Guide">Demo vodič</a>
+        <a href="/AI8/omnicpq-origin/" data-sl="Origin zgodba" data-en="Origin Story">Origin zgodba</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./demo/page-chrome.mjs"></script>
+</body>
+</html>

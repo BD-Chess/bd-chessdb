@@ -1,8 +1,179 @@
 <!doctype html>
-<html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dve povezavi za OmniCPQ</title><style>body{font:17px/1.6 system-ui;margin:0;background:#f3f6fa;color:#13243c}main{max-width:960px;margin:auto;padding:36px 24px}section{background:white;padding:24px;margin:20px 0;border-radius:12px}h1,h2{line-height:1.25}a{color:#0052a3}code{overflow-wrap:anywhere}.notice{border-left:5px solid #a65e00}table{border-collapse:collapse;width:100%}td,th{padding:12px;border-bottom:1px solid #ccd4df;text-align:left;vertical-align:top}footer{font-size:.9em}</style></head>
-<body><main><h1>Dve ločeni povezavi za OmniCPQ</h1><p>Obstoječa osebna povezava ostaja ohranjena. Demo ima drugo identiteto, drug paket in svoj pogled pomočnika.</p>
-<section><h2>Izbira paketa</h2><table><thead><tr><th>Osebno delo</th><th>Omejena demonstracija</th></tr></thead><tbody><tr><td><strong>OmniCPQ · povezava 1.2.7</strong><br><a href="./OmniCPQ_Browser_Bridge_R6.zip" download>Prenesi obstoječi Bridge</a><br><a href="./">Osebni pomočnik</a><br>Ta pot ne uporablja nove demo zaščite.</td><td><strong>AI za OmniCPQ 1.0.0 · DEMO</strong><br><a href="./AI_za_OmniCPQ_DEMO_v1.zip" download>Prenesi ločeni demo Bridge</a><br><a href="./demo/">Ločeni demo pomočnik</a><br>Lokalna minimizacija, samo STAGE branje in potrjena navigacija.</td></tr></tbody></table></section>
-<section><h2>Namestitev in povezava</h2><ol><li>ZIP razširi v svojo novo mapo. Stare razširitve ali njene mape ne prepisuj.</li><li>V Edge odpri <code>edge://extensions</code>, omogoči način za razvijalce in izberi »Naloži razširjeno«. V Chrome uporabi <code>chrome://extensions</code>. Izberi mapo, v kateri je manifest.json.</li><li>Preveri ime in verzijo. Osebni ID je <code>emoohebdiggbcppgphmdemdiakdamfnb</code>, demo ID pa <code>oifdmadonfmajcjbampdmkpndfiamhmd</code>. Nepričakovana identiteta pomeni ustavitev.</li><li>Odpri ločeni demo pomočnik in pritisni »Preveri demo povezavo«. S tem demo zavihek zaprosi za povezavo; prvo obvestilo, da še ni povezan, je pričakovano.</li><li>Na pravem STAGE zavihku odpri ikono <strong>AI za OmniCPQ</strong>, izberi STAGE zavihek, demo pomočnik ter Naročila ali Ponudbe. Pritisni »Poveži demo zavihka«.</li><li>Vrni se v demo pomočnik in ponovno preveri povezavo. Pred oddajo mora prikazati AI za OmniCPQ in politiko <code>omnicpq.demo.local.v1</code>. Osebni Bridge ni nadomestna povezava.</li><li>Za prijavo uporabi obstoječo prijavo osebnega pomočnika v istem brskalniku, nato se vrni v demo. Ne vnašaj CPQ podatkov v osebni pogovor za obhod demo omejitev.</li></ol><p>Namestitev zahteva tvojo potrditev. Ta stran ne namešča razširitev in ne osvežuje CPQ. Ob neshranjenem delu CPQ ne osvežuj.</p></section>
-<section class="notice"><h2>Kaj ta različica dovoljuje</h2><p>Štiri fiksne bralne/navigacijske naloge. V model gre samo zaprto opazovanje: STAGE, lokalna oznaka dokumenta, javne oznake dovoljene navigacije, sveži naključni identifikatorji ter oznake zaščite. Prave identitete, URL-ji, atributi, polja, cene in dejanske CPU/RAM/disk vrednosti se ne kopirajo v ta podatkovni tok. Cene so označene <strong>[CENA SKRITA]</strong>.</p><p>Poljubni pozivi, stara zgodovina, slike, posnetki zaslona, priloge, uvozi, samodejna nadaljevanja in poslovni vnosi so izključeni. Podatkov ni dovolj za ponudbo, preverjanje cen, ustvarjanje VM ali poslovno validacijo. Sintetičnih cen ali oznak se ne vpisuje v CPQ.</p><p>Model predlaga največ eno navigacijo ali branje; potrdiš jo posebej. Pred učinkom se lokalno preverijo svežina, isti dokument, opažena tarča in dovoljena operacija. STOP prekine nalogo; neznanega rezultata se ne ponavlja. Po prekinitvi je potrebna izrecna ponovna povezava in novo opazovanje.</p></section>
-<section><h2>Profila modelov</h2><p><strong>Premišljen:</strong> GPT-6.1 Terra, High, privzeti profil.<br><strong>Hiter:</strong> GPT-6 Luna, Medium. Auto se ne pošilja, ker ni veljavna API zahtevnost.</p><p>UI loči konfigurirani in dejansko vrnjeni model. Nedosegljiv model povzroči napako brez tihega preklopa na drugega. Strošek je do potrjenih obračunskih podatkov UNKNOWN; omejitve računa niso zvišane.</p></section>
-<section><h2>Sprejem in meje</h2><p>Izvedba vključuje lokalne sintetične preizkuse z izmišljenimi podatki in prestreženim odhodnim zahtevkom. Dejanska namestitev in soobstoj v tvojem brskalniku, STAGE E2E, neodvisni varnostni pregled ter odobritev TS zahtevajo ločeno preverbo. Paket in objava teh preverjanj ne nadomestita.</p><p>Gre za minimizacijo in lokalno psevdonimizacijo z omejitvami, ne za potrdilo popolne anonimizacije. Neposreden pogled ChatGPT Work v CPQ, službeni Copilot, deljenje zaslona, osebni pomočnik in drugi odjemalci so ločeni tokovi. Demo njihove vsebine ne filtrira.</p><p>Za sestanek je trenutno primeren le omejeni bralni scenarij po pravilih TS. Celoten prikaz ustvarjanja ali spreminjanja VM s to demo različico ostaja izključen.</p></section><footer><a href="./demo/">Odpri ločeni demo</a> · <a href="/omnicpq/browser-help">Navodila obstoječe osebne povezave</a></footer></main></body></html>
+<html lang="sl" data-theme="dark" data-title-sl="OmniCPQ · Vodič za javni demo in Browser Bridge" data-title-en="OmniCPQ · Public Demo &amp; Browser Bridge Guide">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+  <meta name="description" content="Navodila za javni odjemalski CPQ reševalnik, Browser-Bridge peskovnik in ločeno demo razširitev z lokalno minimizacijo.">
+  <title>OmniCPQ · Vodič za javni demo in Browser Bridge</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b141f'/%3E%3Cpath d='M7 8h7v7H7zm11 0h7v7h-7zm-5 10h7v7h-7z' fill='%235fe0c0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./demo/shared.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-sl="Preskoči na vsebino" data-en="Skip to main content">Preskoči na vsebino</a>
+  <div id="a11y-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="site-brand" href="./demo/" data-sl="OmniCPQ · Javni Peskovnik" data-en="OmniCPQ · Public Sandbox">OmniCPQ · Javni Peskovnik</a>
+      <nav class="site-nav" aria-label="Glavna navigacija">
+        <a href="./demo/" data-sl="Konfigurator" data-en="Configurator">Konfigurator</a>
+        <a href="/omnicpq/presentation" data-sl="Predstavitev" data-en="Presentation">Predstavitev</a>
+        <a href="/omnicpq/demo-help" aria-current="page" data-sl="Demo vodič" data-en="Demo Guide">Demo vodič</a>
+        <a href="/omnicpq/browser-help" data-sl="Browser Bridge" data-en="Browser Bridge">Browser Bridge</a>
+        <a href="/AI8/omnicpq-origin/" data-sl="Origin zgodba" data-en="Origin Story">Origin zgodba</a>
+      </nav>
+      <div class="chrome-controls">
+        <button type="button" id="btn-theme" class="btn" aria-pressed="false">Svetla tema</button>
+        <button type="button" id="btn-lang" class="btn" aria-label="Switch language to English">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="wrap">
+    <section class="panel">
+      <span class="eyebrow" data-sl="JAVNI DEMO · BREZ PRIJAVE · LOKALNA MINIMIZACIJA" data-en="PUBLIC DEMO · NO LOGIN · LOCAL MINIMIZATION">JAVNI DEMO · BREZ PRIJAVE · LOKALNA MINIMIZACIJA</span>
+
+      <div data-i18n-lang="sl">
+        <h1>Dve poti: takojšnji javni peskovnik in ločeni demo Bridge</h1>
+        <p class="lead">Najhitrejša pot za preizkus delovanja je 100 % odjemalski <strong>Javni CPQ konfigurator &amp; Browser-Bridge peskovnik</strong>, ki teče neposredno v brskalniku brez nameščanja razširitev in brez prijave. Spodaj so zbrana še tehnična navodila za ločeno demo razširitev z lokalno minimizacijo.</p>
+        <p>
+          <a class="btn btn-primary" href="./demo/">Odpri živi CPQ reševalnik &amp; peskovnik →</a>
+          <a class="btn" href="/omnicpq/presentation">Interaktivna predstavitev (6 prizorov)</a>
+        </p>
+      </div>
+
+      <div data-i18n-lang="en">
+        <h1>Two Paths: Instant Public Sandbox &amp; Isolated Demo Bridge</h1>
+        <p class="lead">The fastest way to test the architecture is the 100% client-side <strong>Public CPQ Configurator &amp; Browser-Bridge Sandbox</strong>, running directly in your browser with zero installs and zero login. Below is also the technical reference for the standalone local-minimization Demo Bridge extension.</p>
+        <p>
+          <a class="btn btn-primary" href="./demo/">Launch Live CPQ Solver &amp; Sandbox →</a>
+          <a class="btn" href="/omnicpq/presentation">Interactive Walkthrough (6 slides)</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div data-i18n-lang="sl">
+        <h2>Primerjava načinov preizkusa</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Javni peskovnik (priporočeno zdaj)</th>
+                <th scope="col">Ločeni demo Bridge (razširitev 1.0.0)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>OmniCPQ · Javni Peskovnik</strong><br>
+                  Deluje 100 % odjemalsko na <a href="./demo/">/OmniCPQ/demo/</a>.<br>
+                  Vključuje deterministični DAG reševalnik omejitev, 3 generične pakete (robotska celica, strežniška gruča, solarni mikrosistem), 1-klik Auto-Resolve BOM, izvoz JSON/MD in simulacijo Browser-Bridge minimizacije.
+                </td>
+                <td>
+                  <strong>AI za OmniCPQ 1.0.0 · DEMO</strong><br>
+                  <a href="./AI_za_OmniCPQ_DEMO_v1.zip" download>Prenesi ločeni demo Bridge (ZIP)</a><br>
+                  Lokalna razširitev z zaprtim opazovanjem: samo branje in uporabniško potrjena navigacija v izoliranem testnem okolju. Poslovni vnosi, cene in priloge so izključeni.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div data-i18n-lang="en">
+        <h2>Comparison of Evaluation Modes</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Public Browser Sandbox (Instant)</th>
+                <th scope="col">Isolated Demo Bridge Extension (1.0.0)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>OmniCPQ · Public Sandbox</strong><br>
+                  Runs 100% client-side at <a href="./demo/">/OmniCPQ/demo/</a>.<br>
+                  Includes the deterministic DAG constraint solver, 3 generic engineering bundles (robotics cell, server cluster, solar microgrid), 1-click Auto-Resolve BOM, JSON/MD export, and Browser-Bridge minimization simulation.
+                </td>
+                <td>
+                  <strong>AI for OmniCPQ 1.0.0 · DEMO</strong><br>
+                  <a href="./AI_za_OmniCPQ_DEMO_v1.zip" download>Download Standalone Demo Bridge (ZIP)</a><br>
+                  Local extension implementing strict observation minimization: read-only inspection and human-approved navigation in an isolated test tab. Prices, edits, and attachments are excluded.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div data-i18n-lang="sl">
+        <h2>Kako deluje lokalna minimizacija (arhitektura zaščite)</h2>
+        <ol>
+          <li><strong>Zaprto opazovanje:</strong> Razširitev ali peskovnik projicira samo oznako okolja, anonimizirani lokalni ključ dokumenta (npr. <code>DOC_DEMO_1</code>), vidne dovoljene navigacijske povezave in oznake zaščite <code>omnicpq.demo.local.v1</code>.</li>
+          <li><strong>Skrite cene in atributi:</strong> Denarni zneski, marže, osebni podatki, prosti komentarji in interni URL-ji se odstranijo ali nadomestijo z oznako <strong>[CENA SKRITA]</strong>.</li>
+          <li><strong>Fiksni nabor nalog:</strong> Prosto besedilo, slike, posnetki zaslona in priloge so v demo politiki blokirani pred prenosom.</li>
+          <li><strong>Človeška potrditev &amp; STOP:</strong> Predlagana navigacija se izvede šele po izrecnem kliku potrditve; gumb <code>STOP</code> takoj počisti sejo, opazovanje in predlog.</li>
+        </ol>
+        <div class="callout">
+          <strong>Meje demonstracije:</strong> Gre za lokalno minimizacijo in deterministični peskovnik s sintetičnimi podatki. Organizacijski varnostni pregled in odobritev za delovna okolja ostajata ločena postopka.
+        </div>
+      </div>
+
+      <div data-i18n-lang="en">
+        <h2>How Local Minimization Works (Protection Architecture)</h2>
+        <ol>
+          <li><strong>Closed Observation Schema:</strong> The extension or sandbox projects only the environment tag, a locally pseudonymized document key (e.g. <code>DOC_DEMO_1</code>), allow-listed visible navigation controls, and policy metadata <code>omnicpq.demo.local.v1</code>.</li>
+          <li><strong>Hidden Prices &amp; Attributes:</strong> Monetary values, margins, customer PII, free-text notes, and internal URLs are stripped or replaced with <strong>[PRICE HIDDEN]</strong>.</li>
+          <li><strong>Fixed Task Allow-List:</strong> Arbitrary free-text prompts, screenshots, images, and file uploads are rejected locally before any transfer.</li>
+          <li><strong>Human Approval &amp; STOP:</strong> Any proposed navigation requires explicit user confirmation; clicking <code>STOP</code> immediately clears the session, observation, and pending proposal.</li>
+        </ol>
+        <div class="callout">
+          <strong>Scope Boundaries:</strong> This public guide and sandbox use synthetic demonstration data only. Independent security review and organizational approval remain separate processes for any production deployment.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div data-i18n-lang="sl">
+        <h2>Opcijska namestitev ločene demo razširitve</h2>
+        <ol>
+          <li>ZIP paket razširi v ločeno mapo (ne prepisuj obstoječih map drugih razširitev).</li>
+          <li>V Edge odpri <code>edge://extensions</code> (ali v Chrome <code>chrome://extensions</code>), vklopi način za razvijalce in izberi »Naloži razširjeno / Load unpacked«.</li>
+          <li>Preveri ID demo razširitve: <code>oifdmadonfmajcjbampdmkpndfiamhmd</code> in politiko <code>omnicpq.demo.local.v1</code>.</li>
+          <li>Za takojšen preizkus brez nameščanja razširitve uporabi zavihek <strong>2. Browser-Bridge peskovnik</strong> neposredno v <a href="./demo/">javnem konfiguratorju</a>.</li>
+        </ol>
+      </div>
+
+      <div data-i18n-lang="en">
+        <h2>Optional Local Demo Extension Setup</h2>
+        <ol>
+          <li>Extract the ZIP archive into its own clean directory without overwriting any other extension folder.</li>
+          <li>Open <code>edge://extensions</code> in Edge (or <code>chrome://extensions</code> in Chrome), enable Developer Mode, and click "Load unpacked".</li>
+          <li>Verify the demo extension identity <code>oifdmadonfmajcjbampdmkpndfiamhmd</code> and policy <code>omnicpq.demo.local.v1</code>.</li>
+          <li>To inspect the exact same workflow with zero install, open tab <strong>2. Browser-Bridge Sandbox</strong> inside the <a href="./demo/">public configurator</a>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer-inner">
+      <span data-sl="BD × AI Lab · OmniCPQ javna dokumentacija (0 zunanjih CDN-jev, 0 prijav)" data-en="BD × AI Lab · OmniCPQ Public Documentation (0 external CDNs, 0 logins)">BD × AI Lab · OmniCPQ javna dokumentacija (0 zunanjih CDN-jev, 0 prijav)</span>
+      <div class="footer-links">
+        <a href="./demo/" data-sl="Konfigurator" data-en="Configurator">Konfigurator</a>
+        <a href="/omnicpq/presentation" data-sl="Predstavitev" data-en="Presentation">Predstavitev</a>
+        <a href="/omnicpq/browser-help" data-sl="Browser Bridge" data-en="Browser Bridge">Browser Bridge</a>
+        <a href="/AI8/omnicpq-origin/" data-sl="Origin zgodba" data-en="Origin Story">Origin zgodba</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./demo/page-chrome.mjs"></script>
+</body>
+</html>

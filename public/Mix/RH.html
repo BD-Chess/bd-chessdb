@@ -1,471 +1,995 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-lang="en" data-theme="dark" lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prime Gaps Through the 8Z/DCC Lens – v0.3 Working Paper with Contents</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background: #121212; color: #e0e0e0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; padding: 2em; }
-        .container { max-width: 900px; margin: auto; }
-        h1 { color: #f0c040; border-bottom: 1px solid #333; padding-bottom: 0.5em; margin-bottom: 0.5em; }
-        h2 { color: #e0b030; margin-top: 1.8em; margin-bottom: 0.5em; border-bottom: 1px solid #333; padding-bottom: 0.2em; }
-        h3 { color: #c0a020; margin-top: 1.4em; margin-bottom: 0.3em; }
-        p { margin: 0.8em 0; }
-        a { color: #90c0ff; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        pre, code { background: #1e1e1e; color: #d4d4d4; padding: 0.2em 0.4em; border-radius: 4px; font-family: 'Fira Code', 'Cascadia Code', monospace; }
-        pre { padding: 1em; overflow-x: auto; margin: 1em 0; }
-        table { border-collapse: collapse; width: 100%; margin: 1em 0; background: #1a1a2e; border: 1px solid #333; overflow-x: auto; }
-        th, td { padding: 0.5em 0.8em; text-align: left; border-bottom: 1px solid #333; }
-        th { background: #242436; color: #f0c040; }
-        td { background: #1a1a2e; }
-        tr:last-child td { border-bottom: none; }
-        .note { color: #a0a0a0; font-style: italic; }
-        .warning { border-left: 4px solid #f0c040; padding-left: 1em; margin: 1em 0; }
-        .highlight { color: #f0c040; }
-        .meta { color: #888; font-size: 0.9em; margin-bottom: 1.2em; }
-        .status-callout {
-            border-left: 4px solid #f0c040;
-            background: #1b1b1b;
-            padding: 1em 1.2em;
-            margin: 1.2em 0 2em 0;
-            color: #d8d8d8;
-        }
-        .status-callout strong { color: #f0c040; }
-        blockquote {
-            border-left: 4px solid #f0c040;
-            background: #181818;
-            color: #f0d890;
-            margin: 1.2em 0;
-            padding: 1em 1.2em;
-            font-size: 1.05em;
-        }
-        blockquote p { margin: 0; }
-        ul, ol { margin: 0.5em 0 0.5em 2em; }
-        li { margin: 0.3em 0; }
-        .ladder { margin: 1em 0; }
-        .ladder td:first-child { width: 2em; text-align: center; }
-
-        .toc {
-            background: #181818;
-            border: 1px solid #333;
-            border-left: 4px solid #f0c040;
-            padding: 1.1em 1.3em;
-            margin: 1.4em 0 2em 0;
-        }
-        .toc h2 {
-            border-bottom: none;
-            margin: 0 0 0.6em 0;
-            padding: 0;
-            font-size: 1.15em;
-        }
-        .toc-main {
-            margin: 0.4em 0 0 0;
-            list-style: none;
-        }
-        .toc-item {
-            margin: 0.28em 0;
-        }
-        .toc a {
-            color: #f0d890;
-            text-decoration: none;
-        }
-        .toc a:hover {
-            color: #ffffff;
-            text-decoration: underline;
-        }
-        .toc details {
-            margin: 0.1em 0;
-        }
-        .toc summary {
-            cursor: pointer;
-            list-style: none;
-            display: flex;
-            align-items: center;
-            gap: 0.45em;
-            color: #f0d890;
-        }
-        .toc summary::-webkit-details-marker {
-            display: none;
-        }
-        .toc-plus::before {
-            content: "+";
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            width: 1.1em;
-            height: 1.1em;
-            border: 1px solid #5a4a18;
-            border-radius: 3px;
-            color: #f0c040;
-            font-weight: 700;
-            font-size: 0.86em;
-            line-height: 1;
-        }
-        .toc details[open] .toc-plus::before {
-            content: "−";
-        }
-        .toc-sub {
-            margin: 0.35em 0 0.55em 1.7em;
-            padding-left: 0.7em;
-            border-left: 1px solid #333;
-            font-size: 0.94em;
-            list-style: none;
-        }
-        .toc-sub li {
-            margin: 0.22em 0;
-        }
-        .toc-sub a {
-            color: #c9b06a;
-        }
-        .section-anchor {
-            color: #777;
-            font-size: 0.7em;
-            margin-left: 0.35em;
-            text-decoration: none;
-            opacity: 0.75;
-        }
-        .section-anchor:hover { color: #f0c040; opacity: 1; }
-@media (max-width: 700px) {
-            body { padding: 1em; font-size: 16px; }
-            .container { max-width: 100%; }
-            h1 { font-size: 1.65em; line-height: 1.2; }
-            h2 { font-size: 1.25em; }
-            table { display: block; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
-            th, td { padding: 0.45em 0.65em; }
-            pre { font-size: 0.88em; }
-        }
-    </style>
-    <script>
-        window.MathJax = {
-            tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
-            svg: { fontCache: 'global' }
-        };
-    </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1020'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='20' fill='%2334f5a8' font-family='serif'%3E%CE%B6%3C/text%3E%3C/svg%3E"/>
+<title>Prime Gaps Through the 8Z / DCC Lens — v0.6 Interactive Prime-Gap &amp; Cramér Analyzer</title>
+<meta name="description" content="Empirical prime-gap compression study (E1, E2, SEA up to 2M primes) with a live browser Sieve of Eratosthenes, H0/H1 entropy, LZ76/RLE analyzer, and deterministic Cramér 1/ln(x) null control."/>
+<style>
+:root{
+  --bg:#090c14; --bg2:#0e1320; --card:#131a2a; --card2:#101624; --surface:#0b101c;
+  --line:#25324a; --line2:#384b6e;
+  --text:#ebf0f9; --muted:#aab9d1; --dim:#8395b2;
+  --gold:#ffd766; --cyan:#6ee8ff; --green:#34f5a8; --red:#ff7a92; --violet:#c7a4ff; --blue:#6cb4ff;
+  --th-bg:#182238; --th-fg:#ffd766; --row-hover:rgba(110,232,255,.07);
+  --nav-bg:rgba(9,12,20,.92);
+  --note-bg:rgba(255,215,102,.10); --note-bd:rgba(255,215,102,.34); --note-fg:#ffecb5;
+  --good-bg:rgba(52,245,168,.10); --good-bd:rgba(52,245,168,.32); --good-fg:#d8ffef;
+  --danger-bg:rgba(255,122,146,.10); --danger-bd:rgba(255,122,146,.34); --danger-fg:#ffd9e0;
+  --quote-bg:rgba(110,232,255,.08); --quote-fg:#dff9ff;
+  --shadow:0 16px 42px rgba(0,0,0,.32);
+  --radius:16px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fs:16px;
+  --focus:#6ee8ff;
+}
+html[data-theme="light"]{
+  --bg:#f5f7fb; --bg2:#ebf0f7; --card:#ffffff; --card2:#f7f9fd; --surface:#eef3fa;
+  --line:#c8d5e7; --line2:#95acc9;
+  --text:#101a2d; --muted:#3c4f6b; --dim:#526582;
+  --gold:#875000; --cyan:#005d72; --green:#056a42; --red:#a81534; --violet:#5a2ba6; --blue:#0b52a8;
+  --th-bg:#e3ebf6; --th-fg:#10213d; --row-hover:rgba(11,82,168,.06);
+  --nav-bg:rgba(245,247,251,.93);
+  --note-bg:#fff7e0; --note-bd:#d49b00; --note-fg:#4d3300;
+  --good-bg:#e5f9f0; --good-bd:#0a8754; --good-fg:#06452b;
+  --danger-bg:#fdecef; --danger-bd:#c82344; --danger-fg:#5c0b1d;
+  --quote-bg:#e6f6fa; --quote-fg:#083845;
+  --shadow:0 10px 26px rgba(16,26,45,.08);
+  --focus:#0b52a8;
+}
+html[data-lang="en"] .sl{display:none!important}
+html[data-lang="sl"] .en{display:none!important}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:var(--fs);overflow-x:clip;max-width:100%}
+body{
+  margin:0;color:var(--text);font-family:var(--sans);line-height:1.68;
+  overflow-x:clip;max-width:100%;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+.skip-link{
+  position:absolute;left:-9999px;top:0;z-index:1000;
+  background:var(--surface);color:var(--cyan);border:2px solid var(--focus);
+  padding:12px 16px;border-radius:10px;font-weight:700;min-height:44px;
+}
+.skip-link:focus{left:12px;top:12px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;width:100%;margin:0 auto;padding:22px 20px 92px}
+.topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap}
+.topbar-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.langlabel{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.langbtn,.themebtn,.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;min-width:44px;padding:10px 14px;
+  border:1px solid var(--line2);background:var(--surface);color:var(--text);
+  border-radius:999px;font-family:var(--mono);font-size:.8rem;font-weight:600;cursor:pointer;
+}
+.langbtn{color:var(--muted)}
+.langbtn.active,.themebtn.active,.btn.active{border-color:var(--cyan);color:var(--cyan);background:var(--quote-bg)}
+.btn:hover,.langbtn:hover,.themebtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{background:var(--good-bg);border-color:var(--good-bd);color:var(--green)}
+.hero{padding:12px 0 20px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);color:var(--gold);font-size:.76rem;text-transform:uppercase;letter-spacing:.16em;font-weight:900}
+h1{font-size:clamp(28px,4.8vw,54px);line-height:1.08;margin:10px 0 12px;letter-spacing:-.035em;color:var(--gold);overflow-wrap:anywhere}
+h2{font-size:clamp(20px,2.8vw,30px);color:var(--gold);margin:36px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px;scroll-margin-top:78px}
+h3{font-size:1.12rem;color:var(--cyan);margin:20px 0 8px;scroll-margin-top:78px}
+p{margin:0 0 13px}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+.small{font-size:.86rem;color:var(--muted)}
+.nav{
+  position:sticky;top:0;z-index:20;background:var(--nav-bg);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);margin:0 -20px 18px;padding:10px 20px;
+  display:flex;gap:8px;overflow-x:auto;max-width:calc(100% + 40px);
+}
+.nav a{
+  white-space:nowrap;text-decoration:none;border:1px solid var(--line2);border-radius:999px;
+  min-height:44px;padding:10px 14px;display:inline-flex;align-items:center;
+  color:var(--muted);font-size:.84rem;font-weight:600;background:var(--surface);
+}
+.nav a:hover{color:var(--cyan);border-color:var(--cyan)}
+.r4box{
+  border-left:4px solid var(--red);background:var(--danger-bg);
+  border-top:1px solid var(--danger-bd);border-right:1px solid var(--danger-bd);border-bottom:1px solid var(--danger-bd);
+  border-radius:12px;padding:14px 16px;color:var(--danger-fg);margin:14px 0;
+}
+.status-callout{
+  border-left:4px solid var(--gold);background:var(--note-bg);
+  border-top:1px solid var(--note-bd);border-right:1px solid var(--note-bd);border-bottom:1px solid var(--note-bd);
+  border-radius:12px;padding:14px 16px;color:var(--note-fg);margin:14px 0;
+}
+.good{background:var(--good-bg);border:1px solid var(--good-bd);border-radius:12px;padding:14px 16px;color:var(--good-fg);margin:14px 0}
+blockquote{
+  border-left:4px solid var(--gold);background:var(--card2);color:var(--text);
+  margin:14px 0;padding:14px 16px;border-radius:0 12px 12px 0;font-size:1.02rem;
+}
+blockquote p:last-child{margin:0}
+code,pre{font-family:var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--cyan)}
+code{padding:.08em .35em;font-size:.9em;overflow-wrap:anywhere}
+pre{padding:14px;overflow-x:auto;max-width:100%;margin:12px 0;color:var(--text);font-size:.86rem;line-height:1.5}
+.toolbox,.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);min-width:0;max-width:100%;margin:14px 0;
+}
+.grid{display:grid;gap:14px}
+.grid>*{min-width:0}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}
+.field{min-width:0}
+.field label{display:block;font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:5px}
+.field input,.field select{
+  width:100%;min-height:44px;background:var(--surface);border:1px solid var(--line2);
+  border-radius:10px;color:var(--text);padding:9px 10px;font-family:var(--mono);font-size:.88rem;
+}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}
+.kpi div{border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--surface);text-align:center;min-width:0}
+.kpi b{display:block;font-family:var(--mono);font-size:1.0rem;color:var(--green);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.73rem;color:var(--muted);display:block;margin-top:4px}
+.green{color:var(--green)!important}.gold{color:var(--gold)!important}.cyan{color:var(--cyan)!important}.red{color:var(--red)!important}.violet{color:var(--violet)!important}
+canvas{width:100%;height:280px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:block}
+.caption{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.table-wrap{overflow-x:auto;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:14px 0;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:560px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--th-bg);color:var(--th-fg);font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+tr:hover td{background:var(--row-hover)}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+ul,ol{margin:6px 0 12px 22px}
+li{margin:5px 0}
+.toc{background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:14px 16px;margin:18px 0}
+.toc h2{border:none;margin:0 0 8px;padding:0;font-size:1.1rem}
+.toc-main{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.toc-main a{display:inline-flex;align-items:center;min-height:36px;padding:4px 0;color:var(--cyan);font-size:.9rem}
+.footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--dim);font-size:.88rem;text-align:center}
+.access{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;gap:8px}
+.access button{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--cyan);font-weight:900;cursor:pointer;box-shadow:var(--shadow)}
+@media(max-width:900px){
+  .controls,.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two,.toc-main{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .controls,.kpi{grid-template-columns:1fr}
+  .wrap{padding:16px 12px 84px}
+  .nav{margin:0 -12px 14px;padding:8px 12px;max-width:calc(100% + 24px)}
+  canvas{height:230px}
+}
+</style>
 </head>
 <body>
-<div class="container">
-    <h1>Prime Gaps Through the 8Z / DCC Lens</h1>
+<a class="skip-link" href="#main" data-i18n="skip_main">Skip to main content</a>
+<div class="wrap">
+  <header class="hero" id="top">
+    <div class="topbar">
+      <div class="topbar-group">
+        <a class="btn" href="../crp/PiX.html" data-i18n="link_pix">PiX Generator</a>
+        <a class="btn" href="../crp/PiC.html" data-i18n="link_pic">PiC Compression</a>
+      </div>
+      <div class="topbar-group" role="group" aria-label="Language and theme">
+        <span class="langlabel" data-i18n="nav_view">View</span>
+        <button class="langbtn active" type="button" id="btnLangEn" aria-pressed="true" onclick="setLang('en')">English</button>
+        <button class="langbtn" type="button" id="btnLangSl" aria-pressed="false" onclick="setLang('sl')">Slovenščina</button>
+        <button class="themebtn" type="button" id="btnTheme" aria-pressed="false" onclick="toggleTheme()">Light theme</button>
+      </div>
+    </div>
+    <div class="eyebrow">8Z / MDL / DCC · v0.6 · Sieve + LZ76 + Cramér 1/ln(x) Null Control</div>
+    <h1><span class="en">Prime Gaps Through the 8Z / DCC Lens</span><span class="sl">Praštevilski razmiki skozi lečo 8Z / DCC</span></h1>
     <div class="meta">
-        <strong>Author:</strong> Bojan Dobrečevič (BD), with AI-assisted synthesis (GPT, Claude, DeepSeek)<br>
-        <strong>Version:</strong> v0.3 working paper · <strong>Date:</strong> May 2, 2026<br>
-        <strong>Status:</strong> Preliminary empirical — E1 completed, E2 controls in progress<br>
-        <strong>Project context:</strong> 8Z / MDL / DCC cross-domain research program
+      <span class="en"><strong>Author:</strong> Bojan Dobrečevič (BD), with AI-assisted synthesis · <strong>Version:</strong> v0.6 working paper + live analyzer · <strong>Empirical base:</strong> E1 + E2 / SEA partial scaling up to 2M primes</span>
+      <span class="sl"><strong>Avtor:</strong> Bojan Dobrečevič (BD) z AI sintezo · <strong>Različica:</strong> v0.6 delovni zapis + živi analizator · <strong>Empirična osnova:</strong> E1 + E2 / SEA delno skaliranje do 2M praštevil</span>
     </div>
-
+    <div class="r4box" role="note">
+      <span class="en"><strong>Strict R4 / R6 Scientific Honesty Boundary:</strong> This page and its live Prime-Gap Analyzer report <strong>exact arithmetic identities and empirical statistics of prime gaps</strong> against explicit null controls (deterministic Cramér <code>1/ln(x)</code> model, shuffled-multiset permutations, mod-6 wheel, and Markov surrogates). There are <strong>0 claims of a proof of the Riemann Hypothesis (RH)</strong>.</span>
+      <span class="sl"><strong>Stroga znanstvena poštenost (R4 / R6):</strong> Ta stran in živi analizator prikazujeta <strong>eksaktne aritmetične lastnosti in empirično statistiko praštevilskih razmikov</strong> proti eksplicitnim ničelnim kontrolam (deterministični Cramérjev model <code>1/ln(x)</code>, naključno mešanje, kolo mod 6 in Markovi nadomestki). Stran vsebuje <strong>0 trditev o dokazu Riemannove hipoteze (RH)</strong>.</span>
+    </div>
     <div class="status-callout">
-        <strong>Working status:</strong> This is a live research page. E1 is completed; E2 overnight controls are in progress. Conclusions may change after block, wheel-aware, Markov-preserving, Cramér-like, and depth/scaling tests.
+      <span class="en"><strong>Working status (v0.6):</strong> E1, E2 overnight controls, and SEA partial scaling runs up to 2M primes are analyzed below. Raw prime-gap order survives wheel-aware and first-order Markov-preserving controls up to 2M primes (<code>Δ<sub>LZ</sub> = −142.34, z = −8.76, 50/50 windows negative</code>). You can now verify live prime-gap statistics, <code>H₀</code>/<code>H₁</code> entropy, exact LZ76/RLE compressibility, and a seeded Cramér <code>1/ln(x)</code> null model right inside your browser.</span>
+      <span class="sl"><strong>Delovno stanje (v0.6):</strong> Spodaj so zbrani rezultati E1, nočnih kontrol E2 in delnih tekov SEA do 2M praštevil. Surovo zaporedje razmikov preživi kontrole mod-6 kolesa in Markovih prehodov 1. reda do 2M praštevil (<code>Δ<sub>LZ</sub> = −142,34, z = −8,76, 50/50 oken negativnih</code>). Zdaj lahko v brskalniku v živo preveriš porazdelitev razmikov, entropijo <code>H₀</code>/<code>H₁</code>, eksaktni LZ76/RLE in deterministično Cramérjevo kontrolo <code>1/ln(x)</code>.</span>
     </div>
-    <nav class="toc" id="contents">
-        <h2>Contents</h2>
-        <ul class="toc-main">
-            <li class="toc-item"><a href="#abstract">Abstract</a></li>
-            <li class="toc-item"><a href="#1-purpose">1. Purpose</a></li>
-            <li class="toc-item"><a href="#2-background-why-prime-gaps">2. Background: Why Prime Gaps?</a></li>
-            <li class="toc-item"><a href="#3-dcc-edge-of-chaos-motivation">3. DCC / Edge-of-Chaos Motivation</a></li>
-            <li class="toc-item"><a href="#4-important-boundary-not-an-rh-proof">4. Important Boundary: Not an RH Proof</a></li>
-            <li class="toc-item"><a href="#5-e1-experiment-prime-gap-lz76-against-shuffled-controls">5. E1 Experiment: Prime-Gap LZ76 Against Shuffled Controls</a></li>
-            <li class="toc-item">
-                <details>
-                    <summary><span class="toc-plus" aria-hidden="true"></span><a href="#6-e1-results">6. E1 Results</a></summary>
-                    <ul class="toc-sub">
-                        <li><a href="#6-1-first-run-20-000-primes">6.1 First run: 20,000 primes</a></li>
-                        <li><a href="#6-2-stronger-run-100-000-primes">6.2 Stronger run: 100,000 primes</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li class="toc-item"><a href="#7-interpretation-of-e1">7. Interpretation of E1</a></li>
-            <li class="toc-item"><a href="#8-e2-stronger-null-controls">8. E2: Stronger Null Controls</a></li>
-            <li class="toc-item"><a href="#9-e2-acceptance-criteria">9. E2 Acceptance Criteria</a></li>
-            <li class="toc-item"><a href="#10-relation-to-8z-dcc-founding-hypothesis">10. Relation to 8Z/DCC Founding Hypothesis</a></li>
-            <li class="toc-item"><a href="#11-revised-position-on-original-rh-ac-hypothesis">11. Revised Position on Original RH/AC Hypothesis</a></li>
-            <li class="toc-item"><a href="#12-zero-framework-current-status">12. Zero Framework: Current Status</a></li>
-            <li class="toc-item"><a href="#13-corrected-language-about-zeta-zeros">13. Corrected Language About Zeta Zeros</a></li>
-            <li class="toc-item"><a href="#14-current-working-thesis">14. Current Working Thesis</a></li>
-            <li class="toc-item"><a href="#15-next-experiments">15. Next Experiments</a></li>
-            <li class="toc-item"><a href="#16-preliminary-conclusion">16. Preliminary Conclusion</a></li>
-            <li class="toc-item">
-                <details>
-                    <summary><span class="toc-plus" aria-hidden="true"></span><a href="#17-what-would-count-as-an-rh-proof-path">17. What Would Count as an RH Proof Path?</a></summary>
-                    <ul class="toc-sub">
-                        <li><a href="#17-1-the-required-bridge">17.1 The required bridge</a></li>
-                        <li><a href="#17-2-prime-counting-error-route">17.2 Prime-counting error route</a></li>
-                        <li><a href="#17-3-explicit-formula-route">17.3 Explicit-formula route</a></li>
-                        <li><a href="#17-4-equivalent-criterion-route">17.4 Equivalent-criterion route</a></li>
-                        <li><a href="#17-5-proof-roadmap-phases">17.5 Proof-roadmap phases</a></li>
-                        <li><a href="#17-6-current-position">17.6 Current position</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li class="toc-item"><a href="#appendix-a-e1-result-tables">Appendix A – E1 Result Tables</a></li>
-            <li class="toc-item"><a href="#appendix-b-interpretation-ladder">Appendix B – Interpretation Ladder</a></li>
-            <li class="toc-item"><a href="#appendix-c-working-language-rules">Appendix C – Working Language Rules</a></li>
-            <li class="toc-item">
-                <details>
-                    <summary><span class="toc-plus" aria-hidden="true"></span><a href="#appendix-d-methodology-reproducibility">Appendix D – Methodology &amp; Reproducibility</a></summary>
-                    <ul class="toc-sub">
-                        <li><a href="#d1-e1-shuffle-protocol">D1. E1 Shuffle Protocol</a></li>
-                        <li><a href="#d2-windowing">D2. Windowing</a></li>
-                        <li><a href="#d3-encodings">D3. Encodings</a></li>
-                        <li><a href="#d4-main-statistic">D4. Main Statistic</a></li>
-                        <li><a href="#d5-permutation-p-value">D5. Permutation p-value</a></li>
-                        <li><a href="#d6-known-likely-sources-of-signal">D6. Known Likely Sources of Signal</a></li>
-                        <li><a href="#d7-current-limitation">D7. Current Limitation</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li class="toc-item"><a href="#appendix-e-tomorrow-s-update-slot">Appendix E – Tomorrow’s Update Slot</a></li>
-        </ul>
-    </nav>
+  </header>
 
-    <h2 id="abstract">Abstract<a class="section-anchor" href="#abstract" aria-label="Link to this section">#</a></h2>
-    <p>This working paper reframes the previous speculative Riemann Hypothesis brainstorming note into a smaller, testable research program. The empirical question is: <strong>Do ordered prime gaps contain measurable compression structure beyond their marginal distribution?</strong></p>
-    <p>Using the first 20,000 and 100,000 primes, we compared LZ76 complexity of real prime-gap order against shuffled controls preserving the same multiset. At 100,000 primes, the raw gap encoding produced:</p>
-    <ul>
-        <li>real mean LZ76: <strong>2898.80</strong></li>
-        <li>shuffled mean LZ76: <strong>3066.76</strong></li>
-        <li>delta: <strong>−167.96</strong></li>
-        <li>mean z-score: <strong>−32.38</strong></li>
+  <nav class="nav" aria-label="Quick navigation">
+    <a href="#analyzer" data-i18n="nav_analyzer">Live Analyzer</a>
+    <a href="#abstract" data-i18n="nav_abstract">Abstract</a>
+    <a href="#e1-results" data-i18n="nav_e1">E1 Results</a>
+    <a href="#e2-sea" data-i18n="nav_e2">E2 / SEA (2M)</a>
+    <a href="#zero-framework" data-i18n="nav_zero">Zero Framework</a>
+    <a href="#proof-path" data-i18n="nav_proof">RH Proof Boundary</a>
+    <a href="#appendix" data-i18n="nav_appendix">Methodology</a>
+  </nav>
+
+  <main id="main">
+
+  <section id="analyzer">
+    <h2><span class="en">Interactive Prime-Gap Analyzer (g<sub>n</sub> = p<sub>n+1</sub> − p<sub>n</sub>) + Live Cramér 1/ln(x) Control</span><span class="sl">Interaktivni analizator praštevilskih razmikov (g<sub>n</sub> = p<sub>n+1</sub> − p<sub>n</sub>) + živa Cramérjeva kontrola 1/ln(x)</span></h2>
+    <p class="small">
+      <span class="en">Runs an odd-only Sieve of Eratosthenes (up to 100,000 primes in &lt; 30 ms), computes gap distribution, Shannon entropy <code>H₀</code>, first-order conditional entropy <code>H₁</code>, exact LZ76 complexity, and RLE compressibility — side-by-side against two deterministic controls: (1) a <strong>seeded Cramér random model</strong> with identical local density <code>1/ln(x)</code> (revealing parity &amp; mod-6 arithmetic structure) and (2) a <strong>shuffled-real control</strong> preserving the exact gap multiset (reproducing the E1 order test).</span>
+      <span class="sl">Požene hitro Eratostenovo sito (do 100.000 praštevil v &lt; 30 ms), izračuna porazdelitev razmikov, Shannonovo entropijo <code>H₀</code>, pogojno entropijo <code>H₁</code>, eksaktno kompleksnost LZ76 in RLE stisljivost — vzporedno proti dvema determinističnima kontrolama: (1) <strong>Cramérjevemu naključnemu modelu</strong> z enako lokalno gostoto <code>1/ln(x)</code> (ki razkrije parnost in mod-6 aritmetiko) ter (2) <strong>premešani kontroli resničnih razmikov</strong> z enako porazdelitvijo (živa ponovitev E1 testa vrstnega reda).</span>
+    </p>
+    <div class="toolbox">
+      <div class="controls">
+        <div class="field">
+          <label for="rhCount" data-i18n="rh_n_label">Prime count N (2k–100k)</label>
+          <select id="rhCount">
+            <option value="5000">5,000</option>
+            <option value="20000" selected>20,000</option>
+            <option value="50000">50,000</option>
+            <option value="100000">100,000</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rhWindow" data-i18n="rh_w_label">LZ76 window size W</label>
+          <select id="rhWindow">
+            <option value="1000">1,000</option>
+            <option value="2000" selected>2,000</option>
+            <option value="4000">4,000</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rhEncoding" data-i18n="rh_enc_label">Token encoding</label>
+          <select id="rhEncoding">
+            <option value="gap" data-i18n="enc_gap">raw gap (g_n)</option>
+            <option value="gap_div2" data-i18n="enc_div2">gap / 2 (parity stripped)</option>
+            <option value="mod6" data-i18n="enc_mod6">g_n mod 6 (arithmetic check)</option>
+            <option value="delta" data-i18n="enc_delta">delta (g_{n+1} − g_n)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rhSeed" data-i18n="rh_seed_label">Deterministic seed</label>
+          <input id="rhSeed" type="number" min="1" max="2147483647" step="1" value="20261225"/>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn primary" type="button" style="width:100%" onclick="runPrimeAnalyzer()" data-i18n="rh_btn_run">Run Analyzer</button>
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn" type="button" onclick="setRhPreset(20000,'gap')">20k · raw gap</button>
+        <button class="btn" type="button" onclick="setRhPreset(100000,'gap')">100k · raw gap</button>
+        <button class="btn" type="button" onclick="setRhPreset(50000,'mod6')">50k · mod 6</button>
+        <button class="btn" type="button" id="btnTraceMode" onclick="toggleTraceMode()" data-i18n="rh_toggle_chart">Chart 2: Window LZ76</button>
+        <button class="btn" type="button" onclick="exportRhJSON()" data-i18n="btn_export_json">Export JSON</button>
+        <button class="btn" type="button" onclick="exportRhCSV()" data-i18n="btn_export_csv">Export CSV</button>
+        <span class="small" id="rhMsg" aria-live="polite"></span>
+      </div>
+
+      <div class="kpi" id="rhKpi" aria-live="polite"></div>
+
+      <div class="table-wrap">
+        <table id="rhCompTable"><thead></thead><tbody></tbody></table>
+      </div>
+
+      <div class="grid two" style="margin-top:14px">
+        <div>
+          <canvas id="gapHistCanvas" role="img" aria-label="Prime gap distribution histogram vs Cramér 1/ln(x) model"></canvas>
+          <p class="caption" data-i18n="rh_hist_cap">Gap histogram g ∈ [1..42]: Real Primes (green) show zero odd gaps above g=1 and strong mod-6 peaks (6, 12, 18, 24, 30); Cramér 1/ln(x) (gold) forms a smooth exponential decay across both odd and even integers.</p>
+        </div>
+        <div>
+          <canvas id="gapWindowCanvas" role="img" aria-label="Windowed LZ76 compressibility comparison: Real vs Shuffled vs Cramér"></canvas>
+          <p class="caption" id="rhChart2Cap" data-i18n="rh_win_cap">Window-by-window exact LZ76 phrase count: Real Primes (green) stay systematically below Shuffled Real (cyan) and Cramér 1/ln(x) (gold).</p>
+        </div>
+      </div>
+
+      <div class="good" id="rhInsight" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <nav class="toc" aria-label="Paper sections">
+    <h2><span class="en">Working Paper Contents (v0.6)</span><span class="sl">Kazalo delovnega zapisa (v0.6)</span></h2>
+    <ul class="toc-main">
+      <li><a href="#abstract"><span class="en">Abstract &amp; Core Question</span><span class="sl">Povzetek in osrednje vprašanje</span></a></li>
+      <li><a href="#background"><span class="en">1–4. Purpose, Prime Gaps, DCC &amp; Not-an-RH-Proof Boundary</span><span class="sl">1–4. Namen, razmiki, DCC in meja (ni dokaz RH)</span></a></li>
+      <li><a href="#e1-results"><span class="en">5–7. E1 Experiment &amp; Results (20k / 100k)</span><span class="sl">5–7. Eksperiment E1 in rezultati (20k / 100k)</span></a></li>
+      <li><a href="#e2-sea"><span class="en">8–10. E2 Null Controls &amp; SEA Partial Scaling (up to 2M)</span><span class="sl">8–10. Kontrole E2 in delno skaliranje SEA (do 2M)</span></a></li>
+      <li><a href="#zero-framework"><span class="en">11–14. 8Z/DCC Framing, Zero Framework &amp; Zeta Language</span><span class="sl">11–14. Okvir 8Z/DCC, Zero Framework in jezik ničel zete</span></a></li>
+      <li><a href="#proof-path"><span class="en">15–18. Working Thesis &amp; What Would Count as an RH Proof Path</span><span class="sl">15–18. Delovna teza in kaj bi štelo kot pot do dokaza RH</span></a></li>
+      <li><a href="#appendix"><span class="en">Appendices A–E. Interpretation Ladder &amp; Reproducibility</span><span class="sl">Dodatki A–E. Lestvica interpretacije in ponovljivost</span></a></li>
     </ul>
-    <p>This does <em>not</em> prove RH, but establishes a first compression-detectable signal. The next stage, E2, introduces stronger controls (block, wheel, Markov, Cramér) to test whether the signal survives more stringent null models.</p>
+  </nav>
 
-    <h2 id="1-purpose">1. Purpose<a class="section-anchor" href="#1-purpose" aria-label="Link to this section">#</a></h2>
-    <p>The original brainstorming paper mixed three levels: empirical observations, reasoned interpretations, and metaphysical speculation. This version separates them. The empirical core is now simple: prime gaps are treated as a sequence, the real order is compared against null models, and MDL/LZ76 decides whether additional structure exists.</p>
+  <section id="abstract">
+    <h2><span class="en">Abstract</span><span class="sl">Povzetek</span></h2>
+    <div class="en">
+      <p>This working paper reframes an earlier speculative Riemann Hypothesis brainstorming note into a smaller, falsifiable empirical program. The core empirical question is: <strong>Do ordered prime gaps contain measurable compression structure beyond their marginal distribution, simple modular arithmetic, and first-order transitions?</strong></p>
+      <p>Using the first 20,000 and 100,000 primes, E1 compared LZ76 complexity of real prime-gap order against shuffled controls preserving the exact same multiset. At 100,000 primes, raw <code>gap</code> encoding produced real mean LZ76 = <strong>2898.80</strong> vs shuffled <strong>3066.76</strong> (delta <strong>−167.96</strong>, z = <strong>−32.38</strong>).</p>
+      <p>Subsequent E2 and SEA partial runs tested harder null controls: block shuffle, wheel-aware shuffle (mod 6), first-order Markov-preserving surrogates, Cramér-like synthetic gaps, and scaling checks up to 2M primes. <strong>Current SEA finding:</strong> much of the broad E1 shuffle signal is local/arithmetic, yet raw <code>gap</code> order survives wheel-aware and Markov-preserving controls at 100k, 1M, and 2M primes — strongest current line: 2M Markov raw gap delta <strong>−142.34</strong>, z <strong>−8.76</strong>, <strong>50/50</strong> windows negative. This is an empirical signal study, <em>not</em> an RH proof.</p>
+    </div>
+    <div class="sl">
+      <p>Ta delovni zapis preoblikuje zgodnejšo špekulativno beležko o Riemannovi hipotezi v ožji, falsifikabilen empirični raziskovalni program. Osrednje vprašanje je: <strong>Ali urejeni praštevilski razmiki vsebujejo merljivo kompresijsko strukturo onkraj njihove robne porazdelitve, preproste modularne aritmetike in prehodov prvega reda?</strong></p>
+      <p>Na prvih 20.000 in 100.000 praštevilih je eksperiment E1 primerjal kompleksnost LZ76 resničnega vrstnega reda razmikov proti premešanim kontrolam z enako večmnožico. Pri 100.000 praštevilih je surovo kodiranje <code>gap</code> dalo resnično povprečje LZ76 = <strong>2898,80</strong> proti premešanemu <strong>3066,76</strong> (razlika <strong>−167,96</strong>, z = <strong>−32,38</strong>).</p>
+      <p>Nadaljnji teki E2 in delni teki SEA so preizkusili strožje ničelne kontrole: bločno mešanje, kolo mod 6, Markove nadomestke 1. reda, Cramérjeve sintetične razmike in skaliranje do 2M praštevil. <strong>Trenutna ugotovitev SEA:</strong> velik del širokega signala E1 izhaja iz lokalne/aritmetične strukture, vendar surovi vrstni red <code>gap</code> preživi kontrole mod-6 kolesa in Markovih prehodov pri 100k, 1M in 2M praštevilih — najmočnejša vrstica: 2M Markov <code>gap</code> delta <strong>−142,34</strong>, z <strong>−8,76</strong>, <strong>50/50</strong> oken negativnih. To je empirična študija signala, <em>ne</em> dokaz RH.</p>
+    </div>
+  </section>
 
-    <h2 id="2-background-why-prime-gaps">2. Background: Why Prime Gaps?<a class="section-anchor" href="#2-background-why-prime-gaps" aria-label="Link to this section">#</a></h2>
-    <p>Prime gaps \(g_n = p_{n+1} - p_n\) are not independent. Their distribution changes with scale, and primes obey arithmetic constraints. The sharper question is: <em>After preserving basic statistics, does the ordered sequence still compress better than appropriate controls?</em> That is exactly the kind of question the 8Z/MDL/DCC program is built to ask.</p>
+  <section id="background">
+    <h2><span class="en">1–4. Purpose, Prime Gaps, DCC Motivation &amp; Boundary</span><span class="sl">1–4. Namen, praštevilski razmiki, DCC motivacija in meja</span></h2>
+    <div class="en">
+      <p><strong>1. Purpose:</strong> Separate empirical observations, reasoned interpretation, and philosophical speculation. Prime gaps are treated strictly as a discrete sequence; MDL/LZ76 and explicit null models decide whether order-sensitive structure exists.</p>
+      <p><strong>2. Why prime gaps?</strong> Prime gaps <code>g<sub>n</sub> = p<sub>n+1</sub> − p<sub>n</sub></code> are not independent: their average grows roughly like <code>ln(p<sub>n</sub>)</code> and arithmetic constraints (parity, <code>6k ± 1</code> residues, prime constellations) strongly shape local statistics. The sharp question is what remains after preserving those statistics.</p>
+      <p><strong>3. DCC / Edge-of-Chaos motivation:</strong> Dynamic Complexity Control (DCC) balances excessive order against pure noise. The analogy placing <code>Re(s) = 1/2</code> as an edge-of-chaos line remains conceptual motivation only, not mathematical evidence.</p>
+      <p><strong>4. Hard boundary — Not an RH proof:</strong> Nothing in E1, E2, SEA, or the browser analyzer proves or confirms the Riemann Hypothesis. Any bridge to RH would require a formal theorem holding for all <code>x → ∞</code>, not finite empirical windows.</p>
+    </div>
+    <div class="sl">
+      <p><strong>1. Namen:</strong> Strogo ločiti empirične meritve, utemeljeno interpretacijo in filozofske špekulacije. Praštevilski razmiki so obravnavani kot diskretno zaporedje; MDL/LZ76 in eksplicitni ničelni modeli odločajo, ali obstaja od vrstnega reda odvisna struktura.</p>
+      <p><strong>2. Zakaj praštevilski razmiki?</strong> Razmiki <code>g<sub>n</sub> = p<sub>n+1</sub> − p<sub>n</sub></code> niso neodvisni: njihovo povprečje raste približno kot <code>ln(p<sub>n</sub>)</code>, aritmetične omejitve (parnost, ostanki <code>6k ± 1</code>, praštevilske konstelacije) pa močno oblikujejo lokalno statistiko. Ostro vprašanje je, kaj ostane po ohranitvi te statistike.</p>
+      <p><strong>3. Motivacija DCC / rob kaosa:</strong> Dinamični nadzor kompleksnosti (DCC) uravnoveša pretiran red in čisti šum. Analogija, ki postavlja kritično premico <code>Re(s) = 1/2</code> kot rob kaosa, ostaja zgolj pojmovna motivacija, ne matematični dokaz.</p>
+      <p><strong>4. Trda meja — to ni dokaz RH:</strong> Nič v E1, E2, SEA ali brskalniškem analizatorju ne dokazuje in ne potrjuje Riemannove hipoteze. Vsak most do RH bi zahteval formalni izrek za vse <code>x → ∞</code>, ne končnih empiričnih oken.</p>
+    </div>
+  </section>
 
-    <h2 id="3-dcc-edge-of-chaos-motivation">3. DCC / Edge-of-Chaos Motivation<a class="section-anchor" href="#3-dcc-edge-of-chaos-motivation" aria-label="Link to this section">#</a></h2>
-    <p>DCC balances between seizure (excessive order) and noise (excessive disorder). The original speculative analogy placed Re(s)=1/2 as the edge-of-chaos line. This remains a conceptual analogy, not a proof. The empirical test only asks whether prime gaps show measurable structure under compression tools.</p>
+  <section id="e1-results">
+    <h2><span class="en">5–7. E1 Experiment: Prime-Gap LZ76 Against Shuffled Controls</span><span class="sl">5–7. Eksperiment E1: LZ76 praštevilskih razmikov proti premešanim kontrolam</span></h2>
+    <p class="small">
+      <span class="en">Main statistic: <code>Δ<sub>LZ</sub> = LZ76(real) − mean(LZ76(control))</code>. Negative values indicate higher compressibility of the true order. Configuration below: 100,000 primes, 50 trials, non-overlapping windows of 10,000 (20k run: 30 trials, window 5,000).</span>
+      <span class="sl">Glavna statistika: <code>Δ<sub>LZ</sub> = LZ76(real) − mean(LZ76(control))</code>. Negativne vrednosti pomenijo boljšo stisljivost resničnega vrstnega reda. Spodaj: 100.000 praštevil, 50 ponovitev, neprekrivajoča okna 10.000 (20k tek: 30 ponovitev, okno 5.000).</span>
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="en">Run / Encoding</span><span class="sl">Tek / Kodiranje</span></th>
+            <th>Real LZ76</th>
+            <th><span class="en">Shuffled LZ76</span><span class="sl">Premešani LZ76</span></th>
+            <th>Δ<sub>LZ</sub></th>
+            <th>Z-score</th>
+            <th><span class="en">Reading</span><span class="sl">Branje</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>20k · <code>gap</code></td><td class="num">1486.75</td><td class="num">1579.31</td><td class="num green">−92.56</td><td class="num">−22.85</td><td><span class="en">strong</span><span class="sl">močno</span></td></tr>
+          <tr><td>20k · <code>mod6</code></td><td class="num">714.75</td><td class="num">882.10</td><td class="num">−167.35</td><td class="num">−88.43</td><td><span class="en">arithmetic sanity check</span><span class="sl">aritmetična kontrola</span></td></tr>
+          <tr><td>100k · <code>gap</code></td><td class="num">2898.80</td><td class="num">3066.76</td><td class="num green">−167.96</td><td class="num">−32.38</td><td><span class="en">primary signal (~5.5% more compressible)</span><span class="sl">primarni signal (~5,5 % bolj stisljivo)</span></td></tr>
+          <tr><td>100k · <code>gap_div2</code></td><td class="num">2898.80</td><td class="num">3067.18</td><td class="num green">−168.38</td><td class="num">−32.83</td><td><span class="en">identical to raw gap</span><span class="sl">enako kot surovi gap</span></td></tr>
+          <tr><td>100k · <code>delta</code></td><td class="num">3395.10</td><td class="num">3532.89</td><td class="num">−137.79</td><td class="num">−23.90</td><td><span class="en">diagnostic only (lag-1 artifact)</span><span class="sl">samo diagnostično (lag-1 artefakt)</span></td></tr>
+          <tr><td>100k · <code>abs_delta</code></td><td class="num">2959.50</td><td class="num">3002.05</td><td class="num">−42.55</td><td class="num">−8.25</td><td><span class="en">diagnostic only</span><span class="sl">samo diagnostično</span></td></tr>
+          <tr><td>100k · <code>mod6</code></td><td class="num">1281.40</td><td class="num">1603.32</td><td class="num">−321.92</td><td class="num">−127.43</td><td><span class="en">sanity check</span><span class="sl">aritmetična kontrola</span></td></tr>
+          <tr><td>100k · <code>bucket_log2</code></td><td class="num">1974.80</td><td class="num">1984.15</td><td class="num">−9.35</td><td class="num">−3.01</td><td><span class="en">weak / diagnostic</span><span class="sl">šibko / diagnostično</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-    <h2 id="4-important-boundary-not-an-rh-proof">4. Important Boundary: Not an RH Proof<a class="section-anchor" href="#4-important-boundary-not-an-rh-proof" aria-label="Link to this section">#</a></h2>
-    <p>This paper makes no claim to prove the Riemann Hypothesis. It only asserts that ordered prime gaps are more compressible than shuffled controls preserving the same gap distribution. Any bridge to RH remains speculative future motivation.</p>
+  <section id="e2-sea">
+    <h2><span class="en">8–10. E2 Null Controls &amp; SEA Partial Scaling Results (up to 2M Primes)</span><span class="sl">8–10. Strožje kontrole E2 in delno skaliranje SEA (do 2M praštevil)</span></h2>
+    <div class="en">
+      <p>E2 tests six progressively harder null controls: <strong>C0 Full Shuffle</strong>, <strong>C1 Block Shuffle</strong> (block10/50/100), <strong>C2 Wheel-Aware (mod 6)</strong>, <strong>C3 First-Order Markov-Preserving</strong>, <strong>C4 Cramér-Like</strong>, and <strong>C5 Depth/Scaling</strong> up to 2M primes.</p>
+      <blockquote><p>Strongest current claim: raw prime-gap order contains compression-detectable sequential structure not fully explained by marginal gap distribution, mod-6 wheel residues, or first-order Markov transitions. The effect is narrower than E1 full-shuffle but scales positively up to 2M primes.</p></blockquote>
+    </div>
+    <div class="sl">
+      <p>E2 preizkuša šest vedno strožjih ničelnih kontrol: <strong>C0 polno mešanje</strong>, <strong>C1 bločno mešanje</strong> (blok 10/50/100), <strong>C2 kolo mod 6</strong>, <strong>C3 Markovi nadomestki 1. reda</strong>, <strong>C4 Cramérjev model</strong> in <strong>C5 skaliranje globine</strong> do 2M praštevil.</p>
+      <blockquote><p>Najmočnejša trenutna trditev: surovo zaporedje praštevilskih razmikov vsebuje s kompresijo zaznavno sekvenčno strukturo, ki je ne pojasnijo v celoti robna porazdelitev razmikov, ostanki mod-6 kolesa ali Markovi prehodi 1. reda. Učinek je ožji od polnega mešanja E1, vendar pozitivno skalira do 2M praštevil.</p></blockquote>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="en">Run (raw <code>gap</code>)</span><span class="sl">Tek (surovi <code>gap</code>)</span></th>
+            <th><span class="en">Control</span><span class="sl">Kontrola</span></th>
+            <th>Δ<sub>LZ</sub></th>
+            <th>Z-score</th>
+            <th><span class="en">Windows</span><span class="sl">Okna</span></th>
+            <th><span class="en">Reading</span><span class="sl">Razlaga</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>100k Markov t2000</td><td>C3 Markov</td><td class="num green">−32.64</td><td class="num">−3.69</td><td class="num">10/10 neg</td><td><span class="en">survives 1st-order transitions</span><span class="sl">preživi prehode 1. reda</span></td></tr>
+          <tr><td>100k block50 t1000</td><td>C1 block50</td><td class="num">−14.08</td><td class="num">−2.58</td><td class="num">10/10 neg</td><td><span class="en">weak but stable</span><span class="sl">šibko, a stabilno</span></td></tr>
+          <tr><td>100k block100 t1000</td><td>C1 block100</td><td class="num">−8.70</td><td class="num">−1.63</td><td class="num">10/10 neg</td><td><span class="en">marginal</span><span class="sl">mejno</span></td></tr>
+          <tr><td>500k Markov (E2)</td><td>C3 Markov</td><td class="num green">−65.18</td><td class="num">−5.42</td><td class="num">p = 0.00498</td><td><span class="en">scales past 100k</span><span class="sl">skalira nad 100k</span></td></tr>
+          <tr><td>1M wheel6 t300</td><td>C2 wheel6</td><td class="num green">−31.02</td><td class="num">−4.39</td><td class="num">50/50 neg</td><td><span class="en">survives mod-6 wheel</span><span class="sl">preživi kolo mod 6</span></td></tr>
+          <tr><td>1M Markov t300</td><td>C3 Markov</td><td class="num green">−58.26</td><td class="num">−4.84</td><td class="num">50/50 neg</td><td><span class="en">survives 1st-order transitions</span><span class="sl">preživi prehode 1. reda</span></td></tr>
+          <tr><td>1M block50 t300</td><td>C1 block50</td><td class="num">−21.10</td><td class="num">−2.88</td><td class="num">50/50 neg</td><td><span class="en">medium-scale local survival</span><span class="sl">srednjedosežna lokalna struktura</span></td></tr>
+          <tr><td>1M block100 t300</td><td>C1 block100</td><td class="num">−11.13</td><td class="num">−1.55</td><td class="num">49/50 neg</td><td><span class="en">weak / marginal</span><span class="sl">šibko / mejno</span></td></tr>
+          <tr><td><strong>2M Markov t100</strong></td><td><strong>C3 Markov</strong></td><td class="num green"><strong>−142.34</strong></td><td class="num green"><strong>−8.76</strong></td><td class="num green"><strong>50/50 neg</strong></td><td><strong><span class="en">strongest current result</span><span class="sl">najmočnejši trenutni rezultat</span></strong></td></tr>
+          <tr><td><strong>2M wheel6 t100</strong></td><td><strong>C2 wheel6</strong></td><td class="num green"><strong>−64.42</strong></td><td class="num green"><strong>−7.01</strong></td><td class="num green"><strong>50/50 neg</strong></td><td><strong><span class="en">survives wheel at depth</span><span class="sl">preživi kolo v globini</span></strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">
+      <span class="en"><strong>Caution:</strong> 2M runs currently use 100 trials (limiting permutation p-value resolution), so z-scores and 50/50 window consistency are the primary indicators while continuation batches fill the remaining 100k wheel, 500k bridge, and 1M shuffle baselines.</span>
+      <span class="sl"><strong>Previdnost:</strong> Teki pri 2M trenutno uporabljajo 100 ponovitev (kar omejuje ločljivost permutacijske vrednosti p), zato sta z-ocena in 50/50 doslednost oken glavni vodili, dokler nadaljevalni teki ne zapolnijo preostalih baz (100k kolo, 500k most, 1M mešanje).</span>
+    </p>
+  </section>
 
-    <h2 id="5-e1-experiment-prime-gap-lz76-against-shuffled-controls">5. E1 Experiment: Prime-Gap LZ76 Against Shuffled Controls<a class="section-anchor" href="#5-e1-experiment-prime-gap-lz76-against-shuffled-controls" aria-label="Link to this section">#</a></h2>
-    <p>We generated the first <em>N</em> primes, computed gaps, and applied several encodings (gap, delta, abs_delta, mod6, bucket_log2). Each real ordered window was compared against shuffled controls. The main statistic is \(\Delta_{LZ} = LZ76(real) - mean(LZ76(control))\); a negative value indicates the real sequence is more compressible.</p>
+  <section id="zero-framework">
+    <h2><span class="en">11–14. 8Z/DCC Framing, Zero Framework &amp; Corrected Zeta Language</span><span class="sl">11–14. Okvir 8Z/DCC, Zero Framework in natančen jezik o ničlah zete</span></h2>
+    <div class="en">
+      <p><strong>8Z/DCC ninth domain:</strong> The E2/SEA results establish number theory as a legitimate empirical candidate for 8Z/DCC compression sensors — strictly as order-sensitive sequence analysis, not as an RH claim.</p>
+      <p><strong>Zero Framework (philosophical note, separated from empirical E1/E2):</strong> Distinguishes <em>numeric zero</em> <code>0</code> (a structured value inside a formal system) from <em>ontological nothingness</em> <code>∅</code> (absence of existence). Likewise, analytic continuation of <code>ζ(s) = ∑<sub>n=1</sub><sup>∞</sup> n<sup>−s</sup></code> (convergent for <code>Re(s) &gt; 1</code>) assigns <code>ζ(−1) = −1/12</code> to the extended function, not literally to the divergent sum <code>1 + 2 + 3 + …</code>.</p>
+      <p><strong>Corrected language about zeta zeros:</strong> Zeta zeros are points of exact cancellation (destructive interference) in the analytic structure of <code>ζ(s)</code>, never “annihilation into nothingness.” Current Zero Framework status: interpretation-level language clarification useful; axiom-level critique unformalized (L8 speculative).</p>
+    </div>
+    <div class="sl">
+      <p><strong>Deveta domena 8Z/DCC:</strong> Rezultati E2/SEA potrjujejo teorijo števil kot legitimno empirično domeno za kompresijske senzorje 8Z/DCC — strogo kot analizo vrstnega reda zaporedij, ne kot trditev o RH.</p>
+      <p><strong>Zero Framework (filozofska opomba, ločena od empirike E1/E2):</strong> Loči <em>numerično ničlo</em> <code>0</code> (strukturirano vrednost znotraj formalnega sistema) od <em>ontološkega niča</em> <code>∅</code> (odsotnosti obstoja). Podobno analitično nadaljevanje <code>ζ(s) = ∑<sub>n=1</sub><sup>∞</sup> n<sup>−s</sup></code> (konvergentno za <code>Re(s) &gt; 1</code>) pripiše <code>ζ(−1) = −1/12</code> razširjeni funkciji, ne dobesedno divergentni vsoti <code>1 + 2 + 3 + …</code>.</p>
+      <p><strong>Popravljen jezik o ničlah zete:</strong> Ničle funkcije <code>ζ(s)</code> so točke natančnega izničenja (destruktivne interference) v analitični strukturi, nikoli »uničenje v nič«. Status Zero Framework: razlagalna jasnost je koristna; aksiomatska nadgradnja ni formalizirana (L8 špekulativno).</p>
+    </div>
+  </section>
 
-    <h2 id="6-e1-results">6. E1 Results<a class="section-anchor" href="#6-e1-results" aria-label="Link to this section">#</a></h2>
-    <h3 id="6-1-first-run-20-000-primes">6.1 First run: 20,000 primes<a class="section-anchor" href="#6-1-first-run-20-000-primes" aria-label="Link to this section">#</a></h3>
-    <p>Configuration: 20,000 primes, 30 trials, window 5,000. Summary:</p>
-    <table>
-        <tr><th>Encoding</th><th>Real LZ76</th><th>Shuffled LZ76</th><th>Delta</th><th>Z-score</th><th>Interpretation</th></tr>
-        <tr><td>gap</td><td>1486.75</td><td>1579.31</td><td>−92.56</td><td>−22.85</td><td>strong</td></tr>
-        <tr><td>gap_div2</td><td>1486.75</td><td>1579.14</td><td>−92.39</td><td>−23.86</td><td>strong</td></tr>
-        <tr><td>delta</td><td>1753.00</td><td>1820.93</td><td>−67.93</td><td>−16.72</td><td>strong, but needs special control</td></tr>
-        <tr><td>abs_delta</td><td>1520.00</td><td>1537.62</td><td>−17.62</td><td>−4.44</td><td>moderate/strong</td></tr>
-        <tr><td>mod6</td><td>714.75</td><td>882.10</td><td>−167.35</td><td>−88.43</td><td>sanity check; partly expected</td></tr>
-        <tr><td>bucket_log2</td><td>1045.25</td><td>1054.22</td><td>−8.97</td><td>−3.92</td><td>weak but present</td></tr>
-    </table>
+  <section id="proof-path">
+    <h2><span class="en">15–18. Working Thesis &amp; What Would Count as an RH Proof Path</span><span class="sl">15–18. Delovna teza in kaj bi štelo kot pot do dokaza RH</span></h2>
+    <div class="en">
+      <p>Empirical compression tests cannot prove RH. A valid mathematical proof path would require four formal links:</p>
+      <pre>empirical signal → formal invariant → universal proof (all x → ∞) → equivalence/implication to RH</pre>
+      <p>Possible theoretical bridges discussed in the working program include: (a) bounding prime-counting error via a formalized normalized MDL excess invariant, (b) showing that an off-critical-line zero forces a forbidden oscillatory/compressible signature in the explicit formula, or (c) discovering and proving a new RH-equivalent criterion. Today we stand strictly at <strong>Phase 2</strong> (testing empirical signals against harder null controls).</p>
+    </div>
+    <div class="sl">
+      <p>Empirični kompresijski testi ne morejo dokazati RH. Veljavna matematična pot do dokaza bi zahtevala štiri formalne člene:</p>
+      <pre>empirični signal → formalna invarianta → splošni dokaz (za vse x → ∞) → ekvivalenca/implikacija za RH</pre>
+      <p>Možni teoretični mostovi v delovnem programu vključujejo: (a) omejitev napake štetja praštevil prek formalizirane MDL invariante, (b) dokaz, da ničla zunaj kritične premice vsili prepovedan oscilacijsko-kompresijski podpis v eksplicitni formuli, ali (c) odkritje in dokaz novega kriterija, ekvivalentnega RH. Danes smo strogo v <strong>Fazi 2</strong> (preizkušanje empiričnega signala proti strožjim ničelnim kontrolam).</p>
+    </div>
+  </section>
 
-    <h3 id="6-2-stronger-run-100-000-primes">6.2 Stronger run: 100,000 primes<a class="section-anchor" href="#6-2-stronger-run-100-000-primes" aria-label="Link to this section">#</a></h3>
-    <p>Configuration: 100,000 primes, 50 trials, window 10,000. Summary:</p>
-    <table>
-        <tr><th>Encoding</th><th>Real LZ76</th><th>Shuffled LZ76</th><th>Delta</th><th>Z-score</th><th>Interpretation</th></tr>
-        <tr><td>gap</td><td>2898.80</td><td>3066.76</td><td>−167.96</td><td>−32.38</td><td>very strong</td></tr>
-        <tr><td>gap_div2</td><td>2898.80</td><td>3067.18</td><td>−168.38</td><td>−32.83</td><td>very strong</td></tr>
-        <tr><td>delta</td><td>3395.10</td><td>3532.89</td><td>−137.79</td><td>−23.90</td><td>very strong, needs control</td></tr>
-        <tr><td>abs_delta</td><td>2959.50</td><td>3002.05</td><td>−42.55</td><td>−8.25</td><td>strong</td></tr>
-        <tr><td>mod6</td><td>1281.40</td><td>1603.32</td><td>−321.92</td><td>−127.43</td><td>sanity check</td></tr>
-        <tr><td>bucket_log2</td><td>1974.80</td><td>1984.15</td><td>−9.35</td><td>−3.01</td><td>weak but present</td></tr>
-    </table>
-    <p class="highlight">Raw prime gaps are about 5.5% more compressible in real order than in shuffled order.</p>
+  <section id="appendix">
+    <h2><span class="en">Appendices A–E: Interpretation Ladder &amp; Reproducibility</span><span class="sl">Dodatki A–E: Lestvica interpretacije in ponovljivost</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Level</th><th><span class="en">Claim</span><span class="sl">Trditev</span></th><th><span class="en">Status</span><span class="sl">Status</span></th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><span class="en">Prime-gap order compresses better than shuffled gaps</span><span class="sl">Vrstni red razmikov se stisne bolje od premešanih</span></td><td class="green">✓ E1</td></tr>
+          <tr><td>L2</td><td><span class="en">Signal is not only marginal distribution</span><span class="sl">Signal ni le robna porazdelitev</span></td><td class="green">✓ E1</td></tr>
+          <tr><td>L3</td><td><span class="en">Signal survives wheel-aware (mod 6) controls</span><span class="sl">Signal preživi kontrolo kolesa mod 6</span></td><td class="green">✓ E2 / SEA (2M)</td></tr>
+          <tr><td>L4</td><td><span class="en">Signal survives first-order Markov controls</span><span class="sl">Signal preživi Markove kontrole 1. reda</span></td><td class="green">✓ E2 / SEA (2M)</td></tr>
+          <tr><td>L5</td><td><span class="en">Signal scales with prime depth</span><span class="sl">Signal skalira z globino praštevil</span></td><td class="gold">◐ 2M partial</td></tr>
+          <tr><td>L6–L8</td><td><span class="en">Link to zeta zeros / DCC critical line / Zero Framework</span><span class="sl">Povezava z ničlami zete / kritično premico / Zero Framework</span></td><td class="red"><span class="en">Speculative — NOT proven</span><span class="sl">Špekulativno — NI dokazano</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">
+      <span class="en"><strong>Methodology &amp; Reproducibility (D1–D7):</strong> Non-overlapping windows; permutation p-value <code>p = (1 + count(control ≤ real)) / (trials + 1)</code>; known arithmetic drivers (<code>ln n</code> drift, <code>6k ± 1</code> residues, twin/constellation clusters) explicitly isolated via Cramér, wheel6, block, and Markov controls. Working language rule: always use “compression-detectable structure”, “order-sensitive signal”, “null controls”, and “not an RH proof”.</span>
+      <span class="sl"><strong>Metodologija in ponovljivost (D1–D7):</strong> Neprekrivajoča okna; permutacijska vrednost <code>p = (1 + count(control ≤ real)) / (trials + 1)</code>; znani aritmetični vzroki (rast <code>ln n</code>, ostanki <code>6k ± 1</code>, dvojčki/konstelacije) so izrecno izolirani s Cramérjevo, mod-6, bločno in Markovo kontrolo. Pravilo jezika: vedno uporabljaj »s kompresijo zaznavna struktura«, »od vrstnega reda odvisen signal«, »ničelne kontrole« in »ni dokaz RH«.</span>
+    </p>
+  </section>
+  </main>
 
-    <h2 id="7-interpretation-of-e1">7. Interpretation of E1<a class="section-anchor" href="#7-interpretation-of-e1" aria-label="Link to this section">#</a></h2>
-    <p><strong>Supported:</strong> The order of prime gaps carries structure beyond marginal distribution. <strong>Not yet shown:</strong> that it survives Markov-preserving controls, that it connects to zeta zeros, or that AC/Zero Framework is correct. <code>mod6</code> is a sanity check; <code>delta</code> needs caution due to lag-1 artifacts.</p>
-
-    <h2 id="8-e2-stronger-null-controls">8. E2: Stronger Null Controls<a class="section-anchor" href="#8-e2-stronger-null-controls" aria-label="Link to this section">#</a></h2>
-    <ul>
-        <li><strong>C0 Full Shuffle</strong> – already done. Distribution alone does not explain compressibility.</li>
-        <li><strong>C1 Block Shuffle</strong> – preserve local order; test long-range structure.</li>
-        <li><strong>C2 Wheel-Aware</strong> – preserve modular/residue constraints; test if signal is just residue arithmetic.</li>
-        <li><strong>C3 Markov-Preserving</strong> – preserve first-order transition behavior; the key hard control.</li>
-        <li><strong>C4 Cramér-Like</strong> – random-prime heuristic synthetic gaps.</li>
-        <li><strong>C5 Depth/Scaling</strong> – early vs. late windows; see if signal grows.</li>
-    </ul>
-
-    <h2 id="9-e2-acceptance-criteria">9. E2 Acceptance Criteria<a class="section-anchor" href="#9-e2-acceptance-criteria" aria-label="Link to this section">#</a></h2>
-    <p><strong>Minimal success:</strong> raw <code>gap</code> outperforms full shuffle, block shuffle, and wheel-aware. <strong>Strong success:</strong> outperforms Markov surrogates. <strong>Very strong:</strong> survives all controls and shows scaling growth.</p>
-
-    <h2 id="10-relation-to-8z-dcc-founding-hypothesis">10. Relation to 8Z/DCC Founding Hypothesis<a class="section-anchor" href="#10-relation-to-8z-dcc-founding-hypothesis" aria-label="Link to this section">#</a></h2>
-    <p>If E2 confirms, number theory becomes a credible ninth domain for the 8Z/DCC approach. The strongest future claim would be: <em>8Z/DCC compression tools detect nontrivial order-sensitive structure in prime gaps.</em></p>
-
-    <h2 id="11-revised-position-on-original-rh-ac-hypothesis">11. Revised Position on Original RH/AC Hypothesis<a class="section-anchor" href="#11-revised-position-on-original-rh-ac-hypothesis" aria-label="Link to this section">#</a></h2>
-    <p>The critical line as edge-of-chaos remains speculative motivation only. Verified: E1 signal. Reasoned: compression advantage suggests order-sensitive structure. Speculative: AC/Zero Framework explanations are not evidence.</p>
-
-    <h2 id="12-zero-framework-current-status">12. Zero Framework: Current Status<a class="section-anchor" href="#12-zero-framework-current-status" aria-label="Link to this section">#</a></h2>
-    <p>The distinction between numeric zero \(0\) and ontological nothingness \(\emptyset\) is philosophically interesting but not yet mathematically formalized for RH.</p>
-
-    <h2 id="13-corrected-language-about-zeta-zeros">13. Corrected Language About Zeta Zeros<a class="section-anchor" href="#13-corrected-language-about-zeta-zeros" aria-label="Link to this section">#</a></h2>
-    <p>Zeta zeros are points of exact cancellation (destructive interference), not annihilation. The stronger language is reserved for a future formal annihilation operator, if defined.</p>
-
-    <h2 id="14-current-working-thesis">14. Current Working Thesis<a class="section-anchor" href="#14-current-working-thesis" aria-label="Link to this section">#</a></h2>
-    <blockquote>
-        <p>Ordered prime gaps contain measurable compression structure beyond their marginal distribution. Stronger controls are required to determine whether the structure exceeds known residue, local, and first-order transition constraints.</p>
-    </blockquote>
-    <p>A stronger thesis may follow E2.</p>
-
-    <h2 id="15-next-experiments">15. Next Experiments<a class="section-anchor" href="#15-next-experiments" aria-label="Link to this section">#</a></h2>
-    <p>Recommended sequence: higher-trial C0, block shuffle, wheel-aware, Markov surrogate, Cramér, depth comparison. See the full paper for exact command lines.</p>
-
-    <h2 id="16-preliminary-conclusion">16. Preliminary Conclusion<a class="section-anchor" href="#16-preliminary-conclusion" aria-label="Link to this section">#</a></h2>
-    <p>E1 delivered a clear signal. At 100k primes, raw gap delta = −167.96, z = −32.38. This justifies the E2 control program. If the signal survives Markov-preserving controls, a genuine new domain opens for 8Z/DCC.</p>
-
-
-    <h2 id="17-what-would-count-as-an-rh-proof-path">17. What Would Count as an RH Proof Path?<a class="section-anchor" href="#17-what-would-count-as-an-rh-proof-path" aria-label="Link to this section">#</a></h2>
-
-    <p>The current compression experiments cannot prove the Riemann Hypothesis. They are empirical signal tests. A proof would require a formal mathematical invariant or theorem that applies to all relevant cases, not only to tested prime ranges.</p>
-
-    <p>The useful question is therefore not:</p>
-    <blockquote>
-        <p>Do prime gaps compress better, therefore RH is true?</p>
-    </blockquote>
-
-    <p>That would be invalid. The better question is:</p>
-    <blockquote>
-        <p>Can compression/DCC analysis help discover a formal invariant that forbids off-critical-line zeros?</p>
-    </blockquote>
-
-    <h3 id="17-1-the-required-bridge">17.1 The required bridge<a class="section-anchor" href="#17-1-the-required-bridge" aria-label="Link to this section">#</a></h3>
-    <p>A possible proof path would need the following form:</p>
-    <ol>
-        <li>Use 8Z/DCC/MDL tools to discover a stable invariant in prime-gap dynamics, prime-counting error, or another RH-adjacent arithmetic trace.</li>
-        <li>Formalize that invariant as a precise mathematical statement.</li>
-        <li>Prove that the invariant holds for all relevant values, not merely for tested ranges.</li>
-        <li>Show that the invariant implies RH, or is equivalent to RH.</li>
-    </ol>
-
-    <p>In short:</p>
-    <pre>empirical signal → formal invariant → equivalence/implication → proof</pre>
-
-    <h3 id="17-2-prime-counting-error-route">17.2 Prime-counting error route<a class="section-anchor" href="#17-2-prime-counting-error-route" aria-label="Link to this section">#</a></h3>
-    <p>One possible route is through prime-counting error. RH is deeply connected to how tightly prime-counting functions stay near their expected main terms. A compression-based approach would need to discover a bound or regularity in the prime-gap trace that implies an appropriate bound on prime-counting error.</p>
-
-    <p>A rough proof-seed form would be:</p>
-    <pre>If every prime-gap window has bounded normalized MDL excess,
-then prime-counting error remains within an RH-compatible bound.</pre>
-
-    <p>This is not yet a theorem. It is a target shape for future formalization.</p>
-
-    <h3 id="17-3-explicit-formula-route">17.3 Explicit-formula route<a class="section-anchor" href="#17-3-explicit-formula-route" aria-label="Link to this section">#</a></h3>
-    <p>The most RH-adjacent route would connect compression structure in prime gaps to the oscillatory terms generated by zeta zeros in explicit formulas. In that direction, the desired contradiction would look like this:</p>
-
-    <ol>
-        <li>Assume an off-critical-line zero exists.</li>
-        <li>Show that such a zero forces a detectable oscillatory or compressible signature in prime-counting error or prime-gap dynamics.</li>
-        <li>Show that a proven MDL/DCC invariant forbids that signature.</li>
-        <li>Conclude that no off-critical-line zero can exist.</li>
-    </ol>
-
-    <p>Symbolically:</p>
-    <pre>off-line zero → forbidden oscillation/compression signature → contradiction → RH</pre>
-
-    <h3 id="17-4-equivalent-criterion-route">17.4 Equivalent-criterion route<a class="section-anchor" href="#17-4-equivalent-criterion-route" aria-label="Link to this section">#</a></h3>
-    <p>Another route is discovery of a new RH-equivalent condition. 8Z/DCC could search for a new boundedness, monotonicity, spectral, or compression condition that appears empirically stable. The mathematical task would then be:</p>
-    <ol>
-        <li>prove the new condition is equivalent to RH or implies RH,</li>
-        <li>then prove the new condition directly.</li>
-    </ol>
-
-    <p>This may be more realistic than directly proving statements about zeta zeros from compression data.</p>
-
-    <h3 id="17-5-proof-roadmap-phases">17.5 Proof-roadmap phases<a class="section-anchor" href="#17-5-proof-roadmap-phases" aria-label="Link to this section">#</a></h3>
-    <table>
-        <tr><th>Phase</th><th>Goal</th><th>Status</th></tr>
-        <tr><td>1</td><td>Detect empirical signal in prime-gap order</td><td>started; E1 positive</td></tr>
-        <tr><td>2</td><td>Test signal against stronger null controls</td><td>active; E2 running</td></tr>
-        <tr><td>3</td><td>Build multi-scale MDL/compression spectrum</td><td>planned</td></tr>
-        <tr><td>4</td><td>Relate spectrum to prime-counting error or explicit-formula terms</td><td>planned</td></tr>
-        <tr><td>5</td><td>Extract candidate invariant</td><td>future</td></tr>
-        <tr><td>6</td><td>Prove invariant and RH implication/equivalence</td><td>future</td></tr>
-        <tr><td>7</td><td>Formal verification where possible</td><td>future</td></tr>
-    </table>
-
-    <h3 id="17-6-current-position">17.6 Current position<a class="section-anchor" href="#17-6-current-position" aria-label="Link to this section">#</a></h3>
-    <p>The current strongest honest formulation is:</p>
-    <blockquote>
-        <p>8Z/DCC may help discover a new RH-adjacent regularity by treating prime gaps as a multi-scale information trace and searching for stable compression invariants that bound or constrain prime-distribution error.</p>
-    </blockquote>
-
-    <p>This keeps the door open without pretending that E1 or E2 can prove RH by themselves.</p>
-
-
-    <h2 id="appendix-a-e1-result-tables">Appendix A – E1 Result Tables<a class="section-anchor" href="#appendix-a-e1-result-tables" aria-label="Link to this section">#</a></h2>
-    <p>Tables are shown in Section 6 above.</p>
-
-    <h2 id="appendix-b-interpretation-ladder">Appendix B – Interpretation Ladder<a class="section-anchor" href="#appendix-b-interpretation-ladder" aria-label="Link to this section">#</a></h2>
-    <table class="ladder">
-        <tr><th>Level</th><th>Claim</th><th>Status</th></tr>
-        <tr><td>L1</td><td>Prime-gap order compresses better than shuffled gaps</td><td>✅ supported by E1</td></tr>
-        <tr><td>L2</td><td>Signal is not only marginal distribution</td><td>✅ supported by E1</td></tr>
-        <tr><td>L3</td><td>Signal survives wheel-aware controls</td><td>⏳ pending E2</td></tr>
-        <tr><td>L4</td><td>Signal survives Markov-preserving controls</td><td>⏳ pending E2</td></tr>
-        <tr><td>L5</td><td>Signal scales with prime depth</td><td>⏳ pending E2/E3</td></tr>
-        <tr><td>L6</td><td>Signal relates to zeta-zero statistics</td><td>🔮 speculative</td></tr>
-        <tr><td>L7</td><td>DCC edge-of-chaos explains critical line</td><td>🔮 speculative</td></tr>
-        <tr><td>L8</td><td>AC/Zero Framework explains RH truth/proof difficulty</td><td>🔮 highly speculative</td></tr>
-    </table>
-
-    <h2 id="appendix-c-working-language-rules">Appendix C – Working Language Rules<a class="section-anchor" href="#appendix-c-working-language-rules" aria-label="Link to this section">#</a></h2>
-    <p><strong>Use:</strong> “compression-detectable structure”, “order-sensitive signal”, “preliminary empirical result”, “null controls”, “not an RH proof”. <strong>Avoid:</strong> “RH confirmed”, “proof”, “annihilation of zeta zeros”, “AC requires RH”.</p>
-
-
-    <h2 id="appendix-d-methodology-reproducibility">Appendix D – Methodology & Reproducibility<a class="section-anchor" href="#appendix-d-methodology-reproducibility" aria-label="Link to this section">#</a></h2>
-
-    <h3 id="d1-e1-shuffle-protocol">D1. E1 Shuffle Protocol<a class="section-anchor" href="#d1-e1-shuffle-protocol" aria-label="Link to this section">#</a></h3>
-    <p>For each analysis window independently, the exact multiset of gap tokens inside that window is shuffled. This preserves the local gap distribution of that window and destroys only the ordering inside the window.</p>
-    <p>This matters because the E1 claim is not that prime gaps have a special distribution. The claim is narrower: <strong>the real order of those same gaps is more compressible than shuffled order.</strong></p>
-
-    <h3 id="d2-windowing">D2. Windowing<a class="section-anchor" href="#d2-windowing" aria-label="Link to this section">#</a></h3>
-    <ul>
-        <li><strong>20k run:</strong> window = 5,000, stride = 5,000.</li>
-        <li><strong>100k run:</strong> window = 10,000, stride = 10,000.</li>
-        <li><strong>Mean LZ76:</strong> averaged across windows.</li>
-    </ul>
-    <p>These are non-overlapping main windows in the reported E1 runs. Later E2/E3 runs may add overlapping or depth-specific windows, but those should be reported separately.</p>
-
-    <h3 id="d3-encodings">D3. Encodings<a class="section-anchor" href="#d3-encodings" aria-label="Link to this section">#</a></h3>
-    <p>Each encoding maps the prime-gap sequence into a token sequence before LZ76 is computed:</p>
-    <ul>
-        <li><code>gap</code>: raw integer prime-gap values.</li>
-        <li><code>gap_div2</code>: normalized even gap values after the initial special case.</li>
-        <li><code>delta</code>: first difference, \(g_{n+1} - g_n\).</li>
-        <li><code>abs_delta</code>: absolute first difference, \(|g_{n+1} - g_n|\).</li>
-        <li><code>mod6</code>: gap values modulo 6.</li>
-        <li><code>bucket_log2</code>: logarithmic bucket encoding of gap size.</li>
-    </ul>
-
-    <h3 id="d4-main-statistic">D4. Main Statistic<a class="section-anchor" href="#d4-main-statistic" aria-label="Link to this section">#</a></h3>
-    <p>The primary statistic is:</p>
-    <pre>Delta_LZ = LZ76(real) - mean(LZ76(control))</pre>
-    <p>A negative value means the real ordered sequence is more compressible than the control sequences.</p>
-
-    <h3 id="d5-permutation-p-value">D5. Permutation p-value<a class="section-anchor" href="#d5-permutation-p-value" aria-label="Link to this section">#</a></h3>
-    <p>The permutation p-value is computed as:</p>
-    <pre>p = (1 + count(control_LZ <= real_LZ)) / (trials + 1)</pre>
-    <p>With 50 trials, the minimum possible p-value is \(1/51 \approx 0.0196\). Therefore, the E1 p-values should be read as “the real sequence beat all sampled controls,” not as a final high-resolution significance estimate.</p>
-
-    <h3 id="d6-known-likely-sources-of-signal">D6. Known Likely Sources of Signal<a class="section-anchor" href="#d6-known-likely-sources-of-signal" aria-label="Link to this section">#</a></h3>
-    <p>The E1 compression advantage may partly reflect known arithmetic constraints and scale effects, including:</p>
-    <ul>
-        <li>changing average prime-gap size with scale, approximately related to \(\log n\),</li>
-        <li>residue-class restrictions such as \(6k \pm 1\),</li>
-        <li>local gap correlations,</li>
-        <li>twin-prime and prime-constellation effects,</li>
-        <li>sieve structure and wheel-like constraints.</li>
-    </ul>
-    <p>This is why E2 adds block, wheel-aware, Markov-preserving, Cramér-like, and depth/scaling controls. The purpose is to separate obvious arithmetic structure from deeper sequential compression structure.</p>
-
-    <h3 id="d7-current-limitation">D7. Current Limitation<a class="section-anchor" href="#d7-current-limitation" aria-label="Link to this section">#</a></h3>
-    <p>The current E1 result defeats full-shuffle controls only. It does <strong>not</strong> yet defeat block-shuffle, wheel-aware, Markov-preserving, or Cramér-like null models. Those are the active E2 tests.</p>
-
-
-    <h2 id="appendix-e-tomorrow-s-update-slot">Appendix E – Tomorrow’s Update Slot<a class="section-anchor" href="#appendix-e-tomorrow-s-update-slot" aria-label="Link to this section">#</a></h2>
-    <p><em>After E2 overnight results:</em> Add combined summary tables, Markov result interpretation, depth comparison, and revised conclusion. The paper advances to v0.4.</p>
-
-    <hr>
-    <p class="note">Version 0.3 · May 2, 2026 · Working HTML page · Collapsible contents added · Next: v0.4 after E2 controls.</p>
+  <footer class="footer">
+    <span class="en">RH · Prime Gaps Through the 8Z / DCC Lens · v0.6 · BD × AI Lab · Empirical prime-gap statistics &amp; null controls only — 0 claims of a proof of the Riemann Hypothesis.</span>
+    <span class="sl">RH · Praštevilski razmiki skozi lečo 8Z / DCC · v0.6 · BD × AI Lab · Samo empirična statistika praštevilskih razmikov in ničelne kontrole — 0 trditev o dokazu Riemannove hipoteze.</span>
+  </footer>
 </div>
+
+<div class="access" role="group" aria-label="Font size controls">
+  <button type="button" onclick="fontStep(1)" aria-label="Increase font size" title="Bigger text">A+</button>
+  <button type="button" onclick="fontStep(-1)" aria-label="Decrease font size" title="Smaller text">A−</button>
+</div>
+
+<script>
+const UI_TEXT = {
+  en: {
+    page_title: "Prime Gaps Through the 8Z / DCC Lens — v0.6 Interactive Prime-Gap & Cramér Analyzer",
+    skip_main: "Skip to main content", link_pix: "PiX Generator", link_pic: "PiC Compression",
+    nav_view: "View", theme_to_light: "Light theme", theme_to_dark: "Dark theme",
+    nav_analyzer: "Live Analyzer", nav_abstract: "Abstract", nav_e1: "E1 Results", nav_e2: "E2 / SEA (2M)",
+    nav_zero: "Zero Framework", nav_proof: "RH Proof Boundary", nav_appendix: "Methodology",
+    rh_n_label: "Prime count N (2k–100k)", rh_w_label: "LZ76 window size W",
+    rh_enc_label: "Token encoding", rh_seed_label: "Deterministic seed", rh_btn_run: "Run Analyzer",
+    enc_gap: "raw gap (g_n)", enc_div2: "gap / 2 (parity stripped)", enc_mod6: "g_n mod 6 (arithmetic check)", enc_delta: "delta (g_{n+1} − g_n)",
+    btn_export_json: "Export JSON", btn_export_csv: "Export CSV", dl_ok: "File downloaded",
+    chart_win: "Chart 2: Window LZ76", chart_trace: "Chart 2: Local Gap Trace",
+    rh_hist_cap: "Gap histogram g ∈ [1..42]: Real Primes (green) show zero odd gaps above g=1 and strong mod-6 peaks (6, 12, 18, 24, 30); Cramér 1/ln(x) (gold) forms a smooth exponential decay across both odd and even integers.",
+    rh_win_cap: "Window-by-window exact LZ76 phrase count: Real Primes (green) vs Shuffled Real (cyan) vs Cramér 1/ln(x) (gold).",
+    rh_trace_cap: "First 250 gaps g_n: Real Primes (green) vs deterministic Cramér 1/ln(x) model (gold).",
+    kpi_sieve: "Sieve runtime", kpi_pn: "Nth prime p_N", kpi_dlz_shuf: "Δ LZ76 (Real − Shuf)", kpi_dlz_cram: "Δ LZ76 (Real − Cramér)", kpi_mod6: "g ≡ 0 (mod 6): Real vs Cramér",
+    th_model: "Series", th_count: "Gaps", th_mean: "Mean g", th_even: "% Even", th_mod6: "% mod 6 = 0",
+    th_h0: "H₀ (b/sym)", th_h1: "H₁ (b/sym)", th_lz: "Mean LZ76", th_rle: "RLE runs %"
+  },
+  sl: {
+    page_title: "Praštevilski razmiki skozi lečo 8Z / DCC — v0.6 Interaktivni analizator & Cramér",
+    skip_main: "Preskoči na glavno vsebino", link_pix: "PiX generator", link_pic: "PiC kompresija",
+    nav_view: "Pogled", theme_to_light: "Svetla tema", theme_to_dark: "Temna tema",
+    nav_analyzer: "Živi analizator", nav_abstract: "Povzetek", nav_e1: "Rezultati E1", nav_e2: "E2 / SEA (2M)",
+    nav_zero: "Zero Framework", nav_proof: "Meja dokaza RH", nav_appendix: "Metodologija",
+    rh_n_label: "Število praštevil N (2k–100k)", rh_w_label: "Velikost okna LZ76 (W)",
+    rh_enc_label: "Kodiranje simbolov", rh_seed_label: "Deterministično seme", rh_btn_run: "Zaženi analizator",
+    enc_gap: "surovi razmik (g_n)", enc_div2: "razmik / 2 (brez parnosti)", enc_mod6: "g_n mod 6 (aritmetični test)", enc_delta: "delta (g_{n+1} − g_n)",
+    btn_export_json: "Izvozi JSON", btn_export_csv: "Izvozi CSV", dl_ok: "Datoteka prenesena",
+    chart_win: "Graf 2: LZ76 po oknih", chart_trace: "Graf 2: Lokalni potek g_n",
+    rh_hist_cap: "Histogram razmikov g ∈ [1..42]: Prava praštevila (zelena) nimajo lihih razmikov nad g=1 in imajo močne vrhove mod 6 (6, 12, 18, 24, 30); Cramér 1/ln(x) (zlata) gladko eksponentno pada čez vsa liha in soda števila.",
+    rh_win_cap: "Eksaktno število fraz LZ76 po oknih: Prava praštevila (zelena) proti Premešanim (cian) in Cramér 1/ln(x) (zlata).",
+    rh_trace_cap: "Prvih 250 razmikov g_n: Prava praštevila (zelena) proti determinističnemu Cramérjevemu modelu 1/ln(x) (zlata).",
+    kpi_sieve: "Čas sita", kpi_pn: "N-to praštevilo p_N", kpi_dlz_shuf: "Δ LZ76 (Prava − Premeš.)", kpi_dlz_cram: "Δ LZ76 (Prava − Cramér)", kpi_mod6: "g ≡ 0 (mod 6): Prava vs Cramér",
+    th_model: "Serija", th_count: "Razmiki", th_mean: "Povp. g", th_even: "% Sodi", th_mod6: "% mod 6 = 0",
+    th_h0: "H₀ (b/sim)", th_h1: "H₁ (b/sim)", th_lz: "Povp. LZ76", th_rle: "RLE teki %"
+  }
+};
+
+let currentLang = 'en';
+let currentTheme = 'dark';
+let chart2Mode = 'win'; // 'win' or 'trace'
+let lastReport = null;
+
+function tr(k){ return (UI_TEXT[currentLang] && UI_TEXT[currentLang][k]) || UI_TEXT.en[k] || k; }
+function locNum(x, d = 2){
+  const s = Number(x).toFixed(d);
+  return currentLang === 'sl' ? s.replace('.', ',') : s;
+}
+function fmtInt(n){ return Number(n).toLocaleString(currentLang === 'sl' ? 'sl-SI' : 'en-US'); }
+
+/* ===== FAST ODD-ONLY SIEVE OF ERATOSTHENES (< 10 ms for N = 100,000) ===== */
+function sieveFirstNPrimes(N){
+  N = Math.max(100, Math.min(200000, N | 0));
+  const limit = N < 100 ? 600 : Math.ceil(N * (Math.log(N) + Math.log(Math.log(N)))) + 256;
+  const half = (limit >> 1) + 1;
+  const isComp = new Uint8Array(half);
+  const sq = Math.floor(Math.sqrt(limit));
+  for (let p = 3; p <= sq; p += 2) {
+    if (!isComp[p >> 1]) {
+      for (let m = (p * p) >> 1; m < half; m += p) isComp[m] = 1;
+    }
+  }
+  const primes = new Int32Array(N);
+  primes[0] = 2;
+  let idx = 1;
+  for (let i = 1; i < half && idx < N; i++) {
+    if (!isComp[i]) primes[idx++] = (i << 1) | 1;
+  }
+  return idx === N ? primes : primes.subarray(0, idx);
+}
+
+/* ===== DETERMINISTIC PRNG (Mulberry32) & CRAMÉR 1/ln(x) NULL MODEL ===== */
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function generateCramerGaps(maxX, seed){
+  const rng = mulberry32(seed);
+  const pts = [2];
+  let invLog = 1 / Math.log(3);
+  for (let x = 3; x <= maxX; x++) {
+    if (x < 2048) invLog = 1 / Math.log(x);
+    else if ((x & 31) === 0) invLog = 1 / Math.log(x + 16);
+    if (rng() < invLog) pts.push(x);
+  }
+  const gaps = new Int32Array(Math.max(0, pts.length - 1));
+  for (let i = 0; i < gaps.length; i++) gaps[i] = pts[i + 1] - pts[i];
+  return gaps;
+}
+function shuffleDeterministic(src, seed){
+  const arr = new Int32Array(src);
+  const rng = mulberry32((seed ^ 0x9E3779B9) >>> 0);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+/* ===== ENCODING, H0/H1 ENTROPY, EXACT FAST LZ76, RLE ===== */
+function encodeGaps(gaps, mode){
+  if (mode === 'gap') return gaps;
+  if (mode === 'gap_div2') {
+    const out = new Int32Array(gaps.length);
+    for (let i = 0; i < gaps.length; i++) out[i] = gaps[i] >> 1;
+    return out;
+  }
+  if (mode === 'mod6') {
+    const out = new Int32Array(gaps.length);
+    for (let i = 0; i < gaps.length; i++) out[i] = gaps[i] % 6;
+    return out;
+  }
+  const out = new Int32Array(Math.max(0, gaps.length - 1));
+  for (let i = 0; i < out.length; i++) out[i] = gaps[i + 1] - gaps[i];
+  return out;
+}
+function entropyH0H1(seq){
+  const n = seq.length;
+  if (n < 2) return { h0: 0, h1: 0 };
+  const c1 = new Map(), c2 = new Map();
+  for (let i = 0; i < n; i++) {
+    const a = seq[i];
+    c1.set(a, (c1.get(a) || 0) + 1);
+    if (i + 1 < n) {
+      const k = a * 4096 + seq[i + 1];
+      c2.set(k, (c2.get(k) || 0) + 1);
+    }
+  }
+  let h0 = 0;
+  c1.forEach(cnt => { const p = cnt / n; h0 -= p * Math.log2(p); });
+  let hJoint = 0;
+  const pairs = n - 1;
+  c2.forEach(cnt => { const p = cnt / pairs; hJoint -= p * Math.log2(p); });
+  return { h0, h1: Math.max(0, hJoint - h0) };
+}
+function rleStats(seq){
+  const n = seq.length;
+  if (n === 0) return { runs: 0, runPct: 0 };
+  let runs = 1;
+  for (let i = 1; i < n; i++) if (seq[i] !== seq[i - 1]) runs++;
+  return { runs, runPct: (runs / n) * 100 };
+}
+/* Exact Lempel-Ziv 1976 exhaustive parsing accelerated by 1-gram + 2-gram prefix index */
+function lz76Exact(arr, start, len){
+  const end = Math.min(arr.length, start + len);
+  const n = end - start;
+  if (n <= 1) return n;
+  const seen1 = new Set();
+  const map2 = new Map();
+  let c = 1;
+  let i = 1;
+  let indexed1 = 0;
+  let indexed2 = 0;
+  seen1.add(arr[start]);
+  indexed1 = 1;
+
+  while (i < n) {
+    while (indexed1 < i) { seen1.add(arr[start + indexed1]); indexed1++; }
+    while (indexed2 < i) {
+      const key = arr[start + indexed2] * 65537 + arr[start + indexed2 + 1];
+      let list = map2.get(key);
+      if (!list) { list = []; map2.set(key, list); }
+      list.push(indexed2);
+      indexed2++;
+    }
+    const cur = arr[start + i];
+    let bestL = 0;
+    if (seen1.has(cur)) {
+      bestL = 1;
+      if (i + 1 < n) {
+        const key2 = cur * 65537 + arr[start + i + 1];
+        const cand = map2.get(key2);
+        if (cand) {
+          for (let ci = 0; ci < cand.length; ci++) {
+            const j = cand[ci];
+            let k = 2;
+            while (i + k < n && arr[start + j + k] === arr[start + i + k]) k++;
+            if (k > bestL) bestL = k;
+          }
+        }
+      }
+    }
+    i += bestL + 1;
+    c++;
+  }
+  return c;
+}
+function analyzeSeries(name, gaps, encMode, winSize){
+  const n = gaps.length;
+  let sum = 0, maxG = 0, evenCnt = 0, mod6Cnt = 0, twinCnt = 0;
+  const hist = new Int32Array(44);
+  for (let i = 0; i < n; i++) {
+    const g = gaps[i];
+    sum += g;
+    if (g > maxG) maxG = g;
+    if ((g & 1) === 0) evenCnt++;
+    if (g % 6 === 0) mod6Cnt++;
+    if (g === 2) twinCnt++;
+    if (g >= 1 && g <= 42) hist[g]++;
+  }
+  const encoded = encodeGaps(gaps, encMode);
+  const { h0, h1 } = entropyH0H1(encoded);
+  const rle = rleStats(encoded);
+
+  const maxWindows = Math.min(12, Math.max(1, Math.floor(encoded.length / winSize)));
+  const winLz = [];
+  for (let w = 0; w < maxWindows; w++) {
+    winLz.push(lz76Exact(encoded, w * winSize, winSize));
+  }
+  const meanLz = winLz.reduce((a, b) => a + b, 0) / winLz.length;
+  const normLz = (meanLz * Math.log2(winSize)) / winSize;
+
+  return {
+    name, count: n, meanGap: sum / Math.max(1, n), maxGap: maxG,
+    evenPct: (evenCnt / Math.max(1, n)) * 100,
+    mod6Pct: (mod6Cnt / Math.max(1, n)) * 100,
+    twinPct: (twinCnt / Math.max(1, n)) * 100,
+    h0, h1, meanLz, normLz, winLz, rleRunPct: rle.runPct, hist: Array.from(hist)
+  };
+}
+
+/* ===== CANVAS DRAWING (HiDPI + THEME AWARE) ===== */
+function prepCanvas(canvas){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width || 500)), h = Math.max(200, Math.round(rect.height || 280));
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: w, H: h };
+}
+function themeColors(){
+  return currentTheme === 'light' ? {
+    bg:'#eef3fa', grid:'rgba(16,26,45,0.12)', axis:'#3c4f6b', text:'#101a2d',
+    real:'#056a42', cramer:'#b06800', shuf:'#005d72'
+  } : {
+    bg:'#0b101c', grid:'rgba(255,255,255,0.09)', axis:'#9fb0c8', text:'#ebf0f9',
+    real:'#34f5a8', cramer:'#ffd766', shuf:'#6ee8ff'
+  };
+}
+function drawHistogram(real, cramer){
+  const { ctx, W, H } = prepCanvas(document.getElementById('gapHistCanvas'));
+  const col = themeColors();
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
+  const padL = 46, padR = 14, padT = 28, padB = 34;
+  const maxBin = 42;
+  const realPct = [], cramPct = [];
+  let maxVal = 1;
+  for (let g = 1; g <= maxBin; g++) {
+    const rp = (real.hist[g] / Math.max(1, real.count)) * 100;
+    const cp = (cramer.hist[g] / Math.max(1, cramer.count)) * 100;
+    realPct.push(rp); cramPct.push(cp);
+    if (rp > maxVal) maxVal = rp;
+    if (cp > maxVal) maxVal = cp;
+  }
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const slotW = plotW / maxBin;
+  ctx.strokeStyle = col.grid; ctx.lineWidth = 1; ctx.fillStyle = col.axis; ctx.font = '11px Consolas, monospace';
+  for (let t = 0; t <= 4; t++) {
+    const val = (maxVal * t) / 4;
+    const py = H - padB - (t / 4) * plotH;
+    ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+    ctx.fillText(locNum(val, 1) + '%', 4, py + 4);
+  }
+  for (let g = 1; g <= maxBin; g++) {
+    const x0 = padL + (g - 1) * slotW;
+    const bw = Math.max(1.5, slotW * 0.42);
+    const rh = (realPct[g - 1] / maxVal) * plotH;
+    const ch = (cramPct[g - 1] / maxVal) * plotH;
+    ctx.fillStyle = col.real;
+    ctx.fillRect(x0 + 0.5, H - padB - rh, bw, rh);
+    ctx.fillStyle = col.cramer;
+    ctx.fillRect(x0 + 0.5 + bw, H - padB - ch, bw, ch);
+    if (g % 6 === 0 || g === 2) {
+      ctx.fillStyle = col.axis;
+      ctx.fillText(String(g), x0, H - 12);
+    }
+  }
+  ctx.fillStyle = col.real; ctx.fillText('Real Primes', padL, 16);
+  ctx.fillStyle = col.cramer; ctx.fillText('Cramér 1/ln(x)', padL + 96, 16);
+}
+function drawChart2(real, shuf, cramer, realGaps, cramGaps){
+  const { ctx, W, H } = prepCanvas(document.getElementById('gapWindowCanvas'));
+  const col = themeColors();
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
+  const padL = 50, padR = 16, padT = 28, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  ctx.font = '11px Consolas, monospace';
+
+  if (chart2Mode === 'win') {
+    const len = Math.min(real.winLz.length, shuf.winLz.length, cramer.winLz.length);
+    const all = [...real.winLz.slice(0, len), ...shuf.winLz.slice(0, len), ...cramer.winLz.slice(0, len)];
+    const minY = Math.floor(Math.min(...all) * 0.95);
+    const maxY = Math.ceil(Math.max(...all) * 1.05);
+    const mapX = i => padL + (len <= 1 ? plotW * 0.5 : (i / (len - 1)) * plotW);
+    const mapY = v => H - padB - ((v - minY) / (maxY - minY || 1)) * plotH;
+
+    ctx.strokeStyle = col.grid; ctx.lineWidth = 1; ctx.fillStyle = col.axis;
+    for (let t = 0; t <= 4; t++) {
+      const v = minY + ((maxY - minY) * t) / 4;
+      const py = mapY(v);
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+      ctx.fillText(String(Math.round(v)), 6, py + 4);
+    }
+    function plotLine(arr, color){
+      ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i < len; i++) {
+        const px = mapX(i), py = mapY(arr[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.fillStyle = color;
+      for (let i = 0; i < len; i++) { ctx.beginPath(); ctx.arc(mapX(i), mapY(arr[i]), 3, 0, 2 * Math.PI); ctx.fill(); }
+    }
+    plotLine(cramer.winLz, col.cramer);
+    plotLine(shuf.winLz, col.shuf);
+    plotLine(real.winLz, col.real);
+
+    ctx.fillStyle = col.real; ctx.fillText('Real', padL, 16);
+    ctx.fillStyle = col.shuf; ctx.fillText('Shuffled', padL + 48, 16);
+    ctx.fillStyle = col.cramer; ctx.fillText('Cramér', padL + 118, 16);
+    ctx.fillStyle = col.axis; ctx.fillText(`win 1..${len}`, W - 78, H - 12);
+  } else {
+    const pts = Math.min(250, realGaps.length, cramGaps.length);
+    let maxY = 10;
+    for (let i = 0; i < pts; i++) { if (realGaps[i] > maxY) maxY = realGaps[i]; if (cramGaps[i] > maxY) maxY = cramGaps[i]; }
+    const mapX = i => padL + (i / Math.max(1, pts - 1)) * plotW;
+    const mapY = v => H - padB - (v / maxY) * plotH;
+    ctx.strokeStyle = col.grid; ctx.lineWidth = 1; ctx.fillStyle = col.axis;
+    for (let t = 0; t <= 4; t++) {
+      const v = (maxY * t) / 4, py = mapY(v);
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+      ctx.fillText(String(Math.round(v)), 8, py + 4);
+    }
+    ctx.strokeStyle = col.cramer; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let i = 0; i < pts; i++) { const px = mapX(i), py = mapY(cramGaps[i]); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+    ctx.stroke();
+    ctx.strokeStyle = col.real; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let i = 0; i < pts; i++) { const px = mapX(i), py = mapY(realGaps[i]); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+    ctx.stroke();
+    ctx.fillStyle = col.real; ctx.fillText('Real g_n', padL, 16);
+    ctx.fillStyle = col.cramer; ctx.fillText('Cramér g_n', padL + 74, 16);
+  }
+}
+
+/* ===== MAIN RUNNER ===== */
+let cachedTrace = { realGaps: null, cramGaps: null };
+function setRhPreset(n, enc){
+  document.getElementById('rhCount').value = String(n);
+  document.getElementById('rhEncoding').value = enc;
+  saveSettings();
+  runPrimeAnalyzer();
+}
+function toggleTraceMode(){
+  chart2Mode = chart2Mode === 'win' ? 'trace' : 'win';
+  document.getElementById('btnTraceMode').textContent = chart2Mode === 'win' ? tr('chart_win') : tr('chart_trace');
+  document.getElementById('rhChart2Cap').textContent = chart2Mode === 'win' ? tr('rh_win_cap') : tr('rh_trace_cap');
+  if (lastReport) drawChart2(lastReport.real, lastReport.shuffled, lastReport.cramer, cachedTrace.realGaps, cachedTrace.cramGaps);
+}
+function runPrimeAnalyzer(){
+  const N = Math.max(2000, Math.min(100000, parseInt(document.getElementById('rhCount').value, 10) || 20000));
+  const W = Math.max(500, Math.min(5000, parseInt(document.getElementById('rhWindow').value, 10) || 2000));
+  const enc = document.getElementById('rhEncoding').value;
+  const seed = Math.max(1, Math.min(2147483647, parseInt(document.getElementById('rhSeed').value, 10) || 20261225));
+  document.getElementById('rhSeed').value = seed;
+
+  const t0 = performance.now();
+  const primes = sieveFirstNPrimes(N);
+  const sieveMs = performance.now() - t0;
+
+  const lastPrime = primes[primes.length - 1];
+  const realGaps = new Int32Array(primes.length - 1);
+  for (let i = 0; i < realGaps.length; i++) realGaps[i] = primes[i + 1] - primes[i];
+
+  const cramGaps = generateCramerGaps(lastPrime, seed);
+  const shufGaps = shuffleDeterministic(realGaps, seed);
+  cachedTrace = { realGaps, cramGaps };
+
+  const realStats = analyzeSeries(currentLang === 'sl' ? 'Prava praštevila' : 'Real Primes', realGaps, enc, W);
+  const shufStats = analyzeSeries(currentLang === 'sl' ? 'Premešani (enaka H₀)' : 'Shuffled Real (same H₀)', shufGaps, enc, W);
+  const cramStats = analyzeSeries('Cramér 1/ln(x) (seed ' + seed + ')', cramGaps, enc, W);
+
+  const deltaShuf = realStats.meanLz - shufStats.meanLz;
+  const deltaCram = realStats.meanLz - cramStats.meanLz;
+  const totalMs = performance.now() - t0;
+
+  lastReport = {
+    N, last_prime: lastPrime, window_size: W, encoding: enc, seed,
+    sieve_ms: Number(sieveMs.toFixed(2)), total_ms: Number(totalMs.toFixed(2)),
+    delta_lz_vs_shuffled: Number(deltaShuf.toFixed(2)),
+    delta_lz_vs_cramer: Number(deltaCram.toFixed(2)),
+    real: realStats, shuffled: shufStats, cramer: cramStats
+  };
+
+  document.getElementById('rhKpi').innerHTML = `
+    <div><b class="cyan">${locNum(sieveMs, 2)} ms</b><span>${tr('kpi_sieve')} (${fmtInt(N)})</span></div>
+    <div><b class="gold">${fmtInt(lastPrime)}</b><span>${tr('kpi_pn')}</span></div>
+    <div><b class="${deltaShuf < 0 ? 'green' : 'red'}">${deltaShuf >= 0 ? '+' : ''}${locNum(deltaShuf, 1)}</b><span>${tr('kpi_dlz_shuf')}</span></div>
+    <div><b class="${deltaCram < 0 ? 'green' : 'red'}">${deltaCram >= 0 ? '+' : ''}${locNum(deltaCram, 1)}</b><span>${tr('kpi_dlz_cram')}</span></div>
+    <div><b class="violet">${locNum(realStats.mod6Pct, 1)}% vs ${locNum(cramStats.mod6Pct, 1)}%</b><span>${tr('kpi_mod6')}</span></div>
+  `;
+
+  const tbl = document.getElementById('rhCompTable');
+  tbl.querySelector('thead').innerHTML = `<tr><th>${tr('th_model')}</th><th>${tr('th_count')}</th><th>${tr('th_mean')}</th><th>${tr('th_even')}</th><th>${tr('th_mod6')}</th><th>${tr('th_h0')}</th><th>${tr('th_h1')}</th><th>${tr('th_lz')}</th><th>${tr('th_rle')}</th></tr>`;
+  tbl.querySelector('tbody').innerHTML = [realStats, shufStats, cramStats].map(s => `<tr>
+    <td>${s.name}</td>
+    <td class="num">${fmtInt(s.count)}</td>
+    <td class="num">${locNum(s.meanGap, 2)}</td>
+    <td class="num">${locNum(s.evenPct, 2)}%</td>
+    <td class="num">${locNum(s.mod6Pct, 2)}%</td>
+    <td class="num">${locNum(s.h0, 3)}</td>
+    <td class="num">${locNum(s.h1, 3)}</td>
+    <td class="num">${locNum(s.meanLz, 1)}</td>
+    <td class="num">${locNum(s.rleRunPct, 2)}%</td>
+  </tr>`).join('');
+
+  const ins = document.getElementById('rhInsight');
+  if (currentLang === 'sl') {
+    ins.innerHTML = `<strong>Živa primerjava (seme ${seed}):</strong> Prava praštevila imajo <strong>${locNum(realStats.evenPct, 2)} %</strong> sodih in <strong>${locNum(realStats.mod6Pct, 2)} %</strong> z 6 deljivih razmikov, medtem ko ima Cramérjev model <code>1/ln(x)</code> z enako lokalno gostoto le <strong>${locNum(cramStats.evenPct, 2)} %</strong> sodih in <strong>${locNum(cramStats.mod6Pct, 2)} %</strong> mod-6 razmikov. Proti premešani kontroli (enaka <code>H₀ = ${locNum(realStats.h0, 3)}</code>) je realni vrstni red stisljivejši za <code>Δ<sub>LZ</sub> = ${locNum(deltaShuf, 1)}</code> (<code>H₁</code> pade z <code>${locNum(shufStats.h1, 3)}</code> na <code>${locNum(realStats.h1, 3)}</code> bitov/simbol). <em>To je empirična aritmetična in sekvenčna statistika — ne dokaz RH.</em>`;
+  } else {
+    ins.innerHTML = `<strong>Live comparison (seed ${seed}):</strong> Real primes have <strong>${locNum(realStats.evenPct, 2)}%</strong> even gaps and <strong>${locNum(realStats.mod6Pct, 2)}%</strong> mod-6 multiples, whereas the density-matched Cramér <code>1/ln(x)</code> null model has only <strong>${locNum(cramStats.evenPct, 2)}%</strong> even and <strong>${locNum(cramStats.mod6Pct, 2)}%</strong> mod-6 gaps. Against the exact-multiset shuffle (identical <code>H₀ = ${locNum(realStats.h0, 3)}</code>), true prime order compresses better by <code>Δ<sub>LZ</sub> = ${locNum(deltaShuf, 1)}</code> (<code>H₁</code> drops from <code>${locNum(shufStats.h1, 3)}</code> to <code>${locNum(realStats.h1, 3)}</code> bits/symbol). <em>Empirical arithmetic &amp; sequential statistics only — not an RH proof.</em>`;
+  }
+
+  drawHistogram(realStats, cramStats);
+  drawChart2(realStats, shufStats, cramStats, realGaps, cramGaps);
+}
+
+/* ===== EXPORTS, THEME, LANG, SETTINGS ===== */
+function triggerDownload(filename, text, mime){
+  const blob = new Blob([text], { type: mime }), url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+function exportRhJSON(){
+  if (!lastReport) runPrimeAnalyzer();
+  triggerDownload('rh_prime_gap_analysis.json', JSON.stringify(lastReport, null, 2), 'application/json;charset=utf-8');
+  document.getElementById('rhMsg').textContent = tr('dl_ok');
+}
+function exportRhCSV(){
+  if (!lastReport) runPrimeAnalyzer();
+  const rows = [lastReport.real, lastReport.shuffled, lastReport.cramer];
+  const cols = ['name','count','meanGap','maxGap','evenPct','mod6Pct','twinPct','h0','h1','meanLz','normLz','rleRunPct'];
+  const csv = [cols.join(','), ...rows.map(r => cols.map(c => JSON.stringify(r[c])).join(','))].join('\n');
+  triggerDownload('rh_prime_gap_summary.csv', csv, 'text/csv;charset=utf-8');
+  document.getElementById('rhMsg').textContent = tr('dl_ok');
+}
+function saveSettings(){
+  try {
+    localStorage.setItem('rh_settings_v6', JSON.stringify({
+      lang: currentLang, theme: currentTheme,
+      rhCount: document.getElementById('rhCount').value,
+      rhWindow: document.getElementById('rhWindow').value,
+      rhEncoding: document.getElementById('rhEncoding').value,
+      rhSeed: document.getElementById('rhSeed').value
+    }));
+  } catch (e) {}
+}
+function loadSettings(){
+  try {
+    const raw = localStorage.getItem('rh_settings_v6');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    ['rhCount','rhWindow','rhEncoding','rhSeed'].forEach(id => { if (d[id] !== undefined) document.getElementById(id).value = d[id]; });
+    if (d.theme === 'light' || d.theme === 'dark') currentTheme = d.theme;
+    if (d.lang === 'sl' || d.lang === 'en') currentLang = d.lang;
+  } catch (e) {}
+}
+function setTheme(theme){
+  currentTheme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = currentTheme;
+  const btn = document.getElementById('btnTheme');
+  btn.textContent = currentTheme === 'dark' ? tr('theme_to_light') : tr('theme_to_dark');
+  btn.setAttribute('aria-pressed', currentTheme === 'light' ? 'true' : 'false');
+  saveSettings();
+  if (lastReport) {
+    drawHistogram(lastReport.real, lastReport.cramer);
+    drawChart2(lastReport.real, lastReport.shuffled, lastReport.cramer, cachedTrace.realGaps, cachedTrace.cramGaps);
+  }
+}
+function toggleTheme(){ setTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+function setLang(lang){
+  currentLang = lang === 'sl' ? 'sl' : 'en';
+  document.documentElement.lang = currentLang;
+  document.documentElement.dataset.lang = currentLang;
+  document.title = tr('page_title');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (tr(k) !== undefined) el.textContent = tr(k);
+  });
+  document.getElementById('btnLangEn').classList.toggle('active', currentLang === 'en');
+  document.getElementById('btnLangEn').setAttribute('aria-pressed', currentLang === 'en' ? 'true' : 'false');
+  document.getElementById('btnLangSl').classList.toggle('active', currentLang === 'sl');
+  document.getElementById('btnLangSl').setAttribute('aria-pressed', currentLang === 'sl' ? 'true' : 'false');
+  document.getElementById('btnTheme').textContent = currentTheme === 'dark' ? tr('theme_to_light') : tr('theme_to_dark');
+  document.getElementById('btnTraceMode').textContent = chart2Mode === 'win' ? tr('chart_win') : tr('chart_trace');
+  document.getElementById('rhChart2Cap').textContent = chart2Mode === 'win' ? tr('rh_win_cap') : tr('rh_trace_cap');
+  saveSettings();
+  runPrimeAnalyzer();
+}
+function fontStep(d){
+  const root = document.documentElement;
+  const cur = parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 16;
+  const next = Math.max(13, Math.min(22, cur + d));
+  root.style.setProperty('--fs', next + 'px');
+  try { localStorage.setItem('rh_fs', String(next)); } catch (e) {}
+}
+
+(function init(){
+  try { const fs = localStorage.getItem('rh_fs'); if (fs) document.documentElement.style.setProperty('--fs', fs + 'px'); } catch (e) {}
+  loadSettings();
+  document.documentElement.dataset.theme = currentTheme;
+  ['rhCount','rhWindow','rhEncoding','rhSeed'].forEach(id => document.getElementById(id).addEventListener('change', () => { saveSettings(); runPrimeAnalyzer(); }));
+  window.addEventListener('resize', () => {
+    if (lastReport) {
+      drawHistogram(lastReport.real, lastReport.cramer);
+      drawChart2(lastReport.real, lastReport.shuffled, lastReport.cramer, cachedTrace.realGaps, cachedTrace.cramGaps);
+    }
+  }, { passive: true });
+  setLang(currentLang);
+  setTheme(currentTheme);
+})();
+
+window.__RH_API = { sieveFirstNPrimes, generateCramerGaps, lz76Exact, entropyH0H1, rleStats };
+</script>
 </body>
 </html>

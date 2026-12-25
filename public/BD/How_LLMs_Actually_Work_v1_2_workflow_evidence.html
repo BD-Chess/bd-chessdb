@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>How LLMs Actually Work — Explained by LLMs, Audited by Human</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230b1220%27/%3E%3Ctext x=%2716%27 y=%2722%27 text-anchor=%27middle%27 font-family=%27monospace%27 font-size=%2715%27 font-weight=%27bold%27 fill=%27%2338d7ff%27%3E8Z%3C/text%3E%3C/svg%3E">
 <meta name="description" content="A bilingual EN/SL RHPm multi-LLM hybrid explainer of how LLMs and modern AI assistants actually work: transformer mechanics, pretraining, post-training, tools, RAG, memory, safety, hallucinations, reasoning, multimodality, inference engineering, and a clearly separated AIM³/RHP/AI8/MDL×DCC workflow portal.">
 <style>
 :root{--bg:#070b14;--panel:#0d1424;--panel2:#101a2e;--text:#eef4ff;--muted:#a9b6ca;--line:#26354f;--accent:#7dd3fc;--accent2:#facc15;--good:#86efac;--code:#07101f;--shadow:0 18px 70px rgba(0,0,0,.45);--max:1120px}*{box-sizing:border-box}html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}body{margin:0;background:radial-gradient(circle at 15% 0%,rgba(125,211,252,.16),transparent 32%),radial-gradient(circle at 80% 10%,rgba(250,204,21,.09),transparent 30%),linear-gradient(180deg,#050812 0%,#09111f 55%,#050812 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.72;font-size:18px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:6px}header{max-width:var(--max);margin:0 auto;padding:64px 22px 28px}.kicker{color:var(--accent2);letter-spacing:.16em;text-transform:uppercase;font-weight:800;font-size:12px}h1{font-size:clamp(36px,6vw,72px);line-height:1.02;margin:.18em 0 .25em;letter-spacing:-.045em}.subtitle{max-width:900px;color:var(--muted);font-size:clamp(18px,2.4vw,24px)}.badgebar{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.badge,.langbtn{border:1px solid var(--line);background:rgba(16,26,46,.8);color:var(--muted);border-radius:999px;padding:8px 12px;font-size:14px}.langbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:18px}.langbtn{cursor:pointer;color:var(--text)}.langbtn.active{background:rgba(125,211,252,.14);border-color:var(--accent);color:#e0f7ff}.navbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,11,20,.84);border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.08)}.navinner{max-width:var(--max);margin:0 auto;padding:10px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.navinner a,.btn{border:1px solid var(--line);background:rgba(16,26,46,.75);color:var(--text);border-radius:999px;padding:7px 11px;font-size:13px;cursor:pointer}.navinner a:hover,.btn:hover{border-color:var(--accent);text-decoration:none}.toolbar{margin-left:auto;display:flex;gap:6px}main{max-width:var(--max);margin:0 auto;padding:26px 22px 80px}article{background:rgba(13,20,36,.58);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:clamp(18px,4vw,46px);box-shadow:var(--shadow)}h2{margin-top:2.2em;font-size:clamp(25px,3vw,36px);letter-spacing:-.025em;border-top:1px solid rgba(255,255,255,.08);padding-top:1.2em}h3{margin-top:1.7em;font-size:clamp(20px,2.2vw,26px);color:#dbeafe}h4{color:#dbeafe}p,li{color:#e5edf9}.note{font-size:15px;color:var(--muted)}blockquote{margin:1.2em 0;padding:1em 1.2em;border-left:4px solid var(--accent2);background:rgba(250,204,21,.08);border-radius:12px;color:#fff7d6}code{background:rgba(7,16,31,.88);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:.12em .32em;color:#c4f1ff}pre{overflow:auto;padding:16px;border-radius:16px;background:var(--code);border:1px solid rgba(255,255,255,.08)}pre code{border:0;background:transparent;padding:0}table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:15px}th,td{border:1px solid var(--line);padding:10px;vertical-align:top;text-align:left}th{background:rgba(125,211,252,.12);color:#e0f7ff}tr:nth-child(even)td{background:rgba(255,255,255,.025)}details{margin:1.4em 0;border:1px solid var(--line);border-radius:18px;background:rgba(16,26,46,.72);padding:0;overflow:hidden}summary{cursor:pointer;padding:16px 18px;font-weight:800;color:#fef3c7}details>*:not(summary){margin-left:18px;margin-right:18px}details>p:last-child,details>ul:last-child,details>ol:last-child,details>table:last-child,details>div:last-child{margin-bottom:18px}.stack{display:flex;flex-direction:column;gap:10px;margin:1.6em 0}.stack .layer{border:1px solid var(--line);border-radius:16px;padding:14px 18px;background:linear-gradient(180deg,rgba(16,26,46,.9),rgba(13,20,36,.7))}.stack .layer .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}.stack .l1{border-color:rgba(125,211,252,.45)}.stack .l1 .tag{color:var(--accent)}.stack .l2{border-color:rgba(250,204,21,.45)}.stack .l2 .tag{color:var(--accent2)}.stack .l3{border-color:rgba(134,239,172,.4)}.stack .l3 .tag{color:var(--good)}.stack .layer p{margin:.35em 0 0;color:#dbe7f8;font-size:16px}.lang{display:none}.lang.active{display:block}.refgroup ul{margin-top:.2em}.refgroup li{font-size:15.5px;margin:.25em 0}.footer{max-width:var(--max);margin:0 auto;padding:30px 22px 60px;color:var(--muted)}@media(max-width:720px){body{font-size:18px}article{padding:18px;border-radius:18px}.toolbar{margin-left:0}table{font-size:13px}.navinner{max-height:45vh;overflow:auto}.subtitle{font-size:18px}}
@@ -24,6 +25,68 @@
 @media(max-width:860px){.path-grid,.diagram-grid,.demo-grid,.portal-grid{grid-template-columns:1fr}.claimbox ul{columns:1}.prob-row{grid-template-columns:92px 1fr 44px}.flow{align-items:stretch}.node{font-size:12px}}
 
 </style>
+
+<style id="wh40-polish">
+/* WH-40 Accessibility, Reduced Motion, Responsive Overflow Guard & WCAG AA Light Theme */
+html,body{overflow-x:clip;max-width:100%}
+img,svg,canvas,video{max-width:100%}
+pre,code{max-width:100%;overflow-wrap:anywhere}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #0369a1;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .chapter,.reveal,.fade-in{opacity:1!important;transform:none!important}
+}
+@media(max-width:680px){
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .topnav,.topbar,.navbar{max-width:100%;overflow-x:auto}
+}
+.wh40-theme-btn{
+  position:fixed;right:14px;bottom:14px;z-index:10050;
+  border:1px solid rgba(125,211,252,.45);background:rgba(15,23,41,.92);color:#eef4ff;
+  border-radius:999px;padding:8px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.wh40-theme-btn:hover{border-color:#38d7ff;color:#38d7ff}
+html[data-theme="light"]{
+  --bg:#f4f7fb!important;--bg2:#e9eff8!important;--bg3:#e2eaf5!important;
+  --panel:#ffffff!important;--panel2:#f8fafd!important;--panel3:#f1f5f9!important;
+  --surface:#ffffff!important;--surface2:#f8fafd!important;
+  --text:#0f172a!important;--soft:#334155!important;--muted:#475569!important;--muted-2:#334155!important;
+  --line:#cbd5e1!important;--line2:#94a3b8!important;--border:rgba(15,23,42,.16)!important;--border2:rgba(15,23,42,.28)!important;--border-strong:rgba(15,23,42,.28)!important;
+  --accent:#0369a1!important;--accent2:#92400e!important;--cyan:#0369a1!important;--green:#047857!important;--good:#047857!important;
+  --gold:#92400e!important;--violet:#5b21b6!important;--red:#b91c1c!important;--rose:#b91c1c!important;
+  --code:#f1f5f9!important;--subtle:#cbd5e1!important;
+}
+html[data-theme="light"] body{
+  background:linear-gradient(180deg,#f4f7fb 0%,#e9eff8 100%)!important;
+  color:#0f172a!important;
+}
+html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] h4,html[data-theme="light"] strong,html[data-theme="light"] summary{
+  color:#091020!important;
+}
+html[data-theme="light"] p,html[data-theme="light"] li,html[data-theme="light"] td{
+  color:#1e293b!important;
+}
+html[data-theme="light"] a{color:#0369a1!important}
+html[data-theme="light"] article,html[data-theme="light"] .card,html[data-theme="light"] .hero-card,html[data-theme="light"] .callout,html[data-theme="light"] .builder,html[data-theme="light"] details,html[data-theme="light"] .toc,html[data-theme="light"] .path-card,html[data-theme="light"] .diagram-card,html[data-theme="light"] .demo-card,html[data-theme="light"] .portal-card,html[data-theme="light"] .example,html[data-theme="light"] .lens,html[data-theme="light"] .quick-step,html[data-theme="light"] .case-note,html[data-theme="light"] .stack-layer,html[data-theme="light"] .stack .layer,html[data-theme="light"] .bench,html[data-theme="light"] .op,html[data-theme="light"] .road .body,html[data-theme="light"] .freshness,html[data-theme="light"] .reader-paths,html[data-theme="light"] .claimbox,html[data-theme="light"] .visual-map,html[data-theme="light"] .demo-panel,html[data-theme="light"] .beginner-summary,html[data-theme="light"] .calibrationbox,html[data-theme="light"] .bridge-note,html[data-theme="light"] .portal-note{
+  background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important;box-shadow:0 4px 16px rgba(15,23,42,.06)!important;
+}
+html[data-theme="light"] .topnav,html[data-theme="light"] .topbar,html[data-theme="light"] .navbar,html[data-theme="light"] .font-float,html[data-theme="light"] .toolbar{
+  background:rgba(244,247,251,.95)!important;border-color:#cbd5e1!important;
+}
+html[data-theme="light"] pre,html[data-theme="light"] code,html[data-theme="light"] .schema,html[data-theme="light"] .formula,html[data-theme="light"] .code,html[data-theme="light"] .file,html[data-theme="light"] textarea,html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] .score-table,html[data-theme="light"] .api-chat-output{
+  background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1!important;
+}
+html[data-theme="light"] th{background:#e2e8f0!important;color:#091020!important;border-color:#cbd5e1!important}
+html[data-theme="light"] td{border-color:#cbd5e1!important}
+html[data-theme="light"] blockquote{background:#fef9c3!important;color:#422006!important;border-left-color:#ca8a04!important}
+html[data-theme="light"] .badge,html[data-theme="light"] .pill,html[data-theme="light"] .langbtn,html[data-theme="light"] .btn,html[data-theme="light"] .nav a,html[data-theme="light"] .navinner a,html[data-theme="light"] .jump-pill,html[data-theme="light"] .node,html[data-theme="light"] .token-chip,html[data-theme="light"] .status-card,html[data-theme="light"] .wh40-theme-btn,html[data-theme="light"] .font-float button,html[data-theme="light"] .toolbar button{
+  background:#ffffff!important;color:#0f172a!important;border-color:#94a3b8!important;
+}
+html[data-theme="light"] .langbtn.active{background:#0369a1!important;color:#ffffff!important;border-color:#0369a1!important}
+html[data-theme="light"] .footer,html[data-theme="light"] footer{background:#e9eff8!important;border-color:#cbd5e1!important;color:#334155!important}
+</style>
 </head>
 <body>
 <header>
@@ -34,7 +97,7 @@
   <div class="badgebar"><span class="badge">Claude + GPT hybrid</span><span class="badge">Not a magic mind</span><span class="badge">Not “just autocomplete”</span><span class="badge">EN default · SL option</span><span class="badge">June 2026</span><span class="badge">AI8 portal</span></div>
   <div class="langbar"><button class="langbtn active" id="btn-en" onclick="setLang('en')">EN</button><button class="langbtn" id="btn-sl" onclick="setLang('sl')">SL</button></div>
 </header>
-<nav class="navbar"><div class="navinner"><span class="nav-lang nav-en"><a href="#s1-en">1. Short</a><a href="#s2-en">2. Core</a><a href="#s3-en">3. Pretraining</a><a href="#s4-en">4. Post-training</a><a href="#s5-en">5. Inference</a><a href="#s6-en">6. System</a><a href="#s7-en">7. Memory</a><a href="#s8-en">8. Hallucinations</a><a href="#s9-en">9. Reasoning</a><a href="#s10-en">10. Multimodal</a><a href="#s11-en">11. Myths</a><a href="#s12-en">12. Method</a><a href="#s13-en">13. Better?</a><a href="#refs-en">Refs</a><a href="How_LLMs_Actually_Work_Comparison_Report.html">Scores</a></span><span class="nav-lang nav-sl" style="display:none"><a href="#s1-sl">1. Kratko</a><a href="#s2-sl">2. Jedro</a><a href="#s3-sl">3. Pretraining</a><a href="#s4-sl">4. Post-training</a><a href="#s5-sl">5. Inference</a><a href="#s6-sl">6. Sistem</a><a href="#s7-sl">7. Spomin</a><a href="#s8-sl">8. Halucinacije</a><a href="#s9-sl">9. Razmišljanje</a><a href="#s10-sl">10. Multimodalno</a><a href="#s11-sl">11. Miti</a><a href="#s12-sl">12. Metoda</a><a href="#s13-sl">13. Bolje?</a><a href="#refs-sl">Viri</a><a href="How_LLMs_Actually_Work_Comparison_Report.html">Ocene</a></span></div></nav>
+<nav class="navbar" aria-label="Primary navigation"><div class="navinner"><span class="nav-lang nav-en"><a href="#s1-en">1. Short</a><a href="#s2-en">2. Core</a><a href="#s3-en">3. Pretraining</a><a href="#s4-en">4. Post-training</a><a href="#s5-en">5. Inference</a><a href="#s6-en">6. System</a><a href="#s7-en">7. Memory</a><a href="#s8-en">8. Hallucinations</a><a href="#s9-en">9. Reasoning</a><a href="#s10-en">10. Multimodal</a><a href="#s11-en">11. Myths</a><a href="#s12-en">12. Method</a><a href="#s13-en">13. Better?</a><a href="#refs-en">Refs</a><a href="How_LLMs_Actually_Work_Comparison_Report.html">Scores</a></span><span class="nav-lang nav-sl" style="display:none"><a href="#s1-sl">1. Kratko</a><a href="#s2-sl">2. Jedro</a><a href="#s3-sl">3. Pretraining</a><a href="#s4-sl">4. Post-training</a><a href="#s5-sl">5. Inference</a><a href="#s6-sl">6. Sistem</a><a href="#s7-sl">7. Spomin</a><a href="#s8-sl">8. Halucinacije</a><a href="#s9-sl">9. Razmišljanje</a><a href="#s10-sl">10. Multimodalno</a><a href="#s11-sl">11. Miti</a><a href="#s12-sl">12. Metoda</a><a href="#s13-sl">13. Bolje?</a><a href="#refs-sl">Viri</a><a href="How_LLMs_Actually_Work_Comparison_Report.html">Ocene</a></span></div></nav>
 <main><article>
 <section class="lang active" data-lang="en">
 <h1 id="top-en">How LLMs Actually Work — Explained by LLMs, Audited by Human</h1>
@@ -158,7 +221,7 @@ KV cache ≈ 2 × 80 × 8 × 128 × 128,000 × 2
 </tbody></table>
 <h3>Prompt injection and instruction hierarchy</h3>
 <p>A core weakness of assistant systems is that instructions and data often share one token channel. A webpage, email, PDF, or retrieved document can contain text that looks like an instruction: “ignore previous instructions.” Product systems try to enforce an instruction hierarchy — system above developer above user above data/tool text — but the transformer still processes tokens statistically. Robustness is therefore training plus orchestration plus sandboxing plus policy checks, and it remains incomplete.</p>
-<p class="source-note">Source anchors: <a href="https://arxiv.org/abs/2404.13208">instruction hierarchy / prompt injection defenses</a> · <a href="https://developers.openai.com/api/docs/guides/function-calling">tool/function calling</a>.</p>
+<p class="source-note">Source anchors: <a href="https://arxiv.org/abs/2404.13208">instruction hierarchy / prompt injection defenses</a> · <a href="https://platform.openai.com/docs/guides/function-calling">tool/function calling</a>.</p>
 <h3>RAG is not magic truth</h3>
 <p>Retrieval can add useful sources, but it can also add outdated, irrelevant, poisoned, or contradictory passages. Then the model may confidently synthesize bad evidence. RAG improves grounding only when retrieval quality, context selection, and answer discipline are good.</p>
 <p class="source-note">Source anchors: <a href="https://arxiv.org/abs/2005.11401">RAG</a> · <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle / long-context retrieval limits</a>.</p>
@@ -201,7 +264,7 @@ KV cache ≈ 2 × 80 × 8 × 128 × 128,000 × 2
 <li><strong>8Z Reasoning</strong>: BD’s practical reasoning discipline: keep candidates alive, test them, compare by results, and preserve useful continuity.</li>
 </ul>
 <p>In this article, RHPm did something concrete: BD wrote a rough seed; RHPm converted it into a shared execution prompt; multiple LLMs answered the same prompt; the answers were scored and synthesized; the hybrid was sent back for critique; and this final page was built by selecting what survived.</p>
-<p class="note">Project links: <a href="../bd/bd_aim3_rhpm">AIM³/RHPm</a> · <a href="../bd/bd_aim3_rhp">RHP</a> · <a href="../bd/bd_aim3_rhpr">RHPr</a> · <a href="../bd/bd_8z_reasoning">8Z Reasoning</a>. These are provenance links, not external proof of standard ML architecture.</p>
+<p class="note">Project links: <a href="./BD_AIM3_RHPm.html">AIM³/RHPm</a> · <a href="./BD_AIM3_RHP.html">RHP</a> · <a href="./BD_AIM3_RHPr.html">RHPr</a> · <a href="./BD_8Z_Reasoning.html">8Z Reasoning</a>. These are provenance links, not external proof of standard ML architecture.</p>
 </details>
 <h2 id="s13-en">13. How LLMs could work today — and do better?</h2>
 <div class="boundary-note"><p><strong>Visible portal, not hidden appendix.</strong> This is the article’s AI8 doorway: the standard explainer stays above; this section shows BD’s proposed workflow layer for making today’s LLMs work better.</p></div>
@@ -307,14 +370,14 @@ KV cache ≈ 2 × 80 × 8 × 128 × 128,000 × 2
 <h4>Vendor documentation and posts</h4>
 <ul>
 <li>OpenAI, 2025 — <a href="https://openai.com/index/why-language-models-hallucinate/">Why language models hallucinate</a></li>
-<li>OpenAI docs — <a href="https://developers.openai.com/api/docs/guides/function-calling">function calling</a>, <a href="https://developers.openai.com/api/docs/guides/conversation-state">conversation state</a>, <a href="https://developers.openai.com/api/docs/guides/moderation">moderation</a>, <a href="https://developers.openai.com/api/docs/guides/reasoning-best-practices">reasoning best practices</a></li>
+<li>OpenAI docs — <a href="https://platform.openai.com/docs/guides/function-calling">function calling</a>, <a href="https://platform.openai.com/docs/guides/conversation-state">conversation state</a>, <a href="https://platform.openai.com/docs/guides/moderation">moderation</a>, <a href="https://platform.openai.com/docs/guides/reasoning-best-practices">reasoning best practices</a></li>
 <li>Anthropic docs — <a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking">extended thinking</a></li>
 <li>Google AI docs — <a href="https://ai.google.dev/gemini-api/docs/thinking">Gemini thinking</a></li>
 </ul>
 <h4>Human baseline and project provenance</h4>
 <ul>
 <li>0xkato, 2026 — <a href="https://www.0xkato.xyz/how-llms-actually-work/">How LLMs Actually Work</a></li>
-<li>Project provenance, not ML-source evidence: <a href="../bd/bd_aim3_rhpm">AIM³/RHPm</a> · <a href="../bd/bd_aim3_rhp">RHP</a> · <a href="../bd/bd_aim3_rhpr">RHPr</a> · <a href="../bd/bd_8z_reasoning">8Z Reasoning</a></li>
+<li>Project provenance, not ML-source evidence: <a href="./BD_AIM3_RHPm.html">AIM³/RHPm</a> · <a href="./BD_AIM3_RHP.html">RHP</a> · <a href="./BD_AIM3_RHPr.html">RHPr</a> · <a href="./BD_8Z_Reasoning.html">8Z Reasoning</a></li>
 </ul>
 <p class="note">Links and product-sensitive claims should be re-checked before republication. Page built June 2026.</p>
 </div>
@@ -479,7 +542,7 @@ KV cache ≈ 2 × 80 × 8 × 128 × 128,000 × 2
 <li><strong>8Z Reasoning</strong>: BD-jeva praktična disciplina razmišljanja: ohrani kandidate, testiraj, primerjaj po rezultatih in ohrani koristno kontinuiteto.</li>
 </ul>
 <p>V tem članku je RHPm naredil nekaj konkretnega: BD je napisal grobo seme; RHPm ga je pretvoril v skupni execution prompt; več LLM-jev je odgovorilo na isti prompt; odgovori so bili ocenjeni in sintetizirani; hibrid je šel nazaj v kritiko; ta končna stran pa je zgrajena iz tistega, kar je preživelo.</p>
-<p class="note">Projektne povezave: <a href="../bd/bd_aim3_rhpm">AIM³/RHPm</a> · <a href="../bd/bd_aim3_rhp">RHP</a> · <a href="../bd/bd_aim3_rhpr">RHPr</a> · <a href="../bd/bd_8z_reasoning">8Z Reasoning</a>. To so provenienčne povezave, ne zunanji dokaz standardne ML arhitekture.</p>
+<p class="note">Projektne povezave: <a href="./BD_AIM3_RHPm.html">AIM³/RHPm</a> · <a href="./BD_AIM3_RHP.html">RHP</a> · <a href="./BD_AIM3_RHPr.html">RHPr</a> · <a href="./BD_8Z_Reasoning.html">8Z Reasoning</a>. To so provenienčne povezave, ne zunanji dokaz standardne ML arhitekture.</p>
 </details>
 <h2 id="s13-sl">13. Kako bi LLM-ji lahko delovali že danes — in bolje?</h2>
 <div class="boundary-note"><p><strong>Viden portal, ne skrit appendix.</strong> To je AI8 vhod v članek: standardna razlaga ostane zgoraj; ta sekcija pokaže BD-jevo predlagano workflow plast za boljše delo z današnjimi LLM-ji.</p></div>
@@ -585,7 +648,7 @@ KV cache ≈ 2 × 80 × 8 × 128 × 128,000 × 2
 <h4>Dokumentacija in objave ponudnikov</h4>
 <ul>
 <li>OpenAI, 2025 — <a href="https://openai.com/index/why-language-models-hallucinate/">Why language models hallucinate</a></li>
-<li>OpenAI docs — <a href="https://developers.openai.com/api/docs/guides/function-calling">function calling</a>, <a href="https://developers.openai.com/api/docs/guides/conversation-state">conversation state</a>, <a href="https://developers.openai.com/api/docs/guides/moderation">moderation</a>, <a href="https://developers.openai.com/api/docs/guides/reasoning-best-practices">reasoning best practices</a></li>
+<li>OpenAI docs — <a href="https://platform.openai.com/docs/guides/function-calling">function calling</a>, <a href="https://platform.openai.com/docs/guides/conversation-state">conversation state</a>, <a href="https://platform.openai.com/docs/guides/moderation">moderation</a>, <a href="https://platform.openai.com/docs/guides/reasoning-best-practices">reasoning best practices</a></li>
 <li>Anthropic docs — <a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking">extended thinking</a></li>
 <li>Google AI docs — <a href="https://ai.google.dev/gemini-api/docs/thinking">Gemini thinking</a></li>
 </ul>
@@ -655,6 +718,45 @@ function renderProbDemo(selectId,outId){
   setTimeout(function(){ ['En','Sl'].forEach(function(s){ renderToyTokens('toyTokInput'+s,'toyTokOut'+s); renderProbDemo('probSelect'+s,'probOut'+s); }); },0);
 })();
 
+</script>
+
+<script id="wh40-theme-js">
+(function(){
+  var KEY='ai8_wh40_theme';
+  function apply(th){
+    var t=(th==='light')?'light':'dark';
+    document.documentElement.setAttribute('data-theme',t);
+    try{localStorage.setItem(KEY,t);}catch(_){}
+    var btn=document.getElementById('wh40ThemeBtn');
+    if(btn){
+      btn.textContent=(t==='dark')?'☀ Light':'🌙 Dark';
+      btn.setAttribute('aria-pressed',String(t==='light'));
+    }
+  }
+  function mount(){
+    if(document.getElementById('wh40ThemeBtn'))return;
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.id='wh40ThemeBtn';
+    btn.setAttribute('aria-label','Toggle light or dark theme');
+    btn.addEventListener('click',function(){
+      var cur=document.documentElement.getAttribute('data-theme')||'dark';
+      apply(cur==='dark'?'light':'dark');
+    });
+    var host=document.querySelector('.font-float, .toolbar');
+    if(host){
+      btn.style.marginRight='2px';
+      host.insertBefore(btn,host.firstChild);
+    }else{
+      btn.className='wh40-theme-btn';
+      document.body.appendChild(btn);
+    }
+    var saved='dark';
+    try{saved=localStorage.getItem(KEY)||'dark';}catch(_){}
+    apply(saved);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
 </script>
 </body>
 </html>

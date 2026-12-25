@@ -1,54 +1,74 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Human · AI Team · Building Things That Work · BD × AI Lab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com/">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230b1220%27/%3E%3Ctext x=%2716%27 y=%2722%27 text-anchor=%27middle%27 font-family=%27monospace%27 font-size=%2715%27 font-weight=%27bold%27 fill=%27%2338d7ff%27%3E8Z%3C/text%3E%3C/svg%3E">
 <style>
 :root {
   --bg:#020409; --bg2:#080a14; --bg3:#0d1120;
-  --surface:#0f1729; --surface2:#131b30;
-  --border:rgba(251,146,60,0.10); --border-strong:rgba(251,146,60,0.20);
-  --accent:#fb923c; --accent-dim:rgba(251,146,60,0.10); --accent-glow:rgba(251,146,60,0.05);
-  --gold:#f59e0b; --gold-dim:rgba(245,158,11,0.12);
-  --green:#34d399; --green-dim:rgba(52,211,153,0.10);
-  --cyan:#00e5ff; --cyan-dim:rgba(0,229,255,0.10);
-  --rose:#ff6b8a; --rose-dim:rgba(255,107,138,0.10);
-  --violet:#a78bfa; --violet-dim:rgba(167,139,250,0.10);
-  --orange:#fb923c; --orange-dim:rgba(251,146,60,0.10);
-  --blue:#60a5fa; --blue-dim:rgba(96,165,250,0.10);
-  --text:#e2e8f4; --muted:#5e7192; --muted-2:rgba(226,232,244,0.62); --subtle:#1a2540;
+  --surface:#0f1729; --surface2:#131b30; --nav-bg:rgba(2,4,9,0.88);
+  --border:rgba(251,146,60,0.14); --border-strong:rgba(251,146,60,0.26);
+  --accent:#fb923c; --accent-dim:rgba(251,146,60,0.12); --accent-glow:rgba(251,146,60,0.06);
+  --gold:#f59e0b; --gold-dim:rgba(245,158,11,0.14);
+  --green:#34d399; --green-dim:rgba(52,211,153,0.12);
+  --cyan:#00e5ff; --cyan-dim:rgba(0,229,255,0.12);
+  --rose:#ff6b8a; --rose-dim:rgba(255,107,138,0.12);
+  --violet:#a78bfa; --violet-dim:rgba(167,139,250,0.12);
+  --orange:#fb923c; --orange-dim:rgba(251,146,60,0.12);
+  --blue:#60a5fa; --blue-dim:rgba(96,165,250,0.12);
+  --text:#e6ecf8; --muted:#8fa3c4; --muted-2:rgba(230,236,248,0.78); --subtle:#1a2540;
   --shadow:0 10px 30px rgba(0,0,0,0.35); --radius:6px;
+}
+html[data-theme="light"] {
+  --bg:#f4f7fb; --bg2:#eaf0f8; --bg3:#e2eaf5;
+  --surface:#ffffff; --surface2:#f8fafd; --nav-bg:rgba(244,247,251,0.94);
+  --border:rgba(15,23,42,0.14); --border-strong:rgba(15,23,42,0.26);
+  --accent:#c2410c; --accent-dim:rgba(194,65,12,0.10); --accent-glow:rgba(194,65,12,0.05);
+  --gold:#92400e; --gold-dim:rgba(146,64,14,0.10);
+  --green:#047857; --green-dim:rgba(4,120,87,0.10);
+  --cyan:#0369a1; --cyan-dim:rgba(3,105,161,0.10);
+  --rose:#be123c; --rose-dim:rgba(190,18,60,0.10);
+  --violet:#5b21b6; --violet-dim:rgba(91,33,182,0.10);
+  --orange:#c2410c; --orange-dim:rgba(194,65,12,0.10);
+  --blue:#1d4ed8; --blue-dim:rgba(29,78,216,0.10);
+  --text:#0f172a; --muted:#475569; --muted-2:#334155; --subtle:#cbd5e1;
+  --shadow:0 8px 24px rgba(15,23,42,0.08);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:17px;line-height:1.72;overflow-x:hidden}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}.chapter{opacity:1!important;transform:none!important}}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:17px;line-height:1.72;overflow-x:clip}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0.014;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 .scroll-progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);z-index:10000;transition:width 30ms}
-.topnav{position:fixed;top:0;left:0;right:0;height:48px;background:rgba(2,4,9,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:999;display:flex;align-items:center;padding:0 8vw}
-.topnav a{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);text-decoration:none;letter-spacing:1px}
+.topnav{position:fixed;top:0;left:0;right:0;min-height:48px;background:var(--nav-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:999;display:flex;align-items:center;gap:6px;padding:6px 5vw;overflow-x:auto;white-space:nowrap;max-width:100%}
+.topnav a{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);text-decoration:none;letter-spacing:.5px}
 .topnav a:hover{color:var(--accent)}
-.topnav .sep{margin:0 12px;color:var(--muted);opacity:.3}
+.topnav .sep{margin:0 6px;color:var(--muted);opacity:.4}
+.theme-float{position:fixed;right:14px;bottom:14px;z-index:1001;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;cursor:pointer;box-shadow:var(--shadow)}
+.theme-float:hover{border-color:var(--accent);color:var(--accent)}
+table{max-width:100%}
+.heatmap-wrap,.table-scroll{overflow-x:auto;max-width:100%}
+pre,code{overflow-wrap:anywhere}
 
-.wrap{max-width:820px;margin:0 auto;padding:0 8vw}
+.wrap{max-width:820px;margin:0 auto;padding:0 5vw}
 @media(min-width:1100px){.wrap{padding:0}}
 
-.cover{padding:120px 8vw 64px;text-align:center;border-bottom:1px solid var(--border);margin-bottom:64px}
-.cover-tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:20px;display:block}
-.cover h1{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4.5vw,46px);font-weight:600;line-height:1.15;color:var(--text);margin-bottom:18px}
+.cover{padding:112px 5vw 56px;text-align:center;border-bottom:1px solid var(--border);margin-bottom:56px}
+.cover-tag{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:18px;display:block}
+.cover h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,4.5vw,46px);font-weight:600;line-height:1.15;color:var(--text);margin-bottom:18px}
 .cover h1 em{font-style:italic;color:var(--accent)}
 .cover .subtitle{font-size:18px;color:var(--muted-2);max-width:640px;margin:0 auto 28px;line-height:1.6}
-.cover .meta{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.cover .meta{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--muted)}
 .cover .meta a{color:var(--accent);text-decoration:underline}
 
 .chapter{margin-bottom:56px;padding-top:36px;border-top:1px solid var(--border);opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
 .chapter.visible{opacity:1;transform:translateY(0)}
-.chapter-num{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
-.chapter h2{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;line-height:1.25;margin-bottom:18px;color:var(--text)}
+.chapter-num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+.chapter h2{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:600;line-height:1.25;margin-bottom:18px;color:var(--text)}
 .chapter h3{font-size:19px;font-weight:600;margin:28px 0 12px;padding-bottom:5px;border-bottom:1px solid var(--border);color:var(--text)}
 p{margin-bottom:16px;color:var(--muted-2)}
 strong{color:var(--text);font-weight:600}
@@ -101,7 +121,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;margin-top:60px}
 <body>
 <div class="scroll-progress" id="scrollProg"></div>
 
-<nav class="topnav">
+<nav class="topnav" aria-label="Primary navigation">
   <a href="./">BD &times; AI Lab</a>
   <span class="sep">/</span>
   <a href="./BD_AIM3.html">AIM&sup3;</a>
@@ -111,18 +131,20 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;margin-top:60px}
   <a href="BD_AIM3_RHP.html">Protocol</a>
   <span class="sep">/</span>
   <a href="#">Story</a>
+  <span class="sep">/</span>
   <a href="../crp/AI8_Reasoning.html">8Z Reasoning</a>
 </nav>
+<button type="button" class="theme-float" id="storyThemeBtn" onclick="toggleStoryTheme()" aria-pressed="false" aria-label="Toggle light or dark theme">☀ Light</button>
 
 <!-- ===== COVER ===== -->
-<div class="cover">
+<header class="cover">
   <span class="cover-tag">AIM&sup3; Dream Team &middot; Origin Story</span>
   <h1>Human &middot; AI Team &middot; <em>Building Things That Work</em></h1>
   <p class="subtitle">From one person&rsquo;s naive question to a production-grade brainstorming protocol. A case study in human + AI co-creation &mdash; and a live proof that neither is a parrot.</p>
   <p class="meta">March 2026 &middot; Bojan Dobrečevič &middot; <a href="BD_AIM3_RHP.html">The Protocol &rarr;</a></p>
-</div>
+</header>
 
-<div class="wrap">
+<main class="wrap" id="main-content">
 
 <!-- ===== CH 1: THE QUESTION ===== -->
 <section class="chapter" id="question">
@@ -814,7 +836,7 @@ footer{border-top:1px solid var(--border);padding:3rem 8vw 4rem;margin-top:60px}
 </div>
 
 
-</div><!-- /wrap -->
+</main><!-- /wrap -->
 
 <footer>
   <div class="wrap">
@@ -860,10 +882,122 @@ function toggleSec(id,chartId){
   }
 }
 
-Chart.defaults.color='#5e7192';
-Chart.defaults.borderColor='rgba(255,255,255,0.05)';
-Chart.defaults.font.family="'JetBrains Mono', monospace";
-Chart.defaults.font.size=11;
+function applyStoryTheme(th){
+  var t = th === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  try{ localStorage.setItem('bd_story_theme', t); }catch(_){}
+  var btn = document.getElementById('storyThemeBtn');
+  if(btn){ btn.textContent = t === 'dark' ? '☀ Light' : '🌙 Dark'; btn.setAttribute('aria-pressed', String(t === 'light')); }
+  Object.keys(_charts).forEach(function(k){ if(k.indexOf('chart') === 0 && _charts[k]){ initChart(k); } });
+}
+function toggleStoryTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyStoryTheme(cur === 'dark' ? 'light' : 'dark');
+}
+(function(){ try{ applyStoryTheme(localStorage.getItem('bd_story_theme') || 'dark'); }catch(_){ applyStoryTheme('dark'); } })();
+
+function storyChartColors(){
+  var light = document.documentElement.getAttribute('data-theme') === 'light';
+  return {
+    bg: light ? '#ffffff' : '#0b1220',
+    grid: light ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.08)',
+    axis: light ? '#334155' : '#94a3b8',
+    label: light ? '#0f172a' : '#cbd5e1',
+    val: light ? '#0f172a' : '#f1f5f9'
+  };
+}
+
+function setupCanvas(id){
+  var c = document.getElementById(id);
+  if(!c || !c.parentElement) return null;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = Math.max(260, c.parentElement.clientWidth || 640);
+  var h = Math.max(220, c.parentElement.clientHeight || 300);
+  c.width = Math.round(w * dpr);
+  c.height = Math.round(h * dpr);
+  c.style.width = w + 'px';
+  c.style.height = h + 'px';
+  var ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: ctx, w: w, h: h };
+}
+
+function drawHorizontalBarChart(id, items, opts){
+  var box = setupCanvas(id); if(!box) return;
+  var ctx = box.ctx, w = box.w, h = box.h, col = storyChartColors();
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, w, h);
+  var padL = Math.min(165, Math.round(w * 0.38)), padR = 54, padT = 18, padB = 34;
+  var plotW = Math.max(80, w - padL - padR), plotH = Math.max(80, h - padT - padB);
+  var maxV = opts.maxVal || 0.06;
+  var ticks = 4;
+  ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  for(var t = 0; t <= ticks; t++){
+    var gx = padL + (plotW * t / ticks);
+    ctx.strokeStyle = col.grid; ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+    ctx.fillStyle = col.axis; ctx.textAlign = 'center';
+    ctx.fillText((maxV * t / ticks).toFixed(opts.dec || 3) + '%', gx, padT + plotH + 16);
+  }
+  ctx.fillStyle = col.axis; ctx.textAlign = 'center';
+  ctx.fillText(opts.xTitle || 'Gap %', padL + plotW / 2, h - 4);
+  var rowH = plotH / items.length;
+  var barH = Math.max(8, Math.min(20, rowH * 0.65));
+  items.forEach(function(it, idx){
+    var y = padT + idx * rowH + (rowH - barH) / 2;
+    var disp = it.val === 0 ? maxV * 0.02 : it.val;
+    var bw = Math.max(3, Math.min(plotW, (disp / maxV) * plotW));
+    ctx.fillStyle = it.color;
+    ctx.fillRect(padL, y, bw, barH);
+    ctx.fillStyle = col.label; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    var lbl = it.name.length > 22 && w < 480 ? it.name.slice(0, 20) + '…' : it.name;
+    ctx.fillText(lbl, padL - 8, y + barH / 2);
+    ctx.fillStyle = col.val; ctx.textAlign = 'left';
+    ctx.fillText(it.val === 0 ? '0.000%' : it.val.toFixed(opts.valDec || 3) + '%', padL + bw + 5, y + barH / 2);
+  });
+}
+
+function drawGroupedBarChart(id, labels, series, opts){
+  var box = setupCanvas(id); if(!box) return;
+  var ctx = box.ctx, w = box.w, h = box.h, col = storyChartColors();
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, w, h);
+  var padL = 52, padR = 16, padT = 32, padB = 48;
+  var plotW = Math.max(80, w - padL - padR), plotH = Math.max(80, h - padT - padB);
+  var maxV = 0;
+  series.forEach(function(s){ s.data.forEach(function(v){ if(v > maxV) maxV = v; }); });
+  maxV = maxV > 0 ? maxV * 1.15 : 1;
+  ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  // Legend
+  var lx = padL;
+  series.forEach(function(s){
+    ctx.fillStyle = s.color; ctx.fillRect(lx, 10, 11, 11);
+    ctx.fillStyle = col.label; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(s.label, lx + 15, 16);
+    lx += ctx.measureText(s.label).width + 32;
+  });
+  for(var t = 0; t <= 4; t++){
+    var gy = padT + plotH - (plotH * t / 4);
+    ctx.strokeStyle = col.grid; ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+    ctx.fillStyle = col.axis; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    var tv = maxV * t / 4;
+    ctx.fillText(opts.suffix ? tv.toFixed(opts.dec || 2) + opts.suffix : tv.toFixed(0), padL - 6, gy);
+  }
+  var grpW = plotW / labels.length;
+  var bw = Math.max(5, Math.min(26, (grpW * 0.76) / series.length));
+  labels.forEach(function(lbl, li){
+    var gx = padL + li * grpW + (grpW - bw * series.length) / 2;
+    series.forEach(function(s, si){
+      var v = s.data[li] || 0;
+      var bh = Math.max(v === 0 ? 2 : 3, (v / maxV) * plotH);
+      ctx.fillStyle = s.color;
+      ctx.fillRect(gx + si * bw, padT + plotH - bh, bw - 2, bh);
+    });
+    ctx.save();
+    ctx.translate(padL + li * grpW + grpW / 2, padT + plotH + 12);
+    if(labels.length > 6 || w < 520){ ctx.rotate(-0.35); ctx.textAlign = 'right'; } else { ctx.textAlign = 'center'; }
+    ctx.fillStyle = col.label; ctx.textBaseline = 'top';
+    ctx.fillText(lbl, 0, 0);
+    ctx.restore();
+  });
+}
 
 function initChart(id){
   if(id==='chart81') buildChart81();
@@ -872,7 +1006,6 @@ function initChart(id){
   if(id==='chart86') buildChart86();
 }
 
-// 8.1 Scoreboard — horizontal bar, top 15
 function buildChart81(){
   var data=[
     {name:'C1_LZ_binary_ADSR',    gap:0.0000, cat:1, L:0},
@@ -889,77 +1022,44 @@ function buildChart81(){
     {name:'C5_hysteresis_bb',      gap:0.0107, cat:5, L:null},
     {name:'C1_southwest_ADSR',     gap:0.0214, cat:1, L:null},
     {name:'C3_LZ_binary+geni',     gap:0.0214, cat:3, L:null},
-    {name:'C2_voronoi_adj_CDPID',  gap:0.0428, cat:2, L:null},
+    {name:'C2_voronoi_adj_CDPID',  gap:0.0428, cat:2, L:null}
   ];
-  data.reverse();
-  var catColors={1:'rgba(251,146,60,0.75)',2:'rgba(52,211,153,0.75)',3:'rgba(0,229,255,0.75)',4:'rgba(167,139,250,0.75)',5:'rgba(255,107,138,0.75)'};
-  var bgs=data.map(function(d){return d.L===0?'rgba(245,158,11,0.9)':catColors[d.cat]||'rgba(100,100,100,0.5)';});
-  var ctx=document.getElementById('chart81').getContext('2d');
-  _charts['chart81']=new Chart(ctx,{
-    type:'bar',
-    data:{labels:data.map(function(d){return d.name;}),datasets:[{data:data.map(function(d){return d.gap===0?0.001:d.gap;}),backgroundColor:bgs,borderColor:bgs.map(function(c){return c.replace('0.75','1').replace('0.9','1');}),borderWidth:1,borderRadius:3}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var d=data[data.length-1-c.dataIndex];return ' Gap: '+(d.gap===0?'0.000%':d.gap.toFixed(4)+'%')+(d.L!==null?' | L='+d.L:'');}}}},
-      scales:{x:{title:{display:true,text:'Gap %',color:'#5e7192'},min:0,max:0.06,ticks:{callback:function(v){return v.toFixed(3)+'%';}}},y:{ticks:{color:'#a0aec0',font:{size:10}}}}
-    }
-  });
+  var catColors={1:'rgba(251,146,60,0.85)',2:'rgba(52,211,153,0.85)',3:'rgba(0,180,220,0.85)',4:'rgba(167,139,250,0.85)',5:'rgba(255,107,138,0.85)'};
+  var items = data.map(function(d){ return { name: d.name, val: d.gap, color: d.L===0 ? 'rgba(245,158,11,0.95)' : (catColors[d.cat] || '#64748b') }; });
+  drawHorizontalBarChart('chart81', items, { maxVal: 0.06, xTitle: 'Gap % (lower is better)', dec: 3, valDec: 4 });
+  _charts['chart81'] = true;
 }
 
-// 8.4 Geometric sensors grouped bar
 function buildChart84(){
   var sensors=['tri_area','circum_r','tri_compact','voronoi_adj','fold_dist'];
-  var bestGap=[0,0.139,0,0.043,0];
-  var avgGap=[0.419,0.368,0.855,0.283,0.437];
-  var ctx=document.getElementById('chart84').getContext('2d');
-  _charts['chart84']=new Chart(ctx,{
-    type:'bar',
-    data:{labels:sensors,datasets:[
-      {label:'Best Gap %',data:bestGap,backgroundColor:'rgba(245,158,11,0.8)',borderColor:'#f59e0b',borderWidth:1,borderRadius:3},
-      {label:'Avg Gap %', data:avgGap, backgroundColor:'rgba(52,211,153,0.4)',borderColor:'#34d399',borderWidth:1,borderRadius:3}
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:'#a0aec0',boxWidth:12}}},
-      scales:{y:{title:{display:true,text:'Gap %',color:'#5e7192'},ticks:{callback:function(v){return v.toFixed(3)+'%';}}}}
-    }
-  });
+  drawGroupedBarChart('chart84', sensors, [
+    { label: 'Best Gap %', data: [0,0.139,0,0.043,0], color: 'rgba(245,158,11,0.9)' },
+    { label: 'Avg Gap %',  data: [0.419,0.368,0.855,0.283,0.437], color: 'rgba(52,211,153,0.75)' }
+  ], { suffix: '%', dec: 2 });
+  _charts['chart84'] = true;
 }
 
-// 8.5 New operators horizontal bar
 function buildChart85(){
   var ops=['crossing_elim','lk_chain','ruin_recreate','geni','seg_cascade','subtour_opt'];
   var gaps=[0,0,0,0.021,0.043,0.257];
-  var colors=gaps.map(function(g){return g===0?'rgba(52,211,153,0.8)':g<0.05?'rgba(245,158,11,0.7)':'rgba(251,146,60,0.5)';});
-  var ctx=document.getElementById('chart85').getContext('2d');
-  _charts['chart85']=new Chart(ctx,{
-    type:'bar',
-    data:{labels:ops,datasets:[{data:gaps.map(function(g){return g===0?0.001:g;}),backgroundColor:colors,borderColor:colors,borderWidth:1,borderRadius:3}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var g=gaps[c.dataIndex];return ' Best gap: '+(g===0?'0.000%':g.toFixed(3)+'%');}}}},
-      scales:{x:{title:{display:true,text:'Best Gap %',color:'#5e7192'},min:0,max:0.3,ticks:{callback:function(v){return v.toFixed(2)+'%';}}},y:{ticks:{color:'#a0aec0'}}}
-    }
+  var items = ops.map(function(name, i){
+    var g = gaps[i];
+    return { name: name, val: g, color: g===0 ? 'rgba(52,211,153,0.85)' : (g<0.05 ? 'rgba(245,158,11,0.85)' : 'rgba(251,146,60,0.8)') };
   });
+  drawHorizontalBarChart('chart85', items, { maxVal: 0.30, xTitle: 'Best Gap %', dec: 2, valDec: 3 });
+  _charts['chart85'] = true;
 }
 
-// 8.6 ADSR bifurcation
 function buildChart86(){
   var sensors=['LZ_dual','tri_area','frozen_edge','LZ_binary','tri_compact','voronoi_adj','LZ_tour','LZ_per_op','southwest'];
-  var adsr=[1.0,50.0,2.0,52.0,130.4,48.0,92.2,183.4,74.5];
-  var bb=[43.2,78.4,28.5,32.4,266.7,70.6,60.8,83.4,72.5];
-  var pi=[39.4,99.2,85.5,59.0,44.3,66.9,60.0,37.5,194.3];
-  var ctx=document.getElementById('chart86').getContext('2d');
-  _charts['chart86']=new Chart(ctx,{
-    type:'bar',
-    data:{labels:sensors,datasets:[
-      {label:'ADSR',data:adsr,backgroundColor:'rgba(0,229,255,0.55)',borderColor:'#00e5ff',borderWidth:1,borderRadius:2},
-      {label:'BB',  data:bb,  backgroundColor:'rgba(251,146,60,0.40)',borderColor:'#fb923c',borderWidth:1,borderRadius:2},
-      {label:'PI',  data:pi,  backgroundColor:'rgba(167,139,250,0.40)',borderColor:'#a78bfa',borderWidth:1,borderRadius:2}
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:'#a0aec0',boxWidth:12}},tooltip:{callbacks:{label:function(c){return ' '+c.dataset.label+': L='+c.raw.toFixed(1);}}}},
-      scales:{y:{title:{display:true,text:'L_total',color:'#5e7192'}}}
-    }
-  });
+  drawGroupedBarChart('chart86', sensors, [
+    { label: 'ADSR', data: [1.0,50.0,2.0,52.0,130.4,48.0,92.2,183.4,74.5], color: 'rgba(0,180,220,0.85)' },
+    { label: 'BB',   data: [43.2,78.4,28.5,32.4,266.7,70.6,60.8,83.4,72.5], color: 'rgba(251,146,60,0.80)' },
+    { label: 'PI',   data: [39.4,99.2,85.5,59.0,44.3,66.9,60.0,37.5,194.3], color: 'rgba(167,139,250,0.80)' }
+  ], { suffix: '', dec: 0 });
+  _charts['chart86'] = true;
 }
+window.addEventListener('resize', function(){ Object.keys(_charts).forEach(function(k){ if(k.indexOf('chart') === 0 && _charts[k]){ initChart(k); } }); });
 
 // 8.3 Heatmap
 function buildHeatmap(){

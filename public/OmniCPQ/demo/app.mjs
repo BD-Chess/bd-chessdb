@@ -1,3 +1,4 @@
+import {initDemoApp} from './sandbox-ui.mjs';
 import {DEMO_PROTOCOL,DEMO_EXTENSION_ID,DEMO_PRODUCT,DEMO_POLICY,DEMO_TASKS,validateDemoHandshake,validateDemoObservation,validateDemoAction,makeDemoRequest,parseDemoAction,demoError} from '../extension-demo/privacy.mjs';
 import {sseEvents} from '../core.mjs';
 export const DEMO_API='/.netlify/functions/omnicpq-assistant?omnicpq_demo=local-v1';
@@ -111,4 +112,8 @@ export function bindDemoUI(doc=globalThis.document){
  client.health().then(h=>{$('model-status').textContent='Privzeto: '+h.profiles.careful.model+' · High. Dejanski model je do odgovora UNKNOWN.';}).catch(problem);
  return client;
 }
-if(typeof document!=='undefined'&&document.getElementById('demo-root'))bindDemoUI(document);
+export {initDemoApp};
+if(typeof document!=='undefined'&&document.getElementById('demo-root')){
+ if(document.getElementById('pkg-grid'))initDemoApp(document);
+ else bindDemoUI(document);
+}

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>How LLMs Actually Work — Scoreboard & Comparison Report</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230b1220%27/%3E%3Ctext x=%2716%27 y=%2722%27 text-anchor=%27middle%27 font-family=%27monospace%27 font-size=%2715%27 font-weight=%27bold%27 fill=%27%2338d7ff%27%3E8Z%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Scoreboard and comparison report for the RHPm multi-LLM How LLMs Actually Work article experiment: Round 1, Round 2, Round 3, final hybrid, and single-model sanity checks.">
 <style>
 :root{--bg:#070b14;--panel:#0d1424;--panel2:#101a2e;--text:#eef4ff;--muted:#a9b6ca;--line:#26354f;--accent:#7dd3fc;--accent2:#facc15;--good:#86efac;--warn:#fbbf24;--bad:#fca5a5;--shadow:0 18px 70px rgba(0,0,0,.45);--max:1180px}
@@ -23,6 +24,68 @@ details{margin:1.3em 0;border:1px solid var(--line);border-radius:18px;backgroun
 .font-float button{border:1px solid var(--line);background:rgba(16,26,46,.9);color:var(--text);border-radius:999px;padding:8px 11px;font-weight:800;cursor:pointer}
 .font-float button:hover{border-color:var(--accent)}
 </style>
+
+<style id="wh40-polish">
+/* WH-40 Accessibility, Reduced Motion, Responsive Overflow Guard & WCAG AA Light Theme */
+html,body{overflow-x:clip;max-width:100%}
+img,svg,canvas,video{max-width:100%}
+pre,code{max-width:100%;overflow-wrap:anywhere}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #0369a1;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .chapter,.reveal,.fade-in{opacity:1!important;transform:none!important}
+}
+@media(max-width:680px){
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .topnav,.topbar,.navbar{max-width:100%;overflow-x:auto}
+}
+.wh40-theme-btn{
+  position:fixed;right:14px;bottom:14px;z-index:10050;
+  border:1px solid rgba(125,211,252,.45);background:rgba(15,23,41,.92);color:#eef4ff;
+  border-radius:999px;padding:8px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.wh40-theme-btn:hover{border-color:#38d7ff;color:#38d7ff}
+html[data-theme="light"]{
+  --bg:#f4f7fb!important;--bg2:#e9eff8!important;--bg3:#e2eaf5!important;
+  --panel:#ffffff!important;--panel2:#f8fafd!important;--panel3:#f1f5f9!important;
+  --surface:#ffffff!important;--surface2:#f8fafd!important;
+  --text:#0f172a!important;--soft:#334155!important;--muted:#475569!important;--muted-2:#334155!important;
+  --line:#cbd5e1!important;--line2:#94a3b8!important;--border:rgba(15,23,42,.16)!important;--border2:rgba(15,23,42,.28)!important;--border-strong:rgba(15,23,42,.28)!important;
+  --accent:#0369a1!important;--accent2:#92400e!important;--cyan:#0369a1!important;--green:#047857!important;--good:#047857!important;
+  --gold:#92400e!important;--violet:#5b21b6!important;--red:#b91c1c!important;--rose:#b91c1c!important;
+  --code:#f1f5f9!important;--subtle:#cbd5e1!important;
+}
+html[data-theme="light"] body{
+  background:linear-gradient(180deg,#f4f7fb 0%,#e9eff8 100%)!important;
+  color:#0f172a!important;
+}
+html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] h4,html[data-theme="light"] strong,html[data-theme="light"] summary{
+  color:#091020!important;
+}
+html[data-theme="light"] p,html[data-theme="light"] li,html[data-theme="light"] td{
+  color:#1e293b!important;
+}
+html[data-theme="light"] a{color:#0369a1!important}
+html[data-theme="light"] article,html[data-theme="light"] .card,html[data-theme="light"] .hero-card,html[data-theme="light"] .callout,html[data-theme="light"] .builder,html[data-theme="light"] details,html[data-theme="light"] .toc,html[data-theme="light"] .path-card,html[data-theme="light"] .diagram-card,html[data-theme="light"] .demo-card,html[data-theme="light"] .portal-card,html[data-theme="light"] .example,html[data-theme="light"] .lens,html[data-theme="light"] .quick-step,html[data-theme="light"] .case-note,html[data-theme="light"] .stack-layer,html[data-theme="light"] .stack .layer,html[data-theme="light"] .bench,html[data-theme="light"] .op,html[data-theme="light"] .road .body,html[data-theme="light"] .freshness,html[data-theme="light"] .reader-paths,html[data-theme="light"] .claimbox,html[data-theme="light"] .visual-map,html[data-theme="light"] .demo-panel,html[data-theme="light"] .beginner-summary,html[data-theme="light"] .calibrationbox,html[data-theme="light"] .bridge-note,html[data-theme="light"] .portal-note{
+  background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important;box-shadow:0 4px 16px rgba(15,23,42,.06)!important;
+}
+html[data-theme="light"] .topnav,html[data-theme="light"] .topbar,html[data-theme="light"] .navbar,html[data-theme="light"] .font-float,html[data-theme="light"] .toolbar{
+  background:rgba(244,247,251,.95)!important;border-color:#cbd5e1!important;
+}
+html[data-theme="light"] pre,html[data-theme="light"] code,html[data-theme="light"] .schema,html[data-theme="light"] .formula,html[data-theme="light"] .code,html[data-theme="light"] .file,html[data-theme="light"] textarea,html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] .score-table,html[data-theme="light"] .api-chat-output{
+  background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1!important;
+}
+html[data-theme="light"] th{background:#e2e8f0!important;color:#091020!important;border-color:#cbd5e1!important}
+html[data-theme="light"] td{border-color:#cbd5e1!important}
+html[data-theme="light"] blockquote{background:#fef9c3!important;color:#422006!important;border-left-color:#ca8a04!important}
+html[data-theme="light"] .badge,html[data-theme="light"] .pill,html[data-theme="light"] .langbtn,html[data-theme="light"] .btn,html[data-theme="light"] .nav a,html[data-theme="light"] .navinner a,html[data-theme="light"] .jump-pill,html[data-theme="light"] .node,html[data-theme="light"] .token-chip,html[data-theme="light"] .status-card,html[data-theme="light"] .wh40-theme-btn,html[data-theme="light"] .font-float button,html[data-theme="light"] .toolbar button{
+  background:#ffffff!important;color:#0f172a!important;border-color:#94a3b8!important;
+}
+html[data-theme="light"] .langbtn.active{background:#0369a1!important;color:#ffffff!important;border-color:#0369a1!important}
+html[data-theme="light"] .footer,html[data-theme="light"] footer{background:#e9eff8!important;border-color:#cbd5e1!important;color:#334155!important}
+</style>
 </head>
 <body>
 <header>
@@ -33,7 +96,7 @@ details{margin:1.3em 0;border:1px solid var(--line);border-radius:18px;backgroun
   <div class="langbar"><span class="note">Language:</span><button class="langbtn active" data-set-lang="en">EN</button><button class="langbtn" data-set-lang="sl">SL</button></div>
   <div class="badgebar"><span class="badge">12 main LLM reviewers</span><span class="badge">3 rounds</span><span class="badge">Single-model sanity check</span><span class="badge">Final hybrid score: 97/100</span></div>
 </header>
-<nav class="navbar"><div class="navinner">
+<nav class="navbar" aria-label="Primary navigation"><div class="navinner">
   <a href="#round1">Round 1</a><a href="#round2">Round 2</a><a href="#round3">Round 3</a><a href="#final">Final</a><a href="#sanity">Sanity check</a><a href="#notes">Notes</a><a href="How_LLMs_Actually_Work.html">Article</a>
 </div></nav>
 <main><article>
@@ -131,6 +194,45 @@ details{margin:1.3em 0;border:1px solid var(--line);border-radius:18px;backgroun
     document.documentElement.lang=lang;
   }
   buttons.forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.setLang)));
+})();
+</script>
+
+<script id="wh40-theme-js">
+(function(){
+  var KEY='ai8_wh40_theme';
+  function apply(th){
+    var t=(th==='light')?'light':'dark';
+    document.documentElement.setAttribute('data-theme',t);
+    try{localStorage.setItem(KEY,t);}catch(_){}
+    var btn=document.getElementById('wh40ThemeBtn');
+    if(btn){
+      btn.textContent=(t==='dark')?'☀ Light':'🌙 Dark';
+      btn.setAttribute('aria-pressed',String(t==='light'));
+    }
+  }
+  function mount(){
+    if(document.getElementById('wh40ThemeBtn'))return;
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.id='wh40ThemeBtn';
+    btn.setAttribute('aria-label','Toggle light or dark theme');
+    btn.addEventListener('click',function(){
+      var cur=document.documentElement.getAttribute('data-theme')||'dark';
+      apply(cur==='dark'?'light':'dark');
+    });
+    var host=document.querySelector('.font-float, .toolbar');
+    if(host){
+      btn.style.marginRight='2px';
+      host.insertBefore(btn,host.firstChild);
+    }else{
+      btn.className='wh40-theme-btn';
+      document.body.appendChild(btn);
+    }
+    var saved='dark';
+    try{saved=localStorage.getItem(KEY)||'dark';}catch(_){}
+    apply(saved);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
 </script>
 </body>

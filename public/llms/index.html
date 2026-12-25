@@ -7,14 +7,19 @@
   <meta name="theme-color" content="#0b1220">
   <meta name="description" content="LLM meta indeks: rezultati več deset uglednih neodvisnih lestvic, normalizirani v eno oceno po kategorijah (sklepanje, programiranje, agenti, znanje, preferenca, večjezičnost in slovenščina, hitrost), s cenami in vrednostjo na dolar. LLM meta-index of respected independent leaderboards.">
   <link rel="canonical" href="https://www.mdlxdcc.org/llms/">
+  <link rel="icon" type="image/png" sizes="32x32" href="/AI8E/icons/favicon-32.png">
   <title>LLM meta indeks — kateri model je res najboljši</title>
   <script>try{var r=document.documentElement,t=localStorage.getItem('mdlxdcc-theme'),n=Number(localStorage.getItem('mdlxdcc-font'));r.dataset.theme=t==='light'?'light':'dark';if(Number.isFinite(n)&&n>=.8&&n<=1.5)r.style.setProperty('--scale',n)}catch(_){}</script>
   <style>
     :root { color-scheme: dark; --bg: #0b1220; --ink: #eff5fc; --muted: #b9c8d7; --surface: #16263a; --panel: #121e2e; --line: #304359; --accent: #7ae3ce; --plan: #f0c070; --plan-soft: #2e2614; --scale: 1; }
     html[data-theme="light"] { color-scheme: light; --bg: #f5f7f9; --ink: #15233a; --muted: #42556a; --surface: #e5edf2; --panel: #fff; --line: #b8c8d2; --accent: #166c61; --plan: #7a4a00; --plan-soft: #fbefd9; }
     * { box-sizing: border-box; }
-    html { font-size: calc(100% * var(--scale)); scroll-behavior: smooth; scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow-wrap: break-word; }
+    html { font-size: calc(100% * var(--scale)); scroll-behavior: smooth; scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow-wrap: break-word; overflow-x: clip; }
     a { color: var(--accent); }
     code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace; font-size: .9em; overflow-wrap: anywhere; }
     button, input { font: inherit; }
@@ -30,10 +35,10 @@
     .header-inner { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1rem; padding-top: .5rem; padding-bottom: .5rem; }
     /* site brand, same form as the MDL×DCC.org landing page: MDL×DCC.org | BD×AI Lab */
     .brand { display: inline-flex; align-items: center; gap: .7rem; min-height: 44px; white-space: nowrap; }
-    .brand-mark { color: var(--ink); font-weight: 650; font-size: 1.2rem; letter-spacing: -.05em; text-decoration: none; }
+    .brand-mark { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 650; font-size: 1.2rem; letter-spacing: -.05em; text-decoration: none; }
     .brand-mark em { font-style: normal; color: var(--accent); }
-    .brand-sub { font: 500 .78rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .06em; color: var(--muted); border-left: 1px solid var(--line); padding-left: .7rem; }
-    .brand-sub a { color: inherit; text-decoration: none; display: inline-block; padding: .55rem .05rem; }
+    .brand-sub { display: inline-flex; align-items: center; gap: .15rem; font: 500 .78rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .06em; color: var(--muted); border-left: 1px solid var(--line); padding-left: .7rem; }
+    .brand-sub a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .25rem; }
     .brand-mark:hover, .brand-sub a:hover { color: var(--accent); }
     .site-nav { display: flex; flex-wrap: wrap; gap: 0 .9rem; margin-right: auto; }
     .site-nav a { color: var(--muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
@@ -53,9 +58,10 @@
     .strip .shell { padding-top: .5rem; padding-bottom: .5rem; }
     .strip strong { letter-spacing: .04em; }
     .strip .warn { display: block; font-weight: 700; }
-    .strip .cap-pick { margin-left: .8rem; white-space: nowrap; }
-    .strip .cap-pick select { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: .05rem .3rem; margin-left: .3rem; }
+    .strip .cap-pick { margin-left: .8rem; display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3rem; }
+    .strip .cap-pick select { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: .2rem .4rem; min-height: 44px; }
     .strip .cap-pick select option { color: #111; background: #fff; }
+    @media (max-width: 520px) { .strip .cap-pick { margin-left: 0; margin-top: .35rem; } }
 
     .intro { padding: clamp(1.8rem, 5vw, 3.6rem) 0 1.2rem; }
     .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; font-weight: 700; }
@@ -106,7 +112,7 @@
     .bar i { display: block; height: 100%; background: var(--accent); border-radius: .2rem; }
     .conf { display: inline-block; font-size: .78rem; border-radius: 999px; padding: 0 .45rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
     .conf.high { color: var(--accent); border-color: var(--accent); }
-    .sortb { display: inline-flex; align-items: center; gap: .25rem; min-height: 32px; padding: .1rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: inherit; white-space: nowrap; }
+    .sortb { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; padding: .2rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: inherit; white-space: nowrap; }
     th.num .sortb { justify-content: flex-end; }
     .sortb:hover { color: var(--accent); }
     .sortb .arr { font-size: .78em; opacity: .4; }
@@ -130,13 +136,13 @@
     .newbox { max-width: none; margin: .7rem 0 .4rem; }
     .newtag.pareto { background: var(--plan); }
     tr[data-belowq] td { opacity: .5; }
-    .qf-pick { white-space: nowrap; }
-    .qf-pick select { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: .1rem .3rem; margin-left: .3rem; min-height: 44px; }
+    .qf-pick { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3rem; }
+    .qf-pick select { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: .1rem .4rem; min-height: 44px; }
     .qf-pick select option { color: #111; background: #fff; }
     .newbox ul { margin: .25rem 0 .35rem; }
     .newbox p { margin: .2rem 0 0; }
     .conf.medium { color: var(--plan); border-color: var(--plan); }
-    .mbtn { background: none; border: 0; padding: 0; color: inherit; text-align: left; display: inline-flex; gap: .35rem; align-items: baseline; min-height: 32px; }
+    .mbtn { background: none; border: 0; padding: .2rem 0; color: inherit; text-align: left; display: inline-flex; gap: .35rem; align-items: center; min-height: 44px; }
     .mbtn .chev { color: var(--accent); display: inline-block; width: .8em; transition: transform .15s; }
     .mbtn[aria-expanded="true"] .chev { transform: rotate(90deg); }
     tr.detail > td { background: var(--panel); padding: .6rem .7rem 1rem; }
@@ -201,6 +207,21 @@
 
     .site-footer { border-top: 1px solid var(--line); padding: 1.6rem 0 2.4rem; color: var(--muted); font-size: .92rem; }
     .site-footer p { margin: 0 0 .4rem; }
+
+    /* Local-AI R4 & VRAM Calculator bridge */
+    .local-bridge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin: 1.1rem 0 .6rem; padding: .9rem 1.1rem; border-radius: .8rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--panel); }
+    .local-bridge-text { max-width: 66ch; font-size: .94rem; }
+    .local-bridge-text strong { color: var(--ink); }
+    .local-bridge-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .bridge-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .45rem .9rem; border-radius: .55rem; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font-weight: 700; font-size: .88rem; text-decoration: none; }
+    .bridge-btn:hover { background: var(--panel); text-decoration: underline; }
+    .eos-badge { display: inline-block; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8rem; padding: .12rem .45rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); white-space: nowrap; }
+    .r4-pill { display: inline-block; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .75rem; font-weight: 700; padding: .12rem .48rem; border-radius: 999px; white-space: nowrap; }
+    .r4-pass { border: 1px solid var(--accent); color: var(--accent); background: var(--surface); }
+    .r4-hold { border: 1px solid var(--plan); color: var(--plan); background: var(--plan-soft); }
+    .calc-link { display: inline-flex; align-items: center; min-height: 44px; padding: .2rem .55rem; border-radius: .45rem; border: 1px solid var(--line); background: var(--surface); font-size: .82rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .calc-link:hover { border-color: var(--accent); }
+    .r4-rule-note { border-left: 4px solid var(--plan); background: var(--plan-soft); color: var(--ink); padding: .7rem 1rem; border-radius: 0 .6rem .6rem 0; margin: .8rem 0 1rem; font-size: .92rem; max-width: 84ch; }
   </style>
 </head>
 <body>
@@ -210,9 +231,12 @@
     <div class="shell header-inner">
       <div class="brand"><a class="brand-mark" href="https://www.mdlxdcc.org/">MDL<em>×</em>DCC.org</a><nav class="brand-sub" aria-label="BD × AI Lab"><a href="https://www.mdlxdcc.org/start/">BD</a>×<a href="https://www.mdlxdcc.org/AI8/">AI</a> <a href="https://www.mdlxdcc.org/">Lab</a></nav></div>
       <nav class="site-nav" aria-label="Razdelki" data-aria-sl="Razdelki" data-aria-en="Sections">
-        <a href="https://www.mdlxdcc.org/llms/chats.html"><span data-lang="sl">AI klepeti</span><span data-lang="en" hidden>AI chats</span></a>
+        <a href="chats.html"><span data-lang="sl">AI klepeti</span><span data-lang="en" hidden>AI chats</span></a>
         <a href="#skupno"><span data-lang="sl">Skupno</span><span data-lang="en" hidden>Overall</span></a>
         <a href="#kategorije"><span data-lang="sl">Kategorije</span><span data-lang="en" hidden>Categories</span></a>
+        <a href="#lokalni-r4"><span data-lang="sl">Lokalni R4</span><span data-lang="en" hidden>Local R4</span></a>
+        <a href="/local-ai/#vram-calculator"><span data-lang="sl">VRAM Kalkulator</span><span data-lang="en" hidden>VRAM Calculator</span></a>
+        <a href="/8zllm/">8zLLM</a>
         <a href="#razhajanja"><span data-lang="sl">Razhajanja</span><span data-lang="en" hidden>Disagreements</span></a>
         <a href="#viri"><span data-lang="sl">Viri</span><span data-lang="en" hidden>Sources</span></a>
         <a href="#metoda"><span data-lang="sl">Metoda</span><span data-lang="en" hidden>Method</span></a>
@@ -262,6 +286,16 @@
       <div class="controls"><label class="qf-pick"><span id="source-scope-intro-label">Viri:</span> <select id="source-scope-intro" disabled><option value="all">Vsi</option><option value="top5">Top 5</option></select></label> <span class="small muted" id="scope-global-note"></span></div>
       <ul class="stats" id="stats" aria-live="polite"></ul>
       <ul class="leaders" id="leaders"></ul>
+      <aside class="local-bridge" aria-label="Lokalni AI &amp; VRAM Kalkulator">
+        <div class="local-bridge-text">
+          <span data-lang="sl"><strong>Lokalni modeli na lastnem GPU (8–24 GB)?</strong> Izračunaj porabo <strong>VRAM + KV-Cache + MoE offload</strong> s trdo varovalko <code>≤ 21,5 GiB</code> in preveri decembrske R4 lokalne meritve (ločen stolpec <code>EOS</code>).</span>
+          <span data-lang="en" hidden><strong>Running local models on your own GPU (8–24 GB)?</strong> Compute <strong>VRAM + KV-Cache + MoE offload</strong> with the hard <code>≤ 21.5 GiB</code> guard and inspect our verified Dec 2026 R4 local benchmarks (separate <code>EOS</code> column).</span>
+        </div>
+        <div class="local-bridge-actions">
+          <a class="bridge-btn" href="/local-ai/#vram-calculator"><span data-lang="sl">Odpri VRAM / MoE kalkulator →</span><span data-lang="en" hidden>Open VRAM / MoE Calculator →</span></a>
+          <a class="bridge-btn" href="#lokalni-r4"><span data-lang="sl">Dec 2026 lokalni R4 ↓</span><span data-lang="en" hidden>Dec 2026 Local R4 ↓</span></a>
+        </div>
+      </aside>
       <p class="status-line" id="status" role="status"></p>
       <noscript><p class="note">Za tabele omogoči JavaScript. Podatki so tudi v <a href="meta_index.json">meta_index.json</a> in <a href="sources.json">sources.json</a>. / Enable JavaScript for the tables.</p></noscript>
     </div>
@@ -314,6 +348,92 @@
       </div>
       <div class="tw"><table class="data" id="cattable"></table></div>
       <div class="controls"><button type="button" class="btn" id="cat-toggle" aria-pressed="false"></button></div>
+    </section>
+
+    <section id="lokalni-r4" aria-labelledby="lokalni-r4-t">
+      <div class="eyebrow"><span data-lang="sl">BD × AI Lab · Lokalna R4 verifikacija (Dec 2026)</span><span data-lang="en" hidden>BD × AI Lab · Local R4 Verification (Dec 2026)</span></div>
+      <h2 id="lokalni-r4-t"><span data-lang="sl">Lokalni modeli (8–24 GB GPU): kakovost 0–100 ločena od tehničnega EOS</span><span data-lang="en" hidden>Local Models (8–24 GB GPU): 0–100 Quality Separated from Technical EOS</span></h2>
+      <div class="r4-rule-note" role="note">
+        <span data-lang="sl"><strong>Standard poročanja AI8 (od 16. 12. 2026):</strong> <strong><code>EOS</code> (<code>12/12</code>, <code>8/8</code>, <code>24/24</code>) nikoli ni glavna ocena pameti</strong> — ostaja izključno ločen tehnični stolpec stabilnosti in zaključka brez zank. Kakovost se meri po zamrznjeni rubriki <code>0–100</code> (seštevek točk + mediana neodvisnih slepih sodnikov, razslepil <code>8zNAS</code>, brez samo-ocenjevanja). Ta razdelek je ločen od globalnega oblačnega meta-indeksa zgoraj.</span>
+        <span data-lang="en" hidden><strong>AI8 Reporting Standard (since Dec 16, 2026):</strong> <strong><code>EOS</code> (<code>12/12</code>, <code>8/8</code>, <code>24/24</code>) is never the headline intelligence metric</strong> — it remains a strictly separate technical column for clean termination and loop stability. Quality is scored on a frozen <code>0–100</code> rubric (point sum + median across independent blind judges, unblinded by <code>8zNAS</code>, with zero same-family self-judging). This section stays strictly separated from the global cloud meta-index above.</span>
+      </div>
+      <div class="vfilter" role="group" aria-label="Filter lokalnih modelov" data-aria-sl="Filter lokalnih modelov" data-aria-en="Filter local models">
+        <span class="vlabel"><span data-lang="sl">Strojni razred:</span><span data-lang="en" hidden>Hardware class:</span></span>
+        <span class="chips" id="local-r4-chips">
+          <button type="button" class="chip" data-lr4-filter="all" aria-pressed="true"><span data-lang="sl">Vsi (6)</span><span data-lang="en" hidden>All (6)</span></button>
+          <button type="button" class="chip" data-lr4-filter="8gb" aria-pressed="false">8 GB GPU</button>
+          <button type="button" class="chip" data-lr4-filter="24gb" aria-pressed="false">24 GB GPU (≤ 21,5 GiB)</button>
+          <button type="button" class="chip" data-lr4-filter="probe" aria-pressed="false"><span data-lang="sl">Sonde &amp; R4 pasti</span><span data-lang="en" hidden>Probes &amp; R4 Guardrails</span></button>
+        </span>
+      </div>
+      <div class="tw">
+        <table class="data" id="local-r4-table">
+          <thead>
+            <tr>
+              <th scope="col"><span data-lang="sl">Model / Sistem (Dec 2026)</span><span data-lang="en" hidden>Model / System (Dec 2026)</span></th>
+              <th scope="col" class="num">VRAM / GPU</th>
+              <th scope="col" class="num"><span data-lang="sl">Hitrost</span><span data-lang="en" hidden>Speed</span></th>
+              <th scope="col"><span data-lang="sl">Kakovost (rubrika 0–100 · slepi sodniki)</span><span data-lang="en" hidden>Quality (0–100 Rubric · Blind Judges)</span></th>
+              <th scope="col" class="num"><span data-lang="sl">Tehnični EOS</span><span data-lang="en" hidden>Technical EOS</span></th>
+              <th scope="col"><span data-lang="sl">R4 status &amp; kalkulator</span><span data-lang="en" hidden>R4 Status &amp; Calculator</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-lr4-tags="8gb">
+              <td><span class="mid">Faza B · Razer AI8-Qwen3.5-9B Q4_K_M</span><span class="sub"><span data-lang="sl">Živi javni AI8 Vodnik · RTX 3080 8 GB</span><span data-lang="en" hidden>Live Public AI8 Guide · RTX 3080 8 GB</span></span></td>
+              <td class="num"><strong>5,22 GiB</strong><span class="sub">5,61 GiB vrh</span></td>
+              <td class="num"><strong>40,55 tok/s</strong><span class="sub">TTFT 1,09 s</span></td>
+              <td><span data-lang="sl"><strong>82,44 / 100</strong> (<code>659,5/800</code>; <strong>SL 85,12</strong> / EN 79,75; 2 slepa Claude sodnika) · #1 pred <code>Qwen3-14B IQ2_M</code> (<code>549/800</code>) in <code>GaMS3-12B IQ3_M</code> (<code>544/800</code>).</span><span data-lang="en" hidden><strong>82.44 / 100</strong> (<code>659.5/800</code>; <strong>SL 85.12</strong> / EN 79.75; 2 blind Claude judges) · #1 over <code>Qwen3-14B IQ2_M</code> (<code>549/800</code>) and <code>GaMS3-12B IQ3_M</code> (<code>544/800</code>).</span></td>
+              <td class="num"><span class="eos-badge">8/8 · 0 zank</span></td>
+              <td><span class="r4-pill r4-pass">PROD PASS</span><br><a class="calc-link" href="/local-ai/?preset=qwen35-9b#vram-calculator"><span data-lang="sl">VRAM profil →</span><span data-lang="en" hidden>VRAM profile →</span></a></td>
+            </tr>
+            <tr data-lr4-tags="24gb">
+              <td><span class="mid">AI8-GaMS3-MoE-4x12B v3</span><span class="sub"><span data-lang="sl">48L × 4×12B BTX MoE · RTX 5090</span><span data-lang="en" hidden>48L × 4×12B BTX MoE · RTX 5090</span></span></td>
+              <td class="num"><strong>20,84 GiB</strong><span class="sub">≤ 21,50 GiB</span></td>
+              <td class="num"><strong>52,39 tok/s</strong><span class="sub">Top-2 (78,57 Top-1)</span></td>
+              <td><span data-lang="sl"><strong>55,6–63,8 / 100</strong> (proti <code>Cvetka R2</code> <code>95,0/100</code>); <strong>4/4 pasti</strong>, <strong>12/12 Skills JSON</strong>, 4/4 zavrnjenih napadov, Router v3 <code>30,3 % → 83,6 %</code>.</span><span data-lang="en" hidden><strong>55.6–63.8 / 100</strong> (vs <code>Cvetka R2</code> <code>95.0/100</code>); <strong>4/4 traps</strong>, <strong>12/12 Skills JSON</strong>, 4/4 attacks blocked, Router v3 <code>30.3% → 83.6%</code>.</span></td>
+              <td class="num"><span class="eos-badge">12/12</span></td>
+              <td><span class="r4-pill r4-hold">R4 HOLD</span><br><a class="calc-link" href="/local-ai/?preset=gams3-moe-v3#vram-calculator"><span data-lang="sl">VRAM profil →</span><span data-lang="en" hidden>VRAM profile →</span></a></td>
+            </tr>
+            <tr data-lr4-tags="24gb probe">
+              <td><span class="mid">8zAI-Mirror F2.5 (Qwen3-4B BF16)</span><span class="sub"><span data-lang="sl">Sonda bele škatle + Gate-4 · N=360</span><span data-lang="en" hidden>White-Box Probe + Gate-4 · N=360</span></span></td>
+              <td class="num"><strong>~10,1 GiB</strong><span class="sub">BF16 · RTX 5090</span></td>
+              <td class="num"><strong>−32,0 %</strong><span class="sub"><span data-lang="sl">žetonov (30 %)</span><span data-lang="en" hidden>tokens (30%)</span></span></td>
+              <td><span data-lang="sl"><strong>Gate-4 Direct v05:</strong> <code>PairPass 32,78 % → <strong>73,33 %</strong> (+40,55 pp)</code>, <code>ItemPass 81,11 %</code>. <strong><code>Hybrid_L1_L0</code> (30 %):</strong> <code>PairPass 52,22 %</code>, <strong><code>R→W = 0/108 (0,00 %)</code></strong>, <code>AUROC 0,8787</code>.</span><span data-lang="en" hidden><strong>Gate-4 Direct v05:</strong> <code>PairPass 32.78% → <strong>73.33%</strong> (+40.55 pp)</code>, <code>ItemPass 81.11%</code>. <strong><code>Hybrid_L1_L0</code> (30%):</strong> <code>PairPass 52.22%</code>, <strong><code>R→W = 0/108 (0.00%)</code></strong>, <code>AUROC 0.8787</code>.</span></td>
+              <td class="num"><span class="eos-badge">3.600/3.600 R2.2</span></td>
+              <td><span class="r4-pill r4-pass">R4 VERIFIED</span><br><a class="calc-link" href="/local-ai/?preset=qwen3-4b-bf16#vram-calculator"><span data-lang="sl">VRAM profil →</span><span data-lang="en" hidden>VRAM profile →</span></a></td>
+            </tr>
+            <tr data-lr4-tags="24gb">
+              <td><span class="mid">Blind #5 VRAM-ZBOR (2–5× ZBOR)</span><span class="sub"><span data-lang="sl">3 polni slepi sodniki · 8zNAS</span><span data-lang="en" hidden>3 full blind judges · 8zNAS</span></span></td>
+              <td class="num"><strong>≤ 21,5 GiB</strong><span class="sub">RTX 5090</span></td>
+              <td class="num">2–3 opt.<span class="sub"><span data-lang="sl">optimalno št.</span><span data-lang="en" hidden>optimal count</span></span></td>
+              <td><span data-lang="sl"><strong>#1 Trojček 81,32</strong> (<code>5.855/7.200</code>, med <code>83,0</code>) · <strong>#2 Dvojček 80,71</strong> (<code>5.811</code>, <strong>#1 SL 78,36</strong>) · #3 Četverček <code>75,33</code> · #4 Peterček <code>68,24</code> (tlačenje izgubi <code>−6..−13</code> točk).</span><span data-lang="en" hidden><strong>#1 Triple 81.32</strong> (<code>5,855/7,200</code>, med <code>83.0</code>) · <strong>#2 Pair 80.71</strong> (<code>5,811</code>, <strong>#1 SL 78.36</strong>) · #3 Quad <code>75.33</code> · #4 Quintet <code>68.24</code> (cramming loses <code>−6..−13</code> pts).</span></td>
+              <td class="num"><span class="eos-badge">24/24 (5×: 23/24)</span></td>
+              <td><span class="r4-pill r4-pass">R4 VERIFIED</span><br><a class="calc-link" href="/8zAI/"><span data-lang="sl">8zAI Arena →</span><span data-lang="en" hidden>8zAI Arena →</span></a></td>
+            </tr>
+            <tr data-lr4-tags="24gb probe">
+              <td><span class="mid">Qwen4-35B-A3B (1,5-bit SLIM vs Q4)</span><span class="sub"><span data-lang="sl">MoE 35B / 3B aktivnih · EN vs SL</span><span data-lang="en" hidden>MoE 35B / 3B active · EN vs SL</span></span></td>
+              <td class="num">9,53 GiB (1,5b)<span class="sub">17,75 GiB (Q4)</span></td>
+              <td class="num">~85 tok/s<span class="sub">SLIM EN</span></td>
+              <td><span data-lang="sl">EN slepi 5-sodniški: <strong>78,45 / 100</strong>. <strong>Poštena R4 opomba:</strong> pri <code>1,5-bit</code> deluje v <strong>EN</strong>, v <strong>SL pa kolapsira</strong> → za slovenščino uporabljaj kalibrirane GGUF modele (<code>AI8-Qwen3.5-9B</code>, <code>GaMS3-12B/27B</code>, <code>UD-Q4_K_M</code>).</span><span data-lang="en" hidden>EN blind 5-judge: <strong>78.45 / 100</strong>. <strong>Honest R4 note:</strong> at <code>1.5-bit</code> it works in <strong>EN</strong> but <strong>collapses in SL</strong> → use calibrated GGUF models for Slovenian (<code>AI8-Qwen3.5-9B</code>, <code>GaMS3-12B/27B</code>, <code>UD-Q4_K_M</code>).</span></td>
+              <td class="num"><span class="eos-badge">EN: OK · SL 1,5b: ✗</span></td>
+              <td><span class="r4-pill r4-hold">EN-ONLY (1,5b)</span><br><a class="calc-link" href="/local-ai/?preset=qwen4-35b-a3b#vram-calculator"><span data-lang="sl">VRAM profil →</span><span data-lang="en" hidden>VRAM profile →</span></a></td>
+            </tr>
+            <tr data-lr4-tags="8gb 24gb probe">
+              <td><span class="mid">Gemma-4-26B-A4B (MoE · 3D BnB past)</span><span class="sub"><span data-lang="sl">GGUF vs PyTorch BitsAndBytes</span><span data-lang="en" hidden>GGUF vs PyTorch BitsAndBytes</span></span></td>
+              <td class="num">13,45 GiB GGUF<span class="sub">6,18 GiB 8G hibrid</span></td>
+              <td class="num">4,62 tok/s<span class="sub">8 GB offload</span></td>
+              <td><span data-lang="sl">GGUF deluje čisto na 24 GB (<code>~15,7 GiB</code>) ali hibridno na 8 GB (<code>6,18 GiB</code>). <strong>Past 3D <code>nn.Parameter</code>:</strong> PyTorch <code>BitsAndBytes</code> 4-bit preskoči 3D MoE eksperte → <code>~60 GiB BF16</code>, <code>99 %</code> Commit, <code>Event 153</code>!</span><span data-lang="en" hidden>GGUF runs cleanly on 24 GB (<code>~15.7 GiB</code>) or hybrid on 8 GB (<code>6.18 GiB</code>). <strong>3D <code>nn.Parameter</code> trap:</strong> PyTorch <code>BitsAndBytes</code> 4-bit skips 3D MoE experts → <code>~60 GiB BF16</code>, <code>99%</code> Commit, <code>Event 153</code>!</span></td>
+              <td class="num"><span class="eos-badge">GGUF: PASS</span></td>
+              <td><span class="r4-pill r4-hold">3D MoE WARN</span><br><a class="calc-link" href="/local-ai/?preset=gemma4-26b-a4b#vram-calculator"><span data-lang="sl">VRAM profil →</span><span data-lang="en" hidden>VRAM profile →</span></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">
+        <span data-lang="sl">Povezane strani: <a href="/local-ai/#vram-calculator">Interaktivni VRAM / KV-Cache / MoE kalkulator</a> · <a href="/local-ai/">/local-ai/ (prenosi GGUF)</a> · <a href="/8zllm/">/8zLLM/ (uteži &amp; .8zgguf)</a> · <a href="/8zAI/">/8zAI/ (107B → 24 GB)</a></span>
+        <span data-lang="en" hidden>Related pages: <a href="/local-ai/#vram-calculator">Interactive VRAM / KV-Cache / MoE Calculator</a> · <a href="/local-ai/">/local-ai/ (GGUF downloads)</a> · <a href="/8zllm/">/8zLLM/ (weights &amp; .8zgguf)</a> · <a href="/8zAI/">/8zAI/ (107B → 24 GB)</a></span>
+      </p>
     </section>
 
     <section id="razhajanja" aria-labelledby="razhajanja-t">
@@ -421,6 +541,7 @@
     <div class="shell">
       <p id="foot-dates">…</p>
       <p><span data-lang="sl">Zbral in izračunal Claude (AI8) za BD. Ocene so modelski izračun iz javnih lestvic, ne nasvet za nakup.</span><span data-lang="en" hidden>Collected and computed by Claude (AI8) for BD. The scores are a computation from public leaderboards, not purchase advice.</span></p>
+      <p><a href="/local-ai/#vram-calculator">VRAM / MoE Calculator</a> · <a href="/local-ai/">/local-ai/</a> · <a href="/8zllm/">/8zLLM/</a> · <a href="/8zAI/">/8zAI/</a></p>
     </div>
   </footer>
 
@@ -1365,6 +1486,26 @@
       apply();
     });
     apply();
+  })();
+  </script>
+  <script>
+  (function () {
+    "use strict";
+    var box = document.getElementById("local-r4-chips");
+    var tbl = document.getElementById("local-r4-table");
+    if (!box || !tbl) return;
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button[data-lr4-filter]");
+      if (!b) return;
+      var f = b.getAttribute("data-lr4-filter");
+      Array.prototype.forEach.call(box.querySelectorAll("button[data-lr4-filter]"), function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      Array.prototype.forEach.call(tbl.querySelectorAll("tbody tr"), function (tr) {
+        var tags = (tr.getAttribute("data-lr4-tags") || "").split(/\s+/);
+        tr.hidden = f !== "all" && tags.indexOf(f) < 0;
+      });
+    });
   })();
   </script>
 </body>

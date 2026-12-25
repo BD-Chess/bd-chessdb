@@ -1,67 +1,217 @@
 <!DOCTYPE html>
-<html data-lang="en" lang="en">
+<html data-lang="en" data-theme="dark" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>PiC — π / Constants Compression</title>
-<meta name="description" content="PiC: using π and other mathematical constants as deterministic MDL compression generators for files, images, audio, and structured data."/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1020'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='20' fill='%23ffd96b' font-family='serif'%3E%CF%80%3C/text%3E%3C/svg%3E"/>
+<title>PiC — π / Constants Compression · BigInt Scout &amp; Pi by Area</title>
+<meta name="description" content="PiC: using π and other mathematical constants as deterministic MDL compression generators with arbitrary-precision BigInt streams and interactive Pi by Area convergence."/>
 <style>
 :root{
   --bg:#070914; --bg2:#0b1020; --panel:#101624; --card:#121b2e; --card2:#0d1320;
-  --line:#24324e; --line2:#344767; --text:#e7edf8; --muted:#9fb0c8; --dim:#6d7d96;
-  --green:#2ef2a3; --blue:#58a6ff; --gold:#ffd76a; --red:#ff6b84; --violet:#bd93f9;
-  --cyan:#67e8f9; --orange:#ffb86c; --shadow:0 18px 50px rgba(0,0,0,.28);
-  --radius:16px; --mono:Consolas,"JetBrains Mono",Menlo,monospace; --sans:Inter,"Segoe UI",Arial,sans-serif;
+  --surface:#0a1020; --line:#24324e; --line2:#384d73;
+  --text:#eaf0fa; --muted:#a8bad4; --dim:#8395b2;
+  --green:#34f5a8; --blue:#6cb4ff; --gold:#ffd96b; --red:#ff7a92; --violet:#c7a4ff;
+  --cyan:#70ebff; --orange:#ffc078;
+  --shadow:0 18px 50px rgba(0,0,0,.32);
+  --radius:16px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --fs:16px;
+  --nav-bg:rgba(7,9,20,.90);
+  --th-bg:#10182b; --th-fg:#d5e6ff;
+  --row-hover:rgba(108,180,255,.08);
+  --note-bg:rgba(108,180,255,.10); --note-bd:rgba(108,180,255,.30); --note-fg:#dbeeff;
+  --warn-bg:rgba(255,217,107,.10); --warn-bd:rgba(255,217,107,.34); --warn-fg:#ffecb3;
+  --good-bg:rgba(52,245,168,.10); --good-bd:rgba(52,245,168,.32); --good-fg:#d8ffef;
+  --danger-bg:rgba(255,122,146,.10); --danger-bd:rgba(255,122,146,.34); --danger-fg:#ffd9e0;
+  --focus:#70ebff;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fb; --bg2:#eaf0f8; --panel:#ffffff; --card:#ffffff; --card2:#f7f9fd;
+  --surface:#eef3fa; --line:#c9d6e8; --line2:#9ab0cc;
+  --text:#101a2e; --muted:#3c4f6b; --dim:#526582;
+  --green:#056b43; --blue:#0b52a8; --gold:#8a5200; --red:#a81534; --violet:#5b2ba6;
+  --cyan:#005f73; --orange:#9a4400;
+  --shadow:0 10px 28px rgba(16,26,46,.08);
+  --nav-bg:rgba(244,247,251,.92);
+  --th-bg:#e4ecf7; --th-fg:#10213d;
+  --row-hover:rgba(11,82,168,.06);
+  --note-bg:#e8f2ff; --note-bd:#3c7bd9; --note-fg:#0c2d5c;
+  --warn-bg:#fff7e0; --warn-bd:#d49b00; --warn-fg:#4d3300;
+  --good-bg:#e5f9f0; --good-bd:#0a8754; --good-fg:#06452b;
+  --danger-bg:#fdecef; --danger-bd:#c82344; --danger-fg:#5c0b1d;
+  --focus:#0b52a8;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;font-size:var(--fs)}
+html{scroll-behavior:smooth;font-size:var(--fs);overflow-x:clip;max-width:100%}
 body{
   margin:0;color:var(--text);font-family:var(--sans);line-height:1.62;
+  overflow-x:clip;max-width:100%;
   background:
-    radial-gradient(circle at 10% 0%,rgba(255,215,106,.16),transparent 28%),
-    radial-gradient(circle at 86% 8%,rgba(103,232,249,.14),transparent 28%),
-    radial-gradient(circle at 48% 100%,rgba(189,147,249,.11),transparent 34%),
-    linear-gradient(180deg,#060812 0%,#080b14 100%);
+    radial-gradient(circle at 10% 0%,rgba(255,215,106,.14),transparent 28%),
+    radial-gradient(circle at 86% 8%,rgba(103,232,249,.12),transparent 28%),
+    radial-gradient(circle at 48% 100%,rgba(189,147,249,.10),transparent 34%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
 }
-a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
-code,kbd{font-family:var(--mono);font-size:.93em;color:#d7faff;background:rgba(103,232,249,.08);border:1px solid rgba(103,232,249,.15);border-radius:6px;padding:.05rem .28rem}
-pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.86rem;line-height:1.5;color:#d9edff;background:#08101d;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto}
-.wrap{max-width:1220px;margin:0 auto;padding:28px 20px 96px}
-.scroll-progress{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--cyan));width:0;z-index:1000;box-shadow:0 0 18px rgba(103,232,249,.35)}
-.hero{padding:38px 0 22px;border-bottom:1px solid var(--line);position:relative}
-.eyebrow{font-family:var(--mono);color:var(--cyan);font-size:.75rem;text-transform:uppercase;letter-spacing:.18em;font-weight:900}
-h1{font-size:clamp(36px,5.7vw,76px);line-height:1.02;margin:12px 0;letter-spacing:-.05em}
+html[data-theme="light"] body{
+  background:
+    radial-gradient(circle at 10% 0%,rgba(138,82,0,.06),transparent 30%),
+    radial-gradient(circle at 86% 8%,rgba(0,95,115,.06),transparent 30%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+.skip-link{
+  position:absolute;left:-9999px;top:0;z-index:1000;
+  background:var(--surface);color:var(--cyan);border:2px solid var(--focus);
+  padding:12px 16px;border-radius:10px;font-weight:700;min-height:44px;
+}
+.skip-link:focus{left:12px;top:12px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+code,kbd{font-family:var(--mono);font-size:.9em;color:var(--cyan);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.08rem .32rem;overflow-wrap:anywhere}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.85rem;line-height:1.5;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;max-width:100%}
+.wrap{max-width:1220px;width:100%;margin:0 auto;padding:24px 20px 96px}
+.scroll-progress{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--cyan));width:0;z-index:1000}
+.hero{padding:24px 0 22px;border-bottom:1px solid var(--line);position:relative}
+.eyebrow{font-family:var(--mono);color:var(--cyan);font-size:.76rem;text-transform:uppercase;letter-spacing:.16em;font-weight:900}
+h1{font-size:clamp(30px,5.2vw,68px);line-height:1.06;margin:12px 0;letter-spacing:-.04em;overflow-wrap:anywhere}
 h1 .accent{color:var(--gold)}
-.subtitle{max-width:1000px;color:var(--muted);font-size:1.12rem}.small{font-size:.84rem;color:var(--muted)}
-.langbar{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:18px;flex-wrap:wrap}.langlabel{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}.langbtn{border:1px solid var(--line2);background:#0a1020;color:var(--muted);border-radius:999px;padding:7px 11px;font-family:var(--mono);font-size:.76rem;cursor:pointer}.langbtn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(103,232,249,.08)}
-.nav{position:sticky;top:0;z-index:20;background:rgba(7,9,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);margin:0 -20px;padding:10px 20px;display:flex;gap:8px;overflow-x:auto}.nav a{white-space:nowrap;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:.82rem}.nav a:hover{color:var(--cyan);border-color:var(--cyan)}
-.grid{display:grid;gap:16px}.cards{grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.card,.table-card,.callout,.toolbox{background:linear-gradient(180deg,rgba(18,27,46,.96),rgba(12,18,31,.96));border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}.card .label{color:var(--muted);font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.13em}.num{font-size:1.52rem;font-weight:900;margin:6px 0 8px}.green{color:var(--green)}.blue{color:var(--blue)}.gold{color:var(--gold)}.red{color:var(--red)}.violet{color:var(--violet)}.cyan{color:var(--cyan)}.orange{color:var(--orange)}
-section{padding:34px 0;border-bottom:1px solid rgba(36,50,78,.58)}h2{font-size:clamp(25px,3vw,40px);line-height:1.12;margin:0 0 14px;letter-spacing:-.035em}h3{font-size:1.08rem;margin:0 0 10px}.lead{font-size:1.05rem;color:var(--muted);max-width:960px}.note{background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.22);border-radius:14px;padding:14px}.good{background:rgba(46,242,163,.08);border:1px solid rgba(46,242,163,.24);border-radius:14px;padding:14px}.danger{background:rgba(255,107,132,.08);border:1px solid rgba(255,107,132,.24);border-radius:14px;padding:14px}.warn{background:rgba(255,215,106,.08);border:1px solid rgba(255,215,106,.24);border-radius:14px;padding:14px}.mini{font-family:var(--mono);font-size:.8rem;color:var(--dim);text-transform:uppercase;letter-spacing:.13em}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:11px 10px;text-align:left;vertical-align:top}th{color:var(--cyan);font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.09em}td{color:#d9e6f8}td:first-child{color:#fff;font-weight:700}.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.pill{border:1px solid var(--line2);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:.83rem;background:#0a1020}.pill.goodpill{border-color:rgba(46,242,163,.35);color:var(--green);background:rgba(46,242,163,.07)}.pill.warnpill{border-color:rgba(255,215,106,.35);color:var(--gold);background:rgba(255,215,106,.07)}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}.step{background:#0b1221;border:1px solid var(--line);border-radius:14px;padding:13px;position:relative}.step b{display:block;color:#fff;margin-bottom:6px}.step span{font-size:.86rem;color:var(--muted)}.step:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:40%;color:var(--cyan);font-family:var(--mono);font-weight:900}
-.linkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.linkcard{display:block;text-decoration:none;background:#0b1221;border:1px solid var(--line);border-radius:14px;padding:14px;min-height:108px}.linkcard:hover{border-color:var(--cyan);text-decoration:none;transform:translateY(-1px)}.linkcard b{display:block;color:#fff;margin-bottom:6px}.linkcard span{color:var(--muted);font-size:.88rem}
-.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.calc label{display:block;font-size:.72rem;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}.calc input{width:100%;border:1px solid var(--line2);border-radius:10px;background:#08101d;color:var(--text);padding:10px;font-family:var(--mono)}.resultbox{margin-top:12px;border-radius:12px;border:1px solid var(--line);background:#08101d;padding:14px;font-family:var(--mono);color:#d9edff}.footer{padding:30px 0;color:var(--muted);font-size:.9rem;text-align:center}.kbdrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.toggle{cursor:pointer;user-select:none}.hidden{display:none!important}.dim{color:var(--dim)}
-@media(max-width:900px){.cards,.two,.three,.linkgrid,.flow,.calc{grid-template-columns:1fr}.step:not(:last-child)::after{content:"↓";right:16px;top:auto;bottom:-18px}.nav{top:0}.hero{padding-top:20px}}
-@media(print){body{background:#fff;color:#000}.nav,.langbar,.scroll-progress{display:none}.card,.table-card,.callout,.toolbox,.note,.good,.danger,.warn,.step,.linkcard{box-shadow:none;background:#fff;color:#000;border-color:#ccc}a{color:#0645ad}}
+.subtitle{max-width:1000px;color:var(--muted);font-size:1.08rem}
+.small{font-size:.86rem;color:var(--muted)}
+.topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap}
+.topbar-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.langlabel{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.langbtn,.themebtn,.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;min-width:44px;padding:10px 14px;
+  border:1px solid var(--line2);background:var(--surface);color:var(--text);
+  border-radius:999px;font-family:var(--mono);font-size:.8rem;font-weight:600;cursor:pointer;
+}
+.langbtn{color:var(--muted)}
+.langbtn.active,.themebtn.active,.btn.active{border-color:var(--cyan);color:var(--cyan);background:var(--note-bg)}
+.btn:hover,.langbtn:hover,.themebtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{background:var(--good-bg);border-color:var(--good-bd);color:var(--green)}
+.nav{
+  position:sticky;top:0;z-index:20;background:var(--nav-bg);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);margin:0 -20px;padding:10px 20px;
+  display:flex;gap:8px;overflow-x:auto;max-width:calc(100% + 40px);
+}
+.nav a{
+  white-space:nowrap;text-decoration:none;border:1px solid var(--line2);border-radius:999px;
+  min-height:44px;padding:10px 14px;display:inline-flex;align-items:center;
+  color:var(--muted);font-size:.84rem;font-weight:600;background:var(--surface);
+}
+.nav a:hover{color:var(--cyan);border-color:var(--cyan)}
+.grid{display:grid;gap:16px}
+.grid>*{min-width:0}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.table-card,.callout,.toolbox{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);min-width:0;max-width:100%;
+}
+.card .label{color:var(--muted);font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.1em}
+.num{font-size:1.5rem;font-weight:900;margin:6px 0 8px;overflow-wrap:anywhere}
+.green{color:var(--green)!important}.blue{color:var(--blue)!important}.gold{color:var(--gold)!important}
+.red{color:var(--red)!important}.violet{color:var(--violet)!important}.cyan{color:var(--cyan)!important}.orange{color:var(--orange)!important}
+section{padding:32px 0;border-bottom:1px solid var(--line);scroll-margin-top:78px}
+h2{font-size:clamp(22px,3vw,36px);line-height:1.15;margin:0 0 14px;letter-spacing:-.03em}
+h3{font-size:1.1rem;margin:0 0 10px;color:var(--gold)}
+.lead{font-size:1.03rem;color:var(--muted);max-width:960px;margin:0 0 16px}
+.note{background:var(--note-bg);border:1px solid var(--note-bd);border-radius:14px;padding:14px 16px;color:var(--note-fg)}
+.good{background:var(--good-bg);border:1px solid var(--good-bd);border-radius:14px;padding:14px 16px;color:var(--good-fg)}
+.danger{background:var(--danger-bg);border:1px solid var(--danger-bd);border-radius:14px;padding:14px 16px;color:var(--danger-fg)}
+.warn{background:var(--warn-bg);border:1px solid var(--warn-bd);border-radius:14px;padding:14px 16px;color:var(--warn-fg)}
+.r4box{border-left:4px solid var(--gold);background:var(--warn-bg);border-top:1px solid var(--warn-bd);border-right:1px solid var(--warn-bd);border-bottom:1px solid var(--warn-bd);border-radius:12px;padding:14px 16px;color:var(--warn-fg);margin:16px 0}
+.table-wrap{overflow-x:auto;max-width:100%;border-radius:12px;border:1px solid var(--line);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:580px}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:var(--th-bg);color:var(--th-fg);font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.07em}
+tr:hover td{background:var(--row-hover)}
+td:first-child{font-weight:700}
+td.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pill{border:1px solid var(--line2);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:.8rem;font-family:var(--mono);background:var(--surface)}
+.pill.goodpill{border-color:var(--good-bd);color:var(--green);background:var(--good-bg)}
+.pill.warnpill{border-color:var(--warn-bd);color:var(--gold);background:var(--warn-bg)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.step{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px;position:relative;min-width:0}
+.step b{display:block;color:var(--text);margin-bottom:6px}
+.step span{font-size:.86rem;color:var(--muted)}
+.linkgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.linkcard{display:block;text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:96px}
+.linkcard:hover{border-color:var(--cyan);text-decoration:none}
+.linkcard b{display:block;color:var(--text);margin-bottom:6px}
+.linkcard span{color:var(--muted);font-size:.88rem}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.field{min-width:0}
+.field label{display:block;font-size:.72rem;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.field input,.field select{
+  width:100%;min-height:44px;border:1px solid var(--line2);border-radius:10px;
+  background:var(--surface);color:var(--text);padding:9px 10px;font-family:var(--mono);font-size:.88rem;
+}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.resultbox{margin-top:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:14px;font-family:var(--mono);font-size:.88rem;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.digits-box{font-family:var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font-size:.82rem;line-height:1.5;word-break:break-all;max-height:140px;overflow-y:auto;font-variant-numeric:tabular-nums}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpi div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);text-align:center;min-width:0}
+.kpi b{display:block;font-family:var(--mono);font-size:1.02rem;color:var(--green);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.74rem;color:var(--muted);display:block;margin-top:4px}
+canvas{width:100%;height:300px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:block}
+.caption{font-size:.86rem;color:var(--muted);margin:6px 0 0}
+.footer{padding:30px 0;color:var(--dim);font-size:.88rem;text-align:center}
+.access{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;gap:8px}
+.access button{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--cyan);font-weight:900;cursor:pointer;box-shadow:var(--shadow)}
+@media(max-width:960px){
+  .cards,.two,.three,.linkgrid,.flow,.controls,.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .cards,.three,.linkgrid,.flow,.controls,.kpi{grid-template-columns:1fr}
+  .wrap{padding:16px 12px 84px}
+  .nav{margin:0 -12px;padding:8px 12px;max-width:calc(100% + 24px)}
+  canvas{height:240px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .nav,.topbar,.scroll-progress,.access{display:none}
+  .card,.table-card,.callout,.toolbox,.note,.good,.danger,.warn,.step,.linkcard{box-shadow:none;background:#fff;color:#000;border-color:#ccc}
+}
 </style>
 </head>
 <body>
-<div class="scroll-progress" id="scrollProgress"></div>
+<a class="skip-link" href="#main" data-i18n="skip_main">Skip to main content</a>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="langbar" aria-label="Language switcher">
-    <span class="langlabel">Language</span>
-    <button class="langbtn active" data-set-lang="en">EN</button>
-    <button class="langbtn" data-set-lang="sl">SL</button>
-  </div>
-
   <header class="hero" id="top">
-    <div class="eyebrow" data-i18n="eyebrow">PiC · π / constants compression · BD × AI Lab</div>
+    <div class="topbar">
+      <div class="topbar-group">
+        <a class="btn" href="PiX.html" data-i18n="link_pix">PiX Generator</a>
+        <a class="btn" href="RH.html" data-i18n="link_rh">RH Prime-Gap Lab</a>
+      </div>
+      <div class="topbar-group" role="group" aria-label="Language and theme">
+        <span class="langlabel" data-i18n="nav_view">View</span>
+        <button class="langbtn active" type="button" data-set-lang="en" aria-pressed="true">English</button>
+        <button class="langbtn" type="button" data-set-lang="sl" aria-pressed="false">Slovenščina</button>
+        <button class="themebtn" type="button" id="btnTheme" aria-pressed="false" onclick="toggleTheme()">Light theme</button>
+      </div>
+    </div>
+    <div class="eyebrow" data-i18n="eyebrow">PiC · π / constants compression · BigInt Exact &amp; Pi by Area · BD × AI Lab</div>
     <h1 data-i18n="title">PiC — <span class="accent">constants as compression generators</span></h1>
     <p class="subtitle" data-i18n="subtitle">The original seed was simple: if a file contains bits that can be described as digits or bits of π, why store those bits directly? PiC turns that seed into a strict MDL experiment: use π, e, φ, √2 and other deterministic streams only when a pointer, transform and residual are cheaper than ordinary storage or compression.</p>
-    <p class="small" data-i18n="hero_note">Short name: <strong>PiC</strong> = Pi Compression / Constants Compression. It is the compression sibling of <a href="PiX.html">PiX</a>.</p>
+    <div class="r4box" data-i18n="r4_notice"><strong>Scientific honesty (R4 / R6):</strong> Exact <code>BigInt</code> constant expansions and geometric identities (<code>q(k, n) = A<sub>union</sub> / r² → π</code>) are exact math. For compression, Shannon's counting bound guarantees no constant pointer can compress arbitrary incompressible bytes on average — PiC only claims wins when verified MDL total cost beats baselines and RNG controls (<strong>0 claims of magic compression or an RH proof</strong>).</div>
+    <p class="small" data-i18n="hero_note">Short name: <strong>PiC</strong> = Pi Compression / Constants Compression. Compression sibling of <a href="PiX.html">PiX</a>.</p>
   </header>
 
   <nav class="nav" aria-label="Page navigation">
+    <a href="#bigint-scout" data-i18n="nav_bigint_scout">BigInt Scout</a>
+    <a href="#pi-by-area" data-i18n="nav_pi_area">Pi by Area</a>
     <a href="#seed" data-i18n="nav_seed">Seed</a>
     <a href="#idea" data-i18n="nav_idea">Core idea</a>
     <a href="#streams" data-i18n="nav_streams">Streams</a>
@@ -72,6 +222,102 @@ section{padding:34px 0;border-bottom:1px solid rgba(36,50,78,.58)}h2{font-size:c
     <a href="#scout" data-i18n="nav_scout">PiC Scout</a>
     <a href="#related" data-i18n="nav_related">Related</a>
   </nav>
+
+  <main id="main">
+
+  <section id="bigint-scout">
+    <h2 data-i18n="bs_h2">Live BigInt Constant Stream &amp; MDL Chunk Scout</h2>
+    <p class="lead" data-i18n="bs_lead">Generate deterministic streams of <code>π</code> (Machin), <code>e</code> (∑1/k!), <code>φ</code>, <code>√2</code> (integer Newton square root) and <code>PI_HEX</code> using pure <code>BigInt</code> fixed-point arithmetic — zero IEEE-754 rounding drift — and race them live against a seeded RNG control under an exact MDL bit budget.</p>
+    <div class="toolbox">
+      <div class="controls">
+        <div class="field">
+          <label for="bsMode" data-i18n="bs_mode_label">Stream encoding</label>
+          <select id="bsMode">
+            <option value="dec" data-i18n="bs_mode_dec">Decimal digits (0–9, ~3.322 b/digit)</option>
+            <option value="hex" data-i18n="bs_mode_hex">Hex nibbles (0–F, 4 bits/nibble)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bsLen" data-i18n="bs_len_label">Stream length (BigInt)</label>
+          <select id="bsLen">
+            <option value="250">250</option>
+            <option value="500" selected>500</option>
+            <option value="1000">1000</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bsPattern" data-i18n="bs_pat_label">Target chunk pattern</label>
+          <input id="bsPattern" type="text" value="141592653589793238" maxlength="64"/>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn primary" type="button" style="width:100%" onclick="runBigIntScout()" data-i18n="bs_btn_run">Scan Streams</button>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" type="button" onclick="setScoutPreset('dec','141592653589793238')" data-i18n="bs_p_pi">Planted π (dec)</button>
+        <button class="btn" type="button" onclick="setScoutPreset('dec','718281828459045235')" data-i18n="bs_p_e">Planted e (dec)</button>
+        <button class="btn" type="button" onclick="setScoutPreset('hex','243F6A8885A308D3')" data-i18n="bs_p_hex">Planted PI_HEX</button>
+        <button class="btn" type="button" onclick="setScoutPreset('dec','847291046382917462')" data-i18n="bs_p_rand">Random digits (control)</button>
+        <button class="btn" type="button" onclick="exportScoutJSON()" data-i18n="btn_export_json">Export JSON</button>
+        <button class="btn" type="button" onclick="exportScoutCSV()" data-i18n="btn_export_csv">Export CSV</button>
+        <span class="small" id="bsMsg" aria-live="polite"></span>
+      </div>
+      <div class="kpi" id="bsKpi" aria-live="polite"></div>
+      <div class="table-wrap" style="margin-top:14px">
+        <table id="bsTable"><thead></thead><tbody></tbody></table>
+      </div>
+      <div style="margin-top:12px">
+        <div class="small" style="margin-bottom:5px" data-i18n="bs_preview_label">BigInt exact π stream preview (verified against 100-digit / 32-hex reference):</div>
+        <div class="digits-box" id="bsPreview" tabindex="0" aria-label="Exact BigInt stream preview"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pi-by-area">
+    <h2 data-i18n="pa_h2">Pi by Area: q(k, n) = A<sub>union</sub> / r² → π (Geometric MDL View)</h2>
+    <p class="lead" data-i18n="pa_lead">Just two integers <code>(k, n)</code> specify the union of <code>n</code> evenly rotated regular <code>k</code>-gons inscribed in a unit circle. Its exact area ratio <code>q(k, n) = L·sin(π/L)·cos(π/k) / cos(π/k − π/L)</code> (with <code>L = lcm(k, n)</code>) converges to π at rate <code>O(1/L²)</code> — a compact geometric code whose precision is verified here with 44-digit <code>BigInt</code> arithmetic.</p>
+    <div class="toolbox">
+      <div class="controls">
+        <div class="field"><label for="paK" data-i18n="pa_k_label">Polygon sides k (3–3000)</label><input id="paK" type="number" min="3" max="3000" step="1" value="3"/></div>
+        <div class="field"><label for="paN" data-i18n="pa_n_label">Rotated copies n (1–3000)</label><input id="paN" type="number" min="1" max="3000" step="1" value="4"/></div>
+        <div class="field">
+          <label for="paSweep" data-i18n="pa_sweep_label">Convergence axis</label>
+          <select id="paSweep">
+            <option value="n" data-i18n="pa_sweep_n">Vary n (fixed k)</option>
+            <option value="k" data-i18n="pa_sweep_k">Vary k (fixed n)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="pa_anim_label">60 FPS rotation</label>
+          <button class="btn" type="button" id="btnPaAnim" style="width:100%" aria-pressed="false" onclick="togglePaAnim()" data-i18n="pa_anim_start">Play rotation</button>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" type="button" data-pa-preset="3,1">(3, 1)</button>
+        <button class="btn" type="button" data-pa-preset="4,1">(4, 1)</button>
+        <button class="btn" type="button" data-pa-preset="3,4">(3, 4)</button>
+        <button class="btn" type="button" data-pa-preset="6,5">(6, 5)</button>
+        <button class="btn" type="button" data-pa-preset="100,3">(100, 3)</button>
+        <button class="btn" type="button" data-pa-preset="1000,3">(1000, 3)</button>
+        <button class="btn" type="button" data-pa-preset="3000,2999">(3000, 2999)</button>
+        <button class="btn" type="button" onclick="exportPiAreaCSV()" data-i18n="btn_export_csv">Export CSV</button>
+        <button class="btn" type="button" onclick="exportPiAreaJSON()" data-i18n="btn_export_json">Export JSON</button>
+        <span class="small" id="paMsg" aria-live="polite"></span>
+      </div>
+      <div class="kpi" id="paKpi" aria-live="polite"></div>
+      <div class="grid two" style="margin-top:14px">
+        <div>
+          <canvas id="piAreaCanvas" role="img" aria-label="Pi by Area rotated polygons union inside unit circle"></canvas>
+          <p class="caption" data-i18n="pa_canvas_cap">Unit circle (r = 1), n rotated k-gons, shaded star union (L = lcm(k, n)), and valley radius ρ.</p>
+        </div>
+        <div>
+          <canvas id="piConvCanvas" role="img" aria-label="Logarithmic convergence error |q(k,n) - pi|"></canvas>
+          <p class="caption" data-i18n="pa_conv_cap">Log₁₀ error |q(k, n) − π| (green) vs perimeter deviation |p(k, n) − π| (gold), current state in cyan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section id="seed">
     <h2 data-i18n="seed_h2">Seed → bridge → test → result</h2>
@@ -128,12 +374,12 @@ chunk:      b[i : i+n]</pre>
 BCD:      0011 0001 0100 0001 0101 1001 0010
 
 store:
-mode      = PI_BCD
-offset    = 0
-len_digits= 7</pre>
+mode       = PI_BCD
+offset     = 0
+len_digits = 7</pre>
       </div>
     </div>
-    <div class="warn" data-i18n="toy_warn"><strong>The catch:</strong> the pointer has its own cost. If the token costs 60 bits, replacing a 28-bit segment loses. PiC only becomes real compression when the saved segment plus residual beats the token cost and the ordinary codec baseline.</div>
+    <div class="warn" style="margin-top:14px" data-i18n="toy_warn"><strong>The catch:</strong> the pointer has its own cost. If the token costs 60 bits, replacing a 28-bit segment loses. PiC only becomes real compression when the saved segment plus residual beats the token cost and the ordinary codec baseline.</div>
   </section>
 
   <section id="streams">
@@ -144,7 +390,7 @@ len_digits= 7</pre>
         <table>
           <thead><tr><th data-i18n="tbl_mode">Mode</th><th data-i18n="tbl_desc">Meaning</th><th data-i18n="tbl_use">Best use</th><th data-i18n="tbl_risk">Risk</th></tr></thead>
           <tbody>
-            <tr><td>PI_BCD</td><td data-i18n="m_bcd_d">Decimal digits encoded as 4-bit nibbles.</td><td data-i18n="m_bcd_u">Your direct “π digits to bits” idea.</td><td data-i18n="m_bcd_r">Wasteful: only 10 of 16 nibble values used.</td></tr>
+            <tr><td>PI_BCD</td><td data-i18n="m_bcd_d">Decimal digits encoded as 4-bit nibbles.</td><td data-i18n="m_bcd_u">Direct “π digits to bits” bridge.</td><td data-i18n="m_bcd_r">Wasteful: only 10 of 16 nibble values used.</td></tr>
             <tr><td>PI_ASCII</td><td data-i18n="m_ascii_d">Digits stored as ASCII bytes: “3”, “1”, “4”…</td><td data-i18n="m_ascii_u">Text-like or symbolic files.</td><td data-i18n="m_ascii_r">Usually bad for binary files.</td></tr>
             <tr><td>PI_DEC3</td><td data-i18n="m_dec3_d">File bytes written as decimal triples 000–255, then searched in π.</td><td data-i18n="m_dec3_u">Human-readable bridge from bytes to decimal digits.</td><td data-i18n="m_dec3_r">Triples above 255 are invalid unless remapped.</td></tr>
             <tr><td>PI_HEX / PI_BIN</td><td data-i18n="m_bin_d">Use hexadecimal/binary expansion of constants as true bytes/bits.</td><td data-i18n="m_bin_u">Cleanest raw byte-level PiC mode.</td><td data-i18n="m_bin_r">Exact matches should be rare in normal data.</td></tr>
@@ -168,12 +414,12 @@ len_digits= 7</pre>
       <div class="note"><h3 data-i18n="lossless_verify_h3">Verification</h3><p data-i18n="lossless_verify_p">Decoder regenerates the constant stream, applies transform/residual, then verifies SHA3 or another strong hash of the reconstructed chunk.</p></div>
       <div class="danger"><h3 data-i18n="lossless_reject_h3">Rejected chunk</h3><p data-i18n="lossless_reject_p">If the pointer cost or residual cost loses, the encoder stores RAW, zstd, lzma, PNG, FLAC, or the normal 8Z winner.</p></div>
     </div>
-    <div class="callout">
+    <div class="callout" style="margin-top:16px">
       <h3 data-i18n="lossless_token_h3">Possible token shape</h3>
       <pre>PiCChunk {
   mode:        PI_BIN | PI_BCD | PI_DEC3 | CONST_XOR | CONST_CA
   constant_id: PI | E | PHI | SQRT2 | RNG_CONTROL
-  offset:      unsigned integer
+  offset:      unsigned integer (BigInt / varint)
   length:      unsigned integer
   stride:      optional integer
   transform:   optional transform ID + params
@@ -196,7 +442,7 @@ len_digits= 7</pre>
         <p data-i18n="lossy_audio_p">Constants can act as deterministic dither/noise/residual scaffolds. Test at equal SNR, spectral error, or perceptual score against normal codecs.</p>
       </div>
     </div>
-    <div class="warn" data-i18n="lossy_rule"><strong>Lossy rule:</strong> PiC must not ask “can π approximate this?” It must ask “does π/e/φ/√2 plus residual achieve better bitrate–distortion than random streams and standard codecs?”</div>
+    <div class="warn" style="margin-top:14px" data-i18n="lossy_rule"><strong>Lossy rule:</strong> PiC must not ask “can π approximate this?” It must ask “does π/e/φ/√2 plus residual achieve better bitrate–distortion than random streams and standard codecs?”</div>
   </section>
 
   <section id="mdl">
@@ -216,16 +462,16 @@ accept if:
 rate is lower at equal declared distortion D</pre>
       </div>
     </div>
-    <div class="toolbox" id="calculator">
-      <h3 data-i18n="calc_h3">Pointer economy toy calculator</h3>
-      <p class="small" data-i18n="calc_p">Use this to feel the central obstacle. Small matches lose because the pointer is bigger than the data it replaces.</p>
-      <div class="calc">
-        <div><label for="matchBits" data-i18n="calc_match">Matched bits</label><input id="matchBits" type="number" value="512" min="0" step="1"/></div>
-        <div><label for="offsetBits" data-i18n="calc_offset">Offset bits</label><input id="offsetBits" type="number" value="40" min="0" step="1"/></div>
-        <div><label for="overheadBits" data-i18n="calc_overhead">Mode/length overhead</label><input id="overheadBits" type="number" value="24" min="0" step="1"/></div>
-        <div><label for="residualBits" data-i18n="calc_residual">Residual bits</label><input id="residualBits" type="number" value="80" min="0" step="1"/></div>
+    <div class="toolbox" id="calculator" style="margin-top:16px">
+      <h3 data-i18n="calc_h3">Pointer economy calculator (BigInt exact)</h3>
+      <p class="small" data-i18n="calc_p">Supports arbitrarily large BigInt bit counts without float overflow. Feel the Shannon wall: searching a 2<sup>k</sup> window costs ~k bits just to point to the match.</p>
+      <div class="controls">
+        <div class="field"><label for="matchBits" data-i18n="calc_match">Matched bits</label><input id="matchBits" type="text" inputmode="numeric" value="512"/></div>
+        <div class="field"><label for="offsetBits" data-i18n="calc_offset">Offset bits</label><input id="offsetBits" type="text" inputmode="numeric" value="40"/></div>
+        <div class="field"><label for="overheadBits" data-i18n="calc_overhead">Mode/length overhead</label><input id="overheadBits" type="text" inputmode="numeric" value="24"/></div>
+        <div class="field"><label for="residualBits" data-i18n="calc_residual">Residual bits</label><input id="residualBits" type="text" inputmode="numeric" value="80"/></div>
       </div>
-      <div class="resultbox" id="calcOut">...</div>
+      <div class="resultbox" id="calcOut" aria-live="polite">...</div>
     </div>
   </section>
 
@@ -249,7 +495,7 @@ rate is lower at equal declared distortion D</pre>
           <tbody>
             <tr><td>Pi Hunter v2.3</td><td data-i18n="ph_r1_c2">Image resized/quantized into a symbolic grid.</td><td data-i18n="ph_r1_c3">π digit streams, π-seeded CA rules, spatial mappings, residual scoring.</td><td data-i18n="ph_r1_c4">Scout / texture testbed, not a full codec.</td></tr>
             <tr><td>PiX</td><td data-i18n="ph_r2_c2">Sequences, levels, rhythms, schedules, decision candidates.</td><td data-i18n="ph_r2_c3">π as universal MDL candidate generator across domains.</td><td data-i18n="ph_r2_c4">Umbrella page and sequence laboratory.</td></tr>
-            <tr><td>PiC</td><td data-i18n="ph_r3_c2">Raw bytes/bits/samples/pixels/chunks.</td><td data-i18n="ph_r3_c3">Constant pointer + transform + residual under MDL.</td><td data-i18n="ph_r3_c4">This page: clean spec seed for the next experiment.</td></tr>
+            <tr><td>PiC</td><td data-i18n="ph_r3_c2">Raw bytes/bits/samples/pixels/chunks.</td><td data-i18n="ph_r3_c3">Constant pointer + transform + residual under MDL.</td><td data-i18n="ph_r3_c4">This page: clean spec seed + live BigInt scout.</td></tr>
           </tbody>
         </table>
       </div>
@@ -258,7 +504,7 @@ rate is lower at equal declared distortion D</pre>
 
   <section id="scout">
     <h2 data-i18n="scout_h2">Next build: PiC Scout</h2>
-    <p class="lead" data-i18n="scout_lead">The smallest useful program is not a full 8Z integration. It is a scout that directly tests your original idea on chunks and reports honest wins/losses.</p>
+    <p class="lead" data-i18n="scout_lead">The smallest useful program is not a full 8Z integration. It is a scout that directly tests the coordinate idea on chunks and reports honest wins/losses.</p>
     <div class="grid two">
       <div class="callout">
         <h3 data-i18n="scout_modes_h3">Minimum modes</h3>
@@ -278,7 +524,7 @@ synthetic planted controls
 already-compressed PNG/JPEG/MP3 as negative controls</pre>
       </div>
     </div>
-    <div class="good" data-i18n="scout_accept"><strong>Acceptance criterion:</strong> at least one real corpus class shows statistically repeatable savings against best ordinary baseline and random/control streams, with exact reconstruction for lossless mode or equal declared distortion for lossy mode.</div>
+    <div class="good" style="margin-top:14px" data-i18n="scout_accept"><strong>Acceptance criterion:</strong> at least one real corpus class shows statistically repeatable savings against best ordinary baseline and random/control streams, with exact reconstruction for lossless mode or equal declared distortion for lossy mode.</div>
   </section>
 
   <section id="eightz">
@@ -294,124 +540,646 @@ already-compressed PNG/JPEG/MP3 as negative controls</pre>
         <p data-i18n="eightz_decoder_p">No search. The decoder only regenerates the declared constant stream, applies declared transform/residual, and verifies the hash.</p>
       </div>
     </div>
-    <div class="note" data-i18n="eightz_note"><strong>Important:</strong> decoder simplicity is sacred. All expensive hunting belongs to the encoder/scout side.</div>
+    <div class="note" style="margin-top:14px" data-i18n="eightz_note"><strong>Important:</strong> decoder simplicity is sacred. All expensive hunting belongs to the encoder/scout side.</div>
   </section>
 
   <section id="related">
     <h2 data-i18n="related_h2">Related pages</h2>
-    <p class="lead" data-i18n="related_lead">PiC should sit beside PiX, not inside it. PiX is the broader sequence/candidate-generator page; PiC is the compression-specific page.</p>
+    <p class="lead" data-i18n="related_lead">PiC sits beside PiX and RH. PiX is the broader sequence/candidate-generator page; PiC is the compression-specific page; RH tests prime-gap compressibility against null models.</p>
     <div class="linkgrid">
       <a class="linkcard" href="PiX.html"><b>PiX.html</b><span data-i18n="rel_pix">The broader π-sequence and universal MDL candidate generator page.</span></a>
+      <a class="linkcard" href="RH.html"><b>RH.html</b><span data-i18n="rel_rh">Prime-gap LZ76 compressibility vs Cramér &amp; Markov null controls.</span></a>
       <a class="linkcard" href="Origin.html"><b>Origin.html</b><span data-i18n="rel_origin">The historical origin seed: replacing data with coordinates inside π.</span></a>
       <a class="linkcard" href="MDLxDCC.html"><b>MDLxDCC.html</b><span data-i18n="rel_mdl">The governing method: generate candidates, then let MDL and DCC decide.</span></a>
       <a class="linkcard" href="../8Z/8Z_compression.html"><b>8Z_compression.html</b><span data-i18n="rel_8zcomp">The main practical compression branch where PiC can eventually plug in.</span></a>
       <a class="linkcard" href="../8Z/index.html"><b>8Z/index.html</b><span data-i18n="rel_8z">8Z project home and broader compression ecosystem.</span></a>
-      <a class="linkcard" href="MDLxDCC-Arenas.html"><b>MDLxDCC-Arenas.html</b><span data-i18n="rel_arenas">Arena mindset: broad search, fair controls, reproducible evidence.</span></a>
-      <a class="linkcard" href="CodeCapsules.html"><b>CodeCapsules.html</b><span data-i18n="rel_capsules">The compact-code direction: data as a short executable description when it wins.</span></a>
-      <a class="linkcard" href="SeedBank.html"><b>SeedBank.html</b><span data-i18n="rel_seedbank">Seed preservation: keep early ideas alive until cheap tests judge them.</span></a>
-      <a class="linkcard" href="BD_Idea_Atlas_AI_Reviews.html"><b>BD_Idea_Atlas_AI_Reviews.html</b><span data-i18n="rel_reviews">External-model review context for the wider BD × AI Lab work.</span></a>
     </div>
   </section>
+  </main>
 
-  <footer class="footer" data-i18n="footer">PiC · π / constants compression · BD × AI Lab · research page only.<br/>Core stance: explore first, then let MDL, controls, and reproducibility decide.</footer>
+  <footer class="footer" data-i18n="footer">PiC · π / constants compression · BD × AI Lab · research page only.<br/>Core stance: exact BigInt math, geometric identities, strict MDL accounting, and strong null controls — 0 claims of magic compression or an RH proof.</footer>
+</div>
+
+<div class="access" role="group" aria-label="Font size controls">
+  <button type="button" onclick="fontStep(1)" aria-label="Increase font size" title="Bigger text">A+</button>
+  <button type="button" onclick="fontStep(-1)" aria-label="Decrease font size" title="Smaller text">A−</button>
 </div>
 
 <script>
 const I18N = {
   en: {
-    eyebrow:"PiC · π / constants compression · BD × AI Lab",
+    page_title:"PiC — π / Constants Compression · BigInt Scout & Pi by Area",
+    skip_main:"Skip to main content", link_pix:"PiX Generator", link_rh:"RH Prime-Gap Lab",
+    nav_view:"View", theme_to_light:"Light theme", theme_to_dark:"Dark theme",
+    eyebrow:"PiC · π / constants compression · BigInt Exact & Pi by Area · BD × AI Lab",
     title:"PiC — <span class=\"accent\">constants as compression generators</span>",
     subtitle:"The original seed was simple: if a file contains bits that can be described as digits or bits of π, why store those bits directly? PiC turns that seed into a strict MDL experiment: use π, e, φ, √2 and other deterministic streams only when a pointer, transform and residual are cheaper than ordinary storage or compression.",
-    hero_note:"Short name: <strong>PiC</strong> = Pi Compression / Constants Compression. It is the compression sibling of <a href=\"PiX.html\">PiX</a>.",
-    nav_seed:"Seed",nav_idea:"Core idea",nav_streams:"Streams",nav_lossless:"Lossless",nav_lossy:"Lossy",nav_mdl:"MDL gate",nav_pihunter:"Pi Hunter",nav_scout:"PiC Scout",nav_related:"Related",
-    seed_h2:"Seed → bridge → test → result",seed_lead:"PiC preserves the original intuition without turning it into a magical claim. The idea is allowed to live, but only behind a hard accounting gate.",
-    seed_card1_label:"Seed",seed_card1_num:"π coordinates",seed_card1_text:"Can data in a file be replaced by coordinates inside π?",
-    seed_card2_label:"Bridge",seed_card2_num:"generator tokens",seed_card2_text:"Store constant ID, offset, length, transform and residual instead of raw bits.",
-    seed_card3_label:"Test",seed_card3_num:"MDL battle",seed_card3_text:"Accept only if the whole description is shorter than RAW, zstd, PNG/FLAC, or other baselines.",
-    seed_card4_label:"Result",seed_card4_num:"not claimed yet",seed_card4_text:"PiC is a falsifiable experiment, not a statement that π compresses ordinary files.",
+    r4_notice:"<strong>Scientific honesty (R4 / R6):</strong> Exact <code>BigInt</code> constant expansions and geometric identities (<code>q(k, n) = A<sub>union</sub> / r² → π</code>) are exact math. For compression, Shannon's counting bound guarantees no constant pointer can compress arbitrary incompressible bytes on average — PiC only claims wins when verified MDL total cost beats baselines and RNG controls (<strong>0 claims of magic compression or an RH proof</strong>).",
+    hero_note:"Short name: <strong>PiC</strong> = Pi Compression / Constants Compression. Compression sibling of <a href=\"PiX.html\">PiX</a>.",
+    nav_bigint_scout:"BigInt Scout", nav_pi_area:"Pi by Area", nav_seed:"Seed", nav_idea:"Core idea",
+    nav_streams:"Streams", nav_lossless:"Lossless", nav_lossy:"Lossy", nav_mdl:"MDL gate",
+    nav_pihunter:"Pi Hunter", nav_scout:"PiC Scout", nav_related:"Related",
+    bs_h2:"Live BigInt Constant Stream & MDL Chunk Scout",
+    bs_lead:"Generate deterministic streams of <code>π</code> (Machin), <code>e</code> (∑1/k!), <code>φ</code>, <code>√2</code> (integer Newton square root) and <code>PI_HEX</code> using pure <code>BigInt</code> fixed-point arithmetic — zero IEEE-754 rounding drift — and race them live against a seeded RNG control under an exact MDL bit budget.",
+    bs_mode_label:"Stream encoding", bs_mode_dec:"Decimal digits (0–9, ~3.322 b/digit)", bs_mode_hex:"Hex nibbles (0–F, 4 bits/nibble)",
+    bs_len_label:"Stream length (BigInt)", bs_pat_label:"Target chunk pattern", bs_btn_run:"Scan Streams",
+    bs_p_pi:"Planted π (dec)", bs_p_e:"Planted e (dec)", bs_p_hex:"Planted PI_HEX", bs_p_rand:"Random digits (control)",
+    btn_export_json:"Export JSON", btn_export_csv:"Export CSV",
+    bs_preview_label:"BigInt exact π stream preview (verified against 100-digit / 32-hex reference):",
+    bs_kpi_verify:"BigInt π verification", bs_kpi_raw:"Raw chunk cost", bs_kpi_best:"Best MDL stream", bs_kpi_verdict:"MDL Gate Verdict",
+    bs_th_stream:"Stream", bs_th_match:"Best match", bs_th_offset:"Offset", bs_th_mismatch:"Residual syms", bs_th_mdl:"MDL bits", bs_th_delta:"Δ vs raw",
+    pa_h2:"Pi by Area: q(k, n) = A<sub>union</sub> / r² → π (Geometric MDL View)",
+    pa_lead:"Just two integers <code>(k, n)</code> specify the union of <code>n</code> evenly rotated regular <code>k</code>-gons inscribed in a unit circle. Its exact area ratio <code>q(k, n) = L·sin(π/L)·cos(π/k) / cos(π/k − π/L)</code> (with <code>L = lcm(k, n)</code>) converges to π at rate <code>O(1/L²)</code> — a compact geometric code whose precision is verified here with 44-digit <code>BigInt</code> arithmetic.",
+    pa_k_label:"Polygon sides k (3–3000)", pa_n_label:"Rotated copies n (1–3000)",
+    pa_sweep_label:"Convergence axis", pa_sweep_n:"Vary n (fixed k)", pa_sweep_k:"Vary k (fixed n)",
+    pa_anim_label:"60 FPS rotation", pa_anim_start:"Play rotation", pa_anim_stop:"Pause rotation",
+    pa_canvas_cap:"Unit circle (r = 1), n rotated k-gons, shaded star union (L = lcm(k, n)), and valley radius ρ.",
+    pa_conv_cap:"Log₁₀ error |q(k, n) − π| (green) vs perimeter deviation |p(k, n) − π| (gold), current state in cyan.",
+    pa_kpi_q:"q(k, n) = A/r² (BigInt 18d)", pa_kpi_err:"|q(k, n) − π| (BigInt exact)",
+    pa_kpi_bits:"Accuracy bits −log₂|err|", pa_kpi_l:"Symmetry tips L = lcm(k, n)",
+    seed_h2:"Seed → bridge → test → result", seed_lead:"PiC preserves the original intuition without turning it into a magical claim. The idea is allowed to live, but only behind a hard accounting gate.",
+    seed_card1_label:"Seed", seed_card1_num:"π coordinates", seed_card1_text:"Can data in a file be replaced by coordinates inside π?",
+    seed_card2_label:"Bridge", seed_card2_num:"generator tokens", seed_card2_text:"Store constant ID, offset, length, transform and residual instead of raw bits.",
+    seed_card3_label:"Test", seed_card3_num:"MDL battle", seed_card3_text:"Accept only if the whole description is shorter than RAW, zstd, PNG/FLAC, or other baselines.",
+    seed_card4_label:"Result", seed_card4_num:"not claimed yet", seed_card4_text:"PiC is a falsifiable experiment, not a statement that π compresses ordinary files.",
     seed_good:"<strong>Clean formulation:</strong> a file chunk may be encoded as <code>constant_stream[offset:length] + transform + residual</code>, but only if this is cheaper and reconstructs exactly, or meets a declared lossy quality target.",
-    idea_h2:"Core idea: the file and the constant are both streams",idea_lead:"A file is not naturally decimal text. It is a byte stream and therefore also a bit stream. π is a decimal digit stream, but it can be converted into several binary or symbolic streams. PiC searches for useful alignments between them.",idea_data_h3:"File side",idea_pi_h3:"Constant side",
-    flow1_b:"1. Chunk",flow1_s:"Take a file region: bytes, bits, pixels, samples, or symbols.",flow2_b:"2. Generate",flow2_s:"Create π/e/φ/√2 streams under several encodings.",flow3_b:"3. Align",flow3_s:"Try offset, length, stride, mapping, transform.",flow4_b:"4. Residual",flow4_s:"Store only the difference if the match is not exact.",flow5_b:"5. Gate",flow5_s:"MDL accepts or rejects the candidate.",
-    toy_h2:"Tiny toy example",toy_lead:"This is the simple version you were imagining: a file bit segment equals π digits converted to bits. The encoder stores the π pointer instead of the literal segment.",toy_before_h3:"Literal file segment",toy_after_h3:"π pointer",toy_warn:"<strong>The catch:</strong> the pointer has its own cost. If the token costs 60 bits, replacing a 28-bit segment loses. PiC only becomes real compression when the saved segment plus residual beats the token cost and the ordinary codec baseline.",
-    streams_h2:"Constant stream modes",streams_lead:"PiC should not treat π as the only source. π is one deterministic tape in a family of tapes. The claim only becomes interesting if a constant beats random controls and other constants under the same budget.",tbl_mode:"Mode",tbl_desc:"Meaning",tbl_use:"Best use",tbl_risk:"Risk",
-    m_bcd_d:"Decimal digits encoded as 4-bit nibbles.",m_bcd_u:"Your direct “π digits to bits” idea.",m_bcd_r:"Wasteful: only 10 of 16 nibble values used.",m_ascii_d:"Digits stored as ASCII bytes: “3”, “1”, “4”…",m_ascii_u:"Text-like or symbolic files.",m_ascii_r:"Usually bad for binary files.",m_dec3_d:"File bytes written as decimal triples 000–255, then searched in π.",m_dec3_u:"Human-readable bridge from bytes to decimal digits.",m_dec3_r:"Triples above 255 are invalid unless remapped.",m_bin_d:"Use hexadecimal/binary expansion of constants as true bytes/bits.",m_bin_u:"Cleanest raw byte-level PiC mode.",m_bin_r:"Exact matches should be rare in normal data.",m_xor_d:"Encode chunk as constant stream XOR residual.",m_xor_u:"Near-matches and sparse differences.",m_xor_r:"Residual may cost as much as original.",m_ca_d:"Seed a cellular automaton from π/e/φ/√2 and compare generated texture.",m_ca_u:"Images, masks, grids, synthetic textures.",m_ca_r:"Easy to overfit without controls.",m_lossy_d:"Use constants as texture/noise/basis for controlled lossy coding.",m_lossy_u:"Image/audio/sensor residual shaping.",m_lossy_r:"Must beat normal lossy codecs at same quality.",random_control:"RNG control",
-    lossless_h2:"Lossless PiC: exact reconstruction or reject",lossless_lead:"The strict version must reconstruct the exact original bytes. It is the right first test because it cannot hide behind visual similarity.",lossless_good_h3:"Accepted chunk",lossless_good_p:"A PiC token is kept only if <code>token + residual + checksum</code> is smaller than the best ordinary candidate.",lossless_verify_h3:"Verification",lossless_verify_p:"Decoder regenerates the constant stream, applies transform/residual, then verifies SHA3 or another strong hash of the reconstructed chunk.",lossless_reject_h3:"Rejected chunk",lossless_reject_p:"If the pointer cost or residual cost loses, the encoder stores RAW, zstd, lzma, PNG, FLAC, or the normal 8Z winner.",lossless_token_h3:"Possible token shape",
-    lossy_h2:"Lossy PiC: more hits, stricter controls",lossy_lead:"Yes: if lossy compression is allowed, π and other constants will be “found” much more often. That is powerful, but dangerous. Approximate matches are easy; meaningful wins are hard.",lossy_img_h3:"Image / texture direction",lossy_img_p:"Constants can act as deterministic grain, masks, phase fields, tile orderings, or residual bases. Test at equal PSNR/SSIM or a fixed perceptual error budget.",lossy_audio_h3:"Audio / sensor direction",lossy_audio_p:"Constants can act as deterministic dither/noise/residual scaffolds. Test at equal SNR, spectral error, or perceptual score against normal codecs.",lossy_rule:"<strong>Lossy rule:</strong> PiC must not ask “can π approximate this?” It must ask “does π/e/φ/√2 plus residual achieve better bitrate–distortion than random streams and standard codecs?”",
-    mdl_h2:"The MDL gate: the part that keeps PiC honest",mdl_lead:"The core formula is simple. PiC is not accepted because it is beautiful. It is accepted only when the total description is cheaper.",mdl_lossless_h3:"Lossless objective",mdl_lossy_h3:"Lossy objective",calc_h3:"Pointer economy toy calculator",calc_p:"Use this to feel the central obstacle. Small matches lose because the pointer is bigger than the data it replaces.",calc_match:"Matched bits",calc_offset:"Offset bits",calc_overhead:"Mode/length overhead",calc_residual:"Residual bits",
-    controls_h2:"Controls and kill tests",controls_lead:"PiC becomes real only if it survives boring controls. The goal is not to protect π. The goal is to discover whether constants give any useful generator family at all.",controls_good_h3:"Good control",controls_good_p:"Compare π against e, φ, √2, a cryptographic-quality deterministic random stream, shuffled π, and standard codecs.",controls_watch_h3:"Watch-out",controls_watch_p:"If random wins equally often, the signal is not π. It may still be useful as generator search, but not as a special π claim.",controls_kill_h3:"Kill condition",controls_kill_p:"If PiC cannot beat controls after fair tuning, keep it as a creative/scouting branch, not as a compression claim.",
-    pihunter_h2:"Pi Hunter vs PiC",pihunter_lead:"Pi Hunter was an important precursor, but it was not yet this raw-file compressor. It searched symbolic image textures against π/CA streams. PiC is the sharper file-compression formulation.",ph_tbl_col1:"System",ph_tbl_col2:"What it reads",ph_tbl_col3:"What it searches",ph_tbl_col4:"Status",ph_r1_c2:"Image resized/quantized into a symbolic grid.",ph_r1_c3:"π digit streams, π-seeded CA rules, spatial mappings, residual scoring.",ph_r1_c4:"Scout / texture testbed, not a full codec.",ph_r2_c2:"Sequences, levels, rhythms, schedules, decision candidates.",ph_r2_c3:"π as universal MDL candidate generator across domains.",ph_r2_c4:"Umbrella page and sequence laboratory.",ph_r3_c2:"Raw bytes/bits/samples/pixels/chunks.",ph_r3_c3:"Constant pointer + transform + residual under MDL.",ph_r3_c4:"This page: clean spec seed for the next experiment.",
-    scout_h2:"Next build: PiC Scout",scout_lead:"The smallest useful program is not a full 8Z integration. It is a scout that directly tests your original idea on chunks and reports honest wins/losses.",scout_modes_h3:"Minimum modes",scout_inputs_h3:"Best first inputs",scout_accept:"<strong>Acceptance criterion:</strong> at least one real corpus class shows statistically repeatable savings against best ordinary baseline and random/control streams, with exact reconstruction for lossless mode or equal declared distortion for lossy mode.",
-    eightz_h2:"8Z integration idea",eightz_lead:"PiC should eventually become one optional generator family inside 8Z, not a replacement for normal compression. DCC chooses when to try it; MDL decides whether it survives.",eightz_encoder_h3:"Encoder role",eightz_encoder_p:"Try PiC candidates only on chunks where cheap scouts suggest possible structure. Record timing, false positives, residual size, and final MDL decision.",eightz_decoder_h3:"Decoder role",eightz_decoder_p:"No search. The decoder only regenerates the declared constant stream, applies declared transform/residual, and verifies the hash.",eightz_note:"<strong>Important:</strong> decoder simplicity is sacred. All expensive hunting belongs to the encoder/scout side.",
-    related_h2:"Related pages",related_lead:"PiC should sit beside PiX, not inside it. PiX is the broader sequence/candidate-generator page; PiC is the compression-specific page.",rel_pix:"The broader π-sequence and universal MDL candidate generator page.",rel_origin:"The historical origin seed: replacing data with coordinates inside π.",rel_mdl:"The governing method: generate candidates, then let MDL and DCC decide.",rel_8zcomp:"The main practical compression branch where PiC can eventually plug in.",rel_8z:"8Z project home and broader compression ecosystem.",rel_arenas:"Arena mindset: broad search, fair controls, reproducible evidence.",rel_capsules:"The compact-code direction: data as a short executable description when it wins.",rel_seedbank:"Seed preservation: keep early ideas alive until cheap tests judge them.",rel_reviews:"External-model review context for the wider BD × AI Lab work.",footer:"PiC · π / constants compression · BD × AI Lab · research page only.<br/>Core stance: explore first, then let MDL, controls, and reproducibility decide."
+    idea_h2:"Core idea: the file and the constant are both streams", idea_lead:"A file is not naturally decimal text. It is a byte stream and therefore also a bit stream. π is a decimal digit stream, but it can be converted into several binary or symbolic streams. PiC searches for useful alignments between them.", idea_data_h3:"File side", idea_pi_h3:"Constant side",
+    flow1_b:"1. Chunk", flow1_s:"Take a file region: bytes, bits, pixels, samples, or symbols.", flow2_b:"2. Generate", flow2_s:"Create π/e/φ/√2 streams under several encodings.", flow3_b:"3. Align", flow3_s:"Try offset, length, stride, mapping, transform.", flow4_b:"4. Residual", flow4_s:"Store only the difference if the match is not exact.", flow5_b:"5. Gate", flow5_s:"MDL accepts or rejects the candidate.",
+    toy_h2:"Tiny toy example", toy_lead:"This is the simple version: a file bit segment equals π digits converted to bits. The encoder stores the π pointer instead of the literal segment.", toy_before_h3:"Literal file segment", toy_after_h3:"π pointer", toy_warn:"<strong>The catch:</strong> the pointer has its own cost. If the token costs 60 bits, replacing a 28-bit segment loses. PiC only becomes real compression when the saved segment plus residual beats the token cost and the ordinary codec baseline.",
+    streams_h2:"Constant stream modes", streams_lead:"PiC should not treat π as the only source. π is one deterministic tape in a family of tapes. The claim only becomes interesting if a constant beats random controls and other constants under the same budget.", tbl_mode:"Mode", tbl_desc:"Meaning", tbl_use:"Best use", tbl_risk:"Risk",
+    m_bcd_d:"Decimal digits encoded as 4-bit nibbles.", m_bcd_u:"Direct “π digits to bits” bridge.", m_bcd_r:"Wasteful: only 10 of 16 nibble values used.", m_ascii_d:"Digits stored as ASCII bytes: “3”, “1”, “4”…", m_ascii_u:"Text-like or symbolic files.", m_ascii_r:"Usually bad for binary files.", m_dec3_d:"File bytes written as decimal triples 000–255, then searched in π.", m_dec3_u:"Human-readable bridge from bytes to decimal digits.", m_dec3_r:"Triples above 255 are invalid unless remapped.", m_bin_d:"Use hexadecimal/binary expansion of constants as true bytes/bits.", m_bin_u:"Cleanest raw byte-level PiC mode.", m_bin_r:"Exact matches should be rare in normal data.", m_xor_d:"Encode chunk as constant stream XOR residual.", m_xor_u:"Near-matches and sparse differences.", m_xor_r:"Residual may cost as much as original.", m_ca_d:"Seed a cellular automaton from π/e/φ/√2 and compare generated texture.", m_ca_u:"Images, masks, grids, synthetic textures.", m_ca_r:"Easy to overfit without controls.", m_lossy_d:"Use constants as texture/noise/basis for controlled lossy coding.", m_lossy_u:"Image/audio/sensor residual shaping.", m_lossy_r:"Must beat normal lossy codecs at same quality.", random_control:"RNG control",
+    lossless_h2:"Lossless PiC: exact reconstruction or reject", lossless_lead:"The strict version must reconstruct the exact original bytes. It is the right first test because it cannot hide behind visual similarity.", lossless_good_h3:"Accepted chunk", lossless_good_p:"A PiC token is kept only if <code>token + residual + checksum</code> is smaller than the best ordinary candidate.", lossless_verify_h3:"Verification", lossless_verify_p:"Decoder regenerates the constant stream, applies transform/residual, then verifies SHA3 or another strong hash of the reconstructed chunk.", lossless_reject_h3:"Rejected chunk", lossless_reject_p:"If the pointer cost or residual cost loses, the encoder stores RAW, zstd, lzma, PNG, FLAC, or the normal 8Z winner.", lossless_token_h3:"Possible token shape",
+    lossy_h2:"Lossy PiC: more hits, stricter controls", lossy_lead:"Yes: if lossy compression is allowed, π and other constants will be “found” much more often. That is powerful, but dangerous. Approximate matches are easy; meaningful wins are hard.", lossy_img_h3:"Image / texture direction", lossy_img_p:"Constants can act as deterministic grain, masks, phase fields, tile orderings, or residual bases. Test at equal PSNR/SSIM or a fixed perceptual error budget.", lossy_audio_h3:"Audio / sensor direction", lossy_audio_p:"Constants can act as deterministic dither/noise/residual scaffolds. Test at equal SNR, spectral error, or perceptual score against normal codecs.", lossy_rule:"<strong>Lossy rule:</strong> PiC must not ask “can π approximate this?” It must ask “does π/e/φ/√2 plus residual achieve better bitrate–distortion than random streams and standard codecs?”",
+    mdl_h2:"The MDL gate: the part that keeps PiC honest", mdl_lead:"The core formula is simple. PiC is not accepted because it is beautiful. It is accepted only when the total description is cheaper.", mdl_lossless_h3:"Lossless objective", mdl_lossy_h3:"Lossy objective", calc_h3:"Pointer economy calculator (BigInt exact)", calc_p:"Supports arbitrarily large BigInt bit counts without float overflow. Feel the Shannon wall: searching a 2^k window costs ~k bits just to point to the match.", calc_match:"Matched bits", calc_offset:"Offset bits", calc_overhead:"Mode/length overhead", calc_residual:"Residual bits",
+    controls_h2:"Controls and kill tests", controls_lead:"PiC becomes real only if it survives boring controls. The goal is not to protect π. The goal is to discover whether constants give any useful generator family at all.", controls_good_h3:"Good control", controls_good_p:"Compare π against e, φ, √2, a cryptographic-quality deterministic random stream, shuffled π, and standard codecs.", controls_watch_h3:"Watch-out", controls_watch_p:"If random wins equally often, the signal is not π. It may still be useful as generator search, but not as a special π claim.", controls_kill_h3:"Kill condition", controls_kill_p:"If PiC cannot beat controls after fair tuning, keep it as a creative/scouting branch, not as a compression claim.",
+    pihunter_h2:"Pi Hunter vs PiC", pihunter_lead:"Pi Hunter was an important precursor, but it was not yet this raw-file compressor. It searched symbolic image textures against π/CA streams. PiC is the sharper file-compression formulation.", ph_tbl_col1:"System", ph_tbl_col2:"What it reads", ph_tbl_col3:"What it searches", ph_tbl_col4:"Status", ph_r1_c2:"Image resized/quantized into a symbolic grid.", ph_r1_c3:"π digit streams, π-seeded CA rules, spatial mappings, residual scoring.", ph_r1_c4:"Scout / texture testbed, not a full codec.", ph_r2_c2:"Sequences, levels, rhythms, schedules, decision candidates.", ph_r2_c3:"π as universal MDL candidate generator across domains.", ph_r2_c4:"Umbrella page and sequence laboratory.", ph_r3_c2:"Raw bytes/bits/samples/pixels/chunks.", ph_r3_c3:"Constant pointer + transform + residual under MDL.", ph_r3_c4:"This page: clean spec seed + live BigInt scout.",
+    scout_h2:"Next build: PiC Scout", scout_lead:"The smallest useful program is not a full 8Z integration. It is a scout that directly tests the coordinate idea on chunks and reports honest wins/losses.", scout_modes_h3:"Minimum modes", scout_inputs_h3:"Best first inputs", scout_accept:"<strong>Acceptance criterion:</strong> at least one real corpus class shows statistically repeatable savings against best ordinary baseline and random/control streams, with exact reconstruction for lossless mode or equal declared distortion for lossy mode.",
+    eightz_h2:"8Z integration idea", eightz_lead:"PiC should eventually become one optional generator family inside 8Z, not a replacement for normal compression. DCC chooses when to try it; MDL decides whether it survives.", eightz_encoder_h3:"Encoder role", eightz_encoder_p:"Try PiC candidates only on chunks where cheap scouts suggest possible structure. Record timing, false positives, residual size, and final MDL decision.", eightz_decoder_h3:"Decoder role", eightz_decoder_p:"No search. The decoder only regenerates the declared constant stream, applies declared transform/residual, and verifies the hash.", eightz_note:"<strong>Important:</strong> decoder simplicity is sacred. All expensive hunting belongs to the encoder/scout side.",
+    related_h2:"Related pages", related_lead:"PiC sits beside PiX and RH. PiX is the broader sequence/candidate-generator page; PiC is the compression-specific page; RH tests prime-gap compressibility against null models.", rel_pix:"The broader π-sequence and universal MDL candidate generator page.", rel_rh:"Prime-gap LZ76 compressibility vs Cramér & Markov null controls.", rel_origin:"The historical origin seed: replacing data with coordinates inside π.", rel_mdl:"The governing method: generate candidates, then let MDL and DCC decide.", rel_8zcomp:"The main practical compression branch where PiC can eventually plug in.", rel_8z:"8Z project home and broader compression ecosystem.",
+    footer:"PiC · π / constants compression · BD × AI Lab · research page only.<br/>Core stance: exact BigInt math, geometric identities, strict MDL accounting, and strong null controls — 0 claims of magic compression or an RH proof.",
+    dl_ok:"File downloaded"
   },
   sl: {
-    eyebrow:"PiC · π / konstante kompresija · BD × AI Lab",
+    page_title:"PiC — π / kompresija s konstantami · BigInt Scout & Pi by Area",
+    skip_main:"Preskoči na glavno vsebino", link_pix:"PiX generator", link_rh:"RH analizator razmikov",
+    nav_view:"Pogled", theme_to_light:"Svetla tema", theme_to_dark:"Temna tema",
+    eyebrow:"PiC · π / kompresija s konstantami · BigInt eksaktno & Pi by Area · BD × AI Lab",
     title:"PiC — <span class=\"accent\">konstante kot kompresijski generatorji</span>",
     subtitle:"Originalni seed je bil preprost: če datoteka vsebuje bite, ki jih lahko opišemo kot števke ali bite π, zakaj bi te bite shranjevali neposredno? PiC ta seed spremeni v strog MDL eksperiment: π, e, φ, √2 in druge deterministične tokove uporabimo samo takrat, ko so pointer, transform in residual cenejši od običajnega shranjevanja ali kompresije.",
-    hero_note:"Kratko ime: <strong>PiC</strong> = Pi Compression / Constants Compression. To je kompresijski sorodnik strani <a href=\"PiX.html\">PiX</a>.",
-    nav_seed:"Seed",nav_idea:"Jedro",nav_streams:"Tokovi",nav_lossless:"Lossless",nav_lossy:"Lossy",nav_mdl:"MDL gate",nav_pihunter:"Pi Hunter",nav_scout:"PiC Scout",nav_related:"Sorodno",
-    seed_h2:"Seed → most → test → rezultat",seed_lead:"PiC ohrani originalno intuicijo, ne da bi jo spremenil v magično trditev. Ideja sme živeti, vendar samo za trdim računovodskim pragom.",
-    seed_card1_label:"Seed",seed_card1_num:"π koordinate",seed_card1_text:"Ali lahko podatke v datoteki nadomestimo s koordinatami znotraj π?",
-    seed_card2_label:"Most",seed_card2_num:"generator tokeni",seed_card2_text:"Namesto raw bitov shrani constant ID, offset, dolžino, transform in residual.",
-    seed_card3_label:"Test",seed_card3_num:"MDL bitka",seed_card3_text:"Sprejmi samo, če je celoten opis krajši od RAW, zstd, PNG/FLAC ali drugih baselineov.",
-    seed_card4_label:"Rezultat",seed_card4_num:"še ni trditve",seed_card4_text:"PiC je falsifikabilen eksperiment, ne trditev, da π kompresira običajne datoteke.",
+    r4_notice:"<strong>Znanstvena poštenost (R4 / R6):</strong> Eksaktni <code>BigInt</code> razvoji konstant in geometrijske identitete (<code>q(k, n) = A<sub>unija</sub> / r² → π</code>) so natančna matematika. Pri stiskanju Shannonova števna meja zagotavlja, da noben kazalec v konstanto v povprečju ne stisne naključnih nestisljivih bajtov — PiC prizna zmago samo, ko preverjena MDL cena premaga baseline in RNG kontrolo (<strong>0 trditev o čudežnem stiskanju ali dokazu RH</strong>).",
+    hero_note:"Kratko ime: <strong>PiC</strong> = Pi Compression / Constants Compression. Kompresijski sorodnik strani <a href=\"PiX.html\">PiX</a>.",
+    nav_bigint_scout:"BigInt Scout", nav_pi_area:"Pi by Area", nav_seed:"Seed", nav_idea:"Jedro",
+    nav_streams:"Tokovi", nav_lossless:"Lossless", nav_lossy:"Lossy", nav_mdl:"MDL gate",
+    nav_pihunter:"Pi Hunter", nav_scout:"PiC Scout", nav_related:"Sorodno",
+    bs_h2:"Živi BigInt generator konstantnih tokov & MDL Chunk Scout",
+    bs_lead:"Generiraj deterministične tokove <code>π</code> (Machin), <code>e</code> (∑1/k!), <code>φ</code>, <code>√2</code> (celoštevilski Newtonov koren) in <code>PI_HEX</code> s čisto <code>BigInt</code> aritmetiko s fiksno vejico — brez IEEE-754 zdrsa — in jih v živo pomerimo proti RNG kontroli pod eksaktnim MDL bitnim proračunom.",
+    bs_mode_label:"Kodiranje toka", bs_mode_dec:"Decimalne števke (0–9, ~3,322 b/števko)", bs_mode_hex:"Hex nibbli (0–F, 4 biti/nibble)",
+    bs_len_label:"Dolžina toka (BigInt)", bs_pat_label:"Ciljni vzorec chunka", bs_btn_run:"Preišči tokove",
+    bs_p_pi:"Posajen π (dec)", bs_p_e:"Posajen e (dec)", bs_p_hex:"Posajen PI_HEX", bs_p_rand:"Naključne števke (kontrola)",
+    btn_export_json:"Izvozi JSON", btn_export_csv:"Izvozi CSV",
+    bs_preview_label:"Predogled eksaktnega BigInt toka π (preverjeno proti 100-mestni / 32-hex referenci):",
+    bs_kpi_verify:"Verifikacija BigInt π", bs_kpi_raw:"Surova cena chunka", bs_kpi_best:"Najboljši MDL tok", bs_kpi_verdict:"MDL razsodba",
+    bs_th_stream:"Tok", bs_th_match:"Najboljše ujemanje", bs_th_offset:"Odmik", bs_th_mismatch:"Residual simboli", bs_th_mdl:"MDL biti", bs_th_delta:"Δ proti surovemu",
+    pa_h2:"Pi by Area: q(k, n) = A<sub>unija</sub> / r² → π (Geometrijski MDL pogled)",
+    pa_lead:"Samo dve celi števili <code>(k, n)</code> določata unijo <code>n</code> enakomerno zasukanih pravilnih <code>k</code>-kotnikov v enotskem krogu. Njena točna površina <code>q(k, n) = L·sin(π/L)·cos(π/k) / cos(π/k − π/L)</code> (kjer je <code>L = lcm(k, n)</code>) konvergira proti π s hitrostjo <code>O(1/L²)</code> — kratek geometrijski opis, preverjen s 44-mestno <code>BigInt</code> aritmetiko.",
+    pa_k_label:"Stranice k-kotnika (3–3000)", pa_n_label:"Zasukane kopije n (1–3000)",
+    pa_sweep_label:"Os konvergence", pa_sweep_n:"Spreminjaj n (fiksni k)", pa_sweep_k:"Spreminjaj k (fiksni n)",
+    pa_anim_label:"60 FPS vrtenje", pa_anim_start:"Zaženi vrtenje", pa_anim_stop:"Ustavi vrtenje",
+    pa_canvas_cap:"Enotski krog (r = 1), n zasukanih k-kotnikov, osenčena zvezdasta unija (L = lcm(k, n)) in notranji polmer ρ.",
+    pa_conv_cap:"Log₁₀ napaka |q(k, n) − π| (zelena) proti odklonu obsega |p(k, n) − π| (zlata), trenutno stanje v cian.",
+    pa_kpi_q:"q(k, n) = A/r² (BigInt 18m)", pa_kpi_err:"|q(k, n) − π| (BigInt eksaktno)",
+    pa_kpi_bits:"Biti natančnosti −log₂|napaka|", pa_kpi_l:"Simetrijski vrhovi L = lcm(k, n)",
+    seed_h2:"Seed → most → test → rezultat", seed_lead:"PiC ohrani originalno intuicijo, ne da bi jo spremenil v magično trditev. Ideja sme živeti, vendar samo za trdim računovodskim pragom.",
+    seed_card1_label:"Seed", seed_card1_num:"π koordinate", seed_card1_text:"Ali lahko podatke v datoteki nadomestimo s koordinatami znotraj π?",
+    seed_card2_label:"Most", seed_card2_num:"generator tokeni", seed_card2_text:"Namesto raw bitov shrani constant ID, offset, dolžino, transform in residual.",
+    seed_card3_label:"Test", seed_card3_num:"MDL bitka", seed_card3_text:"Sprejmi samo, če je celoten opis krajši od RAW, zstd, PNG/FLAC ali drugih baselineov.",
+    seed_card4_label:"Rezultat", seed_card4_num:"še ni trditve", seed_card4_text:"PiC je falsifikabilen eksperiment, ne trditev, da π kompresira običajne datoteke.",
     seed_good:"<strong>Čista formulacija:</strong> chunk datoteke je lahko kodiran kot <code>constant_stream[offset:length] + transform + residual</code>, vendar samo, če je to ceneje in rekonstruira točno, ali doseže deklariran lossy quality target.",
-    idea_h2:"Jedro: datoteka in konstanta sta oba tokova",idea_lead:"Datoteka po naravi ni decimalni tekst. Je byte stream in zato tudi bit stream. π je decimalni tok števk, lahko pa ga pretvorimo v več binarnih ali simbolnih tokov. PiC išče uporabne poravnave med njimi.",idea_data_h3:"Stran datoteke",idea_pi_h3:"Stran konstante",
-    flow1_b:"1. Chunk",flow1_s:"Vzemi regijo datoteke: byte, bit, pixel, sample ali symbol.",flow2_b:"2. Generate",flow2_s:"Ustvari π/e/φ/√2 tokove pod več encodings.",flow3_b:"3. Align",flow3_s:"Poskusi offset, dolžino, stride, mapping, transform.",flow4_b:"4. Residual",flow4_s:"Shrani samo razliko, če match ni točen.",flow5_b:"5. Gate",flow5_s:"MDL sprejme ali zavrne kandidata.",
-    toy_h2:"Mini primer",toy_lead:"To je preprosta verzija, ki si jo imel v mislih: bitni segment datoteke je enak π števkam, pretvorjenim v bite. Encoder shrani π pointer namesto literalnega segmenta.",toy_before_h3:"Literalni segment datoteke",toy_after_h3:"π pointer",toy_warn:"<strong>Ulov:</strong> pointer ima svojo ceno. Če token stane 60 bitov, zamenjava 28-bitnega segmenta izgubi. PiC postane prava kompresija šele, ko shranjeni segment plus residual premaga ceno tokena in običajni codec baseline.",
-    streams_h2:"Načini konstantnih tokov",streams_lead:"PiC ne sme obravnavati π kot edinega vira. π je en deterministični trak v družini trakov. Trditev postane zanimiva šele, če konstanta premaga random kontrole in druge konstante pod istim budgetom.",tbl_mode:"Način",tbl_desc:"Pomen",tbl_use:"Najboljša raba",tbl_risk:"Tveganje",
-    m_bcd_d:"Decimalne števke kodirane kot 4-bitni nibbli.",m_bcd_u:"Tvoja direktna ideja “π števke v bite”.",m_bcd_r:"Potratno: uporabljenih je samo 10 od 16 vrednosti.",m_ascii_d:"Števke kot ASCII byte-i: “3”, “1”, “4”…",m_ascii_u:"Tekstovne ali simbolne datoteke.",m_ascii_r:"Navadno slabo za binarne datoteke.",m_dec3_d:"Byte-i datoteke zapisani kot decimalni trojčki 000–255, nato iskani v π.",m_dec3_u:"Človeško berljiv most iz byte-ov v decimalne števke.",m_dec3_r:"Trojčki nad 255 so neveljavni, razen če jih remapamo.",m_bin_d:"Uporabi hex/binarni razvoj konstant kot prave byte/bite.",m_bin_u:"Najčistejši raw byte-level PiC način.",m_bin_r:"Točni matchi naj bi bili redki v normalnih podatkih.",m_xor_d:"Kodiraj chunk kot constant stream XOR residual.",m_xor_u:"Near-matchi in redke razlike.",m_xor_r:"Residual lahko stane toliko kot original.",m_ca_d:"Seedaj cellular automaton iz π/e/φ/√2 in primerjaj ustvarjeno teksturo.",m_ca_u:"Slike, maske, gridi, sintetične teksture.",m_ca_r:"Brez kontrol zelo lahko overfitta.",m_lossy_d:"Uporabi konstante kot teksturo/šum/bazo za kontrolirano lossy kodiranje.",m_lossy_u:"Image/audio/sensor residual shaping.",m_lossy_r:"Mora premagati normalne lossy codece pri isti kvaliteti.",random_control:"RNG kontrola",
-    lossless_h2:"Lossless PiC: točna rekonstrukcija ali reject",lossless_lead:"Stroga verzija mora rekonstruirati točne originalne byte-e. To je pravi prvi test, ker se ne more skriti za vizualno podobnostjo.",lossless_good_h3:"Sprejet chunk",lossless_good_p:"PiC token ostane samo, če je <code>token + residual + checksum</code> manjši od najboljšega običajnega kandidata.",lossless_verify_h3:"Verifikacija",lossless_verify_p:"Decoder regenerira konstantni tok, uporabi transform/residual in nato preveri SHA3 ali drug močan hash rekonstruiranega chunka.",lossless_reject_h3:"Zavrnjen chunk",lossless_reject_p:"Če pointer cost ali residual cost izgubi, encoder shrani RAW, zstd, lzma, PNG, FLAC ali normalnega 8Z zmagovalca.",lossless_token_h3:"Možna oblika tokena",
-    lossy_h2:"Lossy PiC: več hitov, strožje kontrole",lossy_lead:"Da: če dovolimo lossy kompresijo, bo π in druge konstante veliko lažje “najti”. To je močno, ampak nevarno. Približni matchi so lahki; smiselne zmage so težke.",lossy_img_h3:"Image / texture smer",lossy_img_p:"Konstante lahko delujejo kot deterministični grain, maske, phase fields, tile orderings ali residual baze. Test pri enakem PSNR/SSIM ali fiksnem perceptual error budgetu.",lossy_audio_h3:"Audio / sensor smer",lossy_audio_p:"Konstante lahko delujejo kot deterministični dither/šum/residual scaffold. Test pri enakem SNR, spectral error ali perceptual score proti normalnim codecom.",lossy_rule:"<strong>Lossy pravilo:</strong> PiC ne sme vprašati “ali lahko π to približno opiše?” Vprašati mora “ali π/e/φ/√2 plus residual doseže boljši bitrate–distortion kot random tokovi in standardni codeci?”",
-    mdl_h2:"MDL gate: del, ki PiC ohrani pošten",mdl_lead:"Osnovna formula je preprosta. PiC ni sprejet zato, ker je lep. Sprejet je samo takrat, ko je celoten opis cenejši.",mdl_lossless_h3:"Lossless cilj",mdl_lossy_h3:"Lossy cilj",calc_h3:"Toy kalkulator pointer ekonomije",calc_p:"S tem občutiš glavno oviro. Majhni matchi izgubijo, ker je pointer večji od podatkov, ki jih zamenja.",calc_match:"Matched bits",calc_offset:"Offset bits",calc_overhead:"Mode/length overhead",calc_residual:"Residual bits",
-    controls_h2:"Kontrole in kill testi",controls_lead:"PiC postane realen samo, če preživi dolgočasne kontrole. Cilj ni zaščititi π. Cilj je ugotoviti, ali konstante sploh dajejo uporabno generatorsko družino.",controls_good_h3:"Dobra kontrola",controls_good_p:"Primerjaj π proti e, φ, √2, kriptografsko kvalitetnemu determinističnemu random toku, shuffled π in standardnim codecom.",controls_watch_h3:"Watch-out",controls_watch_p:"Če random zmaguje enako pogosto, signal ni π. Še vedno je lahko uporaben kot generator search, ne pa kot posebna π trditev.",controls_kill_h3:"Kill condition",controls_kill_p:"Če PiC po fair tuningu ne premaga kontrol, ostane kreativna/scout veja, ne kompresijska trditev.",
-    pihunter_h2:"Pi Hunter vs PiC",pihunter_lead:"Pi Hunter je bil pomemben predhodnik, ampak še ni bil ta raw-file compressor. Iskal je simbolne image teksture proti π/CA tokovom. PiC je ostrejša file-compression formulacija.",ph_tbl_col1:"Sistem",ph_tbl_col2:"Kaj bere",ph_tbl_col3:"Kaj išče",ph_tbl_col4:"Status",ph_r1_c2:"Sliko pomanjša/kvantizira v simbolni grid.",ph_r1_c3:"π digit tokove, π-seedane CA rule, spatial mappings, residual scoring.",ph_r1_c4:"Scout / texture testbed, ne poln codec.",ph_r2_c2:"Zaporedja, leveli, ritmi, urniki, decision kandidati.",ph_r2_c3:"π kot univerzalni MDL candidate generator čez domene.",ph_r2_c4:"Umbrella stran in sequence laboratory.",ph_r3_c2:"Raw byte/biti/sample-i/pixli/chunki.",ph_r3_c3:"Constant pointer + transform + residual pod MDL.",ph_r3_c4:"Ta stran: čist spec seed za naslednji eksperiment.",
-    scout_h2:"Naslednji build: PiC Scout",scout_lead:"Najmanjši uporaben program ni polna 8Z integracija. Je scout, ki direktno testira tvojo originalno idejo na chunkih in pošteno poroča win/loss.",scout_modes_h3:"Minimalni načini",scout_inputs_h3:"Najboljši prvi inputi",scout_accept:"<strong>Acceptance criterion:</strong> vsaj en realen corpus class pokaže statistično ponovljive prihranke proti najboljšemu ordinary baselineu in random/control tokovom, z exact reconstruction za lossless mode ali enako deklarirano distorzijo za lossy mode.",
-    eightz_h2:"8Z integracijska ideja",eightz_lead:"PiC naj sčasoma postane ena opcijska generatorska družina znotraj 8Z, ne zamenjava za normalno kompresijo. DCC izbere, kdaj jo poskusiti; MDL odloči, ali preživi.",eightz_encoder_h3:"Vloga encoderja",eightz_encoder_p:"Poskusi PiC kandidate samo na chunkih, kjer poceni scouti nakažejo možno strukturo. Zabeleži timing, false positive, residual size in končno MDL odločitev.",eightz_decoder_h3:"Vloga decoderja",eightz_decoder_p:"Brez searcha. Decoder samo regenerira deklariran konstantni tok, uporabi deklariran transform/residual in preveri hash.",eightz_note:"<strong>Pomembno:</strong> decoderjeva preprostost je sveta. Vse drago hunting delo spada na encoder/scout stran.",
-    related_h2:"Sorodne strani",related_lead:"PiC naj stoji ob PiX, ne znotraj njega. PiX je širša sequence/candidate-generator stran; PiC je kompresijsko specifična stran.",rel_pix:"Širša π-sequence in univerzalna MDL candidate generator stran.",rel_origin:"Zgodovinski origin seed: zamenjava podatkov s koordinatami znotraj π.",rel_mdl:"Vodilna metoda: generiraj kandidate, potem naj MDL in DCC odločita.",rel_8zcomp:"Glavna praktična kompresijska veja, kamor se PiC lahko kasneje priključi.",rel_8z:"8Z project home in širši kompresijski ekosistem.",rel_arenas:"Arena mindset: širok search, fair kontrole, reproducibilni dokazi.",rel_capsules:"Compact-code smer: podatki kot kratek izvršljiv opis, kadar zmaga.",rel_seedbank:"Ohranjanje seedov: zgodnje ideje pustimo živeti, dokler jih poceni testi ne presodijo.",rel_reviews:"Kontekst zunanjih model-reviewov za širše BD × AI Lab delo.",footer:"PiC · π / konstante kompresija · BD × AI Lab · research page only.<br/>Osnovna drža: najprej raziskuj, potem naj odločijo MDL, kontrole in reproducibilnost."
+    idea_h2:"Jedro: datoteka in konstanta sta oba tokova", idea_lead:"Datoteka po naravi ni decimalni tekst. Je byte stream in zato tudi bit stream. π je decimalni tok števk, lahko pa ga pretvorimo v več binarnih ali simbolnih tokov. PiC išče uporabne poravnave med njimi.", idea_data_h3:"Stran datoteke", idea_pi_h3:"Stran konstante",
+    flow1_b:"1. Chunk", flow1_s:"Vzemi regijo datoteke: byte, bit, pixel, sample ali symbol.", flow2_b:"2. Generate", flow2_s:"Ustvari π/e/φ/√2 tokove pod več encodings.", flow3_b:"3. Align", flow3_s:"Poskusi offset, dolžino, stride, mapping, transform.", flow4_b:"4. Residual", flow4_s:"Shrani samo razliko, če match ni točen.", flow5_b:"5. Gate", flow5_s:"MDL sprejme ali zavrne kandidata.",
+    toy_h2:"Mini primer", toy_lead:"To je preprosta verzija: bitni segment datoteke je enak π števkam, pretvorjenim v bite. Encoder shrani π pointer namesto literalnega segmenta.", toy_before_h3:"Literalni segment datoteke", toy_after_h3:"π pointer", toy_warn:"<strong>Ulov:</strong> pointer ima svojo ceno. Če token stane 60 bitov, zamenjava 28-bitnega segmenta izgubi. PiC postane prava kompresija šele, ko shranjeni segment plus residual premaga ceno tokena in običajni codec baseline.",
+    streams_h2:"Načini konstantnih tokov", streams_lead:"PiC ne sme obravnavati π kot edinega vira. π je en deterministični trak v družini trakov. Trditev postane zanimiva šele, če konstanta premaga random kontrole in druge konstante pod istim budgetom.", tbl_mode:"Način", tbl_desc:"Pomen", tbl_use:"Najboljša raba", tbl_risk:"Tveganje",
+    m_bcd_d:"Decimalne števke kodirane kot 4-bitni nibbli.", m_bcd_u:"Neposreden most “π števke v bite”.", m_bcd_r:"Potratno: uporabljenih je samo 10 od 16 vrednosti.", m_ascii_d:"Števke kot ASCII byte-i: “3”, “1”, “4”…", m_ascii_u:"Tekstovne ali simbolne datoteke.", m_ascii_r:"Navadno slabo za binarne datoteke.", m_dec3_d:"Byte-i datoteke zapisani kot decimalni trojčki 000–255, nato iskani v π.", m_dec3_u:"Človeško berljiv most iz byte-ov v decimalne števke.", m_dec3_r:"Trojčki nad 255 so neveljavni, razen če jih remapamo.", m_bin_d:"Uporabi hex/binarni razvoj konstant kot prave byte/bite.", m_bin_u:"Najčistejši raw byte-level PiC način.", m_bin_r:"Točni matchi naj bi bili redki v normalnih podatkih.", m_xor_d:"Kodiraj chunk kot constant stream XOR residual.", m_xor_u:"Near-matchi in redke razlike.", m_xor_r:"Residual lahko stane toliko kot original.", m_ca_d:"Seedaj cellular automaton iz π/e/φ/√2 in primerjaj ustvarjeno teksturo.", m_ca_u:"Slike, maske, gridi, sintetične teksture.", m_ca_r:"Brez kontrol zelo lahko overfitta.", m_lossy_d:"Uporabi konstante kot teksturo/šum/bazo za kontrolirano lossy kodiranje.", m_lossy_u:"Image/audio/sensor residual shaping.", m_lossy_r:"Mora premagati normalne lossy codece pri isti kvaliteti.", random_control:"RNG kontrola",
+    lossless_h2:"Lossless PiC: točna rekonstrukcija ali reject", lossless_lead:"Stroga verzija mora rekonstruirati točne originalne byte-e. To je pravi prvi test, ker se ne more skriti za vizualno podobnostjo.", lossless_good_h3:"Sprejet chunk", lossless_good_p:"PiC token ostane samo, če je <code>token + residual + checksum</code> manjši od najboljšega običajnega kandidata.", lossless_verify_h3:"Verifikacija", lossless_verify_p:"Decoder regenerira konstantni tok, uporabi transform/residual in nato preveri SHA3 ali drug močan hash rekonstruiranega chunka.", lossless_reject_h3:"Zavrnjen chunk", lossless_reject_p:"Če pointer cost ali residual cost izgubi, encoder shrani RAW, zstd, lzma, PNG, FLAC ali normalnega 8Z zmagovalca.", lossless_token_h3:"Možna oblika tokena",
+    lossy_h2:"Lossy PiC: več hitov, strožje kontrole", lossy_lead:"Da: če dovolimo lossy kompresijo, bo π in druge konstante veliko lažje “najti”. To je močno, ampak nevarno. Približni matchi so lahki; smiselne zmage so težke.", lossy_img_h3:"Image / texture smer", lossy_img_p:"Konstante lahko delujejo kot deterministični grain, maske, phase fields, tile orderings ali residual baze. Test pri enakem PSNR/SSIM ali fiksnem perceptual error budgetu.", lossy_audio_h3:"Audio / sensor smer", lossy_audio_p:"Konstante lahko delujejo kot deterministični dither/šum/residual scaffold. Test pri enakem SNR, spectral error ali perceptual score proti normalnim codecom.", lossy_rule:"<strong>Lossy pravilo:</strong> PiC ne sme vprašati “ali lahko π to približno opiše?” Vprašati mora “ali π/e/φ/√2 plus residual doseže boljši bitrate–distortion kot random tokovi in standardni codeci?”",
+    mdl_h2:"MDL gate: del, ki PiC ohrani pošten", mdl_lead:"Osnovna formula je preprosta. PiC ni sprejet zato, ker je lep. Sprejet je samo takrat, ko je celoten opis cenejši.", mdl_lossless_h3:"Lossless cilj", mdl_lossy_h3:"Lossy cilj", calc_h3:"Kalkulator pointer ekonomije (BigInt eksaktno)", calc_p:"Podpira poljubno velika BigInt števila bitov brez preliva. Občuti Shannonovo steno: iskanje v oknu 2^k stane ~k bitov že samo za kazalec.", calc_match:"Matched bits", calc_offset:"Offset bits", calc_overhead:"Mode/length overhead", calc_residual:"Residual bits",
+    controls_h2:"Kontrole in kill testi", controls_lead:"PiC postane realen samo, če preživi dolgočasne kontrole. Cilj ni zaščititi π. Cilj je ugotoviti, ali konstante sploh dajejo uporabno generatorsko družino.", controls_good_h3:"Dobra kontrola", controls_good_p:"Primerjaj π proti e, φ, √2, kriptografsko kvalitetnemu determinističnemu random toku, shuffled π in standardnim codecom.", controls_watch_h3:"Watch-out", controls_watch_p:"Če random zmaguje enako pogosto, signal ni π. Še vedno je lahko uporaben kot generator search, ne pa kot posebna π trditev.", controls_kill_h3:"Kill condition", controls_kill_p:"Če PiC po fair tuningu ne premaga kontrol, ostane kreativna/scout veja, ne kompresijska trditev.",
+    pihunter_h2:"Pi Hunter vs PiC", pihunter_lead:"Pi Hunter je bil pomemben predhodnik, ampak še ni bil ta raw-file compressor. Iskal je simbolne image teksture proti π/CA tokovom. PiC je ostrejša file-compression formulacija.", ph_tbl_col1:"Sistem", ph_tbl_col2:"Kaj bere", ph_tbl_col3:"Kaj išče", ph_tbl_col4:"Status", ph_r1_c2:"Sliko pomanjša/kvantizira v simbolni grid.", ph_r1_c3:"π digit tokove, π-seedane CA rule, spatial mappings, residual scoring.", ph_r1_c4:"Scout / texture testbed, ne poln codec.", ph_r2_c2:"Zaporedja, leveli, ritmi, urniki, decision kandidati.", ph_r2_c3:"π kot univerzalni MDL candidate generator čez domene.", ph_r2_c4:"Umbrella stran in sequence laboratory.", ph_r3_c2:"Raw byte/biti/sample-i/pixli/chunki.", ph_r3_c3:"Constant pointer + transform + residual pod MDL.", ph_r3_c4:"Ta stran: čist spec seed + živi BigInt scout.",
+    scout_h2:"Naslednji build: PiC Scout", scout_lead:"Najmanjši uporaben program ni polna 8Z integracija. Je scout, ki direktno testira idejo koordinat na chunkih in pošteno poroča win/loss.", scout_modes_h3:"Minimalni načini", scout_inputs_h3:"Najboljši prvi inputi", scout_accept:"<strong>Acceptance criterion:</strong> vsaj en realen corpus class pokaže statistično ponovljive prihranke proti najboljšemu ordinary baselineu in random/control tokovom, z exact reconstruction za lossless mode ali enako deklarirano distorzijo za lossy mode.",
+    eightz_h2:"8Z integracijska ideja", eightz_lead:"PiC naj sčasoma postane ena opcijska generatorska družina znotraj 8Z, ne zamenjava za normalno kompresijo. DCC izbere, kdaj jo poskusiti; MDL odloči, ali preživi.", eightz_encoder_h3:"Vloga encoderja", eightz_encoder_p:"Poskusi PiC kandidate samo na chunkih, kjer poceni scouti nakažejo možno strukturo. Zabeleži timing, false positive, residual size in končno MDL odločitev.", eightz_decoder_h3:"Vloga decoderja", eightz_decoder_p:"Brez searcha. Decoder samo regenerira deklariran konstantni tok, uporabi deklariran transform/residual in preveri hash.", eightz_note:"<strong>Pomembno:</strong> decoderjeva preprostost je sveta. Vse drago hunting delo spada na encoder/scout stran.",
+    related_h2:"Sorodne strani", related_lead:"PiC stoji ob PiX in RH. PiX je širša sequence/candidate-generator stran; PiC je kompresijsko specifična stran; RH testira stisljivost praštevilskih razmikov proti ničelnim kontrolam.", rel_pix:"Širša π-sequence in univerzalna MDL candidate generator stran.", rel_rh:"LZ76 stisljivost praštevilskih razmikov proti Cramérjevim in Markovim kontrolam.", rel_origin:"Zgodovinski origin seed: zamenjava podatkov s koordinatami znotraj π.", rel_mdl:"Vodilna metoda: generiraj kandidate, potem naj MDL in DCC odločita.", rel_8zcomp:"Glavna praktična kompresijska veja, kamor se PiC lahko kasneje priključi.", rel_8z:"8Z project home in širši kompresijski ekosistem.",
+    footer:"PiC · π / kompresija s konstantami · BD × AI Lab · samo raziskovalna stran.<br/>Osnovna drža: eksaktna BigInt matematika, geometrijske identitete, strogo MDL računovodstvo in močne kontrole — 0 trditev o čudežni kompresiji ali dokazu RH.",
+    dl_ok:"Datoteka prenesena"
   }
 };
 
-function setLang(lang){
-  if(!I18N[lang]) lang='en';
-  document.documentElement.lang=lang;
-  document.documentElement.dataset.lang=lang;
-  localStorage.setItem('pic_lang',lang);
-  document.querySelectorAll('[data-i18n]').forEach(el=>{
-    const key=el.getAttribute('data-i18n');
-    if(I18N[lang][key]!==undefined) el.innerHTML=I18N[lang][key];
-  });
-  document.querySelectorAll('[data-set-lang]').forEach(btn=>btn.classList.toggle('active',btn.getAttribute('data-set-lang')===lang));
-  updateCalc();
+const PI_DEC_REF = "31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
+const PI_HEX_REF = "3243F6A8885A308D313198A2E03707344A4093822299F31D0082EFA98EC4E6C8";
+const PI_FLOAT = Math.PI;
+const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let currentLang = 'en';
+let currentTheme = 'dark';
+let lastScoutReport = null;
+let lastPiAreaReport = null;
+let paAnimOn = false, paRafId = 0, paRot = 0, paLastTs = 0;
+
+function tr(k){ return (I18N[currentLang] && I18N[currentLang][k]) || I18N.en[k] || k; }
+function locDec(s){ return currentLang === 'sl' ? String(s).replace('.', ',') : String(s); }
+function fmtBigInt(bi){
+  const neg = bi < 0n, s = (neg ? -bi : bi).toString();
+  const sep = currentLang === 'sl' ? '.' : ',';
+  return (neg ? '−' : '') + s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
 }
-
-document.querySelectorAll('[data-set-lang]').forEach(btn=>btn.addEventListener('click',()=>setLang(btn.getAttribute('data-set-lang'))));
-
-function updateProgress(){
-  const h=document.documentElement;
-  const max=h.scrollHeight-h.clientHeight;
-  const pct=max>0 ? (h.scrollTop/max)*100 : 0;
-  document.getElementById('scrollProgress').style.width=pct+'%';
+function bigScaledToEN(val, digits, showDigits = digits){
+  const neg = val < 0n; let v = neg ? -val : val;
+  if (showDigits < digits) { const cut = 10n ** BigInt(digits - showDigits); v = (v + cut / 2n) / cut; }
+  const s = v.toString().padStart(showDigits + 1, '0');
+  const intPart = s.slice(0, s.length - showDigits), fracPart = showDigits > 0 ? s.slice(s.length - showDigits) : '';
+  return (neg ? '-' : '') + intPart + (fracPart ? '.' + fracPart : '');
 }
-window.addEventListener('scroll',updateProgress,{passive:true});
+function bigScaledToStr(val, digits, showDigits = digits){ return locDec(bigScaledToEN(val, digits, showDigits)); }
 
-function num(id){return Number(document.getElementById(id).value||0)}
-function updateCalc(){
-  const lang=document.documentElement.dataset.lang||'en';
-  const matched=num('matchBits'), offset=num('offsetBits'), overhead=num('overheadBits'), residual=num('residualBits');
-  const cost=offset+overhead+residual;
-  const saved=matched-cost;
-  const out=document.getElementById('calcOut');
-  const win=saved>0;
-  if(lang==='sl'){
-    out.innerHTML = `literal = ${matched} bitov<br>PiC token = offset ${offset} + overhead ${overhead} + residual ${residual} = ${cost} bitov<br><strong style="color:${win?'var(--green)':'var(--red)'}">${win?'WIN':'LOSS'}: ${Math.abs(saved)} bitov ${win?'prihranka':'izgube'}</strong>`;
-  } else {
-    out.innerHTML = `literal = ${matched} bits<br>PiC token = offset ${offset} + overhead ${overhead} + residual ${residual} = ${cost} bits<br><strong style="color:${win?'var(--green)':'var(--red)'}">${win?'WIN':'LOSS'}: ${Math.abs(saved)} bits ${win?'saved':'lost'}</strong>`;
+/* ===== PURE BIGINT CONSTANT GENERATORS ===== */
+function bigArctanInv(invX, scale){
+  const x = BigInt(invX), x2 = x * x;
+  let term = scale / x, sum = term, k = 1n, sign = -1n;
+  while (term !== 0n) {
+    term = term / x2;
+    const add = term / (2n * k + 1n);
+    if (add === 0n) break;
+    sum += sign * add;
+    sign = -sign; k += 1n;
+  }
+  return sum;
+}
+function bigSqrtInt(n){
+  if (n < 2n) return n;
+  let x = 1n << BigInt((n.toString(2).length + 1) >> 1);
+  while (true) {
+    const y = (x + n / x) >> 1n;
+    if (y >= x) return x;
+    x = y;
   }
 }
-['matchBits','offsetBits','overheadBits','residualBits'].forEach(id=>document.getElementById(id).addEventListener('input',updateCalc));
-setLang(localStorage.getItem('pic_lang') || 'en');
-updateProgress();
+const STREAM_CACHE = new Map();
+function bigPiScaled(digits){
+  const key = 'pi_dec_' + digits;
+  if (STREAM_CACHE.has(key)) return STREAM_CACHE.get(key);
+  const guard = 16, scale = 10n ** BigInt(digits + guard);
+  const pi4 = 4n * bigArctanInv(5, scale) - bigArctanInv(239, scale);
+  const res = (4n * pi4) / (10n ** BigInt(guard));
+  STREAM_CACHE.set(key, res);
+  return res;
+}
+function bigEScaled(digits){
+  const guard = 14, scale = 10n ** BigInt(digits + guard);
+  let term = scale, sum = scale;
+  for (let k = 1n; term !== 0n; k++) { term = term / k; sum += term; }
+  return sum / (10n ** BigInt(guard));
+}
+function bigSqrt2Scaled(digits){
+  const guard = 10;
+  return bigSqrtInt(2n * (10n ** BigInt(2 * (digits + guard)))) / (10n ** BigInt(guard));
+}
+function bigPhiScaled(digits){
+  const guard = 10, s5 = bigSqrtInt(5n * (10n ** BigInt(2 * (digits + guard))));
+  return ((10n ** BigInt(digits + guard)) + s5) / (2n * (10n ** BigInt(guard)));
+}
+function bigPiHexString(hexDigits){
+  const key = 'pi_hex_' + hexDigits;
+  if (STREAM_CACHE.has(key)) return STREAM_CACHE.get(key);
+  const guard = 8, scale = 1n << BigInt(4 * (hexDigits + guard));
+  const pi4 = 4n * bigArctanInv(5, scale) - bigArctanInv(239, scale);
+  const val = (4n * pi4) >> BigInt(4 * guard);
+  const hex = val.toString(16).toUpperCase();
+  STREAM_CACHE.set(key, hex);
+  return hex;
+}
+function bigEHexString(hexDigits){
+  const guard = 8, scale = 1n << BigInt(4 * (hexDigits + guard));
+  let term = scale, sum = scale;
+  for (let k = 1n; term !== 0n; k++) { term = term / k; sum += term; }
+  return (sum >> BigInt(4 * guard)).toString(16).toUpperCase();
+}
+function bigSqrt2HexString(hexDigits){
+  const guard = 6, shift = BigInt(4 * (hexDigits + guard));
+  return (bigSqrtInt(2n << (2n * shift)) >> BigInt(4 * guard)).toString(16).toUpperCase();
+}
+function bigPhiHexString(hexDigits){
+  const guard = 6, shift = BigInt(4 * (hexDigits + guard));
+  const s5 = bigSqrtInt(5n << (2n * shift));
+  return (((1n << shift) + s5) >> BigInt(4 * guard + 1)).toString(16).toUpperCase();
+}
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function rngStream(mode, len, seed = 20261225){
+  const rng = mulberry32(seed), alpha = mode === 'hex' ? '0123456789ABCDEF' : '0123456789';
+  let out = '';
+  for (let i = 0; i < len; i++) out += alpha[Math.floor(rng() * alpha.length)];
+  return out;
+}
+
+/* ===== BIGINT SCOUT ===== */
+function setScoutPreset(mode, pat){
+  document.getElementById('bsMode').value = mode;
+  document.getElementById('bsPattern').value = pat;
+  saveSettings();
+  runBigIntScout();
+}
+function runBigIntScout(){
+  const mode = document.getElementById('bsMode').value;
+  const len = Math.max(100, Math.min(1000, parseInt(document.getElementById('bsLen').value, 10) || 500));
+  const rawInput = (document.getElementById('bsPattern').value || '').toUpperCase();
+  const cleanPat = mode === 'hex' ? rawInput.replace(/[^0-9A-F]/g, '') : rawInput.replace(/[^0-9]/g, '');
+  const pat = cleanPat.length >= 2 ? cleanPat : (mode === 'hex' ? '243F6A88' : '14159265');
+
+  const streams = mode === 'hex' ? [
+    { id: 'PI_HEX (BigInt)', data: bigPiHexString(len).slice(0, len + 1) },
+    { id: 'E_HEX (BigInt)', data: bigEHexString(len).slice(0, len + 1) },
+    { id: 'PHI_HEX (BigInt)', data: bigPhiHexString(len).slice(0, len + 1) },
+    { id: 'SQRT2_HEX (BigInt)', data: bigSqrt2HexString(len).slice(0, len + 1) },
+    { id: 'RNG Control (seed 20261225)', data: rngStream('hex', len + 1) }
+  ] : [
+    { id: 'PI_DEC (BigInt)', data: bigPiScaled(len).toString().slice(0, len + 1) },
+    { id: 'E_DEC (BigInt)', data: bigEScaled(len).toString().slice(0, len + 1) },
+    { id: 'PHI_DEC (BigInt)', data: bigPhiScaled(len).toString().slice(0, len + 1) },
+    { id: 'SQRT2_DEC (BigInt)', data: bigSqrt2Scaled(len).toString().slice(0, len + 1) },
+    { id: 'RNG Control (seed 20261225)', data: rngStream('dec', len + 1) }
+  ];
+
+  const piStr = streams[0].data;
+  const verified = mode === 'hex'
+    ? piStr.slice(0, PI_HEX_REF.length) === PI_HEX_REF
+    : piStr.slice(0, PI_DEC_REF.length) === PI_DEC_REF;
+
+  const bitsPerSym = mode === 'hex' ? 4.0 : Math.log2(10);
+  const rawBits = Math.ceil(pat.length * bitsPerSym);
+  const headerBits = 16; // constant_id (4b) + length (8b) + mode (4b)
+  const offsetBits = Math.ceil(Math.log2(len + 1));
+
+  const results = streams.map(st => {
+    const exactIdx = st.data.indexOf(pat);
+    let bestOffset = exactIdx, bestMis = 0;
+    if (exactIdx === -1) {
+      bestMis = pat.length + 1; bestOffset = 0;
+      const limit = st.data.length - pat.length;
+      for (let i = 0; i <= limit; i++) {
+        let mis = 0;
+        for (let j = 0; j < pat.length; j++) {
+          if (st.data[i + j] !== pat[j]) { mis++; if (mis >= bestMis) break; }
+        }
+        if (mis < bestMis) { bestMis = mis; bestOffset = i; }
+      }
+    }
+    // Residual cost: position index + replacement symbol per mismatch
+    const residBits = bestMis === 0 ? 0 : Math.ceil(bestMis * (Math.ceil(Math.log2(pat.length + 1)) + bitsPerSym));
+    const totalBits = headerBits + offsetBits + residBits;
+    const deltaBits = totalBits - rawBits;
+    return {
+      stream: st.id, exact: exactIdx !== -1, offset: bestOffset,
+      matched: pat.length - bestMis, mismatches: bestMis,
+      total_bits: totalBits, raw_bits: rawBits, delta_bits: deltaBits,
+      verdict: deltaBits < 0 ? 'MDL WIN' : 'MDL LOSS'
+    };
+  });
+
+  const best = [...results].sort((a, b) => a.total_bits - b.total_bits)[0];
+  lastScoutReport = { mode, stream_len: len, pattern: pat, pi_verified: verified, raw_bits: rawBits, best, results };
+
+  document.getElementById('bsKpi').innerHTML = `
+    <div><b class="${verified ? 'green' : 'red'}">${verified ? 'PASS ✓' : 'FAIL'}</b><span>${tr('bs_kpi_verify')}</span></div>
+    <div><b class="cyan">${rawBits} b</b><span>${tr('bs_kpi_raw')} (${pat.length} sym)</span></div>
+    <div><b class="gold">${best.stream.split(' ')[0]}</b><span>${tr('bs_kpi_best')} (${best.total_bits} b)</span></div>
+    <div><b class="${best.delta_bits < 0 ? 'green' : 'red'}">${best.verdict} (${best.delta_bits >= 0 ? '+' : ''}${best.delta_bits} b)</b><span>${tr('bs_kpi_verdict')}</span></div>
+  `;
+
+  const tbl = document.getElementById('bsTable');
+  tbl.querySelector('thead').innerHTML = `<tr><th>${tr('bs_th_stream')}</th><th>${tr('bs_th_match')}</th><th>${tr('bs_th_offset')}</th><th>${tr('bs_th_mismatch')}</th><th>${tr('bs_th_mdl')}</th><th>${tr('bs_th_delta')}</th></tr>`;
+  tbl.querySelector('tbody').innerHTML = results.map(r => `<tr>
+    <td>${r.stream}</td>
+    <td class="mono">${r.matched}/${pat.length}${r.exact ? ' (EXACT)' : ''}</td>
+    <td class="mono">${r.offset}</td>
+    <td class="mono">${r.mismatches}</td>
+    <td class="mono">${r.total_bits} b</td>
+    <td class="mono ${r.delta_bits < 0 ? 'green' : 'red'}">${r.delta_bits >= 0 ? '+' : ''}${r.delta_bits} b · ${r.verdict}</td>
+  </tr>`).join('');
+
+  const dot = currentLang === 'sl' ? ',' : '.';
+  document.getElementById('bsPreview').textContent = piStr[0] + dot + piStr.slice(1, 201).replace(/(.{10})/g, '$1 ');
+}
+
+/* ===== BIGINT PI BY AREA ===== */
+function gcdInt(a, b){ a = Math.abs(a | 0); b = Math.abs(b | 0); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+function bigSinScaled(xS, scale){
+  let term = xS, sum = xS; const x2 = (xS * xS) / scale;
+  for (let k = 1n; k <= 40n; k++) { term = -(term * x2) / (scale * (2n * k) * (2n * k + 1n)); if (term === 0n) break; sum += term; }
+  return sum;
+}
+function bigCosScaled(xS, scale){
+  let term = scale, sum = scale; const x2 = (xS * xS) / scale;
+  for (let k = 1n; k <= 40n; k++) { term = -(term * x2) / (scale * (2n * k - 1n) * (2n * k)); if (term === 0n) break; sum += term; }
+  return sum;
+}
+function bigPiByArea(k, n, prec = 44){
+  k = Math.max(3, Math.min(3000, Math.round(k)));
+  n = Math.max(1, Math.min(3000, Math.round(n)));
+  const L = k * (n / gcdInt(k, n));
+  const guard = 12, workPrec = prec + guard, scale = 10n ** BigInt(workPrec), gScale = 10n ** BigInt(guard);
+  const piS = bigPiScaled(workPrec);
+  const aS = piS / BigInt(k), bS = piS / BigInt(L);
+  const sinB = bigSinScaled(bS, scale), cosA = bigCosScaled(aS, scale), cosAB = bigCosScaled(aS - bS, scale);
+  const qRaw = (BigInt(L) * sinB * cosA) / cosAB;
+  const pRaw = (BigInt(L) * sinB * scale) / cosAB;
+  const errRaw = piS >= qRaw ? (piS - qRaw) : (qRaw - piS);
+  const rDiv = v => (v + gScale / 2n) / gScale;
+  return { k, n, L, prec, qS: rDiv(qRaw), pS: rDiv(pRaw), errS: rDiv(errRaw) };
+}
+function piEstFast(k, n){ const L = k * (n / gcdInt(k, n)), a = PI_FLOAT / k, b = PI_FLOAT / L; return L * Math.sin(b) * Math.cos(a) / Math.cos(a - b); }
+function piPerFast(k, n){ const L = k * (n / gcdInt(k, n)), a = PI_FLOAT / k, b = PI_FLOAT / L; return L * Math.sin(b) / Math.cos(a - b); }
+
+function prepCanvas(canvas){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width || 540)), h = Math.max(200, Math.round(rect.height || 300));
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: w, H: h };
+}
+function themeColors(){
+  return currentTheme === 'light' ? {
+    bg:'#eef3fa', grid:'rgba(16,26,46,0.12)', axis:'#3c4f6b', text:'#101a2e',
+    green:'#056b43', gold:'#8a5200', cyan:'#005f73', polyStroke:'rgba(11,82,168,0.45)',
+    unionFill:'rgba(5,107,67,0.22)', unionStroke:'#056b43', circle:'#8a5200', valley:'rgba(168,21,52,0.55)'
+  } : {
+    bg:'#0a1020', grid:'rgba(255,255,255,0.09)', axis:'#9fb0c8', text:'#eaf0fa',
+    green:'#34f5a8', gold:'#ffd96b', cyan:'#70ebff', polyStroke:'rgba(108,180,255,0.34)',
+    unionFill:'rgba(52,245,168,0.19)', unionStroke:'#34f5a8', circle:'#ffd96b', valley:'rgba(255,122,146,0.55)'
+  };
+}
+function drawPiAreaGeometry(k, n, L, rot){
+  const { ctx, W, H } = prepCanvas(document.getElementById('piAreaCanvas'));
+  const col = themeColors();
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
+  const cx = W * 0.5, cy = H * 0.5, rad = Math.min(W, H) * 0.41;
+  const a = PI_FLOAT / k, b = PI_FLOAT / L, rho = Math.cos(a) / Math.cos(a - b);
+
+  ctx.strokeStyle = col.circle; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 2 * PI_FLOAT); ctx.stroke();
+
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = col.valley; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(cx, cy, rad * rho, 0, 2 * PI_FLOAT); ctx.stroke(); ctx.restore();
+
+  const drawCopies = Math.min(n, 24), drawSides = Math.min(k, 120);
+  ctx.strokeStyle = col.polyStroke; ctx.lineWidth = 1.1;
+  for (let j = 0; j < drawCopies; j++) {
+    const phi = rot + (2 * PI_FLOAT * j) / n;
+    ctx.beginPath();
+    for (let s = 0; s <= drawSides; s++) {
+      const ang = phi + (2 * PI_FLOAT * s) / drawSides;
+      const px = cx + rad * Math.cos(ang), py = cy + rad * Math.sin(ang);
+      if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  const drawTips = Math.min(L, 360);
+  ctx.fillStyle = col.unionFill; ctx.strokeStyle = col.unionStroke; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < drawTips; i++) {
+    const tOut = rot + (2 * PI_FLOAT * i) / drawTips;
+    const tIn = rot + (2 * PI_FLOAT * (i + 0.5)) / drawTips;
+    const ox = cx + rad * Math.cos(tOut), oy = cy + rad * Math.sin(tOut);
+    const ix = cx + rad * rho * Math.cos(tIn), iy = cy + rad * rho * Math.sin(tIn);
+    if (i === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy);
+    ctx.lineTo(ix, iy);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = col.text; ctx.font = '12px Consolas, monospace';
+  ctx.fillText(`k=${k}  n=${n}  L=${L}`, 12, 20);
+  ctx.fillStyle = col.axis; ctx.fillText(`ρ = ${locDec(rho.toFixed(6))}`, 12, H - 12);
+}
+function drawPiAreaConvergence(k, n, sweep){
+  const { ctx, W, H } = prepCanvas(document.getElementById('piConvCanvas'));
+  const col = themeColors();
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
+  const basePts = [1,2,3,4,5,6,8,10,12,16,20,30,50,80,120,200,350,600,1000,1800,3000];
+  const curVal = sweep === 'n' ? n : k;
+  const pts = Array.from(new Set([...basePts, curVal])).filter(v => (sweep === 'k' ? v >= 3 : v >= 1)).sort((a, b) => a - b);
+  const samples = pts.map(v => {
+    const kk = sweep === 'k' ? v : k, nn = sweep === 'n' ? v : n;
+    const q = piEstFast(kk, nn), p = piPerFast(kk, nn);
+    const errQ = Math.max(1e-13, Math.abs(PI_FLOAT - q)), errP = Math.max(1e-13, Math.abs(p - PI_FLOAT));
+    return { v, kk, nn, q, p, errQ, errP, logV: Math.log10(v), logQ: Math.log10(errQ), logP: Math.log10(errP) };
+  });
+  const padL = 52, padR = 16, padT = 30, padB = 34;
+  const minX = Math.min(...samples.map(s => s.logV)), maxX = Math.max(...samples.map(s => s.logV));
+  const minY = Math.floor(Math.min(...samples.flatMap(s => [s.logQ, s.logP]), -8));
+  const maxY = Math.ceil(Math.max(...samples.flatMap(s => [s.logQ, s.logP]), 1));
+  const mapX = lx => padL + ((lx - minX) / (maxX - minX || 1)) * (W - padL - padR);
+  const mapY = ly => H - padB - ((ly - minY) / (maxY - minY || 1)) * (H - padT - padB);
+
+  ctx.strokeStyle = col.grid; ctx.lineWidth = 1; ctx.fillStyle = col.axis; ctx.font = '11px Consolas, monospace';
+  for (let yt = minY; yt <= maxY; yt += 2) {
+    const py = mapY(yt); ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+    ctx.fillText(`1e${yt}`, 6, py + 4);
+  }
+  ctx.strokeStyle = col.gold; ctx.lineWidth = 1.8; ctx.beginPath();
+  samples.forEach((s, i) => { const px = mapX(s.logV), py = mapY(s.logP); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+  ctx.stroke();
+
+  ctx.strokeStyle = col.green; ctx.lineWidth = 2.4; ctx.beginPath();
+  samples.forEach((s, i) => { const px = mapX(s.logV), py = mapY(s.logQ); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+  ctx.stroke();
+
+  const cur = samples.find(s => s.v === curVal);
+  if (cur) { ctx.fillStyle = col.cyan; ctx.beginPath(); ctx.arc(mapX(cur.logV), mapY(cur.logQ), 5.5, 0, 2 * PI_FLOAT); ctx.fill(); }
+  ctx.fillStyle = col.green; ctx.fillText('|q−π|', padL, 18);
+  ctx.fillStyle = col.gold; ctx.fillText('|p−π|', padL + 52, 18);
+  return samples;
+}
+function updatePiArea(){
+  const k = Math.max(3, Math.min(3000, parseInt(document.getElementById('paK').value, 10) || 3));
+  const n = Math.max(1, Math.min(3000, parseInt(document.getElementById('paN').value, 10) || 4));
+  const sweep = document.getElementById('paSweep').value;
+  document.getElementById('paK').value = k; document.getElementById('paN').value = n;
+
+  const exact = bigPiByArea(k, n, 44);
+  const qDisp = bigScaledToStr(exact.qS, exact.prec, 18);
+  const errNum = Number(bigScaledToEN(exact.errS, exact.prec, 20));
+  const accBits = errNum > 0 ? (-Math.log2(errNum)).toFixed(2) : '∞';
+  const paramBits = Math.ceil(Math.log2(k + 1) + Math.log2(n + 1));
+
+  document.getElementById('paKpi').innerHTML = `
+    <div><b>${qDisp}</b><span>${tr('pa_kpi_q')}</span></div>
+    <div><b class="cyan">${locDec(errNum.toExponential(6))}</b><span>${tr('pa_kpi_err')}</span></div>
+    <div><b class="gold">${locDec(accBits)} b / ${paramBits} b</b><span>${tr('pa_kpi_bits')}</span></div>
+    <div><b class="violet">${fmtBigInt(BigInt(exact.L))}</b><span>${tr('pa_kpi_l')}</span></div>
+  `;
+  drawPiAreaGeometry(k, n, exact.L, paRot);
+  const curve = drawPiAreaConvergence(k, n, sweep);
+  lastPiAreaReport = {
+    k, n, L: exact.L, q_bigint_24d: bigScaledToEN(exact.qS, exact.prec, 24),
+    abs_err_bigint: bigScaledToEN(exact.errS, exact.prec, 20),
+    accuracy_bits: Number(accBits), param_bits: paramBits,
+    samples: curve.map(s => ({ k: s.kk, n: s.nn, q: Number(s.q.toFixed(12)), abs_err_q: s.errQ }))
+  };
+}
+function togglePaAnim(){
+  if (prefersReduced()) { paAnimOn = false; updatePaAnimBtn(); return; }
+  paAnimOn = !paAnimOn; updatePaAnimBtn();
+  if (paAnimOn) { paLastTs = performance.now(); paRafId = requestAnimationFrame(paLoop); }
+  else if (paRafId) { cancelAnimationFrame(paRafId); paRafId = 0; }
+}
+function updatePaAnimBtn(){
+  const btn = document.getElementById('btnPaAnim');
+  btn.textContent = paAnimOn ? tr('pa_anim_stop') : tr('pa_anim_start');
+  btn.setAttribute('aria-pressed', paAnimOn ? 'true' : 'false');
+  btn.classList.toggle('active', paAnimOn);
+}
+function paLoop(ts){
+  if (!paAnimOn) return;
+  const dt = Math.min(0.05, (ts - paLastTs) / 1000);
+  paLastTs = ts; paRot = (paRot + dt * 0.45) % (2 * PI_FLOAT);
+  if (lastPiAreaReport) drawPiAreaGeometry(lastPiAreaReport.k, lastPiAreaReport.n, lastPiAreaReport.L, paRot);
+  paRafId = requestAnimationFrame(paLoop);
+}
+
+/* ===== BIGINT POINTER ECONOMY CALCULATOR ===== */
+function parseBigIntInput(id){
+  const s = (document.getElementById(id).value || '0').replace(/[^0-9]/g, '');
+  return s ? BigInt(s) : 0n;
+}
+function updateCalc(){
+  const matched = parseBigIntInput('matchBits');
+  const offset = parseBigIntInput('offsetBits');
+  const overhead = parseBigIntInput('overheadBits');
+  const residual = parseBigIntInput('residualBits');
+  const cost = offset + overhead + residual;
+  const saved = matched - cost;
+  const win = saved > 0n;
+  const absSaved = saved < 0n ? -saved : saved;
+  const out = document.getElementById('calcOut');
+  if (currentLang === 'sl') {
+    out.innerHTML = `literal = ${fmtBigInt(matched)} bitov<br>PiC token (BigInt) = offset ${fmtBigInt(offset)} + overhead ${fmtBigInt(overhead)} + residual ${fmtBigInt(residual)} = ${fmtBigInt(cost)} bitov<br><strong style="color:${win ? 'var(--green)' : 'var(--red)'}">${win ? 'WIN' : 'LOSS'}: ${fmtBigInt(absSaved)} bitov ${win ? 'prihranka' : 'izgube'}</strong> · <span class="small">Shannonova meja naključnega okna: pričakovano najdaljše ujemanje v 2^${fmtBigInt(offset)} pozicijah ≈ ${fmtBigInt(offset)} bitov.</span>`;
+  } else {
+    out.innerHTML = `literal = ${fmtBigInt(matched)} bits<br>PiC token (BigInt) = offset ${fmtBigInt(offset)} + overhead ${fmtBigInt(overhead)} + residual ${fmtBigInt(residual)} = ${fmtBigInt(cost)} bits<br><strong style="color:${win ? 'var(--green)' : 'var(--red)'}">${win ? 'WIN' : 'LOSS'}: ${fmtBigInt(absSaved)} bits ${win ? 'saved' : 'lost'}</strong> · <span class="small">Shannon random-window bound: expected longest match across 2^${fmtBigInt(offset)} offsets ≈ ${fmtBigInt(offset)} bits.</span>`;
+  }
+}
+
+/* ===== EXPORTS, THEME, LANG, SETTINGS ===== */
+function toCSV(rows, cols){ return [cols.join(','), ...rows.map(r => cols.map(c => JSON.stringify(r[c] ?? '')).join(','))].join('\n'); }
+function triggerDownload(filename, text, mime){
+  const blob = new Blob([text], { type: mime }), url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+function exportScoutJSON(){ if (!lastScoutReport) runBigIntScout(); triggerDownload('pic_bigint_scout.json', JSON.stringify(lastScoutReport, null, 2), 'application/json;charset=utf-8'); document.getElementById('bsMsg').textContent = tr('dl_ok'); }
+function exportScoutCSV(){ if (!lastScoutReport) runBigIntScout(); triggerDownload('pic_bigint_scout.csv', toCSV(lastScoutReport.results, ['stream','exact','offset','matched','mismatches','total_bits','raw_bits','delta_bits','verdict']), 'text/csv;charset=utf-8'); document.getElementById('bsMsg').textContent = tr('dl_ok'); }
+function exportPiAreaJSON(){ if (!lastPiAreaReport) updatePiArea(); triggerDownload('pic_pi_by_area.json', JSON.stringify(lastPiAreaReport, null, 2), 'application/json;charset=utf-8'); document.getElementById('paMsg').textContent = tr('dl_ok'); }
+function exportPiAreaCSV(){ if (!lastPiAreaReport) updatePiArea(); triggerDownload('pic_pi_by_area.csv', toCSV(lastPiAreaReport.samples, ['k','n','q','abs_err_q']), 'text/csv;charset=utf-8'); document.getElementById('paMsg').textContent = tr('dl_ok'); }
+
+function saveSettings(){
+  try {
+    localStorage.setItem('pic_settings_v2', JSON.stringify({
+      lang: currentLang, theme: currentTheme,
+      bsMode: document.getElementById('bsMode').value,
+      bsLen: document.getElementById('bsLen').value,
+      bsPattern: document.getElementById('bsPattern').value,
+      paK: document.getElementById('paK').value,
+      paN: document.getElementById('paN').value,
+      paSweep: document.getElementById('paSweep').value
+    }));
+  } catch (e) {}
+}
+function loadSettings(){
+  try {
+    const raw = localStorage.getItem('pic_settings_v2');
+    if (raw) {
+      const d = JSON.parse(raw);
+      ['bsMode','bsLen','bsPattern','paK','paN','paSweep'].forEach(id => { if (d[id] !== undefined) document.getElementById(id).value = d[id]; });
+      if (d.theme === 'light' || d.theme === 'dark') currentTheme = d.theme;
+      if (d.lang === 'sl' || d.lang === 'en') currentLang = d.lang;
+    } else {
+      const oldLang = localStorage.getItem('pic_lang');
+      if (oldLang === 'sl' || oldLang === 'en') currentLang = oldLang;
+    }
+  } catch (e) {}
+}
+function setTheme(theme){
+  currentTheme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = currentTheme;
+  const btn = document.getElementById('btnTheme');
+  btn.textContent = currentTheme === 'dark' ? tr('theme_to_light') : tr('theme_to_dark');
+  btn.setAttribute('aria-pressed', currentTheme === 'light' ? 'true' : 'false');
+  saveSettings();
+  if (lastPiAreaReport) updatePiArea();
+}
+function toggleTheme(){ setTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+function setLang(lang){
+  currentLang = lang === 'sl' ? 'sl' : 'en';
+  document.documentElement.lang = currentLang;
+  document.documentElement.dataset.lang = currentLang;
+  document.title = tr('page_title');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (I18N[currentLang][key] !== undefined) el.innerHTML = I18N[currentLang][key];
+  });
+  document.querySelectorAll('[data-set-lang]').forEach(btn => {
+    const active = btn.getAttribute('data-set-lang') === currentLang;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  document.getElementById('btnTheme').textContent = currentTheme === 'dark' ? tr('theme_to_light') : tr('theme_to_dark');
+  updatePaAnimBtn();
+  saveSettings();
+  runBigIntScout();
+  updatePiArea();
+  updateCalc();
+}
+function fontStep(d){
+  const root = document.documentElement;
+  const cur = parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 16;
+  const next = Math.max(13, Math.min(22, cur + d));
+  root.style.setProperty('--fs', next + 'px');
+  try { localStorage.setItem('pic_fs', String(next)); } catch (e) {}
+}
+function updateProgress(){
+  const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+  document.getElementById('scrollProgress').style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+}
+
+(function init(){
+  try { const fs = localStorage.getItem('pic_fs'); if (fs) document.documentElement.style.setProperty('--fs', fs + 'px'); } catch (e) {}
+  loadSettings();
+  document.documentElement.dataset.theme = currentTheme;
+  document.querySelectorAll('[data-set-lang]').forEach(btn => btn.addEventListener('click', () => setLang(btn.getAttribute('data-set-lang'))));
+  ['bsMode','bsLen'].forEach(id => document.getElementById(id).addEventListener('change', () => { saveSettings(); runBigIntScout(); }));
+  document.getElementById('bsPattern').addEventListener('change', () => { saveSettings(); runBigIntScout(); });
+  ['paK','paN','paSweep'].forEach(id => document.getElementById(id).addEventListener('change', () => { saveSettings(); updatePiArea(); }));
+  document.querySelectorAll('[data-pa-preset]').forEach(btn => btn.addEventListener('click', () => {
+    const [k, n] = btn.dataset.paPreset.split(',').map(Number);
+    document.getElementById('paK').value = k; document.getElementById('paN').value = n;
+    saveSettings(); updatePiArea();
+  }));
+  ['matchBits','offsetBits','overheadBits','residualBits'].forEach(id => document.getElementById(id).addEventListener('input', updateCalc));
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', () => { if (lastPiAreaReport) updatePiArea(); }, { passive: true });
+  setLang(currentLang);
+  setTheme(currentTheme);
+  updateProgress();
+})();
+
+window.__PiC_API = { bigPiScaled, bigPiHexString, bigPiByArea, bigEScaled, bigSqrt2Scaled, bigPhiScaled };
 </script>
 </body>
 </html>

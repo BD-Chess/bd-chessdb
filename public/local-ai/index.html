@@ -10,8 +10,9 @@
   <title>Local AI · Suvereni lokalni modeli AI8 (disk, VRAM &amp; znanje) | MDL×DCC</title>
   <meta name="theme-color" content="#0b1220">
   <link rel="icon" type="image/png" sizes="32x32" href="/AI8E/icons/favicon-32.png">
-  <link rel="stylesheet" href="/local-ai/local-ai.css?v=1.2">
-  <script src="/local-ai/local-ai.js?v=1.0" defer></script>
+  <link rel="stylesheet" href="/local-ai/local-ai.css?v=20261225">
+  <script src="/local-ai/local-ai.js?v=20261225" defer></script>
+  <script src="/local-ai/vram-calc.js?v=20261225" defer></script>
 </head>
 <body>
   <a class="skip" href="#local-ai-main"><span lang="sl">Preskoči na vsebino</span><span lang="en">Skip to content</span></a>
@@ -24,6 +25,7 @@
         <span class="pill pill-green"><span lang="sl">100 % lokalno · brez oblaka</span><span lang="en">100% local · zero cloud</span></span>
       </div>
       <div class="mast-tools">
+        <a class="hub" href="/llms/">LLMs</a>
         <a class="hub" href="/AI8E/">AI8E</a>
         <a class="hub" href="../8zAI/">8zAI</a>
         <a class="hub" href="/8zllm/">8zLLM</a>
@@ -61,12 +63,14 @@
         </div>
       </div>
       <div class="ai8-r4-links">
+        <a class="ai8-r4-pill" href="#vram-calculator"><span lang="sl">VRAM / MoE Kalkulator ↓</span><span lang="en">VRAM / MoE Calculator ↓</span></a>
+        <a class="ai8-r4-pill" href="/llms/"><span lang="sl">/llms/ Meta-Indeks →</span><span lang="en">/llms/ Meta-Index →</span></a>
         <a class="ai8-r4-pill" href="../8zAI/">/8zAI/ (63&rarr;22 GiB Arena) &rarr;</a>
       </div>
     </aside>
     <section class="hero" aria-labelledby="local-ai-title">
       <div>
-        <span class="pill pill-warm"><span lang="sl">Suverena lokalna AI · 2026-12-05 (SL / EN)</span><span lang="en">Sovereign Local AI · 2026-12-05 (SL / EN)</span></span>
+        <span class="pill pill-warm"><span lang="sl">Suverena lokalna AI · posodobljeno 2026-12-25 (SL / EN)</span><span lang="en">Sovereign Local AI · Updated 2026-12-25 (SL / EN)</span></span>
         <h1 id="local-ai-title">
           <span lang="sl">Suvereni lokalni modeli AI8</span>
           <span lang="en">Sovereign Local AI8 Models</span>
@@ -82,12 +86,14 @@
         </div>
 
         <nav class="nav-chips" aria-label="Razdelki / Sections">
-          <a href="#benchmark-table"><span lang="sl">1. Primerjalna tabela</span><span lang="en">1. Benchmark Table</span></a>
-          <a href="#three-levers"><span lang="sl">2. Trije vzvodi &amp; tok/s</span><span lang="en">2. Three Levers &amp; tok/s</span></a>
-          <a href="#trio-ideas"><span lang="sl">3. Primeri idej</span><span lang="en">3. Live Idea Examples</span></a>
-          <a href="#downloads"><span lang="sl">4. Prenesi modele (GGUF)</span><span lang="en">4. Download Models (GGUF)</span></a>
-          <a href="#ai8e-bridge"><span lang="sl">5. Povezava z AI8E</span><span lang="en">5. Link to AI8E</span></a>
-          <a href="/8zllm/"><span lang="sl">8zLLM · raziskave uteži &amp; .8zgguf ↗</span><span lang="en">8zLLM · Weight Research &amp; .8zgguf ↗</span></a>
+          <a href="#vram-calculator"><span lang="sl">0. VRAM / KV / MoE Kalkulator</span><span lang="en">0. VRAM / KV / MoE Calculator</span></a>
+          <a href="#dec2026-verified"><span lang="sl">1. Dec 2026 R4 rezultati (ločen EOS)</span><span lang="en">1. Dec 2026 R4 Results (Separate EOS)</span></a>
+          <a href="#benchmark-table"><span lang="sl">2. Primerjalna tabela</span><span lang="en">2. Benchmark Table</span></a>
+          <a href="#three-levers"><span lang="sl">3. Trije vzvodi &amp; tok/s</span><span lang="en">3. Three Levers &amp; tok/s</span></a>
+          <a href="#trio-ideas"><span lang="sl">4. Primeri idej</span><span lang="en">4. Live Idea Examples</span></a>
+          <a href="#downloads"><span lang="sl">5. Prenesi modele (GGUF)</span><span lang="en">5. Download Models (GGUF)</span></a>
+          <a href="/llms/"><span lang="sl">LLM Meta-Indeks ↗</span><span lang="en">LLM Meta-Index ↗</span></a>
+          <a href="/8zllm/"><span lang="sl">8zLLM · raziskave uteži ↗</span><span lang="en">8zLLM · Weight Research ↗</span></a>
         </nav>
       </div>
 
@@ -121,11 +127,355 @@
       </div>
     </div>
 
-    <!-- SECTION 1: MAIN UNIFIED BENCHMARK TABLE -->
+    <!-- SECTION 0: INTERACTIVE CONSUMER GPU VRAM, KV-CACHE & MOE OFFLOAD CALCULATOR -->
+    <section class="section" id="vram-calculator" aria-labelledby="vc-title">
+      <h2 id="vc-title">
+        <span lang="sl">0. Interaktivni kalkulator: Consumer GPU VRAM, KV-Cache &amp; MoE Offload</span>
+        <span lang="en">0. Interactive Calculator: Consumer GPU VRAM, KV-Cache &amp; MoE Offload</span>
+      </h2>
+      <p class="section-lead">
+        <span lang="sl">Determinističen fizikalno-pomnilniški model za GGUF in MoE modele na potrošniških karticah (<code>8–24 GB</code>, s trdo varovalko <code>≤ 21,50 GiB</code> za 24 GB RTX 5090 proti OOM in NVIDIA TDR <code>Event 153</code>). Izberi preverjeni profil ali prilagodi parametre v živo.</span>
+        <span lang="en">Deterministic memory &amp; bandwidth-roofline model for GGUF and MoE models on consumer GPUs (<code>8–24 GB</code>, enforcing the hard <code>≤ 21.50 GiB</code> safety guard on 24 GB RTX 5090 against OOM and NVIDIA TDR <code>Event 153</code>). Pick a verified preset or tune parameters live.</span>
+      </p>
+
+      <div class="vc-shell" id="vram-calc-app">
+        <div class="vc-preset-bar" role="group" aria-label="Verificirani profili / Verified presets">
+          <button type="button" class="vc-preset-btn" data-vc-preset="qwen35-9b" aria-pressed="true">
+            <span lang="sl">AI8-Qwen3.5-9B Q4_K_M (Razer 8 GB)</span>
+            <span lang="en">AI8-Qwen3.5-9B Q4_K_M (Razer 8 GB)</span>
+          </button>
+          <button type="button" class="vc-preset-btn" data-vc-preset="gams3-moe-v3" aria-pressed="false">
+            <span lang="sl">AI8-GaMS3-MoE v3 (52,39 tok/s)</span>
+            <span lang="en">AI8-GaMS3-MoE v3 (52.39 tok/s)</span>
+          </button>
+          <button type="button" class="vc-preset-btn" data-vc-preset="qwen3-4b-bf16" aria-pressed="false">
+            <span lang="sl">Qwen3-4B BF16 (Mirror F2.5)</span>
+            <span lang="en">Qwen3-4B BF16 (Mirror F2.5)</span>
+          </button>
+          <button type="button" class="vc-preset-btn" data-vc-preset="qwen4-35b-a3b" aria-pressed="false">
+            <span lang="sl">Qwen4-35B-A3B (1,5-bit · EN-only)</span>
+            <span lang="en">Qwen4-35B-A3B (1.5-bit · EN-only)</span>
+          </button>
+          <button type="button" class="vc-preset-btn" data-vc-preset="gemma4-26b-a4b" aria-pressed="false">
+            <span lang="sl">Gemma-4-26B-A4B (MoE · 3D BnB!)</span>
+            <span lang="en">Gemma-4-26B-A4B (MoE · 3D BnB!)</span>
+          </button>
+        </div>
+
+        <div class="vc-grid">
+          <div class="vc-field">
+            <label for="vc-gpu">
+              <span lang="sl">Ciljni GPU</span>
+              <span lang="en">Target GPU</span>
+            </label>
+            <select id="vc-gpu">
+              <option value="rtx3080_8g">RTX 3080 Laptop · 8 GB (≤ 7,20 GiB)</option>
+              <option value="gpu_12g">12 GB GPU (≤ 10,80 GiB)</option>
+              <option value="gpu_16g">16 GB GPU (≤ 14,40 GiB)</option>
+              <option value="rtx5090_24g">RTX 5090 Laptop · 24 GB (≤ 21,50 GiB)</option>
+              <option value="custom">Custom GPU</option>
+            </select>
+          </div>
+
+          <div class="vc-field">
+            <label for="vc-quant">
+              <span lang="sl">Kvantizacija uteži</span>
+              <span lang="en">Weight Quantization</span>
+            </label>
+            <select id="vc-quant">
+              <option value="bf16">BF16 (16,00 bpw)</option>
+              <option value="q8_0">Q8_0 (8,50 bpw)</option>
+              <option value="q4_k_m">Q4_K_M (4,85 bpw)</option>
+              <option value="q4_0">Q4_0 (4,50 bpw)</option>
+              <option value="iq3_m">IQ3_M (3,65 bpw)</option>
+              <option value="iq2_m">IQ2_M (2,85 bpw)</option>
+              <option value="asym_1_5b">1,5-bit / ASYM MoE (2,15 bpw)</option>
+            </select>
+          </div>
+
+          <div class="vc-field">
+            <label for="vc-engine">
+              <span lang="sl">Izvajalni pogon / okvir</span>
+              <span lang="en">Runtime Engine / Framework</span>
+            </label>
+            <select id="vc-engine">
+              <option value="gguf">GGUF / llama.cpp (nativni GPU pogon)</option>
+              <option value="bnb4_pytorch">PyTorch + BitsAndBytes 4-bit (preverba 3D MoE pasti)</option>
+            </select>
+          </div>
+
+          <div class="vc-custom-row" id="vc-custom-gpu" hidden>
+            <div class="vc-field">
+              <label for="vc-custom-vram">
+                <span lang="sl">Fizični VRAM (GiB)</span>
+                <span lang="en">Physical VRAM (GiB)</span>
+              </label>
+              <input id="vc-custom-vram" type="number" min="4" max="192" step="0.5" value="24">
+            </div>
+            <div class="vc-field">
+              <label for="vc-custom-guard">
+                <span lang="sl">Trda varovalka VRAM (GiB)</span>
+                <span lang="en">Hard VRAM Guard (GiB)</span>
+              </label>
+              <input id="vc-custom-guard" type="number" min="2" max="192" step="0.1" value="21.5">
+            </div>
+            <div class="vc-field">
+              <label for="vc-custom-bw">
+                <span lang="sl">Pasovna širina (GB/s)</span>
+                <span lang="en">Memory Bandwidth (GB/s)</span>
+              </label>
+              <input id="vc-custom-bw" type="number" min="64" max="4000" step="16" value="768">
+            </div>
+          </div>
+
+          <div class="vc-field">
+            <label for="vc-total-b">
+              <span lang="sl">Skupni parametri N_B (mrd)</span>
+              <span lang="en">Total Parameters N_B (B)</span>
+            </label>
+            <input id="vc-total-b" type="number" min="0.5" max="200" step="0.5" value="9.0">
+          </div>
+
+          <div class="vc-field">
+            <label for="vc-active-b">
+              <span lang="sl">Aktivni parametri A_B (mrd · MoE če &lt; N_B)</span>
+              <span lang="en">Active Parameters A_B (B · MoE if &lt; N_B)</span>
+            </label>
+            <input id="vc-active-b" type="number" min="0.5" max="200" step="0.5" value="9.0">
+          </div>
+
+          <div class="vc-field">
+            <label for="vc-ctx">
+              <span lang="sl">Dolžina konteksta (4k–128k)</span>
+              <span lang="en">Context Window (4k–128k)</span>
+            </label>
+            <select id="vc-ctx">
+              <option value="4096">4.096 (4k)</option>
+              <option value="8192" selected>8.192 (8k)</option>
+              <option value="16384">16.384 (16k)</option>
+              <option value="32768">32.768 (32k)</option>
+              <option value="65536">65.536 (64k)</option>
+              <option value="131072">131.072 (128k)</option>
+            </select>
+          </div>
+
+          <div class="vc-field">
+            <label for="vc-kv">
+              <span lang="sl">KV-Cache kvantizacija</span>
+              <span lang="en">KV-Cache Quantization</span>
+            </label>
+            <select id="vc-kv">
+              <option value="fp16">FP16 (2,00 B/el)</option>
+              <option value="q8_0" selected>Q8_0 (1,06 B/el)</option>
+              <option value="q4_0">Q4_0 (0,56 B/el)</option>
+            </select>
+          </div>
+
+          <div class="vc-field">
+            <label for="vc-offload">
+              <span lang="sl">Preliv plasti/ekspertov</span>
+              <span lang="en">Layer / Expert Offload</span>
+            </label>
+            <label class="vc-check-row" for="vc-offload">
+              <input id="vc-offload" type="checkbox">
+              <span lang="sl">Samodejni offload v sistemski RAM</span>
+              <span lang="en">Auto-offload excess to System RAM</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="vc-status" id="vc-status-banner" data-status="green" role="status" aria-live="polite">
+          <span class="vc-status-badge" id="vc-status-badge">ZELENO · VARNO 100 % GPU</span>
+          <div class="vc-status-headline" id="vc-status-headline">…</div>
+          <div class="vc-status-detail" id="vc-status-detail">…</div>
+        </div>
+
+        <div class="vc-svg-wrap">
+          <svg class="vc-svg" id="vram-bar-svg" viewBox="0 0 800 58" role="img" aria-label="VRAM allocation bar"></svg>
+          <div class="vc-bar-legend">
+            <span><span class="vc-swatch vc-swatch-w" aria-hidden="true"></span><span lang="sl">Uteži na GPU</span><span lang="en">GPU Weights</span></span>
+            <span><span class="vc-swatch vc-swatch-kv" aria-hidden="true"></span><span lang="sl">KV-Cache</span><span lang="en">KV-Cache</span></span>
+            <span><span class="vc-swatch vc-swatch-buf" aria-hidden="true"></span><span lang="sl">Delovni buffer</span><span lang="en">Compute Buffer</span></span>
+            <span><span class="vc-swatch vc-swatch-guard" aria-hidden="true"></span><span lang="sl">Trda varovalka (≤ 21,5 GiB / 90 %)</span><span lang="en">Hard Guard (≤ 21.5 GiB / 90%)</span></span>
+          </div>
+        </div>
+
+        <div class="vc-kpis" aria-label="Razčlenitev pomnilnika / Memory Breakdown">
+          <div class="vc-kpi">
+            <span class="vc-kpi-label"><span lang="sl">Skupaj GPU VRAM</span><span lang="en">Total GPU VRAM</span></span>
+            <span class="vc-kpi-val" id="vc-out-total">–</span>
+            <span class="vc-kpi-sub" id="vc-out-total-sub">–</span>
+          </div>
+          <div class="vc-kpi">
+            <span class="vc-kpi-label"><span lang="sl">Uteži na GPU</span><span lang="en">Weights (GPU)</span></span>
+            <span class="vc-kpi-val" id="vc-out-weights">–</span>
+            <span class="vc-kpi-sub" id="vc-out-weights-sub">–</span>
+          </div>
+          <div class="vc-kpi">
+            <span class="vc-kpi-label">KV-Cache</span>
+            <span class="vc-kpi-val" id="vc-out-kv">–</span>
+            <span class="vc-kpi-sub" id="vc-out-kv-sub">–</span>
+          </div>
+          <div class="vc-kpi">
+            <span class="vc-kpi-label"><span lang="sl">Delovni buffer</span><span lang="en">Compute Buffer</span></span>
+            <span class="vc-kpi-val" id="vc-out-buf">–</span>
+            <span class="vc-kpi-sub">CUDA / Vulkan</span>
+          </div>
+          <div class="vc-kpi">
+            <span class="vc-kpi-label"><span lang="sl">Offload v RAM</span><span lang="en">RAM Offload</span></span>
+            <span class="vc-kpi-val" id="vc-out-ram">–</span>
+            <span class="vc-kpi-sub" id="vc-out-ram-sub">–</span>
+          </div>
+          <div class="vc-kpi">
+            <span class="vc-kpi-label"><span lang="sl">Ocena hitrosti</span><span lang="en">Est. Decode Speed</span></span>
+            <span class="vc-kpi-val" id="vc-out-toks">–</span>
+            <span class="vc-kpi-sub" id="vc-out-toks-sub">–</span>
+          </div>
+        </div>
+
+        <div class="vc-verified-note" id="vc-verified-note" hidden></div>
+
+        <div class="vc-warn-box" id="vc-moe-bnb-warn" data-severe="false" hidden>
+          <strong><span lang="sl">⚠️ Opozorilo za 3D <code>nn.Parameter</code> MoE plasti pri <code>BitsAndBytes</code>:</span><span lang="en">⚠️ Warning for 3D <code>nn.Parameter</code> MoE Layers in <code>BitsAndBytes</code>:</span></strong>
+          <span lang="sl">4-bitna kvantizacija <code>BitsAndBytes</code> v PyTorchu preskoči zlite 3D <code>nn.Parameter</code> ekspertne tenzorje (npr. <code>Gemma-4-26B-A4B</code>, <code>Qwen3-30B-A3B</code>, <code>Qwen4-35B-A3B</code>), zato ostanejo v ~50–60 GiB BF16, nabijejo Windows Commit na 99 % in sprožijo NVIDIA TDR (<code>nvlddmkm Event 153</code>)! Za MoE uporabljaj nativni GGUF (<code>llama.cpp</code>) ali eksplicitno 2D kvantizacijo z obvezno post-load varovalko <code>allocated ≤ 21,5 GiB</code>.</span>
+          <span lang="en">PyTorch <code>BitsAndBytes</code> 4-bit skips fused 3D <code>nn.Parameter</code> expert tensors (e.g., <code>Gemma-4-26B-A4B</code>, <code>Qwen3-30B-A3B</code>, <code>Qwen4-35B-A3B</code>), silently leaving experts in ~50–60 GiB BF16, pushing Windows Commit to 99%, and triggering NVIDIA TDR (<code>nvlddmkm Event 153</code>)! Use native GGUF (<code>llama.cpp</code>) or explicit 2D per-expert quantization with a mandatory post-load guard <code>allocated ≤ 21.5 GiB</code>.</span>
+        </div>
+
+        <div class="vc-warn-box" id="vc-en-only-warn" data-severe="false" hidden>
+          <strong><span lang="sl">⚠️ Poštena R4 jezikovna opomba (<code>1,5-bit MoE</code>):</span><span lang="en">⚠️ Honest R4 Language Note (<code>1.5-bit MoE</code>):</span></strong>
+          <span lang="sl">Ekstremno 1,5-bitno stiskanje <code>Qwen4-35B-A3B</code> deluje uporabno v <strong>angleščini (EN)</strong>, v <strong>slovenščini (SL)</strong> pa jezikovno kolapsira. Za zanesljivo slovenščino uporabljaj kalibrirane GGUF modele (<code>AI8-Qwen3.5-9B Q4_K_M</code>, <code>AI8-GaMS-27B / Cvetka R2</code>, <code>AI8-GaMS3-12B v3</code> ali <code>Qwen4-35B-A3B UD-Q4_K_M</code>).</span>
+          <span lang="en">Extreme 1.5-bit compression on <code>Qwen4-35B-A3B</code> works in <strong>English (EN)</strong>, but collapses linguistically in <strong>Slovenian (SL)</strong>. For reliable Slovenian output, use calibrated GGUF models (<code>AI8-Qwen3.5-9B Q4_K_M</code>, <code>AI8-GaMS-27B / Cvetka R2</code>, <code>AI8-GaMS3-12B v3</code>, or <code>Qwen4-35B-A3B UD-Q4_K_M</code>).</span>
+        </div>
+
+        <div class="vc-export-bar">
+          <button type="button" class="cta-btn" id="vc-export-json">
+            <span lang="sl">Izvozi JSON ↓</span>
+            <span lang="en">Export JSON ↓</span>
+          </button>
+          <button type="button" class="cta-btn" id="vc-export-md">
+            <span lang="sl">Izvozi Markdown ↓</span>
+            <span lang="en">Export Markdown ↓</span>
+          </button>
+          <span class="vc-export-status" id="vc-export-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="vc-export-preview" id="vc-export-preview" hidden>
+          <div class="vc-export-head">
+            <strong><span lang="sl">Predogled izvoza</span><span lang="en">Export Preview</span></strong>
+            <button type="button" class="vc-preset-btn" id="vc-copy-export">
+              <span lang="sl">Kopiraj</span>
+              <span lang="en">Copy</span>
+            </button>
+          </div>
+          <pre class="vc-export-code" id="vc-export-code"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: DECEMBER 2026 R4 VERIFIED RESULTS (SEPARATE EOS RULE) -->
+    <section class="section" id="dec2026-verified" aria-labelledby="dec2026-title">
+      <h2 id="dec2026-title">
+        <span lang="sl">1. Verificirani decembrski rezultati (R4 · kakovost 0–100 strogo ločena od tehničnega EOS)</span>
+        <span lang="en">1. Verified December 2026 Results (R4 · 0–100 Quality Strictly Separated from Technical EOS)</span>
+      </h2>
+      <p class="section-lead">
+        <span lang="sl">Po standardu poročanja BD × AI Lab (od <code>2026-12-16</code>) <strong>stolpec <code>EOS</code> nikoli ni glavna ocena pameti</strong> — ostaja ločen tehnični kazalnik zaključka brez zank. Kakovost merimo na zamrznjeni rubriki <code>0–100</code> (seštevek točk + mediana neodvisnih slepih sodnikov, razslepil <code>8zNAS</code>, brez samo-ocenjevanja lastne družine).</span>
+        <span lang="en">Under the BD × AI Lab reporting standard (since <code>2026-12-16</code>), <strong>the <code>EOS</code> column is never the headline intelligence metric</strong> — it stays a separate technical loop/termination indicator. Quality is scored on a frozen <code>0–100</code> rubric (point sum + median across independent blind judges, unblinded by <code>8zNAS</code>, with zero same-family self-judging).</span>
+      </p>
+
+      <div class="table-wrap">
+        <table class="local-table">
+          <thead>
+            <tr>
+              <th scope="col"><span lang="sl">Model / Sistem (Dec 2026)</span><span lang="en">Model / System (Dec 2026)</span></th>
+              <th scope="col" class="num-col">VRAM / GPU</th>
+              <th scope="col" class="num-col"><span lang="sl">Hitrost</span><span lang="en">Speed</span></th>
+              <th scope="col"><span lang="sl">Kakovost (rubrika 0–100 / slepi testi)</span><span lang="en">Quality (0–100 Rubric / Blind Evals)</span></th>
+              <th scope="col" class="num-col"><span lang="sl">Tehnični EOS</span><span lang="en">Technical EOS</span></th>
+              <th scope="col"><span lang="sl">R4 status &amp; poštena opomba</span><span lang="en">R4 Status &amp; Honest Note</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-winner">
+              <th scope="row">
+                <strong>Faza B · Razer <code>AI8-Qwen3.5-9B Q4_K_M</code></strong><br>
+                <span class="mono"><span lang="sl">Živi javni AI8 Vodnik · 8 GB GPU</span><span lang="en">Live Public AI8 Guide · 8 GB GPU</span></span>
+              </th>
+              <td class="num-col"><strong><code>5,22 GiB</code></strong><br><span class="mono"><code>5,61 GiB</code> vrh · RTX 3080</span></td>
+              <td class="num-col"><strong><code>40,55 tok/s</code></strong><br><span class="mono">TTFT <code>1,09 s</code> p50</span></td>
+              <td>
+                <span lang="sl">Slepi R4 #1: <strong><code>82,44 / 100</code></strong> (<code>659,5 / 800</code>; <strong>SL <code>85,12</code></strong> / EN <code>79,75</code>; 2 slepa Claude sodnika) · premaga <code>Qwen3-14B IQ2_M</code> (<code>549/800</code>) in <code>GaMS3-12B IQ3_M</code> (<code>544/800</code>).</span>
+                <span lang="en">Blind R4 #1: <strong><code>82.44 / 100</code></strong> (<code>659.5 / 800</code>; <strong>SL <code>85.12</code></strong> / EN <code>79.75</code>; 2 blind Claude judges) · beats <code>Qwen3-14B IQ2_M</code> (<code>549/800</code>) and <code>GaMS3-12B IQ3_M</code> (<code>544/800</code>).</span>
+              </td>
+              <td class="num-col eos-col"><code>8/8</code><br><span class="mono">0 zank</span></td>
+              <td><span class="badge-pass">PROD PASS</span><br><span lang="sl">Sprostil OMEN RTX 5090 (<code>732 MiB</code>); failover na <code>RoSE v2.2</code> v <code>1,22 s</code>.</span><span lang="en">Freed OMEN RTX 5090 (<code>732 MiB</code>); failover to <code>RoSE v2.2</code> in <code>1.22 s</code>.</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong><code>AI8-GaMS3-MoE-4x12B v3</code></strong><br>
+                <span class="mono"><span lang="sl">48L × 4×12B BTX MoE · 24 GB GPU</span><span lang="en">48L × 4×12B BTX MoE · 24 GB GPU</span></span>
+              </th>
+              <td class="num-col"><strong><code>20,84 GiB</code></strong><br><span class="mono">≤ <code>21,50 GiB</code> · RTX 5090</span></td>
+              <td class="num-col"><strong><code>52,39 tok/s</code></strong><br><span class="mono">Top-2 (<code>78,57</code> Top-1)</span></td>
+              <td>
+                <span lang="sl"><code>55,6–63,8 / 100</code> (vs prvak <code>Cvetka R2</code> <code>95,0/100</code>); <strong><code>4/4</code> pasti</strong>, <strong><code>12/12</code> Skills JSON</strong>, <code>4/4</code> zavrnjenih injectionov, Router v3 <code>30,3 % → 83,6 %</code>.</span>
+                <span lang="en"><code>55.6–63.8 / 100</code> (vs champion <code>Cvetka R2</code> <code>95.0/100</code>); <strong><code>4/4</code> traps</strong>, <strong><code>12/12</code> Skills JSON</strong>, <code>4/4</code> injections blocked, Router v3 <code>30.3% → 83.6%</code>.</span>
+              </td>
+              <td class="num-col eos-col"><code>12/12</code></td>
+              <td><span class="badge-hold">R4 HOLD</span><br><span lang="sl">Vrata M2 CUDA <code>mul_mat_id</code> PASS (<code>TTFT 0,55 s</code>); spletna zamenjava čaka v4 abstraktivno destilacijo.</span><span lang="en">M2 CUDA <code>mul_mat_id</code> speed gate PASS (<code>TTFT 0.55 s</code>); web replacement awaits v4 abstractive distillation.</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong><code>8zAI-Mirror F2.5</code> (<code>Qwen3-4B BF16</code>)</strong><br>
+                <span class="mono"><span lang="sl">Sonda bele škatle + Gate-4 · N=360</span><span lang="en">White-Box Probe + Gate-4 · N=360</span></span>
+              </th>
+              <td class="num-col"><strong><code>~10,1 GiB</code></strong><br><span class="mono">RTX 5090 (BF16)</span></td>
+              <td class="num-col"><strong><code>−32,0 %</code></strong><br><span class="mono"><span lang="sl">manj žetonov</span><span lang="en">fewer tokens</span></span></td>
+              <td>
+                <span lang="sl"><strong>Gate-4 Direct v05:</strong> <code>PairPass 32,78 % → <strong>73,33 %</strong> (+40,55 pp)</code>, <code>ItemPass 81,11 %</code>. <strong><code>Hybrid_L1_L0</code> (30 % proračun):</strong> <code>PairPass 52,22 %</code>, <code>AUROC 0,8787</code>, <code>W→R = 75</code>, <strong><code>R→W = 0/108 (0,00 %)</code></strong>.</span>
+                <span lang="en"><strong>Gate-4 Direct v05:</strong> <code>PairPass 32.78% → <strong>73.33%</strong> (+40.55 pp)</code>, <code>ItemPass 81.11%</code>. <strong><code>Hybrid_L1_L0</code> (30% budget):</strong> <code>PairPass 52.22%</code>, <code>AUROC 0.8787</code>, <code>W→R = 75</code>, <strong><code>R→W = 0/108 (0.00%)</code></strong>.</span>
+              </td>
+              <td class="num-col eos-col"><code>3.600/3.600</code><br><span class="mono">R2.2 0-Float</span></td>
+              <td><span class="badge-pass">R4 VERIFIED</span><br><span lang="sl">Samostojni <code>L1_POST</code> izenačen z <code>L0_Ctext</code> (<code>0,8674</code> vs <code>0,8675</code>), hibrid je jasni #1.</span><span lang="en">Standalone <code>L1_POST</code> ties <code>L0_Ctext</code> (<code>0.8674</code> vs <code>0.8675</code>); hybrid is clear #1.</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong>Slepi #5 <code>VRAM-ZBOR</code> (3× vs 2× vs 4×/5×)</strong><br>
+                <span class="mono"><span lang="sl">Koliko modelov v ≤ 21,5 GiB?</span><span lang="en">How many models fit in ≤ 21.5 GiB?</span></span>
+              </th>
+              <td class="num-col"><strong><code>≤ 21,5 GiB</code></strong><br><span class="mono">RTX 5090</span></td>
+              <td class="num-col"><span lang="sl">2–3 opt.</span><span lang="en">2–3 opt.</span></td>
+              <td>
+                <span lang="sl">3 neodvisni sodniki (<code>/7.200</code>, <code>8zNAS</code>): <strong>#1 Trojček <code>81,32</code></strong> (<code>5.855</code>, med <code>83,0</code>; EN <code>85,31</code> / SL <code>77,33</code>) · <strong>#2 Dvojček <code>80,71</code></strong> (<code>5.811</code>, <strong>#1 SL <code>78,36</code></strong>) · #3 Četverček <code>75,33</code> · #4 Peterček <code>68,24</code>.</span>
+                <span lang="en">3 independent judges (<code>/7,200</code>, <code>8zNAS</code>): <strong>#1 Triple <code>81.32</code></strong> (<code>5,855</code>, med <code>83.0</code>; EN <code>85.31</code> / SL <code>77.33</code>) · <strong>#2 Pair <code>80.71</code></strong> (<code>5,811</code>, <strong>#1 SL <code>78.36</code></strong>) · #3 Quad <code>75.33</code> · #4 Quintet <code>68.24</code>.</span>
+              </td>
+              <td class="num-col eos-col"><code>24/24</code><br><span class="mono">(5×: 23/24)</span></td>
+              <td><span class="badge-pass">R4 VERIFIED</span><br><span lang="sl">Tlačenje 4–5 močno kvantiziranih modelov izgubi <code>−6</code> do <code>−13</code> točk (SL do <code>−18</code>).</span><span lang="en">Cramming 4–5 heavily quantized models loses <code>−6</code> to <code>−13</code> pts (SL up to <code>−18</code>).</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <strong><code>Qwen4-35B-A3B</code> (<code>1,5-bit SLIM</code> vs <code>Q4_K_M</code>)</strong><br>
+                <span class="mono"><span lang="sl">MoE 35B / 3B aktivnih · 24 GB GPU</span><span lang="en">MoE 35B / 3B active · 24 GB GPU</span></span>
+              </th>
+              <td class="num-col"><code>9,53 GiB</code> (1,5b)<br><span class="mono"><code>17,75 GiB</code> (Q4)</span></td>
+              <td class="num-col"><code>~85 tok/s</code><br><span class="mono">SLIM (EN)</span></td>
+              <td>
+                <span lang="sl">5-sodniški slepi EN: <strong><code>78,45 / 100</code></strong> (<code>9,53 GiB</code>). Pri <code>UD-Q4_K_M</code> (<code>17,75 GiB</code>) preverjen bralnik <code>8zC-K</code> (<code>0/125</code> halucinacij na VAULT2).</span>
+                <span lang="en">5-judge blind EN: <strong><code>78.45 / 100</code></strong> (<code>9.53 GiB</code>). At <code>UD-Q4_K_M</code> (<code>17.75 GiB</code>) verified <code>8zC-K</code> reader (<code>0/125</code> hallucinations on VAULT2).</span>
+              </td>
+              <td class="num-col eos-col"><span lang="sl">EN: OK<br>SL 1,5b: kolaps</span><span lang="en">EN: OK<br>SL 1.5b: fail</span></td>
+              <td><span class="badge-hold">EN-ONLY (1,5b)</span><br><span lang="sl"><strong>Pošten R4 izid:</strong> <code>1,5-bit</code> deluje v EN, v SL pa kolapsira → za SL uporabi kalibrirane GGUF modele!</span><span lang="en"><strong>Honest R4 finding:</strong> <code>1.5-bit</code> works in EN but collapses in SL → use calibrated GGUF models for SL!</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: MAIN UNIFIED BENCHMARK TABLE -->
     <section class="section" id="benchmark-table">
       <h2>
-        <span lang="sl">1. Suvereni lokalni modeli AI8: skrčitev diska, VRAM in dvig znanja</span>
-        <span lang="en">1. Sovereign Local AI8 Models: Disk Shrink, Live VRAM &amp; Knowledge Gain</span>
+        <span lang="sl">2. Suvereni lokalni modeli AI8: skrčitev diska, VRAM in dvig znanja</span>
+        <span lang="en">2. Sovereign Local AI8 Models: Disk Shrink, Live VRAM &amp; Knowledge Gain</span>
       </h2>
       <p class="section-lead">
         <span lang="sl">Kako z asimetrično kvantizacijo, obrezovanjem redkih ekspertov in ciljnim RHP treningom spravimo 12B–57B modele na običajen 8 GB ali 24 GB GPU — brez oblaka in brez izgube zanesljivosti.</span>
@@ -298,11 +648,11 @@
       </ul>
     </section>
 
-    <!-- SECTION 2: THREE ENGINEERING LEVERS -->
+    <!-- SECTION 3: THREE ENGINEERING LEVERS -->
     <section class="section" id="three-levers">
       <h2>
-        <span lang="sl">2. Trije neodvisni vzvodi za močan lokalni AI</span>
-        <span lang="en">2. Three Independent Levers for Capable Local AI</span>
+        <span lang="sl">3. Trije neodvisni vzvodi za močan lokalni AI</span>
+        <span lang="en">3. Three Independent Levers for Capable Local AI</span>
       </h2>
       <div class="grid-3">
         <article class="card card-accent">
@@ -329,11 +679,11 @@
       </div>
     </section>
 
-    <!-- SECTION 3: LIVE EXAMPLES OF GENERATED IDEAS -->
+    <!-- SECTION 4: LIVE EXAMPLES OF GENERATED IDEAS -->
     <section class="section" id="trio-ideas">
       <h2>
-        <span lang="sl">3. Kaj so lokalni modeli dejansko ustvarili (primeri v živo)</span>
-        <span lang="en">3. What the Local Models Actually Generated (Live Examples)</span>
+        <span lang="sl">4. Kaj so lokalni modeli dejansko ustvarili (primeri v živo)</span>
+        <span lang="en">4. What the Local Models Actually Generated (Live Examples)</span>
       </h2>
       <p class="section-lead">
         <span lang="sl">Dve jasno ločeni ravni: ideje iz linije <code>AI8-SEED</code>, ki so že <strong>potrjene v kodi</strong>, ter povsem sveže mehanistične hipoteze 3-možganskega trojčka iz slepe arene brez menija predlogov (<code>5. dec. 2026</code>).</span>
@@ -369,18 +719,18 @@
       </div>
     </section>
 
-    <!-- SECTION 4: PUBLIC MODEL DOWNLOADS -->
+    <!-- SECTION 5: PUBLIC MODEL DOWNLOADS -->
     <section class="section" id="downloads">
       <h2>
-        <span lang="sl">4. Prenesi vse optimizirane modele (GGUF)</span>
-        <span lang="en">4. Download All Optimized Models (GGUF)</span>
+        <span lang="sl">5. Prenesi vse optimizirane modele (GGUF)</span>
+        <span lang="en">5. Download All Optimized Models (GGUF)</span>
       </h2>
       <p class="section-lead">
         <span lang="sl">Vseh <strong>9 optimiziranih in skrčenih lokalnih LLM modelov</strong> (skupaj <code>64,34 GiB</code>, vključno z novim <code>AI8-Ministral-3-14B v2 IQ3_XS</code>, paradnim <code>AI8-GaMS-27B Q4</code> in obema <code>Gemma 4 E4B RHP-R4</code> z dodatnim znanjem) je na voljo na dveh neodvisnih ogledalih — skupaj z datotekama <code>SHA256SUMS.txt</code> in <code>README_LICENSES.txt</code>.</span>
         <span lang="en">All <strong>9 optimized, reduced-size local LLM weights</strong> (<code>64.34 GiB</code> total, including the new <code>AI8-Ministral-3-14B v2 IQ3_XS</code>, flagship <code>AI8-GaMS-27B Q4</code>, and both <code>Gemma 4 E4B RHP-R4</code> variants with added RHP knowledge) are available from two mirrors — bundled with <code>SHA256SUMS.txt</code> and <code>README_LICENSES.txt</code>.</span>
       </p>
 
-      <div class="cta-band" style="margin-bottom: 18px;">
+      <div class="cta-band cta-band-spaced">
         <div>
           <h3>
             <span lang="sl">Odprti prenos (Google Drive &amp; OneDrive)</span>
@@ -391,7 +741,7 @@
             <span lang="en">Both folders hold the exact same 9 GGUF files + <code>SHA256SUMS.txt</code> + <code>README_LICENSES.txt</code>. Open downloads carry an automatic <code>20/day</code> safety cap per mirror (then switch to password access); if one mirror reaches its daily cap, try the other.</span>
           </p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <div class="cta-btn-group">
           <a class="cta-btn" href="/api/local-ai-mirror?mirror=gdrive" target="_blank" rel="noopener noreferrer">
             <span lang="sl">Google Drive (9 modelov) →</span>
             <span lang="en">Google Drive (9 models) →</span>
@@ -462,6 +812,7 @@
       </div>
       <div>
         <a href="/">Home</a> ·
+        <a href="/llms/">/llms/</a> ·
         <a href="/AI8E/">/AI8E/</a> ·
         <a href="/8zllm/">/8zLLM/</a> ·
         <a href="/8zC-results/">/8zC/</a> ·

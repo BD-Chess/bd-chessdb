@@ -1,9 +1,261 @@
 <!doctype html>
-<html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI za OmniCPQ · demonstracija</title><link rel="stylesheet" href="./style.css"></head>
-<body><main id="demo-root"><header><p class="tag">DEMONSTRACIJA · STAGE · 1.0.0</p><h1>AI za OmniCPQ</h1><p>Ločena povezava z lokalno minimizacijo. Branje in preverjena navigacija; poslovni vnosi so izključeni.</p></header>
-<section aria-label="Obseg zaščite"><h2>Pred prvo uporabo</h2><p>Cene in dejanske tehnične vrednosti so skrite. Slike, priloge, uvozi, prejšnji pogovor in poljubno prosto besedilo niso omogočeni. Demo ne preklopi na osebni Bridge.</p><p>To je omejena demonstracijska izvedba, ne potrdilo popolne anonimizacije. Dejanski STAGE varnostni sprejem in odobritev TS še nista potrjena.</p><p>Prijava v isti račun poteka ločeno od CPQ vsebine. Neposreden pogled ChatGPT Work, Copilot in deljenje zaslona niso filtrirani s tem pogledom.</p></section>
-<section><h2>Povezava</h2><p><a href="../AI_za_OmniCPQ_DEMO_v1.zip" download>Prenesi ločeni demo Bridge</a> · <a href="/omnicpq/demo-help">Namestitev obeh razširitev</a></p><p id="identity">Demo povezava še ni potrjena</p><button id="connect">Preveri demo povezavo</button><button id="read" disabled>Preberi dovoljeno stanje</button><button id="stop" class="stop">STOP</button><p id="status" role="status">Najprej namesti in poveži AI za OmniCPQ na STAGE zavihku.</p></section>
-<section><h2>Naloga</h2><label for="profile">Profil</label><select id="profile"><option value="careful">Premišljen · GPT-6.1 Terra · High</option><option value="fast">Hiter · GPT-6 Luna · Medium</option></select><p id="model-status">Dejanski model: UNKNOWN</p><label for="task">Preverjeni poziv</label><select id="task"></select><label for="prompt">Besedilo poziva</label><textarea id="prompt" rows="3" spellcheck="false"></textarea><p>Dovoljen je izbrani poziv v prikazani obliki. Dodatno besedilo je zadržano pred prenosom.</p><button id="send" disabled>Vprašaj pomočnika</button></section>
-<section><h2>Odgovor in predlog</h2><pre id="answer">Odgovora še ni.</pre><button id="execute" disabled>Potrjujem prikazano navigacijo / branje</button></section>
-<details><summary>Kaj bo poslano modelu</summary><pre id="observation">Dovoljeno opazovanje še ni na voljo.</pre></details>
-<footer><p><a href="../" target="_blank" rel="noopener noreferrer">Osebni pomočnik OmniCPQ</a> je druga pot in ne uporablja te demo zaščite. Obstoječa razširitev »OmniCPQ · povezava« ostane ločena.</p></footer></main><script type="module" src="./app.mjs"></script></body></html>
+<html lang="sl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+  <meta name="description" content="Deterministični CPQ reševalnik omejitev (DAG), 1-klik samodejno reševanje kosovnice (BOM) in odjemalski Browser-Bridge peskovnik brez prijave.">
+  <title>OmniCPQ · Javni demo konfigurator &amp; Browser-Bridge peskovnik</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b141f'/%3E%3Cpath d='M7 8h7v7H7zm11 0h7v7h-7zm-5 10h7v7h-7z' fill='%235fe0c0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./shared.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip-link" href="#demo-root" data-i18n="skipLink">Preskoči na vsebino</a>
+  <div id="a11y-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="site-brand" href="./" data-i18n="brand">OmniCPQ · Javni Peskovnik</a>
+      <nav class="site-nav" aria-label="Glavna navigacija">
+        <a href="./" aria-current="page" data-i18n="navDemo">Konfigurator</a>
+        <a href="/omnicpq/presentation" data-i18n="navPresentation">Predstavitev</a>
+        <a href="/omnicpq/demo-help" data-i18n="navDemoHelp">Demo vodič</a>
+        <a href="/omnicpq/browser-help" data-i18n="navBridgeHelp">Browser Bridge</a>
+        <a href="/AI8/omnicpq-origin/" data-i18n="navOrigin">Origin zgodba</a>
+      </nav>
+      <div class="chrome-controls">
+        <button type="button" id="btn-theme" class="btn" aria-pressed="false">Svetla tema</button>
+        <button type="button" id="btn-lang" class="btn" aria-label="Switch language to English">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="demo-root" class="wrap">
+    <section class="hero-block">
+      <span class="eyebrow" data-i18n="badgeLocal">100 % ODJEMALSKO · 0 PRIJAV · 0 POSLOVNIH PODATKOV</span>
+      <h1 data-i18n="heroTitle">Deterministični CPQ reševalnik omejitev &amp; Browser-Bridge peskovnik</h1>
+      <p class="lead" data-i18n="heroLead">Preizkusi odjemalski DAG reševalnik odvisnosti, takojšnje zaznavanje konfliktov, 1-klik samodejno razreševanje kosovnice (BOM) in lokalno minimizacijo opazovanja — popolnoma brez prijave in brez strežniških klicev.</p>
+    </section>
+
+    <div class="mode-tabs" role="tablist" aria-label="Načini peskovnika">
+      <button type="button" role="tab" id="tab-solver" class="mode-tab" aria-selected="true" aria-controls="panel-solver" data-i18n="tabSolver">1. CPQ reševalnik &amp; BOM</button>
+      <button type="button" role="tab" id="tab-bridge" class="mode-tab" aria-selected="false" aria-controls="panel-bridge" data-i18n="tabBridge">2. Browser-Bridge peskovnik</button>
+    </div>
+
+    <!-- TAB 1: DETERMINISTIC CPQ CONSTRAINT & BUNDLE SOLVER -->
+    <div id="panel-solver" role="tabpanel" aria-labelledby="tab-solver">
+      <section class="panel" aria-labelledby="pkg-heading">
+        <h2 id="pkg-heading" data-i18n="pkgHeading">Izberi javni vzorčni paket</h2>
+        <p class="muted" data-i18n="pkgSub">Trije generični inženirski paketi za preverjanje pravil odvisnosti in medsebojnih izključitev:</p>
+        <div id="pkg-grid" class="pkg-grid"></div>
+        <div class="toolbar">
+          <button type="button" id="btn-trigger-conflict" class="btn btn-warn" data-i18n="btnTriggerConflict">Sproži namerni konflikt</button>
+          <button type="button" id="btn-auto-resolve" class="btn btn-primary" data-i18n="btnAutoResolve">Auto-Resolve BOM (1 klik)</button>
+          <button type="button" id="btn-reset-pkg" class="btn" data-i18n="btnResetPkg">Ponastavi privzeto</button>
+        </div>
+      </section>
+
+      <div id="solver-status-banner" class="status-banner" role="status" aria-live="polite">
+        <div>
+          <strong id="status-title">Konfiguracija je veljavna · 0 konfliktov</strong>
+          <span id="status-sub">Vsa DAG pravila odvisnosti in omejitve skupin so izpolnjena.</span>
+        </div>
+        <code id="bom-fingerprint">ROB-CELL-00000000</code>
+      </div>
+
+      <section class="kpi-grid" aria-label="Ključne metrike konfiguracije">
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="kpiRules">Preverjena pravila</span>
+          <span id="kpi-rules-val" class="kpi-value">0</span>
+          <span id="kpi-rules-sub" class="kpi-sub">DAG PASS</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="kpiIssues">Konflikti / odvisnosti</span>
+          <span id="kpi-issues-val" class="kpi-value">0</span>
+          <span id="kpi-issues-sub" class="kpi-sub">0 / 0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="kpiTotal">Skupni znesek BOM</span>
+          <span id="kpi-total-val" class="kpi-value">0 €</span>
+          <span id="kpi-total-sub" class="kpi-sub">0 SKU</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-i18n="kpiSpeedup">Časovni prihranek</span>
+          <span id="kpi-speed-val" class="kpi-value">1×</span>
+          <span id="kpi-speed-sub" class="kpi-sub">0 min</span>
+        </div>
+      </section>
+
+      <div class="solver-layout">
+        <section class="panel" aria-labelledby="catalog-heading">
+          <h2 id="catalog-heading" data-i18n="catalogHeading">Parametri in moduli</h2>
+          <div id="catalog-groups"></div>
+        </section>
+
+        <div>
+          <section class="panel" aria-labelledby="diagnostics-heading">
+            <h2 id="diagnostics-heading" data-i18n="diagnosticsHeading">Zaznana pravila in razlage</h2>
+            <ul id="issue-list" class="issue-list" aria-live="polite"></ul>
+
+            <div id="audit-wrap" class="panel-hidden mt-lg">
+              <h3 data-i18n="auditHeading">Zadnji samodejni popravki (Auto-Resolve sled)</h3>
+              <ul id="audit-list" class="audit-list"></ul>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="time-heading">
+            <h2 id="time-heading" data-i18n="timeHeading">Primerjava časa: ročno proti asistiranemu sestavljanju</h2>
+            <p class="muted" data-i18n="timeFormulaNote">Transparentni parametrični model glede na število aktivnih postavk, preverjenih pravil in odvisnosti v trenutni kosovnici.</p>
+            <div class="time-bars">
+              <div>
+                <div class="bar-meta"><span data-i18n="timeManual">Ročno preverjanje (tabele + PDF)</span><span id="time-manual-val">0 min</span></div>
+                <progress id="bar-manual" class="time-progress" max="100" value="100" aria-label="Ročno preverjanje"></progress>
+              </div>
+              <div>
+                <div class="bar-meta"><span data-i18n="timeAssisted">Asistirano (DAG reševalnik)</span><span id="time-assisted-val">0 min</span></div>
+                <progress id="bar-assisted" class="time-progress is-assisted" max="100" value="15" aria-label="Asistirano preverjanje"></progress>
+              </div>
+              <div class="summary-row">
+                <strong data-i18n="timeSaved">Ocenjen prihranek</strong>
+                <strong id="time-saved-val">0 min</strong>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section class="panel" aria-labelledby="dag-heading">
+        <div class="group-header">
+          <h2 id="dag-heading" data-i18n="dagHeading">Živi graf odvisnosti (DAG)</h2>
+          <span class="group-badge" data-i18n="dagAcyclicBadge">Acikličen DAG · topološki vrstni red</span>
+        </div>
+        <div id="dag-container" class="dag-scroll" tabindex="0"></div>
+        <div class="dag-legend" aria-hidden="true">
+          <span class="legend-dot"><span class="legend-swatch swatch-ok"></span><span data-i18n="dagLegendSelected">Izbrano (OK)</span></span>
+          <span class="legend-dot"><span class="legend-swatch swatch-conflict"></span><span data-i18n="dagLegendConflict">Konflikt</span></span>
+          <span class="legend-dot"><span class="legend-swatch swatch-missing"></span><span data-i18n="dagLegendMissing">Manjkajoča odvisnost</span></span>
+          <span class="legend-dot"><span class="legend-swatch swatch-inactive"></span><span data-i18n="dagLegendInactive">Neizbrano</span></span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="bom-heading">
+        <h2 id="bom-heading" data-i18n="bomHeading">Deterministična kosovnica (BOM)</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="bomColSku">SKU</th>
+                <th scope="col" data-i18n="bomColLayer">Sloj</th>
+                <th scope="col" data-i18n="bomColModule">Modul</th>
+                <th scope="col" data-i18n="bomColQty">Kol.</th>
+                <th scope="col" data-i18n="bomColUnit">Cena</th>
+                <th scope="col" data-i18n="bomColTotal">Skupaj</th>
+              </tr>
+            </thead>
+            <tbody id="bom-tbody"></tbody>
+          </table>
+        </div>
+        <div class="bom-summary">
+          <div class="summary-box">
+            <div class="summary-row"><span data-i18n="bomLeadTime">Ocenjen dobavni rok</span><strong id="bom-lead-time">0 dni</strong></div>
+            <div class="summary-row"><span data-i18n="bomPower">Energetska bilanca</span><strong id="bom-power">0 kW</strong></div>
+            <p class="muted note-sm" data-i18n="storageSaved">Stanje shranjeno lokalno v brskalniku (localStorage).</p>
+          </div>
+          <div class="summary-box">
+            <div class="summary-row"><span data-i18n="bomSubtotal">Vmesni seštevek</span><span id="bom-subtotal">0 €</span></div>
+            <div class="summary-row"><span id="bom-discount-label" data-i18n="bomDiscount">Demo količinski popust</span><span id="bom-discount">0 €</span></div>
+            <div class="summary-row grand"><span data-i18n="bomGrandTotal">Končni znesek (demo)</span><span id="bom-grand-total">0 €</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="export-heading">
+        <h2 id="export-heading" data-i18n="exportHeading">Izvoz ponudbe in shranjevanje</h2>
+        <div class="toolbar mt-xs">
+          <button type="button" id="btn-preview-json" class="btn" aria-pressed="true" data-i18n="btnPreviewJson">Prikaži JSON</button>
+          <button type="button" id="btn-preview-md" class="btn" aria-pressed="false" data-i18n="btnPreviewMd">Prikaži Markdown</button>
+          <button type="button" id="btn-download-json" class="btn btn-primary" data-i18n="btnDownloadJson">Prenesi .json</button>
+          <button type="button" id="btn-download-md" class="btn btn-primary" data-i18n="btnDownloadMd">Prenesi .md</button>
+          <button type="button" id="btn-copy-export" class="btn" data-i18n="btnCopyExport">Kopiraj izvoz</button>
+        </div>
+        <p id="export-status" class="muted mt-sm" role="status"></p>
+        <pre id="export-preview" class="export-preview"></pre>
+      </section>
+    </div>
+
+    <!-- TAB 2: CLIENT-SIDE BROWSER-BRIDGE MINIMIZATION SANDBOX -->
+    <div id="panel-bridge" role="tabpanel" aria-labelledby="tab-bridge" class="panel-hidden">
+      <section class="panel" aria-labelledby="bridge-heading">
+        <h2 id="bridge-heading" data-i18n="bridgeHeading">Browser-Bridge peskovnik · Lokalna minimizacija (brez namestitve)</h2>
+        <p class="muted" data-i18n="bridgeLead">Simulira celoten zaščitni tok razširitve »AI za OmniCPQ«: surovi zavihek z izmišljenimi cenami in osebnimi podatki se lokalno očisti v zaprto opazovanje, preden ga vidi pomočnik. 0 mrežnih klicev.</p>
+
+        <div class="grid-2 mt-md">
+          <div class="field-group">
+            <label for="bridge-screen" data-i18n="bridgeScreenLabel">Sintetični CPQ zavihek</label>
+            <select id="bridge-screen"></select>
+          </div>
+          <div class="field-group">
+            <label for="bridge-task" data-i18n="bridgeTaskLabel">Dovoljeni fiksni poziv (prosto besedilo je blokirano)</label>
+            <select id="bridge-task"></select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="bridge-prompt" data-i18n="bridgePromptLabel">Besedilo poziva (preizkusi vnos prostega besedila za test zapore)</label>
+          <textarea id="bridge-prompt" rows="2" spellcheck="false"></textarea>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" id="btn-bridge-connect" class="btn btn-primary" data-i18n="btnBridgeConnect">Poveži peskovnik</button>
+          <button type="button" id="btn-bridge-read" class="btn" disabled data-i18n="btnBridgeRead">Preberi minimizirano stanje</button>
+          <button type="button" id="btn-bridge-ask" class="btn btn-primary" disabled data-i18n="btnBridgeAsk">Simuliraj odgovor pomočnika</button>
+          <button type="button" id="btn-bridge-approve" class="btn btn-warn" disabled data-i18n="btnBridgeApprove">Potrjujem predlagano navigacijo</button>
+          <button type="button" id="btn-bridge-stop" class="btn btn-danger" data-i18n="btnBridgeStop">STOP (takojšnji odklop)</button>
+        </div>
+
+        <p id="bridge-status" class="callout mt-md" role="status" aria-live="polite" data-i18n="bridgeNotConnected">Peskovnik še ni povezan. Klikni »Poveži peskovnik«.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="bridge-answer-heading">
+        <h2 id="bridge-answer-heading" data-i18n="bridgeAnswerHeading">Odgovor in predlog dejanja</h2>
+        <pre id="bridge-answer"></pre>
+      </section>
+
+      <div class="grid-2">
+        <section class="panel" aria-labelledby="bridge-raw-heading">
+          <h2 id="bridge-raw-heading" data-i18n="bridgeRawHeading">Surovi sintetični zavihek (ostane lokalno)</h2>
+          <pre id="bridge-raw"></pre>
+        </section>
+
+        <section class="panel" aria-labelledby="bridge-wire-heading">
+          <h2 id="bridge-wire-heading" data-i18n="bridgeWireHeading">Minimizirano opazovanje (dovoljeni tok)</h2>
+          <pre id="bridge-wire"></pre>
+          <div class="mt-md">
+            <strong data-i18n="bridgeStrippedLabel">Odstranjena polja:</strong>
+            <div id="bridge-stripped" class="chip-list"></div>
+          </div>
+          <div class="mt-sm">
+            <strong data-i18n="bridgeBlockedControls">Blokirani gumbi (pisanje prepovedano):</strong>
+            <div id="bridge-blocked" class="chip-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer-inner">
+      <span data-i18n="footerNote">BD × AI Lab · Javni demo peskovnik uporablja izključno sintetične podatke (0 strežniških klicev, 0 zunanjih CDN-jev).</span>
+      <div class="footer-links">
+        <a href="/omnicpq/presentation" data-i18n="navPresentation">Predstavitev</a>
+        <a href="/omnicpq/demo-help" data-i18n="navDemoHelp">Demo vodič</a>
+        <a href="/omnicpq/browser-help" data-i18n="navBridgeHelp">Browser Bridge</a>
+        <a href="/AI8/omnicpq-origin/" data-i18n="navOrigin">Origin zgodba</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
