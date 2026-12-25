@@ -2,7 +2,7 @@
 
 // BEGIN GENERATED RELEASE
 const RELEASE = {
-  "id": "cb02e058f43ef31f4b2aeea08753df1b85ec16a716c5c7702a9df697e14f21bb",
+  "id": "49c07a2418f07946820c47c54e73fad9605d478cf4d3f5ece087a328ff5726d2",
   "channel": "LEGACY_RECOVERY",
   "engine": "0.3.0",
   "assets": {

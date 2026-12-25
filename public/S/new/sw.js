@@ -2,7 +2,7 @@
 
 // BEGIN GENERATED RELEASE
 const RELEASE = {
-  "id": "fa7df1f54c793dbd0ef55eed9698304070fb8a0c5008098dc5b9058ca5fa9a48",
+  "id": "46ede7987075f1265fc662864c9e120851e29584832ad15be0d114df8e169471",
   "channel": "LAB",
   "engine": "0.3.0",
   "assets": {
@@ -14,7 +14,7 @@ const RELEASE = {
     "../_pwa/icon-180.png": "7b37fd37188cdabb964280c0894731403609d361fe84ee86e23d4a9132e5b2aa",
     "../_pwa/icon-192.png": "3b1c7cbba4868a6dcbf32fb0d50475185445950a1cafa11ab2d556aa894d2cfb",
     "../_pwa/icon-512.png": "85649c7a4201e274818dbc808530794ffacb3828195b04d01e69b6686769fdbc",
-    "app.html": "211ab1343d8d4f06f120fabb2412b39e4eb36eee808eee9269c2555b89b5a2ba"
+    "app.html": "dc53d8824b4cac415809cd467c3de21049238c6bde1bae4f7882ad38eef50359"
   }
 };
 // END GENERATED RELEASE
