@@ -1,286 +1,855 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MDLxDCC Arenas — Grand Challenge Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a0a14">
+<meta name="description" content="MDLxDCC Grand Challenge Arenas Hub: Herculaneum [V10] first blind CT/IR pilot on PHercParis1Fr34.volpkg, Prize 42 H × AI 4-hour ROI gates, ARC-AGI-3 interactive lab, Clay Millennium, RH, Poincaré, AMR, NAS, and verified practical domains.">
+<title>MDLxDCC Arenas — Grand Challenge Hub, Herculaneum [V10] &amp; Prize 42 H × AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b14'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-size='14' font-family='monospace' fill='%2334d399'%3E8Z%3C/text%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#0a0a14; --card:#10101e; --card2:#0d1324; --text:#d8dceb; --dim:#9da4bd; --muted:#69708b;
-  --line:#242842; --blue:#4a9ede; --green:#2ecc94; --gold:#e8c840; --red:#e05070; --purple:#a87cdf; --teal:#3ecdc4; --pink:#e868a0;
+  --bg:#0a0b14;--bg2:#0e1222;--card:#111629;--card2:#0d1324;--panel:#151d36;
+  --heading:#ffffff;--text:#dde3f2;--dim:#aeb7cf;--muted:#8490ad;--line:#252c48;
+  --blue:#58aaf5;--cyan:#45d5cc;--green:#34d399;--gold:#f0cb48;--red:#f06582;--purple:#b08cf5;--pink:#eb74aa;
+  --topbar-bg:rgba(10,11,20,.92);--callout-bg:linear-gradient(135deg,rgba(88,170,245,.12),rgba(52,211,153,.08));
+  --callout-text:#e4eeff;--warn-bg:linear-gradient(135deg,rgba(240,203,72,.12),rgba(240,101,130,.07));--warn-text:#fff4d4;
+  --code-bg:#080d18;--code-text:#dce8ff;--th-bg:#171e36;--td-bg:#0f1426;--btn-bg:#131b32;--btn-hover:#1d2848;
+  --svg-bg:#090e1c;--svg-text:#dbe7fb;--svg-axis:#3d4d70;--svg-grid:#202b47;
+  --shadow:0 18px 54px rgba(0,0,0,.28);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fb;--bg2:#e8eef7;--card:#ffffff;--card2:#f8fafd;--panel:#eef3fa;
+  --heading:#0f172a;--text:#1e293b;--dim:#334155;--muted:#475569;--line:#cbd5e1;
+  --blue:#0369a1;--cyan:#0e7490;--green:#047857;--gold:#92400e;--red:#be123c;--purple:#6d28d9;--pink:#be185d;
+  --topbar-bg:rgba(244,247,251,.95);--callout-bg:linear-gradient(135deg,rgba(3,105,161,.09),rgba(4,120,87,.07));
+  --callout-text:#0f172a;--warn-bg:linear-gradient(135deg,rgba(146,64,14,.10),rgba(190,18,60,.07));--warn-text:#451a03;
+  --code-bg:#edf2f7;--code-text:#0f172a;--th-bg:#e2e8f0;--td-bg:#ffffff;--btn-bg:#ffffff;--btn-hover:#e2e8f0;
+  --svg-bg:#f8fafc;--svg-text:#0f172a;--svg-axis:#64748b;--svg-grid:#cbd5e1;
+  --shadow:0 12px 34px rgba(15,23,42,.08);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.72}
-.wrapper{max-width:1140px;margin:0 auto;padding:0 16px 60px}
-.topbar{position:sticky;top:0;z-index:10;background:rgba(8,8,16,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin:0 -16px 22px;padding:10px 16px}
-.topbar-inner{max-width:1140px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--blue);letter-spacing:.18em;text-transform:uppercase;font-size:.78rem;text-decoration:none}
-.nav{display:flex;gap:8px;flex-wrap:wrap}
-.nav a{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.74rem;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px}
-.nav a:hover{border-color:var(--blue);color:var(--blue)}
-header{padding:34px 0 26px;border-bottom:1px solid var(--line);margin-bottom:24px}
-.kicker{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--green);letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;margin-bottom:10px}
-h1{font-size:clamp(2.2rem,5.5vw,4.3rem);line-height:1.03;margin:0 0 12px;color:#fff}
-.subtitle{max-width:900px;color:var(--dim);font-size:1.08rem}
-.meta{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);font-size:.8rem;margin-top:14px}
-h2{font-size:1.72rem;color:#fff;margin:2.1em 0 .55em;border-bottom:1px solid var(--line);padding-bottom:.35em}
-h3{font-size:1.15rem;color:#fff;margin:.2em 0 .45em}
-p{margin:.72em 0}
-a{color:var(--blue)}
-.callout{background:linear-gradient(135deg,rgba(74,158,222,.1),rgba(46,204,148,.07));border:1px solid rgba(74,158,222,.28);border-left:4px solid var(--blue);border-radius:12px;padding:17px 20px;margin:20px 0;color:#dce7ff}
-.callout strong{color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:18px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:.18s transform,.18s border-color}
-.card:hover{transform:translateY(-2px);border-color:rgba(74,158,222,.55)}
-.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.72rem;color:var(--dim)}
-.active{border-color:var(--green);color:var(--green);background:rgba(46,204,148,.09)}
-.ready{border-color:var(--blue);color:var(--blue);background:rgba(74,158,222,.09)}
-.designed{border-color:var(--purple);color:var(--purple);background:rgba(168,124,223,.09)}
-.future{border-color:var(--muted);color:var(--dim);background:rgba(105,112,139,.08)}
-.positive{border-color:var(--gold);color:var(--gold);background:rgba(232,200,64,.1)}
-.verified{border-color:var(--teal);color:var(--teal);background:rgba(62,205,196,.09)}
-.deep{border-color:var(--pink);color:var(--pink);background:rgba(232,104,160,.09)}
-.card p{font-size:.94rem;color:#bbc4dc}
-.card-link{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.8rem;border:1px solid rgba(74,158,222,.28);border-radius:999px;padding:5px 11px;margin-top:8px}
-.card-link:hover{background:rgba(74,158,222,.1)}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:16px 0}
-table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:780px}
-th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
-th{background:#171b2f;color:#fff}
-td{background:#0f1220;color:#d0d6e8}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;background:radial-gradient(circle at 12% 0,rgba(88,170,245,.13),transparent 30%),radial-gradient(circle at 90% 10%,rgba(52,211,153,.09),transparent 28%),var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.68;overflow-x:hidden}
+html[data-theme="light"] body{background:var(--bg)}
+html[data-lang="en"] .sl,html[data-lang="sl"] .en{display:none!important}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+code,pre{font-family:var(--mono)}
+code{background:var(--code-bg);color:var(--cyan);padding:1px 5px;border-radius:5px;font-size:.88em}
+.skip{position:absolute;left:-9999px;top:8px;z-index:200;background:var(--blue);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700}
+.skip:focus{left:8px}
+.wrapper{max-width:1180px;margin:0 auto;padding:0 16px 68px}
+
+.topbar{position:sticky;top:0;z-index:30;background:var(--topbar-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin:0 -16px 22px;padding:10px 16px}
+.topbar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font:700 .78rem var(--mono);color:var(--blue);letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nav a{display:inline-flex;align-items:center;min-height:44px;font:600 .74rem var(--mono);color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--btn-bg)}
+.nav a:hover,.nav a.active{border-color:var(--blue);color:var(--heading);background:rgba(88,170,245,.14);text-decoration:none}
+.ctrl-group{display:flex;gap:6px;align-items:center}
+.ctrl-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--btn-bg);color:var(--heading);font:700 .75rem var(--mono);cursor:pointer;transition:background .15s,border-color .15s}
+.ctrl-btn:hover{background:var(--btn-hover);border-color:var(--blue)}
+.ctrl-btn[aria-pressed="true"]{border-color:var(--cyan);background:rgba(69,213,204,.16)}
+
+header.hero{padding:28px 0 24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.kicker{font:700 .76rem var(--mono);color:var(--green);letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(2.1rem,5.4vw,4.1rem);line-height:1.04;margin:0 0 12px;color:var(--heading);letter-spacing:-.035em}
+.subtitle{max-width:920px;color:var(--dim);font-size:1.06rem;margin:0}
+.meta{font:.78rem var(--mono);color:var(--muted);margin-top:14px}
+h2{font-size:clamp(1.45rem,3vw,1.88rem);color:var(--heading);margin:1.9em 0 .55em;border-bottom:1px solid var(--line);padding-bottom:.35em}
+h3{font-size:1.12rem;color:var(--heading);margin:.2em 0 .45em}
+p{margin:.7em 0}
+
+.callout{background:var(--callout-bg);border:1px solid var(--blue);border-left:4px solid var(--blue);border-radius:14px;padding:16px 19px;margin:18px 0;color:var(--callout-text)}
+.callout.warn{background:var(--warn-bg);border-color:var(--gold);border-left-color:var(--gold);color:var(--warn-text)}
+.callout.good{border-color:var(--green);border-left-color:var(--green)}
+.callout strong{color:var(--heading)}
+
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0 24px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px 16px;box-shadow:var(--shadow)}
+.kpi .lbl{font:700 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font:800 1.55rem var(--mono);color:var(--heading);margin-top:5px}
+.kpi.green .val{color:var(--green)}.kpi.cyan .val{color:var(--cyan)}.kpi.gold .val{color:var(--gold)}.kpi.purple .val{color:var(--purple)}
+.kpi .note{font-size:.84rem;color:var(--dim);margin-top:4px;line-height:1.4}
+
+/* Herculaneum [V10] Spotlight */
+.spotlight{background:var(--card);border:2px solid var(--cyan);border-radius:20px;padding:24px 22px;margin:22px 0;box-shadow:var(--shadow)}
+.spotlight-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start;margin-top:14px}
+.spotlight-chart svg{display:block;width:100%;height:auto;background:var(--svg-bg);border:1px solid var(--line);border-radius:14px}
+.spotlight-chart svg text{font-family:var(--mono);fill:var(--svg-text)}
+.spotlight-chart svg .axis{stroke:var(--svg-axis);stroke-width:1}
+.spotlight-chart svg .gridline{stroke:var(--svg-grid);stroke-width:1}
+
+/* Interactive Filter & Search Explorer */
+.explorer-panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0;box-shadow:var(--shadow)}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search-input{flex:1 1 260px;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--code-bg);color:var(--heading);font:500 .95rem var(--sans)}
+.search-input::placeholder{color:var(--muted)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.filter-lbl{font:700 .7rem var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);min-width:86px}
+.filter-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--btn-bg);color:var(--dim);font:600 .76rem var(--mono);cursor:pointer;transition:border-color .15s,background .15s}
+.filter-btn:hover{border-color:var(--blue);color:var(--heading);background:var(--btn-hover)}
+.filter-btn[aria-pressed="true"]{border-color:var(--cyan);background:rgba(69,213,204,.16);color:var(--heading)}
+.count-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font:.8rem var(--mono);color:var(--dim)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px 18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .16s,border-color .16s;box-shadow:var(--shadow)}
+.card:hover{transform:translateY(-2px);border-color:var(--blue)}
+.card.featured{border-color:var(--cyan)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.card-rank{font:700 .72rem var(--mono);color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font:600 .7rem var(--mono);color:var(--dim)}
+.active{border-color:var(--green);color:var(--green);background:rgba(52,211,153,.10)}
+.ready{border-color:var(--blue);color:var(--blue);background:rgba(88,170,245,.10)}
+.designed{border-color:var(--purple);color:var(--purple);background:rgba(176,140,245,.10)}
+.future{border-color:var(--muted);color:var(--dim);background:rgba(132,144,173,.10)}
+.positive{border-color:var(--gold);color:var(--gold);background:rgba(240,203,72,.12)}
+.verified{border-color:var(--cyan);color:var(--cyan);background:rgba(69,213,204,.11)}
+.deep{border-color:var(--pink);color:var(--pink);background:rgba(235,116,170,.11)}
+.quarantine{border-color:var(--red);color:var(--red);background:rgba(240,101,130,.11)}
+.card p{font-size:.92rem;color:var(--dim);margin:6px 0}
+.roi-box{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--code-bg);border:1px solid var(--line);font-size:.82rem;color:var(--text)}
+.roi-box b{color:var(--gold);font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:3px}
+.card-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.card-link{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;text-decoration:none;font:600 .78rem var(--mono);border:1px solid var(--blue);border-radius:999px;padding:6px 13px;color:var(--blue);background:var(--btn-bg)}
+.card-link:hover{background:rgba(88,170,245,.14);text-decoration:none}
+.status-pill-static{display:inline-flex;align-items:center;min-height:44px;font:600 .74rem var(--mono);border:1px dashed var(--line);border-radius:999px;padding:6px 12px;color:var(--muted)}
+
+.table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:14px;margin:16px 0;background:var(--td-bg)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:740px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;color:var(--text)}
+th{background:var(--th-bg);color:var(--heading);font:700 .7rem var(--mono);text-transform:uppercase;letter-spacing:.06em}
 tr:last-child td{border-bottom:none}
-code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-pre{background:#080d18;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:.9rem;line-height:1.55;color:#dce8ff}
-footer{border-top:1px solid var(--line);margin-top:42px;padding-top:16px;color:var(--muted);font-size:.9rem}
+.good{color:var(--green);font-weight:700}
+.bad{color:var(--red);font-weight:700}
+.gold-txt{color:var(--gold);font-weight:700}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.86rem;line-height:1.55;color:var(--code-text)}
+footer{border-top:1px solid var(--line);margin-top:42px;padding-top:18px;color:var(--muted);font-size:.86rem}
+
+@media(max-width:860px){
+  .spotlight-grid{grid-template-columns:1fr}
+}
 @media(max-width:700px){
-  body{font-size:19px;line-height:1.78}
-  .wrapper{padding:0 12px 48px}
-  .topbar{margin:0 -12px 18px;padding:9px 12px}
-  h1{font-size:2.35rem}
-  h2{font-size:1.55rem}
-  .card p{font-size:1rem}
+  .wrapper{padding:0 12px 52px}
+  .topbar{margin:0 -12px 18px;padding:8px 12px}
+  .spotlight{padding:18px 14px}
+  .explorer-panel{padding:14px}
+  .nav{overflow-x:auto;flex-wrap:nowrap;max-width:100%;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .nav a{flex:0 0 auto}
+  .filter-lbl{min-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#main"><span class="en">Skip to main content</span><span class="sl">Preskoči na glavno vsebino</span></a>
 <div class="wrapper">
-<div class="topbar"><div class="topbar-inner">
-  <a class="brand" href="#top">BD × AI Lab</a>
-  <div class="nav">
-    <a href="MDLxDCC.html">Kernel</a>
-    <a href="MDLxDCC-Arena-Millennium.html">Millennium</a>
-    <a href="MDLxDCC-Arena-RH.html">RH / Prime Gaps</a>
-    <a href="MDLxDCC-Arena-ARC.html">ARC</a>
-    <a href="MDLxDCC-Arena-AMR.html">AMR</a>
-    <a href="#formal">Formal</a>
-    <a href="#benchmark">Benchmarks</a>
-    <a href="#practical">Practical</a>
-    <a href="#naming">Naming</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">BD × AI Lab · Arenas</a>
+    <div class="topbar-right">
+      <nav class="nav" aria-label="Primary arena navigation">
+        <a href="MDLxDCC.html"><span class="en">Kernel</span><span class="sl">Jedro</span></a>
+        <a class="active" aria-current="page" href="MDLxDCC-Arenas.html"><span class="en">Arenas</span><span class="sl">Arene</span></a>
+        <a href="MDLxDCC-Arena-ARC.html"><span class="en">ARC Lab</span><span class="sl">ARC Lab</span></a>
+        <a href="MDLxDCC-Arena-Millennium.html">Millennium</a>
+        <a href="MDLxDCC-Arena-RH.html">RH</a>
+        <a href="MDLxDCC-Arena-Poincare.html">Poincaré</a>
+        <a href="MDLxDCC-Arena-AMR.html">AMR</a>
+        <a href="MDLxDCC-Arena-NAS.html">NAS</a>
+        <a href="/8zC/Hutter/">Hutter</a>
+        <a href="/8zC/">8zC</a>
+      </nav>
+      <div class="ctrl-group" role="group" aria-label="Display controls">
+        <button class="ctrl-btn" id="langToggle" type="button" aria-label="Switch language between English and Slovenian">SL</button>
+        <button class="ctrl-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme" aria-pressed="false">☀</button>
+      </div>
+    </div>
   </div>
-</div></div>
-
-<header id="top">
-  <div class="kicker">MDLxDCC execution hub</div>
-  <h1>Grand Challenge Arenas</h1>
-  <div class="subtitle">A single map of the formal, benchmark, and practical arenas where MDLxDCC is tested: from the Clay Millennium Prize Problems to ARC, Hutter, SAT/SMT, CASP, DREAM, XPRIZE, and already-working practical domains like TSP, DNA/RNA, NAS, Sudoku, chess, compression, trading, RH prime gaps, the Poincare positive-control arena, and the AMR strategy-control arena.</div>
-  <div class="meta">Version 0.4 · May 4, 2026 · BD × AI · public working page · AMR interim results integrated</div>
 </header>
 
-<div class="callout">
-  <strong>Core distinction.</strong> <em>MDLxDCC.html</em> explains the kernel. <em>MDLxDCC-Arenas.html</em> tracks where we test it. Deep-dive arena papers such as <em>MDLxDCC-Arena-Millennium.html</em>, <em>MDLxDCC-Arena-RH.html</em>, <em>MDLxDCC-Arena-Poincare.html</em>, and <em>MDLxDCC-Arena-AMR.html</em> document individual high-value arenas.
-</div>
+<main id="main">
+<header class="hero" id="top">
+  <div class="kicker">
+    <span class="en">MDLxDCC execution hub · Herculaneum [V10] &amp; Prize 42 H × AI</span>
+    <span class="sl">izvedbeno središče MDLxDCC · Herculaneum [V10] in Prize 42 H × AI</span>
+  </div>
+  <h1>
+    <span class="en">Grand Challenge Arenas</span>
+    <span class="sl">Arene velikih izzivov</span>
+  </h1>
+  <p class="subtitle en">One searchable execution map of every formal, Prize 42 H × AI, benchmark, and practical arena where the MDL × DCC kernel is tested under strict 4-hour ROI gates, public SOTA baselines (R4), and independent verification.</p>
+  <p class="subtitle sl">Enoten iskalni zemljevid vseh formalnih, Prize 42 H × AI, tekmovalnih in praktičnih aren, kjer preizkušamo jedro MDL × DCC pod strogimi 4-urnimi ROI vrati, javnimi SOTA referencami (R4) in neodvisno verifikacijo.</p>
+  <div class="meta">
+    <span class="en">Updated 2026-12-25 · BD × AI Lab · Herculaneum [V10] blind CT/IR pilot + Prize 42 H × AI 4h ROI gates integrated · zero dead links</span>
+    <span class="sl">Posodobljeno 25. 12. 2026 · BD × AI Lab · vključena slepi pilot Herculaneum [V10] in 4-urna ROI vrata Prize 42 H × AI · 0 mrtvih povezav</span>
+  </div>
+</header>
 
+<section class="kpi-strip" aria-label="Arena hub summary metrics">
+  <div class="kpi cyan">
+    <div class="lbl"><span class="en">Herculaneum [V10] Layer-Jump</span><span class="sl">Herculaneum [V10] preskok plasti</span></div>
+    <div class="val">0.9600</div>
+    <div class="note"><span class="en">AUC-ROC on PHercParis1Fr34.volpkg (AUC-PR 0.9622)</span><span class="sl">AUC-ROC na PHercParis1Fr34.volpkg (AUC-PR 0,9622)</span></div>
+  </div>
+  <div class="kpi green">
+    <div class="lbl"><span class="en">Herculaneum Blind Ink Pilot</span><span class="sl">Slepi test črnila (SEED_B)</span></div>
+    <div class="val">0.6340</div>
+    <div class="note"><span class="en">vs CT-only 0.5783 · wrong-ctx 0.4837 rejected</span><span class="sl">proti CT-only 0,5783 · napačen kont. 0,4837 zavrnjen</span></div>
+  </div>
+  <div class="kpi gold">
+    <div class="lbl"><span class="en">Prize 42 H × AI Top-10</span><span class="sl">Prize 42 H × AI Top-10</span></div>
+    <div class="val">4h ROI</div>
+    <div class="note"><span class="en">Blind 6-model ZBOR rank + hard KEEP / KILL gates</span><span class="sl">Slepi 6-članski ZBOR + trda vrata KEEP / KILL</span></div>
+  </div>
+  <div class="kpi purple">
+    <div class="lbl"><span class="en">Interactive ARC MDL Lab</span><span class="sl">Interaktivni ARC MDL Lab</span></div>
+    <div class="val">10 Rules</div>
+    <div class="note"><span class="en"><a href="MDLxDCC-Arena-ARC.html#mdl-lab">Live browser bit-length evaluator →</a></span><span class="sl"><a href="MDLxDCC-Arena-ARC.html#mdl-lab">Živi brskalniški ocenjevalnik bitov →</a></span></div>
+  </div>
+</section>
+
+<!-- ================= HERCULANEUM [V10] SPOTLIGHT ================= -->
+<section class="spotlight" id="herculaneum-v10" aria-labelledby="hercHeading">
+  <div class="kicker" style="color:var(--cyan)">
+    <span class="en">verified blind CT/IR pilot · 2026-12-21 · PHercParis1Fr34.volpkg · 5/5 SHA-256 PASS</span>
+    <span class="sl">preverjen 1. slepi CT/IR pilot · 21. 12. 2026 · PHercParis1Fr34.volpkg · 5/5 SHA-256 PASS</span>
+  </div>
+  <h2 id="hercHeading" style="margin-top:4px;border:none;padding:0">
+    <span class="en">Herculaneum Frag3-Arena-Core + [V10] Sheet-Switch Detector</span>
+    <span class="sl">Herculaneum Frag3-Arena-Core + [V10] detektor preskoka plasti</span>
+  </h2>
+  <p class="en">Our first real blind CT/IR experiment on carbonized Herculaneum papyrus volume <code>PHercParis1Fr34.volpkg</code> tests whether MDL/multi-anchor context and <code>8zTSP</code>-derived geometric sheet tracking separate real ink and sheet-switches from CT-only noise without hallucinating on wrong text.</p>
+  <p class="sl">Naš prvi resnični slepi CT/IR test na zoglenelem papirusu Herculaneum <code>PHercParis1Fr34.volpkg</code> preverja, ali večsidrni kontekst in geometrijsko sledenje plasti (prenos iz <code>8zTSP</code>) ločita pravo črnilo in preskoke ovoja od samega CT šuma brez haluciniranja pri napačnem besedilu.</p>
+
+  <div class="spotlight-grid">
+    <div>
+      <div class="table-wrap" style="margin:0">
+        <table style="min-width:440px" aria-label="Herculaneum PHercParis1Fr34.volpkg blind CT/IR test results">
+          <thead>
+            <tr>
+              <th><span class="en">Arm / Detector</span><span class="sl">Veja / Detektor</span></th>
+              <th>AUC-ROC</th>
+              <th>AUC-PR</th>
+              <th><span class="en">Key Control / CI</span><span class="sl">Kontrola / 95 % CI</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><code>[V10]</code> Layer-Jump</strong></td>
+              <td class="good">0.9600</td>
+              <td class="good">0.9622</td>
+              <td><span class="en">0 B CT mutation; discrete 3-class delta-z = 0.4000 (open)</span><span class="sl">0 B mutacije CT; 3-razredni delta-z = 0,4000 (odprto)</span></td>
+            </tr>
+            <tr>
+              <td><strong><code>SEED_B_MULTI_ANCHOR</code></strong></td>
+              <td class="good">0.6340</td>
+              <td class="good">0.4452</td>
+              <td>95% CI [0.5277, 0.7256] · ΔROC [+0.0129, +0.1101] · FCR<sub>blank</sub>=0.0000</td>
+            </tr>
+            <tr>
+              <td><code>SEED_C3_CURVE_TRANSPORT</code></td>
+              <td class="gold-txt">0.5955</td>
+              <td>—</td>
+              <td>ΔROC [+0.0024, +0.0315] at equal 29.8M voxel budget</td>
+            </tr>
+            <tr>
+              <td><code>NO_LANG_CT_ONLY</code> <span class="en">(baseline)</span><span class="sl">(osnova)</span></td>
+              <td>0.5783</td>
+              <td>0.3902</td>
+              <td><span class="en">Pure CT baseline without anchor context</span><span class="sl">Čista CT osnova brez sidrnega konteksta</span></td>
+            </tr>
+            <tr>
+              <td><code>WRONG_CONTEXT_CTRL</code> <span class="en">(null)</span><span class="sl">(neg. kontrola)</span></td>
+              <td class="bad">0.4837</td>
+              <td>—</td>
+              <td><span class="en"><strong>Rejected by CT</strong> (FCR = 1.00 · no hallucinated lift)</span><span class="sl"><strong>CT zavrne napačen kontekst</strong> (FCR = 1,00 · 0 halucinacij)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="spotlight-chart">
+      <svg role="img" aria-label="Herculaneum PHercParis1Fr34 blind CT/IR AUC-ROC comparison chart" viewBox="0 0 480 250">
+        <line class="axis" x1="158" y1="22" x2="158" y2="205"></line>
+        <line class="axis" x1="158" y1="205" x2="455" y2="205"></line>
+        <line class="gridline" x1="232" y1="22" x2="232" y2="205"></line>
+        <line class="gridline" x1="306" y1="22" x2="306" y2="205"></line>
+        <line class="gridline" x1="380" y1="22" x2="380" y2="205"></line>
+        <line class="gridline" x1="454" y1="22" x2="454" y2="205"></line>
+        <!-- Chance line 0.50 -->
+        <line x1="306" y1="22" x2="306" y2="205" stroke="#f0cb48" stroke-dasharray="4 4" stroke-width="1.2"></line>
+
+        <text x="10" y="48" font-size="11">[V10] Layer-Jump</text>
+        <rect x="158" y="32" width="284" height="22" rx="4" fill="#34d399"></rect>
+        <text x="447" y="48" font-size="11" font-weight="700">0.960</text>
+
+        <text x="10" y="86" font-size="11">SEED_B Multi-Anc</text>
+        <rect x="158" y="70" width="188" height="22" rx="4" fill="#45d5cc"></rect>
+        <text x="352" y="86" font-size="11" font-weight="700">0.6340</text>
+
+        <text x="10" y="124" font-size="11">SEED_C3 Curve</text>
+        <rect x="158" y="108" width="176" height="22" rx="4" fill="#58aaf5"></rect>
+        <text x="340" y="124" font-size="11">0.5955</text>
+
+        <text x="10" y="162" font-size="11">CT-Only Baseline</text>
+        <rect x="158" y="146" width="171" height="22" rx="4" fill="#8490ad"></rect>
+        <text x="335" y="162" font-size="11">0.5783</text>
+
+        <text x="10" y="200" font-size="11">Wrong-Ctx Ctrl</text>
+        <rect x="158" y="184" width="143" height="22" rx="4" fill="#f06582"></rect>
+        <text x="307" y="200" font-size="11">0.4837 (rej.)</text>
+
+        <text x="155" y="226" font-size="10">0.00</text>
+        <text x="294" y="226" font-size="10">0.50</text>
+        <text x="435" y="226" font-size="10">1.00</text>
+        <text x="158" y="242" font-size="10">PHercParis1Fr34.volpkg · Blind CT/IR Pilot (2026-12-21)</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-bottom:0">
+    <span class="en"><strong>Honest R4 Scope Boundary:</strong> This is a <strong>first blind CT/IR pilot on a single real fragment</strong> (<code>PHercParis1Fr34.volpkg</code>), <em>not</em> a deciphered full scroll and <em>not</em> a solved Vesuvius Grand Prize. <code>SEED_B_MULTI_ANCHOR</code> beats <code>CT-only</code> with strictly positive 95% paired CI and rejects wrong-text hallucinations (<code>0.4837</code>), while higher I/O budget (121M vs 29.8M voxels), wrong-context FCR (0.15 on SEED_B), and 3-class discrete <code>delta-z</code> alignment (<code>0.4000</code>) remain active engineering targets.</span>
+    <span class="sl"><strong>Poštena R4 meja dometa:</strong> To je <strong>prvi slepi CT/IR pilot na enem realnem fragmentu</strong> (<code>PHercParis1Fr34.volpkg</code>), <em>ne</em> še razbrana celotna knjiga in <em>ne</em> rešena glavna nagrada Vesuvius. <code>SEED_B_MULTI_ANCHOR</code> statistično značilno preseže <code>CT-only</code> in zavrne napačen kontekst (<code>0,4837</code>), višji I/O proračun (121M vs 29,8M vokslov) in diskretna 3-razredna poravnava <code>delta-z</code> (<code>0,4000</code>) pa ostajata odprti razvojni nalogi.</span>
+  </div>
+</section>
+
+<!-- ================= INTERACTIVE ARENA & PRIZE 42 EXPLORER ================= -->
+<section id="explorer" aria-labelledby="explorerHeading">
+  <h2 id="explorerHeading">
+    <span class="en">1. Interactive Arena &amp; Prize 42 H × AI Explorer (4-Hour ROI Gates)</span>
+    <span class="sl">1. Interaktivni iskalnik aren in Prize 42 H × AI (4-urna ROI vrata)</span>
+  </h2>
+  <p class="en">Filter every active, verified, and Prize 42 H × AI candidate arena by frontier, 4-hour ROI gate status, or keyword. Every Prize 42 candidate must pass a cheap <strong>≤ 4-hour deterministic pilot</strong> against public SOTA (R4) before earning longer fleet compute (max 2–3 concurrent active prize arenas).</p>
+  <p class="sl">Filtriraj vse aktivne, preverjene in Prize 42 H × AI arene po področju, statusu 4-urnih ROI vrat ali ključni besedi. Vsak kandidat Prize 42 mora prestati poceni <strong>≤ 4-urni deterministični pilot</strong> proti javnemu SOTA (R4), preden dobi daljši proračun flote (največ 2–3 aktivne nagradne arene hkrati).</p>
+
+  <div class="explorer-panel">
+    <div class="search-row">
+      <label class="skip" for="arenaSearch"><span class="en">Search arenas</span><span class="sl">Išči arene</span></label>
+      <input class="search-input" id="arenaSearch" type="search" placeholder="Search arenas, Herculaneum, Squares, FrontierOR, ARC, Hutter, SOTA, ROI gate…" aria-label="Search arenas by keyword, SOTA, or ROI gate">
+      <button class="ctrl-btn" id="resetFiltersBtn" type="button"><span class="en">Reset</span><span class="sl">Ponastavi</span></button>
+    </div>
+
+    <div class="filter-row" role="group" aria-label="Filter by frontier" id="frontierFilters">
+      <span class="filter-lbl"><span class="en">Frontier:</span><span class="sl">Področje:</span></span>
+      <button type="button" class="filter-btn" data-frontier="all" aria-pressed="true"><span class="en">All</span><span class="sl">Vse</span></button>
+      <button type="button" class="filter-btn" data-frontier="prize42" aria-pressed="false">Prize 42 H × AI</button>
+      <button type="button" class="filter-btn" data-frontier="formal" aria-pressed="false"><span class="en">Formal Math</span><span class="sl">Formalna mat.</span></button>
+      <button type="button" class="filter-btn" data-frontier="benchmark" aria-pressed="false"><span class="en">Benchmarks</span><span class="sl">Tekmovanja</span></button>
+      <button type="button" class="filter-btn" data-frontier="practical" aria-pressed="false"><span class="en">Practical Verified</span><span class="sl">Praktično preverjeno</span></button>
+    </div>
+
+    <div class="filter-row" role="group" aria-label="Filter by ROI gate status" id="gateFilters">
+      <span class="filter-lbl"><span class="en">ROI Gate:</span><span class="sl">ROI vrata:</span></span>
+      <button type="button" class="filter-btn" data-gate="all" aria-pressed="true"><span class="en">All Gates</span><span class="sl">Vsi statusi</span></button>
+      <button type="button" class="filter-btn" data-gate="verified" aria-pressed="false"><span class="en">Verified / Pilot PASS</span><span class="sl">Preverjeno / Pilot PASS</span></button>
+      <button type="button" class="filter-btn" data-gate="roi4h" aria-pressed="false"><span class="en">4h ROI Gate Ready</span><span class="sl">4h ROI vrata</span></button>
+      <button type="button" class="filter-btn" data-gate="quarantine" aria-pressed="false"><span class="en">IP-Quarantine / Hold</span><span class="sl">IP karantena / Čakalnica</span></button>
+    </div>
+
+    <div class="count-bar">
+      <span id="arenaCount" aria-live="polite"></span>
+      <span class="en">Rule: max 2–3 active prize arenas concurrently · 100% Clean-Room IP protected</span>
+      <span class="sl">Pravilo: maks. 2–3 aktivne nagradne arene hkrati · 100 % Clean-Room IP zaščiten</span>
+    </div>
+  </div>
+
+  <div class="grid" id="arenasGrid" aria-live="polite"></div>
+</section>
+
+<!-- ================= ARENA MODEL & 4-HOUR ROI PROTOCOL ================= -->
 <section id="model">
-<h2>1. Arena model</h2>
-<p>Each arena follows the same pattern:</p>
-<pre>problem → trace → encoding → MDL sensors → null controls → DCC search/governance → invariant target → practical output or proof bridge</pre>
-
-<div class="grid">
-  <div class="card">
-    <h3>Formal frontier</h3>
-    <div class="badges"><span class="badge deep">proof-facing</span></div>
-    <p>Problems where the endpoint is a formal invariant, theorem, or proof bridge. Clay Millennium problems belong here.</p>
+  <h2>
+    <span class="en">2. Universal Arena Pattern &amp; 4-Hour ROI Gate Protocol</span>
+    <span class="sl">2. Univerzalni vzorec aren in protokol 4-urnih ROI vrat</span>
+  </h2>
+  <pre>problem → trace → encoding → MDL sensors → null controls → DCC governance → 4h ROI Gate (vs public SOTA R4) → KEEP / KILL / HOLD</pre>
+  <div class="callout good">
+    <span class="en"><strong>Core distinction:</strong> <a href="MDLxDCC.html">MDLxDCC.html</a> explains the kernel and 65-domain map. <strong>MDLxDCC-Arenas.html</strong> is the live execution hub tracking where the kernel is tested against real external benchmarks and strict 4-hour ROI gates.</span>
+    <span class="sl"><strong>Osnovna razlika:</strong> <a href="MDLxDCC.html">MDLxDCC.html</a> razloži jedro in zemljevid 65 domen. <strong>MDLxDCC-Arenas.html</strong> je živo izvedbeno središče, ki sledi preizkusom jedra na zunanjih merilih pod strogimi 4-urnimi ROI vrati.</span>
   </div>
-  <div class="card">
-    <h3>Benchmark frontier</h3>
-    <div class="badges"><span class="badge ready">metric-facing</span></div>
-    <p>Competitions and open benchmarks with clear scoring: ARC, Hutter, SAT/SMT/PACE, CASP, DREAM, MLPerf, Kaggle-like arenas.</p>
-  </div>
-  <div class="card">
-    <h3>Practical frontier</h3>
-    <div class="badges"><span class="badge verified">use-facing</span></div>
-    <p>Domains where value comes from working solutions now: TSP/trips, routing, compression, trading, drug discovery, protein folding, cyber, logistics.</p>
-  </div>
-</div>
 </section>
 
-<section id="formal">
-<h2>2. Formal mathematics arenas</h2>
-<div class="grid">
-  <div class="card">
-    <div class="card-head"><h3>Clay Millennium Prize Problems</h3></div>
-    <div class="badges"><span class="badge deep">deep dive</span><span class="badge active">RH active</span><span class="badge positive">Poincaré control</span></div>
-    <p>All seven Clay problems mapped into signal arenas. RH is active through prime-gap compression; Poincare now has a v0.2 positive-control result showing structure-preserving simplification across 550 cases.</p>
-    <a class="card-link" href="MDLxDCC-Arena-Millennium.html">Open millennium arena →</a>
-  </div>
-  <div class="card">
-    <h3>Riemann Hypothesis / Prime Gaps</h3>
-    <div class="badges"><span class="badge active">active</span><span class="badge ready">E2/SEA</span></div>
-    <p>Prime gaps, wheel/Markov controls, scaling tests, and the search for a formal prime-distribution invariant.</p>
-    <a class="card-link" href="MDLxDCC-Arena-RH.html">Open RH arena →</a>
-  </div>
-  <div class="card">
-    <h3>P vs NP Practical Tractability</h3>
-    <div class="badges"><span class="badge designed">designed</span></div>
-    <p>Not a claim of formal P=NP. The practical question: how much of the real problem universe is structurally compressible enough to become governable?</p>
-    <a class="card-link" href="MDLxDCC-arena-p-vs-np.html">Future page →</a>
-  </div>
-  <div class="card">
-    <h3>Poincaré Positive Control</h3>
-    <div class="badges"><span class="badge positive">positive control</span><span class="badge verified">v0.2 pass</span><span class="badge active">domain #11 candidate</span></div>
-    <p>Use the solved case as a calibration mirror. v0.2: 550 cases, 0 DCC invariant violations, 0 path breaks, 0 false sphere classifications; DCC-beam beats MDL-only in hard 2D and full-grid regimes.</p>
-    <a class="card-link" href="MDLxDCC-Arena-Poincare.html">Open Poincare arena →</a>
-  </div>
-</div>
-</section>
-
-<section id="benchmark">
-<h2>3. Benchmark and competition arenas</h2>
-<div class="grid">
-  <div class="card">
-    <h3>ARC Prize / ARC-AGI</h3>
-    <div class="badges"><span class="badge active">active prototype</span><span class="badge deep">pure MDL</span><span class="badge positive">v0.4 partial</span></div>
-    <p>Program synthesis as shortest explanatory rule. Active private ARC-AGI × MDLxDCC arena with dynamic primitives, category routing, family filters, workers, LOO, and failure mining.</p>
-    <a class="card-link" href="MDLxDCC-Arena-ARC.html">Open ARC arena →</a>
-  </div>
-  <div class="card">
-    <h3>Hutter Prize</h3>
-    <div class="badges"><span class="badge ready">ready</span><span class="badge deep">compression intelligence</span></div>
-    <p>Compression as intelligence. Natural home for 8Z/MDL generators and DCC codec switching.</p>
-    <a class="card-link" href="MDLxDCC-arena-hutter.html">Future page →</a>
-  </div>
-  <div class="card">
-    <h3>SAT / SMT / PACE / MiniZinc</h3>
-    <div class="badges"><span class="badge ready">ready</span><span class="badge deep">P vs NP practical</span></div>
-    <p>Solver traces, restarts, clause-learning motifs, hardness signatures, and practical tractability maps.</p>
-    <a class="card-link" href="MDLxDCC-arena-sat-smt-pace.html">Future page →</a>
-  </div>
-  <div class="card">
-    <h3>CASP / Protein Structure</h3>
-    <div class="badges"><span class="badge designed">designed</span><span class="badge verified">DNA bridge</span></div>
-    <p>Sequence-to-structure traces, contact maps, folding motifs, and the DNA/RNA scanner transfer path.</p>
-    <a class="card-link" href="MDLxDCC-arena-casp-protein.html">Future page →</a>
-  </div>
-  <div class="card">
-    <h3>DREAM / Biomedical Challenges</h3>
-    <div class="badges"><span class="badge designed">designed</span></div>
-    <p>Omics, biomarkers, drug response, disease subtypes, and biological predictor governance under strong null controls.</p>
-    <a class="card-link" href="MDLxDCC-arena-dream-bio.html">Future page →</a>
-  </div>
-  <div class="card">
-    <h3>XPRIZE / Applied Civilization Problems</h3>
-    <div class="badges"><span class="badge future">future</span></div>
-    <p>Wildfire, water, carbon removal, quantum applications, healthspan, and other real-world DCC governance arenas.</p>
-    <a class="card-link" href="MDLxDCC-arena-xprize.html">Future page →</a>
-  </div>
-</div>
-</section>
-
-<section id="practical">
-<h2>4. Practical proof-bearing and high-value arenas</h2>
-<div class="grid">
-  <div class="card">
-    <h3>TSP / TripOpti</h3>
-    <div class="badges"><span class="badge verified">verified</span><span class="badge active">client-side</span><span class="badge deep">MDL×DCC LAB</span></div>
-    <p>Browser-native route optimization with Fast, Deep and experimental Deep · MDL×DCC modes. The product branch keeps the core stop-order search local while carrying selected TSP research mechanisms into an ordinary web runtime.</p>
-    <a class="card-link" href="../Trip/TripOpti.html">TripOpti project &amp; evidence →</a>
-  </div>
-  <div class="card">
-    <h3>DNA / RNA Structure</h3>
-    <div class="badges"><span class="badge verified">verified</span><span class="badge deep">Z=70+ family</span></div>
-    <p>High-Z biological sequence signals show that MDLxDCC can detect hidden mathematical order in natural sequence data.</p>
-    <a class="card-link" href="DNA.html">DNA paper →</a>
-  </div>
-  <div class="card">
-    <h3>AMR Strategy Control</h3>
-    <div class="badges"><span class="badge active">interim active</span><span class="badge verified">42,682 clean runs</span></div>
-    <p>Abstract resistance-control simulation. Interim result: all viable complete strategies contain <code>WEAKEN_ESCAPED</code>; current robust winner is <code>combo__weaken_escaped__freeze_dim</code>; DCC basic failure exposes the next selector patch.</p>
-    <a class="card-link" href="MDLxDCC-Arena-AMR.html">Open AMR arena →</a>
-  </div>
-  <div class="card">
-    <h3>NAS / Architecture Search</h3>
-    <div class="badges"><span class="badge verified">verified</span></div>
-    <p>Search spaces become steerable when architecture traces reveal compressible structure.</p>
-    <a class="card-link" href="MDLxDCC.html">Domain map →</a>
-  </div>
-  <div class="card">
-    <h3>Compression / 8Z</h3>
-    <div class="badges"><span class="badge verified">verified</span></div>
-    <p>Images, audio, FASTA/genomics, and other formats demonstrate MDL as shorter description of real structure.</p>
-    <a class="card-link" href="MDLxDCC.html">Domain map →</a>
-  </div>
-  <div class="card">
-    <h3>Chess / Sudoku / Crosswords</h3>
-    <div class="badges"><span class="badge verified">verified + active</span></div>
-    <p>Decision quality, elegance, and constraint satisfaction can be governed through compressibility and DCC scoring.</p>
-    <a class="card-link" href="../S/">Sudoku →</a>
-  </div>
-  <div class="card">
-    <h3>Trading / Regime Governance</h3>
-    <div class="badges"><span class="badge verified">verified</span></div>
-    <p>Market traces, lead-lag structure, and semantic inversion across DCC layers: same sensor, different action depending on governance level.</p>
-    <a class="card-link" href="MDLxDCC.html">Domain map →</a>
-  </div>
-  <div class="card">
-    <h3>Protein Folding / Drug Discovery</h3>
-    <div class="badges"><span class="badge designed">designed</span></div>
-    <p>Natural next life-science arenas: sequence-to-structure, contact maps, molecule search, biological null ladders.</p>
-    <a class="card-link" href="MDLxDCC-arena-casp-protein.html">Future protein arena →</a>
-  </div>
-  <div class="card">
-    <h3>Telecom / Routing / HPC / Cloud</h3>
-    <div class="badges"><span class="badge designed">designed</span></div>
-    <p>Fleet governance, traffic engineering, scheduling, resource allocation, and regime switching across large infrastructure systems.</p>
-    <a class="card-link" href="MDLxDCC.html">Domain map →</a>
-  </div>
-</div>
-</section>
-
+<!-- ================= CANONICAL CATALOG TABLE ================= -->
 <section id="catalog">
-<h2>5. First arena catalog</h2>
-<div class="table-wrap">
-<table>
-<tr><th>Arena</th><th>Status</th><th>First useful experiment</th><th>Canonical page name</th></tr>
-<tr><td>Grand Challenge hub</td><td>active</td><td>Maintain all arenas and statuses</td><td><code>MDLxDCC-Arenas.html</code></td></tr>
-<tr><td>Clay Millennium</td><td>deep dive</td><td>Formal signal maps for all 7 problems</td><td><code>MDLxDCC-Arena-Millennium.html</code></td></tr>
-<tr><td>RH / prime gaps</td><td>active</td><td>LZ76 + wheel/Markov/Cramér + scaling</td><td><code>MDLxDCC-Arena-RH.html</code></td></tr>
-<tr><td>P vs NP</td><td>designed</td><td>SAT/TSP/NAS practical tractability traces</td><td><code>MDLxDCC-arena-p-vs-np.html</code></td></tr>
-<tr><td>Poincare</td><td>v0.2 positive-control PASS</td><td>550-case structure-preserving simplification calibration; DCC-beam vs MDL-only; 0 false sphere</td><td><code>MDLxDCC-Arena-Poincare.html</code></td></tr>
-<tr><td>ARC-AGI × MDLxDCC</td><td>active private prototype</td><td>Dynamic primitive arena; v0.4 partial: category/family routing signal, natural-law primitives, failure mining</td><td><code>MDLxDCC-Arena-ARC.html</code></td></tr>
-<tr><td>Hutter Prize</td><td>ready</td><td>Compression-intelligence benchmark</td><td><code>MDLxDCC-arena-hutter.html</code></td></tr>
-<tr><td>SAT/SMT/PACE</td><td>ready</td><td>Solver-trace compression / hardness signatures</td><td><code>MDLxDCC-arena-sat-smt-pace.html</code></td></tr>
-<tr><td>CASP / protein</td><td>designed</td><td>DNA scanner → protein sequence / contact map</td><td><code>MDLxDCC-arena-casp-protein.html</code></td></tr>
-<tr><td>AMR strategy control</td><td>interim active</td><td>64,800-task abstract strategy sweep; current signal: WEAKEN_ESCAPED kernel and DCC selector patch target</td><td><code>MDLxDCC-Arena-AMR.html</code></td></tr>
-<tr><td>DREAM / biomedicine</td><td>designed</td><td>Omics / biomarkers / drug response</td><td><code>MDLxDCC-arena-dream-bio.html</code></td></tr>
-<tr><td>XPRIZE</td><td>future</td><td>Applied DCC governance challenges</td><td><code>MDLxDCC-arena-xprize.html</code></td></tr>
-</table>
-</div>
+  <h2>
+    <span class="en">3. Canonical Live Arena Directory (Zero-404 Map)</span>
+    <span class="sl">3. Kanonični imenik živih aren (brez 404 povezav)</span>
+  </h2>
+  <div class="table-wrap">
+    <table aria-label="Canonical live MDL x DCC arena pages">
+      <thead>
+        <tr>
+          <th><span class="en">Arena</span><span class="sl">Arena</span></th>
+          <th><span class="en">Status</span><span class="sl">Status</span></th>
+          <th><span class="en">Key Verified Evidence / R4 Anchor</span><span class="sl">Ključni preverjeni dokaz / R4 sidro</span></th>
+          <th><span class="en">Live Page</span><span class="sl">Živa stran</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Herculaneum [V10] (Vesuvius)</strong></td><td class="good">1st Blind Pilot PASS</td><td><code>PHercParis1Fr34.volpkg</code>: SEED_B 0.6340 vs CT-only 0.5783; wrong-ctx 0.4837 rejected; [V10] layer-jump 0.9600.</td><td><a href="#herculaneum-v10">#herculaneum-v10</a></td></tr>
+        <tr><td><strong>ARC-AGI-3 × MDLxDCC</strong></td><td class="good">Active + Interactive Lab</td><td>Browser MDL Rule-Length Lab (5 presets / 10 rules) + v0.5.5 R2 Gate D PASS (1 public level, 0 errors).</td><td><a href="MDLxDCC-Arena-ARC.html">MDLxDCC-Arena-ARC.html</a></td></tr>
+        <tr><td><strong>Squares in Squares (P42 #2)</strong></td><td class="good">R13 Verifier PASS</td><td><code>mpmath.iv dps=60</code>: n=10 L=3.707188 (+0.0022% vs Stromquist 3.707107), n=11 L=3.913750 vs 3.877084.</td><td><a href="#explorer">Prize 42 Explorer</a></td></tr>
+        <tr><td><strong>Clay Millennium Signal Arena</strong></td><td class="good">Deep Dive</td><td>All 7 Clay problems mapped into signal arenas; RH active, Poincaré v0.2 positive control.</td><td><a href="MDLxDCC-Arena-Millennium.html">MDLxDCC-Arena-Millennium.html</a></td></tr>
+        <tr><td><strong>Riemann Hypothesis / Prime Gaps</strong></td><td class="good">Active</td><td>LZ76 + wheel/Markov/Cramér controls + scaling invariance probes.</td><td><a href="MDLxDCC-Arena-RH.html">MDLxDCC-Arena-RH.html</a></td></tr>
+        <tr><td><strong>Poincaré Positive Control</strong></td><td class="good">v0.2 PASS</td><td>550 cases, 0 invariant violations, 0 path breaks, 0 false sphere classifications.</td><td><a href="MDLxDCC-Arena-Poincare.html">MDLxDCC-Arena-Poincare.html</a></td></tr>
+        <tr><td><strong>AMR Strategy Control</strong></td><td class="gold-txt">Interim Active</td><td>42,682 clean runs; all 18 viable strategies contain <code>WEAKEN_ESCAPED</code>; DCC selector patch target identified.</td><td><a href="MDLxDCC-Arena-AMR.html">MDLxDCC-Arena-AMR.html</a></td></tr>
+        <tr><td><strong>NAS / Architecture Search</strong></td><td class="good">Code Capsule</td><td>7,452 Python LOC · 49 sensors · 26 laws · NB101 5<sup>k</sup> noise-dimension scalability test.</td><td><a href="MDLxDCC-Arena-NAS.html">MDLxDCC-Arena-NAS.html</a></td></tr>
+        <tr><td><strong>Hutter Prize &amp; 8zC Six Pillars</strong></td><td class="good">Live Verified</td><td>Clean-Room 8zC-C / 8zC-DNA / 8zC-K + quarantined GPL-3.0 Hutter R4 benchmark lane.</td><td><a href="/8zC/Hutter/">/8zC/Hutter/</a> · <a href="/8zC/">/8zC/</a></td></tr>
+        <tr><td><strong>TSP / 8zTSP / TripOpti</strong></td><td class="good">Live Verified</td><td>Browser-native TripOpti + 8zTSP verified benchmarks (Gaia, national instances, 8zNAS cert).</td><td><a href="/8zTSP/">/8zTSP/</a> · <a href="/Trip/TripOpti.html">TripOpti</a></td></tr>
+        <tr><td><strong>DNA / RNA Genomic Structure</strong></td><td class="good">Verified</td><td>High-Z structural signals (Z=28–74) &amp; genomic MDL compression lane.</td><td><a href="DNA.html">DNA.html</a></td></tr>
+        <tr><td><strong>Method Value &amp; Seed Bank</strong></td><td class="good">Canonical</td><td>Why transferable method multiplies beyond artifacts + public memory graph.</td><td><a href="projects-are-evidence.html">projects-are-evidence.html</a> · <a href="SeedBank.html">SeedBank.html</a></td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
-
-<section id="naming">
-<h2>6. Naming convention</h2>
-<p>Use a single prefix for every problem-specific page:</p>
-<pre>MDLxDCC-arena-[short-name].html</pre>
-
-<p>Keep <code>MDLxDCC.html</code> as the kernel/domain-map page. Use <code>MDLxDCC-Arenas.html</code> as the execution hub. Every deeper page gets the <code>MDLxDCC-arena-</code> prefix.</p>
-</section>
+</main>
 
 <footer>
-<p><strong>Version 0.4.</strong> AMR interim results integrated. Next: let the AMR run finish, patch DCC selector priors, and standardize universal evidence metrics across TSP, Sudoku, NAS, CW, ARC, AMR, RH, and Poincare.</p>
+  <p><strong>BD × AI Lab · MDLxDCC Arenas Hub v0.5</strong> · Updated 2026-12-25 · Herculaneum [V10] blind CT/IR pilot + Prize 42 H × AI 4-hour ROI gates + ARC-AGI-3 Interactive MDL Mini-Grid Lab · <a href="MDLxDCC.html">Domain Map</a> · <a href="SeedBank.html">Seed Bank</a> · <a href="/8zNAS/">8zNAS</a></p>
 </footer>
 </div>
+
+<script>
+(function(){
+  const ARENAS = [
+    /* ===== PRIZE 42 H x AI TOP 10 ===== */
+    {
+      id:'herculaneum', frontier:'prize42', gate:'verified', featured:true, rank:'P42 #3 · [V10]',
+      en:'Vesuvius / Herculaneum 2027 ([V10] Blind Pilot)',
+      sl:'Vesuvius / Herculaneum 2027 (slepi pilot [V10])',
+      badges:[['verified','Blind Pilot PASS'],['active','[V10] 0.9600'],['positive','MIT / CC-BY-NC']],
+      enDesc:'1st real blind CT/IR test on PHercParis1Fr34.volpkg (2026-12-21, 5/5 SHA-256 PASS): SEED_B_MULTI_ANCHOR AUC-ROC 0.6340 > CT-only 0.5783 (paired 95% CI > 0), WRONG_CONTEXT_CTRL rejected (0.4837), [V10] layer-jump AUC-ROC 0.9600. R4 note: first blind fragment pilot, not a decoded full scroll.',
+      slDesc:'1. slepi CT/IR test na PHercParis1Fr34.volpkg (21. 12. 2026, 5/5 SHA-256 PASS): SEED_B_MULTI_ANCHOR AUC-ROC 0,6340 > CT-only 0,5783, napačen kontekst zavrnjen (0,4837), [V10] preskok plasti 0,9600. R4 opomba: prvi slepi pilot fragmenta, ne še razbrana knjiga.',
+      roiEn:'4h ROI Gate: ≤ 2h 3D phantom & PHerc fragment blind test. KEEP: 0 sheet-switches & strict paired lift over CT-only; KILL for Jan 10 sprint if no Dice breakthrough.',
+      roiSl:'4h ROI vrata: ≤ 2h slepi CT/IR test na fragmentu. KEEP: 0 preskokov ovoja in značilen dvig nad CT-only; KILL za kratki sprint brez preboja Dice.',
+      link:'#herculaneum-v10', linkEn:'Jump to [V10] ledger ↑', linkSl:'Na tabelo [V10] ↑',
+      tags:'herculaneum vesuvius phercparis1fr34 v10 0.6340 0.5783 0.4837 0.9600 ct ir ink sheet switch prize 42'
+    },
+    {
+      id:'frontieror', frontier:'prize42', gate:'roi4h', featured:true, rank:'P42 #1 · Borda 45/50',
+      en:'FrontierOR Challenge 2027 (MIT)',
+      sl:'FrontierOR Challenge 2027 (MIT)',
+      badges:[['ready','4h ROI Gate'],['verified','100% Own IP'],['deep','2 vCPU / 4 GB']],
+      enDesc:'Autonomous operations-research solver inside a 2 vCPU / 4 GB / 4 MB offline sandbox (HiGHS, OR-Tools, SciPy). Public SOTA baseline: 1-shot LLM reaches ≤ 1% of Gurobi on only 39% of large instances.',
+      slDesc:'Avtonomni OR reševalnik v izoliranem peskovniku 2 vCPU / 4 GB / 4 MB (HiGHS, OR-Tools, SciPy). Javni SOTA: 1-shot LLM doseže ≤ 1 % od Gurobija le na 39 % velikih instanc.',
+      roiEn:'4h ROI Gate: < 90 min closed sandbox run on 3–5 public OR instances. KEEP: valid autonomous solve beating 1-shot LLM on ≥ 2/3 & ≤ 2% from reference; KILL otherwise.',
+      roiSl:'4h ROI vrata: < 90 min zaprt tek na 3–5 javnih OR instancah. KEEP: veljavna avtonomna rešitev nad 1-shot LLM (≥ 2/3) in ≤ 2 % od reference; sicer KILL.',
+      link:'/8zTSP/', linkEn:'Related 8zTSP solver →', linkSl:'Sorodni 8zTSP reševalnik →',
+      tags:'frontieror mit operations research milp vrp highs ortools prize 42 roi own ip'
+    },
+    {
+      id:'squares', frontier:'prize42', gate:'verified', featured:true, rank:'P42 #2 · R13 PASS',
+      en:'Squares in Squares (Kaggle · R13 Contact-Flip)',
+      sl:'Squares in Squares (Kaggle · R13 Contact-Flip)',
+      badges:[['verified','mpmath.iv dps=60 PASS'],['positive','Clean-Room CPU'],['ready','R4 Honest Gap']],
+      enDesc:'Deterministic interval-verified packing test (2026-12-21, 36.6 MiB RAM): R13 Contact-Flip beats naive SA (4.0000) cleanly — n=10 L=3.707188 (5/5 PASS, +0.0022% above exact Stromquist 3.707107); n=11 L=3.913750 (4/5 PASS vs SOTA 3.877084). R4: does not yet beat public SOTA.',
+      slDesc:'Deterministični intervalno preverjeni test (21. 12. 2026, 36,6 MiB RAM): R13 Contact-Flip preseže naivni SA (4,0000) — n=10 L=3,707188 (5/5 PASS, +0,0022 % nad točnim 3,707107); n=11 L=3,913750 proti SOTA 3,877084. R4: še ne presega javnega SOTA.',
+      roiEn:'4h ROI Gate: < 90 min zero-overlap verifier + tilted search without importing catalogs. KEEP: rediscover tilted minimum autonomously & add 2nd-order KKT polisher; KILL if stuck on grid.',
+      roiSl:'4h ROI vrata: < 90 min preverjalnik brez prekrivanja + poševno iskanje. KEEP: samostojen poševni minimum + KKT polirnik; KILL ob obtičanju na mreži.',
+      link:'/8zNAS/', linkEn:'8zNAS 0-Float Verifier →', linkSl:'8zNAS 0-Float preverjalnik →',
+      tags:'squares in squares kaggle mpmath interval contact flip r13 3.707188 stromquist prize 42 sota'
+    },
+    {
+      id:'telcoretrieve', frontier:'prize42', gate:'quarantine', rank:'P42 #4 · Borda 32/50',
+      en:'ITU TelcoRetrieve (3GPP / ETSI Clauses)',
+      sl:'ITU TelcoRetrieve (3GPP / ETSI klavzule)',
+      badges:[['quarantine','Zindi IP Quarantine'],['ready','4h ROI Gate'],['deep','8zC-K Bridge']],
+      enDesc:'Exact clause citation retrieval across 3GPP, ETSI, ITU-T, and TM Forum specs—mirroring 8zC-K deterministic citation without hallucinations. Strict IP firewall: core 8zC-K never enters Zindi.',
+      slDesc:'Natančno citiranje klavzul 3GPP, ETSI, ITU-T in TM Forum — sorodno 8zC-K citiranju brez halucinacij. Stroga IP karantena: jedro 8zC-K nikoli ne gre v Zindi.',
+      roiEn:'4h ROI Gate: legal IP check + < 2h thin clean-room wrapper on 20–50 3GPP clauses. KEEP: R@10 ≥ 85% & 0 hallucinated clauses with clean IP; KILL if IP threatens cores.',
+      roiSl:'4h ROI vrata: pravna IP preverba + < 2h tanek ovoj na 20–50 klavzulah 3GPP. KEEP: R@10 ≥ 85 %, 0 halucinacij in čist IP; takojšen KILL ob IP tveganju.',
+      link:'/8zC/K/', linkEn:'8zC-K Knowledge Explorer →', linkSl:'8zC-K raziskovalec znanja →',
+      tags:'itu telcoretrieve zindi 3gpp etsi 8zc-k retrieval citation quarantine prize 42'
+    },
+    {
+      id:'vqcc', frontier:'prize42', gate:'roi4h', rank:'P42 #5 · Borda 31/50',
+      en:'Google Quantum AI: VQCC Circuit Compilation',
+      sl:'Google Quantum AI: VQCC prevajanje kvantnih vezij',
+      badges:[['ready','4h ROI Gate'],['positive','Apache 2.0'],['deep','MDL Graph Shrink']],
+      enDesc:'Verifiable quantum circuit compilation ($150k, 50% hidden test, reproducible from scratch). Public SOTA baseline notebook reaches 33.63× reduction across invsqrt, dqi, and FeMoCo verified by kickmix.',
+      slDesc:'Preverljivo krčenje kvantnih vezij ($150k, 50 % skriti test, ponovljivo iz nič). Javni SOTA zvezek doseže 33,63× redukcijo (invsqrt, dqi, FeMoCo), preverjeno s kickmix.',
+      roiEn:'4h ROI Gate: < 90 min kickmix reproduction + 1-var MDL/peephole rewrite on invsqrt. KEEP: > 34.0× with 100% kickmix PASS; KILL if no improvement over 33.63×.',
+      roiSl:'4h ROI vrata: < 90 min reprodukcija kickmix + 1-var MDL redukcija na invsqrt. KEEP: > 34,0× ob 100 % kickmix PASS; KILL brez izboljšave nad 33,63×.',
+      link:'MDLxDCC.html#catalog-section', linkEn:'Domain Map Context →', linkSl:'Kontekst v zemljevidu domen →',
+      tags:'vqcc google quantum circuit compilation kickmix 33.63x apache prize 42'
+    },
+    {
+      id:'santa2026', frontier:'prize42', gate:'roi4h', rank:'P42 #6 · Borda 28/50',
+      en:'Santa 2026: The Elf Calculator (Superoptimization)',
+      sl:'Santa 2026: The Elf Calculator (superoptimizacija)',
+      badges:[['ready','4h ROI Gate'],['verified','Clean-Room CPU'],['deep','8zC-M DAG/MITM']],
+      enDesc:'Exact integer program synthesis (≤ 48 registers, ≤ 4,096 instructions, exact division, values ≤ 10¹⁸) across 1,000 puzzles. Public SOTA benchmark: ~121,778 total instructions.',
+      slDesc:'Eksaktna celoštevilska sinteza programov (≤ 48 registrov, ≤ 4.096 ukazov, eksaktno deljenje, ≤ 10¹⁸) na 1.000 ugankah. Javni SOTA: ~121.778 ukazov.',
+      roiEn:'4h ROI Gate: < 90 min 0-Float exact verifier + DAG/MITM search on 10–20 sample puzzles. KEEP: projection < 122,000 instructions; KILL if > 125,000.',
+      roiSl:'4h ROI vrata: < 90 min 0-Float verifier + DAG/MITM na 10–20 ugankah. KEEP: projekcija < 122.000 ukazov; KILL če > 125.000.',
+      link:'/8zC/', linkEn:'8zC-M Math Pillar →', linkSl:'8zC-M matematični steber →',
+      tags:'santa 2026 elf calculator superoptimization dag mitm 8zc-m prize 42'
+    },
+    {
+      id:'ituran', frontier:'prize42', gate:'quarantine', rank:'P42 #7 · Borda 18/50',
+      en:'ITU AI Agents for RAN (Giulia Simulator)',
+      sl:'ITU AI Agents for RAN (simulator Giulia)',
+      badges:[['quarantine','Zindi IP Quarantine'],['designed','4h ROI Gate']],
+      enDesc:'Telecom RAN control with mandatory Qwen3.6-35B-A3B inside the Giulia simulator (€30k). Shares telecom domain context with TelcoRetrieve under identical Zindi IP quarantine.',
+      slDesc:'Upravljanje telekom RAN z obveznim modelom Qwen3.6-35B-A3B v simulatorju Giulia (€30k). Deli telekom kontekst s TelcoRetrieve ob enaki Zindi IP karanteni.',
+      roiEn:'4h ROI Gate: < 2h Giulia API access + quantized model load ≤ 21.5 GiB VRAM + 1 diagnostic episode. KILL if API unavailable or Zindi IP blocks.',
+      roiSl:'4h ROI vrata: < 2h Giulia API + nalaganje ≤ 21,5 GiB VRAM + 1 diagnostična epizoda. KILL brez dostopa ali ob IP oviri.',
+      link:'MDLxDCC.html#catalog-section', linkEn:'Telecom RAN entry →', linkSl:'Vnos Telekom RAN →',
+      tags:'itu ran telecom giulia zindi qwen quarantine prize 42'
+    },
+    {
+      id:'hutter', frontier:'prize42', gate:'quarantine', rank:'P42 #8 · R4 Spine',
+      en:'Hutter Prize (1 GB enwik9 · GPL-3.0 Quarantine)',
+      sl:'Hutter Prize (1 GB enwik9 · GPL-3.0 karantena)',
+      badges:[['quarantine','GPL-3.0 Quarantine'],['active','Scientific Spine'],['verified','Live 8zC-H Page']],
+      enDesc:'Compression as intelligence under strict 1-CPU / 0-GPU / OSI-GPL rules (queue ~94.7–95.9 MB, Brainfreeze 92.38 MB). Kept as a quarantined R4 scientific spine; Clean-Room 8zC cores never enter GPL.',
+      slDesc:'Kompresija kot inteligenca pod strogimi pravili 1-CPU / 0-GPU / GPL (vrsta ~94,7–95,9 MB). Ohranjena v strogi GPL karanteni kot R4 znanstvena hrbtenica; čistosobna jedra 8zC ostanejo lastniška.',
+      roiEn:'4h ROI Gate: R4 benchmark tracking only; KEEP as quarantined scientific spine; HOLD on Q1 cash sprint due to 1-CPU / GPL boundary.',
+      roiSl:'4h ROI vrata: samo R4 znanstvena hrbtenica v karanteni; HOLD za hitri Q1 denarni tek zaradi 1-CPU / GPL meje.',
+      link:'/8zC/Hutter/', linkEn:'Open 8zC Hutter Arena →', linkSl:'Odpri areno 8zC Hutter →',
+      tags:'hutter prize enwik9 compression 8zc gpl quarantine prize 42 sota'
+    },
+    {
+      id:'rule30', frontier:'prize42', gate:'roi4h', rank:'P42 #9 · Background',
+      en:'Wolfram Rule 30 Prizes (Lean 4)',
+      sl:'Wolfram Rule 30 nagrade (Lean 4)',
+      badges:[['designed','Background CPU'],['verified','Own IP Retained']],
+      enDesc:'Three open cellular-automaton problems (3 × $10k, no deadline, author keeps IP, official Lean 4 Rule30PrizeKit). Low short-term hit rate → low-cost background SAT/linearity lane.',
+      slDesc:'Trije odprti problemi celičnega avtomata (3 × $10k, brez roka, lastni IP, Lean 4 Rule30PrizeKit). Ozadna CPU steza za SAT in linearnostne filtre.',
+      roiEn:'4h ROI Gate: < 30 min SAT counterexample check to depth 40 + (∨ ↦ ⊕) linearity filter. KILL weak lemmas to Graveyard immediately.',
+      roiSl:'4h ROI vrata: < 30 min SAT iskanje protiprimera do globine 40 + linearnostni filter. Šibke leme takoj v Graveyard.',
+      link:'MDLxDCC-Arena-Millennium.html', linkEn:'Formal Signal Method →', linkSl:'Metoda formalnih signalov →',
+      tags:'wolfram rule 30 lean 4 cellular automaton sat prize 42'
+    },
+    {
+      id:'smartbuildings', frontier:'prize42', gate:'quarantine', rank:'P42 #10 · Hold',
+      en:'NeurIPS Smart Buildings (DCC Vault Control)',
+      sl:'NeurIPS Smart Buildings (DCC nadzor stavb)',
+      badges:[['quarantine','Hold / Bandwidth'],['ready','4h ROI Gate']],
+      enDesc:'30 deterministic HVAC/energy scenarios including 6 unseen buildings ($40k)—an external non-crypto testbed for DCC regime generalization without capital risk.',
+      slDesc:'30 determinističnih scenarijev upravljanja stavb s 6 nevidenimi stavbami ($40k) — zunanji preizkus posploševanja DCC brez tveganja kapitala.',
+      roiEn:'4h ROI Gate: < 2h single adaptive DCC policy vs baseline on unseen buildings. KILL if no lift within 2h or if competing with Top-3 Jan arenas.',
+      roiSl:'4h ROI vrata: < 2h ena adaptivna DCC politika na nevidenih stavbah. KILL brez dviga v 2 h ali ob konfliktu s Top-3 arenami.',
+      link:'/8ZT/', linkEn:'Related 8zT Regime Control →', linkSl:'Sorodno 8zT upravljanje režimov →',
+      tags:'neurips smart buildings hvac dcc vault generalization prize 42'
+    },
+
+    /* ===== FORMAL MATHEMATICS ARENAS ===== */
+    {
+      id:'millennium', frontier:'formal', gate:'verified',
+      en:'Clay Millennium Prize Problems (7 Signal Maps)',
+      sl:'Clayjevi problemi tisočletja (7 signalnih zemljevidov)',
+      badges:[['deep','Deep Dive'],['active','RH Active'],['positive','Poincaré PASS']],
+      enDesc:'All seven Clay Millennium problems mapped into empirical signal arenas: trace → encoding → MDL sensors → null controls → DCC search → invariant bridge. Explicit boundary: discovery engine, not proof claim.',
+      slDesc:'Vseh sedem Clayjevih problemov preslikanih v signalne arene: sled → kodiranje → MDL senzorji → ničelne kontrole → DCC iskanje → most do invariante. Brez lažnih trditev o dokazu.',
+      roiEn:'4h ROI Gate: every sub-arena must beat wheel/random/greedy null controls with zero invariant breaks before scaling.',
+      roiSl:'4h ROI vrata: vsaka pod-arena mora premagati ničelne kontrole z 0 kršitvami invariant pred povečanjem obsega.',
+      link:'MDLxDCC-Arena-Millennium.html', linkEn:'Open Millennium Arena →', linkSl:'Odpri areno Millennium →',
+      tags:'clay millennium formal math riemann poincare p vs np navier stokes yang mills bsd hodge'
+    },
+    {
+      id:'rh', frontier:'formal', gate:'verified',
+      en:'Riemann Hypothesis / Prime Gaps',
+      sl:'Riemannova hipoteza / razmiki praštevil',
+      badges:[['active','Active'],['ready','E2 / SEA Controls']],
+      enDesc:'Prime-gap compressibility tests against Cramér, wheel, and Markov null ladders across scaling windows to test whether residual structure survives strict arithmetic controls.',
+      slDesc:'Testi kompresibilnosti razmikov praštevil proti ničelnim lestvicam Cramér, wheel in Markov čez skalirna okna.',
+      roiEn:'4h ROI Gate: residual LZ/MDL signal must survive wheel + Markov surrogates across increasing N without overfit.',
+      roiSl:'4h ROI vrata: signal LZ/MDL mora preživeti wheel in Markov kontrole pri rastočem N.',
+      link:'MDLxDCC-Arena-RH.html', linkEn:'Open RH Arena →', linkSl:'Odpri areno RH →',
+      tags:'riemann hypothesis prime gaps lz76 cramer markov wheel formal'
+    },
+    {
+      id:'poincare', frontier:'formal', gate:'verified',
+      en:'Poincaré Positive Control (v0.2 PASS)',
+      sl:'Poincaréjeva pozitivna kontrola (v0.2 PASS)',
+      badges:[['positive','Positive Control'],['verified','550 Cases · 0 Violations']],
+      enDesc:'Calibration mirror on a solved Millennium problem: 550 cases across 4 runs, 0 DCC invariant violations, 0 path breaks, 0 false sphere classifications; DCC-beam beats MDL-only in hard 2D (55/17/28) and full grid (155/53/92).',
+      slDesc:'Kalibracijsko ogledalo na že rešenem problemu: 550 primerov, 0 kršitev invariant, 0 prekinitev poti, 0 lažnih sfer; DCC-beam premaga MDL-only v trdem 2D (55/17/28) in polni mreži (155/53/92).',
+      roiEn:'Calibration PASS: verified positive control proving structure-preserving simplification beats greedy/random collapse.',
+      roiSl:'Kalibracija PASS: potrjena pozitivna kontrola, da strukturo ohranjajoče poenostavljanje premaga naivno krčenje.',
+      link:'MDLxDCC-Arena-Poincare.html', linkEn:'Open Poincaré Arena →', linkSl:'Odpri areno Poincaré →',
+      tags:'poincare topology positive control v0.2 550 cases dcc beam formal'
+    },
+    {
+      id:'pnp', frontier:'formal', gate:'roi4h',
+      en:'P vs NP Practical Tractability & Witness Access',
+      sl:'P proti NP praktična rešljivost in dostop do priče',
+      badges:[['designed','Designed'],['ready','SAT/TSP/NAS Bridge']],
+      enDesc:'Not a formal P=NP claim. Measures how much of structured real-world combinatorial search becomes compressible and fast-to-access under uniform polynomial budgets (with GF(2) positive control).',
+      slDesc:'Ni formalna trditev P=NP. Meri, kolikšen del realnih kombinatoričnih problemov postane stisljiv in hitro dostopen pod polinomskim proračunom.',
+      roiEn:'4h ROI Gate: bounded SAT/TSP trace compression benchmark comparing complete description + decode time against standard CDCL/heuristics.',
+      roiSl:'4h ROI vrata: primerjava popolnega opisa in časa dekodiranja na SAT/TSP sledeh proti standardnim reševalnikom.',
+      link:'MDLxDCC-Arena-Millennium.html#pnp', linkEn:'Open P vs NP Section →', linkSl:'Odpri razdelek P vs NP →',
+      tags:'p vs np sat smt complexity witness tractability formal compression'
+    },
+
+    /* ===== BENCHMARK & CONTROL ARENAS ===== */
+    {
+      id:'arc', frontier:'benchmark', gate:'verified', featured:true,
+      en:'ARC-AGI-3 × MDLxDCC (+ Interactive MDL Lab)',
+      sl:'ARC-AGI-3 × MDLxDCC (+ interaktivni MDL Lab)',
+      badges:[['active','Interactive Lab Live'],['verified','Gate D PASS (1 lvl)'],['deep','Two-Part MDL']],
+      enDesc:'Includes our new browser-native ARC-AGI MDL Rule-Length Mini-Grid Evaluator (5 presets, live cell painting, 10 rules, exact L(rule)+L(err) bits vs Raw Lookup overfit) plus v0.5.5 R2 Forge & official Gate D evidence.',
+      slDesc:'Vključuje novi brskalniški ARC-AGI MDL ocenjevalnik mini-mrež (5 vzorcev, klikanje celic, 10 pravil, eksaktni biti proti overfitu surove tabele) ter v0.5.5 R2 Forge in Gate D dokaze.',
+      roiEn:'4h ROI Gate: D4-canonical perception (GP02) & latent-effect persistence (GP05) ablations before v0.6 Official-First epoch.',
+      roiSl:'4h ROI vrata: ablacije D4 rotacijske invariance (GP02) in zakasnjenega učinka (GP05) pred v0.6 epoho.',
+      link:'MDLxDCC-Arena-ARC.html', linkEn:'Launch ARC MDL Lab →', linkSl:'Zaženi ARC MDL Lab →',
+      tags:'arc agi 3 mdl rule length mini grid interactive lab d4 overfit benchmark'
+    },
+    {
+      id:'amr', frontier:'benchmark', gate:'verified',
+      en:'AMR Strategy Control Arena (v0.1 Interim)',
+      sl:'AMR arena nadzora strategij (v0.1 vmesno)',
+      badges:[['active','42,682 Clean Runs'],['positive','WEAKEN_ESCAPED Kernel']],
+      enDesc:'Abstract deceptive-landscape resistance simulation (non-clinical): all 18 viable complete strategies contain WEAKEN_ESCAPED; winner combo__weaken_escaped__freeze_dim (0.888); DCC basic failure pinpoints the next selector patch.',
+      slDesc:'Abstraktna simulacija odpornosti (neklinična): vseh 18 uspešnih strategij vsebuje WEAKEN_ESCAPED; zmagovalec 0,888; neuspeh osnovnega DCC natančno pokaže tarčo popravka.',
+      roiEn:'4h ROI Gate: patch DCC selector prior with historical kernel evidence and re-test hardest L3 landscape.',
+      roiSl:'4h ROI vrata: popravek DCC izbirnika z zgodovinskim jedrom in ponovni test najtežje pokrajine L3.',
+      link:'MDLxDCC-Arena-AMR.html', linkEn:'Open AMR Arena →', linkSl:'Odpri areno AMR →',
+      tags:'amr antimicrobial resistance strategy control weaken escaped dcc benchmark'
+    },
+    {
+      id:'nas', frontier:'benchmark', gate:'verified',
+      en:'NAS / Neural Architecture Search (5^k Noise Test)',
+      sl:'NAS / iskanje nevronskih arhitektur (5^k šumni test)',
+      badges:[['verified','7,452 Python LOC'],['ready','49 Sensors · 26 Laws']],
+      enDesc:'Modular Python architecture-search arena (NATS-Bench-201, NAS-Bench-101, synthetic) with 5^k irrelevant noise-dimension scalability stress test and Phase A / Phase B null diagnostics.',
+      slDesc:'Modularna Python arena za NAS (NATS-Bench-201, NAS-Bench-101, sintetika) s stresnim testom 5^k nepomembnih dimenzij šuma in fazama A/B.',
+      roiEn:'4h ROI Gate: NB101 + k=4 noise-dimension holdout proving MDL ignores irrelevant dimensions faster than naive mutation.',
+      roiSl:'4h ROI vrata: NB101 + k=4 test dimenzij šuma, kjer MDL ignorira nepomembne dimenzije hitreje od naivne mutacije.',
+      link:'MDLxDCC-Arena-NAS.html', linkEn:'Open NAS Arena →', linkSl:'Odpri areno NAS →',
+      tags:'nas neural architecture search nb101 nats bench noise dimensions benchmark'
+    },
+    {
+      id:'casp-dream', frontier:'benchmark', gate:'roi4h',
+      en:'CASP / DREAM / Bio-Omics & XPRIZE Queue',
+      sl:'CASP / DREAM / Bio-Omics in XPRIZE čakalnica',
+      badges:[['designed','Designed'],['future','DNA Bridge']],
+      enDesc:'Queued life-science and applied civilization benchmarks (protein contact maps, omics biomarkers, wildfire/water XPRIZE) gated behind the verified DNA scanner and 4-hour ROI pilots.',
+      slDesc:'Načrtovani izzivi ved o življenju in civilizacijskih tehnologij (proteini, biomarketji, XPRIZE), pogojeni z dokazanim DNA skenerjem in 4-urnimi ROI piloti.',
+      roiEn:'4h ROI Gate: enter only after public benchmark replay demonstrates statistically significant lift over domain SOTA.',
+      roiSl:'4h ROI vrata: vstop šele po javnem replay preizkusu z značilnim dvigom nad domenskim SOTA.',
+      link:'MDLxDCC.html#catalog-section', linkEn:'Inspect in Domain Map →', linkSl:'Preglej v zemljevidu domen →',
+      tags:'casp protein dream biomedical xprize sat smt pace future queue'
+    },
+
+    /* ===== PRACTICAL VERIFIED ARENAS ===== */
+    {
+      id:'tsp', frontier:'practical', gate:'verified',
+      en:'TSP / 8zTSP / TripOpti (Verified Pillar)',
+      sl:'TSP / 8zTSP / TripOpti (preverjen steber)',
+      badges:[['verified','8zNAS Certified'],['active','Live Browser App'],['deep','MDL×DCC LAB']],
+      enDesc:'Both our flagship research solver (8zTSP — exact optima, Gaia 20M OOC, national benchmarks, 8zNAS certified) and browser-native TripOpti route planner running locally with Fast, Deep, and MDL×DCC modes.',
+      slDesc:'Nosilni raziskovalni reševalnik (8zTSP — nacionalni rekordi, Gaia 20M, certifikat 8zNAS) in brskalniški načrtovalnik TripOpti z načini Fast, Deep in MDL×DCC.',
+      roiEn:'Verified Core Pillar: active bidirectional cross-pollination into Herculaneum [V10] sheet tracking and 8zC.',
+      roiSl:'Preverjen temeljni steber: aktivno dvosmerno opraševanje v sledenje plastem Herculaneum [V10] in 8zC.',
+      link:'/Trip/TripOpti.html', linkEn:'Open TripOpti →', linkSl:'Odpri TripOpti →',
+      link2:'/8zTSP/', link2En:'8zTSP Research →', link2Sl:'8zTSP raziskave →',
+      tags:'tsp 8ztsp tripopti routing optimization gaia verified practical'
+    },
+    {
+      id:'8zc', frontier:'practical', gate:'verified',
+      en:'8zC Six-Pillar Compression Family (Clean-Room + WASM)',
+      sl:'8zC šeststebrna družina kompresije (Clean-Room + WASM)',
+      badges:[['verified','SHA-256 100% PASS'],['active','Live WASM Codec'],['positive','100% Own IP']],
+      enDesc:'Unified six-pillar compression architecture: 8zC-C (multi-thread general), 8zC-M (math/procedural), 8zC-AI (neural/hybrid), 8zC-DNA (0 B self-growing codec), 8zC-K (100:1 verified knowledge), and 8zC-exp.',
+      slDesc:'Enotna 6-stebrna arhitektura: 8zC-C (splošni), 8zC-M (matematični), 8zC-AI (nevronski), 8zC-DNA (0 B samorastoči), 8zC-K (100:1 preverljivo znanje) in 8zC-exp.',
+      roiEn:'Verified Core Pillar: full encode + decode + cmp + SHA-256 PASS across all Clean-Room pillars.',
+      roiSl:'Preverjen temeljni steber: popoln encode + decode + cmp + SHA-256 PASS čez vse Clean-Room stebre.',
+      link:'/8zC/', linkEn:'Open 8zC Hub →', linkSl:'Odpri središče 8zC →',
+      link2:'/8zC/DNA/', link2En:'8zC-DNA →', link2Sl:'8zC-DNA →',
+      tags:'8zc compression wasm dna knowledge clean room verified practical'
+    },
+    {
+      id:'dna', frontier:'practical', gate:'verified',
+      en:'DNA / RNA Structural Scanner (Z = 28–74)',
+      sl:'DNA / RNA strukturni skener (Z = 28–74)',
+      badges:[['verified','Z = 70+ Family'],['deep','Biological MDL']],
+      enDesc:'High-Z mathematical order detected in natural genomic sequences under strict shuffled/Markov null ladders—providing the biological foundation for FASTQ/FASTA compression and CASP transfer.',
+      slDesc:'Visoki Z-signali skritega matematičnega reda v genomskih zaporedjih pod strogimi ničelnimi kontrolami — temelj za genomsko kompresijo in prenos na proteine.',
+      roiEn:'Verified Anchor: high-Z structural separation replicated across independent genomic sequences.',
+      roiSl:'Preverjeno sidro: visoka Z-ločljivost ponovljena čez neodvisna genomska zaporedja.',
+      link:'DNA.html', linkEn:'Read DNA Paper →', linkSl:'Preberi DNA članek →',
+      tags:'dna rna genomics fasta fastq z score biological verified practical'
+    },
+    {
+      id:'games-trading', frontier:'practical', gate:'verified',
+      en:'Sudoku / Crosswords / Chess & 8zT Regime Governance',
+      sl:'Sudoku / Križanke / Šah in 8zT upravljanje režimov',
+      badges:[['verified','Semantic Inversion'],['active','Live Playable + Paper']],
+      enDesc:'Playable MDL-elegance puzzles (Sudoku ρ=0.85, Crosswords) plus 8zT market-regime governance (924K bars, semantic inversion across recursive DCC layers; research/paper mode only).',
+      slDesc:'Igralne MDL uganke (Sudoku ρ=0,85, križanke) in 8zT upravljanje tržnih režimov (924k svečk, semantična inverzija med rekurzivnimi plastmi DCC; samo raziskovalni način).',
+      roiEn:'Verified Anchor: empirically established cross-layer polarity reversal & Demon feedback-information gates.',
+      roiSl:'Preverjeno sidro: empirično potrjen obrat polarnosti med nivoji in Demon povratna vrata.',
+      link:'/S/', linkEn:'Sudoku →', linkSl:'Sudoku →',
+      link2:'/8ZT/', link2En:'8zT Research →', link2Sl:'8zT raziskave →',
+      tags:'sudoku chess crosswords trading 8zt semantic inversion demon verified practical'
+    }
+  ];
+
+  const root = document.documentElement;
+  const langBtn = document.getElementById('langToggle');
+  const themeBtn = document.getElementById('themeToggle');
+  const searchInput = document.getElementById('arenaSearch');
+  const resetBtn = document.getElementById('resetFiltersBtn');
+  const gridEl = document.getElementById('arenasGrid');
+  const countEl = document.getElementById('arenaCount');
+
+  let lang = (localStorage.getItem('mdlxdccLang') === 'sl') ? 'sl' : 'en';
+  let theme = (localStorage.getItem('mdlxdccTheme') === 'light') ? 'light' : 'dark';
+  let activeFrontier = 'all';
+  let activeGate = 'all';
+  let searchQuery = '';
+
+  function applyPrefs(){
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang);
+    langBtn.textContent = lang === 'en' ? 'SL' : 'EN';
+    langBtn.setAttribute('aria-pressed', String(lang === 'sl'));
+
+    root.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? '☀' : '☾';
+    themeBtn.setAttribute('aria-pressed', String(theme === 'light'));
+    themeBtn.setAttribute('title', theme === 'dark'
+      ? (lang === 'sl' ? 'Preklopi na svetlo temo' : 'Switch to light theme')
+      : (lang === 'sl' ? 'Preklopi na temno temo' : 'Switch to dark theme'));
+
+    searchInput.placeholder = lang === 'sl'
+      ? 'Išči arene, Herculaneum, Squares, FrontierOR, ARC, Hutter, SOTA, ROI vrata…'
+      : 'Search arenas, Herculaneum, Squares, FrontierOR, ARC, Hutter, SOTA, ROI gate…';
+
+    localStorage.setItem('mdlxdccLang', lang);
+    localStorage.setItem('mdlxdccTheme', theme);
+  }
+
+  function renderArenas(){
+    const isSl = (lang === 'sl');
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = ARENAS.filter(a => {
+      if (activeFrontier !== 'all' && a.frontier !== activeFrontier) return false;
+      if (activeGate !== 'all' && a.gate !== activeGate) return false;
+      if (q) {
+        const hay = [a.en, a.sl, a.enDesc, a.slDesc, a.roiEn, a.roiSl, a.tags, a.rank || ''].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    countEl.textContent = isSl
+      ? `Prikazanih ${filtered.length} od ${ARENAS.length} aren`
+      : `Showing ${filtered.length} of ${ARENAS.length} arenas`;
+
+    gridEl.innerHTML = '';
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'callout warn';
+      empty.style.gridColumn = '1 / -1';
+      empty.innerHTML = isSl
+        ? '<strong>Ni zadetkov.</strong> Poskusi počistiti iskalni niz ali pritisni <em>Ponastavi</em>.'
+        : '<strong>No matching arenas.</strong> Try clearing your search query or clicking <em>Reset</em>.';
+      gridEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(a => {
+      const card = document.createElement('article');
+      card.className = 'card' + (a.featured ? ' featured' : '');
+      card.dataset.arenaId = a.id;
+      const badgesHtml = a.badges.map(([cls, txt]) => `<span class="badge ${cls}">${txt}</span>`).join('');
+      const rankHtml = a.rank ? `<span class="card-rank">${a.rank}</span>` : '';
+      const link2Html = a.link2 ? `<a class="card-link" href="${a.link2}">${isSl ? a.link2Sl : a.link2En}</a>` : '';
+      card.innerHTML = `
+        <div>
+          <div class="card-head">
+            <h3>${isSl ? a.sl : a.en}</h3>
+            ${rankHtml}
+          </div>
+          <div class="badges">${badgesHtml}</div>
+          <p>${isSl ? a.slDesc : a.enDesc}</p>
+          <div class="roi-box">
+            <b>${isSl ? '4-urna ROI vrata (R4)' : '4-Hour ROI Gate (R4)'}</b>
+            ${isSl ? a.roiSl : a.roiEn}
+          </div>
+        </div>
+        <div class="card-foot">
+          <a class="card-link" href="${a.link}">${isSl ? a.linkSl : a.linkEn}</a>
+          ${link2Html}
+        </div>
+      `;
+      gridEl.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll('#frontierFilters .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeFrontier = btn.dataset.frontier;
+      document.querySelectorAll('#frontierFilters .filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderArenas();
+    });
+  });
+
+  document.querySelectorAll('#gateFilters .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeGate = btn.dataset.gate;
+      document.querySelectorAll('#gateFilters .filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderArenas();
+    });
+  });
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    renderArenas();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    activeFrontier = 'all';
+    activeGate = 'all';
+    searchQuery = '';
+    searchInput.value = '';
+    document.querySelectorAll('#frontierFilters .filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.frontier === 'all')));
+    document.querySelectorAll('#gateFilters .filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.gate === 'all')));
+    renderArenas();
+  });
+
+  langBtn.addEventListener('click', () => {
+    lang = (lang === 'en') ? 'sl' : 'en';
+    applyPrefs();
+    renderArenas();
+  });
+
+  themeBtn.addEventListener('click', () => {
+    theme = (theme === 'dark') ? 'light' : 'dark';
+    applyPrefs();
+  });
+
+  window.__arenasHubState = function(){
+    return {
+      lang,
+      theme,
+      activeFrontier,
+      activeGate,
+      searchQuery,
+      totalCount: ARENAS.length,
+      visibleCount: gridEl.querySelectorAll('article.card').length
+    };
+  };
+
+  applyPrefs();
+  renderArenas();
+})();
+</script>
 </body>
 </html>

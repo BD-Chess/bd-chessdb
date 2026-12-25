@@ -51,15 +51,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent2);outline-of
 html:not([data-lang=sl]) .sl,html[data-lang=sl] .en{display:none!important}
 [hidden]{display:none!important}
 .shell{width:min(calc(100% - 48px),var(--max));margin-inline:auto}
+.skip-link{position:absolute;top:-100px;left:15px;z-index:100;padding:12px 16px;background:var(--surface);border:1px solid var(--accent);border-radius:8px}
+.skip-link:focus{top:12px}
 
 .topbar{min-height:77px;display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid var(--line)}
 .brand{font-size:1.36rem;font-weight:650;letter-spacing:-.075em;white-space:nowrap}
 .brand .cross{color:var(--accent)}
 .nav-right,.nav-links,.controls{display:flex;align-items:center;gap:17px}
-.nav-links a{font-size:.83rem;color:var(--muted);transition:color .2s}
+.nav-links a{font-size:.83rem;color:var(--muted);transition:color .2s;min-height:44px;display:inline-flex;align-items:center}
 .nav-links a:hover{color:var(--accent)}
 .controls{gap:4px}
-.control{min-width:39px;min-height:40px;padding:5px 9px;border:1px solid transparent;border-radius:9px;background:transparent;font-size:.73rem}
+.control{min-width:44px;min-height:44px;padding:5px 9px;border:1px solid transparent;border-radius:9px;background:transparent;font-size:.73rem;display:inline-flex;align-items:center;justify-content:center}
 .control:hover,.control[aria-pressed=true]{background:var(--surface);border-color:var(--line)}
 .control[aria-pressed=true]{color:var(--accent)}
 .theme-control{font-size:1.15rem}
@@ -150,13 +152,13 @@ html.dialog-open{overflow:hidden}
 }
 @media(max-width:700px){
  .shell{width:calc(100% - 32px)}
- .topbar{min-height:66px;gap:9px}
+ .topbar{min-height:66px;gap:8px;flex-wrap:wrap;padding:8px 0}
  .brand{font-size:1.16rem}
- .nav-right{gap:8px}
- .nav-links{gap:10px}
- .nav-links a{font-size:.69rem}
- .controls{gap:1px}
- .control{min-width:32px;min-height:38px;padding:5px}
+ .nav-right{gap:8px;flex-wrap:wrap;width:100%;justify-content:space-between}
+ .nav-links{gap:6px 12px;flex-wrap:wrap}
+ .nav-links a{font-size:.75rem}
+ .controls{gap:3px}
+ .control{min-width:44px;min-height:44px;padding:5px}
  .hero{padding:43px 0 33px}
  .eyebrow{font-size:.59rem;letter-spacing:.1em}
  h1{font-size:clamp(2.45rem,10vw,4.1rem)}
@@ -192,14 +194,20 @@ html.dialog-open{overflow:hidden}
 </head>
 
 <body>
+<a class="skip-link" href="#main">
+ <span class="en">Skip to content</span><span class="sl">Preskoči na vsebino</span>
+</a>
 <div class="shell">
 <header class="topbar">
  <a class="brand" href="../../" aria-label="MDL×DCC home">MDL<span class="cross">×</span>DCC</a>
  <div class="nav-right">
   <nav class="nav-links" aria-label="Main navigation">
+   <a href="../">BD×AI</a>
    <a href="../fleet/"><span class="en">Fleet</span><span class="sl">Flota</span></a>
    <a href="../teamwork/"><span class="en">Today</span><span class="sl">Danes</span></a>
-   <a href="../">BD×AI</a>
+   <a href="../8zmind/">8zMind</a>
+   <a href="../../8zNAS/">8zNAS</a>
+   <a href="../../status/">Status</a>
   </nav>
   <div class="controls" aria-label="Language and appearance">
    <button class="control language-button" type="button" data-lang-choice="en" aria-pressed="true">EN</button>
@@ -302,13 +310,13 @@ html.dialog-open{overflow:hidden}
     <span class="stage-number">01</span>
     <span class="stage-status"><span class="sl">Že deluje</span><span class="en">Already working</span></span>
    </div>
-   <h3><span class="sl">Danes · TEAMWORK R7.1</span><span class="en">Today · TEAMWORK R7.1</span></h3>
+   <h3><span class="sl">Danes · TEAMWORK R7.1 + fRHP 11+1</span><span class="en">Today · TEAMWORK R7.1 + fRHP 11+1</span></h3>
    <p>
     <span class="sl">
-     Štirimašinski laboratorij: BD-VM (8 vodij), OMEN RTX 5090, Razer RTX 3080 in 8zNAS. R4 Public SOTA, R5 semena, projektni GRAVEYARD, kvorumska vrata in deterministična verifikacija.
+     Štirimašinski laboratorij: OMEN RTX 5090, Linux VM (BD-VM), Razer RTX 3080 in HP PC — z ločenim 7-vratnim determinističnim revizorjem 8zNAS, R4 Public SOTA, R5 semeni, 2-stopenjsko sintezo Meta-Carbon, slepim ZBOR6 in projektnim GRAVEYARD-om.
     </span>
     <span class="en">
-     Four-machine laboratory: BD-VM (8 leads), OMEN RTX 5090, Razer RTX 3080 and 8zNAS. R4 Public SOTA, R5 seeds, project GRAVEYARD, quorum gates and deterministic verification.
+     Four-machine laboratory: OMEN RTX 5090, Linux VM (BD-VM), Razer RTX 3080, and HP PC — paired with the independent 7-gate deterministic auditor 8zNAS, R4 Public SOTA, R5 seeds, 2-stage Meta-Carbon synthesis, blind ZBOR6, and project GRAVEYARD memory.
     </span>
    </p>
    <div class="stage-foot"><span class="sl">ŽIVI TEMELJ DOKAZOV</span><span class="en">LIVING FOUNDATION OF PROOFS</span></div>
@@ -443,12 +451,22 @@ html.dialog-open{overflow:hidden}
   <div class="cta-links">
    <a class="cta-link secondary" href="../teamwork/">
     <span aria-hidden="true">←</span>
-    <span class="sl">Nazaj: Danes</span>
-    <span class="en">Back: Today</span>
+    <span class="sl">Nazaj: TEAMWORK R7.1</span>
+    <span class="en">Back: TEAMWORK R7.1</span>
    </a>
-   <a class="cta-link" href="../../">
-    <span class="sl">BD × AI Lab</span>
-    <span class="en">BD × AI Lab</span>
+   <a class="cta-link secondary" href="../8zmind/">
+    <span class="sl">8zMind v3.3</span>
+    <span class="en">8zMind v3.3</span>
+    <span aria-hidden="true">↗</span>
+   </a>
+   <a class="cta-link secondary" href="../../status/">
+    <span class="sl">Status hiše</span>
+    <span class="en">House Status</span>
+    <span aria-hidden="true">↗</span>
+   </a>
+   <a class="cta-link" href="../../hai8/#killgate-builder">
+    <span class="sl">HAI8 Kill-Gate Builder</span>
+    <span class="en">HAI8 Kill-Gate Builder</span>
     <span aria-hidden="true">↗</span>
    </a>
   </div>
@@ -459,7 +477,12 @@ html.dialog-open{overflow:hidden}
 <footer class="footer">
  <a href="../../">MDL×DCC</a>
  <span>BD × AI Lab · FRONTIER AI8</span>
- <a href="../teamwork/"><span class="sl">TEAMWORK R7.1 →</span><span class="en">TEAMWORK R7.1 →</span></a>
+ <span style="display:flex; gap:14px; flex-wrap:wrap;">
+  <a href="../../status/">/status/</a>
+  <a href="../8zmind/">8zMind v3.3</a>
+  <a href="../../8zNAS/">8zNAS</a>
+  <a href="../teamwork/"><span class="sl">TEAMWORK R7.1 →</span><span class="en">TEAMWORK R7.1 →</span></a>
+ </span>
 </footer>
 </div>
 

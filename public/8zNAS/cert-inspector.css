@@ -1,0 +1,443 @@
+/* 8zNAS 7-Gate Deterministic Certification Inspector & TEAMWORK R7.1 Bridge (WH-50)
+   Inherits /shared/8z-research.css variables (--bg, --panel, --line, --ink, --muted, --accent, --hover) */
+
+:root {
+  --nas-pass: #34d399;
+  --nas-pass-bg: rgba(52, 211, 153, 0.12);
+  --nas-warn: #fbbf24;
+  --nas-warn-bg: rgba(251, 191, 36, 0.12);
+  --nas-code-bg: rgba(0, 0, 0, 0.24);
+}
+:root[data-theme="light"] {
+  --nas-pass: #116b43;
+  --nas-pass-bg: rgba(17, 107, 67, 0.10);
+  --nas-warn: #8c5a00;
+  --nas-warn-bg: rgba(140, 90, 0, 0.10);
+  --nas-code-bg: rgba(24, 46, 41, 0.07);
+}
+
+/* Mobile a11y touch targets >= 44x44 px & reduced motion */
+.controls button,
+.mast-tools a,
+.section-links a {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mast-tools a {
+  padding: 0 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Inspector shell */
+.nas-box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 14px;
+}
+
+.nas-artifact-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.nas-art-tab {
+  appearance: none;
+  text-align: left;
+  min-height: 44px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.nas-art-tab:hover {
+  border-color: var(--accent);
+}
+.nas-art-tab[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.nas-art-name {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--accent);
+}
+.nas-art-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.nas-art-badge {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--nas-pass);
+  background: var(--nas-pass-bg);
+  border: 1px solid color-mix(in srgb, var(--nas-pass) 45%, transparent);
+}
+
+/* Summary banner for selected artifact */
+.nas-summary {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--nas-pass);
+  background: var(--bg);
+  margin-bottom: 16px;
+}
+.nas-summary-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.nas-summary-title {
+  margin: 0;
+  font-size: 1.18rem;
+  color: var(--ink);
+}
+.nas-summary-stamp {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  color: var(--nas-pass);
+  font-weight: 700;
+}
+.nas-summary-desc {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.nas-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.nas-kpi {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  min-width: 0;
+}
+.nas-kpi-val {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.nas-kpi-lbl {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.nas-scope-note {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--nas-warn-bg);
+  border: 1px solid color-mix(in srgb, var(--nas-warn) 40%, transparent);
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+/* 7-Gate Interactive Strip */
+.nas-gates-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.nas-view-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nas-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nas-btn:hover {
+  border-color: var(--accent);
+}
+.nas-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--hover);
+  color: var(--accent);
+}
+
+.nas-gate-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.nas-gate-btn {
+  appearance: none;
+  min-height: 54px;
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.nas-gate-btn:hover {
+  border-color: var(--accent);
+}
+.nas-gate-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.nas-gate-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--nas-pass);
+}
+.nas-gate-short {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Gate detail card */
+.nas-gate-detail {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.nas-gate-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.nas-gate-detail h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+.nas-cmd-pill {
+  display: block;
+  margin: 10px 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--nas-code-bg);
+  border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.nas-gate-evidence {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+.nas-gate-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* All-7 matrix list */
+.nas-all-gates {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.nas-all-row {
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.nas-all-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.nas-all-row p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* TEAMWORK R7.1 + fRHP Timeline inside 8zNAS */
+.tw-mini-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+.tw-stage-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tw-stage-btn {
+  appearance: none;
+  min-height: 58px;
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+}
+.tw-stage-btn:hover {
+  border-color: var(--accent);
+}
+.tw-stage-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tw-stage-btn[data-nas-owned="true"] .tw-st-idx {
+  color: var(--nas-pass);
+}
+.tw-st-idx {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.tw-st-lbl {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tw-detail-card {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.tw-detail-card h4 {
+  margin: 0 0 6px;
+  font-size: 1.08rem;
+  color: var(--accent);
+}
+.tw-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tw-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.tw-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.tw-detail-cell {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 0.87rem;
+  color: var(--muted);
+}
+.tw-detail-cell strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+@media (max-width: 900px) {
+  .nas-artifact-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nas-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nas-gate-strip,
+  .tw-stage-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .nas-box {
+    padding: 14px 12px;
+  }
+  .nas-artifact-tabs,
+  .nas-kpi-row,
+  .tw-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .nas-gate-strip,
+  .tw-stage-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,112 +1,377 @@
 <!DOCTYPE html>
-
-<html lang="en">
+<html lang="en" data-lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<meta content="dark" name="color-scheme"/>
-<meta content="#080b14" name="theme-color"/>
-<meta content="ARC-AGI-3 × MDLxDCC research arena: plain-language explanation, official-public boundary, latest v0.5.5 R2 evidence, current charts, and the preserved v0.4 visual ARC evidence atlas." name="description"/>
-<title>ARC-AGI-3 × MDLxDCC Research Arena — v0.5.5 R2 with visual evidence lineage</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark light"/>
+<meta name="theme-color" content="#080b14"/>
+<meta name="description" content="ARC-AGI-3 × MDLxDCC research arena: interactive browser-native MDL Rule-Length Mini-Grid Evaluator, official-public boundary, v0.5.5 R2 evidence, SVG charts, and preserved v0.4 visual ARC evidence atlas."/>
+<title>ARC-AGI-3 × MDLxDCC Research Arena — Interactive MDL Mini-Grid Lab &amp; v0.5.5 R2 Evidence</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080b14'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-size='14' font-family='monospace' fill='%2355d8d0'%3E8Z%3C/text%3E%3C/svg%3E"/>
 <style>
 :root{
   --bg:#080b14;--bg2:#0c1120;--card:#11182a;--card2:#0d1425;--panel:#121b31;
-  --text:#e7ebf5;--dim:#a7afc5;--muted:#74809b;--line:#26314e;
-  --blue:#61aef8;--cyan:#55d8d0;--green:#42d89b;--gold:#f0ce55;--red:#ef6682;--violet:#b493f1;
-  --base:18px;--shadow:0 24px 80px rgba(0,0,0,.28)
+  --heading:#ffffff;--text:#e7ebf5;--dim:#b4bdd4;--muted:#8895b2;--line:#26314e;
+  --blue:#61aef8;--cyan:#55d8d0;--green:#42d89b;--gold:#f0ce55;--red:#f0718b;--violet:#b493f1;
+  --topbar-bg:rgba(8,11,20,.92);--paper-bg:linear-gradient(180deg,rgba(17,24,42,.92),rgba(12,17,32,.90));
+  --card-bg:rgba(13,20,37,.88);--code-bg:#090e1b;--code-text:#d7e8ff;--th-bg:rgba(23,33,59,.92);--td-bg:rgba(9,14,27,.68);
+  --callout-bg:linear-gradient(135deg,rgba(85,216,208,.11),rgba(97,174,248,.08));--callout-text:#e7fbff;
+  --warn-bg:linear-gradient(135deg,rgba(240,206,85,.12),rgba(239,102,130,.07));--warn-text:#fff7d8;
+  --svg-bg:#090e1b;--svg-text:#dbe7fb;--svg-axis:#3c4d70;--svg-grid:#202b45;--svg-box:#17233d;
+  --grid-frame:#0b1222;--grid-border:#334155;--btn-bg:#141e36;--btn-hover:#1d2b4d;
+  --base:17px;--shadow:0 20px 64px rgba(0,0,0,.32);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
-*{box-sizing:border-box}html{scroll-behavior:smooth;font-size:var(--base)}
-body{margin:0;background:radial-gradient(circle at 8% -10%,rgba(97,174,248,.15),transparent 30%),radial-gradient(circle at 96% 4%,rgba(180,147,241,.13),transparent 27%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.72;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 70%);z-index:-1}
-a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}code{color:#cfe7ff}
+html[data-theme="light"]{
+  --bg:#f4f7fb;--bg2:#e9eff7;--card:#ffffff;--card2:#f8fafd;--panel:#eef3fa;
+  --heading:#0f172a;--text:#1e293b;--dim:#334155;--muted:#475569;--line:#cbd5e1;
+  --blue:#0369a1;--cyan:#0e7490;--green:#047857;--gold:#92400e;--red:#be123c;--violet:#6d28d9;
+  --topbar-bg:rgba(244,247,251,.94);--paper-bg:linear-gradient(180deg,#ffffff,#f8fafd);
+  --card-bg:#ffffff;--code-bg:#eef2f7;--code-text:#0f172a;--th-bg:#e2e8f0;--td-bg:#ffffff;
+  --callout-bg:linear-gradient(135deg,rgba(14,116,144,.10),rgba(3,105,161,.08));--callout-text:#0f172a;
+  --warn-bg:linear-gradient(135deg,rgba(180,83,9,.10),rgba(190,18,60,.07));--warn-text:#451a03;
+  --svg-bg:#f8fafc;--svg-text:#0f172a;--svg-axis:#64748b;--svg-grid:#cbd5e1;--svg-box:#e2e8f0;
+  --grid-frame:#e2e8f0;--grid-border:#94a3b8;--btn-bg:#ffffff;--btn-hover:#e2e8f0;
+  --shadow:0 12px 36px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:var(--base);overflow-x:hidden}
+body{margin:0;background:radial-gradient(circle at 8% -10%,rgba(97,174,248,.14),transparent 30%),radial-gradient(circle at 96% 4%,rgba(180,147,241,.11),transparent 27%),var(--bg);color:var(--text);font-family:var(--sans);line-height:1.68;overflow-x:hidden}
+html[data-theme="light"] body{background:var(--bg)}
+html[data-lang="en"] .sl,html[data-lang="sl"] .en{display:none!important}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+code,pre{font-family:var(--mono)}
+code{color:var(--cyan);background:var(--code-bg);padding:1px 5px;border-radius:5px;font-size:.88em}
+.skip{position:absolute;left:-9999px;top:8px;z-index:200;background:var(--blue);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700}
+.skip:focus{left:8px}
 #scrollProgress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--violet));z-index:100}
-.wrapper{max-width:1180px;margin:0 auto;padding:0 18px 72px}
-.topbar{position:sticky;top:0;z-index:30;background:rgba(8,11,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(38,49,78,.85);margin:0 -18px 28px;padding:10px 18px}
-.topbar-inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.brand{font:700 .74rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
-.nav{display:flex;gap:7px;flex-wrap:wrap}.nav a{border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--dim);font:.71rem ui-monospace,SFMono-Regular,Consolas,monospace;text-decoration:none}.nav a:hover,.nav a.active{color:#fff;border-color:var(--blue);background:rgba(97,174,248,.09)}
-.hero{padding:50px 0 26px}.eyebrow,.section-kicker{font:700 .69rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
-h1{font-size:clamp(2.6rem,7vw,5.5rem);line-height:.98;letter-spacing:-.055em;margin:10px 0 18px;color:#fff}.hero .subtitle{max-width:940px;font-size:1.2rem;color:var(--dim)}
-.callout,.note{border:1px solid rgba(85,216,208,.27);background:linear-gradient(135deg,rgba(85,216,208,.10),rgba(97,174,248,.06));border-radius:17px;padding:17px 19px;margin:20px 0;color:#e7fbff}.callout.warn,.note.warn{border-color:rgba(240,206,85,.30);background:linear-gradient(135deg,rgba(240,206,85,.10),rgba(239,102,130,.055));color:#fff7d8}.callout strong,.note strong{color:#fff}
-.status-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--dim);background:rgba(17,24,42,.82);font:.73rem ui-monospace,SFMono-Regular,Consolas,monospace}.pill.live{color:#d9fff1;border-color:rgba(66,216,155,.38);background:rgba(66,216,155,.09)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px;box-shadow:0 0 0 5px rgba(66,216,155,.10)}
-.jumpnav{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 25px}.jumpnav a{font:.72rem ui-monospace,SFMono-Regular,Consolas,monospace;border-bottom:1px dotted var(--muted);color:var(--dim)}
-.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px;margin:22px 0 30px}.metric-card{background:linear-gradient(180deg,rgba(17,24,42,.96),rgba(13,20,37,.86));border:1px solid var(--line);border-radius:16px;padding:17px 18px;box-shadow:0 18px 52px rgba(0,0,0,.19)}.metric-label{color:var(--muted);font:700 .66rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}.metric-value{font-size:1.68rem;font-weight:780;line-height:1.15;color:#fff;margin-top:8px}.metric-note{font-size:.88rem;color:var(--dim);line-height:1.48;margin-top:6px}.metric-card.green .metric-value{color:var(--green)}.metric-card.gold .metric-value{color:var(--gold)}.metric-card.violet .metric-value{color:var(--violet)}.metric-card.cyan .metric-value{color:var(--cyan)}
-.paper{background:linear-gradient(180deg,rgba(17,24,42,.86),rgba(12,17,32,.84));border:1px solid var(--line);border-radius:20px;margin:18px 0;padding:27px 25px;box-shadow:var(--shadow)}
-h2{font-size:clamp(1.55rem,3vw,2rem);line-height:1.2;margin:8px 0 14px;color:#fff;letter-spacing:-.025em}h3{font-size:1.19rem;color:#fff;margin:24px 0 8px}.lead{font-size:1.06rem;color:#dbe2f2}.dim{color:var(--dim)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:13px;margin-top:17px}.card{border:1px solid var(--line);border-radius:15px;padding:16px;background:rgba(13,20,37,.82)}.card h3{margin:3px 0 8px}.card .label{font:700 .64rem ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}.card.green{border-color:rgba(66,216,155,.26)}.card.gold{border-color:rgba(240,206,85,.26)}.card.red{border-color:rgba(239,102,130,.27)}.card.violet{border-color:rgba(180,147,241,.27)}
-.flow{white-space:pre-wrap;background:#090e1b;border:1px solid var(--line);border-radius:15px;padding:17px 18px;color:#d7e8ff;font:500 .88rem/1.72 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;margin:17px 0}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:15px;margin:16px 0;background:rgba(9,14,27,.62)}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:10px 12px;border-bottom:1px solid rgba(38,49,78,.78);text-align:left;vertical-align:top;font-size:.88rem}th{font:700 .69rem ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:#fff;background:rgba(23,33,59,.78)}tr:last-child td{border-bottom:0}.good{color:var(--green)}.caution{color:var(--gold)}.bad{color:var(--red)}
-.boundary{display:grid;grid-template-columns:1fr 1fr;gap:14px}.boundary>div{border:1px solid var(--line);border-radius:16px;padding:18px}.boundary .official{background:linear-gradient(135deg,rgba(97,174,248,.10),rgba(85,216,208,.05))}.boundary .forge{background:linear-gradient(135deg,rgba(180,147,241,.10),rgba(240,206,85,.04))}
-.timeline{display:grid;gap:11px;margin-top:17px}.release{display:grid;grid-template-columns:150px 1fr;gap:15px;border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(13,20,37,.75)}.release .ver{font:700 .78rem ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--cyan)}.release p{margin:0;color:var(--dim)}
-.bar-list{display:grid;gap:10px;margin:16px 0}.bar-row{display:grid;grid-template-columns:170px 1fr 60px;gap:10px;align-items:center}.bar-name{font:.77rem ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--dim)}.bar-track{height:11px;border-radius:999px;background:#0a1020;border:1px solid var(--line);overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:999px}.bar-val{text-align:right;color:#fff;font:.75rem ui-monospace,SFMono-Regular,Consolas,monospace}
-.link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.link-card{display:block;border:1px solid var(--line);border-radius:15px;padding:16px;background:rgba(13,20,37,.86);text-decoration:none}.link-card:hover{border-color:var(--blue);background:rgba(97,174,248,.08);text-decoration:none}.link-card b{display:block;color:#fff;margin:3px 0 6px}.link-card span{color:var(--dim);font-size:.88rem}
-details{border:1px solid var(--line);border-radius:14px;background:rgba(9,14,27,.45);margin:12px 0}summary{cursor:pointer;padding:13px 15px;color:#fff;font-weight:700}details>div{padding:0 15px 15px;color:var(--dim)}
-.clean-audit{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px}.clean-audit div{border:1px solid rgba(66,216,155,.24);border-radius:13px;padding:14px;background:rgba(66,216,155,.045)}.clean-audit b{display:block;color:var(--green)}.clean-audit span{font-size:.86rem;color:var(--dim)}
-.footer{text-align:center;color:var(--muted);font:.72rem ui-monospace,SFMono-Regular,Consolas,monospace;margin-top:38px}.font-controls{position:fixed;right:14px;bottom:14px;z-index:40;display:flex;gap:7px}.font-controls button{border:1px solid var(--line);background:rgba(13,20,37,.94);color:#fff;border-radius:999px;padding:8px 11px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-@media(max-width:760px){:root{--base:18px}.wrapper{padding:0 12px 55px}.topbar{margin:0 -12px 20px;padding:9px 12px}.hero{padding-top:30px}.paper{padding:22px 15px;border-radius:16px}.boundary{grid-template-columns:1fr}.release{grid-template-columns:1fr}.bar-row{grid-template-columns:116px 1fr 46px}.nav{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.wrapper{max-width:1180px;margin:0 auto;padding:0 16px 76px}
+.topbar{position:sticky;top:0;z-index:40;background:var(--topbar-bg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);margin:0 -16px 22px;padding:10px 16px}
+.topbar-inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font:700 .76rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);text-decoration:none}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nav a{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--dim);font:.74rem var(--mono);text-decoration:none;background:var(--btn-bg)}
+.nav a:hover,.nav a.active{color:var(--heading);border-color:var(--blue);background:rgba(97,174,248,.14);text-decoration:none}
+.controls-group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ctrl-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--btn-bg);color:var(--heading);font:700 .74rem var(--mono);cursor:pointer;transition:background .15s,border-color .15s}
+.ctrl-btn:hover{background:var(--btn-hover);border-color:var(--blue)}
+.ctrl-btn[aria-pressed="true"]{border-color:var(--cyan);background:rgba(85,216,208,.18)}
+
+.hero{padding:28px 0 22px}
+.eyebrow,.section-kicker{font:700 .72rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+h1{font-size:clamp(2rem,5.5vw,4.2rem);line-height:1.03;letter-spacing:-.04em;margin:10px 0 14px;color:var(--heading)}
+.hero .subtitle{max-width:940px;font-size:1.1rem;color:var(--dim);margin:0 0 14px}
+.callout,.note{border:1px solid var(--cyan);background:var(--callout-bg);border-radius:16px;padding:16px 18px;margin:18px 0;color:var(--callout-text)}
+.callout.warn,.note.warn{border-color:var(--gold);background:var(--warn-bg);color:var(--warn-text)}
+.callout strong,.note strong{color:var(--heading)}
+.status-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--dim);background:var(--card-bg);font:.74rem var(--mono)}
+.pill.live{color:var(--green);border-color:var(--green);background:rgba(66,216,155,.10)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px}
+.jumpnav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 22px}
+.jumpnav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:.74rem var(--mono);color:var(--dim);background:var(--card-bg)}
+.jumpnav a:hover{border-color:var(--blue);color:var(--heading);text-decoration:none}
+
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0 26px}
+.metric-card{background:var(--paper-bg);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.metric-label{color:var(--muted);font:700 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.metric-value{font-size:1.6rem;font-weight:800;line-height:1.15;color:var(--heading);margin-top:6px}
+.metric-note{font-size:.86rem;color:var(--dim);line-height:1.45;margin-top:5px}
+.metric-card.green .metric-value{color:var(--green)}
+.metric-card.gold .metric-value{color:var(--gold)}
+.metric-card.violet .metric-value{color:var(--violet)}
+.metric-card.cyan .metric-value{color:var(--cyan)}
+
+.paper{background:var(--paper-bg);border:1px solid var(--line);border-radius:20px;margin:18px 0;padding:24px 22px;box-shadow:var(--shadow)}
+h2{font-size:clamp(1.42rem,3vw,1.95rem);line-height:1.2;margin:6px 0 12px;color:var(--heading);letter-spacing:-.02em}
+h3{font-size:1.14rem;color:var(--heading);margin:20px 0 8px}
+.lead{font-size:1.04rem;color:var(--text)}
+.dim{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:13px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:15px;padding:16px;background:var(--card-bg)}
+.card h3{margin:4px 0 8px}
+.card .label{font:700 .66rem var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.card.green{border-color:var(--green)}.card.gold{border-color:var(--gold)}.card.red{border-color:var(--red)}.card.violet{border-color:var(--violet)}
+.flow{white-space:pre-wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:14px;padding:15px 16px;color:var(--code-text);font:500 .86rem/1.68 var(--mono);overflow-x:auto;margin:16px 0}
+.table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:14px;margin:16px 0;background:var(--td-bg)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.88rem;color:var(--text)}
+th{font:700 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--heading);background:var(--th-bg)}
+tr:last-child td{border-bottom:0}
+.good{color:var(--green);font-weight:700}.caution{color:var(--gold);font-weight:700}.bad{color:var(--red);font-weight:700}
+
+/* ===== Interactive ARC-AGI MDL Rule-Length Mini-Grid Evaluator ===== */
+.lab-paper{border:2px solid var(--cyan)}
+.lab-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+.preset-btn,.mode-btn,.action-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 13px;border-radius:12px;border:1px solid var(--line);background:var(--btn-bg);color:var(--text);font:600 .8rem var(--mono);cursor:pointer;transition:border-color .15s,background .15s}
+.preset-btn:hover,.mode-btn:hover,.action-btn:hover{border-color:var(--blue);background:var(--btn-hover)}
+.preset-btn[aria-pressed="true"],.mode-btn[aria-pressed="true"]{border-color:var(--cyan);background:rgba(85,216,208,.18);color:var(--heading)}
+.action-btn.primary{border-color:var(--green);color:var(--green)}
+.palette-wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card-bg);margin:12px 0}
+.palette-label{font:700 .74rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
+.swatch{width:44px;height:44px;border-radius:10px;border:2px solid var(--grid-border);cursor:pointer;font:800 .82rem var(--mono);display:inline-flex;align-items:center;justify-content:center;transition:transform .12s,box-shadow .12s}
+.swatch:hover{transform:translateY(-1px)}
+.swatch[aria-pressed="true"]{border-color:var(--heading);box-shadow:0 0 0 3px var(--cyan)}
+.lab-grids-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+.pair-box{border:1px solid var(--line);border-radius:15px;padding:14px;background:var(--card-bg)}
+.pair-box.winner-box{border-color:var(--green);box-shadow:0 0 0 1px rgba(66,216,155,.25)}
+.pair-box.overfit-box{border-color:var(--red)}
+.pair-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font:700 .76rem var(--mono);color:var(--heading);text-transform:uppercase;letter-spacing:.06em}
+.pair-badge{font:.7rem var(--mono);padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.pair-badge.win{border-color:var(--green);color:var(--green);background:rgba(66,216,155,.12)}
+.pair-badge.fail{border-color:var(--red);color:var(--red);background:rgba(240,113,139,.12)}
+.pair-badge.edit{border-color:var(--cyan);color:var(--cyan);background:rgba(85,216,208,.12)}
+.pair-grids{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:flex-start}
+.mini-grid-wrap{display:flex;flex-direction:column;gap:5px;max-width:100%}
+.mini-grid-cap{font:700 .7rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mini-grid{display:inline-grid;gap:2px;background:var(--grid-frame);padding:5px;border-radius:10px;border:1px solid var(--grid-border);max-width:100%}
+.mini-cell{width:28px;height:28px;border-radius:4px;border:1px solid rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font:700 .68rem var(--mono);padding:0;user-select:none}
+.mini-cell.editable{cursor:pointer}
+.mini-cell.editable:hover{outline:2px solid var(--cyan);z-index:2}
+.mini-cell.err-mark{box-shadow:inset 0 0 0 2px #ff3864}
+.lab-summary-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
+.lab-kpi{border:1px solid var(--line);border-radius:13px;padding:12px 14px;background:var(--card-bg)}
+.lab-kpi .k{font:700 .68rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.lab-kpi .v{font:800 1.24rem var(--mono);color:var(--heading);margin-top:4px}
+.lab-kpi.win .v{color:var(--green)}
+.lab-kpi.overfit .v{color:var(--red)}
+.lab-kpi.formula-kpi .v{color:var(--cyan);font-size:1rem}
+.mdl-bar-track{height:10px;min-width:84px;border-radius:999px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.mdl-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.mdl-bar-fill.win{background:var(--green)}
+.mdl-bar-fill.overfit{background:var(--red)}
+.mdl-row-win td{background:rgba(66,216,155,.09)}
+.mdl-row-overfit td{background:rgba(240,113,139,.08)}
+.formula-box{font:600 .84rem/1.6 var(--mono);background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:12px;padding:12px 14px;margin:12px 0;overflow-x:auto}
+
+.boundary{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.boundary>div{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card-bg)}
+.timeline{display:grid;gap:11px;margin-top:16px}
+.release{display:grid;grid-template-columns:150px 1fr;gap:14px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card-bg)}
+.release .ver{font:700 .78rem var(--mono);color:var(--cyan)}
+.release p{margin:0;color:var(--dim)}
+.bar-list{display:grid;gap:10px;margin:16px 0}
+.bar-row{display:grid;grid-template-columns:150px 1fr 56px;gap:10px;align-items:center}
+.bar-name{font:.78rem var(--mono);color:var(--dim)}
+.bar-track{height:11px;border-radius:999px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:999px}
+.bar-val{text-align:right;color:var(--heading);font:.78rem var(--mono)}
+.link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.link-card{display:block;border:1px solid var(--line);border-radius:15px;padding:16px;background:var(--card-bg);text-decoration:none}
+.link-card:hover{border-color:var(--blue);text-decoration:none}
+.link-card b{display:block;color:var(--heading);margin:3px 0 6px}
+.link-card span{color:var(--dim);font-size:.88rem}
+.clean-audit{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+.clean-audit div{border:1px solid var(--green);border-radius:13px;padding:14px;background:rgba(66,216,155,.06)}
+.clean-audit b{display:block;color:var(--green)}
+.clean-audit span{font-size:.88rem;color:var(--dim)}
+.footer{text-align:center;color:var(--muted);font:.76rem var(--mono);margin-top:36px;padding-bottom:24px}
 
 /* Preserved v0.4 visual evidence layer and current evidence charts */
-.artifact-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.artifact-links a{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:rgba(97,174,248,.08);font:500 .78rem ui-monospace,SFMono-Regular,Consolas,monospace;text-decoration:none}
-.artifact-links a:hover{border-color:var(--blue);background:rgba(97,174,248,.14);text-decoration:none}
-.visual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:18px}
-.visual-card{background:rgba(13,20,37,.92);border:1px solid var(--line);border-radius:16px;padding:14px;overflow:hidden;box-shadow:0 16px 46px rgba(0,0,0,.18)}
-.visual-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:700;color:#fff}
+.artifact-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.artifact-links a,.artifact-pill{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:var(--btn-bg);font:600 .76rem var(--mono);text-decoration:none;color:var(--text)}
+.artifact-links a{color:var(--blue);border-color:var(--blue)}
+.artifact-links a:hover{background:rgba(97,174,248,.14);text-decoration:none}
+.visual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px}
+.visual-card{background:var(--card-bg);border:1px solid var(--line);border-radius:16px;padding:14px;overflow:hidden;box-shadow:var(--shadow)}
+.visual-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:700;color:var(--heading)}
 .visual-head span{color:var(--cyan)}
-.mini-meta{font-size:.78rem;color:var(--dim);line-height:1.45;margin:6px 0 10px}
+.mini-meta{font-size:.8rem;color:var(--dim);line-height:1.45;margin:6px 0 10px}
 .visual-triplet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
 .visual-triplet b{display:block;font-size:.72rem;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.08em}
 .arc-grid{display:grid;gap:1px;background:#0f172a;padding:3px;border-radius:8px;width:max-content;max-width:100%;overflow:auto}
 .arc-grid i{display:block;border-radius:2px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .tagline{color:var(--dim)}
-.historical-paper{border-color:rgba(240,206,85,.22);background:linear-gradient(180deg,rgba(25,24,35,.88),rgba(12,17,32,.84))}
-.history-banner{border:1px solid rgba(240,206,85,.28);background:linear-gradient(135deg,rgba(240,206,85,.10),rgba(180,147,241,.055));border-radius:16px;padding:16px 18px;margin:16px 0;color:#fff4c9}
-.history-banner strong{color:#fff}
-.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:17px}
-.chart-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(13,20,37,.86);overflow:hidden}
-.chart-card h3{margin:2px 0 5px}.chart-card p{margin:0 0 12px;color:var(--dim);font-size:.87rem}
-.chart-card svg{display:block;width:100%;height:auto;min-height:230px;background:#090e1b;border:1px solid rgba(38,49,78,.7);border-radius:12px}
-.chart-card svg text{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;fill:#dbe7fb}
-.chart-card svg .axis{stroke:#34415f;stroke-width:1}.chart-card svg .gridline{stroke:#202b45;stroke-width:1}
-.chart-card svg .bar-a{fill:#61aef8}.chart-card svg .bar-b{fill:#b493f1}.chart-card svg .bar-good{fill:#42d89b}.chart-card svg .bar-warn{fill:#f0ce55}.chart-card svg .bar-bad{fill:#ef6682}
-.chart-caption{font:.72rem ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);margin-top:9px}
-@media(max-width:760px){.visual-triplet{grid-template-columns:1fr}.split{grid-template-columns:1fr}.chart-grid{grid-template-columns:1fr}}
+.historical-paper{border-color:var(--gold)}
+.history-banner{border:1px solid var(--gold);background:var(--warn-bg);border-radius:14px;padding:15px 17px;margin:14px 0;color:var(--warn-text)}
+.history-banner strong{color:var(--heading)}
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+.chart-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card-bg);overflow:hidden}
+.chart-card h3{margin:2px 0 5px}
+.chart-card p{margin:0 0 12px;color:var(--dim);font-size:.88rem}
+.chart-card svg{display:block;width:100%;height:auto;min-height:210px;background:var(--svg-bg);border:1px solid var(--line);border-radius:12px}
+.chart-card svg text{font-family:var(--mono);fill:var(--svg-text)}
+.chart-card svg .axis{stroke:var(--svg-axis);stroke-width:1}
+.chart-card svg .gridline{stroke:var(--svg-grid);stroke-width:1}
+.chart-card svg .bar-a{fill:var(--blue)}.chart-card svg .bar-b{fill:var(--violet)}.chart-card svg .bar-good{fill:var(--green)}.chart-card svg .bar-warn{fill:var(--gold)}.chart-card svg .bar-bad{fill:var(--red)}
+html[data-theme="light"] .chart-card svg rect[fill="#17233d"]{fill:#e2e8f0}
+.chart-caption{font:.74rem var(--mono);color:var(--muted);margin-top:9px}
+
+@media(max-width:760px){
+  .wrapper{padding:0 12px 56px}
+  .topbar{margin:0 -12px 18px;padding:8px 12px}
+  .hero{padding-top:20px}
+  .paper{padding:18px 14px;border-radius:16px}
+  .boundary,.release,.visual-triplet,.split,.chart-grid{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:110px 1fr 44px}
+  .mini-cell{width:24px;height:24px;font-size:.64rem}
+  .nav{overflow-x:auto;flex-wrap:nowrap;max-width:100%;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .nav a{flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#main"><span class="en">Skip to main content</span><span class="sl">Preskoči na glavno vsebino</span></a>
 <div aria-hidden="true" id="scrollProgress"></div>
 <div class="wrapper">
-<nav class="topbar"><div class="topbar-inner"><div class="brand">MDLxDCC · ARC Research</div><div class="nav"><a href="MDLxDCC.html">Home</a><a href="MDLxDCC-Arenas.html">Arenas</a><a class="active" href="MDLxDCC-Arena-ARC.html">ARC</a><a href="MDLxDCC-Arena-RH.html">RH</a><a href="MDLxDCC-Arena-AMR.html">AMR</a></div></div></nav>
-<header class="hero" id="top">
-<div class="eyebrow">private Track-P research programme · v0.5.5 R2 live evidence · updated 14 July 2026</div>
-<h1>ARC-AGI-3 × MDLxDCC</h1>
-<p class="subtitle">A CPU-first research arena for interactive reasoning: it watches unfamiliar game worlds, builds compact causal hypotheses, chooses informative legal actions, learns from state changes, and searches for better reasoning policies over many resumable experiments.</p>
-<div class="callout"><strong>Current read:</strong> the v0.5.5 R2 system is technically healthy and has passed a real official-public diagnostic, completing one level across 25 public ARC-AGI-3 games with zero illegal executions and zero runtime errors. The active 14-day Forge is a separate development search over internal and synthetic ARC-like worlds—not an official leaderboard run.</div>
-<div class="status-line"><span class="pill live"><span class="dot"></span>14-day Forge running</span><span class="pill">Build v0.5.5 R2</span><span class="pill">40.71 / 336 h captured</span><span class="pill">Official Gate D: PASS</span><span class="pill">HumanLogic: disabled in current run</span></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="MDLxDCC-Arenas.html">MDLxDCC · ARC Research</a>
+    <div class="topbar-right">
+      <nav class="nav" aria-label="Primary arena navigation">
+        <a href="MDLxDCC.html"><span class="en">Kernel</span><span class="sl">Jedro</span></a>
+        <a href="MDLxDCC-Arenas.html"><span class="en">Arenas</span><span class="sl">Arene</span></a>
+        <a class="active" aria-current="page" href="MDLxDCC-Arena-ARC.html">ARC</a>
+        <a href="MDLxDCC-Arena-Millennium.html">Millennium</a>
+        <a href="MDLxDCC-Arena-RH.html">RH</a>
+        <a href="MDLxDCC-Arena-Poincare.html">Poincaré</a>
+        <a href="MDLxDCC-Arena-AMR.html">AMR</a>
+        <a href="MDLxDCC-Arena-NAS.html">NAS</a>
+      </nav>
+      <div class="controls-group" role="group" aria-label="Display controls">
+        <button class="ctrl-btn" id="langToggle" type="button" aria-label="Switch language between English and Slovenian">SL</button>
+        <button class="ctrl-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme" aria-pressed="false">☀</button>
+        <button class="ctrl-btn" id="fontMinus" type="button" aria-label="Decrease font size">A−</button>
+        <button class="ctrl-btn" id="fontPlus" type="button" aria-label="Increase font size">A+</button>
+      </div>
+    </div>
+  </div>
 </header>
-<nav aria-label="On-page navigation" class="jumpnav"><a href="#plain">Plain-language explanation</a><a href="#boundary">Official boundary</a><a href="#latest">Latest evidence</a><a href="#findings">Findings</a><a href="#mechanisms">Mechanisms</a><a href="#weaknesses">Weaknesses</a><a href="#current-visuals">Charts</a><a href="#historical-visual">Visual archive</a><a href="#official-links">Official links</a><a href="#next">Next</a></nav>
-<section aria-label="Latest v0.5.5 R2 metrics" class="metric-grid">
-<div class="metric-card cyan"><div class="metric-label">Forge time</div><div class="metric-value">40.71 h</div><div class="metric-note">12.12% of the 14-day / 336-hour target</div></div>
-<div class="metric-card gold"><div class="metric-label">Latest capture</div><div class="metric-value">g490</div><div class="metric-note">checkpoint is consistent through the preceding boundary; g490 report is also present</div></div>
-<div class="metric-card violet"><div class="metric-label">Candidate archive</div><div class="metric-value">2,543</div><div class="metric-note">ranked policies retained rather than deleted</div></div>
-<div class="metric-card green"><div class="metric-label">Durable result rows</div><div class="metric-value">899,028</div><div class="metric-note">899,028 unique keys · 0 duplicates</div></div>
-<div class="metric-card green"><div class="metric-label">Execution integrity</div><div class="metric-value">0 / 0</div><div class="metric-note">0 infrastructure errors · 0 executed illegal actions</div></div>
-<div class="metric-card gold"><div class="metric-label">Official public diagnostic</div><div class="metric-value">1 level</div><div class="metric-note">25 public games visited · not an official competition score</div></div>
-<div class="metric-card violet"><div class="metric-label">RDE events</div><div class="metric-value">163</div><div class="metric-note">representation-triggered resurrection attempts</div></div>
-<div class="metric-card cyan"><div class="metric-label">Representation modes</div><div class="metric-value">6 / 6</div><div class="metric-note">all remain present in the active population</div></div>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="eyebrow">
+    <span class="en">private Track-P research programme · v0.5.5 R2 live evidence + interactive MDL mini-grid lab</span>
+    <span class="sl">raziskovalni program Track-P · živi dokazi v0.5.5 R2 + interaktivni MDL mini-mrežni laboratorij</span>
+  </div>
+  <h1>ARC-AGI-3 × MDLxDCC</h1>
+  <p class="subtitle en">A CPU-first research arena for interactive reasoning: it watches unfamiliar game worlds, builds compact causal hypotheses via Minimum Description Length (MDL), chooses informative legal actions, and governs search policies under strict official-vs-development separation.</p>
+  <p class="subtitle sl">CPU-prva raziskovalna arena za interaktivno sklepanje: opazuje neznane igralne svetove, gradi najkrajše vzročne hipoteze po principu minimalne dolžine opisa (MDL), izbira informativne legalne poteze in upravlja iskalne politike ob strogi ločitvi uradnih in razvojnih tekov.</p>
+  <div class="callout">
+    <span class="en"><strong>Current read:</strong> the v0.5.5 R2 system is technically healthy and has passed a real official-public diagnostic, completing one level across 25 public ARC-AGI-3 games with zero illegal executions and zero runtime errors. The active 14-day Forge is a separate development search over internal and synthetic ARC-like worlds—not an official leaderboard run.</span>
+    <span class="sl"><strong>Trenutna ocena:</strong> sistem v0.5.5 R2 je tehnično zdrav in je opravil uradno javno diagnostiko z 1 zaključenim nivojem čez 25 javnih iger ARC-AGI-3 brez ilegalnih potez in brez napak izvajanja. Aktivna 14-dnevna kovačnica (Forge) je ločeno razvojno iskanje na notranjih in sintetičnih svetovih — ne uradna lestvica tekmovanja.</span>
+  </div>
+  <div class="status-line">
+    <span class="pill live"><span class="dot"></span><span class="en">Interactive MDL Lab ready</span><span class="sl">Interaktivni MDL Lab pripravljen</span></span>
+    <span class="pill">Build v0.5.5 R2</span>
+    <span class="pill">40.71 / 336 h Forge</span>
+    <span class="pill">Official Gate D: PASS</span>
+    <span class="pill"><a href="ARC_AGI_3_Arena_v0_5_2_DEEP_RND.html">v0.5.2 DEEP-R&amp;D →</a></span>
+  </div>
 </section>
+
+<nav aria-label="On-page navigation" class="jumpnav">
+  <a href="#mdl-lab"><span class="en">Interactive MDL Mini-Grid Lab</span><span class="sl">Interaktivni MDL Lab</span></a>
+  <a href="#plain"><span class="en">Plain-language</span><span class="sl">Preprosta razlaga</span></a>
+  <a href="#boundary"><span class="en">Official boundary</span><span class="sl">Uradna ločnica</span></a>
+  <a href="#latest"><span class="en">Latest evidence</span><span class="sl">Zadnji dokazi</span></a>
+  <a href="#findings"><span class="en">Findings</span><span class="sl">Ugotovitve</span></a>
+  <a href="#mechanisms"><span class="en">Mechanisms</span><span class="sl">Mehanizmi</span></a>
+  <a href="#weaknesses"><span class="en">Weaknesses</span><span class="sl">Šibke točke</span></a>
+  <a href="#current-visuals"><span class="en">Charts</span><span class="sl">Grafi</span></a>
+  <a href="#historical-visual"><span class="en">v0.4 Visual Archive</span><span class="sl">Arhiv v0.4</span></a>
+  <a href="#official-links"><span class="en">Official links</span><span class="sl">Uradne povezave</span></a>
+</nav>
+
+<section aria-label="Latest v0.5.5 R2 metrics" class="metric-grid">
+  <div class="metric-card cyan"><div class="metric-label"><span class="en">Forge time</span><span class="sl">Čas kovačnice</span></div><div class="metric-value">40.71 h</div><div class="metric-note"><span class="en">12.12% of the 14-day / 336-hour target</span><span class="sl">12,12 % od 14-dnevnega (336 h) cilja</span></div></div>
+  <div class="metric-card gold"><div class="metric-label"><span class="en">Latest capture</span><span class="sl">Zadnji posnetek</span></div><div class="metric-value">g490</div><div class="metric-note"><span class="en">checkpoint consistent through preceding boundary</span><span class="sl">kontrolna točka skladna s poročilom g490</span></div></div>
+  <div class="metric-card violet"><div class="metric-label"><span class="en">Candidate archive</span><span class="sl">Arhiv kandidatov</span></div><div class="metric-value">2,543</div><div class="metric-note"><span class="en">ranked policies retained (Rank, Don't Eliminate)</span><span class="sl">rangirane politike ohranjene brez brisanja</span></div></div>
+  <div class="metric-card green"><div class="metric-label"><span class="en">Durable rows</span><span class="sl">Zapisane vrstice</span></div><div class="metric-value">899,028</div><div class="metric-note"><span class="en">899,028 unique keys · 0 duplicates</span><span class="sl">899.028 unikatnih ključev · 0 podvojitev</span></div></div>
+  <div class="metric-card green"><div class="metric-label"><span class="en">Integrity</span><span class="sl">Integriteta</span></div><div class="metric-value">0 / 0</div><div class="metric-note"><span class="en">0 infra errors · 0 executed illegal actions</span><span class="sl">0 napak infrastrukture · 0 ilegalnih potez</span></div></div>
+  <div class="metric-card gold"><div class="metric-label"><span class="en">Official public</span><span class="sl">Uradni javni test</span></div><div class="metric-value">1 level</div><div class="metric-note"><span class="en">25 public games visited · not an official score</span><span class="sl">25 javnih iger · ni uradni tekmovalni rezultat</span></div></div>
+</section>
+
+<!-- ================= INTERACTIVE ARC-AGI MDL MINI-GRID EVALUATOR ================= -->
+<section class="paper lab-paper" id="mdl-lab" aria-labelledby="mdlLabHeading">
+  <div class="section-kicker">
+    <span class="en">interactive browser-native laboratory · exact two-part MDL</span>
+    <span class="sl">interaktivni brskalniški laboratorij · eksaktni dvostopenjski MDL</span>
+  </div>
+  <h2 id="mdlLabHeading">
+    <span class="en">ARC-AGI MDL Rule-Length Mini-Grid Evaluator</span>
+    <span class="sl">ARC-AGI MDL ocenjevalnik dolžine pravil na mini-mrežah</span>
+  </h2>
+  <p class="lead en">Select one of five classic ARC transformation families—or paint your own cells on the test grid—and watch a deterministic MDL evaluator score 10 competing candidate rules by exact bit length <code>L(rule) + L(error | rule)</code>. Compare how the shortest causal rule generalizes with <strong>0 hidden test errors</strong>, while a <strong>Raw Lookup Table</strong> achieves 0 training error by memorization yet fails on the unseen test pair.</p>
+  <p class="lead sl">Izberi enega od petih klasičnih ARC vzorcev mini-mrež — ali sam pobarvaj celice testne mreže — in opazuj deterministični MDL ocenjevalnik, ki ovrednoti 10 kandidatnih pravil po eksaktni dolžini v bitih <code>L(pravilo) + L(napaka | pravilo)</code>. Primerjaj, kako najkrajše vzročno pravilo posploši z <strong>0 napakami na skritem testu</strong>, medtem ko <strong>surova tabela</strong> na učnih parih doseže 0 napak s pomnjenjem, a odpove na nevidenem testnem paru.</p>
+
+  <div class="formula-box" id="mdlFormulaDisplay" aria-label="MDL bit-length formula">
+    MDL(r) = L(rule) + L(error | rule) [bits] &nbsp;·&nbsp; L(error | rule) = I[m &gt; 0] · (log₂ N + log₂ C(N, m) + m · log₂ 9)
+  </div>
+
+  <div class="lab-toolbar" id="presetBar" role="group" aria-label="Mini-grid transformation presets"></div>
+
+  <div class="lab-toolbar" role="group" aria-label="Interactive editing controls">
+    <button type="button" class="mode-btn" id="modeTestBtn" aria-pressed="true">
+      <span class="en">✎ Paint Test Input</span><span class="sl">✎ Pobarvaj testni vhod</span>
+    </button>
+    <button type="button" class="mode-btn" id="modeNoiseBtn" aria-pressed="false">
+      <span class="en">⚡ Inject Noise (Train 1 Out)</span><span class="sl">⚡ Vnesi šum (Učni par 1)</span>
+    </button>
+    <button type="button" class="action-btn" id="toggleTruthBtn" aria-pressed="true">
+      <span class="en">👁 Hide Hidden Truth</span><span class="sl">👁 Skrij skrito rešitev</span>
+    </button>
+    <button type="button" class="action-btn" id="toggleDigitsBtn" aria-pressed="true">
+      <span class="en"># Cell Digits: ON</span><span class="sl"># Številke celic: VKL</span>
+    </button>
+    <button type="button" class="action-btn primary" id="resetPresetBtn">
+      <span class="en">↺ Reset Preset</span><span class="sl">↺ Ponastavi vzorec</span>
+    </button>
+  </div>
+
+  <div class="palette-wrap" id="colorPalette" role="group" aria-label="ARC 10-color brush palette"></div>
+
+  <div class="lab-summary-strip" id="labKpiStrip" aria-live="polite"></div>
+
+  <div class="lab-grids-section" id="labGridsContainer"></div>
+
+  <h3>
+    <span class="en">Deterministic MDL Candidate Ranking — Shortest Description Wins</span>
+    <span class="sl">Deterministična MDL lestvica kandidatov — zmaga najkrajši opis</span>
+  </h3>
+  <div class="table-wrap">
+    <table aria-label="MDL candidate rule comparison table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th><span class="en">Candidate Rule</span><span class="sl">Kandidatno pravilo</span></th>
+          <th><span class="en">L(rule) [bits]</span><span class="sl">L(pravilo) [b]</span></th>
+          <th><span class="en">L(error|rule) [bits]</span><span class="sl">L(napaka|pravilo) [b]</span></th>
+          <th><span class="en">Total MDL [bits]</span><span class="sl">Skupni MDL [b]</span></th>
+          <th><span class="en">Train Err</span><span class="sl">Učna napaka</span></th>
+          <th><span class="en">Hidden Test Err</span><span class="sl">Napaka na skritem testu</span></th>
+          <th><span class="en">Verdict</span><span class="sl">Sodba</span></th>
+        </tr>
+      </thead>
+      <tbody id="mdlTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="note warn" id="mdlOverfitInsight" aria-live="polite"></div>
+</section>
+<!-- ================= END INTERACTIVE MDL LAB ================= -->
+
 <section class="paper" id="plain">
-<div class="section-kicker">plain-language explanation</div><h2>What is this, in ordinary language?</h2>
-<p class="lead">Imagine giving an AI a small unfamiliar video game with no instructions. It can see the screen and press legal controls, but it is not told what the objects mean, what the goal is, or how the world reacts. It must learn by carefully trying things.</p>
-<div class="grid">
-<div class="card green"><div class="label">ARC-AGI-3</div><h3>The unfamiliar game</h3><p>The benchmark presents new interactive environments. A capable agent must explore, infer the goal, learn the rules, remember what happened, and act efficiently.</p></div>
-<div class="card"><div class="label">MDL</div><h3>Prefer the shortest useful explanation</h3><p>Minimum Description Length rewards a compact model that explains more observations, predicts what will happen next, and needs fewer exceptions. Here “compression” means a shorter causal explanation—not simply a smaller image file.</p></div>
-<div class="card violet"><div class="label">DCC</div><h3>A governor over specialists</h3><p>The Digital Claustrum Controller decides which perception, probing, planning, memory, or repair specialist deserves compute right now. It can reduce, redirect, or stop unhelpful work.</p></div>
-<div class="card gold"><div class="label">Forge</div><h3>A laboratory for reasoning policies</h3><p>Thousands of candidate policies are evaluated on matched internal worlds. Better or interesting specialists are retained; weak methods are ranked low rather than permanently erased, so a later representation can make them useful again.</p></div>
-</div>
-<div class="flow">screen frame
+  <div class="section-kicker"><span class="en">plain-language explanation</span><span class="sl">preprosta razlaga</span></div>
+  <h2><span class="en">What is this, in ordinary language?</span><span class="sl">Kaj je to v vsakdanjem jeziku?</span></h2>
+  <p class="lead en">Imagine giving an AI a small unfamiliar video game with no instructions. It can see the screen and press legal controls, but it is not told what the objects mean, what the goal is, or how the world reacts. It must learn by carefully trying things.</p>
+  <p class="lead sl">Predstavljaj si, da umetni inteligenci daš neznano videoigro brez navodil. Vidi zaslon in lahko pritisne legalne tipke, ne ve pa, kaj pomenijo objekti, kaj je cilj in kako svet reagira. Pravil se mora naučiti z načrtnim preizkušanjem.</p>
+  <div class="grid">
+    <div class="card green"><div class="label">ARC-AGI-3</div><h3><span class="en">The unfamiliar game</span><span class="sl">Neznana igra</span></h3><p class="en">The benchmark presents new interactive environments. A capable agent must explore, infer the goal, learn the rules, remember what happened, and act efficiently.</p><p class="sl">Merilni preizkus predstavlja nova interaktivna okolja. Sposoben agent mora raziskovati, izpeljati cilj, se naučiti pravil, pomniti zgodovino in delovati učinkovito.</p></div>
+    <div class="card"><div class="label">MDL</div><h3><span class="en">Prefer the shortest useful explanation</span><span class="sl">Prednost najkrajši uporabni razlagi</span></h3><p class="en">Minimum Description Length rewards a compact model that explains more observations, predicts what will happen next, and needs fewer exceptions. Here “compression” means a shorter causal explanation—not simply a smaller image file.</p><p class="sl">Minimalna dolžina opisa nagrajuje kompakten model, ki razloži več opazovanj, napove naslednje stanje in potrebuje manj izjem. Tukaj »kompresija« pomeni krajšo vzročno razlago — ne le manjšo slikovno datoteko.</p></div>
+    <div class="card violet"><div class="label">DCC</div><h3><span class="en">A governor over specialists</span><span class="sl">Regulator nad specialisti</span></h3><p class="en">The Digital Claustrum Controller decides which perception, probing, planning, memory, or repair specialist deserves compute right now. It can reduce, redirect, or stop unhelpful work.</p><p class="sl">Digital Claustrum Controller odloča, kateri specialist (zaznava, sondiranje, načrtovanje, spomin ali popravilo) si v tem trenutku zasluži računski proračun, in zaustavi nekoristno delo.</p></div>
+    <div class="card gold"><div class="label">Forge</div><h3><span class="en">A laboratory for reasoning policies</span><span class="sl">Laboratorij za politike sklepanja</span></h3><p class="en">Thousands of candidate policies are evaluated on matched internal worlds. Better or interesting specialists are retained; weak methods are ranked low rather than permanently erased, so a later representation can make them useful again.</p><p class="sl">Na tisoče kandidatskih politik tekmuje na izenačenih notranjih svetovih. Šibke metode se rangirajo nizko namesto trajnega izbrisa, da jih nova reprezentacija lahko kasneje obudi.</p></div>
+  </div>
+  <div class="flow">screen frame
 → detect objects, relations and changes
 → maintain several possible world models and goals
 → ask which legal action would teach us the most
@@ -116,89 +381,105 @@ details{border:1px solid var(--line);border-radius:14px;background:rgba(9,14,27,
 → compare prediction with reality
 → repair the model, update memory and reallocate compute</div>
 </section>
+
 <section class="paper" id="boundary">
-<div class="section-kicker">critical evidence boundary</div><h2>Two different experiments must not be confused</h2>
-<div class="boundary">
-<div class="official"><div class="section-kicker">official-public diagnostic</div><h3>Real ARC-AGI-3 games</h3><p>The frozen v0.5.5 R2 agent used the official SDK/API environment, visited all 25 public games, and completed one level in <code>lp85</code>. Gate D finished with clean integrity, zero illegal executions and zero errors.</p><p><strong>This is real public-game evidence, but it is not a Kaggle leaderboard score and it is not evidence that the system solves ARC-AGI-3 generally.</strong></p></div>
-<div class="forge"><div class="section-kicker">development Forge</div><h3>Internal and synthetic ARC-like worlds</h3><p>The multi-day search evaluates candidate reasoning policies on historical internal families and six synthetic causal programs. The run contract explicitly forbids final-structural, official-public, and private-answer feedback from driving candidate selection.</p><p><strong>Therefore 102/102 on a Forge panel is an internal development result, never an official ARC percentage.</strong></p></div>
-</div>
-<div class="note warn"><strong>Why keep this firewall?</strong> It lets us use official public games as a reality check without repeatedly tuning the search against the same public outcomes and quietly overfitting them.</div>
+  <div class="section-kicker"><span class="en">critical evidence boundary</span><span class="sl">kritična ločnica dokazov</span></div>
+  <h2><span class="en">Two different experiments must not be confused</span><span class="sl">Dveh različnih eksperimentov ne smemo mešati</span></h2>
+  <div class="boundary">
+    <div class="official"><div class="section-kicker"><span class="en">official-public diagnostic</span><span class="sl">uradna javna diagnostika</span></div><h3><span class="en">Real ARC-AGI-3 games</span><span class="sl">Prave igre ARC-AGI-3</span></h3><p class="en">The frozen v0.5.5 R2 agent used the official SDK/API environment, visited all 25 public games, and completed one level in <code>lp85</code>. Gate D finished with clean integrity, zero illegal executions and zero errors.</p><p class="sl">Zamrznjeni agent v0.5.5 R2 je prek uradnega SDK/API obiskal vseh 25 javnih iger in zaključil en nivo v <code>lp85</code>. Vrata D so se zaključila čisto, brez ilegalnih potez in brez napak.</p><p><strong class="en">This is real public-game evidence, but it is not a Kaggle leaderboard score and it is not evidence that the system solves ARC-AGI-3 generally.</strong><strong class="sl">To je dejanski dokaz na javni igri, vendar ni uradna ocena na lestvici Kaggle in ne dokazuje splošne rešitve ARC-AGI-3.</strong></p></div>
+    <div class="forge"><div class="section-kicker"><span class="en">development Forge</span><span class="sl">razvojna kovačnica (Forge)</span></div><h3><span class="en">Internal and synthetic ARC-like worlds</span><span class="sl">Notranji in sintetični ARC svetovi</span></h3><p class="en">The multi-day search evaluates candidate reasoning policies on historical internal families and six synthetic causal programs. The run contract explicitly forbids final-structural, official-public, and private-answer feedback from driving candidate selection.</p><p class="sl">Večdnevno iskanje vrednoti kandidate na zgodovinskih notranjih družinah in šestih sintetičnih vzročnih programih. Pogodba teka izrecno prepoveduje povratne zanke iz uradnih javnih ali zasebnih rešitev.</p><p><strong class="en">Therefore 102/102 on a Forge panel is an internal development result, never an official ARC percentage.</strong><strong class="sl">Zato je 102/102 na kovačnici razvojni rezultat, nikoli uradni odstotek ARC.</strong></p></div>
+  </div>
+  <div class="note warn"><span class="en"><strong>Why keep this firewall?</strong> It lets us use official public games as a reality check without repeatedly tuning the search against the same public outcomes and quietly overfitting them.</span><span class="sl"><strong>Zakaj ta požarni zid?</strong> Omogoča, da javne igre ostanejo pošten preizkus resničnosti brez prikritega preprilagajanja (overfittinga) nanje.</span></div>
 </section>
+
 <section class="paper" id="latest">
-<div class="section-kicker">latest validated state</div><h2>The run is healthy, reproducible and still scientifically useful</h2>
-<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Result</th><th>What it establishes</th></tr></thead><tbody>
-<tr><td>Gate A</td><td class="good"><strong>PASS</strong> · 313 tests</td><td>0 failures, 0 errors; baseline, storage, legality and secret checks passed.</td></tr>
-<tr><td>Fresh smoke</td><td class="good"><strong>PASS</strong></td><td>Fresh Windows C5-versus-C6 smoke recomputed rather than resumed from shipped rows.</td></tr>
-<tr><td>Gate B</td><td class="good"><strong>PASS</strong> · 574/576</td><td>Historical C6 compatibility and a calibration gain of +0.8403 with interval [0.8056, 0.8750].</td></tr>
-<tr><td>ACTION6 gate</td><td class="good"><strong>PASS</strong> · 35 files</td><td>Coordinate actions are parameter-complete; the earlier click-action crash is closed.</td></tr>
-<tr><td>Official Gate D</td><td class="good"><strong>PASS</strong> · 25/25 games</td><td>One public level completed; integrity CLEAN; 0 illegal; 0 errors.</td></tr>
-<tr><td>Long Forge</td><td class="good"><strong>RUNNING</strong></td><td>899,028 unique result rows, 2,543 archived candidates, 0 duplicate rows, 0 infrastructure errors.</td></tr>
-</tbody></table></div>
-<p>The live extract is internally consistent and hash-manifested. A small snapshot timing caveat remains: the checkpoint and generation report can straddle one generation boundary while every captured file remains individually complete and verified.</p>
+  <div class="section-kicker"><span class="en">latest validated state</span><span class="sl">zadnje potrjeno stanje</span></div>
+  <h2><span class="en">The run is healthy, reproducible and still scientifically useful</span><span class="sl">Tek je zdrav, ponovljiv in znanstveno informativen</span></h2>
+  <div class="table-wrap"><table><thead><tr><th>Stage</th><th>Result</th><th>What it establishes</th></tr></thead><tbody>
+    <tr><td>Gate A</td><td class="good">PASS · 313 tests</td><td>0 failures, 0 errors; baseline, storage, legality and secret checks passed.</td></tr>
+    <tr><td>Fresh smoke</td><td class="good">PASS</td><td>Fresh C5-versus-C6 smoke recomputed rather than resumed from shipped rows.</td></tr>
+    <tr><td>Gate B</td><td class="good">PASS · 574/576</td><td>Historical C6 compatibility and a calibration gain of +0.8403 with interval [0.8056, 0.8750].</td></tr>
+    <tr><td>ACTION6 gate</td><td class="good">PASS · 35 files</td><td>Coordinate actions are parameter-complete; the earlier click-action crash is closed.</td></tr>
+    <tr><td>Official Gate D</td><td class="good">PASS · 25/25 games</td><td>One public level completed; integrity CLEAN; 0 illegal; 0 errors.</td></tr>
+    <tr><td>Long Forge</td><td class="good">RUNNING</td><td>899,028 unique result rows, 2,543 archived candidates, 0 duplicate rows, 0 infrastructure errors.</td></tr>
+  </tbody></table></div>
+  <p class="en">The live extract is internally consistent and hash-manifested. A small snapshot timing caveat remains: the checkpoint and generation report can straddle one generation boundary while every captured file remains individually complete and verified.</p>
+  <p class="sl">Živi izpis je notranje skladen in preverjen s kriptografskim manifestom. Kontrolna točka in generacijsko poročilo lahko ob posnetku stojita na meji ene generacije, vsaka datoteka pa je posamično popolna in preverjena.</p>
 </section>
+
 <section class="paper" id="findings">
-<div class="section-kicker">what the long run has discovered</div><h2>Technically clean; scientifically on a plateau</h2>
-<div class="grid">
-<div class="card gold"><div class="label">plateau</div><h3>The generation-1 champion still leads</h3><p><code>030fc719c5c4c2e09803</code> still holds the best stored score, 7.461517. After roughly 40.7 Forge hours and 2,543 archived candidates, no later policy has exceeded it. More generations are producing useful ablations, but not a new global breakthrough.</p></div>
-<div class="card green"><div class="label">near challenger</div><h3>Action-risk became competitive</h3><p><code>148614318096c3501843</code>, created by switching <code>mdl_action_risk</code> from 0 to 1, reached a best score of 7.458517—only 0.003 below the champion. This is promising, although not yet a stable superiority result.</p></div>
-<div class="card violet"><div class="label">representation</div><h3>All six lenses remain alive</h3><p>The active population still contains every representation mode, but mode 1 now holds 10 of 18 places. Diversity survives, while selection is visibly concentrating around the current successful regime.</p></div>
-<div class="card red"><div class="label">objective warning</div><h3>More of the same is unlikely to be enough</h3><p>The long plateau suggests that the next progress will come from a new capability or challenge family—especially rotational invariance and latent delayed effects—not simply from extending the same search objective indefinitely.</p></div>
-</div>
+  <div class="section-kicker"><span class="en">what the long run has discovered</span><span class="sl">kaj je razkril dolgi tek</span></div>
+  <h2><span class="en">Technically clean; scientifically on a plateau</span><span class="sl">Tehnično čist; znanstveno na platoju</span></h2>
+  <div class="grid">
+    <div class="card gold"><div class="label">plateau</div><h3>The generation-1 champion still leads</h3><p><code>030fc719c5c4c2e09803</code> still holds the best stored score, 7.461517. After roughly 40.7 Forge hours and 2,543 archived candidates, no later policy has exceeded it. More generations are producing useful ablations, but not a new global breakthrough.</p></div>
+    <div class="card green"><div class="label">near challenger</div><h3>Action-risk became competitive</h3><p><code>148614318096c3501843</code>, created by switching <code>mdl_action_risk</code> from 0 to 1, reached a best score of 7.458517—only 0.003 below the champion. This is promising, although not yet a stable superiority result.</p></div>
+    <div class="card violet"><div class="label">representation</div><h3>All six lenses remain alive</h3><p>The active population still contains every representation mode, but mode 1 now holds 10 of 18 places. Diversity survives, while selection is visibly concentrating around the current successful regime.</p></div>
+    <div class="card red"><div class="label">objective warning</div><h3>More of the same is unlikely to be enough</h3><p>The long plateau suggests that the next progress will come from a new capability or challenge family—especially rotational invariance and latent delayed effects—not simply from extending the same search objective indefinitely.</p></div>
+  </div>
 </section>
+
 <section class="paper" id="mechanisms">
-<div class="section-kicker">mechanism evidence</div><h2>Which parts are earning their place?</h2>
-<p>The following counts describe the best 100 archived development candidates. They are strong associations on the current internal panel. The matched ablations provide the more causal evidence.</p>
-<div class="table-wrap"><table><thead><tr><th>Mechanism</th><th>Present in top 100</th><th>Latest matched evidence</th><th>Interpretation</th></tr></thead><tbody>
-<tr><td>DCC mode 3</td><td class="good">100 / 100</td><td>95 solved → 52 with mode 1; 95 → 50 with mode 2</td><td>Strongest current routing signal; changing it causes a large collapse.</td></tr>
-<tr><td>Temporal graph</td><td class="good">100 / 100</td><td>Consistently retained</td><td>Tracking events and state transitions is central to the surviving policies.</td></tr>
-<tr><td>Transform recovery v2</td><td class="good">100 / 100</td><td>95 → 89 and 100 → 94 when disabled</td><td>Clear positive evidence for recovering from wrong transform hypotheses.</td></tr>
-<tr><td>Executable DSL</td><td class="good">99 / 100</td><td>Earlier ablations concentrate failures in semantic repair</td><td>Executable models appear to help more than prose-like or non-executable hypotheses.</td></tr>
-<tr><td>Diagnostic probing</td><td class="good">95 / 100</td><td>Widely retained</td><td>Information-seeking actions are useful, though probe policy still needs broader validation.</td></tr>
-<tr><td>Cross-level capsules</td><td class="good">93 / 100</td><td>Widely retained</td><td>Compact transfer of verified mechanisms across levels is supported.</td></tr>
-<tr><td>Online RDE policy</td><td class="bad">0 / 100</td><td>100 → 97 in a matched recent mutation; more actions and compute</td><td>The archive principle is valuable, but the current online resurrection routing is not.</td></tr>
-<tr><td>Predictive state / VOC</td><td class="caution">0 / 100</td><td>No positive promotion signal yet</td><td>Not disproven universally; the current panel and implementation do not reward them.</td></tr>
-</tbody></table></div>
-<div class="note"><strong>Important distinction:</strong> “Rank, Don’t Eliminate” is working as an archive discipline. The controlled resurrection mechanism can identify a method when the right representation appears. But the current online selector repeatedly revisits too narrow a subset and often hurts completion.</div>
+  <div class="section-kicker"><span class="en">mechanism evidence</span><span class="sl">dokazi o mehanizmih</span></div>
+  <h2><span class="en">Which parts are earning their place?</span><span class="sl">Kateri deli si zaslužijo svoje mesto?</span></h2>
+  <p class="en">The following counts describe the best 100 archived development candidates. They are strong associations on the current internal panel. The matched ablations provide the more causal evidence.</p>
+  <p class="sl">Spodnja tabela povzema najboljših 100 arhiviranih razvojnih kandidatov in parne ablacije, ki kažejo vzročni prispevek posameznega mehanizma.</p>
+  <div class="table-wrap"><table><thead><tr><th>Mechanism</th><th>Present in top 100</th><th>Latest matched evidence</th><th>Interpretation</th></tr></thead><tbody>
+    <tr><td>DCC mode 3</td><td class="good">100 / 100</td><td>95 solved → 52 with mode 1; 95 → 50 with mode 2</td><td>Strongest current routing signal; changing it causes a large collapse.</td></tr>
+    <tr><td>Temporal graph</td><td class="good">100 / 100</td><td>Consistently retained</td><td>Tracking events and state transitions is central to the surviving policies.</td></tr>
+    <tr><td>Transform recovery v2</td><td class="good">100 / 100</td><td>95 → 89 and 100 → 94 when disabled</td><td>Clear positive evidence for recovering from wrong transform hypotheses.</td></tr>
+    <tr><td>Executable DSL</td><td class="good">99 / 100</td><td>Earlier ablations concentrate failures in semantic repair</td><td>Executable models appear to help more than prose-like or non-executable hypotheses.</td></tr>
+    <tr><td>Diagnostic probing</td><td class="good">95 / 100</td><td>Widely retained</td><td>Information-seeking actions are useful, though probe policy still needs broader validation.</td></tr>
+    <tr><td>Cross-level capsules</td><td class="good">93 / 100</td><td>Widely retained</td><td>Compact transfer of verified mechanisms across levels is supported.</td></tr>
+    <tr><td>Online RDE policy</td><td class="bad">0 / 100</td><td>100 → 97 in a matched recent mutation; more actions and compute</td><td>The archive principle is valuable, but the current online resurrection routing is not.</td></tr>
+    <tr><td>Predictive state / VOC</td><td class="caution">0 / 100</td><td>No positive promotion signal yet</td><td>Not disproven universally; the current panel and implementation do not reward them.</td></tr>
+  </tbody></table></div>
+  <div class="note"><span class="en"><strong>Important distinction:</strong> “Rank, Don’t Eliminate” is working as an archive discipline. The controlled resurrection mechanism can identify a method when the right representation appears. But the current online selector repeatedly revisits too narrow a subset and often hurts completion.</span><span class="sl"><strong>Pomembna razlika:</strong> načelo »Rangiraj, ne briši« deluje kot arhivska disciplina, trenutni spletni izbirnik obujanja pa preozko ponavlja istega kandidata.</span></div>
 </section>
+
 <section class="paper" id="weaknesses">
-<div class="section-kicker">two concrete remaining blind spots</div><h2>The failure data now points to specific architectural fixes</h2>
-<div class="grid">
-<div class="card red"><div class="label">GP02 · rotational routing</div><h3>A 180° rotation changes the perceived task class</h3><p>In reproduced failure seeds, a <code>rot180</code> presentation was interpreted as “risk,” routed to the frozen C5 specialist, and fell back to repeated <code>ACTION5</code> instead of exploring legal coordinate clicks. Other flips of the same causal world were routed to the causal planner and solved.</p><p><strong>General fix:</strong> D4-canonical perception and a contract-aware rule that preserves coordinate exploration when a legal coordinate action exists.</p></div>
-<div class="card red"><div class="label">GP05 · latent delayed effect</div><h3>Three no-ops are mistaken for failure</h3><p>Some worlds require the same correct action four times: the first actions appear to do nothing, and only the later repetition reveals the effect. The current agent repeats it three times, marks it exhausted, then spends the remaining budget on another action.</p><p><strong>General fix:</strong> a bounded run-length hypothesis: repeated semantic no-ops may be evidence of a delayed threshold, not proof that the action is wrong.</p></div>
-</div>
-<div class="note warn"><strong>Why this matters beyond synthetic tasks:</strong> interactive worlds often hide modes, charge states, locks, counters or delayed consequences. A robust agent must distinguish “nothing happened yet” from “this action can never work.”</div>
+  <div class="section-kicker"><span class="en">two concrete remaining blind spots</span><span class="sl">dve konkretni slepi pegi</span></div>
+  <h2><span class="en">The failure data now points to specific architectural fixes</span><span class="sl">Podatki o napakah kažejo točne arhitekturne popravke</span></h2>
+  <div class="grid">
+    <div class="card red"><div class="label">GP02 · rotational routing</div><h3>A 180° rotation changes the perceived task class</h3><p>In reproduced failure seeds, a <code>rot180</code> presentation was interpreted as “risk,” routed to the frozen C5 specialist, and fell back to repeated <code>ACTION5</code> instead of exploring legal coordinate clicks. Other flips of the same causal world were routed to the causal planner and solved.</p><p><strong>General fix:</strong> D4-canonical perception and a contract-aware rule that preserves coordinate exploration when a legal coordinate action exists.</p></div>
+    <div class="card red"><div class="label">GP05 · latent delayed effect</div><h3>Three no-ops are mistaken for failure</h3><p>Some worlds require the same correct action four times: the first actions appear to do nothing, and only the later repetition reveals the effect. The current agent repeats it three times, marks it exhausted, then spends the remaining budget on another action.</p><p><strong>General fix:</strong> a bounded run-length hypothesis: repeated semantic no-ops may be evidence of a delayed threshold, not proof that the action is wrong.</p></div>
+  </div>
+  <div class="note warn"><strong>Why this matters beyond synthetic tasks:</strong> interactive worlds often hide modes, charge states, locks, counters or delayed consequences. A robust agent must distinguish “nothing happened yet” from “this action can never work.”</div>
 </section>
+
 <section class="paper" id="rde">
-<div class="section-kicker">rank, don’t eliminate</div><h2>The archive is broad; the resurrection selector is narrow</h2>
-<p>All 2,543 candidates remain available. However, the 163 recorded resurrection events concentrate heavily:</p>
-<div aria-label="RDE representation distribution" class="bar-list">
-<div class="bar-row"><div class="bar-name">representation 0</div><div class="bar-track"><div class="bar-fill" style="width:14.7%"></div></div><div class="bar-val">24</div></div>
-<div class="bar-row"><div class="bar-name">representation 1</div><div class="bar-track"><div class="bar-fill" style="width:85.3%"></div></div><div class="bar-val">139</div></div>
-<div class="bar-row"><div class="bar-name">representations 2–5</div><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><div class="bar-val">0</div></div>
-</div>
-<p>The same old champion was resurrected 87 times, and the action-risk candidate 25 times. The next selector should add cooldown, novelty, uncertainty, and rotation over <code>method × representation × regime</code> cells instead of repeatedly selecting the same high-ranked dormant method.</p>
+  <div class="section-kicker">rank, don’t eliminate</div><h2>The archive is broad; the resurrection selector is narrow</h2>
+  <p>All 2,543 candidates remain available. However, the 163 recorded resurrection events concentrate heavily:</p>
+  <div aria-label="RDE representation distribution" class="bar-list">
+    <div class="bar-row"><div class="bar-name">representation 0</div><div class="bar-track"><div class="bar-fill" style="width:14.7%"></div></div><div class="bar-val">24</div></div>
+    <div class="bar-row"><div class="bar-name">representation 1</div><div class="bar-track"><div class="bar-fill" style="width:85.3%"></div></div><div class="bar-val">139</div></div>
+    <div class="bar-row"><div class="bar-name">representations 2–5</div><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><div class="bar-val">0</div></div>
+  </div>
+  <p>The same old champion was resurrected 87 times, and the action-risk candidate 25 times. The next selector should add cooldown, novelty, uncertainty, and rotation over <code>method × representation × regime</code> cells instead of repeatedly selecting the same high-ranked dormant method.</p>
 </section>
+
 <section class="paper" id="diversity">
-<div class="section-kicker">search diversity</div><h2>Mode 1 dominates, but the search has not collapsed</h2>
-<div aria-label="Active population by representation" class="bar-list">
-<div class="bar-row"><div class="bar-name">mode 0</div><div class="bar-track"><div class="bar-fill" style="width:10%"></div></div><div class="bar-val">1</div></div>
-<div class="bar-row"><div class="bar-name">mode 1</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-val">10</div></div>
-<div class="bar-row"><div class="bar-name">mode 2</div><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div><div class="bar-val">2</div></div>
-<div class="bar-row"><div class="bar-name">mode 3</div><div class="bar-track"><div class="bar-fill" style="width:10%"></div></div><div class="bar-val">1</div></div>
-<div class="bar-row"><div class="bar-name">mode 4</div><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div><div class="bar-val">2</div></div>
-<div class="bar-row"><div class="bar-name">mode 5</div><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div><div class="bar-val">2</div></div>
-</div>
-<p>The full archive remains wider: modes 0–5 contain 414, 866, 336, 285, 320 and 322 candidates respectively. This is a useful reservoir for future representation-triggered re-evaluation.</p>
+  <div class="section-kicker">search diversity</div><h2>Mode 1 dominates, but the search has not collapsed</h2>
+  <div aria-label="Active population by representation" class="bar-list">
+    <div class="bar-row"><div class="bar-name">mode 0</div><div class="bar-track"><div class="bar-fill" style="width:10%"></div></div><div class="bar-val">1</div></div>
+    <div class="bar-row"><div class="bar-name">mode 1</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-val">10</div></div>
+    <div class="bar-row"><div class="bar-name">mode 2</div><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div><div class="bar-val">2</div></div>
+    <div class="bar-row"><div class="bar-name">mode 3</div><div class="bar-track"><div class="bar-fill" style="width:10%"></div></div><div class="bar-val">1</div></div>
+    <div class="bar-row"><div class="bar-name">mode 4</div><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div><div class="bar-val">2</div></div>
+    <div class="bar-row"><div class="bar-name">mode 5</div><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div><div class="bar-val">2</div></div>
+  </div>
+  <p>The full archive remains wider: modes 0–5 contain 414, 866, 336, 285, 320 and 322 candidates respectively. This is a useful reservoir for future representation-triggered re-evaluation.</p>
 </section>
+
 <section class="paper" id="storage">
-<div class="section-kicker">engineering scale</div><h2>Large evidence, compact enough to continue</h2>
-<div class="grid">
-<div class="card"><div class="label">result shards</div><h3>754.1 MB</h3><p>Compact episode records at approximately 838.8 bytes per result row.</p></div>
-<div class="card"><div class="label">index</div><h3>150.4 MB</h3><p>Exactly aligned with 899,028 unique result keys.</p></div>
-<div class="card green"><div class="label">projected core</div><h3>≈ 6.95 GiB</h3><p>Linear projection of shards and index to the full 14-day target.</p></div>
-<div class="card gold"><div class="label">estimated total</div><h3>≈ 12–14 GiB</h3><p>Includes a rough trace allowance; this remains an estimate because full trace blobs are intentionally excluded from the live extract.</p></div>
-</div>
+  <div class="section-kicker">engineering scale</div><h2>Large evidence, compact enough to continue</h2>
+  <div class="grid">
+    <div class="card"><div class="label">result shards</div><h3>754.1 MB</h3><p>Compact episode records at approximately 838.8 bytes per result row.</p></div>
+    <div class="card"><div class="label">index</div><h3>150.4 MB</h3><p>Exactly aligned with 899,028 unique result keys.</p></div>
+    <div class="card green"><div class="label">projected core</div><h3>≈ 6.95 GiB</h3><p>Linear projection of shards and index to the full 14-day target.</p></div>
+    <div class="card gold"><div class="label">estimated total</div><h3>≈ 12–14 GiB</h3><p>Includes a rough trace allowance; this remains an estimate because full trace blobs are intentionally excluded from the live extract.</p></div>
+  </div>
 </section>
+
 <section class="paper" id="current-visuals">
 <div class="section-kicker">current visual evidence</div>
 <h2>Latest run at a glance</h2>
@@ -275,24 +556,28 @@ details{border:1px solid var(--line);border-radius:14px;background:rgba(9,14,27,
 <div class="chart-caption">The plateau is informative: it identifies missing invariance and delayed-effect reasoning rather than a runtime defect.</div>
 </article>
 </div>
-</section><section class="paper" id="lineage">
-<div class="section-kicker">evidence lineage</div><h2>How the arena reached v0.5.5 R2</h2>
-<div class="timeline">
-<div class="release"><div class="ver">v0.4 · static ARC</div><p>40 runs, 5,284 run-task evaluations and 39 unique train-fit exact tasks. It established that category × primitive-family routing mattered more than blind global composition.</p></div>
-<div class="release"><div class="ver">v0.5.1–0.5.3</div><p>Interactive mechanisms, staged Forge search, durable resume, matched seeds, budget enforcement, failure mining and compact live extracts became operational.</p></div>
-<div class="release"><div class="ver">v0.5.4 · C6</div><p>Added causal observation envelopes, temporal scene graphs, executable transition models, probing, planning, memory scopes, repair, legal-action projection and a dormant-method archive.</p></div>
-<div class="release"><div class="ver">v0.5.5 R2 · current</div><p>Closed ACTION6 parameter bugs, hardened narrow-grid handling, aligned authorization and run contracts, made resume source-aware, reduced storage, and passed the first clean 25-game official-public diagnostic with non-zero capability.</p></div>
-</div>
+</section>
+<section class="paper" id="lineage">
+  <div class="section-kicker">evidence lineage</div><h2>How the arena reached v0.5.5 R2</h2>
+  <div class="timeline">
+    <div class="release"><div class="ver">v0.4 · static ARC</div><p>40 runs, 5,284 run-task evaluations and 39 unique train-fit exact tasks. It established that category × primitive-family routing mattered more than blind global composition.</p></div>
+    <div class="release"><div class="ver">v0.5.1–0.5.3</div><p>Interactive mechanisms, staged Forge search, durable resume, matched seeds, budget enforcement, failure mining and compact live extracts became operational.</p></div>
+    <div class="release"><div class="ver">v0.5.4 · C6</div><p>Added causal observation envelopes, temporal scene graphs, executable transition models, probing, planning, memory scopes, repair, legal-action projection and a dormant-method archive.</p></div>
+    <div class="release"><div class="ver">v0.5.5 R2 · current</div><p>Closed ACTION6 parameter bugs, hardened narrow-grid handling, aligned authorization and run contracts, made resume source-aware, reduced storage, and passed the first clean 25-game official-public diagnostic with non-zero capability.</p></div>
+  </div>
+  <p class="dim">The complete v0.4 visual atlas and analytical record are embedded below, clearly labelled as historical evidence.</p>
+</section>
 
-<p class="dim">The complete v0.4 visual atlas and analytical record are embedded below, clearly labelled as historical evidence.</p></section>
 <section class="paper historical-paper" id="historical-v04">
-<div class="section-kicker">preserved visual and analytical lineage</div>
-<h2>The full v0.4 ARC visual record remains part of the page</h2>
-<div class="history-banner"><strong>Why this section is here:</strong> the earlier refresh mistakenly removed the inline ARC-grid examples, charts and historical tables while adding the new v0.5.5 R2 narrative. They are restored below in full. They document the static ARC / ARC-AGI-2 lineage and must not be confused with the current interactive ARC-AGI-3 official result.</div>
-<p>The three large input → target → prediction visual cards, seven historical tables, chain2 analysis, primitive-family evidence, failure buckets and reproducibility notes are preserved rather than summarized away.</p>
-</section><section class="historical-paper paper" id="historical-visual"><div class="section-kicker">historical v0.4 evidence</div><h2>Historical visual evidence layer — v0.4 static ARC</h2>
+  <div class="section-kicker"><span class="en">preserved visual and analytical lineage</span><span class="sl">ohranjena vizualna in analitična dediščina</span></div>
+  <h2><span class="en">The full v0.4 ARC visual record remains part of the page</span><span class="sl">Celoten v0.4 ARC vizualni zapis ostaja del strani</span></h2>
+  <div class="history-banner"><strong>Why this section is here:</strong> the inline ARC-grid examples, charts and historical tables document the static ARC / ARC-AGI-2 lineage and must not be confused with the current interactive ARC-AGI-3 official result.</div>
+  <p>The three large input → target → prediction visual cards, seven historical tables, chain2 analysis, primitive-family evidence, failure buckets and reproducibility notes are preserved in full below.</p>
+</section>
+
+<section class="historical-paper paper" id="historical-visual"><div class="section-kicker">historical v0.4 evidence</div><h2>Historical visual evidence layer — v0.4 static ARC</h2>
 <div class="note warn"><strong>Historical scope:</strong> these inline grids come from the earlier static ARC branch. They are retained because they show the actual visual diagnostics and development lineage; they are not screenshots of the current ARC-AGI-3 public-game run.</div><p>The local <code>arc_report.html</code> pages are valuable because they show train input, target, winner prediction, exact/near-miss status, categories, candidate counts, and failure buckets. Instead of embedding every run report, the v0.4 package should carry a compact atlas plus links back to per-run reports.</p>
-<div class="artifact-links"><a href="arc_v04_key_bundle/arc_visual_atlas.html">Open compact visual atlas</a><a href="arc_v04_key_bundle/arc_report_hub.html">Open per-run report hub</a><a href="arc_v04_key_bundle/run_index.csv">Run index CSV</a><a href="arc_v04_key_bundle/task_index.csv">Task index CSV</a></div>
+<div class="artifact-links" aria-label="Archived v0.4 artifacts and live companions"><span class="artifact-pill" title="Offline local archive — key visual cards embedded below">Offline bundle: arc_visual_atlas.html (embedded below)</span><span class="artifact-pill">Offline bundle: arc_report_hub.html</span><span class="artifact-pill">Offline CSV: run_index.csv &amp; task_index.csv</span><a href="ARC_AGI_3_Arena_v0_5_2_DEEP_RND.html">Open v0.5.2 DEEP-R&amp;D ledger →</a><a href="MDLxDCC-Arenas.html">All MDL×DCC Arenas →</a></div>
 <h3>Small preview from selected exacts</h3>
 <div class="visual-grid">
 <article class="visual-card">
@@ -357,51 +642,749 @@ details{border:1px solid var(--line);border-radius:14px;background:rgba(9,14,27,
 <div class="callout"><strong>Next overnight stance:</strong> ready for v0.5-alpha once routing/memory/failure-bucket changes land. Do not spend the next run on blind all-family full-budget expansion.</div>
 </section><section class="historical-paper paper" id="historical-repro"><div class="section-kicker">historical v0.4 evidence</div><h2>Historical reproducibility and artifact layout</h2>
 <p>Canonical source files remain the arena code, batch file, summarizer, and JSON outputs. The compact key bundle is the MDLxDCC-facing artifact.</p>
-<pre><code>python arc_mdlxdcc_arena_v0_4.py --data-dir D:\8Z\8z\ARC\ARC-AGI-2 --split dev --max-tasks 50 --outdir out_arc_v04_quick_w10 --mode both --fresh --budget wide --workers 10 --progress-every 5
+<pre><code>python arc_mdlxdcc_arena_v0_4.py --data-dir ./ARC-AGI-2 --split dev --max-tasks 50 --outdir out_arc_v04_quick_w10 --mode both --fresh --budget wide --workers 10 --progress-every 5
 python summarize_arc_overnight.py out_arc_v04_overnight_w10
 python arc_collect_keydata_v04.py out_arc_v04_overnight_w10 --out out_arc_v04_keybundle</code></pre>
 <p>Expected local package link target: <code>arc_v04_key_bundle/arc_visual_atlas.html</code>, <code>arc_v04_key_bundle/arc_report_hub.html</code>, <code>arc_v04_key_bundle/run_index.csv</code>, and <code>arc_v04_key_bundle/task_index.csv</code>.</p>
-</section><section class="paper" id="official-links">
-<div class="section-kicker">original ARC-AGI-3 sources</div><h2>Official competition, documentation and toolkit</h2>
-<p class="dim">These links point directly to ARC Prize Foundation, Kaggle and the official open-source toolkit.</p>
-<div class="link-grid">
-<a class="link-card" href="https://arcprize.org/competitions/2026/arc-agi-3" rel="noopener" target="_blank"><div class="label">ARC Prize Foundation</div><b>ARC-AGI-3 Competition</b><span>Official 2026 competition page, goals, prizes and participation boundary.</span></a>
-<a class="link-card" href="https://arcprize.org/arc-agi/3" rel="noopener" target="_blank"><div class="label">Overview</div><b>What ARC-AGI-3 is</b><span>Interactive reasoning, goal acquisition, world models and continuous adaptation.</span></a>
-<a class="link-card" href="https://docs.arcprize.org/" rel="noopener" target="_blank"><div class="label">Official docs</div><b>ARC-AGI-3 Documentation</b><span>SDK, games, agents, API keys, scorecards, recordings and competition mode.</span></a>
-<a class="link-card" href="https://docs.arcprize.org/methodology" rel="noopener" target="_blank"><div class="label">Scoring</div><b>RHAE Methodology</b><span>Completion plus action efficiency relative to first-time human baselines.</span></a>
-<a class="link-card" href="https://docs.arcprize.org/available-games" rel="noopener" target="_blank"><div class="label">Public environments</div><b>Available Games</b><span>How humans and agents access and enumerate the public game set.</span></a>
-<a class="link-card" href="https://docs.arcprize.org/actions" rel="noopener" target="_blank"><div class="label">Interface</div><b>Standardized Actions</b><span>RESET, discrete actions and coordinate-based ACTION6.</span></a>
-<a class="link-card" href="https://github.com/arcprize/arc-agi" rel="noopener" target="_blank"><div class="label">GitHub</div><b>Official ARC-AGI Toolkit</b><span>Open-source Python interface for local or API-based environments.</span></a>
-<a class="link-card" href="https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3" rel="noopener" target="_blank"><div class="label">Kaggle</div><b>ARC Prize 2026 Competition</b><span>Competition overview, data, rules, discussions and leaderboard.</span></a>
-<a class="link-card" href="https://arcprize.org/media/ARC_AGI_3_Technical_Report.pdf" rel="noopener" target="_blank"><div class="label">Technical report</div><b>ARC-AGI-3 Paper</b><span>The benchmark design and motivation from ARC Prize Foundation.</span></a>
-</div>
 </section>
+
+<section class="paper" id="official-links">
+  <div class="section-kicker"><span class="en">original ARC-AGI-3 sources</span><span class="sl">izvirni viri ARC-AGI-3</span></div>
+  <h2><span class="en">Official competition, documentation and toolkit</span><span class="sl">Uradno tekmovanje, dokumentacija in orodja</span></h2>
+  <p class="dim">These links point directly to ARC Prize Foundation, Kaggle and the official open-source toolkit.</p>
+  <div class="link-grid">
+    <a class="link-card" href="https://arcprize.org/competitions/2026/arc-agi-3" rel="noopener noreferrer" target="_blank"><div class="label">ARC Prize Foundation</div><b>ARC-AGI-3 Competition</b><span>Official 2026 competition page, goals, prizes and participation boundary.</span></a>
+    <a class="link-card" href="https://arcprize.org/arc-agi/3" rel="noopener noreferrer" target="_blank"><div class="label">Overview</div><b>What ARC-AGI-3 is</b><span>Interactive reasoning, goal acquisition, world models and continuous adaptation.</span></a>
+    <a class="link-card" href="https://docs.arcprize.org/" rel="noopener noreferrer" target="_blank"><div class="label">Official docs</div><b>ARC-AGI-3 Documentation</b><span>SDK, games, agents, API keys, scorecards, recordings and competition mode.</span></a>
+    <a class="link-card" href="https://docs.arcprize.org/methodology" rel="noopener noreferrer" target="_blank"><div class="label">Scoring</div><b>RHAE Methodology</b><span>Completion plus action efficiency relative to first-time human baselines.</span></a>
+    <a class="link-card" href="https://docs.arcprize.org/available-games" rel="noopener noreferrer" target="_blank"><div class="label">Public environments</div><b>Available Games</b><span>How humans and agents access and enumerate the public game set.</span></a>
+    <a class="link-card" href="https://docs.arcprize.org/actions" rel="noopener noreferrer" target="_blank"><div class="label">Interface</div><b>Standardized Actions</b><span>RESET, discrete actions and coordinate-based ACTION6.</span></a>
+    <a class="link-card" href="https://github.com/arcprize/arc-agi" rel="noopener noreferrer" target="_blank"><div class="label">GitHub</div><b>Official ARC-AGI Toolkit</b><span>Open-source Python interface for local or API-based environments.</span></a>
+    <a class="link-card" href="https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3" rel="noopener noreferrer" target="_blank"><div class="label">Kaggle</div><b>ARC Prize 2026 Competition</b><span>Competition overview, data, rules, discussions and leaderboard.</span></a>
+    <a class="link-card" href="https://arcprize.org/media/ARC_AGI_3_Technical_Report.pdf" rel="noopener noreferrer" target="_blank"><div class="label">Technical report</div><b>ARC-AGI-3 Paper</b><span>The benchmark design and motivation from ARC Prize Foundation.</span></a>
+  </div>
+</section>
+
 <section class="paper" id="next">
-<div class="section-kicker">next research epoch</div><h2>What should happen next</h2>
-<ol>
-<li><strong>Let v0.5.5 R2 continue.</strong> It is still generating clean ablation evidence even though the global objective is on a plateau.</li>
-<li><strong>Build D4-canonical causal perception.</strong> The same mechanism should not be routed to a different specialist merely because the whole scene is rotated.</li>
-<li><strong>Add latent-effect persistence.</strong> Model an unknown repetition threshold and treat a bounded series of no-ops as evidence, not immediate exhaustion.</li>
-<li><strong>Broaden resurrection sweeps.</strong> Add cooldown, novelty and representation-cell coverage; retain the archive but do not repeatedly revive the same candidate.</li>
-<li><strong>Start a new v0.6 Official-First epoch.</strong> Use public games as an explicitly declared development branch with protected validation, no task-ID solution lookup, and a clean separation from future hidden evaluation.</li>
-</ol>
-<div class="note warn"><strong>Do not claim a breakthrough from internal 102/102 panels.</strong> The strongest current external fact is much smaller but more valuable: the agent completed one real official-public level cleanly, and the long synthetic search has now revealed exactly why transfer remains weak.</div>
+  <div class="section-kicker"><span class="en">next research epoch</span><span class="sl">naslednja raziskovalna epoha</span></div>
+  <h2><span class="en">What should happen next</span><span class="sl">Kaj sledi</span></h2>
+  <ol>
+    <li><strong>Let v0.5.5 R2 continue.</strong> It is still generating clean ablation evidence even though the global objective is on a plateau.</li>
+    <li><strong>Build D4-canonical causal perception.</strong> The same mechanism should not be routed to a different specialist merely because the whole scene is rotated.</li>
+    <li><strong>Add latent-effect persistence.</strong> Model an unknown repetition threshold and treat a bounded series of no-ops as evidence, not immediate exhaustion.</li>
+    <li><strong>Broaden resurrection sweeps.</strong> Add cooldown, novelty and representation-cell coverage; retain the archive but do not repeatedly revive the same candidate.</li>
+    <li><strong>Start a new v0.6 Official-First epoch.</strong> Use public games as an explicitly declared development branch with protected validation, no task-ID solution lookup, and a clean separation from future hidden evaluation.</li>
+  </ol>
+  <div class="note warn"><strong>Do not claim a breakthrough from internal 102/102 panels.</strong> The strongest current external fact is much smaller but more valuable: the agent completed one real official-public level cleanly, and the long synthetic search has now revealed exactly why transfer remains weak.</div>
 </section>
+
 <section class="paper" id="claims">
-<div class="section-kicker">claim boundary and page hygiene</div><h2>What this work does—and does not—show</h2>
-<div class="clean-audit">
-<div><b>Shows</b><span>A technically stable causal-agent research platform with measurable specialist effects and one clean non-zero official-public result.</span></div>
-<div><b>Does not show</b><span>A strong general ARC-AGI-3 solver, an official RHAE score, a hidden-evaluation result, AGI, ASI or consciousness.</span></div>
-<div><b>No secret payloads</b><span>This page contains no API keys, recordings, answer files, private source code, local machine paths or embedded archives.</span></div>
-<div><b>Evidence remains external</b><span>Authoritative ledgers, manifests, journals, checkpoints, generation files and live extracts remain separate reproducibility artifacts.</span></div>
-</div>
+  <div class="section-kicker"><span class="en">claim boundary and page hygiene</span><span class="sl">meja trditev in higiena strani</span></div>
+  <h2><span class="en">What this work does—and does not—show</span><span class="sl">Kaj to delo dokazuje — in česa NE</span></h2>
+  <div class="clean-audit">
+    <div><b>Shows</b><span>A technically stable causal-agent research platform with measurable specialist effects, an interactive two-part MDL rule-length lab, and one clean non-zero official-public result.</span></div>
+    <div><b>Does not show</b><span>A strong general ARC-AGI-3 solver, an official RHAE score, a hidden-evaluation result, AGI, ASI or consciousness.</span></div>
+    <div><b>No secret payloads</b><span>This page contains no API keys, recordings, answer files, private source code, local machine paths or external blocking CDNs.</span></div>
+    <div><b>Evidence remains external</b><span>Authoritative ledgers, manifests, journals, checkpoints, generation files and live extracts remain separate reproducibility artifacts.</span></div>
+  </div>
 </section>
-<div class="footer">MDLxDCC ARC research page · v0.5.5 R2 current evidence + preserved v0.4 visual lineage · corrected 14 July 2026</div>
+</main>
+
+<footer class="footer">
+  BD × AI Lab · MDLxDCC ARC Research Arena · Interactive MDL Rule-Length Mini-Grid Lab + v0.5.5 R2 evidence + preserved v0.4 visual lineage · <a href="MDLxDCC-Arenas.html">Arenas Hub</a> · <a href="MDLxDCC.html">Domain Map</a>
+</footer>
 </div>
-<div aria-label="Font size controls" class="font-controls"><button aria-label="Decrease font size" id="fontMinus" type="button">A−</button><button aria-label="Increase font size" id="fontPlus" type="button">A+</button></div>
+
 <script>
-(function(){const bar=document.getElementById('scrollProgress');function u(){const m=document.documentElement.scrollHeight-innerHeight;bar.style.width=(m>0?scrollY/m*100:0)+'%'}addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u()})();
-(function(){const k='mdlxdccArcFont';let s=parseInt(localStorage.getItem(k)||'18',10);function a(){s=Math.max(15,Math.min(24,s));document.documentElement.style.setProperty('--base',s+'px');localStorage.setItem(k,String(s))}document.getElementById('fontMinus').onclick=()=>{s--;a()};document.getElementById('fontPlus').onclick=()=>{s++;a()};a()})();
+(function(){
+  /* ===== Scroll progress ===== */
+  const bar = document.getElementById('scrollProgress');
+  function updScroll(){
+    const m = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar) bar.style.width = (m > 0 ? (window.scrollY / m) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', updScroll, {passive: true});
+  window.addEventListener('resize', updScroll);
+  updScroll();
+
+  /* ===== Language, Theme & Font Size Controls ===== */
+  const root = document.documentElement;
+  const langBtn = document.getElementById('langToggle');
+  const themeBtn = document.getElementById('themeToggle');
+  const fontMinus = document.getElementById('fontMinus');
+  const fontPlus = document.getElementById('fontPlus');
+
+  let lang = (localStorage.getItem('mdlxdccLang') === 'sl') ? 'sl' : 'en';
+  let theme = (localStorage.getItem('mdlxdccTheme') === 'light') ? 'light' : 'dark';
+  let fontSize = parseInt(localStorage.getItem('mdlxdccArcFont') || '17', 10);
+
+  function applyPrefs(){
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang);
+    langBtn.textContent = lang === 'en' ? 'SL' : 'EN';
+    langBtn.setAttribute('aria-pressed', String(lang === 'sl'));
+
+    root.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? '☀' : '☾';
+    themeBtn.setAttribute('aria-pressed', String(theme === 'light'));
+    themeBtn.setAttribute('title', theme === 'dark'
+      ? (lang === 'sl' ? 'Preklopi na svetlo temo' : 'Switch to light theme')
+      : (lang === 'sl' ? 'Preklopi na temno temo' : 'Switch to dark theme'));
+
+    fontSize = Math.max(15, Math.min(22, isNaN(fontSize) ? 17 : fontSize));
+    root.style.setProperty('--base', fontSize + 'px');
+    localStorage.setItem('mdlxdccLang', lang);
+    localStorage.setItem('mdlxdccTheme', theme);
+    localStorage.setItem('mdlxdccArcFont', String(fontSize));
+  }
+
+  langBtn.addEventListener('click', function(){
+    lang = (lang === 'en') ? 'sl' : 'en';
+    applyPrefs();
+    renderLab();
+  });
+  themeBtn.addEventListener('click', function(){
+    theme = (theme === 'dark') ? 'light' : 'dark';
+    applyPrefs();
+  });
+  fontMinus.addEventListener('click', function(){ fontSize--; applyPrefs(); });
+  fontPlus.addEventListener('click', function(){ fontSize++; applyPrefs(); });
+
+  /* ===== ARC-AGI MDL Rule-Length Mini-Grid Evaluator ===== */
+  const ARC_COLORS = [
+    {id:0, hex:'#111827', fg:'#e2e8f0', en:'Black (0)', sl:'Črna (0)'},
+    {id:1, hex:'#2563eb', fg:'#ffffff', en:'Blue (1)', sl:'Modra (1)'},
+    {id:2, hex:'#dc2626', fg:'#ffffff', en:'Red (2)', sl:'Rdeča (2)'},
+    {id:3, hex:'#16a34a', fg:'#ffffff', en:'Green (3)', sl:'Zelena (3)'},
+    {id:4, hex:'#eab308', fg:'#111827', en:'Yellow (4)', sl:'Rumena (4)'},
+    {id:5, hex:'#64748b', fg:'#ffffff', en:'Gray (5)', sl:'Siva (5)'},
+    {id:6, hex:'#db2777', fg:'#ffffff', en:'Magenta (6)', sl:'Magenta (6)'},
+    {id:7, hex:'#ea580c', fg:'#ffffff', en:'Orange (7)', sl:'Oranžna (7)'},
+    {id:8, hex:'#06b6d4', fg:'#082f49', en:'Cyan (8)', sl:'Cijan (8)'},
+    {id:9, hex:'#7f1d1d', fg:'#ffffff', en:'Maroon (9)', sl:'Bordo (9)'}
+  ];
+
+  function cloneGrid(g){ return g.map(row => row.slice()); }
+  function gridKey(g){ return g.map(r => r.join(',')).join(';'); }
+  function countDiff(a, b){
+    let diff = 0;
+    for (let r = 0; r < a.length; r++) {
+      for (let c = 0; c < a[0].length; c++) {
+        if (a[r][c] !== b[r][c]) diff++;
+      }
+    }
+    return diff;
+  }
+  function log2Binom(n, k){
+    if (k <= 0 || k >= n) return 0;
+    const m = Math.min(k, n - k);
+    let s = 0;
+    for (let i = 1; i <= m; i++) s += Math.log2(n - m + i) - Math.log2(i);
+    return s;
+  }
+  function residualBits(m, N){
+    if (m <= 0) return 0;
+    return Math.log2(N) + log2Binom(N, m) + m * Math.log2(9);
+  }
+
+  /* Primitive grid operators */
+  function opIdentity(g){ return cloneGrid(g); }
+  function opFlipH(g){ return g.map(r => r.slice().reverse()); }
+  function opFlipV(g){ return g.slice().reverse().map(r => r.slice()); }
+  function opRot90(g){
+    const H = g.length, W = g[0].length;
+    if (H !== W) return cloneGrid(g);
+    const out = Array.from({length: H}, () => Array(W).fill(0));
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) out[c][H - 1 - r] = g[r][c];
+    return out;
+  }
+  function opRot180(g){
+    const H = g.length, W = g[0].length;
+    const out = Array.from({length: H}, () => Array(W).fill(0));
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) out[H - 1 - r][W - 1 - c] = g[r][c];
+    return out;
+  }
+  function applyColorMap(g, cmap){
+    return g.map(r => r.map(v => (cmap[v] !== undefined ? cmap[v] : v)));
+  }
+  function applyFillHoles(g, fillColor){
+    const H = g.length, W = g[0].length;
+    const vis = Array.from({length: H}, () => Array(W).fill(false));
+    const q = [];
+    for (let r = 0; r < H; r++) {
+      if (g[r][0] === 0 && !vis[r][0]) { vis[r][0] = true; q.push([r, 0]); }
+      if (g[r][W - 1] === 0 && !vis[r][W - 1]) { vis[r][W - 1] = true; q.push([r, W - 1]); }
+    }
+    for (let c = 0; c < W; c++) {
+      if (g[0][c] === 0 && !vis[0][c]) { vis[0][c] = true; q.push([0, c]); }
+      if (g[H - 1][c] === 0 && !vis[H - 1][c]) { vis[H - 1][c] = true; q.push([H - 1, c]); }
+    }
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    let head = 0;
+    while (head < q.length) {
+      const [r, c] = q[head++];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < H && nc >= 0 && nc < W && !vis[nr][nc] && g[nr][nc] === 0) {
+          vis[nr][nc] = true;
+          q.push([nr, nc]);
+        }
+      }
+    }
+    const out = cloneGrid(g);
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        if (g[r][c] === 0 && !vis[r][c]) out[r][c] = fillColor;
+      }
+    }
+    return out;
+  }
+  function applyTileRepeat(g, pr, pc){
+    const H = g.length, W = g[0].length;
+    const out = Array.from({length: H}, () => Array(W).fill(0));
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        out[r][c] = g[r % pr][c % pc];
+      }
+    }
+    return out;
+  }
+  function applyTranslate(g, dr, dc){
+    const H = g.length, W = g[0].length;
+    const out = Array.from({length: H}, () => Array(W).fill(0));
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        if (g[r][c] !== 0) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < H && nc >= 0 && nc < W) out[nr][nc] = g[r][c];
+        }
+      }
+    }
+    return out;
+  }
+
+  /* 5 Classic ARC-AGI Multi-Color Presets */
+  const PRESETS = [
+    {
+      id: 'rot90',
+      en: '1. Rotation 90° (D4)',
+      sl: '1. Rotacija 90° (D4)',
+      descEn: '5×5 asymmetric shapes rotated 90° clockwise. Tests D4 rotational generalization (GP02 target).',
+      descSl: '5×5 asimetrični vzorci, zasukani za 90° v smeri urinega kazalca. Testira D4 rotacijsko posploševanje (tarča GP02).',
+      trueFn: opRot90,
+      train: [
+        { input: [[0,1,0,0,0],[0,1,0,4,0],[0,1,1,2,0],[0,0,0,0,0],[0,0,0,0,0]] },
+        { input: [[0,0,0,0,0],[0,3,3,3,0],[0,0,3,0,0],[0,8,3,0,0],[0,0,0,0,0]] }
+      ],
+      testInput: [[0,0,6,0,0],[0,6,7,6,0],[0,0,7,0,0],[0,0,7,7,0],[0,0,0,0,0]]
+    },
+    {
+      id: 'colorMap',
+      en: '2. Color Permutation',
+      sl: '2. Barvna preslikava',
+      descEn: '5×5 deterministic color bijection (Blue 1→4, Red 2→3, Yellow 4→1; bg 0 preserved).',
+      descSl: '5×5 deterministična barvna bijekcija (modra 1→4, rdeča 2→3, rumena 4→1; ozadje 0 nespremenjeno).',
+      trueFn: g => applyColorMap(g, {0:0, 1:4, 2:3, 4:1}),
+      train: [
+        { input: [[0,1,1,0,0],[0,1,2,0,0],[0,0,2,4,0],[0,0,4,4,0],[0,0,0,0,0]] },
+        { input: [[4,0,0,1,0],[4,2,0,1,1],[0,2,2,0,0],[0,0,4,0,1],[0,0,0,0,0]] }
+      ],
+      testInput: [[0,2,0,4,4],[1,2,2,0,4],[1,1,0,0,0],[0,1,4,2,0],[0,0,0,0,0]]
+    },
+    {
+      id: 'fillHoles',
+      en: '3. Fill Enclosed Holes',
+      sl: '3. Zapolnjevanje lukenj',
+      descEn: '6×6 topological enclosure: interior 0-cells unreachable from the border fill with Yellow (4), echoing v0.4 exact 00d62c1b.',
+      descSl: '6×6 topološka zanka: notranje celice 0, nedosegljive z roba, se zapolnijo z rumeno (4), po vzoru v0.4 točne rešitve 00d62c1b.',
+      trueFn: g => applyFillHoles(g, 4),
+      train: [
+        { input: [[0,0,0,0,0,0],[0,3,3,3,3,0],[0,3,0,0,3,0],[0,3,0,0,3,0],[0,3,3,3,3,0],[0,0,0,0,0,0]] },
+        { input: [[1,1,1,1,0,0],[1,0,0,1,0,0],[1,1,1,1,0,0],[0,0,1,1,1,0],[0,0,1,0,1,0],[0,0,1,0,1,0]] }
+      ],
+      testInput: [[0,3,3,3,0,0],[0,3,0,3,3,0],[0,3,0,0,3,0],[0,3,3,3,3,0],[0,3,0,0,0,0],[0,3,3,0,0,0]]
+    },
+    {
+      id: 'tileRepeat',
+      en: '4. Periodic Tiling',
+      sl: '4. Ponavljajoči tlakovci',
+      descEn: '6×6 periodic completion: the top-left 2×2 seed motif repeats across the whole canvas (echoing v0.4 tile_repeat).',
+      descSl: '6×6 periodično tlakovanje: zgornji levi 2×2 vzorec se periodično ponovi čez celotno mrežo (v0.4 tile_repeat).',
+      trueFn: g => applyTileRepeat(g, 2, 2),
+      train: [
+        { input: [[1,4,0,0,0,0],[4,2,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]] },
+        { input: [[8,0,0,0,0,0],[3,6,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]] }
+      ],
+      testInput: [[7,1,0,0,0,0],[2,7,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]
+    },
+    {
+      id: 'translateObj',
+      en: '5. Object Translation',
+      sl: '5. Objektno premikanje',
+      descEn: '6×6 rigid object translation by vector (Δr = +1, Δc = +2), echoing v0.4 translate_object.',
+      descSl: '6×6 togi premik objekta za vektor (Δr = +1, Δc = +2), po vzoru v0.4 translate_object.',
+      trueFn: g => applyTranslate(g, 1, 2),
+      train: [
+        { input: [[0,0,0,0,0,0],[2,4,2,0,0,0],[0,2,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]] },
+        { input: [[0,8,0,0,0,0],[0,8,0,0,0,0],[0,8,8,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]] }
+      ],
+      testInput: [[0,0,0,0,0,0],[0,3,0,0,0,0],[3,6,3,0,0,0],[0,3,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]
+    }
+  ];
+
+  let activePresetIdx = 0;
+  let selectedColor = 4;
+  let editMode = 'test'; /* 'test' | 'noise' */
+  let showTruth = true;
+  let showDigits = true;
+  let workingTrain = [];
+  let workingTestInput = [];
+  let customTestEdited = false;
+  let customNoiseEdited = false;
+  let lastEvaluation = null;
+
+  function loadPreset(idx){
+    activePresetIdx = idx;
+    const p = PRESETS[idx];
+    workingTrain = p.train.map(pair => ({
+      input: cloneGrid(pair.input),
+      output: p.trueFn(pair.input)
+    }));
+    workingTestInput = cloneGrid(p.testInput);
+    customTestEdited = false;
+    customNoiseEdited = false;
+    renderLab();
+  }
+
+  function evaluateCandidates(){
+    const p = PRESETS[activePresetIdx];
+    const H = workingTrain[0].input.length;
+    const W = workingTrain[0].input[0].length;
+    const Ntrain = workingTrain.reduce((acc, pr) => acc + pr.input.length * pr.input[0].length, 0);
+    const Ntest = workingTestInput.length * workingTestInput[0].length;
+    const testTruth = p.trueFn(workingTestInput);
+
+    /* Infer color map by majority vote on train */
+    const cmapCounts = Array.from({length: 10}, () => Array(10).fill(0));
+    const seenSrc = new Set();
+    for (const pr of workingTrain) {
+      for (let r = 0; r < pr.input.length; r++) {
+        for (let c = 0; c < pr.input[0].length; c++) {
+          const s = pr.input[r][c], d = pr.output[r][c];
+          seenSrc.add(s);
+          cmapCounts[s][d]++;
+        }
+      }
+    }
+    const inferredMap = {};
+    let changedColors = 0;
+    for (let s = 0; s < 10; s++) {
+      if (!seenSrc.has(s)) { inferredMap[s] = s; continue; }
+      let bestD = s, bestC = -1;
+      for (let d = 0; d < 10; d++) {
+        if (cmapCounts[s][d] > bestC) { bestC = cmapCounts[s][d]; bestD = d; }
+      }
+      inferredMap[s] = bestD;
+      if (bestD !== s) changedColors++;
+    }
+    const colorMapBits = 6.0 + Math.max(1, changedColors) * (Math.log2(10) + Math.log2(9));
+
+    /* Infer hole fill color on train */
+    const holeVotes = Array(10).fill(0);
+    for (const pr of workingTrain) {
+      const mask = applyFillHoles(pr.input, -1);
+      for (let r = 0; r < pr.input.length; r++) {
+        for (let c = 0; c < pr.input[0].length; c++) {
+          if (mask[r][c] === -1) holeVotes[pr.output[r][c]]++;
+        }
+      }
+    }
+    let fillCol = 4, bestHoleV = 0;
+    for (let c = 1; c < 10; c++) {
+      if (holeVotes[c] > bestHoleV) { bestHoleV = holeVotes[c]; fillCol = c; }
+    }
+
+    /* Infer best periodic tile (pr, pc) */
+    const tilePeriods = [[2,2],[2,3],[3,2],[3,3],[1,2],[2,1]];
+    let bestTile = [2,2], bestTileErr = Infinity;
+    for (const [tr, tc] of tilePeriods) {
+      let e = 0;
+      for (const pr of workingTrain) e += countDiff(applyTileRepeat(pr.input, tr, tc), pr.output);
+      if (e < bestTileErr) { bestTileErr = e; bestTile = [tr, tc]; }
+    }
+
+    /* Infer best object translation (dr, dc) */
+    let bestShift = [1, 2], bestShiftErr = Infinity;
+    for (let dr = -3; dr <= 3; dr++) {
+      for (let dc = -3; dc <= 3; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        let e = 0;
+        for (const pr of workingTrain) e += countDiff(applyTranslate(pr.input, dr, dc), pr.output);
+        if (e < bestShiftErr) { bestShiftErr = e; bestShift = [dr, dc]; }
+      }
+    }
+
+    /* Memorization Raw Lookup Table */
+    const lookupDict = new Map();
+    for (const pr of workingTrain) lookupDict.set(gridKey(pr.input), cloneGrid(pr.output));
+    function opRawTable(g){
+      const k = gridKey(g);
+      return lookupDict.has(k) ? cloneGrid(lookupDict.get(k)) : cloneGrid(workingTrain[0].output);
+    }
+
+    const candidates = [
+      { id:'identity', en:'Identity (f(x) = x)', sl:'Identiteta (f(x) = x)', ruleBits:4.0, fn:opIdentity },
+      { id:'flipH', en:'Mirror Horizontal', sl:'Zrcaljenje vodoravno (H)', ruleBits:5.0, fn:opFlipH },
+      { id:'flipV', en:'Mirror Vertical', sl:'Zrcaljenje navpično (V)', ruleBits:5.0, fn:opFlipV },
+      { id:'rot90', en:'Rotate 90° CW', sl:'Rotacija 90° v desno', ruleBits:5.5, fn:opRot90 },
+      { id:'rot180', en:'Rotate 180°', sl:'Rotacija 180°', ruleBits:5.5, fn:opRot180 },
+      {
+        id:'colorMap',
+        en:`Color Permutation (${changedColors} swaps)`,
+        sl:`Barvna permutacija (${changedColors} menjav)`,
+        ruleBits: colorMapBits,
+        fn: g => applyColorMap(g, inferredMap)
+      },
+      {
+        id:'fillHoles',
+        en:`Fill Enclosed Holes (c=${fillCol})`,
+        sl:`Zapolnitev lukenj (barva=${fillCol})`,
+        ruleBits: 8.0 + Math.log2(10),
+        fn: g => applyFillHoles(g, fillCol)
+      },
+      {
+        id:'tileRepeat',
+        en:`Periodic Tiling (${bestTile[0]}×${bestTile[1]})`,
+        sl:`Periodično tlakovanje (${bestTile[0]}×${bestTile[1]})`,
+        ruleBits: 9.0 + Math.log2(H) + Math.log2(W),
+        fn: g => applyTileRepeat(g, bestTile[0], bestTile[1])
+      },
+      {
+        id:'translateObj',
+        en:`Object Shift (Δr=${bestShift[0]>=0?'+':''}${bestShift[0]}, Δc=${bestShift[1]>=0?'+':''}${bestShift[1]})`,
+        sl:`Premik objekta (Δr=${bestShift[0]>=0?'+':''}${bestShift[0]}, Δc=${bestShift[1]>=0?'+':''}${bestShift[1]})`,
+        ruleBits: 9.0 + Math.log2(48),
+        fn: g => applyTranslate(g, bestShift[0], bestShift[1])
+      },
+      {
+        id:'rawTable',
+        en:'Raw Lookup Table (Memorize Train)',
+        sl:'Surova tabela (pomnjenje učnih parov)',
+        ruleBits: Ntrain * Math.log2(10),
+        fn: opRawTable,
+        isOverfit: true
+      }
+    ];
+
+    const scored = candidates.map(c => {
+      let trainErr = 0;
+      for (const pr of workingTrain) trainErr += countDiff(c.fn(pr.input), pr.output);
+      const errBits = residualBits(trainErr, Ntrain);
+      const totalBits = c.ruleBits + errBits;
+      const testPred = c.fn(workingTestInput);
+      const testErr = countDiff(testPred, testTruth);
+      return {
+        ...c,
+        trainErr,
+        Ntrain,
+        errBits,
+        totalBits,
+        testPred,
+        testErr,
+        Ntest,
+        testAccPct: ((Ntest - testErr) / Ntest * 100)
+      };
+    });
+
+    scored.sort((a, b) => a.totalBits - b.totalBits || a.ruleBits - b.ruleBits);
+    return { scored, winner: scored[0], rawTable: scored.find(x => x.id === 'rawTable'), testTruth, Ntrain, Ntest };
+  }
+
+  function buildMiniGridEl(grid, opts){
+    const H = grid.length, W = grid[0].length;
+    const wrap = document.createElement('div');
+    wrap.className = 'mini-grid-wrap';
+    const cap = document.createElement('div');
+    cap.className = 'mini-grid-cap';
+    cap.textContent = opts.caption;
+    wrap.appendChild(cap);
+
+    const el = document.createElement('div');
+    el.className = 'mini-grid';
+    el.style.gridTemplateColumns = `repeat(${W}, auto)`;
+    el.setAttribute('role', 'grid');
+    el.setAttribute('aria-label', opts.caption);
+
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const val = grid[r][c];
+        const col = ARC_COLORS[val] || ARC_COLORS[0];
+        const cell = opts.editable ? document.createElement('button') : document.createElement('span');
+        if (opts.editable) cell.type = 'button';
+        cell.className = 'mini-cell' + (opts.editable ? ' editable' : '');
+        if (opts.compareTo && opts.compareTo[r][c] !== val) cell.classList.add('err-mark');
+        cell.style.background = col.hex;
+        cell.style.color = col.fg;
+        cell.textContent = showDigits ? String(val) : '';
+        cell.dataset.r = String(r);
+        cell.dataset.c = String(c);
+        cell.dataset.val = String(val);
+        if (opts.gridId) cell.dataset.gridId = opts.gridId;
+        cell.setAttribute('aria-label', `${opts.caption} r${r} c${c} color ${val}`);
+        if (opts.editable && opts.onCellClick) {
+          cell.addEventListener('click', () => opts.onCellClick(r, c));
+        }
+        el.appendChild(cell);
+      }
+    }
+    wrap.appendChild(el);
+    return wrap;
+  }
+
+  function renderLab(){
+    const p = PRESETS[activePresetIdx];
+    const ev = evaluateCandidates();
+    lastEvaluation = ev;
+    const isSl = (lang === 'sl');
+
+    /* Preset buttons */
+    const presetBar = document.getElementById('presetBar');
+    presetBar.innerHTML = '';
+    PRESETS.forEach((pr, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'preset-btn';
+      b.dataset.preset = pr.id;
+      b.setAttribute('aria-pressed', String(idx === activePresetIdx));
+      b.textContent = isSl ? pr.sl : pr.en;
+      b.addEventListener('click', () => loadPreset(idx));
+      presetBar.appendChild(b);
+    });
+
+    /* Mode & action buttons */
+    const modeTestBtn = document.getElementById('modeTestBtn');
+    const modeNoiseBtn = document.getElementById('modeNoiseBtn');
+    const toggleTruthBtn = document.getElementById('toggleTruthBtn');
+    const toggleDigitsBtn = document.getElementById('toggleDigitsBtn');
+    modeTestBtn.setAttribute('aria-pressed', String(editMode === 'test'));
+    modeNoiseBtn.setAttribute('aria-pressed', String(editMode === 'noise'));
+    toggleTruthBtn.setAttribute('aria-pressed', String(showTruth));
+    toggleTruthBtn.innerHTML = showTruth
+      ? `<span class="en">👁 Hide Hidden Truth</span><span class="sl">👁 Skrij skrito rešitev</span>`
+      : `<span class="en">👁 Reveal Hidden Truth</span><span class="sl">👁 Prikaži skrito rešitev</span>`;
+    toggleDigitsBtn.setAttribute('aria-pressed', String(showDigits));
+    toggleDigitsBtn.innerHTML = showDigits
+      ? `<span class="en"># Cell Digits: ON</span><span class="sl"># Številke celic: VKL</span>`
+      : `<span class="en"># Cell Digits: OFF</span><span class="sl"># Številke celic: IZK</span>`;
+
+    /* Color palette */
+    const pal = document.getElementById('colorPalette');
+    pal.innerHTML = '';
+    const palLbl = document.createElement('span');
+    palLbl.className = 'palette-label';
+    palLbl.textContent = isSl ? 'Čopič (0–9):' : 'Brush (0–9):';
+    pal.appendChild(palLbl);
+    ARC_COLORS.forEach(c => {
+      const sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'swatch';
+      sw.dataset.color = String(c.id);
+      sw.style.background = c.hex;
+      sw.style.color = c.fg;
+      sw.textContent = String(c.id);
+      sw.setAttribute('aria-pressed', String(c.id === selectedColor));
+      sw.setAttribute('aria-label', isSl ? c.sl : c.en);
+      sw.title = isSl ? c.sl : c.en;
+      sw.addEventListener('click', () => { selectedColor = c.id; renderLab(); });
+      pal.appendChild(sw);
+    });
+
+    /* Formula display */
+    document.getElementById('mdlFormulaDisplay').textContent = isSl
+      ? `MDL(r) = L(pravilo) + L(napaka | pravilo) [bitov]  ·  N_učnih = ${ev.Ntrain} celic  ·  L(napaka) = I[m>0]·(log₂ ${ev.Ntrain} + log₂ C(${ev.Ntrain}, m) + m·log₂ 9)`
+      : `MDL(r) = L(rule) + L(error | rule) [bits]  ·  N_train = ${ev.Ntrain} cells  ·  L(error) = I[m>0]·(log₂ ${ev.Ntrain} + log₂ C(${ev.Ntrain}, m) + m·log₂ 9)`;
+
+    /* KPI Strip */
+    const w = ev.winner;
+    const rt = ev.rawTable;
+    const ratio = (rt.totalBits / Math.max(0.1, w.totalBits)).toFixed(1);
+    const kpiStrip = document.getElementById('labKpiStrip');
+    kpiStrip.innerHTML = `
+      <div class="lab-kpi win">
+        <div class="k">${isSl ? 'MDL zmagovalec (#1)' : 'MDL Winner (#1)'}</div>
+        <div class="v" id="kpiWinnerName">${isSl ? w.sl : w.en}</div>
+      </div>
+      <div class="lab-kpi formula-kpi">
+        <div class="k">${isSl ? 'Najkrajši MDL seštevek' : 'Shortest Total MDL'}</div>
+        <div class="v" id="kpiWinnerBits">${w.ruleBits.toFixed(1)} + ${w.errBits.toFixed(1)} = ${w.totalBits.toFixed(1)} b</div>
+      </div>
+      <div class="lab-kpi win">
+        <div class="k">${isSl ? 'Skriti test (zmagovalec)' : 'Hidden Test (Winner)'}</div>
+        <div class="v" id="kpiWinnerTest">${w.testErr} / ${ev.Ntest} ${isSl ? 'napak' : 'err'} (${w.testAccPct.toFixed(0)}%)</div>
+      </div>
+      <div class="lab-kpi overfit">
+        <div class="k">${isSl ? 'Surova tabela (overfit)' : 'Raw Lookup (Overfit)'}</div>
+        <div class="v" id="kpiOverfitTest">${rt.totalBits.toFixed(1)} b (${ratio}×) · ${rt.testErr}/${ev.Ntest} ${isSl ? 'napak' : 'err'}</div>
+      </div>
+    `;
+
+    /* Visual Grids Container */
+    const gridsBox = document.getElementById('labGridsContainer');
+    gridsBox.innerHTML = '';
+
+    /* Box 1: Training Pairs */
+    const trainBox = document.createElement('div');
+    trainBox.className = 'pair-box';
+    trainBox.innerHTML = `<div class="pair-title"><span>${isSl ? 'Učni pari (vzorca 1 in 2)' : 'Training Pairs (Examples 1 & 2)'}</span><span class="pair-badge ${editMode==='noise'?'edit':''}">${editMode==='noise' ? (isSl ? 'Klikni Izhod 1 za vnos šuma' : 'Click Out 1 to inject noise') : (isSl ? p.descSl.split('.')[0] : p.descEn.split('.')[0])}</span></div>`;
+    const trainFlex = document.createElement('div');
+    trainFlex.className = 'pair-grids';
+    workingTrain.forEach((pr, idx) => {
+      trainFlex.appendChild(buildMiniGridEl(pr.input, { caption: (isSl ? `Učni ${idx+1} vhod` : `Train ${idx+1} In`), editable: false }));
+      trainFlex.appendChild(buildMiniGridEl(pr.output, {
+        caption: (isSl ? `Učni ${idx+1} izhod` : `Train ${idx+1} Out`),
+        editable: (editMode === 'noise' && idx === 0),
+        gridId: idx === 0 ? 'train1-out' : 'train2-out',
+        onCellClick: (r, c) => {
+          workingTrain[0].output[r][c] = selectedColor;
+          customNoiseEdited = true;
+          renderLab();
+        }
+      }));
+    });
+    trainBox.appendChild(trainFlex);
+    gridsBox.appendChild(trainBox);
+
+    /* Box 2: Interactive Test Input + Winner Prediction */
+    const testBox = document.createElement('div');
+    testBox.className = 'pair-box winner-box';
+    const testStatus = customTestEdited
+      ? (isSl ? 'Prilagojen test · pravilo v živo' : 'Custom test · live rule execution')
+      : (w.testErr === 0 ? (isSl ? '0 napak · popolno posploševanje' : '0 errors · exact generalization') : `${w.testErr}/${ev.Ntest}`);
+    testBox.innerHTML = `<div class="pair-title"><span>${isSl ? 'Skriti test + MDL zmagovalec' : 'Hidden Test + MDL Winner'}</span><span class="pair-badge win">${testStatus}</span></div>`;
+    const testFlex = document.createElement('div');
+    testFlex.className = 'pair-grids';
+    testFlex.appendChild(buildMiniGridEl(workingTestInput, {
+      caption: isSl ? 'Testni vhod (klikni za barvanje)' : 'Test Input (click cells to paint)',
+      editable: true,
+      gridId: 'test-input',
+      onCellClick: (r, c) => {
+        workingTestInput[r][c] = selectedColor;
+        customTestEdited = true;
+        renderLab();
+      }
+    }));
+    testFlex.appendChild(buildMiniGridEl(w.testPred, {
+      caption: (isSl ? `Napoved zmagovalca (${w.testErr} napak)` : `Winner Prediction (${w.testErr} err)`),
+      editable: false,
+      compareTo: showTruth ? ev.testTruth : null
+    }));
+    if (showTruth) {
+      testFlex.appendChild(buildMiniGridEl(ev.testTruth, {
+        caption: isSl ? 'Skrita resnica (orakel)' : 'Hidden Ground Truth',
+        editable: false
+      }));
+    }
+    testBox.appendChild(testFlex);
+    gridsBox.appendChild(testBox);
+
+    /* Box 3: Overfitting Raw Lookup Table Comparison */
+    const overBox = document.createElement('div');
+    overBox.className = 'pair-box overfit-box';
+    overBox.innerHTML = `<div class="pair-title"><span>${isSl ? 'Surova tabela (Overfit kontrola)' : 'Raw Lookup Table (Overfit Control)'}</span><span class="pair-badge fail">${isSl ? `Učna napaka: 0 · Test: ${rt.testErr}/${ev.Ntest} napak` : `Train err: 0 · Test: ${rt.testErr}/${ev.Ntest} err`}</span></div>`;
+    const overFlex = document.createElement('div');
+    overFlex.className = 'pair-grids';
+    overFlex.appendChild(buildMiniGridEl(rt.testPred, {
+      caption: isSl ? 'Izpis tabele (zgreši nov test!)' : 'Lookup Fallback (fails unseen test!)',
+      editable: false,
+      compareTo: ev.testTruth
+    }));
+    const overNote = document.createElement('div');
+    overNote.style.maxWidth = '240px';
+    overNote.style.fontSize = '.84rem';
+    overNote.style.color = 'var(--dim)';
+    overNote.innerHTML = isSl
+      ? `<p style="margin:0 0 8px"><strong>Zakaj overfit izgubi?</strong> Tabela si dobesedno zapomni vse učne celice (<code>${rt.ruleBits.toFixed(1)} bitov</code>) za <code>0</code> učnih napak. Ker ni našla kratkega pravila, na novem testnem paru vrne napačen shranjen izhod (<strong>${rt.testErr}/${ev.Ntest}</strong> napačnih celic).</p>`
+      : `<p style="margin:0 0 8px"><strong>Why memorization loses:</strong> The lookup table stores every training output cell verbatim (<code>${rt.ruleBits.toFixed(1)} bits</code>) to hit <code>0</code> training error. Because it never compressed the law, it misses the unseen test grid (<strong>${rt.testErr}/${ev.Ntest}</strong> wrong cells).</p>`;
+    overFlex.appendChild(overNote);
+    overBox.appendChild(overFlex);
+    gridsBox.appendChild(overBox);
+
+    /* Candidate MDL Ranking Table */
+    const maxBits = Math.max(...ev.scored.map(s => s.totalBits), 1);
+    const tbody = document.getElementById('mdlTableBody');
+    tbody.innerHTML = '';
+    ev.scored.forEach((c, idx) => {
+      const tr = document.createElement('tr');
+      const isWin = (idx === 0);
+      if (isWin) tr.className = 'mdl-row-win';
+      else if (c.isOverfit) tr.className = 'mdl-row-overfit';
+      const pct = Math.max(3, Math.min(100, (c.totalBits / maxBits) * 100));
+      let verdict = '';
+      if (isWin) verdict = `<span class="good">${isSl ? '★ MDL ZMAGOVALEC' : '★ MDL WINNER'}</span>`;
+      else if (c.isOverfit) verdict = `<span class="bad">${isSl ? 'OVERFIT (pomnjenje)' : 'OVERFIT (memorize)'}</span>`;
+      else if (c.trainErr === 0) verdict = `<span class="caution">${isSl ? 'Daljše pravilo' : 'Longer rule'}</span>`;
+      else verdict = `<span class="dim">${isSl ? 'Visok ostanek napake' : 'High residual error'}</span>`;
+
+      tr.innerHTML = `
+        <td><strong>${idx + 1}</strong></td>
+        <td><strong>${isSl ? c.sl : c.en}</strong></td>
+        <td><code>${c.ruleBits.toFixed(1)}</code></td>
+        <td><code>${c.errBits.toFixed(1)}</code></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <code style="min-width:54px"><strong>${c.totalBits.toFixed(1)}</strong></code>
+            <div class="mdl-bar-track" aria-hidden="true"><div class="mdl-bar-fill ${isWin?'win':(c.isOverfit?'overfit':'')}" style="width:${pct.toFixed(1)}%"></div></div>
+          </div>
+        </td>
+        <td>${c.trainErr} / ${c.Ntrain}</td>
+        <td class="${c.testErr===0?'good':(c.isOverfit?'bad':'caution')}">${c.testErr} / ${c.Ntest} (${c.testAccPct.toFixed(0)}%)</td>
+        <td>${verdict}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    /* Dynamic Insight Banner */
+    const insight = document.getElementById('mdlOverfitInsight');
+    if (customNoiseEdited) {
+      insight.innerHTML = isSl
+        ? `<strong>Aktivni preizkus odpornosti na šum:</strong> spremenjene učne celice so dvignile <code>L(napaka | pravilo)</code> zmagovalca na <strong>${w.errBits.toFixed(1)} b</strong> (skupaj <strong>${w.totalBits.toFixed(1)} b</strong>). Kljub šumu kratko pravilo <em>${w.sl}</em> še vedno premaga surovo tabelo (<strong>${rt.totalBits.toFixed(1)} b</strong>) in ohrani posploševanje (<strong>${w.testErr}/${ev.Ntest}</strong> napak na testu)!`
+        : `<strong>Active noise-resistance test:</strong> your edits to Train 1 Output raised the winner's <code>L(error | rule)</code> to <strong>${w.errBits.toFixed(1)} b</strong> (total <strong>${w.totalBits.toFixed(1)} b</strong>). Even with label noise, the compact rule <em>${w.en}</em> still beats the Raw Lookup Table (<strong>${rt.totalBits.toFixed(1)} b</strong>) and preserves generalization (<strong>${w.testErr}/${ev.Ntest}</strong> test errors)!`;
+    } else {
+      insight.innerHTML = isSl
+        ? `<strong>Kaj dokazuje ta vzorec (${p.sl}):</strong> ${p.descSl} Zmagovalno pravilo potrebuje le <strong>${w.totalBits.toFixed(1)} bitov</strong> (${ratio}× krajše od surove tabele z ${rt.totalBits.toFixed(1)} biti) in na skritem testu doseže <strong>${w.testErr}/${ev.Ntest} napak</strong> proti <strong>${rt.testErr}/${ev.Ntest} napakam</strong> surove tabele.`
+        : `<strong>What this preset proves (${p.en}):</strong> ${p.descEn} The winning rule needs only <strong>${w.totalBits.toFixed(1)} bits</strong> (${ratio}× shorter than the ${rt.totalBits.toFixed(1)}-bit Raw Lookup Table) and scores <strong>${w.testErr}/${ev.Ntest} errors</strong> on the held-out test pair vs <strong>${rt.testErr}/${ev.Ntest} errors</strong> for memorization.`;
+    }
+  }
+
+  document.getElementById('modeTestBtn').addEventListener('click', () => { editMode = 'test'; renderLab(); });
+  document.getElementById('modeNoiseBtn').addEventListener('click', () => { editMode = 'noise'; renderLab(); });
+  document.getElementById('toggleTruthBtn').addEventListener('click', () => { showTruth = !showTruth; renderLab(); });
+  document.getElementById('toggleDigitsBtn').addEventListener('click', () => { showDigits = !showDigits; renderLab(); });
+  document.getElementById('resetPresetBtn').addEventListener('click', () => loadPreset(activePresetIdx));
+
+  /* Read-only diagnostic hook for automated verification */
+  window.__arcMdlLabState = function(){
+    return {
+      presetId: PRESETS[activePresetIdx].id,
+      lang,
+      theme,
+      editMode,
+      customTestEdited,
+      customNoiseEdited,
+      winnerId: lastEvaluation ? lastEvaluation.winner.id : null,
+      winnerRuleBits: lastEvaluation ? lastEvaluation.winner.ruleBits : null,
+      winnerErrBits: lastEvaluation ? lastEvaluation.winner.errBits : null,
+      winnerTotalBits: lastEvaluation ? lastEvaluation.winner.totalBits : null,
+      winnerTestErr: lastEvaluation ? lastEvaluation.winner.testErr : null,
+      rawTableTotalBits: lastEvaluation ? lastEvaluation.rawTable.totalBits : null,
+      rawTableTestErr: lastEvaluation ? lastEvaluation.rawTable.testErr : null,
+      candidateCount: lastEvaluation ? lastEvaluation.scored.length : 0
+    };
+  };
+
+  applyPrefs();
+  loadPreset(0);
+})();
 </script>
 </body>
 </html>

@@ -6,6 +6,7 @@
   <title>BD × AI Lab — Kako delamo / How We Work | MDLxDCC.org</title>
   <meta name="description" content="Kako en radoveden človek z analognimi semeni, večmodelnim Zborom in nepodkupljivo Areno na domačem prenosniku rešuje probleme v svetovnem vrhu." />
   <link rel="canonical" href="https://www.mdlxdcc.org/BDxAI/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e14'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='800' font-size='22' fill='%2338bdf8'%3EBD%3C/text%3E%3C/svg%3E" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://www.mdlxdcc.org/BDxAI/" />
   <meta property="og:title" content="BD × AI Lab — Kako delamo / How We Work | MDLxDCC.org" />
@@ -139,12 +140,84 @@
       background: var(--bg-soft);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 0.36rem 0.72rem;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0.45rem 0.78rem;
       border-radius: 8px;
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: all 0.15s ease;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      font-weight: 500;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .skip-link {
+      position: absolute;
+      left: 14px;
+      top: -120px;
+      z-index: 200;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #081018;
+      font-weight: 700;
+    }
+    .skip-link:focus { top: 12px; }
+    .fleet-portal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .portal-links-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    .portal-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 1.15rem 1.25rem;
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      min-width: 0;
+    }
+    .portal-tile:hover, .portal-tile:focus-visible {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      text-decoration: none;
+    }
+    .portal-tile h3 { margin: 0.25rem 0 0.35rem; font-size: 1.05rem; color: var(--accent); }
+    .portal-tile p { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+    .portal-tile-cta { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+    @media (max-width: 960px) {
+      .fleet-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .portal-links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .fleet-portal-grid, .portal-links-grid { grid-template-columns: 1fr; }
+      .nav-links { gap: 0.4rem 0.75rem; }
+      .chip-link { min-height: 44px; display: inline-flex; align-items: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
     .btn-ctrl:hover { border-color: var(--accent); }
     .btn-ctrl.active {
@@ -1229,6 +1302,10 @@ body[data-theme="light"] #dec10-breakthroughs {
 </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">
+    <span data-lang="sl">Preskoči na vsebino</span>
+    <span data-lang="en">Skip to content</span>
+  </a>
 
   <!-- TOP NAVIGATION -->
   <header class="topbar">
@@ -1239,31 +1316,28 @@ body[data-theme="light"] #dec10-breakthroughs {
         <span data-lang="en">How We Work</span>
       </a>
 
-      <nav class="nav-links">
-        <a href="#origins"><span data-lang="sl">4 zgodbe nastanka</span><span data-lang="en">4 Origin Stories</span></a>
+      <nav class="nav-links" aria-label="Glavna navigacija / Main navigation">
+        <a href="#origins"><span data-lang="sl">4 zgodbe</span><span data-lang="en">4 Origins</span></a>
         <a href="#loop"><span data-lang="sl">3-stebrna zanka</span><span data-lang="en">3-Pillar Loop</span></a>
-        <a href="#domains"><span data-lang="sl">3 domene + izziv</span><span data-lang="en">3 Domains + Challenge</span></a>
-        <a href="#live-dialogue"><span data-lang="sl">Živi pogovor (8. 12.)</span><span data-lang="en">Live Dialogue (Dec 8)</span></a>
-        <a href="#seeds"><span data-lang="sl">10 semen BD</span><span data-lang="en">10 BD Seeds</span></a>
-        <a href="#continual-learning" class="mcnc-nav-pill" data-lang="sl">
-          <span class="mcnc-pulse-dot" aria-hidden="true"></span>Izziv #1: MCNC-CL
-        </a>
-        <a href="#continual-learning" class="mcnc-nav-pill" data-lang="en">
-          <span class="mcnc-pulse-dot" aria-hidden="true"></span>Challenge #1: MCNC-CL
-        </a>
-        <a href="#constitution"><span data-lang="sl">Ustava R4 &amp; R5</span><span data-lang="en">Constitution R4 &amp; R5</span></a>
-        <a href="/BDxAI/garage-vs-world/"><span data-lang="sl">Garaža proti svetu (ZBOR6)</span><span data-lang="en">Garage vs. the World (ZBOR6)</span></a>
+        <a href="#domains"><span data-lang="sl">3 domene + izziv</span><span data-lang="en">3 Domains</span></a>
+        <a href="#fleet-portal"><span data-lang="sl">4-mašinska flota</span><span data-lang="en">4-Machine Fleet</span></a>
+        <a href="/BDxAI/teamwork/">TEAMWORK R7.1</a>
+        <a href="/BDxAI/8zmind/">8zMind v3.3</a>
+        <a href="/8zNAS/">8zNAS</a>
+        <a href="/hai8/">HAI8</a>
+        <a href="/status/"><span data-lang="sl">Status hiše</span><span data-lang="en">House Status</span></a>
+        <a href="/BDxAI/garage-vs-world/"><span data-lang="sl">Garaža vs svet</span><span data-lang="en">Garage vs World</span></a>
       </nav>
 
-      <div class="controls">
-        <button class="btn-ctrl active" id="btn-sl" onclick="setLang('sl')" aria-label="Slovenščina">SL</button>
-        <button class="btn-ctrl" id="btn-en" onclick="setLang('en')" aria-label="English">EN</button>
-        <button class="btn-ctrl" id="btn-theme" onclick="toggleTheme()" title="Preklopi temo / Toggle theme">☀ / ☾</button>
+      <div class="controls" role="group" aria-label="Jezik in tema / Language and theme">
+        <button class="btn-ctrl active" id="btn-sl" type="button" onclick="setLang('sl')" aria-label="Slovenščina" aria-pressed="true">SL</button>
+        <button class="btn-ctrl" id="btn-en" type="button" onclick="setLang('en')" aria-label="English" aria-pressed="false">EN</button>
+        <button class="btn-ctrl" id="btn-theme" type="button" onclick="toggleTheme()" title="Preklopi temo / Toggle theme" aria-label="Preklopi temo / Toggle theme" aria-pressed="false">☀ / ☾</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main id="main" class="container">
 
     <!-- HERO -->
     <section class="hero">
@@ -3527,6 +3601,125 @@ body[data-theme="light"] #dec10-breakthroughs {
     
     </section>
 
+    <!-- 3B. FOUR PUBLIC MACHINES & AI8 ECOSYSTEM PORTAL -->
+    <section class="section" id="fleet-portal">
+      <div class="section-header">
+        <div class="section-kicker"><span data-lang="sl">Produkcijska flota AI8 LIVE · 4 fizični stroji + žive plošče</span><span data-lang="en">AI8 LIVE Production Fleet · 4 Physical Machines + Live Portals</span></div>
+        <h2 data-lang="sl">Štirje javni stroji in raziskovalni ekosistem <code>BD × AI Lab</code></h2>
+        <h2 data-lang="en">Four Public Machines &amp; the <code>BD × AI Lab</code> Ecosystem</h2>
+        <p class="section-sub" data-lang="sl">
+          Celotna raziskovalna tovarna teče na štirih fizičnih strojih z jasnimi strojnimi mejami, ločeno 7-vratno deterministično verifikacijo <code>8zNAS</code> in javnim sprotnim poročanjem na <code>/status/</code>.
+        </p>
+        <p class="section-sub" data-lang="en">
+          The entire research factory runs on four physical machines with explicit hardware guardrails, independent 7-gate deterministic <code>8zNAS</code> verification, and transparent public reporting at <code>/status/</code>.
+        </p>
+      </div>
+
+      <div class="fleet-portal-grid">
+        <article class="card">
+          <div>
+            <span class="origin-step">01 · GPU ARENA</span>
+            <h3>OMEN RTX 5090</h3>
+            <p data-lang="sl">HP OMEN MAX 16 · <strong>RTX 5090 (24 GB VRAM)</strong> · 64 GB RAM · trda meja <code>&lt;= 21,5 GiB</code> in <code>&lt;= 82 °C</code>. Glavna lokalna GPU arena (<code>Tir B</code>, <code>8zAI-Mirror</code>, <code>SLIM</code>) in maratoni.</p>
+            <p data-lang="en">HP OMEN MAX 16 · <strong>RTX 5090 (24 GB VRAM)</strong> · 64 GB RAM · hard guard <code>&lt;= 21.5 GiB</code> and <code>&lt;= 82 °C</code>. Primary local GPU arena (<code>Tir B</code>, <code>8zAI-Mirror</code>, <code>SLIM</code>) and long runs.</p>
+          </div>
+          <div class="domain-links"><a class="chip-link" href="/BDxAI/fleet/">/BDxAI/fleet/</a></div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="origin-step">02 · PREFILTER &amp; CPU</span>
+            <h3>Razer RTX 3080</h3>
+            <p data-lang="sl"><strong>RTX 3080 (8 GB VRAM &lt;= 7,2 GiB)</strong> · 16 CPU niti · 32 GB RAM. Ne-blokirajoči semantični <code>GRAVEYARD</code> dedup (0 €), javni AI8 vodnik ter 8T parjene CPU arene (<code>8zTSP v84</code>).</p>
+            <p data-lang="en"><strong>RTX 3080 (8 GB VRAM &lt;= 7.2 GiB)</strong> · 16 CPU threads · 32 GB RAM. Non-blocking semantic <code>GRAVEYARD</code> dedup (€0), public AI8 guide backend, and 8T paired CPU arenas (<code>8zTSP v84</code>).</p>
+          </div>
+          <div class="domain-links"><a class="chip-link" href="/BDxAI/fleet/">/BDxAI/fleet/</a></div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="origin-step">03 · 24/7 CORE &amp; 8zNAS</span>
+            <h3>Linux VM</h3>
+            <p data-lang="sl">Ubuntu 24/7 · <strong>8 vCPU · 60 GB RAM</strong>. Izolirani delovni prostori projektnih vodij ter ločeni 7-vratni deterministični revizor <code>8zNAS</code> (<code>0-Float</code>, <code>cmp</code>, <code>SHA-256</code>, <code>MaxRSS</code>).</p>
+            <p data-lang="en">Ubuntu 24/7 · <strong>8 vCPU · 60 GB RAM</strong>. Isolated project lead workspaces and the independent 7-gate deterministic auditor <code>8zNAS</code> (<code>0-Float</code>, <code>cmp</code>, <code>SHA-256</code>, <code>MaxRSS</code>).</p>
+          </div>
+          <div class="domain-links"><a class="chip-link" href="/8zNAS/">/8zNAS/</a></div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="origin-step">04 · NATIVE WIN QA</span>
+            <h3>HP PC</h3>
+            <p data-lang="sl">Nativno Windows okolje (brez WSL2, brez brskalniških skupin). Neodvisni regresijski <code>.exe</code> / Rust / Python teki, navzkrižna Windows/Linux bitna enakost in maraton <code>Finland 8W</code>.</p>
+            <p data-lang="en">Native Windows environment (no WSL2, no browser groups). Independent Windows <code>.exe</code> / Rust / Python regressions, cross-OS bit-equality audits, and the <code>Finland 8W</code> marathon.</p>
+          </div>
+          <div class="domain-links"><a class="chip-link" href="/BDxAI/fleet/#machine-matrix">/BDxAI/fleet/</a></div>
+        </article>
+      </div>
+
+      <div class="portal-links-grid">
+        <a class="portal-tile" href="/status/">
+          <div>
+            <span class="status-pill st-sealed">LIVE · 41 SKUPIN / GROUPS</span>
+            <h3><span data-lang="sl">Javna statusna plošča <code>/status/</code></span><span data-lang="en">Public Status Board <code>/status/</code></span></h3>
+            <p data-lang="sl">Kronološki javni pregled celotne AI8 hiše: 41 stalnih skupin, 86 javnih podprojektov, preverjene odločitve in pogled PREJ → POTEM.</p>
+            <p data-lang="en">Chronological public view of the entire AI8 house: 41 permanent groups, 86 public subprojects, verified decisions, and BEFORE → AFTER diffs.</p>
+          </div>
+          <span class="portal-tile-cta"><span data-lang="sl">Odpri /status/ →</span><span data-lang="en">Open /status/ →</span></span>
+        </a>
+
+        <a class="portal-tile" href="/BDxAI/8zmind/">
+          <div>
+            <span class="status-pill st-sealed">UPDATED · SVG v3.3</span>
+            <h3><span data-lang="sl">Arhitektura <code>8zMind / 8zMMM v3.3</code></span><span data-lang="en"><code>8zMind / 8zMMM v3.3</code> Architecture</span></h3>
+            <p data-lang="sl">Kanonični dvojezični vektorski prikaz lokalnega neprekinjenega razmišljanja (Dream Mode × AC-Sync, Mirror F2.5 in CDTE).</p>
+            <p data-lang="en">Canonical bilingual vector diagram of continuous local cognition (Dream Mode × AC-Sync, Mirror F2.5, and CDTE).</p>
+          </div>
+          <span class="portal-tile-cta"><span data-lang="sl">Odpri /BDxAI/8zmind/ →</span><span data-lang="en">Open /BDxAI/8zmind/ →</span></span>
+        </a>
+
+        <a class="portal-tile" href="/BDxAI/teamwork/">
+          <div>
+            <span class="status-pill st-sealed">INTERACTIVE · R7.1 + fRHP</span>
+            <h3><span data-lang="sl"><code>TEAMWORK R7.1 + fRHP 11+1</code></span><span data-lang="en"><code>TEAMWORK R7.1 + fRHP 11+1</code></span></h3>
+            <p data-lang="sl">Interaktivna časovnica 2-stopenjske sinteze Meta-Carbon, slepega 6-članskega ZBOR6 in 7-vratnega revizorja 8zNAS.</p>
+            <p data-lang="en">Interactive timeline of 2-stage Meta-Carbon synthesis, 6-judge blind ZBOR6, and the 7-gate 8zNAS auditor.</p>
+          </div>
+          <span class="portal-tile-cta"><span data-lang="sl">Odpri /BDxAI/teamwork/ →</span><span data-lang="en">Open /BDxAI/teamwork/ →</span></span>
+        </a>
+
+        <a class="portal-tile" href="/hai8/#killgate-builder">
+          <div>
+            <span class="status-pill st-active">TOOL · SHA-256 SEAL</span>
+            <h3><span data-lang="sl"><code>HAI8</code> Kill-Gate Builder</span><span data-lang="en"><code>HAI8</code> Kill-Gate Builder</span></h3>
+            <p data-lang="sl">Interaktivni predregistracijski delovni list (R5 seme, R4 baseline, A/B, 8zNAS vrata, GRAVEYARD Kill-Criterion) z lokalnim SHA-256 in izvozom .md/.json.</p>
+            <p data-lang="en">Interactive pre-registration worksheet (R5 seed, R4 baseline, A/B, 8zNAS gates, GRAVEYARD kill-criterion) with local SHA-256 and .md/.json export.</p>
+          </div>
+          <span class="portal-tile-cta"><span data-lang="sl">Odpri /hai8/ →</span><span data-lang="en">Open /hai8/ →</span></span>
+        </a>
+
+        <a class="portal-tile" href="/8zNAS/">
+          <div>
+            <span class="status-pill st-sealed">7-GATE AUDIT · DEC 2026</span>
+            <h3><span data-lang="sl"><code>8zNAS</code> 7-vratni preglednik</span><span data-lang="en"><code>8zNAS</code> 7-Gate Inspector</span></h3>
+            <p data-lang="sl">Preveri vseh 7 determinističnih vrat za O125 R153, 8zC-DNA Mode::E40F, 8zTSP v84 in Bitshift-MSE v0.1.1.</p>
+            <p data-lang="en">Inspect all 7 deterministic gates across O125 R153, 8zC-DNA Mode::E40F, 8zTSP v84, and Bitshift-MSE v0.1.1.</p>
+          </div>
+          <span class="portal-tile-cta"><span data-lang="sl">Odpri /8zNAS/ →</span><span data-lang="en">Open /8zNAS/ →</span></span>
+        </a>
+
+        <a class="portal-tile" href="/BDxAI/future/">
+          <div>
+            <span class="status-pill st-active">HORIZON · AI8</span>
+            <h3><span data-lang="sl">Vizija Frontier <code>AI8</code></span><span data-lang="en">Frontier <code>AI8</code> Vision</span></h3>
+            <p data-lang="sl">Pet razvojnih stopnic od današnje 4-mašinske flote do večnivojske hierarhije mislečih (razvojne odvisnosti, ne obljube).</p>
+            <p data-lang="en">Five architectural dependency stages from today's 4-machine fleet toward a multi-level hierarchy of thinkers.</p>
+          </div>
+          <span class="portal-tile-cta"><span data-lang="sl">Odpri /BDxAI/future/ →</span><span data-lang="en">Open /BDxAI/future/ →</span></span>
+        </a>
+      </div>
+    </section>
+
     <!-- 4. CONSTITUTION R4 & R5 + SHOULDERS OF GIANTS -->
     <section class="section" id="constitution">
       <div class="section-header">
@@ -3598,9 +3791,17 @@ body[data-theme="light"] #dec10-breakthroughs {
       <div>
         <strong>BD × AI Lab</strong> · Bojan Dobrečevič &amp; AI8 Zbor · <a href="https://www.mdlxdcc.org/">www.mdlxdcc.org</a>
       </div>
-      <div>
-        <span data-lang="sl">Objavljeno: 9. december 2026 · Ustava R4 &amp; R5 skladno</span>
-        <span data-lang="en">Published: December 9, 2026 · Constitution R4 &amp; R5 Compliant</span>
+      <div style="display:flex; flex-wrap:wrap; gap:0.85rem;">
+        <a href="/status/">/status/</a>
+        <a href="/BDxAI/8zmind/">8zMind v3.3</a>
+        <a href="/BDxAI/fleet/"><span data-lang="sl">Flota</span><span data-lang="en">Fleet</span></a>
+        <a href="/BDxAI/teamwork/">TEAMWORK R7.1</a>
+        <a href="/8zNAS/">8zNAS</a>
+        <a href="/hai8/">HAI8</a>
+        <span>
+          <span data-lang="sl">Posodobljeno: 25. 12. 2026 · Ustava R4, R5 &amp; R6</span>
+          <span data-lang="en">Updated: Dec 25, 2026 · Constitution R4, R5 &amp; R6</span>
+        </span>
       </div>
     </footer>
 
@@ -3609,16 +3810,28 @@ body[data-theme="light"] #dec10-breakthroughs {
   <script>
     function setLang(lang) {
       document.documentElement.setAttribute('lang', lang);
-      document.getElementById('btn-sl').classList.toggle('active', lang === 'sl');
-      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-      try { localStorage.setItem('bdxai_lang', lang); } catch (e) {}
+      const bSl = document.getElementById('btn-sl');
+      const bEn = document.getElementById('btn-en');
+      bSl.classList.toggle('active', lang === 'sl');
+      bEn.classList.toggle('active', lang === 'en');
+      bSl.setAttribute('aria-pressed', String(lang === 'sl'));
+      bEn.setAttribute('aria-pressed', String(lang === 'en'));
+      try {
+        localStorage.setItem('bdxai_lang', lang);
+        localStorage.setItem('mdlxdcc-lang', lang);
+      } catch (e) {}
     }
 
     function toggleTheme() {
       const root = document.documentElement;
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
-      try { localStorage.setItem('bdxai_theme', next); } catch (e) {}
+      const bTheme = document.getElementById('btn-theme');
+      if (bTheme) bTheme.setAttribute('aria-pressed', String(next === 'light'));
+      try {
+        localStorage.setItem('bdxai_theme', next);
+        localStorage.setItem('mdlxdcc-theme', next);
+      } catch (e) {}
     }
 
     function filterDialogue(mode) {
@@ -3644,11 +3857,14 @@ body[data-theme="light"] #dec10-breakthroughs {
 
     (function initPrefs() {
       try {
-        const savedLang = localStorage.getItem('bdxai_lang');
+        const qLang = new URLSearchParams(location.search).get('lang');
+        const savedLang = (qLang === 'sl' || qLang === 'en') ? qLang : (localStorage.getItem('bdxai_lang') || localStorage.getItem('mdlxdcc-lang'));
         if (savedLang === 'sl' || savedLang === 'en') setLang(savedLang);
-        const savedTheme = localStorage.getItem('bdxai_theme');
+        const savedTheme = localStorage.getItem('bdxai_theme') || localStorage.getItem('mdlxdcc-theme');
         if (savedTheme === 'dark' || savedTheme === 'light') {
           document.documentElement.setAttribute('data-theme', savedTheme);
+          const bTheme = document.getElementById('btn-theme');
+          if (bTheme) bTheme.setAttribute('aria-pressed', String(savedTheme === 'light'));
         }
       } catch (e) {}
     })();

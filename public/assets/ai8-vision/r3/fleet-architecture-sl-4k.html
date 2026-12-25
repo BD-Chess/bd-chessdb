@@ -5,9 +5,6 @@
   <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI8 LIVE · 4-MAŠINSKA + OBLAČNA RAZISKOVALNA TOVARNA — 4K</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-deep: #070B14;
@@ -391,14 +388,14 @@
     .card-razer .node-icon { background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(52, 211, 153, 0.18)); border: 1px solid rgba(245, 158, 11, 0.55); color: #FBBF24; }
     .card-razer .hw-spec { color: #6EE7B7; }
 
-    /* Bottom-Right: 4. WORK PC (Electric Blue) */
-    .card-workpc {
+    /* Bottom-Right: 4. HP PC (Electric Blue) */
+    .card-hppc {
       background: linear-gradient(160deg, rgba(14, 34, 60, 0.74) 0%, rgba(12, 20, 36, 0.94) 100%);
       border: 1.6px solid rgba(56, 189, 248, 0.65);
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.46), 0 0 24px rgba(56, 189, 248, 0.12);
     }
-    .card-workpc .node-icon { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.55); color: #7DD3FC; }
-    .card-workpc .hw-spec { color: #7DD3FC; }
+    .card-hppc .node-icon { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.55); color: #7DD3FC; }
+    .card-hppc .hw-spec { color: #7DD3FC; }
 
     /* INNER FEATURE BLOCKS */
     .sub-stack {
@@ -852,7 +849,7 @@
 
       <!-- LEFT CORRIDOR -->
       <div class="corridor" id="corridor-left">
-        <div class="bridge-badge cyan" id="badge-omen-vm">SSH / tmux<br/>&amp; Kvote</div>
+        <div class="bridge-badge cyan" id="badge-omen-vm">Orkestracija<br/>&amp; Kvote</div>
         <div class="bridge-badge violet" id="badge-cloud-vm">AI8_LIVE<br/>Drive Most</div>
       </div>
 
@@ -937,11 +934,11 @@
 
       <!-- RIGHT CORRIDOR -->
       <div class="corridor" id="corridor-right">
-        <div class="bridge-badge emerald" id="badge-vm-razer">SSH / Dedup<br/>&amp; Hutter 1GB</div>
-        <div class="bridge-badge blue" id="badge-vm-work">SSH / Win QA<br/>&amp; SHA-256</div>
+        <div class="bridge-badge emerald" id="badge-vm-razer">Dedup &amp;<br/>Hutter 1GB</div>
+        <div class="bridge-badge blue" id="badge-vm-hp">GemW / Win QA<br/>&amp; SHA-256</div>
       </div>
 
-      <!-- RIGHT COLUMN: 3. RAZER PC + 4. WORK PC -->
+      <!-- RIGHT COLUMN: 3. RAZER PC + 4. HP PC -->
       <div class="col-right">
         <!-- TOP-RIGHT: 3. RAZER PC -->
         <article class="node-card card-razer" id="card-razer">
@@ -971,8 +968,8 @@
           </div>
         </article>
 
-        <!-- BOTTOM-RIGHT: 4. WORK PC -->
-        <article class="node-card card-workpc" id="card-workpc">
+        <!-- BOTTOM-RIGHT: 4. HP PC -->
+        <article class="node-card card-hppc" id="card-hppc">
           <div class="node-head">
             <div class="node-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1046,7 +1043,7 @@
         </div>
         <div class="pillar-body">
           <h3>24/7 DETERMINISTIČNA KONTINUITETA</h3>
-          <p><b>SSH / tmux</b> mreža, strojni termalni/VRAM nadzor (<b>&lt;= 82 °C, &lt;= 21,5 GiB</b>) in obvezen <b>cmp + SHA-256 == PASS</b>.</p>
+          <p><b>Izolirani delovni prostori</b>, strojni termalni/VRAM nadzor (<b>&lt;= 82 °C, &lt;= 21,5 GiB</b>) in obvezen <b>cmp + SHA-256 == PASS</b>.</p>
         </div>
       </div>
     </footer>
@@ -1098,7 +1095,7 @@
         const cCloud = box('card-cloud');
         const cVm = box('card-bdvm');
         const cRazer = box('card-razer');
-        const cWork = box('card-workpc');
+        const cHp = box('card-hppc');
         const corL = box('corridor-left');
         const corR = box('corridor-right');
 
@@ -1157,16 +1154,16 @@
         });
         placeBadgeInCorridor('badge-vm-razer', corR, yRazerBridge);
 
-        // 6. 2. BD-VM <-> 4. WORK PC (Clean straight horizontal Electric Blue bridge)
-        const yWorkBridge = cWork.cy;
-        addPath(`M ${cVm.r + 8} ${yWorkBridge} L ${cWork.l - 7} ${yWorkBridge}`, {
+        // 6. 2. BD-VM <-> 4. HP PC (Clean straight horizontal Electric Blue bridge)
+        const yHpBridge = cHp.cy;
+        addPath(`M ${cVm.r + 8} ${yHpBridge} L ${cHp.l - 7} ${yHpBridge}`, {
           stroke: '#38BDF8',
           width: 3.4,
           markerStart: 'arrow-blue',
           markerEnd: 'arrow-blue',
           filter: 'glow-blue'
         });
-        placeBadgeInCorridor('badge-vm-work', corR, yWorkBridge);
+        placeBadgeInCorridor('badge-vm-hp', corR, yHpBridge);
       }
 
       function fitToViewport() {

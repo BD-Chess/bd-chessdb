@@ -125,17 +125,23 @@ html[data-lang=sl] .en{display:none!important}
  font-size:.83rem;
  color:var(--muted);
  transition:color .2s;
+ min-height:44px;
+ display:inline-flex;
+ align-items:center;
 }
 .nav-links a:hover{color:var(--accent)}
 .controls{gap:4px}
 .control{
- min-width:39px;
- min-height:40px;
+ min-width:44px;
+ min-height:44px;
  padding:5px 9px;
  border:1px solid transparent;
  border-radius:9px;
  background:transparent;
  font-size:.73rem;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
 }
 .control:hover,.control[aria-pressed=true]{
  background:var(--surface);
@@ -403,6 +409,80 @@ h1 em{
 }
 .pillar-card code{color:var(--accent2)}
 
+.matrix-section,.portal-section{
+ padding:48px 0;
+ border-top:1px solid var(--line);
+}
+.matrix-wrap{
+ overflow-x:auto;
+ border:1px solid var(--line);
+ border-radius:13px;
+ background:var(--surface);
+}
+.matrix-table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:660px;
+ font-size:.8rem;
+}
+.matrix-table th,.matrix-table td{
+ text-align:left;
+ padding:13px 15px;
+ border-bottom:1px solid var(--line);
+ vertical-align:top;
+}
+.matrix-table thead th{
+ font:600 .68rem/1.4 Consolas,monospace;
+ letter-spacing:.08em;
+ text-transform:uppercase;
+ color:var(--accent2);
+ background:var(--bg);
+}
+.matrix-table tbody th{
+ font-weight:650;
+ color:var(--accent);
+ white-space:nowrap;
+}
+.matrix-table tbody tr:last-child th,.matrix-table tbody tr:last-child td{
+ border-bottom:none;
+}
+.portal-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:13px;
+}
+.portal-card{
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ gap:10px;
+ min-height:130px;
+ padding:18px;
+ border:1px solid var(--line);
+ border-radius:13px;
+ background:var(--surface);
+ transition:border-color .2s,transform .2s;
+}
+.portal-card:hover{
+ border-color:var(--accent);
+ transform:translateY(-2px);
+}
+.portal-card h3{
+ margin:6px 0 6px;
+ font-size:.98rem;
+ color:var(--accent);
+}
+.portal-card p{
+ margin:0;
+ font-size:.78rem;
+ color:var(--muted);
+ line-height:1.65;
+}
+.portal-arrow{
+ font:600 .74rem/1.3 Consolas,monospace;
+ color:var(--accent2);
+}
+
 .cta-section{padding:36px 0 68px}
 .cta-panel{
  display:flex;
@@ -575,6 +655,7 @@ html.dialog-open{overflow:hidden}
 
 @media(max-width:1100px){
  .device-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .hero{padding-top:60px}
 }
 @media(max-width:850px){
@@ -583,13 +664,13 @@ html.dialog-open{overflow:hidden}
 }
 @media(max-width:700px){
  .shell{width:calc(100% - 32px)}
- .topbar{min-height:66px;gap:10px}
+ .topbar{min-height:66px;gap:8px;flex-wrap:wrap;padding:8px 0}
  .brand{font-size:1.16rem}
- .nav-right{gap:8px}
- .nav-links{gap:10px}
- .nav-links a{font-size:.7rem}
- .controls{gap:1px}
- .control{min-width:32px;min-height:38px;padding:5px}
+ .nav-right{gap:8px;flex-wrap:wrap;width:100%;justify-content:space-between}
+ .nav-links{gap:6px 12px;flex-wrap:wrap}
+ .nav-links a{font-size:.76rem}
+ .controls{gap:3px}
+ .control{min-width:44px;min-height:44px;padding:5px}
  .hero{padding:43px 0 32px}
  .eyebrow{font-size:.59rem;letter-spacing:.1em}
  h1{font-size:clamp(2.45rem,10vw,4.1rem)}
@@ -607,7 +688,7 @@ html.dialog-open{overflow:hidden}
  .lightbox-controls{width:100%}
 }
 @media(max-width:480px){
- .device-grid{grid-template-columns:1fr}
+ .device-grid,.portal-grid{grid-template-columns:1fr}
 }
 @media(max-width:410px){
  .nav-links{gap:7px}
@@ -641,6 +722,9 @@ html.dialog-open{overflow:hidden}
   <nav class="nav-links" aria-label="Main navigation">
    <a href="../">BD×AI</a>
    <a href="../teamwork/">Teamwork</a>
+   <a href="../8zmind/">8zMind</a>
+   <a href="../../8zNAS/">8zNAS</a>
+   <a href="../../status/">Status</a>
    <a href="../future/">
     <span class="en" lang="en">Vision</span>
     <span class="sl" lang="sl">Vizija</span>
@@ -687,13 +771,13 @@ html.dialog-open{overflow:hidden}
 
  <div class="fleet-strip" aria-label="AI8 research fleet">
   <div class="fleet-chip"><span class="fleet-dot"></span><strong>OMEN</strong> RTX 5090</div>
-  <div class="fleet-chip"><span class="fleet-dot"></span><strong>BD-VM</strong> 24/7</div>
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>Linux VM</strong> 24/7</div>
   <div class="fleet-chip"><span class="fleet-dot"></span><strong>Razer</strong> RTX 3080</div>
-  <div class="fleet-chip"><span class="fleet-dot"></span><strong>HP PC</strong> QA</div>
+  <div class="fleet-chip"><span class="fleet-dot"></span><strong>HP PC</strong> Win QA</div>
   <div class="fleet-chip">
    <span class="fleet-dot"></span><strong>Core 6</strong> +
-   <span class="sl" lang="sl">ZBOR 11+</span>
-   <span class="en" lang="en">11+ ZBOR</span>
+   <span class="sl" lang="sl">fRHP 11+1</span>
+   <span class="en" lang="en">fRHP 11+1</span>
   </div>
  </div>
 </section>
@@ -798,38 +882,32 @@ html.dialog-open{overflow:hidden}
 
   <article class="info-card">
    <div class="card-number">02 · CONTINUOUS SERVER CORE</div>
-   <h3>BD-VM · UBUNTU 24/7</h3>
+   <h3>LINUX VM · 24/7 (BD-VM)</h3>
    <p>
     <span class="sl" lang="sl">
-     <strong>8 vCPU · 60 GB RAM.</strong>
-     Jedro tovarne: osem projektnih vodij v izoliranih
-     <code>tmux</code> prostorih:
-     <code>8zC</code>, <code>8zH2</code>, <code>8zTSP</code>,
-     <code>8zTSP-F</code>, <code>8zAI</code>, <code>8zNAS</code>,
-     <code>8zTrade</code> in <code>ChessDCC</code>.
+     <strong>8 vCPU · 60 GB RAM · Ubuntu Linux 24/7.</strong>
+     Jedro tovarne: izolirani delovni prostori projektnih vodij
+     (<code>8zC</code>, <code>8zH2</code>, <code>8zTSP</code>,
+     <code>8zAI</code>, <code>8zNAS</code>, <code>AI8-SEED</code> …).
     </span>
     <span class="en" lang="en">
-     <strong>8 vCPU · 60 GB RAM.</strong>
-     Factory core: eight project leads in isolated
-     <code>tmux</code> workspaces:
-     <code>8zC</code>, <code>8zH2</code>, <code>8zTSP</code>,
-     <code>8zTSP-F</code>, <code>8zAI</code>, <code>8zNAS</code>,
-     <code>8zTrade</code> and <code>ChessDCC</code>.
+     <strong>8 vCPU · 60 GB RAM · Ubuntu Linux 24/7.</strong>
+     Factory core: isolated project lead workspaces
+     (<code>8zC</code>, <code>8zH2</code>, <code>8zTSP</code>,
+     <code>8zAI</code>, <code>8zNAS</code>, <code>AI8-SEED</code>…).
     </span>
    </p>
    <p>
     <span class="sl" lang="sl">
-     <code>8zNAS</code> je deterministični revizor brez
-     LLM-halucinacij. Izolirane spletne skupine Playwright;
-     največ 25 datotek <code>GRAVEYARD_&lt;PROJECT&gt;.md</code>.
+     <code>8zNAS</code> je ločeni 7-vratni deterministični revizor brez
+     LLM-halucinacij; drseči <code>GRAVEYARD_&lt;PROJEKT&gt;.md</code> (max 25 vnosov).
     </span>
     <span class="en" lang="en">
-     <code>8zNAS</code> is the deterministic auditor without
-     LLM hallucinations. Isolated Playwright browser groups;
-     maximum 25 <code>GRAVEYARD_&lt;PROJECT&gt;.md</code> files.
+     <code>8zNAS</code> is the independent 7-gate deterministic auditor free of
+     LLM hallucinations; rolling <code>GRAVEYARD_&lt;PROJECT&gt;.md</code> (max 25 entries).
     </span>
    </p>
-   <div class="card-note">SSH · TMUX · DETERMINISTIC AUDIT</div>
+   <div class="card-note">24/7 LINUX · ISOLATED WORKSPACES · 8zNAS AUDIT</div>
   </article>
 
   <article class="info-card">
@@ -992,13 +1070,13 @@ html.dialog-open{overflow:hidden}
    </h3>
    <p>
     <span class="sl" lang="sl">
-     SSH/tmux mreža ohranja izolirane procese in možnost nadaljevanja.
+     Izolirani delovni prostori ohranjajo nadzorovane procese in možnost nadaljevanja.
      Strojni nadzor uveljavlja meje ≤ 82 °C in ≤ 21,5 GiB VRAM.
      Vsak potrjeni prenos zahteva primerjavo <code>cmp</code> in
      dokaz <code>SHA-256 == PASS</code>.
     </span>
     <span class="en" lang="en">
-     The SSH/tmux network preserves isolated processes and resumability.
+     Isolated workspaces preserve supervised processes and clean resumability.
      Hardware monitoring enforces ≤ 82 °C and ≤ 21.5 GiB VRAM limits.
      Every accepted transfer requires <code>cmp</code> comparison and
      <code>SHA-256 == PASS</code> evidence.
@@ -1006,6 +1084,128 @@ html.dialog-open{overflow:hidden}
    </p>
   </article>
 
+ </div>
+</section>
+
+<section class="matrix-section" id="machine-matrix" aria-labelledby="matrixHeading">
+ <div class="section-heading">
+  <div class="section-kicker">04 / PUBLIC HARDWARE &amp; GUARDRAIL MATRIX</div>
+  <h2 id="matrixHeading">
+   <span class="sl" lang="sl">Pošten pregled vseh 4 fizičnih strojev</span>
+   <span class="en" lang="en">Transparent specification of all 4 physical machines</span>
+  </h2>
+  <p>
+   <span class="sl" lang="sl">Javni tehnični pregled brez internih naslovov, brez gesel in brez olepševanja strojnih meja.</span>
+   <span class="en" lang="en">Public hardware summary with zero internal network addresses, zero credentials, and explicit physical limits.</span>
+  </p>
+ </div>
+
+ <div class="matrix-wrap">
+  <table class="matrix-table">
+   <thead>
+    <tr>
+     <th><span class="sl" lang="sl">Javni stroj</span><span class="en" lang="en">Public Machine</span></th>
+     <th><span class="sl" lang="sl">Operacijski sistem</span><span class="en" lang="en">Operating System</span></th>
+     <th><span class="sl" lang="sl">Računska moč / RAM</span><span class="en" lang="en">Compute / RAM</span></th>
+     <th><span class="sl" lang="sl">Trde varovalke</span><span class="en" lang="en">Hard Safety Caps</span></th>
+     <th><span class="sl" lang="sl">Primarna vloga &amp; verifikacija</span><span class="en" lang="en">Primary Role &amp; Verification</span></th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <th scope="row">OMEN RTX 5090</th>
+     <td>Windows 11 + WSL2</td>
+     <td>RTX 5090 (24 GB GDDR7) · 64 GB RAM</td>
+     <td>VRAM ≤ 21,5 GiB · GPU ≤ 82 °C · Commit &lt; 85 %</td>
+     <td><span class="sl" lang="sl">Glavna lokalna GPU arena (<code>Tir B</code>, <code>8zAI-Mirror</code>, <code>SLIM</code>), <code>Gaia 12T</code>, čisti 1 GB Hutter tek</span><span class="en" lang="en">Primary local GPU arena (<code>Tir B</code>, <code>8zAI-Mirror</code>, <code>SLIM</code>), <code>Gaia 12T</code>, clean 1 GB Hutter run</span></td>
+    </tr>
+    <tr>
+     <th scope="row">Razer RTX 3080</th>
+     <td>Linux (24/7)</td>
+     <td>RTX 3080 (8 GB VRAM) · 16 CPU niti · 32 GB RAM</td>
+     <td>VRAM ≤ 7,2 GiB · ne-blokirajoči dedup fallback</td>
+     <td><span class="sl" lang="sl">Semantični <code>GRAVEYARD</code> dedup (0 €), javni AI8 vodnik, parjene CPU arene (<code>8zTSP v84</code> 8T)</span><span class="en" lang="en">Semantic <code>GRAVEYARD</code> dedup (€0), public AI8 guide backend, paired CPU arenas (<code>8zTSP v84</code> 8T)</span></td>
+    </tr>
+    <tr>
+     <th scope="row">Linux VM</th>
+     <td>Ubuntu Linux (24/7)</td>
+     <td>8 vCPU · 60 GB RAM</td>
+     <td>Izolirani procesi · <code>swaps = 0</code> pri <code>8zNAS</code></td>
+     <td><span class="sl" lang="sl">24/7 orkestracija, <code>8zC</code> / <code>AI8-SEED</code>, neodvisni 7-vratni deterministični revizor <code>8zNAS</code></span><span class="en" lang="en">24/7 orchestration, <code>8zC</code> / <code>AI8-SEED</code>, independent 7-gate deterministic auditor <code>8zNAS</code></span></td>
+    </tr>
+    <tr>
+     <th scope="row">HP PC</th>
+     <td>Nativni Windows (brez WSL2)</td>
+     <td>Nativni Windows CPU (brez GPU / brez brskalniških skupin)</td>
+     <td>Izključno nativni Rust/Python/.exe teki</td>
+     <td><span class="sl" lang="sl">Neodvisni Windows QA, navzkrižna Windows/Linux bitna enakost (<code>cmp + SHA-256</code>), maraton <code>Finland 8W</code></span><span class="en" lang="en">Independent Windows QA, cross-OS Windows/Linux bit-equality (<code>cmp + SHA-256</code>), <code>Finland 8W</code> marathon</span></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section class="portal-section" id="ecosystem-links" aria-labelledby="portalHeading">
+ <div class="section-heading">
+  <div class="section-kicker">05 / LIVE HOUSE TELEMETRY &amp; ARCHITECTURE</div>
+  <h2 id="portalHeading">
+   <span class="sl" lang="sl">Povezane žive plošče in jedrna orodja</span>
+   <span class="en" lang="en">Connected live boards &amp; core tools</span>
+  </h2>
+  <p>
+   <span class="sl" lang="sl">Neposredni dostop do javne statusne plošče celotne hiše, posodobljene arhitekture 8zMind v3.3, 8zNAS certifikacije in odprte delavnice HAI8.</span>
+   <span class="en" lang="en">Direct access to the public whole-house status board, updated 8zMind v3.3 architecture, 8zNAS certification, and the open HAI8 workshop.</span>
+  </p>
+ </div>
+
+ <div class="portal-grid">
+  <a class="portal-card" href="../../status/">
+   <div>
+    <div class="card-number">LIVE PUBLIC BOARD</div>
+    <h3>/status/</h3>
+    <p>
+     <span class="sl" lang="sl">Kronološki popis vseh 41 stalnih skupin in 86 javnih podprojektov AI8 hiše s pogledom PREJ → POTEM.</span>
+     <span class="en" lang="en">Chronological public board covering all 41 permanent groups and 86 public subprojects with BEFORE → AFTER tracking.</span>
+    </p>
+   </div>
+   <span class="portal-arrow"><span class="sl" lang="sl">Odpri statusno ploščo ↗</span><span class="en" lang="en">Open status board ↗</span></span>
+  </a>
+
+  <a class="portal-card" href="../8zmind/">
+   <div>
+    <div class="card-number">CANONICAL SVG v3.3</div>
+    <h3>8zMind / 8zMMM</h3>
+    <p>
+     <span class="sl" lang="sl">Posodobljena arhitektura lokalnega neprekinjenega razmišljanja (Dream Mode × AC-Sync, Mirror F2.5 in CDTE).</span>
+     <span class="en" lang="en">Updated continuous local cognition architecture (Dream Mode × AC-Sync, Mirror F2.5, and CDTE).</span>
+    </p>
+   </div>
+   <span class="portal-arrow"><span class="sl" lang="sl">Odpri 8zMind v3.3 ↗</span><span class="en" lang="en">Open 8zMind v3.3 ↗</span></span>
+  </a>
+
+  <a class="portal-card" href="../../8zNAS/">
+   <div>
+    <div class="card-number">7-GATE AUDITOR</div>
+    <h3>8zNAS</h3>
+    <p>
+     <span class="sl" lang="sl">Interaktivni 7-vratni preglednik decembrskih certifikatov (O125 R153, Mode::E40F, 8zTSP v84, Bitshift-MSE v0.1.1).</span>
+     <span class="en" lang="en">Interactive 7-gate inspector of December certifications (O125 R153, Mode::E40F, 8zTSP v84, Bitshift-MSE v0.1.1).</span>
+    </p>
+   </div>
+   <span class="portal-arrow"><span class="sl" lang="sl">Odpri 8zNAS revizor ↗</span><span class="en" lang="en">Open 8zNAS auditor ↗</span></span>
+  </a>
+
+  <a class="portal-card" href="../../hai8/#killgate-builder">
+   <div>
+    <div class="card-number">OPEN WORKSHOP</div>
+    <h3>HAI8 Kill-Gate Builder</h3>
+    <p>
+     <span class="sl" lang="sl">Zapečati R5 seme, R4 baseline, 1-var A/B test in GRAVEYARD Kill-Criterion z lokalnim JS SHA-256.</span>
+     <span class="en" lang="en">Seal your R5 seed, R4 baseline, 1-var A/B test, and GRAVEYARD kill-criterion with local JS SHA-256.</span>
+    </p>
+   </div>
+   <span class="portal-arrow"><span class="sl" lang="sl">Odpri Kill-Gate Builder ↗</span><span class="en" lang="en">Open Kill-Gate Builder ↗</span></span>
+  </a>
  </div>
 </section>
 
@@ -1022,9 +1222,17 @@ html.dialog-open{overflow:hidden}
    </p>
   </div>
   <div class="cta-actions">
-   <a class="cta-link" href="../teamwork/">
+   <a class="cta-link" href="../../status/">
+    <span class="sl" lang="sl">Javna statusna plošča /status/ ↗</span>
+    <span class="en" lang="en">Public Status Board /status/ ↗</span>
+   </a>
+   <a class="cta-link secondary" href="../teamwork/">
     <span class="sl" lang="sl">Razvojni cikel TEAMWORK R7.1 ↗</span>
     <span class="en" lang="en">TEAMWORK R7.1 development cycle ↗</span>
+   </a>
+   <a class="cta-link secondary" href="../8zmind/">
+    <span class="sl" lang="sl">Arhitektura 8zMind v3.3 ↗</span>
+    <span class="en" lang="en">8zMind v3.3 architecture ↗</span>
    </a>
    <a class="cta-link secondary" href="../future/">
     <span class="sl" lang="sl">Vizija Frontier AI8 ↗</span>
@@ -1037,8 +1245,14 @@ html.dialog-open{overflow:hidden}
 </main>
 
 <footer class="footer">
- <span>BD × AI Lab · AI8 LIVE</span>
- <a href="../"><span class="sl" lang="sl">Nazaj na BD×AI ↗</span><span class="en" lang="en">Back to BD×AI ↗</span></a>
+ <span>BD × AI Lab · AI8 LIVE (OMEN · Razer · Linux VM · HP PC)</span>
+ <span style="display:flex; gap:14px; flex-wrap:wrap;">
+  <a href="../../status/">/status/</a>
+  <a href="../8zmind/">8zMind v3.3</a>
+  <a href="../../8zNAS/">8zNAS</a>
+  <a href="../../hai8/">HAI8</a>
+  <a href="../"><span class="sl" lang="sl">Nazaj na BD×AI ↗</span><span class="en" lang="en">Back to BD×AI ↗</span></a>
+ </span>
 </footer>
 </div>
 

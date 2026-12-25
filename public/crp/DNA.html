@@ -1,174 +1,499 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sl" data-lang="sl" data-theme="dark"
+  data-title-sl="DNA — Struktura ponovitev in nični modeli · 8zDNA | BD × AI Lab"
+  data-title-en="DNA — Repeat Structure and Null Models · 8zDNA | BD × AI Lab">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DNA — Repeat Structure and Null Models · 8Z Research</title>
-<meta name="description" content="Genomic repeat detection against within-window Markov-2 nulls. Comparable Detective merge results, repeat-locus annotations and the limits of existing controls.">
+<title>DNA — Struktura ponovitev in nični modeli · 8zDNA | BD × AI Lab</title>
+<meta name="description" content="Znanstvena revizija genomskega odkrivanja ponovitev proti znotraj-okenskim Markov-2 ničnih modelom (FLO1/FLO9, E. coli REP), jasna razmejitev 8zDNA vs 8zC-DNA ter povezava na živi FASTA/FASTQ skener.">
+<link rel="canonical" href="https://www.mdlxdcc.org/crp/DNA.html">
+<meta name="theme-color" content="#080a12">
+<link rel="icon" href="/PWA/icon-192.png">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
-:root{--bg:#080810;--card:#0e0e1c;--border:#1a1a30;--text:#d0d0e0;--dim:#666680;--muted:#444460;--blue:#4a9ede;--green:#2ecc94;--orange:#e8943a;--red:#e05070;--teal:#3ecdc4;--gold:#e8c840;--violet:#8b7cf6}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
-.wrap{max-width:900px;margin:0 auto;padding:32px 20px}
-header{text-align:center;padding:48px 0 36px;border-bottom:1px solid var(--border)}
-h1{font-family:'IBM Plex Mono',monospace;font-size:27px;font-weight:700;color:var(--green);letter-spacing:2px}
-.tagline{font-size:15px;color:var(--dim);margin:8px 0 20px}
-.origin{font-size:13px;color:#888;line-height:1.8;max-width:760px;margin:0 auto;font-style:italic;padding:16px;background:var(--card);border-radius:8px;border-left:3px solid var(--green)}
-.stats{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:24px 0 0}
-.stat-n{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:700;color:var(--green)}
-.stat-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
-nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 0}
-nav .inner{max-width:900px;margin:0 auto;display:flex;gap:6px;flex-wrap:wrap;padding:0 20px;justify-content:center}
-nav a{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:4px 10px;color:var(--dim);text-decoration:none;border:1px solid var(--border);border-radius:3px;transition:all .2s}
-nav a:hover{color:var(--green);border-color:var(--green)}
-.ch{margin:40px 0 0}.ch-head{display:flex;align-items:center;gap:12px;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:8px;cursor:pointer;user-select:none;transition:border-color .2s}.ch-head:hover{border-color:var(--green)}.ch-head.open{border-color:var(--green);border-radius:8px 8px 0 0}.ch-num{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--muted);min-width:36px}.ch-title{font-size:16px;font-weight:600;flex:1}.ch-arrow{font-size:14px;color:var(--muted);transition:transform .2s}.ch-head.open .ch-arrow{transform:rotate(90deg)}.ch-body{display:none;padding:24px;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;background:var(--card)}.ch-body.open{display:block}
-.ch-body h3{font-size:15px;font-weight:600;color:var(--green);margin:24px 0 10px}.ch-body h3:first-child{margin-top:0}
-.ch-body p{margin:8px 0;font-size:14px;color:#bbb;line-height:1.7}
-.eq{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--teal);text-align:center;padding:10px;margin:12px 0;background:#0a1520;border-radius:4px}
-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}th{background:#122018;color:var(--green);padding:8px 10px;text-align:left;font-weight:600;border:1px solid var(--border)}td{padding:7px 10px;border:1px solid var(--border);color:#bbb}tr:nth-child(even) td{background:#0c0c1a}
-.note{padding:12px;margin:16px 0;border-radius:6px;font-size:13px;line-height:1.6}
-.note-green{background:#0a1a15;border-left:3px solid var(--green);color:var(--green)}
-.note-orange{background:#1a1510;border-left:3px solid var(--orange);color:var(--orange)}
-.note-red{background:#1a0a10;border-left:3px solid var(--red);color:var(--red)}
-.note-blue{background:#0a1028;border-left:3px solid var(--blue);color:var(--blue)}
-.note-violet{background:#121028;border-left:3px solid var(--violet);color:#b5a8ff}
-ul,ol{padding-left:24px;margin:8px 0} li{margin:6px 0;font-size:14px;color:#bbb}
-footer{text-align:center;padding:40px 0 24px;border-top:1px solid var(--border);margin-top:48px}footer p{font-size:12px;color:var(--muted)}footer .quote{font-style:italic;color:var(--green);font-size:14px;margin-bottom:16px}
-@media(max-width:640px){h1{font-size:20px}.stats{gap:16px}.ch-body{padding:16px}table{font-size:11px}}
-.crp-topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(8,8,16,.88);border-bottom:1px solid rgba(0,229,255,.08);padding:9px 0}
-.crp-topbar-inner{max-width:940px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:.8rem}
-.crp-brand{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#4a9ede;text-decoration:none}
-.crp-links{display:flex;gap:.5rem;flex-wrap:wrap}
-.crp-links a{font-family:'IBM Plex Mono',monospace;font-size:.65rem;text-decoration:none;padding:4px 9px;border-radius:999px;border:1px solid rgba(0,229,255,.14);color:rgba(226,232,244,.6)}
-.crp-links a:hover{border-color:rgba(0,229,255,.3);color:#4a9ede}
+:root{
+  color-scheme:dark;
+  --bg:#070a12;--bg2:#0c1220;--card:#101829;--card-alt:#152036;
+  --border:rgba(148,163,184,0.22);--border-strong:rgba(148,163,184,0.40);
+  --text:#edf2f7;--soft:#cbd5e1;--muted:#94a3b8;
+  --green:#34d399;--green-dim:rgba(52,211,153,0.14);
+  --cyan:#38bdf8;--cyan-dim:rgba(56,189,248,0.14);
+  --gold:#fbbf24;--gold-dim:rgba(251,191,36,0.14);
+  --rose:#fb7185;--rose-dim:rgba(251,113,133,0.14);
+  --violet:#c4b5fd;--violet-dim:rgba(196,181,253,0.14);
+  --nav-bg:rgba(7,10,18,0.92);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f7fb;--bg2:#e8eef6;--card:#ffffff;--card-alt:#eef3f9;
+  --border:rgba(15,23,42,0.14);--border-strong:rgba(15,23,42,0.28);
+  --text:#0f172a;--soft:#1e293b;--muted:#475569;
+  --green:#047857;--green-dim:rgba(4,120,87,0.11);
+  --cyan:#0369a1;--cyan-dim:rgba(3,105,161,0.11);
+  --gold:#b45309;--gold-dim:rgba(180,83,9,0.11);
+  --rose:#be123c;--rose-dim:rgba(190,18,60,0.11);
+  --violet:#6d28d9;--violet-dim:rgba(109,40,217,0.11);
+  --nav-bg:rgba(255,255,255,0.94);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.68;overflow-x:clip}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+
+.l-en{display:none}
+html[data-lang="en"] .l-sl{display:none}
+html[data-lang="en"] .l-en{display:inline}
+html[data-lang="sl"] .l-sl{display:inline}
+html[data-lang="sl"] .l-en{display:none}
+div.l-sl,p.l-sl,li.l-sl,ul.l-sl{display:block}
+div.l-en,p.l-en,li.l-en,ul.l-en{display:none}
+html[data-lang="en"] div.l-sl,html[data-lang="en"] p.l-sl,html[data-lang="en"] li.l-sl,html[data-lang="en"] ul.l-sl{display:none}
+html[data-lang="en"] div.l-en,html[data-lang="en"] p.l-en,html[data-lang="en"] li.l-en,html[data-lang="en"] ul.l-en{display:block}
+
+.skip{position:fixed;left:12px;top:12px;transform:translateY(-200%);z-index:200;background:var(--card);color:var(--text);border:2px solid var(--cyan);padding:10px 16px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center;font-weight:700}
+.skip:focus{transform:translateY(0)}
+
+.crp-topbar{position:sticky;top:0;z-index:80;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:6px 0}
+.crp-topbar-inner{max-width:980px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.crp-brand{font-family:var(--mono);font-size:0.86rem;font-weight:700;letter-spacing:0.08em;color:var(--green);min-height:44px;display:inline-flex;align-items:center}
+.crp-links{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.crp-links a{font-family:var(--mono);font-size:0.75rem;font-weight:600;padding:6px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;border:1px solid var(--border);color:var(--muted)}
+.crp-links a:hover{border-color:var(--cyan);color:var(--text);text-decoration:none}
+.crp-links a[aria-current="page"]{border-color:var(--green);background:var(--green-dim);color:var(--green)}
+.crp-controls{display:flex;align-items:center;gap:6px}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button,.theme-btn{appearance:none;background:transparent;color:var(--muted);border:0;min-width:44px;min-height:44px;padding:0 10px;font-family:var(--mono);font-size:0.76rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--cyan-dim);color:var(--cyan)}
+.theme-btn{border:1px solid var(--border-strong);border-radius:8px;background:var(--card);color:var(--text)}
+
+.wrap{max-width:940px;margin:0 auto;padding:24px 16px}
+header.doc-head{padding:28px 0 24px;border-bottom:1px solid var(--border);text-align:center}
+h1{font-family:var(--mono);font-size:clamp(1.6rem,4vw,2.4rem);font-weight:700;color:var(--green);letter-spacing:0.06em;margin:0 0 8px}
+.tagline{font-size:1.05rem;color:var(--muted);margin:0 0 18px}
+.origin{font-size:0.94rem;color:var(--soft);line-height:1.7;max-width:780px;margin:0 auto;padding:16px;background:var(--card);border-radius:10px;border:1px solid var(--border);border-left:4px solid var(--green);text-align:left}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:20px 0 0}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 10px;text-align:center}
+.stat-n{font-family:var(--mono);font-size:1.45rem;font-weight:700;color:var(--green)}
+.stat-l{font-family:var(--mono);font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:3px}
+
+.bridge-cta{margin:20px 0;padding:18px;border-radius:12px;background:var(--card);border:1px solid var(--border-strong);border-left:4px solid var(--cyan);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.bridge-cta h2{font-family:var(--mono);font-size:0.95rem;color:var(--cyan);margin:0 0 4px}
+.bridge-cta p{margin:0;font-size:0.9rem;color:var(--soft);max-width:60ch}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:8px 14px;border-radius:9px;font-family:var(--mono);font-size:0.78rem;font-weight:700;border:1px solid var(--border-strong);background:var(--card-alt);color:var(--text);cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--cyan);background:var(--cyan-dim);text-decoration:none}
+.btn.primary{background:var(--green);border-color:var(--green);color:#050911}
+html[data-theme="light"] .btn.primary{color:#ffffff}
+
+.disambig{margin:16px 0;padding:14px 16px;border-radius:10px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--gold);font-size:0.9rem;color:var(--soft)}
+.disambig strong{color:var(--gold);font-family:var(--mono)}
+code{font-family:var(--mono);font-size:0.88em;background:var(--card-alt);border:1px solid var(--border);padding:0.06em 0.32em;border-radius:4px;color:var(--cyan)}
+
+.toc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:12px 0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.toc a{font-family:var(--mono);font-size:0.74rem;min-height:44px;padding:6px 10px;display:inline-flex;align-items:center;color:var(--muted);border:1px solid var(--border);border-radius:8px;background:var(--card)}
+.toc a:hover{color:var(--green);border-color:var(--green);text-decoration:none}
+
+.abstract-box{padding:20px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:16px}
+.abstract-box h2{font-family:var(--mono);font-size:0.95rem;color:var(--green);margin:0 0 10px}
+.abstract-box p{margin:0 0 10px;font-size:0.94rem;color:var(--soft)}
+.abstract-box p:last-child{margin-bottom:0}
+
+.ch-toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:12px 0}
+.ch{margin:14px 0}
+button.ch-head{width:100%;text-align:left;appearance:none;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:52px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:var(--sans)}
+button.ch-head:hover{border-color:var(--green)}
+button.ch-head[aria-expanded="true"]{border-color:var(--green);border-radius:10px 10px 0 0;background:var(--card-alt)}
+.ch-num{font-family:var(--mono);font-size:1.15rem;font-weight:700;color:var(--green);min-width:30px}
+.ch-title{font-size:1rem;font-weight:700;flex:1}
+.ch-arrow{font-family:var(--mono);font-size:0.95rem;color:var(--muted);transition:transform 0.18s ease}
+button.ch-head[aria-expanded="true"] .ch-arrow{transform:rotate(90deg);color:var(--green)}
+.ch-body{padding:20px;border:1px solid var(--border);border-top:0;border-radius:0 0 10px 10px;background:var(--card)}
+.ch-body[hidden]{display:none}
+.ch-body h3{font-size:1rem;font-weight:700;color:var(--green);margin:18px 0 8px}
+.ch-body h3:first-child{margin-top:0}
+.ch-body p,.ch-body li{font-size:0.93rem;color:var(--soft);margin:8px 0}
+.ch-body ul{padding-left:22px}
+
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;margin:14px 0;border:1px solid var(--border);border-radius:8px;background:var(--bg2)}
+table{width:100%;border-collapse:collapse;font-size:0.84rem;min-width:480px}
+th{background:var(--card-alt);color:var(--green);padding:8px 10px;text-align:left;font-family:var(--mono);font-size:0.74rem;border-bottom:1px solid var(--border)}
+td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--soft)}
+tr:last-child td{border-bottom:0}
+
+footer{text-align:center;padding:32px 16px;border-top:1px solid var(--border);margin-top:36px;background:var(--bg2)}
+footer p{font-size:0.84rem;color:var(--muted);margin:6px 0}
+footer .quote{font-style:italic;color:var(--green);font-size:0.96rem;margin-bottom:12px}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:0.001ms!important;animation-duration:0.001ms!important}
+}
 </style>
 </head>
 <body>
-<div class="crp-topbar"><div class="crp-topbar-inner">
-<a class="crp-brand" href="./">BD × AI Lab</a>
-<div class="crp-links">
-<a href="./">All Papers</a>
-<a href="./AI8_Reasoning.html">Method</a>
-<a href="./MDLxDCC.html">MDL×DCC</a>
-<a href="./DNA.html">DNA</a>
-<a href="./DGTE.html">DGTE</a>
-<a href="./HTH.html">HTH</a>
-<a href="../BD/">Portfolio</a>
-</div>
-</div></div>
+<a class="skip" href="#main"><span class="l-sl">Preskoči na vsebino</span><span class="l-en">Skip to content</span></a>
 
-<div class="wrap">
-<header>
-  <h1>DNA</h1>
-  <div class="tagline">
-Repeat Structure in Genomic DNA/RNA — tools, null models and testable limits
-</div>
-  <div class="origin">
-The DNA_Math research suite explores genomic sequence structure using ROI detection, null-model tests, generator scans and compression tools. The inspected outputs support within-window repeat detection relative to a specified Markov-2 null. Tool availability and code size are not independent validation of broader biological claims.
-</div>
-  <div class="stats">
-<div><div class="stat-n">50</div><div class="stat-l">Genome collection</div></div><div><div class="stat-n">1,000</div><div class="stat-l">bp test window</div></div><div><div class="stat-n">160</div><div class="stat-l">Confirmation nulls</div></div><div><div class="stat-n">2</div><div class="stat-l">Markov order</div></div><div><div class="stat-n">2</div><div class="stat-l">Yeast repeat loci</div></div><div><div class="stat-n">3</div><div class="stat-l">Merge contexts</div></div>
-</div>
-</header>
+<div class="crp-topbar">
+  <div class="crp-topbar-inner">
+    <a class="crp-brand" href="./">BD × AI Lab · CRP</a>
+    <nav class="crp-links" aria-label="CRP navigacija / navigation">
+      <a href="./"><span class="l-sl">Vsi članki</span><span class="l-en">All Papers</span></a>
+      <a href="./MDLxDCC.html">MDL×DCC</a>
+      <a href="./DNA.html" aria-current="page">DNA</a>
+      <a href="/LO/#scanner"><span class="l-sl">8zDNA Skener</span><span class="l-en">8zDNA Scanner</span></a>
+      <a href="/8zC/DNA/">8zC-DNA</a>
+      <a href="/ai8-dna-v4.html">AI8 DNA</a>
+    </nav>
+    <div class="crp-controls">
+      <div class="seg" role="group" aria-label="Jezik / Language">
+        <button type="button" data-set-lang="sl" aria-pressed="true">SL</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="theme-btn" data-toggle-theme aria-pressed="false" aria-label="Preklopi temo / Toggle theme">
+        <span aria-hidden="true">◐</span><span class="l-sl">Tema</span><span class="l-en">Theme</span>
+      </button>
+    </div>
+  </div>
 </div>
 
-<nav><div class="inner">
-  <a href="#abstract">Abstract</a>
-  <a href="#ch1">Why It Matters</a>
-  <a href="#ch2">Pipeline</a>
-  <a href="#ch3">Main Results</a>
-  <a href="#ch4">Merge Test</a>
-  <a href="#ch5">Generators</a>
-  <a href="#ch6">Multi-Domain</a>
-  <a href="#ch7">Code Stack</a>
-  <a href="#ch8">Confirmed / Open</a>
-  <a href="#ch9">MDL×DCC Role</a>
-  <a href="#ch10">Next Bridges</a>
-</div></nav>
+<main id="main" class="wrap">
+  <header class="doc-head">
+    <h1>8zDNA · DNA_Math</h1>
+    <div class="tagline">
+      <span class="l-sl">Struktura ponovitev v genomski DNA/RNA — orodja, nični modeli in preverljive meje</span>
+      <span class="l-en">Repeat Structure in Genomic DNA/RNA — tools, null models and testable limits</span>
+    </div>
+    <div class="origin">
+      <span class="l-sl">Raziskovalni sklad <code>DNA_Math</code> preučuje strukturo genomskih sekvenc z odkrivanjem kandidatnih oken (ROI), ničnih modelov, iskanjem generatorjev in orodji za kompresijo. Pregledani izhodi podpirajo zaznavo ponovitev znotraj 1.000-bp oken glede na določen Markov-2 nični model. Razpoložljivost orodij ali število vrstic kode nista neodvisen dokaz širših bioloških trditev.</span>
+      <span class="l-en">The <code>DNA_Math</code> research suite explores genomic sequence structure using ROI detection, null-model tests, generator scans and compression tools. The inspected outputs support within-window repeat detection relative to a specified Markov-2 null. Tool availability and code size are not independent validation of broader biological claims.</span>
+    </div>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-n">50</div><div class="stat-l"><span class="l-sl">Zbirka genomov</span><span class="l-en">Genome collection</span></div></div>
+      <div class="stat-box"><div class="stat-n">1,000</div><div class="stat-l"><span class="l-sl">bp testno okno</span><span class="l-en">bp test window</span></div></div>
+      <div class="stat-box"><div class="stat-n">160</div><div class="stat-l"><span class="l-sl">Potrditveni nulli</span><span class="l-en">Confirmation nulls</span></div></div>
+      <div class="stat-box"><div class="stat-n">2</div><div class="stat-l"><span class="l-sl">Red Markov</span><span class="l-en">Markov order</span></div></div>
+      <div class="stat-box"><div class="stat-n">2</div><div class="stat-l"><span class="l-sl">Lokusa kvasa</span><span class="l-en">Yeast repeat loci</span></div></div>
+      <div class="stat-box"><div class="stat-n">3</div><div class="stat-l"><span class="l-sl">Konteksti združitev</span><span class="l-en">Merge contexts</span></div></div>
+    </div>
+  </header>
 
-<div class="wrap">
+  <!-- LIVE SCANNER LINK + R4/R6 DISAMBIGUATION -->
+  <section class="bridge-cta" aria-label="Živi 8zDNA FASTA/FASTQ skener / Live 8zDNA scanner">
+    <div>
+      <h2>
+        <span class="l-sl">Preizkusi živo nično kontrolo v brskalniku: 8zDNA FASTA/FASTQ Skener</span>
+        <span class="l-en">Try Live Null Control in Your Browser: 8zDNA FASTA/FASTQ Scanner</span>
+      </h2>
+      <p>
+        <span class="l-sl">Prilepi poljubno FASTA/FASTQ sekvenco (ali izberi CRISPR, lasnične palindrome, mikrosatelite ali čisto dinukleotidno kontrolo). Deterministični 0-float skener izračuna MDL prihranek in ga preveri proti <code>N=20</code> dinukleotidno-ohranjenim Altschul-Erickson surogatom.</span>
+        <span class="l-en">Paste any FASTA/FASTQ sequence (or pick CRISPR, hairpin palindromes, microsatellites, or a pure dinucleotide control). The deterministic 0-float scanner computes MDL bit-savings against <code>N=20</code> dinucleotide-preserving Altschul-Erickson surrogates.</span>
+      </p>
+    </div>
+    <div class="btn-row">
+      <a class="btn primary" href="/LO/#scanner"><span class="l-sl">Odpri 8zDNA Skener →</span><span class="l-en">Open 8zDNA Scanner →</span></a>
+      <a class="btn" href="/LO/8Z-FE_report.html"><span class="l-sl">R4 &amp; R2 Poročilo</span><span class="l-en">R4 &amp; R2 Report</span></a>
+    </div>
+  </section>
 
-<div id="abstract" style="padding:28px 24px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
-<h2 style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--green)">ABSTRACT</h2><p>DNA_Math uses a Python research stack to compare 1,000-bp genomic windows with synthetic null sequences. In the inspected Detective runs, confirmation uses 160 Markov-2 nulls generated from each window itself. High scores identify within-window repeat structure that this null does not reproduce.</p><p>The strongest annotated yeast regions are tandem repeats within FLO1 and FLO9. Comparable Detective results across individual, eight-genome and size-matched inputs do not establish a general amplification trend. The numerical score is specific to its transform, window and estimated null distribution; it is not an extreme-tail probability or a universal false-positive guarantee.</p><p>The collection, merge utilities and scanner remain useful research tools. Biological interpretation, generator profiles, degrees-of-freedom hypotheses and cross-domain generalization require separate controls and held-out validation.</p>
-</div>
+  <aside class="disambig" aria-label="R4/R6 poimenovalna razmejitev / disambiguation">
+    <strong>R4 / R6:</strong>
+    <span class="l-sl">Ta stran revidira <strong>biološki <code>8zDNA</code> (<code>DNA_Math / 8Z-LO</code>)</strong> za nukleotidne sekvence <code>FASTA/FASTQ</code> (glej tudi pošteno R4 primerjavo proti javnim SOTA kodekom <code>GeCo3</code>, <code>MFCompress</code>, <code>NAF</code> in <code>Spring</code> na <a href="/LO/#r4-sota">/LO/#r4-sota</a>). To je strogo ločeno od splošnega samoraslega bajtnega kodeka <strong><a href="/8zC/DNA/"><code>8zC-DNA</code></a></strong> (<code>0 B</code> uteži, splošni bajtni arhivi) in od navigacijske vijačnice portala <strong><a href="/ai8-dna-v4.html"><code>AI8 DNA</code></a></strong>.</span>
+    <span class="l-en">This page audits <strong>biological <code>8zDNA</code> (<code>DNA_Math / 8Z-LO</code>)</strong> for <code>FASTA/FASTQ</code> nucleotide sequences (see the honest R4 comparison against public SOTA codecs <code>GeCo3</code>, <code>MFCompress</code>, <code>NAF</code>, and <code>Spring</code> at <a href="/LO/#r4-sota">/LO/#r4-sota</a>). It is strictly distinct from the general-purpose self-growing byte codec <strong><a href="/8zC/DNA/"><code>8zC-DNA</code></a></strong> (<code>0 B</code> weights, general byte archives) and the site navigation helix <strong><a href="/ai8-dna-v4.html"><code>AI8 DNA</code></a></strong>.</span>
+  </aside>
 
-<div class="ch" id="ch1">
-<div class="ch-head open" onclick="toggle(this)"><span class="ch-num">1</span><span class="ch-title">Why This Matters</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body open">
-<p>The useful empirical question is whether a specified representation detects sequence organization beyond a specified null model. The inspected examples answer that question for repeats in particular windows; they do not establish a universal law of genomic organization.</p><ul><li><strong>Detection:</strong> localize repeat-rich windows and inspect their sequence and annotation.</li><li><strong>Comparison:</strong> keep the tool, transform, window, locus and null procedure fixed.</li><li><strong>Validation:</strong> separate discovery from independent controls and held-out sequence tests.</li></ul><p>The project connects compression research with biological sequence analysis. That connection motivates experiments; it is not itself evidence of a biological mechanism or an origin-of-life explanation.</p>
-</div></div>
+  <nav class="toc" aria-label="Kazalo poglavij / Chapter links">
+    <a href="#abstract"><span class="l-sl">Povzetek</span><span class="l-en">Abstract</span></a>
+    <a href="#ch1">1 · <span class="l-sl">Pomen</span><span class="l-en">Why</span></a>
+    <a href="#ch2">2 · <span class="l-sl">Veriga</span><span class="l-en">Pipeline</span></a>
+    <a href="#ch3">3 · <span class="l-sl">Rezultati</span><span class="l-en">Results</span></a>
+    <a href="#ch4">4 · <span class="l-sl">Združitve</span><span class="l-en">Merge</span></a>
+    <a href="#ch5">5 · <span class="l-sl">Generatorji</span><span class="l-en">Generators</span></a>
+    <a href="#ch6">6 · <span class="l-sl">Več-domensko</span><span class="l-en">Multi-Domain</span></a>
+    <a href="#ch7">7 · <span class="l-sl">Koda</span><span class="l-en">Code Stack</span></a>
+    <a href="#ch8">8 · <span class="l-sl">Potrjeno / Odprto</span><span class="l-en">Confirmed / Open</span></a>
+    <a href="#ch9">9 · MDL×DCC</a>
+    <a href="#ch10">10 · <span class="l-sl">Mostovi</span><span class="l-en">Bridges</span></a>
+  </nav>
 
-<div class="ch" id="ch2">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">2</span><span class="ch-title">Pipeline Architecture</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>The research stack separates candidate discovery, significance estimation, generator matching and compression. Each output must identify its producing tool and configuration.</p><div style="overflow-x:auto"><table><thead><tr><th scope="col">Tool</th><th scope="col">Role</th><th scope="col">Interpretation</th></tr></thead><tbody><tr><td>8Z_Pipeline.py</td><td>Orchestration and run control</td><td>Coordinates jobs; not a validation result</td></tr><tr><td>8Z_Detector.py</td><td>ROI discovery</td><td>Finds candidate regions</td></tr><tr><td>8Z_Detective.py</td><td>Null-model testing</td><td>Inspected confirmation: 160 within-window Markov-2 nulls</td></tr><tr><td>8Z_Scanner.py</td><td>Generator-specific representation search</td><td>Exploratory matches need separate controls</td></tr><tr><td>8Z_Profiler.py</td><td>Profiles and heatmaps</td><td>Fit scores are not independent confirmation</td></tr><tr><td>8Z_Validator.py</td><td>Scout and additional tests</td><td>Scout scores from 10 nulls are not interchangeable with Detective confirmation</td></tr><tr><td>8Z_FASTA_Merge.py</td><td>Merge construction</td><td>Retain source coordinates and window provenance</td></tr><tr><td>8Z-FE_HYB4.py</td><td>FASTA compression</td><td>Evaluate full stored bytes and exact restoration</td></tr></tbody></table></div><p>Both inspected significance tools train their nulls on each 1,000-bp window. Concatenating genomes does not turn that procedure into a null trained across genomes. Boundary windows, locus selection and tool settings still require tracking.</p>
-</div></div>
+  <section id="abstract" class="abstract-box">
+    <h2><span class="l-sl">POVZETEK</span><span class="l-en">ABSTRACT</span></h2>
+    <p class="l-sl"><code>DNA_Math</code> s Python raziskovalnim skladom primerja 1.000-bp genomska okna s sintetičnimi ničnih sekvencami. V pregledanih tekih <code>Detective</code> potrditev uporablja 160 Markov-2 ničnih sekvenc, generiranih iz vsakega okna posebej. Visoke ocene identificirajo znotraj-okensko strukturo ponovitev, ki je ta nični model ne reproducira.</p>
+    <p class="l-en"><code>DNA_Math</code> uses a Python research stack to compare 1,000-bp genomic windows with synthetic null sequences. In the inspected Detective runs, confirmation uses 160 Markov-2 nulls generated from each window itself. High scores identify within-window repeat structure that this null does not reproduce.</p>
+    <p class="l-sl">Najmočnejša označena območja pri kvasovki so tandemske ponovitve v genih <code>FLO1</code> in <code>FLO9</code>. Primerljivi rezultati <code>Detective</code> med posameznimi, osem-genomskimi in po velikosti izenačenimi vhodi ne dokazujejo splošnega trenda ojačevanja. Številska Z-ocena je specifična za izbrano transformacijo, okno in vzorčeno nično porazdelitev; ni ekstremna repna verjetnost niti univerzalno jamstvo brez lažno pozitivnih zadetkov.</p>
+    <p class="l-en">The strongest annotated yeast regions are tandem repeats within <code>FLO1</code> and <code>FLO9</code>. Comparable Detective results across individual, eight-genome and size-matched inputs do not establish a general amplification trend. The numerical score is specific to its transform, window and estimated null distribution; it is not an extreme-tail probability or a universal false-positive guarantee.</p>
+  </section>
 
-<div class="ch" id="ch3">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">3</span><span class="ch-title">Main Empirical Results</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<h3>Annotated repeat-rich regions</h3><div style="overflow-x:auto"><table><thead><tr><th scope="col">Sequence</th><th scope="col">Signal region</th><th scope="col">Known annotation</th></tr></thead><tbody><tr><td>S. cerevisiae chromosome I (NC_001133.9)</td><td>204,500–206,000</td><td>FLO1; gene 203,403–208,016</td></tr><tr><td>S. cerevisiae chromosome I</td><td>25,000–27,000</td><td>FLO9; gene 24,000–27,968</td></tr><tr><td>E. coli</td><td>2,304,400–2,305,100</td><td>eco–mqo intergenic REP array</td></tr></tbody></table></div><p>The yeast regions contain approximately 135-bp tandem-repeat units. Other inspected E. coli peaks include repeat arrays. These annotations support a repeat-detection interpretation; the yeast peaks are not evidence of a special chromosome-boundary mechanism.</p><h3>What existing controls establish</h3><p>The audit's repeat controls also produce high scores, while its five Markov-2 synthetic chromosomes produced no threshold hits. This is a limited control set. It does not establish a near-zero false-positive rate for arbitrary genomes, windows, transforms or multiple-testing procedures.</p><p>A z-score estimates separation from the sampled null distribution. With 160 null draws it does not justify a numerical probability in an unobserved extreme tail.</p>
-</div></div>
+  <div class="ch-toolbar">
+    <button type="button" class="btn" id="btn-expand-all"><span class="l-sl">Odpri vsa poglavja</span><span class="l-en">Expand all chapters</span></button>
+    <button type="button" class="btn" id="btn-collapse-all"><span class="l-sl">Zapri vsa poglavja</span><span class="l-en">Collapse all chapters</span></button>
+  </div>
 
-<div class="ch" id="ch4">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">4</span><span class="ch-title">
-Merge Comparisons with One Procedure
-</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>Use the same Detective procedure throughout: 160 Markov-2 confirmation nulls, built from each 1,000-bp window. The values below are reported maxima within each input, not a fixed-locus paired experiment.</p><div style="overflow-x:auto"><table><thead><tr><th scope="col">Sequence</th><th scope="col">Individual</th><th scope="col">Eight-genome merge</th><th scope="col">Size-matched merge</th></tr></thead><tbody><tr><td>Yeast chromosome I</td><td>39.82</td><td>44.20</td><td>37.98</td></tr><tr><td>E. coli</td><td>30.78</td><td>32.81</td><td>33.32</td></tr></tbody></table></div><p>These two rows do not establish a consistent amplification pattern across merge contexts. A changing maximum can also select a different window; fixed-locus tests need coordinate-level provenance.</p><h3>Synthia hit counts</h3><div style="overflow-x:auto"><table><thead><tr><th scope="col">Tool and output</th><th scope="col">Individual</th><th scope="col">Eight-genome merge</th><th scope="col">Size-matched merge</th></tr></thead><tbody><tr><td>Detective, Synthia (F21)</td><td>60</td><td>61</td><td>60</td></tr></tbody></table></div><p>Synthia remains detected in all three inputs. These counts are not evidence that synthetic sequence loses its signal in a larger merge. Scout values from Validator's 10-null procedure cannot be substituted for the Detective scores above.</p><h3>Degrees of freedom</h3><p>The proposed relationship between coding constraints and sequence organization is an unsupported hypothesis in these comparisons. The available results neither establish nor refute it. Testing it requires predefined loci, comparable procedures and controls for repeats and genome composition.</p>
-</div></div>
+  <!-- CH 1 -->
+  <article class="ch" id="ch1">
+    <button type="button" class="ch-head" aria-expanded="true" aria-controls="ch1-body">
+      <span class="ch-num">1</span>
+      <span class="ch-title"><span class="l-sl">Zakaj je to pomembno</span><span class="l-en">Why This Matters</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch1-body">
+      <p class="l-sl">Koristno empirično vprašanje je, ali določena reprezentacija zazna organizacijo sekvence onkraj izbranega ničnega modela. Pregledani primeri odgovarjajo na to vprašanje za ponovitve v specifičnih oknih; ne dokazujejo pa univerzalnega zakona genomske organizacije.</p>
+      <p class="l-en">The useful empirical question is whether a specified representation detects sequence organization beyond a specified null model. The inspected examples answer that question for repeats in particular windows; they do not establish a universal law of genomic organization.</p>
+      <ul>
+        <li><span class="l-sl"><strong>Zaznava:</strong> lokalizirati s ponovitvami bogata okna ter pregledati njihovo sekvenco in biološko anotacijo.</span><span class="l-en"><strong>Detection:</strong> localize repeat-rich windows and inspect their sequence and annotation.</span></li>
+        <li><span class="l-sl"><strong>Primerjava:</strong> ohraniti orodje, transformacijo, okno, lokus in nični postopek nespremenjene.</span><span class="l-en"><strong>Comparison:</strong> keep the tool, transform, window, locus and null procedure fixed.</span></li>
+        <li><span class="l-sl"><strong>Validacija:</strong> ločiti odkrivanje od neodvisnih kontrol in zadržanih (held-out) testnih sekvenc.</span><span class="l-en"><strong>Validation:</strong> separate discovery from independent controls and held-out sequence tests.</span></li>
+      </ul>
+    </div>
+  </article>
 
-<div class="ch" id="ch5">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">5</span><span class="ch-title">
-Generator Search and Validation Requirements
-</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>The scanner explores candidate mathematical generators as descriptions of sequence structure. A match may reflect a repeat, composition, transform artifact or a useful representation. Generator selection and threshold tuning on the same data cannot establish generalization.</p><ul><li>Compare repeat controls, composition-matched and Markov controls.</li><li>Keep tuning sequences separate from held-out evaluation sequences.</li><li>Include all model, parameter and decoder costs in compression comparisons.</li><li>Account for the number of generators, transforms and windows searched.</li></ul><p>The generator suite and its tuning remain exploratory here. No count of “validated generators” follows from the repeat audit.</p>
-</div></div>
+  <!-- CH 2 -->
+  <article class="ch" id="ch2">
+    <button type="button" class="ch-head" aria-expanded="false" aria-controls="ch2-body">
+      <span class="ch-num">2</span>
+      <span class="ch-title"><span class="l-sl">Arhitektura raziskovalne verige</span><span class="l-en">Pipeline Architecture</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch2-body" hidden>
+      <p class="l-sl">Raziskovalni sklad loči iskanje kandidatov, oceno statistične značilnosti, ujemanje generatorjev in kompresijo. Vsak izhod mora navesti orodje in konfiguracijo.</p>
+      <p class="l-en">The research stack separates candidate discovery, significance estimation, generator matching and compression. Each output must identify its producing tool and configuration.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Orodja DNA_Math / DNA_Math tools">
+        <table>
+          <thead><tr><th scope="col">Tool</th><th scope="col"><span class="l-sl">Vloga</span><span class="l-en">Role</span></th><th scope="col"><span class="l-sl">Interpretacija</span><span class="l-en">Interpretation</span></th></tr></thead>
+          <tbody>
+            <tr><td><code>8Z_Pipeline.py</code></td><td>Orchestration and run control</td><td>Coordinates jobs; not a validation result</td></tr>
+            <tr><td><code>8Z_Detector.py</code></td><td>ROI discovery</td><td>Finds candidate regions</td></tr>
+            <tr><td><code>8Z_Detective.py</code></td><td>Null-model testing</td><td>160 within-window Markov-2 confirmation nulls</td></tr>
+            <tr><td><code>8Z_Scanner.py</code></td><td>Generator search</td><td>Exploratory matches need separate controls</td></tr>
+            <tr><td><code>8Z_Profiler.py</code></td><td>Profiles &amp; heatmaps</td><td>Fit scores are not independent confirmation</td></tr>
+            <tr><td><code>8Z_Validator.py</code></td><td>Scout &amp; additional tests</td><td>10-null scout scores are not interchangeable with 160-null confirmation</td></tr>
+            <tr><td><code>8Z_FASTA_Merge.py</code></td><td>Merge construction</td><td>Retain source coordinates &amp; window provenance</td></tr>
+            <tr><td><code>8Z-FE_HYB4.py</code></td><td>FASTA compression</td><td>Evaluate full stored bytes &amp; exact restoration</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
 
-<div class="ch" id="ch6">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">6</span><span class="ch-title">
-Exploratory Multi-Domain Characterization
-</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>The wider suite explores generator agreement, principal components, binary and sonic representations, superpositions and reverse-engineered fingerprints. Those appendices were not independently checked in the source/output audit used for this page.</p><p>Profiler fits and fingerprint similarity are exploratory outputs, not validation of a biological mechanism. Their interpretation requires reproducible settings, null controls, sensitivity checks, complete cost accounting and held-out tests. They are not used as evidence for the repeat finding above.</p>
-</div></div>
+  <!-- CH 3 -->
+  <article class="ch" id="ch3">
+    <button type="button" class="ch-head" aria-expanded="false" aria-controls="ch3-body">
+      <span class="ch-num">3</span>
+      <span class="ch-title"><span class="l-sl">Glavni empirični rezultati</span><span class="l-en">Main Empirical Results</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch3-body" hidden>
+      <h3><span class="l-sl">Označena s ponovitvami bogata območja</span><span class="l-en">Annotated repeat-rich regions</span></h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Označena območja / Annotated repeat regions">
+        <table>
+          <thead><tr><th scope="col"><span class="l-sl">Sekvenca</span><span class="l-en">Sequence</span></th><th scope="col"><span class="l-sl">Območje signala</span><span class="l-en">Signal region</span></th><th scope="col"><span class="l-sl">Znana anotacija</span><span class="l-en">Known annotation</span></th></tr></thead>
+          <tbody>
+            <tr><td><em>S. cerevisiae</em> chr I (<code>NC_001133.9</code>)</td><td>204,500–206,000</td><td><code>FLO1</code>; gene 203,403–208,016 (~135-bp tandem repeats)</td></tr>
+            <tr><td><em>S. cerevisiae</em> chr I</td><td>25,000–27,000</td><td><code>FLO9</code>; gene 24,000–27,968 (~135-bp tandem repeats)</td></tr>
+            <tr><td><em>E. coli</em></td><td>2,304,400–2,305,100</td><td><code>eco–mqo</code> intergenic REP array</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="l-sl">Kontrolni primeri s ponovitvami prav tako dajo visoke ocene, medtem ko 5 sintetičnih Markov-2 kromosomov ni sprožilo zadetkov nad pragom. S 160 vzorci nične porazdelitve Z-ocena ocenjuje ločenost od vzorčene porazdelitve in ne utemeljuje številčne verjetnosti v neopazovanem skrajnem repu.</p>
+      <p class="l-en">Repeat controls also produce high scores, while five Markov-2 synthetic chromosomes produced no threshold hits. With 160 null draws a z-score estimates separation from the sampled null distribution and does not justify a numerical probability in an unobserved extreme tail.</p>
+    </div>
+  </article>
 
-<div class="ch" id="ch7">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">7</span><span class="ch-title">The Python Research Stack</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>The named Python components support orchestration, ROI search, null estimation, generator scans, profiling, merge provenance and FASTA coding. The inspected suite includes roughly 13,495 lines across the eight files listed below; source size is an implementation inventory.</p><div style="overflow-x:auto"><table><thead><tr><th scope="col">Component</th><th scope="col">Approximate lines</th></tr></thead><tbody><tr><td>8Z_Pipeline.py</td><td>1,989</td></tr><tr><td>8Z_Detector.py</td><td>2,568</td></tr><tr><td>8Z_Detective.py</td><td>1,119</td></tr><tr><td>8Z_Scanner.py</td><td>1,636</td></tr><tr><td>8Z_Profiler.py</td><td>440</td></tr><tr><td>8Z_Validator.py</td><td>2,561</td></tr><tr><td>8Z_FASTA_Merge.py</td><td>349</td></tr><tr><td>8Z-FE_HYB4.py</td><td>2,833</td></tr></tbody></table></div><p>A working tool can still implement an unsuitable comparison. Conclusions must follow the actual window, null and output provenance rather than the number of scripts.</p>
-</div></div>
+  <!-- CH 4 -->
+  <article class="ch" id="ch4">
+    <button type="button" class="ch-head" aria-expanded="false" aria-controls="ch4-body">
+      <span class="ch-num">4</span>
+      <span class="ch-title"><span class="l-sl">Primerjave združitev po enotnem postopku</span><span class="l-en">Merge Comparisons with One Procedure</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch4-body" hidden>
+      <p class="l-sl">Uporabljen je enak postopek <code>Detective</code> (160 znotraj-okenskih Markov-2 ničnih sekvenc). Vrednosti spodaj so maksimumi v posameznem vhodu in ne fiksno-lokusni parni poskus; ne dokazujejo splošnega ojačevanja ob združevanju genomov.</p>
+      <p class="l-en">Using the same Detective procedure throughout (160 within-window Markov-2 confirmation nulls): values below are maxima within each input, not a fixed-locus paired experiment, and do not establish a general amplification trend.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Primerjave združitev / Merge comparisons">
+        <table>
+          <thead><tr><th scope="col"><span class="l-sl">Sekvenca / Orodje</span><span class="l-en">Sequence / Tool</span></th><th scope="col"><span class="l-sl">Posamezno</span><span class="l-en">Individual</span></th><th scope="col"><span class="l-sl">8-genomska združitev</span><span class="l-en">Eight-genome merge</span></th><th scope="col"><span class="l-sl">Izenačena velikost</span><span class="l-en">Size-matched merge</span></th></tr></thead>
+          <tbody>
+            <tr><td>Yeast chromosome I (max Z)</td><td>39.82</td><td>44.20</td><td>37.98</td></tr>
+            <tr><td><em>E. coli</em> (max Z)</td><td>30.78</td><td>32.81</td><td>33.32</td></tr>
+            <tr><td>Detective, Synthia F21 (hits)</td><td>60</td><td>61</td><td>60</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
 
-<div class="ch" id="ch8">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">8</span><span class="ch-title">What Is Confirmed, What Is Open, What Is Speculative</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<h3>Supported by the inspected records</h3><ul><li>Repeat-rich windows differ from the sampled within-window Markov-2 null.</li><li>The annotated yeast peak regions lie within FLO1/FLO9 tandem repeats.</li><li>Comparable Detective merge maxima and Synthia counts are available with their procedural limits.</li></ul><h3>Still open</h3><ul><li>False-positive behavior across larger, independent control sets and multiple-testing corrections.</li><li>Fixed-locus comparisons with identical transforms and null settings.</li><li>Generator and profiler generalization on held-out sequences.</li><li>The proposed degrees-of-freedom relationship and any biological mechanism beyond known repeats.</li></ul><p>The records do not establish diagnostic validity, an extreme-tail probability or a universal detection guarantee.</p>
-</div></div>
+  <!-- CH 5 -->
+  <article class="ch" id="ch5">
+    <button type="button" class="ch-head" aria-expanded="false" aria-controls="ch5-body">
+      <span class="ch-num">5</span>
+      <span class="ch-title"><span class="l-sl">Iskanje generatorjev in zahteve validacije</span><span class="l-en">Generator Search and Validation Requirements</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch5-body" hidden>
+      <p class="l-sl">Iskalnik raziskuje matematične generatorje kot opise strukture sekvenc. Ujemanje lahko odraža ponovitev, bazno sestavo, artefakt transformacije ali koristno reprezentacijo. Izbira generatorjev in uglaševanje pragov na istih podatkih ne dokazujeta posplošitve.</p>
+      <p class="l-en">The scanner explores candidate mathematical generators as descriptions of sequence structure. A match may reflect a repeat, composition, transform artifact or a useful representation. Generator selection and threshold tuning on the same data cannot establish generalization.</p>
+      <ul>
+        <li><span class="l-sl">Primerjaj kontrole ponovitev, sestavno izenačene (dinukleotidne) in Markov kontrole.</span><span class="l-en">Compare repeat controls, composition-matched (dinucleotide) and Markov controls.</span></li>
+        <li><span class="l-sl">Loči uglaševalne sekvence od zadržanih (held-out) ocenjevalnih sekvenc.</span><span class="l-en">Keep tuning sequences separate from held-out evaluation sequences.</span></li>
+        <li><span class="l-sl">V kompresijske primerjave vključi polno ceno modela, parametrov in dekoderja (MDL).</span><span class="l-en">Include all model, parameter and decoder costs in compression comparisons (MDL).</span></li>
+        <li><span class="l-sl">Upoštevaj korekcijo za večkratno testiranje (število generatorjev, transformacij in oken).</span><span class="l-en">Account for multiple testing across generators, transforms and windows searched.</span></li>
+      </ul>
+    </div>
+  </article>
 
-<div class="ch" id="ch9">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">9</span><span class="ch-title">
-The Role of MDL × DCC
-</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>MDL can compare complete sequence descriptions, while DCC could allocate search effort among candidate representations. These are methodological proposals to evaluate against fixed-budget baselines.</p><div style="overflow-x:auto"><table><thead><tr><th scope="col">Layer</th><th scope="col">Evidence required</th></tr></thead><tbody><tr><td>Representation</td><td>Complete stored-byte cost including model and decoder</td></tr><tr><td>Search allocation</td><td>Held-out quality/cost comparison against a fixed policy</td></tr><tr><td>Biological interpretation</td><td>Annotation, repeat controls and independent genomic validation</td></tr></tbody></table></div><p>The current repeat result does not validate every component of the larger MDL × DCC program. Physical, computational and biological claims need their own evidence.</p>
-</div></div>
+  <!-- CH 6 -->
+  <article class="ch" id="ch6">
+    <button type="button" class="ch-head" aria-expanded="false" aria-controls="ch6-body">
+      <span class="ch-num">6</span>
+      <span class="ch-title"><span class="l-sl">Raziskovalna več-domenska karakterizacija</span><span class="l-en">Exploratory Multi-Domain Characterization</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch6-body" hidden>
+      <p class="l-sl">Širši nabor orodij raziskuje ujemanje generatorjev, glavne komponente, binarne in zvočne predstavitve ter prstne odtise. Ti dodatki niso bili neodvisno revidirani v tem pregledu in se ne uporabljajo kot dokaz za zgornjo ugotovitev o ponovitvah.</p>
+      <p class="l-en">The wider suite explores generator agreement, principal components, binary and sonic representations, superpositions and reverse-engineered fingerprints. Those appendices were not independently audited here and are not used as evidence for the repeat finding above.</p>
+    </div>
+  </article>
 
-<div class="ch" id="ch10">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">10</span><span class="ch-title">Next Bridges</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>The immediate research priority is a reproducible repeat benchmark: retain exact source coordinates, use comparable null procedures, preregister thresholds and evaluate held-out genomic and synthetic controls.</p><p>Sequence-to-structure and protein-folding ideas remain possible later research directions. A repeat signal in DNA does not establish a folding mechanism or justify a performance claim in another biological domain.</p>
-</div></div>
+  <!-- CH 7 -->
+  <article class="ch" id="ch7">
+    <button type="button" class="ch-head" aria-expanded="false" aria-controls="ch7-body">
+      <span class="ch-num">7</span>
+      <span class="ch-title"><span class="l-sl">Python raziskovalni sklad (~13.495 vrstic)</span><span class="l-en">The Python Research Stack (~13,495 lines)</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch7-body" hidden>
+      <p class="l-sl">Obseg kode je inventar izvedbe, ne merilo znanstvene veljavnosti. Zaključki morajo vedno izhajati iz preverjenega okna, ničnega modela in sledljivosti izhoda.</p>
+      <p class="l-en">Source size is an implementation inventory, not scientific validation. Conclusions must follow the actual window, null and output provenance.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Python komponente / Python components">
+        <table>
+          <thead><tr><th scope="col"><span class="l-sl">Komponenta</span><span class="l-en">Component</span></th><th scope="col"><span class="l-sl">Približno vrstic</span><span class="l-en">Approximate lines</span></th></tr></thead>
+          <tbody>
+            <tr><td><code>8Z_Pipeline.py</code></td><td>1,989</td></tr>
+            <tr><td><code>8Z_Detector.py</code></td><td>2,568</td></tr>
+            <tr><td><code>8Z_Detective.py</code></td><td>1,119</td></tr>
+            <tr><td><code>8Z_Scanner.py</code></td><td>1,636</td></tr>
+            <tr><td><code>8Z_Profiler.py</code></td><td>440</td></tr>
+            <tr><td><code>8Z_Validator.py</code></td><td>2,561</td></tr>
+            <tr><td><code>8Z_FASTA_Merge.py</code></td><td>349</td></tr>
+            <tr><td><code>8Z-FE_HYB4.py</code></td><td>2,833</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <!-- CH 8 -->
+  <article class="ch" id="ch8">
+    <button type="button" class="ch-head" aria-expanded="false" aria-controls="ch8-body">
+      <span class="ch-num">8</span>
+      <span class="ch-title"><span class="l-sl">Kaj je potrjeno, kaj odprto in kaj špekulativno</span><span class="l-en">What Is Confirmed, What Is Open, What Is Speculative</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch8-body" hidden>
+      <h3><span class="l-sl">Podprto s pregledanimi zapisi</span><span class="l-en">Supported by the inspected records</span></h3>
+      <ul>
+        <li><span class="l-sl">S ponovitvami bogata okna se statistično razlikujejo od vzorčenega znotraj-okenskega Markov-2 ničnega modela.</span><span class="l-en">Repeat-rich windows differ from the sampled within-window Markov-2 null.</span></li>
+        <li><span class="l-sl">Označeni vrhovi pri kvasovki ležijo v tandemskih ponovitvah <code>FLO1</code>/<code>FLO9</code>.</span><span class="l-en">Annotated yeast peak regions lie within <code>FLO1</code>/<code>FLO9</code> tandem repeats.</span></li>
+        <li><span class="l-sl">Na voljo so primerljivi maksimumi združitev in število zadetkov Synthia z jasnimi metodološkimi mejami.</span><span class="l-en">Comparable Detective merge maxima and Synthia counts are available with their procedural limits.</span></li>
+      </ul>
+      <h3><span class="l-sl">Še odprto</span><span class="l-en">Still open</span></h3>
+      <ul>
+        <li><span class="l-sl">Stopnja lažno pozitivnih zadetkov na večjih neodvisnih kontrolah ob korekciji večkratnega testiranja.</span><span class="l-en">False-positive behavior across larger independent control sets and multiple-testing corrections.</span></li>
+        <li><span class="l-sl">Fiksno-lokusne primerjave z identičnimi transformacijami in ničnih nastavitvami.</span><span class="l-en">Fixed-locus comparisons with identical transforms and null settings.</span></li>
+        <li><span class="l-sl">Posplošljivost generatorjev in profilov na zadržanih (held-out) sekvencah ter hipoteza o stopnjah prostosti.</span><span class="l-en">Generator and profiler generalization on held-out sequences and the degrees-of-freedom hypothesis.</span></li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- CH 9 -->
+  <article class="ch" id="ch9">
+    <button type="button" class="ch-head" aria-expanded="false" aria-controls="ch9-body">
+      <span class="ch-num">9</span>
+      <span class="ch-title"><span class="l-sl">Vloga MDL × DCC in R4 primerjava bioinformatskih kodekov</span><span class="l-en">The Role of MDL × DCC &amp; R4 Bioinformatic Codecs</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch9-body" hidden>
+      <p class="l-sl">MDL omogoča pošteno primerjavo celotnih opisov sekvenc (model + parametri + podatki), DCC pa razporejanje iskalnega proračuna. Po pravilu R4 je treba vsak biološki kodek primerjati neposredno proti javnim SOTA orodjem (<code>GeCo3</code>, <code>MFCompress</code>, <code>NAF</code>, <code>Spring</code>).</p>
+      <p class="l-en">MDL compares complete sequence descriptions (model + parameters + data), while DCC allocates search effort. Under Rule R4 every biological codec must be benchmarked directly against public SOTA tools (<code>GeCo3</code>, <code>MFCompress</code>, <code>NAF</code>, <code>Spring</code>).</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Sloji dokazov / Evidence layers">
+        <table>
+          <thead><tr><th scope="col"><span class="l-sl">Sloj</span><span class="l-en">Layer</span></th><th scope="col"><span class="l-sl">Zahtevani dokaz</span><span class="l-en">Evidence required</span></th></tr></thead>
+          <tbody>
+            <tr><td>Representation (MDL)</td><td>Complete stored-byte cost including model &amp; decoder vs GeCo3/MFCompress/NAF/Spring</td></tr>
+            <tr><td>Search allocation (DCC)</td><td>Held-out quality/cost comparison against a fixed policy</td></tr>
+            <tr><td>Biological interpretation</td><td>Annotation, dinucleotide/Markov null controls &amp; independent genomic validation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <!-- CH 10 -->
+  <article class="ch" id="ch10">
+    <button type="button" class="ch-head" aria-expanded="false" aria-controls="ch10-body">
+      <span class="ch-num">10</span>
+      <span class="ch-title"><span class="l-sl">Naslednji mostovi</span><span class="l-en">Next Bridges</span></span>
+      <span class="ch-arrow" aria-hidden="true">▸</span>
+    </button>
+    <div class="ch-body" id="ch10-body" hidden>
+      <p class="l-sl">Neposredna prednostna naloga je ponovljiv referenčni nabor ponovitev: ohranjanje točnih izvornih koordinat, primerljivi nični postopki (vključno z dinukleotidnim Eulerjevim mešanjem v <a href="/LO/#scanner">8zDNA skenerju</a>), vnaprej določeni pragovi ter zadržane genomske in sintetične kontrole.</p>
+      <p class="l-en">The immediate research priority is a reproducible repeat benchmark: retain exact source coordinates, use comparable null procedures (including exact dinucleotide Eulerian shuffling in the <a href="/LO/#scanner">8zDNA scanner</a>), preregister thresholds and evaluate held-out genomic and synthetic controls.</p>
+    </div>
+  </article>
+</main>
 
 <footer>
-  <div class="quote">"A genomic signal needs a specified window, null model and biological annotation."</div>
-  <p>Bojan Dobrečevič · AIM³ Lab · 8Z Research Program · February–April 2026</p>
-  <p>DNA_Math v3.0 synthesis page for CRP · chessbest.org</p>
+  <div class="quote"><span class="l-sl">»Genomski signal zahteva določeno okno, nični model in biološko anotacijo.«</span><span class="l-en">"A genomic signal needs a specified window, null model and biological annotation."</span></div>
+  <p>Bojan Dobrečevič · BD × AI Lab · 8zDNA Research Program · 2026</p>
+  <p><a href="/LO/#scanner">8zDNA FASTA/FASTQ Scanner</a> · <a href="/LO/8Z-FE_report.html">R2/R4 Report</a> · <a href="/8zC/DNA/">8zC-DNA Byte Codec</a> · <a href="/ai8-dna-v4.html">AI8 DNA</a></p>
 </footer>
-</div>
+
 <script>
-function toggle(el){el.classList.toggle('open');el.nextElementSibling.classList.toggle('open')}
+(function(){
+  'use strict';
+  var LANG_KEY='mdlxdcc-lang', THEME_KEY='mdlxdcc-theme';
+  var root=document.documentElement;
+  function setLang(l){
+    var lang=(l==='en')?'en':'sl';
+    root.setAttribute('data-lang',lang);root.setAttribute('lang',lang);
+    var t=root.getAttribute('data-title-'+lang);if(t)document.title=t;
+    document.querySelectorAll('[data-set-lang]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set-lang')===lang?'true':'false');});
+    try{localStorage.setItem(LANG_KEY,lang);}catch(e){}
+  }
+  function setTheme(th){
+    var theme=(th==='light')?'light':'dark';
+    root.setAttribute('data-theme',theme);
+    document.querySelectorAll('[data-toggle-theme]').forEach(function(b){b.setAttribute('aria-pressed',theme==='light'?'true':'false');});
+    try{localStorage.setItem(THEME_KEY,theme);}catch(e){}
+  }
+  var ql=new URLSearchParams(location.search).get('lang');
+  var sl=null,st=null;
+  try{sl=localStorage.getItem(LANG_KEY);st=localStorage.getItem(THEME_KEY);}catch(e){}
+  setLang((ql==='sl'||ql==='en')?ql:((sl==='sl'||sl==='en')?sl:'sl'));
+  setTheme((st==='light'||st==='dark')?st:'dark');
+
+  document.addEventListener('click',function(ev){
+    var lb=ev.target.closest&&ev.target.closest('[data-set-lang]');
+    if(lb){ev.preventDefault();setLang(lb.getAttribute('data-set-lang'));return;}
+    var tb=ev.target.closest&&ev.target.closest('[data-toggle-theme]');
+    if(tb){ev.preventDefault();setTheme(root.getAttribute('data-theme')==='light'?'dark':'light');return;}
+    var ch=ev.target.closest&&ev.target.closest('button.ch-head');
+    if(ch){
+      var open=ch.getAttribute('aria-expanded')==='true';
+      ch.setAttribute('aria-expanded',String(!open));
+      var body=document.getElementById(ch.getAttribute('aria-controls'));
+      if(body)body.hidden=open;
+    }
+  });
+  var ex=document.getElementById('btn-expand-all'), co=document.getElementById('btn-collapse-all');
+  if(ex)ex.addEventListener('click',function(){document.querySelectorAll('button.ch-head').forEach(function(b){b.setAttribute('aria-expanded','true');var d=document.getElementById(b.getAttribute('aria-controls'));if(d)d.hidden=false;});});
+  if(co)co.addEventListener('click',function(){document.querySelectorAll('button.ch-head').forEach(function(b){b.setAttribute('aria-expanded','false');var d=document.getElementById(b.getAttribute('aria-controls'));if(d)d.hidden=true;});});
+})();
 </script>
 </body>
 </html>

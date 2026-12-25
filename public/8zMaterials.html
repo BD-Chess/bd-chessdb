@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="sl" data-lang="sl"><head><meta charset="utf-8">
+<html lang="sl" data-lang="sl" data-theme="dark">
+<head>
+<meta charset="utf-8">
 <script id="mdlxdcc-locale">
-/* MDLxDCC shared language preference v1.0 · 2026-09-08
+/* MDLxDCC shared language preference v1.0 · 2026-09-08 (localhost 404 guard added)
    Explicit choice > remembered choice > Netlify country (SI → sl, else en).
    No IP, city or location is stored. No third-party calls. */
 (function () {
@@ -30,7 +32,6 @@
     const local = parse(get(KEY)), cookie = cookieSelection();
     let value = !local ? cookie : !cookie ? local : cookie.at > local.at ? cookie : local;
     const legacy = get(LEGACY);
-    // A legacy page may still save just the original shared key. Adopt its explicit change.
     if (valid(legacy) && (!value || (value.lang !== legacy && (!cookie || (local && local.at >= cookie.at))))) {
       value = {lang:legacy, source:'manual', at:Date.now()};
     }
@@ -91,7 +92,8 @@
   window.addEventListener('storage', event => { if ([KEY, LEGACY, null].includes(event.key)) refresh(); });
   window.addEventListener('pageshow', refresh);
   window.addEventListener('focus', refresh);
-  if (!selection && /^https?:$/.test(location.protocol) && typeof fetch === 'function') {
+  const isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/i.test(location.hostname);
+  if (!selection && !isLocalHost && /^https?:$/.test(location.protocol) && typeof fetch === 'function') {
     const start = generation;
     controller = typeof AbortController === 'function' ? new AbortController() : null;
     let expired = false;
@@ -103,92 +105,3063 @@
         return response.json();
       })
       .then(data => {
-        // A late response must never replace a manual choice or a choice made in another tab.
         if (expired || generation !== start || selection || !data || !valid(data.language)) return;
         const saved = read();
         selection = saved || {lang:data.language, source:'geo', at:Date.now()};
         persist(); apply();
       })
-      .catch(() => { /* English stays usable when offline, unknown, or unavailable. */ })
+      .catch(() => {})
       .finally(() => clearTimeout(timeout));
   }
 })();
-
 </script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>8zMaterials — native MDL×DCC materials discovery | BD × AI Lab</title>
-<meta name="description" content="8zMaterials: B6/H1 MDL×DCC materials-search arena, compact FORK1 lineage, 1,863 committed epochs and a verified 22 Sep 2026 ML-screening evidence snapshot.">
+<script id="materials-theme-init">
+(function () {
+  'use strict';
+  try {
+    const saved = localStorage.getItem('8zmaterials-theme');
+    if (saved === 'light' || saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+  } catch (_) {}
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" id="meta-theme-color" content="#050811">
+<title>8zMaterials — Interactive Crystal Basin Pareto Explorer &amp; MDL×DCC Arena | BD × AI Lab</title>
+<meta name="description" content="8zMaterials: interactive Crystal Basin Pareto Explorer, deterministic L0→L1→L2 DCC-S Rank-and-Retain simulator, verified FORK1 ML-screening evidence (1,863 epochs, 10,796 candidates, 4,576 basins, 110 F2) and explicit R4/R6 claim boundaries.">
 <meta name="author" content="BD — Bojan Dobrečevič">
 <link rel="canonical" href="https://www.mdlxdcc.org/8zMaterials.html">
-<meta property="og:title" content="8zMaterials — native MDL×DCC materials discovery">
-<meta property="og:description" content="A research arena where learned structure changes future search. Current FORK1 evidence: 1,863 epochs, 110 F2-qualified basins, five new F2 basins after the fork, and explicit claim boundaries.">
-<meta property="og:type" content="article"><meta property="og:url" content="https://www.mdlxdcc.org/8zMaterials.html">
+<meta property="og:title" content="8zMaterials — Interactive Crystal Basin Pareto Explorer &amp; MDL×DCC Arena">
+<meta property="og:description" content="Explore crystal-basin Pareto fronts, test Hard-Filter vs DCC-S Rank-and-Retain flow, and inspect verified FORK1 ML-screening evidence with strict R4/R6 claim boundaries.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.mdlxdcc.org/8zMaterials.html">
 <meta name="twitter:card" content="summary">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%230c1525%27/%3E%3Ctext x=%278%27 y=%2744%27 font-size=%2737%27 font-family=%27monospace%27 font-weight=%27bold%27 fill=%27%2322d3ee%27%3E8z%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%230c1424%27/%3E%3Cpolygon points=%2732,8 54,22 54,42 32,56 10,42 10,22%27 fill=%27none%27 stroke=%27%2322d3ee%27 stroke-width=%273%27/%3E%3Ctext x=%2713%27 y=%2740%27 font-size=%2726%27 font-family=%27monospace%27 font-weight=%27bold%27 fill=%27%2334d399%27%3E8z%3C/text%3E%3C/svg%3E">
 <style>
-:root{color-scheme:dark;--bg:#05070d;--panel:#0c1525;--line:#26364d;--text:#e5edf8;--muted:#a8bad1;--cyan:#22d3ee;--green:#34d399;--violet:#c4b5fd;--reader-scale:1;font-size:calc(16px * var(--reader-scale))}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:2rem}body{margin:0;background:radial-gradient(ellipse at 90% 0,rgba(34,211,238,.07),transparent 40rem),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.65}a{color:var(--cyan);text-underline-offset:4px}button{font:inherit;color:inherit;cursor:pointer}.wrap{width:min(1140px,calc(100% - 40px));margin-inline:auto}.top{border-bottom:1px solid var(--line)}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;flex-wrap:wrap}.brand{color:var(--text);font-weight:750;text-decoration:none}.nav,.controls,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.nav a,.controls button{font-size:.875rem}.controls button{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:7px 10px;min-height:38px}.controls button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}.skip{position:absolute;top:-100px;left:20px;background:var(--panel);padding:12px;z-index:5}.skip:focus{top:12px}:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}.hero{padding:48px 0 26px}.eyebrow,.tag{font-size:.875rem;color:var(--green);font-weight:650;letter-spacing:.04em}.eyebrow{display:flex;gap:12px;flex-wrap:wrap}h1{font-size:clamp(2.7rem,7vw,5.1rem);line-height:1.04;letter-spacing:-.045em;margin:18px 0}h1{overflow-wrap:anywhere}h1 span{color:var(--cyan)}.lead{font-size:clamp(1.125rem,2vw,1.375rem);max-width:880px;color:var(--muted)}.meta{font-size:.875rem;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:28px 0 18px;background:var(--panel)}.stat{padding:20px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}.stat b{display:block;font:700 clamp(1.8rem,4vw,2.6rem) ui-monospace,Consolas,monospace;color:var(--cyan)}.stat span{font-size:.9rem;color:var(--muted)}.jump{display:flex;flex-wrap:wrap;gap:12px 22px;padding:18px 0 24px;border-bottom:1px solid var(--line)}section{padding:32px 0;border-bottom:1px solid var(--line)}h2{font-size:clamp(1.65rem,3vw,2.2rem);letter-spacing:-.025em;line-height:1.2;margin:0 0 18px}h3{font-size:1.2rem;line-height:1.3;margin:10px 0}p{margin:10px 0 16px}.muted,.card p{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px}.level{border-top:3px solid var(--cyan)}.level:nth-child(2){border-top-color:var(--violet)}.level:nth-child(3){border-top-color:var(--green)}.level b{font-family:ui-monospace,Consolas,monospace;color:var(--cyan)}.band{padding:18px 22px;border-left:3px solid var(--green);background:#0d221f;margin:20px 0}.band p:last-child{margin-bottom:0}.costs{margin:20px 0}.cost-row{display:grid;grid-template-columns:115px 1fr 96px;align-items:center;gap:12px;margin:14px 0;font-size:.875rem}.track{height:16px;background:#19273c;border-radius:4px}.bar{height:100%;background:var(--cyan);border-radius:4px}.bar.control{background:#74869f}.cost-row strong{text-align:right}.metric-line{font-size:1.8rem;font-weight:750;color:var(--green)}.small-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.small-grid b{display:block;color:var(--violet);font-size:1.5rem}.small-grid div{border-top:1px solid var(--line);padding-top:12px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.875rem;color:var(--muted)}td:not(:first-child),th:not(:first-child){text-align:right}.arms td,.arms th{text-align:left!important}.table-wrap{overflow:auto}caption{text-align:left;color:var(--muted);font-size:.875rem;margin-bottom:12px}details{border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:18px 0;background:var(--panel)}summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:18px}.checklist{padding-left:24px}.checklist li{padding-left:6px;margin:18px 0}.hash{font:.8rem/1.7 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:var(--muted)}.source-name{overflow-wrap:anywhere}footer{padding:36px 0 50px;color:var(--muted);font-size:.875rem}.en{display:none}html[data-lang=en] .sl{display:none}html[data-lang=en] .en{display:revert}sub{line-height:0}button:disabled{opacity:.5;cursor:default}
-@media(max-width:760px){.levels,.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.top .wrap{align-items:flex-start}.hero{padding-top:30px}.small-grid{grid-template-columns:1fr}.wrap{width:calc(100% - 28px)}.card{padding:18px}}
-@media(max-width:430px){.stats{grid-template-columns:1fr}.stat{border-right:0}.stat:nth-child(3){border-bottom:1px solid var(--line)}.nav{gap:8px 14px}.cost-row{grid-template-columns:92px 1fr 85px;gap:8px}.stat{padding:14px}.jump{font-size:.9rem}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head><body>
-<a class="skip" href="#main"><span class="sl">Preskoči na vsebino</span><span class="en">Skip to content</span></a>
-<header class="top"><div class="wrap"><a class="brand" href="./BD/index.html">BD × AI LAB</a><nav class="nav" aria-label="Navigation"><a href="./index-atlas.html">Atlas</a><a href="./index-todo.html#arena=materials-v020-native">8Z Control</a><a href="./crp/MDLxDCC.html">MDL×DCC</a><div class="controls"><button type="button" data-language="sl" aria-pressed="false">SL</button><button type="button" data-language="en" aria-pressed="false">EN</button><button type="button" id="text-smaller" aria-label="Manjša pisava / Smaller text">A−</button><button type="button" id="text-larger" aria-label="Večja pisava / Larger text">A+</button></div></nav></div></header>
-<main class="wrap" id="main"><section id="evidence-20260922" style="margin:18px 0;border:1px solid rgba(34,211,238,.35);border-radius:16px;padding:18px;background:rgba(34,211,238,.055)"><h2 style="margin-top:0">22 Sep 2026 · current verified FORK1 status</h2><p><strong>Compact v0.3.0C1HF2 / FORK1:</strong> next epoch 1,863 · 10,796 committed candidates · 4,576 basins · 110 qualified F2 basins · 14,904 committed leases.</p><p><strong>Since the epoch-1807 fork:</strong> +56 epochs · +324 candidates · +107 basins · <strong>+5 F2 basins</strong> across Al₂SiO₅, SiO₂, Mg₂SiO₄, MgO and Ca₂SiO₄. New ML-best screening energies were also recorded for Mg₂SiO₄, CaAl₂O₄ and Ca₂SiO₄.</p><p><strong>Interpretation:</strong> the search is still producing new qualified regions and better ML screening results. DCC/L2 materially changes the trajectory, but this snapshot does <strong>not</strong> establish superiority over matched comparators. Atlas has 0 promoted rules in the current lineage and matched transfer evidence remains open.</p><p><strong>Claim boundary:</strong> ML screening only; no stable-material, novelty, DFT, hull or usefulness claim is promoted. Cost-efficiency claims are also held back until a coordinator recovery-accounting anomaly is reconciled. <a href="./evidence/8zMaterials_NATIVE_20260922.json">22 Sep evidence JSON →</a></p><p><span class="sl"><strong>Operativna posodobitev · 12:46:</strong> neposredni Work 8zCockpit status kaže native W8 proces <strong>ALIVE</strong> v <code>RUN_38</code> persistent INSPECT resume. To je dokaz živosti procesa, ne nov znanstveni checkpoint; javni števci zato ostajajo na zgornjem preverjenem posnetku pri epohi 1.863.</span><span class="en"><strong>Operational update · 12:46:</strong> direct Work 8zCockpit status shows the native W8 process <strong>ALIVE</strong> in <code>RUN_38</code> persistent INSPECT resume. This proves process liveness, not a new scientific checkpoint; the public counters therefore remain on the verified snapshot above at epoch 1,863.</span></p></section><div class="hero"><div class="eyebrow"><span>v0.3.0C1HF2 · FORK1</span><span>B6 / H1 · 8 CPU</span><span><span class="sl">Preverjeni FORK1 posnetek · 22. 9. 2026</span><span class="en">Verified FORK1 snapshot · 22 Sep 2026</span></span></div>
-<h1>8z<span>Materials</span></h1>
-<p class="lead"><span class="sl">Arena, ki se iz iskanja materialov uči, <strong>kako iskati naprej.</strong> MDL×DCC izbira prihodnje delo; Atlas naučene vzorce preizkuša na novih sestavah.</span><span class="en">An arena that learns from materials search <strong>how to search next.</strong> MDL×DCC selects future work; the Atlas tests learned patterns on other compositions.</span></p>
-<p class="meta"><span class="sl">Človeški arhitekt in končna avtoriteta: BD. Izvedba in preverjanje: BD × AI Lab.</span><span class="en">Human architect and final authority: BD. Implementation and verification: BD × AI Lab.</span></p>
-<div class="stats"><div class="stat"><b>1&#8239;863</b><span class="sl">zaključenih epoh</span><span class="en">committed epochs</span></div>
-<div class="stat"><b>10&#8239;796</b><span class="sl">committed kandidatov</span><span class="en">committed candidates</span></div>
-<div class="stat"><b>110</b><span class="sl">F2 kvalificiranih basinov</span><span class="en">F2-qualified basins</span></div>
-<div class="stat"><b>4&#8239;576</b><span class="sl">različnih basinov</span><span class="en">distinct basins</span></div></div>
-<p class="meta"><span class="sl">Datiran FORK1 posnetek, ne sprotni števec. F2 je kvalifikacija ML relaksacije; novost, stabilnost in uporabnost materialov še niso potrjene. strict_original_budget_continuation=False je namerna lineage meja.</span><span class="en">A dated FORK1 snapshot, not a live counter. F2 qualifies an ML relaxation; material novelty, stability and usefulness are not yet confirmed. strict_original_budget_continuation=False is an intentional lineage boundary.</span></p></div>
-<nav class="jump" aria-label="Page sections"><a href="#method"><span class="sl">Kako rešuje</span><span class="en">How it searches</span></a><a href="#evidence"><span class="sl">Kaj je izmerjeno</span><span class="en">Measured evidence</span></a><a href="#candidates"><span class="sl">Kandidati</span><span class="en">Candidates</span></a><a href="#discovery"><span class="sl">Od kandidata do odkritja</span><span class="en">From candidate to discovery</span></a><a href="#provenance"><span class="sl">Izvor in preverjanje</span><span class="en">Provenance and checks</span></a></nav>
-<section id="method"><h2><span class="sl">MDL×DCC ustvarja prihodnje delo</span><span class="en">MDL×DCC produces future work</span></h2><p><span class="sl">Glavna veja je <strong>B6/H1</strong>: hitra zanka iskanja je povezana s počasnejšo zanko učenja Atlasa. MDL (Minimum Description Length) ocenjuje, kateri modeli in vzorci gospodarno pojasnjujejo opažanja. DCC (Dynamic Complexity Controller) vpliva na izbiro nadaljnjih akcij. MACE ocenjuje energije in sile kandidatnih struktur.</span><span class="en">The mainline is <strong>B6/H1</strong>: a fast search loop is coupled to a slower Atlas learning loop. MDL (Minimum Description Length) evaluates which models and patterns explain observations economically. DCC (Dynamic Complexity Controller) influences subsequent action selection. MACE evaluates candidate structures through energies and forces.</span></p>
-<div class="levels"><article class="card level"><b>L0</b><h3><span class="sl">Naslednji del izračuna</span><span class="en">The next piece of computation</span></h3><p><span class="sl">Odloča o nadaljevanju posamezne relaksacije: še dela, vrne kandidata v obdelavo ali zaključi porabo.</span><span class="en">Decides how to continue an individual relaxation: do more work, return a candidate for further processing, or end the allocation.</span></p></article><article class="card level"><b>L1</b><h3><span class="sl">Izbira iskalne akcije</span><span class="en">Selecting the search action</span></h3><p><span class="sl">Primerja napovedi za dovoljene akcije in razporeja delo med sestave, generatorje ter reprezentacije.</span><span class="en">Compares predictions for legal actions and allocates work across compositions, generators and representations.</span></p></article><article class="card level"><b>L2</b><h3><span class="sl">Učenje, ki spremeni iskanje</span><span class="en">Learning that changes search</span></h3><p><span class="sl">Atlas oblikuje pravila, jih rangira in odpira za preizkus. Njegove odločitve lahko spremenijo prihodnji nabor izvedljivih akcij.</span><span class="en">The Atlas forms and ranks rules, making them available for probing. Its decisions can change the future set of executable actions.</span></p></article></div>
-<div class="band"><strong><span class="sl">Povratna puščica: naučeno se vrne v delo.</span><span class="en">The reverse arrow: learning returns to work.</span></strong><p><span class="sl">Opažanje → naučeno pravilo → dejanska nova akcija → primerjalni preizkus prenosa → obračun celotnega stroška → promocija ali ohranjena zavrnitev s pogojem ponovnega odprtja.</span><span class="en">Observation → learned rule → actual new action → matched transfer validation → full cost accounting → promotion or a retained rejection with a reopening condition.</span></p></div>
-<div class="grid"><article class="card"><h3>Rank, don’t eliminate.</h3><p><span class="sl">Slabši rezultat zmanjša prednost. Arhiv ohrani razlog, dokaz in možnost ponovnega odprtja. Omejen aktivni Atlas lahko tako ostaja živ tudi po zapolnitvi.</span><span class="en">A weaker result lowers priority. The archive retains the reason, evidence and opportunity to reopen. A bounded active Atlas can keep learning after it fills up.</span></p></article><article class="card"><h3>Learn from mistakes.</h3><p><span class="sl">Napake pri obnovi, nepravilni sestavi ali prenosu pravil postanejo trajni regresijski testi in preizkusi z znanim pravilnim izidom.</span><span class="en">Resume errors, composition violations and rule-transfer failures become durable regression tests and canaries with known expected outcomes.</span></p></article></div>
-<details><summary><span class="sl">Primerjalne veje in poštena meritev</span><span class="en">Comparison arms and fair measurement</span></summary><div class="table-wrap"><table class="arms"><thead><tr><th><span class="sl">Veja</span><span class="en">Arm</span></th><th><span class="sl">Vloga</span><span class="en">Role</span></th></tr></thead><tbody>
-<tr><td>B2</td><td><span class="sl">Običajni stroškovno občutljiv UCB comparator.</span><span class="en">Ordinary cost-aware UCB comparator.</span></td></tr>
-<tr><td>B5</td><td>MDL-M + DCC-S</td></tr>
-<tr><td>B6/H0</td><td><span class="sl">B6 z izključeno H1 Atlas zanko; kontrola učinka učenja.</span><span class="en">B6 without the H1 Atlas loop; a control for the learning effect.</span></td></tr>
-<tr><td>B6/H1</td><td><span class="sl">Glavna native večnivojska raziskovalna veja.</span><span class="en">The main native multilevel research arm.</span></td></tr>
-<tr><td>H2</td><td><span class="sl">ssMDL×DCC kot omejen eksperiment.</span><span class="en">ssMDL×DCC as a bounded experiment.</span></td></tr>
-</tbody></table></div><p><span class="sl">Napoved je zabeležena pred izidom, logične epohe so deterministične, učenje se knjiži natanko enkrat. Primerjave morajo imeti iste informacije in primerljive proračune. Ta posnetek sam ne dokazuje prednosti pred B2 ali H0.</span><span class="en">Predictions are recorded before outcomes, logical epochs are deterministic, and learning is committed exactly once. Comparisons require the same information and comparable budgets. This snapshot alone does not establish superiority over B2 or H0.</span></p></details></section>
-<section id="evidence"><h2><span class="sl">FORK1 še naprej ustvarja nov iskalni signal</span><span class="en">FORK1 continues to produce new search signal</span></h2>
-<div class="grid">
-<article class="card"><h3><span class="sl">Napredek po forku</span><span class="en">Progress after the fork</span></h3><p><span class="sl">FORK1 je podedoval stanje pri epohi 1807: 10.472 kandidatov, 4.469 basinov in 105 F2. Naslednjih 56 epoh je dodalo 324 kandidatov, 107 novih basinov in 5 novih F2 basinov.</span><span class="en">FORK1 inherited the epoch-1807 state: 10,472 candidates, 4,469 basins and 105 F2. The next 56 epochs added 324 candidates, 107 new basins and 5 new F2 basins.</span></p><div class="small-grid"><div><b>+56</b><span class="sl">epoh</span><span class="en">epochs</span></div><div><b>+107</b><span class="sl">novih basinov</span><span class="en">new basins</span></div><div><b>+5</b><span class="sl">novih F2</span><span class="en">new F2</span></div></div><p class="meta"><span class="sl">Novi F2 so se pojavili v Al₂SiO₅, SiO₂, Mg₂SiO₄, MgO in Ca₂SiO₄. Zadnji novi F2 v tem posnetku je pri epohi 1843; nato je viden plato do 1862.</span><span class="en">New F2 appeared in Al₂SiO₅, SiO₂, Mg₂SiO₄, MgO and Ca₂SiO₄. The last new F2 in this snapshot is at epoch 1843, followed by a plateau through 1862.</span></p></article>
-<article class="card"><h3><span class="sl">DCC in L2 res spreminjata pot iskanja</span><span class="en">DCC and L2 materially change the trajectory</span></h3><p><span class="sl">Od 14.904 opaženih odločitev je DCC-S spremenil izbrano akcijo 9.118-krat (61,2%). Statistics path se je od surovega rankinga razlikoval 12.671-krat (~85%). L2/Atlas je izbral 330 akcij in 411-krat spremenil prihodnji legal action space.</span><span class="en">Across 14,904 observed decisions, DCC-S changed the selected action 9,118 times (61.2%). The statistics path differed from raw ranking 12,671 times (~85%). L2/Atlas selected 330 actions and changed the future legal action space 411 times.</span></p><p class="meta"><span class="sl">To dokazuje vpliv controllerja na search, ne pa njegove prednosti pred matched baselineom.</span><span class="en">This establishes controller influence on search, not superiority over a matched baseline.</span></p></article>
-<article class="card"><h3>Atlas</h3><p><span class="sl">Trenutni FORK1 Atlas beleži 377 ustvarjenih pravil, 328 zavrnitev, 231 reopen dogodkov in 592 arhivskih dogodkov. Aktivnih probe pravil je 16, promoviranih pa 0.</span><span class="en">The current FORK1 Atlas records 377 rules created, 328 rejections, 231 reopen events and 592 archive events. There are 16 active probe rules and 0 promoted rules.</span></p><p class="meta"><span class="sl">V trenutnem lineage-u matched transfer evidence še ni vzpostavljen. Zgodnji transfer primeri iz starejših snapshotov ostajajo zgodovinska evidenca, ne trenutni dokaz splošnega prenosa.</span><span class="en">Matched transfer evidence is not yet established in the current lineage. Early transfer examples from older snapshots remain historical evidence, not current proof of general transfer.</span></p></article>
-<article class="card"><h3><span class="sl">Stroškovna os je trenutno kontaminirana</span><span class="en">The cost axis is currently contaminated</span></h3><p><span class="sl">Novi segment ima cap približno 1.035.236 CPU-core-s in zabeleženih približno 231.832 CPU-core-s porabe, vendar je ~228 tisoč core-s pripisanih kategoriji coordinator_preflight_replay_io_unclassified. Zato trenutni AUC/CPU ni pošten dokaz učinkovitosti algoritma.</span><span class="en">The new segment has a cap of about 1,035,236 CPU-core-s and about 231,832 CPU-core-s recorded as spent, but roughly 228k core-s are attributed to coordinator_preflight_replay_io_unclassified. Current AUC/CPU therefore is not a fair algorithm-efficiency measure.</span></p><p class="meta"><span class="sl">Matched fresh campaigns morajo uporabiti čisto in primerljivo cost accounting semantiko.</span><span class="en">Matched fresh campaigns require clean, comparable cost-accounting semantics.</span></p></article>
-</div>
-<div class="band"><strong><span class="sl">Trenutni sklep:</span><span class="en">Current interpretation:</span></strong><p><span class="sl">Search signal je pozitiven: po forku nastajajo novi F2 basini in novi ML-best rezultati. Vendar še nimamo matched dokaza, da B6/H1 MDL×DCC/Atlas premaga močan običajni comparator.</span><span class="en">The search signal is positive: new F2 basins and new ML-best results appear after the fork. But there is not yet matched evidence that B6/H1 MDL×DCC/Atlas outperforms a strong ordinary comparator.</span></p></div>
-</section>
-<section id="candidates"><h2><span class="sl">Kaj je med trenutnimi kandidati zanimivega?</span><span class="en">What is interesting among current candidates?</span></h2><p><span class="sl">FORK1 ni ostal le pri novih basin ID-jih. V novem segmentu so se pojavili tudi novi najboljši ML-screening energijski rezultati za več kemij. To je signal za nadaljnjo validacijo, ne trditev o stabilnosti.</span><span class="en">FORK1 did not merely add basin IDs. The new segment also produced new best ML-screening energy results for several chemistries. This is a signal for further validation, not a stability claim.</span></p>
-<div class="grid"><article class="card"><div class="tag">Mg₂SiO₄</div><h3>−6.743028 eV/atom</h3><p><span class="sl">Nov ML-best rezultat v FORK1 in eden od kemijskih prostorov z novim F2 basinom.</span><span class="en">A new ML-best result in FORK1 and one of the chemistries with a new F2 basin.</span></p></article>
-<article class="card"><div class="tag">Ca₂SiO₄</div><h3>−7.116942 eV/atom</h3><p><span class="sl">Nov ML-best rezultat; isti novi segment je ustvaril tudi nov F2 basin za Ca₂SiO₄.</span><span class="en">A new ML-best result; the same new segment also produced a new F2 basin for Ca₂SiO₄.</span></p></article>
-<article class="card"><div class="tag">CaAl₂O₄</div><h3>−7.097356 eV/atom</h3><p><span class="sl">Nov najboljši opaženi ML-screening rezultat v tej sestavi v trenutnem lineage-u.</span><span class="en">A new best observed ML-screening result for this composition in the current lineage.</span></p></article>
-<article class="card"><div class="tag"><span class="sl">Novi F2 po forku</span><span class="en">New F2 after fork</span></div><h3>5</h3><p>Al₂SiO₅ · SiO₂ · Mg₂SiO₄ · MgO · Ca₂SiO₄</p><p class="meta"><span class="sl">Surovih energij različnih kemij ne primerjamo neposredno med seboj. Za trditev o stabilnosti so potrebni kompatibilni referenčni izračuni, fazni diagram/hull in nato DFT ter po potrebi fononi/mehanska stabilnost.</span><span class="en">Raw energies across different chemistries are not directly comparable. Stability claims require compatible reference calculations, a phase diagram/hull, then DFT and, where appropriate, phonon/mechanical stability checks.</span></p></article></div>
-<details><summary><span class="sl">Kaj bi štelo kot resnejši naslednji dokaz</span><span class="en">What would count as stronger next evidence</span></summary><p><span class="sl">Najbolj zanimive screening kandidate je treba zamrzniti kot validation set in jih preveriti z močnejšim neodvisnim modelom oziroma DFT. Ločeno mora arena izvesti matched fresh campaigns proti comparatorju z enakim informacijskim in računskim proračunom.</span><span class="en">The most interesting screening candidates should be frozen as a validation set and checked with a stronger independent model or DFT. Separately, the arena must run matched fresh campaigns against a comparator with the same information and compute budget.</span></p></details>
-</section>
-<section id="discovery"><h2><span class="sl">Kako bomo prepoznali nov, uporaben material?</span><span class="en">How will we recognise a new, useful material?</span></h2><p><span class="sl">Arena danes hrani lasten Atlas in primerja strukture znotraj runa. Pripravljeni so vmesniki za referenčne zbirke, vendar ta run še nima priklopljene napolnjene zunanje knjižnice. MACE je model energije in sil; ni katalog za potrjevanje novosti.</span><span class="en">The arena currently keeps its own Atlas and matches structures within the run. Reference-data interfaces are prepared, but this run has no populated external library connected. MACE is an energy and force model; it is not a novelty-verification catalogue.</span></p>
-<ol class="checklist"><li><b><span class="sl">Preveri strukturo proti znanim materialom.</span><span class="en">Match the structure against known materials.</span></b> <span class="sl">Polna periodična struktura se primerja z datiranimi zbirkami, kot sta <a href="https://docs.materialsproject.org/downloading-data/using-the-api/querying-data">Materials Project</a> in <a href="https://www.crystallography.net/cod/index.php">COD</a>. Enaka formula ne pomeni enake strukture; brez zadetka še ne pomeni dokazano novega materiala.</span><span class="en">Compare the full periodic structure with dated collections such as <a href="https://docs.materialsproject.org/downloading-data/using-the-api/querying-data">Materials Project</a> and <a href="https://www.crystallography.net/cod/index.php">COD</a>. The same formula does not imply the same structure; no match is not yet proof of a new material.</span></li>
-<li><b><span class="sl">Preveri fizikalno obstojnost.</span><span class="en">Check physical stability.</span></b> <span class="sl">Neodvisen DFT izračun, primerljive energije vseh konkurenčnih faz in <a href="https://docs.materialsproject.org/methodology/materials-methodology/thermodynamic-stability/phase-diagrams-pds">fazni diagram oziroma energijska ovojnica</a>; nato dinamična in mehanska stabilnost.</span><span class="en">Independent DFT calculations, compatible energies for competing phases and a <a href="https://docs.materialsproject.org/methodology/materials-methodology/thermodynamic-stability/phase-diagrams-pds">phase diagram / convex hull</a>, followed by dynamical and mechanical stability checks.</span></li>
-<li><b><span class="sl">Izmeri lastnost, zaradi katere je material dober.</span><span class="en">Measure the property that makes the material useful.</span></b> <span class="sl">Na primer ionsko prevodnost, trdoto ali temperaturno obstojnost proti jasnemu referenčnemu materialu. Sedanji F2 tega ne meri. Sinteza in eksperimentalna meritev zaključita preverjanje.</span><span class="en">For example, ionic conductivity, hardness or temperature tolerance against a clear reference material. Current F2 does not measure these. Synthesis and experimental measurement complete the verification.</span></li></ol></section>
-<section id="provenance"><h2><span class="sl">Kaj je preverjeno in na katerem posnetku</span><span class="en">What was checked, and on which snapshot</span></h2><p><span class="sl">Trenutni javni posnetek temelji na compact FORK1 FAST-RICH Live Extractu z naslednjo epohalno mejo 1863. Extract ima PARTIAL_HISTORY pokritost: dovolj za trenutno stanje, agregate, Atlas/policy/controller evidence in bounded recent history, ne pa za polni replay vseh zgodovinskih dokumentov.</span><span class="en">The current public snapshot is based on the compact FORK1 FAST-RICH Live Extract with next-epoch boundary 1863. Coverage is PARTIAL_HISTORY: enough for current state, aggregates, Atlas/policy/controller evidence and bounded recent history, but not a full replay of every historical document.</span></p>
-<details open><summary><span class="sl">Trenutni vir</span><span class="en">Current source</span></summary><p class="source-name">8zMaterials_HF2_FORK1_LIVE_EXTRACT_20260922_124109_975911.zip</p><p class="hash">SHA-256: a3f616d5e6fa51b782b5ae0e83ea0d65cae05c23a57c4d685f9fd0959bd5b09d<br>SHA3-256: 2d1fd4f43d04a66ceb77f4deaa2aa3c9dbf45c6f21e69f20c0f7b2c065ccfdbf</p><p><span class="sl">5,41 MB outer bundle · ~14,29 MB nekompresiranega rich payload-a · run ID compact-fork-332e1f36e631fa8b9ffc980d · next_epoch 1863 · strict_original_budget_continuation=False.</span><span class="en">5.41 MB outer bundle · ~14.29 MB uncompressed rich payload · run ID compact-fork-332e1f36e631fa8b9ffc980d · next_epoch 1863 · strict_original_budget_continuation=False.</span></p></details>
-<details><summary><span class="sl">Zgodovinski baseline</span><span class="en">Historical baseline</span></summary><p><span class="sl">Snapshot 11.–13. septembra ostaja pomemben za zgodovino razvoja in zgodnje transfer poskuse, vendar ni več current status. Števci 39 F2, 260 pravil in zgodnji matched-transfer primer se zato ne smejo brati kot trenutno stanje FORK1.</span><span class="en">The 11–13 September snapshot remains important as development history and for early transfer experiments, but it is no longer the current status. Counts such as 39 F2, 260 rules and the early matched-transfer example should therefore not be read as current FORK1 state.</span></p></details>
-<div class="links"><a href="./evidence/8zMaterials_NATIVE_20260922.json"><span class="sl">Javni merilni zapis · 22 Sep JSON</span><span class="en">Public evidence record · 22 Sep JSON</span></a><a href="./evidence/8zMaterials_NATIVE_20260911.json"><span class="sl">Zgodovinski baseline · 11 Sep</span><span class="en">Historical baseline · 11 Sep</span></a><a href="./index-todo.html#arena=materials-v020-native"><span class="sl">Zapis arene v 8Z Control</span><span class="en">Arena record in 8Z Control</span></a></div></section></main>
-<footer class="wrap"><b>BD × AI Lab · 8zMaterials</b><p>Rank, don’t eliminate. Learn from mistakes.</p><p><span class="sl">Posodobljeno 22. 9. 2026. FORK1 ML-screening evidence; brez potrjene trditve o novem ali stabilnem materialu in brez matched trditve o premoči MDL×DCC.</span><span class="en">Updated 22 Sep 2026. FORK1 ML-screening evidence; no confirmed new/stable-material claim and no matched claim of MDL×DCC superiority.</span></p></footer>
+:root{
+  color-scheme:dark;
+  --bg:#050811;
+  --bg-glow:rgba(34,211,238,.08);
+  --panel:#0c1424;
+  --panel-2:#121d33;
+  --panel-3:#172540;
+  --line:#273954;
+  --line-strong:#3b557b;
+  --text:#eaf1fb;
+  --muted:#a9bdd6;
+  --cyan:#22d3ee;
+  --cyan-bg:rgba(34,211,238,.12);
+  --green:#34d399;
+  --green-bg:rgba(52,211,153,.12);
+  --amber:#fbbf24;
+  --amber-bg:rgba(251,191,36,.13);
+  --rose:#fb7185;
+  --rose-bg:rgba(251,113,133,.13);
+  --violet:#c4b5fd;
+  --violet-bg:rgba(196,181,253,.13);
+  --band-bg:#0a2220;
+  --warn-bg:#211909;
+  --warn-line:#d99a1e;
+  --shadow:0 16px 42px rgba(0,0,0,.38);
+  --reader-scale:1;
+  font-size:calc(16px * var(--reader-scale));
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f7fb;
+  --bg-glow:rgba(3,105,161,.06);
+  --panel:#ffffff;
+  --panel-2:#edf2f8;
+  --panel-3:#e2eaf4;
+  --line:#c2d0e2;
+  --line-strong:#8da4c2;
+  --text:#0f172a;
+  --muted:#3d4f66;
+  --cyan:#0369a1;
+  --cyan-bg:rgba(3,105,161,.10);
+  --green:#047857;
+  --green-bg:rgba(4,120,87,.10);
+  --amber:#92400e;
+  --amber-bg:rgba(146,64,14,.10);
+  --rose:#be123c;
+  --rose-bg:rgba(190,18,60,.10);
+  --violet:#5b21b6;
+  --violet-bg:rgba(91,33,182,.10);
+  --band-bg:#e6f6f1;
+  --warn-bg:#fef7e6;
+  --warn-line:#b45309;
+  --shadow:0 12px 32px rgba(15,23,42,.08);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 85% 0,var(--bg-glow),transparent 42rem),var(--bg);
+  color:var(--text);
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  line-height:1.62;
+  overflow-x:clip;
+}
+a{color:var(--cyan);text-underline-offset:4px}
+a:hover{opacity:.88}
+button,input,select{font:inherit;color:inherit}
+button,a,input,select,summary{touch-action:manipulation}
+button{cursor:pointer}
+button:disabled{opacity:.48;cursor:not-allowed}
+code{
+  font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+  font-size:.86em;
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:2px 6px;
+  overflow-wrap:anywhere;
+}
+sub,sup{line-height:0}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{
+  position:fixed;top:-120px;left:16px;z-index:200;
+  background:var(--text);color:var(--bg);
+  padding:12px 16px;border-radius:8px;font-weight:700;text-decoration:none;
+}
+.skip:focus{top:12px}
+
+.wrap{width:min(1220px,calc(100% - 36px));margin-inline:auto}
+
+/* Language visibility */
+.en{display:none}
+html[data-lang="en"] .sl{display:none}
+html[data-lang="en"] .en{display:revert}
+
+/* Top bar */
+.top{border-bottom:1px solid var(--line);background:var(--panel)}
+.top .wrap{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px 18px;padding:12px 0;flex-wrap:wrap;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:10px;
+  min-height:44px;color:var(--text);font-weight:750;text-decoration:none;
+  letter-spacing:-.02em;
+}
+.brand svg{width:28px;height:28px;flex:none}
+.brand small{
+  display:block;font-size:.7rem;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.1;
+}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nav-links a{
+  display:inline-flex;align-items:center;min-height:44px;
+  padding:6px 12px;border-radius:8px;font-size:.875rem;
+  color:var(--muted);text-decoration:none;border:1px solid transparent;
+}
+.nav-links a:hover{color:var(--text);background:var(--panel-2);border-color:var(--line)}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.controls button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:44px;min-height:44px;padding:6px 11px;
+  border:1px solid var(--line);background:var(--panel-2);
+  border-radius:9px;font-size:.85rem;font-weight:650;
+}
+.controls button:hover{border-color:var(--cyan)}
+.controls button[aria-pressed="true"]{
+  border-color:var(--cyan);background:var(--cyan-bg);color:var(--cyan);
+}
+
+/* Badges & Pills */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:999px;
+  font-size:.76rem;font-weight:700;letter-spacing:.03em;
+  border:1px solid var(--line);background:var(--panel-2);color:var(--text);
+  max-width:100%;
+}
+.badge.verified{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.badge.illustrative{border-color:var(--violet);background:var(--violet-bg);color:var(--violet)}
+.badge.warn{border-color:var(--amber);background:var(--amber-bg);color:var(--amber)}
+.badge.danger{border-color:var(--rose);background:var(--rose-bg);color:var(--rose)}
+.badge.cyan{border-color:var(--cyan);background:var(--cyan-bg);color:var(--cyan)}
+
+/* Hero */
+.hero{padding:36px 0 22px}
+.eyebrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+h1{
+  font-size:clamp(2.4rem,6.5vw,4.5rem);
+  line-height:1.04;letter-spacing:-.045em;margin:14px 0 12px;
+  overflow-wrap:anywhere;
+}
+h1 span{color:var(--cyan)}
+.lead{font-size:clamp(1.05rem,1.9vw,1.28rem);max-width:880px;color:var(--muted);margin:0 0 12px}
+.meta{font-size:.875rem;color:var(--muted)}
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  margin:22px 0 14px;background:var(--panel);box-shadow:var(--shadow);
+}
+.stat{padding:18px 20px;border-right:1px solid var(--line);min-width:0}
+.stat:last-child{border-right:0}
+.stat b{
+  display:block;
+  font:700 clamp(1.6rem,3.4vw,2.35rem)/1.12 ui-monospace,Consolas,monospace;
+  color:var(--cyan);margin-bottom:4px;
+}
+.stat .stat-label{display:block;font-size:.9rem;color:var(--text);font-weight:600}
+.stat .stat-sub{display:block;font-size:.78rem;color:var(--muted);margin-top:4px}
+
+.jump{
+  display:flex;flex-wrap:wrap;gap:6px 10px;
+  padding:14px 0 18px;border-bottom:1px solid var(--line);
+}
+.jump a{
+  display:inline-flex;align-items:center;min-height:44px;
+  padding:6px 12px;border-radius:9px;
+  background:var(--panel);border:1px solid var(--line);
+  font-size:.86rem;font-weight:600;text-decoration:none;color:var(--text);
+}
+.jump a:hover{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-bg)}
+
+/* Sections & Typography */
+section{padding:32px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(1.5rem,2.8vw,2.05rem);letter-spacing:-.025em;line-height:1.2;margin:0 0 14px}
+h3{font-size:1.12rem;line-height:1.3;margin:0 0 10px}
+p{margin:8px 0 14px}
+.section-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:12px 18px;flex-wrap:wrap;margin-bottom:16px;
+}
+.section-head > div{min-width:0;flex:1 1 320px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:20px;min-width:0;
+}
+.card p{color:var(--muted)}
+.card p strong,.card li strong{color:var(--text)}
+.level{border-top:3px solid var(--cyan)}
+.level:nth-child(2){border-top-color:var(--violet)}
+.level:nth-child(3){border-top-color:var(--green)}
+.level .lvl-id{font-family:ui-monospace,Consolas,monospace;color:var(--cyan);font-weight:700;font-size:.9rem}
+.band{
+  padding:16px 20px;border-left:4px solid var(--green);
+  background:var(--band-bg);border-radius:0 12px 12px 0;margin:18px 0;
+}
+.band p:last-child{margin-bottom:0}
+.honesty-gate{
+  background:var(--warn-bg);
+  border:1px solid var(--warn-line);
+  border-radius:16px;padding:20px 22px;margin:18px 0 6px;
+}
+.honesty-gate h2{margin-bottom:10px;font-size:clamp(1.25rem,2.3vw,1.6rem)}
+.honesty-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.honesty-item{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:14px 16px;min-width:0;
+}
+.honesty-item p{margin:8px 0 0;font-size:.88rem;color:var(--muted)}
+
+/* Interactive Workspace Panels */
+.lab-shell{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:20px;box-shadow:var(--shadow);
+}
+.provenance-strip{
+  display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
+  padding:12px 14px;border-radius:12px;
+  background:var(--panel-2);border:1px solid var(--line);
+  margin-bottom:16px;font-size:.84rem;
+}
+.provenance-strip p{margin:0;color:var(--muted);flex:1 1 280px}
+
+/* Filter Toolbar */
+.toolbar{
+  display:grid;gap:14px;margin-bottom:16px;
+  padding:14px 16px;border-radius:12px;
+  background:var(--panel-2);border:1px solid var(--line);
+}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip-label{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:44px;padding:8px 13px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel);
+  color:var(--text);font-size:.84rem;font-weight:600;
+}
+.chip:hover{border-color:var(--cyan)}
+.chip[aria-pressed="true"]{
+  border-color:var(--cyan);background:var(--cyan-bg);color:var(--cyan);
+}
+.chip .swatch{width:10px;height:10px;border-radius:50%;flex:none}
+.filter-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;
+}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{
+  font-size:.8rem;font-weight:650;color:var(--muted);
+  display:flex;justify-content:space-between;gap:8px;align-items:center;
+}
+.field label output{
+  font-family:ui-monospace,Consolas,monospace;color:var(--cyan);font-weight:700;
+}
+.field select,.field input[type="range"]{
+  width:100%;min-height:44px;border-radius:9px;
+  border:1px solid var(--line);background:var(--panel);
+  padding:8px 10px;font-size:.86rem;color:var(--text);
+}
+.field input[type="range"]{padding:0 4px;accent-color:var(--cyan);cursor:pointer}
+.action-row{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+}
+.btn-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel);
+  color:var(--text);font-size:.86rem;font-weight:650;text-decoration:none;
+}
+.btn:hover:not(:disabled){border-color:var(--cyan);background:var(--cyan-bg);color:var(--cyan)}
+.btn.primary{
+  border-color:var(--cyan);background:var(--cyan-bg);color:var(--cyan);
+}
+.btn.active,[aria-pressed="true"].btn{
+  border-color:var(--green);background:var(--green-bg);color:var(--green);
+}
+.status-line{
+  font-size:.82rem;color:var(--muted);
+  font-family:ui-monospace,Consolas,monospace;
+  overflow-wrap:anywhere;
+}
+
+/* Explorer Grid: Canvas + Basin Inspector */
+.explorer-grid{
+  display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,.98fr);
+  gap:16px;align-items:start;
+}
+.canvas-card{
+  background:var(--panel-2);border:1px solid var(--line);
+  border-radius:14px;padding:14px;min-width:0;
+}
+.canvas-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:8px;flex-wrap:wrap;margin-bottom:10px;
+}
+.canvas-wrap{
+  position:relative;width:100%;height:420px;
+  border-radius:10px;overflow:hidden;
+  border:1px solid var(--line);background:var(--bg);
+}
+.canvas-wrap:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.canvas-wrap canvas{display:block;width:100%;height:100%}
+.canvas-tooltip{
+  position:absolute;pointer-events:none;z-index:5;
+  max-width:250px;padding:9px 11px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--cyan);
+  box-shadow:var(--shadow);font-size:.78rem;line-height:1.4;
+  color:var(--text);opacity:0;transition:opacity .12s ease;
+}
+.canvas-tooltip.visible{opacity:1}
+.legend-row{
+  display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;
+  font-size:.78rem;color:var(--muted);align-items:center;
+}
+.legend-item{display:inline-flex;align-items:center;gap:6px}
+.legend-mark{width:11px;height:11px;display:inline-block;flex:none}
+.legend-mark.diamond{transform:rotate(45deg);border:2px solid var(--cyan);background:var(--cyan-bg)}
+.legend-mark.ring{border-radius:50%;border:2px solid var(--green)}
+.legend-mark.rescue{border-radius:50%;background:var(--amber)}
+.legend-mark.std{border-radius:50%;background:var(--muted)}
+
+/* Basin Profile Inspector */
+.inspector{
+  background:var(--panel-2);border:1px solid var(--line);
+  border-radius:14px;padding:16px;min-width:0;
+  display:flex;flex-direction:column;gap:12px;
+}
+.inspector-top{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+}
+.inspector-title h3{margin:0;font-size:1.18rem}
+.inspector-sub{font-size:.82rem;color:var(--muted);margin-top:2px}
+.lattice-box{
+  width:84px;height:84px;flex:none;
+  border-radius:12px;border:1px solid var(--line);
+  background:var(--bg);display:grid;place-items:center;padding:4px;
+}
+.lattice-box svg{width:100%;height:100%}
+.kv-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.kv{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:9px 11px;min-width:0;
+}
+.kv span{display:block;font-size:.73rem;color:var(--muted)}
+.kv strong{
+  display:block;font-size:.92rem;margin-top:2px;
+  font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;
+}
+.inspector-note{
+  padding:10px 12px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--line);
+  font-size:.82rem;color:var(--muted);line-height:1.5;
+}
+.inspector-note strong{color:var(--text)}
+
+/* Table */
+.table-panel{margin-top:16px}
+.table-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;flex-wrap:wrap;margin-bottom:10px;
+}
+.table-wrap{
+  width:100%;overflow-x:auto;max-height:340px;overflow-y:auto;
+  border:1px solid var(--line);border-radius:12px;background:var(--panel);
+}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.86rem}
+th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{
+  position:sticky;top:0;z-index:2;
+  background:var(--panel-2);font-size:.78rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;
+}
+.num{text-align:right;font-family:ui-monospace,Consolas,monospace}
+.basin-row{cursor:pointer}
+.basin-row:hover{background:var(--panel-2)}
+.basin-row.selected{background:var(--cyan-bg)}
+.basin-row.selected td:first-child{border-left:3px solid var(--cyan)}
+.row-btn{
+  border:0;background:transparent;padding:6px 4px;min-height:44px;min-width:44px;
+  display:inline-flex;align-items:center;
+  color:var(--cyan);font-weight:700;font-family:ui-monospace,Consolas,monospace;
+  text-align:left;text-decoration:underline;text-underline-offset:3px;
+}
+.pill-mini{
+  display:inline-block;padding:2px 7px;border-radius:999px;
+  font-size:.72rem;font-weight:700;border:1px solid var(--line);white-space:nowrap;
+}
+.pill-mini.pareto{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-bg)}
+.pill-mini.f2{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.pill-mini.rescued{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+
+/* Simulator */
+.sim-grid{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
+}
+.sim-canvas-wrap{
+  position:relative;width:100%;height:360px;
+  border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);background:var(--bg);
+}
+.sim-canvas-wrap canvas{display:block;width:100%;height:100%}
+.sim-compare{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+}
+.sim-arm{
+  background:var(--panel-2);border:1px solid var(--line);
+  border-radius:14px;padding:16px;min-width:0;
+}
+.sim-arm.dcc{border-top:3px solid var(--cyan)}
+.sim-arm.hard{border-top:3px solid var(--rose)}
+.sim-kpis{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;
+}
+.sim-kpi{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;min-width:0;
+}
+.sim-kpi span{display:block;font-size:.75rem;color:var(--muted)}
+.sim-kpi b{
+  display:block;font:700 1.35rem/1.2 ui-monospace,Consolas,monospace;margin-top:3px;
+}
+.sim-kpi b.c-cyan{color:var(--cyan)}
+.sim-kpi b.c-green{color:var(--green)}
+.sim-kpi b.c-amber{color:var(--amber)}
+.sim-kpi b.c-rose{color:var(--rose)}
+
+/* Controller proportion bars */
+.bar-list{display:grid;gap:11px;margin:14px 0}
+.bar-item{display:grid;gap:4px}
+.bar-meta{display:flex;justify-content:space-between;gap:10px;font-size:.82rem}
+.bar-meta strong{font-family:ui-monospace,Consolas,monospace}
+.track{height:10px;background:var(--panel-3);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px;background:var(--cyan)}
+.fill.green{background:var(--green)}
+.fill.violet{background:var(--violet)}
+.fill.amber{background:var(--amber)}
+
+.small-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.small-grid div{border-top:1px solid var(--line);padding-top:10px}
+.small-grid b{display:block;color:var(--violet);font:700 1.4rem ui-monospace,Consolas,monospace}
+.small-grid span{font-size:.8rem;color:var(--muted)}
+
+.tag{font-size:.82rem;color:var(--green);font-weight:700;letter-spacing:.03em;margin-bottom:4px}
+details{
+  border:1px solid var(--line);border-radius:12px;
+  padding:14px 18px;margin:14px 0;background:var(--panel);
+}
+summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center}
+details[open] summary{margin-bottom:12px}
+.checklist{padding-left:22px}
+.checklist li{padding-left:6px;margin:14px 0}
+.hash{font:.8rem/1.65 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:var(--muted)}
+.source-name{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.links a{
+  display:inline-flex;align-items:center;min-height:44px;
+  padding:8px 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel);
+  text-decoration:none;font-size:.86rem;font-weight:600;
+}
+.links a:hover{border-color:var(--cyan);background:var(--cyan-bg)}
+.evidence-box{
+  border:1px solid var(--cyan);border-radius:16px;padding:20px;
+  background:var(--cyan-bg);margin:14px 0 0;
+}
+.evidence-box h2{margin-top:0}
+footer{padding:32px 0 46px;color:var(--muted);font-size:.86rem}
+footer b{color:var(--text)}
+
+@media(max-width:980px){
+  .explorer-grid{grid-template-columns:1fr}
+  .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .levels,.grid,.honesty-grid,.sim-compare{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .wrap{width:calc(100% - 24px)}
+  .lab-shell,.card,.honesty-gate{padding:15px}
+  .canvas-wrap{height:350px}
+  .sim-canvas-wrap{height:380px}
+}
+@media(max-width:480px){
+  .stats,.filter-grid,.grid-4,.kv-grid,.sim-kpis,.small-grid{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:1px solid var(--line);padding:14px}
+  .stat:last-child{border-bottom:0}
+  .top .wrap{gap:10px}
+  .nav{width:100%;justify-content:space-between}
+  .controls{width:100%;justify-content:flex-start}
+  .canvas-wrap{height:320px}
+  .sim-canvas-wrap{height:410px}
+  .inspector-top{flex-direction:column}
+  .lattice-box{width:76px;height:76px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">
+  <span class="sl">Preskoči na vsebino</span>
+  <span class="en">Skip to content</span>
+</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./BD/index.html">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <polygon points="18,9 26,13.6 26,22.4 18,27 10,22.4 10,13.6" fill="none" stroke="var(--cyan)" stroke-width="1.6"/>
+        <circle cx="18" cy="18" r="2.8" fill="var(--green)"/>
+      </svg>
+      <span>BD × AI LAB<small>8zMaterials · MDL×DCC</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="nav-links">
+        <a href="./index-atlas.html">Atlas</a>
+        <a href="./index-todo.html#arena=materials-v020-native">8Z Control</a>
+        <a href="./crp/MDLxDCC.html">MDL×DCC</a>
+      </div>
+      <div class="controls" role="group" aria-label="Display controls">
+        <button type="button" data-language="sl" aria-pressed="false">SL</button>
+        <button type="button" data-language="en" aria-pressed="false">EN</button>
+        <button type="button" id="theme-toggle" aria-pressed="false" aria-label="Preklopi temno ali svetlo temo / Toggle dark or light theme">
+          <span id="theme-icon" aria-hidden="true">☀</span>
+          <span class="sl" id="theme-label-sl">Svetla</span>
+          <span class="en" id="theme-label-en">Light</span>
+        </button>
+        <button type="button" id="text-smaller" aria-label="Manjša pisava / Smaller text">A−</button>
+        <button type="button" id="text-larger" aria-label="Večja pisava / Larger text">A+</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="hero">
+    <div class="eyebrow">
+      <span class="badge verified">v0.3.0C1HF2 · FORK1</span>
+      <span class="badge cyan">B6/H1 · 8 CPU · MACE-MPA-0</span>
+      <span class="badge">
+        <span class="sl">Preverjeni posnetek · 22. 9. 2026</span>
+        <span class="en">Verified snapshot · 22 Sep 2026</span>
+      </span>
+      <span class="badge warn">
+        <span class="sl">0 promoviranih pravil Atlas · brez DFT</span>
+        <span class="en">0 promoted Atlas rules · no DFT yet</span>
+      </span>
+    </div>
+    <h1>8z<span>Materials</span></h1>
+    <p class="lead">
+      <span class="sl">Interaktivni raziskovalec Pareto fronte kristalnih kotlin in simulacija toka <code>L0 → L1 → L2</code> z načelom <strong>»Rangiraj, ne izločaj«</strong> (<code>MDL×DCC</code>) nad preverjenim FORK1 ML-screening posnetkom.</span>
+      <span class="en">Interactive Crystal Basin Pareto Explorer and <code>L0 → L1 → L2</code> <strong>“Rank, Don’t Discard”</strong> (<code>MDL×DCC</code>) flow simulator grounded in the verified FORK1 ML-screening snapshot.</span>
+    </p>
+    <p class="meta">
+      <span class="sl">Človeški arhitekt in končna avtoriteta: BD. Izvedba in preverjanje: BD × AI Lab.</span>
+      <span class="en">Human architect and final authority: BD. Implementation and verification: BD × AI Lab.</span>
+    </p>
+
+    <div class="stats" role="region" aria-label="Verified FORK1 summary metrics">
+      <div class="stat">
+        <b>1&#8239;863</b>
+        <span class="stat-label"><span class="sl">zaključenih epoh</span><span class="en">committed epochs</span></span>
+        <span class="stat-sub"><span class="sl">+56 po forku (od 1.807)</span><span class="en">+56 post-fork (from 1,807)</span></span>
+      </div>
+      <div class="stat">
+        <b>10&#8239;796</b>
+        <span class="stat-label"><span class="sl">kandidatov (committed)</span><span class="en">committed candidates</span></span>
+        <span class="stat-sub"><span class="sl">14.904 lease odločitev</span><span class="en">14,904 committed leases</span></span>
+      </div>
+      <div class="stat">
+        <b>4&#8239;576</b>
+        <span class="stat-label"><span class="sl">različnih kristalnih kotlin</span><span class="en">distinct crystal basins</span></span>
+        <span class="stat-sub"><span class="sl">+107 novih po forku</span><span class="en">+107 new post-fork</span></span>
+      </div>
+      <div class="stat">
+        <b>110</b>
+        <span class="stat-label"><span class="sl">F2 ML-kvalificiranih kotlin</span><span class="en">F2 ML-qualified basins</span></span>
+        <span class="stat-sub"><span class="sl">DCC-S poseg: 61,2 % · +5 po forku</span><span class="en">DCC-S override: 61.2% · +5 post-fork</span></span>
+      </div>
+    </div>
+
+    <div class="honesty-gate" id="r4-boundaries" role="region" aria-label="R4 and R6 scientific honesty boundaries">
+      <div class="eyebrow">
+        <span class="badge warn"><span class="sl">R4 / R6 ZNANSTVENA POŠTENOST</span><span class="en">R4 / R6 SCIENTIFIC HONESTY</span></span>
+        <span class="badge danger"><span class="sl">PREDHODNI ML SCREENING — BREZ DFT / NOVOSTI</span><span class="en">PRELIMINARY ML SCREENING — NO DFT / NOVELTY</span></span>
+      </div>
+      <h2>
+        <span class="sl">Jasne meje trditev za <code>v0.3.0C1HF2 / FORK1</code></span>
+        <span class="en">Explicit Claim Boundaries for <code>v0.3.0C1HF2 / FORK1</code></span>
+      </h2>
+      <div class="honesty-grid">
+        <div class="honesty-item">
+          <span class="badge warn"><span class="sl">0 promoviranih pravil Atlas</span><span class="en">0 promoted Atlas rules</span></span>
+          <p>
+            <span class="sl">V trenutnem <code>v0.3.0</code> (<code>FORK1</code>) ima Atlas <strong>377 ustvarjenih</strong>, 328 zavrnjenih, 231 ponovno odprtih, 16 aktivnih probe pravil in natanko <strong>0 promoviranih pravil</strong>. Primerjalni dokaz splošnega prenosa (<code>matched transfer</code>) še ni vzpostavljen.</span>
+            <span class="en">In current <code>v0.3.0</code> (<code>FORK1</code>), the Atlas records <strong>377 created</strong>, 328 rejected, 231 reopened, 16 active probe rules, and exactly <strong>0 promoted rules</strong>. Matched cross-composition transfer evidence is not yet established.</span>
+          </p>
+        </div>
+        <div class="honesty-item">
+          <span class="badge danger"><span class="sl">Brez DFT / Materials Project validacije</span><span class="en">No DFT / Materials Project validation</span></span>
+          <p>
+            <span class="sl">Rezultati so <strong>predhodni ML-screening (MACE-MPA-0)</strong>. Nobena struktura še ni potrjena z neodvisnim DFT faznim diagramom (<code>E_hull</code>), fononi ali primerjavo novosti proti <strong>Materials Project</strong> in <strong>COD</strong>.</span>
+            <span class="en">All results are <strong>preliminary ML screening (MACE-MPA-0)</strong>. No structure has yet been validated by independent DFT convex hulls (<code>E_hull</code>), phonons, or novelty checks against <strong>Materials Project</strong> and <strong>COD</strong>.</span>
+          </p>
+        </div>
+        <div class="honesty-item">
+          <span class="badge warn"><span class="sl">Odprt čist CPU-s R4 test proti SOTA</span><span class="en">Clean CPU-s R4 vs public SOTA open</span></span>
+          <p>
+            <span class="sl">Zaradi anomalije obračuna obnove (<code>~228 tisoč</code> od <code>231,8 tisoč</code> CPU-core-s v <code>coordinator_preflight_replay_io_unclassified</code>) trenutna stroškovna os ni veljavna. Čist CPU-s <code>R4</code> tek proti <code>B2</code>, <code>B6/H0</code> in javnim SOTA (<strong>CSP / GNoME / MatterGen / CHGNet / MACE</strong>) še čaka izvedbo.</span>
+            <span class="en">Due to a recovery-accounting anomaly (<code>~228k</code> of <code>231.8k</code> CPU-core-s in <code>coordinator_preflight_replay_io_unclassified</code>), the cost axis is invalid. Clean matched CPU-s <code>R4</code> runs against <code>B2</code>, <code>B6/H0</code>, and public SOTA (<strong>CSP / GNoME / MatterGen / CHGNet / MACE</strong>) remain open.</span>
+          </p>
+        </div>
+        <div class="honesty-item">
+          <span class="badge illustrative"><span class="sl">Meritve vs ilustracijski vzorec</span><span class="en">Measurements vs illustrative sample</span></span>
+          <p>
+            <span class="sl">Agregati (<code>10.796</code> kandidatov, <code>4.576</code> kotlin, <code>110</code> F2, <code>DCC-S 61,2 %</code>, 3 ML-best energije) so <strong>dejanske meritve</strong>. Posamezne točke na spodnjem Pareto grafu in v simulatorju so jasno označen <strong>deterministični ilustracijski vzorec</strong> (<code>N=96</code>, seme <code>0x82A7E115</code>) za prikaz toka.</span>
+            <span class="en">Aggregates (<code>10,796</code> candidates, <code>4,576</code> basins, <code>110</code> F2, <code>DCC-S 61.2%</code>, 3 ML-best energies) are <strong>verified measurements</strong>. Individual scatter points and simulator trajectories below are clearly marked <strong>deterministic illustrative samples</strong> (<code>N=96</code>, seed <code>0x82A7E115</code>) demonstrating the workflow.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="jump" aria-label="Page sections">
+      <a href="#explorer"><span class="sl">Pareto raziskovalec</span><span class="en">Pareto Explorer</span></a>
+      <a href="#simulator"><span class="sl">L0→L1→L2 DCC-S Simulator</span><span class="en">L0→L1→L2 DCC-S Simulator</span></a>
+      <a href="#evidence-20260922"><span class="sl">Posnetek 22. 9. 2026</span><span class="en">22 Sep Snapshot</span></a>
+      <a href="#method"><span class="sl">MDL×DCC &amp; R4 SOTA</span><span class="en">MDL×DCC &amp; R4 SOTA</span></a>
+      <a href="#evidence"><span class="sl">Izmerjen vpliv DCC</span><span class="en">Measured DCC Effect</span></a>
+      <a href="#candidates"><span class="sl">ML-best kandidati</span><span class="en">ML-best Candidates</span></a>
+      <a href="#discovery"><span class="sl">Pot do DFT &amp; novosti</span><span class="en">DFT &amp; Novelty Gate</span></a>
+      <a href="#provenance"><span class="sl">SHA-256 izvor</span><span class="en">SHA-256 Provenance</span></a>
+    </nav>
+  </div>
+
+  <!-- INTERACTIVE MODULE 1: CRYSTAL BASIN PARETO EXPLORER -->
+  <section id="explorer" aria-labelledby="explorer-heading">
+    <div class="section-head">
+      <div>
+        <h2 id="explorer-heading">
+          <span class="sl">Interaktivni Pareto raziskovalec kristalnih kotlin</span>
+          <span class="en">Interactive Crystal Basin Pareto Explorer</span>
+        </h2>
+        <p class="meta">
+          <span class="sl">Raztreseni graf <code>E_hull</code> [meV/atom] proti strukturni kompleksnosti (<code>MDL biti</code>) in prostorski skupini (<code>SG #1–#230</code>) z dinamično Pareto fronto in profilom kotline.</span>
+          <span class="en">Scatter plot of <code>E_hull</code> [meV/atom] versus structural complexity (<code>MDL bits</code>) and space group (<code>SG #1–#230</code>) with live Pareto frontier and basin inspector.</span>
+        </p>
+      </div>
+      <div class="eyebrow">
+        <span class="badge verified"><span class="sl">Agregati: FORK1 meritve</span><span class="en">Aggregates: FORK1 verified</span></span>
+        <span class="badge illustrative"><span class="sl">Točke: deterministični vzorec (N=96)</span><span class="en">Points: deterministic sample (N=96)</span></span>
+      </div>
+    </div>
+
+    <div class="lab-shell">
+      <div class="provenance-strip">
+        <span class="badge illustrative"><span class="sl">ILUSTRACIJSKI VZOREC · NI DFT</span><span class="en">ILLUSTRATIVE SAMPLE · NOT DFT</span></span>
+        <p>
+          <span class="sl">Ta raziskovalec umerja <strong>96 determinističnih ilustracijskih kristalnih kotlin</strong> (seme <code>0x82A7E115</code>) po 12 dejanskih oksidnih/silikatnih kemijah in FORK1 razmerjih (<code>10.796</code> kandidatov → <code>4.576</code> kotlin → <code>110</code> F2 · <code>DCC-S 61,2 %</code>). Tri sidrne točke prikazujejo tudi <strong>dejansko izmerjene FORK1 ML-best energije</strong> (<code>Mg₂SiO₄</code>, <code>Ca₂SiO₄</code>, <code>CaAl₂O₄</code>), vrednosti <code>E_hull</code> in prostorske skupine pa so izključno ilustracijski prikaz toka.</span>
+          <span class="en">This explorer calibrates <strong>96 deterministic illustrative crystal basins</strong> (seed <code>0x82A7E115</code>) to the 12 real oxide/silicate chemistries and FORK1 ratios (<code>10,796</code> candidates → <code>4,576</code> basins → <code>110</code> F2 · <code>DCC-S 61.2%</code>). Three anchor points also display <strong>real verified FORK1 ML-best energies</strong> (<code>Mg₂SiO₄</code>, <code>Ca₂SiO₄</code>, <code>CaAl₂O₄</code>), while <code>E_hull</code> proxies and space groups are strictly illustrative workflow demonstrations.</span>
+        </p>
+      </div>
+
+      <div class="toolbar" role="region" aria-label="Pareto explorer filters">
+        <div class="chip-row" id="symmetry-chips" role="group" aria-label="Crystal symmetry family filter">
+          <span class="chip-label"><span class="sl">Simetrija:</span><span class="en">Symmetry:</span></span>
+          <button type="button" class="chip" data-sym="all" aria-pressed="true"><span class="sl">Vse (5)</span><span class="en">All (5)</span></button>
+          <button type="button" class="chip" data-sym="cubic" aria-pressed="false"><span class="swatch" style="background:#22d3ee"></span><span class="sl">Kubična</span><span class="en">Cubic</span></button>
+          <button type="button" class="chip" data-sym="tetragonal" aria-pressed="false"><span class="swatch" style="background:#34d399"></span><span class="sl">Tetragonalna</span><span class="en">Tetragonal</span></button>
+          <button type="button" class="chip" data-sym="orthorhombic" aria-pressed="false"><span class="swatch" style="background:#fbbf24"></span><span class="sl">Ortorombska</span><span class="en">Orthorhombic</span></button>
+          <button type="button" class="chip" data-sym="hexagonal" aria-pressed="false"><span class="swatch" style="background:#c4b5fd"></span><span class="sl">Heksagonalna</span><span class="en">Hexagonal</span></button>
+          <button type="button" class="chip" data-sym="monoclinic" aria-pressed="false"><span class="swatch" style="background:#fb7185"></span><span class="sl">Monoklinska</span><span class="en">Monoclinic</span></button>
+        </div>
+
+        <div class="filter-grid">
+          <div class="field">
+            <label for="ehull-max">
+              <span><span class="sl">Prag E_hull (ilustr.)</span><span class="en">E_hull threshold (illustr.)</span></span>
+              <output id="ehull-max-out" for="ehull-max">≤ 260 meV/at</output>
+            </label>
+            <input type="range" id="ehull-max" min="25" max="260" step="5" value="260">
+          </div>
+
+          <div class="field">
+            <label for="dcc-filter"><span class="sl">DCC-S status</span><span class="en">DCC-S status</span></label>
+            <select id="dcc-filter">
+              <option value="all" data-sl="Vsi statusi" data-en="All statuses">Vsi statusi</option>
+              <option value="rescued" data-sl="DCC-S rešeno (Rank-Retained)" data-en="DCC-S Rescued (Rank-Retained)">DCC-S rešeno (Rank-Retained)</option>
+              <option value="redirected" data-sl="DCC-S preusmerjeno" data-en="DCC-S Redirected">DCC-S preusmerjeno</option>
+              <option value="atlas_probe" data-sl="L2 Atlas probe (0 promov.)" data-en="L2 Atlas Probed (0 promoted)">L2 Atlas probe (0 promov.)</option>
+              <option value="raw" data-sl="Surovi top-rang (brez DCC)" data-en="Raw top-ranked (no override)">Surovi top-rang (brez DCC)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="comp-filter"><span class="sl">Kemija (12 FORK1 sestav)</span><span class="en">Chemistry (12 FORK1 systems)</span></label>
+            <select id="comp-filter">
+              <option value="all" data-sl="Vseh 12 sestav" data-en="All 12 compositions">Vseh 12 sestav</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="xaxis-mode"><span class="sl">Os X &amp; Pareto cilj</span><span class="en">X-axis &amp; Pareto objective</span></label>
+            <select id="xaxis-mode">
+              <option value="complexity" data-sl="MDL kompleksnost [bitov] (min-min)" data-en="MDL Complexity [bits] (min-min)">MDL kompleksnost [bitov] (min-min)</option>
+              <option value="spacegroup" data-sl="Prostorska skupina SG #1–230 (vis. sim.)" data-en="Space Group SG #1–230 (high sym.)">Prostorska skupina SG #1–230 (vis. sim.)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <div class="btn-group">
+            <button type="button" class="btn" id="toggle-f2" aria-pressed="false">
+              <span class="sl">Samo F2 ML</span><span class="en">F2 ML Only</span>
+            </button>
+            <button type="button" class="btn" id="toggle-postfork" aria-pressed="false">
+              <span class="sl">Samo po forku (ep. 1808+)</span><span class="en">Post-Fork (ep. 1808+)</span>
+            </button>
+            <button type="button" class="btn active" id="toggle-pareto" aria-pressed="true">
+              <span class="sl">Pareto fronta</span><span class="en">Pareto Front</span>
+            </button>
+            <button type="button" class="btn" id="reset-filters">
+              <span class="sl">Ponastavi filtre</span><span class="en">Reset Filters</span>
+            </button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn primary" id="export-json">
+              <span class="sl">Izvozi JSON</span><span class="en">Export JSON</span>
+            </button>
+            <button type="button" class="btn primary" id="export-csv">
+              <span class="sl">Izvozi CSV</span><span class="en">Export CSV</span>
+            </button>
+          </div>
+        </div>
+        <div class="status-line" id="explorer-status" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="explorer-grid">
+        <div class="canvas-card">
+          <div class="canvas-head">
+            <strong id="canvas-title">
+              <span class="sl">Pareto pokrajina kotlin (60 FPS · klik ali tipke ← →)</span>
+              <span class="en">Basin Pareto Landscape (60 FPS · click or ← → keys)</span>
+            </strong>
+            <span class="badge cyan" id="pareto-count-badge">Pareto: 0</span>
+          </div>
+          <div class="canvas-wrap" id="pareto-canvas-wrap" tabindex="0" role="region" aria-label="Interactive Crystal Basin Pareto scatter plot. Use left and right arrow keys to cycle basins, P for next Pareto front point.">
+            <canvas id="pareto-canvas" aria-hidden="true"></canvas>
+            <div class="canvas-tooltip" id="pareto-tooltip" role="tooltip"></div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-mark diamond"></span><span class="sl">Pareto fronta (nedominirana)</span><span class="en">Pareto front (non-dominated)</span></span>
+            <span class="legend-item"><span class="legend-mark ring"></span><span class="sl">F2 ML-kvalificirana</span><span class="en">F2 ML-qualified</span></span>
+            <span class="legend-item"><span class="legend-mark rescue"></span><span class="sl">DCC-S rešeno pred Hard-Filterjem</span><span class="en">DCC-S rescued from Hard-Filter</span></span>
+            <span class="legend-item"><span class="legend-mark std"></span><span class="sl">Ilustracijska kotlina</span><span class="en">Illustrative basin</span></span>
+          </div>
+        </div>
+
+        <aside class="inspector" id="basin-inspector" aria-label="Selected crystal basin profile" aria-live="polite">
+          <div class="inspector-top">
+            <div class="inspector-title">
+              <div class="eyebrow" id="insp-badges"></div>
+              <h3 id="insp-name">—</h3>
+              <div class="inspector-sub" id="insp-sg">—</div>
+            </div>
+            <div class="lattice-box" id="insp-lattice" aria-hidden="true"></div>
+          </div>
+          <div class="kv-grid" id="insp-kv"></div>
+          <div class="inspector-note" id="insp-note"></div>
+          <div class="btn-group">
+            <button type="button" class="btn" id="btn-prev-basin">
+              <span class="sl">← Prejšnja</span><span class="en">← Prev</span>
+            </button>
+            <button type="button" class="btn" id="btn-next-basin">
+              <span class="sl">Naslednja →</span><span class="en">Next →</span>
+            </button>
+            <button type="button" class="btn primary" id="btn-next-pareto">
+              <span class="sl">Naslednja Pareto ◆</span><span class="en">Next Pareto ◆</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="table-panel">
+        <div class="table-head">
+          <h3>
+            <span class="sl">Filtrirana tabela kotlin (klik za izbiro na grafu)</span>
+            <span class="en">Filtered Basin Table (click to highlight on plot)</span>
+          </h3>
+          <span class="status-line" id="export-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="table-wrap">
+          <table id="basin-table">
+            <caption class="sr-only">Filtered illustrative crystal basins with Pareto frontier membership and DCC-S status</caption>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th><span class="sl">Sestava</span><span class="en">Formula</span></th>
+                <th><span class="sl">Simetrija / SG</span><span class="en">Symmetry / SG</span></th>
+                <th class="num">E_hull* [meV/at]</th>
+                <th class="num"><span class="sl">MDL [bit]</span><span class="en">MDL [bits]</span></th>
+                <th><span class="sl">Status &amp; DCC-S</span><span class="en">Status &amp; DCC-S</span></th>
+                <th><span class="sl">Izvor podatka</span><span class="en">Data Provenance</span></th>
+              </tr>
+            </thead>
+            <tbody id="basin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE MODULE 2: L0 -> L1 -> L2 DCC-S SIMULATOR -->
+  <section id="simulator" aria-labelledby="sim-heading">
+    <div class="section-head">
+      <div>
+        <h2 id="sim-heading">
+          <span class="sl">Deterministični simulator toka <code>L0 → L1 → L2</code>: »Rangiraj, ne izločaj«</span>
+          <span class="en">Deterministic <code>L0 → L1 → L2</code> Flow Simulator: “Rank, Don’t Discard”</span>
+        </h2>
+        <p class="meta">
+          <span class="sl">Neposredna primerjava <strong>Hard-Filter (izločanje)</strong> proti <strong>DCC-S Rank-and-Retain</strong> na istem determinističnem toku 120 epoh. Opazuj ohranitev redkih globokih kotlin brez prehitre konvergence.</span>
+          <span class="en">Side-by-side comparison of <strong>Hard-Filter (elimination)</strong> versus <strong>DCC-S Rank-and-Retain</strong> over the exact same deterministic 120-epoch candidate stream. Observe rare deep-basin survival without premature convergence.</span>
+        </p>
+      </div>
+      <div class="eyebrow">
+        <span class="badge verified"><span class="sl">Umerjeno na FORK1: DCC-S 61,2 %</span><span class="en">Calibrated to FORK1: DCC-S 61.2%</span></span>
+        <span class="badge illustrative"><span class="sl">Deterministični model toka</span><span class="en">Deterministic flow model</span></span>
+      </div>
+    </div>
+
+    <div class="lab-shell">
+      <div class="toolbar" role="region" aria-label="Simulator controls">
+        <div class="action-row">
+          <div class="btn-group" id="sim-mode-group" role="group" aria-label="Strategy view mode">
+            <button type="button" class="btn active" data-sim-mode="compare" aria-pressed="true">
+              <span class="sl">Vzporedno: Hard-Filter vs DCC-S</span><span class="en">Compare: Hard-Filter vs DCC-S</span>
+            </button>
+            <button type="button" class="btn" data-sim-mode="dcc" aria-pressed="false">
+              <span class="sl">Samo DCC-S Rank-and-Retain</span><span class="en">DCC-S Rank-and-Retain Only</span>
+            </button>
+            <button type="button" class="btn" data-sim-mode="hard" aria-pressed="false">
+              <span class="sl">Samo Hard-Filter (izločanje)</span><span class="en">Hard-Filter (Elimination) Only</span>
+            </button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn primary" id="sim-play" aria-pressed="false">
+              <span class="sl">▶ Zaženi</span><span class="en">▶ Play</span>
+            </button>
+            <button type="button" class="btn" id="sim-step">
+              <span class="sl">+1 Epoha</span><span class="en">+1 Epoch</span>
+            </button>
+            <button type="button" class="btn" id="sim-finish">
+              <span class="sl">⏭ Do 120</span><span class="en">⏭ Run 120</span>
+            </button>
+            <button type="button" class="btn" id="sim-reset">
+              <span class="sl">↺ Ponastavi</span><span class="en">↺ Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-grid">
+          <div class="field">
+            <label for="sim-dcc-rate">
+              <span><span class="sl">DCC-S poseg</span><span class="en">DCC-S override</span></span>
+              <output id="sim-dcc-rate-out" for="sim-dcc-rate">61.2%</output>
+            </label>
+            <input type="range" id="sim-dcc-rate" min="0" max="90" step="0.4" value="61.2">
+          </div>
+
+          <div class="field">
+            <label for="sim-hard-cut">
+              <span><span class="sl">Hard-Filter L0 rez</span><span class="en">Hard-Filter L0 cutoff</span></span>
+              <output id="sim-hard-cut-out" for="sim-hard-cut">135 meV/at</output>
+            </label>
+            <input type="range" id="sim-hard-cut" min="80" max="210" step="5" value="135">
+          </div>
+
+          <div class="field">
+            <label for="sim-reopen">
+              <span><span class="sl">Moč L2 ponovnega odprtja</span><span class="en">L2 reopen guard</span></span>
+              <output id="sim-reopen-out" for="sim-reopen">65%</output>
+            </label>
+            <input type="range" id="sim-reopen" min="10" max="100" step="5" value="65">
+          </div>
+
+          <div class="field">
+            <label for="sim-seed"><span class="sl">Deterministični scenarij</span><span class="en">Deterministic scenario</span></label>
+            <select id="sim-seed">
+              <option value="fork1" data-sl="FORK1-Umerjeno (#1)" data-en="FORK1-Calibrated (#1)">FORK1-Umerjeno (#1)</option>
+              <option value="barrier" data-sl="Visoko-pregradni polimorfi (#2)" data-en="High-Barrier Polymorphs (#2)">Visoko-pregradni polimorfi (#2)</option>
+              <option value="sparse" data-sl="Redke globoke kotline (#3)" data-en="Sparse Rare-Basin Landscape (#3)">Redke globoke kotline (#3)</option>
+            </select>
+          </div>
+        </div>
+        <div class="status-line" id="sim-status" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-canvas-wrap" aria-label="L0 to L1 to L2 flow and rare-basin survival simulation chart">
+          <canvas id="sim-canvas"></canvas>
+        </div>
+
+        <div class="sim-compare" id="sim-cards">
+          <article class="sim-arm dcc" id="sim-card-dcc">
+            <div class="eyebrow">
+              <span class="badge cyan">DCC-S Rank-and-Retain</span>
+              <span class="badge verified"><span class="sl">0 trajno izločenih</span><span class="en">0 permanently discarded</span></span>
+            </div>
+            <h3><span class="sl">L0 rangiranje → Arhiv &amp; L2 ponovno odprtje → L1 relaksacija</span><span class="en">L0 Ranking → Archive &amp; L2 Reopen → L1 Relaxation</span></h3>
+            <div class="sim-kpis">
+              <div class="sim-kpi"><span><span class="sl">Odkrite redke globoke kotline</span><span class="en">Rare deep basins found</span></span><b class="c-cyan" id="kpi-dcc-found">0</b></div>
+              <div class="sim-kpi"><span><span class="sl">Rešene prek ponovnega odprtja</span><span class="en">Rescued via archive reopen</span></span><b class="c-green" id="kpi-dcc-rescued">0</b></div>
+              <div class="sim-kpi"><span><span class="sl">Trajno izgubljene globoke kotline</span><span class="en">Deep basins discarded</span></span><b class="c-green" id="kpi-dcc-lost">0</b></div>
+              <div class="sim-kpi"><span><span class="sl">Raznolikost simetrij / L2 arhiv</span><span class="en">Symmetry diversity / archive</span></span><b class="c-amber" id="kpi-dcc-div">0%</b></div>
+            </div>
+          </article>
+
+          <article class="sim-arm hard" id="sim-card-hard">
+            <div class="eyebrow">
+              <span class="badge danger">Hard-Filter (Elimination)</span>
+              <span class="badge warn" id="hard-freeze-badge"><span class="sl">Tveganje prehitre konvergence</span><span class="en">Premature convergence risk</span></span>
+            </div>
+            <h3><span class="sl">L0 trdi prag → takojšnje brisanje → ožja L1 konvergenca</span><span class="en">L0 Hard Cutoff → Immediate Discard → Narrow L1 Convergence</span></h3>
+            <div class="sim-kpis">
+              <div class="sim-kpi"><span><span class="sl">Odkrite redke globoke kotline</span><span class="en">Rare deep basins found</span></span><b class="c-amber" id="kpi-hard-found">0</b></div>
+              <div class="sim-kpi"><span><span class="sl">Rešene prek ponovnega odprtja</span><span class="en">Rescued via archive reopen</span></span><b id="kpi-hard-rescued">0</b></div>
+              <div class="sim-kpi"><span><span class="sl">Trajno izločene globoke kotline</span><span class="en">Deep basins discarded</span></span><b class="c-rose" id="kpi-hard-lost">0</b></div>
+              <div class="sim-kpi"><span><span class="sl">Raznolikost simetrij</span><span class="en">Symmetry diversity</span></span><b class="c-rose" id="kpi-hard-div">0%</b></div>
+            </div>
+          </article>
+        </div>
+
+        <p class="meta">
+          <span class="sl"><strong>Opomba R4 / R6:</strong> Ta simulator je <em>deterministični pedagoški model</em> mehanike <code>Rank, Don’t Discard</code> (kako <code>L0</code> energija brez relaksacije zavaja trde filtre pri visoko-pregradnih polimorfih). <strong>Ni</strong> empirični dokaz premoči nad primerjalniki <code>B2</code> / <code>B6/H0</code> ali javnimi SOTA — za to so potrebni čisti primerjalni CPU-s teki.</span>
+          <span class="en"><strong>R4 / R6 Note:</strong> This simulator is a <em>deterministic pedagogical model</em> of <code>Rank, Don’t Discard</code> mechanics (showing how unrelaxed <code>L0</code> energies mislead hard filters on high-barrier polymorphs). It is <strong>not</strong> empirical proof of superiority over matched <code>B2</code> / <code>B6/H0</code> or public SOTA — clean matched CPU-s campaigns are required for that claim.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERIFIED 22 SEP 2026 FORK1 SNAPSHOT (BILINGUAL SL + EN) -->
+  <section id="evidence-20260922">
+    <div class="evidence-box">
+      <div class="eyebrow">
+        <span class="badge verified"><span class="sl">PREVERJENI FORK1 POSNETEK · 22. 9. 2026</span><span class="en">VERIFIED FORK1 SNAPSHOT · 22 SEP 2026</span></span>
+      </div>
+      <h2>
+        <span class="sl">22. september 2026 · trenutno preverjeno stanje FORK1</span>
+        <span class="en">22 Sep 2026 · current verified FORK1 status</span>
+      </h2>
+      <p>
+        <span class="sl"><strong>Compact <code>v0.3.0C1HF2 / FORK1</code>:</strong> naslednja epoha <strong>1.863</strong> · <strong>10.796</strong> zaključenih kandidatov · <strong>4.576</strong> kristalnih kotlin · <strong>110</strong> F2 kvalificiranih kotlin · <strong>14.904</strong> zaključenih lease odločitev.</span>
+        <span class="en"><strong>Compact <code>v0.3.0C1HF2 / FORK1</code>:</strong> next epoch <strong>1,863</strong> · <strong>10,796</strong> committed candidates · <strong>4,576</strong> basins · <strong>110</strong> qualified F2 basins · <strong>14,904</strong> committed leases.</span>
+      </p>
+      <p>
+        <span class="sl"><strong>Napredek po forku pri epohi 1.807:</strong> +56 epoh · +324 kandidatov · +107 kotlin · <strong>+5 F2 kotlin</strong> v sistemih Al<sub>2</sub>SiO<sub>5</sub>, SiO<sub>2</sub>, Mg<sub>2</sub>SiO<sub>4</sub>, MgO in Ca<sub>2</sub>SiO<sub>4</sub>. Zabeleženi so bili tudi novi najboljši ML-screening energijski rezultati za Mg<sub>2</sub>SiO<sub>4</sub>, CaAl<sub>2</sub>O<sub>4</sub> in Ca<sub>2</sub>SiO<sub>4</sub>.</span>
+        <span class="en"><strong>Since the epoch-1807 fork:</strong> +56 epochs · +324 candidates · +107 basins · <strong>+5 F2 basins</strong> across Al<sub>2</sub>SiO<sub>5</sub>, SiO<sub>2</sub>, Mg<sub>2</sub>SiO<sub>4</sub>, MgO and Ca<sub>2</sub>SiO<sub>4</sub>. New ML-best screening energies were also recorded for Mg<sub>2</sub>SiO<sub>4</sub>, CaAl<sub>2</sub>O<sub>4</sub> and Ca<sub>2</sub>SiO<sub>4</sub>.</span>
+      </p>
+      <p>
+        <span class="sl"><strong>Razlaga:</strong> iskanje še naprej ustvarja nove kvalificirane regije in boljše ML-screening rezultate. <code>DCC/L2</code> bistveno spreminja pot iskanja, vendar ta posnetek <strong>ne dokazuje</strong> premoči nad izenačenimi primerjalniki. Atlas ima v trenutni liniji <strong>0 promoviranih pravil</strong>, dokaz primerjalnega prenosa pa ostaja odprt.</span>
+        <span class="en"><strong>Interpretation:</strong> the search continues to produce new qualified regions and better ML screening results. <code>DCC/L2</code> materially changes the trajectory, but this snapshot does <strong>not</strong> establish superiority over matched comparators. Atlas has <strong>0 promoted rules</strong> in the current lineage and matched transfer evidence remains open.</span>
+      </p>
+      <p>
+        <span class="sl"><strong>Meja trditev:</strong> zgolj ML screening; nobena trditev o stabilnem materialu, novosti, DFT, konveksni ovojnici ali uporabnosti ni promovirana. Zadržane so tudi trditve o stroškovni učinkovitosti do uskladitve anomalije obračuna obnove koordinatorja. <a href="./evidence/8zMaterials_NATIVE_20260922.json">Merilni JSON 22. 9. 2026 →</a></span>
+        <span class="en"><strong>Claim boundary:</strong> ML screening only; no stable-material, novelty, DFT, hull or usefulness claim is promoted. Cost-efficiency claims are also held back until a coordinator recovery-accounting anomaly is reconciled. <a href="./evidence/8zMaterials_NATIVE_20260922.json">22 Sep evidence JSON →</a></span>
+      </p>
+      <p>
+        <span class="sl"><strong>Operativna posodobitev · 12:46:</strong> neposredni HP PC 8zCockpit status kaže nativni W8 proces <strong>ALIVE</strong> v <code>RUN_38</code> trajnem <code>INSPECT</code> nadaljevanju. To potrjuje živost procesa, ne novega znanstvenega checkpointa; javni števci zato ostajajo na zgornjem preverjenem posnetku pri epohi 1.863.</span>
+        <span class="en"><strong>Operational update · 12:46:</strong> direct HP PC 8zCockpit status shows the native W8 process <strong>ALIVE</strong> in <code>RUN_38</code> persistent <code>INSPECT</code> resume. This proves process liveness, not a new scientific checkpoint; public counters therefore remain on the verified snapshot above at epoch 1,863.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- METHOD + R4 PUBLIC SOTA COMPARISON TABLE -->
+  <section id="method">
+    <h2><span class="sl">MDL×DCC ustvarja prihodnje delo</span><span class="en">MDL×DCC produces future work</span></h2>
+    <p>
+      <span class="sl">Glavna veja je <strong>B6/H1</strong>: hitra zanka iskanja je povezana s počasnejšo zanko učenja Atlasa. MDL (Minimum Description Length) ocenjuje, kateri modeli in vzorci gospodarno pojasnjujejo opažanja. DCC (Dynamic Complexity Controller) vpliva na izbiro nadaljnjih akcij. MACE ocenjuje energije in sile kandidatnih struktur.</span>
+      <span class="en">The mainline is <strong>B6/H1</strong>: a fast search loop is coupled to a slower Atlas learning loop. MDL (Minimum Description Length) evaluates which models and patterns explain observations economically. DCC (Dynamic Complexity Controller) influences subsequent action selection. MACE evaluates candidate structures through energies and forces.</span>
+    </p>
+
+    <div class="levels">
+      <article class="card level">
+        <div class="lvl-id">L0</div>
+        <h3><span class="sl">Naslednji del izračuna</span><span class="en">The next piece of computation</span></h3>
+        <p><span class="sl">Odloča o nadaljevanju posamezne relaksacije: še dela, vrne kandidata v obdelavo ali zaključi porabo.</span><span class="en">Decides how to continue an individual relaxation: do more work, return a candidate for further processing, or end the allocation.</span></p>
+      </article>
+      <article class="card level">
+        <div class="lvl-id">L1</div>
+        <h3><span class="sl">Izbira iskalne akcije</span><span class="en">Selecting the search action</span></h3>
+        <p><span class="sl">Primerja napovedi za dovoljene akcije in razporeja delo med sestave, generatorje ter reprezentacije.</span><span class="en">Compares predictions for legal actions and allocates work across compositions, generators and representations.</span></p>
+      </article>
+      <article class="card level">
+        <div class="lvl-id">L2</div>
+        <h3><span class="sl">Učenje, ki spremeni iskanje</span><span class="en">Learning that changes search</span></h3>
+        <p><span class="sl">Atlas oblikuje pravila, jih rangira in odpira za preizkus. Njegove odločitve lahko spremenijo prihodnji nabor izvedljivih akcij.</span><span class="en">The Atlas forms and ranks rules, making them available for probing. Its decisions can change the future set of executable actions.</span></p>
+      </article>
+    </div>
+
+    <div class="band">
+      <strong><span class="sl">Povratna puščica: naučeno se vrne v delo.</span><span class="en">The reverse arrow: learning returns to work.</span></strong>
+      <p><span class="sl">Opažanje → naučeno pravilo → dejanska nova akcija → primerjalni preizkus prenosa → obračun celotnega stroška → promocija ali ohranjena zavrnitev s pogojem ponovnega odprtja.</span><span class="en">Observation → learned rule → actual new action → matched transfer validation → full cost accounting → promotion or a retained rejection with a reopening condition.</span></p>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <h3>Rank, don’t eliminate.</h3>
+        <p><span class="sl">Slabši rezultat zmanjša prednost. Arhiv ohrani razlog, dokaz in možnost ponovnega odprtja. Omejen aktivni Atlas lahko tako ostaja živ tudi po zapolnitvi.</span><span class="en">A weaker result lowers priority. The archive retains the reason, evidence and opportunity to reopen. A bounded active Atlas can keep learning after it fills up.</span></p>
+      </article>
+      <article class="card">
+        <h3>Learn from mistakes.</h3>
+        <p><span class="sl">Napake pri obnovi, nepravilni sestavi ali prenosu pravil postanejo trajni regresijski testi in preizkusi z znanim pravilnim izidom.</span><span class="en">Resume errors, composition violations and rule-transfer failures become durable regression tests and canaries with known expected outcomes.</span></p>
+      </article>
+    </div>
+
+    <details open>
+      <summary><span class="sl">Položaj proti svetovnemu vrhu (R4) — javni SOTA in primerjalne veje</span><span class="en">Position vs Public SOTA (R4) — external baselines and internal arms</span></summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="sl">Sistem / primerjalnik</span><span class="en">System / Comparator</span></th>
+              <th><span class="sl">Razred</span><span class="en">Category</span></th>
+              <th><span class="sl">Primerjava z 8zMaterials v0.3.0</span><span class="en">Standing vs 8zMaterials v0.3.0</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>AIRSS / USPEX / CALYPSO</strong></td>
+              <td><span class="sl">Klasični CSP iskalniki</span><span class="en">Classical CSP search</span></td>
+              <td><span class="badge warn"><span class="sl">Čaka čist CPU-s R4 tek</span><span class="en">Pending clean CPU-s R4 run</span></span></td>
+            </tr>
+            <tr>
+              <td><strong>GNoME / MatterGen</strong></td>
+              <td><span class="sl">Veliki grafni / difuzijski SOTA</span><span class="en">Large GNN / diffusion SOTA</span></td>
+              <td><span class="badge warn"><span class="sl">Brez DFT &amp; novosti — ni primerjave zmage</span><span class="en">No DFT/novelty — no superiority claim</span></span></td>
+            </tr>
+            <tr>
+              <td><strong>MACE / CHGNet</strong></td>
+              <td><span class="sl">Univerzalni MLIP potenciali</span><span class="en">Universal MLIP potentials</span></td>
+              <td><span class="badge cyan"><span class="sl">MACE-MPA-0 je evaluator znotraj arene</span><span class="en">MACE-MPA-0 is the arena evaluator</span></span></td>
+            </tr>
+            <tr>
+              <td><strong>B2 &amp; B6/H0</strong></td>
+              <td><span class="sl">Notranji UCB &amp; no-Atlas nadzor</span><span class="en">Internal UCB &amp; no-Atlas control</span></td>
+              <td><span class="badge warn"><span class="sl">Potreben svež izenačen proračun</span><span class="en">Requires fresh matched budget</span></span></td>
+            </tr>
+            <tr>
+              <td><strong>B6/H1 (8zMaterials FORK1)</strong></td>
+              <td><span class="sl">Native MDL×DCC + Atlas L2</span><span class="en">Native MDL×DCC + Atlas L2</span></td>
+              <td><span class="badge verified"><span class="sl">Pozitiven ML signal · 0 promov. pravil</span><span class="en">Positive ML signal · 0 promoted rules</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="meta">
+        <span class="sl">Napoved je zabeležena pred izidom, logične epohe so deterministične, učenje se knjiži natanko enkrat. Primerjave zahtevajo enake informacije in čisto računsko knjigovodstvo.</span>
+        <span class="en">Predictions are recorded before outcomes, logical epochs are deterministic, and learning commits exactly once. Fair comparisons require identical information and clean compute accounting.</span>
+      </p>
+    </details>
+  </section>
+
+  <!-- MEASURED EVIDENCE -->
+  <section id="evidence">
+    <h2><span class="sl">FORK1 še naprej ustvarja nov iskalni signal</span><span class="en">FORK1 continues to produce new search signal</span></h2>
+    <div class="grid">
+      <article class="card">
+        <h3><span class="sl">Napredek po forku</span><span class="en">Progress after the fork</span></h3>
+        <p><span class="sl">FORK1 je podedoval stanje pri epohi 1.807: 10.472 kandidatov, 4.469 kotlin in 105 F2. Naslednjih 56 epoh je dodalo 324 kandidatov, 107 novih kotlin in 5 novih F2 kotlin.</span><span class="en">FORK1 inherited the epoch-1807 state: 10,472 candidates, 4,469 basins and 105 F2. The next 56 epochs added 324 candidates, 107 new basins and 5 new F2 basins.</span></p>
+        <div class="small-grid">
+          <div><b>+56</b><span><span class="sl">epoh</span><span class="en">epochs</span></span></div>
+          <div><b>+107</b><span><span class="sl">novih kotlin</span><span class="en">new basins</span></span></div>
+          <div><b>+5</b><span><span class="sl">novih F2</span><span class="en">new F2</span></span></div>
+        </div>
+        <p class="meta"><span class="sl">Novi F2 so se pojavili v Al<sub>2</sub>SiO<sub>5</sub>, SiO<sub>2</sub>, Mg<sub>2</sub>SiO<sub>4</sub>, MgO in Ca<sub>2</sub>SiO<sub>4</sub>. Zadnji novi F2 v tem posnetku je pri epohi 1.843; nato je viden plato do 1.862.</span><span class="en">New F2 appeared in Al<sub>2</sub>SiO<sub>5</sub>, SiO<sub>2</sub>, Mg<sub>2</sub>SiO<sub>4</sub>, MgO and Ca<sub>2</sub>SiO<sub>4</sub>. The last new F2 in this snapshot is at epoch 1843, followed by a plateau through 1862.</span></p>
+      </article>
+
+      <article class="card">
+        <h3><span class="sl">Izmerjen vpliv DCC in L2 (14.904 odločitev)</span><span class="en">Measured DCC &amp; L2 impact (14,904 decisions)</span></h3>
+        <div class="bar-list">
+          <div class="bar-item">
+            <div class="bar-meta"><span><span class="sl">Statistics path ≠ surovi ranking</span><span class="en">Statistics path ≠ raw ranking</span></span><strong>12&#8239;671 (85,0%)</strong></div>
+            <div class="track"><div class="fill violet" style="width:85%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span><span class="sl">DCC-S spremenil izbrano akcijo</span><span class="en">DCC-S changed selected action</span></span><strong>9&#8239;118 (61,2%)</strong></div>
+            <div class="track"><div class="fill" style="width:61.2%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span><span class="sl">Starvation / coverage guard poseg</span><span class="en">Starvation / coverage guard</span></span><strong>4&#8239;213 (28,3%)</strong></div>
+            <div class="track"><div class="fill green" style="width:28.3%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span><span class="sl">L2/Atlas posegi v legal action space</span><span class="en">L2/Atlas legal action-space edits</span></span><strong>411 (330 <span class="sl">akcij</span><span class="en">actions</span>)</strong></div>
+            <div class="track"><div class="fill amber" style="width:9%"></div></div>
+          </div>
+        </div>
+        <p class="meta"><span class="sl">Plus 217 DCC-C posegov. To dokazuje vpliv krmilnika na pot iskanja, ne pa premoči nad izenačenim primerjalnikom.</span><span class="en">Plus 217 DCC-C interventions. This establishes controller influence on search trajectory, not superiority over a matched baseline.</span></p>
+      </article>
+
+      <article class="card">
+        <h3>Atlas (FORK1)</h3>
+        <p><span class="sl">Trenutni FORK1 Atlas beleži <strong>377</strong> ustvarjenih pravil, <strong>328</strong> zavrnitev, <strong>231</strong> ponovnih odprtj (reopen) in <strong>592</strong> arhivskih dogodkov. Aktivnih probe pravil je <strong>16</strong>, promoviranih pa <strong>0</strong>.</span><span class="en">The current FORK1 Atlas records <strong>377</strong> rules created, <strong>328</strong> rejections, <strong>231</strong> reopen events and <strong>592</strong> archive events. There are <strong>16</strong> active probe rules and <strong>0</strong> promoted rules.</span></p>
+        <p class="meta"><span class="sl">Zgodnji transfer primer iz 11. 9. (Mg<sub>2</sub>SiO<sub>4</sub> → Ca<sub>2</sub>SiO<sub>4</sub> pri epohi 552, −42,5 % CPU v F1, nato padec pri epohi 564 in arhiv s pogojem ponovnega odprtja) ostaja zgodovinska učna evidenca, ne dokaz splošnega prenosa v FORK1.</span><span class="en">The earlier 11 Sep transfer example (Mg<sub>2</sub>SiO<sub>4</sub> → Ca<sub>2</sub>SiO<sub>4</sub> at epoch 552, −42.5% F1 CPU, followed by failure at epoch 564 and archiving with a reopen condition) remains historical evidence, not proof of general transfer in FORK1.</span></p>
+      </article>
+
+      <article class="card">
+        <h3><span class="sl">Stroškovna os je trenutno kontaminirana</span><span class="en">The cost axis is currently contaminated</span></h3>
+        <p><span class="sl">Novi segment ima cap približno <strong>1.035.236</strong> CPU-core-s in zabeleženih približno <strong>231.832</strong> CPU-core-s porabe, vendar je <strong>~228.424</strong> core-s pripisanih kategoriji <code>coordinator_preflight_replay_io_unclassified</code>. Zato trenutni AUC/CPU ni pošten dokaz učinkovitosti algoritma.</span><span class="en">The new segment has a cap of about <strong>1,035,236</strong> CPU-core-s and about <strong>231,832</strong> CPU-core-s recorded as spent, but roughly <strong>228,424</strong> core-s are attributed to <code>coordinator_preflight_replay_io_unclassified</code>. Current AUC/CPU therefore is not a fair algorithm-efficiency measure.</span></p>
+        <p class="meta"><span class="sl">Sveže primerjalne kampanje zahtevajo čisto in primerljivo semantiko stroškovnega obračuna.</span><span class="en">Matched fresh campaigns require clean, comparable cost-accounting semantics.</span></p>
+      </article>
+    </div>
+
+    <div class="band">
+      <strong><span class="sl">Trenutni sklep:</span><span class="en">Current interpretation:</span></strong>
+      <p><span class="sl">Iskalni signal je pozitiven: po forku nastajajo nove F2 kotline in novi ML-best rezultati. Vendar še nimamo izenačenega dokaza, da B6/H1 MDL×DCC/Atlas premaga močan običajni primerjalnik.</span><span class="en">The search signal is positive: new F2 basins and new ML-best results appear after the fork. But there is not yet matched evidence that B6/H1 MDL×DCC/Atlas outperforms a strong ordinary comparator.</span></p>
+    </div>
+  </section>
+
+  <!-- CANDIDATES -->
+  <section id="candidates">
+    <h2><span class="sl">Kaj je med trenutnimi kandidati zanimivega?</span><span class="en">What is interesting among current candidates?</span></h2>
+    <p><span class="sl">FORK1 ni ostal le pri novih ID-jih kotlin. V novem segmentu so se pojavili tudi novi najboljši ML-screening energijski rezultati za več kemij. To je signal za nadaljnjo validacijo, ne trditev o stabilnosti.</span><span class="en">FORK1 did not merely add basin IDs. The new segment also produced new best ML-screening energy results for several chemistries. This is a signal for further validation, not a stability claim.</span></p>
+    <div class="grid">
+      <article class="card">
+        <div class="tag">Mg<sub>2</sub>SiO<sub>4</sub> · <span class="sl">PREVERJENA ML MERITEV</span><span class="en">VERIFIED ML MEASUREMENT</span></div>
+        <h3>−6.743028 eV/atom</h3>
+        <p><span class="sl">Nov ML-best rezultat v FORK1 in eden od kemijskih prostorov z novo F2 kotlino.</span><span class="en">A new ML-best result in FORK1 and one of the chemistries with a new F2 basin.</span></p>
+      </article>
+      <article class="card">
+        <div class="tag">Ca<sub>2</sub>SiO<sub>4</sub> · <span class="sl">PREVERJENA ML MERITEV</span><span class="en">VERIFIED ML MEASUREMENT</span></div>
+        <h3>−7.116942 eV/atom</h3>
+        <p><span class="sl">Nov ML-best rezultat; isti novi segment je ustvaril tudi novo F2 kotlino za Ca<sub>2</sub>SiO<sub>4</sub>.</span><span class="en">A new ML-best result; the same new segment also produced a new F2 basin for Ca<sub>2</sub>SiO<sub>4</sub>.</span></p>
+      </article>
+      <article class="card">
+        <div class="tag">CaAl<sub>2</sub>O<sub>4</sub> · <span class="sl">PREVERJENA ML MERITEV</span><span class="en">VERIFIED ML MEASUREMENT</span></div>
+        <h3>−7.097356 eV/atom</h3>
+        <p><span class="sl">Nov najboljši opaženi ML-screening rezultat v tej sestavi v trenutni liniji.</span><span class="en">A new best observed ML-screening result for this composition in the current lineage.</span></p>
+      </article>
+      <article class="card">
+        <div class="tag"><span class="sl">Nove F2 po forku</span><span class="en">New F2 after fork</span></div>
+        <h3>5</h3>
+        <p>Al<sub>2</sub>SiO<sub>5</sub> · SiO<sub>2</sub> · Mg<sub>2</sub>SiO<sub>4</sub> · MgO · Ca<sub>2</sub>SiO<sub>4</sub></p>
+        <p class="meta"><span class="sl">Surovih energij različnih kemij ne primerjamo neposredno med seboj. Za trditev o stabilnosti so potrebni kompatibilni referenčni izračuni, fazni diagram/hull in nato DFT ter po potrebi fononi/mehanska stabilnost.</span><span class="en">Raw energies across different chemistries are not directly comparable. Stability claims require compatible reference calculations, a phase diagram/hull, then DFT and, where appropriate, phonon/mechanical stability checks.</span></p>
+      </article>
+    </div>
+    <details>
+      <summary><span class="sl">Kaj bi štelo kot resnejši naslednji dokaz</span><span class="en">What would count as stronger next evidence</span></summary>
+      <p><span class="sl">Najbolj zanimive screening kandidate je treba zamrzniti kot validacijski nabor in jih preveriti z močnejšim neodvisnim modelom oziroma DFT. Ločeno mora arena izvesti sveže primerjalne kampanje proti močnim primerjalnikom z enakim informacijskim in čistim računskim proračunom.</span><span class="en">The most interesting screening candidates should be frozen as a validation set and checked with a stronger independent model or DFT. Separately, the arena must run matched fresh campaigns against strong comparators with the same information and clean compute budget.</span></p>
+    </details>
+  </section>
+
+  <!-- DISCOVERY PIPELINE -->
+  <section id="discovery">
+    <h2><span class="sl">Kako bomo prepoznali nov, uporaben material?</span><span class="en">How will we recognise a new, useful material?</span></h2>
+    <p><span class="sl">Arena danes hrani lasten Atlas in primerja strukture znotraj teka. Pripravljeni so vmesniki za referenčne zbirke, vendar ta tek še nima priklopljene napolnjene zunanje knjižnice. MACE je model energije in sil; ni katalog za potrjevanje novosti.</span><span class="en">The arena currently keeps its own Atlas and matches structures within the run. Reference-data interfaces are prepared, but this run has no populated external library connected. MACE is an energy and force model; it is not a novelty-verification catalogue.</span></p>
+    <ol class="checklist">
+      <li><strong><span class="sl">Preveri strukturo proti znanim materialom.</span><span class="en">Match the structure against known materials.</span></strong> <span class="sl">Polna periodična struktura se primerja z datiranimi zbirkami, kot sta <a href="https://docs.materialsproject.org/downloading-data/using-the-api/querying-data">Materials Project</a> in <a href="https://www.crystallography.net/cod/index.php">COD</a>. Enaka formula ne pomeni enake strukture; brez zadetka še ne pomeni dokazano novega materiala.</span><span class="en">Compare the full periodic structure with dated collections such as <a href="https://docs.materialsproject.org/downloading-data/using-the-api/querying-data">Materials Project</a> and <a href="https://www.crystallography.net/cod/index.php">COD</a>. The same formula does not imply the same structure; no match is not yet proof of a new material.</span></li>
+      <li><strong><span class="sl">Preveri fizikalno obstojnost.</span><span class="en">Check physical stability.</span></strong> <span class="sl">Neodvisen DFT izračun, primerljive energije vseh konkurenčnih faz in <a href="https://docs.materialsproject.org/methodology/materials-methodology/thermodynamic-stability/phase-diagrams-pds">fazni diagram oziroma energijska ovojnica</a>; nato dinamična in mehanska stabilnost.</span><span class="en">Independent DFT calculations, compatible energies for competing phases and a <a href="https://docs.materialsproject.org/methodology/materials-methodology/thermodynamic-stability/phase-diagrams-pds">phase diagram / convex hull</a>, followed by dynamical and mechanical stability checks.</span></li>
+      <li><strong><span class="sl">Izmeri lastnost, zaradi katere je material dober.</span><span class="en">Measure the property that makes the material useful.</span></strong> <span class="sl">Na primer ionsko prevodnost, trdoto ali temperaturno obstojnost proti jasnemu referenčnemu materialu. Sedanji F2 tega ne meri. Sinteza in eksperimentalna meritev zaključita preverjanje.</span><span class="en">For example, ionic conductivity, hardness or temperature tolerance against a clear reference material. Current F2 does not measure these. Synthesis and experimental measurement complete the verification.</span></li>
+    </ol>
+  </section>
+
+  <!-- PROVENANCE -->
+  <section id="provenance">
+    <h2><span class="sl">Kaj je preverjeno in na katerem posnetku</span><span class="en">What was checked, and on which snapshot</span></h2>
+    <p><span class="sl">Trenutni javni posnetek temelji na compact FORK1 FAST-RICH Live Extractu z naslednjo epohalno mejo 1.863. Pokritost je <code>PARTIAL_HISTORY</code>: dovolj za trenutno stanje, agregate, Atlas/policy/controller evidence in omejeno nedavno zgodovino, ne pa za polni replay vseh zgodovinskih dokumentov.</span><span class="en">The current public snapshot is based on the compact FORK1 FAST-RICH Live Extract with next-epoch boundary 1,863. Coverage is <code>PARTIAL_HISTORY</code>: enough for current state, aggregates, Atlas/policy/controller evidence and bounded recent history, but not a full replay of every historical document.</span></p>
+    <details open>
+      <summary><span class="sl">Trenutni vir (22. 9. 2026)</span><span class="en">Current source (22 Sep 2026)</span></summary>
+      <p class="source-name">8zMaterials_HF2_FORK1_LIVE_EXTRACT_20260922_124109_975911.zip</p>
+      <p class="hash">SHA-256: a3f616d5e6fa51b782b5ae0e83ea0d65cae05c23a57c4d685f9fd0959bd5b09d<br>SHA3-256: 2d1fd4f43d04a66ceb77f4deaa2aa3c9dbf45c6f21e69f20c0f7b2c065ccfdbf</p>
+      <p><span class="sl">5,41 MB (5.413.733 B) zunanji paket · ~14,29 MB nekompresiranega rich payload-a · run ID <code>compact-fork-332e1f36e631fa8b9ffc980d</code> · <code>next_epoch 1863</code> · <code>strict_original_budget_continuation=False</code>.</span><span class="en">5.41 MB (5,413,733 B) outer bundle · ~14.29 MB uncompressed rich payload · run ID <code>compact-fork-332e1f36e631fa8b9ffc980d</code> · <code>next_epoch 1863</code> · <code>strict_original_budget_continuation=False</code>.</span></p>
+    </details>
+    <details>
+      <summary><span class="sl">Zgodovinski baseline (11.–13. 9. 2026)</span><span class="en">Historical baseline (11–13 Sep 2026)</span></summary>
+      <p><span class="sl">Posnetek 11.–13. septembra ostaja pomemben za zgodovino razvoja in zgodnje transfer poskuse (vključno z 260 testi / <code>D0-D23 PASS</code>), vendar ni več trenutno stanje. Števci 39 F2, 260 pravil in zgodnji matched-transfer primer se zato ne smejo brati kot trenutno stanje FORK1.</span><span class="en">The 11–13 September snapshot remains important as development history and for early transfer experiments (including 260 tests / <code>D0-D23 PASS</code>), but it is no longer current status. Counts such as 39 F2, 260 rules and the early matched-transfer example should therefore not be read as current FORK1 state.</span></p>
+    </details>
+    <div class="links">
+      <a href="./evidence/8zMaterials_NATIVE_20260922.json"><span class="sl">Javni merilni zapis · 22 Sep JSON</span><span class="en">Public evidence record · 22 Sep JSON</span></a>
+      <a href="./evidence/8zMaterials_NATIVE_20260911.json"><span class="sl">Zgodovinski baseline · 11 Sep JSON</span><span class="en">Historical baseline · 11 Sep JSON</span></a>
+      <a href="./index-todo.html#arena=materials-v020-native"><span class="sl">Zapis arene v 8Z Control</span><span class="en">Arena record in 8Z Control</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <b>BD × AI Lab · 8zMaterials</b>
+  <p>Rank, don’t eliminate. Learn from mistakes.</p>
+  <p>
+    <span class="sl">FORK1 ML-screening posnetek (22. 9. 2026) + interaktivni Pareto raziskovalec in simulator toka. Brez potrjene trditve o novem ali stabilnem materialu, 0 promoviranih pravil Atlas in brez izenačenega R4 dokaza premoči MDL×DCC.</span>
+    <span class="en">FORK1 ML-screening snapshot (22 Sep 2026) + interactive Pareto explorer and flow simulator. No confirmed new/stable-material claim, 0 promoted Atlas rules, and no matched R4 superiority claim for MDL×DCC.</span>
+  </p>
+</footer>
+
 <script>
-(function(){'use strict';
- const buttons=[...document.querySelectorAll('[data-language]')];
- buttons.forEach(b=>b.addEventListener('click',()=>window.MDLxDCCLocale.choose(b.dataset.language)));
- window.MDLxDCCLocale.subscribe(lang=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===lang))));
- const sizes=[1,1.125,1.25,1.5];let index=0;
- try{const saved=Number(localStorage.getItem('8zmaterials-reader-size'));if(Number.isInteger(saved)&&saved>=0&&saved<sizes.length)index=saved;}catch(_){}
- function resize(){document.documentElement.style.setProperty('--reader-scale',sizes[index]);document.getElementById('text-smaller').disabled=index===0;document.getElementById('text-larger').disabled=index===sizes.length-1;try{localStorage.setItem('8zmaterials-reader-size',String(index));}catch(_){}}
- document.getElementById('text-smaller').addEventListener('click',()=>{index=Math.max(0,index-1);resize();});
- document.getElementById('text-larger').addEventListener('click',()=>{index=Math.min(sizes.length-1,index+1);resize();});resize();
+(function () {
+  'use strict';
+
+  /* =========================================================================
+     0. CONSTANTS, VERIFIED FORK1 SUMMARY & DETERMINISTIC PRNG
+     ========================================================================= */
+  const STORAGE_KEY = '8zmaterials-explorer-v1';
+  const THEME_KEY = '8zmaterials-theme';
+  const SIZE_KEY = '8zmaterials-reader-size';
+  const SAMPLE_SEED = 0x82A7E115;
+
+  const VERIFIED_FORK1 = Object.freeze({
+    as_of: '2026-09-22',
+    code_line: 'v0.3.0C1HF2',
+    lineage: 'FORK1',
+    committed_epochs: 1863,
+    committed_candidates: 10796,
+    committed_leases: 14904,
+    basins: 4576,
+    f2_qualified_basins: 110,
+    dcc_s_override_fraction: 0.612,
+    dcc_s_override_count: 9118,
+    atlas_promoted_rules: 0,
+    atlas_active_probe_rules: 16,
+    dft_validated: false,
+    materials_project_novelty_checked: false,
+    r4_sota_matched_benchmark_complete: false
+  });
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function prefersReducedMotion() { return reducedMotionQuery.matches; }
+
+  function currentLang() {
+    return window.MDLxDCCLocale ? window.MDLxDCCLocale.current() : (document.documentElement.dataset.lang || 'sl');
+  }
+  function tr(sl, en) { return currentLang() === 'en' ? en : sl; }
+
+  /* =========================================================================
+     1. THEME, LANGUAGE & TEXT-SCALE CONTROLS
+     ========================================================================= */
+  const langButtons = [...document.querySelectorAll('[data-language]')];
+  langButtons.forEach(btn => btn.addEventListener('click', () => window.MDLxDCCLocale.choose(btn.dataset.language)));
+
+  const themeBtn = document.getElementById('theme-toggle');
+  const themeIcon = document.getElementById('theme-icon');
+  const themeLabelSl = document.getElementById('theme-label-sl');
+  const themeLabelEn = document.getElementById('theme-label-en');
+  const metaThemeColor = document.getElementById('meta-theme-color');
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+  function applyTheme(theme, persist) {
+    const t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    const isLight = t === 'light';
+    themeBtn.setAttribute('aria-pressed', String(isLight));
+    themeIcon.textContent = isLight ? '☾' : '☀';
+    themeLabelSl.textContent = isLight ? 'Temna' : 'Svetla';
+    themeLabelEn.textContent = isLight ? 'Dark' : 'Light';
+    if (metaThemeColor) metaThemeColor.setAttribute('content', isLight ? '#f4f7fb' : '#050811');
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+    }
+    requestParetoDraw();
+    requestSimDraw();
+  }
+  themeBtn.addEventListener('click', () => applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true));
+
+  const sizes = [1, 1.125, 1.25, 1.4];
+  let sizeIndex = 0;
+  try {
+    const savedSize = Number(localStorage.getItem(SIZE_KEY));
+    if (Number.isInteger(savedSize) && savedSize >= 0 && savedSize < sizes.length) sizeIndex = savedSize;
+  } catch (_) {}
+  function applyTextScale() {
+    document.documentElement.style.setProperty('--reader-scale', String(sizes[sizeIndex]));
+    document.getElementById('text-smaller').disabled = sizeIndex === 0;
+    document.getElementById('text-larger').disabled = sizeIndex === sizes.length - 1;
+    try { localStorage.setItem(SIZE_KEY, String(sizeIndex)); } catch (_) {}
+  }
+  document.getElementById('text-smaller').addEventListener('click', () => { sizeIndex = Math.max(0, sizeIndex - 1); applyTextScale(); });
+  document.getElementById('text-larger').addEventListener('click', () => { sizeIndex = Math.min(sizes.length - 1, sizeIndex + 1); applyTextScale(); });
+  applyTextScale();
+
+  /* =========================================================================
+     2. DETERMINISTIC ILLUSTRATIVE CRYSTAL BASIN DATASET (N = 96)
+     Calibrated to the 12 real FORK1 oxide/silicate chemistries & ratios.
+     Explicitly labeled as illustrative workflow sample (NOT DFT E_hull).
+     ========================================================================= */
+  const COMPOSITIONS = [
+    'Mg2SiO4', 'Ca2SiO4', 'CaAl2O4', 'Al2SiO5',
+    'SiO2', 'MgO', 'CaO', 'Al2O3',
+    'CaSiO3', 'MgAl2O4', 'MgCaSiO4', 'MgSiO3'
+  ];
+
+  const FORMULA_PRETTY = {
+    Mg2SiO4: 'Mg₂SiO₄', Ca2SiO4: 'Ca₂SiO₄', CaAl2O4: 'CaAl₂O₄', Al2SiO5: 'Al₂SiO₅',
+    SiO2: 'SiO₂', MgO: 'MgO', CaO: 'CaO', Al2O3: 'Al₂O₃',
+    CaSiO3: 'CaSiO₃', MgAl2O4: 'MgAl₂O₄', MgCaSiO4: 'MgCaSiO₄', MgSiO3: 'MgSiO₃'
+  };
+
+  const SYMMETRY_META = {
+    cubic: {
+      sl: 'Kubična', en: 'Cubic',
+      colorDark: '#22d3ee', colorLight: '#0369a1',
+      groups: [
+        { hm: 'Fm-3m', num: 225, baseBits: 18 },
+        { hm: 'Fd-3m', num: 227, baseBits: 23 },
+        { hm: 'Pm-3m', num: 221, baseBits: 16 },
+        { hm: 'Ia-3d', num: 230, baseBits: 29 },
+        { hm: 'P213',  num: 198, baseBits: 32 }
+      ]
+    },
+    tetragonal: {
+      sl: 'Tetragonalna', en: 'Tetragonal',
+      colorDark: '#34d399', colorLight: '#047857',
+      groups: [
+        { hm: 'I41/amd', num: 141, baseBits: 34 },
+        { hm: 'P42/mnm', num: 136, baseBits: 31 },
+        { hm: 'I4/mcm',  num: 140, baseBits: 38 },
+        { hm: 'P4/mmm',  num: 123, baseBits: 28 },
+        { hm: 'I-42d',   num: 122, baseBits: 42 }
+      ]
+    },
+    orthorhombic: {
+      sl: 'Ortorombska', en: 'Orthorhombic',
+      colorDark: '#fbbf24', colorLight: '#b45309',
+      groups: [
+        { hm: 'Pnma',    num: 62, baseBits: 48 },
+        { hm: 'Pbcn',    num: 60, baseBits: 54 },
+        { hm: 'Cmcm',    num: 63, baseBits: 44 },
+        { hm: 'Pnnm',    num: 58, baseBits: 51 },
+        { hm: 'Fddd',    num: 70, baseBits: 58 },
+        { hm: 'P212121', num: 19, baseBits: 63 }
+      ]
+    },
+    hexagonal: {
+      sl: 'Heksagonalna', en: 'Hexagonal',
+      colorDark: '#c4b5fd', colorLight: '#6d28d9',
+      groups: [
+        { hm: 'R-3c',   num: 167, baseBits: 36 },
+        { hm: 'P63/mmc', num: 194, baseBits: 33 },
+        { hm: 'P3121',  num: 152, baseBits: 41 },
+        { hm: 'R-3m',   num: 166, baseBits: 30 },
+        { hm: 'P63mc',  num: 186, baseBits: 45 }
+      ]
+    },
+    monoclinic: {
+      sl: 'Monoklinska', en: 'Monoclinic',
+      colorDark: '#fb7185', colorLight: '#be123c',
+      groups: [
+        { hm: 'P21/c', num: 14, baseBits: 74 },
+        { hm: 'C2/c',  num: 15, baseBits: 68 },
+        { hm: 'P21/m', num: 11, baseBits: 79 },
+        { hm: 'C2/m',  num: 12, baseBits: 71 },
+        { hm: 'P-1',   num: 2,  baseBits: 94 }
+      ]
+    }
+  };
+  const SYM_KEYS = Object.keys(SYMMETRY_META);
+
+  function buildDeterministicDataset() {
+    const rng = mulberry32(SAMPLE_SEED);
+    const items = [];
+
+    // Curated post-fork & F2 anchor points forming a realistic complexity-vs-energy Pareto trade-off
+    // (simpler high-symmetry binary oxides vs deeper lower-symmetry ternary silicates/aluminates)
+    const anchors = [
+      {
+        id: 'SIM-F2-001', formula: 'Ca2SiO4', sym: 'orthorhombic', sgIdx: 0,
+        ehullMeV: 8.4, l0InitMeV: 168.0, mdlBits: 49.2, wyckoff: 5, f2: true, postFork: true,
+        epoch: 1843, dccStatus: 'rescued', forceMax: 0.019,
+        verifiedMlBestEv: -7.116942,
+        reopenCount: 2
+      },
+      {
+        id: 'SIM-F2-002', formula: 'Mg2SiO4', sym: 'orthorhombic', sgIdx: 0,
+        ehullMeV: 11.8, l0InitMeV: 174.5, mdlBits: 44.6, wyckoff: 4, f2: true, postFork: true,
+        epoch: 1837, dccStatus: 'rescued', forceMax: 0.022,
+        verifiedMlBestEv: -6.743028,
+        reopenCount: 3
+      },
+      {
+        id: 'SIM-F2-003', formula: 'CaAl2O4', sym: 'monoclinic', sgIdx: 0,
+        ehullMeV: 5.6, l0InitMeV: 192.0, mdlBits: 73.5, wyckoff: 7, f2: true, postFork: true,
+        epoch: 1831, dccStatus: 'atlas_probe', forceMax: 0.026,
+        verifiedMlBestEv: -7.097356,
+        reopenCount: 1
+      },
+      {
+        id: 'SIM-F2-004', formula: 'MgO', sym: 'cubic', sgIdx: 0,
+        ehullMeV: 29.4, l0InitMeV: 74.0, mdlBits: 17.6, wyckoff: 2, f2: true, postFork: true,
+        epoch: 1818, dccStatus: 'raw', forceMax: 0.011,
+        verifiedMlBestEv: null,
+        reopenCount: 0
+      },
+      {
+        id: 'SIM-F2-005', formula: 'SiO2', sym: 'tetragonal', sgIdx: 1,
+        ehullMeV: 21.2, l0InitMeV: 151.0, mdlBits: 28.4, wyckoff: 3, f2: true, postFork: true,
+        epoch: 1824, dccStatus: 'redirected', forceMax: 0.021,
+        verifiedMlBestEv: null,
+        reopenCount: 1
+      },
+      {
+        id: 'SIM-F2-006', formula: 'Al2SiO5', sym: 'orthorhombic', sgIdx: 3,
+        ehullMeV: 24.9, l0InitMeV: 164.0, mdlBits: 54.4, wyckoff: 6, f2: true, postFork: true,
+        epoch: 1812, dccStatus: 'rescued', forceMax: 0.028,
+        verifiedMlBestEv: null,
+        reopenCount: 2
+      },
+      {
+        id: 'SIM-F2-007', formula: 'Al2O3', sym: 'hexagonal', sgIdx: 0,
+        ehullMeV: 15.8, l0InitMeV: 98.0, mdlBits: 34.8, wyckoff: 3, f2: true, postFork: false,
+        epoch: 1612, dccStatus: 'redirected', forceMax: 0.015,
+        verifiedMlBestEv: null,
+        reopenCount: 1
+      },
+      {
+        id: 'SIM-F2-008', formula: 'CaO', sym: 'cubic', sgIdx: 2,
+        ehullMeV: 35.6, l0InitMeV: 78.0, mdlBits: 15.2, wyckoff: 2, f2: true, postFork: false,
+        epoch: 1495, dccStatus: 'raw', forceMax: 0.014,
+        verifiedMlBestEv: null,
+        reopenCount: 0
+      }
+    ];
+
+    anchors.forEach(a => {
+      const sg = SYMMETRY_META[a.sym].groups[a.sgIdx];
+      items.push({
+        id: a.id,
+        formula: a.formula,
+        prettyFormula: FORMULA_PRETTY[a.formula],
+        sym: a.sym,
+        sgSymbol: sg.hm,
+        sgNumber: sg.num,
+        ehullMeV: a.ehullMeV,
+        l0InitMeV: a.l0InitMeV,
+        mdlBits: a.mdlBits,
+        wyckoff: a.wyckoff,
+        f2: a.f2,
+        postFork: a.postFork,
+        epoch: a.epoch,
+        dccStatus: a.dccStatus,
+        forceMax: a.forceMax,
+        verifiedMlBestEv: a.verifiedMlBestEv,
+        reopenCount: a.reopenCount,
+        hardFilterLost: a.l0InitMeV > 135,
+        provenance: a.verifiedMlBestEv !== null ? 'illustrative_with_ml_anchor' : 'illustrative_sample'
+      });
+    });
+
+    // Generate remaining 88 deterministic illustrative basins (total N = 96)
+    for (let i = items.length; i < 96; i++) {
+      const formula = COMPOSITIONS[Math.floor(rng() * COMPOSITIONS.length)];
+      const symRoll = rng();
+      const sym = symRoll < 0.17 ? 'cubic'
+        : symRoll < 0.35 ? 'tetragonal'
+        : symRoll < 0.60 ? 'orthorhombic'
+        : symRoll < 0.80 ? 'hexagonal'
+        : 'monoclinic';
+      const groups = SYMMETRY_META[sym].groups;
+      const sg = groups[Math.floor(rng() * groups.length)];
+
+      // Calibrated DCC-S distribution (~61.2% DCC-S override = rescued + redirected)
+      const statusRoll = rng();
+      let dccStatus = 'raw';
+      if (statusRoll < 0.27) dccStatus = 'rescued';
+      else if (statusRoll < 0.612) dccStatus = 'redirected';
+      else if (statusRoll < 0.72) dccStatus = 'atlas_probe';
+      else dccStatus = 'raw';
+
+      const f2 = rng() < (dccStatus === 'rescued' ? 0.36 : dccStatus === 'atlas_probe' ? 0.30 : 0.16);
+      const postFork = rng() < 0.14;
+      const epoch = postFork ? (1808 + Math.floor(rng() * 55)) : (180 + Math.floor(rng() * 1626));
+
+      const mdlJitter = (rng() - 0.38) * 26;
+      const mdlBits = Number(Math.max(14.0, Math.min(118.0, sg.baseBits + mdlJitter)).toFixed(1));
+      const wyckoff = Math.max(2, Math.min(11, Math.round(mdlBits / 11)));
+
+      let ehullMeV;
+      // Keep generated illustrative scatter above the smooth Pareto envelope curve
+      const minEnvelope = Math.max(9.0, 44.0 - mdlBits * 0.42);
+      if (f2) {
+        ehullMeV = minEnvelope + 4 + Math.pow(rng(), 1.25) * 62;
+      } else {
+        ehullMeV = minEnvelope + 24 + Math.pow(rng(), 0.92) * 195;
+      }
+      if (dccStatus === 'rescued' && rng() < 0.42) {
+        ehullMeV = Math.max(minEnvelope + 2.5, ehullMeV * 0.62);
+      }
+      ehullMeV = Number(Math.min(254.0, Math.max(minEnvelope + 1.5, ehullMeV)).toFixed(1));
+
+      // Initial unrelaxed L0 energy proxy (rescued basins intentionally start high above 135 meV/at!)
+      const l0Jump = dccStatus === 'rescued'
+        ? (95 + rng() * 115)
+        : (25 + rng() * 95);
+      const l0InitMeV = Number(Math.max(ehullMeV + 18, Math.min(295, ehullMeV + l0Jump)).toFixed(1));
+
+      const forceMax = Number((f2 ? (0.012 + rng() * 0.036) : (0.045 + rng() * 0.165)).toFixed(3));
+      const reopenCount = dccStatus === 'rescued' ? (1 + Math.floor(rng() * 3))
+        : dccStatus === 'atlas_probe' ? (1 + Math.floor(rng() * 2)) : 0;
+
+      items.push({
+        id: 'SIM-B' + String(i + 1).padStart(3, '0'),
+        formula,
+        prettyFormula: FORMULA_PRETTY[formula],
+        sym,
+        sgSymbol: sg.hm,
+        sgNumber: sg.num,
+        ehullMeV,
+        l0InitMeV,
+        mdlBits,
+        wyckoff,
+        f2,
+        postFork,
+        epoch,
+        dccStatus,
+        forceMax,
+        verifiedMlBestEv: null,
+        reopenCount,
+        hardFilterLost: l0InitMeV > 135,
+        provenance: 'illustrative_sample'
+      });
+    }
+    return items;
+  }
+
+  const BASINS = buildDeterministicDataset();
+
+  // Populate composition <select>
+  const compSelect = document.getElementById('comp-filter');
+  COMPOSITIONS.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = FORMULA_PRETTY[c];
+    compSelect.appendChild(opt);
+  });
+
+  /* =========================================================================
+     3. PERSISTENT STATE (localStorage)
+     ========================================================================= */
+  const DEFAULT_STATE = {
+    sym: 'all',
+    ehullMax: 260,
+    dcc: 'all',
+    comp: 'all',
+    xAxis: 'complexity',
+    f2Only: false,
+    postForkOnly: false,
+    showPareto: true,
+    selectedId: 'SIM-F2-001',
+    simMode: 'compare',
+    simDccRate: 61.2,
+    simHardCut: 135,
+    simReopen: 65,
+    simSeed: 'fork1'
+  };
+
+  let state = Object.assign({}, DEFAULT_STATE);
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        if (parsed.sym === 'all' || SYM_KEYS.includes(parsed.sym)) state.sym = parsed.sym;
+        if (Number.isFinite(parsed.ehullMax) && parsed.ehullMax >= 25 && parsed.ehullMax <= 260) state.ehullMax = parsed.ehullMax;
+        if (['all', 'rescued', 'redirected', 'atlas_probe', 'raw'].includes(parsed.dcc)) state.dcc = parsed.dcc;
+        if (parsed.comp === 'all' || COMPOSITIONS.includes(parsed.comp)) state.comp = parsed.comp;
+        if (['complexity', 'spacegroup'].includes(parsed.xAxis)) state.xAxis = parsed.xAxis;
+        if (typeof parsed.f2Only === 'boolean') state.f2Only = parsed.f2Only;
+        if (typeof parsed.postForkOnly === 'boolean') state.postForkOnly = parsed.postForkOnly;
+        if (typeof parsed.showPareto === 'boolean') state.showPareto = parsed.showPareto;
+        if (typeof parsed.selectedId === 'string' && BASINS.some(b => b.id === parsed.selectedId)) state.selectedId = parsed.selectedId;
+        if (['compare', 'dcc', 'hard'].includes(parsed.simMode)) state.simMode = parsed.simMode;
+        if (Number.isFinite(parsed.simDccRate) && parsed.simDccRate >= 0 && parsed.simDccRate <= 90) state.simDccRate = parsed.simDccRate;
+        if (Number.isFinite(parsed.simHardCut) && parsed.simHardCut >= 80 && parsed.simHardCut <= 210) state.simHardCut = parsed.simHardCut;
+        if (Number.isFinite(parsed.simReopen) && parsed.simReopen >= 10 && parsed.simReopen <= 100) state.simReopen = parsed.simReopen;
+        if (['fork1', 'barrier', 'sparse'].includes(parsed.simSeed)) state.simSeed = parsed.simSeed;
+      }
+    }
+  } catch (_) {}
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  /* =========================================================================
+     4. PARETO FRONT ENGINE (EXACT O(N log N) 2D NON-DOMINATED SWEEP)
+     ========================================================================= */
+  function xMetric(b, mode) {
+    return mode === 'spacegroup' ? b.sgNumber : b.mdlBits;
+  }
+
+  function computePareto(filtered, mode) {
+    if (!filtered.length) return { front: [], frontSet: new Set(), dominatedBy: new Map() };
+    const sorted = filtered.slice().sort((a, b) => {
+      if (mode === 'spacegroup') {
+        // Maximize space group number (higher symmetry) & minimize ehullMeV
+        if (b.sgNumber !== a.sgNumber) return b.sgNumber - a.sgNumber;
+        return a.ehullMeV - b.ehullMeV;
+      }
+      // Minimize MDL complexity bits & minimize ehullMeV
+      if (a.mdlBits !== b.mdlBits) return a.mdlBits - b.mdlBits;
+      return a.ehullMeV - b.ehullMeV;
+    });
+
+    const front = [];
+    const frontSet = new Set();
+    const dominatedBy = new Map();
+    let bestY = Infinity;
+    let bestPoint = null;
+
+    for (const p of sorted) {
+      if (p.ehullMeV < bestY - 1e-9) {
+        front.push(p);
+        frontSet.add(p.id);
+        bestY = p.ehullMeV;
+        bestPoint = p;
+      } else if (bestPoint) {
+        dominatedBy.set(p.id, {
+          by: bestPoint,
+          deltaEhull: Number((p.ehullMeV - bestPoint.ehullMeV).toFixed(1))
+        });
+      }
+    }
+    return { front, frontSet, dominatedBy };
+  }
+
+  let filteredBasins = [];
+  let paretoData = { front: [], frontSet: new Set(), dominatedBy: new Map() };
+
+  function getFiltered() {
+    return BASINS.filter(b => {
+      if (state.sym !== 'all' && b.sym !== state.sym) return false;
+      if (b.ehullMeV > state.ehullMax) return false;
+      if (state.dcc !== 'all' && b.dccStatus !== state.dcc) return false;
+      if (state.comp !== 'all' && b.formula !== state.comp) return false;
+      if (state.f2Only && !b.f2) return false;
+      if (state.postForkOnly && !b.postFork) return false;
+      return true;
+    });
+  }
+
+  function dccLabel(status) {
+    if (status === 'rescued') return tr('DCC-S rešeno (Rank-Retained)', 'DCC-S Rescued (Rank-Retained)');
+    if (status === 'redirected') return tr('DCC-S preusmerjeno', 'DCC-S Redirected');
+    if (status === 'atlas_probe') return tr('L2 Atlas probe (0 promov.)', 'L2 Atlas Probed (0 promoted)');
+    return tr('Surovi top-rang', 'Raw top-ranked');
+  }
+
+  function symLabel(sym) {
+    const m = SYMMETRY_META[sym];
+    return m ? (currentLang() === 'en' ? m.en : m.sl) : sym;
+  }
+
+  function symColor(sym) {
+    const m = SYMMETRY_META[sym];
+    if (!m) return '#22d3ee';
+    return currentTheme() === 'light' ? m.colorLight : m.colorDark;
+  }
+
+  function latticeSVG(sym, color) {
+    const stroke = color;
+    const node = currentTheme() === 'light' ? '#0f172a' : '#eaf1fb';
+    if (sym === 'cubic') {
+      return `<svg viewBox="0 0 80 80" aria-hidden="true">
+        <rect x="22" y="24" width="34" height="34" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <rect x="34" y="14" width="34" height="34" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <line x1="22" y1="24" x2="34" y2="14" stroke="${stroke}" stroke-width="1.5"/>
+        <line x1="56" y1="24" x2="68" y2="14" stroke="${stroke}" stroke-width="1.5"/>
+        <line x1="22" y1="58" x2="34" y2="48" stroke="${stroke}" stroke-width="1.5"/>
+        <line x1="56" y1="58" x2="68" y2="48" stroke="${stroke}" stroke-width="1.5"/>
+        <circle cx="22" cy="24" r="3" fill="${node}"/><circle cx="56" cy="24" r="3" fill="${node}"/>
+        <circle cx="22" cy="58" r="3" fill="${node}"/><circle cx="56" cy="58" r="3" fill="${node}"/>
+        <circle cx="45" cy="36" r="3.6" fill="${stroke}"/>
+      </svg>`;
+    }
+    if (sym === 'tetragonal') {
+      return `<svg viewBox="0 0 80 80" aria-hidden="true">
+        <rect x="26" y="14" width="24" height="48" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <rect x="36" y="8" width="24" height="48" fill="none" stroke="${stroke}" stroke-width="1.4" stroke-dasharray="3 2"/>
+        <line x1="26" y1="14" x2="36" y2="8" stroke="${stroke}" stroke-width="1.4"/>
+        <line x1="50" y1="14" x2="60" y2="8" stroke="${stroke}" stroke-width="1.4"/>
+        <line x1="26" y1="62" x2="36" y2="56" stroke="${stroke}" stroke-width="1.4"/>
+        <line x1="50" y1="62" x2="60" y2="56" stroke="${stroke}" stroke-width="1.4"/>
+        <circle cx="43" cy="35" r="4" fill="${stroke}"/>
+        <circle cx="26" cy="14" r="2.8" fill="${node}"/><circle cx="50" cy="62" r="2.8" fill="${node}"/>
+      </svg>`;
+    }
+    if (sym === 'hexagonal') {
+      return `<svg viewBox="0 0 80 80" aria-hidden="true">
+        <polygon points="40,10 64,23 64,53 40,66 16,53 16,23" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <line x1="40" y1="10" x2="40" y2="66" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <line x1="16" y1="23" x2="64" y2="53" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <line x1="64" y1="23" x2="16" y2="53" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <circle cx="40" cy="38" r="4" fill="${stroke}"/>
+        <circle cx="40" cy="10" r="2.8" fill="${node}"/><circle cx="64" cy="23" r="2.8" fill="${node}"/>
+        <circle cx="64" cy="53" r="2.8" fill="${node}"/><circle cx="40" cy="66" r="2.8" fill="${node}"/>
+        <circle cx="16" cy="53" r="2.8" fill="${node}"/><circle cx="16" cy="23" r="2.8" fill="${node}"/>
+      </svg>`;
+    }
+    if (sym === 'monoclinic') {
+      return `<svg viewBox="0 0 80 80" aria-hidden="true">
+        <polygon points="24,18 62,18 52,60 14,60" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <polygon points="34,10 70,10 60,52 24,52" fill="none" stroke="${stroke}" stroke-width="1.4" stroke-dasharray="3 2"/>
+        <line x1="24" y1="18" x2="34" y2="10" stroke="${stroke}" stroke-width="1.4"/>
+        <line x1="62" y1="18" x2="70" y2="10" stroke="${stroke}" stroke-width="1.4"/>
+        <line x1="14" y1="60" x2="24" y2="52" stroke="${stroke}" stroke-width="1.4"/>
+        <line x1="52" y1="60" x2="60" y2="52" stroke="${stroke}" stroke-width="1.4"/>
+        <circle cx="42" cy="35" r="3.8" fill="${stroke}"/>
+        <circle cx="24" cy="18" r="2.8" fill="${node}"/><circle cx="52" cy="60" r="2.8" fill="${node}"/>
+      </svg>`;
+    }
+    // orthorhombic
+    return `<svg viewBox="0 0 80 80" aria-hidden="true">
+      <rect x="16" y="24" width="44" height="32" fill="none" stroke="${stroke}" stroke-width="2"/>
+      <rect x="28" y="14" width="44" height="32" fill="none" stroke="${stroke}" stroke-width="1.4" stroke-dasharray="3 2"/>
+      <line x1="16" y1="24" x2="28" y2="14" stroke="${stroke}" stroke-width="1.4"/>
+      <line x1="60" y1="24" x2="72" y2="14" stroke="${stroke}" stroke-width="1.4"/>
+      <line x1="16" y1="56" x2="28" y2="46" stroke="${stroke}" stroke-width="1.4"/>
+      <line x1="60" y1="56" x2="72" y2="46" stroke="${stroke}" stroke-width="1.4"/>
+      <circle cx="44" cy="35" r="3.8" fill="${stroke}"/>
+      <circle cx="16" cy="24" r="2.8" fill="${node}"/><circle cx="60" cy="56" r="2.8" fill="${node}"/>
+    </svg>`;
+  }
+
+  /* =========================================================================
+     5. PARETO EXPLORER CANVAS (60 FPS HiDPI + SMOOTH TRANSITIONS + HIT TEST)
+     ========================================================================= */
+  const paretoWrap = document.getElementById('pareto-canvas-wrap');
+  const paretoCanvas = document.getElementById('pareto-canvas');
+  const paretoCtx = paretoCanvas.getContext('2d');
+  const paretoTooltip = document.getElementById('pareto-tooltip');
+
+  let hoveredId = null;
+  let screenPoints = []; // { basin, x, y, r }
+  let animPos = new Map(); // id -> { x, y }
+  let paretoRaf = 0;
+  let pulsePhase = 0;
+
+  function resizeCanvas(canvas, wrap) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = wrap.getBoundingClientRect();
+    const w = Math.max(240, Math.round(rect.width));
+    const h = Math.max(240, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    return { w, h, dpr };
+  }
+
+  function themePalette() {
+    const light = currentTheme() === 'light';
+    return light ? {
+      bg: '#f8fafd',
+      grid: 'rgba(15,23,42,0.10)',
+      axis: '#475569',
+      text: '#0f172a',
+      muted: '#475569',
+      cyan: '#0369a1',
+      cyanFill: 'rgba(3,105,161,0.11)',
+      green: '#047857',
+      amber: '#b45309',
+      rose: '#be123c',
+      violet: '#6d28d9'
+    } : {
+      bg: '#050811',
+      grid: 'rgba(169,189,214,0.13)',
+      axis: '#7c96b8',
+      text: '#eaf1fb',
+      muted: '#a9bdd6',
+      cyan: '#22d3ee',
+      cyanFill: 'rgba(34,211,238,0.11)',
+      green: '#34d399',
+      amber: '#fbbf24',
+      rose: '#fb7185',
+      violet: '#c4b5fd'
+    };
+  }
+
+  function drawParetoFrame() {
+    paretoRaf = 0;
+    const { w, h, dpr } = resizeCanvas(paretoCanvas, paretoWrap);
+    const ctx = paretoCtx;
+    const pal = themePalette();
+    const pad = { top: 28, right: 20, bottom: 48, left: 56 };
+    const pw = Math.max(60, w - pad.left - pad.right);
+    const ph = Math.max(60, h - pad.top - pad.bottom);
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const isSG = state.xAxis === 'spacegroup';
+    const xMin = isSG ? 0 : 10;
+    const xMax = isSG ? 235 : 122;
+    const yMin = 0;
+    const yMax = Math.max(60, Math.ceil(state.ehullMax / 20) * 20);
+
+    const mapX = val => pad.left + ((val - xMin) / (xMax - xMin)) * pw;
+    const mapY = val => pad.top + ph - ((val - yMin) / (yMax - yMin)) * ph;
+
+    // Gridlines
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    const xTicks = isSG ? [1, 50, 100, 150, 200, 230] : [20, 40, 60, 80, 100, 120];
+    ctx.font = '11px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = pal.muted;
+    ctx.textAlign = 'center';
+    xTicks.forEach(t => {
+      const gx = mapX(t);
+      ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, pad.top + ph); ctx.stroke();
+      ctx.fillText(isSG ? ('#' + t) : String(t), gx, pad.top + ph + 16);
+    });
+
+    const yStep = yMax <= 100 ? 20 : 50;
+    ctx.textAlign = 'right';
+    for (let yv = 0; yv <= yMax; yv += yStep) {
+      const gy = mapY(yv);
+      ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(pad.left + pw, gy); ctx.stroke();
+      ctx.fillText(String(yv), pad.left - 8, gy + 4);
+    }
+
+    // 50 meV/atom illustrative metastability screening guide
+    if (50 <= yMax) {
+      const y50 = mapY(50);
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = pal.green;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath(); ctx.moveTo(pad.left, y50); ctx.lineTo(pad.left + pw, y50); ctx.stroke();
+      ctx.fillStyle = pal.green;
+      ctx.textAlign = 'left';
+      ctx.fillText(tr('50 meV/at (ilustr. F2 meja)', '50 meV/at (illustr. F2 guide)'), pad.left + 6, y50 - 5);
+      ctx.restore();
+    }
+
+    // Axes lines + labels
+    ctx.strokeStyle = pal.axis;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + ph);
+    ctx.lineTo(pad.left + pw, pad.top + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = pal.text;
+    const compact = w < 480;
+    ctx.font = compact ? '600 10.5px "Segoe UI", system-ui, sans-serif' : '600 11.5px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      isSG
+        ? (compact
+            ? tr('Prostorska skupina SG #1–#230 (ilustr.)', 'Space Group SG #1–#230 (illustr.)')
+            : tr('Prostorska skupina SG #1–#230 (desno = višja simetrija) · [ilustracijski vzorec]', 'Space Group SG #1–#230 (right = higher symmetry) · [illustrative sample]'))
+        : (compact
+            ? tr('MDL kompleksnost [bitov] (ilustr.)', 'MDL Complexity [bits] (illustr.)')
+            : tr('Strukturna kompleksnost · MDL opis [bitov] (levo = preprostejša) · [ilustracijski vzorec]', 'Structural Complexity · MDL descriptor [bits] (left = simpler) · [illustrative sample]')),
+      pad.left + pw / 2,
+      h - 10
+    );
+    ctx.save();
+    ctx.translate(15, pad.top + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(
+      compact
+        ? tr('Ilustr. E_hull [meV/at]', 'Illustr. E_hull [meV/at]')
+        : tr('Ilustr. E_hull [meV/atom] (nižje = globlja kotlina)', 'Illustr. E_hull [meV/atom] (lower = deeper basin)'),
+      0, 0
+    );
+    ctx.restore();
+
+    // Watermark badge inside plot
+    ctx.save();
+    ctx.fillStyle = pal.muted;
+    ctx.globalAlpha = 0.72;
+    ctx.font = '600 10.5px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(tr('VZOREC N=96 · NI DFT VALIDACIJA', 'SAMPLE N=96 · NOT DFT VALIDATED'), pad.left + pw - 4, pad.top + 13);
+    ctx.restore();
+
+    // Compute smooth target positions
+    let stillMoving = false;
+    const smooth = prefersReducedMotion() ? 1 : 0.24;
+    screenPoints = [];
+
+    filteredBasins.forEach(b => {
+      const tx = mapX(xMetric(b, state.xAxis));
+      const ty = mapY(b.ehullMeV);
+      let prev = animPos.get(b.id);
+      if (!prev) {
+        prev = { x: tx, y: ty };
+      } else {
+        const dx = tx - prev.x;
+        const dy = ty - prev.y;
+        if (Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4) {
+          prev.x += dx * smooth;
+          prev.y += dy * smooth;
+          stillMoving = true;
+        } else {
+          prev.x = tx;
+          prev.y = ty;
+        }
+      }
+      animPos.set(b.id, prev);
+      const isPareto = paretoData.frontSet.has(b.id);
+      screenPoints.push({
+        basin: b,
+        x: prev.x,
+        y: prev.y,
+        r: isPareto ? 7.2 : (b.f2 ? 6.0 : 4.7)
+      });
+    });
+
+    // Draw Pareto Front staircase & polyline
+    if (state.showPareto && paretoData.front.length > 0) {
+      const fPts = paretoData.front
+        .map(b => {
+          const p = animPos.get(b.id);
+          return p ? { x: p.x, y: p.y, b } : null;
+        })
+        .filter(Boolean);
+
+      if (fPts.length > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(fPts[0].x, fPts[0].y);
+        for (let i = 1; i < fPts.length; i++) {
+          // Staircase envelope step
+          ctx.lineTo(fPts[i].x, fPts[i - 1].y);
+          ctx.lineTo(fPts[i].x, fPts[i].y);
+        }
+        ctx.strokeStyle = pal.cyan;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Subtle shaded dominance corner
+        ctx.lineTo(isSG ? pad.left : pad.left + pw, fPts[fPts.length - 1].y);
+        ctx.lineTo(isSG ? pad.left : pad.left + pw, pad.top);
+        ctx.lineTo(fPts[0].x, pad.top);
+        ctx.closePath();
+        ctx.fillStyle = pal.cyanFill;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Draw points (non-selected first, selected last)
+    const drawPoint = sp => {
+      const b = sp.basin;
+      const col = symColor(b.sym);
+      const isPareto = paretoData.frontSet.has(b.id);
+      const isSel = b.id === state.selectedId;
+      const isHov = b.id === hoveredId;
+
+      ctx.save();
+      if (isSel) {
+        // Crosshair guides
+        ctx.strokeStyle = pal.cyan;
+        ctx.globalAlpha = 0.35;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(sp.x, pad.top); ctx.lineTo(sp.x, pad.top + ph);
+        ctx.moveTo(pad.left, sp.y); ctx.lineTo(pad.left + pw, sp.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      }
+
+      if (isPareto && state.showPareto) {
+        // Diamond marker for Pareto front
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(Math.PI / 4);
+        const s = sp.r * 1.15;
+        ctx.fillStyle = col;
+        ctx.fillRect(-s, -s, s * 2, s * 2);
+        ctx.lineWidth = isSel ? 2.6 : 1.8;
+        ctx.strokeStyle = isSel ? pal.text : pal.cyan;
+        ctx.strokeRect(-s, -s, s * 2, s * 2);
+      } else {
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.globalAlpha = b.f2 ? 0.95 : 0.72;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        if (b.f2) {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = pal.green;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Amber indicator dot for DCC-S rescued basins
+      if (b.dccStatus === 'rescued') {
+        ctx.beginPath();
+        ctx.arc(sp.x + sp.r * 0.8, sp.y - sp.r * 0.8, 2.7, 0, Math.PI * 2);
+        ctx.fillStyle = pal.amber;
+        ctx.fill();
+      }
+
+      // Selection or hover halo
+      if (isSel || isHov) {
+        const pulse = (isSel && !prefersReducedMotion()) ? (Math.sin(pulsePhase) * 2.2) : 0;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r + 5.5 + pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = isSel ? pal.cyan : pal.text;
+        ctx.lineWidth = isSel ? 2.2 : 1.4;
+        ctx.stroke();
+      }
+    };
+
+    screenPoints.forEach(sp => { if (sp.basin.id !== state.selectedId) drawPoint(sp); });
+    const selPt = screenPoints.find(sp => sp.basin.id === state.selectedId);
+    if (selPt) drawPoint(selPt);
+
+    if (!filteredBasins.length) {
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 14px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(tr('Nobena kotlina ne ustreza izbranim filtrom.', 'No basins match the active filters.'), pad.left + pw / 2, pad.top + ph / 2);
+    }
+
+    ctx.restore();
+
+    if (stillMoving) {
+      paretoRaf = requestAnimationFrame(drawParetoFrame);
+    }
+  }
+
+  function requestParetoDraw() {
+    if (!paretoRaf) paretoRaf = requestAnimationFrame(drawParetoFrame);
+  }
+
+  // Hit-testing for pointer hover & click
+  function findNearestPoint(clientX, clientY) {
+    const rect = paretoCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    let best = null;
+    let bestD2 = 22 * 22;
+    for (const sp of screenPoints) {
+      const dx = sp.x - x;
+      const dy = sp.y - y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bestD2) { bestD2 = d2; best = sp; }
+    }
+    return best;
+  }
+
+  function showTooltip(sp) {
+    if (!sp) {
+      paretoTooltip.classList.remove('visible');
+      return;
+    }
+    const b = sp.basin;
+    const isP = paretoData.frontSet.has(b.id);
+    paretoTooltip.innerHTML =
+      `<strong>${b.id} · ${b.prettyFormula}</strong><br>` +
+      `${symLabel(b.sym)} · ${b.sgSymbol} (#${b.sgNumber})<br>` +
+      `E_hull*: <strong>${b.ehullMeV.toFixed(1)} meV/at</strong> · MDL: <strong>${b.mdlBits.toFixed(1)} b</strong><br>` +
+      `${isP ? '◆ Pareto Front · ' : ''}${dccLabel(b.dccStatus)}`;
+    const rect = paretoWrap.getBoundingClientRect();
+    const left = Math.min(rect.width - 235, Math.max(10, sp.x + 14));
+    const top = Math.min(rect.height - 96, Math.max(10, sp.y - 42));
+    paretoTooltip.style.left = left + 'px';
+    paretoTooltip.style.top = top + 'px';
+    paretoTooltip.classList.add('visible');
+  }
+
+  paretoCanvas.addEventListener('pointermove', e => {
+    const hit = findNearestPoint(e.clientX, e.clientY);
+    const nextId = hit ? hit.basin.id : null;
+    if (nextId !== hoveredId) {
+      hoveredId = nextId;
+      paretoCanvas.style.cursor = hit ? 'pointer' : 'crosshair';
+      requestParetoDraw();
+    }
+    showTooltip(hit);
+  });
+  paretoCanvas.addEventListener('pointerleave', () => {
+    hoveredId = null;
+    showTooltip(null);
+    requestParetoDraw();
+  });
+  paretoCanvas.addEventListener('click', e => {
+    const hit = findNearestPoint(e.clientX, e.clientY);
+    if (hit) selectBasin(hit.basin.id);
+  });
+
+  // Keyboard navigation on Pareto canvas container
+  paretoWrap.addEventListener('keydown', e => {
+    if (!filteredBasins.length) return;
+    const idx = filteredBasins.findIndex(b => b.id === state.selectedId);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      selectBasin(filteredBasins[(idx + 1 + filteredBasins.length) % filteredBasins.length].id);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      selectBasin(filteredBasins[(idx - 1 + filteredBasins.length) % filteredBasins.length].id);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      selectBasin(filteredBasins[0].id);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      selectBasin(filteredBasins[filteredBasins.length - 1].id);
+    } else if (e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      jumpNextPareto();
+    }
+  });
+
+  /* =========================================================================
+     6. BASIN INSPECTOR & FILTERED TABLE RENDERING
+     ========================================================================= */
+  function renderInspector() {
+    const b = filteredBasins.find(x => x.id === state.selectedId) || filteredBasins[0] || null;
+    const badgesEl = document.getElementById('insp-badges');
+    const nameEl = document.getElementById('insp-name');
+    const sgEl = document.getElementById('insp-sg');
+    const latEl = document.getElementById('insp-lattice');
+    const kvEl = document.getElementById('insp-kv');
+    const noteEl = document.getElementById('insp-note');
+
+    if (!b) {
+      badgesEl.innerHTML = `<span class="badge warn">${tr('Ni izbrane kotline', 'No basin selected')}</span>`;
+      nameEl.textContent = '—';
+      sgEl.textContent = tr('Razširi filtre za prikaz kotlin.', 'Widen filters to inspect basins.');
+      latEl.innerHTML = '';
+      kvEl.innerHTML = '';
+      noteEl.textContent = '';
+      return;
+    }
+
+    const isPareto = paretoData.frontSet.has(b.id);
+    const dom = paretoData.dominatedBy.get(b.id);
+    const relaxDrop = (b.l0InitMeV - b.ehullMeV).toFixed(1);
+
+    badgesEl.innerHTML =
+      (isPareto ? `<span class="badge cyan">◆ ${tr('Pareto fronta', 'Pareto Front')}</span>` : '') +
+      (b.f2 ? `<span class="badge verified">F2 ML</span>` : `<span class="badge">F1 Screen</span>`) +
+      (b.verifiedMlBestEv !== null
+        ? `<span class="badge verified">${tr('Sidro: FORK1 ML-best', 'Anchor: FORK1 ML-best')}</span>`
+        : `<span class="badge illustrative">${tr('Ilustracijski vzorec', 'Illustrative sample')}</span>`);
+
+    nameEl.textContent = `${b.id} · ${b.prettyFormula}`;
+    sgEl.textContent = `${symLabel(b.sym)} · ${b.sgSymbol} (SG #${b.sgNumber}) · ${tr('Epoha', 'Epoch')} ${b.epoch}${b.postFork ? ' (FORK1+)' : ''}`;
+    latEl.innerHTML = latticeSVG(b.sym, symColor(b.sym));
+
+    const paretoText = isPareto
+      ? tr('NEDOMINIRANA', 'NON-DOMINATED')
+      : `${tr('Dominira', 'Dominated by')} ${dom ? dom.by.id : '—'} (+${dom ? dom.deltaEhull : '0'} meV)`;
+
+    const hardText = b.hardFilterLost
+      ? tr('IZLOČENA (L0 > 135)', 'DISCARDED (L0 > 135)')
+      : tr('Preživela L0 rez', 'Passed L0 cutoff');
+
+    kvEl.innerHTML = `
+      <div class="kv"><span>${tr('Ilustr. E_hull (ni DFT)', 'Illustr. E_hull (not DFT)')}</span><strong>${b.ehullMeV.toFixed(1)} meV/at</strong></div>
+      <div class="kv"><span>${tr('L0 → L1 relaksacijski padec', 'L0 → L1 relaxation drop')}</span><strong>${b.l0InitMeV.toFixed(1)} → ${b.ehullMeV.toFixed(1)} (−${relaxDrop})</strong></div>
+      <div class="kv"><span>${tr('MDL strukturna kompleksnost', 'MDL structural complexity')}</span><strong>${b.mdlBits.toFixed(1)} bits · ${b.wyckoff} Wyckoff</strong></div>
+      <div class="kv"><span>${tr('Pareto položaj', 'Pareto status')}</span><strong>${paretoText}</strong></div>
+      <div class="kv"><span>${tr('DCC-S pot', 'DCC-S trajectory')}</span><strong>${dccLabel(b.dccStatus)}</strong></div>
+      <div class="kv"><span>${tr('Hard-Filter protidejstveno', 'Hard-Filter counterfactual')}</span><strong>${hardText}</strong></div>
+      <div class="kv"><span>${tr('Sila F_max (ilustr.)', 'Force F_max (illustr.)')}</span><strong>${b.forceMax.toFixed(3)} eV/Å</strong></div>
+      <div class="kv"><span>${b.verifiedMlBestEv !== null ? tr('Dejanska FORK1 ML-best energija', 'Verified FORK1 ML-best energy') : tr('Atlas L2 ponovna odprtja', 'Atlas L2 reopens')}</span><strong>${b.verifiedMlBestEv !== null ? (b.verifiedMlBestEv.toFixed(6) + ' eV/at') : (b.reopenCount + '× · 0 ' + tr('promov.', 'promoted'))}</strong></div>
+    `;
+
+    noteEl.innerHTML = b.verifiedMlBestEv !== null
+      ? `<strong>${tr('Meja dokaza:', 'Evidence boundary:')}</strong> ` +
+        tr(
+          `Raw MACE energija (${b.verifiedMlBestEv.toFixed(6)} eV/atom) je dejanska meritev FORK1 (22. 9. 2026); vrednost E_hull (${b.ehullMeV.toFixed(1)} meV/at) in prostorska skupina ${b.sgSymbol} pa sta deterministična ilustracijska parametra za prikaz Pareto toka. DFT in Materials Project preverba še nista opravljeni.`,
+          `Raw MACE energy (${b.verifiedMlBestEv.toFixed(6)} eV/atom) is a verified FORK1 measurement (22 Sep 2026); E_hull (${b.ehullMeV.toFixed(1)} meV/at) and space group ${b.sgSymbol} are deterministic illustrative workflow parameters. DFT and Materials Project checks are still pending.`
+        )
+      : `<strong>${tr('Meja dokaza:', 'Evidence boundary:')}</strong> ` +
+        tr(
+          `Deterministična ilustracijska kotlina (seme 0x82A7E115), umerjena na FORK1 razmerja. ${b.hardFilterLost ? 'Trdi L0 filter bi to kotlino izločil pred L1 relaksacijo; DCC-S Rank-and-Retain jo ohrani v arhivu.' : 'Kandidat preživi začetni L0 pregled in nadaljuje v L1 relaksacijo.'} Atlas v v0.3.0 ima 0 promoviranih pravil.`,
+          `Deterministic illustrative basin (seed 0x82A7E115) calibrated to FORK1 ratios. ${b.hardFilterLost ? 'A hard L0 cutoff would discard this basin before L1 relaxation; DCC-S Rank-and-Retain preserves it in archive.' : 'Candidate passes initial L0 screening and continues into L1 relaxation.'} Atlas in v0.3.0 has 0 promoted rules.`
+        );
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('basin-tbody');
+    const sorted = filteredBasins.slice().sort((a, b) => a.ehullMeV - b.ehullMeV);
+    tbody.innerHTML = sorted.map(b => {
+      const isSel = b.id === state.selectedId;
+      const isP = paretoData.frontSet.has(b.id);
+      const provText = b.verifiedMlBestEv !== null
+        ? tr('Ilustr. + FORK1 ML-best', 'Illustr. + FORK1 ML-best')
+        : tr('Ilustracijski vzorec', 'Illustrative sample');
+      return `<tr class="basin-row${isSel ? ' selected' : ''}" data-id="${b.id}">
+        <td><button type="button" class="row-btn" data-select-id="${b.id}">${b.id}</button></td>
+        <td><strong>${b.prettyFormula}</strong></td>
+        <td>${symLabel(b.sym)} · <code>${b.sgSymbol}</code> (#${b.sgNumber})</td>
+        <td class="num">${b.ehullMeV.toFixed(1)}</td>
+        <td class="num">${b.mdlBits.toFixed(1)}</td>
+        <td>
+          ${isP ? `<span class="pill-mini pareto">◆ Pareto</span> ` : ''}
+          ${b.f2 ? `<span class="pill-mini f2">F2</span> ` : ''}
+          ${b.dccStatus === 'rescued' ? `<span class="pill-mini rescued">DCC-S</span>` : `<span class="pill-mini">${dccLabel(b.dccStatus)}</span>`}
+        </td>
+        <td>${provText}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('basin-tbody').addEventListener('click', e => {
+    const btn = e.target.closest('[data-select-id]');
+    const row = e.target.closest('tr[data-id]');
+    const id = btn ? btn.dataset.selectId : (row ? row.dataset.id : null);
+    if (id) selectBasin(id);
+  });
+
+  function selectBasin(id) {
+    state.selectedId = id;
+    saveState();
+    renderInspector();
+    renderTable();
+    requestParetoDraw();
+  }
+
+  function jumpNextPareto() {
+    if (!paretoData.front.length) return;
+    const idx = paretoData.front.findIndex(b => b.id === state.selectedId);
+    const next = paretoData.front[(idx + 1) % paretoData.front.length];
+    selectBasin(next.id);
+  }
+
+  document.getElementById('btn-prev-basin').addEventListener('click', () => {
+    if (!filteredBasins.length) return;
+    const idx = filteredBasins.findIndex(b => b.id === state.selectedId);
+    selectBasin(filteredBasins[(idx - 1 + filteredBasins.length) % filteredBasins.length].id);
+  });
+  document.getElementById('btn-next-basin').addEventListener('click', () => {
+    if (!filteredBasins.length) return;
+    const idx = filteredBasins.findIndex(b => b.id === state.selectedId);
+    selectBasin(filteredBasins[(idx + 1) % filteredBasins.length].id);
+  });
+  document.getElementById('btn-next-pareto').addEventListener('click', jumpNextPareto);
+
+  /* =========================================================================
+     7. FILTER BINDINGS & JSON / CSV EXPORT
+     ========================================================================= */
+  const symChips = [...document.querySelectorAll('#symmetry-chips [data-sym]')];
+  const ehullSlider = document.getElementById('ehull-max');
+  const ehullOut = document.getElementById('ehull-max-out');
+  const dccSelect = document.getElementById('dcc-filter');
+  const xAxisSelect = document.getElementById('xaxis-mode');
+  const toggleF2 = document.getElementById('toggle-f2');
+  const togglePostFork = document.getElementById('toggle-postfork');
+  const togglePareto = document.getElementById('toggle-pareto');
+
+  function syncFilterUI() {
+    symChips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.sym === state.sym)));
+    ehullSlider.value = String(state.ehullMax);
+    ehullOut.textContent = `≤ ${state.ehullMax} meV/at`;
+    dccSelect.value = state.dcc;
+    compSelect.value = state.comp;
+    xAxisSelect.value = state.xAxis;
+    toggleF2.setAttribute('aria-pressed', String(state.f2Only));
+    toggleF2.classList.toggle('active', state.f2Only);
+    togglePostFork.setAttribute('aria-pressed', String(state.postForkOnly));
+    togglePostFork.classList.toggle('active', state.postForkOnly);
+    togglePareto.setAttribute('aria-pressed', String(state.showPareto));
+    togglePareto.classList.toggle('active', state.showPareto);
+  }
+
+  function updateExplorer() {
+    filteredBasins = getFiltered();
+    paretoData = computePareto(filteredBasins, state.xAxis);
+    if (filteredBasins.length && !filteredBasins.some(b => b.id === state.selectedId)) {
+      state.selectedId = (paretoData.front[0] || filteredBasins[0]).id;
+    }
+    saveState();
+    syncFilterUI();
+
+    document.getElementById('pareto-count-badge').textContent =
+      `Pareto: ${paretoData.front.length} / ${filteredBasins.length}`;
+
+    const rescuedCount = filteredBasins.filter(b => b.dccStatus === 'rescued').length;
+    const f2Count = filteredBasins.filter(b => b.f2).length;
+    document.getElementById('explorer-status').textContent = tr(
+      `Prikazanih ${filteredBasins.length} / ${BASINS.length} ilustracijskih kotlin · Pareto fronta: ${paretoData.front.length} · F2: ${f2Count} · DCC-S rešenih: ${rescuedCount} · (FORK1 agregati: 10.796 kandidatov / 4.576 kotlin / 110 F2 / 0 promoviranih pravil Atlas)`,
+      `Showing ${filteredBasins.length} / ${BASINS.length} illustrative basins · Pareto front: ${paretoData.front.length} · F2: ${f2Count} · DCC-S rescued: ${rescuedCount} · (FORK1 verified totals: 10,796 candidates / 4,576 basins / 110 F2 / 0 promoted Atlas rules)`
+    );
+
+    renderInspector();
+    renderTable();
+    requestParetoDraw();
+  }
+
+  symChips.forEach(chip => chip.addEventListener('click', () => {
+    state.sym = chip.dataset.sym;
+    updateExplorer();
+  }));
+  ehullSlider.addEventListener('input', () => {
+    state.ehullMax = Number(ehullSlider.value);
+    updateExplorer();
+  });
+  dccSelect.addEventListener('change', () => { state.dcc = dccSelect.value; updateExplorer(); });
+  compSelect.addEventListener('change', () => { state.comp = compSelect.value; updateExplorer(); });
+  xAxisSelect.addEventListener('change', () => { state.xAxis = xAxisSelect.value; updateExplorer(); });
+  toggleF2.addEventListener('click', () => { state.f2Only = !state.f2Only; updateExplorer(); });
+  togglePostFork.addEventListener('click', () => { state.postForkOnly = !state.postForkOnly; updateExplorer(); });
+  togglePareto.addEventListener('click', () => { state.showPareto = !state.showPareto; updateExplorer(); });
+  document.getElementById('reset-filters').addEventListener('click', () => {
+    state.sym = 'all'; state.ehullMax = 260; state.dcc = 'all'; state.comp = 'all';
+    state.xAxis = 'complexity'; state.f2Only = false; state.postForkOnly = false; state.showPareto = true;
+    state.selectedId = 'SIM-F2-001';
+    updateExplorer();
+  });
+
+  function buildExportPayload() {
+    const sorted = filteredBasins.slice().sort((a, b) => a.ehullMeV - b.ehullMeV);
+    return {
+      schema: '8ZMATERIALS_PARETO_EXPLORER_EXPORT_V1',
+      exported_at_utc: new Date().toISOString(),
+      scientific_honesty_notice: 'Individual basin rows are deterministic illustrative workflow samples (seed 0x82A7E115), NOT DFT-validated convex-hull energies or novelty claims. Only verified_fork1_snapshot aggregates and verified_ml_best_ev fields come from the real 22 Sep 2026 FORK1 extract.',
+      verified_fork1_snapshot: VERIFIED_FORK1,
+      active_filters: {
+        symmetry: state.sym,
+        ehull_max_mev: state.ehullMax,
+        dcc_status: state.dcc,
+        composition: state.comp,
+        x_axis_mode: state.xAxis,
+        f2_only: state.f2Only,
+        post_fork_only: state.postForkOnly
+      },
+      pareto_front_ids: paretoData.front.map(b => b.id),
+      row_count: sorted.length,
+      basins: sorted.map(b => ({
+        id: b.id,
+        formula: b.formula,
+        symmetry: b.sym,
+        space_group: b.sgSymbol,
+        space_group_number: b.sgNumber,
+        illustrative_ehull_mev_per_atom: b.ehullMeV,
+        illustrative_l0_init_mev_per_atom: b.l0InitMeV,
+        mdl_complexity_bits: b.mdlBits,
+        wyckoff_sites: b.wyckoff,
+        f2_qualified: b.f2,
+        post_fork: b.postFork,
+        epoch: b.epoch,
+        dcc_s_status: b.dccStatus,
+        on_pareto_front: paretoData.frontSet.has(b.id),
+        would_be_discarded_by_hard_filter: b.hardFilterLost,
+        verified_fork1_ml_best_ev_per_atom: b.verifiedMlBestEv,
+        provenance_tag: b.provenance
+      }))
+    };
+  }
+
+  function triggerDownload(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  document.getElementById('export-json').addEventListener('click', () => {
+    const payload = buildExportPayload();
+    const text = JSON.stringify(payload, null, 2);
+    window.__last8zMaterialsExport = { format: 'json', rows: payload.row_count, bytes: text.length, payload };
+    triggerDownload('8zMaterials_pareto_filtered_illustrative.json', text, 'application/json;charset=utf-8');
+    document.getElementById('export-status').textContent = tr(
+      `Izvožen JSON: ${payload.row_count} vrstic (${text.length} B) · vključuje R4/R6 izvorno opozorilo.`,
+      `Exported JSON: ${payload.row_count} rows (${text.length} B) · includes R4/R6 provenance notice.`
+    );
+  });
+
+  document.getElementById('export-csv').addEventListener('click', () => {
+    const payload = buildExportPayload();
+    const cols = [
+      'id', 'formula', 'symmetry', 'space_group', 'space_group_number',
+      'illustrative_ehull_mev_per_atom', 'illustrative_l0_init_mev_per_atom',
+      'mdl_complexity_bits', 'f2_qualified', 'post_fork', 'epoch',
+      'dcc_s_status', 'on_pareto_front', 'would_be_discarded_by_hard_filter',
+      'verified_fork1_ml_best_ev_per_atom', 'provenance_tag'
+    ];
+    const esc = v => {
+      if (v === null || v === undefined) return '';
+      const s = String(v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const lines = [
+      '# 8zMaterials Pareto Explorer Export — Illustrative workflow sample (seed 0x82A7E115); NOT DFT-validated E_hull; Atlas promoted_rules=0',
+      cols.join(',')
+    ];
+    payload.basins.forEach(r => lines.push(cols.map(c => esc(r[c])).join(',')));
+    const csv = lines.join('\r\n');
+    window.__last8zMaterialsExport = { format: 'csv', rows: payload.row_count, bytes: csv.length, csv };
+    triggerDownload('8zMaterials_pareto_filtered_illustrative.csv', csv, 'text/csv;charset=utf-8');
+    document.getElementById('export-status').textContent = tr(
+      `Izvožen CSV: ${payload.row_count} vrstic (${csv.length} B) · vsaka vrstica nosi oznako izvora.`,
+      `Exported CSV: ${payload.row_count} rows (${csv.length} B) · every row carries a provenance tag.`
+    );
+  });
+
+  /* =========================================================================
+     8. DETERMINISTIC L0 -> L1 -> L2 DCC-S SIMULATOR (120 EPOCHS)
+     Compares Hard-Filter (Elimination) vs DCC-S Rank-and-Retain
+     ========================================================================= */
+  const SIM_EPOCHS = 120;
+  const SCENARIO_SEEDS = {
+    fork1:   { seed: 0x4F012026, rareRate: 0.22, barrierProb: 0.72, barrierBoost: 145 },
+    barrier: { seed: 0xBA991E02, rareRate: 0.26, barrierProb: 0.88, barrierBoost: 165 },
+    sparse:  { seed: 0x59A5E003, rareRate: 0.16, barrierProb: 0.80, barrierBoost: 155 }
+  };
+
+  let simTrace = [];
+  let simEpoch = 60; // Start at mid-run epoch 60 so immediate difference is visible on load!
+  let simPlaying = false;
+  let simTimer = 0;
+  let simRaf = 0;
+  let simFlowPhase = 0;
+
+  function runDeterministicSimulation() {
+    const cfg = SCENARIO_SEEDS[state.simSeed] || SCENARIO_SEEDS.fork1;
+    const rng = mulberry32(cfg.seed);
+    const dccRate = state.simDccRate / 100;
+    const hardCut = state.simHardCut;
+    const reopenStrength = state.simReopen / 100;
+
+    // Shared deterministic candidate stream (3 candidates per epoch = 360 total)
+    const hardSymCounts = [0, 0, 0, 0, 0];
+    const dccSymCounts = [0, 0, 0, 0, 0];
+
+    let hardFound = 0, hardLost = 0, hardFreezeEpoch = null, hardStall = 0;
+    let dccFound = 0, dccRescued = 0, dccReopens = 0, dccL2Events = 0;
+    const dccArchive = []; // Archived candidates never discarded!
+
+    const trace = [{
+      epoch: 0,
+      hardFound: 0, hardLost: 0, hardDiv: 0, hardL1: 0,
+      dccFound: 0, dccRescued: 0, dccLost: 0, dccDiv: 0, dccArchiveSize: 0, dccReopens: 0, dccL2Events: 0,
+      hardFreezeEpoch: null
+    }];
+
+    function shannonPct(counts) {
+      const total = counts.reduce((a, b) => a + b, 0);
+      if (!total) return 0;
+      let h = 0;
+      for (const c of counts) {
+        if (c > 0) {
+          const p = c / total;
+          h -= p * Math.log(p);
+        }
+      }
+      return Math.round((h / Math.log(counts.length)) * 100);
+    }
+
+    for (let ep = 1; ep <= SIM_EPOCHS; ep++) {
+      let hardNewThisEpoch = 0;
+      let hardL1Count = 0;
+
+      // 3 candidate basins arrive at L0
+      for (let k = 0; k < 3; k++) {
+        const symIdx = Math.floor(rng() * 5);
+        const isDeepRare = rng() < cfg.rareRate;
+        const isHighBarrier = isDeepRare && (rng() < cfg.barrierProb);
+
+        const trueEhull = isDeepRare
+          ? (8 + rng() * 34)
+          : (58 + rng() * 165);
+
+        const l0Init = isHighBarrier
+          ? (hardCut - 12 + rng() * (cfg.barrierBoost * 0.65))
+          : (trueEhull + 15 + rng() * 80);
+
+        const cand = { ep, symIdx, isDeepRare, trueEhull, l0Init, reopened: false };
+
+        // --- ARM A: HARD-FILTER (ELIMINATION) ---
+        // After premature convergence, hard-filter narrows its generator to dominant low-L0 symmetry (0 or 1)
+        const hardNarrowed = hardFreezeEpoch !== null && symIdx > 1;
+        if (l0Init <= hardCut && !hardNarrowed) {
+          hardL1Count++;
+          hardSymCounts[symIdx]++;
+          if (isDeepRare) {
+            hardFound++;
+            hardNewThisEpoch++;
+          }
+        } else if (isDeepRare) {
+          // Permanently discarded!
+          hardLost++;
+        }
+
+        // --- ARM B: DCC-S RANK-AND-RETAIN (L0 -> L1 -> L2) ---
+        // Direct L1 slot if L0 is promising OR DCC-S coverage/override selects it
+        const leastExploredSym = dccSymCounts[symIdx] <= Math.min(...dccSymCounts) + 2;
+        const dccOverride = rng() < (dccRate * (leastExploredSym ? 1.12 : 0.72));
+
+        if (l0Init <= hardCut || dccOverride) {
+          dccSymCounts[symIdx]++;
+          if (isDeepRare) {
+            dccFound++;
+            if (l0Init > hardCut) dccRescued++;
+          }
+        } else {
+          // NEVER DISCARDED: down-ranked to Atlas archive with reopen condition
+          dccArchive.push(cand);
+        }
+      }
+
+      // Track premature convergence in Hard-Filter
+      if (hardNewThisEpoch === 0) hardStall++;
+      else hardStall = 0;
+      if (hardFreezeEpoch === null && ep >= 24 && hardStall >= 10) {
+        hardFreezeEpoch = ep;
+      }
+
+      // L2 Atlas Reopen Step for DCC-S (reopens promising archived structures)
+      if (dccArchive.length > 0 && rng() < (0.20 + reopenStrength * 0.55) * (0.25 + dccRate)) {
+        // Pick archived item from underrepresented symmetry or best rank heuristic
+        let pickIdx = 0;
+        let bestScore = -1e9;
+        const sampleWindow = Math.min(dccArchive.length, 10);
+        for (let j = 0; j < sampleWindow; j++) {
+          const idx = dccArchive.length - 1 - j;
+          const item = dccArchive[idx];
+          const rarityBonus = 1 / (1 + dccSymCounts[item.symIdx] * 0.12);
+          const score = rarityBonus * 140 - item.l0Init * 0.28 + (item.isDeepRare ? 26 * reopenStrength : 0);
+          if (score > bestScore) { bestScore = score; pickIdx = idx; }
+        }
+        const reopened = dccArchive.splice(pickIdx, 1)[0];
+        dccReopens++;
+        dccL2Events++;
+        dccSymCounts[reopened.symIdx]++;
+        if (reopened.isDeepRare) {
+          dccFound++;
+          dccRescued++;
+        }
+      }
+
+      trace.push({
+        epoch: ep,
+        hardFound,
+        hardLost,
+        hardDiv: shannonPct(hardSymCounts),
+        hardL1: hardL1Count,
+        dccFound,
+        dccRescued,
+        dccLost: 0,
+        dccDiv: shannonPct(dccSymCounts),
+        dccArchiveSize: dccArchive.length,
+        dccReopens,
+        dccL2Events,
+        hardFreezeEpoch
+      });
+    }
+    simTrace = trace;
+  }
+
+  const simWrap = document.querySelector('.sim-canvas-wrap');
+  const simCanvas = document.getElementById('sim-canvas');
+  const simCtx = simCanvas.getContext('2d');
+
+  function drawSimFrame() {
+    simRaf = 0;
+    const { w, h, dpr } = resizeCanvas(simCanvas, simWrap);
+    const ctx = simCtx;
+    const pal = themePalette();
+    const snap = simTrace[Math.min(simEpoch, simTrace.length - 1)] || simTrace[0];
+    const last = simTrace[simTrace.length - 1];
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const stacked = w < 660;
+    const flowRect = stacked
+      ? { x: 14, y: 12, w: w - 28, h: Math.round(h * 0.44) }
+      : { x: 14, y: 14, w: Math.round(w * 0.44) - 18, h: h - 28 };
+    const chartRect = stacked
+      ? { x: 14, y: flowRect.y + flowRect.h + 12, w: w - 28, h: h - (flowRect.y + flowRect.h + 22) }
+      : { x: flowRect.x + flowRect.w + 18, y: 14, w: w - (flowRect.x + flowRect.w + 32), h: h - 28 };
+
+    // --- LEFT/TOP PANEL: L0 -> L1 -> L2 PIPELINE FLOW ---
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(flowRect.x, flowRect.y, flowRect.w, flowRect.h);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 11.5px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(
+      tr(`Tok L0 → L1 → L2 · Epoha ${snap.epoch}/${SIM_EPOCHS}`, `L0 → L1 → L2 Pipeline · Epoch ${snap.epoch}/${SIM_EPOCHS}`),
+      flowRect.x + 10, flowRect.y + 18
+    );
+
+    const boxW = Math.min(92, (flowRect.w - 44) / 3);
+    const boxH = 42;
+    const yMid = flowRect.y + flowRect.h * 0.46;
+    const xL0 = flowRect.x + 14;
+    const xL1 = flowRect.x + (flowRect.w - boxW) / 2;
+    const xL2 = flowRect.x + flowRect.w - boxW - 14;
+
+    function drawNode(x, y, bw, bh, title, sub, strokeCol) {
+      ctx.save();
+      ctx.fillStyle = currentTheme() === 'light' ? '#ffffff' : '#0c1424';
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(x, y, bw, bh, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = pal.text;
+      ctx.font = '700 11px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, x + bw / 2, y + 17);
+      ctx.fillStyle = pal.muted;
+      ctx.font = '10px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(sub, x + bw / 2, y + 32);
+      ctx.restore();
+    }
+
+    // Connectors
+    ctx.strokeStyle = pal.cyan;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(xL0 + boxW, yMid); ctx.lineTo(xL1, yMid);
+    ctx.moveTo(xL1 + boxW, yMid); ctx.lineTo(xL2, yMid);
+    ctx.stroke();
+
+    // Archive & Reopen Loop (DCC-S)
+    const showDcc = state.simMode !== 'hard';
+    const showHard = state.simMode !== 'dcc';
+    if (showDcc) {
+      const arcY = flowRect.y + flowRect.h - 24;
+      ctx.save();
+      ctx.strokeStyle = pal.green;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(xL0 + boxW / 2, yMid + boxH / 2);
+      ctx.lineTo(xL0 + boxW / 2, arcY);
+      ctx.lineTo(xL2 + boxW / 2, arcY);
+      ctx.lineTo(xL2 + boxW / 2, yMid + boxH / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.green;
+      ctx.font = '700 10px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        flowRect.w < 360
+          ? tr(`Arhiv (${snap.dccArchiveSize}) ↺ Odprto ${snap.dccReopens}×`, `Archive (${snap.dccArchiveSize}) ↺ Reopen ${snap.dccReopens}×`)
+          : tr(`DCC-S Arhiv (${snap.dccArchiveSize}) ↺ Ponovno odprto: ${snap.dccReopens}×`, `DCC-S Archive (${snap.dccArchiveSize}) ↺ Reopened: ${snap.dccReopens}×`),
+        flowRect.x + flowRect.w / 2, arcY + 14
+      );
+      ctx.restore();
+    }
+
+    // Hard-Filter Discard Drop
+    if (showHard) {
+      const topY = flowRect.y + 34;
+      ctx.save();
+      ctx.strokeStyle = pal.rose;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(xL0 + boxW / 2, yMid - boxH / 2);
+      ctx.lineTo(xL0 + boxW / 2, topY + 12);
+      ctx.stroke();
+      ctx.fillStyle = pal.rose;
+      ctx.font = '700 10px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        tr(`✕ Hard-Filter izločil globokih: ${snap.hardLost}`, `✕ Hard-Filter lost deep: ${snap.hardLost}`),
+        xL0 + 6, topY + 9
+      );
+      ctx.restore();
+    }
+
+    drawNode(xL0, yMid - boxH / 2, boxW, boxH, 'L0', tr('Rangiranje', 'Ranking'), pal.cyan);
+    drawNode(xL1, yMid - boxH / 2, boxW, boxH, 'L1', tr('Relaksacija', 'Relaxation'), pal.violet);
+    drawNode(xL2, yMid - boxH / 2, boxW, boxH, 'L2', tr('Atlas (0 pr.)', 'Atlas (0 pr.)'), pal.green);
+
+    // Animated particles when playing & motion allowed
+    if (!prefersReducedMotion() && snap.epoch > 0) {
+      for (let i = 0; i < 4; i++) {
+        const p = (simFlowPhase + i * 0.25) % 1;
+        const px = xL0 + boxW + p * (xL2 - (xL0 + boxW));
+        ctx.beginPath();
+        ctx.arc(px, yMid, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? pal.cyan : pal.amber;
+        ctx.fill();
+      }
+    }
+
+    // --- RIGHT/BOTTOM PANEL: CUMULATIVE DEEP RARE BASINS CURVE ---
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(chartRect.x, chartRect.y, chartRect.w, chartRect.h);
+
+    const cp = { top: 28, right: 16, bottom: 32, left: 42 };
+    const cx = chartRect.x + cp.left;
+    const cy = chartRect.y + cp.top;
+    const cw = Math.max(40, chartRect.w - cp.left - cp.right);
+    const ch = Math.max(40, chartRect.h - cp.top - cp.bottom);
+
+    const maxY = Math.max(12, Math.ceil(Math.max(last.dccFound, last.hardFound, 10) / 5) * 5 + 5);
+    const toX = ep => cx + (ep / SIM_EPOCHS) * cw;
+    const toY = v => cy + ch - (v / maxY) * ch;
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 11.5px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(
+      chartRect.w < 360
+        ? tr('Redke globoke kotline (ep. 0–120)', 'Rare Deep Basins (ep. 0–120)')
+        : tr('Odkrite redke globoke kotline skozi epohe (0–120)', 'Rare Deep Basins Preserved & Found (Epochs 0–120)'),
+      chartRect.x + 10, chartRect.y + 18
+    );
+
+    // Inline mini legend inside top-left of plot area
+    ctx.save();
+    ctx.font = '600 10px ui-monospace, Consolas, monospace';
+    let lx = cx + 6;
+    const ly = cy + 12;
+    if (showDcc) {
+      ctx.fillStyle = pal.cyan;
+      ctx.fillRect(lx, ly - 4, 12, 3);
+      ctx.fillText('DCC-S', lx + 16, ly);
+      lx += 62;
+    }
+    if (showHard) {
+      ctx.strokeStyle = pal.rose;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(lx, ly - 3); ctx.lineTo(lx + 14, ly - 3); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.rose;
+      ctx.fillText('Hard-Filter', lx + 18, ly);
+    }
+    ctx.restore();
+
+    // Gridlines
+    ctx.font = '10.5px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = pal.muted;
+    ctx.textAlign = 'right';
+    const yTickStep = Math.max(5, Math.ceil(maxY / 4 / 5) * 5);
+    for (let yv = 0; yv <= maxY; yv += yTickStep) {
+      const gy = toY(yv);
+      ctx.strokeStyle = pal.grid;
+      ctx.beginPath(); ctx.moveTo(cx, gy); ctx.lineTo(cx + cw, gy); ctx.stroke();
+      ctx.fillText(String(yv), cx - 6, gy + 4);
+    }
+    ctx.textAlign = 'center';
+    [0, 30, 60, 90, 120].forEach(ep => {
+      const gx = toX(ep);
+      ctx.strokeStyle = pal.grid;
+      ctx.beginPath(); ctx.moveTo(gx, cy); ctx.lineTo(gx, cy + ch); ctx.stroke();
+      ctx.fillText('e' + ep, gx, cy + ch + 15);
+    });
+
+    // Shaded survival advantage region in compare mode
+    if (showDcc && showHard && snap.epoch > 0) {
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= snap.epoch; i++) {
+        const px = toX(i), py = toY(simTrace[i].dccFound);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      for (let i = snap.epoch; i >= 0; i--) {
+        ctx.lineTo(toX(i), toY(simTrace[i].hardFound));
+      }
+      ctx.closePath();
+      ctx.fillStyle = pal.cyanFill;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Premature convergence marker for Hard-Filter
+    if (showHard && snap.hardFreezeEpoch !== null && snap.hardFreezeEpoch <= snap.epoch) {
+      const fx = toX(snap.hardFreezeEpoch);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = pal.rose;
+      ctx.beginPath(); ctx.moveTo(fx, cy); ctx.lineTo(fx, cy + ch); ctx.stroke();
+      ctx.fillStyle = pal.rose;
+      ctx.font = '700 10px ui-monospace, Consolas, monospace';
+      ctx.textAlign = fx > cx + cw * 0.65 ? 'right' : 'left';
+      ctx.fillText(
+        chartRect.w < 360
+          ? tr(`Zamrz. e${snap.hardFreezeEpoch}`, `Freeze e${snap.hardFreezeEpoch}`)
+          : tr(`Prehitra konvergenca (e${snap.hardFreezeEpoch})`, `Premature freeze (e${snap.hardFreezeEpoch})`),
+        fx + (fx > cx + cw * 0.65 ? -4 : 4), cy + 25
+      );
+      ctx.restore();
+    }
+
+    // Hard-Filter line
+    if (showHard) {
+      ctx.save();
+      ctx.strokeStyle = pal.rose;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= snap.epoch; i++) {
+        const px = toX(i), py = toY(simTrace[i].hardFound);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(toX(snap.epoch), toY(snap.hardFound), 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = pal.rose;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // DCC-S line
+    if (showDcc) {
+      ctx.save();
+      ctx.strokeStyle = pal.cyan;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= snap.epoch; i++) {
+        const px = toX(i), py = toY(simTrace[i].dccFound);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(toX(snap.epoch), toY(snap.dccFound), 5, 0, Math.PI * 2);
+      ctx.fillStyle = pal.cyan;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function requestSimDraw() {
+    if (!simRaf) simRaf = requestAnimationFrame(drawSimFrame);
+  }
+
+  function updateSimUI() {
+    const snap = simTrace[Math.min(simEpoch, simTrace.length - 1)] || simTrace[0];
+    document.getElementById('sim-dcc-rate').value = String(state.simDccRate);
+    document.getElementById('sim-dcc-rate-out').textContent = state.simDccRate.toFixed(1) + '%';
+    document.getElementById('sim-hard-cut').value = String(state.simHardCut);
+    document.getElementById('sim-hard-cut-out').textContent = state.simHardCut + ' meV/at';
+    document.getElementById('sim-reopen').value = String(state.simReopen);
+    document.getElementById('sim-reopen-out').textContent = state.simReopen + '%';
+    document.getElementById('sim-seed').value = state.simSeed;
+
+    document.querySelectorAll('[data-sim-mode]').forEach(btn => {
+      const on = btn.dataset.simMode === state.simMode;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.classList.toggle('active', on);
+    });
+
+    document.getElementById('sim-card-dcc').hidden = state.simMode === 'hard';
+    document.getElementById('sim-card-hard').hidden = state.simMode === 'dcc';
+
+    document.getElementById('kpi-dcc-found').textContent = String(snap.dccFound);
+    document.getElementById('kpi-dcc-rescued').textContent = String(snap.dccRescued);
+    document.getElementById('kpi-dcc-lost').textContent = '0';
+    document.getElementById('kpi-dcc-div').textContent = `${snap.dccDiv}% · ${snap.dccArchiveSize}`;
+
+    document.getElementById('kpi-hard-found').textContent = String(snap.hardFound);
+    document.getElementById('kpi-hard-rescued').textContent = '0';
+    document.getElementById('kpi-hard-lost').textContent = String(snap.hardLost);
+    document.getElementById('kpi-hard-div').textContent = `${snap.hardDiv}%`;
+
+    const freezeBadge = document.getElementById('hard-freeze-badge');
+    freezeBadge.textContent = snap.hardFreezeEpoch !== null
+      ? tr(`Prehitra konvergenca pri ep. ${snap.hardFreezeEpoch}`, `Premature freeze at ep. ${snap.hardFreezeEpoch}`)
+      : tr('Aktivno izločanje L0', 'Active L0 elimination');
+
+    const playBtn = document.getElementById('sim-play');
+    playBtn.setAttribute('aria-pressed', String(simPlaying));
+    playBtn.innerHTML = simPlaying
+      ? `<span class="sl">⏸ Premor</span><span class="en">⏸ Pause</span>`
+      : `<span class="sl">▶ Zaženi</span><span class="en">▶ Play</span>`;
+
+    const delta = snap.dccFound - snap.hardFound;
+    document.getElementById('sim-status').textContent = tr(
+      `Epoha ${snap.epoch}/${SIM_EPOCHS} · DCC-S globoke kotline: ${snap.dccFound} (rešenih: ${snap.dccRescued}, izločenih: 0) · Hard-Filter: ${snap.hardFound} (izločenih globokih: ${snap.hardLost}) · Razlika: ${delta >= 0 ? '+' : ''}${delta}`,
+      `Epoch ${snap.epoch}/${SIM_EPOCHS} · DCC-S deep basins: ${snap.dccFound} (rescued: ${snap.dccRescued}, discarded: 0) · Hard-Filter: ${snap.hardFound} (deep discarded: ${snap.hardLost}) · Delta: ${delta >= 0 ? '+' : ''}${delta}`
+    );
+
+    requestSimDraw();
+  }
+
+  function stopSimPlayback() {
+    simPlaying = false;
+    if (simTimer) { clearInterval(simTimer); simTimer = 0; }
+  }
+
+  function startSimPlayback() {
+    if (simEpoch >= SIM_EPOCHS) simEpoch = 0;
+    simPlaying = true;
+    const stepMs = prefersReducedMotion() ? 140 : 65;
+    simTimer = setInterval(() => {
+      simFlowPhase = (simFlowPhase + 0.14) % 1;
+      if (simEpoch < SIM_EPOCHS) {
+        simEpoch++;
+        updateSimUI();
+      } else {
+        stopSimPlayback();
+        updateSimUI();
+      }
+    }, stepMs);
+    updateSimUI();
+  }
+
+  document.querySelectorAll('[data-sim-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.simMode = btn.dataset.simMode;
+      saveState();
+      updateSimUI();
+    });
+  });
+  document.getElementById('sim-play').addEventListener('click', () => {
+    if (simPlaying) { stopSimPlayback(); updateSimUI(); }
+    else startSimPlayback();
+  });
+  document.getElementById('sim-step').addEventListener('click', () => {
+    stopSimPlayback();
+    simFlowPhase = (simFlowPhase + 0.18) % 1;
+    simEpoch = Math.min(SIM_EPOCHS, simEpoch + 1);
+    updateSimUI();
+  });
+  document.getElementById('sim-finish').addEventListener('click', () => {
+    stopSimPlayback();
+    simEpoch = SIM_EPOCHS;
+    updateSimUI();
+  });
+  document.getElementById('sim-reset').addEventListener('click', () => {
+    stopSimPlayback();
+    simEpoch = 0;
+    updateSimUI();
+  });
+
+  function recomputeSimFromControls() {
+    state.simDccRate = Number(document.getElementById('sim-dcc-rate').value);
+    state.simHardCut = Number(document.getElementById('sim-hard-cut').value);
+    state.simReopen = Number(document.getElementById('sim-reopen').value);
+    state.simSeed = document.getElementById('sim-seed').value;
+    saveState();
+    runDeterministicSimulation();
+    updateSimUI();
+  }
+  document.getElementById('sim-dcc-rate').addEventListener('input', recomputeSimFromControls);
+  document.getElementById('sim-hard-cut').addEventListener('input', recomputeSimFromControls);
+  document.getElementById('sim-reopen').addEventListener('input', recomputeSimFromControls);
+  document.getElementById('sim-seed').addEventListener('change', recomputeSimFromControls);
+
+  /* =========================================================================
+     9. LANGUAGE SYNC, RESIZE OBSERVER & INITIAL BOOT
+     ========================================================================= */
+  function translateSelectOptions(lang) {
+    document.querySelectorAll('option[data-sl][data-en]').forEach(opt => {
+      opt.textContent = lang === 'en' ? opt.dataset.en : opt.dataset.sl;
+    });
+    document.title = lang === 'en'
+      ? '8zMaterials — Interactive Crystal Basin Pareto Explorer & MDL×DCC Arena | BD × AI Lab'
+      : '8zMaterials — Interaktivni Pareto raziskovalec kristalnih kotlin & MDL×DCC | BD × AI Lab';
+  }
+
+  // Prepare simulation data & theme BEFORE subscribing to locale (subscribe invokes immediately)
+  runDeterministicSimulation();
+  applyTheme(currentTheme(), false);
+
+  window.MDLxDCCLocale.subscribe(lang => {
+    langButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.language === lang)));
+    translateSelectOptions(lang);
+    updateExplorer();
+    updateSimUI();
+  });
+
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => {
+      requestParetoDraw();
+      requestSimDraw();
+    });
+    ro.observe(paretoWrap);
+    ro.observe(simWrap);
+  }
+  window.addEventListener('resize', () => {
+    requestParetoDraw();
+    requestSimDraw();
+  });
 })();
-</script></body></html>
+</script>
+</body>
+</html>
