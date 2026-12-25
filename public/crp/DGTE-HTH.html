@@ -1,667 +1,833 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sl" data-theme="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DGTE × HTH Hybrid — Best Synthesis · 8Z Research</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>DGTE × HTH V2 — Strictly 0-NCG Dual-Domain Thermo-Hydropneumatic System | BD × AI Lab</title>
+<meta name="description" content="DGTE × HTH V2: honest dual-domain evaluation separating municipal WWTP BoP co-location (V2B, 5/5 PASS) from shaft power hybridization (V2A, honest HOLD vs R4 Kaplan+ORC/EFGT). ISO-128 drawings and Arena v2 (TRL 1–2)." />
+<meta name="author" content="Bojan Dobrečevič" />
+<link rel="canonical" href="https://www.mdlxdcc.org/crp/DGTE-HTH.html" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2334d399'/%3E%3C/svg%3E" />
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
-:root{
-  --bg:#060914;
-  --bg2:#0a0f1d;
-  --panel:#0d1325;
-  --panel2:#11192f;
-  --panel3:#141f3c;
-  --line:#1b2748;
-  --soft:#25345f;
-  --text:#e6ebf6;
-  --dim:#9aa7c7;
-  --muted:#6f7b98;
-  --cyan:#38c8ff;
-  --teal:#3de0c4;
-  --gold:#ffd34d;
-  --warm:#ff9b5e;
-  --green:#54d48a;
-  --orange:#f0a249;
-  --red:#ff6e88;
-  --violet:#a68bff;
-  --shadow:0 20px 60px rgba(0,0,0,.28);
+:root, html[data-theme="dark"] {
+  --bg: #070b14;
+  --surface: #0f172a;
+  --surface2: #17233b;
+  --ink: #e8eef9;
+  --muted: #a3b3cc;
+  --border: #253654;
+  --border-strong: #354c74;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.13);
+  --bad: #f87171;
+  --bad-soft: rgba(248, 113, 113, 0.14);
+  --violet: #c4b5fd;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --topbar-bg: rgba(7, 11, 20, 0.92);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:'IBM Plex Sans',sans-serif;
-  color:var(--text);
-  line-height:1.72;
-  background:
-    radial-gradient(circle at 14% 14%, rgba(56,200,255,.12), transparent 28%),
-    radial-gradient(circle at 88% 10%, rgba(255,211,77,.10), transparent 20%),
-    radial-gradient(circle at 50% 82%, rgba(61,224,196,.08), transparent 28%),
-    linear-gradient(180deg, #060914 0%, #05070f 100%);
+html[data-theme="light"] {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface2: #eef2f8;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --ok: #047857;
+  --ok-soft: #dcfce7;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
+  --violet: #5b21b6;
+  --violet-soft: #ede9fe;
+  --topbar-bg: rgba(246, 248, 252, 0.95);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
 }
-body::before, body::after{
-  content:""; position:fixed; inset:auto; border-radius:50%; filter:blur(80px); pointer-events:none; z-index:-1; opacity:.2;
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
-body::before{width:32vw;height:32vw;left:-10vw;top:20vh;background:rgba(56,200,255,.22)}
-body::after{width:28vw;height:28vw;right:-8vw;top:60vh;background:rgba(255,155,94,.18)}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 5px; padding: 1px 5px; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+strong { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-a{color:var(--cyan)}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-.topbar{
-  position:sticky; top:0; z-index:50;
-  backdrop-filter:blur(14px);
-  background:rgba(6,9,20,.88);
-  border-bottom:1px solid rgba(56,200,255,.10);
+/* Sticky Top CRP Navigation */
+header.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
 }
-.topbar-inner{
-  display:flex; align-items:center; justify-content:space-between; gap:1rem;
-  padding:10px 0;
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto;
+  padding: 10px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
 }
-.brand{
-  font-family:'IBM Plex Mono',monospace; text-transform:uppercase;
-  letter-spacing:.24em; font-size:.7rem; color:var(--cyan); text-decoration:none;
+.brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.brand-link {
+  font-family: var(--mono); font-weight: 800; font-size: 0.86rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 4px;
 }
-.links{display:flex;gap:.5rem;flex-wrap:wrap}
-.links a{
-  font-family:'IBM Plex Mono',monospace; font-size:.64rem; text-decoration:none;
-  color:rgba(230,235,246,.65); padding:4px 10px; border:1px solid rgba(56,200,255,.12);
-  border-radius:999px;
+.brand-sep { color: var(--border-strong); font-family: var(--mono); }
+.brand-page {
+  font-family: var(--mono); font-weight: 700; font-size: 0.84rem;
+  color: var(--ink);
 }
-.links a:hover{color:var(--cyan);border-color:rgba(56,200,255,.26)}
-.hero{padding:72px 0 32px;border-bottom:1px solid var(--line)}
-.kicker{
-  display:inline-block; margin:0 auto 18px; padding:6px 12px;
-  font-family:'IBM Plex Mono',monospace; font-size:.67rem; letter-spacing:.18em; text-transform:uppercase;
-  color:var(--gold); border:1px solid rgba(255,211,77,.18); border-radius:999px; background:rgba(255,211,77,.06);
+.top-nav {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:end}
-.hero-copy h1{
-  font-family:'IBM Plex Mono',monospace; font-size:clamp(2rem,4vw,3.5rem); line-height:1.04; letter-spacing:.03em;
-  color:var(--gold); margin-bottom:16px;
+.top-nav a {
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+  color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 12px; min-height: 44px; min-width: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); transition: border-color 0.16s, color 0.16s, background 0.16s;
 }
-.hero-copy h1 span{color:var(--text)}
-.subtitle{font-size:1.08rem; color:var(--dim); max-width:760px}
-.thesis{
-  margin-top:22px; padding:18px 20px; background:linear-gradient(180deg, rgba(17,25,47,.92), rgba(13,19,37,.92));
-  border:1px solid var(--line); border-left:3px solid var(--warm); border-radius:14px; box-shadow:var(--shadow)
+.top-nav a:hover, .top-nav a.nav-active {
+  color: var(--accent); border-color: var(--accent);
+  background: var(--accent-soft); text-decoration: none;
 }
-.thesis strong{color:var(--warm)}
-.hero-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat{
-  background:linear-gradient(180deg, rgba(17,25,47,.95), rgba(13,19,37,.95));
-  border:1px solid var(--line); border-radius:16px; padding:16px 16px 14px; box-shadow:var(--shadow)
+.controls {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }
-.stat .n{font-family:'IBM Plex Mono',monospace;font-size:1.6rem;color:var(--gold);font-weight:700}
-.stat .l{font-size:.73rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-.nav2{position:sticky;top:49px;z-index:40;background:rgba(6,9,20,.92);border-bottom:1px solid var(--line)}
-.nav2 .wrap{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px 22px}
-.nav2 a{
-  font-family:'IBM Plex Mono',monospace;font-size:.63rem;text-decoration:none;color:var(--dim);
-  border:1px solid var(--line);padding:6px 11px;border-radius:999px
+.lang-switch {
+  display: inline-flex; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px;
 }
-.nav2 a:hover{color:var(--gold);border-color:rgba(255,211,77,.35)}
-section{padding:52px 0 0}
-.section-head{margin-bottom:18px}
-.section-kicker{
-  font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px
+.ctrl-btn {
+  cursor: pointer; background: transparent; color: var(--muted);
+  border: 1px solid transparent; border-radius: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  font-family: var(--mono); font-weight: 700; font-size: 0.82rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
 }
-.section-title{font-family:'IBM Plex Mono',monospace;font-size:1.45rem;color:var(--text);margin-bottom:10px}
-.section-title span{color:var(--gold)}
-.section-lead{max-width:900px;color:var(--dim)}
-.panel{
-  background:linear-gradient(180deg, rgba(17,25,47,.93), rgba(13,19,37,.94));
-  border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:var(--shadow)
+.ctrl-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+.ctrl-btn.active { background: var(--accent); color: #041322; border-color: var(--accent); }
+html[data-theme="light"] .ctrl-btn.active { color: #ffffff; }
+.theme-btn {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--ink);
+  border-radius: 10px;
 }
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.card{
-  background:linear-gradient(180deg, rgba(20,31,60,.78), rgba(13,19,37,.95));
-  border:1px solid var(--line); border-radius:16px; padding:18px
+
+/* Main Container */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 64px; }
+
+/* Hero */
+.hero {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
 }
-.card h3{font-size:1.02rem;margin:4px 0 10px;color:var(--text)}
-.card p{font-size:.95rem;color:var(--dim)}
-.badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.09em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--line);margin-bottom:10px}
-.b-cyan{color:var(--cyan);border-color:rgba(56,200,255,.26);background:rgba(56,200,255,.07)}
-.b-gold{color:var(--gold);border-color:rgba(255,211,77,.25);background:rgba(255,211,77,.07)}
-.b-green{color:var(--green);border-color:rgba(84,212,138,.25);background:rgba(84,212,138,.07)}
-.b-orange{color:var(--orange);border-color:rgba(240,162,73,.25);background:rgba(240,162,73,.07)}
-.b-red{color:var(--red);border-color:rgba(255,110,136,.25);background:rgba(255,110,136,.07)}
-.b-violet{color:var(--violet);border-color:rgba(166,139,255,.25);background:rgba(166,139,255,.07)}
-.list{padding-left:18px}
-.list li{margin:8px 0;color:var(--dim)}
-.note{padding:16px 18px;border-radius:14px;border-left:3px solid var(--line);font-size:.94rem}
-.note strong{color:var(--text)}
-.note-gold{background:rgba(255,211,77,.06);border-left-color:var(--gold);color:#eadfb0}
-.note-cyan{background:rgba(56,200,255,.06);border-left-color:var(--cyan);color:#b9def1}
-.note-orange{background:rgba(240,162,73,.07);border-left-color:var(--orange);color:#efcfaf}
-.note-red{background:rgba(255,110,136,.07);border-left-color:var(--red);color:#f0bfca}
-.note-green{background:rgba(84,212,138,.07);border-left-color:var(--green);color:#c3eccf}
-.diagram{overflow:auto;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#0c1223,#09101f);padding:18px;box-shadow:var(--shadow)}
-.diagram svg{width:100%;height:auto;display:block}
-.eq{font-family:'IBM Plex Mono',monospace;font-size:.84rem;color:var(--teal);padding:12px 14px;background:#091321;border:1px solid rgba(61,224,196,.12);border-radius:12px}
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{padding:12px 12px;border:1px solid var(--line);vertical-align:top}
-th{font-family:'IBM Plex Mono',monospace;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);background:#11182e;text-align:left}
-td{color:var(--dim);background:rgba(17,25,47,.72)}
-tr:nth-child(even) td{background:rgba(13,19,37,.84)}
-.score{font-family:'IBM Plex Mono',monospace;color:var(--gold)}
-.timeline{display:grid;gap:14px}
-.step{display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:start}
-.step-n{font-family:'IBM Plex Mono',monospace;font-size:1.2rem;font-weight:700;color:var(--gold);padding-top:2px}
-.step-body{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(17,25,47,.72)}
-.step-body h3{font-size:1rem;color:var(--text);margin-bottom:6px}
-.mini{font-size:.86rem;color:var(--muted)}
-.accordion{display:grid;gap:10px}
-details{border:1px solid var(--line);border-radius:14px;background:rgba(17,25,47,.72);overflow:hidden}
-summary{cursor:pointer;list-style:none;padding:14px 16px;font-family:'IBM Plex Mono',monospace;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
-summary::-webkit-details-marker{display:none}
-details .body{padding:0 16px 16px;color:var(--dim)}
-footer{padding:60px 0 80px;border-top:1px solid var(--line);margin-top:58px;text-align:center}
-footer .quote{font-size:1.02rem;font-style:italic;color:var(--gold);margin-bottom:12px}
-footer p{color:var(--muted);font-size:.88rem}
-.small{font-size:.85rem;color:var(--muted)}
-@media (max-width:980px){
-  .hero-grid,.grid-2,.grid-3{grid-template-columns:1fr}
-  .hero-stats{grid-template-columns:repeat(2,1fr)}
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface2);
+  color: var(--ink); max-width: 100%; line-height: 1.35;
 }
-@media (max-width:640px){
-  .topbar-inner{align-items:flex-start;flex-direction:column}
-  .hero{padding-top:48px}
-  .hero-stats{grid-template-columns:1fr 1fr}
-  .section-title{font-size:1.18rem}
-  .panel,.card{padding:18px}
-  .nav2{top:77px}
-  .step{grid-template-columns:1fr}
+.badge.warn, .badge-trl { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+.badge.ok, .badge-pass { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.badge.info, .badge-info { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.badge.hor, .badge-hor { border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 3.1vw, 2.3rem);
+  line-height: 1.22; color: var(--ink); letter-spacing: -0.02em;
+}
+.hero p.lead, .lead {
+  margin: 0 0 16px; color: var(--muted);
+  font-size: 1rem; max-width: 96ch; line-height: 1.65;
+}
+.epi-strip, .callout {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  border-left: 4px solid var(--warn);
+  padding: 13px 16px; border-radius: 10px;
+  font-size: 0.91rem; color: var(--ink); margin: 14px 0;
+}
+.callout.danger {
+  background: var(--bad-soft); border-color: var(--bad); border-left-color: var(--bad);
+}
+.callout.bridge {
+  background: var(--accent-soft); border-color: var(--accent); border-left-color: var(--accent);
+}
+.epi-strip strong, .callout strong { color: var(--warn); }
+.callout.danger strong { color: var(--bad); }
+.callout.bridge strong { color: var(--accent); }
+
+/* Evolution Arc Banner (used on Lift_Ring_CR etc.) */
+.evo-arc {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 14px 0 6px; padding: 12px 14px;
+  border-radius: 12px; background: var(--surface2);
+  border: 1px solid var(--border-strong); font-size: 0.84rem;
+}
+.evo-step {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 999px; min-height: 36px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 0.77rem; font-weight: 700; color: var(--ink);
+}
+.evo-step.current { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.evo-step.fail-step { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.evo-arrow { color: var(--muted); font-family: var(--mono); font-weight: 800; }
+
+/* KPI Grid */
+.kpi-grid, .kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px; margin: 18px 0 4px;
+}
+.kpi {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 15px; min-width: 0;
+}
+.kpi .k-lbl, .kpi .lbl {
+  font-size: 0.74rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--muted); font-weight: 700;
+}
+.kpi .k-val, .kpi .val {
+  font-size: 1.38rem; font-weight: 800; font-family: var(--mono);
+  color: var(--ink); margin: 4px 0 3px; word-break: break-word;
+}
+.kpi .k-sub, .kpi .sub { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+/* Sections & Cards */
+section.content-sec {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+section.content-sec h2 {
+  margin: 0 0 14px; font-size: 1.3rem; color: var(--ink);
+  padding-bottom: 9px; border-bottom: 1px solid var(--border);
+  line-height: 1.3;
+}
+section.content-sec h3 { margin: 16px 0 8px; font-size: 1.03rem; color: var(--accent); }
+section.content-sec p { margin: 0 0 12px; color: var(--muted); }
+.cards-3, .grid3 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px; margin-top: 12px;
+}
+.grid2 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px; margin-top: 12px;
+}
+.card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px; min-width: 0;
+}
+.card h3 { margin-top: 0; color: var(--accent); }
+.card p, .card li { color: var(--muted); font-size: 0.92rem; }
+.card ul, .card ol { margin: 8px 0 0; padding-left: 20px; }
+.card li { margin-bottom: 6px; }
+
+/* ISO-128 Drawings Grid & Cards */
+.drawings-grid, .drawing-grid {
+  display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 12px;
+}
+.drawing-card, .fig {
+  margin: 0; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.drawing-head {
+  padding: 12px 16px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; flex-wrap: wrap;
+}
+.drawing-head strong { color: var(--ink); font-size: 0.93rem; }
+.drawing-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.draw-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 44px; padding: 0 12px; border-radius: 8px;
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+  border: 1px solid var(--border-strong); background: var(--surface2);
+  color: var(--accent); cursor: pointer; text-decoration: none;
+}
+.draw-btn:hover { border-color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+.drawing-preview-btn {
+  display: block; position: relative; width: 100%; padding: 8px;
+  border: 0; background: #f8fafc; cursor: zoom-in; text-align: left;
+}
+.drawing-preview-btn img {
+  display: block; width: 100%; height: auto;
+  border-radius: 6px; background: #f8fafc;
+}
+.zoom-pill {
+  position: absolute; right: 16px; bottom: 16px;
+  padding: 5px 10px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+  background: rgba(7, 11, 20, 0.88); color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.55); pointer-events: none;
+}
+.drawing-cap {
+  padding: 11px 16px; font-size: 0.86rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+/* Tables */
+.table-wrap {
+  width: 100%; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: 10px;
+  margin: 12px 0; background: var(--surface);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 620px; }
+th, td {
+  padding: 10px 12px; text-align: left;
+  border-bottom: 1px solid var(--border); vertical-align: top;
+}
+th { background: var(--surface2); color: var(--ink); font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+td { color: var(--muted); }
+td strong { color: var(--ink); }
+tr:last-child td { border-bottom: 0; }
+tr.hl td { background: var(--ok-soft); color: var(--ink); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pass { color: var(--ok); font-weight: 800; }
+.warn-t { color: var(--warn); font-weight: 800; }
+.fail { color: var(--bad); font-weight: 800; }
+.pill-ok, .pill-warn, .pill-bad, .pill-info, .pill-hor {
+  display: inline-block; padding: 2px 8px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+}
+.pill-ok { background: var(--ok-soft); color: var(--ok); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-bad { background: var(--bad-soft); color: var(--bad); }
+.pill-info { background: var(--accent-soft); color: var(--accent); }
+.pill-hor { background: var(--violet-soft); color: var(--violet); }
+
+/* Collapsible Drawers (Origin Story & Graveyard) */
+details.drawer {
+  margin-top: 18px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px;
+  overflow: hidden; box-shadow: var(--shadow);
+}
+details.origin-drawer { border-left: 4px solid var(--warn); }
+details.graveyard-drawer { border-left: 4px solid var(--border-strong); }
+details.drawer > summary {
+  cursor: pointer; list-style: none;
+  padding: 15px 18px; min-height: 52px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-weight: 700; font-size: 0.95rem; color: var(--ink);
+  background: var(--surface2); user-select: none;
+}
+details.drawer > summary::-webkit-details-marker { display: none; }
+details.drawer > summary::after {
+  content: "▾"; font-family: var(--mono); color: var(--accent);
+  transition: transform 0.2s ease; flex-shrink: 0;
+}
+details.drawer[open] > summary::after { transform: rotate(180deg); }
+.drawer-body { padding: 16px 18px; color: var(--muted); font-size: 0.92rem; }
+.drawer-body p { margin: 0 0 11px; }
+.drawer-body p:last-child { margin-bottom: 0; }
+.drawer-body blockquote {
+  margin: 12px 0; padding: 10px 14px;
+  border-left: 3px solid var(--warn); background: var(--warn-soft);
+  border-radius: 0 8px 8px 0; color: var(--ink); font-style: italic;
+}
+
+/* Lightbox Modal */
+.lb-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  padding: 14px; background: rgba(4, 8, 18, 0.92); backdrop-filter: blur(8px);
+}
+.lb-overlay.open { display: flex; }
+.lb-box {
+  max-width: 1240px; width: 100%; max-height: 94vh;
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 14px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+}
+.lb-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.lb-title { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+.lb-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lb-body {
+  padding: 12px; overflow: auto;
+  display: flex; align-items: center; justify-content: center;
+  background: #f8fafc; flex: 1 1 auto;
+}
+.lb-body img { max-height: 78vh; width: auto; max-width: 100%; display: block; }
+
+/* Footer */
+footer.page-footer {
+  margin-top: 34px; padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 0.82rem; font-family: var(--mono);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.footer-nav { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Bilingual visibility rules */
+html[lang="sl"] [data-lang="en"] { display: none !important; }
+html[lang="en"] [data-lang="sl"] { display: none !important; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 16px 12px 48px; }
+  .hero, section.content-sec { padding: 18px 15px; border-radius: 14px; }
+  .topbar-inner { padding: 8px 12px; }
+  .top-nav a { font-size: 0.74rem; padding: 0 10px; }
+  .kpis, .kpi-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
-<body><aside id="dgte-r2-review" style="max-width:1060px;margin:24px auto;padding:20px 24px;background:#102b2a;color:#dcebe4;border:1px solid #528b78;border-radius:10px;font:15px/1.7 system-ui"><strong style="color:#b8ddbf">DGTE R2 · 19 October 2026</strong><p>The updated DGTE development now prioritizes a stationary thermal cartridge and a vapor buoyancy oscillator. This hybrid page preserves the earlier architecture and planning scenarios. Its power/efficiency estimates are not measured DGTE results. Hydraulic head/flow and compressed-air assist must be counted as resource inputs; compare the two parent systems and the hybrid separately.</p><a href="./DGTE.html#development" style="color:#a8dac9;text-decoration:underline">Open current DGTE design, 2D/3D cutaways and reproducible R2 models →</a></aside>
-  <div class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="./">BD × AI Lab</a>
-      <div class="links">
-        <a href="./">All Papers</a>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="brand-link" href="../index.html">MDL×DCC</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="brand-page">DGTE × HTH</span>
+    </div>
+    <nav class="top-nav" aria-label="Primary CRP navigation">
+        <a href="../index.html">Home</a>
+        <a href="../BD/index.html">BD</a>
+        <a href="./index.html">CRP</a>
         <a href="./DGTE.html">DGTE</a>
         <a href="./HTH.html">HTH</a>
-        <a href="./MDLxDCC.html">MDL×DCC</a>
-        <a href="./MDLxDCC-Arena-DGTE.html">DGTE Arena</a>
-        <a href="../BD/">Portfolio</a>
+        <a href="./MGHB.html">WGPB</a>
+    </nav>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" class="ctrl-btn active" data-lang-btn="sl" aria-pressed="true">SL</button>
+        <button type="button" class="ctrl-btn" data-lang-btn="en" aria-pressed="false">EN</button>
       </div>
+      <button id="btn-theme" type="button" class="ctrl-btn theme-btn" aria-label="Toggle color theme">☀</button>
     </div>
   </div>
+</header>
 
-  <header class="hero">
-    <div class="wrap">
-      <div class="kicker">8Z Research · April 2026 · Meta-Synthesis of 5 Model Drafts</div>
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1>DGTE × HTH <span>Hybrid</span></h1>
-          <p class="subtitle">One page built from the strongest parts of all submitted variants: GPT’s decision discipline, Claude’s heart-lungs framing, Gemini’s visual clarity and thermodynamic bridge, Grok’s TBH system ambition, and Qwen’s sharp architectural separation of bubbles versus capsules.</p>
-          <div class="thesis">
-            <strong>Main thesis:</strong> the best hybrid is not a chaotic bubble replacement of DGTE capsules. The best hybrid is a <strong>channel-coupled architecture</strong> where <strong>DGTE remains the ordered thermal core</strong>, <strong>HTH becomes the hydraulic-pneumatic organ around it</strong>, and <strong>DCC/MDL governs which channel dominates</strong> under real site conditions.
-          </div>
-        </div>
-        <div class="hero-stats">
-          <div class="stat"><div class="n">5</div><div class="l">source drafts merged</div></div>
-          <div class="stat"><div class="n">3</div><div class="l">serious design lanes</div></div>
-          <div class="stat"><div class="n">4</div><div class="l">kill tests before scale-up</div></div>
-          <div class="stat"><div class="n">1</div><div class="l">recommended baseline</div></div>
-        </div>
+<main class="wrap">
+  <section class="hero">
+    <div class="badges">
+      <span class="badge warn" data-lang="sl">TRL 1–2 · Koncept pred klopno meritvijo (Model ≠ Dokaz)</span>
+      <span class="badge warn" data-lang="en">TRL 1–2 · Pre-Bench Concept (Model ≠ Proof)</span>
+      <span class="badge ok" data-lang="sl">V2B ČN BoP Paket: 5/5 PASS (-51 % LCOE_eq vs R4)</span>
+      <span class="badge ok" data-lang="en">V2B WWTP BoP Package: 5/5 PASS (-51% LCOE_eq vs R4)</span>
+      <span class="badge warn" data-lang="sl">V2A Jašek: Pošten HOLD (G8 vs R4 Kaplan + ORC/EFGT)</span>
+      <span class="badge warn" data-lang="en">V2A Shaft: Honest HOLD (G8 vs R4 Kaplan + ORC/EFGT)</span>
+
+    </div>
+    <h1 data-lang="sl">DGTE × HTH V2 — Strogo brez-NCG dvodomenski termo-hidropnevmatski sistem</h1>
+    <h1 data-lang="en">DGTE × HTH V2 — Strictly 0-NCG Dual-Domain Thermo-Hydropneumatic System</h1>
+    
+    <p class="lead" data-lang="sl">
+      Po polnem <code>fRHP (11+1)</code>, ZBOR-utrjeni Python Areni v2 (<code>sim_c03_dgte_hth.py</code>, 0 % GPU) in neodvisni reviziji petih modelskih družin (<code>J1–J5</code>) prinaša <strong>DGTE × HTH</strong> radikalno pošteno dvodomensko razsodbo: <strong>(1) DGTE×HTH V2B (WWT Split-Cascade)</strong> doseže <strong>5/5 MODEL_PASS</strong> kot komunalni <em>BoP paket</em> za čistilne naprave (<code>27,62 kW_e + 20,07 kg O₂/h = 40,57 kW_eq</code>, <code>S_E = 1,000</code>, <code>TDG = 108,8 % ≤ 110 %</code>, <strong><code>44,6 vs 91,2 €/MWh_eq</code></strong> proti R4), medtem ko <strong>(2) DGTE×HTH V2A (TA-HTH-2R)</strong> pokaže <strong>+43–46 % sinergijo nad staršema</strong> (<code>7/8 vrat PASS</code>), a na čisti vodi izgubi proti R4 Kaplan+ORC/EFGT (<code>95,6–97,7 vs 82,9–85,8 €/MWh</code>) in ostaja v <strong>HOLD raziskovalni niši</strong> za abrazivne/kisle rudniške jaške.
+    </p>
+    <p class="lead" data-lang="en">
+      Following full <code>fRHP (11+1)</code>, ZBOR-hardened Python Arena v2 (<code>sim_c03_dgte_hth.py</code>, 0% GPU), and an independent 5-family ZBOR review (<code>J1–J5</code>), <strong>DGTE × HTH</strong> delivers a radically honest dual-domain verdict: <strong>(1) DGTE×HTH V2B (WWT Split-Cascade)</strong> passes <strong>5/5 gates</strong> as a municipal <em>BoP co-location package</em> for WWTPs (<code>27.62 kW_e + 20.07 kg O₂/h = 40.57 kW_eq</code>, <code>S_E = 1.000</code>, <code>TDG = 108.8% ≤ 110%</code>, <strong><code>44.6 vs 91.2 €/MWh_eq</code></strong> vs R4), while <strong>(2) DGTE×HTH V2A (TA-HTH-2R)</strong> proves <strong>+43–46% synergy over uncoupled parents</strong> (<code>7/8 gates PASS</code>) but trails R4 Kaplan+ORC/EFGT on clean water (<code>95.6–97.7 vs 82.9–85.8 €/MWh</code>), locking cleanly into a <strong>HOLD research niche</strong> for abrasive/acidic mine shafts.
+    </p>
+    
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="k-lbl" data-lang="sl">DGTE×HTH V2B · ČN Paket (5/5 PASS)</div>
+        <div class="k-lbl" data-lang="en">DGTE×HTH V2B · WWTP Package (5/5 PASS)</div>
+        <div class="k-val">40.57 kW<sub>eq</sub></div>
+        <div class="k-sub" data-lang="sl">27.62 kW_e + 20.07 kg O₂/h · TDG 108.8 %</div>
+        <div class="k-sub" data-lang="en">27.62 kW_e + 20.07 kg O₂/h · TDG 108.8%</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl" data-lang="sl">DGTE×HTH V2B · Pošten R4 LCOE_eq</div>
+        <div class="k-lbl" data-lang="en">DGTE×HTH V2B · Honest R4 LCOE_eq</div>
+        <div class="k-val">44.6 €/MWh</div>
+        <div class="k-sub" data-lang="sl">-15.1 % vs SEP-Water · -51.1 % vs R4 (91.2 €)</div>
+        <div class="k-sub" data-lang="en">-15.1% vs SEP-Water · -51.1% vs R4 (91.2 €)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl" data-lang="sl">DGTE×HTH V2A · Sinergija nad staršema</div>
+        <div class="k-lbl" data-lang="en">DGTE×HTH V2A · Synergy over Parents</div>
+        <div class="k-val">1.43–1.46×</div>
+        <div class="k-sub" data-lang="sl">G1–G7 PASS (16.6–19.6 kW_e) · G8 HOLD vs R4</div>
+        <div class="k-sub" data-lang="en">G1–G7 PASS (16.6–19.6 kW_e) · G8 HOLD vs R4</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl" data-lang="sl">0-NCG Dvojna pregrada DN450</div>
+        <div class="k-lbl" data-lang="en">0-NCG Double Barrier DN450</div>
+        <div class="k-val">36.19 m²</div>
+        <div class="k-sub" data-lang="sl">240× Ø16 Ti Gr.2 · 6 mm reža · TEMA Rf 3.5e-4</div>
+        <div class="k-sub" data-lang="en">240× Ø16 Ti Gr.2 · 6 mm gap · TEMA Rf 3.5e-4</div>
       </div>
     </div>
-  </header>
+  </section>
 
-  <nav class="nav2">
-    <div class="wrap">
-      <a href="#arena-status">Arena</a>
-      <a href="#consensus">Consensus</a>
-      <a href="#architecture">Reference Architecture</a>
-      <a href="#lanes">Design Lanes</a>
-      <a href="#diagram">Block Diagram</a>
-      <a href="#physics">Physics</a>
-      <a href="#tests">Kill Tests</a>
-      <a href="#roadmap">Roadmap</a>
-      <a href="#appendix">Model Contributions</a>
+  <section class="content-sec">
+
+    <h2 data-lang="sl">1. Ključni inženirski zaklepi po 5-družinskem ZBORU (J1..J5)</h2>
+    <h2 data-lang="en">1. Key Engineering Locks After 5-Family ZBOR Audit (J1..J5)</h2>
+    <div class="cards-3">
+      <div class="card">
+        <h3 data-lang="sl">0-NCG kovinska dvojna cevna plošča</h3>
+        <h3 data-lang="en">0-NCG Metallic Double Tubesheet</h3>
+        <ul>
+          <li data-lang="sl">Arena je ujela poddimenzionirani kondenzator 9,2 m² (T<sub>cond</sub> = 44,3 °C, FAIL). Zaklenjen je 2-prehodni <strong>DN450 Ti Gr.2 (240× Ø16×3,0 m = 36,19 m²)</strong> pri TEMA R<sub>f</sub> = 3,5×10⁻⁴ m²K/W.</li>
+          <li data-lang="en">Arena caught the undersized 9.2 m² condenser (T<sub>cond</sub> = 44.3 °C, FAIL). Locked to 2-pass <strong>DN450 Ti Gr.2 (240× Ø16×3.0 m = 36.19 m²)</strong> at TEMA R<sub>f</sub> = 3.5×10⁻⁴ m²K/W.</li>
+          <li data-lang="sl">Odprta 6,0 mm atmosferska reža s tipalom puščanja (P<sub>perm</sub> = 0) + zimska DCC proti-vakuumska zapora p<sub>cond</sub> ≥ 1,14 bar (T ≥ 21,4 °C).</li>
+          <li data-lang="en">Open 6.0 mm atmospheric sniffer gap (P<sub>perm</sub> = 0) + winter DCC anti-vacuum clamp p<sub>cond</sub> ≥ 1.14 bar (T ≥ 21.4 °C).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">BOP_PACKAGE_ONLY (V2B ČN 5/5 PASS)</h3>
+        <h3 data-lang="en">BOP_PACKAGE_ONLY (V2B WWTP 5/5 PASS)</h3>
+        <ul>
+          <li data-lang="sl">Simetrična kontrola potrdi <strong>S<sub>E,wat</sub> = 1,000</strong> (brez napihovanja sinergije!). Vrednost prinaša deljeni BoP (-15,1 % LCOE proti ločenima staršema) in -51,1 % proti R4 trojčku.</li>
+          <li data-lang="en">Symmetric control confirms <strong>S<sub>E,wat</sub> = 1.000</strong> (zero inflated synergy!). Value comes from shared BoP (-15.1% LCOE vs separate parents) and -51.1% vs R4 triplet.</li>
+          <li data-lang="sl">Plitva potopitev H<sub>sub</sub> = 6,5 m + 4×0,30 m iztočna kaskada (odšteta od padca!) drži neprirezan <strong>TDG = 108,8 % ≤ 110 %</strong>.</li>
+          <li data-lang="en">Shallow submergence H<sub>sub</sub> = 6.5 m + 4×0.30 m exit cascade (head deducted!) keeps unclamped <strong>TDG = 108.8% ≤ 110%</strong>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">Poštena meja DGTE×HTH V2A (7/8, G8 HOLD)</h3>
+        <h3 data-lang="en">Honest DGTE×HTH V2A Boundary (7/8, G8 HOLD)</h3>
+        <ul>
+          <li data-lang="sl">Vzporedni razdelilnik dimnih plinov (50-rezinski pinch ≥ 15 K), zaklenjen d<sub>b0</sub> = 2,4 mm in Higbiejev Henryjev model zaprejo Gouy–Stodola bilanco (&lt; 0,01 %) in potrdijo <strong>S<sub>sep</sub> = 1,43–1,46</strong>.</li>
+          <li data-lang="en">Parallel flue-gas splitter (50-slice pinch ≥ 15 K), locked d<sub>b0</sub> = 2.4 mm, and Higbie Henry model close Gouy–Stodola (&lt; 0.01%) and prove <strong>S<sub>sep</sub> = 1.43–1.46</strong>.</li>
+          <li data-lang="sl">Proti R4 (Kaplan + mORC / optimalni EFGT pri Π ≈ 2,2) na čisti vodi zaostaja po moči (S<sub>R4</sub> = 0,76–0,81) in NOAK LCOE (95,6–97,7 vs 82,9–85,8 €) → pošten <strong>HOLD</strong> razen v abrazivnih rudniških jaških.</li>
+          <li data-lang="en">Against R4 (Kaplan + mORC / optimal EFGT at Π ≈ 2.2) on clean water, it trails in power (S<sub>R4</sub> = 0.76–0.81) and NOAK LCOE (95.6–97.7 vs 82.9–85.8 €) → honest <strong>HOLD</strong> except abrasive mine shafts.</li>
+        </ul>
+      </div>
     </div>
-  </nav>
+  
+  </section>
 
-  <main class="wrap">
-
-    <section id="arena-status">
-      <div class="section-head">
-        <div class="section-kicker">Arena status · v0.7a</div>
-        <h2 class="section-title">Current bench verdict — <span>modular first</span></h2>
-        <p class="section-lead">DGTE Arena v0.7a supports this page’s main discipline: hybrid claims must stay modular until DGTE-only and HTH-only parent baselines are beaten after input accounting and complexity penalty.</p>
-      </div>
-      <div class="grid-2">
-        <div class="panel">
-          <div class="badge b-green">Safe path</div>
-          <h3 style="margin-bottom:10px;color:var(--text)">Modular tandem before over-integration</h3>
-          <ul class="list">
-            <li>HTH helps as controlled pressure / degassing / priming / buffer line.</li>
-            <li>DGTE remains the ordered thermal capsule core.</li>
-            <li>Hybrid survives only if measured assist improves duty factor or lowers crossover work after penalties.</li>
-          </ul>
-        </div>
-        <div class="panel">
-          <div class="badge b-orange">Next hybrid test</div>
-          <h3 style="margin-bottom:10px;color:var(--text)">DGTE‑HTH modular assist slice</h3>
-          <p>Measure pressure buffer level, crossover J/transfer before/after assist, degassing rate, duty-factor stability, capsule timing, thermal ΔT, net electrical proxy, and assist parasitics.</p>
-          <p><a href="./MDLxDCC-Arena-DGTE.html">Open the current DGTE Arena bench planner →</a></p>
-        </div>
-      </div>
-    </section>
-
-    <section id="consensus">
-      <div class="section-head">
-        <div class="section-kicker">Section 01</div>
-        <h2 class="section-title">What all five drafts <span>actually agree on</span></h2>
-        <p class="section-lead">Under different wording, every serious version converged to the same structural answer. That agreement is the real signal.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="badge b-green">Strong agreement</div>
-          <h3>Do not replace DGTE capsules with free bubbles</h3>
-          <p>Bubble-native versions look seductive but break the exact property DGTE needs: ordered, repeatable, individually trackable buoyancy cycles. Merging, splitting, dissolving, and turbulence make the loop physically messy and operationally weak.</p>
-        </div>
-        <div class="card">
-          <div class="badge b-cyan">Strong agreement</div>
-          <h3>Pair the systems as organs, not as a slurry</h3>
-          <p>DGTE is the heart: closed, disciplined, thermal, traceable. HTH is the lungs: open, passive, hydraulic, pneumatic, terrain-aware. The strongest hybrid couples them while preserving what each does well.</p>
-        </div>
-        <div class="card">
-          <div class="badge b-gold">Strong agreement</div>
-          <h3>DCC/MDL should govern the channel mix</h3>
-          <p>The hybrid should not be hardcoded into one dominant mechanism. River speed, depth, thermal gradient, storage state, and duty target should determine when flow, thermal lift, or compressed-air assist leads.</p>
-        </div>
-      </div>
-      <div style="margin-top:18px" class="note note-gold">
-        <strong>Best single sentence from the whole comparison:</strong> HTH should not replace DGTE. HTH should become the <strong>hydro-pneumatic organ around the DGTE capsule core</strong>.
-      </div>
-    </section>
-
-    <section id="architecture">
-      <div class="section-head">
-        <div class="section-kicker">Section 02</div>
-        <h2 class="section-title">Reference architecture — <span>the best baseline</span></h2>
-        <p class="section-lead">This is the lane worth building first. It captures almost all of the upside without inheriting the worst instability risks.</p>
-      </div>
-      <div class="grid-2">
-        <div class="panel">
-          <div class="badge b-cyan">Recommended baseline</div>
-          <h3 style="margin-bottom:10px;color:var(--text)">Modular tandem hybrid</h3>
-          <ul class="list">
-            <li><strong>DGTE module:</strong> sealed capsules, hot ascent, cold descent, linear generators, recuperator, strict repeatability.</li>
-            <li><strong>HTH module:</strong> Venturi entrainment, polyline routing, depth head, passive compression, degassing, air buffering.</li>
-            <li><strong>Shared infrastructure:</strong> cold sink, site geometry, power electronics, sensors, valves, DCC layer, maintenance access.</li>
-            <li><strong>Shared logic:</strong> when river kinetic power is high, HTH carries more load; when thermal gradient is strong, DGTE dominates; when storage or crossover assistance is needed, compressed air becomes an active support channel.</li>
-          </ul>
-        </div>
-        <div class="panel">
-          <div class="badge b-violet">Why this wins</div>
-          <ul class="list">
-            <li>Preserves DGTE order instead of destroying it.</li>
-            <li>Lets HTH contribute without forcing its turbulence into the capsule core.</li>
-            <li>Supports multi-source sites: river + depth + waste heat + solar thermal + storage.</li>
-            <li>Fits staged R&amp;D: you can test each module independently, then test coupling.</li>
-            <li>Provides an immediate product story: <strong>DC + compressed air + thermal harvesting</strong> in one site-adaptive skid.</li>
-          </ul>
-          <div class="note note-cyan" style="margin-top:14px">
-            <strong>Design rule:</strong> mix control layers, not uncontrolled working bodies.
+  <section class="content-sec" id="iso-drawings">
+    <h2 data-lang="sl">2. Tehnični risbi ISO-128 (T0 Dvodomenski P&ID & T1 0-NCG DN450 kondenzator + AIR-HEX)</h2>
+    <h2 data-lang="en">2. ISO-128 Engineering Drawings (T0 Dual-Domain P&ID & T1 0-NCG DN450 Condenser + AIR-HEX)</h2>
+    <div class="drawings-grid">
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T0 — Dvodomenski 0-NCG sistemski pregled in P&ID (V2B ČN + V2A Jašek)</strong>
+          <strong data-lang="en">SHEET T0 — Dual-Domain 0-NCG System Overview & P&ID (V2B WWTP + V2A Shaft)</strong>
+          <div class="drawing-actions">
+            <a id="svg-t0" class="draw-btn" href="assets/phase2/dgte_hth/T0_C03_DGTE_HTH_Overview_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t0" class="draw-btn" href="assets/phase2/dgte_hth/T0_C03_DGTE_HTH_Overview_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
           </div>
         </div>
-      </div>
-    </section>
+        <button id="preview-t0" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/dgte_hth/T0_C03_DGTE_HTH_Overview_SL.webp" data-lb-svg="assets/phase2/dgte_hth/T0_C03_DGTE_HTH_Overview_SL.svg" data-lb-title="LIST T0 — Dvodomenski 0-NCG sistemski pregled in P&amp;ID (V2B ČN + V2A Jašek)">
+          <img id="img-t0" src="assets/phase2/dgte_hth/T0_C03_DGTE_HTH_Overview_SL.webp" alt="LIST T0 — Dvodomenski 0-NCG sistemski pregled in P&amp;ID (V2B ČN + V2A Jašek)" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Ločena arhitektura za komunalni čistilni BoP paket V2B-Slipstream (5/5 PASS, TDG 108,8 %) in raziskovalno nišo V2A za abrazivne jaške (pošten HOLD proti R4 na čisti vodi).</span>
+          <span data-lang="en">Dual-domain layout separating municipal WWTP BoP package V2B-Slipstream (5/5 PASS, TDG 108.8%) from the abrasive mine-shaft V2A branch (honest HOLD vs R4 on clean water).</span>
+        </figcaption>
+      </figure>
 
-    <section id="lanes">
-      <div class="section-head">
-        <div class="section-kicker">Section 03</div>
-        <h2 class="section-title">Three design lanes <span>worth keeping</span></h2>
-        <p class="section-lead">All five models generated variants. These three are the ones still worth serious attention after removing noise.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="badge b-green">Lane A · build first</div>
-          <h3>Modular tandem</h3>
-          <p>The practical baseline. DGTE and HTH stay physically distinct but operationally coupled. Lowest technical drama. Best path to first credible prototype.</p>
-        </div>
-        <div class="card">
-          <div class="badge b-orange">Lane B · frontier but plausible</div>
-          <h3>Trompe-assisted DGTE</h3>
-          <p>Use HTH-derived compression and flow only to help DGTE: self-priming, crossover assist, pressure smoothing, degassing, and short-term storage. Same DGTE core, stronger breathing.</p>
-        </div>
-        <div class="card">
-          <div class="badge b-violet">Lane C · speculative frontier</div>
-          <h3>Semi-sealed buoyancy pods</h3>
-          <p>Not free bubbles. Not rigid capsules. A middle class of thermal-pressure-responsive pods with bounded deformability. This is interesting, but it is a later R&amp;D lane, not the first product lane.</p>
-        </div>
-      </div>
-      <div style="margin-top:18px" class="grid-2">
-        <div class="note note-orange">
-          <strong>What to reject early:</strong> a single chaotic pipe where capsules, free bubbles, entrainment turbulence, and thermal cycling all happen together. It sounds elegant and usually collapses into a control nightmare.
-        </div>
-        <div class="note note-red">
-          <strong>Reason for rejection:</strong> once your working body is no longer individually predictable, DGTE stops being DGTE. At that point you have a pretty story, not a machine.
-        </div>
-      </div>
-    </section>
-
-    <section id="diagram">
-      <div class="section-head">
-        <div class="section-kicker">Section 04</div>
-        <h2 class="section-title">Hybrid block diagram — <span>one clean view</span></h2>
-        <p class="section-lead">This takes Qwen’s architectural separation, Claude’s heart-lungs metaphor, GPT’s decision clarity, and Gemini/Grok’s stronger visual intuition into one diagram.</p>
-      </div>
-      <div class="diagram">
-        <svg viewBox="0 0 1100 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DGTE HTH hybrid block diagram">
-          <defs>
-            <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#18274a"/>
-              <stop offset="100%" stop-color="#0f1630"/>
-            </linearGradient>
-            <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#153027"/>
-              <stop offset="100%" stop-color="#0f211b"/>
-            </linearGradient>
-            <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#352818"/>
-              <stop offset="100%" stop-color="#251a10"/>
-            </linearGradient>
-            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#38c8ff"/>
-            </marker>
-            <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffd34d"/>
-            </marker>
-          </defs>
-
-          <rect x="30" y="70" width="300" height="450" rx="18" fill="url(#g2)" stroke="#1b5c4b"/>
-          <text x="55" y="108" fill="#54d48a" font-family="IBM Plex Mono" font-size="24">HTH MODULE</text>
-          <text x="55" y="138" fill="#b7d7c3" font-family="IBM Plex Sans" font-size="16">Open hydraulic / pneumatic organ</text>
-
-          <rect x="55" y="170" width="250" height="72" rx="12" fill="#102318" stroke="#246045"/>
-          <text x="76" y="198" fill="#54d48a" font-family="IBM Plex Mono" font-size="15">Venturi + Entrainment</text>
-          <text x="76" y="220" fill="#dce8df" font-family="IBM Plex Sans" font-size="14">Current capture, terrain-following flow</text>
-
-          <rect x="55" y="264" width="250" height="72" rx="12" fill="#102318" stroke="#246045"/>
-          <text x="76" y="292" fill="#54d48a" font-family="IBM Plex Mono" font-size="15">Depth Head + Compression</text>
-          <text x="76" y="314" fill="#dce8df" font-family="IBM Plex Sans" font-size="14">Hydrostatic air compression / buffer</text>
-
-          <rect x="55" y="358" width="250" height="72" rx="12" fill="#102318" stroke="#246045"/>
-          <text x="76" y="386" fill="#54d48a" font-family="IBM Plex Mono" font-size="15">Degassing + Assist</text>
-          <text x="76" y="408" fill="#dce8df" font-family="IBM Plex Sans" font-size="14">Priming, crossover assist, storage</text>
-
-          <rect x="400" y="50" width="300" height="500" rx="18" fill="url(#g1)" stroke="#274787"/>
-          <text x="425" y="88" fill="#ffd34d" font-family="IBM Plex Mono" font-size="24">DGTE CORE</text>
-          <text x="425" y="118" fill="#cfdaf5" font-family="IBM Plex Sans" font-size="16">Closed thermal loop, ordered capsules</text>
-
-          <rect x="430" y="150" width="110" height="300" rx="20" fill="#112040" stroke="#3a63b8"/>
-          <text x="448" y="178" fill="#ff9b5e" font-family="IBM Plex Mono" font-size="14">HOT</text>
-          <text x="443" y="198" fill="#dbe5ff" font-family="IBM Plex Sans" font-size="13">ascent</text>
-          <line x1="485" y1="420" x2="485" y2="215" stroke="#ff9b5e" stroke-width="8" marker-end="url(#arrowGold)"/>
-
-          <rect x="560" y="150" width="110" height="300" rx="20" fill="#112040" stroke="#3a63b8"/>
-          <text x="576" y="178" fill="#38c8ff" font-family="IBM Plex Mono" font-size="14">COLD</text>
-          <text x="576" y="198" fill="#dbe5ff" font-family="IBM Plex Sans" font-size="13">descent</text>
-          <line x1="615" y1="215" x2="615" y2="420" stroke="#38c8ff" stroke-width="8" marker-end="url(#arrow)"/>
-
-          <rect x="457" y="468" width="185" height="48" rx="12" fill="#0e1830" stroke="#3156a3"/>
-          <text x="479" y="498" fill="#dce6ff" font-family="IBM Plex Sans" font-size="14">Recuperator + crossover zone</text>
-
-          <rect x="770" y="70" width="300" height="450" rx="18" fill="url(#g3)" stroke="#6d4a1a"/>
-          <text x="795" y="108" fill="#ffd34d" font-family="IBM Plex Mono" font-size="24">DCC / MDL LAYER</text>
-          <text x="795" y="138" fill="#e6dcb9" font-family="IBM Plex Sans" font-size="16">Shared governor and scheduler</text>
-
-          <rect x="795" y="170" width="250" height="72" rx="12" fill="#24190e" stroke="#78511d"/>
-          <text x="816" y="198" fill="#ffd34d" font-family="IBM Plex Mono" font-size="15">Channel Arbitration</text>
-          <text x="816" y="220" fill="#efe5c8" font-family="IBM Plex Sans" font-size="14">Flow vs thermal vs assist priority</text>
-
-          <rect x="795" y="264" width="250" height="72" rx="12" fill="#24190e" stroke="#78511d"/>
-          <text x="816" y="292" fill="#ffd34d" font-family="IBM Plex Mono" font-size="15">Site-Adaptive Routing</text>
-          <text x="816" y="314" fill="#efe5c8" font-family="IBM Plex Sans" font-size="14">Pool, river, coastal, waste-heat modes</text>
-
-          <rect x="795" y="358" width="250" height="72" rx="12" fill="#24190e" stroke="#78511d"/>
-          <text x="816" y="386" fill="#ffd34d" font-family="IBM Plex Mono" font-size="15">Duty / Stability Control</text>
-          <text x="816" y="408" fill="#efe5c8" font-family="IBM Plex Sans" font-size="14">Crossover assist, storage, anti-chaos logic</text>
-
-          <path d="M 305 205 C 350 205, 372 205, 430 205" stroke="#54d48a" stroke-width="4" fill="none" marker-end="url(#arrow)"/>
-          <path d="M 305 300 C 352 300, 370 300, 455 300" stroke="#54d48a" stroke-width="4" fill="none" marker-end="url(#arrow)"/>
-          <path d="M 305 395 C 352 395, 375 395, 455 395" stroke="#54d48a" stroke-width="4" fill="none" marker-end="url(#arrow)"/>
-
-          <path d="M 700 205 C 730 205, 740 205, 795 205" stroke="#ffd34d" stroke-width="4" fill="none" marker-end="url(#arrowGold)"/>
-          <path d="M 700 300 C 730 300, 740 300, 795 300" stroke="#ffd34d" stroke-width="4" fill="none" marker-end="url(#arrowGold)"/>
-          <path d="M 700 395 C 730 395, 740 395, 795 395" stroke="#ffd34d" stroke-width="4" fill="none" marker-end="url(#arrowGold)"/>
-
-          <text x="65" y="478" fill="#9ec7b0" font-family="IBM Plex Sans" font-size="14">Result: HTH supports, feeds, buffers, and routes.</text>
-          <text x="425" y="580" fill="#cdd8f8" font-family="IBM Plex Sans" font-size="14">Result: DGTE stays ordered, thermal, traceable, and generator-friendly.</text>
-        </svg>
-      </div>
-    </section>
-
-    <section id="physics">
-      <div class="section-head">
-        <div class="section-kicker">Section 05</div>
-        <h2 class="section-title">Physics summary — <span>what is actually being added</span></h2>
-        <p class="section-lead">The hybrid is not magic. It is a stack of force contributions and control decisions.</p>
-      </div>
-      <div class="grid-2">
-        <div class="panel">
-          <h3 style="margin-bottom:12px;color:var(--text)">Core force picture</h3>
-          <div class="eq">F<tspan style="font-size:80%;vertical-align:sub">net</tspan> ≈ F<tspan style="font-size:80%;vertical-align:sub">thermal buoyancy</tspan> + F<tspan style="font-size:80%;vertical-align:sub">flow assist</tspan> + F<tspan style="font-size:80%;vertical-align:sub">hydrostatic / pneumatic assist</tspan></div>
-          <ul class="list">
-            <li><strong>DGTE term:</strong> density difference between capsule and surrounding bath drives ordered ascent/descent.</li>
-            <li><strong>HTH term:</strong> current, depth head, and compression do not replace the capsule cycle; they lower the burden on weak parts of it.</li>
-            <li><strong>Control term:</strong> DCC chooses whether assistance goes to priming, buffering, crossover stabilization, storage, or direct output support.</li>
-          </ul>
-        </div>
-        <div class="panel">
-          <h3 style="margin-bottom:12px;color:var(--text)">Three useful readings from the model set</h3>
-          <ul class="list">
-            <li><strong>Claude:</strong> river geometry can remove some crossover pain at system level, even if not by letting raw bubbles take over.</li>
-            <li><strong>Gemini:</strong> compression + later heating is a real thermodynamic bridge, not just a metaphor.</li>
-            <li><strong>Qwen:</strong> one-pipe mixed-medium dreams usually die on stability and control; separate channels are cleaner and more defensible.</li>
-          </ul>
-        </div>
-      </div>
-      <div style="margin-top:18px" class="table-wrap panel">
-        <table>
-          <thead>
-            <tr>
-              <th>Channel</th>
-              <th>Source</th>
-              <th>Role in hybrid</th>
-              <th>Keep / reject</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Thermal density swing</td>
-              <td>DGTE</td>
-              <td>Primary ordered work cycle</td>
-              <td><span class="score">Keep</span></td>
-            </tr>
-            <tr>
-              <td>River / ocean current</td>
-              <td>HTH</td>
-              <td>Transport assist, entrainment, site leverage</td>
-              <td><span class="score">Keep</span></td>
-            </tr>
-            <tr>
-              <td>Depth head</td>
-              <td>HTH</td>
-              <td>Passive compression and stabilization</td>
-              <td><span class="score">Keep</span></td>
-            </tr>
-            <tr>
-              <td>Compressed air</td>
-              <td>HTH</td>
-              <td>Buffer, priming, crossover assist, storage</td>
-              <td><span class="score">Keep</span></td>
-            </tr>
-            <tr>
-              <td>Free bubbles as DGTE working body</td>
-              <td>Mixed fantasy</td>
-              <td>Destroys traceability and stability</td>
-              <td style="color:var(--red)">Reject early</td>
-            </tr>
-            <tr>
-              <td>Semi-sealed responsive pods</td>
-              <td>Frontier R&amp;D</td>
-              <td>Later research lane only</td>
-              <td style="color:var(--orange)">Hold for later</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="tests">
-      <div class="section-head">
-        <div class="section-kicker">Section 06</div>
-        <h2 class="section-title">Strategic kill tests — <span>do these before romance</span></h2>
-        <p class="section-lead">Every draft had some version of this. The good versions converge to staged falsification rather than generic optimism.</p>
-      </div>
-      <div class="grid-2">
-        <div class="panel">
-          <div class="timeline">
-            <div class="step">
-              <div class="step-n">KT1</div>
-              <div class="step-body">
-                <h3>Assist without chaos</h3>
-                <p>Can HTH-derived pneumatic / hydraulic assistance improve DGTE priming, crossover passage, or duty factor without destabilizing the capsule loop?</p>
-                <div class="mini">Pass signal: measurable stability gain with no new jamming regime.</div>
-              </div>
-            </div>
-            <div class="step">
-              <div class="step-n">KT2</div>
-              <div class="step-body">
-                <h3>Thermal cycle stays dominant where it should</h3>
-                <p>When heat is present, does the DGTE channel still behave as the main ordered work cycle rather than becoming noise under flow coupling?</p>
-                <div class="mini">Pass signal: back-EMF and cycle timing remain interpretable.</div>
-              </div>
-            </div>
-            <div class="step">
-              <div class="step-n">KT3</div>
-              <div class="step-body">
-                <h3>Site gradient is real enough</h3>
-                <p>For chosen river / pool / coastal geometry, are the usable gradients strong enough in practice: flow, depth, and thermal? Beautiful architecture cannot rescue a dead site.</p>
-                <div class="mini">Pass signal: measured gradients beat parasitics with margin.</div>
-              </div>
-            </div>
-            <div class="step">
-              <div class="step-n">KT4</div>
-              <div class="step-body">
-                <h3>Storage / assist actually earns its complexity</h3>
-                <p>Does compressed-air buffering increase uptime, control, or output enough to justify extra plumbing and control logic?</p>
-                <div class="mini">Pass signal: duty factor or stability gain is clearly worth it.</div>
-              </div>
-            </div>
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T1 — Glavna prereza: 0-NCG DN450 kondenzator (36,2 m²) & vzporedni AIR-HEX + Inconel 625 meh</strong>
+          <strong data-lang="en">SHEET T1 — Main Sections: 0-NCG DN450 Condenser (36.2 m²) & Parallel AIR-HEX + Inconel 625 Bellows</strong>
+          <div class="drawing-actions">
+            <a id="svg-t1" class="draw-btn" href="assets/phase2/dgte_hth/T1_C03_DGTE_HTH_MainSection_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t1" class="draw-btn" href="assets/phase2/dgte_hth/T1_C03_DGTE_HTH_MainSection_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
           </div>
         </div>
-        <div class="panel">
-          <div class="note note-green" style="margin-bottom:14px">
-            <strong>Best sequencing rule:</strong> first prove the modular tandem. Then add assist. Only then touch pods or exotic fusion ideas.
-          </div>
-          <div class="note note-orange" style="margin-bottom:14px">
-            <strong>Cheap prototype logic:</strong> bench rig with transparent sections, one thermal column, one cold column, one assist line, one air buffer, and enough sensing to see whether order improves or collapses.
-          </div>
-          <div class="note note-red">
-            <strong>Hard truth:</strong> if the hybrid only works in prose and not in staged instrumentation, it should die early and cleanly.
-          </div>
-        </div>
-      </div>
-    </section>
+        <button id="preview-t1" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/dgte_hth/T1_C03_DGTE_HTH_MainSection_SL.webp" data-lb-svg="assets/phase2/dgte_hth/T1_C03_DGTE_HTH_MainSection_SL.svg" data-lb-title="LIST T1 — Glavna prereza: 0-NCG DN450 kondenzator (36,2 m²) &amp; vzporedni AIR-HEX + Inconel 625 meh">
+          <img id="img-t1" src="assets/phase2/dgte_hth/T1_C03_DGTE_HTH_MainSection_SL.webp" alt="LIST T1 — Glavna prereza: 0-NCG DN450 kondenzator (36,2 m²) &amp; vzporedni AIR-HEX + Inconel 625 meh" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Kovinska dvojna cevna plošča DN450 Ti Gr.2 (240× Ø16×3,0 m = 36,19 m²) s 6,0 mm atmosfersko nadzorno režo za absolutno zaporo NCG ter vzporedni razdelilnik dimnih plinov.</span>
+          <span data-lang="en">Metallic double-tubesheet DN450 Ti Gr.2 condenser (240× Ø16×3.0 m = 36.19 m²) with 6.0 mm atmospheric sniffer gap enforcing zero NCG permeation, plus parallel flue-gas AIR-HEX.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
 
-    <section id="roadmap">
-      <div class="section-head">
-        <div class="section-kicker">Section 07</div>
-        <h2 class="section-title">Roadmap — <span>smallest sane path forward</span></h2>
-        <p class="section-lead">This path is deliberately conservative at first. It keeps the frontier alive without letting it hijack the build.</p>
-      </div>
-      <div class="grid-2">
-        <div class="panel">
-          <h3 style="margin-bottom:12px;color:var(--text)">Phase A — prove the baseline</h3>
-          <ul class="list">
-            <li>Build the modular tandem concept page and bench architecture.</li>
-            <li>Instrument DGTE duty factor, crossover success, ascent / descent timing, and back-EMF.</li>
-            <li>Add HTH-derived assist only as a controllable support line.</li>
-            <li>Measure whether assist improves stability and startup.</li>
-          </ul>
-        </div>
-        <div class="panel">
-          <h3 style="margin-bottom:12px;color:var(--text)">Phase B — prove site coupling</h3>
-          <ul class="list">
-            <li>Test at one pool / river / coastal geometry with real depth and flow.</li>
-            <li>Validate that HTH-side compression or routing improves overall operation rather than adding friction.</li>
-            <li>Decide whether air storage is a real gain or just a clever complication.</li>
-          </ul>
-        </div>
-      </div>
-      <div style="margin-top:18px" class="grid-2">
-        <div class="panel">
-          <h3 style="margin-bottom:12px;color:var(--text)">Phase C — controlled frontier branch</h3>
-          <ul class="list">
-            <li>Only after A and B pass, test semi-sealed buoyancy pods.</li>
-            <li>Focus on membrane fatigue, hysteresis, pod equality, and jam risk.</li>
-            <li>Keep this branch isolated from the baseline product lane.</li>
-          </ul>
-        </div>
-        <div class="panel">
-          <h3 style="margin-bottom:12px;color:var(--text)">Phase D — public paper / investor version</h3>
-          <ul class="list">
-            <li>Once there is measured signal, split output into a clean technical paper and a simpler market-facing page.</li>
-            <li>Public story: multi-source passive energy platform for river/coastal/waste-heat sites.</li>
-            <li>Internal story: channel arbitration architecture guided by DCC/MDL.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+  <section class="content-sec">
 
-    <section id="appendix">
-      <div class="section-head">
-        <div class="section-kicker">Section 08</div>
-        <h2 class="section-title">What each model draft contributed <span>that was actually useful</span></h2>
-        <p class="section-lead">Not every page was equally strong overall, but each one had something worth stealing.</p>
-      </div>
-      <div class="accordion">
-        <details open>
-          <summary>GPT draft — strongest decision discipline</summary>
-          <div class="body">
-            <p>Best at cutting through the central confusion. It gave the cleanest ranking, the clearest rejection of bubble-native DGTE, and the strongest baseline recommendation: modular tandem first, assist second, responsive pods later.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Claude draft — strongest metaphor and system pairing</summary>
-          <div class="body">
-            <p>The “heart + lungs” framing is the best single public metaphor. It also handled variant ranking well and gave the hybrid a more coherent narrative identity than most of the others.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Gemini deck — strongest visual packaging and thermal bridge intuition</summary>
-          <div class="body">
-            <p>The slide deck was the best visual object in the set. Its most useful conceptual addition was the compression-then-heating bridge, which helps explain why HTH and DGTE are not just neighbors but can be thermodynamically cooperative.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Grok draft — strongest ambition and named hybrid identity</summary>
-          <div class="body">
-            <p>TBH / Trompe-Buoyancy Hybrid is a memorable codename, and the Grok version was strong at showing the product picture: multi-channel harvesting, compressed-air output, and long-life low-maintenance architecture.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Qwen draft — strongest architecture hygiene</summary>
-          <div class="body">
-            <p>Qwen was the sharpest about the physical separation problem: bubbles are not capsules, one chaotic mixed pipe is usually a trap, and the real hybrid should be modular, synchronized, and DCC-governed. That discipline materially improved this final page.</p>
-          </div>
-        </details>
-      </div>
-    </section>
+    <h2 data-lang="sl">3. Deterministična Python Arena v2 &amp; poštena R4 primerjava (0 % GPU)</h2>
+    <h2 data-lang="en">3. Deterministic Python Arena v2 &amp; Honest R4 Comparison (0% GPU)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-lang="sl">Konfiguracija / Referenca</th>
+            <th data-lang="en">Configuration / Benchmark</th>
+            <th data-lang="sl">Izhod (kW<sub>e</sub> / kW<sub>eq</sub>)</th>
+            <th data-lang="en">Output (kW<sub>e</sub> / kW<sub>eq</sub>)</th>
+            <th>S<sub>sep</sub></th>
+            <th>S<sub>R4</sub></th>
+            <th data-lang="sl">NOAK / FOAK LCOE (€/MWh)</th>
+            <th data-lang="en">NOAK / FOAK LCOE (€/MWh)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td><strong>DGTE×HTH V2B WWT Slipstream (DN450 36.2 m², H<sub>sub</sub>=6.5 m)</strong></td>
+            <td class="num"><strong>40.57 kW<sub>eq</sub></strong> (27.62 el + 20.07 O₂/h)</td>
+            <td class="num">1.000</td>
+            <td class="num">1.227</td>
+            <td class="num"><strong>44.6 / 89.3</strong> (R4: 91.2)</td>
+            <td class="pass">5/5 PASS (BoP)</td>
+          </tr>
+          <tr>
+            <td>CTRL-SEP-Water (ločena DGTE-V2 + HTH-V2 na ČN, isti HEX)</td>
+            <td class="num">40.57 kW<sub>eq</sub></td>
+            <td class="num">1.000</td>
+            <td class="num">1.227</td>
+            <td class="num">52.6 (NOAK)</td>
+            <td>Referenca</td>
+          </tr>
+          <tr>
+            <td>R4-WWTP-A (mORC + Kaplan + EPDM puhala 1.55 kg/kWh)</td>
+            <td class="num">33.07 kW<sub>eq</sub></td>
+            <td class="num">0.815</td>
+            <td class="num">1.000</td>
+            <td class="num">91.2 (TRL 9)</td>
+            <td>R4 SOTA ČN</td>
+          </tr>
+          <tr>
+            <td>DGTE×HTH V2A Dry (55 m zaprt gravitacijski jašek, atm_sat)</td>
+            <td class="num">16.58 kW<sub>e</sub> (ex 43.5 %)</td>
+            <td class="num"><strong>1.432</strong></td>
+            <td class="num">0.814</td>
+            <td class="num">97.7 / 195.4 (R4: 85.8)</td>
+            <td class="warn-t">7/8 · G8 HOLD</td>
+          </tr>
+          <tr>
+            <td>DGTE×HTH V2A Dry (89 m zaprt jašek ≤ 1.15× c<sub>atm</sub>)</td>
+            <td class="num">19.58 kW<sub>e</sub> (ex 39.4 %)</td>
+            <td class="num"><strong>1.462</strong></td>
+            <td class="num">0.762</td>
+            <td class="num">95.6 / 191.2 (R4: 82.9)</td>
+            <td class="warn-t">7/8 · G8 HOLD</td>
+          </tr>
+          <tr>
+            <td>DGTE×HTH V2A 55 m Odprta reka (z odšteto TDG kaskado)</td>
+            <td class="num">6.06 kW<sub>e</sub></td>
+            <td class="num">0.987</td>
+            <td class="num">0.297</td>
+            <td class="num">201.1</td>
+            <td class="fail">FAIL (G7, G8)</td>
+          </tr>
+          <tr>
+            <td>DGTE×HTH V2A 89 m Greenfield (novo vrtanje 2500 €/m)</td>
+            <td class="num">19.58 kW<sub>e</sub></td>
+            <td class="num">1.462</td>
+            <td class="num">0.762</td>
+            <td class="num">284.1</td>
+            <td class="fail">FAIL (G8)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong data-lang="sl">Klop T0 (preoblikovana po ZBORU):</strong>
+      <span data-lang="sl">Fiksna šoba dokaže invariantnost potiska (<code>R_F = 1,000</code>, <code>ṁ ∝ T⁻⁰·⁵</code>), umerjene šobe (<code>ṁ = const</code>) dajo <code>R_F = 1,470</code>, parna celica <code>T0-NCG</code> izračuna <code>ΔT = +3,67 K</code> pri <code>1,0 mol%</code> NCG, tlačni stolpec <code>T0-H (3,0 m)</code> pa meri Henryjev <code>k_L</code>. Pošten proračun: <code>~420 €</code> DIY relativna klop / <code>1.800–3.500 €</code> certificiran ISO-GUM rig.</span>
+      <strong data-lang="en">Redesigned T0 Bench (Post-ZBOR):</strong>
+      <span data-lang="en">Fixed nozzle confirms constant thrust (<code>R_F = 1.000</code>, <code>ṁ ∝ T⁻⁰·⁵</code>), matched nozzles (<code>ṁ = const</code>) yield <code>R_F = 1.470</code>, steam cell <code>T0-NCG</code> predicts <code>ΔT = +3.67 K</code> at <code>1.0 mol%</code> NCG, and <code>T0-H (3.0 m)</code> calibrates Henry's <code>k_L</code>. Honest budget: <code>~420 €</code> DIY relative rig / <code>1,800–3,500 €</code> certified ISO-GUM rig.</span>
+    </div>
+  
+  </section>
 
-    <footer>
-      <div class="quote">"Do not mix order away just because the fusion looks poetic."</div>
-      <p>Final synthesis page built from the uploaded DGTE-HTH model variants. Public-facing wording, internal discipline.</p>
-    </footer>
-  </main>
+
+  <details class="drawer origin-drawer" id="origin-story">
+    <summary>
+      <span data-lang="sl">Izvorna zgodba nastanka (Origin Story — kako se je rodilo izvorno seme BD × AI)</span>
+      <span data-lang="en">Origin Story — How the Original BD × AI Research Seed Was Born</span>
+    </summary>
+    <div class="drawer-body">
+      <div data-lang="sl">
+      <p><strong>Izvor zamisli (april 2026):</strong> Vprašanje, ali lahko združitev <a href="./DGTE.html">DGTE</a> (nizkotemperaturna toplota) in <a href="./HTH.html">HTH</a> (vodni padec) ustvari termodinamično sinergijo nad obema staršema, je spodbudilo prvotno hibridno sintezo petih AI osnutkov.</p>
+      <blockquote>»Dva sistema združi le tam, kjer skupna bilanca premaga vsakega posebej — ne štej istega vira dvakrat.«</blockquote>
+      <p>Stroga analiza z modelom Colburn–Hougen je hitro pokopala neposredno mešanje zraka v parni kondenzator (že 1 mol% NCG zbije izkoristek za −19 %) in pokazala <code>0 %</code> termodinamične sinergije pri ČN (<code>S_E = 1,000</code>), hkrati pa izluščila pošteno delitev na <em>BoP ekonomiko</em> (V2B) in iskreni <code>HOLD</code> (V2A).</p>
+</div>
+      <div data-lang="en">
+      <p><strong>Origin of the idea (April 2026):</strong> Asking whether coupling <a href="./DGTE.html">DGTE</a> (low-grade heat) and <a href="./HTH.html">HTH</a> (hydraulic head) could create genuine synergy beyond the two parent systems motivated the original five-model hybrid synthesis.</p>
+      <blockquote>"Couple two systems only where the shared ledger beats both parents separately — never double-count the same input stream."</blockquote>
+      <p>Colburn–Hougen analysis quickly retired direct air-vapor mixing (just 1 mol% NCG cuts efficiency by −19%) and proved zero thermodynamic synergy on WWTP streams (<code>S_E = 1.000</code>), cleanly separating realistic <em>BoP co-location economics</em> (V2B) from an honest <code>HOLD</code> on clean-water power shafts (V2A).</p>
+</div>
+    </div>
+  </details>
+
+
+  <details class="drawer graveyard-drawer">
+    <summary><span data-lang="sl">Zgodovinski arhiv &amp; GRAVEYARD (ovržene vmesne izvedbe Faze 1 in Faze 2 — razširi za podrobnosti)</span><span data-lang="en">Historical Archive &amp; GRAVEYARD (Falsified Phase 1 &amp; Phase 2 Variants — expand for details)</span></summary>
+    <div class="drawer-body">
+      <ul>
+      <li data-lang="sl"><strong>GV-01 (Direktno vpihovanje NCG zraka v parni kondenzator):</strong> Že 1,0 mol% NCG dvigne T<sub>cond</sub> s 34,5 na 48,5 °C (+14 K) in zbije izkoristek DGTE za -19,2 % (Colburn–Hougen).</li>
+      <li data-lang="en"><strong>GV-01 (Direct NCG air injection into vapor condenser):</strong> Even 1.0 mol% NCG raises T<sub>cond</sub> from 34.5 to 48.5 °C (+14 K), slashing DGTE efficiency by -19.2% (Colburn–Hougen).</li>
+      <li data-lang="sl"><strong>GV-02 / GV-03 (Gibljive kapsule &amp; polimerne 0-NCG membrane):</strong> Kapsule izgubijo 52–77 % toplote; polimerne membrane prepustijo 1,0 mol% NCG v 1,16 dneh (EPDM) do 21,7 dneh (FKM).</li>
+      <li data-lang="en"><strong>GV-02 / GV-03 (Moving capsules &amp; polymer 0-NCG membranes):</strong> Capsules lose 52–77% heat; polymer membranes permeate 1.0 mol% NCG in 1.16 days (EPDM) to 21.7 days (FKM).</li>
+      <li data-lang="sl"><strong>GV-04 (Črpalni obtok jaška &amp; poddimenzioniran 9,2 m² kondenzator):</strong> Črpanje 9 m padca pri η=80 % porabi 27,6 kW_e > 16,6 kW_e (neto -11,1 kW_e!); 9,2 m² kondenzator dvigne T<sub>cond</sub> na 44,3 °C.</li>
+      <li data-lang="en"><strong>GV-04 (Pumped shaft circulation &amp; undersized 9.2 m² condenser):</strong> Pumping 9 m head at η=80% consumes 27.6 kW_e > 16.6 kW_e (net -11.1 kW_e!); 9.2 m² condenser pushes T<sub>cond</sub> to 44.3 °C.</li>
+      <li data-lang="sl"><strong>GV-05..08 (H1-LowT &lt; 300 °C, H3 Iso-CAES baterija, H4 hladilni izpuh, Greenfield vrtanje):</strong> H1@150 °C da le 8,2 kW &lt; 10,8 kW Kaplana; H3 LCOS je 7,2–53× dražji od LFP BESS; H4 pokrije le 2,0 % kondenzatorja; Greenfield vrtanje dvigne LCOE na 284 €/MWh.</li>
+      <li data-lang="en"><strong>GV-05..08 (H1-LowT &lt; 300 °C, H3 Iso-CAES storage, H4 cold exhaust, Greenfield drilling):</strong> H1@150 °C yields 8.2 kW &lt; 10.8 kW Kaplan; H3 LCOS is 7.2–53× above LFP BESS; H4 covers only 2.0% of condenser; Greenfield drilling pushes LCOE to 284 €/MWh.</li>
+    </ul>
+    </div>
+  </details>
+
+
+  <footer class="page-footer">
+    <span>DGTE × HTH V2 · Arena v2 sha256: d3c2556af0d5bce0 · TRL 1–2 (Model ≠ Dokaz) · BD × AI Lab</span>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="../index.html">MDL×DCC Home</a>
+      <a href="../BD/index.html">BD Portfolio</a>
+      <a href="./index.html">CRP Hub</a>
+      <a href="./Lift_Ring_CR.html">LIFT-RING CR</a>
+      <a href="../3d-wave/">3D-WAVe</a>
+    </nav>
+  </footer>
+</main>
+
+<!-- ISO-128 Lightbox -->
+<div id="isoLightbox" class="lb-overlay" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="lb-box">
+    <div class="lb-head">
+      <div id="lbTitle" class="lb-title"></div>
+      <div class="lb-actions">
+        <a id="lbSvg" class="draw-btn" href="#" download>⬇ SVG</a>
+        <a id="lbRaw" class="draw-btn" href="#" target="_blank" rel="noopener">WebP ↗</a>
+        <button id="lbClose" type="button" class="draw-btn" aria-label="Close lightbox">✕</button>
+      </div>
+    </div>
+    <div class="lb-body">
+      <img id="lbImg" src="" alt="" />
+    </div>
+  </div>
+</div>
+
+<script>
+window.__CRP_DRAWINGS__ = {t0: { base: "assets/phase2/dgte_hth/T0_C03_DGTE_HTH_Overview", title_sl: 'LIST T0 — Dvodomenski 0-NCG sistemski pregled in P&ID (V2B ČN + V2A Jašek)', title_en: 'SHEET T0 — Dual-Domain 0-NCG System Overview & P&ID (V2B WWTP + V2A Shaft)' }, t1: { base: "assets/phase2/dgte_hth/T1_C03_DGTE_HTH_MainSection", title_sl: 'LIST T1 — Glavna prereza: 0-NCG DN450 kondenzator (36,2 m²) & vzporedni AIR-HEX + Inconel 625 meh', title_en: 'SHEET T1 — Main Sections: 0-NCG DN450 Condenser (36.2 m²) & Parallel AIR-HEX + Inconel 625 Bellows' }};
+
+(function(){
+  const htmlEl = document.documentElement;
+  const cfg = window.__CRP_DRAWINGS__ || {};
+  const langBtns = document.querySelectorAll('[data-lang-btn]');
+  const themeBtn = document.getElementById('btn-theme');
+
+  function updateDrawings(lang) {
+    const u = (lang === 'en') ? 'EN' : 'SL';
+    ['t0', 't1'].forEach(function(k) {
+      if (!cfg[k]) return;
+      const base = cfg[k].base;
+      const webp = base + '_' + u + '.webp';
+      const svg = base + '_' + u + '.svg';
+      const img = document.getElementById('img-' + k);
+      const aSvg = document.getElementById('svg-' + k);
+      const aWebp = document.getElementById('webp-' + k);
+      const prevBtn = document.getElementById('preview-' + k);
+      if (img) {
+        img.src = webp;
+        img.alt = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+      if (aSvg) {
+        aSvg.href = svg;
+        aSvg.setAttribute('download', svg.split('/').pop());
+      }
+      if (aWebp) aWebp.href = webp;
+      if (prevBtn) {
+        prevBtn.dataset.lbSrc = webp;
+        prevBtn.dataset.lbSvg = svg;
+        prevBtn.dataset.lbTitle = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+    });
+  }
+
+  function setLang(lang) {
+    const l = (lang === 'en') ? 'en' : 'sl';
+    htmlEl.setAttribute('lang', l);
+    langBtns.forEach(function(b) {
+      const match = b.getAttribute('data-lang-btn') === l;
+      b.classList.toggle('active', match);
+      b.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+    updateDrawings(l);
+    try { localStorage.setItem('mdlxdcc-crp-lang', l); } catch(e) {}
+  }
+
+  function setTheme(theme) {
+    const t = (theme === 'light') ? 'light' : 'dark';
+    htmlEl.setAttribute('data-theme', t);
+    if (themeBtn) {
+      themeBtn.textContent = (t === 'dark') ? '☀' : '☾';
+      themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      themeBtn.setAttribute('title', t === 'dark' ? 'Svetla / Light' : 'Temna / Dark');
+    }
+    try { localStorage.setItem('mdlxdcc-crp-theme', t); } catch(e) {}
+  }
+
+  langBtns.forEach(function(b) {
+    b.addEventListener('click', function() { setLang(b.getAttribute('data-lang-btn')); });
+  });
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      const cur = htmlEl.getAttribute('data-theme') || 'dark';
+      setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  // Lightbox logic
+  const lb = document.getElementById('isoLightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbSvg = document.getElementById('lbSvg');
+  const lbRaw = document.getElementById('lbRaw');
+  const lbClose = document.getElementById('lbClose');
+
+  function openLb(btn) {
+    if (!lb || !btn) return;
+    lbImg.src = btn.dataset.lbSrc || '';
+    lbImg.alt = btn.dataset.lbTitle || '';
+    lbTitle.textContent = btn.dataset.lbTitle || '';
+    lbSvg.href = btn.dataset.lbSvg || '#';
+    lbSvg.setAttribute('download', (btn.dataset.lbSvg || '').split('/').pop());
+    lbRaw.href = btn.dataset.lbSrc || '#';
+    lb.classList.add('open');
+  }
+  function closeLb() { if (lb) lb.classList.remove('open'); }
+
+  document.querySelectorAll('[data-lb-trigger]').forEach(function(btn) {
+    btn.addEventListener('click', function() { openLb(btn); });
+  });
+  if (lbClose) lbClose.addEventListener('click', closeLb);
+  if (lb) lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && lb && lb.classList.contains('open')) closeLb();
+  });
+
+  // Init (default dark; respect URL ?lang=en|sl)
+  setTheme('dark');
+  let initLang = 'sl';
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'sl') initLang = q;
+  } catch(e) {}
+  setLang(initLang);
+})();
+
+</script>
 </body>
 </html>

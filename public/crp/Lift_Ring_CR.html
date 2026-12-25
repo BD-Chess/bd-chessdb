@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="sl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>LIFT-RING CR V2.1 — Hubless Open-Core Marine Propulsor | BD × AI Lab</title>
+<meta name="description" content="LIFT-RING CR V2.1 (W1-H / W1-B+): open-core shaftless rim-driven marine propulsor evolved from Dayton 1903 and LIFT-BELT after &gt;440 W underwater belt-seal friction falsification. Validated against MARIN Wageningen Ka 4-70 / 19A (6.93% max error), TRL 1–2." />
+<meta name="author" content="Bojan Dobrečevič" />
+<link rel="canonical" href="https://www.mdlxdcc.org/crp/Lift_Ring_CR.html" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2334d399'/%3E%3C/svg%3E" />
+<style>
+:root, html[data-theme="dark"] {
+  --bg: #070b14;
+  --surface: #0f172a;
+  --surface2: #17233b;
+  --ink: #e8eef9;
+  --muted: #a3b3cc;
+  --border: #253654;
+  --border-strong: #354c74;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.13);
+  --bad: #f87171;
+  --bad-soft: rgba(248, 113, 113, 0.14);
+  --violet: #c4b5fd;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --topbar-bg: rgba(7, 11, 20, 0.92);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+html[data-theme="light"] {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface2: #eef2f8;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --ok: #047857;
+  --ok-soft: #dcfce7;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
+  --violet: #5b21b6;
+  --violet-soft: #ede9fe;
+  --topbar-bg: rgba(246, 248, 252, 0.95);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 5px; padding: 1px 5px; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+strong { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Sticky Top CRP Navigation */
+header.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto;
+  padding: 10px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.brand-link {
+  font-family: var(--mono); font-weight: 800; font-size: 0.86rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 4px;
+}
+.brand-sep { color: var(--border-strong); font-family: var(--mono); }
+.brand-page {
+  font-family: var(--mono); font-weight: 700; font-size: 0.84rem;
+  color: var(--ink);
+}
+.top-nav {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.top-nav a {
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+  color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 12px; min-height: 44px; min-width: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+.top-nav a:hover, .top-nav a.nav-active {
+  color: var(--accent); border-color: var(--accent);
+  background: var(--accent-soft); text-decoration: none;
+}
+.controls {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.lang-switch {
+  display: inline-flex; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px;
+}
+.ctrl-btn {
+  cursor: pointer; background: transparent; color: var(--muted);
+  border: 1px solid transparent; border-radius: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  font-family: var(--mono); font-weight: 700; font-size: 0.82rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+.ctrl-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+.ctrl-btn.active { background: var(--accent); color: #041322; border-color: var(--accent); }
+html[data-theme="light"] .ctrl-btn.active { color: #ffffff; }
+.theme-btn {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--ink);
+  border-radius: 10px;
+}
+
+/* Main Container */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 64px; }
+
+/* Hero */
+.hero {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface2);
+  color: var(--ink); max-width: 100%; line-height: 1.35;
+}
+.badge.warn, .badge-trl { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+.badge.ok, .badge-pass { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.badge.info, .badge-info { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.badge.hor, .badge-hor { border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 3.1vw, 2.3rem);
+  line-height: 1.22; color: var(--ink); letter-spacing: -0.02em;
+}
+.hero p.lead, .lead {
+  margin: 0 0 16px; color: var(--muted);
+  font-size: 1rem; max-width: 96ch; line-height: 1.65;
+}
+.epi-strip, .callout {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  border-left: 4px solid var(--warn);
+  padding: 13px 16px; border-radius: 10px;
+  font-size: 0.91rem; color: var(--ink); margin: 14px 0;
+}
+.callout.danger {
+  background: var(--bad-soft); border-color: var(--bad); border-left-color: var(--bad);
+}
+.callout.bridge {
+  background: var(--accent-soft); border-color: var(--accent); border-left-color: var(--accent);
+}
+.epi-strip strong, .callout strong { color: var(--warn); }
+.callout.danger strong { color: var(--bad); }
+.callout.bridge strong { color: var(--accent); }
+
+/* Evolution Arc Banner (used on Lift_Ring_CR etc.) */
+.evo-arc {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 14px 0 6px; padding: 12px 14px;
+  border-radius: 12px; background: var(--surface2);
+  border: 1px solid var(--border-strong); font-size: 0.84rem;
+}
+.evo-step {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 999px; min-height: 36px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 0.77rem; font-weight: 700; color: var(--ink);
+}
+.evo-step.current { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.evo-step.fail-step { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.evo-arrow { color: var(--muted); font-family: var(--mono); font-weight: 800; }
+
+/* KPI Grid */
+.kpi-grid, .kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px; margin: 18px 0 4px;
+}
+.kpi {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 15px; min-width: 0;
+}
+.kpi .k-lbl, .kpi .lbl {
+  font-size: 0.74rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--muted); font-weight: 700;
+}
+.kpi .k-val, .kpi .val {
+  font-size: 1.38rem; font-weight: 800; font-family: var(--mono);
+  color: var(--ink); margin: 4px 0 3px; word-break: break-word;
+}
+.kpi .k-sub, .kpi .sub { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+/* Sections & Cards */
+section.content-sec {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+section.content-sec h2 {
+  margin: 0 0 14px; font-size: 1.3rem; color: var(--ink);
+  padding-bottom: 9px; border-bottom: 1px solid var(--border);
+  line-height: 1.3;
+}
+section.content-sec h3 { margin: 16px 0 8px; font-size: 1.03rem; color: var(--accent); }
+section.content-sec p { margin: 0 0 12px; color: var(--muted); }
+.cards-3, .grid3 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px; margin-top: 12px;
+}
+.grid2 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px; margin-top: 12px;
+}
+.card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px; min-width: 0;
+}
+.card h3 { margin-top: 0; color: var(--accent); }
+.card p, .card li { color: var(--muted); font-size: 0.92rem; }
+.card ul, .card ol { margin: 8px 0 0; padding-left: 20px; }
+.card li { margin-bottom: 6px; }
+
+/* ISO-128 Drawings Grid & Cards */
+.drawings-grid, .drawing-grid {
+  display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 12px;
+}
+.drawing-card, .fig {
+  margin: 0; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.drawing-head {
+  padding: 12px 16px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; flex-wrap: wrap;
+}
+.drawing-head strong { color: var(--ink); font-size: 0.93rem; }
+.drawing-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.draw-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 44px; padding: 0 12px; border-radius: 8px;
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+  border: 1px solid var(--border-strong); background: var(--surface2);
+  color: var(--accent); cursor: pointer; text-decoration: none;
+}
+.draw-btn:hover { border-color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+.drawing-preview-btn {
+  display: block; position: relative; width: 100%; padding: 8px;
+  border: 0; background: #f8fafc; cursor: zoom-in; text-align: left;
+}
+.drawing-preview-btn img {
+  display: block; width: 100%; height: auto;
+  border-radius: 6px; background: #f8fafc;
+}
+.zoom-pill {
+  position: absolute; right: 16px; bottom: 16px;
+  padding: 5px 10px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+  background: rgba(7, 11, 20, 0.88); color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.55); pointer-events: none;
+}
+.drawing-cap {
+  padding: 11px 16px; font-size: 0.86rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+/* Tables */
+.table-wrap {
+  width: 100%; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: 10px;
+  margin: 12px 0; background: var(--surface);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 620px; }
+th, td {
+  padding: 10px 12px; text-align: left;
+  border-bottom: 1px solid var(--border); vertical-align: top;
+}
+th { background: var(--surface2); color: var(--ink); font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+td { color: var(--muted); }
+td strong { color: var(--ink); }
+tr:last-child td { border-bottom: 0; }
+tr.hl td { background: var(--ok-soft); color: var(--ink); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pass { color: var(--ok); font-weight: 800; }
+.warn-t { color: var(--warn); font-weight: 800; }
+.fail { color: var(--bad); font-weight: 800; }
+.pill-ok, .pill-warn, .pill-bad, .pill-info, .pill-hor {
+  display: inline-block; padding: 2px 8px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+}
+.pill-ok { background: var(--ok-soft); color: var(--ok); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-bad { background: var(--bad-soft); color: var(--bad); }
+.pill-info { background: var(--accent-soft); color: var(--accent); }
+.pill-hor { background: var(--violet-soft); color: var(--violet); }
+
+/* Collapsible Drawers (Origin Story & Graveyard) */
+details.drawer {
+  margin-top: 18px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px;
+  overflow: hidden; box-shadow: var(--shadow);
+}
+details.origin-drawer { border-left: 4px solid var(--warn); }
+details.graveyard-drawer { border-left: 4px solid var(--border-strong); }
+details.drawer > summary {
+  cursor: pointer; list-style: none;
+  padding: 15px 18px; min-height: 52px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-weight: 700; font-size: 0.95rem; color: var(--ink);
+  background: var(--surface2); user-select: none;
+}
+details.drawer > summary::-webkit-details-marker { display: none; }
+details.drawer > summary::after {
+  content: "▾"; font-family: var(--mono); color: var(--accent);
+  transition: transform 0.2s ease; flex-shrink: 0;
+}
+details.drawer[open] > summary::after { transform: rotate(180deg); }
+.drawer-body { padding: 16px 18px; color: var(--muted); font-size: 0.92rem; }
+.drawer-body p { margin: 0 0 11px; }
+.drawer-body p:last-child { margin-bottom: 0; }
+.drawer-body blockquote {
+  margin: 12px 0; padding: 10px 14px;
+  border-left: 3px solid var(--warn); background: var(--warn-soft);
+  border-radius: 0 8px 8px 0; color: var(--ink); font-style: italic;
+}
+
+/* Lightbox Modal */
+.lb-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  padding: 14px; background: rgba(4, 8, 18, 0.92); backdrop-filter: blur(8px);
+}
+.lb-overlay.open { display: flex; }
+.lb-box {
+  max-width: 1240px; width: 100%; max-height: 94vh;
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 14px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+}
+.lb-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.lb-title { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+.lb-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lb-body {
+  padding: 12px; overflow: auto;
+  display: flex; align-items: center; justify-content: center;
+  background: #f8fafc; flex: 1 1 auto;
+}
+.lb-body img { max-height: 78vh; width: auto; max-width: 100%; display: block; }
+
+/* Footer */
+footer.page-footer {
+  margin-top: 34px; padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 0.82rem; font-family: var(--mono);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.footer-nav { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Bilingual visibility rules */
+html[lang="sl"] [data-lang="en"] { display: none !important; }
+html[lang="en"] [data-lang="sl"] { display: none !important; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 16px 12px 48px; }
+  .hero, section.content-sec { padding: 18px 15px; border-radius: 14px; }
+  .topbar-inner { padding: 8px 12px; }
+  .top-nav a { font-size: 0.74rem; padding: 0 10px; }
+  .kpis, .kpi-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="brand-link" href="../index.html">MDL×DCC</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="brand-page">LIFT-RING CR</span>
+    </div>
+    <nav class="top-nav" aria-label="Primary CRP navigation">
+        <a href="../index.html">Home</a>
+        <a href="../BD/index.html">BD</a>
+        <a href="./index.html">CRP</a>
+        <a href="./Lift_Belt_Propulsor.html">LIFT-BELT</a>
+        <a href="../3d-wave/">3D-WAVe</a>
+    </nav>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" class="ctrl-btn active" data-lang-btn="sl" aria-pressed="true">SL</button>
+        <button type="button" class="ctrl-btn" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button id="btn-theme" type="button" class="ctrl-btn theme-btn" aria-label="Toggle color theme">☀</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="badges">
+      <span class="badge warn" data-lang="sl">TRL 1–2 · Koncept pred klopno meritvijo (Model ≠ Dokaz)</span>
+      <span class="badge warn" data-lang="en">TRL 1–2 · Pre-Bench Concept (Model ≠ Proof)</span>
+      <span class="badge ok" data-lang="sl">#1 v 6-članskem slepem ZBOR-u · 6/7 vrat PASS · MARIN Wageningen 6,93 %</span>
+      <span class="badge ok" data-lang="en">#1 in 6-Judge Blind ZBOR · 6/7 Gates PASS · MARIN Wageningen 6.93%</span>
+      <span class="badge info" data-lang="sl">Brez grednega tesnila (&gt; 300 m) · Odprto jedro Ø70 mm</span>
+      <span class="badge info" data-lang="en">Zero Shaft Seal (&gt; 300 m) · Ø70 mm Open Core</span>
+
+    </div>
+    <h1 data-lang="sl">LIFT-RING CR V2.1 — Brezosni podvodni pogon s popolnoma odprtim jedrom (W1-H & W1-B+)</h1>
+    <h1 data-lang="en">LIFT-RING CR V2.1 — Hubless Open-Core Marine Propulsor (W1-H & W1-B+)</h1>
+    
+    <div class="evo-arc" aria-label="Engineering evolution path">
+      <a class="evo-step" href="/game/dayton1903/">1. Dayton 1903 <span data-lang="sl">(igra izumljanja)</span><span data-lang="en">(invention game)</span></a>
+      <span class="evo-arrow">→</span>
+      <a class="evo-step" href="/crp/Lift_Belt_Propulsor.html">2. LIFT-BELT <span data-lang="sl">(gosenični trak)</span><span data-lang="en">(linear belt)</span></a>
+      <span class="evo-arrow">→</span>
+      <span class="evo-step fail-step">3. <span data-lang="sl">Samo-ovržba (&gt; 440 W tesnil)</span><span data-lang="en">Self-falsification (&gt; 440 W seals)</span></span>
+      <span class="evo-arrow">→</span>
+      <span class="evo-step current">4. LIFT-RING CR V2.1 (#1)</span>
+      <span class="evo-arrow">→</span>
+      <a class="evo-step" href="/3d-wave/">5. 3D-WAVe <span data-lang="sl">(kasete pogona)</span><span data-lang="en">(thruster cassettes)</span></a>
+    </div>
+
+    <p class="lead" data-lang="sl">
+      <strong>»Fizika pošlje zrak v arhiv in izlušči pravi globokomorski dragulj«:</strong> po 11+1 <code>fRHP</code>, 5-družinskem ZBOR-u (<code>ChatGPT 6.2 · Claude Opus · Mistral L4 · DeepSeek V4.1 · GLM 5.3</code>) in zunanje validirani Python Areni v2 (<code>051819ee2060d8dd</code>, validacija proti <strong>MARIN Wageningen <code>Ka 4-70 / 19A</code></strong>: max napaka <strong><code>6,93 %</code></strong>) se je BD-jevo seme iz igre <em>Dayton 1903</em> izkristaliziralo v dvonivojski brezosni podvodni propulzor <code>Ø250 mm</code> brez grednega tesnila (<code>&gt; 300 m</code>). Primarni zmagovalec <strong><code>Tier-1 W1-H-250 (7, 12)</code></strong> (<code>284,4 W</code> na privezu, <code>1.068,8 W</code> pri <code>3 m/s</code>, <code>937,0 W BLI</code>, 5-letni <code>TCO 2.351 €</code>) premaga komercialni <code>RDT-1S</code> v <code>100 %</code> <code>LHS</code> tekov in varčuje <code>-32 % TCO</code> proti nišnemu proti-vrtečemu <strong><code>Tier-2 W1-B+ (7, 9) IS</code></strong> (<code>0,00 N·m</code> lebdenje, udar vrvi <code>SF = 4,73</code>).
+    </p>
+    <p class="lead" data-lang="en">
+      <strong>"Physics retires air flight and distills the genuine subsea winner":</strong> following 11+1 <code>fRHP</code>, a 5-family ZBOR review (<code>ChatGPT 6.2 · Claude Opus · Mistral L4 · DeepSeek V4.1 · GLM 5.3</code>), and externally validated Python Arena v2 (<code>051819ee2060d8dd</code>, validated against <strong>MARIN Wageningen <code>Ka 4-70 / 19A</code></strong>: max error <strong><code>6.93%</code></strong>), BD's seed from <em>Dayton 1903</em> converges on a dual-tier <code>Ø250 mm</code> hubless open-core marine propulsor with zero hyperbaric shaft seal (<code>&gt; 300 m</code>). Primary winner <strong><code>Tier-1 W1-H-250 (7, 12)</code></strong> (<code>284.4 W</code> bollard, <code>1,068.8 W</code> at <code>3 m/s</code>, <code>937.0 W BLI</code>, 5-yr <code>TCO 2,351 €</code>) beats fair commercial <code>RDT-1S</code> in <code>100%</code> of <code>LHS</code> runs and saves <code>-32% TCO</code> over niche counter-rotating <strong><code>Tier-2 W1-B+ (7, 9) IS</code></strong> (<code>0.00 N·m</code> hover, rope <code>SF = 4.73</code>).
+    </p>
+    
+    
+  </section>
+
+  <section class="content-sec">
+
+    <h2 data-lang="sl">1. Dvonivojska arhitektura LIFT-RING CR V2.1 in 13 popravkov 5-družinskega ZBORA</h2>
+    <h2 data-lang="en">1. Dual-Tier LIFT-RING CR V2.1 Architecture &amp; 13 Five-Family ZBOR Hardening Fixes</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 data-lang="sl">Tier-1 W1-H (7,12) proti Tier-2 W1-B+ (7,9) IS</h3>
+        <h3 data-lang="en">Tier-1 W1-H (7,12) vs Tier-2 W1-B+ (7,9) IS</h3>
+        <ul data-lang="sl">
+          <li><strong><code>Tier-1 W1-H-250 V2.1 (7, 12)</code> (primarni zmagovalec):</strong> enojni <code>Halbach N52SH</code> rotor (<code>L_rot = 32 mm</code>, <code>L_em = 24 mm</code>, <code>595,9 rpm</code>) + <code>12×</code> zadnjih <code>OGV</code> (nadgrajeno z <code>11 → 12</code>, kar odpravi <code>|3·7 - 2·11| = 1</code> bočno tresenje pri <code>3×BPF</code>!) + obvezen sprednji 3-zobi nazobčani rezalnik vrvi <code>316L</code>. Doseže <code>1.068,8 W</code> pri <code>3 m/s</code> (<code>937,0 W BLI</code>), <code>M_roll = 1,83 N·m</code> (<code>0,49 W</code> trim) in <strong><code>-30,5 %</code> do <code>-32,1 %</code> nižji 5-letni <code>TCO</code></strong> (<code>2.351 €</code> AUV / <code>5.076 €</code> dvojni ROV).</li>
+          <li><strong><code>Tier-2 W1-B+-250 V2.1 (7, 9) IS</code> (nišna različica):</strong> proti-vrteči dvojni obroč (<code>397,3 rpm</code>, <code>1.077,7 W</code> pri <code>3 m/s</code>, <code>300,3 W</code> privez) s konvergentnim <code>-3,5° Ti InnerShroud</code> obročem. Izbere se <strong>izključno</strong> tam, kjer je obvezen <strong><code>0,00 N·m</code></strong> vrtilni navor pri lebdenju brez krilc, najvišja kavitacijska rezerva (<code>M_cav = 3,78</code>), 7-lopatični oklep proti vrvi (<code>185,9 MPa, SF = 4,73</code>) ali <em>limp-home</em> redundanca dveh rotorjev.</li>
+          <li><strong>Poštena povezanost z <code>LIFT-KIT R1</code>:</strong> <code>LIFT-RING CR</code> je samostojni primarni morski propulzor (brez jermena v vodi); <code>LIFT-KIT R1</code> ostaja ločen zračni retrofit modul za plitve reže.</li>
+        </ul>
+        <ul data-lang="en">
+          <li><strong><code>Tier-1 W1-H-250 V2.1 (7, 12)</code> (primary winner):</strong> single <code>Halbach N52SH</code> rotor (<code>L_rot = 32 mm</code>, <code>L_em = 24 mm</code>, <code>595.9 rpm</code>) + <code>12×</code> rear <code>OGV</code> (upgraded <code>11 → 12</code>, eliminating the <code>|3·7 - 2·11| = 1</code> lateral shaking mode at <code>3×BPF</code>!) + mandatory upstream stationary 3-tooth <code>316L</code> rope cutter. Achieves <code>1,068.8 W</code> at <code>3 m/s</code> (<code>937.0 W BLI</code>), <code>M_roll = 1.83 N·m</code> (<code>0.49 W</code> trim), and <strong><code>-30.5%</code> to <code>-32.1%</code> lower 5-yr <code>TCO</code></strong> (<code>2,351 €</code> AUV / <code>5,076 €</code> twin ROV).</li>
+          <li><strong><code>Tier-2 W1-B+-250 V2.1 (7, 9) IS</code> (niche option):</strong> counter-rotating twin ring (<code>397.3 rpm</code>, <code>1,077.7 W</code> at <code>3 m/s</code>, <code>300.3 W</code> bollard) with convergent <code>-3.5° Ti InnerShroud</code>. Selected <strong>only</strong> when <strong><code>0.00 N·m</code></strong> zero-roll hover without fins, highest cavitation margin (<code>M_cav = 3.78</code>), 7-blade load-sharing rope armor (<code>185.9 MPa, SF = 4.73</code>), or dual-rotor limp-home is strictly mandatory.</li>
+          <li><strong>Clean boundary with <code>LIFT-KIT R1</code>:</strong> <code>LIFT-RING CR</code> focuses on primary beltless subsea propulsion; <code>LIFT-KIT R1</code> remains a separate air retrofit module for shallow slots.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">Ključni popravki 5-družinskega ZBORA (MF-01..MF-13)</h3>
+        <h3 data-lang="en">Key Five-Family ZBOR Hardening Fixes (MF-01..MF-13)</h3>
+        <ul data-lang="sl">
+          <li><strong>Sanacija mokrega Campbella &amp; udarca vrvi (MF-01, MF-02):</strong> stara <code>2,3 mm</code> lopatica bi padla na <code>109 Hz</code> (resonanca!). Odebelitev na <code>t_mean = 3,45 / 4,10 mm</code> (<code>Ti-6Al-4V</code>) z realnim <code>I = 0,038 c t³</code> in 3D dodano maso dvigne <code>W1-H</code> na <strong><code>188,3 Hz</code></strong> (sredi med <code>125,3</code> in <code>250,6 Hz</code>) in <code>W1-B+ IS</code> na <strong><code>344,6 Hz</code></strong> (<code>&gt; 1,34×</code> sprint <code>256,8 Hz</code>; napetost vrvi <code>587,7 → 185,9 MPa, SF = 4,73</code>).</li>
+          <li><strong>Zunanja validacija + Hoerner polar (MF-04):</strong> konstantni <code>L/D = 26</code> zamenjan s fizikalno polaro <code>ITTC-57 + Hoerner</code> → <strong>MARIN Wageningen <code>Ka 4-70 / 19A</code> max napaka <code>6,93 %</code></strong> (prej <code>28,6 %</code>!).</li>
+          <li><strong>Sklopljena tribologija &amp; MDL rez šanta (MF-03):</strong> eksponentni padec Halbachovega polja (<code>-10 %/mm</code>), Rayleigh stopnica <code>12 → 4,0 µm</code> (<code>h_min = 6,39 µm, u_lift = 0,26 m/s</code>), nedrgneč labirint <code>65 → 180 µm</code> (pokrije <code>66,5 µm</code> nabrekanja <code>CF30-PEEK</code>), <strong>radialni <code>Fe-Si</code> šant izbrisan</strong>.</li>
+          <li><strong>Poštena akustika &amp; klop brez stall-a (MF-05, MF-06):</strong> izbrisani neveljavni <code>-29,6 dB</code> (<code>kR = 0,08</code>) in <code>103,1 dB URN</code>; klop <code>T-Tube-0</code> dvignjena na <code>u_rim = 5,5 m/s</code> (<code>CL = 0,624</code>), dodan <code>POM/steklo</code> ležaj (<code>42 €</code>), kardanska celica navora in optični <code>532 nm PTV</code>.</li>
+        </ul>
+        <ul data-lang="en">
+          <li><strong>Wet Campbell &amp; rope-impact overhaul (MF-01, MF-02):</strong> thin <code>2.3 mm</code> blade dropped to <code>109 Hz</code> (resonance!). Thickening to <code>t_mean = 3.45 / 4.10 mm</code> (<code>Ti-6Al-4V</code>) with real airfoil <code>I = 0.038 c t³</code> and 3D added mass places <code>W1-H</code> at <strong><code>188.3 Hz</code></strong> (cleanly between <code>125.3</code> &amp; <code>250.6 Hz</code>) and <code>W1-B+ IS</code> at <strong><code>344.6 Hz</code></strong> (<code>&gt; 1.34×</code> sprint <code>256.8 Hz</code>; rope stress <code>587.7 → 185.9 MPa, SF = 4.73</code>).</li>
+          <li><strong>External validation + Hoerner polar (MF-04):</strong> constant <code>L/D = 26</code> replaced by finite-Re <code>ITTC-57 + Hoerner</code> polar → <strong>MARIN Wageningen <code>Ka 4-70 / 19A</code> max error <code>6.93%</code></strong> (down from <code>28.6%</code>!).</li>
+          <li><strong>Coupled tribology &amp; shunt MDL cut (MF-03):</strong> exponential Halbach decay (<code>-10%/mm</code>), Rayleigh step <code>12 → 4.0 µm</code> (<code>h_min = 6.39 µm, u_lift = 0.26 m/s</code>), non-rubbing labyrinth <code>65 → 180 µm</code> (clears <code>66.5 µm CF30-PEEK</code> water swell), <strong>radial <code>Fe-Si</code> shunt deleted</strong>.</li>
+          <li><strong>Honest acoustics &amp; no-stall bench (MF-05, MF-06):</strong> invalid <code>-29.6 dB</code> (<code>kR = 0.08</code>) and unverified <code>103.1 dB URN</code> removed; bench <code>T-Tube-0</code> raised to <code>u_rim = 5.5 m/s</code> (<code>CL = 0.624</code>), upgraded with <code>POM/glass</code> bearing (<code>42 €</code>), motor-gimbal reaction torque cell, and optical <code>532 nm PTV</code>.</li>
+        </ul>
+      </div>
+    </div>
+  
+  </section>
+
+  <section class="content-sec" id="iso-drawings">
+    <h2 data-lang="sl">2. Tehnični risbi ISO-128 (T0 Pregled Ø250 & Klop T-Tube-0 · T1 Deljeni prerez 1:1 & Detajl A 5:1)</h2>
+    <h2 data-lang="en">2. ISO-128 Technical Drawings (T0 Ø250 Overview & Bench T-Tube-0 · T1 Split Section 1:1 & Detail A 5:1)</h2>
+    <div class="drawings-grid">
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T0 (M 1:2) — Čelni naris W1-H (7,12), primerjava W1-H proti W1-B+ IS in klop T-Tube-0</strong>
+          <strong data-lang="en">SHEET T0 (Scale 1:2) — Front Elevation W1-H (7,12), W1-H vs W1-B+ IS Matrix & Bench T-Tube-0</strong>
+          <div class="drawing-actions">
+            <a id="svg-t0" class="draw-btn" href="assets/phase2/lift_ring_cr/T0_C06_LIFTRING_CR_Overview_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t0" class="draw-btn" href="assets/phase2/lift_ring_cr/T0_C06_LIFTRING_CR_Overview_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
+          </div>
+        </div>
+        <button id="preview-t0" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/lift_ring_cr/T0_C06_LIFTRING_CR_Overview_SL.webp" data-lb-svg="assets/phase2/lift_ring_cr/T0_C06_LIFTRING_CR_Overview_SL.svg" data-lb-title="LIST T0 (M 1:2) — Čelni naris W1-H (7,12), primerjava W1-H proti W1-B+ IS in klop T-Tube-0">
+          <img id="img-t0" src="assets/phase2/lift_ring_cr/T0_C06_LIFTRING_CR_Overview_SL.webp" alt="LIST T0 (M 1:2) — Čelni naris W1-H (7,12), primerjava W1-H proti W1-B+ IS in klop T-Tube-0" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Čelni naris Tier-1 W1-H (7,12) z odprtim jedrom Ø70 mm in 316L 3-zobim rezalnikom vrvi, primerjava z nišnim protitečnim Tier-2 W1-B+ (7,9) IS ter shema utrjene klopi T-Tube-0 (345 / 445 €, 532 nm PTV).</span>
+          <span data-lang="en">Front elevation of Tier-1 W1-H (7,12) with Ø70 mm open core and 316L 3-tooth rope cutter, comparison with niche counter-rotating Tier-2 W1-B+ (7,9) IS, and hardened bench T-Tube-0 (345 / 445 €, 532 nm PTV).</span>
+        </figcaption>
+      </figure>
+
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T1 (M 1:1 / 5:1) — Deljeni osni prerez W1-H / W1-B+ in Detajl A (ležaj SSiC-HDG)</strong>
+          <strong data-lang="en">SHEET T1 (Scale 1:1 / 5:1) — Split Axial Section W1-H / W1-B+ & Detail A (SSiC-HDG Bearing)</strong>
+          <div class="drawing-actions">
+            <a id="svg-t1" class="draw-btn" href="assets/phase2/lift_ring_cr/T1_C06_LIFTRING_CR_MainSection_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t1" class="draw-btn" href="assets/phase2/lift_ring_cr/T1_C06_LIFTRING_CR_MainSection_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
+          </div>
+        </div>
+        <button id="preview-t1" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/lift_ring_cr/T1_C06_LIFTRING_CR_MainSection_SL.webp" data-lb-svg="assets/phase2/lift_ring_cr/T1_C06_LIFTRING_CR_MainSection_SL.svg" data-lb-title="LIST T1 (M 1:1 / 5:1) — Deljeni osni prerez W1-H / W1-B+ in Detajl A (ležaj SSiC-HDG)">
+          <img id="img-t1" src="assets/phase2/lift_ring_cr/T1_C06_LIFTRING_CR_MainSection_SL.webp" alt="LIST T1 (M 1:1 / 5:1) — Deljeni osni prerez W1-H / W1-B+ in Detajl A (ležaj SSiC-HDG)" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Deljeni aksialni prerez (zgoraj Tier-1 W1-H, spodaj Tier-2 W1-B+ IS), povečan Detajl A (plavajoči SSiC-HDG na FKM, 4,0 µm Rayleigh stopnica, 180 µm CF30-PEEK labirint, 0,50 mm PEEK/GFRP tulka) in kosovnica [01]–[14].</span>
+          <span data-lang="en">Split axial section (top Tier-1 W1-H, bottom Tier-2 W1-B+ IS), enlarged Detail A (floating SSiC-HDG on FKM, 4.0 µm Rayleigh step, 180 µm CF30-PEEK labyrinth, 0.50 mm PEEK/GFRP can), and BOM [01]–[14].</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="content-sec">
+
+    <h2 data-lang="sl">3. Poštena R4 morska matrika (Ø250 mm · 200 N · z = 0,5 m) &amp; Validacija Wageningen Ka 4-70 / 19A</h2>
+    <h2 data-lang="en">3. Honest R4 Marine Matrix (Ø250 mm · 200 N · z = 0.5 m) &amp; Wageningen Ka 4-70 / 19A Validation</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="sl">Propulzor / R4 primerjalnik</span><span data-lang="en">Propulsor / R4 Comparator</span></th>
+            <th class="num">0 m/s [W]</th>
+            <th class="num">3 m/s [W] (η)</th>
+            <th class="num">BLI [W]</th>
+            <th class="num">M_cav / CL</th>
+            <th class="num">M_roll / Trim</th>
+            <th class="num">5l TCO AUV*</th>
+            <th><span data-lang="sl">R4 status</span><span data-lang="en">R4 Status</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tier-1 W1-H-250 V2.1 (7, 12)</strong> · <em>316L rezalnik</em></td>
+            <td class="num"><strong>284,4</strong></td>
+            <td class="num"><strong>1.068,8</strong> (0,561)</td>
+            <td class="num"><strong>937,0</strong></td>
+            <td class="num">2,69 / 0,691</td>
+            <td class="num">1,83 Nm / 0,49 W</td>
+            <td class="num"><strong>2.351 €</strong></td>
+            <td><span class="pill-ok">TIER-1 PRIMARNI</span></td>
+          </tr>
+          <tr>
+            <td><strong>Tier-2 W1-B+-250 V2.1 (7, 9) IS</strong> · <em>InnerShroud</em></td>
+            <td class="num">300,3</td>
+            <td class="num">1.077,7 (0,557)</td>
+            <td class="num">940,4</td>
+            <td class="num"><strong>3,78</strong> / 0,692</td>
+            <td class="num"><strong>0,00 Nm</strong> / 0,0 W</td>
+            <td class="num">3.462 €</td>
+            <td><span class="pill-info">TIER-2 NIŠNI</span></td>
+          </tr>
+          <tr>
+            <td><strong>R4 Subsea Pump-Jet (gredni, 500 m)</strong></td>
+            <td class="num">295,5</td>
+            <td class="num"><strong>1.033,3</strong> (0,581)</td>
+            <td class="num"><strong>918,9</strong></td>
+            <td class="num">112,7† / 0,744</td>
+            <td class="num">1,53 Nm / 0,33 W</td>
+            <td class="num">6.742 €</td>
+            <td><span class="pill-warn">-3,3 % W · 26 W TESN.</span></td>
+          </tr>
+          <tr>
+            <td><strong>R4 Open 5-Blade Prop (250 mm)</strong></td>
+            <td class="num">454,7</td>
+            <td class="num">1.071,2 (0,560)</td>
+            <td class="num">—</td>
+            <td class="num">0,50 (KAV!)</td>
+            <td class="num">11,8 Nm / 24,5 W</td>
+            <td class="num">—</td>
+            <td><span class="pill-warn">SLAB PRIVEZ + KAV.</span></td>
+          </tr>
+          <tr>
+            <td><strong>R4 Commercial RDT-1S (pošten, brez OGV)</strong></td>
+            <td class="num">294,5</td>
+            <td class="num">1.121,9 (0,535)</td>
+            <td class="num">—</td>
+            <td class="num">2,05 / 0,812</td>
+            <td class="num">12,07 Nm / 22,3 W</td>
+            <td class="num">3.451 €</td>
+            <td><span class="pill-bad">100 % LHS SLABŠI</span></td>
+          </tr>
+          <tr>
+            <td><strong>V1-Ramp-OGV (plitva voda 0,20 m · 1 kN)</strong></td>
+            <td class="num" colspan="2">8,08 kW (η=0,495) · σ_vent=0,0096!</td>
+            <td class="num" colspan="2">Carryover 250 W · 8×W1-H=7,03 kW</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td><span class="pill-warn">HOLD (DEMOCIJA)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:6px 0 0" data-lang="sl">*Scenarijski 5-letni <code>TCO</code> (<code>1.500 h</code> @ <code>0,35 €/kWh</code> + redni servis tesnil, brez poljubnega <code>p_abort</code>; ločen od trdih vrat). †<code>Pump-Jet</code> je na <code>z = 500 m</code>. <strong>Zunanja validacija MARIN Wageningen <code>Ka 4-70 / 19A</code> (<code>P/D=1,0, BAR=0,70</code>):</strong> <code>J=0,0</code> (<code>-4,28 %</code>), <code>J=0,3</code> (<code>+5,82 %</code>), <code>J=0,5</code> (<code>+6,93 %</code>), <code>J=0,6</code> (<code>+5,25 %</code>), <code>J=0,7</code> (<code>+2,03 %</code>) → <strong>max <code>6,93 % &lt; 10 %</code> PASS</strong>!</p>
+    <p style="font-size:12px;color:var(--muted);margin:6px 0 0" data-lang="en">*Scenario 5-yr <code>TCO</code> (<code>1,500 h</code> @ <code>0.35 €/kWh</code> + scheduled seal OPEX, zero arbitrary <code>p_abort</code>; separate from hard gates). †<code>Pump-Jet</code> evaluated at <code>z = 500 m</code>. <strong>External MARIN Wageningen <code>Ka 4-70 / 19A</code> validation (<code>P/D=1.0, BAR=0.70</code>):</strong> <code>J=0.0</code> (<code>-4.28%</code>), <code>J=0.3</code> (<code>+5.82%</code>), <code>J=0.5</code> (<code>+6.93%</code>), <code>J=0.6</code> (<code>+5.25%</code>), <code>J=0.7</code> (<code>+2.03%</code>) → <strong>max <code>6.93% &lt; 10%</code> PASS</strong>!</p>
+  
+  </section>
+  <section class="content-sec">
+
+    <h2 data-lang="sl">4. Verifikacijska vrata Arene v2 (6/7 PASS), LHS &amp; Utrjena klop T-Tube-0 (345 / 445 € ≤ 450 €)</h2>
+    <h2 data-lang="en">4. Arena v2 Verification Gates (6/7 PASS), LHS &amp; Hardened Bench T-Tube-0 (345 / 445 € ≤ 450 €)</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Vrata G1–G7 (<code>sim_c06_liftring_cr.py</code> · <code>051819ee2060d8dd</code>)</h3>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td><strong>G1</strong> Wageningen <code>Ka 4-70/19A</code> &amp; <code>GCI</code></td><td class="num">6,93 % · GCI 0,025 %</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G2</strong> <code>W1-H</code> odebeljene <code>CL, M_cav, η</code></td><td class="num">0,691 · 2,69 · 0,640</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G3</strong> Tribologija <code>180 µm</code>, <code>h_min</code> &amp; <code>EM</code></td><td class="num">6,39 µm · 0,28 K · 0 mW</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G4</strong> 3D Campbell <code>(7,12)</code> &amp; vrv <code>IS</code></td><td class="num">188/345 Hz · SF 4,73</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G5</strong> Regresije <code>GRAVEYARD G01..G10</code></td><td class="num">10/10 preverjeno</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G6</strong> Klop <code>T-Tube-0</code> brez <em>stall</em> &amp; <code>≤450 €</code></td><td class="num">345/445 € · CL 0,624</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G7</strong> Fizični <code>PTV</code>, vrv, mulj &amp; <code>Q·ω</code></td><td class="num">čaka na klop T0</td><td><span class="pill-warn">ODPRTO</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px;margin:10px 0 0;color:var(--muted)" data-lang="sl">
+          <strong>Centrirani <code>LHS</code> (<code>N = 1.000</code>, <code>f_rough ∈ [1,0; 2,5]</code>, <code>b_lab ∈ [150; 250] µm</code>):</strong> <code>W1-H</code> proti <code>W1-B+</code> → <code>P50 = +4,4 W</code> (<code>66,9 %</code> v prid <code>W1-H</code> = energetski egal ob <code>-32 % TCO</code>); <code>W1-H</code> proti poštenemu <code>RDT-1S</code> → <code>P50 = +74,6 W</code> (<strong><code>100,0 %</code> zmag <code>W1-H</code></strong>!).
+        </p>
+        <p style="font-size:12.5px;margin:10px 0 0;color:var(--muted)" data-lang="en">
+          <strong>Centered <code>LHS</code> (<code>N = 1,000</code>, <code>f_rough ∈ [1.0, 2.5]</code>, <code>b_lab ∈ [150, 250] µm</code>):</strong> <code>W1-H</code> vs <code>W1-B+</code> → <code>P50 = +4.4 W</code> (<code>66.9%</code> favoring <code>W1-H</code> = energetic tie with <code>-32% TCO</code>); <code>W1-H</code> vs fair <code>RDT-1S</code> → <code>P50 = +74.6 W</code> (<strong><code>100.0%</code> wins for <code>W1-H</code></strong>!).
+        </p>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">Utrjena klop T-Tube-0 (345 € Jedro / 445 € Polna A/B ≤ 450 €)</h3>
+        <h3 data-lang="en">Hardened Bench T-Tube-0 (345 € Core / 445 € Full A/B ≤ 450 €)</h3>
+        <p data-lang="sl">ZBOR je popravil prenizko hitrost klopi (<code>4,0 → 5,5 m/s</code>, <code>750 rpm</code>, Froudov faktor <code>4,48×</code> za <code>Ø140 mm / 50 N</code>), rjaveči ležaj (<code>POM/steklene kroglice 42 €</code>), napačno <code>S-Pitot</code> cev (zamenjana z <code>532 nm PTV</code>) in parazitsko trenje mokrega jermena (ločeno s kardansko celico <code>Q·ω</code>):</p>
+        <p data-lang="en">ZBOR fixed low-speed bench stall (<code>4.0 → 5.5 m/s</code>, <code>750 rpm</code>, Froude scale <code>4.48×</code> for <code>Ø140 mm / 50 N</code>), rusting steel bearing (<code>POM/glass-ball 42 €</code>), noisy <code>S-Pitot</code> (replaced by <code>532 nm PTV</code>), and wet GT2 belt drag (isolated via direct motor-gimbal <code>Q·ω</code> torque cell):</p>
+        <ol data-lang="sl">
+          <li><strong>Napovedi pri <code>50 N</code>:</strong> <code>W1-H = 78,3 W</code> (<code>CL = 0,624, M_roll = 0,13 Nm</code>), <code>C2 bare RDT = 78,7 W</code> (<code>M_roll = 0,63 Nm → -79,4 %</code> padec navora!), <code>W1-B+ = 83,3 W</code>, <code>C1 gredni = 70,1 W</code> (<code>CL = 0,774</code>).</li>
+          <li><strong>Zanesljivi pragi <code>G7</code>:</strong> optični <code>PTV β_bf ≤ 2,5 %</code>, <code>≥ 9/10</code> vrvi (Clopper–Pearson 95 % spodnja meja <code>60,6 %</code>), <code>10/10</code> zagonov v mulju (<code>74,1 %</code>), padec tona proti <code>(7,7)</code>, znižanje <code>M_roll ≥ 65 %</code> proti <code>C2</code> in <code>Q·ω ≤ 1,15 · C1</code>.</li>
+        </ol>
+        <ol data-lang="en">
+          <li><strong>Predictions at <code>50 N</code>:</strong> <code>W1-H = 78.3 W</code> (<code>CL = 0.624, M_roll = 0.13 Nm</code>), <code>C2 bare RDT = 78.7 W</code> (<code>M_roll = 0.63 Nm → -79.4%</code> torque drop!), <code>W1-B+ = 83.3 W</code>, <code>C1 shafted = 70.1 W</code> (<code>CL = 0.774</code>).</li>
+          <li><strong>Pre-registered <code>G7</code> gates:</strong> optical <code>PTV β_bf ≤ 2.5%</code>, <code>≥ 9/10</code> rope cuts/passes (Clopper–Pearson 95% lower bound <code>60.6%</code>), <code>10/10</code> silt starts (<code>74.1%</code>), hydrophone tone drop vs <code>(7,7)</code>, <code>≥ 65%</code> roll-torque cut vs <code>C2</code>, and <code>Q·ω ≤ 1.15 · C1</code>.</li>
+        </ol>
+        <p style="font-size:12.5px;margin:8px 0 0"><strong>Pred-registrirani <code>G7</code> izid:</strong> <span class="pill-ok">PASS: PTV ≤ 2,5 % &amp; 9/10</span> · <span class="pill-bad">KILL: PTV &gt; 5,5 % ali Q·ω &gt; 1,25·C1</span></p>
+      </div>
+    </div>
+  
+  </section>
+
+
+  <details class="drawer origin-drawer" id="origin-story">
+    <summary>
+      <span data-lang="sl">Izvorna zgodba nastanka (Origin Story — kako se je rodilo izvorno seme BD × AI)</span>
+      <span data-lang="en">Origin Story — How the Original BD × AI Research Seed Was Born</span>
+    </summary>
+    <div class="drawer-body">
+      <div data-lang="sl">
+      <p><strong>Od igre <em>Dayton 1903</em> do samo-ovržbe in novega pogona:</strong> Izvorno seme se je rodilo 26. oktobra 2026 v interaktivni igri <a href="/game/dayton1903/"><em>Dayton 1903 (Pred izumom)</em></a>, ko je Bojan zavrnil vsiljeni propeler in izumil gosenični trak z lopaticami (<a href="/crp/Lift_Belt_Propulsor.html"><strong>LIFT-BELT</strong></a>).</p>
+      <blockquote>»Ko fizika podre gosenični trak pod vodo (&gt; 440 W trenja tesnil in 5,2× senčenje lopatic), se potujoče magnetno polje zvije v zaprt brezosni obroč brez enega samega visokotlačnega grednega tesnila.«</blockquote>
+      <p>Skozi neodvisno večdružinsko recenzijo ZBOR in zunanjo validacijo proti MARIN Wageningen <code>Ka 4-70 / 19A</code> (max napaka <code>6,93 %</code>) je <strong>LIFT-RING CR V2.1</strong> izluščil čisti globokomorski steber (primarni <code>W1-H (7,12)</code> + nišni protitečni <code>W1-B+ (7,9) IS</code>), ki služi tudi kot standardizirana pogonska kaseta družine <a href="/3d-wave/"><strong>3D-WAVe</strong></a>. Zračni retrofit v plitvih režah ostaja ločena veja <a href="/crp/Lift_Belt_Propulsor.html#liftkit-r1"><strong>LIFT-KIT R1</strong></a>.</p>
+</div>
+      <div data-lang="en">
+      <p><strong>From <em>Dayton 1903</em> through self-falsification to a new subsea propulsor:</strong> The seed originated on 26 October 2026 during the interactive game <a href="/game/dayton1903/"><em>Dayton 1903 (Before the Invention)</em></a>, when Bojan rejected the suggested propeller and invented a caterpillar blade belt (<a href="/crp/Lift_Belt_Propulsor.html"><strong>LIFT-BELT</strong></a>).</p>
+      <blockquote>"When physics falsified the submerged tracked belt (&gt; 440 W seal friction and 5.2× blade shadowing), the travelling magnetic field rolled into a closed hubless ring with zero hyperbaric shaft seals."</blockquote>
+      <p>Through independent 5-family ZBOR review and external validation against MARIN Wageningen <code>Ka 4-70 / 19A</code> (<code>6.93%</code> max error), <strong>LIFT-RING CR V2.1</strong> crystallized into a dual-tier open-core marine drive (primary <code>W1-H (7,12)</code> + niche counter-rotating <code>W1-B+ (7,9) IS</code>) that also powers the <a href="/3d-wave/"><strong>3D-WAVe</strong></a> family. Shallow-slot quiet aviation retrofit stays on its dedicated branch <a href="/crp/Lift_Belt_Propulsor.html#liftkit-r1"><strong>LIFT-KIT R1</strong></a>.</p>
+</div>
+    </div>
+  </details>
+
+
+  <details class="drawer graveyard-drawer">
+    <summary><span data-lang="sl">Zgodovinski predal R&amp;D (GRAVEYARD G01–G10 — 10 fizikalno ovrženih zračnih, električnih in mehanskih poti)</span>
+      <span data-lang="en">Historical R&amp;D Drawer (GRAVEYARD G01–G10 — 10 physically falsified air, EM &amp; mechanical paths)</span></summary>
+    <div class="drawer-body">
+      <div class="table-wrap" style="margin-top:12px">
+      <table>
+        <thead>
+          <tr><th>ID</th><th><span data-lang="sl">Ovržena smer</span><span data-lang="en">Falsified Path</span></th><th><span data-lang="sl">Kvantitativni dokaz ovržbe (Arena v2 · 051819ee2060d8dd)</span><span data-lang="en">Quantitative Falsification Evidence (Arena v2 · 051819ee2060d8dd)</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>G01</code></td><td><code>A1-A</code> zračni aksialni tračni propulzor (<code>400 N</code>)</td><td>Pospešek obračanja <code>6.138 g</code>, <code>29,13 kW</code>, <code>η = 0,175</code>, nosilna rezerva <code>-35,4 kg</code> (ne vzleti!).</td></tr>
+          <tr><td><code>G02</code></td><td><code>A1-B+</code> brezosni zračni VTOL obroč (<code>Ø0,80 m</code>)</td><td>Zid ležajev <code>DN = 1,50M</code>, masa <code>21,3 kg</code>, <code>10,05 kW</code>, rezerva <code>-4,1 kg</code> proti <code>CR-EDF</code> (<code>+11,0 kg</code>) in <code>FP-Opt</code> (<code>+18,4 kg</code>).</td></tr>
+          <tr><td><code>G03</code></td><td><code>Dyson Air Multiplier</code> (Coandă v zraku)</td><td><code>33,10 kW</code> (<code>η = 0,154</code>, <code>-31,2 kg</code> rezerve) — izgubi &gt;3,5× moči proti propelerjem.</td></tr>
+          <tr><td><code>G04</code></td><td>Dolgi obroč <code>L = 100 mm</code> pri <code>980 rpm</code></td><td>Mokra Taylor–Couette izguba eksplodira na <code>&gt; 140 W/obroč</code> → skrajšano na <code>L_rot = 32 mm</code> pri <code>596 rpm</code> (<code>17,3 W</code>).</td></tr>
+          <tr><td><code>G05</code></td><td>Kovinska statorska tulka <code>0,4 mm Ti-6Al-4V</code></td><td>Vrtinčni tokovi dodajo <code>+58,5 W</code> (<code>1.127,3</code> vs <code>1.068,8 W</code>) → obvezna neprevodna <code>0,50 mm PEEK/GFRP</code>.</td></tr>
+          <tr><td><code>G06</code></td><td>Togi <code>PEEK</code> na <code>SiC</code> ležaju pri <code>ΔT = 25 K</code></td><td>Radialno zaprtje <code>145,1 µm</code> zdrobi vodni film → zamenjano s plavajočim <code>SSiC-SSiC</code> na <code>FKM</code> (<code>1,7 µm</code>).</td></tr>
+          <tr><td><code>G07</code></td><td>Krčni spoj (<em>shrink-fit</em>) <code>SSiC</code> v kovinsko ohišje</td><td>Nateg <code>195,8 MPa</code> poči keramiko → <code>SSiC</code> plava na elastomernih <code>FKM</code> O-obročih.</td></tr>
+          <tr><td><code>G08</code></td><td>Simetrična kombinacija <code>(7, 7)</code> in <code>(7, 11)</code></td><td><code>(7, 7)</code> ustvari neto pulz <code>|m| = 0</code>; <code>(7, 11)</code> ustvari bočni tresljaj <code>|3·7-2·11| = 1</code> pri <code>3×BPF</code> → rešeno z <code>(7, 12)</code>!</td></tr>
+          <tr><td><code>G09</code></td><td>Segmentirani stator <code>3×40°</code> (<code>T3a</code>)</td><td>Baker + konektorji dodajo <code>+85,1 W</code> (<code>1.153,9</code> vs <code>1.068,8 W</code>) → polni <code>360° NO20</code>.</td></tr>
+          <tr><td><code>G10</code></td><td><code>Tandem-B VTOL</code>, <code>LTA-BiDir</code> &amp; plitva ventilacija <code>V1</code></td><td><code>Tandem-B</code> (<code>-2,4 kg</code>) izgubi proti <code>Whisper</code> (<code>+9,7 kg</code>); <code>V1</code> ima <code>σ_vent = 0,0096</code> (<code>HOLD</code>); <code>LTA</code> arhiviran.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+  </details>
+
+
+  <footer class="page-footer">
+    <span>LIFT-RING CR V2.1 · Arena v2 sha256: 051819ee2060d8dd · JSON sha256: f98495dfd2c27483 · TRL 1–2 (Model ≠ Dokaz) · BD × AI Lab</span>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="../index.html">MDL×DCC Home</a>
+      <a href="../BD/index.html">BD Portfolio</a>
+      <a href="./index.html">CRP Hub</a>
+      <a href="./Lift_Ring_CR.html">LIFT-RING CR</a>
+      <a href="../3d-wave/">3D-WAVe</a>
+    </nav>
+  </footer>
+</main>
+
+<!-- ISO-128 Lightbox -->
+<div id="isoLightbox" class="lb-overlay" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="lb-box">
+    <div class="lb-head">
+      <div id="lbTitle" class="lb-title"></div>
+      <div class="lb-actions">
+        <a id="lbSvg" class="draw-btn" href="#" download>⬇ SVG</a>
+        <a id="lbRaw" class="draw-btn" href="#" target="_blank" rel="noopener">WebP ↗</a>
+        <button id="lbClose" type="button" class="draw-btn" aria-label="Close lightbox">✕</button>
+      </div>
+    </div>
+    <div class="lb-body">
+      <img id="lbImg" src="" alt="" />
+    </div>
+  </div>
+</div>
+
+<script>
+window.__CRP_DRAWINGS__ = {t0: { base: "assets/phase2/lift_ring_cr/T0_C06_LIFTRING_CR_Overview", title_sl: 'LIST T0 (M 1:2) — Čelni naris W1-H (7,12), primerjava W1-H proti W1-B+ IS in klop T-Tube-0', title_en: 'SHEET T0 (Scale 1:2) — Front Elevation W1-H (7,12), W1-H vs W1-B+ IS Matrix & Bench T-Tube-0' }, t1: { base: "assets/phase2/lift_ring_cr/T1_C06_LIFTRING_CR_MainSection", title_sl: 'LIST T1 (M 1:1 / 5:1) — Deljeni osni prerez W1-H / W1-B+ in Detajl A (ležaj SSiC-HDG)', title_en: 'SHEET T1 (Scale 1:1 / 5:1) — Split Axial Section W1-H / W1-B+ & Detail A (SSiC-HDG Bearing)' }};
+
+(function(){
+  const htmlEl = document.documentElement;
+  const cfg = window.__CRP_DRAWINGS__ || {};
+  const langBtns = document.querySelectorAll('[data-lang-btn]');
+  const themeBtn = document.getElementById('btn-theme');
+
+  function updateDrawings(lang) {
+    const u = (lang === 'en') ? 'EN' : 'SL';
+    ['t0', 't1'].forEach(function(k) {
+      if (!cfg[k]) return;
+      const base = cfg[k].base;
+      const webp = base + '_' + u + '.webp';
+      const svg = base + '_' + u + '.svg';
+      const img = document.getElementById('img-' + k);
+      const aSvg = document.getElementById('svg-' + k);
+      const aWebp = document.getElementById('webp-' + k);
+      const prevBtn = document.getElementById('preview-' + k);
+      if (img) {
+        img.src = webp;
+        img.alt = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+      if (aSvg) {
+        aSvg.href = svg;
+        aSvg.setAttribute('download', svg.split('/').pop());
+      }
+      if (aWebp) aWebp.href = webp;
+      if (prevBtn) {
+        prevBtn.dataset.lbSrc = webp;
+        prevBtn.dataset.lbSvg = svg;
+        prevBtn.dataset.lbTitle = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+    });
+  }
+
+  function setLang(lang) {
+    const l = (lang === 'en') ? 'en' : 'sl';
+    htmlEl.setAttribute('lang', l);
+    langBtns.forEach(function(b) {
+      const match = b.getAttribute('data-lang-btn') === l;
+      b.classList.toggle('active', match);
+      b.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+    updateDrawings(l);
+    try { localStorage.setItem('mdlxdcc-crp-lang', l); } catch(e) {}
+  }
+
+  function setTheme(theme) {
+    const t = (theme === 'light') ? 'light' : 'dark';
+    htmlEl.setAttribute('data-theme', t);
+    if (themeBtn) {
+      themeBtn.textContent = (t === 'dark') ? '☀' : '☾';
+      themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      themeBtn.setAttribute('title', t === 'dark' ? 'Svetla / Light' : 'Temna / Dark');
+    }
+    try { localStorage.setItem('mdlxdcc-crp-theme', t); } catch(e) {}
+  }
+
+  langBtns.forEach(function(b) {
+    b.addEventListener('click', function() { setLang(b.getAttribute('data-lang-btn')); });
+  });
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      const cur = htmlEl.getAttribute('data-theme') || 'dark';
+      setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  // Lightbox logic
+  const lb = document.getElementById('isoLightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbSvg = document.getElementById('lbSvg');
+  const lbRaw = document.getElementById('lbRaw');
+  const lbClose = document.getElementById('lbClose');
+
+  function openLb(btn) {
+    if (!lb || !btn) return;
+    lbImg.src = btn.dataset.lbSrc || '';
+    lbImg.alt = btn.dataset.lbTitle || '';
+    lbTitle.textContent = btn.dataset.lbTitle || '';
+    lbSvg.href = btn.dataset.lbSvg || '#';
+    lbSvg.setAttribute('download', (btn.dataset.lbSvg || '').split('/').pop());
+    lbRaw.href = btn.dataset.lbSrc || '#';
+    lb.classList.add('open');
+  }
+  function closeLb() { if (lb) lb.classList.remove('open'); }
+
+  document.querySelectorAll('[data-lb-trigger]').forEach(function(btn) {
+    btn.addEventListener('click', function() { openLb(btn); });
+  });
+  if (lbClose) lbClose.addEventListener('click', closeLb);
+  if (lb) lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && lb && lb.classList.contains('open')) closeLb();
+  });
+
+  // Init (default dark; respect URL ?lang=en|sl)
+  setTheme('dark');
+  let initLang = 'sl';
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'sl') initLang = q;
+  } catch(e) {}
+  setLang(initLang);
+})();
+
+</script>
+</body>
+</html>

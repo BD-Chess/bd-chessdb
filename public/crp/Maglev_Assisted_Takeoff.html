@@ -1,260 +1,815 @@
 <!DOCTYPE html>
-<html data-lang="en" lang="en">
+<html lang="sl" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Maglev-Assisted Takeoff (MAT) for Commercial Aviation</title>
-<meta name="description" content="A dark bilingual concept page for Maglev-Assisted Takeoff: magnetic runway lanes, landing-gear magnetic elements, safety case, economics, risks, and phased tests.">
-<link rel="canonical" href="https://www.mdlxdcc.org/crp/Maglev_Assisted_Takeoff.html">
-<meta property="og:title" content="Maglev-Assisted Takeoff (MAT) for Commercial Aviation">
-<meta property="og:description" content="A dark bilingual concept page for Maglev-Assisted Takeoff: magnetic runway lanes, landing-gear magnetic elements, safety case, economics, risks, and phased tests.">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://www.mdlxdcc.org/crp/Maglev_Assisted_Takeoff.html">
-<meta name="twitter:card" content="summary_large_image">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>MAT V2.1 (GW-EML-ECB) — Detachable Ground UAV Linear Launcher with 2-Stage Passive ECB | BD × AI Lab</title>
+<meta name="description" content="MAT V2.1 (GW-EML-ECB): major architectural reversal from falsified onboard aircraft magnets to a containerized ISO-20 ground guided-wheel linear UAV launcher (0 kg carried in flight, DC-EDLC, 2-stage passive ECB). #2 in blind ZBOR, 9/9 model gates PASS (TRL 1–2)." />
+<meta name="author" content="Bojan Dobrečevič" />
+<link rel="canonical" href="https://www.mdlxdcc.org/crp/Maglev_Assisted_Takeoff.html" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2334d399'/%3E%3C/svg%3E" />
 <style>
-:root{
-  --bg:#05070d; --bg2:#08101b; --panel:rgba(15,23,41,.86); --panel2:rgba(19,31,52,.92);
-  --line:rgba(103,232,249,.16); --line2:rgba(245,158,11,.26); --text:#e7edf8; --muted:#9fb0c8; --dim:#657593;
-  --cyan:#67e8f9; --blue:#58a6ff; --gold:#f5c451; --green:#34d399; --rose:#ff6b8a; --violet:#a78bfa; --orange:#fb923c;
-  --shadow:0 22px 70px rgba(0,0,0,.34); --radius:18px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-  --sans:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+:root, html[data-theme="dark"] {
+  --bg: #070b14;
+  --surface: #0f172a;
+  --surface2: #17233b;
+  --ink: #e8eef9;
+  --muted: #a3b3cc;
+  --border: #253654;
+  --border-strong: #354c74;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.13);
+  --bad: #f87171;
+  --bad-soft: rgba(248, 113, 113, 0.14);
+  --violet: #c4b5fd;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --topbar-bg: rgba(7, 11, 20, 0.92);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.68;background:radial-gradient(circle at 12% 8%,rgba(88,166,255,.18),transparent 32%),radial-gradient(circle at 84% 20%,rgba(245,196,81,.12),transparent 30%),radial-gradient(circle at 50% 100%,rgba(52,211,153,.10),transparent 38%),linear-gradient(180deg,#03050b 0%,#06101a 52%,#05070d 100%);overflow-x:hidden}body:before,body:after{content:"";position:fixed;border-radius:50%;filter:blur(105px);opacity:.25;pointer-events:none;z-index:-1}body:before{width:48vw;height:48vw;left:-15vw;top:-14vh;background:radial-gradient(circle,rgba(103,232,249,.34),transparent 68%);animation:floatA 24s ease-in-out infinite}body:after{width:42vw;height:42vw;right:-16vw;bottom:-18vh;background:radial-gradient(circle,rgba(245,158,11,.22),transparent 70%);animation:floatB 31s ease-in-out infinite}@keyframes floatA{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(6vw,5vh,0)}}@keyframes floatB{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-5vw,-7vh,0)}}
-a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.progress{position:fixed;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));z-index:1000}.topbar{position:sticky;top:0;z-index:50;background:rgba(4,7,13,.82);backdrop-filter:blur(18px);border-bottom:1px solid rgba(103,232,249,.12)}.topbar-inner{max-width:1220px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-family:var(--mono);letter-spacing:.22em;text-transform:uppercase;font-size:.74rem;color:var(--cyan);font-weight:800}.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.nav a,.langbtn,.smallbtn{font-family:var(--mono);font-size:.72rem;border:1px solid rgba(103,232,249,.18);border-radius:999px;padding:7px 10px;color:#c7d7ee;background:rgba(255,255,255,.025);cursor:pointer}.langbtn.active,.smallbtn:hover,.nav a:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(103,232,249,.08);text-decoration:none}.wrap{max-width:1220px;margin:0 auto;padding:0 22px 90px}.hero{padding:72px 0 32px;text-align:center}.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--gold);letter-spacing:.24em;text-transform:uppercase;margin-bottom:14px}.hero h1{font-size:clamp(42px,7vw,84px);line-height:1.02;letter-spacing:-.06em;margin:0 0 16px}.hero h1 em{font-style:normal;color:var(--cyan)}.subtitle{font-size:clamp(18px,2.2vw,24px);max-width:920px;margin:0 auto;color:#c2d0e6}.meta{margin-top:18px;color:var(--dim);font-family:var(--mono);font-size:.78rem}.pillrow{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:24px auto 0}.pill{font-family:var(--mono);font-size:.72rem;border:1px solid rgba(103,232,249,.18);border-radius:999px;padding:7px 11px;color:#c7d7ee;background:rgba(255,255,255,.025)}.pill.green{color:var(--green);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}.pill.gold{color:var(--gold);border-color:rgba(245,196,81,.38);background:rgba(245,196,81,.08)}.pill.rose{color:var(--rose);border-color:rgba(255,107,138,.32);background:rgba(255,107,138,.07)}.pill.violet{color:var(--violet);border-color:rgba(167,139,250,.32);background:rgba(167,139,250,.07)}.layout{display:grid;grid-template-columns:minmax(0,255px) minmax(0,1fr);gap:26px;align-items:start}.sidebar{position:sticky;top:76px}.toc,.card,.callout,.table-card,.diagram,.footerbox{background:linear-gradient(180deg,rgba(15,23,41,.92),rgba(8,15,28,.88));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.toc{padding:18px}.toc h3,.mini-title{font-family:var(--mono);font-size:.75rem;color:var(--gold);letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px}.toc a{display:block;color:var(--muted);font-size:.94rem;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.045)}.toc a:hover{color:var(--cyan)}.sidebar-note{margin-top:14px;padding:14px;border:1px dashed rgba(245,196,81,.24);border-radius:14px;color:var(--muted);font-size:.9rem}.main{min-width:0}.section{margin:0 0 52px;scroll-margin-top:84px}.section h2{font-size:clamp(30px,4vw,48px);line-height:1.12;margin:0 0 16px;letter-spacing:-.035em}.section h3{font-size:1.45rem;color:var(--gold);margin:24px 0 10px}.lead{font-size:1.18rem;color:#dfe8f6}.grid{display:grid;gap:14px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:18px}.card h3{margin:0 0 8px;font-size:1.08rem}.card p,.card li{color:var(--muted)}.card ul,.clean{margin:10px 0 0 20px;padding:0}.clean li{margin:7px 0;color:var(--muted)}.callout{padding:20px 22px;margin:18px 0}.callout.good{border-color:rgba(52,211,153,.30);background:linear-gradient(180deg,rgba(9,30,24,.86),rgba(10,20,30,.85))}.callout.warn{border-color:rgba(255,107,138,.28);background:linear-gradient(180deg,rgba(34,15,20,.86),rgba(10,20,30,.85))}.callout.bridge{border-color:rgba(88,166,255,.28);background:linear-gradient(180deg,rgba(12,24,45,.88),rgba(8,16,30,.88))}.callout strong{color:var(--gold)}.status-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0 8px}.status-item{padding:12px 13px;background:rgba(255,255,255,.035);border:1px solid rgba(103,232,249,.14);border-radius:14px}.status-item b{display:block;font-family:var(--mono);font-size:.66rem;color:var(--cyan);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}.status-item span{color:#d8e4f4;font-size:.93rem}.whybox{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.whybox .card{border-color:rgba(245,196,81,.22)}.whybox h3{color:var(--gold)}.table-wrap{overflow-x:auto;border:1px solid rgba(103,232,249,.14);border-radius:16px;background:rgba(6,13,25,.72);margin:16px 0}.table-wrap table{border-collapse:collapse;width:100%;min-width:720px}.table-wrap th,.table-wrap td{padding:13px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}.table-wrap th{font-family:var(--mono);font-size:.72rem;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;background:rgba(245,196,81,.055)}.table-wrap tr:last-child td{border-bottom:none}.formula{font-family:var(--mono);padding:14px 16px;border-radius:14px;background:#07101f;border:1px solid rgba(103,232,249,.18);color:#dffbff;overflow:auto;margin:13px 0}.diagram{padding:20px;margin:20px 0}.diagram-title{font-family:var(--mono);color:var(--gold);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}.runway{position:relative;min-height:170px;border-radius:18px;background:linear-gradient(90deg,#0b1220,#111827,#0b1220);border:1px solid rgba(255,255,255,.08);overflow:hidden}.runway:before{content:"";position:absolute;left:5%;right:5%;top:50%;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 28px,transparent 28px 54px)}.maglane{position:absolute;top:36%;bottom:36%;border-radius:999px;background:linear-gradient(90deg,rgba(103,232,249,.06),rgba(103,232,249,.36),rgba(245,196,81,.30),rgba(103,232,249,.06));box-shadow:0 0 30px rgba(103,232,249,.25)}.maglane.a{left:8%;right:52%}.maglane.b{left:49%;right:8%}.plane{position:absolute;left:43%;top:25%;font-size:4.6rem;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55));transform:rotate(90deg)}.boatdraw{position:relative;min-height:250px;border-radius:18px;background:linear-gradient(180deg,rgba(88,166,255,.08),rgba(6,13,25,.88) 52%,rgba(103,232,249,.11));border:1px solid rgba(103,232,249,.12);overflow:hidden}.wave{position:absolute;left:-5%;right:-5%;height:80px;bottom:0;background:radial-gradient(ellipse at 20% 0%,rgba(103,232,249,.32),transparent 38%),radial-gradient(ellipse at 60% 0%,rgba(103,232,249,.22),transparent 40%),linear-gradient(180deg,rgba(103,232,249,.14),rgba(6,48,68,.38))}.hull{position:absolute;left:22%;right:18%;top:88px;height:55px;background:linear-gradient(180deg,#e8eef8,#8ca2c9);clip-path:polygon(0 0,88% 0,100% 44%,82% 78%,14% 100%,0 55%);filter:drop-shadow(0 12px 16px rgba(0,0,0,.45))}.strut{position:absolute;width:5px;height:93px;background:linear-gradient(180deg,var(--cyan),#23546a);transform-origin:top;border-radius:99px}.strut.s1{left:32%;top:129px;transform:rotate(18deg)}.strut.s2{left:70%;top:128px;transform:rotate(-13deg)}.foil{position:absolute;width:95px;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--blue));box-shadow:0 0 20px rgba(103,232,249,.35)}.foil.f1{left:28%;top:213px}.foil.f2{left:63%;top:206px}.code{font-family:var(--mono);font-size:.92em;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:7px;padding:2px 6px;color:#e8faff}.footerbox{padding:20px;color:var(--muted);margin-top:34px}.footer-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.footer-links a{font-family:var(--mono);font-size:.76rem;border:1px solid rgba(103,232,249,.16);border-radius:999px;padding:7px 10px;color:#c7d7ee}.sl{display:none}html[data-lang="sl"] .en{display:none}html[data-lang="sl"] .sl{display:revert}html[data-lang="sl"] tr.sl{display:table-row}html[data-lang="sl"] .grid.sl{display:grid}html[data-lang="en"] .en{display:revert}html[data-lang="en"] .grid.en{display:grid}html[data-lang="en"] tr.en{display:table-row}
-html[data-lang="en"] .whybox.en,html[data-lang="sl"] .whybox.sl,html[data-lang="en"] .status-strip.en,html[data-lang="sl"] .status-strip.sl{display:grid}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:auto}.status-strip,.whybox,.grid.two,.grid.three{grid-template-columns:1fr}.hero{text-align:left}.pillrow{justify-content:flex-start}.toc{display:none}.status-strip{margin-top:18px}.plane{font-size:3.6rem;left:39%}}
-@media(max-width:560px){body{font-size:16px}.wrap{padding:0 16px 70px}.topbar-inner{padding:10px 14px}.nav a{display:none}.hero{padding-top:44px}.hero h1{font-size:42px}.status-item span{font-size:.88rem}.runway{min-height:135px}.boatdraw{min-height:210px}}
+html[data-theme="light"] {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface2: #eef2f8;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --ok: #047857;
+  --ok-soft: #dcfce7;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
+  --violet: #5b21b6;
+  --violet-soft: #ede9fe;
+  --topbar-bg: rgba(246, 248, 252, 0.95);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 5px; padding: 1px 5px; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+strong { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Sticky Top CRP Navigation */
+header.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto;
+  padding: 10px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.brand-link {
+  font-family: var(--mono); font-weight: 800; font-size: 0.86rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 4px;
+}
+.brand-sep { color: var(--border-strong); font-family: var(--mono); }
+.brand-page {
+  font-family: var(--mono); font-weight: 700; font-size: 0.84rem;
+  color: var(--ink);
+}
+.top-nav {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.top-nav a {
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+  color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 12px; min-height: 44px; min-width: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+.top-nav a:hover, .top-nav a.nav-active {
+  color: var(--accent); border-color: var(--accent);
+  background: var(--accent-soft); text-decoration: none;
+}
+.controls {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.lang-switch {
+  display: inline-flex; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px;
+}
+.ctrl-btn {
+  cursor: pointer; background: transparent; color: var(--muted);
+  border: 1px solid transparent; border-radius: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  font-family: var(--mono); font-weight: 700; font-size: 0.82rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+.ctrl-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+.ctrl-btn.active { background: var(--accent); color: #041322; border-color: var(--accent); }
+html[data-theme="light"] .ctrl-btn.active { color: #ffffff; }
+.theme-btn {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--ink);
+  border-radius: 10px;
+}
+
+/* Main Container */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 64px; }
+
+/* Hero */
+.hero {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface2);
+  color: var(--ink); max-width: 100%; line-height: 1.35;
+}
+.badge.warn, .badge-trl { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+.badge.ok, .badge-pass { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.badge.info, .badge-info { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.badge.hor, .badge-hor { border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 3.1vw, 2.3rem);
+  line-height: 1.22; color: var(--ink); letter-spacing: -0.02em;
+}
+.hero p.lead, .lead {
+  margin: 0 0 16px; color: var(--muted);
+  font-size: 1rem; max-width: 96ch; line-height: 1.65;
+}
+.epi-strip, .callout {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  border-left: 4px solid var(--warn);
+  padding: 13px 16px; border-radius: 10px;
+  font-size: 0.91rem; color: var(--ink); margin: 14px 0;
+}
+.callout.danger {
+  background: var(--bad-soft); border-color: var(--bad); border-left-color: var(--bad);
+}
+.callout.bridge {
+  background: var(--accent-soft); border-color: var(--accent); border-left-color: var(--accent);
+}
+.epi-strip strong, .callout strong { color: var(--warn); }
+.callout.danger strong { color: var(--bad); }
+.callout.bridge strong { color: var(--accent); }
+
+/* Evolution Arc Banner (used on Lift_Ring_CR etc.) */
+.evo-arc {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 14px 0 6px; padding: 12px 14px;
+  border-radius: 12px; background: var(--surface2);
+  border: 1px solid var(--border-strong); font-size: 0.84rem;
+}
+.evo-step {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 999px; min-height: 36px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 0.77rem; font-weight: 700; color: var(--ink);
+}
+.evo-step.current { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.evo-step.fail-step { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.evo-arrow { color: var(--muted); font-family: var(--mono); font-weight: 800; }
+
+/* KPI Grid */
+.kpi-grid, .kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px; margin: 18px 0 4px;
+}
+.kpi {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 15px; min-width: 0;
+}
+.kpi .k-lbl, .kpi .lbl {
+  font-size: 0.74rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--muted); font-weight: 700;
+}
+.kpi .k-val, .kpi .val {
+  font-size: 1.38rem; font-weight: 800; font-family: var(--mono);
+  color: var(--ink); margin: 4px 0 3px; word-break: break-word;
+}
+.kpi .k-sub, .kpi .sub { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+/* Sections & Cards */
+section.content-sec {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+section.content-sec h2 {
+  margin: 0 0 14px; font-size: 1.3rem; color: var(--ink);
+  padding-bottom: 9px; border-bottom: 1px solid var(--border);
+  line-height: 1.3;
+}
+section.content-sec h3 { margin: 16px 0 8px; font-size: 1.03rem; color: var(--accent); }
+section.content-sec p { margin: 0 0 12px; color: var(--muted); }
+.cards-3, .grid3 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px; margin-top: 12px;
+}
+.grid2 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px; margin-top: 12px;
+}
+.card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px; min-width: 0;
+}
+.card h3 { margin-top: 0; color: var(--accent); }
+.card p, .card li { color: var(--muted); font-size: 0.92rem; }
+.card ul, .card ol { margin: 8px 0 0; padding-left: 20px; }
+.card li { margin-bottom: 6px; }
+
+/* ISO-128 Drawings Grid & Cards */
+.drawings-grid, .drawing-grid {
+  display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 12px;
+}
+.drawing-card, .fig {
+  margin: 0; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.drawing-head {
+  padding: 12px 16px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; flex-wrap: wrap;
+}
+.drawing-head strong { color: var(--ink); font-size: 0.93rem; }
+.drawing-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.draw-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 44px; padding: 0 12px; border-radius: 8px;
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+  border: 1px solid var(--border-strong); background: var(--surface2);
+  color: var(--accent); cursor: pointer; text-decoration: none;
+}
+.draw-btn:hover { border-color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+.drawing-preview-btn {
+  display: block; position: relative; width: 100%; padding: 8px;
+  border: 0; background: #f8fafc; cursor: zoom-in; text-align: left;
+}
+.drawing-preview-btn img {
+  display: block; width: 100%; height: auto;
+  border-radius: 6px; background: #f8fafc;
+}
+.zoom-pill {
+  position: absolute; right: 16px; bottom: 16px;
+  padding: 5px 10px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+  background: rgba(7, 11, 20, 0.88); color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.55); pointer-events: none;
+}
+.drawing-cap {
+  padding: 11px 16px; font-size: 0.86rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+/* Tables */
+.table-wrap {
+  width: 100%; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: 10px;
+  margin: 12px 0; background: var(--surface);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 620px; }
+th, td {
+  padding: 10px 12px; text-align: left;
+  border-bottom: 1px solid var(--border); vertical-align: top;
+}
+th { background: var(--surface2); color: var(--ink); font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+td { color: var(--muted); }
+td strong { color: var(--ink); }
+tr:last-child td { border-bottom: 0; }
+tr.hl td { background: var(--ok-soft); color: var(--ink); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pass { color: var(--ok); font-weight: 800; }
+.warn-t { color: var(--warn); font-weight: 800; }
+.fail { color: var(--bad); font-weight: 800; }
+.pill-ok, .pill-warn, .pill-bad, .pill-info, .pill-hor {
+  display: inline-block; padding: 2px 8px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+}
+.pill-ok { background: var(--ok-soft); color: var(--ok); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-bad { background: var(--bad-soft); color: var(--bad); }
+.pill-info { background: var(--accent-soft); color: var(--accent); }
+.pill-hor { background: var(--violet-soft); color: var(--violet); }
+
+/* Collapsible Drawers (Origin Story & Graveyard) */
+details.drawer {
+  margin-top: 18px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px;
+  overflow: hidden; box-shadow: var(--shadow);
+}
+details.origin-drawer { border-left: 4px solid var(--warn); }
+details.graveyard-drawer { border-left: 4px solid var(--border-strong); }
+details.drawer > summary {
+  cursor: pointer; list-style: none;
+  padding: 15px 18px; min-height: 52px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-weight: 700; font-size: 0.95rem; color: var(--ink);
+  background: var(--surface2); user-select: none;
+}
+details.drawer > summary::-webkit-details-marker { display: none; }
+details.drawer > summary::after {
+  content: "▾"; font-family: var(--mono); color: var(--accent);
+  transition: transform 0.2s ease; flex-shrink: 0;
+}
+details.drawer[open] > summary::after { transform: rotate(180deg); }
+.drawer-body { padding: 16px 18px; color: var(--muted); font-size: 0.92rem; }
+.drawer-body p { margin: 0 0 11px; }
+.drawer-body p:last-child { margin-bottom: 0; }
+.drawer-body blockquote {
+  margin: 12px 0; padding: 10px 14px;
+  border-left: 3px solid var(--warn); background: var(--warn-soft);
+  border-radius: 0 8px 8px 0; color: var(--ink); font-style: italic;
+}
+
+/* Lightbox Modal */
+.lb-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  padding: 14px; background: rgba(4, 8, 18, 0.92); backdrop-filter: blur(8px);
+}
+.lb-overlay.open { display: flex; }
+.lb-box {
+  max-width: 1240px; width: 100%; max-height: 94vh;
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 14px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+}
+.lb-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.lb-title { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+.lb-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lb-body {
+  padding: 12px; overflow: auto;
+  display: flex; align-items: center; justify-content: center;
+  background: #f8fafc; flex: 1 1 auto;
+}
+.lb-body img { max-height: 78vh; width: auto; max-width: 100%; display: block; }
+
+/* Footer */
+footer.page-footer {
+  margin-top: 34px; padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 0.82rem; font-family: var(--mono);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.footer-nav { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Bilingual visibility rules */
+html[lang="sl"] [data-lang="en"] { display: none !important; }
+html[lang="en"] [data-lang="sl"] { display: none !important; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 16px 12px 48px; }
+  .hero, section.content-sec { padding: 18px 15px; border-radius: 14px; }
+  .topbar-inner { padding: 8px 12px; }
+  .top-nav a { font-size: 0.74rem; padding: 0 10px; }
+  .kpis, .kpi-grid { grid-template-columns: 1fr; }
+}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Maglev-Assisted Takeoff (MAT) for Commercial Aviation", "description": "A dark bilingual concept page for Maglev-Assisted Takeoff: magnetic runway lanes, landing-gear magnetic elements, safety case, economics, risks, and phased tests.", "author": {"@type": "Person", "name": "Bojan Dobrečevič"}, "publisher": {"@type": "Organization", "name": "BD × AI Lab"}, "inLanguage": ["en", "sl"], "url": "https://www.mdlxdcc.org/crp/Maglev_Assisted_Takeoff.html", "dateModified": "2026-06-04"}</script>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="../index.html">MDL×DCC</a>
-    <nav class="nav" aria-label="Main navigation">
-      <a href="../index.html">Home</a>
-      <a href="../BD/index.html">BD</a>
-      <a href="./index.html">CRP</a>
-      <a href="./SORA.html">SORA</a>
-      <button class="langbtn active" data-set-lang="en" type="button">EN</button>
-      <button class="langbtn" data-set-lang="sl" type="button">SL</button>
+    <div class="brand-group">
+      <a class="brand-link" href="../index.html">MDL×DCC</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="brand-page">MAT · GW-EML-ECB</span>
+    </div>
+    <nav class="top-nav" aria-label="Primary CRP navigation">
+        <a href="../index.html">Home</a>
+        <a href="../BD/index.html">BD</a>
+        <a href="./index.html">CRP</a>
+        <a href="./Lift_Ring_CR.html">LIFT-RING CR</a>
+        <a href="./Modular_Hydrofoils.html">Hydrofoils</a>
+        <a href="../3d-wave/">3D-WAVe</a>
     </nav>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" class="ctrl-btn active" data-lang-btn="sl" aria-pressed="true">SL</button>
+        <button type="button" class="ctrl-btn" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button id="btn-theme" type="button" class="ctrl-btn theme-btn" aria-label="Toggle color theme">☀</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <div class="eyebrow en">Physical Engineering Concept · Aerospace Infrastructure</div>
-    <div class="eyebrow sl">Fizični inženirski koncept · Letališka infrastruktura</div>
-    <h1 class="en">Maglev-Assisted <em>Takeoff</em></h1>
-    <h1 class="sl">Maglev-Assisted <em>Takeoff</em></h1>
-    <p class="subtitle en">Controllable magnetic runway lanes plus passive landing-gear magnetic elements: a conservative, fail-safe proposal for reducing wheel load during the takeoff ground run.</p>
-    <p class="subtitle sl">Nadzorovani magnetni pasovi v vzletno-pristajalni stezi in pasivni magnetni elementi v podvozju: konservativen, varnostno zasnovan predlog za zmanjšanje obremenitve koles med pospeševanjem pri vzletu.</p>
-    <div class="meta">BD × AI Lab · Concept, physics, safety case & phased adoption plan · updated 2026-06-04</div>
-    <div class="pillrow">
-      <span class="pill gold">Bench Plan</span><span class="pill green">Fail-safe dual-mode</span><span class="pill violet">Aerospace infrastructure</span><span class="pill rose">Not product-ready</span>
+    <div class="badges">
+      <span class="badge warn" data-lang="sl">TRL 1–2 · Koncept pred klopno meritvijo (Model ≠ Dokaz)</span>
+      <span class="badge warn" data-lang="en">TRL 1–2 · Pre-Bench Concept (Model ≠ Proof)</span>
+      <span class="badge ok" data-lang="sl">#2 v 6-članskem slepem ZBOR-u (preobrat #10 → #2!) · 9/9 vrat PASS</span>
+      <span class="badge ok" data-lang="en">#2 in 6-Judge Blind ZBOR (#10 → #2 Reversal!) · 9/9 Gates PASS</span>
+      <span class="badge info" data-lang="sl">0 kg magnetov v letu · 20-ft ISO · Kotalni voziček + 2-stopenjska ECB</span>
+      <span class="badge info" data-lang="en">0 kg Magnets in Flight · 20-ft ISO · Wheeled Sled + 2-Stage ECB</span>
+
+    </div>
+    <h1 data-lang="sl">MAT V2.1 (GW-EML-ECB) — Mobilni ISO-20 talni UAV linearni katapult z 0 kg v letu in dvostopenjsko pasivno ECB zavoro</h1>
+    <h1 data-lang="en">MAT V2.1 (GW-EML-ECB) — Containerized ISO-20 Ground UAV Linear Launcher (0 kg in Flight, 2-Stage Passive ECB)</h1>
+    
+    <p class="lead" data-lang="sl">
+      <strong>»Fizika pokoplje magnete na letalu in čisti maglev pod 60 m/s ter rodi kontejnerski civilni UAV pospeševalnik«:</strong> po polnem <code>11+1 fRHP</code>, 5-družinskem ZBOR-u (<code>ChatGPT 6.2 · Claude Opus · Mistral L4 · DeepSeek V4.1 · GLM 5.3</code>) in deterministični CPU Areni v2 (<code>f56cd0f8019b71cd</code>, <code>9/9 MODEL GATES PASS</code>) je projekt <code>MAT (GW-EML-ECB)</code> opravil dvojno fizikalno inverzijo. Vsa pogonska in zavorna masa ostane na tleh (<code>0 kg</code> v letu); pod <code>60 m/s</code> kotalni čevlji (<code>μ = 0,0018</code>, le <code>0,033 %</code> energije) odločilno premagajo <code>EDS</code> (presek šele <code>229 m/s</code>) in <code>EMS</code> (<code>15,0 ms</code> trk reže ob ločitvi!). Zmagovalec <strong><code>V2-B2</code> (<code>150–500 kg</code> civilni brez-podvozni UAV)</strong> združuje brezkontaktni <code>PM-LSM</code>, neposredni <code>240S1P EDLC</code> (<code>0,81 kW</code> na <code>230 V</code>), sredinsko gnano ločitev <code>ZLH-TTC</code> (<code>0,263 ms</code>) in <strong>dvostopenjsko <code>ZLH</code>-sklopljeno <code>N42SH ECB</code> zavoro</strong> v enem <code>20-ft ISO</code> zabojniku (<code>6×5,60 m = 33,6 m</code>).
+    </p>
+    <p class="lead" data-lang="en">
+      <strong>"Physics retires airborne magnets and sub-60 m/s maglev, distilling a containerized civil UAV launcher":</strong> following full <code>11+1 fRHP</code>, a 5-family ZBOR review (<code>ChatGPT 6.2 · Claude Opus · Mistral L4 · DeepSeek V4.1 · GLM 5.3</code>), and deterministic CPU Arena v2 (<code>f56cd0f8019b71cd</code>, <code>9/9 MODEL GATES PASS</code>), <code>MAT (GW-EML-ECB)</code> executes a double physics inversion. All drive and braking mass stays on the ground (<code>0 kg</code> carried in flight); below <code>60 m/s</code> captive roller bogies (<code>μ = 0.0018</code>, just <code>0.033%</code> of kinetic energy) decisively defeat <code>EDS</code> (crossover only at <code>229 m/s</code>) and <code>EMS</code> (<code>15.0 ms</code> liftoff airgap crash!). Primary winner <strong><code>V2-B2</code> (<code>150–500 kg</code> gearless civil UAV)</strong> pairs contactless <code>PM-LSM</code>, <code>240S1P Direct-DC EDLC</code> (<code>0.81 kW</code> on <code>230 V</code>), mid-span <code>ZLH-TTC</code> release (<code>0.263 ms</code>), and a <strong>2-stage <code>ZLH</code>-coupled <code>N42SH ECB</code> brake</strong> inside one <code>20-ft ISO</code> container (<code>6×5.60 m = 33.6 m</code>).
+    </p>
+    
+    
+  </section>
+
+  <section class="content-sec">
+
+    <h2 data-lang="sl">1. Poštena razmejitev 3 civilnih klas in R4 primerjava v EUR / (100 kg·km)</h2>
+    <h2 data-lang="en">1. Honest 3-Class Civil Stratification &amp; Unified R4 Comparison in EUR / (100 kg·km)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="sl">Sistem / Civilna klasa</span><span data-lang="en">System / Civil Class</span></th>
+            <th class="num">MTOW / Tovor</th>
+            <th class="num">L_req / Tir</th>
+            <th class="num">CAPEX</th>
+            <th class="num">LCOL / Misija</th>
+            <th class="num">€/100 kg·km</th>
+            <th><span data-lang="sl">R4 razsodba (Arena e2fd4f2bce03aaef)</span><span data-lang="en">R4 Verdict (Arena e2fd4f2bce03aaef)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>V2-B2 · PM-LSM (ISO-20ft) ★</strong><br/><em>6×5,60 m · 5,0 g · 2-Stop. ECB</em></td>
+            <td class="num">150 / <strong>54 kg</strong></td>
+            <td class="num"><strong>30,4 / 33,6 m</strong></td>
+            <td class="num">128 k€</td>
+            <td class="num">16,40 / 44,40 €</td>
+            <td class="num"><strong>0,33 €</strong></td>
+            <td><span class="pill-ok">PRIMARY FLAGSHIP GO</span></td>
+          </tr>
+          <tr>
+            <td><strong>V2-B3 · PM-LSM (500 kg UAV)</strong><br/><em>8×5,60 m · 4,5 g · η_II = 72,2 %</em></td>
+            <td class="num">500 kg UAV</td>
+            <td class="num"><strong>44,0 / 44,8 m</strong></td>
+            <td class="num">235 k€</td>
+            <td class="num">RTO ≤ 7,98 g</td>
+            <td class="num">—</td>
+            <td><span class="pill-ok">PRIMARY GO</span></td>
+          </tr>
+          <tr>
+            <td><strong>V2-B1 · PMSM Vitel (SK99)</strong><br/><em>Prelom B1→B2: 5.899 ciklov/leto</em></td>
+            <td class="num">150 / <strong>54 kg</strong></td>
+            <td class="num">22,0 / 22,4 m (50kg)</td>
+            <td class="num">48 k€</td>
+            <td class="num">10,92 / 38,92 €</td>
+            <td class="num"><strong>0,29 €</strong></td>
+            <td><span class="pill-info">CONDITIONAL</span> <small>(&lt;50 kg zmaga Bungee 12 k€)</small></td>
+          </tr>
+          <tr>
+            <td><strong>R4 Pnevmatski katapult + mreža</strong><br/><em>TRL 9 (CT-612 / Robonic, 8–12 g)</em></td>
+            <td class="num">150 / 51 kg</td>
+            <td class="num">12–22 m</td>
+            <td class="num">165 k€</td>
+            <td class="num">29,53 / 59,53 €</td>
+            <td class="num">0,47 €</td>
+            <td><span class="pill-warn">GLAVNI R4 TEKMEC</span> <small>(PED, 20 % η, brez RTO)</small></td>
+          </tr>
+          <tr>
+            <td><strong>R4 Kolesni CTOL (350 m steza)</strong></td>
+            <td class="num">150 / 39 kg</td>
+            <td class="num">350 m steza</td>
+            <td class="num">250 k€</td>
+            <td class="num">23,28 / 51,28 €</td>
+            <td class="num">0,53 €</td>
+            <td><span class="pill-warn">-36..55 % DOLETA</span> <small>(kolesa v letu)</small></td>
+          </tr>
+          <tr>
+            <td><strong>R4 QuadPlane eVTOL (brez tira)</strong></td>
+            <td class="num">150 / 22 kg</td>
+            <td class="num">5×5 m ploščad</td>
+            <td class="num">8 k€</td>
+            <td class="num">5,63 / 41,63 €</td>
+            <td class="num">0,76 €</td>
+            <td><span class="pill-info">ENOSMERNA NIŠA</span> <small>(-59 % tovora v zanki)</small></td>
+          </tr>
+          <tr>
+            <td><strong>Klasa A · 6 t eSTOL (CS-23)</strong></td>
+            <td class="num">6.000 kg (9–19p)</td>
+            <td class="num">ASDA 545 m!</td>
+            <td class="num">2,4 M€+</td>
+            <td class="num">0,0 kg prihranka</td>
+            <td class="num">—</td>
+            <td><span class="pill-warn">FROZEN / NO_GO</span> <small>(Electra EL-2: 45–52 m!)</small></td>
+          </tr>
+          <tr>
+            <td><strong>Klasa C · 78 t A320 (CS-25)</strong></td>
+            <td class="num">78.000 kg</td>
+            <td class="num">1.735 m · 24 MW</td>
+            <td class="num">120 M€</td>
+            <td class="num">1.191 € vs 112 €</td>
+            <td class="num">—</td>
+            <td><span class="pill-bad">HARD NO_GO</span> <small>(10,6× dražje od asfalta)</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  
+  </section>
+
+  <section class="content-sec" id="iso-drawings">
+    <h2 data-lang="sl">2. Tehnični risbi ISO-128 (T0 Sistem 33,6 m, Kolo vs Maglev & Klop 424 € · T1 Prerez A–A & 2-Stop. ECB)</h2>
+    <h2 data-lang="en">2. ISO-128 Technical Drawings (T0 33.6 m System, Wheels vs Maglev & 424 € Bench · T1 Section A–A & 2-Stage ECB)</h2>
+    <div class="drawings-grid">
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T0 (M 1:150 / NTS) — Vzdolžna postavitev V2-B2 (33,6 m v 20-ft ISO), Kolo vs Maglev & Klop T0-MAT</strong>
+          <strong data-lang="en">SHEET T0 (Scale 1:150 / NTS) — Flagship V2-B2 Layout (33.6 m in 20-ft ISO), Wheels vs Maglev & Bench T0-MAT</strong>
+          <div class="drawing-actions">
+            <a id="svg-t0" class="draw-btn" href="assets/phase2/mat/T0_C08_MAT_Overview_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t0" class="draw-btn" href="assets/phase2/mat/T0_C08_MAT_Overview_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
+          </div>
+        </div>
+        <button id="preview-t0" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/mat/T0_C08_MAT_Overview_SL.webp" data-lb-svg="assets/phase2/mat/T0_C08_MAT_Overview_SL.svg" data-lb-title="LIST T0 (M 1:150 / NTS) — Vzdolžna postavitev V2-B2 (33,6 m v 20-ft ISO), Kolo vs Maglev &amp; Klop T0-MAT">
+          <img id="img-t0" src="assets/phase2/mat/T0_C08_MAT_Overview_SL.webp" alt="LIST T0 (M 1:150 / NTS) — Vzdolžna postavitev V2-B2 (33,6 m v 20-ft ISO), Kolo vs Maglev &amp; Klop T0-MAT" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Šest podsistemov S1..S6 mobilnega katapulta V2-B2 (6×5,60 m v enem 20-ft ISO zabojniku), kvantitativni dvoboj Kolo proti Maglevu (0..180 m/s), matrika 3 klas in utrjena 1:7 klop T0-MAT (424 €).</span>
+          <span data-lang="en">Six subsystems S1..S6 of containerized launcher V2-B2 (6×5.60 m inside one 20-ft ISO container), quantitative Wheels vs Maglev duel (0..180 m/s), 3-class matrix, and hardened 1:7 bench T0-MAT (424 €).</span>
+        </figcaption>
+      </figure>
+
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T1 (M 1:2,5 / 1:1,5) — Prečni prerez A–A vozička & Detajl A dvostopenjske pasivne N42SH ECB zavore</strong>
+          <strong data-lang="en">SHEET T1 (Scale 1:2.5 / 1:1.5) — Sled Cross-Section A–A & Detail A 2-Stage Passive N42SH ECB Brake</strong>
+          <div class="drawing-actions">
+            <a id="svg-t1" class="draw-btn" href="assets/phase2/mat/T1_C08_MAT_MainSection_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t1" class="draw-btn" href="assets/phase2/mat/T1_C08_MAT_MainSection_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
+          </div>
+        </div>
+        <button id="preview-t1" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/mat/T1_C08_MAT_MainSection_SL.webp" data-lb-svg="assets/phase2/mat/T1_C08_MAT_MainSection_SL.svg" data-lb-title="LIST T1 (M 1:2,5 / 1:1,5) — Prečni prerez A–A vozička &amp; Detajl A dvostopenjske pasivne N42SH ECB zavore">
+          <img id="img-t1" src="assets/phase2/mat/T1_C08_MAT_MainSection_SL.webp" alt="LIST T1 (M 1:2,5 / 1:1,5) — Prečni prerez A–A vozička &amp; Detajl A dvostopenjske pasivne N42SH ECB zavore" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Prečni prerez 540×340 mm valovodnega korita (52 dB EMI oklep), kotalni čevlji NJ204, 32 kg voziček, sredinska odklepna gred (0,263 ms), dvostopenjska N42SH ECB zavora in varnost EDLC.</span>
+          <span data-lang="en">Cross-section of 540×340 mm waveguide box (52 dB EMI slot), NJ204 captive roller bogies, 32 kg sled, mid-span release shaft (0.263 ms), 2-stage passive N42SH ECB brake, and EDLC safety.</span>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="toc">
-        <h3 class="en">Contents</h3><h3 class="sl">Vsebina</h3>
-        <a href="#summary">Summary</a><a href="#concept">Concept</a><a href="#physics">Physics</a><a href="#safety">Safety</a><a href="#economics">Economics</a><a href="#roadmap">Roadmap</a><a href="#kpis">KPIs</a><a href="#risks">Risks</a><a href="#comparators">Comparators</a><a href="#review">Peer review</a>
-      </div>
-      <div class="sidebar-note en">This is a physical concept page. It should be read as a testable engineering proposal, not as a claim that MAT is already certified, economical, or operational.</div>
-      <div class="sidebar-note sl">To je stran fizičnega koncepta. Beri jo kot testabilen inženirski predlog, ne kot trditev, da je MAT že certificiran, ekonomsko potrjen ali operativen.</div>
-    </aside>
+  <section class="content-sec">
 
-    <article class="main">
-      <section id="summary" class="section">
-        <h2 class="en">Short version</h2><h2 class="sl">Kratek povzetek</h2>
-        <p class="lead en">MAT embeds segmented magnetic lanes in the runway and adds passive magnetic rings or plates to aircraft landing gear. During the early takeoff roll, the runway generates a shaped field that relieves roughly 5–20% of wheel load, aiming for about 1–3 cm dynamic clearance under load. Aircraft remain fully conventional everywhere else.</p>
-        <p class="lead sl">MAT vgradi segmentirane magnetne pasove v stezo in doda pasivne magnetne obroče ali plošče v podvozje letala. V zgodnjem delu pospeševanja pri vzletu steza ustvari oblikovano polje, ki razbremeni približno 5–20% obremenitve koles, s ciljem okoli 1–3 cm dinamične razdalje pod obremenitvijo. Letalo drugje ostane popolnoma klasično.</p>
-        <div class="status-strip en">
-          <div class="status-item"><b>Status</b><span>Bench Plan</span></div>
-          <div class="status-item"><b>Maturity</b><span>Aerospace infrastructure concept</span></div>
-          <div class="status-item"><b>Next gate</b><span>Instrumented magnetic lane + wheel truck</span></div>
-          <div class="status-item"><b>Failure mode</b><span>Unsafe dynamics, EMI, poor ROI, or excessive power</span></div>
-        </div>
-        <div class="status-strip sl">
-          <div class="status-item"><b>Status</b><span>Načrt za bench test</span></div>
-          <div class="status-item"><b>Zrelost</b><span>Koncept letališke infrastrukture</span></div>
-          <div class="status-item"><b>Naslednja vrata</b><span>Instrumentiran magnetni pas + kolesni voziček</span></div>
-          <div class="status-item"><b>Način padca</b><span>Nevarna dinamika, EMI, slab ROI ali previsoka moč</span></div>
-        </div>
-        <div class="whybox en">
-          <div class="card"><h3>Original move</h3><p>Target wheel-load-dependent losses without changing airborne aircraft design or pilot technique.</p></div>
-          <div class="card"><h3>First test</h3><p>Build a 5–10 m instrumented lane and spin a loaded landing-gear wheel truck across it at controlled speeds.</p></div>
-          <div class="card"><h3>Failure mode</h3><p>If lift is unstable, EMI is unmanageable, or energy/cost overwhelms savings, the branch is revised or killed.</p></div>
-        </div>
-        <div class="whybox sl">
-          <div class="card"><h3>Izvirni premik</h3><p>Ciljati izgube, ki so odvisne od obremenitve koles, brez spremembe letala v zraku ali tehnike pilota.</p></div>
-          <div class="card"><h3>Prvi test</h3><p>Zgraditi 5–10 m instrumentiran magnetni pas in čez njega voditi obremenjen testni voziček podvozja pri nadzorovanih hitrostih.</p></div>
-          <div class="card"><h3>Način padca</h3><p>Če je dvig nestabilen, EMI neobvladljiv ali strošek/energija preseže prihranke, se veja spremeni ali opusti.</p></div>
-        </div>
-      </section>
-
-      <section id="concept" class="section">
-        <h2 class="en">Concept overview</h2><h2 class="sl">Pregled koncepta</h2>
-        <div class="diagram">
-          <div class="diagram-title en">Runway magnetic lane — simplified sketch</div><div class="diagram-title sl">Magnetni pas v stezi — poenostavljena skica</div>
-          <div class="runway"><div class="maglane a"></div><div class="maglane b"></div><div class="plane">✈</div></div>
-        </div>
-        <div class="grid two">
-          <div class="card en"><h3>Runway magnetic lanes</h3><p>Flush, segmented linear modules are embedded in the first 2–2.5 km of a runway. Zone lengths can range from roughly 25–100 m and are ramped smoothly to avoid step changes.</p></div>
-          <div class="card en"><h3>Aircraft integration</h3><p>Retrofit aircraft add magnetic rings or plates inside wheel hubs or axle carriers. New aircraft could optimize wheel count, bogie spacing, and thermal management.</p></div>
-          <div class="card en"><h3>Dual-mode operation</h3><p>At equipped airports MAT energizes only for identified departures. At all other airports, the aircraft behaves exactly like today.</p></div>
-          <div class="card en"><h3>Operational boundary</h3><p>The field is ramped down before the high-energy V1 rejected-takeoff window, keeping braking and abort behavior conventional.</p></div>
-        </div>
-        <div class="grid two sl">
-          <div class="card"><h3>Magnetni pasovi v stezi</h3><p>Poravnani, segmentirani linearni moduli so vgrajeni v prvih 2–2,5 km steze. Cone so lahko dolge približno 25–100 m in imajo mehke prehode.</p></div>
-          <div class="card"><h3>Integracija na letalu</h3><p>Pri retrofit izvedbi se dodajo magnetni obroči ali plošče v pesta koles ali nosilce osi. Nova letala bi lahko optimizirala število koles, razmik bogijev in odvajanje toplote.</p></div>
-          <div class="card"><h3>Dvojni način delovanja</h3><p>Na opremljenih letališčih se MAT vklopi samo za prepoznane odhode. Na vseh drugih letališčih letalo deluje kot danes.</p></div>
-          <div class="card"><h3>Operativna meja</h3><p>Polje se izklopi pred kritičnim V1 oknom za zavrnjen vzlet, zato zaviranje in abort ostaneta konvencionalna.</p></div>
-        </div>
-      </section>
-
-      <section id="physics" class="section">
-        <h2 class="en">Physics in brief</h2><h2 class="sl">Fizika na kratko</h2>
-        <p class="en">The target is not to levitate a plane like a train. The conservative target is fractional lift on the landing gear, enough to reduce normal force and rolling losses while preserving contact, steering authority, suspension behavior, and safety margins.</p>
-        <p class="sl">Cilj ni, da letalo lebdi kot vlak. Konservativen cilj je delni dvig podvozja, dovolj za zmanjšanje normalne sile in kotalnih izgub, ob ohranitvi stika, krmiljenja, delovanja vzmetenja in varnostnih rezerv.</p>
-        <div class="formula">P_roll ≈ f_r · W · v<br>P_roll,MAT ≈ f_r · (1 − λ) · W · v<br>ΔP ≈ λ · f_r · W · v</div>
-        <ul class="clean en">
-          <li>Benefits scale with lift fraction <span class="code">λ</span> and speed <span class="code">v</span> during the assisted ground run.</li>
-          <li>A modest <span class="code">λ = 0.10</span> cuts rolling losses by about 10% in the assisted segment.</li>
-          <li>The main value may appear as a mix of fuel/thrust reduction, shorter accelerate-go distance, less tire/brake wear, and added hot/high margin.</li>
-        </ul>
-        <ul class="clean sl">
-          <li>Koristi rastejo z deležem dviga <span class="code">λ</span> in hitrostjo <span class="code">v</span> med podprtim delom pospeševanja.</li>
-          <li>Zmeren <span class="code">λ = 0.10</span> zmanjša kotalne izgube za približno 10% v podprtem segmentu.</li>
-          <li>Glavna vrednost se lahko pokaže kot kombinacija manj goriva/potiska, krajše razdalje accelerate-go, manj obrabe gum/zavor in več rezerve v vročih/visokih pogojih.</li>
-        </ul>
-      </section>
-
-      <section id="safety" class="section">
-        <h2 class="en">Dynamic clearance, safety and EMI</h2><h2 class="sl">Dinamična razdalja, varnost in EMI</h2>
-        <div class="grid two">
-          <div class="card en"><h3>Clearance target</h3><p>About 1–3 cm dynamic clearance under load, capped by software and verified by load cells and runway strain gauges.</p></div>
-          <div class="card en"><h3>Smooth transitions</h3><p>Overlapping zones with S-curve ramps prevent step changes in lift at segment boundaries.</p></div>
-          <div class="card en"><h3>Fault behavior</h3><p>On any fault, fields decay quickly and the aircraft settles onto tires within normal suspension travel. No special pilot action should be required.</p></div>
-          <div class="card en"><h3>EMI hygiene</h3><p>Shielding, spectral planning, keep-out bands around ILS/GBAS, and continuous monitoring are non-negotiable certification gates.</p></div>
-        </div>
-        <div class="grid two sl">
-          <div class="card"><h3>Ciljna razdalja</h3><p>Okoli 1–3 cm dinamične razdalje pod obremenitvijo, omejeno s programsko opremo in preverjeno z merilniki obremenitve ter deformacijami steze.</p></div>
-          <div class="card"><h3>Mehki prehodi</h3><p>Prekrivajoče se cone z S-krivuljami preprečijo nenadne skoke dviga na mejah segmentov.</p></div>
-          <div class="card"><h3>Obnašanje ob napaki</h3><p>Ob napaki polja hitro upadejo in letalo se usede na pnevmatike znotraj normalnega hoda vzmetenja. Posebno dejanje pilota ne bi smelo biti potrebno.</p></div>
-          <div class="card"><h3>EMI disciplina</h3><p>Oklop, spektralno načrtovanje, varnostni pasovi okoli ILS/GBAS in stalni nadzor so nujni certifikacijski pogoji.</p></div>
-        </div>
-        <div class="callout warn en"><strong>Important boundary:</strong> MAT should be confirmed OFF before the V1 abort segment. Rejected-takeoff braking must remain unchanged.</div>
-        <div class="callout warn sl"><strong>Pomembna meja:</strong> MAT mora biti potrjeno izklopljen pred V1 segmentom zavrnjenega vzleta. Zaviranje ob zavrnjenem vzletu mora ostati nespremenjeno.</div>
-      </section>
-
-      <section id="economics" class="section">
-        <h2 class="en">Economics and value drivers</h2><h2 class="sl">Ekonomika in viri vrednosti</h2>
+    <h2 data-lang="sl">3. Vrata Arene v2 (9/9 MODEL PASS), ZBOR utrditve (MF-01..MF-09) &amp; Klop T0-MAT (424 € ≤ 450 €)</h2>
+    <h2 data-lang="en">3. Arena v2 Gates (9/9 MODEL PASS), ZBOR Hardening (MF-01..MF-09) &amp; Bench T0-MAT (424 € ≤ 450 €)</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Vrata G0–G9 (<code>sim_c08_mat.py</code> · <code>f56cd0f8019b71cd</code>)</h3>
         <div class="table-wrap">
           <table>
-            <tr><th>Item</th><th>Order-of-magnitude</th><th>Notes</th></tr>
-            <tr class="en"><td>Runway CAPEX</td><td>$150–450 M per runway</td><td>Depends on runway length, segmentation, power, drainage, climate hardening, and airport integration.</td></tr>
-            <tr class="en"><td>Aircraft retrofit</td><td>$60k–$500k per aircraft</td><td>Depends on fleet scale, wheel hub commonality, heat tolerance, and certification path.</td></tr>
-            <tr class="en"><td>Energy use</td><td>Only during takeoff lanes</td><td>Roughly 1–2 minutes per departure; airport storage can buffer peak power.</td></tr>
-            <tr class="sl"><td>CAPEX steze</td><td>$150–450 M na stezo</td><td>Odvisno od dolžine steze, segmentacije, napajanja, drenaže, klimatske zaščite in integracije letališča.</td></tr>
-            <tr class="sl"><td>Retrofit letala</td><td>$60k–$500k na letalo</td><td>Odvisno od velikosti flote, skupnih pest koles, toplotne odpornosti in certifikacijske poti.</td></tr>
-            <tr class="sl"><td>Poraba energije</td><td>Samo med vzletnim pasom</td><td>Približno 1–2 minuti na odhod; lokalno hranjenje energije lahko ublaži vršne obremenitve.</td></tr>
+            <tbody>
+              <tr><td><strong>G0</strong> Ohranitev, <code>W_thr</code>, 2. zakon &amp; <code>dt</code></td><td class="num">res 0,0 % · η_II 68,3 %</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G1</strong> Zunanja validacija (LLNL, Wout., TGV)</td><td class="num">4,44 % · 0,23 % · 4,0 %</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G2</strong> Kolo vs Maglev &amp; <code>EMS</code> trk reže</td><td class="num">x=229 m/s · 15,0 ms</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G3</strong> <code>240S1P EDLC</code> HH <code>+55 °C</code> &amp; <code>-35 °C</code></td><td class="num">600→488 V (≥471 V)</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G4</strong> 2-Stop. <code>N42SH ECB</code> &amp; 50-ciklov</td><td class="num">8,07 / 14,7 g · 55,6 °C</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G5</strong> Sredinska gred, rep, <code>NJ204</code> &amp; <code>EMI</code></td><td class="num">0,263 ms · 125 mm · 13,7 µT</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G6</strong> Pošteni <code>R4</code> (Pnevm., A FROZEN, C NO_GO)</td><td class="num">0,33 vs 0,47 €/100kg·km</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G7</strong> <code>LHS N=4000</code> (Wilson 95 % na 33,1 m)</td><td class="num">L 99,9 % · a 99,64 %</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G8</strong> Klop <code>T0-MAT</code> (<code>1:7</code>, <code>Cu x=2,10</code>)</td><td class="num">424 € · 30,7× · 0,74 m</td><td><span class="pill-ok">PASS</span></td></tr>
+              <tr><td><strong>G9</strong> Fizične meritve klopi <code>T0-MAT</code></td><td class="num">0 meritev do sedaj</td><td><span class="pill-warn">ODPRTO</span></td></tr>
+            </tbody>
           </table>
         </div>
-        <ul class="clean en"><li>Fuel burn reduction per departure against matched controls.</li><li>Tire and brake life extension; fewer rubber-shed/FOD events.</li><li>Hot/high and short-runway margins, possibly increasing payload or allowing lower derate.</li><li>Potentially gentler spool-up and lower ground-run noise.</li></ul>
-        <ul class="clean sl"><li>Zmanjšanje porabe goriva na odhod v primerjavi s kontrolnimi leti.</li><li>Daljša življenjska doba pnevmatik in zavor; manj gumijastih FOD dogodkov.</li><li>Več rezerve na vročih/visokih ali kratkih stezah, potencialno več tovora ali manjši derate.</li><li>Možno nežnejše pospeševanje motorjev in nižji hrup pri pospeševanju po tleh.</li></ul>
-      </section>
-
-      <section id="roadmap" class="section">
-        <h2 class="en">Phased adoption plan</h2><h2 class="sl">Fazni načrt uvedbe</h2>
-        <div class="grid two">
-          <div class="card en"><h3>Phase A · Bench & track rigs</h3><p>5–10 m lane; validate lift stability, thermal behavior, EMI, and loaded wheel-truck dynamics.</p></div>
-          <div class="card en"><h3>Phase B · Low-speed airfield pilot</h3><p>300–500 m taxiway segment; one narrow-body main gear; prove ride quality and power-per-lift curves below 50 kt.</p></div>
-          <div class="card en"><h3>Phase C · High-speed ground runs</h3><p>800–1000 m secondary strip; no-rotation runs; demonstrate fault-to-safe behavior and yaw/steer margins.</p></div>
-          <div class="card en"><h3>Phase D · Limited operations</h3><p>One partner hub runway; a small number of scheduled departures per day; compare fuel, maintenance, safety, and reliability.</p></div>
-        </div>
-        <div class="grid two sl">
-          <div class="card"><h3>Faza A · Klopni in tirni testi</h3><p>5–10 m pas; preverjanje stabilnosti dviga, toplote, EMI in dinamike obremenjenega kolesnega vozička.</p></div>
-          <div class="card"><h3>Faza B · Nizkohitrostni pilot</h3><p>300–500 m segment vozne steze; eno glavno podvozje ozkotrupnega letala; dokaz vožnje in krivulj moč/dvig pod 50 kt.</p></div>
-          <div class="card"><h3>Faza C · Hitri zemeljski teki</h3><p>800–1000 m sekundarne steze; brez rotacije; dokaz varnega izklopa in yaw/steer rezerv.</p></div>
-          <div class="card"><h3>Faza D · Omejen operativni poskus</h3><p>Ena partnerska steza; malo rednih odhodov na dan; primerjava goriva, vzdrževanja, varnosti in zanesljivosti.</p></div>
-        </div>
-      </section>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">Utrjena klop T0-MAT (424,00 € ≤ 450 € · n ≥ 20 · GUM k = 2)</h3>
+        <h3 data-lang="en">Hardened Bench T0-MAT (424.00 € ≤ 450 € · n ≥ 20 · GUM k = 2)</h3>
+        <p data-lang="sl">5-družinski ZBOR je odkril in odpravil 4 ključne slepe pege začetne klopi: (1) razmerje mas popravljeno z <code>1:1,86</code> na realno <strong><code>1:7,0</code> (<code>0,25 : 1,75 kg</code>)</strong> za preizkus dvostopenjske <code>ECB</code>; (2) zamenjava <code>4 mm Al</code> z <strong><code>10 mm Cu-ETP</code> plavutjo (<code>v_c = 5,0 m/s → x = 2,10</code>)</strong> neposredno prečka nadkritični vrh kožne globine že na <code>3,0 m</code> tirnici ob preizkusu s <strong>suhim ledom (<code>-35 °C</code>) in grelcem (<code>+80 °C</code>)</strong> (<code>0,785 / 0,743 / 0,736 m</code> proti <code>1,340 m</code> mokre frikcije, <code>+78,9 %</code> zdrs!); (3) dodani <code>up-stop</code> valji in osne merilne celice prevzamejo <code>40,3 N</code> <code>EDS</code> vzgona pri dvoboju <code>C0 vs C1</code> (<code>1,05</code> vs <code>32,07 N = 30,7×, SNR = 88,6</code>); (4) sredinska <code>Ø8 mm</code> gred na <code>50 kHz</code> zajemu (<code>u = 0,04 ms</code>) in <code>35 mm</code> padajoče sedlo.</p>
+        <p data-lang="en">The 5-family ZBOR fixed 4 critical bench blind spots: (1) mass ratio corrected from <code>1:1.86</code> to realistic <strong><code>1:7.0</code> (<code>0.25 : 1.75 kg</code>)</strong> to genuinely test 2-stage <code>ECB</code>; (2) switching <code>4 mm Al</code> to a <strong><code>10 mm Cu-ETP</code> fin (<code>v_c = 5.0 m/s → x = 2.10</code>)</strong> directly crosses the supercritical skin-depth peak right on the <code>3.0 m</code> rail with <strong>dry ice (<code>-35 °C</code>) &amp; heater (<code>+80 °C</code>)</strong> (<code>0.785 / 0.743 / 0.736 m</code> vs <code>1.340 m</code> wet friction, <code>+78.9%</code> slip!); (3) added up-stop rollers &amp; axle load cells carry the <code>40.3 N</code> <code>EDS</code> lift during <code>C0 vs C1</code> (<code>1.05</code> vs <code>32.07 N = 30.7×, SNR = 88.6</code>); (4) mid-span <code>Ø8 mm</code> shaft at <code>50 kHz</code> DAQ (<code>u = 0.04 ms</code>) &amp; <code>35 mm</code> drop-saddle.</p>
+        <p style="font-size:12.3px;margin:10px 0 0"><strong>Pred-registrirani <code>G9</code> prag:</strong> <span class="pill-ok">PASS: C1/C0 ≥ 10×, s_RTO ≤ 0,85 m, sled ≤ 20 g, Δt ≤ 0,8 ms</span> · <span class="pill-bad">NO-GO: s_RTO &gt; 0,88 m ali ≥ 1/20 zataknitev</span></p>
+      </div>
+    </div>
+  
+  </section>
 
 
-      <section id="kpis" class="section">
-        <h2 class="en">What to measure</h2><h2 class="sl">Kaj meriti</h2>
-        <div class="grid three">
-          <div class="card en"><h3>Fuel & thrust</h3><p>Fuel burn, thrust settings, ambient conditions, accelerate-go and accelerate-stop distances against matched controls.</p></div>
-          <div class="card en"><h3>Maintenance</h3><p>Tire and brake wear, rubber shed, FOD incidents, hub temperatures, and module service intervals.</p></div>
-          <div class="card en"><h3>Dynamics</h3><p>Lateral deviation, tiller/rudder inputs, vibration spectra, ride transitions, and fault-to-safe behavior.</p></div>
-          <div class="card en"><h3>Reliability</h3><p>Zone uptime, fault rate, time-to-safe-state, module MTTR, and degradation under weather cycles.</p></div>
-          <div class="card en"><h3>EMI</h3><p>Avionics logs, radio link integrity, ILS/GBAS behavior, radar altimeter health, and airport-system interference.</p></div>
-          <div class="card en"><h3>Noise</h3><p>Ground-run noise profile under assisted versus control departures.</p></div>
-        </div>
-        <div class="grid three sl">
-          <div class="card"><h3>Gorivo in potisk</h3><p>Poraba goriva, nastavitve potiska, vreme, accelerate-go in accelerate-stop razdalje proti kontrolnim letom.</p></div>
-          <div class="card"><h3>Vzdrževanje</h3><p>Obraba pnevmatik in zavor, odpadanje gume, FOD dogodki, temperature pest in servisni intervali modulov.</p></div>
-          <div class="card"><h3>Dinamika</h3><p>Stransko odstopanje, vhodi tiller/rudder, vibracije, prehodi pri vožnji in obnašanje fault-to-safe.</p></div>
-          <div class="card"><h3>Zanesljivost</h3><p>Uptime con, stopnja napak, čas do varnega stanja, MTTR modulov in degradacija v vremenskih ciklih.</p></div>
-          <div class="card"><h3>EMI</h3><p>Logi avionike, integriteta radijskih povezav, obnašanje ILS/GBAS, radar altimeter in motnje letaliških sistemov.</p></div>
-          <div class="card"><h3>Hrup</h3><p>Profil hrupa pri pospeševanju po tleh za podprte in kontrolne odhode.</p></div>
-        </div>
-      </section>
-
-      <section id="risks" class="section">
-        <h2 class="en">Risks and mitigations</h2><h2 class="sl">Tveganja in ublažitve</h2>
-        <div class="table-wrap"><table>
-          <tr><th>Risk</th><th>Likely cause</th><th>Mitigation</th></tr>
-          <tr class="en"><td>EMI into avionics or ILS</td><td>Field harmonics or poor shielding</td><td>Spectral separation, shielding, site-specific EMI validation, continuous monitoring.</td></tr>
-          <tr class="en"><td>Uneven lift or yaw</td><td>Sensor drift or zone-boundary steps</td><td>Redundant load sensing, overlapped zones, S-curves, conservative lift caps.</td></tr>
-          <tr class="en"><td>Thermal stress</td><td>High duty cycle and brake heat</td><td>Heat paths, passive cooling, module derating, materials testing.</td></tr>
-          <tr class="en"><td>CAPEX concentration</td><td>Large single-runway investment</td><td>One-runway pilot with clear KPI gates before expansion.</td></tr>
-          <tr class="sl"><td>EMI v avioniko ali ILS</td><td>Harmoniki polja ali slab oklop</td><td>Spektralna ločitev, oklop, lokalno EMI preverjanje in stalni nadzor.</td></tr>
-          <tr class="sl"><td>Neenakomeren dvig ali yaw</td><td>Drsenje senzorjev ali skoki na mejah con</td><td>Redundantni senzorji, prekrivajoče se cone, S-krivulje in konservativne omejitve dviga.</td></tr>
-          <tr class="sl"><td>Toplotne obremenitve</td><td>Visok duty-cycle in toplota zavor</td><td>Odvod toplote, pasivno hlajenje, derating modulov in test materialov.</td></tr>
-          <tr class="sl"><td>Koncentriran CAPEX</td><td>Velika investicija v eno stezo</td><td>Pilot na eni stezi z jasnimi KPI vrati pred širitvijo.</td></tr>
-        </table></div>
-      </section>
+  <details class="drawer origin-drawer" id="origin-story">
+    <summary>
+      <span data-lang="sl">Izvorna zgodba nastanka (Origin Story — kako se je rodilo izvorno seme BD × AI)</span>
+      <span data-lang="en">Origin Story — How the Original BD × AI Research Seed Was Born</span>
+    </summary>
+    <div class="drawer-body">
+      <div data-lang="sl">
+      <p><strong>Izvor zamisli in veliki preobrat (Faza 1 → Faza 2):</strong> Prvotni koncept <em>Maglev-Assisted Takeoff (MAT)</em> je predlagal vgradnjo magnetnih pasov v letališke steze in pasivnih magnetnih plošč na podvozje potniških letal za razbremenitev koles med vzletom.</p>
+      <blockquote>»Breguetova enačba je neizprosna: vsak kilogram magnetov na potniškem letalu nad 2,86 kg v letu pokuri več goriva, kot ga prihrani na stezi.«</blockquote>
+      <p>Namesto obrambe ovržene ideje je sledila dvojna fizikalna inverzija: (1) <strong>0 kg opreme v letu</strong> — vsa pogonska in zavorna masa ostane na talnem ločljivem vozičku, in (2) <strong>kotalni čevlji namesto magleva pod 60 m/s</strong> (le <code>0,033 %</code> kinetične energije proti <code>127×</code> večjim EDS izgubam). Iz zadnjega mesta Faze 1 je mobilni <code>ISO-20</code> UAV katapult <code>V2-B2</code> skočil na <strong>#2 mesto</strong> v 6-članskem slepem ZBOR-u.</p>
+</div>
+      <div data-lang="en">
+      <p><strong>Origin of the idea &amp; major reversal (Phase 1 → Phase 2):</strong> The original <em>Maglev-Assisted Takeoff (MAT)</em> concept proposed embedding segmented magnetic lanes in commercial runways and adding passive magnetic plates to aircraft landing gear to relieve wheel loads during takeoff.</p>
+      <blockquote>"The Breguet range equation is unforgiving: any airborne magnet mass above 2.86 kg burns more cruise fuel than the runway assist can save."</blockquote>
+      <p>Rather than defending a falsified premise, Phase 2 executed a double physics inversion: (1) <strong>0 kg carried in flight</strong> — all propulsion and braking hardware remains on a detachable ground sled, and (2) <strong>captive wheels instead of maglev below 60 m/s</strong> (just <code>0.033%</code> of kinetic energy vs <code>127×</code> higher EDS drag). From last place in Phase 1, the containerized <code>ISO-20</code> UAV catapult <code>V2-B2</code> rose to <strong>#2 overall</strong> in the 6-judge blind ZBOR.</p>
+</div>
+    </div>
+  </details>
 
 
-      <section id="comparators" class="section">
-        <h2 class="en">Why MAT instead of alternatives?</h2><h2 class="sl">Zakaj MAT namesto alternativ?</h2>
-        <div class="table-wrap"><table>
-          <tr><th>Alternative</th><th>Strength</th><th>Why MAT is different</th></tr>
-          <tr class="en"><td>EMALS-like catapult</td><td>Strong launch assist</td><td>High peak forces and major civil certification burden; MAT targets modest wheel-load relief, not catapult acceleration.</td></tr>
-          <tr class="en"><td>Ground tug launch</td><td>Can reduce engine use before takeoff</td><td>Changes gate/taxi/takeoff operations and does not directly reduce wheel-load-dependent losses during the aircraft’s own ground run.</td></tr>
-          <tr class="en"><td>Surface coatings / runway geometry</td><td>Lower friction and better drainage</td><td>Helpful, but they do not reduce normal force itself; MAT targets the normal-force term directly.</td></tr>
-          <tr class="sl"><td>EMALS-podoben katapult</td><td>Močna pomoč pri izstrelitvi</td><td>Visoke konične sile in težka civilna certifikacija; MAT cilja zmerno razbremenitev koles, ne katapultnega pospeška.</td></tr>
-          <tr class="sl"><td>Zemeljski vlečni sistem</td><td>Lahko zmanjša uporabo motorjev pred vzletom</td><td>Spremeni gate/taxi/vzletne postopke in ne cilja neposredno izgub, odvisnih od obremenitve koles, med lastnim pospeševanjem letala.</td></tr>
-          <tr class="sl"><td>Prevleke / geometrija steze</td><td>Manj trenja in boljša drenaža</td><td>Koristno, vendar ne zmanjša same normalne sile; MAT cilja ta člen neposredno.</td></tr>
-        </table></div>
-      </section>
+  <details class="drawer graveyard-drawer">
+    <summary><span data-lang="sl">Zgodovinski predal R&amp;D (GRAVEYARD GY-01–GY-07 — Faza 1 magneti na letalu, čisti maglev pod 115 m/s, Klasa C &amp; zamrznjena Klasa A)</span>
+      <span data-lang="en">Historical R&amp;D Drawer (GRAVEYARD GY-01–GY-07 — Phase 1 onboard magnets, sub-115 m/s maglev, Class C &amp; frozen Class A)</span></summary>
+    <div class="drawer-body">
+      <div class="table-wrap" style="margin-top:12px">
+      <table>
+        <thead>
+          <tr><th>ID</th><th><span data-lang="sl">Ovržena ali zamrznjena smer</span><span data-lang="en">Falsified or Frozen Branch</span></th><th><span data-lang="sl">Kvantitativni dokaz (Arena v2 · e2fd4f2bce03aaef)</span><span data-lang="en">Quantitative Evidence (Arena v2 · e2fd4f2bce03aaef)</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>GY-01</code></td><td>Faza 1: magnetne plošče na podvozju letala</td><td>Eksaktna Breguetova meja <code>m_be = 2,86 kg</code> (lin. <code>3,05 kg</code>); <code>150–900 kg</code> pokuri <code>49×–295×</code> več goriva od <code>0,32 kg</code> prihranka.</td></tr>
+          <tr><td><code>GY-02</code></td><td>Pasivna <code>EDS</code> levitacija pod <code>115 m/s</code></td><td>Pri <code>30 m/s</code> <code>μ_EDS,Al = 0,292</code> (<code>127×</code> slabše od kotalnih čevljev <code>0,0023</code>); <code>Cu-Litz</code> presek šele pri <code>229 m/s</code>.</td></tr>
+          <tr><td><code>GY-03</code></td><td>Aktivna <code>EMS</code> levitacija na katapultu</td><td>Ob ločitvi mase voziček skoči z <code>10 g</code> in trči v <code>10 mm</code> stator v <strong><code>15,0 ms</code></strong> (<code>≪ 104 ms</code> demagnetizacije).</td></tr>
+          <tr><td><code>GY-04</code></td><td>Enostopenjska pasivna <code>ECB</code> brez Stopnje II</td><td>Pri razmerju mas <code>1:7–1:8</code> prazen voziček preseže <code>71 g</code> ali pa <code>RTO</code> zahteva <code>2–3×</code> daljšo tirnico (dokaz <code>J2 MF-01</code>).</td></tr>
+          <tr><td><code>GY-05</code></td><td>Klasa C: Ozkotrupna letala <code>A320 (78 t)</code></td><td><code>24,5 MW</code>, <code>1.735 m</code> HH tirnica, <code>1.191 €/vzlet</code> (<strong><code>10,6×</code> dražje</strong> od <code>+550 m</code> asfalta za <code>112 €/vzlet</code>), krši <code>CS-25.509</code>.</td></tr>
+          <tr><td><code>GY-06</code></td><td>Klasa A: <code>6 t eSTOL</code> (<code>FROZEN / NO_GO</code>)</td><td>Mokri <code>ASDA = 544,6 m &gt; 350 m</code>, <code>0,0 kg</code> prihranka na letalu, <code>19,5 kN·m</code> zasuk ob 1-stranskem izpadu; <code>Electra EL-2</code> poleti v <code>45–52 m</code>.</td></tr>
+          <tr><td><code>GY-07</code></td><td>Gibljivi primar <code>LIM</code> &amp; konec-gnana gred</td><td><code>LIM</code> ustvari <code>188 µT</code> polja + oblokovanje odjemnikov; konec-gnana <code>3,2 m</code> jeklena gred ne more pod <code>1,01 ms</code> (valovna meja <code>L/c_t</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+  </details>
 
-      <section id="review" class="section">
-        <h2 class="en">Open questions for peer review</h2><h2 class="sl">Odprta vprašanja za strokovni pregled</h2>
-        <ul class="clean en"><li>Optimal lift fraction profiles by aircraft class.</li><li>Best hub-ring materials and geometry for brake-heat resilience.</li><li>Zone lengths versus EMI guard bands around site-specific navaids.</li><li>Net grid impact and local storage sizing for peak shaving.</li><li>Winterization: grooving, anti-ice chemistry, and friction retention on module covers.</li></ul>
-        <ul class="clean sl"><li>Optimalni profili deleža dviga po razredu letala.</li><li>Najboljši materiali in geometrija obročev za odpornost ob toploti zavor.</li><li>Dolžine con v primerjavi z EMI varnostnimi pasovi okoli navigacijskih sistemov.</li><li>Vpliv na omrežje in velikost lokalnega hranilnika energije.</li><li>Zimska uporaba: grooving, kemija proti ledu in ohranitev trenja na pokrovih modulov.</li></ul>
-        <div class="footerbox"><strong>Page status:</strong> canonical CRP engineering concept page. Linked from the root index, BD hub, CRP hub, sitemap, and LLM maps.<div class="footer-links"><a href="#summary">Back to top</a><a href="Modular_Hydrofoils.html">Modular Hydrofoils</a><a href="../index.html">MDL×DCC Home</a></div></div>
-      </section>
-    </article>
-  </div>
+
+  <footer class="page-footer">
+    <span>MAT V2.1 (GW-EML-ECB) · Arena v2 sha256: f56cd0f8019b71cd · JSON sha256: e2fd4f2bce03aaef · TRL 1–2 (Model ≠ Dokaz) · BD × AI Lab</span>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="../index.html">MDL×DCC Home</a>
+      <a href="../BD/index.html">BD Portfolio</a>
+      <a href="./index.html">CRP Hub</a>
+      <a href="./Lift_Ring_CR.html">LIFT-RING CR</a>
+      <a href="../3d-wave/">3D-WAVe</a>
+    </nav>
+  </footer>
 </main>
 
+<!-- ISO-128 Lightbox -->
+<div id="isoLightbox" class="lb-overlay" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="lb-box">
+    <div class="lb-head">
+      <div id="lbTitle" class="lb-title"></div>
+      <div class="lb-actions">
+        <a id="lbSvg" class="draw-btn" href="#" download>⬇ SVG</a>
+        <a id="lbRaw" class="draw-btn" href="#" target="_blank" rel="noopener">WebP ↗</a>
+        <button id="lbClose" type="button" class="draw-btn" aria-label="Close lightbox">✕</button>
+      </div>
+    </div>
+    <div class="lb-body">
+      <img id="lbImg" src="" alt="" />
+    </div>
+  </div>
+</div>
+
 <script>
+window.__CRP_DRAWINGS__ = {t0: { base: "assets/phase2/mat/T0_C08_MAT_Overview", title_sl: 'LIST T0 (M 1:150 / NTS) — Vzdolžna postavitev V2-B2 (33,6 m v 20-ft ISO), Kolo vs Maglev & Klop T0-MAT', title_en: 'SHEET T0 (Scale 1:150 / NTS) — Flagship V2-B2 Layout (33.6 m in 20-ft ISO), Wheels vs Maglev & Bench T0-MAT' }, t1: { base: "assets/phase2/mat/T1_C08_MAT_MainSection", title_sl: 'LIST T1 (M 1:2,5 / 1:1,5) — Prečni prerez A–A vozička & Detajl A dvostopenjske pasivne N42SH ECB zavore', title_en: 'SHEET T1 (Scale 1:2.5 / 1:1.5) — Sled Cross-Section A–A & Detail A 2-Stage Passive N42SH ECB Brake' }};
+
 (function(){
-  const root=document.documentElement;
-  const saved=localStorage.getItem('mdlxdcc-lang') || root.getAttribute('data-lang') || 'en';
-  function setLang(lang){ root.setAttribute('data-lang', lang); root.setAttribute('lang', lang); localStorage.setItem('mdlxdcc-lang', lang); document.querySelectorAll('[data-set-lang]').forEach(b=>b.classList.toggle('active', b.dataset.setLang===lang)); }
-  document.querySelectorAll('[data-set-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.setLang)));
-  setLang(saved);
-  const bar=document.querySelector('.progress');
-  function prog(){ const h=document.documentElement; const max=h.scrollHeight-h.clientHeight; bar.style.width=(max?100*h.scrollTop/max:0)+'%'; }
-  document.addEventListener('scroll',prog,{passive:true}); prog();
+  const htmlEl = document.documentElement;
+  const cfg = window.__CRP_DRAWINGS__ || {};
+  const langBtns = document.querySelectorAll('[data-lang-btn]');
+  const themeBtn = document.getElementById('btn-theme');
+
+  function updateDrawings(lang) {
+    const u = (lang === 'en') ? 'EN' : 'SL';
+    ['t0', 't1'].forEach(function(k) {
+      if (!cfg[k]) return;
+      const base = cfg[k].base;
+      const webp = base + '_' + u + '.webp';
+      const svg = base + '_' + u + '.svg';
+      const img = document.getElementById('img-' + k);
+      const aSvg = document.getElementById('svg-' + k);
+      const aWebp = document.getElementById('webp-' + k);
+      const prevBtn = document.getElementById('preview-' + k);
+      if (img) {
+        img.src = webp;
+        img.alt = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+      if (aSvg) {
+        aSvg.href = svg;
+        aSvg.setAttribute('download', svg.split('/').pop());
+      }
+      if (aWebp) aWebp.href = webp;
+      if (prevBtn) {
+        prevBtn.dataset.lbSrc = webp;
+        prevBtn.dataset.lbSvg = svg;
+        prevBtn.dataset.lbTitle = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+    });
+  }
+
+  function setLang(lang) {
+    const l = (lang === 'en') ? 'en' : 'sl';
+    htmlEl.setAttribute('lang', l);
+    langBtns.forEach(function(b) {
+      const match = b.getAttribute('data-lang-btn') === l;
+      b.classList.toggle('active', match);
+      b.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+    updateDrawings(l);
+    try { localStorage.setItem('mdlxdcc-crp-lang', l); } catch(e) {}
+  }
+
+  function setTheme(theme) {
+    const t = (theme === 'light') ? 'light' : 'dark';
+    htmlEl.setAttribute('data-theme', t);
+    if (themeBtn) {
+      themeBtn.textContent = (t === 'dark') ? '☀' : '☾';
+      themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      themeBtn.setAttribute('title', t === 'dark' ? 'Svetla / Light' : 'Temna / Dark');
+    }
+    try { localStorage.setItem('mdlxdcc-crp-theme', t); } catch(e) {}
+  }
+
+  langBtns.forEach(function(b) {
+    b.addEventListener('click', function() { setLang(b.getAttribute('data-lang-btn')); });
+  });
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      const cur = htmlEl.getAttribute('data-theme') || 'dark';
+      setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  // Lightbox logic
+  const lb = document.getElementById('isoLightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbSvg = document.getElementById('lbSvg');
+  const lbRaw = document.getElementById('lbRaw');
+  const lbClose = document.getElementById('lbClose');
+
+  function openLb(btn) {
+    if (!lb || !btn) return;
+    lbImg.src = btn.dataset.lbSrc || '';
+    lbImg.alt = btn.dataset.lbTitle || '';
+    lbTitle.textContent = btn.dataset.lbTitle || '';
+    lbSvg.href = btn.dataset.lbSvg || '#';
+    lbSvg.setAttribute('download', (btn.dataset.lbSvg || '').split('/').pop());
+    lbRaw.href = btn.dataset.lbSrc || '#';
+    lb.classList.add('open');
+  }
+  function closeLb() { if (lb) lb.classList.remove('open'); }
+
+  document.querySelectorAll('[data-lb-trigger]').forEach(function(btn) {
+    btn.addEventListener('click', function() { openLb(btn); });
+  });
+  if (lbClose) lbClose.addEventListener('click', closeLb);
+  if (lb) lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && lb && lb.classList.contains('open')) closeLb();
+  });
+
+  // Init (default dark; respect URL ?lang=en|sl)
+  setTheme('dark');
+  let initLang = 'sl';
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'sl') initLang = q;
+  } catch(e) {}
+  setLang(initLang);
 })();
+
 </script>
 </body>
 </html>

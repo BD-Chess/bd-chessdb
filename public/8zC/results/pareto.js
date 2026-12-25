@@ -146,10 +146,25 @@
       label_en: "enwik7 (10 MB)",
       rawBytes: 10000000,
       note_sl:
-        "10 MB Wikipedia XML (10.000.000 B). Vključuje božične rekorde O125 R164 (1.874.145 B), O125 R163 (1.874.170 B) in Tir B 8zC-GPU-Zero A-12 (1.977.031 B, ≤40 µs/B, 0 B uteži, 0 FP).",
+        "10 MB Wikipedia XML (10.000.000 B). Vključuje božične rekorde O125 R167 (1.874.125 B), O125 R164 (1.874.145 B) in Tir B 8zC-GPU-Zero A-12 (1.977.031 B, ≤40 µs/B, 0 B uteži, 0 FP).",
       note_en:
-        "10 MB Wikipedia XML (10,000,000 B). Includes 2026-12-25 milestones O125 R164 (1,874,145 B), O125 R163 (1,874,170 B), and Track B 8zC-GPU-Zero A-12 (1,977,031 B, ≤40 µs/B, 0 B weights, 0 FP).",
+        "10 MB Wikipedia XML (10,000,000 B). Includes 2026-12-25 milestones O125 R167 (1,874,125 B), O125 R164 (1,874,145 B), and Track B 8zC-GPU-Zero A-12 (1,977,031 B, ≤40 µs/B, 0 B weights, 0 FP).",
       entries: [
+        {
+          id: "o125-r167",
+          name: "8zC O125 R167",
+          group: "clean",
+          bytes: 1874125,
+          bpb: 1.4993,
+          encMbps: 10 / 1300.36,
+          decMbps: 10 / 1266.67,
+          ramMiB: 4363,
+          verify: "CMP + SHA-256 PASS (2026-12-25)",
+          ip_sl: "100 % Clean-Room Rust · 0-Float · 0 B uteži",
+          ip_en: "100% Clean-Room Rust · 0-Float · 0 B weights",
+          detail_sl: "Odpravljena -1 LSB asimetrija stretch LUT (−20 B pod R164, −2.543 B pod R145, −217.233 B pod zpaq -m5, 0 B dodatnega RAM).",
+          detail_en: "Fixed -1 LSB stretch LUT asymmetry (−20 B below R164, −2,543 B below R145, −217,233 B below zpaq -m5, 0 B extra RAM).",
+        },
         {
           id: "o125-r164",
           name: "8zC O125 R164",
@@ -338,9 +353,9 @@
       label_en: "Silesia 12/12 (211.9 MB)",
       rawBytes: 211938580,
       note_sl:
-        "Celotni korpus Silesia 12/12 (211.938.580 B). Hibridni arhivi S2 (8zSilesia-Hybrid V5 26,18 MB, silesia-hybrid v3 25,58 MB) so strogo ločeni od čistosobnih jeder (8zC-C, 8zC-DNA E25).",
+        "Celotni korpus Silesia 12/12 (211.938.580 B). Vključuje današnji 8zNAS-certificirani preboj 8zC-DNA Mode::E40F = 39.704.603 B (1,498721 bpb < 1,500 bpb, 501,25 MiB RAM). Hibridni arhivi S2 so strogo ločeni od čistosobnih jeder.",
       note_en:
-        "Full Silesia 12/12 corpus (211,938,580 B). Hybrid S2 archives (8zSilesia-Hybrid V5 26.18 MB, silesia-hybrid v3 25.58 MB) are strictly separated from clean-room cores (8zC-C, 8zC-DNA E25).",
+        "Full Silesia 12/12 corpus (211,938,580 B). Includes today's 8zNAS-certified 8zC-DNA Mode::E40F = 39,704,603 B (1.498721 bpb < 1.500 bpb, 501.25 MiB RAM). Hybrid S2 archives remain strictly separated from clean-room cores.",
       entries: [
         {
           id: "8zc-arena-sil",
@@ -401,6 +416,21 @@
           ip_en: "100% Clean-Room Rust · 0-Float · 0 B weights",
           detail_sl: "−1.035.593 B (−2,65 %) pod zpaq -m5; wall clock 2h 16m na več jedrih.",
           detail_en: "−1,035,593 B (−2.65%) below zpaq -m5; multi-core wall clock 2h 16m.",
+        },
+        {
+          id: "8zc-dna-e40f-sil",
+          name: "8zC-DNA Mode::E40F (0 B)",
+          group: "clean",
+          bytes: 39704603,
+          bpb: 1.498721,
+          encMbps: 211.93858 / 4297.2,
+          decMbps: 211.93858 / 4322.35,
+          ramMiB: 501.25,
+          verify: "8zNAS CERTIFIED PASS (2026-12-25 · <1.500 bpb)",
+          ip_sl: "100 % Clean-Room Rust · 0-Float · 0 B uteži · Peak RSS 501,25 MiB",
+          ip_en: "100% Clean-Room Rust · 0-Float · 0 B weights · Peak RSS 501.25 MiB",
+          detail_sl: "Prvič pod 1,500 bpb (−33.881 B pod mejo): −58.559 B vs E38IND21, −18,06 % vs xz -9e, +1,51 % vs zpaq -m5 pri skoraj 2× manj RAM (zmaga 3/12: xml, sao, samba), FP_ARITH_OPCODES=0.",
+          detail_en: "First under 1.500 bpb (−33,881 B under mark): −58,559 B vs E38IND21, −18.06% vs xz -9e, +1.51% vs zpaq -m5 at nearly 2× less RAM (wins 3/12: xml, sao, samba), FP_ARITH_OPCODES=0.",
         },
         {
           id: "8zc-dna-e25-sil",
@@ -571,14 +601,29 @@
     },
     silesia6: {
       id: "silesia6",
-      label_sl: "Silesia 6/6 · DNA E39 (136,4 MB)",
-      label_en: "Silesia 6/6 · DNA E39 (136.4 MB)",
+      label_sl: "Silesia 6/6 · DNA E40F (136,4 MB)",
+      label_en: "Silesia 6/6 · DNA E40F (136.4 MB)",
       rawBytes: 136446251,
       note_sl:
-        "6-datotečni podnabor Silesia (strogo ločen od 12/12!) za hitro primerjavo samorastočega 0-Float 0 B kodeka 8zC-DNA Mode::E39IND22 (8zNAS CERTIFIED PASS 2026-12-25).",
+        "6-datotečni podnabor Silesia (strogo ločen od 12/12!) za hitro primerjavo samorastočega 0-Float 0 B kodeka 8zC-DNA Mode::E40F (24.629.815 B, −43.009 B pod E39IND22, 8zNAS CERTIFIED PASS 2026-12-25).",
       note_en:
-        "6-file Silesia subset (kept strictly separate from 12/12!) for tracking the self-growing 0-Float 0 B codec 8zC-DNA Mode::E39IND22 (8zNAS CERTIFIED PASS 2026-12-25).",
+        "6-file Silesia subset (kept strictly separate from 12/12!) for tracking the self-growing 0-Float 0 B codec 8zC-DNA Mode::E40F (24,629,815 B, −43,009 B below E39IND22, 8zNAS CERTIFIED PASS 2026-12-25).",
       entries: [
+        {
+          id: "dna-e40f-6",
+          name: "8zC-DNA Mode::E40F (6/6)",
+          group: "clean",
+          bytes: 24629815,
+          bpb: 1.444029,
+          encMbps: null,
+          decMbps: 136.45 / 2825.09,
+          ramMiB: 501.25,
+          verify: "8zNAS CERTIFIED PASS (2026-12-25 · 6/6)",
+          ip_sl: "100 % Clean-Room Rust · 0-Float · 0 B uteži",
+          ip_en: "100% Clean-Room Rust · 0-Float · 0 B weights",
+          detail_sl: "−43.009 B pod E39IND22, −47.166 B pod E38IND21, MaxRSS 501,25 MiB (−7,05 MiB manj RAM od E39IND22), 0 FP opkodov, 6/6 CMP=PASS.",
+          detail_en: "−43,009 B below E39IND22, −47,166 B below E38IND21, MaxRSS 501.25 MiB (−7.05 MiB less RAM than E39IND22), 0 FP opcodes, 6/6 CMP=PASS.",
+        },
         {
           id: "dna-e39ind22",
           name: "8zC-DNA Mode::E39IND22",

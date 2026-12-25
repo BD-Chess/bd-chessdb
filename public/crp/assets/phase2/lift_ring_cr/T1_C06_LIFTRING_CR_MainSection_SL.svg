@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1125" viewBox="0 0 1800 1125">
+  <defs>
+
+    <style>
+      .t-sans { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; }
+      .t-mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+      .iso-thick { stroke: #0f172a; stroke-width: 2.3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-med { stroke: #1e293b; stroke-width: 1.35; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-thin { stroke: #334155; stroke-width: 0.9; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-center { stroke: #64748b; stroke-width: 0.9; stroke-dasharray: 14,4,2.5,4; fill: none; }
+      .iso-hidden { stroke: #475569; stroke-width: 1.0; stroke-dasharray: 5,4; fill: none; }
+      .dim-line { stroke: #1e293b; stroke-width: 1.0; fill: none; }
+      .dim-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .leader { stroke: #334155; stroke-width: 1.1; fill: none; }
+    </style>
+    <!-- Hatch patterns -->
+    <pattern id="hatch-steel" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#cbd5e1"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="hatch-steel-inv" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="10" height="10" fill="#dbe4ee"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="hatch-copper" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#fed7aa"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#c2410c" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="hatch-ptfe" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#fef3c7"/>
+      <path d="M0,4.5 L9,4.5 M4.5,0 L4.5,9" stroke="#b45309" stroke-width="0.7" stroke-dasharray="2,2"/>
+    </pattern>
+    <pattern id="hatch-insul" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#f1f5f9"/>
+      <path d="M0,12 L12,0 M0,0 L12,12" stroke="#94a3b8" stroke-width="0.7"/>
+    </pattern>
+    <pattern id="hatch-concrete" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#e2e8f0"/>
+      <circle cx="3" cy="4" r="1.0" fill="#64748b"/>
+      <circle cx="11" cy="7" r="0.9" fill="#64748b"/>
+      <circle cx="6" cy="13" r="1.1" fill="#475569"/>
+      <path d="M12,13 L14,11 L15,14 Z" fill="#94a3b8"/>
+    </pattern>
+    <!-- Gradients -->
+    <linearGradient id="grad-hot" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="grad-cold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="grad-oil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="grad-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.45"/>
+    </linearGradient>
+    <!-- Arrow markers -->
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="dot-dark" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+      <circle cx="4" cy="4" r="2.8" fill="#0f172a"/>
+    </marker>
+
+  </defs>
+<rect x="0" y="0" width="1800" height="1125" fill="#f8fafc"/>
+<rect x="14" y="14" width="1772" height="1097" fill="none" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="36" width="1728" height="1053" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+<text x="144.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<text x="144.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<line x1="252.0" y1="14" x2="252.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="252.0" y1="1089" x2="252.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="360.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<text x="360.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<line x1="468.0" y1="14" x2="468.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="468.0" y1="1089" x2="468.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="576.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<text x="576.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<line x1="684.0" y1="14" x2="684.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="684.0" y1="1089" x2="684.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="792.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<text x="792.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<line x1="900.0" y1="14" x2="900.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="900.0" y1="1089" x2="900.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1008.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<text x="1008.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<line x1="1116.0" y1="14" x2="1116.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1116.0" y1="1089" x2="1116.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1224.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<text x="1224.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<line x1="1332.0" y1="14" x2="1332.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1332.0" y1="1089" x2="1332.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1440.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<text x="1440.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<line x1="1548.0" y1="14" x2="1548.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1548.0" y1="1089" x2="1548.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1656.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="1656.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="25" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<text x="1775" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<line x1="14" y1="211.5" x2="36" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="211.5" x2="1786" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<text x="1775" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<line x1="14" y1="387.0" x2="36" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="387.0" x2="1786" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<text x="1775" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<line x1="14" y1="562.5" x2="36" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="562.5" x2="1786" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<text x="1775" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<line x1="14" y1="738.0" x2="36" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="738.0" x2="1786" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<text x="1775" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<line x1="14" y1="913.5" x2="36" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="913.5" x2="1786" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<text x="1775" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<rect x="36" y="36" width="1728" height="84" fill="#1e293b"/>
+<rect x="54" y="46" width="420" height="20" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/>
+<text x="64" y="60" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">INŽENIRSKI PREREZ — ZBOR V2.1 (TRL 1–2 · 0 PROTOTIPOV)</text>
+<text x="1746" y="60" text-anchor="end" class="t-sans" font-size="11" font-weight="700" fill="#94a3b8">ISO-128 · DELJENI AKSIALNI PREREZ (1:1) &amp; DETAJL A (5:1)</text>
+<text x="54" y="88" class="t-sans" font-size="19" font-weight="800" fill="#ffffff">C06-V2.1 · LIFT-RING — DELJENI PREREZ W1-H (7,12) / W1-B+ (7,9) IS &amp; DETAJL SSiC-HDG / 180 µm LABIRINTA</text>
+<text x="54" y="109" class="t-sans" font-size="12" font-weight="500" fill="#cbd5e1">LIST T1 | ZGORAJ: Tier-1 W1-H (L=195) · SPODAJ: Tier-2 W1-B+ IS (L=228) · g_w=1,2 mm · 4,0 µm RAYLEIGH · BREZ Fe-Si ŠANTA</text>
+<rect x="370" y="136" width="1386" height="816" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="48" y="136" width="310" height="816" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+<rect x="48" y="136" width="310" height="28" rx="3" fill="#1e293b"/>
+<text x="60" y="155" class="t-sans" font-size="11" font-weight="800" fill="#fbbf24">KOSOVNICA C06-V2.1 [01]–[14]</text>
+<rect x="54" y="169" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="181" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[01]</text>
+<text x="93" y="180" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Kortova šoba 19A (σ=1,024)</text>
+<text x="93" y="194" class="t-mono" font-size="8.2" fill="#475569">CFRP / Al 6061-T6 · Ø312</text>
+<line x1="54" y1="202" x2="350" y2="202" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="223" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="235" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[02]</text>
+<text x="93" y="234" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">360° NO20 stator (Dual-3-Ph)</text>
+<text x="93" y="248" class="t-mono" font-size="8.2" fill="#475569">L_em=24 mm · ΔT_Cu ≤ 8 K</text>
+<line x1="54" y1="256" x2="350" y2="256" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="277" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="289" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[03]</text>
+<text x="93" y="288" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Halbach obroč N52SH (p=14)</text>
+<text x="93" y="302" class="t-mono" font-size="8.2" fill="#475569">L_rot=32 mm · B_g=0,828 T</text>
+<line x1="54" y1="310" x2="350" y2="310" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="331" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="343" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[04]</text>
+<text x="93" y="342" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Ti-6Al-4V lopatice (7×)</text>
+<text x="93" y="356" class="t-mono" font-size="8.2" fill="#475569">t/c 0,14/0,09 (W1-H) · 0,16 (W1-B+)</text>
+<line x1="54" y1="364" x2="350" y2="364" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="385" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="397" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[05]</text>
+<text x="93" y="396" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">12× zadnji OGV stator (W1-H)</text>
+<text x="93" y="410" class="t-mono" font-size="8.2" fill="#475569">Z_S=12 (|m|≠1 @ 3×BPF)</text>
+<line x1="54" y1="418" x2="350" y2="418" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="439" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="451" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[06]</text>
+<text x="93" y="450" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Izolacijska tulka (0 mW eddy)</text>
+<text x="93" y="464" class="t-mono" font-size="8.2" fill="#475569">0,50 mm PEEK/GFRP (NE Ti!)</text>
+<line x1="54" y1="472" x2="350" y2="472" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="493" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="505" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[07]</text>
+<text x="93" y="504" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Plavajoči ležaj SSiC-HDG</text>
+<text x="93" y="518" class="t-mono" font-size="8.2" fill="#475569">4,0 µm Rayleigh · h_min=6,39 µm</text>
+<line x1="54" y1="526" x2="350" y2="526" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="547" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="559" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[08]</text>
+<text x="93" y="558" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Elastomerne vzmeti O-ring</text>
+<text x="93" y="572" class="t-mono" font-size="8.2" fill="#475569">Δr_25K=1,7 µm (matched CTE)</text>
+<line x1="54" y1="580" x2="350" y2="580" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="601" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="613" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[09]</text>
+<text x="93" y="612" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">5-stopenjski labirint (180 µm)</text>
+<text x="93" y="626" class="t-mono" font-size="8.2" fill="#475569">CF30-PEEK (pokrije 66,5 µm)</text>
+<line x1="54" y1="634" x2="350" y2="634" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="655" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="667" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[10]</text>
+<text x="93" y="666" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Aksialni ščit + SmCo past</text>
+<text x="93" y="680" class="t-mono" font-size="8.2" fill="#475569">Radialni Fe-Si šant IZBRISAN!</text>
+<line x1="54" y1="688" x2="350" y2="688" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="709" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="721" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[11]</text>
+<text x="93" y="720" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Mokra špranja g_w = 1,2 mm</text>
+<text x="93" y="734" class="t-mono" font-size="8.2" fill="#475569">17,3 W TC · Q=140,8 L/h</text>
+<line x1="54" y1="742" x2="350" y2="742" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="763" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="775" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[12]</text>
+<text x="93" y="774" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Krmna BLI prirobnica</text>
+<text x="93" y="788" class="t-mono" font-size="8.2" fill="#475569">Ø312 · 4× M8 A4-80</text>
+<line x1="54" y1="796" x2="350" y2="796" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="817" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="829" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[13]</text>
+<text x="93" y="828" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Sprednji 316L rezalnik vrvi</text>
+<text x="93" y="842" class="t-mono" font-size="8.2" fill="#475569">3-zobi statični (W1-H obvez.)</text>
+<line x1="54" y1="850" x2="350" y2="850" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="54" y="871" width="32" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="70" y="883" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[14]</text>
+<text x="93" y="882" class="t-sans" font-size="9.5" font-weight="800" fill="#0f172a">Konvergentni -3,5° InnerShroud</text>
+<text x="93" y="896" class="t-mono" font-size="8.2" fill="#475569">Ti-6Al-4V (W1-B+: SF 4,73)</text>
+<line x1="54" y1="904" x2="350" y2="904" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="384" y="150" width="748" height="788" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.0"/>
+<text x="400" y="172" class="t-sans" font-size="12" font-weight="800" fill="#0f172a">GLAVNI DELJENI AKSIALNI PREREZ (M 1:1) — ZGORAJ: W1-H (7,12) · SPODAJ: W1-B+ (7,9) IS</text>
+<rect x="510.0" y="298.0" width="456.0" height="500.0" fill="url(#grad-water)" opacity="0.55"/>
+<rect x="480.0" y="478.0" width="520.0" height="140.0" fill="#ffffff" opacity="0.65" stroke="#0284c7" stroke-width="1.0" stroke-dasharray="6,4"/>
+<path d="M 510.0 268.0 Q 526.0 236.0 574.0 236.0 L 900.0 244.0 L 900.0 295.0 L 578.0 298.0 Q 522.0 294.0 510.0 268.0 Z" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="2.2"/>
+<rect x="626.0" y="246.0" width="48.0" height="36.0" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="610.0" y="281.0" width="80.0" height="4.4" fill="#fef3c7" stroke="#b45309" stroke-width="1.0"/>
+<rect x="618.0" y="286.4" width="64.0" height="11.6" fill="#0284c7" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="602.0" y="285.0" width="16.0" height="13.0" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.3"/>
+<rect x="682.0" y="285.0" width="16.0" height="13.0" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.3"/>
+<polygon points="622.0,298.0 678.0,298.0 666.0,478.0 634.0,478.0" fill="#ffffff" stroke="#0f172a" stroke-width="2.1"/>
+<text x="650.0" y="384.0" text-anchor="middle" class="t-mono" font-size="8.6" font-weight="800" fill="#0f172a">Z₁=7</text>
+<polygon points="758.0,298.0 822.0,298.0 814.0,478.0 766.0,478.0" fill="#e2e8f0" stroke="#0369a1" stroke-width="1.8"/>
+<text x="790.0" y="384.0" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#0369a1">OGV 12</text>
+<polygon points="546.0,456.0 578.0,444.0 578.0,480.0" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.4"/>
+<circle cx="650.0" cy="278.0" r="42" fill="none" stroke="#dc2626" stroke-width="2.0" stroke-dasharray="7,4"/>
+<text x="650.0" y="230.0" text-anchor="middle" class="t-sans" font-size="10.2" font-weight="800" fill="#dc2626">DETAJL A (5:1)</text>
+<path d="M 510.0 828.0 Q 526.0 860.0 574.0 860.0 L 966.0 852.0 L 966.0 801.0 L 578.0 798.0 Q 522.0 802.0 510.0 828.0 Z" fill="url(#hatch-steel-inv)" stroke="#0f172a" stroke-width="2.2"/>
+<rect x="614.0" y="814.0" width="48.0" height="36.0" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.4"/>
+<rect x="606.0" y="798.0" width="64.0" height="11.6" fill="#0284c7" stroke="#0f172a" stroke-width="1.4"/>
+<polygon points="610.0,798.0 666.0,798.0 654.0,623.0 622.0,623.0" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+<text x="638.0" y="712.0" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#0f172a">Z₁=7 (+ω)</text>
+<polygon points="616.0,625.0 660.0,620.0 660.0,615.0 616.0,620.0" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.3"/>
+<rect x="766.0" y="814.0" width="48.0" height="36.0" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.4"/>
+<rect x="758.0" y="798.0" width="64.0" height="11.6" fill="#0ea5e9" stroke="#0f172a" stroke-width="1.4"/>
+<polygon points="762.0,798.0 818.0,798.0 806.0,623.0 774.0,623.0" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+<text x="790.0" y="712.0" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#0f172a">Z₂=9 (-ω)</text>
+<polygon points="768.0,625.0 812.0,620.0 812.0,615.0 768.0,620.0" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.3"/>
+<line x1="416" y1="548.0" x2="1080" y2="548.0" class="iso-center"/>
+<text x="424" y="540.0" class="t-mono" font-size="9.5" font-weight="800" fill="#065f46">▲ TIER-1 W1-H (7,12)</text>
+<text x="424" y="564.0" class="t-mono" font-size="9.5" font-weight="800" fill="#0369a1">▼ TIER-2 W1-B+ (7,9) IS</text>
+<line x1="425" y1="388.0" x2="495" y2="388.0" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+<line x1="425" y1="708.0" x2="495" y2="708.0" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+<line x1="920" y1="388.0" x2="1015" y2="388.0" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+<line x1="985" y1="708.0" x2="1065" y2="708.0" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+<text x="458" y="364.0" text-anchor="middle" class="t-mono" font-size="8.6" font-weight="700" fill="#0369a1">V_a = 3.0 m/s</text>
+<rect x="598" y="538.0" width="244" height="20" rx="3" fill="#ffffff" stroke="#bae6fd" stroke-width="0.9"/>
+<text x="720" y="551.5" text-anchor="middle" class="t-mono" font-size="8.6" font-weight="800" fill="#0284c7">ODPRTO JEDRO Ø70 / Ø75 mm (β_bf ≤ 0,6 %)</text>
+<line x1="982" y1="232" x2="840.0" y2="258.0" class="leader" marker-end="url(#dot-dark)"/>
+<rect x="964" y="222" width="36" height="19" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+<text x="982" y="235" text-anchor="middle" class="t-mono" font-size="9.0" font-weight="800" fill="#0f172a">[01]</text>
+<line x1="456" y1="428" x2="562.0" y2="464.0" class="leader" marker-end="url(#dot-dark)"/>
+<rect x="438" y="418" width="36" height="19" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+<text x="456" y="431" text-anchor="middle" class="t-mono" font-size="9.0" font-weight="800" fill="#0f172a">[13]</text>
+<line x1="982" y1="412" x2="794.0" y2="436.0" class="leader" marker-end="url(#dot-dark)"/>
+<rect x="964" y="402" width="36" height="19" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+<text x="982" y="415" text-anchor="middle" class="t-mono" font-size="9.0" font-weight="800" fill="#0f172a">[05]</text>
+<line x1="1024" y1="650" x2="790.0" y2="620.0" class="leader" marker-end="url(#dot-dark)"/>
+<rect x="1006" y="640" width="36" height="19" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+<text x="1024" y="653" text-anchor="middle" class="t-mono" font-size="9.0" font-weight="800" fill="#0f172a">[14]</text>
+<rect x="1148" y="150" width="592" height="476" rx="4" fill="#f8fafc" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1164" y="172" class="t-sans" font-size="11.5" font-weight="800" fill="#dc2626">DETAJL A (M 5:1) — PLAVAJOČI SSiC-HDG, 180 µm LABIRINT & PEEK TULKA</text>
+<rect x="1210" y="204" width="460" height="32" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="1.8"/>
+<text x="1440" y="224" text-anchor="middle" class="t-sans" font-size="9.2" font-weight="800" fill="#0f172a">[01] CFRP / Al 6061-T6 HOUSING</text>
+<rect x="1330" y="236" width="220" height="84" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.8"/>
+<text x="1440" y="274" text-anchor="middle" class="t-sans" font-size="10.0" font-weight="800" fill="#7c2d12">[02] 360° NO20 STATOR</text>
+<text x="1440" y="290" text-anchor="middle" class="t-mono" font-size="8.6" fill="#7c2d12">L_em=24 mm · Dual-3-Ph · ΔT≤8 K</text>
+<rect x="1220" y="236" width="52" height="90" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="1226" y="302" width="40" height="22" fill="#f59e0b" stroke="#92400e" stroke-width="1.3"/>
+<text x="1246" y="317" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#78350f">SmCo</text>
+<text x="1246" y="268" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="700" fill="#334155">[10]</text>
+<rect x="1272" y="320" width="336" height="12" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+<text x="1440" y="330" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#92400e">[06] 0,50 mm PEEK/GFRP TULKA (0 mW vrtinčnih tokov)</text>
+<rect x="1210" y="332" width="460" height="30" fill="url(#grad-water)" stroke="#0284c7" stroke-width="1.1"/>
+<text x="1440" y="351" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">[11] g_w = 1.2 mm WET GAP · 17.3 W · ΔT = 0.28 K · B_g = 0.828 T</text>
+<rect x="1564" y="248" width="90" height="84" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.6"/>
+<circle cx="1586" cy="242" r="7" fill="#0f172a"/>
+<circle cx="1632" cy="242" r="7" fill="#0f172a"/>
+<text x="1609" y="286" text-anchor="middle" class="t-sans" font-size="8.6" font-weight="800" fill="#0f172a">[07] SSiC</text>
+<text x="1609" y="300" text-anchor="middle" class="t-mono" font-size="7.6" fill="#334155">4.0 µm step</text>
+<text x="1609" y="313" text-anchor="middle" class="t-mono" font-size="7.6" fill="#059669">h=6.39 µm</text>
+<path d="M 1220 332 L 1228 352 L 1236 332 L 1244 352 L 1252 332 L 1260 352 L 1268 332 L 1276 352 L 1276 362 L 1220 362 Z" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+<rect x="1306" y="362" width="268" height="72" fill="#0284c7" stroke="#0f172a" stroke-width="1.9"/>
+<text x="1340" y="395" text-anchor="middle" class="t-sans" font-size="14" font-weight="800" fill="#ffffff">↑</text>
+<text x="1390" y="395" text-anchor="middle" class="t-sans" font-size="14" font-weight="800" fill="#ffffff">→</text>
+<text x="1440" y="395" text-anchor="middle" class="t-sans" font-size="14" font-weight="800" fill="#ffffff">↓</text>
+<text x="1490" y="395" text-anchor="middle" class="t-sans" font-size="14" font-weight="800" fill="#ffffff">←</text>
+<text x="1540" y="395" text-anchor="middle" class="t-sans" font-size="14" font-weight="800" fill="#ffffff">↑</text>
+<text x="1440" y="421" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="700" fill="#e0f2fe">[03] N52SH HALBACH (L_rot=32 mm · -10%/mm)</text>
+<rect x="1574" y="362" width="80" height="72" fill="#94a3b8" stroke="#0f172a" stroke-width="1.6"/>
+<text x="1614" y="402" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#0f172a">SSiC RUN</text>
+<rect x="1370" y="434" width="140" height="58" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+<text x="1440" y="460" text-anchor="middle" class="t-sans" font-size="9.2" font-weight="800" fill="#0f172a">[04] Ti-6Al-4V ROOT</text>
+<text x="1440" y="476" text-anchor="middle" class="t-mono" font-size="8.2" fill="#334155">t_root = 4.76 / 5.44 mm</text>
+<text x="1164" y="526" class="t-sans" font-size="9.4" font-weight="700" fill="#92400e">• [09] 5-step CF30-PEEK labirint: b_lab = 180 µm (150–250 µm pokrije 66,5 µm nabrekanja; 140,8 L/h).</text>
+<text x="1164" y="550" class="t-sans" font-size="9.4" font-weight="700" fill="#065f46">• [07]+[08] Plavajoči SSiC-HDG na FKM: 4,0 µm Rayleigh stopnica (16×18° žlebovi) → u_lift = 0,26 m/s.</text>
+<text x="1164" y="574" class="t-sans" font-size="9.4" font-weight="700" fill="#b91c1c">• [10] ZBOR MDL REZ: radialni Fe-Si magnetni šant je ODREZAN (krade 10–20 % polja &amp; korodira)!</text>
+<text x="1164" y="598" class="t-sans" font-size="9.4" font-weight="700" fill="#334155">• [06] Kovinska Ti tulka 0,4 mm → +58,5 W vrtinčnih izgub (GRAVEYARD G05) → obvezna PEEK/GFRP!</text>
+<rect x="1148" y="640" width="592" height="298" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.0"/>
+<text x="1164" y="662" class="t-sans" font-size="11.5" font-weight="800" fill="#0f172a">SLAP MOČI Tier-1 W1-H (3 m/s · 200 N) IN ZBOR VERIFIKACIJA (6/7 GATES PASS)</text>
+<text x="1164" y="693" class="t-mono" font-size="8.6" font-weight="700" fill="#1e293b">P_id_duct (Kort 19A)</text>
+<rect x="1352" y="682" width="310.7" height="14" rx="2" fill="#0284c7"/>
+<text x="1668.7" y="693" class="t-mono" font-size="8.6" font-weight="800" fill="#0f172a">825.2 W</text>
+<text x="1164" y="715" class="t-mono" font-size="8.6" font-weight="700" fill="#1e293b">P_prof_tip (Hoerner)</text>
+<rect x="1352" y="704" width="33.8" height="14" rx="2" fill="#0ea5e9"/>
+<text x="1391.8" y="715" class="t-mono" font-size="8.6" font-weight="800" fill="#0f172a">89.7 W</text>
+<text x="1164" y="737" class="t-mono" font-size="8.6" font-weight="700" fill="#1e293b">P_OGV + Swirl (Z_S=12)</text>
+<rect x="1352" y="726" width="10.4" height="14" rx="2" fill="#6366f1"/>
+<text x="1368.4" y="737" class="t-mono" font-size="8.6" font-weight="800" fill="#0f172a">27.5 W</text>
+<text x="1164" y="759" class="t-mono" font-size="8.6" font-weight="700" fill="#1e293b">P_wet_TC + Brg/Lab 180µm</text>
+<rect x="1352" y="748" width="12.3" height="14" rx="2" fill="#f59e0b"/>
+<text x="1370.3" y="759" class="t-mono" font-size="8.6" font-weight="800" fill="#0f172a">32.6 W</text>
+<text x="1164" y="781" class="t-mono" font-size="8.6" font-weight="700" fill="#1e293b">P_Cu+Fe (NO20) + P_ESC</text>
+<rect x="1352" y="770" width="35.3" height="14" rx="2" fill="#dc2626"/>
+<text x="1393.3" y="781" class="t-mono" font-size="8.6" font-weight="800" fill="#0f172a">93.7 W</text>
+<text x="1164" y="798" class="t-mono" font-size="9.2" font-weight="800" fill="#065f46">SKUPAJ W1-H (3 m/s): 1.068,8 W (η=0,5614) | 0 m/s: 284,4 W (P_id_duct=212,4 W vs odprti 282,0 W)</text>
+<rect x="1164" y="814" width="134" height="108" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<rect x="1164" y="814" width="134" height="22" rx="3" fill="#059669"/>
+<text x="1231" y="829" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#ffffff">G1 WAGENINGEN</text>
+<text x="1231" y="866" text-anchor="middle" class="t-mono" font-size="9.6" font-weight="800" fill="#0f172a">max_err = 6.93%</text>
+<text x="1231" y="892" text-anchor="middle" class="t-sans" font-size="8.0" fill="#475569">Ka 4-70 / 19A (J=0..0.7)</text>
+<rect x="1306" y="814" width="134" height="108" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<rect x="1306" y="814" width="134" height="22" rx="3" fill="#059669"/>
+<text x="1373" y="829" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#ffffff">G4 CAMPBELL 3D</text>
+<text x="1373" y="866" text-anchor="middle" class="t-mono" font-size="9.6" font-weight="800" fill="#0f172a">188.3 / 344.6 Hz</text>
+<text x="1373" y="892" text-anchor="middle" class="t-sans" font-size="8.0" fill="#475569">W1-H ∈ (125,251) · IS&gt;257</text>
+<rect x="1448" y="814" width="134" height="108" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<rect x="1448" y="814" width="134" height="22" rx="3" fill="#059669"/>
+<text x="1515" y="829" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#ffffff">G4 ROPE IMPACT</text>
+<text x="1515" y="866" text-anchor="middle" class="t-mono" font-size="9.6" font-weight="800" fill="#0f172a">185.9 MPa (SF 4.73)</text>
+<text x="1515" y="892" text-anchor="middle" class="t-sans" font-size="8.0" fill="#475569">W1-H: 316L cutter [13]</text>
+<rect x="1590" y="814" width="134" height="108" rx="4" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+<rect x="1590" y="814" width="134" height="22" rx="3" fill="#b45309"/>
+<text x="1657" y="829" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#ffffff">G7 BENCH OPEN</text>
+<text x="1657" y="866" text-anchor="middle" class="t-mono" font-size="9.6" font-weight="800" fill="#0f172a">345 / 445 € ≤ 450 €</text>
+<text x="1657" y="892" text-anchor="middle" class="t-sans" font-size="8.0" fill="#475569">PTV + Rope + Silt pending</text>
+<line x1="510.0" y1="236.0" x2="510.0" y2="198.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="900.0" y1="236.0" x2="900.0" y2="198.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="510.0" y1="204.0" x2="900.0" y2="204.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="654.2" y="194.5" width="101.6" height="18" rx="2" fill="#f8fafc"/>
+<text x="705.0" y="208.0" text-anchor="middle" class="dim-txt">L_W1H = 195 mm</text>
+<line x1="510.0" y1="860.0" x2="510.0" y2="908.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="966.0" y1="860.0" x2="966.0" y2="908.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="510.0" y1="902.0" x2="966.0" y2="902.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="684.0" y="892.5" width="108.0" height="18" rx="2" fill="#f8fafc"/>
+<text x="738.0" y="906.0" text-anchor="middle" class="dim-txt">L_W1B+ = 228 mm</text>
+<line x1="900.0" y1="236.0" x2="1104.0" y2="236.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="900.0" y1="860.0" x2="1104.0" y2="860.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="1098.0" y1="236.0" x2="1098.0" y2="860.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(1094.0,548.0) rotate(-90)">
+<rect x="-28.4" y="-11" width="56.8" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">Ø312 OD</text></g>
+<line x1="900.0" y1="298.0" x2="1060.0" y2="298.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="900.0" y1="798.0" x2="1060.0" y2="798.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="1054.0" y1="298.0" x2="1054.0" y2="798.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(1050.0,548.0) rotate(-90)">
+<rect x="-28.4" y="-11" width="56.8" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">Ø250 ID</text></g>
+<rect x="36" y="968" width="584" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="36" y="968" width="584" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="46" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">LEGENDA MATERIALOV IN MEDIJEV</text>
+<rect x="48" y="998" width="22" height="13" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">CFRP / Al 6061-T6 šoba [01]</text>
+<rect x="336" y="998" width="22" height="13" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">360° NO20 stator [02]</text>
+<rect x="48" y="1020" width="22" height="13" fill="#0284c7" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">Halbach N52SH rotor [03]</text>
+<rect x="336" y="1020" width="22" height="13" fill="#fef3c7" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">PEEK/GFRP tulka &amp; labirint</text>
+<rect x="48" y="1042" width="22" height="13" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">Plavajoči SSiC-HDG ležaj [07]</text>
+<rect x="336" y="1042" width="22" height="13" fill="#dc2626" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">316L rezalnik [13] / Ti IS [14]</text>
+<rect x="50" y="1070" width="90" height="6" fill="#0f172a"/>
+<rect x="140" y="1070" width="90" height="6" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+<text x="50" y="1067" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">0</text>
+<text x="140" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">50</text>
+<text x="230" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">100 mm</text>
+<text x="256" y="1076" class="t-sans" font-size="9.5" fill="#475569">SORAZMERNO GRAFIČNO MERILO</text>
+<rect x="620" y="968" width="660" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="620" y="968" width="660" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="630" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">KRITIČNE TOLERANCE IN ZBOR-SANACIJA V2.1 (T1)</text>
+<text x="632" y="1006" class="t-sans" font-size="10.3" fill="#1e293b">• Stara 2,3 mm Ti lopatica je imela f₁,wet=109 Hz (RESONANCA!) → odebeljena V2.1 (3,45 / 4,10 mm) ima 188,3 / 344,6 Hz (PASS).</text>
+<text x="632" y="1022.5" class="t-sans" font-size="10.3" fill="#1e293b">• W1-B+ 7-lopatični udar vrvi 3,5 kN: stari t_root=3,06 mm (587,7 MPa) → novi t_root=5,44 mm (185,9 MPa, SF=4,73 vs 880 MPa).</text>
+<text x="632" y="1039.0" class="t-sans" font-size="10.3" fill="#1e293b">• Sklopljeno Halbachovo polje: p=14 polnih parov pada -10 %/mm v g_w → g_w=1,2 mm (0,828 T) zanesljivo zmaga nad 2,5 mm.</text>
+<text x="632" y="1055.5" class="t-sans" font-size="10.3" fill="#1e293b">• CF30-PEEK nabrekne 66,5 µm v vodi (0,05 %) → labirint b_lab dvignjen s 65 µm na nedrgnečih 180 µm (150–250 µm, ΔT=0,28 K).</text>
+<text x="632" y="1072.0" class="t-sans" font-size="10.3" fill="#1e293b">• 100 % skladno s sim_c06_liftring_cr.py (051819ee2060d8dd / f98495dfd2c27483); TRL 1–2 pred klopjo T-Tube-0.</text>
+<rect x="1280" y="968" width="484" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="1280" y="968" width="484" height="24" fill="#1e293b"/>
+<text x="1290" y="984" class="t-sans" font-size="11" font-weight="800" fill="#ffffff">PROJEKT: C06_LIFTRING_CR (V2.1) · BD × AI Lab</text>
+<text x="1754" y="984" text-anchor="end" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">REV V2.1-SL</text>
+<line x1="1280" y1="1038" x2="1764" y2="1038" stroke="#0f172a" stroke-width="1.2"/>
+<text x="1288" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">RISBA</text>
+<text x="1288" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">T1</text>
+<line x1="1380" y1="992" x2="1380" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1388" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">MERILO</text>
+<text x="1388" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">1:1 / 5:1</text>
+<line x1="1515" y1="992" x2="1515" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1523" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">ENOTE</text>
+<text x="1523" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">mm</text>
+<line x1="1625" y1="992" x2="1625" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1633" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">DATUM</text>
+<text x="1633" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">2026-12-24</text>
+<line x1="1490" y1="1038" x2="1490" y2="1089" stroke="#0f172a" stroke-width="1"/>
+<text x="1288" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">RISBA ID</text>
+<text x="1288" y="1074" class="t-mono" font-size="11.5" font-weight="700" fill="#0f172a">C06-LR-V2.1-T1-SL</text>
+<text x="1498" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">STANJE</text>
+<text x="1498" y="1074" class="t-sans" font-size="11.5" font-weight="800" fill="#b45309">6/7 PASS · TRL 1–2</text>
+</svg>

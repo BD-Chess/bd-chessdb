@@ -1,256 +1,1010 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sl" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HTH — Horizontal Trompe Hybrid · 8Z Research</title>
-<meta name="description" content="Horizontal Trompe Hybrid research concept. Static depth is delivery pressure, not driving head. Preliminary head-balanced model estimates and a proposed hydraulic-to-pneumatic bench test.">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>HTH-V2 — Modular HGL-Aligned Isothermal Trompe &amp; Hyperbaric WWTP Aerator | BD × AI Lab</title>
+<meta name="description" content="HTH-V2: vertical HGL-aligned hydraulic air compressor and dual-stage hyperbaric WWTP aerator evolved after flat-pipe slug-flow falsification. Deterministic ODE arena, ISO-128 drawings, and falsifiable T0 benchtop protocol (TRL 1–2)." />
+<meta name="author" content="Bojan Dobrečevič" />
+<link rel="canonical" href="https://www.mdlxdcc.org/crp/HTH.html" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2334d399'/%3E%3C/svg%3E" />
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
-:root{--bg:#080810;--card:#0e0e1c;--border:#1a1a30;--text:#d0d0e0;--dim:#666680;--muted:#444460;--blue:#4a9ede;--green:#2ecc94;--orange:#e8943a;--red:#e05070;--teal:#3ecdc4;--gold:#e8c840}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
-.wrap{max-width:860px;margin:0 auto;padding:32px 20px}
-header{text-align:center;padding:48px 0 36px;border-bottom:1px solid var(--border)}
-h1{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:700;color:var(--blue);letter-spacing:3px}
-.tagline{font-size:15px;color:var(--dim);margin:8px 0 20px}
-.origin{font-size:13px;color:#888;line-height:1.8;max-width:700px;margin:0 auto;font-style:italic;padding:16px;background:var(--card);border-radius:8px;border-left:3px solid var(--teal)}
-.stats{display:flex;justify-content:center;gap:32px;flex-wrap:wrap;margin:24px 0 0}
-.stat-n{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:700;color:var(--green)}
-.stat-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
-nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 0}
-nav .wrap{display:flex;gap:6px;flex-wrap:wrap;padding:0 20px;justify-content:center}
-nav a{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:4px 10px;color:var(--dim);text-decoration:none;border:1px solid var(--border);border-radius:3px;transition:all .2s}
-nav a:hover{color:var(--blue);border-color:var(--blue)}
-.ch{margin:40px 0 0}
-.ch-head{display:flex;align-items:center;gap:12px;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:8px;cursor:pointer;user-select:none;transition:border-color .2s}
-.ch-head:hover{border-color:var(--blue)}
-.ch-head.open{border-color:var(--blue);border-radius:8px 8px 0 0}
-.ch-num{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--muted);min-width:36px}
-.ch-title{font-size:16px;font-weight:600;flex:1}
-.ch-arrow{font-size:14px;color:var(--muted);transition:transform .2s}
-.ch-head.open .ch-arrow{transform:rotate(90deg)}
-.ch-body{display:none;padding:24px;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;background:var(--card)}
-.ch-body.open{display:block}
-.ch-body h3{font-size:15px;font-weight:600;color:var(--blue);margin:24px 0 10px}
-.ch-body h3:first-child{margin-top:0}
-.ch-body p{margin:8px 0;font-size:14px;color:#bbb;line-height:1.7}
-.eq{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--teal);text-align:center;padding:10px;margin:12px 0;background:#0a1520;border-radius:4px}
-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
-th{background:#141428;color:var(--blue);padding:8px 10px;text-align:left;font-weight:600;border:1px solid var(--border)}
-td{padding:7px 10px;border:1px solid var(--border);color:#bbb}
-tr:nth-child(even) td{background:#0c0c1a}
-.note{padding:12px;margin:16px 0;border-radius:6px;font-size:13px;line-height:1.6}
-.note-green{background:#0a1a15;border-left:3px solid var(--green);color:var(--green)}
-.note-orange{background:#1a1510;border-left:3px solid var(--orange);color:var(--orange)}
-.note-red{background:#1a0a10;border-left:3px solid var(--red);color:var(--red)}
-.note-blue{background:#0a1028;border-left:3px solid var(--blue);color:var(--blue)}
-ul,ol{padding-left:24px;margin:8px 0}
-li{margin:6px 0;font-size:14px;color:#bbb}
-.conf-table td:nth-child(2){font-family:'IBM Plex Mono',monospace;font-weight:600}
-footer{text-align:center;padding:40px 0 24px;border-top:1px solid var(--border);margin-top:48px}
-footer p{font-size:12px;color:var(--muted)}
-footer .quote{font-style:italic;color:var(--blue);font-size:14px;margin-bottom:16px}
-@media(max-width:640px){h1{font-size:20px}.stats{gap:16px}.ch-body{padding:16px}table{font-size:11px}}
+:root, html[data-theme="dark"] {
+  --bg: #070b14;
+  --surface: #0f172a;
+  --surface2: #17233b;
+  --ink: #e8eef9;
+  --muted: #a3b3cc;
+  --border: #253654;
+  --border-strong: #354c74;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.13);
+  --bad: #f87171;
+  --bad-soft: rgba(248, 113, 113, 0.14);
+  --violet: #c4b5fd;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --topbar-bg: rgba(7, 11, 20, 0.92);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+html[data-theme="light"] {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface2: #eef2f8;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --ok: #047857;
+  --ok-soft: #dcfce7;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
+  --violet: #5b21b6;
+  --violet-soft: #ede9fe;
+  --topbar-bg: rgba(246, 248, 252, 0.95);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 5px; padding: 1px 5px; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+strong { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.crp-topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(8,8,16,.88);border-bottom:1px solid rgba(0,229,255,.08);padding:9px 0}
-.crp-topbar-inner{max-width:900px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:.8rem}
-.crp-brand{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#4a9ede;text-decoration:none}
-.crp-links{display:flex;gap:.5rem;flex-wrap:wrap}
-.crp-links a{font-family:'IBM Plex Mono',monospace;font-size:.65rem;text-decoration:none;padding:4px 9px;border-radius:999px;border:1px solid rgba(0,229,255,.14);color:rgba(226,232,244,.6)}
-.crp-links a:hover{border-color:rgba(0,229,255,.3);color:#4a9ede}
+/* Sticky Top CRP Navigation */
+header.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto;
+  padding: 10px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.brand-link {
+  font-family: var(--mono); font-weight: 800; font-size: 0.86rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 4px;
+}
+.brand-sep { color: var(--border-strong); font-family: var(--mono); }
+.brand-page {
+  font-family: var(--mono); font-weight: 700; font-size: 0.84rem;
+  color: var(--ink);
+}
+.top-nav {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.top-nav a {
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+  color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 12px; min-height: 44px; min-width: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+.top-nav a:hover, .top-nav a.nav-active {
+  color: var(--accent); border-color: var(--accent);
+  background: var(--accent-soft); text-decoration: none;
+}
+.controls {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.lang-switch {
+  display: inline-flex; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px;
+}
+.ctrl-btn {
+  cursor: pointer; background: transparent; color: var(--muted);
+  border: 1px solid transparent; border-radius: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  font-family: var(--mono); font-weight: 700; font-size: 0.82rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+.ctrl-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+.ctrl-btn.active { background: var(--accent); color: #041322; border-color: var(--accent); }
+html[data-theme="light"] .ctrl-btn.active { color: #ffffff; }
+.theme-btn {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--ink);
+  border-radius: 10px;
+}
 
+/* Main Container */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 64px; }
+
+/* Hero */
+.hero {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface2);
+  color: var(--ink); max-width: 100%; line-height: 1.35;
+}
+.badge.warn, .badge-trl { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+.badge.ok, .badge-pass { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.badge.info, .badge-info { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.badge.hor, .badge-hor { border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 3.1vw, 2.3rem);
+  line-height: 1.22; color: var(--ink); letter-spacing: -0.02em;
+}
+.hero p.lead, .lead {
+  margin: 0 0 16px; color: var(--muted);
+  font-size: 1rem; max-width: 96ch; line-height: 1.65;
+}
+.epi-strip, .callout {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  border-left: 4px solid var(--warn);
+  padding: 13px 16px; border-radius: 10px;
+  font-size: 0.91rem; color: var(--ink); margin: 14px 0;
+}
+.callout.danger {
+  background: var(--bad-soft); border-color: var(--bad); border-left-color: var(--bad);
+}
+.callout.bridge {
+  background: var(--accent-soft); border-color: var(--accent); border-left-color: var(--accent);
+}
+.epi-strip strong, .callout strong { color: var(--warn); }
+.callout.danger strong { color: var(--bad); }
+.callout.bridge strong { color: var(--accent); }
+
+/* Evolution Arc Banner (used on Lift_Ring_CR etc.) */
+.evo-arc {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 14px 0 6px; padding: 12px 14px;
+  border-radius: 12px; background: var(--surface2);
+  border: 1px solid var(--border-strong); font-size: 0.84rem;
+}
+.evo-step {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 999px; min-height: 36px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 0.77rem; font-weight: 700; color: var(--ink);
+}
+.evo-step.current { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.evo-step.fail-step { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.evo-arrow { color: var(--muted); font-family: var(--mono); font-weight: 800; }
+
+/* KPI Grid */
+.kpi-grid, .kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px; margin: 18px 0 4px;
+}
+.kpi {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 15px; min-width: 0;
+}
+.kpi .k-lbl, .kpi .lbl {
+  font-size: 0.74rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--muted); font-weight: 700;
+}
+.kpi .k-val, .kpi .val {
+  font-size: 1.38rem; font-weight: 800; font-family: var(--mono);
+  color: var(--ink); margin: 4px 0 3px; word-break: break-word;
+}
+.kpi .k-sub, .kpi .sub { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+/* Sections & Cards */
+section.content-sec {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+section.content-sec h2 {
+  margin: 0 0 14px; font-size: 1.3rem; color: var(--ink);
+  padding-bottom: 9px; border-bottom: 1px solid var(--border);
+  line-height: 1.3;
+}
+section.content-sec h3 { margin: 16px 0 8px; font-size: 1.03rem; color: var(--accent); }
+section.content-sec p { margin: 0 0 12px; color: var(--muted); }
+.cards-3, .grid3 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px; margin-top: 12px;
+}
+.grid2 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px; margin-top: 12px;
+}
+.card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px; min-width: 0;
+}
+.card h3 { margin-top: 0; color: var(--accent); }
+.card p, .card li { color: var(--muted); font-size: 0.92rem; }
+.card ul, .card ol { margin: 8px 0 0; padding-left: 20px; }
+.card li { margin-bottom: 6px; }
+
+/* ISO-128 Drawings Grid & Cards */
+.drawings-grid, .drawing-grid {
+  display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 12px;
+}
+.drawing-card, .fig {
+  margin: 0; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.drawing-head {
+  padding: 12px 16px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; flex-wrap: wrap;
+}
+.drawing-head strong { color: var(--ink); font-size: 0.93rem; }
+.drawing-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.draw-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 44px; padding: 0 12px; border-radius: 8px;
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+  border: 1px solid var(--border-strong); background: var(--surface2);
+  color: var(--accent); cursor: pointer; text-decoration: none;
+}
+.draw-btn:hover { border-color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+.drawing-preview-btn {
+  display: block; position: relative; width: 100%; padding: 8px;
+  border: 0; background: #f8fafc; cursor: zoom-in; text-align: left;
+}
+.drawing-preview-btn img {
+  display: block; width: 100%; height: auto;
+  border-radius: 6px; background: #f8fafc;
+}
+.zoom-pill {
+  position: absolute; right: 16px; bottom: 16px;
+  padding: 5px 10px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+  background: rgba(7, 11, 20, 0.88); color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.55); pointer-events: none;
+}
+.drawing-cap {
+  padding: 11px 16px; font-size: 0.86rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+/* Tables */
+.table-wrap {
+  width: 100%; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: 10px;
+  margin: 12px 0; background: var(--surface);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 620px; }
+th, td {
+  padding: 10px 12px; text-align: left;
+  border-bottom: 1px solid var(--border); vertical-align: top;
+}
+th { background: var(--surface2); color: var(--ink); font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+td { color: var(--muted); }
+td strong { color: var(--ink); }
+tr:last-child td { border-bottom: 0; }
+tr.hl td { background: var(--ok-soft); color: var(--ink); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pass { color: var(--ok); font-weight: 800; }
+.warn-t { color: var(--warn); font-weight: 800; }
+.fail { color: var(--bad); font-weight: 800; }
+.pill-ok, .pill-warn, .pill-bad, .pill-info, .pill-hor {
+  display: inline-block; padding: 2px 8px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+}
+.pill-ok { background: var(--ok-soft); color: var(--ok); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-bad { background: var(--bad-soft); color: var(--bad); }
+.pill-info { background: var(--accent-soft); color: var(--accent); }
+.pill-hor { background: var(--violet-soft); color: var(--violet); }
+
+/* Collapsible Drawers (Origin Story & Graveyard) */
+details.drawer {
+  margin-top: 18px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px;
+  overflow: hidden; box-shadow: var(--shadow);
+}
+details.origin-drawer { border-left: 4px solid var(--warn); }
+details.graveyard-drawer { border-left: 4px solid var(--border-strong); }
+details.drawer > summary {
+  cursor: pointer; list-style: none;
+  padding: 15px 18px; min-height: 52px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-weight: 700; font-size: 0.95rem; color: var(--ink);
+  background: var(--surface2); user-select: none;
+}
+details.drawer > summary::-webkit-details-marker { display: none; }
+details.drawer > summary::after {
+  content: "▾"; font-family: var(--mono); color: var(--accent);
+  transition: transform 0.2s ease; flex-shrink: 0;
+}
+details.drawer[open] > summary::after { transform: rotate(180deg); }
+.drawer-body { padding: 16px 18px; color: var(--muted); font-size: 0.92rem; }
+.drawer-body p { margin: 0 0 11px; }
+.drawer-body p:last-child { margin-bottom: 0; }
+.drawer-body blockquote {
+  margin: 12px 0; padding: 10px 14px;
+  border-left: 3px solid var(--warn); background: var(--warn-soft);
+  border-radius: 0 8px 8px 0; color: var(--ink); font-style: italic;
+}
+
+/* Lightbox Modal */
+.lb-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  padding: 14px; background: rgba(4, 8, 18, 0.92); backdrop-filter: blur(8px);
+}
+.lb-overlay.open { display: flex; }
+.lb-box {
+  max-width: 1240px; width: 100%; max-height: 94vh;
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 14px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+}
+.lb-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.lb-title { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+.lb-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lb-body {
+  padding: 12px; overflow: auto;
+  display: flex; align-items: center; justify-content: center;
+  background: #f8fafc; flex: 1 1 auto;
+}
+.lb-body img { max-height: 78vh; width: auto; max-width: 100%; display: block; }
+
+/* Footer */
+footer.page-footer {
+  margin-top: 34px; padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 0.82rem; font-family: var(--mono);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.footer-nav { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Bilingual visibility rules */
+html[lang="sl"] [data-lang="en"] { display: none !important; }
+html[lang="en"] [data-lang="sl"] { display: none !important; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 16px 12px 48px; }
+  .hero, section.content-sec { padding: 18px 15px; border-radius: 14px; }
+  .topbar-inner { padding: 8px 12px; }
+  .top-nav a { font-size: 0.74rem; padding: 0 10px; }
+  .kpis, .kpi-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
-<div class="crp-topbar"><div class="crp-topbar-inner">
-<a class="crp-brand" href="./">BD × AI Lab</a>
-<div class="crp-links">
-<a href="./">All Papers</a>
-<a href="./AI8_Reasoning.html">Method</a>
-<a href="./MDLxDCC.html">MDL×DCC</a>
-<a href="./DGTE.html">DGTE</a>
-<a href="./HTH.html">HTH</a>
-<a href="./MDLxDCC-Arena-DGTE.html">DGTE Arena</a>
-<a href="../BD/">Portfolio</a>
-</div>
-</div></div>
-
-
-<div class="wrap">
-<header>
-  <h1>HORIZONTAL TROMPE HYBRID</h1>
-  <div class="tagline">Multi-Channel River & Ocean Energy Harvesting System</div>
-  <div class="origin">
-Origin: a question about current-driven air compression led to the Horizontal Trompe Hybrid concept. It combines a proposed funnel intake, air entrainment, separation and terrain-adaptive piping. The useful energy must come from river current and bed elevation drop; separator depth sets pressure and does not supply an extra energy source.
-</div>
-  <div class="stats">
-<div><div class="stat-n">2</div><div class="stat-l">Driving-head terms</div></div><div><div class="stat-n">15</div><div class="stat-l">Candidate channels</div></div><div><div class="stat-n">389</div><div class="stat-l">W · model total</div></div><div><div class="stat-n">283</div><div class="stat-l">W · transport filter</div></div>
-</div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="brand-link" href="../index.html">MDL×DCC</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="brand-page">HTH-V2</span>
+    </div>
+    <nav class="top-nav" aria-label="Primary CRP navigation">
+        <a href="../index.html">Home</a>
+        <a href="../BD/index.html">BD</a>
+        <a href="./index.html">CRP</a>
+        <a href="./DGTE.html">DGTE</a>
+        <a href="./DGTE-HTH.html">DGTE×HTH</a>
+        <a href="../3d-wave/">3D-WAVe</a>
+    </nav>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" class="ctrl-btn active" data-lang-btn="sl" aria-pressed="true">SL</button>
+        <button type="button" class="ctrl-btn" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button id="btn-theme" type="button" class="ctrl-btn theme-btn" aria-label="Toggle color theme">☀</button>
+    </div>
+  </div>
 </header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="badges">
+      <span class="badge warn" data-lang="sl">TRL 1–2 · Koncept pred klopno meritvijo (Model ≠ Dokaz)</span>
+      <span class="badge warn" data-lang="en">TRL 1–2 · Pre-Bench Concept (Model ≠ Proof)</span>
+      <span class="badge ok" data-lang="sl">1D DAE/ODE Arena · 2. zakon zaprtje 0,09–0,81 %</span>
+      <span class="badge ok" data-lang="en">1D DAE/ODE Arena · 2nd-Law Closure 0.09–0.81%</span>
+      <span class="badge info" data-lang="sl">HGL-usklajena navpična inverzija · 0 podvodnih rotorjev</span>
+      <span class="badge info" data-lang="en">HGL-Aligned Vertical Inversion · 0 Submerged Rotors</span>
+
+    </div>
+    <h1 data-lang="sl">HTH-V2 — Navpični HGL-usklajeni izotermni hidravlični kompresor in hiperbarični aerator ČN</h1>
+    <h1 data-lang="en">HTH-V2 — Vertical HGL-Aligned Isothermal Hydraulic Compressor & Hyperbaric WWTP Aerator</h1>
+    
+    <div class="callout bridge">
+      <strong data-lang="sl">Arhitekturni preobrat po računski ovržbi položnih cevi:</strong>
+      <strong data-lang="en">Architectural Pivot After Flat-Pipe Slug-Flow Falsification:</strong>
+      <span data-lang="sl">Zgodnja zamisel položnih dvofaznih rečnih cevi (&theta; &lt; 20°) je padla zaradi Rouseove stratifikacije in Bendiksenovih povratnih udarov zračnih čepov. Nadgrajena zasnova <strong>HTH-V2</strong> ohrani enofazno <em>Adaptive Polyline</em> dovodno cev (<code>α = 0</code>) in celotno dvofazno stiskanje zaklene v navpični <code>HGL</code>-usklajeni spust (<code>DN500 SDR7.4/11</code> + separator <code>DN1700</code> z 48× lamelami).</span>
+      <span data-lang="en">The earlier flat two-phase river-pipe concept (&theta; &lt; 20°) failed under Rouse bubble stratification and Bendiksen slug-flow blowback. The upgraded <strong>HTH-V2</strong> keeps a single-phase <em>Adaptive Polyline</em> supply conduit (<code>α = 0</code>) and locks all two-phase compression into a vertical <code>HGL</code>-aligned downcomer (<code>DN500 SDR7.4/11</code> + upsized <code>DN1700</code> separator with 48× lamellae).</span>
+    </div>
+
+    <p class="lead" data-lang="sl">
+      ZBOR-utrjena arhitektura Faze 2 iz BD-jevega semena (<em>Adaptive Polyline + pasivna hidravlična trompa + DCC</em>) pretvarja obstoječe vodne padce (<strong>2–20 m</strong>) v <strong>dvostopenjsko hiperbarično aeracijo čistilnih naprav (0 W električnih puhal, H<sub>sub</sub> = 7,5 m, TDG ≤ 109 %)</strong> ali <strong>industrijski brezoljni-mehanizem stisnjen zrak v zaprtih/rudniških zankah</strong> — z natanko <strong>0 podvodnimi vrtečimi pogonskimi stroji, rotorji ali grednimi tesnili</strong>. Enotna zaklenjena geometrija <code>M250</code> združuje enofazni <code>Polyline</code>, <code>HGL</code> Coandă-Venturi glavo (Ø300 Al₂O₃), navpični spust <code>DN500 SDR7.4/11</code>, predimenzionirani separator <strong><code>DN1700</code> z 48× lamelami</strong> in nadzemni 4-slojni <code>DCC</code> (&lt; 1,8 W).
+    </p>
+    <p class="lead" data-lang="en">
+      ZBOR-hardened Phase 2 architecture evolved from BD's core seed (<em>Adaptive Polyline + passive hydraulic trompe + DCC</em>), converting existing water drops (<strong>2–20 m</strong>) into <strong>dual-stage hyperbaric WWTP aeration (0 W electric blowers, H<sub>sub</sub> = 7.5 m, TDG ≤ 109%)</strong> or <strong>industrial oil-free-mechanism compressed air in closed/mine loops</strong> — with <strong>0 submerged rotating drive machines, rotors, or shaft seals</strong>. The single locked <code>M250</code> geometry pairs a 1-phase <code>Polyline</code>, <code>HGL</code> Coandă-Venturi head (Ø300 Al₂O₃), vertical <code>DN500 SDR7.4/11</code> downcomer, upsized <strong><code>DN1700</code> separator with 48× lamellae</strong>, and above-ground 4-layer <code>DCC</code> (&lt; 1.8 W).
+    </p>
+    
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="k-lbl" data-lang="sl">M2 ČN · Uporabni bazen (7.5 m)</div>
+        <div class="k-lbl" data-lang="en">M2 WWTP · Useful Basin (7.5 m)</div>
+        <div class="k-val">2.05 / 20.1</div>
+        <div class="k-sub" data-lang="sl">AAE_bazen [kg/kWh] · 20.1 kg O₂/h · TDG 109 % PASS</div>
+        <div class="k-sub" data-lang="en">AAE_basin [kg/kWh] · 20.1 kg O₂/h · TDG 109% PASS</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl" data-lang="sl">M1 PNEU · Zaprta zanka (25 m)</div>
+        <div class="k-lbl" data-lang="en">M1 PNEU · Industrial Loop (25 m)</div>
+        <div class="k-val">67.7 %</div>
+        <div class="k-sub" data-lang="sl">271 Nm³/h · 3.49 bar(a) · C₀ pas: 58.7–73.7 %</div>
+        <div class="k-sub" data-lang="en">271 Nm³/h · 3.49 bar(a) · C₀ band: 58.7–73.7%</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl" data-lang="sl">Poštena R4 ekonomika (NOAK)</div>
+        <div class="k-lbl" data-lang="en">Honest R4 Economics (NOAK)</div>
+        <div class="k-val">0.049 € / 6.39 €</div>
+        <div class="k-sub" data-lang="sl">ČN €/kg O₂ (-61 %, 4.2 l) · Zrak €/kNm³ (vs 12.14 €)</div>
+        <div class="k-sub" data-lang="en">WWTP €/kg O₂ (-61%, 4.2 yr) · Air €/kNm³ (vs 12.14 €)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl" data-lang="sl">ZBOR Utrditev · 11/11 MF</div>
+        <div class="k-lbl" data-lang="en">ZBOR Hardening · 11/11 MF</div>
+        <div class="k-val">DN1700 / SDR7.4</div>
+        <div class="k-sub" data-lang="sl">48× lamel (load 0.96) · T0 napoved 45.7 % / SAE 2.23</div>
+        <div class="k-sub" data-lang="en">48× lamellae (load 0.96) · T0 pred. 45.7% / SAE 2.23</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-sec">
+
+    <h2 data-lang="sl">1. Štirikratni strukturni preboj &amp; ZBOR-utrjeni zaklepi (MF-01..MF-11)</h2>
+    <h2 data-lang="en">1. Four-Fold Phase 2 Inversion &amp; ZBOR-Hardened Locks (MF-01..MF-11)</h2>
+    <div class="cards-3">
+      <div class="card">
+        <h3 data-lang="sl">1φ Polyline + Navpični SDR7.4/11 spust</h3>
+        <h3 data-lang="en">1φ Polyline + Vertical SDR7.4/11 Core</h3>
+        <ul>
+          <li data-lang="sl"><em>Adaptive Polyline</em> vodi 100 % enofazno vodo (α = 0, DN560 SDR17) mimo položnih odsekov do obstoječe vertikale/jaška.</li>
+          <li data-lang="en"><em>Adaptive Polyline</em> carries 100% single-phase water (α = 0, DN560 SDR17) past gentle terrain to an existing vertical drop/shaft.</li>
+          <li data-lang="sl">Polni spodnji hidrostatski tlak + 3 % ovalnost (f<sub>o</sub> = 0,64) zaklene <strong>PE100-RC SDR7.4</strong> pod 12 m (SF = 4,75 ≥ 2,5; SDR11 na 25 m pade z SF = 1,24!).</li>
+          <li data-lang="en">Full bottom hydrostatic pressure + 3% ovality (f<sub>o</sub> = 0.64) locks <strong>PE100-RC SDR7.4</strong> below 12 m (SF = 4.75 ≥ 2.5; SDR11 at 25 m fails at SF = 1.24!).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">Predimenzionirani separator DN1700 + 48× lamel</h3>
+        <h3 data-lang="en">Upsized DN1700 Separator + 48× Lamellae</h3>
+        <ul>
+          <li data-lang="sl">ZBOR je zavrnil poddimenzionirani DN1000 (0,318 m/s, lamele 3,26× preobremenjene). Novi <strong>DN1700 × 2400 mm</strong> (e = 10 mm + ojačitveni obroč) dosega v<sub>sep,down</sub> = 0,110 ≤ 0,12 m/s in obremenitev lamel 0,96 ≤ 1,00.</li>
+          <li data-lang="en">ZBOR rejected undersized DN1000 (0.318 m/s, 3.26× overloaded lamellae). Upsized <strong>DN1700 × 2400 mm</strong> (e = 10 mm + stiffener ring) meets v<sub>sep,down</sub> = 0.110 ≤ 0.12 m/s and lamella load 0.96 ≤ 1.00.</li>
+          <li data-lang="sl">Aktivna ODE nukleacije/desorpcije teče v <strong>vseh dvižnikih</strong> (M1–M4) s fizikalnim Hazenovim log-normalnim prenosom → Champagne razmerje = 0,000.</li>
+          <li data-lang="en">Active nucleation/desorption ODE runs in <strong>all risers</strong> (M1–M4) using physical Hazen log-normal carryover → Champagne ratio = 0.000.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">Optimizirana ČN aeracija (H<sub>sub</sub> = 7,5 m)</h3>
+        <h3 data-lang="en">Optimized WWTP Aeration (H<sub>sub</sub> = 7.5 m)</h3>
+        <ul>
+          <li data-lang="sl">Znižanje potopitve z 12 m na <strong>7,5 m</strong> (p<sub>sep</sub> = 1,77 bar(a) za 5 m difuzorje) poveča pretok zraka na 395 Nm³/h in uporabni bazenski vnos na <strong>OTR<sub>2nd</sub> = 20,1 kg O₂/h</strong> (AAE<sub>bazen</sub> = 2,05, brez štetja iztočne vode!).</li>
+          <li data-lang="en">Lowering submergence from 12 m to <strong>7.5 m</strong> (p<sub>sep</sub> = 1.77 bar(a) for 5 m diffusers) boosts air flow to 395 Nm³/h and useful basin transfer to <strong>OTR<sub>2nd</sub> = 20.1 kg O₂/h</strong> (AAE<sub>basin</sub> = 2.05, zero effluent double-counting!).</li>
+          <li data-lang="sl">Hkrati zniža surovi TDG na 114,1 %, po 2-stopenjski kaskadi pa na <strong>109,0 % ≤ 110 % PASS</strong>!</li>
+          <li data-lang="en">Simultaneously lowers raw TDG to 114.1% and 2-step cascade outlet to <strong>109.0% ≤ 110% PASS</strong>!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout danger">
+      <strong data-lang="sl">POŠTENE VARNOSTNE &amp; KAKOVOSTNE OMEJITVE (MF-04 / MF-09):</strong>
+      <strong data-lang="en">HONEST SAFETY &amp; AIR QUALITY LOCKS (MF-04 / MF-09):</strong>
+      <span data-lang="sl"><strong>(1) Kakovost zraka:</strong> Hidravlično stisnjen zrak brez oljnega mazanja kondenzira 64–87 % masne vlage, vendar ima tlačno rosišče ≈ 15 °C (100 % RH pri 15 °C — <strong>NI suh inštrumentni zrak</strong>; hladilni sušilnik je vštet v ekonomiko!). Čistost olja/aerosolov <em>ISO Class 0</em> zahteva meritve na izhodu. Zaradi osiromašenega kisika (<strong>y<sub>O2</sub> ≈ 17,6–19,5 %</strong>) je <strong>STROGO PREPOVEDAN kot dihalni zrak</strong>. <strong>(2) Rečni TDG:</strong> Globoki M1 pri 25 m (TDG 199,5 %) pade na ribjih vratih ≤ 110 % in spada v zaprte industrijske/rudniške zanke ali zahteva odplinjevalno kolono.</span>
+      <span data-lang="en"><strong>(1) Air quality:</strong> Oil-free-mechanism hydraulic compression condenses 64–87% mass moisture, but exits at pressure dew point ≈ 15 °C (100% RH at 15 °C — <strong>NOT dry instrument air</strong>; refrigerated dryer is included in economics!). <em>ISO Class 0</em> oil/aerosol purity requires point-of-use certification. Oxygen-depleted dome gas (<strong>y<sub>O2</sub> ≈ 17.6–19.5%</strong>) is <strong>STRICTLY PROHIBITED as breathing air</strong>. <strong>(2) River TDG:</strong> Deep 25 m M1 (TDG 199.5%) fails the ≤ 110% fish-river gate and requires closed industrial/mine loops or a dedicated degassing column.</span>
+    </div>
+  
+  </section>
+
+  <section class="content-sec" id="iso-drawings">
+    <h2 data-lang="sl">2. Tehnični risbi ISO-128 (T0 Sistemska shema & T1 Glavna prereza)</h2>
+    <h2 data-lang="en">2. ISO-128 Engineering Drawings (T0 System Overview & T1 Main Sections)</h2>
+    <div class="drawings-grid">
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T0 — HTH-V2-M250 Sistemska shema, višinske kote ∇ in P&ID tokovi (M 1:50)</strong>
+          <strong data-lang="en">SHEET T0 — HTH-V2-M250 System Overview, Elevations ∇ & P&ID Flows (Scale 1:50)</strong>
+          <div class="drawing-actions">
+            <a id="svg-t0" class="draw-btn" href="assets/phase2/hth/T0_C02_HTH_Overview_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t0" class="draw-btn" href="assets/phase2/hth/T0_C02_HTH_Overview_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
+          </div>
+        </div>
+        <button id="preview-t0" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/hth/T0_C02_HTH_Overview_SL.webp" data-lb-svg="assets/phase2/hth/T0_C02_HTH_Overview_SL.svg" data-lb-title="LIST T0 — HTH-V2-M250 Sistemska shema, višinske kote ∇ in P&amp;ID tokovi (M 1:50)">
+          <img id="img-t0" src="assets/phase2/hth/T0_C02_HTH_Overview_SL.webp" alt="LIST T0 — HTH-V2-M250 Sistemska shema, višinske kote ∇ in P&amp;ID tokovi (M 1:50)" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Celotna sistemska shema z enofaznim Adaptive Polyline dovodom, HGL-usklajeno glavo S2, navpičnim spustom DN500 SDR7.4/11 in predimenzioniranim separatorjem DN1700 (48× lamel).</span>
+          <span data-lang="en">Complete system schematic showing the single-phase Adaptive Polyline conduit, HGL-aligned head S2, vertical DN500 SDR7.4/11 downcomer, and upsized DN1700 separator (48× lamellae).</span>
+        </figcaption>
+      </figure>
+
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T1 — Glavna prereza: Detajl A (1:5) HGL Coandă-Venturi glava & Detajl B (1:10) Separator DN1700</strong>
+          <strong data-lang="en">SHEET T1 — Main Sections: Detail A (1:5) HGL Coandă-Venturi Head & Detail B (1:10) DN1700 Separator</strong>
+          <div class="drawing-actions">
+            <a id="svg-t1" class="draw-btn" href="assets/phase2/hth/T1_C02_HTH_MainSection_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t1" class="draw-btn" href="assets/phase2/hth/T1_C02_HTH_MainSection_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
+          </div>
+        </div>
+        <button id="preview-t1" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/hth/T1_C02_HTH_MainSection_SL.webp" data-lb-svg="assets/phase2/hth/T1_C02_HTH_MainSection_SL.svg" data-lb-title="LIST T1 — Glavna prereza: Detajl A (1:5) HGL Coandă-Venturi glava &amp; Detajl B (1:10) Separator DN1700">
+          <img id="img-t1" src="assets/phase2/hth/T1_C02_HTH_MainSection_SL.webp" alt="LIST T1 — Glavna prereza: Detajl A (1:5) HGL Coandă-Venturi glava &amp; Detajl B (1:10) Separator DN1700" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Detajlna prereza Coandă-Venturi vsesalne glave (Ø300 Al₂O₃) ter separatorja DN1700 × 2400 mm s 48× lamelami (v_sep = 0,110 m/s) in protipovratno odplinjevalno kaskado.</span>
+          <span data-lang="en">Detailed sections of the Coandă-Venturi intake head (Ø300 Al₂O₃) and DN1700 × 2400 mm separator with 48× lamellae (v_sep = 0.110 m/s) and dual-step degassing cascade.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="content-sec">
+
+    <h2 data-lang="sl">3. Deterministična 1D DAE/ODE simulacijska Arena v2 (SHA-256: 3e325f99f8ebb12f · 0 % GPU)</h2>
+    <h2 data-lang="en">3. Deterministic 1D DAE/ODE Simulation Arena v2 (SHA-256: 3e325f99f8ebb12f · 0% GPU)</h2>
+    <p data-lang="sl">
+      Prenovljeni solver <code>sim_c02_hth.py</code> v2 z 10 eksplicitno navedenimi empiričnimi/konstitutivnimi parametri (brez trditve »0 prostih parametrov«), trdimi vrati <code>Ma<sub>2φ,th</sub> ≤ 0,35</code>, <code>v<sub>sep,down</sub> ≤ 0,12 m/s</code>, <code>lamella_load ≤ 1,0</code>, <code>exergy_err ≤ 1,0 %</code>, <code>TDG ≤ 110 %</code>, aktivno nukleacijo/desorpcijo v vseh dvižnikih ter občutljivostnim preletom <code>C<sub>0,down</sub> ∈ [0,90; 1,05]</code>.
+    </p>
+    <p data-lang="en">
+      Hardened solver <code>sim_c02_hth.py</code> v2 with 10 explicitly disclosed constitutive/empirical constants (no "0 free params" hype), hard gates on <code>Ma<sub>2φ,th</sub> ≤ 0.35</code>, <code>v<sub>sep,down</sub> ≤ 0.12 m/s</code>, <code>lamella_load ≤ 1.0</code>, <code>exergy_err ≤ 1.0%</code>, <code>TDG ≤ 110%</code>, active nucleation/desorption in all risers, and <code>C<sub>0,down</sub> ∈ [0.90, 1.05]</code> sensitivity sweep.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-lang="sl">Primer / Delovna točka (enotna DN500/560 + DN1700)</th>
+            <th data-lang="en">Case / Operating Point (locked DN500/560 + DN1700)</th>
+            <th>ΔH / H<sub>sub</sub> [m]</th>
+            <th>p<sub>sep</sub> [bar(a)]</th>
+            <th>η<sub>iso</sub> / AAE<sub>bazen</sub></th>
+            <th>Q<sub>air</sub> [Nm³/h]</th>
+            <th>TDG<sub>out</sub> [%]</th>
+            <th>2. zak. err</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td><strong>HTH-V2A M250 · M2 ČN Dual-Cascade (7.5 m, α<sub>F</sub>=0.65)</strong></td>
+            <td class="num">4.0 / 7.5</td>
+            <td class="num">1.77</td>
+            <td class="num"><strong>AAE<sub>b</sub> 2.05</strong> (20.1 kg/h)</td>
+            <td class="num">394.7 (diff.)</td>
+            <td class="num"><strong>109.0 %</strong></td>
+            <td class="num">0.81 %</td>
+            <td class="pass">MODEL_PASS</td>
+          </tr>
+          <tr class="hl">
+            <td><strong>HTH-V2B M250 · M1 PNEU (25 m, zaprta ind. zanka)</strong></td>
+            <td class="num">6.0 / 25.0</td>
+            <td class="num">3.49</td>
+            <td class="num"><strong>67.71 %</strong> (C₀: 59–74 %)</td>
+            <td class="num">271.0</td>
+            <td class="num">199.5 % (zapr.)</td>
+            <td class="num">0.19 %</td>
+            <td class="pass">MODEL_PASS</td>
+          </tr>
+          <tr>
+            <td>HTH-V2B M250 · M1 PNEU (neposredni ribji iztok!)</td>
+            <td class="num">6.0 / 25.0</td>
+            <td class="num">3.49</td>
+            <td class="num">67.71 %</td>
+            <td class="num">271.0</td>
+            <td class="num"><strong>199.5 % &gt; 110 %</strong></td>
+            <td class="num">0.19 %</td>
+            <td class="fail">FAIL (TDG!)</td>
+          </tr>
+          <tr>
+            <td>HTH-V2B M50 · Compact (50 L/s, DN225/250, 28× lamel)</td>
+            <td class="num">6.0 / 15.0</td>
+            <td class="num">2.52</td>
+            <td class="num">62.57 %</td>
+            <td class="num">68.2</td>
+            <td class="num">158.8 % (zapr.)</td>
+            <td class="num">0.33 %</td>
+            <td class="pass">MODEL_PASS</td>
+          </tr>
+          <tr>
+            <td><em>Zgodovinska referenca: Ragged Chute (1910, 14 m³/s)</em></td>
+            <td class="num">16.5 / 89.0</td>
+            <td class="num">9.75</td>
+            <td class="num">71.49 % (vs ~82 %, -10.5 pp)</td>
+            <td class="num">24,520</td>
+            <td class="num">594 % (rudn.)</td>
+            <td class="num">0.09 %</td>
+            <td class="pass">REF_CHECK</td>
+          </tr>
+          <tr>
+            <td><em>T0_PREDICTION: T0-P (DN32, 90°) / T0-A (0.65 m tank)</em></td>
+            <td class="num">1.40 / 2.10</td>
+            <td class="num">1.226</td>
+            <td class="num"><strong>45.70 %</strong> / <strong>SAE 2.23</strong></td>
+            <td class="num">0.70</td>
+            <td class="num">—</td>
+            <td class="num">2.8–3.5 %</td>
+            <td class="pass">T0_PRED</td>
+          </tr>
+          <tr>
+            <td><em>Sensitivity: Friedel Friction / Biofouled ε = 1.5 mm</em></td>
+            <td class="num">6.0 / 25.0</td>
+            <td class="num">3.49</td>
+            <td class="num">67.16 % / 60.64 %</td>
+            <td class="num">269 / 243</td>
+            <td class="num">—</td>
+            <td class="num">&lt;0.3 %</td>
+            <td class="pass">MODEL_PASS</td>
+          </tr>
+          <tr>
+            <td><em>Red Team Controls: Shallow 10° / C1 2m 10° / Dry Turb (-38.8 °C)</em></td>
+            <td class="num">6.0 / 1.4</td>
+            <td class="num">—</td>
+            <td class="num">23.4 % / 33.9 % / Freeze</td>
+            <td class="num">Blowback</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="fail">FAIL (CTRL)</td>
+          </tr>
+          <tr>
+            <td><em>Red Team Struct: SDR11 at 25 m (SF=1.24) / DN1000 Sep (lam=3.26)</em></td>
+            <td class="num">6.0 / 25.0</td>
+            <td class="num">3.49</td>
+            <td class="num">Buckling / Carryover</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="fail">FAIL (STRUCT)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  
+  </section>
+  <section class="content-sec">
+
+    <h2 data-lang="sl">4. Poštena R4 ekonomika proti svetovnemu vrhu (FOAK / NOAK CAPEX + oportunitetna cena padca)</h2>
+    <h2 data-lang="en">4. Honest R4 Economics vs World SOTA (FOAK / NOAK CAPEX + Hydro Opportunity Cost)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-lang="sl">Domena &amp; Tehnologija (Q<sub>w</sub> = 250 L/s, CRF 7 %, 150 €/MWh<sub>e</sub>)</th>
+            <th data-lang="en">Domain &amp; Technology (Q<sub>w</sub> = 250 L/s, CRF 7%, 150 €/MWh<sub>e</sub>)</th>
+            <th>CAPEX [EUR]</th>
+            <th>Nivelirani strošek</th>
+            <th data-lang="sl">Vračilna doba</th>
+            <th data-lang="en">Payback</th>
+            <th data-lang="sl">R4 Razsodba</th>
+            <th data-lang="en">R4 Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td><strong>C. ČN Aeracija (4 m padec, 7.5 m) · HTH-V2A M2 (samo OTR<sub>2nd</sub>!)</strong></td>
+            <td class="num">52k NOAK / 78k FOAK</td>
+            <td class="num"><strong>0.0493 / 0.0685 €/kg O₂</strong></td>
+            <td class="num"><strong>4.2 / 6.3 let</strong></td>
+            <td class="pass" data-lang="sl">ZMAGA (-61 % vs puhalo, TDG PASS!)</td>
+            <td class="pass" data-lang="en">WINS (-61% vs blower, TDG PASS!)</td>
+          </tr>
+          <tr>
+            <td>C. ČN Aeracija · R4 Omrežno puhalo + EPDM difuzorji (AAE 1.6)</td>
+            <td class="num">20k €</td>
+            <td class="num">0.1250 €/kg O₂</td>
+            <td class="num">—</td>
+            <td data-lang="sl">Osnovni R4 standard brez padca</td>
+            <td data-lang="en">Baseline SOTA without water drop</td>
+          </tr>
+          <tr class="hl">
+            <td><strong>B. Zrak 3.5 bar(a) (jašek, 80 % izkor., + sušilnik) · HTH-V2B M1</strong></td>
+            <td class="num">78k NOAK / 115k FOAK</td>
+            <td class="num"><strong>6.39 / 8.54 €/kNm³</strong></td>
+            <td class="num"><strong>5.6 let (NOAK)</strong></td>
+            <td class="pass" data-lang="sl">ZMAGA (~2× ceneje na neizkor. padcu)</td>
+            <td class="pass" data-lang="en">WINS (~2× cheaper on unused drop)</td>
+          </tr>
+          <tr>
+            <td>B. Zrak 3.5 bar(a) · HTH-V2B Z oportunitetno ceno Kaplana (12 k€/leto)</td>
+            <td class="num">78k NOAK</td>
+            <td class="num"><strong>13.82 €/kNm³</strong></td>
+            <td class="num">&gt;14 let</td>
+            <td class="fail" data-lang="sl">Izgubi, če je padec že primeren za MHE!</td>
+            <td class="fail" data-lang="en">Loses if drop is viable for Kaplan hydro!</td>
+          </tr>
+          <tr>
+            <td>B. Zrak 3.5 bar(a) · R4 Omrežni brezoljni vijačni + sušilnik</td>
+            <td class="num">22k €</td>
+            <td class="num">12.14 €/kNm³</td>
+            <td class="num">—</td>
+            <td data-lang="sl">Kompakten, a visok električni OPEX</td>
+            <td data-lang="en">Compact, high electricity OPEX</td>
+          </tr>
+          <tr>
+            <td><strong>A. Elektrika (6 m)</strong> · R4 Arhimedov vijak / Kaplan (73 % w2e)</td>
+            <td class="num">75k €</td>
+            <td class="num"><strong>110.3 €/MWh<sub>e</sub></strong></td>
+            <td class="num">—</td>
+            <td class="pass" data-lang="sl">R4 ZMAGOVALEC (pasovna el.)</td>
+            <td class="pass" data-lang="en">R4 WINNER (baseload power)</td>
+          </tr>
+          <tr>
+            <td>A. Elektrika (6 m) · HTH-V2C M4 Peaking (1500 h + hranilnik)</td>
+            <td class="num">168k €</td>
+            <td class="num">295.6 €/MWh<sub>e</sub></td>
+            <td class="num">—</td>
+            <td class="fail" data-lang="sl">ZAMRZNJENO kot raziskovalna veja do TRL 4</td>
+            <td class="fail" data-lang="en">FROZEN as research branch until TRL 4</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  
+  </section>
+  <section class="content-sec">
+
+    <h2 data-lang="sl">5. Usklajen ovržni klopni protokol T0-Bench (185 € DIY jedro / 450–600 € polno umerjeno)</h2>
+    <h2 data-lang="en">5. Model-Synced Falsification Benchtop T0-Bench (€185 DIY Core / €450–600 Calibrated Full)</h2>
+    <div class="cards-3">
+      <div class="card">
+        <h3 data-lang="sl">Napovedi v2 &amp; Pošteni GUM (±4.5–6 %)</h3>
+        <h3 data-lang="en">v2 Predictions &amp; Honest GUM (±4.5–6%)</h3>
+        <ul>
+          <li data-lang="sl"><strong>T0-P (DN32, 90°):</strong> napoved <strong>45,70 %</strong> pri 212,3 mbar(g) · 10 L izpodrivanje vode + gravimetrija · realna <strong>U<sub>95</sub> = ±4,5–6,0 %</strong> (Tip A + lezenje gladine + desorpcija).</li>
+          <li data-lang="en"><strong>T0-P (DN32, 90°):</strong> prediction <strong>45.70%</strong> at 212.3 mbar(g) · 10 L water displacement + gravimetry · honest <strong>U<sub>95</sub> = ±4.5–6.0%</strong> (Type A + level drift + desorption).</li>
+          <li data-lang="sl"><strong>T0-A (plitvi 0,65 m bazen + 4 kPa difuzor):</strong> napoved <strong>SAE<sub>tot</sub> = 2,23 kg/kWh</strong> (SAE<sub>2nd</sub> = 0,91) — popolnoma usklajeno s pragom PASS ≥ 1,65!</li>
+          <li data-lang="en"><strong>T0-A (shallow 0.65 m tank + 4 kPa stone):</strong> prediction <strong>SAE<sub>tot</sub> = 2.23 kg/kWh</strong> (SAE<sub>2nd</sub> = 0.91) — synced with PASS ≥ 1.65!</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">Fizično usklajene kontrole (C0..C3)</h3>
+        <h3 data-lang="en">Physically Matched Controls (C0..C3)</h3>
+        <ul>
+          <li><strong>C0:</strong> <span data-lang="sl">Tesnost (&lt; 0,01 L/min) &amp; ničelni padec ΔH = 0 m pri H<sub>sub</sub> = 2,10 m (Q<sub>air</sub> = 0,00 L/min).</span><span data-lang="en">Leak check (&lt; 0.01 L/min) &amp; zero-head ΔH = 0 m at H<sub>sub</sub> = 2.10 m (Q<sub>air</sub> = 0.00 L/min).</span></li>
+          <li><strong>C1:</strong> <span data-lang="sl"><strong>2,0 m nagnjen 10° vložek</strong> v isti 3,55 m zanki (1D napoved: STRATIFIED, padec 45,7 % → 33,9 % + vizualno čepkanje).</span><span data-lang="en"><strong>2.0 m inclined 10° insert</strong> inside the same 3.55 m loop (1D model: STRATIFIED, drop 45.7% → 33.9% + visual slugging).</span></li>
+          <li><strong>C2 / C3:</strong> <span data-lang="sl">1-var izolacija vrtinčnika &amp; namerni blowout + 5× -20 % ΔH test z ESP32-C3 DCC.</span><span data-lang="en">1-var swirl insert isolation &amp; deliberate blowout + 5× -20% ΔH test with ESP32-C3 DCC.</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">Vrata TRL 3 &amp; Meje klopi T0</h3>
+        <h3 data-lang="en">TRL 3 Gates &amp; T0 Scope Limits</h3>
+        <ul>
+          <li data-lang="sl"><strong class="pass">PASS:</strong> (η̄<sub>iso</sub> − U<sub>95</sub>) ≥ <strong>35,0 %</strong>; <strong class="fail">FAIL:</strong> &lt; 26,0 %; <strong>ARTIFACT:</strong> &gt; 65,0 % (enotno!).</li>
+          <li data-lang="en"><strong class="pass">PASS:</strong> (η̄<sub>iso</sub> − U<sub>95</sub>) ≥ <strong>35.0%</strong>; <strong class="fail">FAIL:</strong> &lt; 26.0%; <strong>ARTIFACT:</strong> &gt; 65.0% (unified!).</li>
+          <li data-lang="sl"><strong>Česa T0 NE validira:</strong> hiperbarične kemije pri 3,5 bar, polnoskalnih DN1700 lamel, dolgih zakasnitev DCC (10–40 s) in PE SDR7.4 uklona — to so vrata za terenski pilot TRL 4.</li>
+          <li data-lang="en"><strong>What T0 does NOT validate:</strong> 3.5 bar hyperbaric chemistry, full-scale DN1700 lamellae, 10–40 s DCC delays, and PE SDR7.4 buckling — those are TRL 4 field-pilot gates.</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="history">
+      <summary data-lang="sl">Zgodovina inženirskega razvoja (Faza 1 → Faza 2 → ZBOR): katere zgodnje izvedbe smo opustili in zakaj</summary>
+      <summary data-lang="en">Engineering Evolution History (Phase 1 → Phase 2 → ZBOR): Retired Intermediate Designs &amp; Why</summary>
+      <ul>
+        <li data-lang="sl"><strong>Položna dvofazna rečna cev (θ &lt; 20°):</strong> Rouseova stratifikacija (&lt; 2,5 m) in Bendiksenov <em>slug blowback</em> sta povzročala pulzacije 1,5–3,5 bar in utrujenostni lom zvarov → nadomeščeno z enofaznim <em>Adaptive Polyline</em> (α = 0) + navpičnim jedrom (90°).</li>
+        <li data-lang="en"><strong>Shallow two-phase river pipe (θ &lt; 20°):</strong> Rouse stratification (&lt; 2.5 m) and Bendiksen slug blowback caused 1.5–3.5 bar pulsations and weld fatigue failure → replaced by 1-phase <em>Adaptive Polyline</em> (α = 0) + vertical core (90°).</li>
+        <li data-lang="sl"><strong>Suha adiabatna turbina za pasovno elektriko:</strong> Ekspanzija zamrzne pri -38,8 °C in ne more tekmovati s Kaplanom/Arhimedovim vijakom; tudi vršni M4 (296 €/MWh) je zamrznjen do TRL 4.</li>
+        <li data-lang="en"><strong>Dry adiabatic turbine for baseload power:</strong> Expansion freezes at -38.8 °C and cannot beat Kaplan/Archimedes screw; peaking M4 (296 €/MWh) is also frozen until TRL 4.</li>
+        <li data-lang="sl"><strong>Poddimenzionirani separator DN1000 &amp; PE100 SDR11 pri 25 m (ZBOR ugovor!):</strong> DN1000 je imel v<sub>sep,down</sub> = 0,318 m/s in 3,26× preobremenjene lamele; SDR11 pri polnem spodnjem tlaku + 3 % ovalnosti pade na SF = 1,24 → popravljeno v DN1700 (48× lamel) in SDR7.4 (SF = 4,75).</li>
+        <li data-lang="en"><strong>Undersized DN1000 separator &amp; PE100 SDR11 at 25 m (ZBOR catch!):</strong> DN1000 had v<sub>sep,down</sub> = 0.318 m/s and 3.26× overloaded lamellae; SDR11 under full bottom head + 3% ovality fails at SF = 1.24 → upgraded to DN1700 (48× lamellae) and SDR7.4 (SF = 4.75).</li>
+      </ul>
+    </details>
+  
+  </section>
+
+
+  <details class="drawer origin-drawer" id="origin-story">
+    <summary>
+      <span data-lang="sl">Izvorna zgodba nastanka (Origin Story — kako se je rodilo izvorno seme BD × AI)</span>
+      <span data-lang="en">Origin Story — How the Original BD × AI Research Seed Was Born</span>
+    </summary>
+    <div class="drawer-body">
+      <div data-lang="sl">
+      <p><strong>Izvor zamisli (april 2026):</strong> Vprašanje Bojana Dobrečeviča o tem, ali lahko tekoča reka brez vrtljivih podvodnih turbin neposredno stiska zrak, je rodilo prvotni koncept <em>Horizontal Trompe Hybrid (HTH)</em> — kombinacijo lijakastega zajema, vsesavanja zraka, ločevanja in po terenu prilagodljivega cevovoda (<em>Adaptive Polyline</em>).</p>
+      <blockquote>»Statika globine določa izhodni tlak zraka, ne pa gonilnega padca — koristna energija mora priti iz vodnega toka in naravnega višinskega padca.«</blockquote>
+      <p>Ko je naknadna dvofazna analiza pokazala, da v položnih ceveh (&lt; 20°) zračni mehurčki ne potujejo enakomerno, temveč se združujejo v povratne zračne čepe (<em>slug blowback</em>), je izvirno seme preživelo s preobratom: <em>Adaptive Polyline</em> ostane 100 % enofazna dovodna cev, celotno izotermno stiskanje pa se prestavi v navpični jašek ali obstoječ padec čistilne naprave.</p>
 </div>
-
-<nav><div class="wrap" style="max-width:860px">
-  <a href="#arena-status">Arena</a>
-  <a href="#ch1">Physics</a>
-  <a href="#ch2">River System</a>
-  <a href="#ch3">River Sizing</a>
-  <a href="#ch4">Ocean System</a>
-  <a href="#ch5">Ocean Sizing</a>
-  <a href="#ch6">PV/DGTE</a>
-  <a href="#ch7">Economics</a>
-  <a href="#ch8">Cross-Domain</a>
-  <a href="#ch9">Originality</a>
-  <a href="#ch10">Open Questions</a>
-  <a href="#ch11">Next Steps</a>
-</div></nav>
-
-<div class="wrap">
-
-<section id="arena-status" style="padding:24px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin:22px 0">
-<h2 style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--blue)">BENCH PRIORITY · DGTE ARENA v0.7a</h2><p>The arena ranks a transparent HTH/trompe channel as a low-cost first experiment. This is a proposed order of tests, not evidence of physical performance or validation of an energy model.</p><div class="note note-green"><strong>First build:</strong> measure flow, air entrainment, bubble survival, loaded airflow and separator pressure. Compare hydraulic input across the actual inlet/outlet boundaries with pneumatic output. Include debris and fouling observations; do not count separator depth as driving head.</div><p>Bench planner: <a href="./MDLxDCC-Arena-DGTE.html">MDLxDCC-Arena-DGTE.html</a>.</p>
-</section>
-
-<div style="padding:28px 24px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
-<h2 style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--blue)">ABSTRACT</h2><p>HTH is a proposed hydraulic air-compression architecture using current capture, air entrainment, a separator and terrain-adaptive pipes. When inlet and outlet return to the same river, static submergence pressure cancels in the driving-head balance. Available input comes from velocity head and the bed elevation drop, with hydraulic losses and outlet conditions deducted.</p><p>The preliminary head-balanced model gives 389.4 W over a 198 m example profile. Five of eight segments fail its bubble-transport check; retaining only the transport-passing segments gives approximately 283 W. These are conditional model estimates, not measurements from a working prototype or a validated power rating.</p><p>Ocean, wave and thermal variants are research possibilities with separate energy budgets. Their output, maintenance, lifetime and economics remain unmeasured. The first useful result would be a bench measurement of hydraulic input against pneumatic output.</p><p>MDL × DCC could later help allocate flow or compare layouts. This is a control hypothesis, not an independent physical confirmation of a computational kernel.</p>
+      <div data-lang="en">
+      <p><strong>Origin of the idea (April 2026):</strong> A question by Bojan Dobrečevič about current-driven air compression without submerged rotating machinery led to the original <em>Horizontal Trompe Hybrid (HTH)</em> concept — combining a funnel intake, air entrainment, separation, and terrain-adaptive piping (<em>Adaptive Polyline</em>).</p>
+      <blockquote>"Static separator depth sets air-delivery pressure, not driving head — useful energy must come from river current and bed elevation drop."</blockquote>
+      <p>When subsequent two-phase analysis revealed that shallow pipes (&lt; 20°) suffer bubble stratification and slug-flow blowback, the original seed evolved through inversion: <em>Adaptive Polyline</em> stays a 100% single-phase water conduit, while all isothermal compression is locked into a vertical drop or existing WWTP elevation step.</p>
 </div>
+    </div>
+  </details>
 
-<!-- CH1 -->
-<div class="ch" id="ch1">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">1</span><span class="ch-title">Founding Physics</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<h3>1.1 Pressure and driving head</h3><p>A trompe entrains air in water and delivers separated air under pressure. The water must lose usable hydraulic energy to do this. A deep separator can set a higher air-delivery pressure, but pressure at depth is not a source of continuous power.</p><h3>1.2 Current and river gradient</h3><ul><li><strong>Velocity head:</strong> ideal current capture offers at most v²/(2g) of head. At 3 m/s this is about 0.46 m, or 4.5 kPa for freshwater.</li><li><strong>Bed elevation drop:</strong> a 0.5% gradient over 100 m gives 0.5 m of additional elevation head.</li><li><strong>Static depth:</strong> depth plus burial determines approximate chamber gauge pressure. It cancels between submerged inlet and outlet in the same river and is not added to driving head.</li></ul><div class="formula">Δp_drive,ideal = ½ρv_capture² + ρgΔz_bed<br>Δp_static ≈ ρg(depth + burial) · delivery pressure only<br>P_hydraulic,in = ρgQΔH_boundary</div><p>The boundary head must include measured pressure, elevation and velocity terms. Outlet kinetic energy, pipe losses, two-phase flow and compression work reduce what can be recovered.</p><h3>1.3 Funnel and Venturi</h3><p>Continuity gives v_throat = Q/A_throat for the actual flow Q. An aperture-to-throat area ratio alone does not establish Q or an attainable throat velocity: the available head, losses, air loading and cavitation constrain the flow. Entrainment therefore needs measurement rather than a prescribed velocity threshold.</p><h3>1.4 Energy accounting</h3><p>Hydraulic input must cover compressed-air output and every loss. The proposed geometry is useful only if it transfers a measurable share of available river energy into loaded pneumatic output. Static pressure by itself cannot satisfy that balance.</p>
-</div></div>
 
-<!-- CH2 -->
-<div class="ch" id="ch2">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">2</span><span class="ch-title">River HTH System Architecture</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<h3>2.1 Core Components</h3>
-<ol>
-<li><strong>Funnel-Venturi Intake:</strong> Submerged funnel oriented upstream, with Venturi throat and air ports above waterline.</li>
-<li><strong>Downpipe Array:</strong> Pipes descending from throat to buried separation chamber. Multiple parallel pipes increase throughput.</li>
-<li><strong>Separation Chamber:</strong> Buried below river bed. Air separates from water and collects under pressure.</li>
-<li><strong>Compressed Air Reservoir & Discharge:</strong> Air storage with controlled release. Powers air turbine for electricity.</li>
-<li><strong>Water Return:</strong> Outflow pipe exits downstream, using river gradient for additional driving force.</li>
-</ol>
+  <details class="drawer graveyard-drawer">
+    <summary><span data-lang="sl">Zgodovina inženirskega razvoja (Faza 1 → Faza 2 → ZBOR): katere zgodnje izvedbe smo opustili in zakaj</span><span data-lang="en">Engineering Evolution History (Phase 1 → Phase 2 → ZBOR): Retired Intermediate Designs &amp; Why</span></summary>
+    <div class="drawer-body">
+      <ul>
+        <li data-lang="sl"><strong>Položna dvofazna rečna cev (θ &lt; 20°):</strong> Rouseova stratifikacija (&lt; 2,5 m) in Bendiksenov <em>slug blowback</em> sta povzročala pulzacije 1,5–3,5 bar in utrujenostni lom zvarov → nadomeščeno z enofaznim <em>Adaptive Polyline</em> (α = 0) + navpičnim jedrom (90°).</li>
+        <li data-lang="en"><strong>Shallow two-phase river pipe (θ &lt; 20°):</strong> Rouse stratification (&lt; 2.5 m) and Bendiksen slug blowback caused 1.5–3.5 bar pulsations and weld fatigue failure → replaced by 1-phase <em>Adaptive Polyline</em> (α = 0) + vertical core (90°).</li>
+        <li data-lang="sl"><strong>Suha adiabatna turbina za pasovno elektriko:</strong> Ekspanzija zamrzne pri -38,8 °C in ne more tekmovati s Kaplanom/Arhimedovim vijakom; tudi vršni M4 (296 €/MWh) je zamrznjen do TRL 4.</li>
+        <li data-lang="en"><strong>Dry adiabatic turbine for baseload power:</strong> Expansion freezes at -38.8 °C and cannot beat Kaplan/Archimedes screw; peaking M4 (296 €/MWh) is also frozen until TRL 4.</li>
+        <li data-lang="sl"><strong>Poddimenzionirani separator DN1000 &amp; PE100 SDR11 pri 25 m (ZBOR ugovor!):</strong> DN1000 je imel v<sub>sep,down</sub> = 0,318 m/s in 3,26× preobremenjene lamele; SDR11 pri polnem spodnjem tlaku + 3 % ovalnosti pade na SF = 1,24 → popravljeno v DN1700 (48× lamel) in SDR7.4 (SF = 4,75).</li>
+        <li data-lang="en"><strong>Undersized DN1000 separator &amp; PE100 SDR11 at 25 m (ZBOR catch!):</strong> DN1000 had v<sub>sep,down</sub> = 0.318 m/s and 3.26× overloaded lamellae; SDR11 under full bottom head + 3% ovality fails at SF = 1.24 → upgraded to DN1700 (48× lamellae) and SDR7.4 (SF = 4.75).</li>
+      </ul>
+    </div>
+  </details>
 
-<h3>2.2 Additional Energy Channels</h3>
-<table>
-<tr><th>#</th><th>Channel</th><th>Mechanism</th><th>Notes</th></tr>
-<tr><td>1</td><td>Kinetic (trompe)</td><td>Funnel + Venturi + air entrainment</td><td>Core HTH</td></tr>
-<tr><td>2</td><td>Separator depth</td><td>Sets delivery pressure; no additional driving energy</td><td>Pressure condition</td></tr>
-<tr><td>3</td><td>River gradient</td><td>Downstream outflow at lower elevation</td><td>Core HTH</td></tr>
-<tr><td>4</td><td>Thermal (DGTE)</td><td>Solar-heated surface vs. cold depth</td><td>Requires DGTE unit</td></tr>
-<tr><td>5</td><td>Vortex shedding</td><td>Kármán vortices; piezo or linear induction</td><td>Even at low velocity</td></tr>
-<tr><td>6</td><td>Evaporative ΔT</td><td>Moist air above river vs. ambient</td><td>Climate-dependent</td></tr>
-<tr><td>7</td><td>Bypass turbine</td><td>Conventional rotary turbine on parallel path</td><td>Governed split</td></tr>
-<tr><td>8</td><td>Air turbine</td><td>Compressed air drives turbine at discharge</td><td>Time-shifted output</td></tr>
-</table>
 
-<h3>2.3 DCC-Style Channel Governance</h3>
-<p>The multi-channel proposal creates a resource-allocation problem that could be studied with DCC-style methods. A proposed DCC controller would monitor measured channel output and allocate flow. Whether this improves energy recovery needs a controlled comparison.</p>
+  <footer class="page-footer">
+    <span>HTH-V2 · 1D DAE/ODE Arena sha256: 3e325f99f8ebb12f · TRL 1–2 (Model ≠ Dokaz) · BD × AI Lab</span>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="../index.html">MDL×DCC Home</a>
+      <a href="../BD/index.html">BD Portfolio</a>
+      <a href="./index.html">CRP Hub</a>
+      <a href="./Lift_Ring_CR.html">LIFT-RING CR</a>
+      <a href="../3d-wave/">3D-WAVe</a>
+    </nav>
+  </footer>
+</main>
 
-<h3>2.4 Adaptive Polyline Pipe — Reading the River</h3>
-<p>The distinction between "horizontal" and "vertical" trompe is a false binary. Real rivers have continuously varying profiles. A candidate HTH layout is a polyline that adapts to local topography:</p>
-<ul>
-<li><strong>Fast shallow section</strong> → funnel/Venturi intake: candidate current capture</li>
-<li><strong>Steep drop or cascade</strong> → diagonal/vertical pipe run: classical trompe physics</li>
-<li><strong>Deep pool (tolmun)</strong> → possible separation site; installation requirements remain site-specific</li>
-<li><strong>Gentle glide</strong> → long diagonal run following riverbed gradient</li>
-<li><strong>Rocky step</strong> → vertical trompe segment: concentrated head gain</li>
-</ul>
-<p>The pipe "reads" the river — it does not force a single geometry onto varied landscape. This suggests a layout-optimization problem with candidate nodes, boundary head, losses, transport constraints and installation cost.</p>
-<div class="note note-orange">Depth is a pressure condition, not a layout objective. In the head-balanced profile, the steep drop gives the largest estimated segment output. Layout selection must also satisfy bubble transport and losses.</div>
-</div></div>
-
-<!-- CH3 -->
-<div class="ch" id="ch3">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">3</span><span class="ch-title">Dimensioning: River Applications</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>All outputs here are preliminary estimates from the head-balanced model. They are not prototype measurements, guaranteed yields or validated operating regimes.</p><h3>3.1 Fast-river scenario</h3><p>Declared scenario: current 3 m/s, river depth 4 m, gradient 0.3%, chamber burial 3 m. The model estimates 2,068.2 W (about 2.1 kW). At constant operation this would correspond arithmetically to about 18.1 MWh/year; actual duty, entrainment and losses are unverified.</p><p>The 7 m separator submergence corresponds to about 68.7 kPa static gauge pressure. That pressure is not driving head. A proposed 8:1 contraction is a geometry choice, not evidence of an attainable high-speed throat flow.</p><h3>3.2 Personal-use scenario</h3><p>Declared scenario: current 1 m/s, depth 1.5 m, gradient 1%, chamber burial 1 m. The model estimates 41.7 W, equivalent to about 365 kWh/year only at continuous operation. A useful output rating still depends on measured loaded airflow and pressure.</p><h3>3.3 Adaptive polyline model</h3><div style="overflow-x:auto"><table><thead><tr><th scope="col">Segment</th><th scope="col">Length (m)</th><th scope="col">Current (m/s)</th><th scope="col">Depth (m)</th><th scope="col">Model net (W)</th><th scope="col">Bubble transport</th></tr></thead><tbody><tr><td>Fast shallow riffle</td><td>30</td><td>2.5</td><td>1.0</td><td>47.8</td><td>Fail</td></tr><tr><td>Transition slope</td><td>15</td><td>2.0</td><td>2.0</td><td>68.2</td><td>Pass</td></tr><tr><td>Deep pool</td><td>25</td><td>0.8</td><td>4.5</td><td>2.9</td><td>Fail</td></tr><tr><td>Rocky cascade</td><td>10</td><td>3.5</td><td>1.5</td><td>93.4</td><td>Pass</td></tr><tr><td>Moderate glide</td><td>40</td><td>1.5</td><td>2.5</td><td>26.9</td><td>Fail</td></tr><tr><td>Steep drop</td><td>8</td><td>3.0</td><td>2.0</td><td>121.1</td><td>Pass</td></tr><tr><td>Lower pool</td><td>20</td><td>0.7</td><td>4.0</td><td>0.0</td><td>Fail</td></tr><tr><td>Outflow glide</td><td>50</td><td>1.2</td><td>2.0</td><td>29.3</td><td>Fail</td></tr><tr><td>Total</td><td>198</td><td>—</td><td>—</td><td>389.4</td><td>3 of 8 pass</td></tr></tbody></table></div><p>Rows are rounded; the total is from the unrounded model. The profile has 1.66 m cumulative natural elevation drop. The 389.4 W total corresponds to 3,411 kWh/year at constant operation, but includes segments that fail bubble transport. Filtering those out leaves approximately 283 W. The deep pool contributes only 2.9 W; the steep drop is the largest modeled contributor. Even the filtered estimate requires experimental validation.</p>
-</div></div>
-
-<!-- CH4 -->
-<div class="ch" id="ch4">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">4</span><span class="ch-title">Ocean HTH System Architecture</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<h3>Ocean-specific research channels</h3><div style="overflow-x:auto"><table><thead><tr><th scope="col">#</th><th scope="col">Concept</th><th scope="col">Energy source and open requirement</th></tr></thead><tbody><tr><td>9</td><td>Wave-pressure oscillation</td><td>External waves; measure usable pressure and flow</td></tr><tr><td>10</td><td>Oscillating water column</td><td>Wave energy converted through an air turbine; separate loss budget</td></tr><tr><td>11</td><td>Tidal-current intake</td><td>Current energy; reversal, entrainment and losses need measurement</td></tr><tr><td>12</td><td>OTEC / thermal coupling</td><td>External hot/cold reservoirs and an independently evaluated heat engine</td></tr><tr><td>13</td><td>Salinity gradient</td><td>Mixing-energy conversion with its own membrane and pumping costs</td></tr><tr><td>14</td><td>Wave-vortex harvesting</td><td>Proposed transducer; output and fouling unmeasured</td></tr><tr><td>15</td><td>Wave-column trompe</td><td>Wave-driven water-level change; pneumatic output unmeasured</td></tr></tbody></table></div><p>Coastal, floating and combined thermal deployments are possible study configurations. No power rating, zero-maintenance behavior or economic advantage follows from listing these mechanisms. Each requires a site-specific input budget and measured conversion losses.</p>
-</div></div>
-
-<!-- CH5 -->
-<div class="ch" id="ch5">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">5</span><span class="ch-title">Dimensioning: Ocean Applications</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<h3>5.1 Tidal-current model scenario</h3><p>The existing head-balanced tidal scenario uses 3 m/s current, 10 m depth, zero bed gradient and a 45° pipe angle. It gives 2,322.6 W (about 2.3 kW) under its declared assumptions. Depth supplies chamber pressure, not an extra power source. This is not a measured tidal-device output; current reversal, duty cycle, entrainment, fouling and loss models remain open.</p><h3>5.2 Wave-column concept</h3><p>A wave-driven water column could compress air through changing water level and pressure. This is a separate wave-energy input and needs its own hydraulic-to-pneumatic budget. No array output rating or maintenance-free operation has been established for this proposal.</p>
-</div></div>
-
-<!-- CH6 -->
-<div class="ch" id="ch6">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">6</span><span class="ch-title">PV/DGTE Integration</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>PV cooling, low-temperature heat recovery and river-current compression are distinct energy paths. A DGTE/PV/HTH combination would need separate measurements and a shared loss budget before combined output or efficiency can be quoted.</p><ul><li>PV: solar electrical generation.</li><li>PV thermal recovery: proposed cooling and additional heat-engine output.</li><li>HTH: proposed conversion of measured river or tidal hydraulic input.</li><li>Thermal gradients: require a heat engine and external hot/cold reservoirs.</li><li>Air storage: shifts energy in time and has charging/discharging losses.</li></ul><p>No combined efficiency uplift or weather-independent baseload rating is established by the HTH model.</p>
-</div></div>
-
-<!-- CH7 -->
-<div class="ch" id="ch7">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">7</span><span class="ch-title">Economics: HTH vs. Micro-Hydro</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<h3>7.1 Compare equal useful output</h3><p>A cost comparison with a turbine requires measured output, operating hours, installation cost, maintenance, fouling and replacement data. Removing rotating underwater parts does not establish zero maintenance or a particular service life.</p><h3>7.2 Channel selection</h3><p>Extra channels add cost, controls and failure modes. The proposed MDL-style comparison should include complete lifetime costs per delivered unit of useful energy. Output from a single hydraulic stream must not be counted twice through alternative conversion paths.</p><h3>7.3 What the bench must establish</h3><ul><li>Usable pressure and airflow under load, not only unloaded chamber pressure.</li><li>Hydraulic input and pressure drop for the full intake-to-return boundary.</li><li>Availability under debris, biofouling and changing river conditions.</li><li>Installation and maintenance assumptions for a like-for-like turbine comparison.</li></ul><p>No TCO advantage or return on investment is demonstrated by the present model.</p>
-</div></div>
-
-<!-- CH8 -->
-<div class="ch" id="ch8">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">8</span><span class="ch-title">Cross-Domain Transfer — 8Z Kernel</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<p>MDL × DCC offers a possible way to compare pipe layouts, instrumentation and flow allocation. The physical experiment must stand on hydraulic and pneumatic measurements independently of that analogy.</p><div style="overflow-x:auto"><table><thead><tr><th scope="col">Proposed use</th><th scope="col">Required comparison</th></tr></thead><tbody><tr><td>Layout selection</td><td>Available boundary head, losses, transport and installation cost</td></tr><tr><td>Flow allocation</td><td>Useful output with and without adaptive control</td></tr><tr><td>Compression</td><td>Loaded airflow and pressure against hydraulic input</td></tr></tbody></table></div><p>Physical air compression and information compression are different quantities. A useful pneumatic output would not by itself confirm a cross-domain computational principle.</p>
-</div></div>
-
-<!-- CH9 -->
-<div class="ch" id="ch9">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">9</span><span class="ch-title">Originality Assessment & Kill Tests</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<h3>9.1 Research contribution and prior art</h3><p>The proposal combines current capture, air entrainment, terrain-adaptive piping and possible flow governance. Trompes, Venturi entrainment, wave chambers and compressed-air storage already exist. Related prior art includes submerged current-driven compressor concepts such as WO2016046689A1. Novelty of the specific combination requires a separate literature and patent review.</p><h3>9.2 Three physical gates</h3><ol><li><strong>Entrainment:</strong> measure the onset and amount of air capture for actual flow and geometry, including cavitation.</li><li><strong>Bubble transport:</strong> compare air entrained with air delivered to the separator under pressure.</li><li><strong>Energy:</strong> compare hydraulic input across the inlet/outlet boundaries with useful pneumatic output and losses.</li></ol><h3>9.3 Model status</h3><p>The head-balanced profile is not an all-gates pass: five of eight segments fail bubble transport. The model estimates 389.4 W before that transport filter and approximately 283 W after it. It neither proves practical operation nor settles thermodynamic closure of a real two-phase device.</p><h3>9.4 Evidence still needed</h3><p>Prototype measurements must establish entrainment, stable bubble transport, loaded pressure/flow, losses and repeatability before scale-up, service-life or economic claims.</p>
-</div></div>
-
-<!-- CH10 -->
-<div class="ch" id="ch10">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">10</span><span class="ch-title">Open Questions for AI8 Family</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<ol>
-<li>Funnel geometry: optimal contraction ratio for maximising entrainment while minimising cavitation?</li>
-<li>Bubble dynamics: how do bubbles survive the actually measured throat flow, pressure and cavitation conditions?</li>
-<li>Corrosion and biofouling in ocean deployments: anti-fouling coating vs. active CIP?</li>
-<li>Separation chamber design: does horizontal input require different geometry? CFD recommended.</li>
-<li>DCC governance: can we instrument 15 channels with real-time sensors at useful time-scales?</li>
-<li>Regulatory: environmental impact, fish passage, debris management?</li>
-<li>Wave column array: resonance tuning — pipe length matched to dominant wave period?</li>
-<li>Hybrid PV/DGTE/HTH: optimal site profile — sunny river valley? Coastal thermal gradient?</li>
-<li>Init paradox: does deliberately sub-optimal pipe placement lead to better flow discovery?</li>
-<li>Can the polyline layout optimiser become a standalone product even if the hardware is weak?</li>
-</ol>
-</div></div>
-
-<!-- CH11 -->
-<div class="ch" id="ch11">
-<div class="ch-head" onclick="toggle(this)"><span class="ch-num">11</span><span class="ch-title">Proposed Next Steps</span><span class="ch-arrow">▸</span></div>
-<div class="ch-body">
-<ol><li><strong>Bench boundary:</strong> define inlet/outlet elevations, pressures, velocities and flow. Record hydraulic input ρgQΔH across those boundaries.</li><li><strong>Transparent channel:</strong> vary actual flow and geometry; observe entrainment, bubble survival and cavitation.</li><li><strong>Loaded separator:</strong> measure pressure and air delivery rate, then compare pneumatic output with hydraulic input. Include leakage and pressure losses.</li><li><strong>Repeatability:</strong> repeat under changing flow and debris conditions before assigning a useful power rating.</li><li><strong>Scale and governance:</strong> only after that evidence, consider stream, ocean or adaptive-controller studies.</li></ol><div class="note note-green">The first decision is whether measurable useful pneumatic output survives the complete energy balance. A pressure reading alone is insufficient.</div>
-</div></div>
-
-<footer>
-  <div class="quote">"Less describes more." — Measure hydraulic input and useful pneumatic output.</div>
-  <p>Concept: Bojan Dobrečevič · 8Z Research Program · AIM³ Lab · April 2026</p>
-  <p>bd@siol.net · chessbest.org</p>
-</footer>
-
+<!-- ISO-128 Lightbox -->
+<div id="isoLightbox" class="lb-overlay" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="lb-box">
+    <div class="lb-head">
+      <div id="lbTitle" class="lb-title"></div>
+      <div class="lb-actions">
+        <a id="lbSvg" class="draw-btn" href="#" download>⬇ SVG</a>
+        <a id="lbRaw" class="draw-btn" href="#" target="_blank" rel="noopener">WebP ↗</a>
+        <button id="lbClose" type="button" class="draw-btn" aria-label="Close lightbox">✕</button>
+      </div>
+    </div>
+    <div class="lb-body">
+      <img id="lbImg" src="" alt="" />
+    </div>
+  </div>
 </div>
 
 <script>
-function toggle(el){
-  el.classList.toggle('open');
-  el.nextElementSibling.classList.toggle('open');
-}
+window.__CRP_DRAWINGS__ = {t0: { base: "assets/phase2/hth/T0_C02_HTH_Overview", title_sl: 'LIST T0 — HTH-V2-M250 Sistemska shema, višinske kote ∇ in P&ID tokovi (M 1:50)', title_en: 'SHEET T0 — HTH-V2-M250 System Overview, Elevations ∇ & P&ID Flows (Scale 1:50)' }, t1: { base: "assets/phase2/hth/T1_C02_HTH_MainSection", title_sl: 'LIST T1 — Glavna prereza: Detajl A (1:5) HGL Coandă-Venturi glava & Detajl B (1:10) Separator DN1700', title_en: 'SHEET T1 — Main Sections: Detail A (1:5) HGL Coandă-Venturi Head & Detail B (1:10) DN1700 Separator' }};
+
+(function(){
+  const htmlEl = document.documentElement;
+  const cfg = window.__CRP_DRAWINGS__ || {};
+  const langBtns = document.querySelectorAll('[data-lang-btn]');
+  const themeBtn = document.getElementById('btn-theme');
+
+  function updateDrawings(lang) {
+    const u = (lang === 'en') ? 'EN' : 'SL';
+    ['t0', 't1'].forEach(function(k) {
+      if (!cfg[k]) return;
+      const base = cfg[k].base;
+      const webp = base + '_' + u + '.webp';
+      const svg = base + '_' + u + '.svg';
+      const img = document.getElementById('img-' + k);
+      const aSvg = document.getElementById('svg-' + k);
+      const aWebp = document.getElementById('webp-' + k);
+      const prevBtn = document.getElementById('preview-' + k);
+      if (img) {
+        img.src = webp;
+        img.alt = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+      if (aSvg) {
+        aSvg.href = svg;
+        aSvg.setAttribute('download', svg.split('/').pop());
+      }
+      if (aWebp) aWebp.href = webp;
+      if (prevBtn) {
+        prevBtn.dataset.lbSrc = webp;
+        prevBtn.dataset.lbSvg = svg;
+        prevBtn.dataset.lbTitle = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+    });
+  }
+
+  function setLang(lang) {
+    const l = (lang === 'en') ? 'en' : 'sl';
+    htmlEl.setAttribute('lang', l);
+    langBtns.forEach(function(b) {
+      const match = b.getAttribute('data-lang-btn') === l;
+      b.classList.toggle('active', match);
+      b.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+    updateDrawings(l);
+    try { localStorage.setItem('mdlxdcc-crp-lang', l); } catch(e) {}
+  }
+
+  function setTheme(theme) {
+    const t = (theme === 'light') ? 'light' : 'dark';
+    htmlEl.setAttribute('data-theme', t);
+    if (themeBtn) {
+      themeBtn.textContent = (t === 'dark') ? '☀' : '☾';
+      themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      themeBtn.setAttribute('title', t === 'dark' ? 'Svetla / Light' : 'Temna / Dark');
+    }
+    try { localStorage.setItem('mdlxdcc-crp-theme', t); } catch(e) {}
+  }
+
+  langBtns.forEach(function(b) {
+    b.addEventListener('click', function() { setLang(b.getAttribute('data-lang-btn')); });
+  });
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      const cur = htmlEl.getAttribute('data-theme') || 'dark';
+      setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  // Lightbox logic
+  const lb = document.getElementById('isoLightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbSvg = document.getElementById('lbSvg');
+  const lbRaw = document.getElementById('lbRaw');
+  const lbClose = document.getElementById('lbClose');
+
+  function openLb(btn) {
+    if (!lb || !btn) return;
+    lbImg.src = btn.dataset.lbSrc || '';
+    lbImg.alt = btn.dataset.lbTitle || '';
+    lbTitle.textContent = btn.dataset.lbTitle || '';
+    lbSvg.href = btn.dataset.lbSvg || '#';
+    lbSvg.setAttribute('download', (btn.dataset.lbSvg || '').split('/').pop());
+    lbRaw.href = btn.dataset.lbSrc || '#';
+    lb.classList.add('open');
+  }
+  function closeLb() { if (lb) lb.classList.remove('open'); }
+
+  document.querySelectorAll('[data-lb-trigger]').forEach(function(btn) {
+    btn.addEventListener('click', function() { openLb(btn); });
+  });
+  if (lbClose) lbClose.addEventListener('click', closeLb);
+  if (lb) lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && lb && lb.classList.contains('open')) closeLb();
+  });
+
+  // Init (default dark; respect URL ?lang=en|sl)
+  setTheme('dark');
+  let initLang = 'sl';
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'sl') initLang = q;
+  } catch(e) {}
+  setLang(initLang);
+})();
+
 </script>
 </body>
 </html>

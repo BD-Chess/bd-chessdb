@@ -1,335 +1,857 @@
 <!DOCTYPE html>
-<html data-reader-size="3" lang="en">
+<html lang="sl" data-theme="dark">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
-<title>SORA — Hybrid Solar Orbital Ring Accelerator | BD × AI Lab</title>
-<meta name="description" content="SORA is an interstellar-infrastructure research concept. Geometry and energy are modeled; field coupling remains assumed. Arena gate outputs are conditional, not physical-feasibility evidence.">
-<link href="https://fonts.googleapis.com/" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Rajdhani:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>SORA V2.1 — Hybrid Orbital-Electrodynamic Accelerator Family (L0 Bench vs L2–L4 Horizon) | BD × AI Lab</title>
+<meta name="description" content="SORA V2.1: strict epistemic separation between benchtop physics verification (L0 T0-SORA, TRL 1–2) and long-term lunar/orbital/heliocentric horizon architectures (L2–L4, TRL 0–1 Horizon), with permanent GRAVEYARD retirement of 0.01 c discrete magnetic nodes." />
+<meta name="author" content="Bojan Dobrečevič" />
+<link rel="canonical" href="https://www.mdlxdcc.org/crp/SORA.html" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2334d399'/%3E%3C/svg%3E" />
 <style>
-:root{
-  --bg:#020409; --bg2:#060a14; --panel:rgba(15,23,41,.84); --panel2:rgba(20,30,51,.88);
-  --border:rgba(0,229,255,.13); --border2:rgba(0,229,255,.28);
-  --cyan:#00e5ff; --cyan-dim:rgba(0,229,255,.12); --gold:#f59e0b; --gold-dim:rgba(245,158,11,.12);
-  --green:#34d399; --green-dim:rgba(52,211,153,.12); --violet:#a78bfa; --rose:#ff6b8a; --orange:#fb923c;
-  --text:#e2e8f4; --muted:#8ca2c9; --dim:#627396; --shadow:0 22px 70px rgba(0,0,0,.34);
-  --reader-text:21px; --reader-small:14px; --reader-h1:clamp(2.6rem,7vw,5.9rem); --reader-h2:clamp(1.8rem,3.4vw,2.65rem); --reader-h3:clamp(1.25rem,2.3vw,1.75rem);
+:root, html[data-theme="dark"] {
+  --bg: #070b14;
+  --surface: #0f172a;
+  --surface2: #17233b;
+  --ink: #e8eef9;
+  --muted: #a3b3cc;
+  --border: #253654;
+  --border-strong: #354c74;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.13);
+  --bad: #f87171;
+  --bad-soft: rgba(248, 113, 113, 0.14);
+  --violet: #c4b5fd;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --topbar-bg: rgba(7, 11, 20, 0.92);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-html[data-reader-size="0"]{--reader-text:17px;--reader-small:12px;--reader-h1:clamp(2rem,6vw,4.1rem);--reader-h2:clamp(1.35rem,3vw,2rem);--reader-h3:clamp(1.05rem,2vw,1.35rem)}
-html[data-reader-size="1"]{--reader-text:18px;--reader-small:12.5px;--reader-h1:clamp(2.15rem,6.4vw,4.6rem);--reader-h2:clamp(1.45rem,3.1vw,2.2rem);--reader-h3:clamp(1.12rem,2.05vw,1.45rem)}
-html[data-reader-size="2"]{--reader-text:19.5px;--reader-small:13px;--reader-h1:clamp(2.35rem,6.8vw,5.2rem);--reader-h2:clamp(1.6rem,3.2vw,2.4rem);--reader-h3:clamp(1.18rem,2.1vw,1.58rem)}
-html[data-reader-size="3"]{--reader-text:21px;--reader-small:14px;--reader-h1:clamp(2.6rem,7vw,5.9rem);--reader-h2:clamp(1.8rem,3.4vw,2.65rem);--reader-h3:clamp(1.25rem,2.3vw,1.75rem)}
-html[data-reader-size="4"]{--reader-text:23px;--reader-small:15px;--reader-h1:clamp(2.9rem,7.5vw,6.4rem);--reader-h2:clamp(2rem,3.6vw,2.95rem);--reader-h3:clamp(1.38rem,2.5vw,1.95rem)}
-html[data-reader-size="5"]{--reader-text:25px;--reader-small:16px;--reader-h1:clamp(3.15rem,8vw,7rem);--reader-h2:clamp(2.2rem,3.9vw,3.25rem);--reader-h3:clamp(1.5rem,2.7vw,2.15rem)}
-html[data-reader-size="6"]{--reader-text:28px;--reader-small:18px;--reader-h1:clamp(3.45rem,8.6vw,7.6rem);--reader-h2:clamp(2.45rem,4.3vw,3.6rem);--reader-h3:clamp(1.7rem,3vw,2.4rem)}
-html[data-reader-size="7"]{--reader-text:32px;--reader-small:20px;--reader-h1:clamp(3.8rem,9.4vw,8.4rem);--reader-h2:clamp(2.75rem,4.8vw,4.1rem);--reader-h3:clamp(1.9rem,3.4vw,2.75rem)}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{min-height:100vh;overflow-x:hidden;color:var(--text);font-family:'Rajdhani',system-ui,sans-serif;font-size:var(--reader-text);line-height:1.72;background:radial-gradient(circle at 15% 12%,rgba(0,229,255,.10),transparent 32%),radial-gradient(circle at 88% 18%,rgba(167,139,250,.09),transparent 28%),radial-gradient(circle at 50% 100%,rgba(245,158,11,.07),transparent 42%),linear-gradient(180deg,var(--bg),#05070d 100%);}
-body:before,body:after{content:'';position:fixed;border-radius:50%;filter:blur(110px);opacity:.28;pointer-events:none;z-index:-1}
-body:before{width:48vw;height:48vw;left:-16vw;top:-14vh;background:radial-gradient(circle,rgba(0,229,255,.36),rgba(20,40,100,.12) 52%,transparent 72%);animation:floatA 25s ease-in-out infinite}
-body:after{width:44vw;height:44vw;right:-18vw;bottom:-20vh;background:radial-gradient(circle,rgba(245,158,11,.18),rgba(167,139,250,.13) 44%,transparent 72%);animation:floatB 31s ease-in-out infinite}
-@keyframes floatA{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(6vw,5vh,0)}}
-@keyframes floatB{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-5vw,-7vh,0)}}
-a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}::selection{background:var(--gold);color:#05070d}
-.noise{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--gold));z-index:500;width:0}
-.wrap{width:min(1160px,calc(100% - 42px));margin:0 auto}
-.topbar{position:sticky;top:0;z-index:100;background:rgba(2,4,9,.84);border-bottom:1px solid rgba(0,229,255,.09);backdrop-filter:blur(16px)}
-.topbar-inner{width:min(1260px,calc(100% - 42px));margin:0 auto;padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.brand{font-family:'JetBrains Mono',monospace;font-size:var(--reader-small);letter-spacing:.18em;text-transform:uppercase;color:var(--text);display:flex;gap:.65rem;align-items:center;text-decoration:none!important}
-.brand span{color:var(--cyan)}.top-links{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
-.top-links a{font-family:'JetBrains Mono',monospace;font-size:calc(var(--reader-small)*.9);padding:.38rem .65rem;border:1px solid rgba(0,229,255,.14);border-radius:999px;color:rgba(226,232,244,.72);background:rgba(255,255,255,.025);text-decoration:none!important}
-.top-links a:hover{color:var(--cyan);border-color:rgba(0,229,255,.35)}
-.hero{position:relative;overflow:hidden;padding:78px 0 42px}
-.hero-grid{position:absolute;inset:0;opacity:.16;background-image:linear-gradient(rgba(0,229,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.12) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 74%)}
-.hero-copy{position:relative;z-index:1;max-width:1100px}
-.eyebrow{font-family:'JetBrains Mono',monospace;font-size:var(--reader-small);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
-h1{font-size:var(--reader-h1);font-weight:700;line-height:.94;letter-spacing:-.055em;margin:0 0 1.1rem}
-h1 span{display:block;color:var(--cyan);text-shadow:0 0 28px rgba(0,229,255,.22)}
-.hero-sub{max-width:900px;color:rgba(226,232,244,.78);font-size:calc(var(--reader-text)*1.08);line-height:1.55;margin-bottom:1.2rem}
-.hero-kicker{max-width:880px;color:var(--muted);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:calc(var(--reader-text)*1.05)}
-.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.6rem 0 1.2rem}
-.cta{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.75rem 1.05rem;font-family:'JetBrains Mono',monospace;font-size:var(--reader-small);border:1px solid rgba(0,229,255,.24);background:rgba(0,229,255,.07);text-decoration:none!important;color:var(--text)}.cta.primary{background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(245,158,11,.12));border-color:rgba(0,229,255,.4);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:.75rem;margin-top:1.5rem}
-.stat{padding:1rem;border:1px solid var(--border);border-radius:18px;background:var(--panel);box-shadow:var(--shadow)}.stat strong{display:block;font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:calc(var(--reader-text)*1.35);line-height:1}.stat span{color:var(--muted);font-size:var(--reader-small);letter-spacing:.07em;text-transform:uppercase}
-.path-card{margin-top:1.1rem;padding:1.1rem;border:1px solid rgba(245,158,11,.2);border-radius:20px;background:linear-gradient(135deg,rgba(245,158,11,.09),rgba(15,23,41,.7))}
-.path-title{font-family:'JetBrains Mono',monospace;font-size:var(--reader-small);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.7rem}
-.path-line{font-family:'JetBrains Mono',monospace;white-space:pre;overflow:auto;color:#dbeafe;background:rgba(2,4,9,.55);border:1px solid rgba(245,158,11,.14);border-radius:14px;padding:1rem;font-size:calc(var(--reader-small)*.98)}
-.stage-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;margin-top:1rem}
-.stage{border:1px solid rgba(0,229,255,.11);background:rgba(11,17,32,.66);border-radius:16px;padding:.75rem;min-height:96px}
-.stage span{font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:var(--reader-small)}.stage strong{display:block;color:#fff;line-height:1.1;margin:.18rem 0}.stage em{display:block;color:var(--muted);font-style:normal;font-size:var(--reader-small);line-height:1.35}
-.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.25),transparent);margin:14px 0 34px}
-.toc-card{margin:0 auto 34px;padding:1rem;border:1px solid var(--border);border-radius:20px;background:rgba(15,23,41,.68)}.toc-title{font-family:'JetBrains Mono',monospace;color:var(--cyan);letter-spacing:.18em;text-transform:uppercase;font-size:var(--reader-small);margin-bottom:.7rem}.toc-links{display:flex;flex-wrap:wrap;gap:.45rem}.toc-links a{font-family:'JetBrains Mono',monospace;font-size:calc(var(--reader-small)*.9);padding:.42rem .68rem;border-radius:999px;border:1px solid rgba(0,229,255,.12);background:rgba(255,255,255,.025);color:rgba(226,232,244,.78);text-decoration:none!important}
-.paper-section{position:relative;margin:0 auto 28px;scroll-margin-top:80px}.section-num{position:absolute;left:-6px;top:4px;font-family:'JetBrains Mono',monospace;color:rgba(0,229,255,.32);font-size:var(--reader-small);letter-spacing:.12em}
-.paper-content{margin-left:42px;border:1px solid var(--border);border-radius:22px;padding:1.35rem 1.45rem;background:linear-gradient(180deg,rgba(15,23,41,.84),rgba(8,13,25,.76));box-shadow:var(--shadow)}
-.paper-content h2{font-size:var(--reader-h2);line-height:1.05;margin-bottom:.9rem;color:#fff;letter-spacing:-.025em}
-.paper-content h3{font-size:var(--reader-h3);line-height:1.15;margin:1.2rem 0 .6rem;color:var(--gold)}
-.paper-content p,.paper-content li{color:rgba(226,232,244,.80);font-size:var(--reader-text);line-height:1.72;margin:.78rem 0}
-.paper-content ul,.paper-content ol{padding-left:1.25rem;margin:.6rem 0}
-blockquote{margin:1rem 0;padding:1rem 1.1rem;border-left:3px solid var(--gold);border-radius:14px;background:rgba(245,158,11,.08);font-family:'Cormorant Garamond',serif;font-size:calc(var(--reader-text)*1.18);color:#fff;font-style:italic}
-pre{overflow:auto;margin:1rem 0;border:1px solid rgba(0,229,255,.14);border-radius:16px;background:rgba(2,4,9,.72);padding:1rem}
-code{font-family:'JetBrains Mono',monospace;color:#d9f99d;font-size:calc(var(--reader-small)*.98)}p code,li code{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.12);border-radius:6px;padding:.05rem .3rem;color:var(--cyan)}
-.table-wrap{overflow:auto;margin:1rem 0;border:1px solid rgba(0,229,255,.11);border-radius:16px}table{border-collapse:collapse;width:100%;min-width:640px;background:rgba(2,4,9,.35)}th,td{text-align:left;vertical-align:top;padding:.72rem .85rem;border-bottom:1px solid rgba(0,229,255,.08)}th{font-family:'JetBrains Mono',monospace;font-size:var(--reader-small);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);background:rgba(0,229,255,.06)}td{color:rgba(226,232,244,.79)}tr:last-child td{border-bottom:0}
-hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,158,11,.25),transparent);margin:1.2rem 0}
-.origin-card{margin:36px auto 70px;border:1px solid rgba(245,158,11,.2);border-radius:24px;background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(15,23,41,.75));padding:1.35rem 1.45rem;box-shadow:var(--shadow)}
-.origin-meta{font-family:'JetBrains Mono',monospace;font-size:var(--reader-small);color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.8rem}
-.origin-card h2{font-size:var(--reader-h2);line-height:1.08;margin-bottom:.8rem}.origin-card h3{font-size:var(--reader-h3);color:var(--gold);margin:1rem 0 .5rem}
-.origin-card p,.origin-card li{font-size:var(--reader-text);line-height:1.72;color:rgba(226,232,244,.8);margin:.75rem 0}
-.origin-note{border:1px solid rgba(0,229,255,.16);background:rgba(0,229,255,.06);border-radius:16px;padding:.9rem 1rem;color:rgba(226,232,244,.82)}
-details.origin-details{margin-top:1rem}.origin-details summary{cursor:pointer;display:inline-flex;border:1px solid rgba(245,158,11,.35);border-radius:999px;padding:.62rem .9rem;font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:var(--reader-small)}.origin-full{margin-top:1rem;border-top:1px solid rgba(245,158,11,.18);padding-top:1rem}
-.footer{padding:34px 0 120px;color:var(--muted);font-size:var(--reader-small)}
-.back-top{position:fixed;right:16px;bottom:86px;z-index:90;border:1px solid rgba(0,229,255,.25);border-radius:999px;background:rgba(2,4,9,.85);padding:.55rem .75rem;font-family:'JetBrains Mono',monospace;font-size:var(--reader-small);text-decoration:none!important}
-.reader-controls{position:fixed;right:14px;bottom:14px;z-index:95;display:flex;align-items:center;gap:8px;padding:8px;border:1px solid rgba(0,229,255,.30);border-radius:999px;background:rgba(5,7,13,.91);backdrop-filter:blur(16px);box-shadow:0 18px 55px rgba(0,0,0,.42);font-family:'JetBrains Mono',monospace}
-.reader-controls button{min-width:44px;min-height:44px;border:1px solid rgba(0,229,255,.30);border-radius:999px;background:rgba(0,229,255,.08);color:var(--cyan);font:800 18px/1 'JetBrains Mono',monospace;cursor:pointer}
-.reader-label{min-width:96px;text-align:center;color:rgba(231,234,242,.84);font-size:12px;letter-spacing:.08em;text-transform:uppercase;user-select:none}
-@media(max-width:860px){.top-links{display:none}.wrap,.topbar-inner{width:min(100% - 28px,1160px)}.hero{padding:52px 0 28px}.stats{grid-template-columns:repeat(2,1fr)}.stage-strip{grid-template-columns:repeat(2,1fr)}.paper-content{margin-left:0;padding:1rem}.section-num{position:static;margin-bottom:.35rem}.paper-section{margin-bottom:20px}.reader-controls{left:50%;right:auto;transform:translateX(-50%);bottom:12px}.back-top{display:none}}
-@media(max-width:520px){body{font-size:var(--reader-text)}.hero-sub,.hero-kicker{font-size:var(--reader-text)}.stats{grid-template-columns:1fr}.stage-strip{grid-template-columns:1fr}.stage{min-height:0}table{min-width:720px}.reader-label{min-width:92px}}
-@media print{.topbar,.reader-controls,.back-top,.progress,.noise{display:none!important}body{background:#fff;color:#111}.paper-content,.origin-card{box-shadow:none;background:#fff;border:1px solid #ccc}*{color:#111!important}}
+html[data-theme="light"] {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface2: #eef2f8;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
+  --ok: #047857;
+  --ok-soft: #dcfce7;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
+  --violet: #5b21b6;
+  --violet-soft: #ede9fe;
+  --topbar-bg: rgba(246, 248, 252, 0.95);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 5px; padding: 1px 5px; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+strong { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Sticky Top CRP Navigation */
+header.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto;
+  padding: 10px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.brand-link {
+  font-family: var(--mono); font-weight: 800; font-size: 0.86rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 4px;
+}
+.brand-sep { color: var(--border-strong); font-family: var(--mono); }
+.brand-page {
+  font-family: var(--mono); font-weight: 700; font-size: 0.84rem;
+  color: var(--ink);
+}
+.top-nav {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.top-nav a {
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+  color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 12px; min-height: 44px; min-width: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+.top-nav a:hover, .top-nav a.nav-active {
+  color: var(--accent); border-color: var(--accent);
+  background: var(--accent-soft); text-decoration: none;
+}
+.controls {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.lang-switch {
+  display: inline-flex; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px;
+}
+.ctrl-btn {
+  cursor: pointer; background: transparent; color: var(--muted);
+  border: 1px solid transparent; border-radius: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  font-family: var(--mono); font-weight: 700; font-size: 0.82rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+.ctrl-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+.ctrl-btn.active { background: var(--accent); color: #041322; border-color: var(--accent); }
+html[data-theme="light"] .ctrl-btn.active { color: #ffffff; }
+.theme-btn {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--ink);
+  border-radius: 10px;
+}
+
+/* Main Container */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 64px; }
+
+/* Hero */
+.hero {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface2);
+  color: var(--ink); max-width: 100%; line-height: 1.35;
+}
+.badge.warn, .badge-trl { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+.badge.ok, .badge-pass { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.badge.info, .badge-info { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.badge.hor, .badge-hor { border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 3.1vw, 2.3rem);
+  line-height: 1.22; color: var(--ink); letter-spacing: -0.02em;
+}
+.hero p.lead, .lead {
+  margin: 0 0 16px; color: var(--muted);
+  font-size: 1rem; max-width: 96ch; line-height: 1.65;
+}
+.epi-strip, .callout {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  border-left: 4px solid var(--warn);
+  padding: 13px 16px; border-radius: 10px;
+  font-size: 0.91rem; color: var(--ink); margin: 14px 0;
+}
+.callout.danger {
+  background: var(--bad-soft); border-color: var(--bad); border-left-color: var(--bad);
+}
+.callout.bridge {
+  background: var(--accent-soft); border-color: var(--accent); border-left-color: var(--accent);
+}
+.epi-strip strong, .callout strong { color: var(--warn); }
+.callout.danger strong { color: var(--bad); }
+.callout.bridge strong { color: var(--accent); }
+
+/* Evolution Arc Banner (used on Lift_Ring_CR etc.) */
+.evo-arc {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 14px 0 6px; padding: 12px 14px;
+  border-radius: 12px; background: var(--surface2);
+  border: 1px solid var(--border-strong); font-size: 0.84rem;
+}
+.evo-step {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 999px; min-height: 36px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 0.77rem; font-weight: 700; color: var(--ink);
+}
+.evo-step.current { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.evo-step.fail-step { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.evo-arrow { color: var(--muted); font-family: var(--mono); font-weight: 800; }
+
+/* KPI Grid */
+.kpi-grid, .kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px; margin: 18px 0 4px;
+}
+.kpi {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 15px; min-width: 0;
+}
+.kpi .k-lbl, .kpi .lbl {
+  font-size: 0.74rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--muted); font-weight: 700;
+}
+.kpi .k-val, .kpi .val {
+  font-size: 1.38rem; font-weight: 800; font-family: var(--mono);
+  color: var(--ink); margin: 4px 0 3px; word-break: break-word;
+}
+.kpi .k-sub, .kpi .sub { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+/* Sections & Cards */
+section.content-sec {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px 24px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+section.content-sec h2 {
+  margin: 0 0 14px; font-size: 1.3rem; color: var(--ink);
+  padding-bottom: 9px; border-bottom: 1px solid var(--border);
+  line-height: 1.3;
+}
+section.content-sec h3 { margin: 16px 0 8px; font-size: 1.03rem; color: var(--accent); }
+section.content-sec p { margin: 0 0 12px; color: var(--muted); }
+.cards-3, .grid3 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px; margin-top: 12px;
+}
+.grid2 {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px; margin-top: 12px;
+}
+.card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px; min-width: 0;
+}
+.card h3 { margin-top: 0; color: var(--accent); }
+.card p, .card li { color: var(--muted); font-size: 0.92rem; }
+.card ul, .card ol { margin: 8px 0 0; padding-left: 20px; }
+.card li { margin-bottom: 6px; }
+
+/* ISO-128 Drawings Grid & Cards */
+.drawings-grid, .drawing-grid {
+  display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 12px;
+}
+.drawing-card, .fig {
+  margin: 0; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.drawing-head {
+  padding: 12px 16px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; flex-wrap: wrap;
+}
+.drawing-head strong { color: var(--ink); font-size: 0.93rem; }
+.drawing-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.draw-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 44px; padding: 0 12px; border-radius: 8px;
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+  border: 1px solid var(--border-strong); background: var(--surface2);
+  color: var(--accent); cursor: pointer; text-decoration: none;
+}
+.draw-btn:hover { border-color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+.drawing-preview-btn {
+  display: block; position: relative; width: 100%; padding: 8px;
+  border: 0; background: #f8fafc; cursor: zoom-in; text-align: left;
+}
+.drawing-preview-btn img {
+  display: block; width: 100%; height: auto;
+  border-radius: 6px; background: #f8fafc;
+}
+.zoom-pill {
+  position: absolute; right: 16px; bottom: 16px;
+  padding: 5px 10px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+  background: rgba(7, 11, 20, 0.88); color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.55); pointer-events: none;
+}
+.drawing-cap {
+  padding: 11px 16px; font-size: 0.86rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+/* Tables */
+.table-wrap {
+  width: 100%; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: 10px;
+  margin: 12px 0; background: var(--surface);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 620px; }
+th, td {
+  padding: 10px 12px; text-align: left;
+  border-bottom: 1px solid var(--border); vertical-align: top;
+}
+th { background: var(--surface2); color: var(--ink); font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+td { color: var(--muted); }
+td strong { color: var(--ink); }
+tr:last-child td { border-bottom: 0; }
+tr.hl td { background: var(--ok-soft); color: var(--ink); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pass { color: var(--ok); font-weight: 800; }
+.warn-t { color: var(--warn); font-weight: 800; }
+.fail { color: var(--bad); font-weight: 800; }
+.pill-ok, .pill-warn, .pill-bad, .pill-info, .pill-hor {
+  display: inline-block; padding: 2px 8px; border-radius: 6px;
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+}
+.pill-ok { background: var(--ok-soft); color: var(--ok); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-bad { background: var(--bad-soft); color: var(--bad); }
+.pill-info { background: var(--accent-soft); color: var(--accent); }
+.pill-hor { background: var(--violet-soft); color: var(--violet); }
+
+/* Collapsible Drawers (Origin Story & Graveyard) */
+details.drawer {
+  margin-top: 18px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px;
+  overflow: hidden; box-shadow: var(--shadow);
+}
+details.origin-drawer { border-left: 4px solid var(--warn); }
+details.graveyard-drawer { border-left: 4px solid var(--border-strong); }
+details.drawer > summary {
+  cursor: pointer; list-style: none;
+  padding: 15px 18px; min-height: 52px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-weight: 700; font-size: 0.95rem; color: var(--ink);
+  background: var(--surface2); user-select: none;
+}
+details.drawer > summary::-webkit-details-marker { display: none; }
+details.drawer > summary::after {
+  content: "▾"; font-family: var(--mono); color: var(--accent);
+  transition: transform 0.2s ease; flex-shrink: 0;
+}
+details.drawer[open] > summary::after { transform: rotate(180deg); }
+.drawer-body { padding: 16px 18px; color: var(--muted); font-size: 0.92rem; }
+.drawer-body p { margin: 0 0 11px; }
+.drawer-body p:last-child { margin-bottom: 0; }
+.drawer-body blockquote {
+  margin: 12px 0; padding: 10px 14px;
+  border-left: 3px solid var(--warn); background: var(--warn-soft);
+  border-radius: 0 8px 8px 0; color: var(--ink); font-style: italic;
+}
+
+/* Lightbox Modal */
+.lb-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  padding: 14px; background: rgba(4, 8, 18, 0.92); backdrop-filter: blur(8px);
+}
+.lb-overlay.open { display: flex; }
+.lb-box {
+  max-width: 1240px; width: 100%; max-height: 94vh;
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 14px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+}
+.lb-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.lb-title { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+.lb-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lb-body {
+  padding: 12px; overflow: auto;
+  display: flex; align-items: center; justify-content: center;
+  background: #f8fafc; flex: 1 1 auto;
+}
+.lb-body img { max-height: 78vh; width: auto; max-width: 100%; display: block; }
+
+/* Footer */
+footer.page-footer {
+  margin-top: 34px; padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 0.82rem; font-family: var(--mono);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.footer-nav { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Bilingual visibility rules */
+html[lang="sl"] [data-lang="en"] { display: none !important; }
+html[lang="en"] [data-lang="sl"] { display: none !important; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 16px 12px 48px; }
+  .hero, section.content-sec { padding: 18px 15px; border-radius: 14px; }
+  .topbar-inner { padding: 8px 12px; }
+  .top-nav a { font-size: 0.74rem; padding: 0 10px; }
+  .kpis, .kpi-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
-<body id="top">
-<div class="noise"></div><div class="progress" id="progress"></div>
-<nav class="topbar"><div class="topbar-inner"><a class="brand" href="index.html"><span>CRP</span> SORA</a><div class="top-links"><a href="index.html">CRP Hub</a><a href="#one-page-summary">Summary</a><a href="#the-hybrid-baseline-geometry">Hybrid Geometry</a><a href="#open-gates">Gates</a><a href="#sora-sim-initial-specification">SORA-Sim</a><a href="#origin-story">Origin</a></div></div></nav>
-<header class="hero"><div class="hero-grid"></div><div class="wrap hero-copy"><div class="eyebrow">Interstellar infrastructure concept · conditional models</div><h1>SORA <span>Solar Orbital Ring Accelerator</span></h1><p class="hero-sub">A staged launch architecture where the spacecraft is not asked to carry one impossible engine. The payload moves through reusable solar-system infrastructure: magnetic arc sectors, a sun-grazing perihelion throat, a curved-to-straight outbound runway, detached bow-wall cruise, and destination seeding.</p><p class="hero-kicker">Public stance: a research architecture with conditional geometry and energy models. Actual field coupling and mission feasibility remain unestablished.</p><div class="hero-actions"><a class="cta primary" href="#abstract">Read the paper →</a><a class="cta" href="#the-hybrid-baseline-geometry">Jump to hybrid design</a><a class="cta" href="#origin-story">Read origin story</a></div><div class="stats"><div class="stat"><strong>C0–C1</strong><span>current claim</span></div><div class="stat"><strong>C2</strong><span>first test target</span></div><div class="stat"><strong>R1</strong><span>seed probe anchor</span></div><div class="stat"><strong>8</strong><span>open gates</span></div></div><div class="path-card"><div class="path-title">Hybrid baseline path</div><div class="path-line">Arc sectors → perihelion injection → near-Sun Oberth throat → curved outbound corridor → straight runway → bow-wall cruise → destination seeding</div><div class="stage-strip"><div class="stage"><span>0</span><strong>Buildout</strong><em>solar node sectors</em></div><div class="stage"><span>1</span><strong>Sail</strong><em>optional first kick</em></div><div class="stage"><span>2</span><strong>Arc injector</strong><em>vector shaping</em></div><div class="stage"><span>3</span><strong>Perihelion</strong><em>safe solar dive</em></div><div class="stage"><span>4</span><strong>Oberth throat</strong><em>highest-value impulse</em></div><div class="stage"><span>5</span><strong>Outbound runway</strong><em>curved → straight</em></div><div class="stage"><span>6</span><strong>Bow wall</strong><em>cruise protection</em></div><div class="stage"><span>7</span><strong>Seeding</strong><em>target infrastructure</em></div></div></div></div></header>
-<div class="divider"></div>
-<main class="wrap"><aside class="toc-card"><div class="toc-title">Table of contents</div><div class="toc-links"><a href="#abstract">Abstract</a><a href="#one-page-summary">One-Page Summary</a><a href="#clarifying-the-word-ring">Clarifying the Word Ring</a><a href="#why-not-keep-racing-around-the-sun">Why Not Keep Racing Around the Sun?</a><a href="#the-hybrid-baseline-geometry">The Hybrid Baseline Geometry</a><a href="#perihelion-not-center-shot">Perihelion, Not Center-Shot</a><a href="#the-near-sun-acceleration-throat">The Near-Sun Acceleration Throat</a><a href="#the-curved-to-straight-outbound-runway">The Curved-to-Straight Outbound Runway</a><a href="#what-sora-is-not-claiming">What SORA Is Not Claiming</a><a href="#claim-ladder">Claim Ladder</a><a href="#open-gates">Open Gates</a><a href="#reference-mission-r1">Reference Mission R1</a><a href="#mission-classes-and-travel-time-honesty">Mission Classes and Travel-Time Honesty</a><a href="#dynamic-mass-and-energy-ledger">Dynamic Mass and Energy Ledger</a><a href="#control-and-autonomy">Control and Autonomy</a><a href="#sora-0-demonstrator">SORA-0 Demonstrator</a><a href="#sora-sim-initial-specification">SORA-Sim Initial Specification</a><a href="#what-would-falsify-sora">What Would Falsify SORA</a><a href="#partial-failure-value">Partial Failure Value</a><a href="#confidence-map">Confidence Map</a><a href="#conclusion">Conclusion</a><a href="#appendix-compact-equations">Appendix: Compact Equations</a><a href="#appendix-assumptions-file-sketch">Appendix: Assumptions File Sketch</a><a href="#origin-story">Origin story</a></div></aside><section class="paper-section" id="abstract">
-<div class="section-num">01</div>
-<div class="paper-content">
-<h2>Abstract</h2><p>SORA proposes a spacecraft payload moving through reusable solar-system infrastructure: orbital node arcs, perihelion injection, a powered near-Sun throat and a curved-to-straight outbound runway. Shielding and destination operations are additional proposed stages, each with its own mass, energy and control costs.</p><p>The existing SORA-Sim v0.1 and SORA-Arena v0.4 compute geometry, energy and assumption-dependent gate outputs. Their coupling module does not derive a force from field, current and separation; runway nodes have no modeled mass. A numerical pass therefore does not establish that real hardware can transfer the required impulse.</p><p>The research question remains whether a physically specified coupling system can support a useful mission after full infrastructure mass, heat, power, timing and destination-braking costs. The present models can screen declared assumptions. They cannot demonstrate physical feasibility, and their failures do not rule out every possible coupling technology or mission scenario.</p>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="brand-link" href="../index.html">MDL×DCC</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="brand-page">SORA V2.1</span>
+    </div>
+    <nav class="top-nav" aria-label="Primary CRP navigation">
+        <a href="../index.html">Home</a>
+        <a href="../BD/index.html">BD</a>
+        <a href="./index.html">CRP</a>
+        <a href="./Maglev_Assisted_Takeoff.html">MAT</a>
+        <a href="./Lift_Ring_CR.html">LIFT-RING CR</a>
+        <a href="../3d-wave/">3D-WAVe</a>
+    </nav>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" class="ctrl-btn active" data-lang-btn="sl" aria-pressed="true">SL</button>
+        <button type="button" class="ctrl-btn" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button id="btn-theme" type="button" class="ctrl-btn theme-btn" aria-label="Toggle color theme">☀</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="badges">
+      <span class="badge hor" data-lang="sl">L2–L4: TRL 0–1 · Dolgoročni obzor / Horizon</span>
+      <span class="badge hor" data-lang="en">L2–L4: TRL 0–1 · Long-Term Horizon Concept</span>
+      <span class="badge warn" data-lang="sl">L0 Klop T0-SORA: TRL 1–2 · Koncept pred klopno meritvijo (Model ≠ Dokaz)</span>
+      <span class="badge warn" data-lang="en">L0 Bench T0-SORA: TRL 1–2 · Pre-Bench Concept (Model ≠ Proof)</span>
+      <span class="badge ok" data-lang="sl">SORA-Sim v0.2 · 9/9 modelnih vrat PASS · G9 ODPRTO</span>
+      <span class="badge ok" data-lang="en">SORA-Sim v0.2 · 9/9 Model Gates PASS · G9 OPEN</span>
+
+    </div>
+    <h1 data-lang="sl">SORA V2.1 — Hibridna družina orbitalno-elektrodinamičnih pospeševalnikov (L0 Klop ↔ L2–L4 Obzor)</h1>
+    <h1 data-lang="en">SORA V2.1 — Hybrid Orbital-Electrodynamic Accelerator Family (L0 Bench ↔ L2–L4 Horizon)</h1>
+    
+    <p class="lead" data-lang="sl">
+      <strong>»Izvorno seme loči tovor od goriva in reakcijske mase — fizika pa ostro razmeji medzvezdni zid 0,01 c (GRAVEYARD) od zaprtih osončnih in lunarnih poti«:</strong> po polnem <code>11+1 fRHP</code>, 4-družinski neodvisni ne-Gemini ZBOR reviziji (<code>ChatGPT 6.2 · Mistral Large 4 · DeepSeek V4.1 · GLM 5.3</code>) in ZBOR-utrjeni deterministični CPU Areni <strong><code>SORA-Sim v0.2</code></strong> (<code>sim_c10_sora.py</code>, <code>code_sha=99db5f06fb7a2346</code>, <code>json_sha=cfdca2016892cc0e</code>, <code>9/9 MODEL GATES PASS</code>) projekt <code>SORA</code> strogo loči <strong>dolgoročni astrofizikalni potencial (<code>TRL 0–1 Horizon</code>)</strong> od <strong>takojšnje laboratorijske verifikacije (<code>L0 T0-SORA V2</code>, <code>336 / 434 €</code>, <code>TRL 1–2</code>)</strong>.
+    </p>
+    <p class="lead" data-lang="en">
+      <strong>"The original seed decouples payload from propellant and reaction mass—while physics sharply separates the 0.01 c interstellar wall (GRAVEYARD) from closed lunar and solar-system pathways":</strong> following full <code>11+1 fRHP</code>, an independent 4-family non-Gemini ZBOR audit (<code>ChatGPT 6.2 · Mistral Large 4 · DeepSeek V4.1 · GLM 5.3</code>), and the ZBOR-hardened deterministic CPU Arena <strong><code>SORA-Sim v0.2</code></strong> (<code>sim_c10_sora.py</code>, <code>code_sha=99db5f06fb7a2346</code>, <code>json_sha=cfdca2016892cc0e</code>, <code>9/9 MODEL GATES PASS</code>), <code>SORA</code> strictly separates <strong>long-term astrophysical horizon potential (<code>TRL 0–1</code>)</strong> from <strong>immediate benchtop falsification (<code>L0 T0-SORA V2</code>, <code>336 / 434 €</code>, <code>TRL 1–2</code>)</strong>.
+    </p>
+    
+    
+  </section>
+
+  <section class="content-sec">
+
+    <h2 data-lang="sl">1. Petstopenjska družina SORA-V2 (L0 → L4) in R4 matrika proti svetovnemu vrhu</h2>
+    <h2 data-lang="en">1. Five-Stage SORA-V2 Family (L0 → L4) &amp; R4 Public SOTA Benchmark Matrix</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="sl">Sistem / Referenca (TRL)</span><span data-lang="en">System / Reference (TRL)</span></th>
+            <th><span data-lang="sl">Režim &amp; Izkoristek</span><span data-lang="en">Regime &amp; Efficiency</span></th>
+            <th class="num"><span data-lang="sl">Masa / CAPEX</span><span data-lang="en">Mass / CAPEX</span></th>
+            <th class="num">OPEX (€/kg)</th>
+            <th><span data-lang="sl">Prelomnica &amp; R4 sodba (SORA-Sim v0.2)</span><span data-lang="en">Breakeven &amp; R4 Verdict (SORA-Sim v0.2)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SpaceX Starship</strong> (TRL 8–9)<br/><em>Komercialni raketni SOTA</em></td>
+            <td>LEO (32,1 MJ/kg) · 7,77 % kem. (413 MJ/kg_tov.)</td>
+            <td class="num">0 t orb · 5–15 G€</td>
+            <td class="num">60–400 (Luna 2.200)</td>
+            <td><span class="pill-ok">ZEMELJSKI SOTA</span> pod 11–50 kt/leto; nepogrešljiv gradbeni nosilec za L2/L3.</td>
+          </tr>
+          <tr>
+            <td><strong>SORA-LSMD V2 (L2a Luna) ★</strong><br/><em>TRL 1–2 · Primarna bližnja niša</em></td>
+            <td>2,50 km/s LOX (10,62+3,54 km) · <strong>73,4 % neto</strong> (82 % em/reg)</td>
+            <td class="num">0,4–1,5 kt · <strong>4–12 G€</strong>*</td>
+            <td class="num"><strong>1,50</strong> (&lt;15 O2)</td>
+            <td><span class="pill-ok">PRIMARNI BLIŽNJI ZMAGOVALEC</span> — prag <strong>182–546 ton/leto</strong> (povračilo 3,41 let @ 1 kt/l); 578 MW (21,2× EMALS).</td>
+          </tr>
+          <tr>
+            <td><strong>Lunar L1 Space Elevator</strong><br/><em>TRL 1–2 · Zylon HM</em></td>
+            <td>Površje → EML1 · Zylon TR = 7,555</td>
+            <td class="num">0,3–1 kt · 5–15 G€</td>
+            <td class="num">10–40</td>
+            <td><span class="pill-info">TEKMES L2a</span> — nizek pretok (20–50 t/l) proti LSMD (&gt;5.000 t/l), a brez 30 g pospeškov.</td>
+          </tr>
+          <tr>
+            <td><strong>SORA-Ring Lunar (L2b, 50 km)</strong><br/><em>TRL 0–1 Horizon</em></td>
+            <td>1,7–3,2 km/s · &lt;1 g potniški · σ_hoop = 0 MPa · TR = 1,0622</td>
+            <td class="num">1,3–7,6 kt · 6–22 G€</td>
+            <td class="num">3–10</td>
+            <td><span class="pill-warn">POGOJNO (RT-7)</span> — statični mascon trim 1 kW, a potrebna 3D GRAIL stopnja-60 propagacija.</td>
+          </tr>
+          <tr>
+            <td><strong>SORA-Ring VLEO-260 (L3)</strong><br/><em>TRL 0–1 Horizon · Dinamični Birch</em></td>
+            <td>260 km · v_r=11,2 &gt; v_esc · <strong>σ_hoop = 0 MPa</strong> · 68–78 %</td>
+            <td class="num">12–280 kt · 25–200 G€</td>
+            <td class="num">8–18 (27,5 MW idle)</td>
+            <td><span class="pill-warn">HORIZON / RT-2 POGOJNO</span> — prag 15–154 kt/l; brez 40k km cevi; AO 4,6 µm/l (SiO2); Whip DCC PASS.</td>
+          </tr>
+          <tr>
+            <td><strong>Paul Birch (1982)</strong> · <em>TRL 1</em></td>
+            <td>300 km · 10,5 km/s · a_lift=7,57 m/s² (0,851)</td>
+            <td class="num">0,18–1,8 Mt · 150 G€+</td>
+            <td class="num">8–25</td>
+            <td><span class="pill-info">TEMELJNA REFERENCA</span> — brez CuCrZr ščita, brez DCC dušenja bičanja in brez 3D-Hoytetherja.</td>
+          </tr>
+          <tr>
+            <td><strong>Keith Lofstrom (1985)</strong> · <em>TRL 1</em></td>
+            <td>80 km · 14 km/s · 1.428 g deflektor · cev obvezna (49 kW/m)</td>
+            <td class="num">15–50 kt · 25–55 G€</td>
+            <td class="num">10–30</td>
+            <td><span class="pill-info">REFERENCA</span> — preboj cevi na 80 km sprosti ~1,5 PJ v atmosferi.</td>
+          </tr>
+          <tr>
+            <td><strong>StarTram G1/G2 &amp; SpinLaunch</strong></td>
+            <td>G1: 30 g gora / G2: 22 km · SpinLaunch: 2,2 km/s @ 10.000 g</td>
+            <td class="num">1,5–6 Mt / 4 kt</td>
+            <td class="num">20–60 / 1.200+</td>
+            <td><span class="pill-info">REFERENCA</span> — Mach 25 plazemsko okno (StarTram) oz. 10.000 g izloči satelite (SpinLaunch).</td>
+          </tr>
+          <tr>
+            <td><strong>SORA-Solar IP V2 (L4)</strong><br/><em>TRL 0–1 Horizon · 0,08–0,20 AU</em></td>
+            <td><strong>50–150 km/s</strong> · Oberth 4,15–10,72× · 480 K v polni senci</td>
+            <td class="num">11–105 kt · 40–160 G€</td>
+            <td class="num">40–120 (0 goriva)</td>
+            <td><span class="pill-hor">HORIZON-FAR</span> — 550 AU v <strong>52,2 / 32,6 / 26,1 / 17,4 let</strong>; 281 km (2106 g) ali 1.310 km (500 g).</td>
+          </tr>
+          <tr>
+            <td><strong>Breakthrough Starshot</strong> vs <em>G-03</em></td>
+            <td>0,20 c (1–5 g čip) vs <em>Diskretna SORA 0,01 c</em></td>
+            <td class="num">0 t orb vs &gt;100 Mt</td>
+            <td class="num">4–10 M/g vs FAIL</td>
+            <td><span class="pill-bad">G-03 GRAVEYARD</span> — nad <strong>v_cross = 200 km/s</strong> odločilno zmaga fotonski žarek.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:6px 0 0" data-lang="sl">*CAPEX L2a (<code>4–12 G€</code>) že vključuje dostavo <code>400–1.500 t</code> strojne opreme z Lunar Starshipom (<code>0,88–3,30 G€</code> pri <code>2.200 €/kg</code>). ZBOR je odpravil zmedo glede oznake <code>t/yr</code>: <code>181,9–545,8</code> so <strong>tone/leto pretoka</strong> (ne let povračila — povračilna doba pri <code>1.000 t/leto</code> je <code>3,41 let</code>).</p>
+    <p style="font-size:12px;color:var(--muted);margin:6px 0 0" data-lang="en">*L2a CAPEX (<code>4–12 G€</code>) already includes Lunar Starship delivery of <code>400–1,500 t</code> hardware (<code>0.88–3.30 G€</code> at <code>2,200 €/kg</code>). ZBOR clarified the <code>t/yr</code> ambiguity: <code>181.9–545.8</code> is <strong>annual throughput in tonnes/year</strong> (not payback years—payback at <code>1,000 t/yr</code> is <code>3.41 years</code>).</p>
+  
+  </section>
+
+  <section class="content-sec" id="iso-drawings">
+    <h2 data-lang="sl">2. Tehnični risbi ISO-128 (T0 Portal klopi T0-SORA & lestvica L2–L4 · T1 Koaksialno grlo & AMB)</h2>
+    <h2 data-lang="en">2. ISO-128 Technical Drawings (T0 Bench T0-SORA Portal & L2–L4 Ladder · T1 Coaxial Throat & AMB)</h2>
+    <div class="drawings-grid">
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T0 — Portal klopi T0-SORA (650×1350 mm), lestvica L2a→L3→L4, zid 0,01 c in VLEO-260</strong>
+          <strong data-lang="en">SHEET T0 — Bench T0-SORA Portal (650×1350 mm), L2a→L3→L4 Ladder, 0.01 c Wall & VLEO-260</strong>
+          <div class="drawing-actions">
+            <a id="svg-t0" class="draw-btn" href="assets/phase2/sora/T0_C10_SORA_Overview_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t0" class="draw-btn" href="assets/phase2/sora/T0_C10_SORA_Overview_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
+          </div>
+        </div>
+        <button id="preview-t0" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/sora/T0_C10_SORA_Overview_SL.webp" data-lb-svg="assets/phase2/sora/T0_C10_SORA_Overview_SL.svg" data-lb-title="LIST T0 — Portal klopi T0-SORA (650×1350 mm), lestvica L2a→L3→L4, zid 0,01 c in VLEO-260">
+          <img id="img-t0" src="assets/phase2/sora/T0_C10_SORA_Overview_SL.webp" alt="LIST T0 — Portal klopi T0-SORA (650×1350 mm), lestvica L2a→L3→L4, zid 0,01 c in VLEO-260" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Namizna klop T0-SORA (TRL 1–2, 336/434 €) strogo ločena od dolgoročnega obzorja L2a→L3→L4 (TRL 0–1), izračunana meja zidu 0,01 c (v_cross = 200 km/s) in krivulja višine VLEO-260.</span>
+          <span data-lang="en">Benchtop T0-SORA portal (TRL 1–2, 336/434 €) strictly separated from long-term horizon ladder L2a→L3→L4 (TRL 0–1), computed 0.01 c wall (v_cross = 200 km/s), and VLEO-260 altitude curve.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="drawing-card">
+        <div class="drawing-head">
+          <strong data-lang="sl">LIST T1 — Prerez A–A koaksialnega grla (Ø26/28/52 mm), vrtinčni kalorimeter & bipolarni DCC AMB</strong>
+          <strong data-lang="en">SHEET T1 — Section A–A Coaxial Throat (Ø26/28/52 mm), Rotary Eddy Calorimeter & Bipolar DCC AMB</strong>
+          <div class="drawing-actions">
+            <a id="svg-t1" class="draw-btn" href="assets/phase2/sora/T1_C10_SORA_MainSection_SL.svg" download>⬇ SVG</a>
+            <a id="webp-t1" class="draw-btn" href="assets/phase2/sora/T1_C10_SORA_MainSection_SL.webp" target="_blank" rel="noopener">WebP ↗</a>
+          </div>
+        </div>
+        <button id="preview-t1" type="button" class="drawing-preview-btn" data-lb-trigger="1"
+          data-lb-src="assets/phase2/sora/T1_C10_SORA_MainSection_SL.webp" data-lb-svg="assets/phase2/sora/T1_C10_SORA_MainSection_SL.svg" data-lb-title="LIST T1 — Prerez A–A koaksialnega grla (Ø26/28/52 mm), vrtinčni kalorimeter &amp; bipolarni DCC AMB">
+          <img id="img-t1" src="assets/phase2/sora/T1_C10_SORA_MainSection_SL.webp" alt="LIST T1 — Prerez A–A koaksialnega grla (Ø26/28/52 mm), vrtinčni kalorimeter &amp; bipolarni DCC AMB" loading="eager" />
+          <span class="zoom-pill"><span data-lang="sl">Povečaj v Lightboxu ⤢</span><span data-lang="en">Zoom in Lightbox ⤢</span></span>
+        </button>
+        <figcaption class="drawing-cap">
+          <span data-lang="sl">Glavni prerez namiznega koaksialnega grla (N1 = 200, SELV 28 V DC), Detajl B vrtinčnega kalorimetra (4 mm PC ščit), Detajl C bipolarnega DCC magnetnega ležaja, Insert T1-Orb (TRL 0–1) in kosovnica [01]..[14].</span>
+          <span data-lang="en">Main section of the benchtop coaxial throat (N1 = 200, SELV 28 V DC), Detail B rotary eddy calorimeter (4 mm PC shield), Detail C bipolar DCC active magnetic bearing, Inset T1-Orb (TRL 0–1), and BOM [01]..[14].</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="content-sec">
+
+    <h2 data-lang="sl">3. Neodvisni 4-družinski ZBOR in vgrajeni popravki v SORA-Sim v0.2 (MF-01..MF-06)</h2>
+    <h2 data-lang="en">3. Independent 4-Family ZBOR Audit &amp; Embedded Fixes in SORA-Sim v0.2 (MF-01..MF-06)</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 data-lang="sl">Ključna ZBOR odkritja in popravki (Arena v2)</h3>
+        <h3 data-lang="en">Key ZBOR Findings &amp; Arena v2 Fixes</h3>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:13px">
+          <li><strong>MF-01 (VLEO-260 fizika):</strong> Eksplicitno dokazano <code>σ_hoop = 0,0 MPa</code> (dinamični Birchov obroč, <code>7,039 GN</code> = <code>4,575 GN</code> stator + <code>2,464 GN</code> vrvice, ostanek <code>0,000 GN</code>); dodana celotna planetarna moč mirovanja (<strong><code>27,45 MW</code></strong> povpr. / <strong><code>115,95 MW</code></strong> sončni max), erozija AO (<strong><code>4,64 µm/l</code></strong> s <code>SiO2/Al2O3</code> vs <code>138 mm/l</code> goli polimer) in ionosferski <code>v×B</code> MHD upor (<code>≤ 1,8 MW</code> izolirano vs <code>42 MW</code> neizolirano).</li>
+          <li><strong>MF-02 (L2a LSMD):</strong> Izkoristek izračunan iz ohmskih, inverterskih, hranilniških in jedrnih izgub (<code>82,04 % em</code>, <code>82,06 % reg</code> → <strong><code>73,40 %</code> neto</strong>); dodana vršna moč (<strong><code>578,3 MW</code></strong>, <code>2,59 GJ = 21,2× EMALS</code>), lunarni toplotni raztezek (<code>ΔT=280 K → 3,57 m Invar</code>), dostava v CAPEX-u in primerjava z lunarnim dvigalom L1 (<code>TR=7,555</code>).</li>
+          <li><strong>MF-03 (RT-2 Kessler):</strong> Pri <code>11,2 km/s</code> ubeži <code>70,2 %</code> delcev (<code>29 %</code> trenjsko zavrtih vezanih), pri <code>12,2 km/s</code> <strong><code>90,65 %</code></strong> — <code>L3 Kessler</code> pošteno označen <code>CONDITIONAL_OPEN</code>.</li>
+          <li><strong>MF-04 (L4 Solar-IP):</strong> Popravljen Oberth (<strong><code>4,15–10,72×</code></strong> @ <code>0,10 AU</code>), eksaktni časi <code>550 AU</code> (<strong><code>52,15 / 32,59 / 26,07 / 17,38 let</code></strong>), <code>480 K</code> stator strogo v 100 % senci (<code>4×Mo</code>, <code>37,4 W/m²</code>) in dodana <strong><code>500 g</code> nizko-g steza (<code>1.310 km</code>)</strong>.</li>
+          <li><strong>MF-05 &amp; MF-06 (G0/G1 &amp; T0):</strong> Eksplicitni <code>G0</code> numerični ostanki (<code>6,07e-15</code>, <code>8,33e-8</code>, <code>dt/2 = 0,0</code>), <code>G1</code> pošteno preimenovan v <em>Analitične in referenčne primerjave</em>, dodan neinduktivni <code>C0d_sham_bifilar</code>, polni komponentni <code>GUM k=2 = 1,49 %</code>, šum kalorimetra <code>0,074 W</code> (<code>SNR 534</code>) in opozorilo <code>L1 = 17.000 g</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-lang="sl">Verifikacijska vrata SORA-Sim v0.2 (0 % GPU)</h3>
+        <h3 data-lang="en">SORA-Sim v0.2 Verification Gates (0% GPU)</h3>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;font-family:var(--mono)">
+          <li><strong>G0:</strong> PASS (|Δp|/p=6,1e-15 · |ΔE|/E=8,3e-8 · dt/2=0,0 · C0d=0)</li>
+          <li><strong>G1:</strong> PASS (5 ref. benchmarkov max 0,0766 %: ISS, PSP, Birch, Lofstrom, SS)</li>
+          <li><strong>G2:</strong> PASS (TR=6,445 / 1,0622 · LSMD RT-5 · Hoyt 100 N SF=1,49)</li>
+          <li><strong>G3:</strong> PASS (Solar 48,8 kV η=0,90 · T0 C2=+214,9 mNs · 0,01c FAIL)</li>
+          <li><strong>G4:</strong> PASS (Whip +26,2→-0,0015 · N+2 0,31 mm · AMB 0,047 W/N)</li>
+          <li><strong>G5:</strong> PASS (VLEO 255 K · Solar ΔT=0,009 K · Litz 0,008 · SNR 534)</li>
+          <li><strong>G6:</strong> PASS (Antiphase δe=0 · Solar re-orb 0,05 d · 0,01c &gt;100 Mt FAIL)</li>
+          <li><strong>G7:</strong> PASS (TPS 997 K · RT-6 1187 K · 480 K umbra · q=0,03 FAIL)</li>
+          <li><strong>G8:</strong> PASS* (LHS N=1200: LSMD 100 % · VLEO 96,9 % · Solar 100 % · 0,01c 0,0 %)</li>
+          <li style="color:var(--warn)"><strong>G9:</strong> OPEN — Fizična klop T0-SORA V2 (0 fizičnih meritev)</li>
+        </ul>
+      </div>
+    </div>
+  
+  </section>
+  <section class="content-sec">
+
+    <h2 data-lang="sl">4. Klopni ovržni protokol T0-SORA V2 (336 € jedro / 434 € polno ≤ 450 € · G9 OPEN)</h2>
+    <h2 data-lang="en">4. Benchtop Falsification Protocol T0-SORA V2 (336 € Core / 434 € Full ≤ 450 € · G9 OPEN)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Test</th>
+            <th><span data-lang="sl">Modul &amp; Kontrole (SELV 28 V DC · 3,69 J · n = 15)</span><span data-lang="en">Module &amp; Controls (SELV 28 V DC · 3.69 J · n = 15)</span></th>
+            <th><span data-lang="sl">NDE napoved SORA-Sim v0.2</span><span data-lang="en">ODE Prediction SORA-Sim v0.2</span></th>
+            <th><span data-lang="sl">Trdi prag EXPERIMENT_PASS</span><span data-lang="en">Hard EXPERIMENT_PASS Gate</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>P1</strong></td>
+            <td>Modul A: <code>C0a</code> odprto, <code>C0b</code> 3 A DC, <code>C0c</code> kratki stik, <code>C0d</code> sham bifilarna</td>
+            <td class="num">C0a/b/d: 0,000 · C0c: -0,633 m/s</td>
+            <td><code>|Δv(C0a,b,d)| ≤ 0,015 m/s</code> IN <code>Δv(C0c) ≤ -0,40 m/s</code></td>
+          </tr>
+          <tr>
+            <td><strong>P2–P3</strong></td>
+            <td>Modul A: <code>C1</code> napačna faza vs <code>C2</code> bipolarni <code>DCC</code> + bilanca impulza</td>
+            <td class="num">C1: -215,0 · C2: +214,9 mNs (Ipk 22,5 A)</td>
+            <td><code>Δp(C2) ≥ +160 mNs</code>, <code>|ε_p| + U(k=2) &lt; 5,0 %</code> (model 2,43 %)</td>
+          </tr>
+          <tr>
+            <td><strong>P4–P5</strong></td>
+            <td>Modul B (4 mm PC ščit!): <code>S0a</code> Cu vs <code>S0b</code> Al vs <code>S1</code> Litz vs homopol.</td>
+            <td class="num">Cu 39,7 W (SNR 534) · Litz 0,008×</td>
+            <td><code>|P_m - P_th|/P_m ≤ 12 %</code>, <code>Litz/Cu ≤ 0,06</code>, homopol. <code>≥ 15×</code></td>
+          </tr>
+          <tr>
+            <td><strong>P6</strong></td>
+            <td>Modul C (1-DOF AMB): <code>C0</code> odprto vs <code>C1</code> PID vs <code>C2</code> bipolarni PM-bias <code>DCC</code></td>
+            <td class="num">C0/C1 trk · C2: 0,047 W/N (11,7 ms)</td>
+            <td>Lebdenje <code>&gt;120 s</code> po <code>[1,5; 4,5] mm</code>, <code>≤ 25 ms</code>, <code>≤ 0,60 W/N</code></td>
+          </tr>
+          <tr>
+            <td><strong>P7</strong></td>
+            <td>Modul D (indikativni RT test): <code>6P+12S SK99</code> pod <code>100 N</code>, prerez <code>2P+2S</code></td>
+            <td class="num">SF po rezu 1,49 · lezenje 0,062 %</td>
+            <td>Brez kaskadnega trga <code>24 h</code> pri RT, <code>ΔL/L ≤ 0,15 %</code> (indikativno)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  
+  </section>
+
+
+  <details class="drawer origin-drawer" id="origin-story">
+    <summary>
+      <span data-lang="sl">Izvorna zgodba nastanka (Origin Story — kako se je rodilo izvorno seme BD × AI)</span>
+      <span data-lang="en">Origin Story — How the Original BD × AI Research Seed Was Born</span>
+    </summary>
+    <div class="drawer-body">
+      <div data-lang="sl">
+      <p><strong>Izvor raziskovalnega vprašanja (12. maj 2026):</strong> Seme je bila uganka: <em>»Deček se je rodil leta 1950, umrl leta 1951 in bil star 20 let. Kako?«</em> Bojan je podvomil v skrito predpostavko, čigav koledar meri datume — vprašanje pa je od relativistične dilatacije časa preskočilo k pospeševalnikom delcev in zunanje napajanim vesoljskim plovilom.</p>
+      <blockquote>»Vesoljsko plovilo je tovor. Osončje je pospeševalnik.«</blockquote>
+      <p>Izvirno seme loči tovor od goriva in reakcijske mase. Kasnejša revizija <code>SORA-Sim v0.2</code> je ostro ločila, kaj pade (diskretna magnetna vozlišča pri <code>0,01–0,03 c</code>: <code>0,00 %</code> prehodnosti → <code>GRAVEYARD G-03</code>; nad <code>200 km/s</code> zmaga fotonski pogon) od zaprtih lunarnih in osončnih poti (<code>L2a</code>, <code>L3</code>, <code>L4</code> kot <code>TRL 0–1 Horizon</code>) ter takojšnje namizne klopi <code>L0 T0-SORA</code> (<code>TRL 1–2</code>).</p>
 </div>
-</section>
-<section class="paper-section" id="one-page-summary">
-<div class="section-num">02</div>
-<div class="paper-content"><h2>One-Page Summary</h2><p>SORA's strongest idea is not a magical ring, a claimed top speed, or a solved shield. Its strongest idea is the frame:</p><blockquote>The spacecraft is the payload. The solar system is the accelerator.</blockquote><p>The usual interstellar propulsion question is: what engine can a spacecraft carry? SORA asks a different question: what reusable solar-system infrastructure could repeatedly launch small payloads, and what is the smallest mission class that might close physically?</p><p>The clearest public geometry is:</p><pre><code class="language-text">Solar magnetic arc sectors
-        ↓
-Vector-shaping and angular-momentum reduction
-        ↓
-Sun-grazing perihelion trajectory
-        ↓
-Near-Sun magnetic / Oberth acceleration throat
-        ↓
-Curved outbound node corridor
-        ↓
-Longer straight phased magnetic runway
-        ↓
-Detached bow-wall cruise and destination seeding</code></pre><p>The key rule is simple:</p><blockquote>Use curved arcs while curvature is useful.<br/>Use the Sun while gravity is useful.<br/>Use the near-Sun throat while Oberth leverage is useful.<br/>Use the outbound runway once curvature becomes the enemy.</blockquote><p>The architecture is not yet feasible. The architecture is now testable.</p></div>
-</section>
-<section class="paper-section" id="clarifying-the-word-ring">
-<div class="section-num">03</div>
-<div class="paper-content"><h2>Clarifying the Word Ring</h2><p>The word "ring" should not be read as a rigid closed rail around the Sun. The first useful SORA infrastructure is a set of independent solar-orbiting magnetic nodes arranged into dense arc sectors or ringlets.</p><p>The spacecraft does not travel along the orbital infrastructure like a train on a track. It approaches a powered node arc, passes through a close-coupling encounter, receives a controlled impulse, and recedes. Distance controls coupling magnitude. Powered, time-varying, plasma, or phased interaction controls net energy transfer and direction.</p><p>A full 360-degree ring is a later scaling convenience, not a prerequisite. In the hybrid baseline, arcs act mainly as the injector and vector-shaping stage. The highest-speed part of the mission happens after injection, near perihelion and on the outbound runway.</p><pre><code class="language-text">Correct arc geometry:
-
-       payload inbound
-             \
-              \      closest coupling pass
-               *---------------------&gt; injected toward perihelion
-
-        o   o   o   o   o   o   o
-        powered orbital node arc / ringlet
-
-The payload approaches, couples, and leaves.
-It does not ride the arc as a mechanical rail.</code></pre></div>
-</section>
-<section class="paper-section" id="why-not-keep-racing-around-the-sun">
-<div class="section-num">04</div>
-<div class="paper-content"><h2>Why Not Keep Racing Around the Sun?</h2><p>A closed circular racetrack becomes punishing as speed rises because centripetal acceleration grows as speed squared:</p><pre><code class="language-text">a_c = v^2 / r</code></pre><p>At 0.01 c, a circular path at 1 AU requires roughly 6 g of centripetal acceleration. At 0.1 AU it requires roughly 60 g. At 0.03 c, the same radii require roughly 55 g and 550 g.</p><p>Those loads might not instantly destroy a tiny rugged probe, but they become a first-order problem for field smoothness, node timing, payload survival, structural design, thermal control, and navigation. This is why SORA does not treat the arc as a relativistic racetrack.</p><p>The arc stage is the injector. It builds useful velocity, sets the outgoing vector, reduces or shapes angular momentum, and prepares the solar dive. After that, curvature is no longer the friend. The architecture transitions into the perihelion throat and then the outbound runway.</p></div>
-</section>
-<section class="paper-section" id="the-hybrid-baseline-geometry">
-<div class="section-num">05</div>
-<div class="paper-content"><h2>The Hybrid Baseline Geometry</h2><p>SORA is best understood as a sequence of handoffs. Hardware useful in one regime but harmful in the next is discarded, silenced, folded, or repurposed.</p><div class="table-wrap"><table><thead><tr><th>Stage</th><th>Name</th><th>Function</th><th>Main open risk</th></tr></thead><tbody><tr><td>0</td><td>Infrastructure buildout</td><td>Deploy solar-orbiting node sectors, power, comms, control, replacement stock</td><td>Mass economy and deployment cost</td></tr><tr><td>1</td><td>Optional sail first stage</td><td>Use solar photon pressure for cheap initial velocity, then jettison sail</td><td>Sail material, control, thermal limits</td></tr><tr><td>2</td><td>Orbital magnetic arc sectors</td><td>External acceleration, vector shaping, angular-momentum management</td><td>Coupling force, heating, reaction accounting</td></tr><tr><td>3</td><td>Inward injection</td><td>Put payload onto a safe sun-grazing perihelion trajectory</td><td>Navigation and thermal margins</td></tr><tr><td>4</td><td>Near-Sun Oberth throat</td><td>Apply high-value prograde impulse while velocity is maximal</td><td>Node survival, timing, thermal load</td></tr><tr><td>5</td><td>Curved outbound corridor</td><td>Continue acceleration along the escaping hyperbola</td><td>Phasing, ripple, node density</td></tr><tr><td>6</td><td>Straight outbound runway</td><td>Continue push once the path is nearly linear</td><td>Infrastructure length and power</td></tr><tr><td>7</td><td>Cruise protection</td><td>Payload cruises behind detachable or abandonable bow-wall protection</td><td>Dust, debris plume, mass ratio</td></tr><tr><td>8</td><td>Destination seeding</td><td>Release carried nodes or sub-probes to start target-star infrastructure</td><td>Capture, braking, release timing</td></tr></tbody></table></div><p>The sequence matters. SORA is not one impossible machine. It is a chain of smaller physical bets, each setting up the next.</p></div>
-</section>
-<section class="paper-section" id="perihelion-not-center-shot">
-<div class="section-num">06</div>
-<div class="paper-content"><h2>Perihelion, Not Center-Shot</h2><p>The payload should not be aimed into the Sun's center. It should be aimed at a carefully chosen closest safe pass:</p><pre><code class="language-text">q = perihelion distance</code></pre><p>That distance is set by thermal survival, node survival, shield survival, navigation precision, solar atmosphere and corona risk, and the maximum acceptable acceleration and radiation environment.</p><p>The useful trajectory is a sun-grazing pass, not a collision course. The payload arrives at perihelion moving very fast. Near that point, a prograde push is worth more than the same push far from the Sun.</p><p>This is the Oberth logic:</p><pre><code class="language-text">Delta E ≈ v_perihelion * Delta v + 0.5 * Delta v^2</code></pre><p>The first term is the important one. When v_perihelion is large, each added Delta v produces much more final orbital energy. Falling toward the Sun gives temporary speed. Active prograde acceleration near perihelion converts that temporary speed into permanent escape energy.</p></div>
-</section>
-<section class="paper-section" id="the-near-sun-acceleration-throat">
-<div class="section-num">07</div>
-<div class="paper-content"><h2>The Near-Sun Acceleration Throat</h2><p>The perihelion stage is the densest and most demanding part of the infrastructure. It is not a passive gravity trick. It is a powered acceleration throat where the spacecraft is already moving fast and the system spends its most valuable impulse.</p><p>The throat should push mostly along the outgoing tangent, not radially into or away from the Sun.</p><pre><code class="language-text">                 outbound tangent
-                      /
-                     /
-              [ magnetic / plasma throat ]
-                   O  Sun</code></pre><p>Possible coupling mechanisms include a superconducting loop on the ship, an active ship electromagnet, a magnetic or electric sail interacting with node-generated plasma, or a phased-field traveling-wave sequence. Passive static magnetism is a control case, not the baseline solution.</p><p>The throat must be simulated with thermal and timing honesty. A perihelion accelerator that works only by assuming indestructible nodes is not a solution.</p></div>
-</section>
-<section class="paper-section" id="the-curved-to-straight-outbound-runway">
-<div class="section-num">08</div>
-<div class="paper-content"><h2>The Curved-to-Straight Outbound Runway</h2><p>After perihelion, the payload exits on a hyperbolic escape path. Close to the Sun, the path is still curved. Farther out, it becomes nearly straight.</p><p>So the outbound runway should not be a rigid straight rail starting beside the Sun. It should be a phased chain of independent nodes whose geometry follows the outbound hyperbola at first and gradually becomes an interstellar launch lane.</p><pre><code class="language-text">                  long straight escape lane
-                              /
-                             /
-                        ____/
-                    ___/
-                O--'
-               Sun
-
-The first nodes follow the curved escape path.
-Later nodes become an almost straight runway corridor.</code></pre><p>Each node is independent: solar-powered, thermally protected, station-kept or sail-balanced, and phasing its field locally. The virtual runway is a control pattern over a node swarm, not a continuous material structure.</p></div>
-</section>
-<section class="paper-section" id="what-sora-is-not-claiming">
-<div class="section-num">09</div>
-<div class="paper-content"><h2>What SORA Is Not Claiming</h2><p>SORA does not claim:</p><ul><li>that 10-30 percent c is currently feasible;</li><li>that passive static magnetic fields can accelerate a neutral spacecraft;</li><li>that magnetic or plasma coupling is strong enough at any declared scale;</li><li>that near-Sun node hardware can survive the required thermal environment;</li><li>that a detached bow wall is validated interstellar shielding;</li><li>that destination nodes can be passively dropped into useful target-star orbits;</li><li>that MDL x DCC governance proves physical feasibility;</li><li>that any physical gate has been demonstrated by the conditional simulator outputs.</li></ul><p>SORA does claim:</p><ul><li>the staged-infrastructure framing is coherent enough to model;</li><li>the current geometry avoids the false image of a payload riding a rigid ring;</li><li>the hard questions are finite enough to become gates;</li><li>the first serious mission class should be a small uncrewed seed probe, not a human-rated starship;</li><li>a failed SORA simulation can still produce useful engineering knowledge.</li></ul></div>
-</section>
-<section class="paper-section" id="claim-ladder">
-<div class="section-num">10</div>
-<div class="paper-content">
-<h2>Claim Ladder</h2><div style="overflow-x:auto"><table><thead><tr><th scope="col">Level</th><th scope="col">Meaning</th><th scope="col">Current evidence</th></tr></thead><tbody><tr><td>C0</td><td>Use established physical laws in the accounting</td><td>A modeling requirement, not proof of a realizable machine</td></tr><tr><td>C1</td><td>A staged architecture with named failure modes</td><td>Conceptual proposal</td></tr><tr><td>C2</td><td>Toy-model closure under declared assumptions</td><td>Conditional arena passes exist only for some assumption sets; physical coupling is not closed</td></tr><tr><td>C3</td><td>Physically specified subsystem closure</td><td>Not established</td></tr><tr><td>C4</td><td>Integrated mission envelope with conservative hardware assumptions</td><td>Not established</td></tr><tr><td>C5</td><td>Engineering-program candidate</td><td>Not established</td></tr></tbody></table></div><p>The public architecture claim remains conceptual (C0–C1). A model-level PASS means only that its implemented rules accepted its inputs. It cannot advance a physical claim level while force transfer, node mass or essential mission costs are unspecified.</p><p>Failure under one assumption set rejects that modeled scenario. A generous toy-model pass is a reason to inspect the assumptions, not evidence of an attainable speed, affordable infrastructure or a feasible mission.</p>
+      <div data-lang="en">
+      <p><strong>Origin of the research question (12 May 2026):</strong> The seed was a riddle: <em>"A boy was born in 1950, died in 1951, and was 20 years old. How?"</em> BD challenged the hidden assumption about whose calendar measures the dates — leading from relativistic time dilation to particle accelerators and externally powered spacecraft.</p>
+      <blockquote>"The spacecraft is the payload. The solar system is the accelerator."</blockquote>
+      <p>The core seed decouples payload from onboard propellant and reaction mass. Hardened <code>SORA-Sim v0.2</code> verification then drew a sharp physical line: retiring discrete magnetic nodes at <code>0.01–0.03 c</code> (<code>0.00%</code> LHS pass → <code>GRAVEYARD G-03</code>; photon beaming wins above <code>200 km/s</code>), framing lunar/VLEO/solar architectures strictly as <code>TRL 0–1 Horizon</code>, and isolating immediate benchtop physics in <code>L0 T0-SORA</code> (<code>TRL 1–2</code>).</p>
 </div>
-</section>
-<section class="paper-section" id="open-gates">
-<div class="section-num">11</div>
-<div class="paper-content">
-<h2>Open Gates</h2><div class="table-wrap"><table><thead><tr><th>Gate</th><th>Question</th><th>Pass condition</th></tr></thead><tbody><tr><td>A — Arc coupling</td><td>Can powered nodes transfer useful net momentum to a spacecraft-side coupling system?</td><td>Useful impulse without impossible field strength, coil mass, heating, or node energy</td></tr><tr><td>B — Smoothness and reaction</td><td>Can the node arc and runway produce acceptable acceleration ripple and pay back reaction forces?</td><td>Ripple, jerk, lateral impulse, node loss, and station-keeping remain inside declared limits</td></tr><tr><td>C — Perihelion survival</td><td>Can payload, throat nodes, and shielding survive the chosen solar pass?</td><td>Thermal, radiation, navigation, and material limits remain below failure thresholds</td></tr><tr><td>D — Oberth throat value</td><td>Does the near-Sun prograde push outperform equivalent far-Sun acceleration after full cost accounting?</td><td>Net mission energy gain survives node mass, thermal, and control penalties</td></tr><tr><td>E — Outbound runway</td><td>Can independent nodes continue acceleration along the curved-to-straight escape path?</td><td>Phasing, node density, power, and guidance remain plausible in at least one sweep island</td></tr><tr><td>F — Bow-wall cruise</td><td>Can detached shielding reduce risk more than it adds mass and debris hazard?</td><td>Ship-facing fluence and debris plume risk decrease enough to justify wall mass</td></tr><tr><td>G — Destination seeding</td><td>Can carried nodes or sub-probes create nonzero target-star infrastructure value?</td><td>At least one destination outcome above flyby-only science under credible node mass</td></tr><tr><td>H — Whole closure</td><td>Can all gates close at once under one consistent assumption set?</td><td>No subsystem passes only by deleting the cost of another subsystem</td></tr></tbody></table></div><p>The important gate is H. A run where coupling works only by deleting bow-wall mass does not pass. A run where bow-wall survival requires impossible launch energy does not pass. A run where destination seeding works only by assuming mature destination infrastructure does not pass.</p><p>These are physical requirements to be demonstrated. The arena’s PASS/FAIL labels evaluate its declared model assumptions; they are not measurements or proof that the physical gate has passed.</p>
+    </div>
+  </details>
+
+
+  <details class="drawer graveyard-drawer">
+    <summary><span data-lang="sl">Arhiv ovrženih zasnov — GRAVEYARD G-01..G-08 (klikni za razširitev · Pravilo R6)</span><span data-lang="en">Archive of Falsified Paths — GRAVEYARD G-01..G-08 (click to expand · Rule R6)</span></summary>
+    <div class="drawer-body">
+      <ul style="margin:12px 0 0;padding-left:18px;font-size:13px">
+      <li><strong>G-01 Pasivno statično magnetno pospeševanje &amp; pasivni crowbar:</strong> Konzervativno polje ima ničelni krožni integral; kratkostični vklop ustvari čisto zavorno silo (<code>C0c: -0,633 m/s</code>).</li>
+      <li><strong>G-02 Monolitni togi obroč okoli Sonca/planeta:</strong> Laplace–Maxwellova nestabilnost; pri <code>0,01 c</code> zahteva <code>&gt;10^5×</code> nad kovalentno trdnostjo ogljika.</li>
+      <li><strong>G-03 Diskretna magnetna vozlišča pri 0,01–0,03 c:</strong> Oberth pade na <code>1,13× / 1,04×</code>, preklop naraste na <code>25,8–77,2 MV</code>, <code>N ∝ v^4 = 2,9e11</code> vozlišč (<code>&gt;100 Mt</code>), Brandt+eddy quench <code>6,2e7 K</code>, <strong><code>LHS = 0,00 % PASS</code></strong>.</li>
+      <li><strong>G-04 Redko posejana nezasidrana vozlišča (10^5 km):</strong> <code>10 µrad</code> šum zgreši <code>2 m</code> odprtino za <code>1.000 m</code>.</li>
+      <li><strong>G-05 Pulzno-krio tuljave v globokem periheliju q &lt; 0,046 AU:</strong> Pri <code>q = 0,03 AU</code> TPS doseže <code>1.820 K</code> (razpad <code>Al2O3 &gt; 1.650 K</code>), Siegel–Howellov poševni tok <code>50,1 kW/m²</code> in Carnotova divergenca.</li>
+      <li><strong>G-06 Gol mezosferski rotor (80 km) &amp; vzdolžni Halbach EDS:</strong> Prostomolekulski upor na <code>80 km = 1,058 TW</code>; Halbach EDS generira <code>212 kW/m</code> (Cu plašč) oz. <code>19,2 MW/m</code> (golo železo) proti našemu homopolarnemu <code>0,060 W/m</code>.</li>
+      <li><strong>G-07 Enonitne vrvice v LEO &amp; nehlajena Dyneema SK99 nad 85 km:</strong> MMOD tveganje in termo-oksidativni razpad <code>SK99</code> nad <code>335 K</code> (AO erozija <code>138 mm/l</code>).</li>
+      <li><strong>G-08 Pod-ubežni nezaščiteni LEO rotor (10,0 km/s @ 400 km):</strong> Pretrgani delci zapolnijo vezane elipse <code>400 × 32.104 km</code> čez LEO/MEO/GEO.</li>
+    </ul>
+    </div>
+  </details>
+
+
+  <footer class="page-footer">
+    <span>SORA V2.1 · SORA-Sim v0.2 sha256: 99db5f06fb7a2346 · JSON sha256: cfdca2016892cc0e · L0 TRL 1–2 / L2–L4 TRL 0–1 Horizon · BD × AI Lab</span>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="../index.html">MDL×DCC Home</a>
+      <a href="../BD/index.html">BD Portfolio</a>
+      <a href="./index.html">CRP Hub</a>
+      <a href="./Lift_Ring_CR.html">LIFT-RING CR</a>
+      <a href="../3d-wave/">3D-WAVe</a>
+    </nav>
+  </footer>
+</main>
+
+<!-- ISO-128 Lightbox -->
+<div id="isoLightbox" class="lb-overlay" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="lb-box">
+    <div class="lb-head">
+      <div id="lbTitle" class="lb-title"></div>
+      <div class="lb-actions">
+        <a id="lbSvg" class="draw-btn" href="#" download>⬇ SVG</a>
+        <a id="lbRaw" class="draw-btn" href="#" target="_blank" rel="noopener">WebP ↗</a>
+        <button id="lbClose" type="button" class="draw-btn" aria-label="Close lightbox">✕</button>
+      </div>
+    </div>
+    <div class="lb-body">
+      <img id="lbImg" src="" alt="" />
+    </div>
+  </div>
 </div>
-</section>
-<section class="paper-section" id="reference-mission-r1">
-<div class="section-num">12</div>
-<div class="paper-content">
-<h2>Reference Mission R1</h2><p>R1 is the anchor mission so the architecture does not drift into vague optimism.</p><p>R1: uncrewed interstellar seed probe.</p><p>Mission goals:</p><ul><li>leave the solar system on an interstellar trajectory;</li><li>survive cruise behind a detachable or abandonable bow-wall system;</li><li>arrive as a fast flyby, partial-capture, or seed-release mission;</li><li>release one or more useful destination nodes or sub-probes;</li><li>return data or leave infrastructure value even if full deceleration fails.</li></ul><p>R1 is not a settlement mission. It is not a crewed starship. It is a slow, honest, simulation-first seed mission.</p><div class="table-wrap"><table><thead><tr><th>Parameter</th><th>First sweep values</th></tr></thead><tbody><tr><td>Payload mass</td><td>10 kg / 100 kg / 1000 kg</td></tr><tr><td>Target cruise speed</td><td>0.01 c / 0.03 c / 0.05 c / 0.10 c</td></tr><tr><td>Perihelion distance</td><td>conservative / aggressive / extreme</td></tr><tr><td>Coupler mass ratio</td><td>1x / 3x / 10x payload</td></tr><tr><td>Bow-wall mass ratio</td><td>0.3x / 1x / 3x / 10x payload</td></tr><tr><td>Seed-node mass ratio</td><td>0x / 1x / 3x payload</td></tr><tr><td>Outbound runway length</td><td>short / medium / long</td></tr><tr><td>Shield geometry</td><td>none / disk / shallow cone / oblique / vented / hybrid</td></tr><tr><td>Destination outcome</td><td>D0 / D1 / D2 / D3</td></tr></tbody></table></div><p>The sweep parameters below are hypothetical inputs. They are not an established mission envelope or attainable performance.</p>
-</div>
-</section>
-<section class="paper-section" id="mission-classes-and-travel-time-honesty">
-<div class="section-num">13</div>
-<div class="paper-content">
-<h2>Mission Classes and Travel-Time Honesty</h2><p>The first credible SORA target is not a fast crewed vehicle. It is a small uncrewed seed probe.</p><div class="table-wrap"><table><thead><tr><th>Class</th><th>Role</th><th>Approximate speed band</th><th>Alpha Centauri coast time</th><th>Status</th></tr></thead><tbody><tr><td>SORA-0</td><td>Solar-system demonstrator</td><td>non-interstellar</td><td>n/a</td><td>first experiment</td></tr><tr><td>SORA-I</td><td>Uncrewed seed probe</td><td>0.01-0.03 c</td><td>about 437-146 years</td><td>first serious target</td></tr><tr><td>SORA-II</td><td>Mature robotic cargo / repeated seeding</td><td>0.03-0.05 c</td><td>about 146-87 years</td><td>later target</td></tr><tr><td>SORA-III</td><td>High-end speculative fast probe</td><td>0.05-0.10 c</td><td>about 87-44 years</td><td>not currently claimed</td></tr><tr><td>SORA-IV</td><td>Human-rated architecture</td><td>mission dependent</td><td>not defined</td><td>out of scope</td></tr></tbody></table></div><p>Coast time ignores acceleration, deceleration, trajectory geometry, target-star operations, and relativistic corrections. It is included only to prevent hype.</p><p>Speed bands below are scenario labels. Coast times are kinematic arithmetic conditional on reaching those speeds, not predicted SORA performance.</p>
-</div>
-</section>
-<section class="paper-section" id="dynamic-mass-and-energy-ledger">
-<div class="section-num">14</div>
-<div class="paper-content"><h2>Dynamic Mass and Energy Ledger</h2><p>SORA is staged, so mass is not one number. The moving stack changes with mission phase.</p><pre><code class="language-text">M_stack(t) = M_payload
-           + M_coupler(t)
-           + M_sail(t)
-           + M_wall(t)
-           + M_seed_nodes(t)
-           + M_thermal(t)
-           + M_margin(t)</code></pre><p>Kinetic energy should be modeled with the relativistic expression:</p><pre><code class="language-text">E_k = (gamma - 1) M_stack c^2</code></pre><p>At lower speeds, the classical approximation remains useful:</p><pre><code class="language-text">E_k ≈ 0.5 M_stack v^2</code></pre><p>The simulator must also model transfer efficiency and punish unrealistic stage efficiency.</p><div class="table-wrap"><table><thead><tr><th>Ledger term</th><th>Why it matters</th></tr></thead><tbody><tr><td>Coupler mass</td><td>A large coil, loop, sail, radiator, or thermal system can erase acceleration gain</td></tr><tr><td>Bow-wall mass</td><td>Shielding may save the payload while making launch energy too high</td></tr><tr><td>Seed-node mass</td><td>Destination value costs mass during launch and cruise</td></tr><tr><td>Perihelion thermal mass</td><td>Near-Sun hardware may require shielding, cooling, and replacement</td></tr><tr><td>Runway infrastructure</td><td>Node mass is amortized across launches but still must be physically built</td></tr><tr><td>Efficiency</td><td>Transfer losses can dominate even when the Sun's energy is enormous</td></tr><tr><td>Reaction correction</td><td>Node orbits must be restored or the infrastructure decays across missions</td></tr></tbody></table></div></div>
-</section>
-<section class="paper-section" id="control-and-autonomy">
-<div class="section-num">15</div>
-<div class="paper-content"><h2>Control and Autonomy</h2><p>The control problem is not one steering command. It is a multi-subsystem coordination problem: node phasing, payload trajectory, thermal timing, reaction accounting, bow-wall formation, and destination release.</p><p>MDL x DCC is a candidate governance layer for this coordination problem. It should be treated as a controller-selection hypothesis, not as proof of feasibility.</p><p>The control objective is minimum total description length under physical constraints:</p><pre><code class="language-text">Choose policy P that minimizes:
 
-L_total(P) = L_model(P)
-           + L_residual(mission error)
-           + L_energy
-           + L_mass
-           + L_thermal
-           + L_risk
-           + L_reaction</code></pre><p>Controller comparisons must use a physically adequate model. An arena can rank policies under its assumptions; it cannot decide feasibility when essential coupling and hardware costs are missing.</p></div>
-</section>
-<section class="paper-section" id="sora-0-demonstrator">
-<div class="section-num">16</div>
-<div class="paper-content"><h2>SORA-0 Demonstrator</h2><p>The first experiment does not need to be interstellar. It needs to be honest.</p><p>A strict SORA-0 demonstrator could use two or more magnetic nodes and one small test payload. Success means measured nontrivial impulse transfer, predictable distance-as-throttle behavior, manageable heating, controllable orientation, and closed energy and momentum books across all bodies.</p><p>Minimum SORA-0 outputs:</p><ul><li>measured impulse per node pass;</li><li>coupling efficiency;</li><li>acceleration ripple and jerk;</li><li>lateral impulse;</li><li>thermal load;</li><li>node reaction and station-keeping cost;</li><li>miss-distance sensitivity;</li><li>failure behavior when one node is removed.</li></ul></div>
-</section>
-<section class="paper-section" id="sora-sim-initial-specification">
-<div class="section-num">17</div>
-<div class="paper-content">
-<h2>SORA-Sim: Existing Models and Evidence Limits</h2><p>SORA-Sim v0.1 and SORA-Arena v0.4 already exist. The inspected campaign contains approximately 158,000 evaluations over several assumption sets. “All-PASS” and “no-FAIL” below are model labels: no-FAIL is weaker than all-PASS and may retain unresolved gates.</p><div style="overflow-x:auto"><table><thead><tr><th scope="col">Assumption set</th><th scope="col">Reported model outcome</th><th scope="col">Interpretation</th></tr></thead><tbody><tr><td>Balanced</td><td>0 all-PASS; about 20% no-FAIL</td><td>No all-gate model closure in this set</td></tr><tr><td>Strict</td><td>0 no-FAIL</td><td>Every evaluated scenario retains at least one modeled failure</td></tr><tr><td>Generous, low-speed</td><td>941 all-PASS out of 6,256</td><td>Conditional rule acceptance, not a physical-feasibility result</td></tr></tbody></table></div><p>The leading campaign limiter is gate C (thermal survival), followed by gate A (coupling). The counts describe the existing campaign; no new campaign or force-law validation is represented here.</p><h3>What is computed</h3><p>The simulator evaluates geometry and energy quantities such as relativistic kinetic energy, perihelion speed, solar flux and acceleration estimates. Those calculations are useful conditional bookkeeping.</p><h3>What is assumed</h3><ul><li><strong>Coupling:</strong> the inspected coupling module has no field, current or separation-dependent force calculation. Transfer is prescribed rather than derived.</li><li><strong>Runway:</strong> nodes have no mass in the model. Declared spacings of roughly 300,000–500,000 km do not establish overlapping useful magnetic force.</li><li><strong>Thermal gates:</strong> accepting a node temperature under a threshold is not evidence of a viable conductor, radiator, cryogenic or power design.</li><li><strong>Shielding and destination:</strong> rules requiring a bow wall or assigning a destination grade do not validate debris protection, capture or braking hardware.</li></ul><h3>Physical closure still required</h3><p>A successor model needs field/current/geometry-dependent impulse, node and payload coupling masses, losses and thermal constraints, followed by measured subsystem transfer. At 0.01 c, constant acceleration of 100–1,000 g alone requires roughly 4.6–0.46 million km of cumulative push length. This is a kinematic requirement, not proof that spaced nodes can supply it. The geometric span of a runway is different from cumulative active push length: empty gaps between nodes supply no continuous force.</p><p>Plasma/beam coupling, cryogenics and orbital phasing remain unverified. The audit of selected assumed technology sets does not prove impossibility of every alternative. A transparent SORA-0 measurement remains the useful physical next step.</p>
-</div>
-</section>
-<section class="paper-section" id="what-would-falsify-sora">
-<div class="section-num">18</div>
-<div class="paper-content"><h2>What Would Falsify SORA</h2><p>SORA should be considered falsified in its current form if:</p><ol><li>powered node coupling impulse per infrastructure mass is too low by many orders of magnitude;</li><li>acceleration ripple cannot be smoothed without effectively continuous solid infrastructure;</li><li>near-Sun throat hardware cannot survive even conservative perihelion assumptions;</li><li>outbound runway phasing fails for all useful speed bands;</li><li>bow-wall impacts create lethal secondary debris at all useful standoff distances;</li><li>wall mass ratios exceed mission value for all useful velocities;</li><li>destination seed capture requires node delta-v or braking mass larger than the nodes themselves;</li><li>reaction-force correction consumes more than the architecture saves;</li><li>whole-stack closure fails across all non-absurd R1 sweeps.</li></ol><p>If one or two gates fail, SORA may still evolve. If the whole closure gate fails, the architecture becomes a useful failed design study rather than a candidate launch system.</p></div>
-</section>
-<section class="paper-section" id="partial-failure-value">
-<div class="section-num">19</div>
-<div class="paper-content"><h2>Partial Failure Value</h2><p>A cleanly failing SORA can still produce useful engineering work.</p><div class="table-wrap"><table><thead><tr><th>Surviving element</th><th>Value even if full SORA fails</th></tr></thead><tbody><tr><td>Arc coupling model</td><td>High-power orbital energy-transfer research</td></tr><tr><td>Proximity encounter smoothness</td><td>Distributed infrastructure control</td></tr><tr><td>Perihelion thermal model</td><td>Near-Sun robotic operations insight</td></tr><tr><td>Oberth throat accounting</td><td>Honest energy-leverage modeling</td></tr><tr><td>Curved-to-straight runway model</td><td>Swarm phasing and navigation research</td></tr><tr><td>Dynamic mass ledger</td><td>Rigorous mission-design discipline</td></tr><tr><td>Detached bow-wall modeling</td><td>Interstellar dust-shielding insight</td></tr><tr><td>Destination seed model</td><td>Architecture for staged exploration</td></tr><tr><td>SORA-0 demonstrator</td><td>Measurable field-coupling data</td></tr><tr><td>MDL x DCC governance</td><td>Control selection under multi-subsystem cost</td></tr></tbody></table></div><p>Failure through named gates is progress. Failure through fog is not.</p></div>
-</section>
-<section class="paper-section" id="confidence-map">
-<div class="section-num">20</div>
-<div class="paper-content">
-<h2>Evidence Map</h2><div style="overflow-x:auto"><table><thead><tr><th scope="col">Evidence level</th><th scope="col">Scope</th></tr></thead><tbody><tr><td>Established equations</td><td>Relativistic energy, orbital kinematics, solar flux and the need to account for energy and momentum</td></tr><tr><td>Conditional model outputs</td><td>Existing arena results depend on prescribed coupling, omitted node mass and selected thermal/shielding/destination rules</td></tr><tr><td>Open hardware questions</td><td>Useful impulse per infrastructure mass, field reach, heat rejection, cryogenics, timing, shielding and destination braking</td></tr><tr><td>Not established</td><td>Attainable mission speeds, affordable infrastructure, physical all-gate closure or superiority of a controller</td></tr></tbody></table></div><p>Total solar luminosity is not the same as collectable power or transferable energy at a node. A proposed Oberth stage must justify its incremental value against the full mission ledger.</p>
-</div>
-</section>
-<section class="paper-section" id="conclusion">
-<div class="section-num">21</div>
-<div class="paper-content">
-<h2>Conclusion</h2><p>SORA remains a staged-infrastructure research idea. Arcs, a perihelion throat and an outbound runway define a geometry to investigate, while shielding and destination operations introduce additional physical requirements.</p><p>The existing models provide conditional energy and geometry calculations, not evidence of realizable field coupling. A credible next claim needs a force-and-mass model and subsystem measurements that close energy and momentum accounting. A model-level pass or failure applies to its declared assumptions; neither establishes feasibility nor rules out all variants.</p>
-</div>
-</section>
-<section class="paper-section" id="appendix-compact-equations">
-<div class="section-num">22</div>
-<div class="paper-content">
-<h2>Appendix: Compact Equations</h2><pre><code class="language-text">Relativistic kinetic energy:
-E_k = (gamma - 1) m c^2
-
-Classical low-speed approximation:
-E_k approx 0.5 m v^2
-
-Lorentz factor:
-gamma = 1 / sqrt(1 - v^2/c^2)
-
-Centripetal acceleration:
-a_c = v^2 / r
-
-Oberth energy gain approximation:
-Delta E approx v_perihelion * Delta v + 0.5 * Delta v^2
-
-Ideal reflective sail radiation pressure:
-P_rad = 2 L_sun / (4 pi r^2 c)
-
-Magnetic-loop moment:
-mu = I A
-
-Toy coupling force:
-F approx grad(mu dot B)
-
-Node impulse:
-Delta p_node = integral F(t) dt
-
-Coupling efficiency:
-eta_couple = Delta E_ship / E_node_spent
-
-Ripple index:
-R_ripple = sigma(a(t)) / (mean(a(t)) + epsilon)
-
-Bow-wall value ratio:
-R_wall = risk reduction / (energy + mass + control + debris penalty)</code></pre><p>These equations specify quantities a physical model would need. In particular, a force law needs an actual field/current/geometry model; writing F ≈ ∇(μ · B) does not supply one. The inspected v0.1 coupling module does not compute that field-based transfer.</p>
-</div>
-</section>
-<section class="paper-section" id="appendix-assumptions-file-sketch">
-<div class="section-num">23</div>
-<div class="paper-content">
-<h2>Appendix: Assumptions File Sketch</h2><pre><code class="language-text">mission:
-  class: R1_seed_probe
-  target_speed_frac_c: [0.01, 0.03, 0.05, 0.10]
-  payload_kg: [10, 100, 1000]
-
-geometry:
-  arc_role: injector_not_racetrack
-  perihelion_distance_class: [conservative, aggressive, extreme]
-  outbound_runway: curved_to_straight
-
-stages:
-  sail_stage: optional
-  arc_injector: true
-  perihelion_throat: true
-  outbound_runway: true
-  detached_bow_wall: sweep
-  destination_seed_nodes: sweep
-
-coupling:
-  modes: [superconducting_loop, active_ship_coil, magsail_plasma, phased_field]
-  passive_static_magnetism: control_case_only
-
-output:
-  report_first_limiting_gate: true
-  fail_closed: true
-  no_gate_pass_without_mass_energy_thermal_accounting: true</code></pre><p>This is a requirements sketch for a more complete model. Its fail-closed and accounting settings are desired constraints, not guarantees implemented by the inspected simulator.</p>
-</div>
-</section><section class="origin-card" id="origin-story">
-<div class="origin-meta">Origin of the research question · May 12, 2026</div><h2>How SORA Was Born</h2><p>The seed was a riddle: “A boy was born in 1950, died in 1951, and was 20 years old. How?” BD challenged the hidden assumption about whose calendar the dates use. That question led from time dilation to particle accelerators and then to externally powered spacecraft.</p><p>The resulting architectural question is simple: could the spacecraft be the payload and reusable solar-system hardware the accelerator? It motivates the staged proposal above; it does not answer the engineering question.</p><details class="origin-details"><summary>Read the idea’s development</summary><div class="origin-full"><h3>From a riddle to a research architecture</h3><p>The conversation with AI collaborators connected the calendar puzzle with relativistic motion, the energy cost of acceleration and the distinction between a payload and its power infrastructure.</p><p>A solar sail became a possible optional first stage, to be discarded when no longer useful. The accelerator analogy then shifted attention to independent orbital nodes rather than a rigid ring. Whether a real sail or node system can deliver a useful velocity depends on its materials, area, mass, fields, available power and losses.</p><p>The ring idea developed into orbital arcs for trajectory shaping, a proposed powered perihelion passage and a curved-to-straight escape corridor. A solar dive does not provide free permanent escape energy: the mission must account for the externally supplied impulse and the complete trajectory.</p><p>Other questions followed: how nodes absorb reaction momentum, how a payload survives dust, how a fast arrival brakes, and how carried equipment could become useful destination infrastructure. Paired nodes, detached protection and seed payloads are candidate mechanisms to test, not solved engineering problems.</p><p>Distance affects coupling strength, but it does not replace a field law, orientation control, timing or an energy source. Useful continuous acceleration from a sparse swarm must be demonstrated rather than inferred from a sampling analogy.</p><p>MDL × DCC is a possible policy-selection method for the control problem. Its performance must be tested under physically adequate constraints. Redundancy can be considered as a mission tradeoff with explicit mass and reliability costs.</p><p>The enduring contribution of the conversation is the framing and a set of concrete questions. The public research program keeps the proposed mechanisms and the evidence needed to evaluate them together.</p></div></details>
-</section></main>
-<footer class="footer"><div class="wrap">SORA is part of the BD × AI Lab core research paper layer. Current public stance: staged infrastructure concept, open gates, simulation before belief. <a href="index.html">Back to CRP hub</a>.</div></footer>
-<a class="back-top" href="#top">↑ Top</a><div aria-label="Reading text size controls" class="reader-controls" role="group"><button aria-label="Decrease text size" data-reader-dec="" type="button">A−</button><span class="reader-label" id="readerSizeLabel">XL 4/8</span><button aria-label="Increase text size" data-reader-inc="" type="button">A+</button></div>
 <script>
+window.__CRP_DRAWINGS__ = {t0: { base: "assets/phase2/sora/T0_C10_SORA_Overview", title_sl: 'LIST T0 — Portal klopi T0-SORA (650×1350 mm), lestvica L2a→L3→L4, zid 0,01 c in VLEO-260', title_en: 'SHEET T0 — Bench T0-SORA Portal (650×1350 mm), L2a→L3→L4 Ladder, 0.01 c Wall & VLEO-260' }, t1: { base: "assets/phase2/sora/T1_C10_SORA_MainSection", title_sl: 'LIST T1 — Prerez A–A koaksialnega grla (Ø26/28/52 mm), vrtinčni kalorimeter & bipolarni DCC AMB', title_en: 'SHEET T1 — Section A–A Coaxial Throat (Ø26/28/52 mm), Rotary Eddy Calorimeter & Bipolar DCC AMB' }};
+
 (function(){
-  var bar=document.getElementById('progress');
-  function onScroll(){var h=document.documentElement; var denom=h.scrollHeight-h.clientHeight; bar.style.width=(denom? h.scrollTop/denom*100:0)+'%';}
-  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
-  var KEY='bdSoraReaderSizeV1', MAX=7, DEFAULT=3, names=['Small','Comfort','Large','XL','Bed','Huge','Giant','Max'];
-  function clamp(n){n=parseInt(n,10);return isNaN(n)?DEFAULT:Math.max(0,Math.min(MAX,n));}
-  function get(){try{var saved=localStorage.getItem(KEY);if(saved!==null)return clamp(saved);}catch(e){}return DEFAULT;}
-  function apply(n){n=clamp(n);document.documentElement.setAttribute('data-reader-size',String(n));try{localStorage.setItem(KEY,String(n));}catch(e){}var label=document.getElementById('readerSizeLabel');if(label)label.textContent=names[n]+' '+(n+1)+'/8';}
-  apply(get());
-  document.addEventListener('click',function(e){if(e.target&&e.target.matches('[data-reader-inc]')){apply(get()+1);return;}if(e.target&&e.target.matches('[data-reader-dec]')){apply(get()-1);return;}});
+  const htmlEl = document.documentElement;
+  const cfg = window.__CRP_DRAWINGS__ || {};
+  const langBtns = document.querySelectorAll('[data-lang-btn]');
+  const themeBtn = document.getElementById('btn-theme');
+
+  function updateDrawings(lang) {
+    const u = (lang === 'en') ? 'EN' : 'SL';
+    ['t0', 't1'].forEach(function(k) {
+      if (!cfg[k]) return;
+      const base = cfg[k].base;
+      const webp = base + '_' + u + '.webp';
+      const svg = base + '_' + u + '.svg';
+      const img = document.getElementById('img-' + k);
+      const aSvg = document.getElementById('svg-' + k);
+      const aWebp = document.getElementById('webp-' + k);
+      const prevBtn = document.getElementById('preview-' + k);
+      if (img) {
+        img.src = webp;
+        img.alt = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+      if (aSvg) {
+        aSvg.href = svg;
+        aSvg.setAttribute('download', svg.split('/').pop());
+      }
+      if (aWebp) aWebp.href = webp;
+      if (prevBtn) {
+        prevBtn.dataset.lbSrc = webp;
+        prevBtn.dataset.lbSvg = svg;
+        prevBtn.dataset.lbTitle = (lang === 'en' ? cfg[k].title_en : cfg[k].title_sl);
+      }
+    });
+  }
+
+  function setLang(lang) {
+    const l = (lang === 'en') ? 'en' : 'sl';
+    htmlEl.setAttribute('lang', l);
+    langBtns.forEach(function(b) {
+      const match = b.getAttribute('data-lang-btn') === l;
+      b.classList.toggle('active', match);
+      b.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+    updateDrawings(l);
+    try { localStorage.setItem('mdlxdcc-crp-lang', l); } catch(e) {}
+  }
+
+  function setTheme(theme) {
+    const t = (theme === 'light') ? 'light' : 'dark';
+    htmlEl.setAttribute('data-theme', t);
+    if (themeBtn) {
+      themeBtn.textContent = (t === 'dark') ? '☀' : '☾';
+      themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      themeBtn.setAttribute('title', t === 'dark' ? 'Svetla / Light' : 'Temna / Dark');
+    }
+    try { localStorage.setItem('mdlxdcc-crp-theme', t); } catch(e) {}
+  }
+
+  langBtns.forEach(function(b) {
+    b.addEventListener('click', function() { setLang(b.getAttribute('data-lang-btn')); });
+  });
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      const cur = htmlEl.getAttribute('data-theme') || 'dark';
+      setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  // Lightbox logic
+  const lb = document.getElementById('isoLightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbSvg = document.getElementById('lbSvg');
+  const lbRaw = document.getElementById('lbRaw');
+  const lbClose = document.getElementById('lbClose');
+
+  function openLb(btn) {
+    if (!lb || !btn) return;
+    lbImg.src = btn.dataset.lbSrc || '';
+    lbImg.alt = btn.dataset.lbTitle || '';
+    lbTitle.textContent = btn.dataset.lbTitle || '';
+    lbSvg.href = btn.dataset.lbSvg || '#';
+    lbSvg.setAttribute('download', (btn.dataset.lbSvg || '').split('/').pop());
+    lbRaw.href = btn.dataset.lbSrc || '#';
+    lb.classList.add('open');
+  }
+  function closeLb() { if (lb) lb.classList.remove('open'); }
+
+  document.querySelectorAll('[data-lb-trigger]').forEach(function(btn) {
+    btn.addEventListener('click', function() { openLb(btn); });
+  });
+  if (lbClose) lbClose.addEventListener('click', closeLb);
+  if (lb) lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && lb && lb.classList.contains('open')) closeLb();
+  });
+
+  // Init (default dark; respect URL ?lang=en|sl)
+  setTheme('dark');
+  let initLang = 'sl';
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'sl') initLang = q;
+  } catch(e) {}
+  setLang(initLang);
 })();
+
 </script>
-</body></html>
+</body>
+</html>

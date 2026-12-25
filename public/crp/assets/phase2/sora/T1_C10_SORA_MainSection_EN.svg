@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1125" viewBox="0 0 1800 1125">
+  <defs>
+
+    <style>
+      .t-sans { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; }
+      .t-mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+      .iso-thick { stroke: #0f172a; stroke-width: 2.3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-med { stroke: #1e293b; stroke-width: 1.35; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-thin { stroke: #334155; stroke-width: 0.9; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-center { stroke: #64748b; stroke-width: 0.9; stroke-dasharray: 14,4,2.5,4; fill: none; }
+      .iso-hidden { stroke: #475569; stroke-width: 1.0; stroke-dasharray: 5,4; fill: none; }
+      .dim-line { stroke: #1e293b; stroke-width: 1.0; fill: none; }
+      .dim-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .leader { stroke: #334155; stroke-width: 1.1; fill: none; }
+    </style>
+    <!-- Hatch patterns -->
+    <pattern id="hatch-steel" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#cbd5e1"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="hatch-steel-inv" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="10" height="10" fill="#dbe4ee"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="hatch-copper" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#fed7aa"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#c2410c" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="hatch-ptfe" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#fef3c7"/>
+      <path d="M0,4.5 L9,4.5 M4.5,0 L4.5,9" stroke="#b45309" stroke-width="0.7" stroke-dasharray="2,2"/>
+    </pattern>
+    <pattern id="hatch-insul" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#f1f5f9"/>
+      <path d="M0,12 L12,0 M0,0 L12,12" stroke="#94a3b8" stroke-width="0.7"/>
+    </pattern>
+    <pattern id="hatch-concrete" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#e2e8f0"/>
+      <circle cx="3" cy="4" r="1.0" fill="#64748b"/>
+      <circle cx="11" cy="7" r="0.9" fill="#64748b"/>
+      <circle cx="6" cy="13" r="1.1" fill="#475569"/>
+      <path d="M12,13 L14,11 L15,14 Z" fill="#94a3b8"/>
+    </pattern>
+    <!-- Gradients -->
+    <linearGradient id="grad-hot" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="grad-cold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="grad-oil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="grad-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.45"/>
+    </linearGradient>
+    <!-- Arrow markers -->
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="dot-dark" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+      <circle cx="4" cy="4" r="2.8" fill="#0f172a"/>
+    </marker>
+
+  </defs>
+<rect x="0" y="0" width="1800" height="1125" fill="#f8fafc"/>
+<rect x="14" y="14" width="1772" height="1097" fill="none" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="36" width="1728" height="1053" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+<text x="144.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<text x="144.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<line x1="252.0" y1="14" x2="252.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="252.0" y1="1089" x2="252.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="360.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<text x="360.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<line x1="468.0" y1="14" x2="468.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="468.0" y1="1089" x2="468.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="576.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<text x="576.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<line x1="684.0" y1="14" x2="684.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="684.0" y1="1089" x2="684.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="792.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<text x="792.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<line x1="900.0" y1="14" x2="900.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="900.0" y1="1089" x2="900.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1008.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<text x="1008.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<line x1="1116.0" y1="14" x2="1116.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1116.0" y1="1089" x2="1116.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1224.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<text x="1224.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<line x1="1332.0" y1="14" x2="1332.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1332.0" y1="1089" x2="1332.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1440.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<text x="1440.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<line x1="1548.0" y1="14" x2="1548.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1548.0" y1="1089" x2="1548.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1656.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="1656.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="25" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<text x="1775" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<line x1="14" y1="211.5" x2="36" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="211.5" x2="1786" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<text x="1775" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<line x1="14" y1="387.0" x2="36" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="387.0" x2="1786" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<text x="1775" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<line x1="14" y1="562.5" x2="36" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="562.5" x2="1786" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<text x="1775" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<line x1="14" y1="738.0" x2="36" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="738.0" x2="1786" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<text x="1775" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<line x1="14" y1="913.5" x2="36" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="913.5" x2="1786" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<text x="1775" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<rect x="36" y="36" width="1728" height="84" fill="#1e293b"/>
+<rect x="54" y="46" width="420" height="20" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/>
+<text x="64" y="60" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">T0-SORA V2 BENCH CORE SECTION (TRL 1–2 · SELV 28 V) &amp; ORBITAL INSET T1-Orb (TRL 0–1)</text>
+<text x="1746" y="60" text-anchor="end" class="t-sans" font-size="11" font-weight="700" fill="#94a3b8">ISO-128 · C10 SORA-V2.1 SECTION A–A, DETAILS B/C, T1-Orb &amp; BOM [01]..[14]</text>
+<text x="54" y="88" class="t-sans" font-size="19" font-weight="800" fill="#ffffff">C10-V2.1 · T0-SORA — COAXIAL IMPULSE THROAT A–A, ROTARY EDDY CALORIMETER B &amp; BIPOLAR DCC AMB C</text>
+<text x="54" y="109" class="t-sans" font-size="12" font-weight="500" fill="#cbd5e1">SHEET T1 | SCALE 1:1 / 2:1 · ISO 2768-m · Ø26/28/52 mm N1=200 · 4 mm PC SHIELD · BOM 336 € / 434 € (≤450 €)</text>
+<rect x="46" y="136" width="964" height="440" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+<text x="62" y="158" class="t-sans" font-size="11.4" font-weight="800" fill="#0f172a">SECTION A–A (SCALE 1:1) — MODULE A: COAXIAL IMPULSE THROAT OF NODE (480 g) & PROBE (120 g)</text>
+<line x1="120" y1="358.0" x2="940" y2="358.0" class="iso-center"/>
+<line x1="530.0" y1="184" x2="530.0" y2="530" class="iso-center"/>
+<rect x="401.2" y="306.0" width="115.0" height="104" fill="#bbf7d0" opacity="0.28"/>
+<rect x="543.8" y="306.0" width="115.0" height="104" fill="#fed7aa" opacity="0.30"/>
+<rect x="369.0" y="194.0" width="106" height="15" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="0.9"/>
+<text x="422.0" y="204.5" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#065f46">PULL +1 [-28,-3]</text>
+<rect x="640.4" y="194.0" width="102" height="15" rx="2" fill="#fff7ed" stroke="#ea580c" stroke-width="0.9"/>
+<text x="691.4" y="204.5" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#9a3412">PUSH -1 [+3,+28]</text>
+<rect x="463.3" y="293.6" width="133.4" height="4.6" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.4"/>
+<rect x="463.3" y="220.0" width="11.5" height="78.2" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="585.2" y="220.0" width="11.5" height="78.2" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="474.8" y="238.4" width="110.4" height="55.2" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="463.3" y="417.8" width="133.4" height="4.6" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.4"/>
+<rect x="463.3" y="417.8" width="11.5" height="78.2" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="585.2" y="417.8" width="11.5" height="78.2" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="474.8" y="422.4" width="110.4" height="55.2" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="411.0" y="307.4" width="100.0" height="101.2" rx="3" fill="#fef3c7" stroke="#0f172a" stroke-width="1.6"/>
+<rect x="415.0" y="312.0" width="46.0" height="92.0" fill="#059669" stroke="#0f172a" stroke-width="1.4"/>
+<rect x="461.0" y="312.0" width="46.0" height="92.0" fill="#dc2626" stroke="#0f172a" stroke-width="1.4"/>
+<text x="438.0" y="362.0" text-anchor="middle" class="t-sans" font-size="11.0" font-weight="800" fill="#ffffff">S</text>
+<text x="484.0" y="362.0" text-anchor="middle" class="t-sans" font-size="11.0" font-weight="800" fill="#ffffff">N</text>
+<rect x="321.0" y="354.5" width="46.0" height="7" fill="#0f172a"/>
+<line x1="367.0" y1="358.0" x2="411.0" y2="358.0" stroke="#475569" stroke-width="1.6"/>
+<text x="344.0" y="347.0" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="700" fill="#0f172a">FR4 10,00±0,02</text>
+<rect x="455.0" y="498.0" width="12" height="10" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.1"/>
+<text x="461.0" y="521.0" text-anchor="middle" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">H1 (-15 mm)</text>
+<rect x="317.0" y="445.8" width="12" height="26" rx="2" fill="#1e293b"/>
+<line x1="323.0" y1="292.2" x2="323.0" y2="445.8" stroke="#ef4444" stroke-width="1.0" stroke-dasharray="3,2"/>
+<text x="323.0" y="483.8" text-anchor="middle" class="t-mono" font-size="8.2" font-weight="800" fill="#0f172a">PG1 (-45 mm)</text>
+<rect x="731.0" y="445.8" width="12" height="26" rx="2" fill="#1e293b"/>
+<line x1="737.0" y1="292.2" x2="737.0" y2="445.8" stroke="#ef4444" stroke-width="1.0" stroke-dasharray="3,2"/>
+<text x="737.0" y="483.8" text-anchor="middle" class="t-mono" font-size="8.2" font-weight="800" fill="#0f172a">PG2 (+45 mm)</text>
+<rect x="62" y="176" width="234" height="108" rx="3" fill="#f8fafc" stroke="#0284c7" stroke-width="1.1"/>
+<text x="72" y="193" class="t-sans" font-size="9.0" font-weight="800" fill="#0369a1">[06] NODE COIL WINDING (G0–G3)</text>
+<text x="72" y="209" class="t-mono" font-size="8.2" fill="#1e293b">N1=200 · CuL Ø0,80 · R=0,942 Ω</text>
+<text x="72" y="223" class="t-mono" font-size="8.2" fill="#1e293b">L1=1,105 mH · C1=9,4 mF @ 28 V</text>
+<text x="72" y="237" class="t-mono" font-size="8.2" fill="#1e293b">Φm(0)=38,65 mWb · max 1,396 N/A</text>
+<text x="72" y="252" class="t-sans" font-size="8.2" font-weight="700" fill="#065f46">C2: +214.9 mNs (Ipk=22.5 A)</text>
+<text x="72" y="268" class="t-sans" font-size="8.0" fill="#b45309">C0d sham bifilar: M=0 -> Δv=0.0</text>
+<rect x="756" y="176" width="238" height="108" rx="3" fill="#f8fafc" stroke="#059669" stroke-width="1.1"/>
+<text x="766" y="193" class="t-sans" font-size="9.0" font-weight="800" fill="#065f46">[05] MAGNET & AIRGAP TOL.</text>
+<text x="766" y="209" class="t-mono" font-size="8.2" fill="#1e293b">NdFeB N52 Ø20,0×20,0 (Br=1,44 T)</text>
+<text x="766" y="223" class="t-mono" font-size="8.2" fill="#1e293b">PETG sleeve Ø22.0 · bore Ø26.0</text>
+<text x="766" y="237" class="t-mono" font-size="8.2" fill="#1e293b">Mech. clearance: 2.00 mm (radial)</text>
+<text x="766" y="252" class="t-mono" font-size="8.2" fill="#1e293b">Mag. gap d_rad: 3.00 ± 0.25 mm</text>
+<text x="766" y="268" class="t-sans" font-size="8.0" font-weight="700" fill="#0369a1">RT-8 (Δr=1 mm) + GUM = 2.43% <5%</text>
+<line x1="474.8" y1="220.0" x2="474.8" y2="192.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="585.2" y1="220.0" x2="585.2" y2="192.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="474.8" y1="198.0" x2="585.2" y2="198.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="492.0" y="188.5" width="76.0" height="18" rx="2" fill="#f8fafc"/>
+<text x="530.0" y="202.0" text-anchor="middle" class="dim-txt">L_c = 24,0</text>
+<line x1="415.0" y1="408.6" x2="415.0" y2="440.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="507.0" y1="408.6" x2="507.0" y2="440.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="415.0" y1="434.0" x2="507.0" y2="434.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="439.0" y="424.5" width="44.0" height="18" rx="2" fill="#f8fafc"/>
+<text x="461.0" y="438.0" text-anchor="middle" class="dim-txt">20,0</text>
+<line x1="596.7" y1="220.0" x2="638.7" y2="220.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="596.7" y1="496.0" x2="638.7" y2="496.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="632.7" y1="220.0" x2="632.7" y2="496.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(628.7,358.0) rotate(-90)">
+<rect x="-22.0" y="-11" width="44.0" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">Ø60,0</text></g>
+<line x1="596.7" y1="238.4" x2="676.7" y2="238.4" stroke="#64748b" stroke-width="0.75"/>
+<line x1="596.7" y1="477.6" x2="676.7" y2="477.6" stroke="#64748b" stroke-width="0.75"/>
+<line x1="670.7" y1="238.4" x2="670.7" y2="477.6" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(666.7,358.0) rotate(-90)">
+<rect x="-22.0" y="-11" width="44.0" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">Ø52,0</text></g>
+<line x1="596.7" y1="298.2" x2="714.7" y2="298.2" stroke="#64748b" stroke-width="0.75"/>
+<line x1="596.7" y1="417.8" x2="714.7" y2="417.8" stroke="#64748b" stroke-width="0.75"/>
+<line x1="708.7" y1="298.2" x2="708.7" y2="417.8" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(704.7,358.0) rotate(-90)">
+<rect x="-22.0" y="-11" width="44.0" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">Ø26,0</text></g>
+<line x1="415.0" y1="312.0" x2="385.0" y2="312.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="415.0" y1="404.0" x2="385.0" y2="404.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="391.0" y1="312.0" x2="391.0" y2="404.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(387.0,358.0) rotate(-90)">
+<rect x="-22.0" y="-11" width="44.0" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">Ø20,0</text></g>
+<rect x="46" y="588" width="474" height="368" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+<text x="60" y="610" class="t-sans" font-size="10.8" font-weight="800" fill="#0f172a">DETAIL B (2:1) — MODULE B: ROTARY EDDY CALORIMETER [09–11, 14]</text>
+<rect x="66" y="626" width="432" height="254" rx="4" fill="#dbeafe" fill-opacity="0.24" stroke="#0284c7" stroke-width="3.6"/>
+<text x="488" y="644" text-anchor="end" class="t-mono" font-size="8.4" font-weight="800" fill="#0369a1">[14] 4.0 mm PC SHIELD + E-STOP</text>
+<rect x="164" y="652" width="18" height="204" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="160" y="642" width="26" height="10" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
+<rect x="160" y="856" width="26" height="10" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
+<rect x="86" y="724" width="62" height="60" rx="3" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="148" y="746" width="16" height="16" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+<text x="117" y="751" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#ffffff">BLDC</text>
+<text x="117" y="764" text-anchor="middle" class="t-mono" font-size="7.5" fill="#e2e8f0">5010 360KV</text>
+<rect x="182" y="674" width="16" height="34" fill="#059669" stroke="#0f172a" stroke-width="1.3"/>
+<rect x="182" y="800" width="16" height="34" fill="#dc2626" stroke="#0f172a" stroke-width="1.3"/>
+<text x="190" y="694" text-anchor="middle" class="t-sans" font-size="8.5" font-weight="800" fill="#ffffff">N</text>
+<text x="190" y="820" text-anchor="middle" class="t-sans" font-size="8.5" font-weight="800" fill="#ffffff">S</text>
+<line x1="198" y1="666" x2="198" y2="718" stroke="#0f172a" stroke-width="0.9"/>
+<line x1="224" y1="666" x2="224" y2="718" stroke="#0f172a" stroke-width="0.9"/>
+<text x="211" y="662" text-anchor="middle" class="t-mono" font-size="8.2" font-weight="800" fill="#0f172a">g=3,0</text>
+<rect x="234" y="662" width="46" height="66" rx="2" fill="url(#hatch-ptfe)" stroke="#b45309" stroke-width="1.4"/>
+<rect x="224" y="670" width="12" height="50" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="230" y1="695" x2="298" y2="695" stroke="#dc2626" stroke-width="2.0"/>
+<text x="304" y="698" class="t-mono" font-size="8.2" font-weight="800" fill="#b91c1c">[11] PT1000 (Ø2,2)</text>
+<rect x="246" y="728" width="14" height="82" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+<rect x="208" y="810" width="88" height="24" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+<text x="252" y="825" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#92400e">[10] 500g HX711</text>
+<rect x="304" y="720" width="182" height="146" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.0"/>
+<text x="312" y="736" class="t-sans" font-size="8.6" font-weight="800" fill="#0f172a">PREDICTIONS (2400 RPM, g=3)</text>
+<text x="312" y="753" class="t-mono" font-size="8.0" fill="#9a3412">S0a Cu: 39,7 W · ΔT=37,4 K</text>
+<text x="312" y="768" class="t-mono" font-size="8.0" fill="#334155">S0b Al: 27,2 W · ΔT=36,4 K</text>
+<text x="312" y="783" class="t-mono" font-size="8.0" font-weight="800" fill="#065f46">S1 Litz: 0,32 W (0,008×)</text>
+<text x="312" y="798" class="t-mono" font-size="8.0" fill="#0369a1">Homopol.: >3000× lower</text>
+<text x="312" y="815" class="t-sans" font-size="7.9" fill="#475569">Calorimeter floor: 0.074 W</text>
+<text x="312" y="830" class="t-mono" font-size="8.0" font-weight="800" fill="#059669">SNR (Cu 2400) = 534 : 1</text>
+<text x="312" y="847" class="t-sans" font-size="7.8" fill="#475569">600→1200: v^1.94 (ind. 1.68)</text>
+<text x="66" y="906" class="t-sans" font-size="8.4" fill="#334155">Rear disk face = smooth homopolar track [V03]. Fine axial stage g ∈ [1.0; 6.0] ±0.02 mm.</text>
+<text x="66" y="924" class="t-sans" font-size="8.2" fill="#475569">Load-cell calibration with 100 g / 200 g weights · 5.0 s pulse limits heat-loss bias.</text>
+<rect x="532" y="588" width="478" height="368" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+<text x="546" y="610" class="t-sans" font-size="10.8" font-weight="800" fill="#0f172a">DETAIL C (2:1) — MODULE C: BIPOLAR PM-BIAS DCC AMB [12]</text>
+<path d="M 594,642 L 724,642 L 724,764 L 688,764 L 688,678 L 630,678 L 630,764 L 594,764 Z" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="2.0"/>
+<rect x="640" y="644" width="38" height="32" fill="#059669" stroke="#0f172a" stroke-width="1.5"/>
+<text x="659" y="663" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#ffffff">70% PM</text>
+<rect x="576" y="692" width="18" height="58" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.3"/>
+<rect x="630" y="692" width="14" height="58" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.3"/>
+<rect x="674" y="692" width="14" height="58" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.3"/>
+<rect x="724" y="692" width="18" height="58" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.3"/>
+<rect x="594" y="764" width="36" height="5" fill="#eab308" stroke="#854d0e" stroke-width="0.8"/>
+<rect x="688" y="764" width="36" height="5" fill="#eab308" stroke="#854d0e" stroke-width="0.8"/>
+<rect x="582" y="794" width="154" height="24" fill="url(#hatch-steel-inv)" stroke="#0f172a" stroke-width="2.0"/>
+<text x="659" y="810" text-anchor="middle" class="t-sans" font-size="8.6" font-weight="800" fill="#0f172a">m_arm = 250,0 g (2,45 N)</text>
+<line x1="659" y1="769" x2="659" y2="794" stroke="#dc2626" stroke-width="1.6" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="670" y="774" width="54" height="14" rx="2" fill="#ffffff" stroke="#fca5a5" stroke-width="0.8"/>
+<text x="697" y="784.5" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#dc2626">g=1,5..4,5</text>
+<rect x="646" y="824" width="26" height="12" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.0"/>
+<text x="659" y="849" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="700" fill="#0369a1">TCRT5000 + 2×DRV5055</text>
+<rect x="756" y="636" width="238" height="224" rx="3" fill="#f8fafc" stroke="#b45309" stroke-width="1.1"/>
+<text x="766" y="654" class="t-sans" font-size="8.8" font-weight="800" fill="#92400e">BIPOLAR DCC INVERSION</text>
+<text x="766" y="672" class="t-mono" font-size="8.0" fill="#1e293b">F = K·(I_pm + I_cmd)² / (g+g_eq)²</text>
+<text x="766" y="688" class="t-sans" font-size="8.0" fill="#334155">BTS7960 H-bridge (I ∈ [-5, +5] A)</text>
+<text x="766" y="704" class="t-sans" font-size="8.0" fill="#334155">Negative I_cmd bucks PM at 1.5 mm!</text>
+<line x1="766" y1="714" x2="984" y2="714" stroke="#cbd5e1" stroke-width="0.9"/>
+<text x="766" y="730" class="t-mono" font-size="8.1" font-weight="800" fill="#dc2626">C0 open: crash @ 62.0 ms</text>
+<text x="766" y="746" class="t-mono" font-size="8.1" font-weight="800" fill="#dc2626">C1 PID (1.5mm): crash @ 17.2 ms</text>
+<text x="766" y="764" class="t-mono" font-size="8.1" font-weight="800" fill="#065f46">C2 DCC (3.0mm): 0.047 W/N</text>
+<text x="766" y="780" class="t-mono" font-size="8.1" font-weight="800" fill="#065f46">C2 DCC (1.5mm): 0.129 W/N</text>
+<text x="766" y="796" class="t-mono" font-size="8.1" fill="#0369a1">Settling (0.6 N/30ms): 11.7 ms</text>
+<text x="766" y="814" class="t-mono" font-size="7.9" fill="#475569">FeSi 0.35 mm · pole 16×16 mm</text>
+<text x="766" y="830" class="t-mono" font-size="7.9" fill="#475569">N=450 · R=2.40 Ω · 10 kHz loop</text>
+<text x="766" y="846" class="t-mono" font-size="7.9" fill="#475569">INA226 (16-bit) W/N power meter</text>
+<text x="548" y="894" class="t-sans" font-size="8.3" fill="#334155">0.50 mm brass non-magnetic stop prevents magnetic lock-on to core.</text>
+<text x="548" y="914" class="t-sans" font-size="8.2" fill="#475569">C1 PID vs C2 DCC tested with identical sensors, 10 kHz loop, and 0.60 N disturbance.</text>
+<text x="548" y="934" class="t-sans" font-size="8.1" font-weight="700" fill="#b45309">ZBOR note: >=100 MHz oscilloscope recommended for MOSFET switching edges.</text>
+<rect x="1022" y="136" width="732" height="362" rx="4" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/>
+<rect x="1022" y="136" width="732" height="24" rx="3" fill="#5b21b6"/>
+<text x="1036" y="152" class="t-sans" font-size="10.2" font-weight="800" fill="#ffffff">INSET T1-Orb — CONCEPTUAL SECTIONS OF HORIZON ARCHITECTURES (STRICTLY TRL 0–1 · NTS)</text>
+<rect x="1034" y="170" width="350" height="316" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="1044" y="187" class="t-sans" font-size="9.0" font-weight="800" fill="#5b21b6">T1-Orb-A · PERIHELION B2 MODULE (0.10 AU)</text>
+<line x1="1074" y1="196" x2="1074" y2="222" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-dim)"/>
+<line x1="1124" y1="196" x2="1124" y2="222" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-dim)"/>
+<line x1="1174" y1="196" x2="1174" y2="222" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-dim)"/>
+<line x1="1224" y1="196" x2="1224" y2="222" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-dim)"/>
+<line x1="1274" y1="196" x2="1274" y2="222" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-dim)"/>
+<line x1="1324" y1="196" x2="1324" y2="222" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-dim)"/>
+<rect x="1126" y="201" width="166" height="15" rx="3" fill="#fffbeb" stroke="#f59e0b" stroke-width="0.9"/>
+<text x="1209" y="211.5" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#b45309">S = 136,1 kW/m² (θ_☉=2,67°)</text>
+<rect x="1052" y="226" width="314" height="14" fill="#1e293b"/>
+<rect x="1056" y="240" width="306" height="14" fill="url(#hatch-insul)" stroke="#475569" stroke-width="1.0"/>
+<text x="1209" y="236" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#fbbf24">3D C-C + Al2O3 (997 K · RT-6 1062 K)</text>
+<polyline points="1064,269 1209,264 1354,269" fill="none" stroke="#64748b" stroke-width="1.3"/>
+<polyline points="1064,279 1209,274 1354,279" fill="none" stroke="#64748b" stroke-width="1.3"/>
+<polyline points="1064,289 1209,284 1354,289" fill="none" stroke="#64748b" stroke-width="1.3"/>
+<polyline points="1064,299 1209,294 1354,299" fill="none" stroke="#64748b" stroke-width="1.3"/>
+<text x="1209" y="311" text-anchor="middle" class="t-mono" font-size="7.6" font-weight="700" fill="#475569">4× Mo V-groove (4°) · leak 37,4 W/m²</text>
+<polygon points="1068,318 1350,318 1334,462 1084,462" fill="#e2e8f0" opacity="0.55"/>
+<circle cx="1209" cy="368" r="34" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1.6"/>
+<circle cx="1209" cy="368" r="22" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+<circle cx="1209" cy="368" r="12" fill="#0284c7" stroke="#0f172a" stroke-width="1.1"/>
+<text x="1209" y="371" text-anchor="middle" class="t-mono" font-size="7.2" font-weight="800" fill="#ffffff">SiC</text>
+<rect x="1096" y="354" width="66" height="28" fill="#dbeafe" stroke="#0284c7" stroke-width="1.2"/>
+<rect x="1256" y="354" width="66" height="28" fill="#dbeafe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="1129" y="371" text-anchor="middle" class="t-mono" font-size="7.4" font-weight="800" fill="#0369a1">Ti-H2O</text>
+<text x="1289" y="371" text-anchor="middle" class="t-mono" font-size="7.4" font-weight="800" fill="#0369a1">4,73 kW/m²</text>
+<text x="1209" y="424" text-anchor="middle" class="t-sans" font-size="8.0" font-weight="800" fill="#7c2d12">480 K GlidCop FODO (Cryo-free!)</text>
+<text x="1209" y="440" text-anchor="middle" class="t-mono" font-size="7.6" fill="#334155">He-Xe CBC η=0,31 &lt; η_CA=0,381</text>
+<text x="1209" y="456" text-anchor="middle" class="t-sans" font-size="7.5" fill="#475569">Probe: DC REBCO 0.25 mm (ΔT=0.009 K)</text>
+<rect x="1396" y="170" width="346" height="316" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="1406" y="187" class="t-sans" font-size="9.0" font-weight="800" fill="#0369a1">T1-Orb-B · VLEO-260 HOMOPOLAR CHANNEL</text>
+<path d="M 1492,216 L 1646,216 L 1646,348 L 1612,348 L 1612,250 L 1526,250 L 1526,348 L 1492,348 Z" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="1544" y="218" width="50" height="30" fill="#059669" stroke="#0f172a" stroke-width="1.4"/>
+<text x="1569" y="236" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#ffffff">Sm2Co17</text>
+<rect x="1526" y="286" width="8" height="46" fill="#0284c7"/>
+<rect x="1604" y="286" width="8" height="46" fill="#0284c7"/>
+<circle cx="1569" cy="309" r="28" fill="#fef08a" stroke="#ca8a04" stroke-width="2.0"/>
+<circle cx="1569" cy="309" r="24" fill="url(#hatch-copper)" stroke="#9a3412" stroke-width="1.4"/>
+<circle cx="1569" cy="309" r="19" fill="#64748b" stroke="#0f172a" stroke-width="1.4"/>
+<text x="1569" y="312" text-anchor="middle" class="t-mono" font-size="7.6" font-weight="800" fill="#ffffff">M300</text>
+<text x="1569" y="370" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#0f172a">g0 = 15 mm · B_gap = 0,092 T</text>
+<text x="1410" y="392" class="t-sans" font-size="8.0" fill="#1e293b">• Ø50 mm Maraging 300 core (σ_hoop = 0 MPa)</text>
+<text x="1410" y="408" class="t-sans" font-size="8.0" fill="#9a3412">• 1.0 mm CuCrZr shield (μ_r=1 -> 0.060 W/m)</text>
+<text x="1410" y="424" class="t-sans" font-size="8.0" fill="#854d0e">• 0.5 mm SiO2/Al2O3: AO 4.6 µm/yr · MHD ≤1.8 MW</text>
+<text x="1410" y="440" class="t-sans" font-size="8.0" fill="#0369a1">• Finemet FT-3M (18 µm) shoes · T_rot = 255 K</text>
+<text x="1410" y="456" class="t-sans" font-size="8.0" font-weight="700" fill="#065f46">• MDL×DCC LPF + optics: Whip +26.2 → -0.0015</text>
+<text x="1410" y="472" class="t-sans" font-size="7.8" fill="#475569">• Total planetary idle: 27.5 MW (peak 116 MW)</text>
+<rect x="1022.0" y="510" width="732.0" height="446" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+<rect x="1022.0" y="510" width="732.0" height="24" rx="3" fill="#0f172a"/>
+<text x="1034.0" y="526" class="t-sans" font-size="10.2" font-weight="800" fill="#ffffff">T0-SORA V2 BENCH BILL OF MATERIALS (BOM [01]..[14] · INCL. 22% VAT)</text>
+<rect x="1023.0" y="534" width="730.0" height="20" fill="#e2e8f0"/>
+<text x="1030.0" y="548" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">POS.</text>
+<text x="1074.0" y="548" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">SUBSYSTEM</text>
+<text x="1236.0" y="548" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">SPECIFICATION &amp; QUANTITY</text>
+<text x="1690.0" y="548" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">COST (€)</text>
+<rect x="1023.0" y="554.0" width="730.0" height="23.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="569.5" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[01]</text>
+<text x="1074.0" y="569.5" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">DCC Controller</text>
+<text x="1236.0" y="569.5" class="t-sans" font-size="8.0" fill="#334155">2× ESP32-S3-DevKitC-1 (240 MHz, MCPWM, 1 µs)</text>
+<text x="1742.0" y="569.5" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">18,00</text>
+<rect x="1023.0" y="577.5" width="730.0" height="23.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="593.0" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[02]</text>
+<text x="1074.0" y="593.0" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">SELV Power</text>
+<text x="1236.0" y="593.0" class="t-sans" font-size="8.0" fill="#334155">24–28 V DC / 6,5 A SMPS + 2× DC-DC (5 V / 3,3 V)</text>
+<text x="1742.0" y="593.0" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">24,00</text>
+<rect x="1023.0" y="601.0" width="730.0" height="23.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="616.5" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[03]</text>
+<text x="1074.0" y="616.5" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Portal Frame</text>
+<text x="1236.0" y="616.5" class="t-sans" font-size="8.0" fill="#334155">Al 20×20 / 20×40 T-slot (4.5 m), gussets, feet, level</text>
+<text x="1742.0" y="616.5" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">34,00</text>
+<rect x="1023.0" y="624.5" width="730.0" height="23.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="640.0" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[04]</text>
+<text x="1074.0" y="640.0" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Bifilar + Hoyt</text>
+<text x="1236.0" y="640.0" class="t-sans" font-size="8.0" fill="#334155">Dyneema SK99 Ø0.15 mm (50 m), M3 turnb., pogo-pins</text>
+<text x="1742.0" y="640.0" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">12,00</text>
+<rect x="1023.0" y="648.0" width="730.0" height="23.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="663.5" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[05]</text>
+<text x="1074.0" y="663.5" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">NdFeB Magnets</text>
+<text x="1236.0" y="663.5" class="t-sans" font-size="8.0" fill="#334155">2× N52 Ø20×20 mm (probe) + 10× N52 Ø12×4 mm (rot/AMB)</text>
+<text x="1742.0" y="663.5" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">32,00</text>
+<rect x="1023.0" y="671.5" width="730.0" height="23.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="687.0" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[06]</text>
+<text x="1074.0" y="687.0" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Coils &amp; Litz</text>
+<text x="1236.0" y="687.0" class="t-sans" font-size="8.0" fill="#334155">CuL Ø0.80 + Ø0.50, Litz 120×0.10 mm, Cu/Al coupons, sham</text>
+<text x="1742.0" y="687.0" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">31,00</text>
+<rect x="1023.0" y="695.0" width="730.0" height="23.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="710.5" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[07]</text>
+<text x="1074.0" y="710.5" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Pulse Stage</text>
+<text x="1236.0" y="710.5" class="t-sans" font-size="8.0" fill="#334155">2× 4700 µF/35 V Low-ESR, 2× BTS7960 43 A, 12 Ω, TVS 36 V</text>
+<text x="1742.0" y="710.5" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">22,00</text>
+<rect x="1023.0" y="718.5" width="730.0" height="23.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="734.0" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[08]</text>
+<text x="1074.0" y="734.0" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Optical Gates</text>
+<text x="1236.0" y="734.0" class="t-sans" font-size="8.0" fill="#334155">4× TCST2103 + 74HC14 Schmitt + 4× FR4 flag 10.00 mm</text>
+<text x="1742.0" y="734.0" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">16,00</text>
+<rect x="1023.0" y="742.0" width="730.0" height="23.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="757.5" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[09]</text>
+<text x="1074.0" y="757.5" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Rotary Drive</text>
+<text x="1236.0" y="757.5" class="t-sans" font-size="8.0" fill="#334155">BLDC 5010 360KV + 30 A ESC + S235JR Ø120×3 mm disk</text>
+<text x="1742.0" y="757.5" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">39,00</text>
+<rect x="1023.0" y="765.5" width="730.0" height="23.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="781.0" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[10]</text>
+<text x="1074.0" y="781.0" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Dynamometer</text>
+<text x="1236.0" y="781.0" class="t-sans" font-size="8.0" fill="#334155">500 g load cell (0.02% FS) + HX711 + 100/200 g weights</text>
+<text x="1742.0" y="781.0" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">23,00</text>
+<rect x="1023.0" y="789.0" width="730.0" height="23.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="804.5" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[11]</text>
+<text x="1074.0" y="804.5" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Calorimeter</text>
+<text x="1236.0" y="804.5" class="t-sans" font-size="8.0" fill="#334155">2× PT1000 Class A + 2× MAX31865 SPI + PEEK holder</text>
+<text x="1742.0" y="804.5" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">21,00</text>
+<rect x="1023.0" y="812.5" width="730.0" height="23.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="828.0" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[12]</text>
+<text x="1074.0" y="828.0" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">1-DOF AMB</text>
+<text x="1236.0" y="828.0" class="t-sans" font-size="8.0" fill="#334155">FeSi 0.35 mm EI-48 core + 2× DRV5055A1 + TCRT5000</text>
+<text x="1742.0" y="828.0" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">22,00</text>
+<rect x="1023.0" y="836.0" width="730.0" height="23.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="851.5" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[13]</text>
+<text x="1074.0" y="851.5" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Power Meter</text>
+<text x="1236.0" y="851.5" class="t-sans" font-size="8.0" fill="#334155">2× INA226 (16-bit I2C, 0.1% shunt) for W/N &amp; energy</text>
+<text x="1742.0" y="851.5" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">14,00</text>
+<rect x="1023.0" y="859.5" width="730.0" height="23.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="1030.0" y="875.0" class="t-mono" font-size="8.2" font-weight="800" fill="#0369a1">[14]</text>
+<text x="1074.0" y="875.0" class="t-sans" font-size="8.2" font-weight="700" fill="#0f172a">Safety Shield</text>
+<text x="1236.0" y="875.0" class="t-sans" font-size="8.0" fill="#334155">4.0 mm polycarbonate shield + lid interlock + E-Stop</text>
+<text x="1742.0" y="875.0" text-anchor="end" class="t-mono" font-size="8.3" font-weight="800" fill="#0f172a">28,00</text>
+<rect x="1023.0" y="883.0" width="730.0" height="28" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="1030.0" y="901.0" class="t-sans" font-size="9.0" font-weight="800" fill="#065f46">Σ₁ CORE BENCH T0-Core (3 cores + Hoytether, strictly < 350 €)</text>
+<text x="1742.0" y="901.0" text-anchor="end" class="t-mono" font-size="9.6" font-weight="800" fill="#065f46">336,00 €</text>
+<rect x="1023.0" y="911.0" width="730.0" height="44" fill="#fef3c7" stroke="#d97706" stroke-width="1.1"/>
+<text x="1030.0" y="927.0" class="t-sans" font-size="8.3" font-weight="800" fill="#92400e">[15–18] OPTION T0-Full (+98 €): micrometer stage (36), CNC/PETG-CF (26), 24 MHz LA (18), 200 N cell (18)</text>
+<text x="1030.0" y="945.0" class="t-sans" font-size="8.4" font-weight="800" fill="#78350f">Σ₂ FULL BENCH T0-Full + Hoytether (strictly ≤ 450 € · 0 € ordered before BD GO!)</text>
+<text x="1742.0" y="945.0" text-anchor="end" class="t-mono" font-size="9.6" font-weight="800" fill="#92400e">434,00 €</text>
+<rect x="36" y="968" width="584" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="36" y="968" width="584" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="46" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">MATERIALS & WORKING FLUIDS LEGEND</text>
+<rect x="48" y="998" width="22" height="13" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">CuL Ø0.80/0.50 &amp; CuCrZr</text>
+<rect x="336" y="998" width="22" height="13" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">S235JR / FeSi EI-48 / M300</text>
+<rect x="48" y="1020" width="22" height="13" fill="url(#hatch-ptfe)" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">PEEK thermal insulation</text>
+<rect x="336" y="1020" width="22" height="13" fill="#059669" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">NdFeB N52 / Sm2Co17 PM</text>
+<rect x="48" y="1042" width="22" height="13" fill="#dbeafe" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">4.0 mm Polycarbonate / Ti-H2O</text>
+<rect x="336" y="1042" width="22" height="13" fill="#eab308" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">0.50 mm Brass / SiO2 coat</text>
+<rect x="50" y="1070" width="90" height="6" fill="#0f172a"/>
+<rect x="140" y="1070" width="90" height="6" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+<text x="50" y="1067" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">0</text>
+<text x="140" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">25</text>
+<text x="230" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">50 mm (1:1)</text>
+<text x="256" y="1076" class="t-sans" font-size="9.5" fill="#475569">GRAPHIC SCALE BAR</text>
+<rect x="620" y="968" width="660" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="620" y="968" width="660" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="630" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">TOLERANCES, SAFETY &amp; T0 BENCH VERIFICATION</text>
+<text x="632" y="1006" class="t-sans" font-size="10.3" fill="#1e293b">• General tolerances: ISO 2768-m · Operating ambient: dry lab 295±3 K, 101.3 kPa, SELV 28.0 V DC (3.685 J).</text>
+<text x="632" y="1022.5" class="t-sans" font-size="10.3" fill="#1e293b">• Mandatory Module A controls: C0a open, C0b 3 A DC (0.000), C0c short (-76 mNs), C0d sham bifilar (0.000), C1 (-215), C2 (+215).</text>
+<text x="632" y="1039.0" class="t-sans" font-size="10.3" fill="#1e293b">• GUM k=2 combined impulse balance uncertainty U(ε_p)=1.49% (RT-8 + GUM = 2.43% &lt; 5.0% gate); n=15 repeats/mode.</text>
+<text x="632" y="1055.5" class="t-sans" font-size="10.3" fill="#1e293b">• Module B must only operate with closed 4.0 mm PC shield and verified interlock switch + E-Stop.</text>
+<rect x="1280" y="968" width="484" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="1280" y="968" width="484" height="24" fill="#1e293b"/>
+<text x="1290" y="984" class="t-sans" font-size="11" font-weight="800" fill="#ffffff">PROJECT: C10_SORA (V2.1) · BD × AI Lab</text>
+<text x="1754" y="984" text-anchor="end" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">REV V2.1-EN</text>
+<line x1="1280" y1="1038" x2="1764" y2="1038" stroke="#0f172a" stroke-width="1.2"/>
+<text x="1288" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">SHEET</text>
+<text x="1288" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">T1</text>
+<line x1="1380" y1="992" x2="1380" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1388" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">SCALE</text>
+<text x="1388" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">1:1 / 2:1</text>
+<line x1="1515" y1="992" x2="1515" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1523" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">UNITS</text>
+<text x="1523" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">mm</text>
+<line x1="1625" y1="992" x2="1625" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1633" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">DATE</text>
+<text x="1633" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">2026-12-25</text>
+<line x1="1490" y1="1038" x2="1490" y2="1089" stroke="#0f172a" stroke-width="1"/>
+<text x="1288" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">DRAWING ID</text>
+<text x="1288" y="1074" class="t-mono" font-size="11.5" font-weight="700" fill="#0f172a">C10-SORA-V2.1-T1-EN</text>
+<text x="1498" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">MATURITY STATUS</text>
+<text x="1498" y="1074" class="t-sans" font-size="11.5" font-weight="800" fill="#b45309">9/9 MODEL · G9 OPEN</text>
+</svg>

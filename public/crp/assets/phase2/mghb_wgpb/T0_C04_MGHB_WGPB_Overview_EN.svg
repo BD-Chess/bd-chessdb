@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1125" viewBox="0 0 1800 1125">
+  <defs>
+
+    <style>
+      .t-sans { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; }
+      .t-mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+      .iso-thick { stroke: #0f172a; stroke-width: 2.3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-med { stroke: #1e293b; stroke-width: 1.35; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-thin { stroke: #334155; stroke-width: 0.9; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-center { stroke: #64748b; stroke-width: 0.9; stroke-dasharray: 14,4,2.5,4; fill: none; }
+      .iso-hidden { stroke: #475569; stroke-width: 1.0; stroke-dasharray: 5,4; fill: none; }
+      .dim-line { stroke: #1e293b; stroke-width: 1.0; fill: none; }
+      .dim-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .leader { stroke: #334155; stroke-width: 1.1; fill: none; }
+    </style>
+    <!-- Hatch patterns -->
+    <pattern id="hatch-steel" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#cbd5e1"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="hatch-steel-inv" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="10" height="10" fill="#dbe4ee"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="hatch-copper" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#fed7aa"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#c2410c" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="hatch-ptfe" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#fef3c7"/>
+      <path d="M0,4.5 L9,4.5 M4.5,0 L4.5,9" stroke="#b45309" stroke-width="0.7" stroke-dasharray="2,2"/>
+    </pattern>
+    <pattern id="hatch-insul" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#f1f5f9"/>
+      <path d="M0,12 L12,0 M0,0 L12,12" stroke="#94a3b8" stroke-width="0.7"/>
+    </pattern>
+    <pattern id="hatch-concrete" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#e2e8f0"/>
+      <circle cx="3" cy="4" r="1.0" fill="#64748b"/>
+      <circle cx="11" cy="7" r="0.9" fill="#64748b"/>
+      <circle cx="6" cy="13" r="1.1" fill="#475569"/>
+      <path d="M12,13 L14,11 L15,14 Z" fill="#94a3b8"/>
+    </pattern>
+    <!-- Gradients -->
+    <linearGradient id="grad-hot" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="grad-cold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="grad-oil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="grad-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.45"/>
+    </linearGradient>
+    <!-- Arrow markers -->
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="dot-dark" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+      <circle cx="4" cy="4" r="2.8" fill="#0f172a"/>
+    </marker>
+
+  </defs>
+<rect x="0" y="0" width="1800" height="1125" fill="#f8fafc"/>
+<rect x="14" y="14" width="1772" height="1097" fill="none" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="36" width="1728" height="1053" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+<text x="144.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<text x="144.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<line x1="252.0" y1="14" x2="252.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="252.0" y1="1089" x2="252.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="360.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<text x="360.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<line x1="468.0" y1="14" x2="468.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="468.0" y1="1089" x2="468.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="576.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<text x="576.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<line x1="684.0" y1="14" x2="684.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="684.0" y1="1089" x2="684.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="792.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<text x="792.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<line x1="900.0" y1="14" x2="900.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="900.0" y1="1089" x2="900.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1008.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<text x="1008.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<line x1="1116.0" y1="14" x2="1116.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1116.0" y1="1089" x2="1116.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1224.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<text x="1224.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<line x1="1332.0" y1="14" x2="1332.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1332.0" y1="1089" x2="1332.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1440.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<text x="1440.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<line x1="1548.0" y1="14" x2="1548.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1548.0" y1="1089" x2="1548.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1656.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="1656.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="25" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<text x="1775" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<line x1="14" y1="211.5" x2="36" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="211.5" x2="1786" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<text x="1775" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<line x1="14" y1="387.0" x2="36" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="387.0" x2="1786" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<text x="1775" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<line x1="14" y1="562.5" x2="36" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="562.5" x2="1786" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<text x="1775" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<line x1="14" y1="738.0" x2="36" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="738.0" x2="1786" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<text x="1775" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<line x1="14" y1="913.5" x2="36" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="913.5" x2="1786" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<text x="1775" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<rect x="36" y="36" width="1728" height="84" fill="#1e293b"/>
+<rect x="54" y="46" width="420" height="20" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/>
+<text x="64" y="60" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">ENGINEERING SCHEMATIC — PRE-BENCH (TRL 1–2 · 0 PROTOTYPES)</text>
+<text x="1746" y="60" text-anchor="end" class="t-sans" font-size="11" font-weight="700" fill="#94a3b8">ISO-128 · BREAKWATER CAISSON CROSS-SECTION · SCALE 1:100</text>
+<text x="54" y="88" class="t-sans" font-size="19" font-weight="800" fill="#ffffff">C04-V2.1 · WGPB-UOWC-MPPT — COANDĂ U-OWC CAISSON CROSS-SECTION (19.0 m × 20.0 m)</text>
+<text x="54" y="109" class="t-sans" font-size="12" font-weight="500" fill="#cbd5e1">SHEET T0 | ZERO SUBMERGED RAILS/SEALS · NO HSSV &amp; NO XPS (MDL 5/5) · d_lip=-3.80 m · CHIMNEY +7.00 m · GODA FS_sl=1.85</text>
+<rect x="370" y="136" width="1386" height="816" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="384" y="490.0" width="256.0" height="350.0" fill="#e0f2fe" stroke="none"/>
+<rect x="1324.0" y="490.0" width="418.0" height="350.0" fill="#ecfeff" stroke="none"/>
+<path d="M 384 480.0 Q 438 447.5 492 485.0 T 580 472.5 T 640 487.5" fill="none" stroke="#0284c7" stroke-width="2.6"/>
+<line x1="384" y1="460.0" x2="640.0" y2="460.0" stroke="#0ea5e9" stroke-width="1.0" stroke-dasharray="5,4"/>
+<line x1="384" y1="520.0" x2="640.0" y2="520.0" stroke="#0ea5e9" stroke-width="1.0" stroke-dasharray="5,4"/>
+<line x1="384" y1="490.0" x2="1742" y2="490.0" stroke="#0369a1" stroke-width="1.3" stroke-dasharray="9,4,2,4"/>
+<text x="394" y="455.5" class="t-mono" font-size="9.0" font-weight="700" fill="#0369a1">HAT +1.20 m</text>
+<text x="394" y="485.5" class="t-mono" font-size="9.2" font-weight="800" fill="#0369a1">SWL ±0.00 m</text>
+<text x="394" y="530.5" class="t-mono" font-size="9.0" font-weight="700" fill="#0369a1">LAT -1.20 m</text>
+<line x1="406" y1="420.0" x2="545" y2="420.0" stroke="#0284c7" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+<text x="398" y="406.2" class="t-sans" font-size="10.0" font-weight="800" fill="#0369a1">INCIDENT WAVES (J = 24.5 kW/m)</text>
+<text x="398" y="436.2" class="t-mono" font-size="8.8" fill="#475569">K_R,E = 0.719 (-39% refl. E)</text>
+<text x="1486.0" y="470.0" class="t-sans" font-size="10.5" font-weight="800" fill="#0e7490">HARBOR BASIN</text>
+<text x="1486.0" y="510.0" class="t-mono" font-size="9.0" fill="#475569">K_T ≈ 0.08 (mirno / calm)</text>
+<rect x="384" y="840.0" width="1358" height="28" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+<polygon points="524.8,840.0 596.8,785.0 1388.8,785.0 1460.8,840.0" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+<circle cx="571.6" cy="797.5" r="9" fill="#94a3b8" stroke="#334155" stroke-width="1.0"/>
+<circle cx="596.8" cy="797.5" r="9" fill="#94a3b8" stroke="#334155" stroke-width="1.0"/>
+<circle cx="557.2" cy="817.5" r="9" fill="#94a3b8" stroke="#334155" stroke-width="1.0"/>
+<circle cx="586.0" cy="817.5" r="9" fill="#94a3b8" stroke="#334155" stroke-width="1.0"/>
+<circle cx="618.4" cy="810.0" r="9" fill="#94a3b8" stroke="#334155" stroke-width="1.0"/>
+<text x="982.0" y="820.0" text-anchor="middle" class="t-sans" font-size="9.0" font-weight="700" fill="#334155">RUBBLE-MOUND FOUNDATION BERM (1–3 t rock, μ_rub = 0.60, -14.0 → -11.8 m)</text>
+<rect x="640.0" y="310.0" width="684.0" height="475.0" fill="url(#hatch-concrete)" stroke="#0f172a" stroke-width="2.2"/>
+<rect x="640.0" y="285.0" width="39.6" height="25.0" fill="url(#hatch-concrete)" stroke="#0f172a" stroke-width="2.0"/>
+<rect x="899.2" y="327.5" width="122.4" height="430.0" fill="#fef3c7" stroke="#475569" stroke-width="1.3"/>
+<rect x="899.2" y="490.0" width="122.4" height="267.5" fill="#fde68a" opacity="0.65" stroke="none"/>
+<rect x="1036.0" y="327.5" width="122.4" height="430.0" fill="#fef3c7" stroke="#475569" stroke-width="1.3"/>
+<rect x="1036.0" y="490.0" width="122.4" height="267.5" fill="#fde68a" opacity="0.65" stroke="none"/>
+<rect x="1172.8" y="327.5" width="124.2" height="430.0" fill="#fef3c7" stroke="#475569" stroke-width="1.3"/>
+<rect x="1172.8" y="490.0" width="124.2" height="267.5" fill="#fde68a" opacity="0.65" stroke="none"/>
+<rect x="971.2" y="373.8" width="252.0" height="67.5" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.0"/>
+<text x="1097.2" y="398.8" text-anchor="middle" class="t-sans" font-size="10.0" font-weight="800" fill="#92400e">[01] BALLAST CELLS (11.10 m)</text>
+<text x="1097.2" y="426.2" text-anchor="middle" class="t-mono" font-size="8.6" fill="#78350f">Sand/gravel ρ=2050 kg/m³</text>
+<rect x="985.6" y="570.0" width="223.2" height="112.5" rx="4" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.0"/>
+<text x="1097.2" y="595.0" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="700" fill="#78350f">W_sub = 4.624 kN/m</text>
+<text x="1097.2" y="630.0" text-anchor="middle" class="t-mono" font-size="8.5" font-weight="700" fill="#059669">Goda FS_sl = 1.852 ≥ 1.50</text>
+<text x="1097.2" y="662.5" text-anchor="middle" class="t-mono" font-size="8.5" font-weight="700" fill="#059669">Goda FS_ot = 2.021 ≥ 1.65</text>
+<rect x="638.2" y="490.0" width="91.8" height="95.0" fill="#e0f2fe" stroke="none"/>
+<rect x="638.2" y="282.5" width="91.8" height="207.5" fill="#ffffff" stroke="none"/>
+<path d="M 640.0 757.5 L 640.0 595.0 Q 640.0 585.0 651.5 585.0 Q 663.4 585.0 663.4 595.0 L 663.4 700.0 Z" fill="url(#hatch-concrete)" stroke="#0f172a" stroke-width="2.0"/>
+<rect x="575.2" y="640.0" width="64.8" height="12.5" fill="url(#hatch-concrete)" stroke="#0f172a" stroke-width="1.8"/>
+<path d="M 663.4 585.0 L 730.0 585.0 L 730.0 655.0 L 749.8 655.0 L 749.8 490.0 L 857.8 490.0 L 857.8 700.0 Q 760.6 710.0 663.4 700.0 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.6"/>
+<path d="M 695.8 670.0 Q 739.7 695.0 791.2 670.0" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M 696.9 605.0 L 696.9 665.0 Q 740.8 687.5 803.8 660.0 L 803.8 515.0" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="6,3" marker-end="url(#arr-blue)"/>
+<polygon points="749.8,490.0 857.8,490.0 857.8,430.0 825.4,365.0 825.4,315.0 782.2,315.0 782.2,365.0 749.8,430.0" fill="#f0f9ff" stroke="#0f172a" stroke-width="2.0"/>
+<rect x="730.0" y="285.0" width="19.8" height="370.0" fill="url(#hatch-concrete)" stroke="#0f172a" stroke-width="2.0"/>
+<line x1="749.8" y1="490.0" x2="857.8" y2="490.0" stroke="#0284c7" stroke-width="2.2"/>
+<text x="803.8" y="456.2" text-anchor="middle" class="t-sans" font-size="8.6" font-weight="800" fill="#0369a1">[03] OWC</text>
+<text x="803.8" y="473.8" text-anchor="middle" class="t-mono" font-size="7.8" fill="#0369a1">V0=55.9m³</text>
+<text x="803.8" y="408.8" text-anchor="middle" class="t-mono" font-size="7.6" fill="#475569">κ=3.40</text>
+<circle cx="803.8" cy="360.0" r="6" fill="#f59e0b" stroke="#92400e" stroke-width="1.3"/>
+<text x="868.6" y="361.2" class="t-sans" font-size="8.2" font-weight="700" fill="#b45309">[06] Float +5.2m</text>
+<rect x="758.8" y="252.5" width="90.0" height="62.5" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+<text x="803.8" y="268.8" text-anchor="middle" class="t-sans" font-size="8.6" font-weight="800" fill="#065f46">[09–13] PTO</text>
+<text x="803.8" y="286.2" text-anchor="middle" class="t-mono" font-size="7.6" fill="#047857">Biradial 780</text>
+<text x="803.8" y="301.2" text-anchor="middle" class="t-mono" font-size="7.6" fill="#047857">J=115 · 90kW</text>
+<rect x="852.4" y="303.8" width="54.0" height="18.8" rx="2" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="879.4" y="315.0" text-anchor="middle" class="t-sans" font-size="7.8" font-weight="800" fill="#991b1b">[05] 40kPa</text>
+<line x1="825.4" y1="325.0" x2="852.4" y2="313.8" stroke="#dc2626" stroke-width="2.0"/>
+<rect x="1057.6" y="225.0" width="259.2" height="77.5" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="1187.2" y="246.2" text-anchor="middle" class="t-sans" font-size="9.2" font-weight="800" fill="#1e3a8a">[13] 8-CELL 1,500 V LVDC PORT BUS</text>
+<text x="1187.2" y="268.8" text-anchor="middle" class="t-mono" font-size="8.2" fill="#1d4ed8">PAPR = 1.87× | Cold-Ironing</text>
+<text x="1187.2" y="290.0" text-anchor="middle" class="t-mono" font-size="8.2" font-weight="700" fill="#059669">LCOE_inc R4-3D = 92.1 EUR/MWh</text>
+<line x1="848.8" y1="275.0" x2="1057.6" y2="275.0" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-blue)"/>
+<line x1="651.5" y1="585.0" x2="560.8" y2="585.0" stroke="#0f172a" stroke-width="1.0"/>
+<text x="557.2" y="581.2" text-anchor="end" class="t-mono" font-size="8.2" font-weight="700" fill="#0f172a">[02] Coandă -3.80m</text>
+<text x="557.2" y="596.2" text-anchor="end" class="t-mono" font-size="7.6" fill="#0369a1">R500 · ζ_u=0.47</text>
+<text x="571.6" y="661.2" text-anchor="end" class="t-mono" font-size="7.8" fill="#475569">Apron 1.8m</text>
+<line x1="640.0" y1="785.0" x2="640.0" y2="898.5" stroke="#64748b" stroke-width="0.75"/>
+<line x1="1324.0" y1="785.0" x2="1324.0" y2="898.5" stroke="#64748b" stroke-width="0.75"/>
+<line x1="640.0" y1="892.5" x2="1324.0" y2="892.5" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="822.4" y="883.0" width="319.2" height="18" rx="2" fill="#f8fafc"/>
+<text x="982.0" y="896.5" text-anchor="middle" class="dim-txt">B_cais = 19,000 mm (4× cells / 20,000 mm module)</text>
+<line x1="663.4" y1="735.0" x2="730.0" y2="735.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="661.9" y="725.5" width="69.6" height="18" rx="2" fill="#f8fafc"/>
+<text x="696.7" y="739.0" text-anchor="middle" class="dim-txt">b_u=1.850</text>
+<line x1="749.8" y1="735.0" x2="857.8" y2="735.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="769.0" y="725.5" width="69.6" height="18" rx="2" fill="#f8fafc"/>
+<text x="803.8" y="739.0" text-anchor="middle" class="dim-txt">b_c=3.000</text>
+<line x1="1435.6" y1="285.0" x2="1435.6" y2="785.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(1431.6,535.0) rotate(-90)">
+<rect x="-47.6" y="-11" width="95.2" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">H = 20,000 mm</text></g>
+<line x1="1374.4" y1="315.0" x2="1374.4" y2="490.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(1370.4,402.5) rotate(-90)">
+<rect x="-25.2" y="-11" width="50.4" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">+7.000</text></g>
+<line x1="1374.4" y1="490.0" x2="1374.4" y2="700.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(1370.4,595.0) rotate(-90)">
+<rect x="-25.2" y="-11" width="50.4" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">-8.400</text></g>
+<rect x="40.0" y="146.0" width="312.0" height="224.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="40.0" y="146.0" width="5" height="224.0" rx="2" fill="#0284c7"/>
+<text x="52.0" y="162.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">1. SINGLE-SOURCE GEOMETRY (OCEAN V2.1)</text>
+<text x="52.0" y="177.0" class="t-sans" font-size="10.2" fill="#334155">Modul: 20.000 × 19.000 mm (4 × 5.000)</text>
+<text x="52.0" y="190.5" class="t-sans" font-size="10.2" fill="#334155">U-kanal / komora: b_u=1.850 | b_c=3.000 mm</text>
+<text x="52.0" y="204.0" class="t-sans" font-size="10.2" fill="#334155">Prag / U-zavoj: d_lip=-3.800 | d_turn=-8.400</text>
+<text x="52.0" y="217.5" class="t-sans" font-size="10.2" fill="#334155">Dimnik / parapet: z_th=+7.000 | h_c=+8.200</text>
+<text x="52.0" y="231.0" class="t-sans" font-size="10.2" fill="#334155">Kupola (goli AB): V0=55.91 m³ | h_eff=4.14 m</text>
+<text x="52.0" y="244.5" class="t-sans" font-size="10.2" fill="#334155">Stisljivost / Tn: κ=3.40 | Tn_dyn=9.45 s</text>
+<text x="52.0" y="258.0" class="t-sans" font-size="10.2" fill="#334155">Oseka -1.2m stoječi: d_eff=+0.446 m (PASS)</text>
+<rect x="40.0" y="386.0" width="312.0" height="250.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="40.0" y="386.0" width="5" height="250.0" rx="2" fill="#059669"/>
+<text x="52.0" y="402.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">2. ARENA V2 + 5/5 ZBOR (8/9 PASS)</text>
+<text x="52.0" y="417.0" class="t-sans" font-size="10.2" fill="#334155">CWR_el (2D/R4-3D): 24.26 % / 17.86 % (Oc)</text>
+<text x="52.0" y="430.5" class="t-sans" font-size="10.2" fill="#334155">Med R4-3D CWR: 16.44 % | K_R,E = 0.739</text>
+<text x="52.0" y="444.0" class="t-sans" font-size="10.2" fill="#334155">Proti Opt-Wells: +77.9 % Oc | +75.1 % Med</text>
+<text x="52.0" y="457.5" class="t-sans" font-size="10.2" fill="#334155">Coandă vs oster rob: +39.8 % (K_R enak)</text>
+<text x="52.0" y="471.0" class="t-sans" font-size="10.2" fill="#334155">LCOE_inc R4-3D: 92.1 NOAK | 138.1 FOAK €/MWh</text>
+<text x="52.0" y="484.5" class="t-sans" font-size="10.2" fill="#334155">LCOE_standalone: 197.9 €/MWh (berm = 0!)</text>
+<text x="52.0" y="498.0" class="t-sans" font-size="10.2" fill="#334155">Med / Koper R4-3D: 249.2 / 2.405 €/MWh</text>
+<text x="52.0" y="511.5" class="t-sans" font-size="10.2" fill="#334155">Nevihta 8m: 44.3 kPa, +0.94m (+1.2m → [06])</text>
+<rect x="40.0" y="652.0" width="312.0" height="290.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="40.0" y="652.0" width="5" height="290.0" rx="2" fill="#b45309"/>
+<text x="52.0" y="668.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">3. MDL CUTS &amp; GRAVEYARD (5/5)</text>
+<text x="52.0" y="683.0" class="t-sans" font-size="10.2" fill="#334155">HSSV zaklep: ODREZAN (+2.96 % dolgi val)</text>
+<text x="52.0" y="696.5" class="t-sans" font-size="10.2" fill="#334155">XPS obloga kupole: ODREZANA (+0.03 %)</text>
+<text x="52.0" y="710.0" class="t-sans" font-size="10.2" fill="#334155">Berm kredit -52 %: ČRTAN (nevihta 0–8 %)</text>
+<text x="52.0" y="723.5" class="t-sans" font-size="10.2" fill="#334155">MGHB-SHAFT ≤10m: OVRŽEN (220–2000 €/MWh)</text>
+<text x="52.0" y="737.0" class="t-sans" font-size="10.2" fill="#334155">WGPB-HEAVE: OVRŽEN (5792 km/l, 15.3 NL N₂)</text>
+<text x="52.0" y="750.5" class="t-sans" font-size="10.2" fill="#334155">Mokre tirnice: OVRŽENE (-53.6 % μ=0.20)</text>
+<text x="52.0" y="764.0" class="t-sans" font-size="10.2" fill="#334155">M2 GCI / bilanca: 0.0005 % | col 0.16 %</text>
+<text x="52.0" y="777.5" class="t-sans" font-size="10.2" fill="#334155">Podpis v2: sha256 f1efbb7e1158f552</text>
+<rect x="36" y="968" width="584" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="36" y="968" width="584" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="46" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">MATERIALS & WORKING FLUIDS LEGEND</text>
+<rect x="48" y="998" width="22" height="13" fill="url(#hatch-concrete)" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">Marine RC C45/55-XS3 (CEM III/B)</text>
+<rect x="336" y="998" width="22" height="13" fill="#bae6fd" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">Seawater (U-column, 0 wet moving parts)</text>
+<rect x="48" y="1020" width="22" height="13" fill="#f0f9ff" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">Compressible air (bare RC, V0=55.9 m³)</text>
+<rect x="336" y="1020" width="22" height="13" fill="#fef3c7" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">Ballast cells (W_sub = 4,624 kN/m)</text>
+<rect x="48" y="1042" width="22" height="13" fill="#ecfdf5" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">Dry PTO cassette (Biradial + Flywheel)</text>
+<rect x="336" y="1042" width="22" height="13" fill="#fee2e2" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">Calibrated storm flap 40 kPa (FAIL-OPEN)</text>
+<rect x="50" y="1070" width="90" height="6" fill="#0f172a"/>
+<rect x="140" y="1070" width="90" height="6" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+<text x="50" y="1067" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">0</text>
+<text x="140" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">2.500</text>
+<text x="230" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">5.000 mm</text>
+<text x="256" y="1076" class="t-sans" font-size="9.5" fill="#475569">GRAPHIC SCALE BAR</text>
+<rect x="620" y="968" width="660" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="620" y="968" width="660" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="630" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">KEY STRUCTURAL &amp; EPISTEMIC LOCKS (V2.1)</text>
+<text x="632" y="1006" class="t-sans" font-size="10.3" fill="#1e293b">• All dimensions in mm (elevations vs SWL = ±0.00 m). Concrete C45/55-XS3 + GFRP/1.4362 rebar in splash zone.</text>
+<text x="632" y="1022.5" class="t-sans" font-size="10.3" fill="#1e293b">• Conservative Goda (λ1=λ2=1.0, H_max=8.0 m): FS_slide=1.852 ≥ 1.50, FS_overturn=2.021 ≥ 1.65 (zero berm credit).</text>
+<text x="632" y="1039.0" class="t-sans" font-size="10.3" fill="#1e293b">• Under simultaneous 100-yr storm + spring high tide (+1.2 m), mechanical float valve [06] at +5.20 m protects rotor.</text>
+<text x="632" y="1055.5" class="t-sans" font-size="10.3" fill="#1e293b">• TRL 1–2 · MODEL_PASS ≠ EXPERIMENT_PASS. Two-stage validation: T0-Tank (~295 EUR) + T1-UniFlume (≥25 m).</text>
+<rect x="1280" y="968" width="484" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="1280" y="968" width="484" height="24" fill="#1e293b"/>
+<text x="1290" y="984" class="t-sans" font-size="11" font-weight="800" fill="#ffffff">PROJECT: C04_MGHB_WGPB (V2.1) · BD × AI Lab</text>
+<text x="1754" y="984" text-anchor="end" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">REV V2.1-EN</text>
+<line x1="1280" y1="1038" x2="1764" y2="1038" stroke="#0f172a" stroke-width="1.2"/>
+<text x="1288" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">SHEET</text>
+<text x="1288" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">T0</text>
+<line x1="1380" y1="992" x2="1380" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1388" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">SCALE</text>
+<text x="1388" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">1:100</text>
+<line x1="1515" y1="992" x2="1515" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1523" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">UNITS</text>
+<text x="1523" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">mm (SWL=±0)</text>
+<line x1="1625" y1="992" x2="1625" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1633" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">DATE</text>
+<text x="1633" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">2026-12-24</text>
+<line x1="1490" y1="1038" x2="1490" y2="1089" stroke="#0f172a" stroke-width="1"/>
+<text x="1288" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">DRAWING ID</text>
+<text x="1288" y="1074" class="t-mono" font-size="11.5" font-weight="700" fill="#0f172a">C04-WGPB-UOWC-T0-ISO128-EN</text>
+<text x="1498" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">MATURITY STATUS</text>
+<text x="1498" y="1074" class="t-sans" font-size="11.5" font-weight="800" fill="#b45309">8/9 PASS · OCEAN NICHE</text>
+</svg>

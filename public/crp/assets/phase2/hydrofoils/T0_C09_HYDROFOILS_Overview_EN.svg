@@ -1,0 +1,484 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1125" viewBox="0 0 1800 1125">
+  <defs>
+
+    <style>
+      .t-sans { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; }
+      .t-mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+      .iso-thick { stroke: #0f172a; stroke-width: 2.3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-med { stroke: #1e293b; stroke-width: 1.35; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-thin { stroke: #334155; stroke-width: 0.9; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-center { stroke: #64748b; stroke-width: 0.9; stroke-dasharray: 14,4,2.5,4; fill: none; }
+      .iso-hidden { stroke: #475569; stroke-width: 1.0; stroke-dasharray: 5,4; fill: none; }
+      .dim-line { stroke: #1e293b; stroke-width: 1.0; fill: none; }
+      .dim-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .leader { stroke: #334155; stroke-width: 1.1; fill: none; }
+    </style>
+    <!-- Hatch patterns -->
+    <pattern id="hatch-steel" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#cbd5e1"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="hatch-steel-inv" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="10" height="10" fill="#dbe4ee"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="hatch-copper" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#fed7aa"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#c2410c" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="hatch-ptfe" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#fef3c7"/>
+      <path d="M0,4.5 L9,4.5 M4.5,0 L4.5,9" stroke="#b45309" stroke-width="0.7" stroke-dasharray="2,2"/>
+    </pattern>
+    <pattern id="hatch-insul" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#f1f5f9"/>
+      <path d="M0,12 L12,0 M0,0 L12,12" stroke="#94a3b8" stroke-width="0.7"/>
+    </pattern>
+    <pattern id="hatch-concrete" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#e2e8f0"/>
+      <circle cx="3" cy="4" r="1.0" fill="#64748b"/>
+      <circle cx="11" cy="7" r="0.9" fill="#64748b"/>
+      <circle cx="6" cy="13" r="1.1" fill="#475569"/>
+      <path d="M12,13 L14,11 L15,14 Z" fill="#94a3b8"/>
+    </pattern>
+    <!-- Gradients -->
+    <linearGradient id="grad-hot" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="grad-cold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="grad-oil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="grad-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.45"/>
+    </linearGradient>
+    <!-- Arrow markers -->
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="dot-dark" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+      <circle cx="4" cy="4" r="2.8" fill="#0f172a"/>
+    </marker>
+
+  </defs>
+<rect x="0" y="0" width="1800" height="1125" fill="#f8fafc"/>
+<rect x="14" y="14" width="1772" height="1097" fill="none" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="36" width="1728" height="1053" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+<text x="144.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<text x="144.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<line x1="252.0" y1="14" x2="252.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="252.0" y1="1089" x2="252.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="360.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<text x="360.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<line x1="468.0" y1="14" x2="468.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="468.0" y1="1089" x2="468.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="576.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<text x="576.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<line x1="684.0" y1="14" x2="684.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="684.0" y1="1089" x2="684.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="792.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<text x="792.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<line x1="900.0" y1="14" x2="900.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="900.0" y1="1089" x2="900.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1008.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<text x="1008.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<line x1="1116.0" y1="14" x2="1116.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1116.0" y1="1089" x2="1116.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1224.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<text x="1224.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<line x1="1332.0" y1="14" x2="1332.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1332.0" y1="1089" x2="1332.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1440.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<text x="1440.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<line x1="1548.0" y1="14" x2="1548.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1548.0" y1="1089" x2="1548.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1656.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="1656.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="25" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<text x="1775" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<line x1="14" y1="211.5" x2="36" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="211.5" x2="1786" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<text x="1775" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<line x1="14" y1="387.0" x2="36" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="387.0" x2="1786" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<text x="1775" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<line x1="14" y1="562.5" x2="36" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="562.5" x2="1786" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<text x="1775" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<line x1="14" y1="738.0" x2="36" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="738.0" x2="1786" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<text x="1775" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<line x1="14" y1="913.5" x2="36" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="913.5" x2="1786" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<text x="1775" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<rect x="36" y="36" width="1728" height="84" fill="#1e293b"/>
+<rect x="54" y="46" width="420" height="20" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/>
+<text x="64" y="60" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">ENGINEERING SCHEMATIC — PRE-BENCH (TRL 1–2 · 0 PROTOTYPES)</text>
+<text x="1746" y="60" text-anchor="end" class="t-sans" font-size="11" font-weight="700" fill="#94a3b8">ISO-128 · C09 QF-MHC V2.1 (KIT C-USV &amp; A+-OEM) &amp; BENCH T0</text>
+<text x="54" y="88" class="t-sans" font-size="19" font-weight="800" fill="#ffffff">C09-V2.1 · QF-MHC — MODULAR 180° DRY-FOLD CASSETTE HYDROFOIL PLATFORM (KIT C-USV)</text>
+<text x="54" y="109" class="t-sans" font-size="12" font-weight="500" fill="#cbd5e1">SHEET T0 | FLAGSHIP KIT C-USV (3.8 m · 268 kg · 48 V SELV) · BIOFOULING &amp; CAVITATION · TWO-PHASE BENCH T0 438 € (≤450 €)</text>
+<rect x="46.0" y="136.0" width="314.0" height="152.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="46.0" y="136.0" width="5" height="152.0" rx="2" fill="#059669"/>
+<text x="58.0" y="152.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">1. PRIMARY FLAGSHIP: KIT C-USV (268 kg)</text>
+<text x="58.0" y="167.0" class="t-sans" font-size="10.2" fill="#334155">3.8 m USV · 8 kWh · 48 V SELV (48.2 A / 65.2 A pk)</text>
+<text x="58.0" y="180.5" class="t-sans" font-size="10.2" fill="#334155">16 kt: L/D_sys = 14.51 (&lt; C-8 16.52, honest Re!)</text>
+<text x="58.0" y="194.0" class="t-sans" font-size="10.2" fill="#334155">2.467 kW DC · 0.154 kWh/NM (-64.9% vs bare USV)</text>
+<text x="58.0" y="207.5" class="t-sans" font-size="10.2" fill="#334155">Range: 44.1 NM (vs 15.4 NM) · LHS 99.67% [W95 99.2%]</text>
+<text x="58.0" y="221.0" class="t-sans" font-size="10.2" fill="#334155">MBES survey @ 13 kt: 143 vs 324 €/km² (-55.7%)</text>
+<text x="58.0" y="234.5" class="t-sans" font-size="10.2" fill="#334155">Day-0 battery arbitrage: +3,859 € net saving!</text>
+<rect x="46.0" y="300.0" width="314.0" height="148.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="46.0" y="300.0" width="5" height="148.0" rx="2" fill="#0284c7"/>
+<text x="58.0" y="316.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">2. 180° DRY-PARK &amp; ARNDT-IPPEN CAVIT.</text>
+<text x="58.0" y="331.0" class="t-sans" font-size="10.2" fill="#334155">Unified full 268.0 kg mass (M1=M2 aligned!):</text>
+<text x="58.0" y="344.5" class="t-sans" font-size="10.2" fill="#334155">0 d (5 µm): L/D 14.51 · σ/Cp = 4.50 · 2.47 kW</text>
+<text x="58.0" y="358.0" class="t-sans" font-size="10.2" fill="#334155">14 d (120 µm): L/D 8.92 · σ/Cp = 3.53 (+62.7% D)</text>
+<text x="58.0" y="371.5" class="t-sans" font-size="10.2" fill="#334155">40 d (1000 µm): L/D 5.34 · σ/Cp = 2.61 (+171.8% D)</text>
+<text x="58.0" y="385.0" class="t-sans" font-size="10.2" fill="#334155">6 kt displacement: dry-fold saves 15.7% drag</text>
+<text x="58.0" y="398.5" class="t-sans" font-size="10.2" fill="#334155">H105 cassette ≤ 28.5 kt · E817 cassette ≤ 32.0 kt</text>
+<rect x="46.0" y="460.0" width="314.0" height="148.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="46.0" y="460.0" width="5" height="148.0" rx="2" fill="#b45309"/>
+<text x="58.0" y="476.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">3. HONEST 3-CLASS STRATIFICATION (R4)</text>
+<text x="58.0" y="491.0" class="t-sans" font-size="10.2" fill="#334155">Kit A+-OEM E-OB (6.6 m · 400 V): -19.2% · -16.5 kWh</text>
+<text x="58.0" y="504.5" class="t-sans" font-size="10.2" fill="#334155">  → CONDITIONAL (new-build e-boats, -13.2 k€ bat.)</text>
+<text x="58.0" y="518.0" class="t-sans" font-size="10.2" fill="#334155">Kit A+-OEM ICE (7.0 m): only -12.6%, ROI 6.94y (800h)</text>
+<text x="58.0" y="531.5" class="t-sans" font-size="10.2" fill="#334155">  → DEMOTED TO HOLD (Zipwake/Hysucat win fuel)</text>
+<text x="58.0" y="545.0" class="t-sans" font-size="10.2" fill="#334155">Kit B-Mod GRP (2.89 t, M_sp=1.41) &amp; bow Kit A:</text>
+<text x="58.0" y="558.5" class="t-sans" font-size="10.2" fill="#334155">  → PERMANENT GRAVEYARD (PCA + 205° capsize)</text>
+<rect x="46.0" y="620.0" width="314.0" height="150.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="46.0" y="620.0" width="5" height="150.0" rx="2" fill="#7c3aed"/>
+<text x="58.0" y="636.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">4. EXTERNAL VALIDATION G1 (5/5 PASS)</text>
+<text x="58.0" y="651.0" class="t-sans" font-size="10.2" fill="#334155">X1a Savitsky 1964 (40 kt): τ 0.12% · R 0.06%</text>
+<text x="58.0" y="664.5" class="t-sans" font-size="10.2" fill="#334155">X1b Fridsma 1969 tank: τ 12.1% · R/W 15.4%</text>
+<text x="58.0" y="678.0" class="t-sans" font-size="10.2" fill="#334155">X2 Wadlin TN 4168 (h/c≥0.5): ≤5.29% (0.25: 10.5%)</text>
+<text x="58.0" y="691.5" class="t-sans" font-size="10.2" fill="#334155">X3 Candela C-8 (22 kt): 22.96 vs 23.5 kW (2.29%)</text>
+<text x="58.0" y="705.0" class="t-sans" font-size="10.2" fill="#334155">X4 Navier N30 (3.25 t, 20 kt): 31.0 vs 29.5 kW (5.0%)</text>
+<text x="58.0" y="718.5" class="t-sans" font-size="10.2" fill="#334155">Arena v2 SHA: 68ced1ef / 38c6aada · 9/9 PASS</text>
+<rect x="46.0" y="782.0" width="314.0" height="172.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="46.0" y="782.0" width="5" height="172.0" rx="2" fill="#dc2626"/>
+<text x="58.0" y="798.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">5. TWO-PHASE BENCH T0 (438 € ≤ 450 €)</text>
+<text x="58.0" y="813.0" class="t-sans" font-size="10.2" fill="#334155">PHASE 1 · T0-Dry (132 € — MANDATORY FIRST!):</text>
+<text x="58.0" y="826.5" class="t-sans" font-size="10.2" fill="#334155">  5 kN load cell ±0.5% · n≥5/mechanism:</text>
+<text x="58.0" y="840.0" class="t-sans" font-size="10.2" fill="#334155">  6 mm GRP pullout, 12° lock in NaCl sand, POM-C</text>
+<text x="58.0" y="853.5" class="t-sans" font-size="10.2" fill="#334155">PHASE 2 · T0-Wet (+306 € = 438 € ≤ 450 €):</text>
+<text x="58.0" y="867.0" class="t-sans" font-size="10.2" fill="#334155">  1.32 m / 8 kg @ 4.35 m/s · 100 Hz DAQ + 240 fps</text>
+<text x="58.0" y="880.5" class="t-sans" font-size="10.2" fill="#334155">  C0 bare vs C1 bow vs K2 foil (+52.7%, ±3.57%)</text>
+<text x="58.0" y="894.0" class="t-sans" font-size="10.2" fill="#334155">  K1 excluded (Re=1.68e5); fatigue/flutter -&gt; T1</text>
+<rect x="376" y="136" width="848" height="420" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="392" y="158" class="t-sans" font-size="11.4" font-weight="800" fill="#0f172a">VIEW A — FLAGSHIP KIT C-USV (L_OA = 3800 mm · 268 kg): 0° DEPLOYED · 180° DRY-PARK · 72° KICK-UP</text>
+<rect x="392" y="386.0" width="816" height="154" fill="url(#grad-water)" opacity="0.45"/>
+<line x1="392" y1="386.0" x2="1208" y2="386.0" stroke="#0284c7" stroke-width="2.0" stroke-dasharray="10,4"/>
+<text x="1200" y="380.0" text-anchor="end" class="t-mono" font-size="9.0" font-weight="800" fill="#0369a1">WATERLINE (WL · 16 kt FOILING)</text>
+<polygon points="470.0,350.0 995.0,350.0 1090.0,272.0 1055.0,278.0 470.0,282.0" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.2"/>
+<line x1="470.0" y1="334.0" x2="1050.0" y2="334.0" stroke="#64748b" stroke-width="1.0" stroke-dasharray="6,3"/>
+<rect x="594.2" y="296.0" width="118" height="44" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+<text x="653.2" y="315.0" text-anchor="middle" class="t-sans" font-size="8.6" font-weight="800" fill="#92400e">8 kWh 48V LiFePO4</text>
+<text x="653.2" y="329.0" text-anchor="middle" class="t-mono" font-size="7.8" fill="#78350f">52 kg · SELV</text>
+<rect x="835.2" y="304.0" width="92" height="36" rx="3" fill="#dbeafe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="881.2" y="325.0" text-anchor="middle" class="t-sans" font-size="8.2" font-weight="800" fill="#0369a1">MBES + DCC</text>
+<rect x="705.5" y="270.0" width="136" height="14" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+<text x="915.5" y="264.0" text-anchor="middle" class="t-mono" font-size="8.2" font-weight="800" fill="#0f172a">[01] ISO-FoilRail 80 (0 holes below WL)</text>
+<line x1="773.5" y1="270.0" x2="791.5" y2="183.0" stroke="#059669" stroke-width="5.5" stroke-dasharray="6,3" opacity="0.7"/>
+<rect x="761.5" y="176.0" width="64" height="10" rx="3" fill="#dcfce7" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,2"/>
+<path d="M 799.5,258.0 A 45,45 0 0,0 797.5,204.0" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-green)"/>
+<text x="831.5" y="196.0" class="t-mono" font-size="8.4" font-weight="800" fill="#047857">180° DRY-PARK (+180 mm above WL, &lt;5 s)</text>
+<polygon points="762.5,284.0 785.5,284.0 774.5,468.0 759.5,468.0" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="753.5" y="410.0" width="32" height="4.5" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="0.9"/>
+<rect x="753.5" y="438.0" width="32" height="4.5" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="0.9"/>
+<text x="793.5" y="428.0" class="t-mono" font-size="8.0" font-weight="700" fill="#0369a1">2× AVF (β_vent=6,15°)</text>
+<rect x="739.5" y="463.0" width="58" height="12" rx="4" fill="#0f172a" stroke="#0f172a" stroke-width="1.4"/>
+<rect x="727.5" y="465.0" width="14" height="8" rx="2" fill="#f59e0b" stroke="#0f172a" stroke-width="1.0"/>
+<text x="765.5" y="492.0" text-anchor="middle" class="t-mono" font-size="8.2" font-weight="800" fill="#0f172a">[10] H105/E817 (80 % W · b=1150 mm)</text>
+<line x1="771.5" y1="284.0" x2="648.5" y2="422.0" stroke="#ea580c" stroke-width="3.5" stroke-dasharray="6,4"/>
+<text x="639.5" y="440.0" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#c2410c">72° KICK-UP (CuZn pin 1.47 kN·m)</text>
+<polygon points="494.6,284.0 510.6,284.0 503.6,468.0 491.6,468.0" fill="url(#hatch-steel-inv)" stroke="#0f172a" stroke-width="1.7"/>
+<rect x="478.6" y="459.0" width="64" height="18" rx="9" fill="#0284c7" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="468.6" y="446.0" width="8" height="44" rx="2" fill="#d97706" stroke="#0f172a" stroke-width="1.1"/>
+<text x="534.6" y="498.0" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#0369a1">[13] PSSV-DD 48V (20% W · x_α=-0.08)</text>
+<line x1="739.2" y1="250.0" x2="739.2" y2="404.0" class="iso-center"/>
+<circle cx="739.2" cy="332.0" r="5" fill="#dc2626" stroke="#0f172a" stroke-width="1.1"/>
+<text x="731.2" y="402.0" text-anchor="end" class="t-mono" font-size="8.2" font-weight="800" fill="#dc2626">LCG</text>
+<line x1="470.0" y1="496.0" x2="470.0" y2="532.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="1090.0" y1="496.0" x2="1090.0" y2="532.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="470.0" y1="526.0" x2="1090.0" y2="526.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="674.8" y="516.5" width="210.4" height="18" rx="2" fill="#f8fafc"/>
+<text x="780.0" y="530.0" text-anchor="middle" class="dim-txt">L_OA = 3800 mm (L_WL = 3500 mm)</text>
+<line x1="803.5" y1="386.0" x2="1152.0" y2="386.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="803.5" y1="468.0" x2="1152.0" y2="468.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="1146.0" y1="386.0" x2="1146.0" y2="468.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(1142.0,427.0) rotate(-90)">
+<rect x="-44.4" y="-11" width="88.8" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">h_m = 280 mm</text></g>
+<rect x="1238" y="136" width="518" height="420" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1252" y="158" class="t-sans" font-size="11.0" font-weight="800" fill="#0f172a">VIEW B — CAVITATION ENVELOPE (G3) & BIOFOULING (268 kg)</text>
+<line x1="1298.0" y1="326.0" x2="1732.0" y2="326.0" stroke="#0f172a" stroke-width="1.4"/>
+<line x1="1298.0" y1="326.0" x2="1298.0" y2="182.0" stroke="#0f172a" stroke-width="1.4"/>
+<line x1="1298.0" y1="326.0" x2="1732.0" y2="326.0" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray=""/>
+<text x="1292.0" y="329.0" text-anchor="end" class="t-mono" font-size="8.0" fill="#475569">0</text>
+<line x1="1298.0" y1="297.2" x2="1732.0" y2="297.2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="1292.0" y="300.2" text-anchor="end" class="t-mono" font-size="8.0" fill="#dc2626">1.2</text>
+<line x1="1298.0" y1="278.0" x2="1732.0" y2="278.0" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray=""/>
+<text x="1292.0" y="281.0" text-anchor="end" class="t-mono" font-size="8.0" fill="#475569">2</text>
+<line x1="1298.0" y1="230.0" x2="1732.0" y2="230.0" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray=""/>
+<text x="1292.0" y="233.0" text-anchor="end" class="t-mono" font-size="8.0" fill="#475569">4</text>
+<line x1="1298.0" y1="182.0" x2="1732.0" y2="182.0" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray=""/>
+<text x="1292.0" y="185.0" text-anchor="end" class="t-mono" font-size="8.0" fill="#475569">6</text>
+<line x1="1298.0" y1="326.0" x2="1298.0" y2="330.0" stroke="#0f172a" stroke-width="1.0"/>
+<text x="1298.0" y="341.0" text-anchor="middle" class="t-mono" font-size="7.8" fill="#475569">14</text>
+<line x1="1376.9" y1="326.0" x2="1376.9" y2="330.0" stroke="#0f172a" stroke-width="1.0"/>
+<text x="1376.9" y="341.0" text-anchor="middle" class="t-mono" font-size="7.8" fill="#475569">18</text>
+<line x1="1455.8" y1="326.0" x2="1455.8" y2="330.0" stroke="#0f172a" stroke-width="1.0"/>
+<text x="1455.8" y="341.0" text-anchor="middle" class="t-mono" font-size="7.8" fill="#475569">22</text>
+<line x1="1534.7" y1="326.0" x2="1534.7" y2="330.0" stroke="#0f172a" stroke-width="1.0"/>
+<text x="1534.7" y="341.0" text-anchor="middle" class="t-mono" font-size="7.8" fill="#475569">26</text>
+<line x1="1584.0" y1="326.0" x2="1584.0" y2="330.0" stroke="#0f172a" stroke-width="1.0"/>
+<text x="1584.0" y="341.0" text-anchor="middle" class="t-mono" font-size="7.8" fill="#475569">28.5</text>
+<line x1="1653.1" y1="326.0" x2="1653.1" y2="330.0" stroke="#0f172a" stroke-width="1.0"/>
+<text x="1653.1" y="341.0" text-anchor="middle" class="t-mono" font-size="7.8" fill="#475569">32</text>
+<line x1="1732.0" y1="326.0" x2="1732.0" y2="330.0" stroke="#0f172a" stroke-width="1.0"/>
+<text x="1732.0" y="341.0" text-anchor="middle" class="t-mono" font-size="7.8" fill="#475569">36</text>
+<text x="1515.0" y="355.0" text-anchor="middle" class="t-sans" font-size="8.5" font-weight="700" fill="#334155">Speed V [kt] · red limit K_cav = 1.20</text>
+<polyline points="1298.0,193.9 1376.9,242.0 1455.8,272.9 1534.7,287.9 1584.0,294.8 1613.6,298.0 1653.1,301.6 1692.5,304.5 1732.0,306.9" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+<circle cx="1298.0" cy="193.9" r="2.7" fill="#0284c7"/>
+<circle cx="1376.9" cy="242.0" r="2.7" fill="#0284c7"/>
+<circle cx="1455.8" cy="272.9" r="2.7" fill="#0284c7"/>
+<circle cx="1534.7" cy="287.9" r="2.7" fill="#0284c7"/>
+<circle cx="1584.0" cy="294.8" r="2.7" fill="#0284c7"/>
+<circle cx="1613.6" cy="298.0" r="2.7" fill="#0284c7"/>
+<circle cx="1653.1" cy="301.6" r="2.7" fill="#0284c7"/>
+<circle cx="1692.5" cy="304.5" r="2.7" fill="#0284c7"/>
+<circle cx="1732.0" cy="306.9" r="2.7" fill="#0284c7"/>
+<line x1="1520" y1="193" x2="1542" y2="193" stroke="#0284c7" stroke-width="2.4"/>
+<text x="1548" y="196" class="t-mono" font-size="8.4" font-weight="700" fill="#0284c7">Cassette-L: H105 (≤28,5 kt)</text>
+<polyline points="1298.0,239.1 1376.9,235.1 1455.8,258.3 1534.7,277.0 1584.0,287.1 1613.6,290.5 1653.1,294.4 1692.5,298.1 1732.0,301.4" fill="none" stroke="#059669" stroke-width="2.2"/>
+<circle cx="1298.0" cy="239.1" r="2.7" fill="#059669"/>
+<circle cx="1376.9" cy="235.1" r="2.7" fill="#059669"/>
+<circle cx="1455.8" cy="258.3" r="2.7" fill="#059669"/>
+<circle cx="1534.7" cy="277.0" r="2.7" fill="#059669"/>
+<circle cx="1584.0" cy="287.1" r="2.7" fill="#059669"/>
+<circle cx="1613.6" cy="290.5" r="2.7" fill="#059669"/>
+<circle cx="1653.1" cy="294.4" r="2.7" fill="#059669"/>
+<circle cx="1692.5" cy="298.1" r="2.7" fill="#059669"/>
+<circle cx="1732.0" cy="301.4" r="2.7" fill="#059669"/>
+<line x1="1520" y1="209" x2="1542" y2="209" stroke="#059669" stroke-width="2.4"/>
+<text x="1548" y="212" class="t-mono" font-size="8.4" font-weight="700" fill="#059669">Cassette-S: E817 (≤32,0 kt)</text>
+<rect x="1254" y="372" width="486" height="170" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="1268" y="392" class="t-sans" font-size="9.4" font-weight="800" fill="#0f172a">BIOFOULING (ARNDT-IPPEN COUPLED, 268 kg @ 16 kt)</text>
+<text x="1268" y="422" class="t-sans" font-size="8.8" font-weight="700" fill="#1e293b">0 d · 5 µm (Dry-Park)</text>
+<rect x="1420" y="411" width="213.1" height="15" rx="2" fill="#059669"/>
+<text x="1639.1" y="422" class="t-mono" font-size="8.2" font-weight="800" fill="#059669">L/D 14.51</text>
+<text x="1268" y="437" class="t-mono" font-size="7.8" fill="#475569">D = 181.2 N · σ/|Cp_tot| = 4.50 (dCp_rough ↑)</text>
+<text x="1268" y="464" class="t-sans" font-size="8.8" font-weight="700" fill="#1e293b">14 d · 120 µm (Slime)</text>
+<rect x="1420" y="453" width="131.0" height="15" rx="2" fill="#d97706"/>
+<text x="1557.0" y="464" class="t-mono" font-size="8.2" font-weight="800" fill="#d97706">L/D 8.92</text>
+<text x="1268" y="479" class="t-mono" font-size="7.8" fill="#475569">D = 294.8 N · σ/|Cp_tot| = 3.53 (dCp_rough ↑)</text>
+<text x="1268" y="506" class="t-sans" font-size="8.8" font-weight="700" fill="#1e293b">40 d · 1000 µm (Calc.)</text>
+<rect x="1420" y="495" width="78.4" height="15" rx="2" fill="#dc2626"/>
+<text x="1504.4" y="506" class="t-mono" font-size="8.2" font-weight="800" fill="#dc2626">L/D 5.34</text>
+<text x="1268" y="521" class="t-mono" font-size="7.8" fill="#475569">D = 492.4 N · σ/|Cp_tot| = 2.61 (dCp_rough ↑)</text>
+<rect x="376" y="568" width="684" height="386" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="392" y="590" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">VIEW C — 3-CLASS R4 MATRIX & GLOBAL SOTA (FROUDE-NORMALIZED · ARENA v2 9/9 PASS)</text>
+<rect x="386" y="602" width="664" height="24" fill="#1e293b" rx="2"/>
+<text x="390" y="618" class="t-sans" font-size="8.8" font-weight="800" fill="#ffffff">Configuration</text>
+<text x="560" y="618" class="t-sans" font-size="8.8" font-weight="800" fill="#ffffff">Mass / V</text>
+<text x="640" y="618" class="t-sans" font-size="8.8" font-weight="800" fill="#ffffff">L/D_sys</text>
+<text x="718" y="618" class="t-sans" font-size="8.8" font-weight="800" fill="#ffffff">kWh/NM (t)</text>
+<text x="816" y="618" class="t-sans" font-size="8.8" font-weight="800" fill="#ffffff">Saving / ROI</text>
+<text x="910" y="618" class="t-sans" font-size="8.8" font-weight="800" fill="#ffffff">Status</text>
+<rect x="386" y="630" width="664" height="28" fill="#dcfce7" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="390" y="648" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">Kit C-USV ★ (48V SELV)</text>
+<text x="560" y="648" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">268 kg / 16kt</text>
+<text x="640" y="648" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">14.51</text>
+<text x="718" y="648" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">0.154 (0.575)</text>
+<text x="816" y="648" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">-64.9% / &lt;0 y</text>
+<text x="910" y="648" class="t-mono" font-size="8.4" font-weight="800" fill="#047857">PRIMARY GO</text>
+<rect x="386" y="661" width="664" height="28" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="390" y="679" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">Ref B: Bare USV (8 kWh)</text>
+<text x="560" y="679" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">242 kg / 16kt</text>
+<text x="640" y="679" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">5.42</text>
+<text x="718" y="679" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">0.440 (1.818)</text>
+<text x="816" y="679" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">0% / 15.4 NM</text>
+<text x="910" y="679" class="t-mono" font-size="8.4" font-weight="800" fill="#475569">BASELINE</text>
+<rect x="386" y="692" width="664" height="28" fill="#e0f2fe" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="390" y="710" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">Kit A+-OEM E-OB (400V)</text>
+<text x="560" y="710" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">1835 kg / 18kt</text>
+<text x="640" y="710" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">7.40</text>
+<text x="718" y="710" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">1.806 (0.984)</text>
+<text x="816" y="710" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">-19.2% / -13k€</text>
+<text x="910" y="710" class="t-mono" font-size="8.4" font-weight="800" fill="#0369a1">CONDITIONAL</text>
+<rect x="386" y="723" width="664" height="28" fill="#fef3c7" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="390" y="741" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">Kit A+-OEM ICE (TwinArch)</text>
+<text x="560" y="741" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">2520 kg / 20kt</text>
+<text x="640" y="741" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">6.33</text>
+<text x="718" y="741" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">1.19 L/NM</text>
+<text x="816" y="741" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">-12.6% / 6.9y</text>
+<text x="910" y="741" class="t-mono" font-size="8.4" font-weight="800" fill="#b45309">HOLD (COMF.)</text>
+<rect x="386" y="754" width="664" height="28" fill="#fee2e2" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="390" y="772" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">Kit B-Mod GRP (M_sp 1.41)</text>
+<text x="560" y="772" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">2887 kg / 20kt</text>
+<text x="640" y="772" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">16.10</text>
+<text x="718" y="772" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">1.381 (0.478)</text>
+<text x="816" y="772" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">PCA / 205°</text>
+<text x="910" y="772" class="t-mono" font-size="8.4" font-weight="800" fill="#b91c1c">GRAVEYARD</text>
+<rect x="386" y="785" width="664" height="28" fill="#fee2e2" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="390" y="803" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">Orig. Bow-Only Kit A</text>
+<text x="560" y="803" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">2520 kg / 20kt</text>
+<text x="640" y="803" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">Unstab.</text>
+<text x="718" y="803" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">λ₁=+4.05 s⁻¹</text>
+<text x="816" y="803" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">t₂=0.17 s!</text>
+<text x="910" y="803" class="t-mono" font-size="8.4" font-weight="800" fill="#b91c1c">GRAVEYARD</text>
+<rect x="386" y="816" width="664" height="28" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="390" y="834" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">SOTA: Candela C-8 (G1)</text>
+<text x="560" y="834" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">2180 kg / 22kt</text>
+<text x="640" y="834" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">16.52</text>
+<text x="718" y="834" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">1.044 (0.479)</text>
+<text x="816" y="834" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">330–395 k€</text>
+<text x="910" y="834" class="t-mono" font-size="8.4" font-weight="800" fill="#334155">R4 REF 2.3%</text>
+<rect x="386" y="847" width="664" height="28" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="390" y="865" class="t-sans" font-size="8.4" font-weight="800" fill="#0f172a">SOTA: Navier N30 (G1)</text>
+<text x="560" y="865" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">3250 kg / 20kt</text>
+<text x="640" y="865" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">15.42</text>
+<text x="718" y="865" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">1.549 (0.477)</text>
+<text x="816" y="865" class="t-mono" font-size="8.4" font-weight="600" fill="#0f172a">360–420 k€</text>
+<text x="910" y="865" class="t-mono" font-size="8.4" font-weight="800" fill="#334155">R4 REF 5.0%</text>
+<rect x="388.0" y="892" width="69" height="44" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="422.5" y="910" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#047857">G0 Exerg</text>
+<text x="422.5" y="927" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#065f46">PASS</text>
+<rect x="461.5" y="892" width="69" height="44" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="496.0" y="910" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#047857">G1 Valid</text>
+<text x="496.0" y="927" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#065f46">PASS</text>
+<rect x="535.0" y="892" width="69" height="44" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="569.5" y="910" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#047857">G2 Save</text>
+<text x="569.5" y="927" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#065f46">PASS</text>
+<rect x="608.5" y="892" width="69" height="44" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="643.0" y="910" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#047857">G3 Cav</text>
+<text x="643.0" y="927" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#065f46">PASS</text>
+<rect x="682.0" y="892" width="69" height="44" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="716.5" y="910" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#047857">G4 2DOF</text>
+<text x="716.5" y="927" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#065f46">PASS</text>
+<rect x="755.5" y="892" width="69" height="44" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="790.0" y="910" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#047857">G5 RK4</text>
+<text x="790.0" y="927" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#065f46">PASS</text>
+<rect x="829.0" y="892" width="69" height="44" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="863.5" y="910" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#047857">G6 Arch</text>
+<text x="863.5" y="927" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#065f46">PASS</text>
+<rect x="902.5" y="892" width="69" height="44" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="937.0" y="910" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#047857">G7 Flut</text>
+<text x="937.0" y="927" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#065f46">PASS</text>
+<rect x="976.0" y="892" width="69" height="44" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+<text x="1010.5" y="910" text-anchor="middle" class="t-mono" font-size="8.0" font-weight="800" fill="#047857">G8 R4/LHS</text>
+<text x="1010.5" y="927" text-anchor="middle" class="t-mono" font-size="8.4" font-weight="800" fill="#065f46">PASS</text>
+<rect x="1074" y="568" width="682" height="386" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1088" y="590" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">VIEW D — TWO-PHASE BENCH T0-HYDROFOILS (T0-Dry 132 € + T0-Wet 306 € = 438 € ≤ 450 €)</text>
+<rect x="1088" y="604" width="320" height="334" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+<text x="1100" y="624" class="t-sans" font-size="9.6" font-weight="800" fill="#92400e">PHASE 1: T0-Dry RIG (132 € · MANDATORY FIRST!)</text>
+<rect x="1108" y="642" width="280" height="94" rx="3" fill="#ffffff" stroke="#d97706" stroke-width="1.0"/>
+<rect x="1126" y="704" width="110" height="16" fill="url(#hatch-concrete)" stroke="#0f172a" stroke-width="1.4"/>
+<text x="1181" y="716" text-anchor="middle" class="t-mono" font-size="7.5" fill="#0f172a">6 mm GRP coupon</text>
+<line x1="1181" y1="654" x2="1181" y2="704" stroke="#dc2626" stroke-width="2.0" marker-start="url(#arr-red)"/>
+<rect x="1156" y="660" width="50" height="20" rx="2" fill="#fee2e2" stroke="#dc2626" stroke-width="1.1"/>
+<text x="1181" y="673" text-anchor="middle" class="t-mono" font-size="7.6" font-weight="800" fill="#991b1b">5 kN ±0.5%</text>
+<rect x="1256" y="656" width="118" height="64" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+<text x="1315" y="676" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#0369a1">3.5% NaCl + sand</text>
+<text x="1315" y="692" text-anchor="middle" class="t-mono" font-size="7.6" fill="#334155">12° taper + lock</text>
+<text x="1315" y="708" text-anchor="middle" class="t-mono" font-size="7.6" fill="#334155">100/100 cycles</text>
+<text x="1100" y="758" class="t-sans" font-size="8.6" font-weight="800" fill="#451a03">1) 6 mm GRP pullout (n=5): 4×M8 vs pad (≥3×)</text>
+<text x="1100" y="782" class="t-sans" font-size="8.6" font-weight="500" fill="#451a03">2) Dual-Taper 12° + positive lock (n=100):</text>
+<text x="1100" y="806" class="t-sans" font-size="8.6" font-weight="500" fill="#451a03">   0 jams in NaCl sand, slip &lt;0.1 mm</text>
+<text x="1100" y="830" class="t-sans" font-size="8.6" font-weight="500" fill="#451a03">3) POM-C Ø2.50±0.03 mm (n=5 dry + n=5 72h wet):</text>
+<text x="1100" y="854" class="t-sans" font-size="8.6" font-weight="500" fill="#451a03">   M_trip = 15.5 / 14.1 N·m ∈ [12.5–18.0 N·m]</text>
+<text x="1100" y="878" class="t-sans" font-size="8.6" font-weight="800" fill="#451a03">4) 100% dry PASS required before buying T0-Wet!</text>
+<text x="1100" y="902" class="t-sans" font-size="8.6" font-weight="500" fill="#451a03">5) 10⁷ fatigue &amp; high-speed flutter -&gt; T1.</text>
+<rect x="1422" y="604" width="320" height="334" rx="4" fill="#f0fdf4" stroke="#059669" stroke-width="1.2"/>
+<text x="1434" y="624" class="t-sans" font-size="9.6" font-weight="800" fill="#065f46">PHASE 2: T0-Wet WATER TEST (+306 € = 438 €)</text>
+<rect x="1438" y="642" width="288" height="94" rx="3" fill="#ffffff" stroke="#10b981" stroke-width="1.0"/>
+<polygon points="1464,704 1664,704 1698,678 1464,678" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="1478" y1="674" x2="1672" y2="674" stroke="#0284c7" stroke-width="4.0"/>
+<text x="1575" y="665" text-anchor="middle" class="t-mono" font-size="7.8" font-weight="800" fill="#0369a1">Zero-Mass-Bias Al T-slot (8,00 ± 0,02 kg)</text>
+<circle cx="1645" cy="674" r="5" fill="#dc2626"/>
+<text x="1645" y="722" text-anchor="middle" class="t-mono" font-size="7.5" fill="#dc2626">C1 bow</text>
+<circle cx="1560" cy="674" r="5" fill="#059669"/>
+<text x="1560" y="722" text-anchor="middle" class="t-mono" font-size="7.5" fill="#047857">C2 K2 LCG</text>
+<text x="1434" y="758" class="t-sans" font-size="8.6" fill="#064e3b">• 1.32 m / 8.00 kg model @ 4.35 m/s (Fn_L=1.24)</text>
+<text x="1434" y="782" class="t-sans" font-size="8.6" fill="#064e3b">• RG15 foil + 0.20 mm trip strip (Re=1.68e5)</text>
+<text x="1434" y="806" class="t-sans" font-size="8.6" fill="#064e3b">• DAQ: 100 Hz ESP32/INA226/IMU + 240 fps video</text>
+<text x="1434" y="830" class="t-sans" font-size="8.6" fill="#064e3b">• C0 (bare): 28.05 J/m · C1 (bow): porpoising</text>
+<text x="1434" y="854" class="t-sans" font-size="8.6" fill="#064e3b">• K2 (full): 13.28 J/m (-52.7%; GUM ±3.57%)</text>
+<text x="1434" y="878" class="t-sans" font-size="8.6" fill="#064e3b">• K2 + P120 fouled: 19.05 J/m (+43.5% ↑)</text>
+<text x="1434" y="902" class="t-sans" font-size="8.6" fill="#064e3b">• K1 partial excluded (low-Re strut drag: -0.1%)</text>
+<rect x="36" y="968" width="584" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="36" y="968" width="584" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="46" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">MATERIALS & WORKING FLUIDS LEGEND</text>
+<rect x="48" y="998" width="22" height="13" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">CFRP T700/Epoxy (Λ=+5°)</text>
+<rect x="336" y="998" width="22" height="13" fill="url(#hatch-steel-inv)" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">Al-5083/6082 &amp; Duplex 2205</text>
+<rect x="48" y="1020" width="22" height="13" fill="#fef3c7" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">48 V SELV LiFePO4 (8 kWh)</text>
+<rect x="336" y="1020" width="22" height="13" fill="#0284c7" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">PSSV-DD E-Pod &amp; 2× AVF</text>
+<rect x="48" y="1042" width="22" height="13" fill="#dcfce7" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">180° Dry-Park / PASS</text>
+<rect x="336" y="1042" width="22" height="13" fill="#fee2e2" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">Falsified / GRAVEYARD</text>
+<rect x="50" y="1070" width="90" height="6" fill="#0f172a"/>
+<rect x="140" y="1070" width="90" height="6" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+<text x="50" y="1067" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">0</text>
+<text x="140" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">500</text>
+<text x="230" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">1000 mm</text>
+<text x="256" y="1076" class="t-sans" font-size="9.5" fill="#475569">GRAPHIC SCALE BAR</text>
+<rect x="620" y="968" width="660" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="620" y="968" width="660" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="630" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">KEY NOTES &amp; ARENA v2 CRYPTO LOCK (0% GPU)</text>
+<text x="632" y="1006" class="t-sans" font-size="10.3" fill="#1e293b">• TRL 1-2 · MODEL_PASS != EXPERIMENT_PASS · 0 physical measurements · G9 T0-HYDROFOILS OPEN.</text>
+<text x="632" y="1022.5" class="t-sans" font-size="10.3" fill="#1e293b">• ZBOR (J1 ChatGPT, J3 Mistral L4, J4 DeepSeek V4.1, J5 GLM 5.3) -&gt; 9/9 MODEL GATES PASS.</text>
+<text x="632" y="1039.0" class="t-sans" font-size="10.3" fill="#1e293b">• code_sha256 = 68ced1ef65870153 · json_sha256 = 38c6aadaa7310c26 · SEED = 20261224.</text>
+<text x="632" y="1055.5" class="t-sans" font-size="10.3" fill="#1e293b">• 48 V SELV applies STRICTLY to Kit C-USV (≤6 kW / 65 A); Kit A+-OEM E-OB uses 400 V DC.</text>
+<rect x="1280" y="968" width="484" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="1280" y="968" width="484" height="24" fill="#1e293b"/>
+<text x="1290" y="984" class="t-sans" font-size="11" font-weight="800" fill="#ffffff">PROJECT: C09_HYDROFOILS (V2.1) · BD × AI Lab</text>
+<text x="1754" y="984" text-anchor="end" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">REV V2.1-EN</text>
+<line x1="1280" y1="1038" x2="1764" y2="1038" stroke="#0f172a" stroke-width="1.2"/>
+<text x="1288" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">SHEET</text>
+<text x="1288" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">T0</text>
+<line x1="1380" y1="992" x2="1380" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1388" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">SCALE</text>
+<text x="1388" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">1:20 / NTS</text>
+<line x1="1515" y1="992" x2="1515" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1523" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">UNITS</text>
+<text x="1523" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">mm</text>
+<line x1="1625" y1="992" x2="1625" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1633" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">DATE</text>
+<text x="1633" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">2026-12-25</text>
+<line x1="1490" y1="1038" x2="1490" y2="1089" stroke="#0f172a" stroke-width="1"/>
+<text x="1288" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">DRAWING ID</text>
+<text x="1288" y="1074" class="t-mono" font-size="11.5" font-weight="700" fill="#0f172a">C09-QFMHC-V2.1-T0-EN</text>
+<text x="1498" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">MATURITY STATUS</text>
+<text x="1498" y="1074" class="t-sans" font-size="11.5" font-weight="800" fill="#b45309">9/9 MODEL · G9 OPEN</text>
+</svg>

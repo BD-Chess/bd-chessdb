@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1125" viewBox="0 0 1800 1125">
+  <defs>
+
+    <style>
+      .t-sans { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; }
+      .t-mono { font-family: 'Consolas', 'DejaVu Sans Mono', monospace; }
+      .iso-thick { stroke: #0f172a; stroke-width: 2.3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-med { stroke: #1e293b; stroke-width: 1.35; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-thin { stroke: #334155; stroke-width: 0.9; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .iso-center { stroke: #64748b; stroke-width: 0.9; stroke-dasharray: 14,4,2.5,4; fill: none; }
+      .iso-hidden { stroke: #475569; stroke-width: 1.0; stroke-dasharray: 5,4; fill: none; }
+      .dim-line { stroke: #1e293b; stroke-width: 1.0; fill: none; }
+      .dim-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .leader { stroke: #334155; stroke-width: 1.1; fill: none; }
+    </style>
+    <!-- Hatch patterns -->
+    <pattern id="hatch-steel" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#cbd5e1"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="hatch-steel-inv" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="10" height="10" fill="#dbe4ee"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#475569" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="hatch-copper" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#fed7aa"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#c2410c" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="hatch-ptfe" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#fef3c7"/>
+      <path d="M0,4.5 L9,4.5 M4.5,0 L4.5,9" stroke="#b45309" stroke-width="0.7" stroke-dasharray="2,2"/>
+    </pattern>
+    <pattern id="hatch-insul" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#f1f5f9"/>
+      <path d="M0,12 L12,0 M0,0 L12,12" stroke="#94a3b8" stroke-width="0.7"/>
+    </pattern>
+    <pattern id="hatch-concrete" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#e2e8f0"/>
+      <circle cx="3" cy="4" r="1.0" fill="#64748b"/>
+      <circle cx="11" cy="7" r="0.9" fill="#64748b"/>
+      <circle cx="6" cy="13" r="1.1" fill="#475569"/>
+      <path d="M12,13 L14,11 L15,14 Z" fill="#94a3b8"/>
+    </pattern>
+    <!-- Gradients -->
+    <linearGradient id="grad-hot" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="grad-cold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="grad-oil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="grad-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.45"/>
+    </linearGradient>
+    <!-- Arrow markers -->
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arr-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="dot-dark" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+      <circle cx="4" cy="4" r="2.8" fill="#0f172a"/>
+    </marker>
+
+  </defs>
+<rect x="0" y="0" width="1800" height="1125" fill="#f8fafc"/>
+<rect x="14" y="14" width="1772" height="1097" fill="none" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="36" width="1728" height="1053" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+<text x="144.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<text x="144.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">1</text>
+<line x1="252.0" y1="14" x2="252.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="252.0" y1="1089" x2="252.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="360.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<text x="360.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">2</text>
+<line x1="468.0" y1="14" x2="468.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="468.0" y1="1089" x2="468.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="576.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<text x="576.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">3</text>
+<line x1="684.0" y1="14" x2="684.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="684.0" y1="1089" x2="684.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="792.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<text x="792.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">4</text>
+<line x1="900.0" y1="14" x2="900.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="900.0" y1="1089" x2="900.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1008.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<text x="1008.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">5</text>
+<line x1="1116.0" y1="14" x2="1116.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1116.0" y1="1089" x2="1116.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1224.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<text x="1224.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">6</text>
+<line x1="1332.0" y1="14" x2="1332.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1332.0" y1="1089" x2="1332.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1440.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<text x="1440.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">7</text>
+<line x1="1548.0" y1="14" x2="1548.0" y2="36" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1548.0" y1="1089" x2="1548.0" y2="1111" stroke="#64748b" stroke-width="0.9"/>
+<text x="1656.0" y="29" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="1656.0" y="1106" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">8</text>
+<text x="25" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<text x="1775" y="127.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">A</text>
+<line x1="14" y1="211.5" x2="36" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="211.5" x2="1786" y2="211.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<text x="1775" y="303.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">B</text>
+<line x1="14" y1="387.0" x2="36" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="387.0" x2="1786" y2="387.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<text x="1775" y="478.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">C</text>
+<line x1="14" y1="562.5" x2="36" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="562.5" x2="1786" y2="562.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<text x="1775" y="654.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">D</text>
+<line x1="14" y1="738.0" x2="36" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="738.0" x2="1786" y2="738.0" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<text x="1775" y="829.8" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">E</text>
+<line x1="14" y1="913.5" x2="36" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<line x1="1764" y1="913.5" x2="1786" y2="913.5" stroke="#64748b" stroke-width="0.9"/>
+<text x="25" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<text x="1775" y="1005.2" text-anchor="middle" class="t-sans" font-size="11" font-weight="700" fill="#475569">F</text>
+<rect x="36" y="36" width="1728" height="84" fill="#1e293b"/>
+<rect x="54" y="46" width="420" height="20" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/>
+<text x="64" y="60" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">ENGINEERING SECTION — PRE-BENCH (TRL 1–2 · 0 PROTOTYPES)</text>
+<text x="1746" y="60" text-anchor="end" class="t-sans" font-size="11" font-weight="700" fill="#94a3b8">ISO-128 · DETAIL A (1:5) &amp; DETAIL B (1:10) · 1ST ANGLE ISO-E</text>
+<text x="54" y="88" class="t-sans" font-size="19" font-weight="800" fill="#ffffff">C02 · HTH-V2-M250 — MAIN ENGINEERING SECTIONS: MIXING HEAD S2 &amp; SEPARATOR S4</text>
+<text x="54" y="109" class="t-sans" font-size="12" font-weight="500" fill="#cbd5e1">SHEET T1 | DETAIL A (1:5): HGL COANDĂ HEAD (Al₂O₃ Ø300 H8/f7, 2–14 mm) | DETAIL B (1:10): SEPARATOR DN1700 × 2400 (e=10.0 mm + RING, 48× LAMELLAE)</text>
+<rect x="368" y="136" width="470" height="816" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<rect x="854" y="136" width="542" height="816" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<rect x="380" y="148" width="446" height="28" rx="3" fill="#0f172a"/>
+<text x="603" y="166" text-anchor="middle" class="t-sans" font-size="11.2" font-weight="800" fill="#fbbf24">DETAIL A (SCALE 1:5) — HGL COANDĂ-VENTURI HEAD S2</text>
+<rect x="866" y="148" width="518" height="28" rx="3" fill="#0f172a"/>
+<text x="1125" y="166" text-anchor="middle" class="t-sans" font-size="11.2" font-weight="800" fill="#38bdf8">DETAIL B (SCALE 1:10) — HYPERBARIC SEPARATOR S4</text>
+<rect x="445.0" y="220" width="316" height="24" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="2.2"/>
+<line x1="461.0" y1="210" x2="461.0" y2="254" class="iso-center"/>
+<rect x="456.0" y="214" width="10" height="6" fill="#475569" stroke="#0f172a" stroke-width="1"/>
+<rect x="456.0" y="244" width="10" height="6" fill="#475569" stroke="#0f172a" stroke-width="1"/>
+<line x1="745.0" y1="210" x2="745.0" y2="254" class="iso-center"/>
+<rect x="740.0" y="214" width="10" height="6" fill="#475569" stroke="#0f172a" stroke-width="1"/>
+<rect x="740.0" y="244" width="10" height="6" fill="#475569" stroke="#0f172a" stroke-width="1"/>
+<polygon points="471.0,244 485.0,244 517.0,388 517.0,482 491.0,838 477.0,838 503.0,482 503.0,388" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="2.2"/>
+<polygon points="721.0,244 735.0,244 703.0,388 703.0,482 729.0,838 715.0,838 689.0,482 689.0,388" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="2.2"/>
+<polygon points="485.0,244 721.0,244 675.0,388 675.0,482 701.0,838 505.0,838 531.0,482 531.0,388" fill="url(#grad-water)" opacity="0.55" stroke="none"/>
+<rect x="517.0" y="388" width="14" height="74" fill="url(#hatch-copper)" stroke="#9a3412" stroke-width="2.0"/>
+<rect x="675.0" y="388" width="14" height="74" fill="url(#hatch-copper)" stroke="#9a3412" stroke-width="2.0"/>
+<circle cx="517.0" cy="398" r="3.2" fill="#0f172a"/>
+<circle cx="689.0" cy="398" r="3.2" fill="#0f172a"/>
+<circle cx="517.0" cy="452" r="3.2" fill="#0f172a"/>
+<circle cx="689.0" cy="452" r="3.2" fill="#0f172a"/>
+<path d="M 503.0,418 L 457.0,418 L 457.0,506 L 503.0,506" fill="#fef3c7" stroke="#0f172a" stroke-width="2.0"/>
+<path d="M 703.0,418 L 749.0,418 L 749.0,506 L 703.0,506" fill="#fef3c7" stroke="#0f172a" stroke-width="2.0"/>
+<rect x="749.0" y="446" width="54" height="32" fill="#fef3c7" stroke="#0f172a" stroke-width="2.0"/>
+<line x1="797.0" y1="462" x2="757.0" y2="462" stroke="#d97706" stroke-width="2.6" marker-end="url(#arr-amber)"/>
+<text x="777.0" y="440" text-anchor="middle" class="t-mono" font-size="9" font-weight="800" fill="#b45309">DN125 A_IN</text>
+<polygon points="503.0,463 531.0,470 531.0,480 503.0,473" fill="#fde68a" stroke="#b45309" stroke-width="1.2"/>
+<polygon points="703.0,463 675.0,470 675.0,480 703.0,473" fill="#fde68a" stroke="#b45309" stroke-width="1.2"/>
+<line x1="473.0" y1="462" x2="523.0" y2="473" stroke="#d97706" stroke-width="2.0" marker-end="url(#arr-amber)"/>
+<line x1="733.0" y1="462" x2="683.0" y2="473" stroke="#d97706" stroke-width="2.0" marker-end="url(#arr-amber)"/>
+<line x1="603.0" y1="265" x2="603.0" y2="355" stroke="#0284c7" stroke-width="3.2" marker-end="url(#arr-blue)"/>
+<line x1="603.0" y1="530" x2="603.0" y2="640" stroke="#0284c7" stroke-width="3.0" marker-end="url(#arr-blue)"/>
+<line x1="603.0" y1="690" x2="603.0" y2="790" stroke="#0284c7" stroke-width="3.0" marker-end="url(#arr-blue)"/>
+<circle cx="547.0" cy="505" r="3.2" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="659.0" cy="505" r="3.2" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="559.0" cy="545" r="3.0" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="647.0" cy="545" r="3.0" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="577.0" cy="580" r="2.8" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="629.0" cy="580" r="2.8" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="539.0" cy="615" r="2.8" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="665.0" cy="625" r="2.8" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="565.0" cy="670" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="639.0" cy="680" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="533.0" cy="730" r="2.5" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="671.0" cy="740" r="2.5" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="575.0" cy="770" r="2.5" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="635.0" cy="785" r="2.5" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="551.0" cy="810" r="2.4" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<circle cx="657.0" cy="812" r="2.4" fill="#ffffff" stroke="#d97706" stroke-width="1.1"/>
+<rect x="457.0" y="838" width="292" height="24" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="2.2"/>
+<line x1="603.0" y1="192" x2="603.0" y2="885" class="iso-center"/>
+<text x="603.0" y="208" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="800" fill="#0369a1">1φ WATER INLET (ID 493.6 mm)</text>
+<text x="603.0" y="425" text-anchor="middle" class="t-mono" font-size="9.2" font-weight="800" fill="#7c2d12">v_th = 3.54 m/s</text>
+<text x="603.0" y="440" text-anchor="middle" class="t-mono" font-size="8.8" font-weight="700" fill="#0f172a">σ_cav = 14.9</text>
+<text x="603.0" y="892" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="800" fill="#0369a1">TO DOWNCOMER [07] DN500 SDR7.4/11 (ID 409.2 mm)</text>
+<text x="448.0" y="315" text-anchor="end" class="t-mono" font-size="9.2" font-weight="700" fill="#334155">21°</text>
+<text x="749.0" y="665" class="t-mono" font-size="9.2" font-weight="700" fill="#334155">2α = 7.0°</text>
+<text x="753.0" y="498" text-anchor="start" class="t-mono" font-size="8.6" font-weight="800" fill="#b45309">b_gap 2–14 mm</text>
+<path d="M 984.0,295 Q 984.0,225 1110.0,225 Q 1236.0,225 1236.0,295 L 1236.0,745 Q 1236.0,815 1110.0,815 Q 984.0,815 984.0,745 Z" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="2.4"/>
+<path d="M 995.0,298 Q 995.0,236 1110.0,236 Q 1225.0,236 1225.0,298 L 1225.0,742 Q 1225.0,804 1110.0,804 Q 995.0,804 995.0,742 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<path d="M 996.0,298 Q 996.0,237 1110.0,237 Q 1224.0,237 1224.0,298 L 1224.0,445 L 996.0,445 Z" fill="#fef3c7" stroke="none"/>
+<path d="M 996.0,445 L 1224.0,445 L 1224.0,742 Q 1224.0,803 1110.0,803 Q 996.0,803 996.0,742 Z" fill="#bae6fd" opacity="0.72" stroke="none"/>
+<line x1="996.0" y1="445" x2="1224.0" y2="445" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="8,4"/>
+<text x="1216.0" y="438" text-anchor="end" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">∇ -25.0 m (3.49 bar(a))</text>
+<rect x="1084.0" y="218" width="52" height="12" fill="url(#hatch-steel-inv)" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="1096.0" y="190" width="28" height="46" fill="#fde68a" stroke="#0f172a" stroke-width="2.0"/>
+<line x1="1110.0" y1="226" x2="1110.0" y2="194" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+<text x="1132.0" y="204" class="t-mono" font-size="9" font-weight="800" fill="#b45309">[11] A_OUT DN80</text>
+<rect x="1225.0" y="418" width="44" height="14" fill="#fef3c7" stroke="#0f172a" stroke-width="1.6"/>
+<text x="1274.0" y="429" class="t-mono" font-size="8.6" font-weight="800" fill="#b45309">V_foam DN32</text>
+<rect x="998.0" y="288" width="224" height="24" fill="url(#hatch-insul)" stroke="#334155" stroke-width="1.4"/>
+<text x="1110.0" y="304" text-anchor="middle" class="t-sans" font-size="8.8" font-weight="800" fill="#0f172a">[10] WIRE DEMISTER Ø1680×100 (97.5%)</text>
+<circle cx="1110.0" cy="368" r="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.0"/>
+<line x1="1110.0" y1="344" x2="1110.0" y2="236" stroke="#0f172a" stroke-width="1.6"/>
+<rect x="1098.0" y="234" width="24" height="8" fill="url(#hatch-ptfe)" stroke="#b45309" stroke-width="1.2"/>
+<text x="1140.0" y="372" class="t-sans" font-size="8.6" font-weight="700" fill="#334155">Float Ø220</text>
+<rect x="935.0" y="468" width="60" height="72" fill="#7dd3fc" stroke="#0f172a" stroke-width="2.2"/>
+<rect x="978.0" y="458" width="10" height="92" fill="url(#hatch-steel-inv)" stroke="#0f172a" stroke-width="1.4"/>
+<line x1="942.0" y1="504" x2="990.0" y2="504" stroke="#0284c7" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+<text x="932.0" y="462" class="t-mono" font-size="8.8" font-weight="800" fill="#0369a1">TP_DOWN</text>
+<polygon points="1024.0,538 1092.0,488 1160.0,538 1152.0,546 1092.0,500 1032.0,546" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="1055.0" cy="478" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.0"/>
+<circle cx="1085.0" cy="462" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.0"/>
+<circle cx="1125.0" cy="470" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.0"/>
+<circle cx="1155.0" cy="460" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.0"/>
+<circle cx="1100.0" cy="452" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.0"/>
+<circle cx="1140.0" cy="450" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.0"/>
+<rect x="1008.0" y="564" width="204" height="112" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="6,3"/>
+<line x1="1018" y1="572" x2="1044" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1032" y1="572" x2="1058" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1046" y1="572" x2="1072" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1060" y1="572" x2="1086" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1074" y1="572" x2="1100" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1088" y1="572" x2="1114" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1102" y1="572" x2="1128" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1116" y1="572" x2="1142" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1130" y1="572" x2="1156" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1144" y1="572" x2="1170" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1158" y1="572" x2="1184" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1172" y1="572" x2="1198" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="1186" y1="572" x2="1212" y2="668" stroke="#1e293b" stroke-width="1.6"/>
+<rect x="1012.0" y="608" width="196" height="22" rx="3" fill="#ffffff" fill-opacity="0.93" stroke="#334155" stroke-width="1.0"/>
+<text x="1110.0" y="623" text-anchor="middle" class="t-sans" font-size="8.5" font-weight="800" fill="#0f172a">[09] 48× 60° LAMELLA PACK (A_proj 24.8 m²)</text>
+<rect x="1225.0" y="688" width="66" height="74" fill="#bae6fd" stroke="#0f172a" stroke-width="2.2"/>
+<rect x="1232.0" y="678" width="10" height="94" fill="url(#hatch-steel-inv)" stroke="#0f172a" stroke-width="1.4"/>
+<line x1="1222.0" y1="725" x2="1282.0" y2="725" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-green)"/>
+<text x="1292.0" y="708" class="t-mono" font-size="8.6" font-weight="800" fill="#059669">1φ RISER</text>
+<text x="1292.0" y="720" class="t-mono" font-size="8.2" font-weight="700" fill="#334155">DN560</text>
+<rect x="1178.0" y="700" width="44" height="50" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="1178.0" y1="700" x2="1222.0" y2="750" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="1222.0" y1="700" x2="1178.0" y2="750" stroke="#0f172a" stroke-width="1.6"/>
+<rect x="1096.0" y="804" width="28" height="36" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.0"/>
+<text x="1132.0" y="832" class="t-mono" font-size="8.8" font-weight="800" fill="#334155">[12] DR_01 (DN80)</text>
+<line x1="1236.0" y1="340" x2="1256.0" y2="340" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="1259.0" cy="340" r="3.5" fill="#dc2626"/>
+<text x="1267.0" y="343" class="t-mono" font-size="8.4" font-weight="700" fill="#dc2626">z₃ (1800)</text>
+<line x1="1236.0" y1="452" x2="1256.0" y2="452" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="1259.0" cy="452" r="3.5" fill="#dc2626"/>
+<text x="1267.0" y="455" class="t-mono" font-size="8.4" font-weight="700" fill="#dc2626">z₂ (1400)</text>
+<line x1="1236.0" y1="560" x2="1256.0" y2="560" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="1259.0" cy="560" r="3.5" fill="#dc2626"/>
+<text x="1267.0" y="563" class="t-mono" font-size="8.4" font-weight="700" fill="#dc2626">z₁ (900)</text>
+<rect x="954.0" y="846" width="312" height="44" fill="url(#hatch-concrete)" stroke="#0f172a" stroke-width="2.2"/>
+<rect x="962.0" y="857" width="296" height="22" rx="3" fill="#ffffff" fill-opacity="0.93" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1110.0" y="872" text-anchor="middle" class="t-sans" font-size="9.1" font-weight="800" fill="#0f172a">[14] C30/37 ANCHOR · 11.5 t + SHAFT CLAMPS (SF=1.48)</text>
+<line x1="1110.0" y1="184" x2="1110.0" y2="896" class="iso-center"/>
+<line x1="455.0" y1="220.0" x2="406.0" y2="220.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="455.0" y1="862.0" x2="406.0" y2="862.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="412.0" y1="220.0" x2="412.0" y2="862.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(408.0,541.0) rotate(-90)">
+<rect x="-41.2" y="-11" width="82.4" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">L = 1380 mm</text></g>
+<line x1="531.0" y1="368.0" x2="675.0" y2="368.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="565.0" y="358.5" width="76.0" height="18" rx="2" fill="#f8fafc"/>
+<text x="603.0" y="372.0" text-anchor="middle" class="dim-txt">Ø300 H8/f7</text>
+<line x1="984.0" y1="225.0" x2="900.0" y2="225.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="984.0" y1="815.0" x2="900.0" y2="815.0" stroke="#64748b" stroke-width="0.75"/>
+<line x1="906.0" y1="225.0" x2="906.0" y2="815.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<g transform="translate(902.0,520.0) rotate(-90)">
+<rect x="-41.2" y="-11" width="82.4" height="17" rx="2" fill="#f8fafc"/>
+<text x="0" y="1" text-anchor="middle" class="dim-txt">H = 3400 mm</text></g>
+<line x1="995.0" y1="920.0" x2="1225.0" y2="920.0" class="dim-line" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+<rect x="992.0" y="910.5" width="236.0" height="18" rx="2" fill="#f8fafc"/>
+<text x="1110.0" y="924.0" text-anchor="middle" class="dim-txt">ID 1700 mm (e_nom = 10.0 mm + ring)</text>
+<polyline points="352.0,202.8 374.0,202.8 485.0,290.0" class="leader" marker-end="url(#dot-dark)"/>
+<circle cx="485.0" cy="290.0" r="3.2" fill="#0284c7" stroke="#0f172a" stroke-width="1"/>
+<rect x="52.0" y="165.0" width="300.0" height="90.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="52.0" y="165.0" width="5" height="90.0" rx="2" fill="#0284c7"/>
+<text x="64.0" y="181.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">[03] HEAD CASING S2 (EN 1.4404)</text>
+<text x="64.0" y="196.0" class="t-sans" font-size="10.2" fill="#334155">Length 1380 mm · wall e = 5.0 mm · PN16</text>
+<text x="64.0" y="209.5" class="t-sans" font-size="10.2" fill="#334155">21° converging cone (ID 493.6 → 300 mm)</text>
+<text x="64.0" y="223.0" class="t-sans" font-size="10.2" fill="#334155">Diffuser 2α = 7.0° (L = 720 mm, K_diff = 0.22)</text>
+<text x="64.0" y="236.5" class="t-sans" font-size="10.2" fill="#334155">No Borda-Carnot shock (h_m = 550 mm below HGL)</text>
+<polyline points="352.0,325.3 374.0,325.3 517.0,425.0" class="leader" marker-end="url(#dot-dark)"/>
+<circle cx="517.0" cy="425.0" r="3.2" fill="#c2410c" stroke="#0f172a" stroke-width="1"/>
+<rect x="52.0" y="285.0" width="300.0" height="96.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="52.0" y="285.0" width="5" height="96.0" rx="2" fill="#c2410c"/>
+<text x="64.0" y="301.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">[04] CERAMIC THROAT SLEEVE (Al₂O₃)</text>
+<text x="64.0" y="316.0" class="t-sans" font-size="10.2" fill="#334155">Al₂O₃ 99.5% (or WC-10Co-4Cr, &gt; 1300 HV)</text>
+<text x="64.0" y="329.5" class="t-sans" font-size="10.2" fill="#334155">ID 300.0 / OD 324.0 × 115 mm · fit H8/f7</text>
+<text x="64.0" y="343.0" class="t-sans" font-size="10.2" fill="#334155">Dual EPDM O-rings · replacement in &lt; 45 min</text>
+<text x="64.0" y="356.5" class="t-sans" font-size="10.2" fill="#334155">v_th = 3.54 m/s · Δp_suc = 2.6 kPa · Ma = 0.25</text>
+<polyline points="352.0,453.2 374.0,453.2 457.0,472.0" class="leader" marker-end="url(#dot-dark)"/>
+<circle cx="457.0" cy="472.0" r="3.2" fill="#d97706" stroke="#0f172a" stroke-width="1"/>
+<rect x="52.0" y="412.0" width="300.0" height="98.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="52.0" y="412.0" width="5" height="98.0" rx="2" fill="#d97706"/>
+<text x="64.0" y="428.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">[05] COANDĂ PLENUM &amp; SLOT</text>
+<text x="64.0" y="443.0" class="t-sans" font-size="10.2" fill="#334155">Annular chamber OD 410 · unobstructed 15° slot</text>
+<text x="64.0" y="456.5" class="t-sans" font-size="10.2" fill="#334155">Spacer-adjustable gap b_gap = 2–14 mm</text>
+<text x="64.0" y="470.0" class="t-sans" font-size="10.2" fill="#334155">14 mm for raw WWTP/PNEU (zero fiber clogging!)</text>
+<text x="64.0" y="483.5" class="t-sans" font-size="10.2" fill="#334155">2 mm for pre-filtered water (d_b0 ≈ 1.4 mm)</text>
+<text x="64.0" y="497.0" class="t-sans" font-size="10.2" fill="#334155">Sintered 40 µm diffusers RETIRED (Hinze loss!)</text>
+<polyline points="352.0,578.6 374.0,578.6 507.0,650.0" class="leader" marker-end="url(#dot-dark)"/>
+<circle cx="507.0" cy="650.0" r="3.2" fill="#475569" stroke="#0f172a" stroke-width="1"/>
+<rect x="52.0" y="540.0" width="300.0" height="92.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="52.0" y="540.0" width="5" height="92.0" rx="2" fill="#475569"/>
+<text x="64.0" y="556.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">HINZE PENALTY &amp; WOOD LIMIT</text>
+<text x="64.0" y="571.0" class="t-sans" font-size="10.2" fill="#334155">ε_turb ∝ d_b^(-2.5): 0.4 mm causes 18 kPa loss</text>
+<text x="64.0" y="584.5" class="t-sans" font-size="10.2" fill="#334155">Optimal d_b0: 2.4 mm (M1) / 1.4 mm (M2 clean)</text>
+<text x="64.0" y="598.0" class="t-sans" font-size="10.2" fill="#334155">Wood two-phase sound speed c_Wood ≈ 14–22 m/s</text>
+<text x="64.0" y="611.5" class="t-sans" font-size="10.2" fill="#334155">DCC L1 (250 Hz) locks Ma_2φ ≤ 0.35</text>
+<polyline points="1412.0,206.2 1390.0,206.2 1236.0,285.0" class="leader" marker-end="url(#dot-dark)"/>
+<circle cx="1236.0" cy="285.0" r="3.2" fill="#dc2626" stroke="#0f172a" stroke-width="1"/>
+<rect x="1412.0" y="165.0" width="336.0" height="98.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="1412.0" y="165.0" width="5" height="98.0" rx="2" fill="#dc2626"/>
+<text x="1424.0" y="181.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">[08] PRESSURE SHELL DN1700 (EN 13445-3)</text>
+<text x="1424.0" y="196.0" class="t-sans" font-size="10.2" fill="#334155">EN 1.4404 · ID 1700 × L_cyl 2400 mm · v_down=0.11 m/s</text>
+<text x="1424.0" y="209.5" class="t-sans" font-size="10.2" fill="#334155">PS = 6.0 bar(g) · e_nom = 10.0 mm + stiffener ring</text>
+<text x="1424.0" y="223.0" class="t-sans" font-size="10.2" fill="#334155">EN 13445-3 Cl.8.5 vacuum (SF_el=6.3, Cl.8.5 PASS)</text>
+<text x="1424.0" y="236.5" class="t-sans" font-size="10.2" fill="#334155">EN 13445-3 Cl.18 / IIW wet fatigue (5.5 &lt; 10.0 MPa)</text>
+<text x="1424.0" y="250.0" class="t-sans" font-size="10.2" fill="#334155">DN1000 REJECTED (0.318 m/s &amp; lamellae 3.26× over!)</text>
+<polyline points="1412.0,323.8 1390.0,323.8 1225.0,368.0" class="leader" marker-end="url(#dot-dark)"/>
+<circle cx="1225.0" cy="368.0" r="3.2" fill="#d97706" stroke="#0f172a" stroke-width="1"/>
+<rect x="1412.0" y="286.0" width="336.0" height="90.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="1412.0" y="286.0" width="5" height="90.0" rx="2" fill="#d97706"/>
+<text x="1424.0" y="302.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">[10] DEMISTER &amp; SAFETY FLOAT</text>
+<text x="1424.0" y="317.0" class="t-sans" font-size="10.2" fill="#334155">Knitted demister Ø1680×100 (97.5%, &gt;99% mist)</text>
+<text x="1424.0" y="330.5" class="t-sans" font-size="10.2" fill="#334155">Hollow Ø220×1.5 mm ball float (&gt;38 bar crush)</text>
+<text x="1424.0" y="344.0" class="t-sans" font-size="10.2" fill="#334155">Mechanical PTFE DN80 seat: 100% passive shutoff</text>
+<text x="1424.0" y="357.5" class="t-sans" font-size="10.2" fill="#334155">V_foam skimmer (L3) via ρ_f from z₁/z₂/z₃</text>
+<polyline points="1412.0,439.2 1390.0,439.2 1212.0,615.0" class="leader" marker-end="url(#dot-dark)"/>
+<circle cx="1212.0" cy="615.0" r="3.2" fill="#0284c7" stroke="#0f172a" stroke-width="1"/>
+<rect x="1412.0" y="398.0" width="336.0" height="98.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="1412.0" y="398.0" width="5" height="98.0" rx="2" fill="#0284c7"/>
+<text x="1424.0" y="414.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">[09] 48× LAMELLAE &amp; PHYSICAL HAZEN</text>
+<text x="1424.0" y="429.0" class="t-sans" font-size="10.2" fill="#334155">Tangential inlet + 120° cone + 48× 60° lamellae</text>
+<text x="1424.0" y="442.5" class="t-sans" font-size="10.2" fill="#334155">A_proj = 24.84 m² → load_ratio = 0.96 ≤ 1.00 PASS</text>
+<text x="1424.0" y="456.0" class="t-sans" font-size="10.2" fill="#334155">Log-normal tail + Hazen + active riser nucleation</text>
+<text x="1424.0" y="469.5" class="t-sans" font-size="10.2" fill="#334155">Champagne buoyancy/friction ratio = 0.000 &lt; 0.50</text>
+<text x="1424.0" y="483.0" class="t-sans" font-size="10.2" fill="#334155">Riser O₂ desorption: 0.00–0.05% (ODE computed)</text>
+<polyline points="1412.0,558.3 1390.0,558.3 1256.0,725.0" class="leader" marker-end="url(#dot-dark)"/>
+<circle cx="1256.0" cy="725.0" r="3.2" fill="#059669" stroke="#0f172a" stroke-width="1"/>
+<rect x="1412.0" y="518.0" width="336.0" height="96.0" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.15"/>
+<rect x="1412.0" y="518.0" width="5" height="96.0" rx="2" fill="#059669"/>
+<text x="1424.0" y="534.0" class="t-sans" font-size="11.2" font-weight="800" fill="#0f172a">[12] ANTI-VORTEX &amp; SAND PURGE DR_01</text>
+<text x="1424.0" y="549.0" class="t-sans" font-size="10.2" fill="#334155">Cross anti-vortex baffle 4×220×6 mm at exit</text>
+<text x="1424.0" y="562.5" class="t-sans" font-size="10.2" fill="#334155">Prevents gas core draw-down into DN560 riser</text>
+<text x="1424.0" y="576.0" class="t-sans" font-size="10.2" fill="#334155">Bottom grit sump with DN80 purge valve DR_01</text>
+<text x="1424.0" y="589.5" class="t-sans" font-size="10.2" fill="#334155">Pressurized grit/silt blowdown without draining</text>
+<rect x="36" y="968" width="584" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="36" y="968" width="584" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="46" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">MATERIALS & WORKING FLUIDS LEGEND</text>
+<rect x="48" y="998" width="22" height="13" fill="url(#hatch-steel)" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">EN 1.4404 shell, baffle, lamellae (ISO-128)</text>
+<rect x="336" y="998" width="22" height="13" fill="url(#hatch-steel-inv)" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1008.5" class="t-sans" font-size="10.2" fill="#1e293b">Forged nozzle pads (K_t=1.75, FAT 80)</text>
+<rect x="48" y="1020" width="22" height="13" fill="url(#hatch-copper)" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">Sintered Al₂O₃ 99.5% ceramic throat</text>
+<rect x="336" y="1020" width="22" height="13" fill="url(#hatch-ptfe)" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1030.5" class="t-sans" font-size="10.2" fill="#1e293b">PTFE valve seat &amp; EPDM O-rings</text>
+<rect x="48" y="1042" width="22" height="13" fill="url(#hatch-insul)" stroke="#0f172a" stroke-width="1"/>
+<text x="78" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">Knitted wire demister EN 1.4404 (97.5%)</text>
+<rect x="336" y="1042" width="22" height="13" fill="url(#hatch-concrete)" stroke="#0f172a" stroke-width="1"/>
+<text x="366" y="1052.5" class="t-sans" font-size="10.2" fill="#1e293b">C30/37 reinforced concrete anchor</text>
+<rect x="50" y="1070" width="90" height="6" fill="#0f172a"/>
+<rect x="140" y="1070" width="90" height="6" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+<text x="50" y="1067" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">0</text>
+<text x="140" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">500</text>
+<text x="230" y="1067" text-anchor="middle" class="t-sans" font-size="9.5" font-weight="700" fill="#334155">1000 mm</text>
+<text x="256" y="1076" class="t-sans" font-size="9.5" fill="#475569">GRAPHIC SCALE BAR</text>
+<rect x="620" y="968" width="660" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="620" y="968" width="660" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+<text x="630" y="983" class="t-sans" font-size="10.5" font-weight="800" fill="#0f172a">STRUCTURAL, BUCKLING &amp; SAFETY LOCKS (EN 13445-3 / ISO 4427 / PED CAT. III)</text>
+<text x="632" y="1006" class="t-sans" font-size="10.3" fill="#1e293b">• Separator DN1700 (v_down=0.11 m/s): PS=6 bar(g), e_nom=10 mm + stiffener ring → EN 13445-3 Cl.8.5 vacuum PASS.</text>
+<text x="632" y="1022.5" class="t-sans" font-size="10.3" fill="#1e293b">• Wet corrosive fatigue (EN 13445-3 Cl.18 / IIW FAT 63 m=3, 5e8 cycles): Δσ_hot = 5.48 &lt; 10.0 MPa (PASS).</text>
+<text x="632" y="1039.0" class="t-sans" font-size="10.3" fill="#1e293b">• Submerged pipes &gt; 12 m (full head + 3% ovality f_o=0.64): mandatory PE100-RC SDR7.4 (SF=4.75); SDR11 at 25 m FAILS (1.24)!</text>
+<text x="632" y="1055.5" class="t-sans" font-size="10.3" fill="#1e293b">• Head S2: replaceable Al₂O₃ Ø300 ceramic sleeve (&lt; 45 min swap), unobstructed slot (14 mm WWTP / 2 mm clean).</text>
+<text x="632" y="1072.0" class="t-sans" font-size="10.3" fill="#1e293b">• All numbers locked to sim_c02_hth_results.json (v2 ZBOR-hardened, SHA-256 = 3e325f99f8ebb12f).</text>
+<rect x="1280" y="968" width="484" height="121" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="1280" y="968" width="484" height="24" fill="#1e293b"/>
+<text x="1290" y="984" class="t-sans" font-size="11" font-weight="800" fill="#ffffff">PROJECT: C02_HTH (HTH-V2-M250) · BD × AI Lab</text>
+<text x="1754" y="984" text-anchor="end" class="t-sans" font-size="10.5" font-weight="700" fill="#fbbf24">REV V2-EN</text>
+<line x1="1280" y1="1038" x2="1764" y2="1038" stroke="#0f172a" stroke-width="1.2"/>
+<text x="1288" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">SHEET</text>
+<text x="1288" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">T1</text>
+<line x1="1380" y1="992" x2="1380" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1388" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">SCALE</text>
+<text x="1388" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">1:5 / 1:10</text>
+<line x1="1515" y1="992" x2="1515" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1523" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">UNITS</text>
+<text x="1523" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">mm</text>
+<line x1="1625" y1="992" x2="1625" y2="1038" stroke="#0f172a" stroke-width="1"/>
+<text x="1633" y="1006" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">DATE</text>
+<text x="1633" y="1027" class="t-sans" font-size="13" font-weight="800" fill="#0f172a">2026-12-23</text>
+<line x1="1490" y1="1038" x2="1490" y2="1089" stroke="#0f172a" stroke-width="1"/>
+<text x="1288" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">DRAWING ID</text>
+<text x="1288" y="1074" class="t-mono" font-size="11.5" font-weight="700" fill="#0f172a">C02-HTH-T1-ISO128-EN</text>
+<text x="1498" y="1052" class="t-sans" font-size="8.8" font-weight="700" fill="#64748b">MATURITY STATUS</text>
+<text x="1498" y="1074" class="t-sans" font-size="11.5" font-weight="800" fill="#b45309">MODEL_PASS · TRL 1–2</text>
+</svg>
