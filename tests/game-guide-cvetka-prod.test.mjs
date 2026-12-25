@@ -277,6 +277,50 @@ test('owner permanent key always unlocks Claude/GPT alongside revocable guest de
   assert.equal(revokedGuest.status, 401);
 });
 
+test('separate revocable UL FRI guest key unlocks Claude/GPT alongside owner & existing guest keys and revokes independently', async () => {
+  const OWNER_PASS = 'synthetic-owner-master-test-only';
+  const OWNER_HASH = createHash('sha256').update(OWNER_PASS, 'utf8').digest('hex');
+  const ULFRI_PASS = 'synthetic-ulfri-guest-test-only';
+  const ULFRI_HASH = createHash('sha256').update(ULFRI_PASS, 'utf8').digest('hex');
+
+  const handlerAllThree = makeHandler({
+    accessFactory: async () => { throw Object.assign(Error('AUTH_REQUIRED'), { code: 'AUTH_REQUIRED' }); },
+    configured: { cvetka: true, claude: true, gpt: true },
+    continuationSecret: () => SECRET,
+    cloudUnlockHash: () => SYNTHETIC_HASH,
+    ownerUnlockHash: () => OWNER_HASH,
+    ulfriUnlockHash: () => ULFRI_HASH,
+    gameFactory: async () => structuredClone(daytonGame),
+    logStore: noLog,
+  });
+
+  const okOwner = await handlerAllThree(makeReq({ operation: 'cloud_unlock', password: OWNER_PASS }));
+  assert.equal(okOwner.status, 200);
+  const okDemoGuest = await handlerAllThree(makeReq({ operation: 'cloud_unlock', password: SYNTHETIC_PASS }));
+  assert.equal(okDemoGuest.status, 200);
+  const okUlfriGuest = await handlerAllThree(makeReq({ operation: 'cloud_unlock', password: ULFRI_PASS }));
+  assert.equal(okUlfriGuest.status, 200);
+  assert.match(okUlfriGuest.headers.get('set-cookie') || '', /^__Host-game-cloud-unlock=/);
+  const badPw = await handlerAllThree(makeReq({ operation: 'cloud_unlock', password: 'wrong-password-xyz' }));
+  assert.equal(badPw.status, 401);
+  assert.equal(badPw.headers.get('set-cookie'), null);
+
+  // Revoking ONLY GAME_ULFRI_UNLOCK_SHA256 rejects UL FRI guest while owner & existing guest remain active.
+  const handlerUlfriRevoked = makeHandler({
+    accessFactory: async () => { throw Object.assign(Error('AUTH_REQUIRED'), { code: 'AUTH_REQUIRED' }); },
+    configured: { cvetka: true, claude: true, gpt: true },
+    continuationSecret: () => SECRET,
+    cloudUnlockHash: () => SYNTHETIC_HASH,
+    ownerUnlockHash: () => OWNER_HASH,
+    ulfriUnlockHash: () => '',
+    gameFactory: async () => structuredClone(daytonGame),
+    logStore: noLog,
+  });
+  assert.equal((await handlerUlfriRevoked(makeReq({ operation: 'cloud_unlock', password: ULFRI_PASS }))).status, 401);
+  assert.equal((await handlerUlfriRevoked(makeReq({ operation: 'cloud_unlock', password: OWNER_PASS }))).status, 200);
+  assert.equal((await handlerUlfriRevoked(makeReq({ operation: 'cloud_unlock', password: SYNTHETIC_PASS }))).status, 200);
+});
+
 test('free_mode + web_search: unlocked Claude/GPT stream directly with webSearch=true and zero lecturing; unauthenticated web_search stays blocked', async () => {
   const OWNER_PASS = 'synthetic-owner-master-test-only';
   const OWNER_HASH = createHash('sha256').update(OWNER_PASS, 'utf8').digest('hex');

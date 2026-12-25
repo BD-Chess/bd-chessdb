@@ -15,13 +15,31 @@ function isValidSha256Hex(value) {
   return typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value.trim());
 }
 
+function collectSha256Candidates(...values) {
+  const out = [];
+  for (const value of values) {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (isValidSha256Hex(item)) out.push(item.trim().toLowerCase());
+      }
+      continue;
+    }
+    if (typeof value !== 'string') continue;
+    for (const part of value.split(/[\s,;]+/)) {
+      if (isValidSha256Hex(part)) out.push(part.trim().toLowerCase());
+    }
+  }
+  return out;
+}
+
 export function cloudUnlockConfigured(
   expectedHex = env('GAME_CLOUD_UNLOCK_SHA256'),
   secretOverride,
-  ownerHex = env('GAME_OWNER_UNLOCK_SHA256')
+  ownerHex = env('GAME_OWNER_UNLOCK_SHA256'),
+  extraHex = env('GAME_ULFRI_UNLOCK_SHA256')
 ) {
   return Boolean(
-    (isValidSha256Hex(expectedHex) || isValidSha256Hex(ownerHex)) &&
+    collectSha256Candidates(ownerHex, expectedHex, extraHex).length > 0 &&
     sessionSecret(secretOverride)
   );
 }
@@ -29,15 +47,16 @@ export function cloudUnlockConfigured(
 export function verifyCloudUnlockPassword(
   password,
   expectedHex = env('GAME_CLOUD_UNLOCK_SHA256'),
-  ownerHex = env('GAME_OWNER_UNLOCK_SHA256')
+  ownerHex = env('GAME_OWNER_UNLOCK_SHA256'),
+  extraHex = env('GAME_ULFRI_UNLOCK_SHA256')
 ) {
   if (typeof password !== 'string' || password.length < 1 || password.length > 256) return false;
-  const candidates = [ownerHex, expectedHex].filter(isValidSha256Hex);
+  const candidates = collectSha256Candidates(ownerHex, expectedHex, extraHex);
   if (candidates.length === 0) return false;
   const actual = createHash('sha256').update(password, 'utf8').digest();
   let ok = false;
   for (const hex of candidates) {
-    const expected = Buffer.from(hex.trim().toLowerCase(), 'hex');
+    const expected = Buffer.from(hex, 'hex');
     if (actual.length === expected.length && timingSafeEqual(actual, expected)) ok = true;
   }
   actual.fill(0);

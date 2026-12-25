@@ -88,6 +88,7 @@ export function makeHandler({
   continuationSecret = () => env('MDLXDCC_GUIDE_SESSION_SECRET'),
   cloudUnlockHash = () => env('GAME_CLOUD_UNLOCK_SHA256'),
   ownerUnlockHash = () => env('GAME_OWNER_UNLOCK_SHA256'),
+  ulfriUnlockHash = () => env('GAME_ULFRI_UNLOCK_SHA256'),
   cvetkaUpstream = defaultCvetkaUpstream,
   cvetkaFetcher = fetch,
   webFetcher = fetch,
@@ -147,7 +148,7 @@ export function makeHandler({
         ok: true,
         owner: isOwner,
         cloud_unlocked: cloudUnlocked,
-        cloud_unlock_configured: cloudUnlockConfigured(cloudUnlockHash(), secretVal, ownerUnlockHash()),
+        cloud_unlock_configured: cloudUnlockConfigured(cloudUnlockHash(), secretVal, ownerUnlockHash(), ulfriUnlockHash()),
         public_cvetka: true,
         providers,
         default_provider: 'cvetka',
@@ -165,12 +166,13 @@ export function makeHandler({
       if (!body || typeof body !== 'object') throw Error('INVALID_JSON');
     } catch { return fail('INVALID_MESSAGE', 400); }
 
-    // Separate server-verified cloud unlock for single-LLM Claude & GPT (owner permanent key OR revocable guest key; never stores/logs password).
+    // Separate server-verified cloud unlock for single-LLM Claude & GPT (owner permanent key OR revocable guest keys; never stores/logs password).
     if (body.operation === 'cloud_unlock') {
       const expectedHex = cloudUnlockHash();
       const ownerHex = ownerUnlockHash();
-      if (!cloudUnlockConfigured(expectedHex, secretVal, ownerHex)) return fail('AUTH_UNAVAILABLE', 503);
-      if (!verifyCloudUnlockPassword(body.password, expectedHex, ownerHex)) return fail('INVALID_PASSWORD', 401);
+      const ulfriHex = ulfriUnlockHash();
+      if (!cloudUnlockConfigured(expectedHex, secretVal, ownerHex, ulfriHex)) return fail('AUTH_UNAVAILABLE', 503);
+      if (!verifyCloudUnlockPassword(body.password, expectedHex, ownerHex, ulfriHex)) return fail('INVALID_PASSWORD', 401);
       return json(
         { ok: true, cloud_unlocked: true, unlocked: true, providers },
         200,
