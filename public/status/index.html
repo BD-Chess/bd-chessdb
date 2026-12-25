@@ -1,0 +1,3417 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="canonical" href="https://www.mdlxdcc.org/status/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='800' font-size='26' fill='%23fff'%3EAI8%3C/text%3E%3C/svg%3E" />
+  <title>AI8 Status · BD × AI Lab — Celotna hiša (41 skupin + podprojekti)</title>
+  <meta name="description" content="Javni kronološki popis stanja celotne AI8 hiše (BD × AI Lab) z 41 stalnimi projektnimi skupinami, preverjenimi rezultati, ločeno evidenco popravkov in pogledom PREJ → POTEM." />
+  <script>
+    (function () {
+      try {
+        var saved = parseInt(localStorage.getItem("ai8_status_font_scale_pct") || "100", 10);
+        if (!Number.isFinite(saved) || saved < 70 || saved > 200) saved = 100;
+        saved = Math.round(saved / 10) * 10;
+        document.documentElement.style.fontSize = (saved / 100 * 16) + "px";
+        document.documentElement.dataset.fontScale = String(saved);
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #060a13;
+      --bg-elev: #0d1526;
+      --bg-card: #111b30;
+      --bg-hover: #172440;
+      --border: #1e2e4d;
+      --border-strong: #2e4570;
+      --text: #eef2ff;
+      --text-dim: #9db0cc;
+      --text-muted: #8da0bf;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.15);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --slate: #cbd5e1;
+      --slate-soft: rgba(148, 163, 184, 0.14);
+      --radius: 0.875rem;
+      --radius-sm: 0.5rem;
+      --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(75rem 38rem at 12% -10%, rgba(56,189,248,0.09), transparent 60%),
+                  radial-gradient(56rem 31rem at 90% 0%, rgba(167,139,250,0.08), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.55;
+      overflow-x: clip;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font-family: inherit; }
+
+    /* Sticky Top Control Bar (vedno dostopen nadzor pisave) */
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 10, 19, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .sticky-inner {
+      max-width: 86rem;
+      margin: 0 auto;
+      padding: 0.65rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+    .brand-mark {
+      flex: 0 0 auto;
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 0.6rem;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+    }
+    .brand-txt { min-width: 0; }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .public-pill {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      max-width: 100%;
+    }
+    .home-link {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      padding: 0.3rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--bg-elev);
+    }
+    .home-link:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+    .font-ctl {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      overflow: hidden;
+      max-width: 100%;
+    }
+    .font-btn {
+      background: transparent;
+      color: var(--text);
+      border: none;
+      padding: 0.38rem 0.65rem;
+      min-width: 2.3rem;
+      min-height: 2.2rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .font-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      color: #e0f2fe;
+    }
+    .font-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .font-btn.reset {
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      min-width: 3.7rem;
+      color: var(--accent);
+    }
+
+    .wrap {
+      max-width: 86rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 4.5rem;
+    }
+
+    /* Snapshot + Tabs Bar */
+    .snapshot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .snapshot-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .snapshot-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .snap-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 0.42rem 0.8rem;
+      border-radius: 1.25rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      max-width: 100%;
+      text-align: left;
+    }
+    .snap-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+    .snap-btn.future {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      color: var(--text-dim);
+      background: transparent;
+    }
+    .dot-live {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      flex: 0 0 auto;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* Primary Section Tabs */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+    .mtab {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-dim);
+      padding: 0.55rem 0.95rem;
+      border-radius: 0.65rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.14s ease;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      max-width: 100%;
+      text-align: left;
+    }
+    .mtab:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .mtab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+    .tab-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0.1rem 0.42rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1.15rem;
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 0.95rem;
+      min-width: 0;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .kpi-lbl {
+      margin-top: 0.25rem;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+    .kpi-sub {
+      margin-top: 0.2rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+    .c-emerald { color: var(--emerald); }
+    .c-accent { color: var(--accent); }
+    .c-amber { color: var(--amber); }
+    .c-violet { color: var(--violet); }
+    .c-rose { color: var(--rose); }
+
+    /* Epistemic Banner */
+    .epistemic-box {
+      background: linear-gradient(180deg, rgba(13,21,38,0.96), rgba(17,27,48,0.92));
+      border: 1px solid var(--border);
+      border-left: 0.22rem solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.05rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+    .epistemic-box strong { color: var(--text); }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.18rem 0.48rem;
+      border-radius: 0.38rem;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      max-width: 100%;
+    }
+    .b-certified { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(52,211,153,0.32); }
+    .b-verified { background: var(--cyan-soft); color: #67e8f9; border-color: rgba(34,211,238,0.32); }
+    .b-prod { background: var(--accent-soft); color: #7dd3fc; border-color: rgba(56,189,248,0.32); }
+    .b-running { background: var(--amber-soft); color: #fcd34d; border-color: rgba(251,191,36,0.34); }
+    .b-staging { background: var(--violet-soft); color: #c4b5fd; border-color: rgba(167,139,250,0.34); }
+    .b-trl2 { background: rgba(244, 114, 182, 0.13); color: #f9a8d4; border-color: rgba(244,114,182,0.32); }
+    .b-hold { background: var(--slate-soft); color: #cbd5e1; border-color: rgba(148,163,184,0.3); }
+    .b-blocked { background: var(--rose-soft); color: #fda4af; border-color: rgba(251,113,133,0.35); }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 60rem) {
+      .summary-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.15rem;
+      min-width: 0;
+    }
+    .panel h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+    .panel-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .top-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr));
+      gap: 0.65rem;
+    }
+    .top-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+      min-width: 0;
+    }
+    .top-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .proj-id {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .top-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0.2rem 0;
+    }
+    .top-metric {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald);
+      margin-bottom: 0.25rem;
+    }
+    .top-desc {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .track-row {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .track-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .track-note { font-size: 0.77rem; color: var(--text-dim); }
+    .opp-list {
+      margin: 0.75rem 0 0;
+      padding-left: 1.2rem;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+    .opp-list li { margin-bottom: 0.4rem; }
+
+    /* Filter Toolbar */
+    .toolbar {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .search-input {
+      flex: 1 1 16rem;
+      min-width: 0;
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 0.6rem;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-dim);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.32rem 0.68rem;
+      border-radius: 1.25rem;
+      cursor: pointer;
+      max-width: 100%;
+      text-align: left;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.55rem;
+      overflow: hidden;
+    }
+    .view-btn {
+      background: var(--bg);
+      color: var(--text-dim);
+      border: none;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    /* Table View (auto-responsive) */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    thead th {
+      text-align: left;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: var(--bg-elev);
+      padding: 0.7rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr.main-row {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    tbody tr.main-row:hover { background: var(--bg-hover); }
+    tbody td {
+      padding: 0.72rem 0.8rem;
+      vertical-align: top;
+    }
+    .proj-name {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+    .proj-domain {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+    .badges-col {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+    }
+    .ver-pill {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 0.14rem 0.45rem;
+      border-radius: 0.35rem;
+      display: inline-block;
+    }
+    .expand-icon {
+      font-family: var(--mono);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    tr.detail-row {
+      background: #09101f;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    tr.detail-row td { padding: 0.95rem 1rem 1.1rem; }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+      gap: 0.7rem;
+    }
+    .detail-cell {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      min-width: 0;
+    }
+    .detail-cell h4 {
+      margin: 0 0 0.32rem;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+
+    /* Subprojects inside detail */
+    .sub-box {
+      margin-top: 0.75rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+    }
+    .sub-box h4 {
+      margin: 0 0 0.5rem;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald);
+      font-family: var(--mono);
+    }
+    .sub-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+      gap: 0.55rem;
+    }
+    .sub-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.45rem;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.78rem;
+      min-width: 0;
+    }
+
+    /* Cards View */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+      gap: 0.85rem;
+    }
+    .pcard {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+    .pcard-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .pcard-res {
+      font-size: 0.83rem;
+      color: var(--text);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.72rem;
+    }
+    .pcard-meta {
+      font-size: 0.79rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .pcard-meta strong { color: var(--slate); }
+
+    /* BD Decisions & Delta Panels */
+    .dec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+      gap: 0.8rem;
+    }
+    .dec-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .dec-card.urgent { border-left: 0.25rem solid var(--rose); }
+    .dec-card.review { border-left: 0.25rem solid var(--violet); }
+    .dec-card.date { border-left: 0.25rem solid var(--amber); }
+    .dec-card.strat { border-left: 0.25rem solid var(--accent); }
+    .dec-card.clean { border-left: 0.25rem solid var(--slate); }
+
+    .errata-card {
+      background: var(--bg-elev);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-left: 0.25rem solid var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.83rem;
+    }
+    .delta-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .delta-arrow {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--emerald);
+      font-weight: 700;
+    }
+    .fail-row {
+      background: var(--bg-elev);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      border-left: 0.22rem solid var(--rose);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    pre.code-snip {
+      margin: 0.7rem 0 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #a5f3fc;
+    }
+
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.65rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+    .hidden { display: none !important; }
+    .count-tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    /* Mobile optimization: auto-switch compact layout on small screens */
+    @media (max-width: 48rem) {
+      .sticky-inner { padding: 0.55rem 0.75rem; }
+      .wrap { padding: 0.9rem 0.75rem 3.5rem; }
+      .brand h1 { font-size: 0.96rem; }
+      .brand-sub { font-size: 0.68rem; }
+      .public-pill { font-size: 0.66rem; padding: 0.25rem 0.5rem; }
+      .font-btn { padding: 0.3rem 0.5rem; min-width: 2rem; }
+      .font-btn.reset { min-width: 3.1rem; }
+      html[data-font-scale='150'] .sticky-bar,
+      html[data-font-scale='160'] .sticky-bar,
+      html[data-font-scale='170'] .sticky-bar,
+      html[data-font-scale='180'] .sticky-bar,
+      html[data-font-scale='190'] .sticky-bar,
+      html[data-font-scale='200'] .sticky-bar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-bar">
+    <div class="sticky-inner">
+      <div class="brand">
+        <div class="brand-mark">AI8</div>
+        <div class="brand-txt">
+          <h1>AI8 Status · Celotna hiša</h1>
+          <div class="brand-sub">/status/ · 41 projektnih skupin · <span id="hdr-subs">86</span> javnih podprojektov</div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <a class="home-link" href="/" title="Nazaj na glavno stran mdlxdcc.org">← mdlxdcc.org</a>
+        <span class="public-pill" title="Javni pregled verificiranega stanja AI8 · zasebni in varnostni sklopi izločeni">JAVNO · AI8 STATUS</span>
+        <div class="font-ctl" role="group" aria-label="Velikost pisave">
+          <button type="button" class="font-btn" id="font-dec" title="Pomanjšaj pisavo (−10 %)" aria-label="Pomanjšaj pisavo">−</button>
+          <button type="button" class="font-btn reset" id="font-reset" title="Ponastavi velikost pisave na 100 %">100 %</button>
+          <button type="button" class="font-btn" id="font-inc" title="Povečaj pisavo (+10 %)" aria-label="Povečaj pisavo">+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="snapshot-bar" aria-label="Izbira časovnega preseka">
+      <div class="snapshot-left" id="snapshot-buttons"></div>
+      <div class="meta-strip" id="snapshot-meta"></div>
+    </section>
+
+    <nav class="main-tabs" role="tablist" aria-label="Glavni pogledi">
+      <button type="button" class="mtab active" data-tab="overview">Pregled &amp; 41 skupin <span class="tab-badge" id="tb-groups">41</span></button>
+      <button type="button" class="mtab" data-tab="subprojects">Vsi podprojekti &amp; igre/app <span class="tab-badge" id="tb-subs">86</span></button>
+      <button type="button" class="mtab" data-tab="decisions">Odprte odločitve BD <span class="tab-badge" id="tb-decs">11</span></button>
+      <button type="button" class="mtab" data-tab="delta">PREJ → POTEM &amp; Popravki <span class="tab-badge" id="tb-err">3</span></button>
+    </nav>
+
+    <!-- TAB 1: PREGLED & 41 SKUPIN -->
+    <div id="tab-overview">
+      <section class="kpi-grid" id="kpi-grid" aria-label="Ključne številke"></section>
+
+      <section class="epistemic-box">
+        <strong>Stroga epistemična ločnica (pravili R4 &amp; R5):</strong>
+        Oznaka <code>8zNAS CERTIFIED</code> pomeni ponovitev pri našem ločenem determinističnem revizorju;
+        <code>VERIFICIRANO (DEV)</code> pomeni razvojni test (ne zapečateni slepi holdout);
+        <code>MODEL_PASS (TRL 1–2)</code> pomeni simulacijski model ob <strong>0 fizičnih klopnih meritvah</strong>;
+        tekoči teki (<code>1 GB Hutter</code>, <code>R167</code>, <code>E40F</code>, <code>A-13</code>) <strong>niso</strong> zaključeni rekordi.
+        Današnje izhodišče <code>AI8_CHRISTMAS_BASELINE_20261225.md</code> ostaja nedotaknjeno; vsi popravki so ločeno evidentirani v zavihku <strong>PREJ → POTEM &amp; Popravki</strong>.
+        <div class="legend-row">
+          <span class="badge b-certified">8zNAS CERTIFIED</span>
+          <span class="badge b-verified">VERIFICIRANO / DEV</span>
+          <span class="badge b-prod">V PROD (HTTP 200)</span>
+          <span class="badge b-running">V TEKU</span>
+          <span class="badge b-staging">STAGING</span>
+          <span class="badge b-trl2">MODEL_PASS (TRL 1–2)</span>
+          <span class="badge b-hold">HOLD</span>
+          <span class="badge b-blocked">BLOKIRANO</span>
+        </div>
+      </section>
+
+      <section class="summary-grid">
+        <div class="panel">
+          <h2>TOP verificirani dosežki <span class="panel-tag">KLIK ZA SKOK NA PROJEKT</span></h2>
+          <div class="top-list" id="top-list"></div>
+        </div>
+        <div class="panel">
+          <h2>Aktivni tiri ob preseku <span class="panel-tag">V TEKU · BREZ PREHITRIH REKORDOV</span></h2>
+          <div class="track-list" id="track-list"></div>
+          <h2 style="margin-top:1.1rem;">Največje odprte priložnosti <span class="panel-tag">TOP 5</span></h2>
+          <ol class="opp-list" id="opp-list"></ol>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Filtri 41 projektnih skupin">
+        <div class="toolbar-row">
+          <input type="search" id="search-input" class="search-input" placeholder="Išči po ID (npr. AI8-CMP-01), projektu, podprojektu (TripOpti, Flip4M, Sudoku...), rezultatu ali odločitvi..." />
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem;">
+            <span class="count-tag" id="result-count">41 / 41 skupin</span>
+            <div class="view-toggle" role="group" aria-label="Način prikaza">
+              <button type="button" class="view-btn active" id="btn-view-table">Tabela</button>
+              <button type="button" class="view-btn" id="btn-view-cards">Kartice</button>
+            </div>
+          </div>
+        </div>
+        <div class="pills" id="domain-pills"></div>
+        <div class="pills" id="status-pills"></div>
+      </section>
+
+      <main>
+        <div class="table-wrap" id="table-view">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:7rem;">ID</th>
+                <th style="width:15rem;">Projektna skupina &amp; Podprojekti</th>
+                <th style="width:8.5rem;">Verzija</th>
+                <th style="width:11rem;">Status</th>
+                <th>Zadnji preverjeni rezultat (strogo brez napovedi)</th>
+                <th style="width:14rem;">Naslednji mejnik</th>
+                <th style="width:2rem;"></th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <div class="cards-grid hidden" id="cards-view"></div>
+      </main>
+    </div>
+
+    <!-- TAB 2: VSI PODPROJEKTI, IGRE, PROGRAMI IN APLIKACIJE -->
+    <div id="tab-subprojects" class="hidden">
+      <section class="toolbar" aria-label="Filtri podprojektov">
+        <div class="toolbar-row">
+          <input type="search" id="sub-search" class="search-input" placeholder="Išči posamezne igre, aplikacije, orodja in podprojekte (Flip4M, Crossword, TripOpti, 8Z OS, 8zC-K, Bitshift-MSE...)..." />
+          <span class="count-tag" id="sub-count-tag"></span>
+        </div>
+        <div class="pills" id="sub-domain-pills"></div>
+      </section>
+      <div class="cards-grid" id="subprojects-grid"></div>
+    </div>
+
+    <!-- TAB 3: ODPRTE ODLOČITVE BD -->
+    <div id="tab-decisions" class="hidden">
+      <section class="toolbar" aria-label="Filtri odločitev BD">
+        <div class="toolbar-row">
+          <div class="pills" id="dec-priority-pills"></div>
+          <span class="count-tag" id="dec-count-tag"></span>
+        </div>
+      </section>
+      <div class="dec-grid" id="decisions-grid"></div>
+    </div>
+
+    <!-- TAB 4: PREJ -> POTEM (DELTA) & EVIDENCA POPRAVKOV -->
+    <div id="tab-delta" class="hidden">
+      <section class="delta-box">
+        <h2 style="margin:0 0 0.65rem;font-size:1.05rem;">1. Ločena evidenca popravkov izhodišča (Errata · Baseline ostaja nedotaknjen)</h2>
+        <p style="margin:0 0 0.8rem;font-size:0.84rem;color:var(--text-dim);">
+          Datoteka <code>AI8_CHRISTMAS_BASELINE_20261225.md</code> ostaja zapečatena v izvirni obliki; spodnji 3 popravki so evidentirani ločeno in uveljavljeni v prikazu te plošče:
+        </p>
+        <div id="errata-list"></div>
+      </section>
+
+      <section class="delta-box">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:0.65rem;">
+          <h2 style="margin:0;font-size:1.05rem;">2. Pogled PREJ → POTEM (Jutrišnji DELTA · 26. 12. 2026)</h2>
+          <button type="button" class="pill" id="btn-demo-delta">Predogled strukture PREJ → POTEM (prazna predloga)</button>
+        </div>
+        <div id="delta-content"></div>
+      </section>
+
+      <section class="delta-box">
+        <h2 style="margin:0 0 0.65rem;font-size:1.05rem;">3. Ovržene hipoteze, neuspehi &amp; odprti padci (GRAVEYARD / pošteni R4)</h2>
+        <div id="failures-list"></div>
+      </section>
+
+      <details class="delta-box">
+        <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;">JSON shema za dodajanje jutrišnjega preseka 2026-12-26-delta (brez prepisa baselinea)</summary>
+        <pre class="code-snip">{
+  "id": "2026-12-26-delta",
+  "label": "26. 12. 2026 · Božična Delta",
+  "cutoff_cet": "2026-12-26 23:00 CET",
+  "heartbeat": "Post-Turbo CLI Audit",
+  "mode": "Primerjava PREJ → POTEM",
+  "errata": [ ... ],
+  "delta_highlights": {
+    "numeric_improvements": [
+      { "id": "AI8-CMP-01", "metric": "O125 R167 100M enwik8", "before": "17.081.302 B (R153)", "after": "<izmerjeno>", "delta": "<razlika B>" }
+    ],
+    "new_projects": [
+      { "id": "AI8-NEW-01", "name": "...", "status": "...", "note": "..." }
+    ],
+    "failures_and_graveyard": [
+      { "id": "...", "item": "...", "reason": "..." }
+    ]
+  },
+  "projects": [ /* istih 41 stalnih ID-jev + morebitni AI8-NEW-01+ */ ]
+}</pre>
+      </details>
+    </div>
+
+    <footer>
+      <div>BD × AI Lab · AI8 Javni Status (v2.0) · Zero-CDN · Zasebni in varnostni sklopi izločeni</div>
+      <div id="footer-stats">Baseline: 2026-12-25 12:37 CET · 41 stalnih skupin · 86 javnih podprojektov · 3 evidentirani popravki</div>
+    </footer>
+  </div>
+
+  <script id="status-snapshots-json" type="application/json">
+[
+  {
+    "id": "2026-12-25-baseline",
+    "label": "25. 12. 2026 · Božični Baseline",
+    "cutoff_cet": "2026-12-25 12:37 CET",
+    "heartbeat": "Heartbeat #55 (12:16 CET)",
+    "mode": "Božični Turbo CLI · Zeleni pas",
+    "baseline_file": "AI8_CHRISTMAS_BASELINE_20261225.md (nedotaknjen; popravki v Errata)",
+    "errata": [
+      {
+        "id": "ERR-01",
+        "project_id": "AI8-CMP-01",
+        "date_cet": "2026-12-25 13:25 CET",
+        "field": "8zC-L O125 R153 · dekodiranje MaxRSS",
+        "before": "Zapisano z mešano enoto (4,578 GiB <= 4,50 GiB).",
+        "after": "4.578,42 MiB (4,471 GiB) — tj. 29,58 MiB pod 4,50 GiB (4.608 MiB) mejo (4.688.304 KiB iz 8zNAS certifikata).",
+        "reason": "Odprava pretvorbene napake MiB ↔ GiB; izhodiščna datoteka baselinea ostane nedotaknjena, popravek evidentiran ločeno."
+      },
+      {
+        "id": "ERR-02",
+        "project_id": "AI8-BIO-02",
+        "date_cet": "2026-12-25 13:25 CET",
+        "field": "Bitshift-MSE v0.1.1 · ločitev 1T vs 1T in 6T vs 1T + 4 popravki razdelka 5.9",
+        "before": "Združen razpon 17×–1.299× brez jasne ločitve enonitnih (1T vs 1T) od večjedrnih (6T vs 1T) primerjav.",
+        "after": "Strogo ločeno iz bitshift_mse_domains_matrix.json: 1T vs 1T = 4,8× (Sweep+Fenwick), 18,9× (Bucket), 8,4× (Lightweight m=3), 152,5×–669,6× (KD-Tree m=4 adv); 6T vs 1T = 21,7×–86,0× (pink_1f m=2), 33,5× (m=3), 196×–1.299× (m=4 adv). Dodani tudi 4 ZBOR popravki (scale_factor=10^6, step=16: 9,14×–26,95×, step/W≤0,04 ni splošno dokazano, MCSampEn 6,8×–133,5× pri N=10^6).",
+        "reason": "Poštena primerjava enakega števila jeder (pravilo R4 / ZBOR J1_FAIR_R4)."
+      },
+      {
+        "id": "ERR-03",
+        "project_id": "AI8-AI-01",
+        "date_cet": "2026-12-25 13:25 CET",
+        "field": "8zAI-Mirror F2.5 · vrsta testa (N=360)",
+        "before": "Označeno kot 'N=360 slepih nalog'.",
+        "after": "Razvojni test (dev sklopi N=360: dev_parity + dev_hard_240) — NE zapečateni slepi 8zNAS holdout test (zapečateni trezor 1.440 parov ostaja nedotaknjen, unlocks_spent = 0).",
+        "reason": "Stroga ločitev razvojnih sklopov od zapečatenega 8zNAS holdouta."
+      }
+    ],
+    "bd_decisions": [
+      {
+        "dec_id": "BD-DEC-01",
+        "priority": "NUJNO",
+        "deadline": "27. 12. 2026 23:59 EST",
+        "project_id": "AI8-SCI-03",
+        "title": "Prize 42 · FrontierOR 2027 (registracija DA/NE ali FREEZE)",
+        "detail": "Rok za brezplačno registracijo na #1 FrontierOR 2027 (100 % lastni IP) poteče 27. 12. 2026 23:59 EST. Alternativa: formalni FREEZE Prize 42 za fokus portfelja."
+      },
+      {
+        "dec_id": "BD-DEC-02",
+        "priority": "SKUPNI PREGLED",
+        "deadline": "Pred javno objavo",
+        "project_id": "AI8-PHY-01",
+        "title": "Faza 2 fizičnih izumov (C01–C10): skupni pregled BD × AI Lab & izbira 1. klopi T0",
+        "detail": "Pregled 10/10 V2 staging paketov, izbira za akademsko Točko 4 (#1 C08 424 €, C06 345 €, C02 185 €, C09 T0-Dry 132 €) ter zelena luč za prvo fizično klop (prehod TRL 1–2 → TRL 3)."
+      },
+      {
+        "dec_id": "BD-DEC-03",
+        "priority": "SKUPNI PREGLED",
+        "deadline": "Pred javno objavo",
+        "project_id": "AI8-BIO-01",
+        "title": "CFH-Muse STAGING + Mobile/Sleep pregled (BD × AI Lab)",
+        "detail": "Odobritev javnega besedila in zasebnostnih mej (0 osebnih/biometričnih podatkov, stroga AC0 meja) pred promocijo iz staginga."
+      },
+      {
+        "dec_id": "BD-DEC-04",
+        "priority": "SKUPNI PREGLED",
+        "deadline": "Po zaključku POZIV 1/3",
+        "project_id": "AI8-AI-02",
+        "title": "8zMMM Dream Mode (POZIV 1) & Cross-Domain Engine (POZIV 3) STAGING pregled",
+        "detail": "Pregled obeh božičnih staging sklopov ter GO za prvi 24-urni živi GPU tek 8zMind OL01–OL08 na sproščenem 24 GB GPU."
+      },
+      {
+        "dec_id": "BD-DEC-05",
+        "priority": "PRED 6. 1. 2027",
+        "deadline": "6. 1. 2027 → 7. 1. 2027",
+        "project_id": "AI8-INF-03",
+        "title": "Akademski paket R9: popravek preverjanja poti, klik-test in ročna oddaja",
+        "detail": "Končni klik-test vseh 3 CPU repro paketov, izbor Točke 4, zadnja osvežitev 6. 1. in ročna oddaja 7. 1. 2027; vključuje tudi termin za UEF."
+      },
+      {
+        "dec_id": "BD-DEC-06",
+        "priority": "STRATEŠKO",
+        "deadline": "Januar 2027",
+        "project_id": "AI8-BIO-02",
+        "title": "Bitshift-MSE v0.1.1: izbira licence in zelena luč za javno objavo",
+        "detail": "Trenutno publish=false. Odločitev: MIT/Apache-2.0 vs. dvojna/lastniška licenca in odklep javnega repozitorija."
+      },
+      {
+        "dec_id": "BD-DEC-07",
+        "priority": "STRATEŠKO",
+        "deadline": "Po popravku v0.5.1",
+        "project_id": "AI8-AI-01",
+        "title": "8zAI-Mirror F2.5: izrecen GO za 1. odklep zapečatenega 8zNAS trezorja",
+        "detail": "Po 5-vrstičnem popravku UNHANDLED_DISPATCH_TAG (v0.5.1) odobritev 1. odklepa (trenutno unlocks_spent = 0 na 1.440 parih)."
+      },
+      {
+        "dec_id": "BD-DEC-08",
+        "priority": "STRATEŠKO",
+        "deadline": "Pred R08 Areno",
+        "project_id": "AI8-SCI-01",
+        "title": "CFH / AC-WFP / WF-QF_v0.6: 3 odločitve R07 §5.2",
+        "detail": "(1) Terminologija Ontic Ground/PG-0, (2) zaklep AC0-ID vs. Sandbox AC1, (3) uradno poimenovanje WF-QF_v0.6 pred zagonom R08 Arene."
+      },
+      {
+        "dec_id": "BD-DEC-09",
+        "priority": "STRATEŠKO",
+        "deadline": "Po zaključku 1 GB teka",
+        "project_id": "AI8-CMP-05",
+        "title": "8zC-H / Tir A Hutter 1 GB + Tir B A-13 + E40F OCB vpis",
+        "detail": "Po zaključku ./comp9 (~26.–27. 12.): nadaljevati proti <90,43 MB ali FREEZE v prid čistosobnim 8zC/Tir B; GO za cgroup 512M OCB vpis E40F."
+      },
+      {
+        "dec_id": "BD-DEC-10",
+        "priority": "STRATEŠKO",
+        "deadline": "Sprotno",
+        "project_id": "AI8-INF-01",
+        "title": "Portal & Infra: 2×2 mreža na /, AI8 Live+ D0/D1 in nočna GPU vrsta",
+        "detail": "Odobritev 2×2 začetne mreže na /, samo-bralni popis AI8 Live+ D0/D1 ter prioritetna vrsta nočnih GPU treningov (MoE v4 vs DS4 K5 vs OL01–OL08)."
+      },
+      {
+        "dec_id": "BD-DEC-11",
+        "priority": "ČISTKA / FREEZE",
+        "deadline": "Januar 2027",
+        "project_id": "AI8-APP-02",
+        "title": "Fokus portfelja: 24h SPRT za ChessDCC + formalni FREEZE za 8zS, 8zCoding/MAL, Frag3",
+        "detail": "ChessDCC (1.000 SPRT partij ali GRAVEYARD), formalni FREEZE za 8zS/8zCoding (GO/HOLD za HW-OOD-5), Frag3 (več zvitkov ali FREEZE), 8zC-PROMO ostaja pavziran."
+      }
+    ],
+    "summary": {
+      "top_achievements": [
+        {
+          "id": "AI8-TSP-01",
+          "title": "8zTSP v84 (8T) proti 14T LKH-3.0.15",
+          "metric": "31W / 0T / 5L (86,1 %) · 12×–24× manj RAM",
+          "detail": "72/72 verify_8znas PASS; CONWAY_LIFE 256k = 0,002 % (60× bolje); OOD 16/16 in TSPLIB 7/8 vs v82 (pošteno: 8T LKH še vodi na realnih TSPLIB)."
+        },
+        {
+          "id": "AI8-CMP-01",
+          "title": "8zC-L O125 R153 (100 MB enwik8)",
+          "metric": "17.081.302 B (1,3665 bpb) · decode 4.578,42 MiB (4,471 GiB)",
+          "detail": "8zNAS CERTIFIED PASS (−774 KB vs zpaq 6.42, 0 FP na 348.325 ukazih, 29,58 MiB pod mejo 4,50 GiB). Na 10 MB enwik7 že R167 = 1.874.125 B."
+        },
+        {
+          "id": "AI8-CMP-04",
+          "title": "Tir B · A-12 (8zC-GPU-Zero, 0 B uteži)",
+          "metric": "1.977.031 B (1,5816 bpb) · 37,2 µs/B ≤ 40",
+          "detail": "Prvič pod 2,00 MB na 10 MB enwik7 pri 0 B zunanjih uteži/slovarja; −319.659 B pod 7z-PPMd o16, DET-0..2b 100 % PASS, 0 FP v C."
+        },
+        {
+          "id": "AI8-CMP-03",
+          "title": "8zC-DNA E39IND22 & naslednik E40F",
+          "metric": "24.672.824 B (Silesia 6/6, CERTIFIED)",
+          "detail": "0 B uteži, 0 FP opkodov, MaxRSS 508,30 MiB. Tekoči E40F na prvih 5/6 Silesia že −43.009 B pri ≤ 501,31 MiB."
+        },
+        {
+          "id": "AI8-AI-01",
+          "title": "8zAI-Mirror F2.5 (RAZVOJNI dev test N=360)",
+          "metric": "Gate-4 32,8 → 73,3 % · R→W = 0/108 (unlocks=0)",
+          "detail": "Razvojni test na dev sklopih (NE zapečateni slepi holdout): 30 % Hybrid_L1_L0 doseže 52,2 % / 69,4 % brez regresij (−32 % žetonov)."
+        },
+        {
+          "id": "AI8-BIO-02",
+          "title": "Bitshift-MSE v0.1.1 (1T vs 1T in 6T vs 1T ločeno)",
+          "metric": "1T: 4,8×–669,6× · 6T: 21,7×–1.299× · 23.733/23.733 PASS",
+          "detail": "0-Float Rust SampEn/MSE (+ Linux 1.950/1.950 PASS, D1–D7 ZBOR 43 MUST-FIX); 1T=260,4 ms vs Sweep 1.241,8 ms (4,8×); 6T=57,3 ms (21,7×); worst-case Ω(N²)."
+        },
+        {
+          "id": "AI8-PHY-01",
+          "title": "Faza 2 Fizičnih izumov (10/10 + slepi ZBOR)",
+          "metric": "6/6 sodnikov (W=0,8831) · #1 C06, #2 C08 (+48,5 pt)",
+          "detail": "Vseh 10/10 V2 spec + simulatorjev + ISO-128 risb v STAGING; strogo MODEL_PASS (TRL 1–2, 0 fizičnih klopnih meritev)."
+        },
+        {
+          "id": "AI8-INF-02",
+          "title": "Produkcijske objave Val C/D/E, Faza B & E-knjiga R8",
+          "metric": "E-knjiga R8 V PROD · ločen 8 GB GPU za AI8 Vodnik",
+          "detail": "Javni AI8 Vodnik teče na ločenem 8 GB GPU (glavni 24 GB GPU prost), objavljeni Val C, D (/garage-vs-world/), E in e-knjiga R8 (/BD/knjiga/)."
+        }
+      ],
+      "active_tracks": [
+        {
+          "name": "Christmas Whole-House Upgrade (Korak 0)",
+          "id": "AI8-INF-01",
+          "status": "V TEKU",
+          "note": "Master Inventar (836+ HTML) → načrt valov W1..W6."
+        },
+        {
+          "name": "8zMMM Dream Mode × AC-Sync (POZIV 1)",
+          "id": "AI8-AI-02",
+          "status": "V TEKU",
+          "note": "Revizija WAKE/REM/NREM + Origin Story končani; sledi slepa 4-ročna Arena (STAGING)."
+        },
+        {
+          "name": "CFH-Muse Mobile / Web + Sleep Recorder (POZIV 2)",
+          "id": "AI8-BIO-01",
+          "status": "V TEKU",
+          "note": "Live Research + 6–8 h nočni zajem (WASM + iOS wrapper, STAGING)."
+        },
+        {
+          "name": "AI8 Cross-Domain Transfer Engine (POZIV 3)",
+          "id": "AI8-AI-04",
+          "status": "V TEKU",
+          "note": "Katalog 24 principov (P01–P24) končan; teče 11+1 lov čez 12+ domen."
+        },
+        {
+          "name": "Tir B · A-13 GPU Megakernel",
+          "id": "AI8-CMP-04",
+          "status": "V TEKU",
+          "note": "M=16/8 + T=16 + 0-Float C v3.3 proti < 1,874 MB pri ≤ 40 µs/B."
+        },
+        {
+          "name": "8zC O125 R167 (100 MB) & AI8-SEED E40F",
+          "id": "AI8-CMP-01",
+          "status": "V TEKU",
+          "note": "R167 kodira 100 MB enwik8; E40F na zadnji Silesia mozilla (5/6 že −43 KB)."
+        },
+        {
+          "name": "Čisti 1 GB Hutter Tir A (./comp9)",
+          "id": "AI8-CMP-05",
+          "status": "V TEKU",
+          "note": "Po Gate 0 (9/9 PASS) čisti tek < 10 GB RAM (oom_kill=0) — še NI zaključen rekord."
+        },
+        {
+          "name": "Maratoni: Gaia 12T, Finland 8W, Concorde si6035",
+          "id": "AI8-TSP-02",
+          "status": "V TEKU",
+          "note": "Finland 8W: 108.656,839 km (round 363); Gaia 12T: ckpt 0060; Concorde: 23d 04h."
+        }
+      ],
+      "opportunities": [
+        "Prvi prehod TRL 1–2 → TRL 3 (EXPERIMENT_PASS): izdelava 1–2 nizkocenovnih fizičnih klopi (C02 185 €, C09 T0-Dry 132 €, C06 345 €, C08 424 € ali LIFT-KIT 285–465 €).",
+        "Licenca in javna objava Bitshift-MSE v0.1.1 ter neodvisni zunanji benchmarki za 8zTSP v84/v85 (TSPLIB/GA-EAX) in 8zC-DNA E40F (cgroup 512M za OCB).",
+        "Prvi odklep 8zNAS za 8zAI-Mirror F2.5 (po 5-vrstičnem popravku v0.5.1) + prvi 24-urni živi GPU tek 8zMind OL01–OL08.",
+        "Akademsko sodelovanje (tehnični pregled R9 + 3/3 1-klik CPU repro paketi, skupni slovenski 8zC-K korpus in 90-min delavnica HAI8).",
+        "Fokus portfelja: formalna odločitev o zamrznitvi ali pokopu stagnirajočih stranskih vej (ChessDCC po SPRT, raziskovalni 8zS, 8zCoding/MAL)."
+      ]
+    },
+    "delta_highlights": {
+      "numeric_improvements": [],
+      "new_projects": [],
+      "failures_and_graveyard": [
+        {
+          "id": "AI8-CMP-05",
+          "item": "Stari Hutter teki (BUG #1/#2, GV-BF-001/002) & 8zH4 LLM učitelj",
+          "reason": "Arhivirano v GRAVEYARD; 1 GB čisti tek šele teče (NI rekord)."
+        },
+        {
+          "id": "AI8-PHY-07",
+          "item": "C04_MGHB_WGPB · vrata M8_Storm_Survival FAIL (−1,24 m)",
+          "reason": "Odprti konstrukcijski padec; zahteva V2.2 preračun pred objavo."
+        },
+        {
+          "id": "AI8-PHY-05",
+          "item": "C05_APSV · aktivni tir (M5/M6 FAIL)",
+          "reason": "Aktivna veja pada; fokus omejen na pasivni C1-AUTO."
+        },
+        {
+          "id": "AI8-PHY-09",
+          "item": "C03_DGTE_HTH · V2A samo-ovržen (S_E < 1)",
+          "reason": "Poštena samo-ovržba v HOLD proti ločenemu Kaplan+ORC."
+        },
+        {
+          "id": "AI8-APP-04",
+          "item": "8zTrade · HSR-PiX artefakt & 0/2 VAULT-ready strategij",
+          "reason": "Strogo NO_GO_CAPITAL do neodvisne verifikacije realiziranega tržnega zdrsa."
+        }
+      ]
+    },
+    "projects": [
+      {
+        "id": "AI8-TSP-01",
+        "domain": "8zTSP",
+        "name": "8zTSP 2D jedro, Math Tours R1 & Večjedrna Arena",
+        "version": "v84 (8T)",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD"
+        ],
+        "verified_result": "31W/0T/5L (86,1 %) vs 14T LKH-3.0.15 pri 12×–24× manj RAM (72/72 PASS); OOD 16/16 vs v82 (7,2× nižji gap); TSPLIB 7/8 vs v82 (84/84 PASS).",
+        "done": "48 0-Float generatorjev + 89 tur (137/137 8zNAS PASS), Stage A1/A2/A3, 20T Arena (612/612), 14T A2b (180/180), v83 (92/92), v84 (72/72), OOD+TSPLIB audit (84/84), objava Val C + Val E.",
+        "running": "Ni aktivnega teka (CPU prost).",
+        "waiting": "Razvoj v85 (bypass za N≤25k, globalni EAX krog za več-obročne OOD2/OOD3, primerjava z LKH-2.0.12 in GA-EAX).",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Zmaga 31W/5L proti 14T LKH na Math Tours (CONWAY_LIFE 256k = 0,002 % = 60× bolje; CA090 8W/0L). Pošten R4 poraz: proti enakojedrnemu 8T LKH na realnih ne-mrežnih TSPLIB 0W/12L final (1W/11L ≤B), na N≤25k blaga regresija +0,08..+0,10 pp vs v82.",
+        "next_milestone": "Izdaja v85 in zunanja primerjava na 25 TSPLIB/VLSI instancah proti LKH-2.0.12, LKH-3.0.15 in GA-EAX.",
+        "bd_decisions": "Prioriteta za v85 in zunanji TSPLIB/GA-EAX benchmark.",
+        "public_url": "https://www.mdlxdcc.org/8zTSP/math-tours/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-TSP-01.1",
+            "name": "8zTSP v84 (8T jedro: MSVB + H-GPX2 + P-GLS)",
+            "kind": "Algoritem",
+            "status": "8zNAS CERTIFIED",
+            "note": "31W/0T/5L vs 14T LKH na Math Tours; OOD 16/16 vs v82; TSPLIB 7/8 vs v82 (0W/12L vs 8T LKH)."
+          },
+          {
+            "sub_id": "AI8-TSP-01.2",
+            "name": "Math Tours R1 (48 0-Float generatorjev + 89 tur)",
+            "kind": "Benchmark / Galerija",
+            "status": "V PROD",
+            "note": "137/137 8zNAS PASS; objavljeno na /8zTSP/math-tours/.",
+            "url": "https://www.mdlxdcc.org/8zTSP/math-tours/"
+          },
+          {
+            "sub_id": "AI8-TSP-01.3",
+            "name": "8Z-RP / TSP zgodovinska raziskovalna veja",
+            "kind": "Raziskava",
+            "status": "V PROD",
+            "note": "Zgodnejša MDL×DCC TSP veja na /TSP/8zrp/.",
+            "url": "https://www.mdlxdcc.org/TSP/8zrp/"
+          }
+        ]
+      },
+      {
+        "id": "AI8-TSP-02",
+        "domain": "8zTSP",
+        "name": "8zTSP-F Finska (fi1437195), Web/WASM & TripOpti",
+        "version": "WASM v0.2.21 · V82-8W",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD",
+          "V TEKU"
+        ],
+        "verified_result": "1h Safari WASM 108.723,06 km (≤215 MiB); nativno 1h 108.670,93 km; živi maraton 108.656,839 km (round 363); nu3496 96.132 v 3,914 s.",
+        "done": "1h mobilni WASM in 1h nativni 24c (8zNAS CERTIFIED), V83 (CERTIFIED, staging diff), uskladitev .tsp knjižnice (114/114), Nabor A–D + π 3D, verify_tour.py (7 s), spletna aplikacija TripOpti (/Trip/).",
+        "running": "Nativni Finland 8W Marathon (108.656,839 km) in Concorde dokazni tek si6035 (23d 04h).",
+        "waiting": "Surovi OSM evaluator + Emscripten LKH-wasm32 kontrola na iPadu; promocija V83 v živi /8zTSP/; 2D pilot pilot_2d.exe.",
+        "blocked": "Zunanja predstavitev UEF na izrecnem HOLD do akademskega sestanka.",
+        "r4_comparison": "Brezstrežniški Safari WASM (108.723,06 km) pod objavljenim 1h namiznim LKH (108.802 km, IEEE Access 2026); poštena ograda: 2 cm kvantizirana mreža brez LKH-wasm32 kontrole; proti neomejenemu BKS (108.416 km) zaostanek +240,84 km (+0,222 %).",
+        "next_milestone": "Surovi OSM + Emscripten LKH-wasm32 kontrola ter odločitev za promocijo V83.",
+        "bd_decisions": "Promocija V83 na /8zTSP/, iPad 1h test in termin za UEF po akademskem pregledu.",
+        "public_url": "https://www.mdlxdcc.org/8zTSP/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-TSP-02.1",
+            "name": "8zTSP Web/WASM (rad.html, v0.2.21 / V83 staging)",
+            "kind": "Spletna aplikacija",
+            "status": "8zNAS CERTIFIED",
+            "note": "1h Safari WASM 108.723,06 km (≤215 MiB); V83 čaka promocijo na /8zTSP/.",
+            "url": "https://www.mdlxdcc.org/8zTSP/"
+          },
+          {
+            "sub_id": "AI8-TSP-02.2",
+            "name": "Finland 8W Marathon (fi1437195) & Concorde si6035",
+            "kind": "Tekoči maraton",
+            "status": "V TEKU",
+            "note": "Finland 8W: 108.656,839 km (round 363); Concorde si6035: 23d 04h."
+          },
+          {
+            "sub_id": "AI8-TSP-02.3",
+            "name": "TripOpti (/Trip/) — načrtovalnik realnih poti",
+            "kind": "Spletno orodje",
+            "status": "V PROD",
+            "note": "Sestava in optimizacija poti iz seznama krajev z izvozom v Google Maps + 9 TSPLIB držav.",
+            "url": "https://www.mdlxdcc.org/Trip/"
+          }
+        ]
+      },
+      {
+        "id": "AI8-TSP-03",
+        "domain": "8zTSP",
+        "name": "8zTSP-Gaia 3D (gaia2079471), 8zTSP-M, 8zTSP-exp & 100M/10B OOC",
+        "version": "r21_frhp v3",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD",
+          "V TEKU"
+        ],
+        "verified_result": "Gaia 12T: 290.401.104 (+0,5392 % od BKS, ckpt 0060 ob 12:12); 3D šiv +W/2: 8/8; 8zTSP-M R2: INCONCLUSIVE; 100M/10B OOC RAM stresna testa.",
+        "done": "Gaia 3D v PROD (0.2.21, 50k v 0,2 s, 20M 240 FPS), fail-closed r21_frhp v3 (8zNAS PASS), post-csr26 profiliranje (40,3 % ozko grlo donor_select/reanchor), 3D +W/2 šiv (24/24 PASS), GPU Bitshift-Zoom (6/6), 8zTSP-M R2 (156/156 PASS).",
+        "running": "12-nitni Gaia 48h maraton (r21_ckpt_0060 ob 12:12 CET).",
+        "waiting": "Lock-free donor_select + inkrementalni reanchor + 3D +W/2 za r22_frhp; deviški blind_50k_s3 za 8zTSP-M. World-on-Demand v pripravi.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Zaostanek +0,5392 % za 2-letnim HPC rekordom Cook & Helsgaun (288.843.524, LP vrzel 0,00074 %) pri <550 MiB RAM. 100M (215 MB RAM) in 10B (<60 min, 10 B/pt) sta izrecno zgolj spominska stresna testa.",
+        "next_milestone": "Prenos lock-free donor_select + 3D +W/2 v r22_frhp in zaklep kontrolne točke.",
+        "bd_decisions": "Kdaj zakleniti Gaia checkpoint za januarsko osvežitev.",
+        "public_url": "https://www.mdlxdcc.org/8zTSP/?mode=gaia",
+        "subprojects": [
+          {
+            "sub_id": "AI8-TSP-03.1",
+            "name": "Gaia 3D (gaia2079471 · 12T maraton + Web 3D)",
+            "kind": "3D Reševalec / App",
+            "status": "V TEKU",
+            "note": "r21_ckpt_0060 = 290.401.104 (+0,5392 % od BKS); Web 3D v PROD (20M 240 FPS).",
+            "url": "https://www.mdlxdcc.org/8zTSP/?mode=gaia"
+          },
+          {
+            "sub_id": "AI8-TSP-03.2",
+            "name": "8zTSP-M R2 & 8zTSP-exp (GPU Bitshift-Zoom)",
+            "kind": "Eksperiment",
+            "status": "VERIFICIRANO",
+            "note": "8zTSP-M R2 (156/156 PASS, rezultat INCONCLUSIVE); GPU Bitshift-Zoom 6/6."
+          },
+          {
+            "sub_id": "AI8-TSP-03.3",
+            "name": "100M & 10B Out-of-Core RAM stresna testa",
+            "kind": "Stresni test",
+            "status": "VERIFICIRANO",
+            "note": "100M (215 MB RAM), 10B (<60 min, 10 B/pt) — strogo RAM/skalirni stresni test."
+          }
+        ]
+      },
+      {
+        "id": "AI8-CMP-01",
+        "domain": "8zC Kompresija",
+        "name": "8zC-L O125, 8zC-C V3, 8zC-PDF, 8zC-ELF, 8zC-InvGen & 8zip",
+        "version": "O125 R153/R167 · V3 W20",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD",
+          "V TEKU"
+        ],
+        "verified_result": "O125 R153 100M enwik8 = 17.081.302 B (1,3665 bpb, −774 KB vs zpaq 6.42, 0 FP, dekodiranje MaxRSS 4.578,42 MiB = 4,471 GiB ≤ 4,50 GiB); R167 enwik7 = 1.874.125 B; V3 306/306 PASS; ELF −6,6 KB vs UPX.",
+        "done": "8zNAS certifikat R153 (7/7 vrat, 348.325 ukazov 0 FP, dekodiranje 4.578,42 MiB / 4,471 GiB — 29,58 MiB rezerve), 10 zaporednih enwik7 rekordov do R167, 8zC-C V3 Wave 20 (Silesia 37,47 MB, 9-fmt 7,75 MB, wasm32 578 KB, 1-klik repro PASS), 8zC-ELF R2 (308.374 B), 8zC-PDF v11.2, InvGen r3.1/r4, 8zip/ReZIP.",
+        "running": "8zC O125 R167 kodira polnih 100 MB enwik8.",
+        "waiting": "Arhiviranje GRAVEYARD_8ZC (26/25 → ≤20/25); zamrznitev celotnega src/ pri R167+ (rezerva le 4,32 MiB na encode); 8zC-PROMO pavziran.",
+        "blocked": "Brez tehničnih blokad.",
+        "r4_comparison": "O125 R153 premaga zpaq 6.42 za −774.427 B v 100 % Clean-Room 0-Float Rustu; V3 premaga tar.xz (−22,8 %) na 9 formatih. Pošten R4: po hitrosti na nit V3 močno zaostaja za Kanzi -9 in zstd -22; O125 na enwik7 zaostaja za Ex-Girlfriend 2.0.",
+        "next_milestone": "Zaključek in 8zNAS certifikacija R167 100 MB enwik8.",
+        "bd_decisions": "GO za 8zC-ELF & InvGen R2 builder; 8zC-PROMO ostaja pavziran.",
+        "public_url": "https://www.mdlxdcc.org/8zC/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-CMP-01.1",
+            "name": "8zC-L O125 (R153 CERTIFIED / R167 100M v teku)",
+            "kind": "Kodek (Rust 0-Float)",
+            "status": "8zNAS CERTIFIED",
+            "note": "R153: 17.081.302 B, decode 4.578,42 MiB (4,471 GiB); R167 enwik7 1.874.125 B, teče 100M."
+          },
+          {
+            "sub_id": "AI8-CMP-01.2",
+            "name": "8zC-C V3 Wave 20 (.8zcc vsebnik + WASM 578 KB)",
+            "kind": "Univerzalni arhiver",
+            "status": "8zNAS CERTIFIED",
+            "note": "306/306 PASS, Silesia 37,47 MB, 9-fmt 7,75 MB, 1-klik CPU repro PASS."
+          },
+          {
+            "sub_id": "AI8-CMP-01.3",
+            "name": "8zC-ELF R2, 8zC-PDF v11.2 & 8zC-InvGen r3.1/r4",
+            "kind": "Specializirani kodeki",
+            "status": "VERIFICIRANO",
+            "note": "ELF 308.374 B (−6,6 KB vs UPX); PDF v11.2; InvGen reverzni generatorji."
+          },
+          {
+            "sub_id": "AI8-CMP-01.4",
+            "name": "8zip · ReZIP & 8zipLab (/8Z/8zip.html)",
+            "kind": "Orodje / Zgodnja veja",
+            "status": "V PROD",
+            "note": "Brezizgubna optimizacija ZIP in ReZIP arhivov.",
+            "url": "https://www.mdlxdcc.org/8Z/8zip.html"
+          }
+        ]
+      },
+      {
+        "id": "AI8-CMP-02",
+        "domain": "8zC Kompresija",
+        "name": "8zC-M & 8zC-exp (Stebra II & VI: Matematična kompresija)",
+        "version": "MdlFormulaDagV2",
+        "badges": [
+          "VERIFICIRANO"
+        ],
+        "verified_result": "Gaia bitshift pilot −13,7 %..−17,5 % (16/16 SHA-256 PASS); CDMR-R3 68/68 testov (prenesen v notranji sao28).",
+        "done": "6-stebrna taksonomija, Gaia bitshift pilot, CDMR-R1..R3 (zunanji pre-encode pošteno ustavljen na R4 STOP).",
+        "running": "V mirovanju.",
+        "waiting": "Izenačena zunanja primerjava proti Meta OpenZL, SZ3 in ZFP na kolonskih f32 podatkih.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Pošten R4: NEZADOSTNI_PODATKI brez neposredne primerjave z OpenZL/ZFP; po hitrosti DAG dekoderja za OpenZL.",
+        "next_milestone": "Zunanja R4 primerjava z OpenZL/SZ3 ali nadaljnje mirovanje v prid Stebrov I/IV/V.",
+        "bd_decisions": "Prioriteta proti 8zC-DNA in O125.",
+        "public_url": "https://www.mdlxdcc.org/8zC/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-CMP-02.1",
+            "name": "8zC-M (MdlFormulaDagV2 · simbolični DAG)",
+            "kind": "Raziskovalni kodek",
+            "status": "VERIFICIRANO",
+            "note": "Gaia bitshift pilot −13,7 %..−17,5 % (16/16 SHA-256 PASS)."
+          },
+          {
+            "sub_id": "AI8-CMP-02.2",
+            "name": "CDMR-R3 & 8zC-exp",
+            "kind": "Eksperiment",
+            "status": "HOLD",
+            "note": "68/68 notranjih testov (v sao28); zunanji pre-encode pošteno ustavljen na R4 STOP."
+          }
+        ]
+      },
+      {
+        "id": "AI8-CMP-03",
+        "domain": "8zC Kompresija",
+        "name": "8zC-DNA, 3-načinski Cold Storage, GRUCell-DNA & DNA × 8Z",
+        "version": "E39IND22 / E40F",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD",
+          "V TEKU"
+        ],
+        "verified_result": "E39IND22 Silesia 6/6 = 24.672.824 B (1,4466 bpb, CERTIFIED); E38 12/12 = 39.763.162 B; E40F na 5/6 že −43.009 B (≤501 MiB); Cold Storage 71,73× / 51,87× / 38,62×.",
+        "done": "E38IND21 (12/12 CERTIFIED), E39IND22 (6/6 CERTIFIED, 0 FP, MaxRSS 508,3 MiB), 3-načinski Cold Storage (CERTIFIED + 1-klik repro PASS), GRUCell-DNA v5.1 (12/12 PASS = 41,99 MB), genomska veja DNA × 8Z (/crp/DNA.html).",
+        "running": "AI8-SEED E40F (E40-0 RAM fix + aktivni RoSE v2) zaključuje 6. datoteko (mozilla); prvih 5/6 že −43.009 B (webster < 6 MB: 5.991.003 B).",
+        "waiting": "8zNAS certifikacija E40F (6/6 → 12/12 pod 1,5000 bpb); GRU v5.5 decode; cgroup 512M dvoboj proti libbsc/bcm/zpaq -m4; 8zC-DNA R4 pilot podobnih slik/zvoka.",
+        "blocked": "Brez blokad (E40-0 že odpravil tesno RAM rezervo).",
+        "r4_comparison": "V niši ≤512 MiB + 0-Float + 0 B premaga xz -9e (−17,95 %) in Kanzi -9 (−4,88 %); še brez cgroup 512M dvoboja proti libbsc/bcm/zpaq -m4 in brez zpaq kontrole na Cold Storage.",
+        "next_milestone": "Polni 12/12 8zNAS certifikat E40F pod 1,5000 bpb + cgroup 512M zunanji test.",
+        "bd_decisions": "Vpis na Open Compression Benchmark po cgroup 512M testu; zagon DNA R4 medijskega pilota.",
+        "public_url": "https://www.mdlxdcc.org/8zC/DNA/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-CMP-03.1",
+            "name": "8zC-DNA E39IND22 & E40F (AI8-SEED)",
+            "kind": "0 B samorastoči kodek",
+            "status": "V TEKU",
+            "note": "E39 6/6 CERTIFIED (24,67 MB); E40F na 5/6 že −43.009 B pri ≤501 MiB."
+          },
+          {
+            "sub_id": "AI8-CMP-03.2",
+            "name": "3-načinski Cold Storage + 1-klik repro",
+            "kind": "Arhivski kodek",
+            "status": "8zNAS CERTIFIED",
+            "note": "Razmerja 71,73× / 51,87× / 38,62×; 1-klik CPU repro PASS."
+          },
+          {
+            "sub_id": "AI8-CMP-03.3",
+            "name": "GRUCell-DNA v5.1 / v5.5",
+            "kind": "Nevronski 0 B kodek",
+            "status": "VERIFICIRANO",
+            "note": "v5.1 12/12 PASS (41,99 MB); čaka v5.5 decode."
+          },
+          {
+            "sub_id": "AI8-CMP-03.4",
+            "name": "DNA × 8Z (Genomika · /crp/DNA.html)",
+            "kind": "Raziskava genomov",
+            "status": "V PROD",
+            "note": "MDL×DCC analiza in kompresija DNA/RNA zaporedij (50 genomov).",
+            "url": "https://www.mdlxdcc.org/crp/DNA.html"
+          }
+        ]
+      },
+      {
+        "id": "AI8-CMP-04",
+        "domain": "8zC Kompresija",
+        "name": "8zC-GPU-Zero (Tir B · A-12/A-13) & 8zC-AI (Hybrid V5 / Track B)",
+        "version": "Tir B A-12 / A-13 · V5",
+        "badges": [
+          "VERIFICIRANO",
+          "V PROD",
+          "V TEKU"
+        ],
+        "verified_result": "A-12 enwik7 = 1.977.031 B (1,5816 bpb, 37,19/36,93 µs/B ≤40, 0 B uteži); Hybrid V5 = 26.183.025 B (0,988 bpb); Track B webster = 3,39 MB.",
+        "done": "A-08..A-12 (DET-0..2b 100 % PASS, 0 FP v C, prepolovljena vrzel do O125, −319.659 B pod 7z-PPMd o16), Hybrid V5 (8zNAS CERTIFIED), Track B v0.5.1 (enwik7 837 KB, webster −25,47 % vs paq8px -9).",
+        "running": "Tir B · A-13 na 24 GB GPU (kooperativni megakernel M=16/8 + T=16 + 0-Float C v3.3 proti < 1,874 MB pri ≤ 40 µs/B).",
+        "waiting": "Ločen 8zNAS certifikat za A-12/A-13 in razširitev Tir B na 100 MB / 1 GB.",
+        "blocked": "Brez blokad (WDDM TDR varovalka <500 ms aktivna po 1× zgodnjem dogodku ob 11:33).",
+        "r4_comparison": "A-12 (0 B uteži) je 2,67× hitrejši od paq8px -8, a po velikosti še +102,6 KB za O125 in +201,7 KB za paq8px; Hybrid V5 je +2,36 % za javnim silesia-hybrid v3 (25,58 MB); Track B strogo ločen od 0 B kodekov.",
+        "next_milestone": "Zaključek A-13 pod 1.874.145 B pri ≤ 40 µs/B in 8zNAS podpis.",
+        "bd_decisions": "Prioriteta nadaljevanja Tir B na 100 MB enwik8 po zaključku A-13.",
+        "public_url": "https://www.mdlxdcc.org/8zC/results/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-CMP-04.1",
+            "name": "Tir B · A-12 / A-13 (8zC-GPU-Zero, 0 B uteži)",
+            "kind": "GPU Kodek",
+            "status": "V TEKU",
+            "note": "A-12 = 1.977.031 B (37,2 µs/B ≤40); A-13 megakernel teče na 24 GB GPU."
+          },
+          {
+            "sub_id": "AI8-CMP-04.2",
+            "name": "8zC-AI Hybrid V5 & Track B v0.5.1 (prednaučene uteži)",
+            "kind": "LLM Kodek",
+            "status": "8zNAS CERTIFIED",
+            "note": "Hybrid V5 = 26,18 MB (0,988 bpb, CERTIFIED); Track B webster 3,39 MB (strogo ločen od 0 B)."
+          }
+        ]
+      },
+      {
+        "id": "AI8-CMP-05",
+        "domain": "8zC Kompresija",
+        "name": "8zC-H / Tir A Hutter Prize 1 GB enwik9 (GPL-3.0 karantena)",
+        "version": "r2_p3s2_k106_clean",
+        "badges": [
+          "V TEKU"
+        ],
+        "verified_result": "Pre-Flight Gate 0 = 9/9 PASS (1 GB predobdelava 501.062.281 B roundtrip PASS); TF1 S2_MidCore 8zNAS PASS (8,53 GB); 1 GB tek ŠE NI ZAKLJUČEN.",
+        "done": "Forenzična revizija BUG #1/#2 (0 B ostanka), arhiviranje okuženih starih tekov, Fix #1+#2, Gate 0 = 9/9 PASS, vpis GV-BF-001/002 v GRAVEYARD; 8zH3 10 MB bit-exact; 8zH4 LLM učitelj pošteno ovržen.",
+        "running": "Čisti 1 GB enwik9 tek (./comp9, 1 CPU jedro, cgroup 9,10 GB ≤ 9,50 GB, VmSwap=0, oom_kill=0, ETA ~50 h).",
+        "waiting": "Zaključek kodiranja + popolno neodvisno dekodiranje v prazni mapi (cmp + SHA-256 == PASS) + 8zNAS certifikat.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "STROGO LOČENO: nedokončan tek NI rekord. Čakajoča Hutter vrsta decembra 2026 je pri 91,34 MB (cmix-max-flex-1.0) ob uradnem rekordu 100,42 MB (fx2-cmix-T).",
+        "next_milestone": "Polni encode + decode CMP/SHA-256 PASS (~26.–27. 12.) in meritev proti časovni meji 70.000/GB5 ur.",
+        "bd_decisions": "Po zaključku: nadaljevanje proti < 90,43 MB ali FREEZE v prid čistosobnim 8zC/Tir B.",
+        "public_url": "https://www.mdlxdcc.org/8zC/Hutter/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-CMP-05.1",
+            "name": "Tir A · ./comp9 čisti 1 GB enwik9 tek",
+            "kind": "Hutter tek",
+            "status": "V TEKU",
+            "note": "Gate 0 = 9/9 PASS; čist tek <10 GB RAM v teku (ETA ~50 h) — še NI rekord."
+          },
+          {
+            "sub_id": "AI8-CMP-05.2",
+            "name": "8zH3 (10 MB bit-exact) & 8zH4 LLM učitelj (GRAVEYARD)",
+            "kind": "Eksperiment",
+            "status": "HOLD",
+            "note": "8zH3 bit-exact PASS; 8zH4 pošteno ovržen."
+          }
+        ]
+      },
+      {
+        "id": "AI8-CMP-06",
+        "domain": "8zC Kompresija",
+        "name": "Most 8zTSP ↔ 8zC (Semantično preurejanje 1 GB enwik9 & Silesia/nci)",
+        "version": "src_reorder R1",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD"
+        ],
+        "verified_result": "1 GB enwik9: −3,52 MB arhiv / −3,18 MB (−2,16 %) neto z invperm (143.806.721 B, ≤6,12 GiB); Silesia/nci −43 KB pri zstd -3.",
+        "done": "Polni 1 GB A/B (O125 R71), <id>/<title> kontrole (<title> poslabša za +2,0..+3,3 MB), ne-Wikipedijski Silesia/nci, 8zNAS CERTIFIED PASS (0-Unsafe, 0-Float).",
+        "running": "Zaključeno.",
+        "waiting": "Zunanja ablacija 8zTSP + hutter_restore pred zpaq v7 -m5 in fx2-cmix na 100 MB enwik8.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "VODI nad lastnim 8zC-L; proti zunanjima zpaq -m5 in fx2-cmix še NEZADOSTNI_PODATKI (učinek na nci izgine pri oknih ≥8 MB).",
+        "next_milestone": "Ablacija pred zpaq -m5 / fx2-cmix (PASS ≥ 0,50 % neto → recenziran članek).",
+        "bd_decisions": "Odobritev zunanje ablacije za pripravo članka (IEEE DCC).",
+        "public_url": "https://www.mdlxdcc.org/8zC/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-CMP-06.1",
+            "name": "src_reorder R1 (1 GB enwik9 & Silesia/nci)",
+            "kind": "Most 8zTSP↔8zC",
+            "status": "8zNAS CERTIFIED",
+            "note": "−3,18 MB (−2,16 %) neto z invperm na 1 GB enwik9."
+          }
+        ]
+      },
+      {
+        "id": "AI8-CMP-07",
+        "domain": "8zC Kompresija",
+        "name": "8zC-K Kompresija preverljivega znanja (100:1 · VAULT2 & SL A3 v2)",
+        "version": "B1_v9 · SL A3 v2",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD"
+        ],
+        "verified_result": "1 GB VAULT2 (9,96 MB): 55/100 Full, 0/125 halucinacij, 25/25 pasti; SL A3 v2 (66 dok.): 12/12 in_topk, 0/15 hal., Win11 repro PASS.",
+        "done": "Exam 1 (6 rok), zapečateni VAULT2 (0/1.250 halucinacij skupno), SL A3 v2 (8zNAS CERTIFIED), 1-klik repro paket PASS.",
+        "running": "Zaključeno.",
+        "waiting": "Popravek preverjanja poti pred 6. 1. 2027; B1_v10 čiščenje ib:* smeti; zunanji RGB/HaluEval test (300 primerov).",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Pošten R4: 0 % halucinacij temelji na 45 % abstenci in internih naborih; 0 meritev na zunanjih RGB/HaluEval/FActScore.",
+        "next_milestone": "Popravek preverjanja poti + zunanji RGB/HaluEval benchmark + predlog skupnega večjega SL korpusa.",
+        "bd_decisions": "Obseg skupnega slovenskega korpusa za akademsko sodelovanje.",
+        "public_url": "https://www.mdlxdcc.org/8zC/K/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-CMP-07.1",
+            "name": "8zC-K VAULT2 (1 GB → 9,96 MB dokazni indeks)",
+            "kind": "Znanje 100:1",
+            "status": "8zNAS CERTIFIED",
+            "note": "55/100 Full, 0/125 halucinacij, 25/25 pasti."
+          },
+          {
+            "sub_id": "AI8-CMP-07.2",
+            "name": "8zC-K SL A3 v2 + 1-klik CPU Repro paket",
+            "kind": "Slovenski korpus",
+            "status": "8zNAS CERTIFIED",
+            "note": "12/12 in_topk, 0/15 hal.; čaka popravek preverjanja poti pred 6. 1. 2027."
+          }
+        ]
+      },
+      {
+        "id": "AI8-AI-01",
+        "domain": "8zAI & Kognicija",
+        "name": "8zAI-Mirror (White-Box samorefleksija + Gate-4 Direct)",
+        "version": "F2.5 (Qwen3-4B · DEV)",
+        "badges": [
+          "VERIFICIRANO (DEV)",
+          "V PROD"
+        ],
+        "verified_result": "RAZVOJNI TEST (dev sklopi N=360: dev_parity + dev_hard_240; NE zapečateni slepi 8zNAS test — unlocks_spent=0): Gate-4 Direct 32,8→73,3 %; 30 % Hybrid_L1_L0 52,2 % / 69,4 %, R→W = 0/108 (−32 % žet.); R2.2 3.600/3.600 PASS.",
+        "done": "R0 spec, zapečateni 8zNAS holdout (1.440 parov, nedotaknjen), F1, F1.5, F2, F2.5 razvojni testi (0-Float Q16 |ΔAUROC|=0,000031, 0/360 zamenjav), objava Val E.",
+        "running": "V pripravi na 1. odklep zapečatenega 8zNAS trezorja.",
+        "waiting": "5-vrstični v0.5.1 popravek UNHANDLED_DISPATCH_TAG → 1. odklep zapečatenega 8zNAS holdouta + OOD/negacijski test (TruthfulQA).",
+        "blocked": "1. odklep zapečatenega 8zNAS trezorja čaka izrecen GO BD.",
+        "r4_comparison": "Pošten R4 (ERR-03): vsi rezultati F2.5 so razvojni testi na dev sklopih (še 0 odklepov zapečatenega slepega holdouta). Samostojni L1_POST (0,8674) je po AUROC izenačen z L0_Ctext (0,8675, p=0,993), Hybrid_L1_L0 (0,8787) pa statistično značilno premaga L0 pri 30 % proračunu (+1,67 pp; dev_hard_240 +2,50 pp) pri 0 regresijah.",
+        "next_milestone": "Popravek v0.5.1 + 1. odklep zapečatenega 8zNAS holdouta + zunanji OOD/TruthfulQA test.",
+        "bd_decisions": "GO za 1. odklep zapečatenega 8zNAS trezorja (unlocks_spent = 0).",
+        "public_url": "https://www.mdlxdcc.org/8zAI/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-AI-01.1",
+            "name": "8zAI-Mirror F2.5 (razvojni dev sklopi N=360)",
+            "kind": "Razvojni benchmark",
+            "status": "VERIFICIRANO (DEV)",
+            "note": "Razvojni test (NE zapečateni slepi holdout); Gate-4 32,8→73,3 %, 0/108 R→W."
+          },
+          {
+            "sub_id": "AI8-AI-01.2",
+            "name": "8zNAS zapečateni trezor Mirror (1.440 parov)",
+            "kind": "Slepi holdout",
+            "status": "HOLD",
+            "note": "Nedotaknjen (unlocks_spent = 0); čaka v0.5.1 fix + GO BD."
+          }
+        ]
+      },
+      {
+        "id": "AI8-AI-02",
+        "domain": "8zAI & Kognicija",
+        "name": "8zMind / 8zMM / 8zMMM (Hibernate, RoSE-Meta R2.2 & Dream Mode)",
+        "version": "v0.3 / v0.4 · Dream R1",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD",
+          "V TEKU"
+        ],
+        "verified_result": "v0.3 CPU 117/117 PASS; v0.4 Hibernate Raven A 7,8× (0,0 logit diff), Gate H2/Z5 PASS; 0 živih GPU tekov OL01–OL08; Dream Mode v teku.",
+        "done": "v0.3 zamrznjeno CPU jedro, v0.3.1-f0-prep (4/4), v0.4 Hibernate Raven A + BD P.S. forced-kill (18,8 s obnova), R2.2 Faza A pasivni dnevnik (3.600/3.600), Val B na /BDxAI/8zmind/.",
+        "running": "POZIV 1 · 8zMMM Dream Mode × AC-Sync (revizija WAKE/REM/NREM + Origin Story končani; v teku specifikacija + slepa 4-ročna Arena, STAGING).",
+        "waiting": "Prvi živi 24-urni GPU tek OL01–OL08; v0.5 aktivni RoSE-Meta (5-roka Arena A0–A4).",
+        "blocked": "F0a/F0b na zamrznjenem v0.3 čaka potrditev pre-arm izjave in GPU okno.",
+        "r4_comparison": "Pošten R4: deterministični CPU oder in Hibernate sta močna, a glede žive kognicije/spomina (proti Letta/MemGPT in Mem0 LoCoMo 92,5) še 0 živih GPU meritev (NEIZVEDENO).",
+        "next_milestone": "Zaključek POZIV 1 STAGING in prvi živi GPU krst OL01–OL08 na sproščenem 24 GB GPU.",
+        "bd_decisions": "GO za živi GPU pilot OL01–OL08 in pregled STAGING Dream Mode.",
+        "public_url": "https://www.mdlxdcc.org/BDxAI/8zmind/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-AI-02.1",
+            "name": "8zMind v0.3 CPU & v0.4 Hibernate Raven A",
+            "kind": "Kognitivno jedro",
+            "status": "8zNAS CERTIFIED",
+            "note": "117/117 CPU PASS; Hibernate 7,8× (0,0 logit diff); 0 živih GPU tekov OL01–OL08."
+          },
+          {
+            "sub_id": "AI8-AI-02.2",
+            "name": "8zMMM Dream Mode × AC-Sync (POZIV 1)",
+            "kind": "Aktivni raziskovalni tir",
+            "status": "V TEKU",
+            "note": "WAKE/REM/NREM revizija končana; sledi slepa 4-ročna Arena (STAGING)."
+          }
+        ]
+      },
+      {
+        "id": "AI8-AI-03",
+        "domain": "8zAI & Kognicija",
+        "name": "Lokalni LLM sklad, RoSE v2.2, GaMS3-MoE, Javni Vodnik & Studio",
+        "version": "Faza B · RoSE v2.2 · MoE v3",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD",
+          "HOLD"
+        ],
+        "verified_result": "Javni AI8 Vodnik (Faza B) živo na ločenem 8 GB GPU (Qwen3.5-9B, 40,6 tok/s, TTFT 1,09 s); RoSE v2.2 #1 (nDCG@3 0,9538); MoE v3 52–79 tok/s (R4 HOLD).",
+        "done": "Faza B preklop (7/7 E2E PASS, varnostni ščit <165 ms, 0-LEAK 36/36), Debatni Studio V2 (/ai8-studio/, 15/15 .gguf), RoSE v2.2 (+68,5 % prihranek žet.), Cvetka-R1-27B R2 (95/100 interno, Apache-2.0), GaMS3-MoE v3 (Router 83,6 %, 4/4 pasti, 12/12 JSON, 52–79 tok/s).",
+        "running": "Stalno delovanje javnega AI8 Vodnika in Debatnega Studia.",
+        "waiting": "GaMS3-MoE v4 (abstraktivna destilacija + llama.cpp C++ patch), DS4 SLIM K5/K6, Qwen4-V3 SLIM, GLM-4.5-Air C8-01 fix, prijava Cvetke na arena.cjvt.si, RoSE vs LLMLingua-2.",
+        "blocked": "GaMS3-MoE v3 pošteno na R4 HOLD za javni splet zaradi sloga (55,6–63,8).",
+        "r4_comparison": "Visoka lokalna gostota (3 družine v 21,18 GiB, 5× v 21,48 GiB) in brezučni RoSE v2.2; pošten R4: ne učimo temeljnih modelov iz nič, še brez javnega Elo na arena.cjvt.si.",
+        "next_milestone": "Prijava Cvetke R2 na arena.cjvt.si, RoSE vs LLMLingua-2 in trening MoE v4.",
+        "bd_decisions": "Prednostna vrsta nočnih GPU treningov (MoE v4 vs DS4 K5 vs OL01–OL08).",
+        "public_url": "https://www.mdlxdcc.org/ai8-studio/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-AI-03.1",
+            "name": "Javni AI8 Vodnik (Faza B na ločenem 8 GB GPU)",
+            "kind": "Produkcijska storitev",
+            "status": "V PROD",
+            "note": "Qwen3.5-9B 40,6 tok/s, TTFT 1,09 s, 0-LEAK 36/36."
+          },
+          {
+            "sub_id": "AI8-AI-03.2",
+            "name": "Debatni Studio V2 (/ai8-studio/)",
+            "kind": "Spletna aplikacija",
+            "status": "V PROD",
+            "note": "15/15 .gguf modelov v lokalnem studiu.",
+            "url": "https://www.mdlxdcc.org/ai8-studio/"
+          },
+          {
+            "sub_id": "AI8-AI-03.3",
+            "name": "RoSE v2.2 (Usmerjevalnik strukturiranih ekspertov)",
+            "kind": "Algoritem / Spomin",
+            "status": "8zNAS CERTIFIED",
+            "note": "nDCG@3 0,9538, +68,5 % prihranek žetonov; čaka primerjavo z LLMLingua-2."
+          },
+          {
+            "sub_id": "AI8-AI-03.4",
+            "name": "Cvetka-R1-27B R2, GaMS3-MoE v3/v4, DS4/Qwen4 SLIM",
+            "kind": "Lokalni LLM modeli",
+            "status": "HOLD",
+            "note": "Cvetka R2 (95/100 interno, Apache-2.0); MoE v3 na R4 HOLD do v4 destilacije."
+          }
+        ]
+      },
+      {
+        "id": "AI8-AI-04",
+        "domain": "8zAI & Kognicija",
+        "name": "AI8 Cross-Domain Transfer Engine (POZIV 3 · Veliki fRHP 11+1)",
+        "version": "v1 (24 principov P01–P24)",
+        "badges": [
+          "V TEKU",
+          "STAGING"
+        ],
+        "verified_result": "Izdelan 82,6 KB katalog 24 atomarnih prenosljivih AI8 principov (AI8_PRINCIPLES_CATALOG_V1.md + .json, 100 % pariteta); teče dvosmerni lov čez 12+ domen.",
+        "done": "Živi katalog 24 AI8 prenosljivih principov P01..P24 čez 5 stebrov (82,6 KB MD + 74,6 KB JSON).",
+        "running": "11 izoliranih glasov čez 12+ domen → Meta-Carbon → TOP 20 prenosov + TOP 5 pilotov z 8zNAS meritvami + FAILED_TRANSFERS_GRAVEYARD + prečni modul 8zMMM + SL/EN STAGING mreža.",
+        "waiting": "Zaključek TOP 5 pilotov in benchmark proti standardnemu LLM; pregled BD × AI Lab pred prod objavo.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "V zgodnji izdelavi; prvi že izmerjeni dokaz meddomenskega prenosa iz AI8 je ločen Bitshift-MSE (AI8-BIO-02).",
+        "next_milestone": "Zaključek kataloga TOP 20 / TOP 5 in prvih 8zNAS pilotov v Božičnem Turbo CLI valu.",
+        "bd_decisions": "Izbira pilotov za poglobitev in odobritev STAGING mreže prenosov.",
+        "public_url": "https://www.mdlxdcc.org/8zAI/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-AI-04.1",
+            "name": "AI8 Principles Catalog V1 (P01–P24, 5 stebrov)",
+            "kind": "Katalog",
+            "status": "VERIFICIRANO",
+            "note": "82,6 KB MD + 74,6 KB JSON s strogim označevanjem TRL in ravni dokaza."
+          },
+          {
+            "sub_id": "AI8-AI-04.2",
+            "name": "Cross-Domain fRHP 11+1 & TOP 5 pilotov",
+            "kind": "Aktivni tir",
+            "status": "V TEKU",
+            "note": "Lov čez 12+ domen + FAILED_TRANSFERS_GRAVEYARD (STAGING)."
+          }
+        ]
+      },
+      {
+        "id": "AI8-AI-05",
+        "domain": "8zAI & Kognicija",
+        "name": "Metodologija HAI8, fRHP (11+1), AIM³, D&T v2.1 & 8zNAS",
+        "version": "HAI8 v1 · fRHP A6",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "V PROD"
+        ],
+        "verified_result": "/hai8/ živa simulacija M1–M5 PASS; fRHP Meta-Carbon 6/6 soglasna zmaga (525/600); D&T v2.1 NO_HINT #1 (75,31); gate.py 8/8 PASS.",
+        "done": "Produkcijska odprta delavnica /hai8/, AIM³ (/BD/BD_AIM3.html), RHP (/BD/BD_AIM3_RHP.html), Kdo sva? (/AI8/KDOSVA.html), 4-smerni slepi test sinteze (6/6), fRHP vs RHP (5:1 / 4:1 ne-Gemini), D&T v2.1 3-vejna ablacija, namestitev fRHP veščine na vse gostitelje.",
+        "running": "V stalni operativni rabi čez celoten AI8.",
+        "waiting": "Zunanja validacija prenosljivosti metode izven N=1 (AI8 Method Benchmark N=24) in 90-min delavnica v živo.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Pošten R4 iz Garage vs. World: prenosljivost metode izven vzorca N=1 še ni empirično potrjena na neodvisnih udeležencih.",
+        "next_milestone": "90-min praktična HAI8 delavnica na odprtem problemu zunanjega partnerja.",
+        "bd_decisions": "Zagon zunanjega N=24 pilota prenosljivosti s partnerjem.",
+        "public_url": "https://www.mdlxdcc.org/hai8/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-AI-05.1",
+            "name": "HAI8 delavnica (/hai8/) & 8zNAS revizor (gate.py)",
+            "kind": "Metodologija / App",
+            "status": "8zNAS CERTIFIED",
+            "note": "Živa simulacija M1–M5 PASS; 8zNAS deterministična vrata 8/8 PASS.",
+            "url": "https://www.mdlxdcc.org/hai8/"
+          },
+          {
+            "sub_id": "AI8-AI-05.2",
+            "name": "fRHP (11+1) + ZBOR & D&T v2.1",
+            "kind": "Protokol",
+            "status": "VERIFICIRANO",
+            "note": "Meta-Carbon 6/6 zmaga (525/600); D&T v2.1 NO_HINT #1 (75,31)."
+          },
+          {
+            "sub_id": "AI8-AI-05.3",
+            "name": "AIM³, RHP & Kdo sva? (/AI8/KDOSVA.html)",
+            "kind": "Temeljni dokumenti",
+            "status": "V PROD",
+            "note": "Izvorni okvir vlog, spomina in dialoga BD × AI.",
+            "url": "https://www.mdlxdcc.org/BD/BD_AIM3.html"
+          }
+        ]
+      },
+      {
+        "id": "AI8-BIO-01",
+        "domain": "Možgani & MSE",
+        "name": "CFH-Muse (Namizje v1.0 + Mobile / Web + Sleep Recorder)",
+        "version": "v1.0 · Mobile R1",
+        "badges": [
+          "VERIFICIRANO",
+          "STAGING",
+          "V TEKU"
+        ],
+        "verified_result": "Namizni CFH-Muse v1.0 zaključen (20/20 SHA-256 PASS, 0 % BLE izgub na p1041, 445 µs 200× Scramble-dwPLI, 4-str. OLED, 7+1 izvozov, STAGING); Mobile/Sleep v teku.",
+        "done": "fRHP 11+1 + ZBOR arhitektura, hibridna Win11 aplikacija (OpenMuse+BlueMuse+BrainWaves+PyQt6+Rust 0-Float cfh_muse_core 38/38 PASS), odprava 4 signalnih hroščev (12/12 PASS), predregistriran 1 s + hyperscanning protokol, STAGING paket (0 osebnih/biometričnih podatkov).",
+        "running": "POZIV 2 · CFH-Muse Mobile / Web + Sleep Recorder (Live Research + 6–8 h nočni zajem z ugasnjenim zaslonom na iPhonu, WASM + iOS CoreBluetooth wrapper, forenzika 3,5 h vs 10 h).",
+        "waiting": "Pregled STAGING paketa (BD × AI Lab) ter laboratorijski tehnični testi zajema in 6–8 h test baterije.",
+        "blocked": "Produkcijska objava zaklenjena do pregleda BD × AI Lab (stroga zasebnostna meja).",
+        "r4_comparison": "OpenMuse 256,00 Hz (0 % izgub) premaga BrainFlow (239,1 Hz, ~6,6 % izgub). Stroga AC0 meja: zgodnja N=1 opažanja niso validiran biomarker; hyperscanning je le prihodnji metodološki načrt.",
+        "next_milestone": "Zaključek Mobile/Sleep staging prototipa in pregled BD × AI Lab.",
+        "bd_decisions": "Pregled in odobritev javnega besedila STAGING paketa pred objavo.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-BIO-01.1",
+            "name": "CFH-Muse Namizje v1.0 (Win11 PyQt6 + Rust cfh_muse_core)",
+            "kind": "Namizna aplikacija",
+            "status": "STAGING",
+            "note": "4-str. OLED HUD, 0 % BLE izgub na p1041, 20/20 SHA-256 PASS, 7+1 izvozov."
+          },
+          {
+            "sub_id": "AI8-BIO-01.2",
+            "name": "CFH-Muse Mobile / Web + Sleep Recorder (POZIV 2)",
+            "kind": "Mobilna / Web app",
+            "status": "V TEKU",
+            "note": "Live Research + 6–8 h nočni zajem z ugasnjenim zaslonom (WASM + iOS wrapper, STAGING)."
+          }
+        ]
+      },
+      {
+        "id": "AI8-BIO-02",
+        "domain": "Možgani & MSE",
+        "name": "Bitshift-MSE (Samostojna univerzalna 0-Float SampEn/MSE knjižnica)",
+        "version": "v0.1.1 · D1–D7 ZBOR",
+        "badges": [
+          "8zNAS CERTIFIED",
+          "VERIFICIRANO"
+        ],
+        "verified_result": "23.733/23.733 PASS + Linux 8zNAS 1.950/1.950 PASS (0 FP v jedru); enako število jeder (1T vs 1T): 4,8× vs Sweep+Fenwick, 18,9× vs Bucket, 8,4× vs Lightweight (m=3), 152,5×–669,6× vs KD-Tree (m=4 adv); večjedrno (6T vs 1T): 21,7×–86,0× (pink_1f m=2), 33,5× (m=3), 196×–1.299× (m=4 adv); Incremental 4,4–21,4 µs/vzorec.",
+        "done": "Faza 1 (0-Float Rust crate + C ABI + Python API, BMSE-0FLOAT-01/STATS-02/INC-DIM-03, 0 FP na objdump) + Faza 2 zaključena (BITSHIFT_MSE_UNIVERSAL_DOMAINS_FRHP_ZBOR_FINAL.md + JSON matrika D1–D7 z 43 MUST-FIX točkami 5-članskega ZBORA).",
+        "running": "Priprava načrta v0.2.0 po 5-članskem ZBOR-u (CMSE/RCMSE, G0/G1 testi).",
+        "waiting": "Odločitev BD o licenci in javni objavi izvorne kode (trenutno publish=false).",
+        "blocked": "Javna objava paketa zaklenjena do odločitve BD o licenci.",
+        "r4_comparison": "STROGO LOČENO (ERR-02, 1T vs 1T ločeno od 6T vs 1T): na pink_1f N=10^5 m=2 je 1T=260,4 ms (4,8× vs Sweep+Fenwick 1T 1.241,8 ms; 18,9× vs Bucket 1T 4.930 ms), 6T=57,3 ms (21,7× oz. 86,0× vs 1T); na m=4 near_constant_adv 1T=669,6× / 6T=778× vs KD-Tree 1T in 6T=1.212× vs Lightweight 1T; boundary_exact_adv 1T=152,5× / 6T=196× vs KD-Tree 1T in 6T=1.299× vs Lightweight 1T. Pošten R4: formalni worst-case Ω(N²); popravki 5.9: scale_factor=10^6, step=16: 9,14×–26,95×, step/W≤0,04 ni splošno dokazano, približni MCSampEn je 6,8×–133,5× hitrejši pri N=10^6 (0,014–0,784 % napake). Vse klinične/industrijske rabe so RAZISKOVALNO.",
+        "next_milestone": "Odločitev o licenci (MIT/Apache vs dvojna), odklep objave in izvedba v0.2.0 (vrata G0/G1).",
+        "bd_decisions": "Izbira licence in zelena luč za javno objavo (publish=false → true).",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-BIO-02.1",
+            "name": "bitshift_mse v0.1.1 (Rust crate + C FFI + Python DLL)",
+            "kind": "Knjižnica",
+            "status": "8zNAS CERTIFIED",
+            "note": "23.733/23.733 + 1.950/1.950 Linux PASS; 1T vs 1T (4,8×–669,6×) strogo ločeno od 6T vs 1T (21,7×–1.299×)."
+          },
+          {
+            "sub_id": "AI8-BIO-02.2",
+            "name": "BITSHIFT_MSE_DOMAINS_R1 (D1–D7 fRHP + 5-članski ZBOR)",
+            "kind": "Domenska matrika",
+            "status": "VERIFICIRANO",
+            "note": "Usklajenih 43 MUST-FIX točk + strojno berljiva matrika JSON (RAZISKOVALNO / RUO)."
+          }
+        ]
+      },
+      {
+        "id": "AI8-SCI-01",
+        "domain": "Fizika & Znanost",
+        "name": "CFH / AC-RC, AC-WFP, WF-QF_v0.6, Wolfram & 8zMaterials",
+        "version": "R07 (WF-QF v0.6)",
+        "badges": [
+          "VERIFICIRANO",
+          "V PROD"
+        ],
+        "verified_result": "fRHP R07 6/6 soglasna zmaga Meta-Carbon; V1–V4 CPU PASS (R07 V4 4Q Stoica–MDL protiprimer); Wolfram primerjava V PROD; 8zMaterials v0.3.0 (DCC-S spremenil 61,2 % akcij); 9 razpok v ODPRTI DOLG.",
+        "done": "R06 (0-Float Q(√2) NPA/Tsirelson, F1–F3), celoten fRHP R07 Red-Team (9 razpok, 8 popravljenih protiprimerov ZBORA), objava AC-WFP vs. Wolfram Ruliad (Val C), Discovery Atlas (/acp/AC_Atlas.html), Top 100 Atlas, Bogastvo obstoja, 8zMaterials (/8zMaterials.html).",
+        "running": "Čaka odločitve BD pred R08 Areno.",
+        "waiting": "3 strateške odločitve BD (R07 §5.2) → R08 Arena (Val 1: A3/A5/A4; Val 2: A1/A2/A6/A7/A8) + formalizacija R07 V4 v Lean 4.",
+        "blocked": "Vseh 9 temeljnih fizikalnih razpok ostaja v ODPRTI DOLG.",
+        "r4_comparison": "R07 V4 je veljaven ozek 4Q računski protiprimer; kot celovita fizikalna teorija pa pošteno ZAOSTAJA (0 novih zakonov narave; SGI pod AC0). 8zMaterials je modelna raziskava brez potrjenega novega fizičnega materiala.",
+        "next_milestone": "Zagon R08 Arene in zapis R07 V4 v Lean 4.",
+        "bd_decisions": "3 odločitve R07 §5.2: (1) terminologija Ontic Ground/PG-0, (2) zaklep AC0-ID vs Sandbox AC1, (3) naziv WF-QF_v0.6.",
+        "public_url": "https://www.mdlxdcc.org/crp/AC-WFP-vs-Wolfram-Ruliad.html",
+        "subprojects": [
+          {
+            "sub_id": "AI8-SCI-01.1",
+            "name": "CFH / AC-RC, AC-WFP & WF-QF_v0.6 (R07 + Wolfram)",
+            "kind": "Teorija / Red-Team",
+            "status": "VERIFICIRANO",
+            "note": "6/6 Meta-Carbon; R07 V4 4Q protiprimer PASS; 9 razpok v ODPRTI DOLG.",
+            "url": "https://www.mdlxdcc.org/crp/AC-WFP-vs-Wolfram-Ruliad.html"
+          },
+          {
+            "sub_id": "AI8-SCI-01.2",
+            "name": "8zMaterials (/8zMaterials.html)",
+            "kind": "Raziskovalni program",
+            "status": "V PROD",
+            "note": "Kristalne strukture z MDL×DCC (v0.3.0 DCC-S 61,2 % akcij; uporabnost materialov nepotrjena).",
+            "url": "https://www.mdlxdcc.org/8zMaterials.html"
+          },
+          {
+            "sub_id": "AI8-SCI-01.3",
+            "name": "Discovery Atlas, Top 100 Atlas & Bogastvo obstoja",
+            "kind": "Eseji / Zemljevidi",
+            "status": "V PROD",
+            "note": "Spletni zemljevidi idej in filozofski esej (/acp/AC_Atlas.html, /crp/Top100.html, /bogastvo-obstoja/).",
+            "url": "https://www.mdlxdcc.org/acp/AC_Atlas.html"
+          }
+        ]
+      },
+      {
+        "id": "AI8-SCI-02",
+        "domain": "Fizika & Znanost",
+        "name": "Herculaneum Frag3 (Vesuvius CT/IR odkrivanje črnila)",
+        "version": "Frag3-Core v1",
+        "badges": [
+          "VERIFICIRANO",
+          "HOLD"
+        ],
+        "verified_result": "1. slepi test (PHercParis1Fr34): AUC-ROC 0,6340 > 0,5783 CT-only (pozitivna 95 % CI), [V10] preskok sloja 0,9600; 0 prebranih črk.",
+        "done": "Deep Research (226 strani), fRHP v2.1 (11/11), 1. realni slepi CT/IR pilot (5/5 SHA-256 PASS).",
+        "running": "V mirovanju.",
+        "waiting": "3 odločitve BD (A/B/C) glede širitve na več zvitkov ali zamrznitve.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Zgodnji signal nad CT-only, a močno zaostaja za Vesuvius Challenge SOTA (AUC > 0,80, 22 prebranih stolpcev).",
+        "next_milestone": "Odločitev: razširitev na neodvisne zvitke ali zamrznitev.",
+        "bd_decisions": "Nadaljevati z več zvitki (PREDLOG_2/3) ali zamrzniti.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-SCI-02.1",
+            "name": "Frag3-Core v1 (CT/IR slepi pilot PHercParis1Fr34)",
+            "kind": "Pilot",
+            "status": "HOLD",
+            "note": "AUC-ROC 0,6340 > 0,5783 CT-only; 0 prebranih črk."
+          }
+        ]
+      },
+      {
+        "id": "AI8-SCI-03",
+        "domain": "Fizika & Znanost",
+        "name": "Prize 42 H × AI (42 svetovnih nagradnih izzivov)",
+        "version": "P42 v1",
+        "badges": [
+          "VERIFICIRANO",
+          "HOLD"
+        ],
+        "verified_result": "879 zapisov, 0/42 VERIFIED_SOLVED; 03_Squares R13 (mpmath dps=60): n=10 L=3,707188 (+0,0022 % nad optimumom).",
+        "done": "Karantenski TOP 10 + 42-vrsta, 03_Squares R13 realni verifikacijski test, izločitev 21/40.",
+        "running": "Pavziran (0 registracij/oddaj).",
+        "waiting": "Nujna odločitev pred 27. 12. 2026 23:59 EST glede brezplačne registracije za #1 FrontierOR 2027 (100 % lastni IP).",
+        "blocked": "Namenoma pavziran brez registracije.",
+        "r4_comparison": "0/42 rešenih svetovnih nagrad (ZAOSTAJA); razpršenost na 42 front nosi nizek donos.",
+        "next_milestone": "Odločitev o registraciji FrontierOR 2027 ali formalni FREEZE.",
+        "bd_decisions": "NUJNO do 27. 12. 23:59 EST: registracija FrontierOR 2027 (DA/NE) ali FREEZE Prize 42.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-SCI-03.1",
+            "name": "03_Squares R13 (pakiranje kvadratov · mpmath dps=60)",
+            "kind": "Optimizacijski test",
+            "status": "VERIFICIRANO",
+            "note": "n=10 L=3,707188 (+0,0022 % nad optimumom)."
+          },
+          {
+            "sub_id": "AI8-SCI-03.2",
+            "name": "FrontierOR 2027 (kandidat #1 · rok 27. 12. 23:59 EST)",
+            "kind": "Nagradni izziv",
+            "status": "HOLD",
+            "note": "Čaka nujno odločitev BD o registraciji."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-01",
+        "domain": "Fizični izumi",
+        "name": "C06_LIFTRING_CR — Brezosni protitečni obroč (W1-H-250 / W1-B+)",
+        "version": "V2.1",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "STAGING"
+        ],
+        "verified_result": "#1 na FINAL_BLIND_ZBOR_V2 (92,5/120, 5NG 92,0, W=0,8831); MARIN BEMT 6,93 %, 6/6 modelnih vrat PASS; 0 fizičnih meritev.",
+        "done": "Faza 2 zaključena (23/23 datotek, Spec V2, sim_c06, 4× ISO-128, SL/EN staging, 400 N VTOL v GRAVEYARD).",
+        "running": "Čaka skupni pregled BD × AI Lab.",
+        "waiting": "Fizična klop T-Tube-0 Core (345/445 € v IBC bazenu, G7 OPEN).",
+        "blocked": "0 fizičnih meritev (MODEL_PASS ≠ EXPERIMENT_PASS); objava v PROD čaka BD × AI Lab.",
+        "r4_comparison": "Privez −37,5 % vs odprti propeler, 100 % LHS nad RDT-1S, pošteno priznan −3,3 % zaostanek za grednim Pump-Jetom; odprti ugovor: 74,6 W prednosti znotraj 6,93 % meje modela.",
+        "next_milestone": "Izdelava klopi T-Tube-0 Core (345 €) za prehod v TRL 3.",
+        "bd_decisions": "Izbira za akademsko Točko 4 (Varianta B1), objava V2 in nabava klopi T0.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-01.1",
+            "name": "T-Tube-0 Core klop (345 €) & ISO-128 paket V2.1",
+            "kind": "Simulacija + načrt klopi",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "#1 na slepem ZBOR-u (92,5/120); 0 fizičnih meritev."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-02",
+        "domain": "Fizični izumi",
+        "name": "C08_MAT — Talni ISO-20 UAV katapult (GW-EML-ECB-2S · V2-B2)",
+        "version": "V2.1",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "STAGING"
+        ],
+        "verified_result": "#2 skupno (90,5/120, skok #10→#2 +48,5 pt, #1 na P_sum=44,0, 5/6 glasov za akademski izbor); 9/9 modelnih vrat PASS; 0 fizičnih meritev.",
+        "done": "Popoln arhitekturni preobrat v talni katapult (0 kg na letalu), Faza 2 (23/23 datotek, 3 zunanje validacije LLNL/Wouterse/UIC, 100 % LHS N=4.000, Faza 1 magneti na letalu v GRAVEYARD).",
+        "running": "Čaka skupni pregled BD × AI Lab.",
+        "waiting": "Fizična 1:7 klop T0-MAT (424 €, G9 OPEN) za potrditev ECB in sinhronega odklepa ZLH ≤ 0,50 ms.",
+        "blocked": "0 fizičnih meritev; objava v PROD čaka BD × AI Lab.",
+        "r4_comparison": "0,33 €/100 kg·km vs pnevmatika+mreža 0,47 € / CTOL 0,53 € / eVTOL 0,76 €; odprti ugovori: mehanska varnost ZLH pod 5 g, 3D FEM magnetika in 100k ciklov.",
+        "next_milestone": "Izdelava 1:7 klopi T0-MAT (424 €) za prehod v TRL 3.",
+        "bd_decisions": "Absolutni #1 kandidat za akademsko Točko 4 (B1/B2), objava V2 in nabava klopi.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-02.1",
+            "name": "T0-MAT 1:7 klop (424 €) & V2-B2 paket",
+            "kind": "Simulacija + načrt klopi",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "#2 na slepem ZBOR-u (+48,5 pt), 5/6 glasov za akademski izbor; 0 fizičnih meritev."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-03",
+        "domain": "Fizični izumi",
+        "name": "C09_HYDROFOILS — Hitro-izmenljiva hidrokrilna kaseta (QF-MHC · Kit C-USV)",
+        "version": "V2.1",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "STAGING"
+        ],
+        "verified_result": "#3 skupno (89,5/120, najvišje 6J povp. 93,0, #5→#3); 9/9 modelnih vrat PASS; L/D=14,51 (−64,9 % moči); 0 fizičnih meritev.",
+        "done": "Faza 2 zaključena (22/22 datotek, fokus na 268 kg 51,2 V SELV USV, Kit B v GRAVEYARD, validacija proti Candela C-8 2,29 % in Navier N30 5,03 %).",
+        "running": "Čaka skupni pregled BD × AI Lab.",
+        "waiting": "Dvostopenjska klop T0-Dry (132 €) → T0-Wet (306 €).",
+        "blocked": "0 fizičnih meritev; objava v PROD čaka BD × AI Lab.",
+        "r4_comparison": "+5.786 € Dan-0 prihranka baterije; odprti ugovori: 3D površinska ventilacija pri 16 kt v kratkih valovih ter kavitacijsko-flaterska meja.",
+        "next_milestone": "Mehanska suha klop T0-Dry (132 €).",
+        "bd_decisions": "Kandidat za akademsko Točko 4 (B3), objava V2 in nabava T0-Dry.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-03.1",
+            "name": "T0-Dry (132 €) / T0-Wet (306 €) & Kit C-USV",
+            "kind": "Simulacija + načrt klopi",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "#3 na slepem ZBOR-u (89,5/120); 0 fizičnih meritev."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-04",
+        "domain": "Fizični izumi",
+        "name": "C02_HTH — Navpični HGL hiperbarični aerator & kompresor (HTH-V2)",
+        "version": "HTH-V2",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "STAGING"
+        ],
+        "verified_result": "#4 skupno (88,0/120, IQR=1,5 najtesnejše soglasje, #7→#4, #1 izbor za prvo klop T0); −60,6 % cene ČN aeracije; 0 fizičnih meritev.",
+        "done": "Faza 2 zaključena (23/23 datotek, HTH-V2A WWTP OTR=20,1 kg/h, TDG=109 %, HTH-V2B PNEU η=67,7 %, Ragged Chute 1910 validacija), javni V1 koncept na /crp/HTH.html.",
+        "running": "Čaka skupni pregled BD × AI Lab.",
+        "waiting": "Najcenejša in najhitrejša fizična klop T0-Core (185 €).",
+        "blocked": "0 fizičnih meritev; objava v PROD čaka BD × AI Lab.",
+        "r4_comparison": "−60,6 % stroška aeracije vs puhala na padcih ≥3,5 m; odprti ugovori: 10 empiričnih parametrov dvofaznega toka in tesna TDG rezerva (109 % vs 110 %).",
+        "next_milestone": "Sestava prve fizične klopi T0-Core (185 €) za prve realne časovne vrste laboratorija.",
+        "bd_decisions": "Prva fizična klop T0 (185 €) in kandidat za akademsko Točko 4 (B2).",
+        "public_url": "https://www.mdlxdcc.org/crp/HTH.html",
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-04.1",
+            "name": "T0-Core prva fizična klop (185 €) & HTH-V2A/V2B",
+            "kind": "Simulacija + načrt klopi",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "#1 izbor ZBORA za prvo fizično klop (IQR=1,5); 0 fizičnih meritev."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-05",
+        "domain": "Fizični izumi",
+        "name": "C05_APSV — Avtomatska pasivna repa (C1-AUTO) + aktivni tir",
+        "version": "V2.1",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "STAGING"
+        ],
+        "verified_result": "#5 skupno (85,5/120); 4/6 modelnih vrat PASS (pasivni C1-AUTO +2,34 kW PASS; aktivni M5/M6 FAIL); 0 fizičnih meritev.",
+        "done": "Faza 2 zaključena (23/23 datotek, ZBOR razkril prevlado pasivne C1-AUTO 2,57 let / C05-M30-Only 1,37 let).",
+        "running": "Čaka skupni pregled BD × AI Lab.",
+        "waiting": "Klop T0-A+B (440 €) ali zadržanje v stagingu za Top 4.",
+        "blocked": "Aktivna veja pada na vratih M5/M6; 0 fizičnih meritev.",
+        "r4_comparison": "Pasivna prednost proti TrailerTail sloni na 100 % vs 85 % rabi brez 3D URANS sledi.",
+        "next_milestone": "Fokus izključno na pasivni C1-AUTO in odločitev o objavi V2.",
+        "bd_decisions": "Objava V2 ali zadržanje v stagingu.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-05.1",
+            "name": "Pasivni C1-AUTO (PASS) vs. aktivni tir (M5/M6 FAIL)",
+            "kind": "Simulacija",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "#5 (85,5/120); aktivni tir fail, fokus samo pasivni."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-06",
+        "domain": "Fizični izumi",
+        "name": "C01_DGTE — Toplotni stroj z diodo (DGTE-V2 / B-RTHPE)",
+        "version": "V2",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "STAGING"
+        ],
+        "verified_result": "#6 skupno (81,5/120); W2 25,2 kW_e (8,99 %), W3 CHP 35,7 kW_e (11,91 %); 3/6 ref. točk PASS; 0 fizičnih meritev.",
+        "done": "Faza 2 zaključena (23/23 datotek, T0-B tlačno razplinjena voda 12,8× proti brez diode), javni V1 koncept na /crp/DGTE.html.",
+        "running": "Čaka skupni pregled BD × AI Lab.",
+        "waiting": "Klop T0-B za preverbo parazitske kondenzacije.",
+        "blocked": "3/6 ref. točk FAIL; 0 fizičnih meritev.",
+        "r4_comparison": "Pri >300 kW_e industrijski ORC zmaga po ceni, masi in kompaktnosti; tveganje 3×–7× parazitskih izgub (Imperial NIFTE).",
+        "next_milestone": "Odločitev o objavi V2 ali zadržanju v stagingu.",
+        "bd_decisions": "Objava V2 ali zadržanje v stagingu.",
+        "public_url": "https://www.mdlxdcc.org/crp/DGTE.html",
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-06.1",
+            "name": "DGTE-V2 / T0-B tlačno razplinjena dioda",
+            "kind": "Simulacija",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "#6 (81,5/120); 3/6 ref. točk PASS; 0 fizičnih meritev."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-07",
+        "domain": "Fizični izumi",
+        "name": "C04_MGHB_WGPB — Valobran (WGPB-UOWC-MPPT)",
+        "version": "V2.1",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "STAGING"
+        ],
+        "verified_result": "#7 skupno (79,5/120, padec #3→#7); 8/9 vrat PASS (M8_Storm_Survival FAIL −1,24 m); NOAK 92,1 €/MWh; 0 fizičnih meritev.",
+        "done": "Faza 2 zaključena (23/23 datotek, DCC-HSSV in XPS v GRAVEYARD, 0 podvodnih gibljivih delov).",
+        "running": "Čaka kirurški V2.2 popravek vrat M8.",
+        "waiting": "V2.2 preračun višine dimnika (+1,5 m) za M8_Storm_Survival PASS; kasneje T0-Tank (295 €) in kanal T1.",
+        "blocked": "Odprti konstrukcijski padec M8_Storm_Survival; 0 fizičnih meritev.",
+        "r4_comparison": "+77,9 % vs Wells, +39,8 % vs REWEC3, konkurenčno oceanskemu cold-ironingu (pošten poraz v Sredozemlju/Kopru).",
+        "next_milestone": "Simulacijski popravek M8 (V2.2) pred kakršnokoli objavo.",
+        "bd_decisions": "Zaprtje M8 in odločitev o objavi V2.2.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-07.1",
+            "name": "WGPB-UOWC-MPPT (M8_Storm_Survival popravilo V2.2)",
+            "kind": "Simulacija",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "#7 (79,5/120); M8 FAIL (−1,24 m) pred objavo."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-08",
+        "domain": "Fizični izumi",
+        "name": "C07_3DWAVE — OMA-WAVe V2.1 (3D-WV 56 + SUCTION-LOCK + 12 modelov)",
+        "version": "V2.1 (V1 v PROD)",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "V PROD",
+          "STAGING"
+        ],
+        "verified_result": "#8 skupno (79,0/120, padec #2→#8); 8/8 modelnih vrat PASS; 3D-WV 56 (59 kg, 8,37 h); 0 fizičnih meritev.",
+        "done": "Kronika V1 v PROD (/3d-wave/), Faza 2 (23/23 datotek, razslojitev v Tier-1 voda / Tier-2 zrak / Tier-3 Horizon, A1-B+ v GRAVEYARD).",
+        "running": "Čaka čiščenje ločnice Tier-1 vs Tier-3 Horizon in balastne tabele.",
+        "waiting": "Samostojna nizkocenovna klop SUCTION-LOCK T0-S (115 €) in T0-WAVe Core (415 €).",
+        "blocked": "0 fizičnih meritev; V2 staging čaka BD × AI Lab.",
+        "r4_comparison": "3,77× tranzitni davek vs torpedni AUV, zmaga pri lebdenju v zapletenih vodah; sodniki kaznovali mešanje Tier-3 TRL 0–1 in nevalidiran 62 mm plašč.",
+        "next_milestone": "Ločitev SUCTION-LOCK (T0-S 115 €) od Tier-3 Horizon in posodobitev /3d-wave/.",
+        "bd_decisions": "Objava V2 na /3d-wave/ in nabava kupona SUCTION-LOCK (115 €).",
+        "public_url": "https://www.mdlxdcc.org/3d-wave/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-08.1",
+            "name": "3D-WV 56 & Kronika V1 (/3d-wave/)",
+            "kind": "Simulacija / Splet",
+            "status": "V PROD",
+            "note": "V1 v produkciji; V2.1 #8 (79,0/120) v stagingu.",
+            "url": "https://www.mdlxdcc.org/3d-wave/"
+          },
+          {
+            "sub_id": "AI8-PHY-08.2",
+            "name": "SUCTION-LOCK T0-S samostojna klop (115 €)",
+            "kind": "Načrt klopi",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "Najcenejša ločena klop za ločitev od Tier-3 Horizon."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-09",
+        "domain": "Fizični izumi",
+        "name": "C03_DGTE_HTH — Sklop DGTE × HTH (V2A HOLD / V2B BoP)",
+        "version": "V2",
+        "badges": [
+          "HOLD",
+          "STAGING"
+        ],
+        "verified_result": "#9 skupno (68,5/120, +23,5 pt za pošteno samo-ovržbo); V2A HOLD (S_E < 1); V2B 5/5 BoP PASS (0 % term. sinergije).",
+        "done": "Faza 2 zaključena (23/23 datotek, poštena samo-ovržba V2A).",
+        "running": "V mirovanju (HOLD).",
+        "waiting": "Fizična validacija samostojnih C01 in C02.",
+        "blocked": "V2A izgubi proti ločenemu Kaplan+ORC; dvojna odvisnost od nevalidiranih C01/C02.",
+        "r4_comparison": "V2B-Slipstream (−51,1 % LCOE_eq) zahteva redko so-lokacijo ČN + 150 °C toplote ob 0 % termodinamične sinergije.",
+        "next_milestone": "Ohraniti v HOLD predalu.",
+        "bd_decisions": "Potrditev HOLD statusa.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-09.1",
+            "name": "V2A (samo-ovrženo) & V2B-Slipstream BoP",
+            "kind": "Simulacija",
+            "status": "HOLD",
+            "note": "#9 (68,5/120); V2A S_E<1 HOLD."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-10",
+        "domain": "Fizični izumi",
+        "name": "C10_SORA — Orbitalni lansirnik (SORA-V2.1 / SORA-Sim v0.2)",
+        "version": "V2.1",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "STAGING"
+        ],
+        "verified_result": "#10 skupno (54,5/120, +11,5 pt); 9/9 modelnih vrat (RT-2 & L2b CONDITIONAL_OPEN); L2–L4 = TRL 0–1 Horizon.",
+        "done": "Faza 2 zaključena (22/22 datotek, zaprt orbitalno-termični model SORA-Sim v0.2).",
+        "running": "V Horizon karanteni.",
+        "waiting": "Dodatek 1-vrstične razčlenitve 2,59 GJ in odločitev o karanteni.",
+        "blocked": "Nepremostljiv prepad med namizno klopjo L0 (336–434 €) in civilizacijsko skalo L2–L4 (4–12 G €).",
+        "r4_comparison": "Konceptna raziskava daljnega horizonta (TRL 0–1).",
+        "next_milestone": "Ohraniti strogo pod oznako Horizon TRL 0–1.",
+        "bd_decisions": "Ali objaviti pod oznako Horizon ali zadržati v stagingu.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-10.1",
+            "name": "SORA-Sim v0.2 (L0 namizno vs. L2–L4 Horizon)",
+            "kind": "Horizon koncept",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "#10 (54,5/120); stroga Horizon TRL 0–1 karantena."
+          }
+        ]
+      },
+      {
+        "id": "AI8-PHY-11",
+        "domain": "Fizični izumi",
+        "name": "LIFT-KIT R1 — Preklopna tiha nadgradnja letal & UAV",
+        "version": "R1",
+        "badges": [
+          "MODEL_PASS (TRL 1–2)",
+          "V PROD"
+        ],
+        "verified_result": "5-družinski ZBOR 53,5/100; 420-vozliščni BYTE_IDENTICAL verifikator + ISO-128 SVG; LK-A3 UAV #1 (+2,4 kg PASS); C172 RED; 0 fizičnih meritev.",
+        "done": "fRHP 8+1, ZBOR z vgrajenimi MUST_FIX, ISO-128 SL/EN SVG, objava na /crp/Lift_Belt_Propulsor.html#liftkit-r1 (Val C).",
+        "running": "Zaključen simulacijski cikel.",
+        "waiting": "Nočna statična akustična klop Gate T2-LK-A (≤45 dB(A), 285–465 € DIY).",
+        "blocked": "0 fizičnih meritev (TRL 1–2 proti letečim TRL 4–9).",
+        "r4_comparison": "Na prosti opornici zmaga FP-Opt (+57,8 %); LIFT-KIT K2 zmaga le v plitki reži H=0,08–0,20 m (30,00 vs 28,74 min EDF); P2a-Cone fizikalno ovržen.",
+        "next_milestone": "Binarna statična meritev Gate T2-LK-A (P_elec ≤ 0,96× EDF in ≥ 3 dB tišji → TRL 3 ali GRAVEYARD).",
+        "bd_decisions": "Odločitev o izvedbi klopi Gate T2-LK-A (285–465 €).",
+        "public_url": "https://www.mdlxdcc.org/crp/Lift_Belt_Propulsor.html#liftkit-r1",
+        "subprojects": [
+          {
+            "sub_id": "AI8-PHY-11.1",
+            "name": "LK-A3 UAV & akustična klop Gate T2-LK-A (285–465 €)",
+            "kind": "Simulacija + načrt klopi",
+            "status": "MODEL_PASS (TRL 1–2)",
+            "note": "V PROD (Val C); C172 RED, P2a-Cone ovržen.",
+            "url": "https://www.mdlxdcc.org/crp/Lift_Belt_Propulsor.html#liftkit-r1"
+          }
+        ]
+      },
+      {
+        "id": "AI8-APP-01",
+        "domain": "Igre & Aplikacije",
+        "name": "Igra Pred izumom – Inventing with AI (/game/)",
+        "version": "v2 (⚡/🌐)",
+        "badges": [
+          "V PROD",
+          "VERIFICIRANO"
+        ],
+        "verified_result": "9 SL/EN epizod + 9 mikro-labov (120/120 + 40/40 PASS); Faza A (AI-sodniki) 91,62 vs 69,57/100 (0 % spojlerjev); Faza B (učenci) = 0.",
+        "done": "Val A + nadgradnja Svobodni način/Internet + WCAG AAA + privzeta lokalna AI8-Cvetka.",
+        "running": "Živo na /game/ in /game/dayton1903/.",
+        "waiting": "Faza B: šolski mini-RCT (N ≥ 60 dijakov, 7-dnevni odloženi papirnati izpit brez AI).",
+        "blocked": "Brez tehničnih blokad.",
+        "r4_comparison": "Čist brezplačen SL/EN 0-spoiler lokalni sklad, a ožji kurikulum (9 epizod) in 0 empiričnih meritev na učencih proti Harvard RCT in Khanmigo NBER.",
+        "next_milestone": "Izvedba šolskega mini-RCT za empirično potrditev učnega učinka.",
+        "bd_decisions": "Izbira šolskega partnerja za mini-RCT.",
+        "public_url": "https://www.mdlxdcc.org/game/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-APP-01.1",
+            "name": "Pred izumom v2 (9 epizod + 9 mikro-labov)",
+            "kind": "Izobraževalna igra",
+            "status": "V PROD",
+            "note": "120/120 + 40/40 PASS; lokalna AI8-Cvetka.",
+            "url": "https://www.mdlxdcc.org/game/"
+          },
+          {
+            "sub_id": "AI8-APP-01.2",
+            "name": "Dayton 1903 (/game/dayton1903/)",
+            "kind": "Epizoda / Mikro-lab",
+            "status": "V PROD",
+            "note": "Interaktivna letalska epizoda brata Wright.",
+            "url": "https://www.mdlxdcc.org/game/dayton1903/"
+          }
+        ]
+      },
+      {
+        "id": "AI8-APP-02",
+        "domain": "Igre & Aplikacije",
+        "name": "ChessBest.org & ChessDCC (/chess/)",
+        "version": "current-94f2",
+        "badges": [
+          "V PROD",
+          "HOLD"
+        ],
+        "verified_result": "Web UI V PROD na 3 URL-jih (0/1.228.800 inverted px Force Dark); Top Picks katalog (10 elitnih partij); ChessDCC stagnira (0 SPRT Elo partij).",
+        "done": "Promocija chess-lab → chess in Chrome Force Dark popravek na chessbest.org, /chess/ in /chess-lab/, kurirani katalog ChessBest Top Picks.",
+        "running": "Spletna stran živa; raziskava ChessDCC miruje.",
+        "waiting": "24-urni cutechess-cli SPRT test (1.000 partij pri fiksnih 100k vozliščih) proti Stockfish 19.",
+        "blocked": "Brez veljavnega Elo dokaza (stara 46,2 % PV metrika metodološko neveljavna).",
+        "r4_comparison": "ChessDCC zaostaja brez SPRT dokaza proti Stockfish 19 (>21.100 CPU-let Fishtest).",
+        "next_milestone": "1.000 SPRT partij: ≥ +10 Elo → ohrani, ≤ 0 Elo → GRAVEYARD.",
+        "bd_decisions": "Izvesti 24h SPRT test ali takojšen pokop ChessDCC v GRAVEYARD.",
+        "public_url": "https://chessbest.org/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-APP-02.1",
+            "name": "ChessBest.org Web UI + Top Picks katalog",
+            "kind": "Spletna aplikacija",
+            "status": "V PROD",
+            "note": "Šahovska analiza s ChessDB + DCC orodji (Force Dark 0 napak).",
+            "url": "https://chessbest.org/"
+          },
+          {
+            "sub_id": "AI8-APP-02.2",
+            "name": "ChessDCC motor (raziskovalna veja)",
+            "kind": "Motor / Raziskava",
+            "status": "HOLD",
+            "note": "Stagnira; čaka 1.000 SPRT partij ali pokop v GRAVEYARD."
+          }
+        ]
+      },
+      {
+        "id": "AI8-APP-03",
+        "domain": "Igre & Aplikacije",
+        "name": "NARA / Illuminara Daily, DualFrame, The Sky Learns & Human in the Middle",
+        "version": "Daily #68 · DFC R4",
+        "badges": [
+          "V PROD"
+        ],
+        "verified_result": "Božična izdaja 2026-12-25 (Šesti krak) 15/15 HTTP 200 + SHA-256 PASS; Illuminara DualFrame 39 parov (78 kompozicij); The Sky Learns & Human in the Middle LIVE.",
+        "done": "68 zaporednih dnevnih SL/EN zgodb, 6× DualFrame WebP/MP4, Illuminara strip (8 str., 39 parov P/L + SL/EN SVG), trilogija The Sky Learns (/Birds/), vizualna galerija Human in the Middle.",
+        "running": "Avtomatski dnevni cron (08:00 UTC).",
+        "waiting": "Vgradnja kriptografskega podpisa porekla C2PA 2.3 (c2pa-rs) in T3 optimizacija slik/pisav.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Konkurenčen kot minimalno-stroškovni avtonomni založniški vzorec; zaostaja v sledljivosti izvora brez C2PA 2.3.",
+        "next_milestone": "Vgradnja c2pa-rs manifestov in uskladitev neobjavljenih predogledov Illuminare.",
+        "bd_decisions": "Časovnica za C2PA 2.3 in T3 optimizacijo.",
+        "public_url": "https://www.mdlxdcc.org/Nara/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-APP-03.1",
+            "name": "NARA Daily #68 (/Nara/)",
+            "kind": "Dnevni založniški CI",
+            "status": "V PROD",
+            "note": "Neprekinjen dnevni SL/EN tok (15/15 HTTP 200).",
+            "url": "https://www.mdlxdcc.org/Nara/"
+          },
+          {
+            "sub_id": "AI8-APP-03.2",
+            "name": "Illuminara DualFrame Comic (Teža svetlobe 01)",
+            "kind": "Interaktivni strip",
+            "status": "VERIFICIRANO",
+            "note": "8 strani, 39 parov (78 nativnih P/L kompozicij + SL/EN SVG)."
+          },
+          {
+            "sub_id": "AI8-APP-03.3",
+            "name": "The Sky Learns (/Birds/)",
+            "kind": "Zgodbena trilogija",
+            "status": "V PROD",
+            "note": "Filmska trilogija ekološke groze.",
+            "url": "https://www.mdlxdcc.org/Birds/"
+          },
+          {
+            "sub_id": "AI8-APP-03.4",
+            "name": "Human in the Middle (vizualna galerija)",
+            "kind": "Galerija",
+            "status": "V PROD",
+            "note": "4 poti skozi prostor, čas, informacije in vprašanja.",
+            "url": "https://www.mdlxdcc.org/#human-middle-banner-title"
+          }
+        ]
+      },
+      {
+        "id": "AI8-APP-04",
+        "domain": "Igre & Aplikacije",
+        "name": "8zTrade (8zT, BackLab & 4-tirni raziskovalni okvir)",
+        "version": "r2_core_fix1",
+        "badges": [
+          "HOLD",
+          "BLOKIRANO"
+        ],
+        "verified_result": "BUG_A/B/C + pending stacking popravljeni (RUN1==RUN2, 0 FP), HOLD_LOW_N zaprt (N≥30), stay-out 8/8 VAL; NO_GO_CAPITAL (0/2 VAULT-ready).",
+        "done": "Forenzični PnL audit (HSR-PiX razkrit kot artefakt), 71-mesečni korpus BTC/ETH/SOL, preklop na Lane M0 (0/0 fee + spread + 8h funding), zaprti bugi A/B/C, zapečateni Tir 4 VAULT pri 8zNAS. Zasebni delovni pogledi izločeni iz javnega prikaza.",
+        "running": "Pasivno beleženje papirnih podatkov (0 pravega kapitala).",
+        "waiting": "Kalibracija S7 in priprava na Tir 4 šele po neodvisni verifikaciji realiziranega tržnega zdrsa.",
+        "blocked": "Čaka neodvisno kalibracijo realiziranega zdrsa (ostaja strogo NO_GO_CAPITAL).",
+        "r4_comparison": "Strogo NO_GO_CAPITAL / KEEP_RESEARCH; 0 strategij z revidiranim pozitivnim LCB95 na Tiru 4.",
+        "next_milestone": "Paritetni podpis realnih poslov in 1. validirani vstop v Tir 4 VAULT.",
+        "bd_decisions": "Odločitev o nadaljevanju raziskovalne kalibracije zdrsa (brez pravega kapitala).",
+        "public_url": "https://www.mdlxdcc.org/8zt/report/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-APP-04.1",
+            "name": "8zTrade BackLab r2_core_fix1 (Tir 1–4)",
+            "kind": "Raziskovalni okvir",
+            "status": "BLOKIRANO",
+            "note": "0 FP, RUN1==RUN2, strogo NO_GO_CAPITAL; čaka neodvisno kalibracijo zdrsa.",
+            "url": "https://www.mdlxdcc.org/8zt/report/"
+          }
+        ]
+      },
+      {
+        "id": "AI8-APP-05",
+        "domain": "Igre & Aplikacije",
+        "name": "Manjše igre, programi & stranski eksperimenti (8zS, Flip4M, Crossword, 8zCoding, HW-OOD)",
+        "version": "PROD (Igre) · v0/R5 (Exp)",
+        "badges": [
+          "V PROD",
+          "HOLD"
+        ],
+        "verified_result": "3 javne spletne igre LIVE (/S/ 8z Sudoku, /F4M/ Flip4M, /CW/ Crossword × MDL); 8zS: 402 Python testov; 8zCoding: N-Queens A0/A1; HW-OOD: 5/5 parnih paketov validiranih (0 uhajanj).",
+        "done": "Javne spletne igre 8z Sudoku (/S/), Flip4M (/F4M/) in Crossword × MDL (/CW/); Python prototipi 8zS/8zCoding ter validacija HW-OOD paketov.",
+        "running": "Spletne igre žive v produkciji; 3 raziskovalne veje (8zS solver, 8zCoding/MAL, HW-OOD) v mirovanju.",
+        "waiting": "Formalni FREEZE za raziskovalni 8zS/8zCoding ter odločitev za ločen pilot HW-OOD-5.",
+        "blocked": "Raziskovalne veje namenoma zadržane zaradi fokusa.",
+        "r4_comparison": "8zS Python solver več velikostnih redov za C++ SIMD Tdoku; 8zCoding daleč od SWE-bench. Spletne igre (/S/, /F4M/, /CW/) služijo kot delujoči interaktivni MDL/DCC prikazi.",
+        "next_milestone": "Formalna čistka (FREEZE/GRAVEYARD za 8zS/8zCoding) ali 1 ozek pilot HW-OOD-5.",
+        "bd_decisions": "FREEZE za raziskovalni 8zS in 8zCoding/MAL; GO/HOLD za HW-OOD-5.",
+        "public_url": "https://www.mdlxdcc.org/S/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-APP-05.1",
+            "name": "8z Sudoku (/S/ — spletna igra + 402 Python testov)",
+            "kind": "Spletna igra / Solver",
+            "status": "V PROD",
+            "note": "Interaktivna igra Sudoku z omejitvami in MDL/DCC koraki.",
+            "url": "https://www.mdlxdcc.org/S/"
+          },
+          {
+            "sub_id": "AI8-APP-05.2",
+            "name": "Flip4M (/F4M/ — Štiri v vrsto, gravitacija in magneti)",
+            "kind": "Spletna igra",
+            "status": "V PROD",
+            "note": "Strateška igra s spreminjajočo se gravitacijo in magneti.",
+            "url": "https://www.mdlxdcc.org/F4M/"
+          },
+          {
+            "sub_id": "AI8-APP-05.3",
+            "name": "Crossword × MDL (/CW/ — križanke kot MDL laboratorij)",
+            "kind": "Spletna igra",
+            "status": "V PROD",
+            "note": "Sestavljanje in reševanje križank z raziskovanjem izbire MDL.",
+            "url": "https://www.mdlxdcc.org/CW/"
+          },
+          {
+            "sub_id": "AI8-APP-05.4",
+            "name": "8zCoding / MAL (N-Queens A0/A1)",
+            "kind": "Stranski eksperiment",
+            "status": "HOLD",
+            "note": "V mirovanju; kandidat za formalni FREEZE."
+          },
+          {
+            "sub_id": "AI8-APP-05.5",
+            "name": "HW-OOD-5 (5/5 parnih paketov, 0 uhajanj)",
+            "kind": "Benchmark paket",
+            "status": "HOLD",
+            "note": "Validiranih 5/5 parnih paketov; čaka GO/HOLD za ločen pilot."
+          }
+        ]
+      },
+      {
+        "id": "AI8-INF-01",
+        "domain": "Platforma & Infra",
+        "name": "Portal www.mdlxdcc.org, Whole-House Upgrade, Codex/DNA & Garage vs. World",
+        "version": "Val E · WH Korak 0",
+        "badges": [
+          "V PROD",
+          "V TEKU"
+        ],
+        "verified_result": "836+ HTML strani; Val C+D+E V PROD (5/5 CI GREEN, 9/9 HTTP 200); Garage vs. World (6/6 ZBOR6) LIVE; AI8 Codex & AI8 DNA v4 LIVE; Whole-House Korak 0 v teku.",
+        "done": "Val A (/game/), Val B (/8zmind/, /ai8-studio/), Val C (Wolfram, LIFT-KIT, Math Tours), Val D (/garage-vs-world/), Val E (/8zC/, /8zTSP/, /8zAI/), ZBOR6 v2.1 (/BD/zgodba/ & /BD/story/), AI8 Codex, AI8 DNA v4, Idea Atlas AI Reviews, javni katalog catalog.mjs.",
+        "running": "CHRISTMAS WHOLE-HOUSE UPGRADE (Korak 0): dedupliciran Master Inventar → valovi W1..W6 → CI/link/mobile audit → PROD za javne vsebine.",
+        "waiting": "Odobritev 2×2 začetne mreže na prvi strani / in izvedba valov W1..W6.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Garage vs. World (6/6 ZBOR6) postavil ne-laskavo zunanjo primerjalno lestvico čez 24 pod-domen (VODI v 2 ozkih nišah 8zTSP).",
+        "next_milestone": "Zaključek Whole-House Korak 0 in izvedba valov W1..W6.",
+        "bd_decisions": "Pregled Korak 0 inventarja in odobritev 2×2 mreže na /.",
+        "public_url": "https://www.mdlxdcc.org/BDxAI/garage-vs-world/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-INF-01.1",
+            "name": "Garage vs. World (/BDxAI/garage-vs-world/)",
+            "kind": "Spletna revizija",
+            "status": "V PROD",
+            "note": "6/6 ZBOR6 zunanja primerjava čez 24 pod-domen.",
+            "url": "https://www.mdlxdcc.org/BDxAI/garage-vs-world/"
+          },
+          {
+            "sub_id": "AI8-INF-01.2",
+            "name": "Christmas Whole-House Upgrade (836+ HTML)",
+            "kind": "Sistemska nadgradnja",
+            "status": "V TEKU",
+            "note": "Korak 0 Master Inventar → valovi W1..W6."
+          },
+          {
+            "sub_id": "AI8-INF-01.3",
+            "name": "AI8 Codex (/ai8-codex.html) & AI8 DNA v4 (/ai8-dna-v4.html)",
+            "kind": "Interaktivna vstopna stran",
+            "status": "V PROD",
+            "note": "Vizualni vstopi in katalog laboratorija.",
+            "url": "https://www.mdlxdcc.org/ai8-codex.html"
+          },
+          {
+            "sub_id": "AI8-INF-01.4",
+            "name": "AI8 Live Status (/status/ · ta javna plošča)",
+            "kind": "Javna nadzorna plošča",
+            "status": "V PROD",
+            "note": "v2.0 (41 stalnih skupin + javni podprojekti, Errata, javne odločitve, PREJ→POTEM, 70–200 % pisava).",
+            "url": "https://www.mdlxdcc.org/status/"
+          }
+        ]
+      },
+      {
+        "id": "AI8-INF-02",
+        "domain": "Platforma & Infra",
+        "name": "Bojanova e-knjiga R8 (/BD/knjiga/, SL + EN)",
+        "version": "R8 (SL + EN)",
+        "badges": [
+          "V PROD",
+          "VERIFICIRANO"
+        ],
+        "verified_result": "ZAKLJUČENO & V PROD (25. 12. 12:08 CET): PDF + EPUB + DOCX (SL+EN), 5/5 CI GREEN, 9/9 HTTP 200, SENS=0, R7 varno arhiviran.",
+        "done": "Dopolnitev R7 z vsemi božičnimi dosežki in Origin Stories (Math Tours, v84, Bitshift-MSE, CFH-Muse pod AC0, 8zC R153/E39/A-12, Mirror F2.5, Dream Mode, Faza 2 izumov).",
+        "running": "Zaključeno.",
+        "waiting": "Naslednja izdaja R9 po zaključku božičnega vala / v januarju 2027.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Javno dostopna dvojezična dokumentacija celotnega loka BD × AI Lab brez zasebnih vsebin.",
+        "next_milestone": "Osvežitev R9 v januarju 2027.",
+        "bd_decisions": "Brez odprtih blokad.",
+        "public_url": "https://www.mdlxdcc.org/BD/knjiga/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-INF-02.1",
+            "name": "E-knjiga R8 (SL + EN: PDF, EPUB, DOCX)",
+            "kind": "Publikacija",
+            "status": "V PROD",
+            "note": "5/5 CI GREEN, 9/9 HTTP 200, SENS=0.",
+            "url": "https://www.mdlxdcc.org/BD/knjiga/"
+          }
+        ]
+      },
+      {
+        "id": "AI8-INF-03",
+        "domain": "Platforma & Infra",
+        "name": "Akademski tehnični pregled R9 & 1-klik CPU Repro paketi",
+        "version": "R9 DRAFT",
+        "badges": [
+          "VERIFICIRANO",
+          "STAGING"
+        ],
+        "verified_result": "Tehnični pregled R9 (8/8 strani QA PASS, 1,73 MB) zaključen ob 11:50 CET; 5/5 vrat pripravljenosti ZELENO; 3/3 1-klik CPU repro paketi PASS na Linux + Win11.",
+        "done": "Osvežitev R9 z božičnimi verificiranimi rezultati (Hutter 1 GB izrecno ločen kot nedokončan), 3× 1-klik repro paketi (0 GiB VRAM), javni vodnik, gostujoči WASM, 15/15 .gguf zrcala.",
+        "running": "V pripravi za zaključno osvežitev 6. 1. 2027.",
+        "waiting": "Popravek preverjanja poti v SL 8zC-K repro paketu, zadnja osvežitev 6. 1. 2027, končni klik-test in ročna oddaja 7. 1. 2027.",
+        "blocked": "Pripravljeno izključno za ročno oddajo po končnem pregledu.",
+        "r4_comparison": "Strogo ločuje Del I (8zNAS/CMP verificirani rezultati) od Dela II (razvojni koncepti in TRL 1–2 simulacije).",
+        "next_milestone": "Popravek preverjanja poti + finalna osvežitev 6. 1. 2027.",
+        "bd_decisions": "Končni klik-test, izbira Točke 4 in ročna oddaja 7. 1. 2027.",
+        "public_url": null,
+        "subprojects": [
+          {
+            "sub_id": "AI8-INF-03.1",
+            "name": "Tehnični pregled R9 PDF (8/8 QA PASS)",
+            "kind": "Akademski paket",
+            "status": "STAGING",
+            "note": "Zadnja osvežitev 6. 1. 2027; ročna oddaja 7. 1. 2027."
+          },
+          {
+            "sub_id": "AI8-INF-03.2",
+            "name": "3× 1-klik CPU Repro paketi (8zC-C V3, Cold Storage, 8zC-K SL)",
+            "kind": "Repro paketi",
+            "status": "VERIFICIRANO",
+            "note": "3/3 PASS na Linux + Win11 (0 GiB VRAM); čaka popravek preverjanja poti."
+          }
+        ]
+      },
+      {
+        "id": "AI8-INF-04",
+        "domain": "Platforma & Infra",
+        "name": "Zgodovinski spletni arhiv (1996–2026) · zasebni sklop izločen",
+        "version": "Faza 2",
+        "badges": [
+          "V PROD",
+          "VERIFICIRANO"
+        ],
+        "verified_result": "4.866 javno arhiviranih datotek (72,47 MiB); /emk97/, /atitud/ in /iskra-ae/ V PROD (5/5 HTTP 200). Zasebni / zaščiteni sklop je izločen iz javnega prikaza.",
+        "done": "Obnova in javna objava zgodovinskih strani EMK '97, Atitud (1998–2014), Iskra-AE, interWAVE in Pixxelpoint. Zasebni / zaščiteni sklopi so izločeni iz javnega prikaza.",
+        "running": "Zaključeno.",
+        "waiting": "Samo morebitni dodatni zgodovinski viri po želji BD.",
+        "blocked": "Brez blokad.",
+        "r4_comparison": "Primarni zgodovinski arhiv 30-letnega digitalnega ustvarjanja.",
+        "next_milestone": "Vzdrževanje in opcijske dopolnitve.",
+        "bd_decisions": "Brez odprtih odločitev.",
+        "public_url": "https://www.mdlxdcc.org/emk97/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-INF-04.1",
+            "name": "EMK '97, Atitud (1998–2014) & Iskra-AE (/emk97/)",
+            "kind": "Zgodovinski arhiv",
+            "status": "V PROD",
+            "note": "4.866 datotek (72,47 MiB), 5/5 HTTP 200.",
+            "url": "https://www.mdlxdcc.org/emk97/"
+          }
+        ]
+      },
+      {
+        "id": "AI8-INF-05",
+        "domain": "Platforma & Infra",
+        "name": "4-gostiteljska raziskovalna flota, AI8 Live+ & 8Z OS",
+        "version": "HB #55 · Live+ R4.4",
+        "badges": [
+          "VERIFICIRANO",
+          "HOLD"
+        ],
+        "verified_result": "Vsi 4 raziskovalni gostitelji zdravi (HB #55, 12:16 CET); javni AI8 Vodnik ločen na 8 GB GPU; AI8 Live+ R4.4 v pripravi; 8Z OS (/OS/) V PROD. Zasebni/službeni moduli izločeni iz javnega prikaza.",
+        "done": "Stabilna 4-gostiteljska orkestracija (ločitev javnega 8 GB GPU vodnika od 24 GB raziskovalnega GPU), redni 30-min nadzor stanja ter javni zagonski poskusi 8Z OS (/OS/).",
+        "running": "Neprekinjen 30-min nadzor flote v Božičnem Turbo CLI režimu.",
+        "waiting": "Samo-bralni popis AI8 Live+ D0/D1 in redno vzdrževanje raziskovalne infrastrukture.",
+        "blocked": "Brez javnih blokad.",
+        "r4_comparison": "Visoka operativna zanesljivost domačega 4-strojnega laboratorija z jasno ločitvijo javnih in raziskovalnih virov.",
+        "next_milestone": "Samo-bralna D0/D1 verifikacija AI8 Live+.",
+        "bd_decisions": "GO za samo-bralni popis AI8 Live+ D0/D1.",
+        "public_url": "https://www.mdlxdcc.org/OS/",
+        "subprojects": [
+          {
+            "sub_id": "AI8-INF-05.1",
+            "name": "4-gostiteljska raziskovalna flota & Heartbeat #55",
+            "kind": "Infrastruktura",
+            "status": "VERIFICIRANO",
+            "note": "Vsi 4 raziskovalni gostitelji zdravi; ločeni javni in raziskovalni viri."
+          },
+          {
+            "sub_id": "AI8-INF-05.2",
+            "name": "AI8 Live+ R4.4 (krmilna plast)",
+            "kind": "Platforma",
+            "status": "HOLD",
+            "note": "Čaka samo-bralni popis D0/D1."
+          },
+          {
+            "sub_id": "AI8-INF-05.3",
+            "name": "8Z OS (/OS/) — poskusi z OS in lokalno AI",
+            "kind": "Program / Eksperiment",
+            "status": "V PROD",
+            "note": "Zagonski poskusi z OS in meje lokalne AI.",
+            "url": "https://www.mdlxdcc.org/OS/"
+          }
+        ]
+      }
+    ]
+  }
+]
+  </script>
+
+  <script>
+    (function () {
+      const SNAPSHOTS = JSON.parse(document.getElementById("status-snapshots-json").textContent);
+
+      // Font scale control (70% - 200%, step 10%, persisted in localStorage)
+      const FONT_KEY = "ai8_status_font_scale_pct";
+      let fontPct = 100;
+      try {
+        const saved = parseInt(localStorage.getItem(FONT_KEY) || "100", 10);
+        if (Number.isFinite(saved) && saved >= 70 && saved <= 200) {
+          fontPct = Math.round(saved / 10) * 10;
+        }
+      } catch (_) {}
+
+      function applyFontScale(pct) {
+        fontPct = Math.max(70, Math.min(200, Math.round(pct / 10) * 10));
+        document.documentElement.style.fontSize = (fontPct / 100 * 16) + "px";
+        document.documentElement.dataset.fontScale = String(fontPct);
+        try { localStorage.setItem(FONT_KEY, String(fontPct)); } catch (_) {}
+        const resetBtn = document.getElementById("font-reset");
+        const decBtn = document.getElementById("font-dec");
+        const incBtn = document.getElementById("font-inc");
+        if (resetBtn) resetBtn.textContent = fontPct + " %";
+        if (decBtn) decBtn.disabled = fontPct <= 70;
+        if (incBtn) incBtn.disabled = fontPct >= 200;
+      }
+
+      document.getElementById("font-dec").addEventListener("click", () => applyFontScale(fontPct - 10));
+      document.getElementById("font-inc").addEventListener("click", () => applyFontScale(fontPct + 10));
+      document.getElementById("font-reset").addEventListener("click", () => applyFontScale(100));
+      applyFontScale(fontPct);
+
+      // Auto-select card view on narrow mobile screens initially for zero cramped tables
+      let viewMode = window.innerWidth < 760 ? "cards" : "table";
+      let activeTab = "overview";
+      let activeSnapIdx = SNAPSHOTS.length - 1;
+      let activeDomain = "Vse";
+      let activeStatus = "Vsi";
+      let searchQuery = "";
+      let subDomain = "Vse";
+      let subQuery = "";
+      let decPriority = "Vse";
+      let showDemoDelta = false;
+      const expandedIds = new Set();
+
+      const STATUS_GROUPS = [
+        { key: "Vsi", label: "Vsi statusi" },
+        { key: "8zNAS CERTIFIED", label: "8zNAS CERTIFIED" },
+        { key: "VERIFICIRANO", label: "VERIFICIRANO / DEV" },
+        { key: "V PROD", label: "V PROD" },
+        { key: "V TEKU", label: "V TEKU" },
+        { key: "STAGING", label: "STAGING" },
+        { key: "MODEL_PASS (TRL 1–2)", label: "TRL 1–2 (Simulacija)" },
+        { key: "HOLD", label: "HOLD / BLOKIRANO" }
+      ];
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function badgeClass(label) {
+        if (label.includes("CERTIFIED")) return "b-certified";
+        if (label.includes("VERIFICIRANO")) return "b-verified";
+        if (label.includes("PROD")) return "b-prod";
+        if (label.includes("TEKU")) return "b-running";
+        if (label.includes("STAGING")) return "b-staging";
+        if (label.includes("MODEL_PASS") || label.includes("TRL")) return "b-trl2";
+        if (label.includes("BLOKIRANO")) return "b-blocked";
+        return "b-hold";
+      }
+
+      function renderBadges(list) {
+        return (list || []).map(b => `<span class="badge ${badgeClass(b)}">${esc(b)}</span>`).join("");
+      }
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        ["overview", "subprojects", "decisions", "delta"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+        });
+        document.querySelectorAll(".mtab[data-tab]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tabName);
+        });
+      }
+
+      document.querySelectorAll(".mtab[data-tab]").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      function jumpToProject(id) {
+        switchTab("overview");
+        activeDomain = "Vse";
+        activeStatus = "Vsi";
+        searchQuery = "";
+        document.getElementById("search-input").value = "";
+        expandedIds.add(id);
+        renderFilters(SNAPSHOTS[activeSnapIdx]);
+        renderProjects(SNAPSHOTS[activeSnapIdx]);
+        setTimeout(() => {
+          const target = document.getElementById("row-" + id) || document.getElementById("card-" + id);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 40);
+      }
+
+      function renderSnapshotBar() {
+        const snap = SNAPSHOTS[activeSnapIdx];
+        const btnWrap = document.getElementById("snapshot-buttons");
+        let html = '<span class="snapshot-label">Presek:</span>';
+        SNAPSHOTS.forEach((s, idx) => {
+          html += `<button type="button" class="snap-btn ${idx === activeSnapIdx ? "active" : ""}" data-snap="${idx}">
+            <span class="dot-live"></span>${esc(s.label)}
+          </button>`;
+        });
+        if (SNAPSHOTS.length === 1) {
+          html += `<button type="button" class="snap-btn future" id="jump-delta-tab">+ 26. 12. 2026 · Božična Delta (PREJ → POTEM pripravljen)</button>`;
+        }
+        btnWrap.innerHTML = html;
+        btnWrap.querySelectorAll("button[data-snap]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeSnapIdx = Number(btn.dataset.snap);
+            renderAll();
+          });
+        });
+        const jBtn = document.getElementById("jump-delta-tab");
+        if (jBtn) jBtn.addEventListener("click", () => switchTab("delta"));
+
+        document.getElementById("snapshot-meta").innerHTML = `
+          <span>Presek: <strong>${esc(snap.cutoff_cet)}</strong></span>
+          <span>Utrip: <strong>${esc(snap.heartbeat)}</strong></span>
+          <span>Režim: <strong>${esc(snap.mode)}</strong></span>
+        `;
+      }
+
+      function renderKPIs(snap) {
+        const ps = snap.projects;
+        const total = ps.length;
+        const subTotal = ps.reduce((acc, p) => acc + (p.subprojects ? p.subprojects.length : 0), 0);
+        const certified = ps.filter(p => p.badges.some(b => b.includes("CERTIFIED"))).length;
+        const prod = ps.filter(p => p.badges.some(b => b.includes("PROD"))).length;
+        const running = ps.filter(p => p.badges.some(b => b.includes("TEKU"))).length;
+        const trl2 = ps.filter(p => p.badges.some(b => b.includes("TRL 1–2"))).length;
+        const decs = (snap.bd_decisions || []).length;
+
+        document.getElementById("tb-groups").textContent = total;
+        document.getElementById("tb-subs").textContent = subTotal;
+        document.getElementById("tb-decs").textContent = decs;
+        const errCnt = (snap.errata || []).length;
+        document.getElementById("tb-err").textContent = errCnt;
+        const hdrSubs = document.getElementById("hdr-subs");
+        if (hdrSubs) hdrSubs.textContent = subTotal;
+        const fStats = document.getElementById("footer-stats");
+        if (fStats) fStats.textContent = `Presek: ${snap.cutoff_cet} · ${total} stalnih skupin · ${subTotal} javnih podprojektov · ${errCnt} evidentirani popravki`;
+
+        document.getElementById("kpi-grid").innerHTML = `
+          <div class="kpi"><div class="kpi-val c-accent">${total}</div><div class="kpi-lbl">Stalnih skupin</div><div class="kpi-sub">${subTotal} javnih podprojektov</div></div>
+          <div class="kpi"><div class="kpi-val c-emerald">${certified}</div><div class="kpi-lbl">8zNAS CERTIFIED</div><div class="kpi-sub">deterministični revizor</div></div>
+          <div class="kpi"><div class="kpi-val c-accent">${prod}</div><div class="kpi-lbl">V produkciji (LIVE)</div><div class="kpi-sub">mdlxdcc.org · HTTP 200</div></div>
+          <div class="kpi"><div class="kpi-val c-amber">${running}</div><div class="kpi-lbl">Aktivni tiri / teki</div><div class="kpi-sub">Božični Turbo CLI</div></div>
+          <div class="kpi"><div class="kpi-val c-rose">${trl2}</div><div class="kpi-lbl">Fizični TRL 1–2</div><div class="kpi-sub">0 fizičnih meritev</div></div>
+          <div class="kpi"><div class="kpi-val c-violet">${decs}</div><div class="kpi-lbl">Odprte odločitve BD</div><div class="kpi-sub">1 nujna do 27. 12.</div></div>
+        `;
+      }
+
+      function renderSummary(snap) {
+        const topEl = document.getElementById("top-list");
+        topEl.innerHTML = (snap.summary.top_achievements || []).map(item => `
+          <div class="top-item" data-jump="${esc(item.id)}">
+            <span class="proj-id">${esc(item.id)}</span>
+            <div class="top-title">${esc(item.title)}</div>
+            <div class="top-metric">${esc(item.metric)}</div>
+            <div class="top-desc">${esc(item.detail)}</div>
+          </div>
+        `).join("");
+        topEl.querySelectorAll(".top-item[data-jump]").forEach(el => {
+          el.addEventListener("click", () => jumpToProject(el.dataset.jump));
+        });
+
+        document.getElementById("track-list").innerHTML = (snap.summary.active_tracks || []).map(t => `
+          <div class="track-row">
+            <div class="track-row-top">
+              <span>${esc(t.name)}</span>
+              <span class="badge b-running">${esc(t.status)}</span>
+            </div>
+            <div class="track-note"><span class="proj-id">${esc(t.id)}</span> · ${esc(t.note)}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("opp-list").innerHTML = (snap.summary.opportunities || []).map(o => `<li>${esc(o)}</li>`).join("");
+      }
+
+      function renderFilters(snap) {
+        const domains = ["Vse"];
+        const counts = { "Vse": snap.projects.length };
+        snap.projects.forEach(p => {
+          if (!counts[p.domain]) {
+            domains.push(p.domain);
+            counts[p.domain] = 0;
+          }
+          counts[p.domain]++;
+        });
+
+        const dWrap = document.getElementById("domain-pills");
+        dWrap.innerHTML = domains.map(d => `
+          <button type="button" class="pill ${activeDomain === d ? "active" : ""}" data-domain="${esc(d)}">${esc(d)} (${counts[d]})</button>
+        `).join("");
+        dWrap.querySelectorAll("button").forEach(b => {
+          b.addEventListener("click", () => {
+            activeDomain = b.dataset.domain;
+            renderFilters(snap);
+            renderProjects(snap);
+          });
+        });
+
+        const sWrap = document.getElementById("status-pills");
+        sWrap.innerHTML = STATUS_GROUPS.map(sg => `
+          <button type="button" class="pill ${activeStatus === sg.key ? "active" : ""}" data-status="${esc(sg.key)}">${esc(sg.label)}</button>
+        `).join("");
+        sWrap.querySelectorAll("button").forEach(b => {
+          b.addEventListener("click", () => {
+            activeStatus = b.dataset.status;
+            renderFilters(snap);
+            renderProjects(snap);
+          });
+        });
+      }
+
+      function matchesFilters(p) {
+        if (activeDomain !== "Vse" && p.domain !== activeDomain) return false;
+        if (activeStatus !== "Vsi") {
+          if (activeStatus === "HOLD") {
+            if (!p.badges.some(b => b.includes("HOLD") || b.includes("BLOKIRANO"))) return false;
+          } else if (!p.badges.some(b => b.includes(activeStatus))) {
+            return false;
+          }
+        }
+        if (searchQuery) {
+          const subText = (p.subprojects || []).map(s => [s.sub_id, s.name, s.kind, s.status, s.note].join(" ")).join(" ");
+          const hay = [p.id, p.domain, p.name, p.version, p.verified_result, p.done, p.running, p.waiting, p.r4_comparison, p.next_milestone, p.bd_decisions, subText, ...(p.badges || [])].join(" ").toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      }
+
+      function getPrevProject(projId) {
+        if (activeSnapIdx <= 0) return null;
+        return (SNAPSHOTS[activeSnapIdx - 1].projects || []).find(p => p.id === projId) || null;
+      }
+
+      function renderSubprojectsBlock(p) {
+        if (!p.subprojects || !p.subprojects.length) return "";
+        return `
+          <div class="sub-box">
+            <h4>Ločeni podprojekti / igre / moduli (${p.subprojects.length})</h4>
+            <div class="sub-list">
+              ${p.subprojects.map(s => `
+                <div class="sub-item">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.35rem;margin-bottom:0.2rem;">
+                    <span class="proj-id">${esc(s.sub_id)}</span>
+                    <span class="badge ${badgeClass(s.status)}">${esc(s.status)}</span>
+                  </div>
+                  <div style="font-weight:700;color:var(--text);">${esc(s.name)}</div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--mono);margin:0.15rem 0;">${esc(s.kind)}</div>
+                  <div style="color:var(--text-dim);">${esc(s.note)}</div>
+                  ${s.url ? `<div style="margin-top:0.25rem;"><a href="${esc(s.url)}" target="_blank" rel="noopener">Odpri ↗</a></div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderProjects(snap) {
+        const filtered = snap.projects.filter(matchesFilters);
+        document.getElementById("result-count").textContent = `${filtered.length} / ${snap.projects.length} skupin`;
+
+        document.getElementById("btn-view-table").classList.toggle("active", viewMode === "table");
+        document.getElementById("btn-view-cards").classList.toggle("active", viewMode === "cards");
+
+        const tbody = document.getElementById("table-body");
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:1.75rem;color:var(--text-muted);">Nobena projektna skupina ne ustreza filtrom.</td></tr>`;
+        } else {
+          let rows = "";
+          filtered.forEach(p => {
+            const isOpen = expandedIds.has(p.id);
+            const prev = getPrevProject(p.id);
+            const deltaHtml = (prev && (prev.version !== p.version || prev.verified_result !== p.verified_result))
+              ? `<div style="margin-top:0.35rem;font-size:0.74rem;color:var(--emerald);font-family:var(--mono);">PREJ (${esc(prev.version)}) → POTEM (${esc(p.version)})</div>`
+              : "";
+            const subCnt = (p.subprojects || []).length;
+
+            rows += `
+              <tr class="main-row" id="row-${esc(p.id)}" data-id="${esc(p.id)}">
+                <td><span class="proj-id">${esc(p.id)}</span></td>
+                <td>
+                  <div class="proj-name">${esc(p.name)}</div>
+                  <div class="proj-domain">${esc(p.domain)} · ${subCnt} podproj.</div>
+                </td>
+                <td><span class="ver-pill">${esc(p.version)}</span></td>
+                <td><div class="badges-col">${renderBadges(p.badges)}</div></td>
+                <td>${esc(p.verified_result)}${deltaHtml}</td>
+                <td style="color:var(--text-dim);font-size:0.8rem;">${esc(p.next_milestone)}</td>
+                <td class="expand-icon">${isOpen ? "▾" : "▸"}</td>
+              </tr>
+            `;
+
+            if (isOpen) {
+              rows += `
+                <tr class="detail-row">
+                  <td colspan="7">
+                    <div class="detail-grid">
+                      <div class="detail-cell"><h4>Zaključeno</h4>${esc(p.done)}</div>
+                      <div class="detail-cell"><h4>V teku</h4>${esc(p.running)}</div>
+                      <div class="detail-cell"><h4>Čaka / Blokirano</h4>${esc(p.waiting)}<br/><span style="color:var(--rose);">${esc(p.blocked)}</span></div>
+                      <div class="detail-cell"><h4>Zunanja R4 primerjava &amp; meje</h4>${esc(p.r4_comparison)}</div>
+                      <div class="detail-cell"><h4>Naslednji mejnik</h4>${esc(p.next_milestone)}${p.public_url ? `<br/><a href="${esc(p.public_url)}" target="_blank" rel="noopener">Odpri spletno stran ↗</a>` : ""}</div>
+                      <div class="detail-cell"><h4>Odprte odločitve BD</h4>${esc(p.bd_decisions)}</div>
+                    </div>
+                    ${renderSubprojectsBlock(p)}
+                  </td>
+                </tr>
+              `;
+            }
+          });
+          tbody.innerHTML = rows;
+          tbody.querySelectorAll("tr.main-row").forEach(tr => {
+            tr.addEventListener("click", () => {
+              const id = tr.dataset.id;
+              if (expandedIds.has(id)) expandedIds.delete(id);
+              else expandedIds.add(id);
+              renderProjects(snap);
+            });
+          });
+        }
+
+        const cardsEl = document.getElementById("cards-view");
+        if (filtered.length === 0) {
+          cardsEl.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">Nobena projektna skupina ne ustreza filtrom.</div>`;
+        } else {
+          cardsEl.innerHTML = filtered.map(p => `
+            <article class="pcard" id="card-${esc(p.id)}">
+              <div class="pcard-head">
+                <div style="min-width:0;">
+                  <span class="proj-id">${esc(p.id)}</span> · <span class="proj-domain">${esc(p.domain)}</span>
+                  <div class="proj-name" style="margin-top:0.2rem;">${esc(p.name)}</div>
+                </div>
+                <span class="ver-pill">${esc(p.version)}</span>
+              </div>
+              <div class="badges-col">${renderBadges(p.badges)}</div>
+              <div class="pcard-res">${esc(p.verified_result)}</div>
+              <div class="pcard-meta">
+                <div><strong>Zaključeno:</strong> ${esc(p.done)}</div>
+                <div><strong>V teku:</strong> ${esc(p.running)}</div>
+                <div><strong>R4 primerjava:</strong> ${esc(p.r4_comparison)}</div>
+                <div><strong>Naslednji mejnik:</strong> ${esc(p.next_milestone)}</div>
+                <div><strong>Odločitev BD:</strong> ${esc(p.bd_decisions)}</div>
+                ${p.public_url ? `<div><a href="${esc(p.public_url)}" target="_blank" rel="noopener">Spletna stran ↗</a></div>` : ""}
+              </div>
+              ${renderSubprojectsBlock(p)}
+            </article>
+          `).join("");
+        }
+
+        document.getElementById("table-view").classList.toggle("hidden", viewMode !== "table");
+        document.getElementById("cards-view").classList.toggle("hidden", viewMode !== "cards");
+      }
+
+      // TAB 2: All Subprojects Flat Directory
+      function renderSubprojectsTab(snap) {
+        const allSubs = [];
+        const domCounts = { "Vse": 0 };
+        const doms = ["Vse"];
+        snap.projects.forEach(p => {
+          (p.subprojects || []).forEach(s => {
+            allSubs.push({ ...s, parent_id: p.id, parent_name: p.name, domain: p.domain });
+            domCounts["Vse"]++;
+            if (!domCounts[p.domain]) {
+              doms.push(p.domain);
+              domCounts[p.domain] = 0;
+            }
+            domCounts[p.domain]++;
+          });
+        });
+
+        const dp = document.getElementById("sub-domain-pills");
+        dp.innerHTML = doms.map(d => `
+          <button type="button" class="pill ${subDomain === d ? "active" : ""}" data-sd="${esc(d)}">${esc(d)} (${domCounts[d]})</button>
+        `).join("");
+        dp.querySelectorAll("button").forEach(b => {
+          b.addEventListener("click", () => {
+            subDomain = b.dataset.sd;
+            renderSubprojectsTab(snap);
+          });
+        });
+
+        const filtered = allSubs.filter(s => {
+          if (subDomain !== "Vse" && s.domain !== subDomain) return false;
+          if (subQuery) {
+            const hay = [s.sub_id, s.parent_id, s.name, s.kind, s.status, s.note, s.domain, s.parent_name].join(" ").toLowerCase();
+            if (!hay.includes(subQuery)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById("sub-count-tag").textContent = `${filtered.length} / ${allSubs.length} podprojektov`;
+        const grid = document.getElementById("subprojects-grid");
+        grid.innerHTML = filtered.map(s => `
+          <article class="pcard">
+            <div class="pcard-head">
+              <div>
+                <span class="proj-id">${esc(s.sub_id)}</span>
+                <span class="proj-domain"> · skupina ${esc(s.parent_id)}</span>
+                <div class="proj-name" style="margin-top:0.2rem;">${esc(s.name)}</div>
+              </div>
+              <span class="badge ${badgeClass(s.status)}">${esc(s.status)}</span>
+            </div>
+            <div class="proj-domain">${esc(s.domain)} · ${esc(s.kind)}</div>
+            <div class="pcard-res">${esc(s.note)}</div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-size:0.8rem;">
+              <button type="button" class="pill" data-subjump="${esc(s.parent_id)}">Odpri skupino ${esc(s.parent_id)} →</button>
+              ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="align-self:center;">Odpri stran ↗</a>` : ""}
+            </div>
+          </article>
+        `).join("");
+
+        grid.querySelectorAll("button[data-subjump]").forEach(btn => {
+          btn.addEventListener("click", () => jumpToProject(btn.dataset.subjump));
+        });
+      }
+
+      // TAB 3: BD Decisions
+      function renderDecisionsTab(snap) {
+        const list = snap.bd_decisions || [];
+        const prios = ["Vse", "NUJNO", "SKUPNI PREGLED", "PRED 6. 1. 2027", "STRATEŠKO", "ČISTKA / FREEZE"];
+        const pWrap = document.getElementById("dec-priority-pills");
+        pWrap.innerHTML = prios.map(pr => {
+          const cnt = pr === "Vse" ? list.length : list.filter(d => d.priority === pr).length;
+          return `<button type="button" class="pill ${decPriority === pr ? "active" : ""}" data-dp="${esc(pr)}">${esc(pr)} (${cnt})</button>`;
+        }).join("");
+        pWrap.querySelectorAll("button").forEach(b => {
+          b.addEventListener("click", () => {
+            decPriority = b.dataset.dp;
+            renderDecisionsTab(snap);
+          });
+        });
+
+        const filtered = decPriority === "Vse" ? list : list.filter(d => d.priority === decPriority);
+        document.getElementById("dec-count-tag").textContent = `${filtered.length} / ${list.length} odločitev`;
+
+        function cardCls(pr) {
+          if (pr === "NUJNO") return "urgent";
+          if (pr === "SKUPNI PREGLED") return "review";
+          if (pr.includes("6. 1.")) return "date";
+          if (pr === "STRATEŠKO") return "strat";
+          return "clean";
+        }
+
+        const grid = document.getElementById("decisions-grid");
+        grid.innerHTML = filtered.map(d => `
+          <article class="dec-card ${cardCls(d.priority)}">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.4rem;">
+              <span class="proj-id">${esc(d.dec_id)} · ${esc(d.project_id)}</span>
+              <span class="badge ${d.priority === "NUJNO" ? "b-blocked" : d.priority === "SKUPNI PREGLED" ? "b-staging" : "b-running"}">${esc(d.priority)}</span>
+            </div>
+            <div class="proj-name">${esc(d.title)}</div>
+            <div style="font-size:0.76rem;color:var(--amber);font-family:var(--mono);">Rok / okno: ${esc(d.deadline)}</div>
+            <div style="font-size:0.82rem;color:var(--text-dim);">${esc(d.detail)}</div>
+            <div style="margin-top:0.25rem;">
+              <button type="button" class="pill" data-decjump="${esc(d.project_id)}">Poglej projekt ${esc(d.project_id)} →</button>
+            </div>
+          </article>
+        `).join("");
+
+        grid.querySelectorAll("button[data-decjump]").forEach(btn => {
+          btn.addEventListener("click", () => jumpToProject(btn.dataset.decjump));
+        });
+      }
+
+      // TAB 4: PREJ -> POTEM (Delta) & Errata
+      function renderDeltaTab(snap) {
+        const errEl = document.getElementById("errata-list");
+        errEl.innerHTML = (snap.errata || []).map(e => `
+          <div class="errata-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.4rem;margin-bottom:0.25rem;">
+              <strong><span class="proj-id">${esc(e.id)}</span> · ${esc(e.project_id)} — ${esc(e.field)}</strong>
+              <span class="proj-domain">${esc(e.date_cet)}</span>
+            </div>
+            <div style="color:var(--rose);"><strong>Prej (v izhodišču):</strong> ${esc(e.before)}</div>
+            <div style="color:var(--emerald);margin-top:0.2rem;"><strong>Popravljeno:</strong> ${esc(e.after)}</div>
+            <div style="color:var(--text-dim);margin-top:0.2rem;"><strong>Razlog:</strong> ${esc(e.reason)}</div>
+          </div>
+        `).join("");
+
+        const deltaEl = document.getElementById("delta-content");
+        if (SNAPSHOTS.length >= 2) {
+          const prevSnap = SNAPSHOTS[activeSnapIdx > 0 ? activeSnapIdx - 1 : 0];
+          const currSnap = SNAPSHOTS[activeSnapIdx > 0 ? activeSnapIdx : SNAPSHOTS.length - 1];
+          const prevMap = new Map((prevSnap.projects || []).map(p => [p.id, p]));
+          const changed = [];
+          const added = [];
+          (currSnap.projects || []).forEach(p => {
+            const old = prevMap.get(p.id);
+            if (!old) added.push(p);
+            else if (old.version !== p.version || old.verified_result !== p.verified_result || JSON.stringify(old.badges) !== JSON.stringify(p.badges)) {
+              changed.push({ old, curr: p });
+            }
+          });
+          const numImp = (currSnap.delta_highlights && currSnap.delta_highlights.numeric_improvements) || [];
+
+          deltaEl.innerHTML = `
+            <p style="font-size:0.84rem;color:var(--text-dim);margin:0 0 0.75rem;">
+              Primerjava: <strong>${esc(prevSnap.label)}</strong> → <strong>${esc(currSnap.label)}</strong>
+              (${changed.length} spremenjenih projektov, ${added.length} novih projektov).
+            </p>
+            ${numImp.length ? `
+              <h3 style="font-size:0.88rem;color:var(--emerald);margin:0.5rem 0;">Izmerjene številčne izboljšave</h3>
+              <div class="table-wrap" style="margin-bottom:0.8rem;">
+                <table>
+                  <thead><tr><th>ID</th><th>Metrika</th><th>PREJ</th><th>POTEM</th><th>Delta</th></tr></thead>
+                  <tbody>${numImp.map(n => `<tr><td class="proj-id">${esc(n.id)}</td><td>${esc(n.metric)}</td><td>${esc(n.before)}</td><td>${esc(n.after)}</td><td class="delta-arrow">${esc(n.delta)}</td></tr>`).join("")}</tbody>
+                </table>
+              </div>` : ""}
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Projekt</th><th>PREJ (Verzija &amp; rezultat)</th><th>POTEM (Verzija &amp; rezultat)</th></tr></thead>
+                <tbody>
+                  ${changed.map(c => `
+                    <tr>
+                      <td class="proj-id">${esc(c.curr.id)}</td>
+                      <td><strong>${esc(c.curr.name)}</strong></td>
+                      <td style="color:var(--text-dim);"><span class="ver-pill">${esc(c.old.version)}</span><div style="margin-top:0.25rem;">${esc(c.old.verified_result)}</div></td>
+                      <td><span class="ver-pill">${esc(c.curr.version)}</span><div style="margin-top:0.25rem;color:var(--emerald);">${esc(c.curr.verified_result)}</div></td>
+                    </tr>
+                  `).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1rem;">Ni zaznanih sprememb med izbranima presekoma.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+            ${added.length ? `<h3 style="font-size:0.88rem;color:var(--accent);margin:0.9rem 0 0.4rem;">Novi projekti (${added.length})</h3>` + added.map(a => `<div class="errata-card" style="border-left-color:var(--accent);"><span class="proj-id">${esc(a.id)}</span> · <strong>${esc(a.name)}</strong> — ${esc(a.verified_result)}</div>`).join("") : ""}
+          `;
+        } else {
+          deltaEl.innerHTML = `
+            <p style="font-size:0.84rem;color:var(--text-dim);margin:0 0 0.65rem;">
+              Trenutno je naložen 1 presek (<strong>${esc(snap.label)}</strong>). Jutri (26. 12. 2026) se bo v <code>SNAPSHOTS</code> dodal nov presek <code>2026-12-26-delta</code>,
+              kar bo samodejno aktiviralo tabelo dejanskih sprememb <strong>PREJ → POTEM</strong> po vseh 41 stalnih ID-jih (brez prepisovanja izhodišča).
+            </p>
+            ${showDemoDelta ? `
+              <div class="table-wrap" style="margin-top:0.65rem;">
+                <table>
+                  <thead><tr><th>ID</th><th>Aktivni tir / metrika</th><th>PREJ (25. 12. 12:37 CET)</th><th>POTEM (26. 12. · čaka izmerjen podatek)</th></tr></thead>
+                  <tbody>
+                    <tr><td class="proj-id">AI8-CMP-01</td><td>8zC-L O125 R167 (100 MB enwik8)</td><td>R153: 17.081.302 B (decode 4.578,42 MiB); R167 v teku</td><td style="color:var(--amber);">[čaka zaključek + 8zNAS certifikat]</td></tr>
+                    <tr><td class="proj-id">AI8-CMP-03</td><td>AI8-SEED E40F (Silesia 6/6 → 12/12)</td><td>E39: 24.672.824 B; E40F 5/6 že −43.009 B</td><td style="color:var(--amber);">[čaka 6/6 mozilla + 8zNAS podpis]</td></tr>
+                    <tr><td class="proj-id">AI8-CMP-04</td><td>Tir B · A-13 GPU Megakernel (10 MB)</td><td>A-12: 1.977.031 B (37,2 µs/B ≤ 40)</td><td style="color:var(--amber);">[čaka izmerjen A-13 &lt; 1,874 MB]</td></tr>
+                    <tr><td class="proj-id">AI8-CMP-05</td><td>Tir A · Čisti 1 GB Hutter (./comp9)</td><td>Gate 0 PASS; čisti tek v teku (NI rekord)</td><td style="color:var(--amber);">[čaka encode+decode CMP/SHA-256]</td></tr>
+                    <tr><td class="proj-id">AI8-AI-02 / BIO-01 / AI-04</td><td>POZIV 1 (Dream), POZIV 2 (Muse Mobile), POZIV 3 (Transfer)</td><td>V TEKU (STAGING)</td><td style="color:var(--amber);">[čaka izid aren + STAGING pakete]</td></tr>
+                    <tr><td class="proj-id">AI8-NEW-01+</td><td>Novi projekti &amp; neuspehi</td><td>—</td><td style="color:var(--text-dim);">[samodejno izpisano iz 2026-12-26-delta]</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            ` : ""}
+          `;
+        }
+
+        const fails = (snap.delta_highlights && snap.delta_highlights.failures_and_graveyard) || [];
+        document.getElementById("failures-list").innerHTML = fails.map(f => `
+          <div class="fail-row">
+            <span class="proj-id">${esc(f.id)}</span> · <strong>${esc(f.item)}</strong>
+            <div style="color:var(--text-dim);margin-top:0.2rem;">${esc(f.reason)}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderAll() {
+        const snap = SNAPSHOTS[activeSnapIdx];
+        renderSnapshotBar();
+        renderKPIs(snap);
+        renderSummary(snap);
+        renderFilters(snap);
+        renderProjects(snap);
+        renderSubprojectsTab(snap);
+        renderDecisionsTab(snap);
+        renderDeltaTab(snap);
+      }
+
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        renderProjects(SNAPSHOTS[activeSnapIdx]);
+      });
+      document.getElementById("sub-search").addEventListener("input", (e) => {
+        subQuery = e.target.value.trim().toLowerCase();
+        renderSubprojectsTab(SNAPSHOTS[activeSnapIdx]);
+      });
+      document.getElementById("btn-view-table").addEventListener("click", () => {
+        viewMode = "table";
+        renderProjects(SNAPSHOTS[activeSnapIdx]);
+      });
+      document.getElementById("btn-view-cards").addEventListener("click", () => {
+        viewMode = "cards";
+        renderProjects(SNAPSHOTS[activeSnapIdx]);
+      });
+      document.getElementById("btn-demo-delta").addEventListener("click", () => {
+        showDemoDelta = !showDemoDelta;
+        document.getElementById("btn-demo-delta").classList.toggle("active", showDemoDelta);
+        renderDeltaTab(SNAPSHOTS[activeSnapIdx]);
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
