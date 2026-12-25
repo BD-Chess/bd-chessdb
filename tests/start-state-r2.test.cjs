@@ -37,6 +37,12 @@ test('new favorites and category states round-trip through export and import', (
   assert.equal(restored.notes, data.notes);
   data.preferences.favoriteUrls = [];
   assert.deepEqual(S.normalize(data).preferences.favoriteUrls, [], 'an intentionally empty selection is preserved');
+  // Saved 7-group exports from before `archive` was added remain valid and default archive to false.
+  const preArchive = legacy();
+  preArchive.preferences.openGroups = { current: true, ai: false, research: true, development: false, daily: false, travel: false, lab: false };
+  const upgraded = S.normalize(preArchive);
+  assert.equal(upgraded.preferences.openGroups.archive, false);
+  assert.equal(upgraded.preferences.openGroups.research, true);
 });
 test('unsafe, duplicate or oversized favorites and malformed group states are rejected', () => {
   for (const pins of [['javascript:alert(1)'], ['https://a.example/', 'https://a.example/'], Array(9).fill('https://a.example/')]) {

@@ -80,3 +80,72 @@ test('8zLLM and 8zNAS are public, cross-linked and discoverable at the lowercase
   }
   assert.equal(index.total_pages,index.items.length);
 });
+
+test('Historical sites (1996-2007) category is bilingual, backward-compatible, and links only verified targets', () => {
+  const path = require('node:path');
+  const html = fs.readFileSync('public/Start/index.html', 'utf8');
+  const appJs = fs.readFileSync('public/Start/app.js', 'utf8');
+  const redirects = fs.readFileSync('public/_redirects', 'utf8');
+  const contract = require('../public/Start/state.js');
+
+  assert.ok(contract.categories.includes('archive'));
+  const groups = [...html.matchAll(/<details([^>]*)data-category="([^"]+)"/g)];
+  const archiveTag = groups.find(m => m[2] === 'archive');
+  assert.ok(archiveTag, 'archive category exists in Start HTML');
+  assert.ok(!/\bopen\b/.test(archiveTag[1]), 'archive category is collapsed by default');
+
+  const archiveHtml = html.match(/<details[^>]*data-category="archive"[\s\S]*?<\/details>/)[0];
+  const expectedLinks = [
+    'https://www.nci.org/',
+    '/emk97/',
+    '/iskra-ae/',
+    '/atitud/',
+    '/atitud/core.html#Portfolio',
+    '/atitud/core.html#screenshots',
+    '/BD/NCI_PL_BD_Interactive.html',
+    '/BD/BD_portfolio.html'
+  ];
+  for (const href of expectedLinks) {
+    assert.ok(archiveHtml.includes('href="' + href + '"'), 'archive includes ' + href);
+    if (href.startsWith('/')) {
+      const clean = href.split('#')[0];
+      const diskTarget = clean.endsWith('/')
+        ? path.join('public', clean.slice(1), 'index.html')
+        : path.join('public', clean.slice(1));
+      assert.ok(fs.existsSync(diskTarget), 'internal target exists on disk: ' + diskTarget);
+      const body = fs.readFileSync(diskTarget, 'utf8');
+      assert.ok(!/http-equiv=["']?refresh["']?[^>]*at\.nety\.net/i.test(body), 'no dead meta-refresh in ' + diskTarget);
+    }
+  }
+  assert.match(archiveHtml, /ciciban/i);
+  assert.ok(appJs.includes('Moje stare strani (1996–2007)'));
+  assert.ok(appJs.includes('My Historical Sites (1996–2007)'));
+  assert.ok(appJs.includes("NCI.org · EMK '97 · Iskra AE · Atitud · Ciciban"));
+
+  for (const rule of ['/start.html /start/ 301!', '/Start.html /start/ 301!']) {
+    assert.ok(redirects.includes(rule), 'redirect rule present: ' + rule);
+  }
+  assert.ok(!/^\/Start\s+\/Start\/index\.html\s+200!/m.test(redirects), 'never serve no-slash /Start as 200 (would break relative ./ assets)');
+
+  // Backward compatibility: existing 7-group bd-start-v1 state without `archive` normalizes cleanly with archive=false.
+  const openPanels = Object.fromEntries(contract.panels.map(id => [id, false]));
+  const existing7 = {
+    version: 1,
+    preferences: {
+      lang: 'sl', theme: 'dark', mode: 'overview', linkGroup: 'daily', newsGroup: 'world', city: 'Ljubljana',
+      scale: 100, calendarDate: '2026-12-25', calendarMonth: '2026-12', openPanels,
+      openGroups: { current: true, ai: false, research: false, development: false, daily: false, travel: false, lab: true }
+    },
+    links: { daily: [], lab: [], markets: [] },
+    events: [],
+    notes: 'kept',
+    saved: []
+  };
+  const norm7 = contract.normalize(existing7);
+  assert.equal(norm7.preferences.openGroups.archive, false);
+  assert.equal(norm7.preferences.openGroups.lab, true);
+  existing7.preferences.openGroups.archive = true;
+  assert.equal(contract.normalize(existing7).preferences.openGroups.archive, true);
+  existing7.preferences.openGroups.archive = 'yes';
+  assert.throws(() => contract.normalize(existing7), /invalidData/);
+});
