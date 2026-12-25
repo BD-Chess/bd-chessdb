@@ -6,7 +6,7 @@ const TE=new TextEncoder(), TD=new TextDecoder('utf-8',{fatal:true});
 const $=id=>document.getElementById(id);
 const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const to64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
-const allowedNotes=['bd-o-font-size','bd-cardio-prep-v1','bd-cardio-prep-v1-size','bd-o-reader-percent-v1','ai8_status_font_scale_pct'];
+const allowedNotes=['bd-o-font-size','bd-cardio-prep-v1','bd-cardio-prep-v1-size','bd-o-reader-percent-v1','ai8_status_font_scale_pct','cfh_private_notes_isolated_v2','cfh_layout_v2_Unified_V2','cfh_layout_v2_P1_SplitDock','cfh_sessions_history_v2','cfh_unified_bento_mode'];
 let cfg, extraCfg={format:'BD-O-EXTRA-1',release:null,pages:{}}, master, bundle, sessionValue, storeData={}, queue=Promise.resolve();
 let nativeStore, nativeSession;
 const aad=kind=>TE.encode('BD/O:v2:'+kind+':'+(kind==='data'?cfg.release:cfg.vault));
@@ -125,7 +125,7 @@ function installReader(){
 function afterRender(){
  document.body.dataset.bdoUnlocked='true';
  let button=$('lockNow');
- if(!button){button=document.createElement('button');button.id='lockNow';button.type='button';button.textContent='Zakleni';const box=document.querySelector('.tools,.top-actions,.actions')||document.body;box.appendChild(button);}
+ if(!button){button=document.createElement('button');button.id='lockNow';button.type='button';button.textContent='Zakleni';const box=document.querySelector('.tools,.top-actions,.actions,.cfh-topbar .topbar-right')||document.body;if(box.matches&&box.matches('.topbar-right'))button.className='btn sm';box.appendChild(button);}
  button.onclick=lock;
  const here=location.pathname.replace(/\/+$/,'/');
  if(/\/BD\/O\/(?:index\.html)?$/i.test(here)){
