@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23020409'/%3E%3Ctext x='32' y='43' font-family='monospace' font-weight='700' font-size='28' text-anchor='middle' fill='%2322d3ee'%3E8z%3C/text%3E%3C/svg%3E" />
   <title>qa194 Tour Map — 8Z-RP / Qatar 194 Cities</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com/" />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
     :root {
@@ -15,433 +12,223 @@
       --bg2:     #060a14;
       --bg3:     #0b1120;
       --surface: #0f1729;
-      --border:  rgba(0,229,255,0.12);
-      --border-strong: rgba(0,229,255,0.22);
-      --cyan:    #00e5ff;
-      --cyan-dim: rgba(0,229,255,0.10);
+      --border:  rgba(0,229,255,0.20);
+      --border-strong: rgba(0,229,255,0.38);
+      --cyan:    #22d3ee;
+      --cyan-dim: rgba(34,211,238,0.12);
       --gold:    #f59e0b;
-      --gold-dim: rgba(245,158,11,0.10);
+      --gold-dim: rgba(245,158,11,0.12);
       --green:   #34d399;
       --violet:  #a78bfa;
-      --rose:    #ff6b8a;
-      --text:    #e2e8f4;
-      --muted:   #5e7192;
+      --rose:    #fb7185;
+      --text:    #e7eef9;
+      --muted:   #9db0ca;
+      --sans:    Inter, "Segoe UI", system-ui, sans-serif;
+      --mono:    ui-monospace, Consolas, "Cascadia Mono", monospace;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; }
+    html, body { height: 100%; overflow: hidden; max-width: 100%; }
 
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Rajdhani', sans-serif;
+      font-family: var(--sans);
       font-size: 15px;
     }
+    a:focus-visible, button:focus-visible, canvas:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-    /* grain overlay */
-    body::after {
-      content: '';
-      position: fixed; inset: 0;
-      pointer-events: none; z-index: 9999; opacity: 0.025;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* ── MAP ── */
+    /* ── OFFLINE CANVAS MAP ── */
     #map {
       position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(circle at 52% 48%, #0a182b 0%, #040812 70%, #020409 100%);
     }
-
-    /* Leaflet dark overrides */
-    .leaflet-tile-pane { filter: brightness(0.88) saturate(0.7); }
-    .leaflet-control-zoom a {
-      background: var(--surface) !important;
-      color: var(--cyan) !important;
-      border-color: var(--border) !important;
-      font-family: 'JetBrains Mono', monospace !important;
+    #mapCanvas {
+      display: block; width: 100%; height: 100%;
+      touch-action: none; cursor: grab;
     }
-    .leaflet-control-zoom a:hover { background: var(--bg3) !important; }
-    .leaflet-control-attribution {
-      background: rgba(2,4,9,0.75) !important;
-      color: var(--muted) !important;
-      font-size: 10px !important;
-      font-family: 'JetBrains Mono', monospace !important;
+    #mapCanvas:active { cursor: grabbing; }
+    #city-tip {
+      position: fixed; z-index: 120; pointer-events: none; display: none;
+      background: rgba(2,4,9,0.94); border: 1px solid var(--border-strong);
+      border-radius: 6px; color: var(--text); font-family: var(--mono);
+      font-size: 12px; padding: 5px 9px; box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+      white-space: nowrap;
     }
-    .leaflet-control-attribution a { color: var(--muted) !important; }
+    .zoom-box {
+      position: fixed; left: 16px; bottom: 72px; z-index: 102;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .zoom-btn {
+      min-width: 44px; min-height: 44px; border-radius: 8px;
+      border: 1px solid var(--border); background: rgba(15,23,41,0.92);
+      color: var(--cyan); font: 700 16px var(--mono); cursor: pointer;
+    }
+    .zoom-btn:hover { background: var(--bg3); border-color: var(--cyan); }
 
     /* ── HEADER BAR ── */
     #header {
       position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 20px;
-      height: 52px;
-      background: rgba(2,4,9,0.88);
-      backdrop-filter: blur(12px);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 6px 14px; min-height: 56px;
+      background: rgba(2,4,9,0.92); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
-
-    .header-left {
-      display: flex; align-items: center; gap: 16px;
-    }
-
+    .header-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
     .back-link {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .68rem;
-      letter-spacing: .12em;
-      color: var(--muted);
-      text-decoration: none;
-      border: 1px solid rgba(94,113,146,0.25);
-      padding: 4px 10px;
-      border-radius: 3px;
-      transition: color .2s, border-color .2s;
+      display: inline-flex; align-items: center; min-height: 44px;
+      font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
+      color: var(--muted); text-decoration: none;
+      border: 1px solid rgba(157,176,202,0.32); padding: 4px 11px; border-radius: 8px;
     }
-    .back-link:hover { color: var(--cyan); border-color: var(--border); }
+    .back-link:hover { color: var(--cyan); border-color: var(--cyan); }
+    .header-title { display: flex; align-items: baseline; gap: 8px; }
+    .header-title .instance { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--gold); }
+    .header-title .desc { font-size: 13px; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 8px; }
 
-    .header-title {
-      display: flex; align-items: baseline; gap: 10px;
-    }
-    .header-title .instance {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .78rem;
-      color: var(--gold);
-      letter-spacing: .08em;
-    }
-    .header-title .desc {
-      font-size: .82rem;
-      color: var(--muted);
-      letter-spacing: .04em;
-    }
-
-    .header-right {
-      display: flex; align-items: center; gap: 10px;
-    }
-
-    /* ── SCROLL PROGRESS ── */
     #draw-progress {
-      position: fixed; top: 52px; left: 0; right: 0; z-index: 99;
-      height: 2px;
-      background: linear-gradient(90deg, var(--gold), var(--cyan));
-      transform-origin: left;
-      transform: scaleX(0);
-      transition: transform .05s linear;
+      position: fixed; top: 56px; left: 0; right: 0; z-index: 99;
+      height: 2px; background: linear-gradient(90deg, var(--gold), var(--cyan));
+      transform-origin: left; transform: scaleX(0); transition: transform .05s linear;
     }
 
-    /* ── PANELS (shared) ── */
+    /* ── PANELS ── */
     .panel {
       position: fixed; z-index: 100;
-      background: rgba(2,4,9,0.90);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
+      background: rgba(4,9,18,0.92); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
     }
-
     .panel-header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px;
-      cursor: pointer;
-      border-bottom: 1px solid transparent;
-      transition: background .15s;
-      user-select: none;
+      min-height: 44px; padding: 8px 14px; cursor: pointer;
+      border-bottom: 1px solid transparent; user-select: none;
+      background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; color: inherit;
     }
-    .panel-header:hover { background: rgba(0,229,255,0.04); }
+    .panel-header:hover { background: rgba(34,211,238,0.06); }
     .panel-header.open { border-bottom-color: var(--border); }
-
-    .panel-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .65rem;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      color: var(--cyan);
-    }
-
-    .panel-chevron {
-      font-size: .7rem; color: var(--muted);
-      transition: transform .2s;
-    }
+    .panel-label { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+    .panel-chevron { font-size: 11px; color: var(--muted); transition: transform .2s; }
     .panel-chevron.open { transform: rotate(180deg); }
-
-    .panel-body {
-      display: none;
-      padding: 14px;
-    }
+    .panel-body { display: none; padding: 12px 14px; }
     .panel-body.open { display: block; }
 
-    /* ── STATS PANEL ── */
-    #stats-panel {
-      top: 72px; right: 16px;
-      width: 240px;
-    }
-
-    .stat-row {
-      display: flex; justify-content: space-between; align-items: baseline;
-      padding: 5px 0;
-      border-bottom: 1px solid rgba(0,229,255,0.06);
-    }
+    #stats-panel { top: 72px; right: 16px; width: 248px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0; border-bottom: 1px solid rgba(34,211,238,0.08); }
     .stat-row:last-child { border-bottom: none; }
+    .stat-key { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    .stat-val { font-family: var(--mono); font-size: 12.5px; color: var(--text); font-weight: 600; }
+    .stat-val.gold { color: var(--gold); } .stat-val.cyan { color: var(--cyan); }
+    .stat-val.green { color: var(--green); } .stat-val.rose { color: var(--rose); }
 
-    .stat-key {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .64rem;
-      color: var(--muted);
-      letter-spacing: .05em;
-    }
-    .stat-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .75rem;
-      color: var(--text);
-      font-weight: 600;
-    }
-    .stat-val.gold { color: var(--gold); }
-    .stat-val.cyan { color: var(--cyan); }
-    .stat-val.green { color: var(--green); }
-    .stat-val.rose  { color: var(--rose); }
-
-    /* ── MODE TOGGLE ── */
-    #mode-panel {
-      top: 72px; left: 16px;
-      width: 220px;
-    }
-
+    #mode-panel { top: 72px; left: 16px; width: 236px; }
     .mode-btn {
-      display: block; width: 100%;
-      padding: 8px 12px;
-      margin-bottom: 6px;
-      background: rgba(0,229,255,0.04);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--muted);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .68rem;
-      letter-spacing: .08em;
-      cursor: pointer;
-      text-align: left;
-      transition: all .18s;
+      display: block; width: 100%; min-height: 44px; padding: 8px 12px; margin-bottom: 6px;
+      background: rgba(34,211,238,0.06); border: 1px solid var(--border); border-radius: 8px;
+      color: var(--muted); font-family: var(--mono); font-size: 11.5px; cursor: pointer; text-align: left;
     }
-    .mode-btn:last-child { margin-bottom: 0; }
-    .mode-btn.active {
-      background: rgba(245,158,11,0.10);
-      border-color: rgba(245,158,11,0.35);
-      color: var(--gold);
-    }
-    .mode-btn.active.nn {
-      background: rgba(167,139,250,0.10);
-      border-color: rgba(167,139,250,0.35);
-      color: var(--violet);
-    }
-    .mode-btn:hover:not(.active) {
-      background: rgba(0,229,255,0.07);
-      border-color: rgba(0,229,255,0.25);
-      color: var(--text);
-    }
+    .mode-btn:last-of-type { margin-bottom: 0; }
+    .mode-btn.active { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.5); color: var(--gold); }
+    .mode-btn.active.nn { background: rgba(167,139,250,0.14); border-color: rgba(167,139,250,0.5); color: var(--violet); }
+    .mode-btn:hover:not(.active) { background: rgba(34,211,238,0.12); color: var(--text); }
+    .mode-note { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 
-    .mode-note {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .58rem;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* ── GMAPS PANEL ── */
-    #gmaps-panel {
-      bottom: 16px; left: 50%;
-      transform: translateX(-50%);
-      width: min(680px, 96vw);
-    }
-
-    .gmaps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 6px;
-    }
-
+    #gmaps-panel { bottom: 14px; left: 50%; transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); }
+    .gmaps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
     .gmaps-link {
-      display: block;
-      padding: 6px 10px;
-      background: rgba(245,158,11,0.06);
-      border: 1px solid rgba(245,158,11,0.18);
-      border-radius: 4px;
-      color: var(--gold);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .62rem;
-      letter-spacing: .05em;
-      text-decoration: none;
-      text-align: center;
-      transition: background .15s, border-color .15s;
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+      padding: 6px 8px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.28);
+      border-radius: 6px; color: var(--gold); font-family: var(--mono); font-size: 11.5px; text-decoration: none;
     }
-    .gmaps-link:hover {
-      background: rgba(245,158,11,0.14);
-      border-color: rgba(245,158,11,0.4);
-    }
+    .gmaps-link:hover { background: rgba(245,158,11,0.18); border-color: var(--gold); }
+    .gmaps-note { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.55; border-top: 1px solid var(--border); padding-top: 8px; }
 
-    .gmaps-note {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .58rem;
-      color: var(--muted);
-      margin-top: 10px;
-      line-height: 1.6;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
+    #cross-btn, #anim-btn {
+      min-height: 44px; font-family: var(--mono); font-size: 12px; font-weight: 600;
+      border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap;
     }
+    #cross-btn { color: var(--rose); background: rgba(251,113,133,0.1); border: 1px solid rgba(251,113,133,0.35); }
+    #cross-btn:hover, #cross-btn.active { background: rgba(251,113,133,0.22); border-color: var(--rose); }
+    #anim-btn { color: var(--cyan); background: var(--cyan-dim); border: 1px solid rgba(34,211,238,0.4); }
+    #anim-btn:hover { background: rgba(34,211,238,0.22); }
+    #anim-btn:disabled { opacity: .45; cursor: default; }
 
-    /* ── ANIMATE BUTTON ── */
-    #cross-btn {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .65rem;
-      letter-spacing: .10em;
-      color: var(--rose);
-      background: rgba(255,107,138,0.08);
-      border: 1px solid rgba(255,107,138,0.22);
-      border-radius: 4px;
-      padding: 6px 12px;
-      cursor: pointer;
-      transition: background .15s, border-color .15s;
-      white-space: nowrap;
-    }
-    #cross-btn:hover {
-      background: rgba(255,107,138,0.16);
-      border-color: rgba(255,107,138,0.45);
-    }
-    #cross-btn.active {
-      background: rgba(255,107,138,0.20);
-      border-color: rgba(255,107,138,0.60);
-      color: #ff6b8a;
-    }
-    
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .65rem;
-      letter-spacing: .10em;
-      color: var(--cyan);
-      background: var(--cyan-dim);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 6px 12px;
-      cursor: pointer;
-      transition: background .15s, border-color .15s;
-      white-space: nowrap;
-    }
-    #anim-btn:hover {
-      background: rgba(0,229,255,0.16);
-      border-color: rgba(0,229,255,0.35);
-    }
-    #anim-btn:disabled {
-      opacity: .4; cursor: default;
-    }
+    #sister-panel { bottom: 72px; right: 16px; width: 248px; }
+    .sister-mini { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; border-bottom: 1px solid rgba(34,211,238,0.08); text-decoration: none; color: var(--text); }
+    .sister-mini:last-child { border-bottom: none; }
+    .sm-icon { width: 36px; height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; border: 1px solid var(--border); }
+    .sm-tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .sm-title { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.25; }
 
-    /* ── Sister panel ── */
-    #sister-panel {
-      bottom: 16px; right: 16px;
-      width: 240px;
-    }
-    .sister-mini {
-      display: flex; align-items: center; gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(0,229,255,0.06);
-      text-decoration: none; color: var(--text);
-      transition: opacity .15s;
-    }
-    .sister-mini:last-child { border-bottom: none; padding-bottom: 0; }
-    .sister-mini:first-child { padding-top: 0; }
-    .sister-mini:hover { opacity: 0.8; }
-    .sm-icon {
-      width: 36px; height: 36px; border-radius: 4px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: .85rem; flex-shrink: 0;
-      border: 1px solid var(--border);
-    }
-    .sm-text .sm-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .58rem; letter-spacing: .12em;
-      text-transform: uppercase; color: var(--muted);
-    }
-    .sm-text .sm-title {
-      font-family: 'Rajdhani', sans-serif;
-      font-size: .88rem; font-weight: 600; color: var(--text);
-      line-height: 1.2;
-    }
-
-    
-    .leaflet-tooltip.city-tip {
-      background: rgba(2,4,9,0.92);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .65rem;
-      padding: 4px 8px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
-    }
-    .leaflet-tooltip.city-tip::before { display: none; }
-
-    /* ── LIVE COUNTER ── */
     #live-counter {
-      position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
-      z-index: 101;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .72rem;
-      letter-spacing: .10em;
-      color: var(--gold);
-      background: rgba(2,4,9,0.85);
-      border: 1px solid rgba(245,158,11,0.22);
-      border-radius: 20px;
-      padding: 4px 16px;
-      display: none;
-      pointer-events: none;
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 101;
+      font-family: var(--mono); font-size: 12px; color: var(--gold);
+      background: rgba(2,4,9,0.9); border: 1px solid rgba(245,158,11,0.35);
+      border-radius: 20px; padding: 4px 14px; display: none; pointer-events: none;
+    }
+
+    @media (max-width: 780px) {
+      .header-title .desc { display: none; }
+      #stats-panel, #sister-panel { display: none; }
+      #mode-panel { top: auto; bottom: 72px; left: 12px; width: min(260px, calc(100vw - 84px)); }
+      .zoom-box { left: auto; right: 12px; bottom: 72px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
 
-<!-- MAP -->
-<div id="map"></div>
+<div id="map"><canvas id="mapCanvas" tabindex="0" aria-label="Interactive offline Canvas map of the qa194 Qatar 194-city tour"></canvas></div>
+<div id="city-tip" role="tooltip"></div>
+<div class="zoom-box" role="group" aria-label="Map zoom controls">
+  <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+  <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">−</button>
+  <button type="button" class="zoom-btn" id="zoomFitBtn" aria-label="Reset map view">◎</button>
+</div>
 <div id="draw-progress"></div>
 
-<!-- HEADER -->
 <div id="header">
   <div class="header-left">
-    <a href="/tsp/8zrp-v1-1/" class="back-link">← 8Z-RP v1.1</a>
-    <a href="/tsp/8zrp-nu3496/" class="back-link" style="color:var(--rose);border-color:rgba(255,107,138,0.25)">Nicaragua 3496 →</a>
+    <a href="/tsp/" class="back-link">← TSP</a>
+    <a href="/tsp/8zrp-v1-1/" class="back-link">8Z-RP v1.1</a>
+    <a href="/tsp/8zrp-nu3496/" class="back-link" style="color:var(--rose);border-color:rgba(251,113,133,0.35)">nu3496 →</a>
     <div class="header-title">
       <span class="instance">qa194</span>
-      <span class="desc">Qatar · 194 cities · Hamiltonian tour</span>
+      <span class="desc">Qatar · 194 cities · Offline Canvas Map</span>
     </div>
   </div>
   <div class="header-right">
-    <button id="cross-btn">✕ Show crossings</button>
-    <button id="anim-btn">▶ Draw tour</button>
+    <button type="button" id="cross-btn">✕ Show crossings</button>
+    <button type="button" id="anim-btn">▶ Draw tour</button>
   </div>
 </div>
 
-<!-- LIVE COUNTER -->
-<div id="live-counter">Drawing… <span id="counter-val">0</span> / 194</div>
+<div id="live-counter" role="status" aria-live="polite">Drawing… <span id="counter-val">0</span> / 194</div>
 
-<!-- MODE PANEL -->
 <div class="panel" id="mode-panel">
-  <div class="panel-header open" id="mode-toggle">
+  <button type="button" class="panel-header open" id="mode-toggle" aria-expanded="true">
     <span class="panel-label">Tour mode</span>
     <span class="panel-chevron open" id="mode-chevron">▼</span>
-  </div>
+  </button>
   <div class="panel-body open" id="mode-body">
-    <button class="mode-btn active" id="btn-our">● 8Z-RP tour (2.37% gap)</button>
-    <button class="mode-btn nn"     id="btn-nn">● Nearest-neighbour (baseline)</button>
-    <button class="mode-btn"        id="btn-both">◎ Compare (both visible)</button>
+    <button type="button" class="mode-btn active" id="btn-our">● 8Z-RP tour (2.37% gap)</button>
+    <button type="button" class="mode-btn nn"     id="btn-nn">● Nearest-neighbour (baseline)</button>
+    <button type="button" class="mode-btn"        id="btn-both">◎ Compare (both visible)</button>
     <div class="mode-note">
       Our solver: <span style="color:var(--gold)">9,574</span> · Optimal: <span style="color:var(--green)">9,352</span><br>
       NN baseline: computed on-the-fly.<br>
-      Exact optimal (0.00% gap) found by arena.<br>
-      Replace QA194_TOUR to display it.
+      Offline Canvas · Wheel/pinch to zoom, drag to pan.
     </div>
   </div>
 </div>
 
-<!-- STATS PANEL -->
 <div class="panel" id="stats-panel">
-  <div class="panel-header open" id="stats-toggle">
+  <button type="button" class="panel-header open" id="stats-toggle" aria-expanded="true">
     <span class="panel-label">Instance stats</span>
     <span class="panel-chevron open" id="stats-chevron">▼</span>
-  </div>
+  </button>
   <div class="panel-body open" id="stats-body">
     <div class="stat-row"><span class="stat-key">Instance</span><span class="stat-val gold">qa194 · Qatar</span></div>
     <div class="stat-row"><span class="stat-key">Cities</span><span class="stat-val">194</span></div>
@@ -449,49 +236,52 @@
     <div class="stat-row"><span class="stat-key">This tour</span><span class="stat-val gold">9,574</span></div>
     <div class="stat-row"><span class="stat-key">Gap</span><span class="stat-val rose">2.37%</span></div>
     <div class="stat-row"><span class="stat-key">Arena result</span><span class="stat-val green">0.00% exact</span></div>
-    <div class="stat-row"><span class="stat-key">MDL score</span><span class="stat-val cyan">L_total = 0.00</span></div>
     <div class="stat-row"><span class="stat-key">Solver</span><span class="stat-val">8Z-RP + DCC v2</span></div>
     <div class="stat-row"><span class="stat-key">Benchmark</span><span class="stat-val">Waterloo TSPLIB</span></div>
     <div class="stat-row"><span class="stat-key">Search space</span><span class="stat-val">~10<sup>349</sup></span></div>
   </div>
 </div>
 
-<!-- SISTER PANEL -->
 <div class="panel" id="sister-panel">
-  <div class="panel-header open" id="sister-toggle">
+  <button type="button" class="panel-header" id="sister-toggle" aria-expanded="false">
     <span class="panel-label">Related pages</span>
-    <span class="panel-chevron open" id="sister-chevron">▼</span>
-  </div>
-  <div class="panel-body open" id="sister-body">
+    <span class="panel-chevron" id="sister-chevron">▼</span>
+  </button>
+  <div class="panel-body" id="sister-body">
+    <a href="/tsp/#tour-verifier" class="sister-mini">
+      <div class="sm-icon" style="background:rgba(34,211,238,0.1)">✓</div>
+      <div class="sm-text">
+        <div class="sm-tag">0-Float Tool</div>
+        <div class="sm-title">Independent Tour Verifier</div>
+      </div>
+    </a>
     <a href="/tsp/8zrp-v1-1/" class="sister-mini">
-      <div class="sm-icon" style="background:rgba(0,229,255,0.06)">📄</div>
+      <div class="sm-icon" style="background:rgba(34,211,238,0.06)">📄</div>
       <div class="sm-text">
         <div class="sm-tag">Research</div>
         <div class="sm-title">8Z-RP v1.1 · TSP as Compression</div>
       </div>
     </a>
     <a href="/tsp/8zrp-nu3496/" class="sister-mini">
-      <div class="sm-icon" style="background:rgba(255,107,138,0.06)">🗺</div>
+      <div class="sm-icon" style="background:rgba(251,113,133,0.08)">🗺</div>
       <div class="sm-text">
         <div class="sm-tag" style="color:var(--rose)">Live Run</div>
-        <div class="sm-title">nu3496 · Impossible Made Routine</div>
+        <div class="sm-title">nu3496 · Status</div>
       </div>
     </a>
   </div>
 </div>
 
-<!-- GMAPS PANEL -->
 <div class="panel" id="gmaps-panel">
-  <div class="panel-header" id="gmaps-toggle">
+  <button type="button" class="panel-header" id="gmaps-toggle" aria-expanded="false">
     <span class="panel-label">Google Maps segments</span>
     <span class="panel-chevron" id="gmaps-chevron">▼</span>
-  </div>
+  </button>
   <div class="panel-body" id="gmaps-body">
-    <div class="gmaps-grid" id="gmaps-grid"><!-- generated by JS --></div>
+    <div class="gmaps-grid" id="gmaps-grid"></div>
     <div class="gmaps-note">
       Tour split into ~20-city road segments · Google Maps approximates road routes.<br>
-      Our optimal tour uses straight-line (Euclidean) distances — visual difference is real.<br>
-      <span style="color:var(--gold)">Tip:</span> open segments sequentially for a driving tour of Qatar.
+      Straight-line (Euclidean) distances vs road distance differ visually.
     </div>
   </div>
 </div>
@@ -575,348 +365,336 @@ const QA194_TOUR_LENGTH = 9574;
 const QA194_OPTIMAL = 9352;
 
 // ─────────────────────────────────────────────────────────────
-//  MAP INIT
+//  100% OFFLINE CANVAS MAP ENGINE (ZERO EXTERNAL CDN)
 // ─────────────────────────────────────────────────────────────
-const map = L.map('map', {
-  zoomControl: true,
-  attributionControl: true,
-});
+const canvas = document.getElementById('mapCanvas');
+const ctx = canvas.getContext('2d');
+const tipEl = document.getElementById('city-tip');
+const COS_LAT = Math.cos((25.4 * Math.PI) / 180);
 
-// Fit Qatar
-map.fitBounds([[24.5, 50.7], [26.3, 51.8]], { padding: [60, 60] });
+const lats = QA194_CITIES.map(c => c[0]);
+const lons = QA194_CITIES.map(c => c[1]);
+const MIN_LAT = Math.min(...lats), MAX_LAT = Math.max(...lats);
+const MIN_LON = Math.min(...lons), MAX_LON = Math.max(...lons);
+const MID_LAT = (MIN_LAT + MAX_LAT) / 2;
+const MID_LON = (MIN_LON + MAX_LON) / 2;
+const SPAN_LAT = MAX_LAT - MIN_LAT;
+const SPAN_LON = (MAX_LON - MIN_LON) * COS_LAT;
 
-// Dark tile layer — CartoDB Dark Matter
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '© <a href="https://carto.com/attributions">CARTO</a> · © OpenStreetMap contributors',
-  subdomains: 'abcd',
-  maxZoom: 19,
-}).addTo(map);
+let zoom = 1, panX = 0, panY = 0;
+let currentMode = 'our';
+let showCrossings = false;
+let animLimit = -1;
+let animTimer = null;
+let hoveredIdx = -1;
+let nnTour = null, nnLength = null, crossedSet = null;
 
-// ─────────────────────────────────────────────────────────────
-//  UTILITY
-// ─────────────────────────────────────────────────────────────
 function dist(a, b) {
-  const dlat = a[0]-b[0], dlon = a[1]-b[1];
-  return Math.sqrt(dlat*dlat + dlon*dlon);
+  const dlat = (a[0] - b[0]) * 1000, dlon = (a[1] - b[1]) * 1000;
+  return Math.floor(Math.sqrt(dlat * dlat + dlon * dlon) + 0.5);
 }
-
-// Convert 1-indexed tour to latLng array
-function tourToLatLng(tourIndices) {
-  const pts = tourIndices.map(i => QA194_CITIES[i-1]);
-  pts.push(pts[0]); // close the loop
-  return pts;
-}
-
-// Nearest-neighbour heuristic
 function computeNN() {
   const n = QA194_CITIES.length;
-  const visited = new Array(n).fill(false);
-  const tour = [1]; // 1-indexed
-  visited[0] = true;
-  for (let step = 1; step < n; step++) {
-    const cur = tour[tour.length-1] - 1;
+  const vis = new Uint8Array(n);
+  const tour = [1]; vis[0] = 1;
+  for (let s = 1; s < n; s++) {
+    const cur = tour[tour.length - 1] - 1;
     let best = -1, bestD = Infinity;
     for (let j = 0; j < n; j++) {
-      if (!visited[j]) {
+      if (!vis[j]) {
         const d = dist(QA194_CITIES[cur], QA194_CITIES[j]);
         if (d < bestD) { bestD = d; best = j; }
       }
     }
-    visited[best] = true;
-    tour.push(best+1);
+    vis[best] = 1; tour.push(best + 1);
   }
   return tour;
 }
-
-function tourLength(tourIndices) {
-  let total = 0;
-  for (let i = 0; i < tourIndices.length; i++) {
-    const a = QA194_CITIES[tourIndices[i]-1];
-    const b = QA194_CITIES[tourIndices[(i+1)%tourIndices.length]-1];
-    total += dist(a, b);
+function tourLength(order) {
+  let s = 0;
+  for (let i = 0; i < order.length; i++) {
+    s += dist(QA194_CITIES[order[i] - 1], QA194_CITIES[order[(i + 1) % order.length] - 1]);
   }
-  return total;
+  return s;
+}
+function ccw(A, B, C) { return (C[0] - A[0]) * (B[1] - A[1]) > (B[0] - A[0]) * (C[1] - A[1]); }
+function segInt(A, B, C, D) {
+  if (A === C || A === D || B === C || B === D) return false;
+  return (ccw(A, C, D) !== ccw(B, C, D)) && (ccw(A, B, C) !== ccw(A, B, D));
+}
+function findCrossings(order) {
+  const n = order.length, pts = order.map(i => QA194_CITIES[i - 1]), crossed = new Set();
+  for (let i = 0; i < n; i++) {
+    const A = pts[i], B = pts[(i + 1) % n];
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      if (segInt(A, B, pts[j], pts[(j + 1) % n])) { crossed.add(i); crossed.add(j); }
+    }
+  }
+  return crossed;
 }
 
-// ─────────────────────────────────────────────────────────────
-//  CITY MARKERS (always visible)
-// ─────────────────────────────────────────────────────────────
-const cityGroup = L.layerGroup().addTo(map);
+function project(lat, lon, w, h) {
+  const availW = Math.max(120, w - 120);
+  const availH = Math.max(120, h - 180);
+  const scale = Math.min(availW / SPAN_LON, availH / SPAN_LAT) * zoom;
+  return [
+    w * 0.5 + panX + (lon - MID_LON) * COS_LAT * scale,
+    h * 0.5 + panY - (lat - MID_LAT) * scale,
+  ];
+}
 
-QA194_CITIES.forEach((c, i) => {
-  const dot = L.circleMarker([c[0], c[1]], {
-    radius: 3.5,
-    color: 'rgba(0,229,255,0.85)',
-    fillColor: 'rgba(0,229,255,0.6)',
-    fillOpacity: 1,
-    weight: 1,
-    className: 'city-dot',
-  });
-  dot.bindTooltip(
-    `<span style="color:var(--gold)">C${i+1}</span> &nbsp; ${c[0].toFixed(4)}, ${c[1].toFixed(4)}`,
-    { className: 'city-tip', direction: 'top', sticky: true, offset: [0, -6] }
-  );
-  cityGroup.addLayer(dot);
+let raf = 0;
+function schedulePaint() {
+  if (raf) return;
+  raf = requestAnimationFrame(() => { raf = 0; paint(); });
+}
+
+function paint() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // Graticule lines (every 0.25 deg lat/lon)
+  ctx.strokeStyle = 'rgba(157,176,202,0.10)';
+  ctx.fillStyle = 'rgba(157,176,202,0.45)';
+  ctx.font = '10px ui-monospace, Consolas, monospace';
+  ctx.lineWidth = 1;
+  for (let lat = 24.5; lat <= 26.5; lat += 0.25) {
+    const [, py] = project(lat, MID_LON, w, h);
+    if (py < 52 || py > h) continue;
+    ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+    ctx.fillText(lat.toFixed(2) + '°N', 8, py - 3);
+  }
+  for (let lon = 50.5; lon <= 52.0; lon += 0.25) {
+    const [px] = project(MID_LAT, lon, w, h);
+    if (px < 0 || px > w) continue;
+    ctx.beginPath(); ctx.moveTo(px, 52); ctx.lineTo(px, h); ctx.stroke();
+    ctx.fillText(lon.toFixed(2) + '°E', px + 4, 70);
+  }
+
+  // NN tour
+  if (currentMode === 'nn' || currentMode === 'both') {
+    if (!nnTour) { nnTour = computeNN(); nnLength = tourLength(nnTour); }
+    ctx.save();
+    ctx.strokeStyle = 'rgba(167,139,250,0.75)';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (let i = 0; i <= nnTour.length; i++) {
+      const c = QA194_CITIES[nnTour[i % nnTour.length] - 1];
+      const [px, py] = project(c[0], c[1], w, h);
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Our 8Z-RP tour
+  if (currentMode === 'our' || currentMode === 'both') {
+    const lim = animLimit >= 0 ? Math.min(animLimit, QA194_TOUR.length) : QA194_TOUR.length;
+    ctx.strokeStyle = 'rgba(245,158,11,0.9)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let i = 0; i < lim; i++) {
+      const c = QA194_CITIES[QA194_TOUR[i] - 1];
+      const [px, py] = project(c[0], c[1], w, h);
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    if (animLimit < 0) ctx.closePath();
+    ctx.stroke();
+  }
+
+  // Crossed edges
+  if (showCrossings) {
+    if (!crossedSet) crossedSet = findCrossings(QA194_TOUR);
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    crossedSet.forEach(i => {
+      const a = QA194_CITIES[QA194_TOUR[i] - 1];
+      const b = QA194_CITIES[QA194_TOUR[(i + 1) % QA194_TOUR.length] - 1];
+      const [ax, ay] = project(a[0], a[1], w, h);
+      const [bx, by] = project(b[0], b[1], w, h);
+      ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+    });
+    ctx.stroke();
+  }
+
+  // Cities
+  ctx.fillStyle = 'rgba(34,211,238,0.85)';
+  ctx.beginPath();
+  for (let i = 0; i < QA194_CITIES.length; i++) {
+    const [px, py] = project(QA194_CITIES[i][0], QA194_CITIES[i][1], w, h);
+    const r = i === hoveredIdx ? 5.5 : 3.0;
+    ctx.moveTo(px + r, py);
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+  }
+  ctx.fill();
+}
+
+function changeZoom(factor, ax = window.innerWidth * 0.5, ay = window.innerHeight * 0.5) {
+  const next = Math.max(0.6, Math.min(32, zoom * factor));
+  const r = next / zoom;
+  panX = (ax - window.innerWidth * 0.5) - ((ax - window.innerWidth * 0.5) - panX) * r;
+  panY = (ay - window.innerHeight * 0.5) - ((ay - window.innerHeight * 0.5) - panY) * r;
+  zoom = next;
+  schedulePaint();
+}
+document.getElementById('zoomInBtn').addEventListener('click', () => changeZoom(1.35));
+document.getElementById('zoomOutBtn').addEventListener('click', () => changeZoom(1 / 1.35));
+document.getElementById('zoomFitBtn').addEventListener('click', () => { zoom = 1; panX = 0; panY = 0; schedulePaint(); });
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  changeZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY);
+}, { passive: false });
+
+const ptrs = new Map();
+canvas.addEventListener('pointerdown', e => {
+  canvas.focus(); canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
 });
-
-// ─────────────────────────────────────────────────────────────
-//  TOUR POLYLINES
-// ─────────────────────────────────────────────────────────────
-let ourPolyline  = null;
-let nnPolyline   = null;
-let nnTour       = null;
-let nnLength     = null;
-let animTimeout  = null;
-
-const OUR_COLOR = '#f59e0b'; // gold
-const NN_COLOR  = '#a78bfa'; // violet
-
-function clearTours() {
-  if (ourPolyline)  { map.removeLayer(ourPolyline);  ourPolyline = null; }
-  if (nnPolyline)   { map.removeLayer(nnPolyline);   nnPolyline = null; }
-}
-
-function drawOurTour(full = true) {
-  if (!full) return;
-  const pts = tourToLatLng(QA194_TOUR);
-  ourPolyline = L.polyline(pts, {
-    color: OUR_COLOR,
-    weight: 1.8,
-    opacity: 0.85,
-  }).addTo(map);
-}
-
-function drawNNTour() {
-  if (!nnTour) {
-    nnTour = computeNN();
-    nnLength = tourLength(nnTour);
+canvas.addEventListener('pointermove', e => {
+  if (ptrs.has(e.pointerId)) {
+    const prev = [...ptrs.values()];
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    const next = [...ptrs.values()];
+    if (prev.length === 1) {
+      panX += next[0][0] - prev[0][0]; panY += next[0][1] - prev[0][1];
+      schedulePaint();
+    } else if (prev.length === 2) {
+      const d0 = Math.hypot(prev[0][0] - prev[1][0], prev[0][1] - prev[1][1]);
+      const d1 = Math.hypot(next[0][0] - next[1][0], next[0][1] - next[1][1]);
+      if (d0 > 2) changeZoom(d1 / d0, (next[0][0] + next[1][0]) / 2, (next[0][1] + next[1][1]) / 2);
+    }
+    return;
   }
-  const pts = tourToLatLng(nnTour);
-  nnPolyline = L.polyline(pts, {
-    color: NN_COLOR,
-    weight: 1.8,
-    opacity: 0.7,
-    dashArray: '6 4',
-  }).addTo(map);
-  return nnLength;
+  const w = window.innerWidth, h = window.innerHeight;
+  let best = -1, bestD = 12;
+  for (let i = 0; i < QA194_CITIES.length; i++) {
+    const [px, py] = project(QA194_CITIES[i][0], QA194_CITIES[i][1], w, h);
+    const d = Math.hypot(px - e.clientX, py - e.clientY);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  if (best !== hoveredIdx) { hoveredIdx = best; schedulePaint(); }
+  if (best >= 0) {
+    const c = QA194_CITIES[best];
+    tipEl.innerHTML = `<span style="color:var(--gold)">C${best + 1}</span> &nbsp; ${c[0].toFixed(4)}°N, ${c[1].toFixed(4)}°E`;
+    tipEl.style.left = Math.min(w - 190, e.clientX + 12) + 'px';
+    tipEl.style.top = Math.max(60, e.clientY - 28) + 'px';
+    tipEl.style.display = 'block';
+  } else {
+    tipEl.style.display = 'none';
+  }
+});
+const dropPtr = e => ptrs.delete(e.pointerId);
+canvas.addEventListener('pointerup', dropPtr);
+canvas.addEventListener('pointercancel', dropPtr);
+window.addEventListener('resize', schedulePaint);
+
+const btnOur = document.getElementById('btn-our');
+const btnNN = document.getElementById('btn-nn');
+const btnBoth = document.getElementById('btn-both');
+const noteEl = document.querySelector('.mode-note');
+
+function stopAnim() {
+  if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+  animLimit = -1;
+  document.getElementById('anim-btn').disabled = false;
+  document.getElementById('live-counter').style.display = 'none';
+  document.getElementById('draw-progress').style.transform = 'scaleX(0)';
 }
 
-// animated draw
-function animateOurTour() {
-  clearTours();
+function setMode(mode) {
+  stopAnim();
+  currentMode = mode;
+  [btnOur, btnNN, btnBoth].forEach(b => b.classList.remove('active', 'nn'));
+  if (mode === 'our') {
+    btnOur.classList.add('active');
+  } else if (mode === 'nn') {
+    btnNN.classList.add('active', 'nn');
+    if (!nnTour) { nnTour = computeNN(); nnLength = tourLength(nnTour); }
+    noteEl.innerHTML = `Our solver: <span style="color:var(--gold)">${QA194_TOUR_LENGTH.toLocaleString()}</span> · Optimal: <span style="color:var(--green)">${QA194_OPTIMAL.toLocaleString()}</span><br>NN baseline: <span style="color:var(--violet)">${nnLength.toLocaleString()}</span> (+${(((nnLength / QA194_OPTIMAL) - 1) * 100).toFixed(1)}%)`;
+  } else {
+    btnBoth.classList.add('active');
+  }
+  schedulePaint();
+}
+
+btnOur.addEventListener('click', () => setMode('our'));
+btnNN.addEventListener('click', () => setMode('nn'));
+btnBoth.addEventListener('click', () => setMode('both'));
+
+document.getElementById('anim-btn').addEventListener('click', () => {
+  stopAnim();
+  currentMode = 'our';
+  [btnOur, btnNN, btnBoth].forEach(b => b.classList.remove('active', 'nn'));
+  btnOur.classList.add('active');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { schedulePaint(); return; }
   const btn = document.getElementById('anim-btn');
   const counter = document.getElementById('live-counter');
   const counterVal = document.getElementById('counter-val');
   const progress = document.getElementById('draw-progress');
-  btn.disabled = true;
-  counter.style.display = 'block';
-
-  const pts = tourToLatLng(QA194_TOUR);
-  const totalPts = pts.length;
-  let idx = 1;
-
-  ourPolyline = L.polyline([pts[0]], {
-    color: OUR_COLOR, weight: 2, opacity: 0.9,
-  }).addTo(map);
-
-  const INTERVAL = 28; // ms per city
-
+  btn.disabled = true; counter.style.display = 'block';
+  animLimit = 1;
   function step() {
-    if (idx >= totalPts) {
-      btn.disabled = false;
-      counter.style.display = 'none';
-      progress.style.transform = 'scaleX(0)';
-      return;
-    }
-    ourPolyline.addLatLng(pts[idx]);
-    counterVal.textContent = Math.min(idx, 194);
-    progress.style.transform = `scaleX(${idx / totalPts})`;
-    idx++;
-    animTimeout = setTimeout(step, INTERVAL);
+    if (animLimit > QA194_TOUR.length) { stopAnim(); schedulePaint(); return; }
+    counterVal.textContent = String(Math.min(animLimit, 194));
+    progress.style.transform = `scaleX(${animLimit / QA194_TOUR.length})`;
+    schedulePaint();
+    animLimit += 2;
+    animTimer = setTimeout(step, 26);
   }
   step();
-}
-
-// initial draw
-drawOurTour();
-
-// ─────────────────────────────────────────────────────────────
-//  MODE BUTTONS
-// ─────────────────────────────────────────────────────────────
-const btnOur  = document.getElementById('btn-our');
-const btnNN   = document.getElementById('btn-nn');
-const btnBoth = document.getElementById('btn-both');
-
-function setMode(mode) {
-  if (animTimeout) { clearTimeout(animTimeout); animTimeout = null; }
-  document.getElementById('anim-btn').disabled = false;
-  document.getElementById('live-counter').style.display = 'none';
-  document.getElementById('draw-progress').style.transform = 'scaleX(0)';
-
-  [btnOur, btnNN, btnBoth].forEach(b => b.classList.remove('active', 'nn'));
-  clearTours();
-
-  if (mode === 'our') {
-    btnOur.classList.add('active');
-    drawOurTour();
-  } else if (mode === 'nn') {
-    btnNN.classList.add('active', 'nn');
-    const len = drawNNTour();
-    // update note
-    document.querySelector('.mode-note').innerHTML = `
-      Our solver: <span style="color:var(--gold)">${QA194_TOUR_LENGTH.toLocaleString()}</span> · Optimal: <span style="color:var(--green)">${QA194_OPTIMAL.toLocaleString()}</span><br>
-      NN baseline: <span style="color:var(--violet)">${len.toFixed(0)}</span> — ${(((len/QA194_OPTIMAL)-1)*100).toFixed(1)}% gap<br>
-      Exact optimal (0.00%) found by arena.<br>
-      Replace QA194_TOUR to display it.
-    `;
-  } else {
-    btnBoth.classList.add('active');
-    drawOurTour();
-    drawNNTour();
-  }
-}
-
-btnOur.addEventListener('click',  () => setMode('our'));
-btnNN.addEventListener('click',   () => setMode('nn'));
-btnBoth.addEventListener('click', () => setMode('both'));
-
-document.getElementById('anim-btn').addEventListener('click', () => {
-  if (animTimeout) { clearTimeout(animTimeout); animTimeout = null; }
-  [btnOur, btnNN, btnBoth].forEach(b => b.classList.remove('active', 'nn'));
-  btnOur.classList.add('active');
-  animateOurTour();
 });
 
-// ─────────────────────────────────────────────────────────────
-//  GOOGLE MAPS LINKS
-// ─────────────────────────────────────────────────────────────
-(function buildGmapsLinks() {
-  const SEGMENT = 20; // cities per segment (Google Maps max ~25 waypoints)
-  const grid = document.getElementById('gmaps-grid');
-  const tour0 = QA194_TOUR.map(i => QA194_CITIES[i-1]); // 0-indexed coords
-  const segments = [];
-  for (let i = 0; i < tour0.length; i += SEGMENT) {
-    segments.push(tour0.slice(i, i + SEGMENT + 1)); // +1 overlap for continuity
+document.getElementById('cross-btn').addEventListener('click', function () {
+  showCrossings = !showCrossings;
+  this.classList.toggle('active', showCrossings);
+  this.textContent = showCrossings ? '✕ Hide crossings' : '✕ Show crossings';
+  if (showCrossings) {
+    if (!crossedSet) crossedSet = findCrossings(QA194_TOUR);
+    noteEl.innerHTML = `Our solver: <span style="color:var(--gold)">${QA194_TOUR_LENGTH.toLocaleString()}</span> · Optimal: <span style="color:var(--green)">${QA194_OPTIMAL.toLocaleString()}</span><br><span style="color:var(--rose)">✕ ${crossedSet.size} crossed edges</span> detected (each improvable by 2-opt).`;
   }
-  segments.forEach((seg, idx) => {
-    const from = idx * SEGMENT + 1;
-    const to   = Math.min(from + SEGMENT - 1, 194);
+  schedulePaint();
+});
+
+(function buildGmapsLinks() {
+  const SEGMENT = 20, grid = document.getElementById('gmaps-grid');
+  const tour0 = QA194_TOUR.map(i => QA194_CITIES[i - 1]);
+  for (let i = 0; i < tour0.length; i += SEGMENT) {
+    const seg = tour0.slice(i, i + SEGMENT + 1);
+    const from = i + 1, to = Math.min(i + SEGMENT, 194);
     const waypoints = seg.map(c => `${c[0].toFixed(5)},${c[1].toFixed(5)}`).join('/');
-    const url = `https://www.google.com/maps/dir/${waypoints}`;
     const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.className = 'gmaps-link';
-    a.textContent = `Seg ${from}–${to}`;
+    a.href = `https://www.google.com/maps/dir/${waypoints}`;
+    a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.className = 'gmaps-link'; a.textContent = `Seg ${from}–${to}`;
     grid.appendChild(a);
-  });
+  }
 })();
 
-// ─────────────────────────────────────────────────────────────
-//  CROSSING DETECTION
-// ─────────────────────────────────────────────────────────────
-let crossingLayer = null;
-let crossingsActive = false;
-
-function ccw(A, B, C) {
-  return (C[0]-A[0]) * (B[1]-A[1]) > (B[0]-A[0]) * (C[1]-A[1]);
-}
-
-function segmentsIntersect(A, B, C, D) {
-  // Proper intersection only (not endpoint touching)
-  if (A===C||A===D||B===C||B===D) return false;
-  return (ccw(A,C,D) !== ccw(B,C,D)) && (ccw(A,B,C) !== ccw(A,B,D));
-}
-
-function findCrossings(tourIndices) {
-  const n = tourIndices.length;
-  const pts = tourIndices.map(i => QA194_CITIES[i-1]);
-  const crossedEdges = new Set();
-
-  for (let i = 0; i < n; i++) {
-    const A = pts[i], B = pts[(i+1) % n];
-    for (let j = i+2; j < n; j++) {
-      if (i === 0 && j === n-1) continue; // adjacent edges share endpoint
-      const C = pts[j], D = pts[(j+1) % n];
-      if (segmentsIntersect(A, B, C, D)) {
-        crossedEdges.add(i);
-        crossedEdges.add(j);
-      }
-    }
-  }
-  return { pts, crossedEdges };
-}
-
-function drawCrossings() {
-  if (crossingLayer) { map.removeLayer(crossingLayer); crossingLayer = null; }
-  const { pts, crossedEdges } = findCrossings(QA194_TOUR);
-  const n = pts.length;
-  const group = L.layerGroup();
-  let count = 0;
-
-  crossedEdges.forEach(i => {
-    const A = pts[i], B = pts[(i+1) % n];
-    L.polyline([[A[0],A[1]], [B[0],B[1]]], {
-      color: '#ff6b8a',
-      weight: 3.5,
-      opacity: 0.95,
-    }).addTo(group);
-    count++;
-  });
-
-  crossingLayer = group;
-  crossingLayer.addTo(map);
-
-  // Update stats note
-  const noteEl = document.querySelector('.mode-note');
-  noteEl.innerHTML = `
-    Our solver: <span style="color:var(--gold)">${QA194_TOUR_LENGTH.toLocaleString()}</span> · Optimal: <span style="color:var(--green)">${QA194_OPTIMAL.toLocaleString()}</span><br>
-    <span style="color:var(--rose)">✕ ${count} crossed edges</span> — each crossing = guaranteed suboptimal.<br>
-    Every red segment is improvable by a single 2-opt swap.<br>
-    Optimal tour (0.00%): zero crossings by definition.
-  `;
-
-  return count;
-}
-
-function removeCrossings() {
-  if (crossingLayer) { map.removeLayer(crossingLayer); crossingLayer = null; }
-  document.querySelector('.mode-note').innerHTML = `
-    Our solver: <span style="color:var(--gold)">${QA194_TOUR_LENGTH.toLocaleString()}</span> · Optimal: <span style="color:var(--green)">${QA194_OPTIMAL.toLocaleString()}</span><br>
-    NN baseline: computed on-the-fly.<br>
-    Exact optimal (0.00% gap) found by arena.<br>
-    Replace QA194_TOUR to display it.
-  `;
-}
-
-document.getElementById('cross-btn').addEventListener('click', function() {
-  crossingsActive = !crossingsActive;
-  this.classList.toggle('active', crossingsActive);
-  this.textContent = crossingsActive ? '✕ Hide crossings' : '✕ Show crossings';
-  if (crossingsActive) {
-    drawCrossings();
-  } else {
-    removeCrossings();
-  }
-});
-
-
 function bindToggle(headerId, bodyId, chevronId) {
-  const header  = document.getElementById(headerId);
-  const body    = document.getElementById(bodyId);
-  const chevron = document.getElementById(chevronId);
+  const header = document.getElementById(headerId), body = document.getElementById(bodyId), chevron = document.getElementById(chevronId);
+  if (!header || !body) return;
   header.addEventListener('click', () => {
     const open = body.classList.toggle('open');
     header.classList.toggle('open', open);
+    header.setAttribute('aria-expanded', String(open));
     chevron.classList.toggle('open', open);
   });
 }
-bindToggle('mode-toggle',  'mode-body',  'mode-chevron');
+bindToggle('mode-toggle', 'mode-body', 'mode-chevron');
 bindToggle('stats-toggle', 'stats-body', 'stats-chevron');
 bindToggle('gmaps-toggle', 'gmaps-body', 'gmaps-chevron');
-bindToggle('sister-toggle','sister-body','sister-chevron');
+bindToggle('sister-toggle', 'sister-body', 'sister-chevron');
 
+schedulePaint();
 </script>
 </body>
 </html>

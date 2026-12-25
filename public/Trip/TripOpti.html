@@ -6,6 +6,7 @@
 <title>TripOpti — Browser-native route optimization · BD × AI Lab</title>
 <meta name="description" content="TripOpti is the browser-native route optimization product transfer from BD × AI Lab TSP research, with Fast, Deep and experimental Deep · MDL×DCC search modes.">
 <link rel="canonical" href="https://www.mdlxdcc.org/Trip/TripOpti.html">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TripOpti — Browser-native route optimization">
 <meta property="og:description" content="From TSP research to a local browser engine: Fast, Deep and experimental Deep · MDL×DCC.">
@@ -20,6 +21,7 @@ section{padding:33px 0}.section-head{display:flex;justify-content:space-between;
 .note,.boundary{border:1px solid rgba(245,158,11,.26);background:rgba(245,158,11,.045);border-radius:15px;padding:18px;color:#d9e2ef}.boundary{border-color:rgba(34,211,238,.24);background:rgba(34,211,238,.035)}.related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.related a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.015)}.related a:hover{border-color:rgba(34,211,238,.45)}.related b{display:block;color:var(--cyan)}.related span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
 footer{padding:45px 0 70px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:20px}
 @media(max-width:850px){.metrics,.grid,.grid2,.flow,.related{grid-template-columns:1fr 1fr}}@media(max-width:560px){.metrics,.grid,.grid2,.flow,.related{grid-template-columns:1fr}.top .wrap{align-items:flex-start;flex-direction:column}.hero{padding-top:58px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -43,7 +45,7 @@ footer{padding:45px 0 70px;color:var(--muted);font-size:13px;border-top:1px soli
 <section>
 <div class="section-head"><h2>Three search depths</h2><p>One interface, different compute budgets. The deeper modes do more work; MDL×DCC also changes how search effort is governed.</p></div>
 <div class="grid">
-<article class="card"><div class="kicker green">Fast</div><h3>Immediate route ordering</h3><p>For ordinary trip use where a strong answer is needed quickly. It keeps the interaction lightweight and browser-native.</p></article>
+<article class="card"><div class="kicker green">Fast · Exact ≤ 14</div><h3>Held-Karp DP &amp; 2-opt + Or-opt</h3><p>Proves the exact global optimum locally in milliseconds via Held-Karp DP for up to 14 stops (round-trip or Start → End), and scales smoothly with deterministic 2-opt + Or-opt, time windows, local SVG mapping, and GPX/JSON/URL transfer.</p></article>
 <article class="card"><div class="kicker gold">Deep</div><h3>Classical deeper search</h3><p>Runs longer local search and keeps improving while the browser tab stays active. Useful as both a product mode and an A/B baseline.</p></article>
 <article class="card"><div class="kicker violet">Deep · MDL×DCC</div><h3>Governed search</h3><p>An experimental engine that watches search history, alternates exploration and intensification, keeps multiple operator families alive, and can use one or more CPU workers.</p></article>
 </div>

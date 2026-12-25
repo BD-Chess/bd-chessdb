@@ -8,12 +8,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="8Z Trip LAB">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <script src="presentation.js?v=20261009-desktop-pwa1"></script>
-  <script src="locale.js?v=20260913-budget1"></script>
-  <link rel="stylesheet" href="style.css?v=20261008-preview1">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <script src="ui-text.js?v=20261002-unified1"></script>
+  <script src="locale.js?v=20261225-wh34"></script>
+  <link rel="stylesheet" href="style.css?v=20261225-wh34">
+  <script src="ui-text.js?v=20261225-wh34"></script>
   <!-- BD VERSION SELECTOR STYLE START -->
   <style>
     header { flex-wrap: wrap; gap: 8px; }
@@ -28,6 +28,7 @@
 <style id="bd-home-link-style">.brand a.bd-lab-home{display:block;width:max-content;max-width:100%;margin-top:2px;color:var(--text-dim,#94a3b8);font:650 10px/1.35 system-ui,sans-serif;letter-spacing:.035em;text-decoration:none;border-bottom:1px dotted currentColor}.brand a.bd-lab-home:hover{color:var(--text-main,#f1f5f9);border-bottom-style:solid}.brand a.bd-lab-home:focus-visible{outline:2px solid currentColor;outline-offset:3px}</style>
 </head>
 <body>
+<a class="skip-link" href="#editorPanel" data-ui-text="Skip to Trip Editor">Skip to Trip Editor</a>
 <header id="tripPreviewDesktopTools" class="trip-preview-toolbar" aria-label="Desktop APP preview">
   <h2 class="trip-preview-title">TripOpti · <span>APP preview</span></h2>
   <nav class="trip-preview-nav" aria-label="Application versions"><a href="../">CURRENT</a><span aria-hidden="true">·</span><a href="../old/">PREVIOUS</a><span aria-hidden="true">·</span><a href="?view=lab" data-presentation-link="lab">LAB</a><span aria-hidden="true">·</span><a href="?view=app" data-presentation-link="app" aria-current="page">APP</a></nav>
@@ -38,15 +39,15 @@
     <header>
       <div class="header-main"><div class="brand">8Z <span>Optimizer</span><a class="bd-lab-home" href="https://www.mdlxdcc.org/index.html" target="_top" aria-label="BD × AI Lab — MDLxDCC.org homepage">BD × AI Lab</a></div>
       <nav data-ui-aria="Trip navigation" aria-label="Trip navigation">
-        <button id="btnPlanMode" class="nav-btn">Plan</button>
-        <button id="btnMapMode" class="nav-btn">Map</button>
+        <button id="btnPlanMode" type="button" class="nav-btn">Plan</button>
+        <button id="btnMapMode" type="button" class="nav-btn">Map</button>
         
 
         
-        <button id="btnDemo" class="nav-btn" aria-controls="helpOverlay">Demo</button>
-        <button id="btnHelp" class="nav-btn">Help</button>
+        <button id="btnDemo" type="button" class="nav-btn" aria-controls="helpOverlay">Demo</button>
+        <button id="btnHelp" type="button" class="nav-btn">Help</button>
       </nav>
-      </div><div class="header-meta"><div class="language-switch" role="group" aria-label="Language / Jezik"><button data-language="en">EN</button><button data-language="sl">SL</button></div>
+      </div><div class="header-meta"><button id="btnThemeToggle" type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch color theme" title="Switch color theme">☀️</button><div class="language-switch" role="group" aria-label="Language / Jezik"><button type="button" data-language="en">EN</button><button type="button" data-language="sl">SL</button></div>
       <!-- BD VERSION SELECTOR START -->
       <nav class="bd-versions" data-ui-aria="Trip version" aria-label="Trip version" style="flex-wrap:wrap">
 <a href="../">CURRENT</a>
@@ -64,9 +65,43 @@
     </header>
     <p id="offlineNotice" class="offline-notice" role="status" hidden></p>
 
+    <main id="workspaceMain" style="display:contents">
     <div class="panel" id="editorPanel">
       <div class="section-heading"><h3>Trip Editor</h3><a id="jumpLibrary" href="#librarySection">Library ↓</a></div>
+      <div class="quick-samples" role="group" aria-label="Quick 0-API sample trips">
+        <span class="quick-samples-label" data-ui-text="Quick samples (0-API):">Quick samples (0-API):</span>
+        <button type="button" class="sample-chip" data-quick-sample="slovenia8" data-ui-text="🇸🇮 Slovenia (8)">🇸🇮 Slovenia (8)</button>
+        <button type="button" class="sample-chip" data-quick-sample="rome8" data-ui-text="🇮🇹 Rome (8)">🇮🇹 Rome (8)</button>
+        <button type="button" class="sample-chip" data-quick-sample="paris8" data-ui-text="🇫🇷 Paris (8)">🇫🇷 Paris (8)</button>
+        <button type="button" class="sample-chip" data-quick-sample="timed6" data-ui-text="⏰ Timed Trip (6)">⏰ Timed Trip (6)</button>
+      </div>
       <textarea id="input" placeholder="Enter stops (e.g. Paris, London)..." spellcheck="false"></textarea>
+      <p class="editor-hint" data-ui-text="Optional: add @HH:MM-HH:MM for time window, P1/P2/P3 for priority, END for fixed finish.">Optional: add @HH:MM-HH:MM for time window, P1/P2/P3 for priority, END for fixed finish.</p>
+      <details id="quickAddDetails" class="quick-add-details">
+        <summary data-ui-text="+ Add stop with window / priority">+ Add stop with window / priority</summary>
+        <form id="quickAddForm" class="quick-add-form">
+          <label class="qa-full"><span>Name</span><input id="qaName" type="text" placeholder="e.g. Lake Bled" autocomplete="off"></label>
+          <label><span>Lat</span><input id="qaLat" type="number" step="any" min="-90" max="90" placeholder="46.3687"></label>
+          <label><span>Lon</span><input id="qaLon" type="number" step="any" min="-180" max="180" placeholder="14.1146"></label>
+          <label><span data-ui-text="Window">Window</span><input id="qaTwStart" type="time" aria-label="Window start"></label>
+          <label><span>→</span><input id="qaTwEnd" type="time" aria-label="Window end"></label>
+          <label><span data-ui-text="Priority">Priority</span>
+            <select id="qaPriority">
+              <option value="2" selected data-ui-text="Normal (P2)">Normal (P2)</option>
+              <option value="1" data-ui-text="High (P1)">High (P1)</option>
+              <option value="3" data-ui-text="Low (P3)">Low (P3)</option>
+            </select>
+          </label>
+          <label><span data-ui-text="Role">Role</span>
+            <select id="qaRole">
+              <option value="stop" selected data-ui-text="Stop">Stop</option>
+              <option value="start" data-ui-text="Start (START)">Start (START)</option>
+              <option value="end" data-ui-text="End (END)">End (END)</option>
+            </select>
+          </label>
+          <button type="submit" class="btn-primary qa-full" data-ui-text="Add stop">Add stop</button>
+        </form>
+      </details>
       <aside id="tspNotice" class="tsp-notice" hidden>
         <strong id="tspDatasetName"></strong>
         <p data-ui-text="TSP loads Planar distances by default: original rounded EUC_2D units, not kilometres. Turn off Planar distances to use great-circle kilometres. Duplicate locations keep their node IDs.">TSP loads Planar distances by default: original rounded EUC_2D units, not kilometres. Turn off Planar distances to use great-circle kilometres. Duplicate locations keep their node IDs.</p>
@@ -75,25 +110,35 @@
       </aside>
       
       <div class="grid-2" id="optimizeActions">
-        <button id="btnStandard" class="btn-primary">Optimize (Fast)</button>
-        <button id="btnDeep" class="btn-secondary">Optimize (Deep)</button>
+        <button id="btnStandard" type="button" class="btn-primary">Optimize (Fast)</button>
+        <button id="btnDeep" type="button" class="btn-secondary">Optimize (Deep)</button>
         <div id="bruteMini" hidden role="status" aria-live="off"></div>
       </div>
 
-      <div class="grid-2">
-        <button id="btnPrepare" class="btn-neutral" title="Fetch or refresh the road distance table for this trip. Google API usage applies.">Prepare distances</button>
-        <button id="btnCancelWork" class="btn-neutral" disabled>Cancel calculation</button>
+      <div class="route-type-row" role="group" aria-label="Route type">
+        <button id="btnRouteRound" type="button" class="btn-mode active" aria-pressed="true" data-ui-text="Round trip (loop)">Round trip (loop)</button>
+        <button id="btnRouteOpen" type="button" class="btn-mode" aria-pressed="false" data-ui-text="Open (Start → End)">Open (Start → End)</button>
       </div>
-      <p id="matrixStatus" style="font-size:12px;color:#94a3b8;line-height:1.4;">Drive / Walk optimize road distances. Missing distances are prepared automatically.</p>
+
+      <div class="depart-row">
+        <label for="departTime"><span data-ui-text="Departure">Departure</span></label>
+        <input id="departTime" type="time" value="08:00">
+      </div>
 
       <div class="grid-2">
-        <button id="btnDriving" class="btn-mode active">🚗 Drive</button>
-        <button id="btnWalking" class="btn-mode">🚶 Walk</button>
+        <button id="btnPrepare" type="button" class="btn-neutral" title="Fetch or refresh the road distance table for this trip. Google API usage applies.">Prepare distances</button>
+        <button id="btnCancelWork" type="button" class="btn-neutral" disabled>Cancel calculation</button>
+      </div>
+      <p id="matrixStatus" style="font-size:12px;line-height:1.4;">Drive / Walk optimize road distances. Missing distances are prepared automatically.</p>
+
+      <div class="grid-2">
+        <button id="btnDriving" type="button" class="btn-mode active">🚗 Drive</button>
+        <button id="btnWalking" type="button" class="btn-mode">🚶 Walk</button>
       </div>
 
       <div class="options">
         <label><input type="checkbox" id="chkRoundTrip" checked> <span data-ui-text="Round Trip">Round Trip</span></label>
-        <label><input type="checkbox" id="chkDirect"> <span data-ui-text="Direct Line">Direct Line</span></label>
+        <label><input type="checkbox" id="chkDirect" checked> <span data-ui-text="Direct Line">Direct Line</span></label>
         <label id="bruteOption"><input type="checkbox" id="chkBrute" disabled> <span data-ui-text="Brute Force">Brute Force</span></label>
         <label id="planarOption"><input type="checkbox" id="chkPlanar" disabled> <span data-ui-text="Planar distances (TSP)">Planar distances (TSP)</span></label>
         <label id="mdlOption"><input type="checkbox" id="chkMdl" autocomplete="off"> <span>Enable MDLxDCC (experimental)</span></label>
@@ -123,6 +168,17 @@
         <a href="#links" style="font-size:0.85rem; color:var(--primary); text-decoration:none;"><span data-ui-text="See map links ↓">See map links ↓</span></a>
       </div>
       
+      <div id="kpiSummary" class="kpi-summary" role="status" aria-live="polite" hidden>
+        <div class="kpi-card"><small data-ui-text="Original order:">Original order:</small><strong id="kpiBase">—</strong></div>
+        <div class="kpi-card"><small data-ui-text="Optimized:">Optimized:</small><strong id="kpiOpt">—</strong></div>
+        <div class="kpi-card kpi-card-saved"><small data-ui-text="Saved:">Saved:</small><strong id="kpiSaved">—</strong></div>
+        <div class="kpi-badges">
+          <span id="kpiSolver" class="kpi-badge">—</span>
+          <span id="kpiWindows" class="kpi-badge" hidden>—</span>
+        </div>
+        <p id="metricDisclaimer" class="metric-disclaimer" hidden></p>
+      </div>
+
       <div class="stats">
         <div><span id="distanceLabel"><span data-ui-text="Distance:">Distance:</span></span> <span id="distKm" class="val">—</span></div>
         <div id="savingBox"><span id="savingLabel" data-ui-text="Saving vs entered order:">Saving vs entered order:</span> <span id="savedKm" class="saved">—</span><details class="saving-explanation"><summary data-ui-text="Compared with what?">Compared with what?</summary><p id="savingDetails"></p><p data-ui-text="Saving uses the same distance table for both orders, with START first. The map distance comes from a separate route request and can differ slightly.">Saving uses the same distance table for both orders, with START first. The map distance comes from a separate route request and can differ slightly.</p></details></div>
@@ -133,10 +189,18 @@
         <span class="map-route-measure"><span id="mapRouteMetric"></span> <b id="mapRouteDistance"></b></span>
         <span id="mapRouteState"></span>
       </div>
+      <div id="localMapToolbar" class="local-map-toolbar" hidden>
+        <div class="map-view-tabs" role="group" aria-label="Map view">
+          <button id="btnViewLocalMap" type="button" class="map-tab-btn active" aria-pressed="true" data-ui-text="Local Map (0-API)">Local Map (0-API)</button>
+          <button id="btnViewGoogleMap" type="button" class="map-tab-btn" aria-pressed="false" data-ui-text="Google Map">Google Map</button>
+        </div>
+        <label class="baseline-toggle"><input type="checkbox" id="chkShowBaseline"> <span data-ui-text="Show original order">Show original order</span></label>
+      </div>
       <div id="mapContainer">
+        <div id="localMapCanvas" hidden></div>
         <div id="mapPlaceholder">
           <p><span data-ui-text="Map Inactive">Map Inactive</span></p>
-          <button id="btnEnableMap" data-ui-text="Load Map" class="btn-primary" style="width:auto;">Load Map</button>
+          <button id="btnEnableMap" type="button" data-ui-text="Load Map" class="btn-primary" style="width:auto;">Load Map</button>
         </div>
         <div id="map"></div>
       </div>
@@ -221,15 +285,16 @@
       </div>
 
 </section>      <div class="grid-2">
-        <button id="btnSave" class="btn-neutral">💾 Save</button>
-        <button id="btnLoad" class="btn-neutral">📂 Load</button>
-        <input type="file" id="fileLoader" hidden>
+        <button id="btnSave" type="button" class="btn-neutral">💾 Save</button>
+        <button id="btnLoad" type="button" class="btn-neutral" data-ui-text="📂 Import TXT / GPX / JSON">📂 Import TXT / GPX / JSON</button>
+        <input type="file" id="fileLoader" accept=".txt,.gpx,.json,.geojson,text/plain,application/gpx+xml,application/json" hidden>
       </div>
 
 
     </div>
 
     <div id="demoPanel" class="panel" hidden aria-labelledby="demoTitle"></div>
+    </main>
 
     <div id="chatPanel">
       <div class="chat-head" role="button" tabindex="0" aria-expanded="false" aria-controls="chatHistory chatInput" aria-label="Open trip assistant">
@@ -286,9 +351,12 @@
   </dialog>
   <script src="shield-codec.js?v=20260914-mdl-pool1"></script>
   <script src="private-client.js?v=20261002-unified1"></script>
-  <script src="app.js?v=20261002-unified1"></script>
-  <script src="lab.js?v=20261002-unified1"></script>
-  <script src="pwa.js?v=20261002-unified1"></script>
+  <script src="held-karp.js?v=20261225-wh34"></script>
+  <script src="trip-io.js?v=20261225-wh34"></script>
+  <script src="trip-local-map.js?v=20261225-wh34"></script>
+  <script src="app.js?v=20261225-wh34"></script>
+  <script src="lab.js?v=20261225-wh34"></script>
+  <script src="pwa.js?v=20261225-wh34"></script>
 
 </body>
 </html>

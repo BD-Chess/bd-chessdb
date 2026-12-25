@@ -20,14 +20,14 @@
       #editorPanel details.tsp-notice p { margin:6px 0; }
       #editorPanel .mdl-controls > .collapsible-help { margin:6px 0; }
       #editorPanel .mdl-checkpoint-details button { width:auto; max-width:100%; padding:7px 10px; font-size:12px; margin:6px 6px 0 0; white-space:normal; overflow-wrap:anywhere; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border); box-shadow:none; }
-      #editorPanel .mdl-checkpoint-details button:not(:disabled):hover { background:#111827; border-color:#334155; color:#fff; }
-      #editorPanel .mdl-checkpoint-details button:disabled { opacity:1; background:#1f2937; color:#60a5fa; border-color:#334155; }
+      #editorPanel .mdl-checkpoint-details button:not(:disabled):hover { background:var(--surface-hover, #111827); border-color:var(--border-strong, #334155); color:var(--text-main, #fff); }
+      #editorPanel .mdl-checkpoint-details button:disabled { opacity:1; background:var(--surface-muted, #1f2937); color:var(--primary, #60a5fa); border-color:var(--border-strong, #334155); }
       #editorPanel .mdl-checkpoint-details button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
-      html, body, * { scrollbar-width:thin; scrollbar-color:#334155 #0b0f14; }
+      html, body, * { scrollbar-width:thin; scrollbar-color:var(--scroll-thumb, #334155) var(--bg-app, #0b0f14); }
       *::-webkit-scrollbar { width:10px; height:10px; }
-      *::-webkit-scrollbar-track { background:#0b0f14; }
-      *::-webkit-scrollbar-thumb { background:#334155; border:2px solid #0b0f14; border-radius:999px; }
-      *::-webkit-scrollbar-thumb:hover { background:#475569; }
+      *::-webkit-scrollbar-track { background:var(--bg-app, #0b0f14); }
+      *::-webkit-scrollbar-thumb { background:var(--scroll-thumb, #334155); border:2px solid var(--bg-app, #0b0f14); border-radius:999px; }
+      *::-webkit-scrollbar-thumb:hover { background:var(--scroll-thumb-hover, #475569); }
       #editorPanel .brute-help-details #bruteInfo { padding:0 10px 8px; margin:6px 0 0; }
       #editorPanel #bruteHelpCount { font-weight:400; color:var(--text-dim); }
     `;
@@ -138,10 +138,41 @@
     setTimeout(()=>observer.disconnect(),5000);
   }
 
+  function initThemeToggle(){
+    const KEY='8z_trip_theme_v1';
+    const root=document.documentElement;
+    const btn=$('btnThemeToggle');
+    const getSaved=()=>{try{const v=localStorage.getItem(KEY);return v==='light'||v==='dark'?v:null;}catch(_){return null;}};
+    const initial=getSaved()||(window.matchMedia?.('(prefers-color-scheme: light)').matches?'light':'dark');
+    const applyTheme=theme=>{
+      root.dataset.theme=theme;
+      const meta=document.querySelector('meta[name="theme-color"]');
+      if(meta) meta.setAttribute('content', theme==='light' ? '#f4f7fb' : '#0b0f14');
+      if(btn){
+        const isLight=theme==='light';
+        btn.setAttribute('aria-pressed', String(isLight));
+        btn.textContent=isLight?'🌙':'☀️';
+        const sl=window.MDLxDCCLocale?.current()==='sl';
+        btn.title=isLight?(sl?'Preklopi na temno temo':'Switch to dark theme'):(sl?'Preklopi na svetlo temo':'Switch to light theme');
+        btn.setAttribute('aria-label', btn.title);
+      }
+    };
+    applyTheme(initial);
+    if(btn){
+      btn.addEventListener('click',()=>{
+        const next=root.dataset.theme==='light'?'dark':'light';
+        try{localStorage.setItem(KEY,next);}catch(_){}
+        applyTheme(next);
+      });
+    }
+    window.MDLxDCCLocale?.subscribe(()=>applyTheme(root.dataset.theme||'dark'));
+  }
+
   document.addEventListener('DOMContentLoaded',()=>{
+    initThemeToggle();
     installCollapsibleHelp();
     promoteTspLibraryForTesting();
-    const labels={btnPlanMode:'Plan',btnMapMode:'Map',btnHelp:'Help',btnDeep:'Optimize (Deep)',btnPrepare:'Prepare distances',btnCancelWork:'Cancel calculation',btnDriving:'🚗 Drive',btnWalking:'🚶 Walk',btnSave:'💾 Save',btnLoad:'📂 Load',jumpLibrary:'Library ↓',jumpEditor:'Editor ↑'};
+    const labels={btnPlanMode:'Plan',btnMapMode:'Map',btnHelp:'Help',btnDeep:'Optimize (Deep)',btnPrepare:'Prepare distances',btnCancelWork:'Cancel calculation',btnDriving:'🚗 Drive',btnWalking:'🚶 Walk',btnSave:'💾 Save',btnLoad:'📂 Import TXT / GPX / JSON',jumpLibrary:'Library ↓',jumpEditor:'Editor ↑'};
     for(const [id,text] of Object.entries(labels)) UI.set($(id),text);
     UI.set(document.querySelector('#editorPanel h3'),'Trip Editor');
     UI.set(document.querySelector('#librarySection h3'),'Trip Library');

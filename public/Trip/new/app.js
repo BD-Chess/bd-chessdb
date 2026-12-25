@@ -8,6 +8,7 @@
   // Same-origin function: credentials and the Gemini model are configured server-side.
   const PROXY_URL = '/.netlify/functions/gemini';
   const PAGES_ONLY = location.hostname === 'bd-chess.github.io';
+  const LOCAL_HOST = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   
   let worker = createWorker();
   const roadPlanner = new globalThis.TripRoadMatrix();
@@ -44,11 +45,15 @@
   let statusTimer;
   let optimizationPending = false;
   let lastSolvedPoints = null;
+  let lastBaselinePoints = null;
+  let lastSchedule = null;
+  let lastAlgorithm = null;
   let lastTravelSnapshot = null;
   let lastDirectKm = null;
   let lastPlanarCost = null;
   let currentTravelMode = 'DRIVING';
-  let currentNavApp = 'apple'; // Default to Apple for the list
+  let currentNavApp = 'google'; // API-free Google Maps, OpenStreetMap, or Apple Maps
+  let mapViewMode = 'local'; // 'local' (0-API SVG) or 'google'
   let mapScriptLoadingPromise = null;
   let chatHistoryBuffer = [];
   let chatRequestPending = false;
@@ -206,7 +211,20 @@
       }
 
       let isStart = /\bSTART\b/i.test(line);
-      line = line.replace(/\bSTART\b/i, '').trim();
+      let isEnd = !isStart && /\bEND\b/i.test(line);
+      line = line.replace(/\bSTART\b/i, '').replace(/\bEND\b/i, '').trim();
+
+      let twTag = '';
+      const twMatch = /@(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/.exec(line);
+      if (twMatch) { twTag = `@${twMatch[1]}-${twMatch[2]}`; line = line.replace(twMatch[0], '').trim(); }
+      let dwellTag = '';
+      const dwellMatch = /~(\d{1,3})m\b/i.exec(line);
+      if (dwellMatch) { dwellTag = `~${dwellMatch[1]}m`; line = line.replace(dwellMatch[0], '').trim(); }
+      let prioTag = '';
+      const prioMatch = /\b(P[123])\b/i.exec(line);
+      if (prioMatch) { prioTag = prioMatch[1].toUpperCase(); line = line.replace(prioMatch[0], '').trim(); }
+      const suffix = [twTag, dwellTag, prioTag, isStart ? 'START' : (isEnd ? 'END' : '')].filter(Boolean).join(' ');
+      const sufStr = suffix ? ' ' + suffix : '';
 
       let name = line;
       let lat = null, lon = null;
@@ -230,12 +248,12 @@
         const latN = Number(lat), lonN = Number(lon);
         if (Number.isFinite(latN) && Number.isFinite(lonN) && Math.abs(latN) <= 90 && Math.abs(lonN) <= 180) {
           const format = /^[a-z]+\d+ #\d+$/.test(name) ? n => String(n) : compactCoord;
-          line = `${name} | ${format(latN)}, ${format(lonN)}${isStart ? ' START' : ''}`;
+          line = `${name} | ${format(latN)}, ${format(lonN)}${sufStr}`;
         } else {
-          line = `${name} | ${lat}, ${lon}${isStart ? ' START' : ''}`;
+          line = `${name} | ${lat}, ${lon}${sufStr}`;
         }
-      } else if (isStart) {
-        line = `${line} START`;
+      } else if (suffix) {
+        line = `${line}${sufStr}`;
       }
 
       const key = 's:' + line.toLowerCase();
@@ -275,6 +293,7 @@
         direct: $('chkDirect').checked,
         planar: $('chkPlanar').checked,
         roundTrip: $('chkRoundTrip').checked,
+        departTime: $('departTime')?.value || '08:00',
         chatBuf: chatHistoryBuffer,
         chatHTML: $('chatHistory').innerHTML,
         ts: Date.now()
@@ -284,30 +303,40 @@
   }
   
   function restoreState() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('trip')) {
+    const shared = window.TripIO?.decodeShareUrl(window.location);
+    if (shared && shared.text) {
         try {
-            const sharedTrip = params.get('trip');
-            $('input').value = sharedTrip;
-            if (PAGES_ONLY) $('chkDirect').checked = true;
-            if (/^# TSP source: /m.test(sharedTrip)) { $('chkDirect').checked = true; $('chkPlanar').checked = true; }
-            window.history.replaceState({}, document.title, window.location.pathname);
+            $('input').value = shared.text;
+            if (typeof shared.roundTrip === 'boolean') $('chkRoundTrip').checked = shared.roundTrip;
+            if (shared.mode === 'DRIVING' || shared.mode === 'WALKING') { currentTravelMode = shared.mode; updateModeButtons(); }
+            if (typeof shared.direct === 'boolean') $('chkDirect').checked = PAGES_ONLY || shared.direct;
+            else if (PAGES_ONLY || LOCAL_HOST) $('chkDirect').checked = true;
+            if (Number.isFinite(shared.departMin) && $('departTime')) $('departTime').value = window.TripIO.formatMinutes(shared.departMin);
+            if (/^# TSP source: /m.test(shared.text)) { $('chkDirect').checked = true; $('chkPlanar').checked = true; }
+            syncRouteTypeButtons();
+            if (shared.source === 'query') window.history.replaceState({}, document.title, window.location.pathname);
             setStatus('Shared trip loaded!', 'ok');
-            setPlanningMode(true); 
+            setPlanningMode(false);
             return true;
         } catch(e) { console.error("Share load failed", e); }
     }
 
     try {
         const sStr = localStorage.getItem(STORAGE_KEY);
-        if (!sStr) return false;
+        if (!sStr) {
+            $('chkDirect').checked = true;
+            syncRouteTypeButtons();
+            return false;
+        }
         const s = JSON.parse(sStr);
         $('input').value = s.t || ''; 
         currentTravelMode = s.m || 'DRIVING'; 
-        $('chkDirect').checked = PAGES_ONLY || (typeof s.direct === 'boolean' ? s.direct : /^# TSP source: /m.test($('input').value));
+        $('chkDirect').checked = PAGES_ONLY || (typeof s.direct === 'boolean' ? s.direct : true);
         $('chkPlanar').checked = $('chkDirect').checked && (typeof s.planar === 'boolean' ? s.planar : /^# TSP source: /m.test($('input').value));
         if (typeof s.roundTrip === 'boolean') $('chkRoundTrip').checked = s.roundTrip;
-        updateModeButtons(); 
+        if (s.departTime && $('departTime')) $('departTime').value = s.departTime;
+        updateModeButtons();
+        syncRouteTypeButtons();
 
         if (s.chatBuf && s.chatHTML) {
             chatHistoryBuffer = s.chatBuf;
@@ -321,44 +350,57 @@
     return false;
   }
 
+  function currentDepartMin() {
+    return window.TripIO?.parseMinutes($('departTime')?.value) ?? 480;
+  }
+
+  function syncRouteTypeButtons() {
+    const rt = !!$('chkRoundTrip')?.checked;
+    const bLoop = $('btnRouteRound'), bOpen = $('btnRouteOpen');
+    if (bLoop) { bLoop.classList.toggle('active', rt); bLoop.setAttribute('aria-pressed', String(rt)); }
+    if (bOpen) { bOpen.classList.toggle('active', !rt); bOpen.setAttribute('aria-pressed', String(!rt)); }
+  }
+
   window.shareTrip = function() {
       const tripData = $('input').value.trim();
       if (!tripData) { setStatus('List is empty!', 'bad'); return; }
-      const url = window.location.origin + window.location.pathname + '?trip=' + encodeURIComponent(tripData);
-      navigator.clipboard.writeText(url).then(() => {
+      const hash = window.TripIO.encodeShareHash({
+        text: tripData,
+        roundTrip: $('chkRoundTrip').checked,
+        mode: currentTravelMode,
+        direct: $('chkDirect').checked,
+        departMin: currentDepartMin()
+      });
+      const url = window.location.origin + window.location.pathname + hash;
+      try { history.replaceState(null, '', hash); } catch (_) {}
+      const btn = $('btnShareTrip');
+      const notify = () => {
           setStatus('Link copied!', 'ok');
-          const btn = $('btnShareTrip');
-          const originalText = btn.innerHTML;
-          UI.set(btn, '✅ Copied!');
-          setTimeout(() => {delete btn.dataset.uiText;btn.innerHTML = originalText;}, 2000);
-      }).catch(() => prompt(t("Copy this link:"), url));
+          if (btn) {
+            const originalText = btn.innerHTML;
+            UI.set(btn, '✅ Copied!');
+            setTimeout(() => { delete btn.dataset.uiText; btn.innerHTML = originalText; UI.render(btn); }, 2000);
+          }
+      };
+      if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(url).then(notify).catch(() => { setStatus('Link copied!', 'ok'); });
+      } else {
+          notify();
+      }
+      return url;
   };
 
-  // --- GPX EXPORT LOGIC ---
-  function generateGPX(points) {
-    const head = `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="8Z Trip Optimizer">
-  <metadata>
-    <name>8Z Optimized Route</name>
-    <desc>Generated by 8Z Trip Optimizer</desc>
-  </metadata>`;
-    
-    let wpts = '';
-    points.forEach(p => {
-      const name = p.name.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
-      wpts += `\n  <wpt lat="${p.lat}" lon="${p.lon}">\n    <name>${name}</name>\n  </wpt>`;
-    });
-
-    let trk = '\n  <trk>\n    <name>Optimized Track</name>\n    <trkseg>';
-    points.forEach(p => {
-      trk += `\n      <trkpt lat="${p.lat}" lon="${p.lon}"></trkpt>`;
-    });
-    if($('chkRoundTrip').checked && points.length > 0) {
-       trk += `\n      <trkpt lat="${points[0].lat}" lon="${points[0].lon}"></trkpt>`;
-    }
-    trk += '\n    </trkseg>\n  </trk>';
-
-    return head + wpts + trk + '\n</gpx>';
+  // --- GPX & JSON EXPORT LOGIC (0-API, standards-compliant) ---
+  function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
   window.downloadGPX = function() {
@@ -367,17 +409,45 @@
       return;
     }
     try {
-      const gpxContent = generateGPX(lastSolvedPoints);
-      const blob = new Blob([gpxContent], { type: 'application/gpx+xml' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '8z-route.gpx';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const gpxContent = window.TripIO.toGPX(lastSolvedPoints, {
+        roundTrip: $('chkRoundTrip').checked,
+        algorithm: lastAlgorithm,
+        totalKm: lastDirectKm,
+        metric: $('chkDirect').checked ? 'direct' : 'road',
+        schedule: lastSchedule
+      });
+      triggerDownload(gpxContent, '8z-route.gpx', 'application/gpx+xml');
       setStatus('GPX Downloaded!', 'ok');
+    } catch(e) {
+      console.error(e);
+      setStatus('Export failed.', 'bad');
+    }
+  };
+
+  window.downloadJSON = function() {
+    const raw = $('input').value.trim();
+    const stops = lastSolvedPoints?.length ? lastSolvedPoints : parseStops(raw).pts;
+    if (!stops.length) {
+      setStatus('List is empty!', 'bad');
+      return;
+    }
+    try {
+      const jsonContent = window.TripIO.toJSON({
+        mode: currentTravelMode,
+        roundTrip: $('chkRoundTrip').checked,
+        direct: $('chkDirect').checked,
+        departMin: currentDepartMin(),
+        editorText: raw,
+        stops,
+        metrics: {
+          algorithm: lastAlgorithm,
+          directKm: lastDirectKm,
+          planarCost: lastPlanarCost,
+          violations: lastSchedule?.violations ?? 0
+        }
+      });
+      triggerDownload(jsonContent, '8z-route.json', 'application/json');
+      setStatus('JSON Downloaded!', 'ok');
     } catch(e) {
       console.error(e);
       setStatus('Export failed.', 'bad');
@@ -400,16 +470,31 @@
 
   // --- 7. INPUT & MAPS ---
   function parseStops(text) {
-    const lines = text.split(/\r?\n/);
+    const lines = String(text || '').split(/\r?\n/);
     const pts = [];
     let startIdx = 0;
+    let endIdx = -1;
     const coordRe = /(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/;
 
-    for (let raw of lines) {
-      raw = raw.trim();
+    for (let rawLine of lines) {
+      let raw = rawLine.trim();
       if (!raw || raw.startsWith('#')) continue;
-      let isStart = false;
+      let isStart = false, isEnd = false;
       if (/\bSTART\b/i.test(raw)) { isStart = true; raw = raw.replace(/\bSTART\b/i, '').trim(); }
+      else if (/\bEND\b/i.test(raw)) { isEnd = true; raw = raw.replace(/\bEND\b/i, '').trim(); }
+
+      let twStart = null, twEnd = null, dwellMin = null, priority = null;
+      const twM = /@(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/.exec(raw);
+      if (twM && window.TripIO) {
+        twStart = window.TripIO.parseMinutes(twM[1]);
+        twEnd = window.TripIO.parseMinutes(twM[2]);
+        raw = raw.replace(twM[0], '').trim();
+      }
+      const dwellM = /~(\d{1,3})m\b/i.exec(raw);
+      if (dwellM) { dwellMin = Number(dwellM[1]); raw = raw.replace(dwellM[0], '').trim(); }
+      const prioM = /\bP([123])\b/i.exec(raw);
+      if (prioM) { priority = Number(prioM[1]); raw = raw.replace(prioM[0], '').trim(); }
+
       let name = raw; let lat = null, lon = null;
       if (raw.includes('|')) {
         const parts = raw.split('|');
@@ -425,10 +510,12 @@
           name = (potentialName.length > 1) ? potentialName.replace(/^,/, '').trim() : `(${lat.toFixed(3)}, ${lon.toFixed(3)})`;
         }
       }
-      pts.push({ name, lat, lon, raw: raw });
+      pts.push({ name, lat, lon, raw: rawLine.trim(), isStart, isEnd, twStart, twEnd, dwellMin, priority });
       if (isStart) startIdx = pts.length - 1;
+      if (isEnd) endIdx = pts.length - 1;
     }
-    return { pts, startIdx };
+    if (endIdx === startIdx) endIdx = -1;
+    return { pts, startIdx, endIdx };
   }
 
   function validCoordinates(p) {
@@ -581,8 +668,61 @@
     UI.set($('mapRouteDistance'), fallback ? '' : formatKm(km));
   }
 
+  function renderLocalMap(points, { baseline = null, schedule = null } = {}) {
+    const canvas = $('localMapCanvas');
+    if (!canvas || !window.TripLocalMap) return;
+    if (!Array.isArray(points) || points.length < 2) {
+      canvas.replaceChildren();
+      canvas.hidden = true;
+      const ph = $('mapPlaceholder');
+      if (ph && !map) ph.style.display = 'flex';
+      return;
+    }
+    const ph = $('mapPlaceholder');
+    if (ph) ph.style.display = 'none';
+    const toolbar = $('localMapToolbar');
+    if (toolbar) toolbar.hidden = false;
+    const showLocal = mapViewMode !== 'google' || !map;
+    canvas.hidden = !showLocal;
+    if ($('map')) $('map').hidden = showLocal;
+    window.TripLocalMap.render(canvas, points, {
+      roundTrip: $('chkRoundTrip').checked,
+      planar: planarSelected(),
+      showBaseline: !!$('chkShowBaseline')?.checked,
+      baselinePoints: baseline || lastBaselinePoints,
+      schedule: schedule || lastSchedule,
+      useMiles,
+      lang: window.MDLxDCCLocale?.current() || 'en',
+      onStopSelect(idx) {
+        const items = $('routeList')?.querySelectorAll('li');
+        if (items && items[idx]) {
+          items.forEach(el => el.classList.remove('is-highlighted'));
+          items[idx].classList.add('is-highlighted');
+          items[idx].scrollIntoView({ block: 'nearest' });
+        }
+      }
+    });
+    updateMapToggleButtons();
+  }
+
+  function updateMapToggleButtons() {
+    const bLocal = $('btnViewLocalMap'), bGoogle = $('btnViewGoogleMap');
+    const isLocal = mapViewMode !== 'google' || !map;
+    if (bLocal) { bLocal.classList.toggle('active', isLocal); bLocal.setAttribute('aria-pressed', String(isLocal)); }
+    if (bGoogle) { bGoogle.classList.toggle('active', !isLocal); bGoogle.setAttribute('aria-pressed', String(!isLocal)); }
+  }
+
   async function updateMapVisualization(points, {preview = false, routeContext = null} = {}) {
-    if (!map) return;
+    renderLocalMap(points, { baseline: lastBaselinePoints, schedule: lastSchedule });
+    if (!map) {
+      showMapCaption(routeContext, planarSelected() ? null : lastDirectKm,
+        planarSelected() ? 'Planar TSP (EUC_2D)' : 'Air distance (great circle)');
+      if (planarSelected() && routeContext) {
+        UI.set($('mapRouteMetric'), 'Planar TSP (EUC_2D)');
+        UI.set($('mapRouteDistance'), formatValue(lastPlanarCost, true));
+      }
+      return;
+    }
     const version = ++visualizationVersion;
     const ph = $('mapPlaceholder'); if (ph) ph.style.display = 'none';
     const clearLines = () => {
@@ -751,32 +891,41 @@
   function renderLinks(links) {
     const el = $('links'); 
     
-    // UPDATED: Added Header "Open in Google Maps"
-    el.innerHTML = '<h4><span data-ui-text="Open in Google Maps">Open in Google Maps</span></h4>';
+    el.innerHTML = '<h4><span data-ui-text="Open in Navigation (0-API)">Open in Navigation (0-API)</span></h4>';
     
     for (const L of links) {
       const row = document.createElement('div'); row.className = 'linkrow';
-      row.style.display = 'flex'; row.style.flexWrap = 'wrap'; row.style.alignItems = 'center'; row.style.gap = '10px';
-      
-      // UPDATED: Changed label from 'Open in Google Map' to 'Pins'
-      row.innerHTML = `<span class="badge" style="min-width:60px;">${L.label}</span><div style="display:flex; gap:8px; flex:1;"><a href="${L.urlPins}" target="_blank" style="flex:1; text-align:center; padding:6px; background:rgba(59,130,246,0.1); border-radius:4px; font-size:0.85rem; text-decoration:none; color:#bfdbfe;"><span data-ui-text="📍 Pins">📍 Pins</span></a>${L.urlNames ? `<a href="${L.urlNames}" target="_blank" style="flex:1; text-align:center; padding:6px; background:rgba(16,185,129,0.1); color:#6ee7b7; border-radius:4px; font-size:0.85rem; text-decoration:none;"><span data-ui-text="🏷️ Names">🏷️ Names</span></a>` : ''}</div>`;
+      row.innerHTML = `<span class="badge">${L.label}</span><div class="linkrow-actions"><a href="${L.urlPins}" target="_blank" rel="noopener noreferrer" class="nav-link-chip nav-link-pins"><span data-ui-text="📍 Pins">📍 Pins</span></a>${L.urlNames ? `<a href="${L.urlNames}" target="_blank" rel="noopener noreferrer" class="nav-link-chip nav-link-names"><span data-ui-text="🏷️ Names">🏷️ Names</span></a>` : ''}</div>`;
       UI.set(row.querySelector('.badge'), L.label);
       el.appendChild(row);
     }
+
+    const osmLinks = lastSolvedPoints ? window.TripIO?.buildOsmLegLinks(lastSolvedPoints, $('chkRoundTrip').checked, currentTravelMode) : [];
+    if (osmLinks && osmLinks.length) {
+      for (const O of osmLinks) {
+        const row = document.createElement('div'); row.className = 'linkrow';
+        row.innerHTML = `<span class="badge badge-osm">${O.label}</span><div class="linkrow-actions"><a href="${O.url}" target="_blank" rel="noopener noreferrer" class="nav-link-chip nav-link-osm"><span data-ui-text="🗺️ OpenStreetMap">🗺️ OpenStreetMap</span></a></div>`;
+        UI.set(row.querySelector('.badge'), O.label);
+        el.appendChild(row);
+      }
+    }
+
     const shareArea = document.createElement('div');
     shareArea.className = 'share-area';
-    
-    // UPDATED: Renamed 'Share Link' to 'Share trip'
-    // UPDATED: Darkened GPX button background to #14532d (Dark Green)
     shareArea.innerHTML = `
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <button id="btnShareTrip" class="btn-share" onclick="window.shareTrip()"><span data-ui-text="🔗 Share trip">🔗 Share trip</span></button>
-        <button id="btnGPX" class="btn-share" style="background:#14532d; color:white; border-color:#14532d;" onclick="window.downloadGPX()"><span data-ui-text="⛰️ Save GPX">⛰️ Save GPX</span></button>
-        <button id="btnTravel" type="button" class="btn-primary" style="grid-column:1/-1" data-ui-text="On the road →">On the road →</button>
+      <div class="share-grid">
+        <button id="btnShareTrip" type="button" class="btn-share"><span data-ui-text="🔗 Share trip">🔗 Share trip</span></button>
+        <button id="btnGPX" type="button" class="btn-share btn-export-gpx"><span data-ui-text="⛰️ Save GPX">⛰️ Save GPX</span></button>
+        <button id="btnJSON" type="button" class="btn-share btn-export-json"><span data-ui-text="📄 Save JSON">📄 Save JSON</span></button>
+        <button id="btnTravel" type="button" class="btn-primary btn-travel-go" data-ui-text="On the road →">On the road →</button>
       </div>
     `;
     el.appendChild(shareArea);
+    $('btnShareTrip').addEventListener('click', () => window.shareTrip());
+    $('btnGPX').addEventListener('click', () => window.downloadGPX());
+    $('btnJSON').addEventListener('click', () => window.downloadJSON());
     $('btnTravel').addEventListener('click', openTravelMode);
+    UI.render(el);
   }
 
   function openTravelMode() {
@@ -821,55 +970,97 @@
   };
 
   function renderRouteList(points) {
-      const list = $('routeList'); list.innerHTML = '';
+      const list = $('routeList'); list.replaceChildren();
       const toggleRow = document.createElement('div');
-      toggleRow.style.cssText = "display:flex; justify-content:center; gap:10px; padding:10px; border-bottom:1px solid var(--border); margin-bottom:5px;";
-      const isGoogle = currentNavApp === 'google';
-      const activeStyle = "background:var(--primary); color:white; border-color:var(--primary);";
-      const inactiveStyle = "background:transparent; color:var(--text-dim); border:1px solid var(--border);";
-      toggleRow.innerHTML = `<button onclick="window.setNavApp('google')" style="padding:6px 12px; font-size:0.8rem; border-radius:20px; cursor:pointer; ${isGoogle ? activeStyle : inactiveStyle}">Google Maps</button><button onclick="window.setNavApp('apple')" style="padding:6px 12px; font-size:0.8rem; border-radius:20px; cursor:pointer; ${!isGoogle ? activeStyle : inactiveStyle}">Apple Maps</button>`;
+      toggleRow.className = 'nav-app-toggle';
+      toggleRow.setAttribute('role', 'group');
+      toggleRow.setAttribute('aria-label', 'Navigation provider');
+      for (const [key, label] of [['google', 'Google Maps'], ['osm', 'OpenStreetMap'], ['apple', 'Apple Maps']]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nav-app-pill' + (currentNavApp === key ? ' active' : '');
+        b.setAttribute('aria-pressed', String(currentNavApp === key));
+        b.textContent = label;
+        b.onclick = () => window.setNavApp(key);
+        toggleRow.appendChild(b);
+      }
       list.appendChild(toggleRow);
       const modeChar = currentTravelMode === 'DRIVING' ? 'd' : 'w';
       const googleMode = currentTravelMode === 'DRIVING' ? 'driving' : 'walking';
+      const sl = window.MDLxDCCLocale?.current() === 'sl';
+      const roundTrip = $('chkRoundTrip').checked;
+
       points.forEach((p, i) => { 
           const li = document.createElement('li');
+          const leg = lastSchedule?.legs?.[i];
+          if (leg?.violated) li.classList.add('route-stop-violated');
           const destCoords = `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`;
           let navUrl = "";
-          if (currentNavApp === 'apple') {
-              if (i === 0) navUrl = `http://maps.apple.com/?daddr=${destCoords}&dirflg=${modeChar}`;
-              else { const prevCoords = `${points[i-1].lat.toFixed(6)},${points[i-1].lon.toFixed(6)}`; navUrl = `http://maps.apple.com/?saddr=${prevCoords}&daddr=${destCoords}&dirflg=${modeChar}`; }
+          if (currentNavApp === 'osm' && window.TripIO) {
+              navUrl = window.TripIO.buildOsmPointLink(i > 0 ? points[i - 1] : null, p, currentTravelMode);
+          } else if (currentNavApp === 'apple') {
+              if (i === 0) navUrl = `https://maps.apple.com/?daddr=${destCoords}&dirflg=${modeChar}`;
+              else { const prevCoords = `${points[i-1].lat.toFixed(6)},${points[i-1].lon.toFixed(6)}`; navUrl = `https://maps.apple.com/?saddr=${prevCoords}&daddr=${destCoords}&dirflg=${modeChar}`; }
           } else {
               if (i === 0) navUrl = `https://www.google.com/maps/dir/?api=1&destination=${destCoords}&travelmode=${googleMode}`;
               else { const prevCoords = `${points[i-1].lat.toFixed(6)},${points[i-1].lon.toFixed(6)}`; navUrl = `https://www.google.com/maps/dir/?api=1&origin=${prevCoords}&destination=${destCoords}&travelmode=${googleMode}`; }
           }
-          const link=document.createElement('a');link.href=navUrl;link.target='_blank';link.rel='noopener';
-          link.append(document.createTextNode(`${i + 1}. ${p.name}`));
-          const detail=document.createElement('small'),label=document.createElement('span');
-          UI.set(label,'Tap to navigate here ↗');detail.append(label);link.append(detail);li.append(link);
+          const link = document.createElement('a');
+          link.href = navUrl; link.target = '_blank'; link.rel = 'noopener noreferrer';
+          const titleRow = document.createElement('span');
+          titleRow.className = 'route-stop-head';
+          titleRow.append(document.createTextNode(`${i + 1}. ${p.name}`));
+          if (i === 0) {
+            const tag = document.createElement('span'); tag.className = 'stop-tag stop-tag-start'; tag.textContent = 'START'; titleRow.append(' ', tag);
+          } else if (!roundTrip && i === points.length - 1) {
+            const tag = document.createElement('span'); tag.className = 'stop-tag stop-tag-end'; tag.textContent = sl ? 'KONEC' : 'END'; titleRow.append(' ', tag);
+          }
+          if (p.priority === 1 || p.priority === 3) {
+            const pt = document.createElement('span'); pt.className = `stop-tag stop-tag-p${p.priority}`; pt.textContent = `P${p.priority}`; titleRow.append(' ', pt);
+          }
+          if (leg && window.TripIO) {
+            const eta = document.createElement('span');
+            eta.className = 'stop-tag stop-tag-eta';
+            eta.textContent = `ETA ${window.TripIO.formatMinutes(leg.arrivalMin)}`;
+            titleRow.append(' ', eta);
+            if (Number.isFinite(p.twStart) && Number.isFinite(p.twEnd)) {
+              const win = document.createElement('span');
+              win.className = 'stop-tag ' + (leg.violated ? 'stop-tag-late' : 'stop-tag-ok');
+              win.textContent = leg.violated
+                ? (sl ? `⚠ Zamuda +${Math.round(leg.lateMin)} min (${window.TripIO.formatMinutes(p.twStart)}–${window.TripIO.formatMinutes(p.twEnd)})` : `⚠ Late +${Math.round(leg.lateMin)} min (${window.TripIO.formatMinutes(p.twStart)}–${window.TripIO.formatMinutes(p.twEnd)})`)
+                : `✓ ${window.TripIO.formatMinutes(p.twStart)}–${window.TripIO.formatMinutes(p.twEnd)}`;
+              titleRow.append(' ', win);
+            }
+          }
+          link.append(titleRow);
+          const detail = document.createElement('small'), label = document.createElement('span');
+          UI.set(label, 'Tap to navigate here ↗');
+          detail.append(label);
+          link.append(detail);
+          li.append(link);
           list.appendChild(li); 
       });
   }
 
-  // --- 9. LIBRARY (GEO-AWARE) ---
-  async function detectUserLocation() {
+  // --- 9. LIBRARY (LOCAL REGION HEURISTIC, 0 THIRD-PARTY CALLS) ---
+  function detectUserRegionLocal() {
     try {
-        const res = await fetch('https://ipapi.co/json/');
-        const data = await res.json();
-        const code = data.country_code; 
-        
-        // UPDATED: Check for US/UK to set imperial units
-        if (['US', 'GB'].includes(code)) useMiles = true;
-
-        if (['US', 'CA', 'MX'].includes(code)) return 'Americas';
-        if (['CN', 'JP', 'KR', 'TH', 'VN', 'IN'].includes(code)) return 'Asia';
-        if (['DE', 'FR', 'IT', 'ES', 'UK', 'GB', 'SI'].includes(code)) return 'Europe';
-        return 'Global';
-    } catch(e) { return null; }
+      const lang = String(navigator.language || '');
+      const tz = String(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+      const usTz = /^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana\/)|^Pacific\/Honolulu/.test(tz);
+      if ((usTz && /-US$/i.test(lang)) || (tz === 'Europe/London' && /-GB$/i.test(lang))) useMiles = true;
+      if (tz.startsWith('America/')) return 'Americas';
+      if (tz.startsWith('Asia/')) return 'Asia';
+      if (tz.startsWith('Europe/')) return 'Europe';
+      if (tz.startsWith('Australia/') || tz.startsWith('Pacific/')) return 'Oceania';
+      if (tz.startsWith('Africa/')) return 'Africa';
+      return 'Europe';
+    } catch (_) { return 'Europe'; }
   }
 
-  async function initTripTree() {
+  function initTripTree() {
     if (!window.TRIP_LIBRARY) return;
-    const region = await detectUserLocation();
+    const region = detectUserRegionLocal();
     userRegion = region; 
     let sortedLib = window.TRIP_LIBRARY.slice();
     if (region) sortedLib.sort((a, b) => (b.region.includes(region) - a.region.includes(region)));
@@ -902,7 +1093,8 @@
             $('chkPlanar').checked = false;
             if ((trip.mode || cat.mode) === 'WALKING' || trip.id.includes('WALKING')) setTravelMode('WALKING', false);
             else setTravelMode('DRIVING', false);
-            $('chkDirect').checked = PAGES_ONLY || trip.id.includes('GLOBAL');
+            $('chkDirect').checked = PAGES_ONLY || LOCAL_HOST || !navigator.onLine || trip.id.includes('GLOBAL');
+            syncRouteTypeButtons();
             saveState(); $('mapRouteCaption').hidden = true;
             setStatus(`Loaded: ${trip.label}`, 'ok'); renderSuggestions('bigChatHistory');
           };
@@ -1308,7 +1500,7 @@ Bad example:
   const AIR_NAME = 'Our Optimize (Deep · Air)';
 
   function createWorker() {
-    const w = new Worker('worker.js?v=20260913-budget1');
+    const w = new Worker('worker.js?v=20261225-wh34');
     w.onmessage = handleWorkerMessage;
     w.onerror = () => {
       if(activeJob?.diagnostics)observeOrdinaryDiagnostics({...activeJob.latest,type:'error',reason:'worker_error'},activeJob);
@@ -1382,12 +1574,20 @@ Bad example:
       if (now - (job.lastComparisonRefresh ?? -Infinity) < mapRefreshInterval()) return;
       job.lastComparisonRefresh = now;
     }
-    const name = msg.algorithm === 'brute' ? 'Brute Force' : job.private ? 'Our Optimize (Deep · MDLxDCC)' : job.profile === 'deep' ? 'Our Optimize (Deep)' : 'Our Optimize (Fast)';
-    const state = msg.algorithm === 'brute'
+    const name = msg.algorithm === 'brute' ? 'Brute Force'
+      : msg.algorithm === 'held-karp' ? 'Exact Held-Karp DP'
+      : msg.algorithm === 'tw-2opt-oropt' ? 'Time-Window 2-opt + Or-opt'
+      : job.private ? 'Our Optimize (Deep · MDLxDCC)'
+      : job.profile === 'deep' ? 'Our Optimize (Deep)' : 'Our Optimize (Fast)';
+    const state = msg.algorithm === 'held-karp'
+      ? 'Exact Held-Karp DP · Proven optimum'
+      : msg.algorithm === 'tw-2opt-oropt'
+      ? (msg.schedule?.violations ? `${msg.schedule.violations} time-window violation(s) (+${Math.round(msg.schedule.totalLateMin)} min late)` : 'All time windows met')
+      : msg.algorithm === 'brute'
       ? (msg.exact ? 'Exact optimum for this table' : msg.cancelled ? 'Cancelled · best found' : 'Running · best found')
       : job.profile==='deep' && msg.type==='progress' ? 'Running · best found'
       : job.profile==='deep' && msg.reason ? deepFinishLabel(msg) : 'Best found · optimum not proven';
-    if (msg.algorithm === 'brute' && msg.exact) provenExactKm = routeValue(msg);
+    if ((msg.algorithm === 'brute' || msg.algorithm === 'held-karp') && msg.exact) provenExactKm = routeValue(msg);
     const assessment = job.planar && (!job.private || msg.privateReceipt?.referenceApplicable) ? TripTspMetric.assess(msg.pointsSorted,job.points,job.reference,job.roundTrip,msg.totalCost) : null;
     const timing=job.private?msg.privateReceipt?.timing:job.diagnostics?ordinaryTiming(job.diagnostics):null;
     const comparableMs=timing?.mixed_timing_semantics?null:timing?.budget_used_ms??msg.elapsedMs;
@@ -1401,15 +1601,16 @@ Bad example:
     const job = comparisonJob;
     if (!job) return;
     const body = $('comparisonRows'); body.replaceChildren();
-    for (const [method, result] of [...comparisons].sort((a,b)=>['Our Optimize (Fast)','Our Optimize (Deep)','Brute Force',AIR_NAME].indexOf(a[0])-['Our Optimize (Fast)','Our Optimize (Deep)','Brute Force',AIR_NAME].indexOf(b[0]))) {
+    const orderRank = ['Exact Held-Karp DP', 'Time-Window 2-opt + Or-opt', 'Our Optimize (Fast)', 'Our Optimize (Deep)', 'Our Optimize (Deep · MDLxDCC)', 'Brute Force', AIR_NAME];
+    for (const [method, result] of [...comparisons].sort((a,b) => orderRank.indexOf(a[0]) - orderRank.indexOf(b[0]))) {
       const row = document.createElement('tr');
       if (method === AIR_NAME) row.className = 'air-comparison';
-      else if (method === 'Our Optimize (Deep)') row.className = 'deep-comparison';
+      else if (method === 'Exact Held-Karp DP' || method === 'Our Optimize (Deep)') row.className = 'deep-comparison';
       else if (method === 'Our Optimize (Deep · MDLxDCC)') {
-        row.style.cssText = 'background:rgba(212,175,55,.12);color:#f4d675;font-weight:600';
+        row.className = 'mdl-comparison';
       }
       let description = result.state;
-      if (method !== 'Brute Force' && method !== AIR_NAME && provenExactKm !== null) {
+      if (method !== 'Brute Force' && method !== 'Exact Held-Karp DP' && method !== 'Time-Window 2-opt + Or-opt' && method !== AIR_NAME && provenExactKm !== null) {
         description = Math.abs(result.km-provenExactKm) <= 1e-9 ? 'Matches exact optimum' : `${formatValue(result.km-provenExactKm,result.planar)} above exact optimum`;
       }
       if (result.assessment) {
@@ -1424,21 +1625,21 @@ Bad example:
     }
     $('comparisonPanel').hidden = false;
     UI.set(document.querySelectorAll('#comparisonPanel th')[1],'Budget / observed time');
-    UI.set($('comparisonNote'), `${metricName(job)} · ${job.roundTrip ? 'Round trip' : 'Open trip'} · START`);
+    const routeKind = job.roundTrip ? 'Round trip' : (job.endIdx >= 0 ? 'Open trip · Fixed END' : 'Open trip · Free END');
+    UI.set($('comparisonNote'), `${metricName(job)} · ${routeKind} · START`);
     UI.set($('comparisonDetails'), 'Same stops, START and distance units are required. MDLxDCC reports elapsed budget including local overhead, minus explicit pauses. Ordinary Deep reports observed wall time, including message latency. Worker compute time is separate. Mixed legacy timing is not comparable. External Google data fetching is separate.');
   }
 
   function ensureAirComparison(points, startIdx, job) {
-    // Large direct datasets already use air distances; do not start a second,
-    // expensive Deep job silently after the user's explicit Fast calculation.
-    if (job.planar || (job.direct && points.length > 100)) return;
-    const key = JSON.stringify([points.map(p => [p.lat,p.lon]),startIdx,job.roundTrip]);
+    // Skip redundant background worker when already solved directly with exact Held-Karp, constrained TW, or large direct set.
+    if (job.planar || job.direct) return;
+    const key = JSON.stringify([points.map(p => [p.lat,p.lon]),startIdx,job.endIdx ?? -1,job.roundTrip]);
     if (airCache?.key === key) {
       comparisons.set(AIR_NAME, airCache.result); renderComparison(); return;
     }
     if (airWorker) return;
     const expectedComparison = comparisonKey;
-    const w = new Worker('worker.js?v=20260913-budget1'); airWorker = w;
+    const w = new Worker('worker.js?v=20261225-wh34'); airWorker = w;
     w.onmessage = ({data:m}) => {
       if (m.type !== 'result' && m.type !== 'error') return;
       w.terminate(); if (airWorker === w) airWorker = null;
@@ -1449,7 +1650,7 @@ Bad example:
       } else setStatus('Air comparison could not complete: ' + m.error, 'warn');
     };
     w.onerror = () => { w.terminate(); if (airWorker === w) airWorker = null; };
-    w.postMessage({type:'solve',profile:'air-comparison',jobId:job.jobId,points,startIdx,roundTrip:job.roundTrip});
+    w.postMessage({type:'solve',profile:'air-comparison',jobId:job.jobId,points,startIdx,endIdx:job.endIdx ?? -1,roundTrip:job.roundTrip});
   }
 
 
@@ -1472,29 +1673,81 @@ Bad example:
 
   function showSavings(msg) {
     const planar = msg.metric === 'tsp-euc2d';
-    const base=baseValue(msg), value=routeValue(msg);
+    const base = baseValue(msg), value = routeValue(msg);
     const saving = Math.max(0, base - value);
     const percent = base > 0 ? 100 * saving / base : 0;
     UI.set($('savingLabel'), 'Saving vs entered order:');
-    UI.set($('savedKm'), `${formatValue(saving,planar)} (${percent.toFixed(2)}%)`);
-    UI.set($('savingDetails'), `Entered order: ${formatValue(base,planar)} · Optimized order: ${formatValue(value,planar)} · ${planar ? 'Planar TSP (EUC_2D)' : msg.metric === 'road' ? 'Road distance table' : 'Great-circle air distances'} · START`);
+    UI.set($('savedKm'), `${formatValue(saving, planar)} (${percent.toFixed(2)}%)`);
+    UI.set($('savingDetails'), `Entered order: ${formatValue(base, planar)} · Optimized order: ${formatValue(value, planar)} · ${planar ? 'Planar TSP (EUC_2D)' : msg.metric === 'road' ? 'Road distance table' : 'Great-circle air distances'} · START`);
     $('savingBox').dataset.uiTitle = planar ? 'Reduction versus the entered order, using original rounded EUC_2D costs.' : msg.metric === 'road' ? 'Reduction versus entered order with START first, measured using the same directed road distance table.' : 'Reduction versus entered order with START first, measured using the same great-circle distances.';
+
+    // High-clarity KPI summary & honest distance metric notice
+    const kpi = $('kpiSummary');
+    if (kpi) {
+      kpi.hidden = false;
+      if ($('kpiBase')) $('kpiBase').textContent = formatValue(base, planar);
+      if ($('kpiOpt')) $('kpiOpt').textContent = formatValue(value, planar);
+      if ($('kpiSaved')) $('kpiSaved').textContent = `−${formatValue(saving, planar)} (${percent.toFixed(1)}%)`;
+      const solverEl = $('kpiSolver');
+      if (solverEl) {
+        const solverText = msg.algorithm === 'held-karp'
+          ? 'Exact Held-Karp DP · Proven optimum'
+          : msg.algorithm === 'tw-2opt-oropt'
+          ? 'Time-Window 2-opt + Or-opt'
+          : msg.algorithm === 'brute'
+          ? (msg.exact ? 'Brute Force · Exact optimum for this table' : 'Brute Force')
+          : '2-opt + Or-opt';
+        UI.set(solverEl, solverText);
+        solverEl.classList.toggle('badge-exact', !!msg.exact);
+      }
+      const winEl = $('kpiWindows');
+      if (winEl) {
+        const hasTW = msg.schedule && msg.pointsSorted?.some(p => Number.isFinite(p.twStart) || Number.isFinite(p.twEnd));
+        winEl.hidden = !hasTW;
+        if (hasTW) {
+          const v = msg.schedule.violations;
+          winEl.classList.toggle('badge-warn', v > 0);
+          winEl.classList.toggle('badge-ok', v === 0);
+          UI.set(winEl, v > 0
+            ? `${v} time-window violation(s) (+${Math.round(msg.schedule.totalLateMin)} min late)`
+            : 'All time windows met');
+        }
+      }
+      const disc = $('metricDisclaimer');
+      if (disc) {
+        disc.hidden = false;
+        UI.set(disc, planar
+          ? 'Original planar EUC_2D benchmark units (not kilometres).'
+          : msg.metric === 'road'
+          ? 'Directed road distance matrix (Google Routes).'
+          : 'Haversine straight-line distance — real road routes are typically 15–35% longer.');
+      }
+    }
     UI.render();
   }
 
   function showSolvedRoute(msg, job, preview = false) {
     lastSolvedPoints = msg.pointsSorted;
+    lastBaselinePoints = job.baselinePoints || null;
+    lastSchedule = msg.schedule || null;
+    lastAlgorithm = msg.algorithm || job.profile;
     lastTravelSnapshot = {
       input:$('input').value, mode:job.mode, roundTrip:job.roundTrip,
       direct:job.direct, planar:job.planar,
-      // Only coordinates authored in the editor may be saved. Geocoded Google
-      // coordinates, the road table and map geometry remain in memory only.
-      stops:msg.pointsSorted.map(p => {
+      stops:msg.pointsSorted.map((p, idx) => {
         const authored = parseStops(p.raw || '').pts[0];
         const ownCoords = authored?.name === p.name && validCoordinates(authored) &&
           authored.lat === p.lat && authored.lon === p.lon;
-        return {name:String(p.name || ''), lat:ownCoords ? authored.lat : null,
-          lon:ownCoords ? authored.lon : null};
+        const leg = lastSchedule?.legs?.[idx];
+        return {
+          name: String(p.name || ''),
+          lat: ownCoords ? authored.lat : null,
+          lon: ownCoords ? authored.lon : null,
+          twStart: Number.isFinite(p.twStart) ? p.twStart : null,
+          twEnd: Number.isFinite(p.twEnd) ? p.twEnd : null,
+          priority: p.priority ?? null,
+          violated: !!leg?.violated
+        };
       })
     };
     lastDirectKm = msg.directKm;
@@ -1511,8 +1764,16 @@ Bad example:
     const brute = job.profile === 'brute';
     const assessment = job.planar && (!job.private || msg.privateReceipt?.referenceApplicable) ? TripTspMetric.assess(msg.pointsSorted,job.points,job.reference,job.roundTrip,msg.totalCost) : null;
     const routeContext = {
-      method: brute ? 'Brute Force' : job.private ? 'Our Optimize (Deep · MDLxDCC)' : job.profile === 'deep' ? 'Our Optimize (Deep)' : 'Our Optimize (Fast)',
-      state: assessment?.reached ? 'Known optimum reached · gap 0%' : brute ? (msg.exact ? 'Exact optimum for this table' : msg.cancelled ? 'Cancelled · best found' : 'Running · best found') : 'Best found · optimum not proven'
+      method: msg.algorithm === 'held-karp' ? 'Exact Held-Karp DP'
+        : msg.algorithm === 'tw-2opt-oropt' ? 'Time-Window 2-opt + Or-opt'
+        : brute ? 'Brute Force'
+        : job.private ? 'Our Optimize (Deep · MDLxDCC)'
+        : job.profile === 'deep' ? 'Our Optimize (Deep)' : 'Our Optimize (Fast)',
+      state: assessment?.reached ? 'Known optimum reached · gap 0%'
+        : msg.algorithm === 'held-karp' ? 'Exact Held-Karp DP · Proven optimum'
+        : msg.algorithm === 'tw-2opt-oropt' ? (msg.schedule?.violations ? `${msg.schedule.violations} time-window violation(s) (+${Math.round(msg.schedule.totalLateMin)} min late)` : 'All time windows met')
+        : brute ? (msg.exact ? 'Exact optimum for this table' : msg.cancelled ? 'Cancelled · best found' : 'Running · best found')
+        : 'Best found · optimum not proven'
     };
     return updateMapVisualization(msg.pointsSorted, {preview, routeContext});
   }
@@ -1626,7 +1887,7 @@ Bad example:
     let bigChat = $('bigChatContainer');
     if (!bigChat) {
         bigChat = document.createElement('div'); bigChat.id = 'bigChatContainer'; bigChat.style.display = 'none';
-        bigChat.innerHTML = `<div id="bigChatHistory" style="flex:1; overflow-y:auto; padding:20px; border-bottom:1px solid #1f2a3a;"></div><div class="chat-input" style="padding:15px; background:#0f1621;"><input type="text" id="bigChatInput" placeholder="${window.MDLxDCCLocale.current() === 'sl' ? 'Vprašaj pomočnika …' : 'Ask the trip assistant …'}"><button id="btnSendBigChat">➤</button></div>`;
+        bigChat.innerHTML = `<div id="bigChatHistory" class="big-chat-history"></div><div class="chat-input big-chat-input-bar"><input type="text" id="bigChatInput" placeholder="${window.MDLxDCCLocale.current() === 'sl' ? 'Vprašaj pomočnika …' : 'Ask the trip assistant …'}"><button id="btnSendBigChat" type="button">➤</button></div>`;
         rightPanel.appendChild(bigChat);
         $('bigChatHistory').innerHTML = $('chatHistory').innerHTML;
         $('btnSendBigChat').onclick = () => handleChatSend('bigChatInput', 'bigChatHistory');
@@ -1734,11 +1995,6 @@ Bad example:
     try {
     setPlanningMode(false);
     if (PAGES_ONLY) $('chkDirect').checked = true;
-    if (!$('chkDirect').checked && !(window.google && window.google.maps)) {
-      setStatus('Loading Map API...', 'ok');
-      try { await ensureMapsLoaded(); }
-      catch (e) { console.error('[8Z Trip] Cannot optimize with map/geocoder unavailable:', e); return; }
-    }
     const repaired = normalizeTripEditorText($('input').value, { ensureStart: true });
     if (repaired && repaired !== $('input').value.trim()) {
       $('input').value = repaired;
@@ -1746,19 +2002,29 @@ Bad example:
       setStatus('Trip Editor text repaired to Trip Library format.', 'warn');
     }
     const raw = $('input').value;
+    let { pts, startIdx, endIdx } = parseStops(raw);
+    if (pts.length < 2) { setStatus('Enter at least 2 stops, one per line.', 'bad'); return; }
+    const allHaveCoords = pts.every(p => validCoordinates(p));
+    if (!$('chkDirect').checked && allHaveCoords && (LOCAL_HOST || !navigator.onLine)) {
+      $('chkDirect').checked = true;
+      setStatus('Direct Line enabled automatically for local 0-API optimization.', 'ok');
+    }
+    if (!$('chkDirect').checked && !(window.google && window.google.maps)) {
+      setStatus('Loading Map API...', 'ok');
+      try { await ensureMapsLoaded(); }
+      catch (e) { console.error('[8Z Trip] Cannot optimize with map/geocoder unavailable:', e); return; }
+    }
     const mode = currentTravelMode, direct = $('chkDirect').checked, roundTrip = $('chkRoundTrip').checked, planar = planarSelected();
+    const effectiveEnd = (!roundTrip && endIdx >= 0 && endIdx !== startIdx) ? endIdx : -1;
     const current = () => jobId === jobVersion && $('input').value === raw && currentTravelMode === mode &&
       $('chkDirect').checked === direct && $('chkRoundTrip').checked === roundTrip && planarSelected() === planar &&
       (profile === 'prepare' || $('chkBrute').checked === requestedBrute);
-    let { pts, startIdx } = parseStops(raw);
-    if (pts.length < 2) { setStatus('Enter at least 2 stops, one per line.', 'bad'); return; }
     const stopKey = JSON.stringify(pts);
     try {
       pts = lastResolvedStops?.key === stopKey ? lastResolvedStops.points.map(p => ({...p})) : await geocodeMissingPoints(pts);
     } catch (e) { if (current()) setStatus(e.message, 'bad'); return; }
     if (!current()) return;
     lastResolvedStops = {key:stopKey, points:pts.map(p => ({...p}))};
-    // Never silently drop an unresolved stop or move START to another city.
     let valid = pts, tspData = null;
     if (planar) {
       try {
@@ -1796,11 +2062,21 @@ Bad example:
     const localStartRequested=performance.timeOrigin+performance.now();
     setStatus(`Optimizing ${valid.length} stops...`, 'warn');
     const matrix=roadData?.distanceMatrix;if(matrix&&!comparisonMatrices.has(matrix))comparisonMatrices.set(matrix,++nextComparisonMatrixId);
-    const key = JSON.stringify([valid.map(p=>[p.lat,p.lon]),startIdx,mode,direct,roundTrip,planar,matrix?comparisonMatrices.get(matrix):null]);
+    const departMin = currentDepartMin();
+    const key = JSON.stringify([valid.map(p=>[p.lat,p.lon,p.twStart,p.twEnd,p.priority]),startIdx,effectiveEnd,mode,direct,roundTrip,planar,departMin,matrix?comparisonMatrices.get(matrix):null]);
     if (comparisonKey !== key) clearComparison();
     comparisonKey = key; comparisonInput = raw;
     if (profile === 'brute') { $('bruteProgress').hidden = false; UI.set($('bruteProgressText'), 'Starting exhaustive search…'); }
-    activeJob = {jobId, current, mode, direct, roundTrip, planar,localStartRequested, reference:tspData?.reference, profile, n:valid.length, points:valid, startIdx,
+    const baselineOrder = window.TripHeldKarp
+      ? window.TripHeldKarp.buildBaseline(valid.length, startIdx, effectiveEnd, roundTrip)
+      : [startIdx, ...valid.map((_, i) => i).filter(i => i !== startIdx)];
+    const baselinePoints = baselineOrder.map(i => valid[i]);
+    const scheduleOptions = {
+      departMin,
+      speedKmh: mode === 'WALKING' ? 4.5 : 50,
+      durationMatrix: roadData?.durationMatrix || null
+    };
+    activeJob = {jobId, current, mode, direct, roundTrip, planar, localStartRequested, reference:tspData?.reference, profile, n:valid.length, points:valid, startIdx, endIdx:effectiveEnd, baselinePoints,
       distanceMatrix:roadData?.distanceMatrix, lastMapRefresh:performance.now(), mapBestKm:Infinity, mapPending:false};
     if(profile==='deep'&&window.TripPrivate?.enabled()) {
       activeJob.private=true;diagnosticsRun=null;$('diagnosticsExport').disabled=true;displaySearchProgress({},activeJob);refreshBruteInfo();
@@ -1811,9 +2087,17 @@ Bad example:
     if(profile==='deep')beginOrdinaryDiagnostics(activeJob,tspData);
     if (profile !== 'brute') displaySearchProgress({},activeJob);
     refreshBruteInfo();
-    worker.postMessage({ type: 'solve', jobId, profile, points:profile==='deep'?valid.map((p,i)=>({...p,diagnosticNodeIndex:i})):valid, startIdx: (startIdx < valid.length) ? startIdx : 0,
-      roundTrip, metric:planar ? 'tsp-euc2d' : undefined, distanceMatrix:roadData?.distanceMatrix,
-      tspProof:profile==='deep' && tspData ? {entry:tspData.entry,reference:tspData.reference,originalText:tspData.originalText} : undefined });
+    worker.postMessage({
+      type: 'solve', jobId, profile,
+      points: profile === 'deep' ? valid.map((p, i) => ({ ...p, diagnosticNodeIndex: i })) : valid,
+      startIdx: (startIdx < valid.length) ? startIdx : 0,
+      endIdx: effectiveEnd,
+      roundTrip,
+      metric: planar ? 'tsp-euc2d' : undefined,
+      distanceMatrix: roadData?.distanceMatrix,
+      scheduleOptions,
+      tspProof: profile === 'deep' && tspData ? { entry: tspData.entry, reference: tspData.reference, originalText: tspData.originalText } : undefined
+    });
     posted = true;
     } finally { if (!posted && jobId === jobVersion) finishWork(); }
   }
@@ -1841,6 +2125,9 @@ Bad example:
       finishWork();
       if(!msg.cancelled && !msg.error) ensureAirComparison(job.points, job.startIdx, job);
       if (msg.algorithm === 'brute') setStatus(msg.exact ? 'All orders checked. Exact optimum for this distance table.' : 'Calculation paused. Resume is available for this unchanged trip.', msg.exact ? 'ok' : 'warn');
+      else if (msg.algorithm === 'held-karp') setStatus('Exact optimum found via Held-Karp DP!', 'ok');
+      else if (msg.algorithm === 'tw-2opt-oropt') setStatus('Optimized with time-window & priority checks.', msg.schedule?.violations ? 'warn' : 'ok');
+      else if (job.profile !== 'deep') setStatus('Optimized with 2-opt + Or-opt.', 'ok');
       showSolvedRoute(msg, job).finally(()=>{ if(job.profile==='deep' && job.current()) setStatus(deepFinishLabel(msg),msg.error?'bad':msg.reason==='optimum'?'ok':'warn'); });
     }
   };
@@ -1893,14 +2180,18 @@ Bad example:
     currentTravelMode = 'DRIVING';
     $('chkRoundTrip').checked = true; $('chkDirect').checked = direct || PAGES_ONLY; $('chkBrute').checked = false; $('chkPlanar').checked = planar;
     updateModeButtons();
-    lastResolvedStops = null; lastSolvedPoints = null; lastTravelSnapshot = null; lastDirectKm = null; lastPlanarCost = null;
+    lastResolvedStops = null; lastSolvedPoints = null; lastBaselinePoints = null; lastSchedule = null; lastAlgorithm = null; lastTravelSnapshot = null; lastDirectKm = null; lastPlanarCost = null;
     mapMarkers.forEach(marker => marker.setMap(null)); mapMarkers = [];
     routePolylines.forEach(line => line.setMap(null)); routePolylines = [];
     if (mapPolyline) { mapPolyline.setMap(null); mapPolyline = null; }
+    renderLocalMap(null);
+    if ($('kpiSummary')) $('kpiSummary').hidden = true;
+    if ($('localMapToolbar')) $('localMapToolbar').hidden = true;
     $('mapRouteCaption').hidden = true; $('roadTablePanel').style.display = 'none';
     $('routeList').replaceChildren(); $('links').replaceChildren();
     showDistance(null, 'Distance'); UI.set($('savedKm'), '—'); UI.set($('savingDetails'), '');
     UI.set($('matrixStatus'), matrixStatus);
+    syncRouteTypeButtons();
     saveState(); setPlanningMode(false);
     setStatus(status, 'ok');
     if (focus) {
@@ -1960,6 +2251,75 @@ Bad example:
     }
   }};
 
+  const QUICK_SAMPLES = {
+    slovenia8: {
+      mode: 'DRIVING', roundTrip: true, label: '🇸🇮 Slovenia (8)',
+      text: `# 🇸🇮 Slovenia Highlights (8 stops · scrambled order)
+Ljubljana | 46.0569, 14.5058 START
+Maribor | 46.5547, 15.6459
+Piran | 45.5283, 13.5681
+Ptuj | 46.4201, 15.8697
+Kranjska Gora | 46.4845, 13.7857
+Celje | 46.2397, 15.2677
+Postojna Cave | 45.7830, 14.2038
+Lake Bled | 46.3687, 14.1146`
+    },
+    rome8: {
+      mode: 'WALKING', roundTrip: true, label: '🇮🇹 Rome (8)',
+      text: `# 🇮🇹 Ancient Rome Walking Loop (8 stops)
+Colosseum | 41.8902, 12.4922 START
+Pantheon | 41.8986, 12.4769
+Palatine Hill | 41.8894, 12.4874
+Piazza Venezia | 41.8962, 12.4828
+Arch of Constantine | 41.8898, 12.4906
+Capitoline Museums | 41.8931, 12.4824
+Trajan's Market | 41.8956, 12.4862
+Roman Forum | 41.8925, 12.4853`
+    },
+    paris8: {
+      mode: 'WALKING', roundTrip: true, label: '🇫🇷 Paris (8)',
+      text: `# 🇫🇷 Paris Eiffel District (8 stops)
+Trocadéro Gardens | 48.8616, 2.2893 START
+Invalides | 48.8561, 2.3127
+Seine Cruise Dock | 48.8633, 2.2878
+Pont Alexandre III | 48.8639, 2.3136
+Champ de Mars | 48.8556, 2.2986
+Rue Cler Market | 48.8576, 2.3060
+Eiffel Tower | 48.8584, 2.2945
+Musée du Quai Branly | 48.8609, 2.2975`
+    },
+    timed6: {
+      mode: 'DRIVING', roundTrip: false, departTime: '08:00', label: '⏰ Timed Trip (6)',
+      text: `# ⏰ Slovenia Timed Open Trip (START → END + Windows & Priorities)
+Ljubljana | 46.0569, 14.5058 START
+Piran | 45.5283, 13.5681 @14:30-18:00 P2 END
+Postojna Cave | 45.7830, 14.2038 @11:30-14:00 ~45m P2
+Lake Bled | 46.3687, 14.1146 @08:30-10:30 ~30m P1
+Škofja Loka | 46.1655, 14.3063 @10:00-12:00 ~25m P2
+Predjama Castle | 45.8156, 14.1268 @13:00-15:30 ~30m P3`
+    }
+  };
+
+  window.TripQuickSamples = Object.freeze({
+    load(id, { optimize = false } = {}) {
+      const sample = QUICK_SAMPLES[id];
+      if (!sample) return false;
+      loadEditorPreset(sample.text, {
+        direct: true, planar: false,
+        matrixStatus: 'Direct Line: optimization uses great-circle air distances.',
+        status: `Loaded: ${sample.label}`
+      });
+      currentTravelMode = sample.mode || 'DRIVING';
+      $('chkRoundTrip').checked = sample.roundTrip !== false;
+      if (sample.departTime && $('departTime')) $('departTime').value = sample.departTime;
+      updateModeButtons();
+      syncRouteTypeButtons();
+      saveState();
+      if (optimize) run('standard');
+      return true;
+    }
+  });
+
   // --- 12. INIT ---
   document.addEventListener('DOMContentLoaded', () => {
     window.TripPrivate.init({message:handleWorkerMessage,
@@ -2017,11 +2377,119 @@ Bad example:
     $('btnWalking').onclick = () => setTravelMode('WALKING');
     $('chkPlanar').onchange = () => { if ($('chkPlanar').checked) $('chkDirect').checked = true; cancelWork(); clearComparison(); saveState(); if (lastSolvedPoints && !$('chkBrute').checked) run('standard'); };
     $('chkDirect').onchange = () => { if (!$('chkDirect').checked) $('chkPlanar').checked = false; cancelWork(); clearComparison(); saveState(); refreshBruteInfo(); if (lastSolvedPoints && !$('chkBrute').checked) run('standard'); };
-    $('chkRoundTrip').onchange = () => { cancelWork(); clearComparison(); saveState(); refreshBruteInfo(); if (lastSolvedPoints && !$('chkBrute').checked) run('standard'); };
-    $('btnEnableMap').onclick = () => ensureMapsLoaded().catch(e => console.error('[8Z Trip] Map load button failed:', e));
-    $('btnSave').onclick = () => { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('input').value],{type:'text/plain'})); a.download='trip.txt'; a.click(); };
+    $('chkRoundTrip').onchange = () => { syncRouteTypeButtons(); cancelWork(); clearComparison(); saveState(); refreshBruteInfo(); if (lastSolvedPoints && !$('chkBrute').checked) run('standard'); };
+    $('btnRouteRound')?.addEventListener('click', () => {
+      if ($('chkRoundTrip').checked) return;
+      $('chkRoundTrip').checked = true;
+      $('chkRoundTrip').dispatchEvent(new Event('change'));
+    });
+    $('btnRouteOpen')?.addEventListener('click', () => {
+      if (!$('chkRoundTrip').checked) return;
+      $('chkRoundTrip').checked = false;
+      $('chkRoundTrip').dispatchEvent(new Event('change'));
+    });
+    $('departTime')?.addEventListener('change', () => {
+      saveState();
+      if (lastSolvedPoints && !$('chkBrute').checked) run('standard');
+    });
+    document.querySelectorAll('[data-quick-sample]').forEach(btn => {
+      btn.addEventListener('click', () => window.TripQuickSamples.load(btn.dataset.quickSample, { optimize: true }));
+    });
+    $('quickAddForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = ($('qaName')?.value || '').trim();
+      const lat = Number($('qaLat')?.value);
+      const lon = Number($('qaLon')?.value);
+      if (!name || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+        setStatus('Enter stop name and valid coordinates (-90..90, -180..180).', 'bad');
+        return;
+      }
+      const twStart = window.TripIO?.parseMinutes($('qaTwStart')?.value);
+      const twEnd = window.TripIO?.parseMinutes($('qaTwEnd')?.value);
+      const priority = Number($('qaPriority')?.value) || 2;
+      const role = $('qaRole')?.value || 'stop';
+      const line = window.TripIO.stopToLine({
+        name, lat, lon,
+        twStart: Number.isFinite(twStart) ? twStart : null,
+        twEnd: Number.isFinite(twEnd) ? twEnd : null,
+        priority: priority === 1 || priority === 3 ? priority : null,
+        isStart: role === 'start',
+        isEnd: role === 'end'
+      });
+      const cur = $('input').value.trim();
+      $('input').value = cur ? cur + '\n' + line : line;
+      $('qaName').value = ''; $('qaLat').value = ''; $('qaLon').value = '';
+      if ($('qaTwStart')) $('qaTwStart').value = '';
+      if ($('qaTwEnd')) $('qaTwEnd').value = '';
+      saveState();
+      setStatus('Stop added to editor.', 'ok');
+    });
+    $('chkShowBaseline')?.addEventListener('change', () => {
+      if (lastSolvedPoints) renderLocalMap(lastSolvedPoints, { baseline: lastBaselinePoints, schedule: lastSchedule });
+    });
+    $('btnViewLocalMap')?.addEventListener('click', () => {
+      mapViewMode = 'local';
+      if (lastSolvedPoints) renderLocalMap(lastSolvedPoints, { baseline: lastBaselinePoints, schedule: lastSchedule });
+      else updateMapToggleButtons();
+    });
+    $('btnViewGoogleMap')?.addEventListener('click', () => {
+      mapViewMode = 'google';
+      ensureMapsLoaded().then(() => {
+        if ($('localMapCanvas')) $('localMapCanvas').hidden = true;
+        if ($('map')) $('map').hidden = false;
+        updateMapToggleButtons();
+        if (lastSolvedPoints) updateMapVisualization(lastSolvedPoints, { preview: false });
+      }).catch(e => {
+        mapViewMode = 'local';
+        updateMapToggleButtons();
+        console.error('[8Z Trip] Google Map switch failed:', e);
+      });
+    });
+    $('btnEnableMap').onclick = () => {
+      mapViewMode = 'google';
+      ensureMapsLoaded().then(() => {
+        if ($('localMapCanvas')) $('localMapCanvas').hidden = true;
+        if ($('map')) $('map').hidden = false;
+        updateMapToggleButtons();
+        if (lastSolvedPoints) updateMapVisualization(lastSolvedPoints, { preview: false });
+      }).catch(e => { mapViewMode = 'local'; console.error('[8Z Trip] Map load button failed:', e); });
+    };
+    $('btnSave').onclick = () => { triggerDownload($('input').value, 'trip.txt', 'text/plain;charset=utf-8'); };
     $('btnLoad').onclick = () => $('fileLoader').click();
-    $('fileLoader').onchange = (e) => { const f=e.target.files[0]; if(f){const r=new FileReader();r.onload=(v)=>{$('input').value=v.target.result;saveState();};r.readAsText(f);} };
+    $('fileLoader').onchange = (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (v) => {
+        try {
+          const imported = window.TripIO.importAny(v.target.result, f.name);
+          cancelWork(); clearComparison();
+          $('input').value = imported.text;
+          if (typeof imported.options?.roundTrip === 'boolean') $('chkRoundTrip').checked = imported.options.roundTrip;
+          if (imported.options?.mode === 'DRIVING' || imported.options?.mode === 'WALKING') {
+            currentTravelMode = imported.options.mode; updateModeButtons();
+          }
+          if (typeof imported.options?.direct === 'boolean') $('chkDirect').checked = PAGES_ONLY || imported.options.direct;
+          if (Number.isFinite(imported.options?.departMin) && $('departTime')) {
+            $('departTime').value = window.TripIO.formatMinutes(imported.options.departMin);
+          }
+          syncRouteTypeButtons();
+          saveState();
+          setStatus(imported.format === 'gpx' ? 'Imported from GPX!' : imported.format === 'json' ? 'Imported from JSON!' : 'Imported from TXT!', 'ok');
+        } catch (err) {
+          setStatus('Import failed: ' + err.message, 'bad');
+        }
+      };
+      r.readAsText(f);
+    };
+    window.MDLxDCCLocale.subscribe(() => {
+      if (lastSolvedPoints) {
+        renderLocalMap(lastSolvedPoints, { baseline: lastBaselinePoints, schedule: lastSchedule });
+        renderRouteList(lastSolvedPoints);
+      }
+    });
+    syncRouteTypeButtons();
     $('btnPlanMode').onclick = () => setPlanningMode(true);
     $('btnMapMode').onclick = () => setPlanningMode(false);
     $('tripSearch').oninput = (e) => { 

@@ -6,22 +6,22 @@
 <title>8Z Shield — Encrypted HTML protection | BD × AI Lab</title>
 <meta name="description" content="Working BD × AI technology: encrypted HTML sections or whole pages, standalone password access and optional hosted email sessions. In production on MDLxDCC.org.">
 <link rel="canonical" href="https://www.mdlxdcc.org/bd/8z_shield_landing">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0c10'/%3E%3Cpath d='M32 10 50 17v15c0 12-18 23-18 23S14 44 14 32V17Z' fill='none' stroke='%23ff9e1b' stroke-width='3'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-family='Arial' font-size='18' fill='%23ff9e1b'%3E8z%3C/text%3E%3C/svg%3E">
 <style>
 :root {
   --bg: #0a0c10; --bg2: #12151c; --bg3: #1a1e28; --card: #161a24;
-  --border: #2a2f3c; --border-hi: #3a4055;
-  --text: #e8eaf0; --text2: #8b93a6; --muted: #5a6275;
-  --orange: #ff9100; --orange-dim: rgba(255,145,0,0.12); --orange-glow: rgba(255,145,0,0.25);
+  --border: #2f3646; --border-hi: #424a61;
+  --text: #eef0f6; --text2: #b4bcd0; --muted: #9aa3b8;
+  --orange: #ff9e1b; --orange-dim: rgba(255,158,27,0.14); --orange-glow: rgba(255,158,27,0.25);
   --gold: #ffd740; --gold-dim: rgba(255,215,64,0.12);
-  --green: #00e676; --green-dim: rgba(0,230,118,0.12);
-  --red: #ff4757; --red-dim: rgba(255,71,87,0.12);
+  --green: #4be89a; --green-dim: rgba(75,232,154,0.12);
+  --red: #ff7b89; --red-dim: rgba(255,123,137,0.12);
   --teal: #64ffda; --teal-dim: rgba(100,255,218,0.12);
-  --blue: #448aff; --blue-dim: rgba(68,138,255,0.12);
-  --purple: #b388ff; --purple-dim: rgba(179,136,255,0.12);
-  --display: 'Playfair Display', Georgia, serif;
-  --body: 'DM Sans', sans-serif;
-  --mono: 'JetBrains Mono', monospace;
+  --blue: #7ab3ff; --blue-dim: rgba(122,179,255,0.12);
+  --purple: #c5a3ff; --purple-dim: rgba(197,163,255,0.12);
+  --display: Georgia, 'Times New Roman', serif;
+  --body: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: ui-monospace, Consolas, 'Cascadia Mono', monospace;
 }
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; font-size: 16px; }
@@ -507,16 +507,28 @@ body::after {
 /* Current product layer. Original March 2026 copy is retained below as history. */
 html{--shield-font-scale:1;font-size:calc(100% * var(--shield-font-scale))}
 html:not([data-lang="sl"]) .lang-sl,html[data-lang="sl"] .lang-en{display:none!important}
-html[data-theme="light"]{--bg:#fbfaf6;--bg2:#f2efe7;--bg3:#eeeae0;--card:#fff;--border:#d5cdbf;--border-hi:#b6a98f;--text:#26251f;--text2:#56554b;--muted:#696457;--orange:#a35200;--green:#08783b;--teal:#08756a;--gold:#806300;--blue:#255eae;--purple:#7040a0;--red:#ad2945;color-scheme:light}
+html[data-theme="light"]{--bg:#fbfaf6;--bg2:#f2efe7;--bg3:#eeeae0;--card:#fff;--border:#c6beb0;--border-hi:#9c907b;--text:#1e1d18;--text2:#48463d;--muted:#545046;--orange:#934600;--green:#0b6b36;--teal:#08685e;--gold:#755900;--blue:#1d5099;--purple:#623691;--red:#a0203a;color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark}
-.shield-nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:16px 0;border-bottom:1px solid var(--border);font:.75rem/1.5 var(--mono)}
-.shield-nav a,#shield-current a:not(.btn-primary):not(.btn-secondary){color:var(--teal);text-underline-offset:4px}
+.skip-link{position:fixed;left:12px;top:-100px;z-index:200;background:var(--text);color:var(--bg);padding:12px 16px;border-radius:8px;font:600 .85rem var(--body);text-decoration:none}
+.skip-link:focus{top:10px}
+.shield-nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 0;border-bottom:1px solid var(--border);font:.78rem/1.4 var(--mono)}
+.shield-nav-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.shield-nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 4px;color:var(--teal);text-underline-offset:4px}
+#shield-current a:not(.btn-primary):not(.btn-secondary){color:var(--teal);text-underline-offset:4px}
 html[data-theme="light"] #shield-current .btn-primary{background:var(--orange);color:#fff}
-.shield-current-footer a{color:var(--teal);text-underline-offset:4px}
-.shield-controls{display:flex;flex-wrap:wrap;gap:6px}.shield-controls button{font:inherit;color:var(--text2);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:8px 10px;cursor:pointer}
-.shield-controls button[aria-pressed="true"]{color:var(--text);border-color:var(--orange)}
-.shield-controls .shield-theme-toggle{display:grid;place-items:center;padding:8px;min-width:36px;min-height:36px}.shield-theme-toggle svg{width:18px;height:18px}
-.shield-font-controls{display:flex;gap:6px}.shield-controls button:disabled{opacity:.45;cursor:default}.shield-controls button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.shield-current-footer a{color:var(--teal);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.shield-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.shield-controls button{font:inherit;color:var(--text2);background:var(--card);border:1px solid var(--border);border-radius:8px;min-width:44px;min-height:44px;padding:8px 11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.shield-controls button[aria-pressed="true"]{color:var(--text);border-color:var(--orange);font-weight:700}
+.shield-controls .shield-theme-toggle{display:grid;place-items:center;padding:8px;min-width:44px;min-height:44px}.shield-theme-toggle svg{width:18px;height:18px}
+.shield-font-controls{display:flex;gap:6px}.shield-controls button:disabled{opacity:.45;cursor:default}.shield-controls button:focus-visible,.shield-nav a:focus-visible,#shield-current a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.shield-code{margin:16px 0;padding:16px 18px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);font:.8rem/1.65 var(--mono);color:var(--text);overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.shield-r4-box{margin-top:24px;padding:20px 22px;border:1px solid var(--orange);border-left:4px solid var(--orange);border-radius:10px;background:var(--card)}
+.shield-r4-box h3{font-family:var(--mono);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin:0 0 10px}
+.shield-r4-box ul{margin:0 0 0 18px;color:var(--text2);font-size:.9rem;line-height:1.65}
+.shield-r4-box li{margin-bottom:6px}
+.companion-card.archived{cursor:default;opacity:.92}
+.companion-card.archived:hover{transform:none;border-color:var(--border-hi)}
+.archived-pill{display:inline-block;margin-top:10px;font:600 10px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:3px 7px;border-radius:4px;border:1px solid var(--border-hi);color:var(--muted)}
 #shield-current{overflow-wrap:anywhere}#shield-current .hero-eyebrow,#shield-current .section-tag{font-size:.6875rem}#shield-current .btn-primary{font-size:.8125rem}#shield-current .btn-secondary{font-size:.75rem}
 .shield-current-hero{min-height:0;padding:70px 0 48px}.shield-current-hero .hero-sub{max-width:760px;font-size:1.125rem}.shield-current-hero .hero-title{font-size:calc(clamp(42px,7vw,76px) * var(--shield-font-scale))}
 .shield-current-hero .hero-eyebrow,.shield-current-hero .hero-title,.shield-current-hero .hero-sub,.shield-current-hero .hero-actions{opacity:1;animation:none}
@@ -528,7 +540,7 @@ html[data-theme="light"] #shield-current .btn-primary{background:var(--orange);c
 .shield-sources{font-size:.75rem}
 .shield-current-footer{border-top:1px solid var(--border);padding:24px 0 40px;font:.75rem/1.8 var(--mono);color:var(--text2)}
 @media(max-width:600px){.shield-options{grid-template-columns:1fr}.shield-current-hero{padding:40px 0 30px}.shield-current-hero .hero-sub{font-size:1rem}.shield-option{padding:20px}.shield-nav{align-items:flex-start}#shield-current .btn-primary,#shield-current .btn-secondary{padding:12px 16px;font-size:.6875rem;letter-spacing:1px}.shield-history{padding:14px;margin-left:12px;margin-right:12px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script id="mdlxdcc-locale">
 /* MDLxDCC shared language preference v1.0 · 2026-09-08
@@ -621,7 +633,8 @@ html[data-theme="light"] #shield-current .btn-primary{background:var(--orange);c
   window.addEventListener('storage', event => { if ([KEY, LEGACY, null].includes(event.key)) refresh(); });
   window.addEventListener('pageshow', refresh);
   window.addEventListener('focus', refresh);
-  if (!selection && /^https?:$/.test(location.protocol) && typeof fetch === 'function') {
+  const isProdHost = /^(www\.)?mdlxdcc\.org$/i.test(location.hostname);
+  if (!selection && isProdHost && /^https?:$/.test(location.protocol) && typeof fetch === 'function') {
     const start = generation;
     controller = typeof AbortController === 'function' ? new AbortController() : null;
     let expired = false;
@@ -648,42 +661,62 @@ html[data-theme="light"] #shield-current .btn-primary{background:var(--orange);c
 </head>
 <body>
 
+<a class="skip-link" href="#shield-current"><span class="lang-en" lang="en">Skip to content</span><span class="lang-sl" lang="sl">Preskoči na vsebino</span></a>
 <div class="container"><nav class="shield-nav" aria-label="8Z Shield navigation">
-<a data-entry-link="" href="../index-atlas.html">← BD × AI Lab · Atlas</a>
+<div class="shield-nav-links">
+<a data-entry-link="" href="../index-atlas.html">← Atlas</a>
+<a href="../8zS/index.html"><span class="lang-en" lang="en">WebCrypto Tool (/8zS/)</span><span class="lang-sl" lang="sl">WebCrypto orodje (/8zS/)</span></a>
+<a href="./BD_8z_publish.html"><span class="lang-en" lang="en">Technical Paper</span><span class="lang-sl" lang="sl">Tehnični članek</span></a>
+<a href="./BD_8Z_Publish3.html">Publish v3</a>
+</div>
 <div class="shield-controls"><button id="shield-lang-en" type="button" data-set-lang="en" aria-pressed="true">EN</button><button id="shield-lang-sl" type="button" data-set-lang="sl" aria-pressed="false">SL</button><div class="shield-font-controls" role="group" aria-label="Text size / Velikost besedila"><button type="button" data-shield-font="-1" aria-label="Smaller text / Manjše besedilo">A−</button><button type="button" data-shield-font="0" aria-label="Reset text size / Ponastavi velikost besedila">100%</button><button type="button" data-shield-font="1" aria-label="Larger text / Večje besedilo">A+</button></div><button id="shield-theme-toggle" class="shield-theme-toggle" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button></div>
 </nav></div>
 <main id="shield-current">
 <section class="hero shield-current-hero" id="shield-overview"><div class="hero-bg"></div><div class="container hero-content">
-<div class="hero-eyebrow">BD × AI Lab · <span class="lang-en" lang="en">Working technology</span><span class="lang-sl" lang="sl">Delujoča tehnologija</span></div>
+<div class="hero-eyebrow">BD × AI Lab · <span class="lang-en" lang="en">Working client-side WebCrypto technology</span><span class="lang-sl" lang="sl">Delujoča odjemalska WebCrypto tehnologija</span></div>
 <h1 class="hero-title">8Z <em>Shield</em></h1>
-<p class="hero-sub"><span class="lang-en" lang="en">Encrypted HTML protection with flexible access. Protect one sensitive section or a whole page; publish the ciphertext and let the browser unlock it.</span><span class="lang-sl" lang="sl">Šifrirana zaščita HTML s prilagodljivim dostopom. Zaščiti občutljivo sekcijo ali celo stran; objavi ciphertext, odklep pa opravi brskalnik.</span></p>
-<div class="shield-status"><span><span class="lang-en" lang="en">In production on MDLxDCC.org</span><span class="lang-sl" lang="sl">V produkciji na MDLxDCC.org</span></span><span><span class="lang-en" lang="en">Hosted email access · since 9 September 2026</span><span class="lang-sl" lang="sl">Gostovani email dostop · od 9. septembra 2026</span></span></div>
-<p><span class="lang-en" lang="en">8Z Shield is a reusable publishing and security mechanism built by BD × AI. It combines standalone password protection with an optional hosted access layer. The email gate adds a way to obtain access; the underlying HTML payload remains encrypted.</span><span class="lang-sl" lang="sl">8Z Shield je ponovno uporaben mehanizem za objavljanje in zaščito, ki ga je zgradil BD × AI. Združuje samostojno zaščito z geslom in opcijsko gostovano dostopno plast. Email gate doda način pridobitve dostopa; osnovni HTML payload ostane šifriran.</span></p>
-<div class="hero-actions"><a class="btn-primary" href="#shield-modes"><span class="lang-en" lang="en">Explore the four capabilities</span><span class="lang-sl" lang="sl">Spoznaj štiri zmožnosti</span></a><a class="btn-secondary" data-entry-link="" href="../index-search.html"><span class="lang-en" lang="en">See production use →</span><span class="lang-sl" lang="sl">Poglej produkcijsko uporabo →</span></a></div>
+<p class="hero-sub"><span class="lang-en" lang="en">100% client-side WebCrypto HTML encryption with Dual Key-Wrap (Owner + optional revocable Guest key), partial <code>&lt;section data-shield&gt;</code> locking, and mandatory In-RAM Roundtrip Self-Test.</span><span class="lang-sl" lang="sl">100 % odjemalsko WebCrypto šifriranje HTML z dvojnim ovojem ključa (Lastniški + opcijski preklicni Gostujoči ključ), delnim zaklepanjem odsekov <code>&lt;section data-shield&gt;</code> in obveznim In-RAM samotestom.</span></p>
+<div class="shield-status"><span><span class="lang-en" lang="en">AES-256-GCM + PBKDF2-SHA256 (≥ 250k–600k)</span><span class="lang-sl" lang="sl">AES-256-GCM + PBKDF2-SHA256 (≥ 250k–600k)</span></span><span><span class="lang-en" lang="en">Dual Key-Wrap · 0 uploads</span><span class="lang-sl" lang="sl">Dvojni ovoj ključa · 0 nalaganj</span></span><span><span class="lang-en" lang="en">In production on MDLxDCC.org</span><span class="lang-sl" lang="sl">V produkciji na MDLxDCC.org</span></span></div>
+<p><span class="lang-en" lang="en">8Z Shield combines a standalone browser encryptor (<code>/8zS/</code>, zero network calls) with optional hosted access workflows. Encrypt a full page, selected <code>&lt;section data-shield&gt;</code> blocks, or a private <code>.8zv</code> archive directly in your browser.</span><span class="lang-sl" lang="sl">8Z Shield združuje samostojni brskalniški šifrirnik (<code>/8zS/</code>, 0 omrežnih klicev) z opcijskimi gostovanimi dostopnimi plastmi. Celotno stran, izbrane odseke <code>&lt;section data-shield&gt;</code> ali zasebni arhiv <code>.8zv</code> šifriraj neposredno v brskalniku.</span></p>
+<div class="hero-actions"><a class="btn-primary" href="../8zS/index.html"><span class="lang-en" lang="en">Open Client-Side Encryptor (/8zS/) →</span><span class="lang-sl" lang="sl">Odpri odjemalski šifrirnik (/8zS/) →</span></a><a class="btn-secondary" href="./BD_8z_publish.html"><span class="lang-en" lang="en">Technical Paper</span><span class="lang-sl" lang="sl">Tehnični članek</span></a><a class="btn-secondary" href="#shield-modes"><span class="lang-en" lang="en">4 Capabilities</span><span class="lang-sl" lang="sl">Štiri zmožnosti</span></a></div>
 </div></section>
 <section class="section flow-section" id="shield-modes"><div class="container">
-<div class="section-tag"><span class="lang-en" lang="en">Protection + access</span><span class="lang-sl" lang="sl">Zaščita + dostop</span></div><h2 class="section-title"><span class="lang-en" lang="en">Choose what to protect. Choose how to open it.</span><span class="lang-sl" lang="sl">Izberi, kaj zaščitiš. Izberi način odklepa.</span></h2>
+<div class="section-tag"><span class="lang-en" lang="en">Protection + access · v1.2 WebCrypto</span><span class="lang-sl" lang="sl">Zaščita + dostop · v1.2 WebCrypto</span></div><h2 class="section-title"><span class="lang-en" lang="en">Choose what to protect. Choose how to unlock it.</span><span class="lang-sl" lang="sl">Izberi, kaj zaščitiš. Izberi način odklepa.</span></h2>
 <div class="shield-options">
-<article class="shield-option" id="shield-section"><div class="shield-letter">A · <span class="lang-en" lang="en">Section protection</span><span class="lang-sl" lang="sl">Zaščita sekcij</span></div><h3><span class="lang-en" lang="en">Protect one section</span><span class="lang-sl" lang="sl">Zaščiti posamezno sekcijo</span></h3><p><span class="lang-en" lang="en">Keep the overview, results and context public. Encrypt only selected sensitive HTML sections. The authoring tool <code>8z_shield_sections.py</code> replaces those sections with encrypted payloads and a browser unlock interface.</span><span class="lang-sl" lang="sl">Pregled, rezultati in kontekst ostanejo javni. Šifrirajo se samo izbrane občutljive HTML sekcije. Avtorsko orodje <code>8z_shield_sections.py</code> jih nadomesti s šifriranimi payloadi in vmesnikom za odklep v brskalniku.</span></p></article>
-<article class="shield-option" id="shield-whole-page"><div class="shield-letter">B · <span class="lang-en" lang="en">Whole-page protection</span><span class="lang-sl" lang="sl">Zaščita cele strani</span></div><h3><span class="lang-en" lang="en">Protect a whole page</span><span class="lang-sl" lang="sl">Zaščiti celotno stran</span></h3><p><span class="lang-en" lang="en">The companion tool <code>bd_html_lock.py</code> wraps a complete HTML document in a self-contained encrypted page. The published wrapper contains ciphertext; the document is rendered after a successful password unlock.</span><span class="lang-sl" lang="sl">Spremljevalno orodje <code>bd_html_lock.py</code> celoten HTML dokument ovije v samostojno šifrirano stran. Objavljeni ovoj vsebuje ciphertext; dokument se izriše po uspešnem odklepu z geslom.</span></p></article>
-<article class="shield-option" id="shield-password"><div class="shield-letter">C · <span class="lang-en" lang="en">Password / standalone</span><span class="lang-sl" lang="sl">Geslo / samostojno</span></div><h3><span class="lang-en" lang="en">Unlock with a password</span><span class="lang-sl" lang="sl">Odkleni z geslom</span></h3><p><span class="lang-en" lang="en">No server required for standalone/password mode. Share or host the encrypted HTML without a user database or a server-side login system. A compatible browser uses the supplied password to unlock the content. Portability depends on the chosen build and its assets.</span><span class="lang-sl" lang="sl">Samostojni/geselni način ne zahteva strežniškega login sistema. Šifrirani HTML lahko deliš ali gostiš brez uporabniške baze. Združljiv brskalnik z vnesenim geslom odklene vsebino. Prenosljivost je odvisna od izbrane gradnje in njenih virov.</span></p></article>
-<article class="shield-option" id="shield-email"><div class="shield-letter">D · <span class="lang-en" lang="en">Email-gated / temporary access</span><span class="lang-sl" lang="sl">Email / začasni dostop</span></div><h3><span class="lang-en" lang="en">Add optional hosted access</span><span class="lang-sl" lang="sl">Dodaj opcijski gostovani dostop</span></h3><p><span class="lang-en" lang="en">On MDLxDCC.org, the visitor enters a syntactically valid email address. No mailbox verification, KYC or identity check is performed. The server logs access and issues a compatible Shield credential; the standard browser session grants access for up to 8 hours.</span><span class="lang-sl" lang="sl">Na MDLxDCC.org obiskovalec vnese sintaktično veljaven email naslov. Predal se ne preverja; ni KYC ali preverjanja identitete. Strežnik zabeleži dostop in izda združljiv Shield credential; standardna seja v brskalniku omogoča dostop do 8 ur.</span></p></article>
+<article class="shield-option" id="shield-section"><div class="shield-letter">A · <span class="lang-en" lang="en">Partial section protection</span><span class="lang-sl" lang="sl">Delna zaščita odsekov</span></div><h3><span class="lang-en" lang="en">Lock only <code>&lt;section data-shield&gt;</code></span><span class="lang-sl" lang="sl">Zakleni samo <code>&lt;section data-shield&gt;</code></span></h3><p><span class="lang-en" lang="en">Keep public summaries, navigation and context visible in HTML. Mark private blocks with <code>&lt;section data-shield="Label"&gt;</code> (or legacy <code>class="8z-protected"</code>) and encrypt only those sections in <code>/8zS/</code>.</span><span class="lang-sl" lang="sl">Javni povzetki, navigacija in kontekst ostanejo vidni v HTML. Zasebne dele označi z <code>&lt;section data-shield="Oznaka"&gt;</code> (ali starejšim <code>class="8z-protected"</code>) in v <code>/8zS/</code> šifriraj samo izbrane odseke.</span></p></article>
+<article class="shield-option" id="shield-whole-page"><div class="shield-letter">B · <span class="lang-en" lang="en">Whole-page &amp; .8zv bundle</span><span class="lang-sl" lang="sl">Celotna stran in .8zv paket</span></div><h3><span class="lang-en" lang="en">Protect a whole page or archive</span><span class="lang-sl" lang="sl">Zaščiti celo stran ali arhiv</span></h3><p><span class="lang-en" lang="en">Export a single standalone encrypted <code>.html</code> file or a multi-file <code>.8zv</code> v4 archive preserving folder paths and binary assets. Every build passes an automatic In-RAM Roundtrip Self-Test (SHA-256 + wrong-key rejection) before download.</span><span class="lang-sl" lang="sl">Izvozi eno samostojno šifrirano datoteko <code>.html</code> ali večdatotečni arhiv <code>.8zv</code> v4 z ohranjenimi mapami in binarnimi datotekami. Vsaka gradnja pred prenosom opravi samodejni In-RAM samotest (SHA-256 + zavrnitev napačnega ključa).</span></p></article>
+<article class="shield-option" id="shield-password"><div class="shield-letter">C · <span class="lang-en" lang="en">Dual Key-Wrap (Owner + Guest)</span><span class="lang-sl" lang="sl">Dvojni ovoj ključa (Lastniški + Gostujoči)</span></div><h3><span class="lang-en" lang="en">Two independent keys, one random DEK</span><span class="lang-sl" lang="sl">Dva ločena ključa, en naključni DEK</span></h3><p><span class="lang-en" lang="en">Wrap one fresh random 256-bit DEK separately under your Owner Key and an optional revocable Guest Key (PBKDF2-HMAC-SHA256 ≥ 250,000–600,000+ iterations, fresh random salt &amp; 12-B IV). No passwords are stored; revoke guest access by re-encrypting the original without the Guest Key.</span><span class="lang-sl" lang="sl">En svež naključni 256-bitni DEK se ločeno ovije z Lastniškim in neobveznim preklicnim Gostujočim ključem (PBKDF2-HMAC-SHA256 ≥ 250.000–600.000+ iteracij, sveža naključna sol in 12-B IV). Gesla se ne shranjujejo; gostujoči dostop prekličeš s ponovnim šifriranjem izvirnika brez Gostujočega ključa.</span></p></article>
+<article class="shield-option" id="shield-email"><div class="shield-letter">D · <span class="lang-en" lang="en">Optional hosted access</span><span class="lang-sl" lang="sl">Opcijski gostovani dostop</span></div><h3><span class="lang-en" lang="en">Temporary email-gated sessions</span><span class="lang-sl" lang="sl">Začasne email seje</span></h3><p><span class="lang-en" lang="en">Where desired on MDLxDCC.org, an optional server layer logs an entered email address and issues a temporary browser session (up to 8 hours) while keeping owner secrets out of public HTML and Git.</span><span class="lang-sl" lang="sl">Kjer je to zaželeno na MDLxDCC.org, opcijska strežniška plast zabeleži vneseni email naslov in izda začasno sejo v brskalniku (do 8 ur), medtem ko lastniške skrivnosti ostanejo zunaj javnega HTML in Gita.</span></p></article>
 </div>
-<div class="shield-current-flow">HTML → <span class="lang-en" lang="en">select sections or whole page → encrypt → publish ciphertext → password OR hosted email access → browser unlock</span><span class="lang-sl" lang="sl">izberi sekcije ali celo stran → šifriraj → objavi ciphertext → geslo ALI gostovani email dostop → odklep v brskalniku</span></div>
-<p><span class="lang-en" lang="en">Both protection tools use AES-256-GCM authenticated encryption. The achievement is the reusable publishing mechanism and its integration, rather than a claim to have invented a new cryptographic primitive.</span><span class="lang-sl" lang="sl">Obe zaščitni orodji uporabljata avtenticirano šifriranje AES-256-GCM. Dosežek je ponovno uporaben mehanizem za objavljanje in njegova integracija, ne trditev o izumu novega kriptografskega primitiva.</span></p>
+<pre class="shield-code"><code>&lt;article&gt;
+  &lt;h1&gt;Public overview (stays visible)&lt;/h1&gt;
+  &lt;section data-shield="Private appendix"&gt;
+    &lt;h2&gt;Encrypted with AES-256-GCM&lt;/h2&gt;
+    &lt;p&gt;Unlocked locally in browser RAM via Owner or Guest key.&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/article&gt;</code></pre>
+<div class="shield-current-flow">1. <span class="lang-en" lang="en">Input HTML</span><span class="lang-sl" lang="sl">Vnesi HTML</span> → 2. <span class="lang-en" lang="en">Owner + optional Guest Key (Entropy Meter)</span><span class="lang-sl" lang="sl">Lastniški + opcijski Gostujoči ključ (merilnik entropije)</span> → 3. <span class="lang-en" lang="en">In-RAM Roundtrip Self-Test (SHA-256 + Wrong-Key Reject)</span><span class="lang-sl" lang="sl">In-RAM samotest (SHA-256 + zavrnitev napačnega ključa)</span> → 4. <span class="lang-en" lang="en">Download standalone .html</span><span class="lang-sl" lang="sl">Prenesi samostojni .html</span></div>
+<p><span class="lang-en" lang="en">Uses standard browser Web Crypto primitives (AES-256-GCM + PBKDF2-HMAC-SHA256). The value is the verifiable, zero-upload publishing workflow — not a claim of inventing a new cipher.</span><span class="lang-sl" lang="sl">Uporablja standardne brskalniške Web Crypto primitive (AES-256-GCM + PBKDF2-HMAC-SHA256). Vrednost je v preverljivem toku objave brez nalaganja — ne v trditvi o izumu novega šifrirnega algoritma.</span></p>
 </div></section>
 <section class="section flow-section" id="shield-production"><div class="container">
-<div class="section-tag"><span class="lang-en" lang="en">Working · in production</span><span class="lang-sl" lang="sl">Deluje · v produkciji</span></div><h2 class="section-title"><span class="lang-en" lang="en">The hosted system in use today</span><span class="lang-sl" lang="sl">Gostovani sistem, ki deluje danes</span></h2>
+<div class="section-tag"><span class="lang-en" lang="en">Working · in production</span><span class="lang-sl" lang="sl">Deluje · v produkciji</span></div><h2 class="section-title"><span class="lang-en" lang="en">Hosted &amp; standalone paths in use today</span><span class="lang-sl" lang="sl">Gostovani in samostojni tok v današnji uporabi</span></h2>
 <div class="shield-current-flow"><span class="lang-en" lang="en">Protected section → email syntax check → server access log → Shield credential → browser unlock → session up to 8 hours</span><span class="lang-sl" lang="sl">Zaščitena sekcija → preverjanje oblike emaila → strežniški zapis dostopa → Shield credential → odklep v brskalniku → seja do 8 ur</span></div>
 <p><span class="lang-en" lang="en">This intentionally low-friction gate uses a Netlify Function, a server-side secret and access logging. Optional server-assisted access is available for temporary email-gated sessions; it does not replace the cryptographic Shield. The owner password stays in Netlify’s secret configuration, outside the public HTML and GitHub repository.</span><span class="lang-sl" lang="sl">Ta namerno preprost dostopni prag uporablja Netlify Function, strežniško skrivnost in beleženje dostopov. Opcijski strežniško podprti dostop omogoča začasne email seje; ne nadomešča kriptografskega Shielda. Lastniško geslo ostane v Netlifyjevi konfiguraciji skrivnosti, zunaj javnega HTML in GitHub repozitorija.</span></p>
 <p><span class="lang-en" lang="en">On access, the system may record the entered email, server timestamp, IP if supplied by the Netlify runtime, page and user agent. The access flow also submits a record to the Netlify form <code>shield-access</code>. The email is unverified input, not a verified user identity.</span><span class="lang-sl" lang="sl">Ob dostopu lahko sistem zabeleži vneseni email, strežniški čas, IP, če ga poda Netlify runtime, stran in user agent. Dostopni potek pošlje zapis tudi v Netlify obrazec <code>shield-access</code>. Email je nepreverjen vnos, ne preverjena identiteta uporabnika.</span></p>
 <p><span class="lang-en" lang="en">Public changes follow GitHub → Netlify: a separate branch, reviewable pull request and Deploy Preview before the approved production merge. The hosted email layer was introduced on 9 September 2026 in PR #5 and tested with an end-to-end check against real Shield ciphertext on both protected page types.</span><span class="lang-sl" lang="sl">Javne spremembe sledijo toku GitHub → Netlify: ločena veja, pregledljiv pull request in Deploy Preview pred odobrenim produkcijskim mergeom. Gostovana email plast je bila uvedena 9. septembra 2026 v PR #5 in preverjena z end-to-end testom proti pravemu Shield ciphertextu na obeh tipih zaščitenih strani.</span></p>
-<div class="shield-production-links"><a data-entry-link="" href="../index-search.html"><span class="lang-en" lang="en">Technical entrance →</span><span class="lang-sl" lang="sl">Tehnični vhod →</span></a><a data-entry-link="" href="../crp/8z_MDLxDCC.html"><span class="lang-en" lang="en">MDL×DCC technical page →</span><span class="lang-sl" lang="sl">MDL×DCC tehnična stran →</span></a><a href="https://github.com/BD-Chess/bd-chessdb/pull/5"><span class="lang-en" lang="en">Production implementation · PR #5 →</span><span class="lang-sl" lang="sl">Produkcijska implementacija · PR #5 →</span></a></div>
+<div class="shield-production-links"><a href="../8zS/index.html"><span class="lang-en" lang="en">Launch Public 8Z Shield (/8zS/) →</span><span class="lang-sl" lang="sl">Odpri javni 8Z Shield (/8zS/) →</span></a><a href="./BD_8z_publish.html"><span class="lang-en" lang="en">8Z Shield Technical Paper →</span><span class="lang-sl" lang="sl">Tehnični članek 8Z Shield →</span></a><a href="./BD_8Z_Publish3.html"><span class="lang-en" lang="en">8Z Publish v3 Paper →</span><span class="lang-sl" lang="sl">Članek 8Z Publish v3 →</span></a><a data-entry-link="" href="../index-search.html"><span class="lang-en" lang="en">Technical entrance →</span><span class="lang-sl" lang="sl">Tehnični vhod →</span></a><a data-entry-link="" href="../crp/8z_MDLxDCC.html"><span class="lang-en" lang="en">MDL×DCC technical page →</span><span class="lang-sl" lang="sl">MDL×DCC tehnična stran →</span></a></div>
 </div></section>
 <section class="section flow-section" id="shield-boundaries"><div class="container">
-<div class="section-tag"><span class="lang-en" lang="en">A clear boundary</span><span class="lang-sl" lang="sl">Jasna meja</span></div><h2 class="section-title"><span class="lang-en" lang="en">Protection before unlock</span><span class="lang-sl" lang="sl">Zaščita pred odklepom</span></h2>
+<div class="section-tag"><span class="lang-en" lang="en">R4 Honest Security Boundaries</span><span class="lang-sl" lang="sl">R4 Poštene varnostne meje</span></div><h2 class="section-title"><span class="lang-en" lang="en">Protection before unlock — and honest limits</span><span class="lang-sl" lang="sl">Zaščita pred odklepom — in poštene meje</span></h2>
 <p><span class="lang-en" lang="en">The protected plaintext is not published as ordinary public HTML. Access depends on the key and the chosen access flow. Password strength and the security of the browser and host still matter.</span><span class="lang-sl" lang="sl">Zaščiteni plaintext ni objavljen kot običajni javni HTML. Dostop je odvisen od ključa in izbranega dostopnega poteka. Moč gesla ter varnost brskalnika in gostovanja ostajajo pomembni.</span></p>
 <p><span class="lang-en" lang="en"><strong>After a legitimate unlock, a reader can read, save or copy the content.</strong> 8Z Shield is not DRM against an authorized reader. The 8-hour limit governs the standard hosted browser session; it does not retract content or credentials that a reader has already copied.</span><span class="lang-sl" lang="sl"><strong>Po dovoljenem odklepu lahko bralec vsebino prebere, shrani ali kopira.</strong> 8Z Shield ni DRM proti pooblaščenemu bralcu. Omejitev 8 ur velja za standardno gostovano sejo v brskalniku; ne odvzame že kopirane vsebine ali credentialov.</span></p>
+<div class="shield-r4-box">
+  <h3><span class="lang-en" lang="en">R4 Security Disclosure</span><span class="lang-sl" lang="sl">R4 Varnostna opomba</span></h3>
+  <ul>
+    <li><span class="lang-en" lang="en"><strong>Passphrase entropy governs offline resistance:</strong> Client-side encrypted HTML can be attacked offline with password guesses. Weak, short or reused passphrases remain crackable; use strong random passphrases (≥ 16 random characters or ≥ 5 random words, ≥ 80–128 bits).</span><span class="lang-sl" lang="sl"><strong>Entropija gesla določa odpornost brez povezave:</strong> Odjemalsko šifrirani HTML je mogoče napadati offline z ugibanjem gesel. Šibka, kratka ali ponovljena gesla je mogoče streti; uporabi močne naključne fraze (≥ 16 naključnih znakov ali ≥ 5 naključnih besed, ≥ 80–128 bitov).</span></li>
+    <li><span class="lang-en" lang="en"><strong>Not independently pentested:</strong> This implementation uses standard browser Web Crypto primitives and built-in In-RAM self-tests, but has not undergone an independent external penetration test or third-party cryptographic audit.</span><span class="lang-sl" lang="sl"><strong>Brez neodvisnega zunanjega pentesta:</strong> Implementacija uporablja standardne brskalniške Web Crypto primitive in vgrajen In-RAM samotest, vendar ni prestala neodvisnega zunanjega penetracijskega testa ali kriptografske revizije tretje strani.</span></li>
+  </ul>
+</div>
 </div></section>
 <section class="section flow-section" id="shield-lineage"><div class="container">
 <div class="section-tag">BD × AI Lab</div><h2 class="section-title"><span class="lang-en" lang="en">Built through collaboration</span><span class="lang-sl" lang="sl">Zgrajeno skozi sodelovanje</span></h2>
@@ -713,7 +746,7 @@ html[data-theme="light"] #shield-current .btn-primary{background:var(--orange);c
     </div>
 
     <div class="hero-actions">
-      <a class='btn-primary' href='./8z_shield_smart'>&#9889; Open 8Z Shield</a>
+      <a class='btn-primary' href='../8zS/index.html'>&#9889; Open 8Z Shield</a>
       <a class='btn-secondary' href='./BD_8z_publish.html'>Read the Technical Paper →</a>
     </div>
   </div>
@@ -780,7 +813,7 @@ html[data-theme="light"] #shield-current .btn-primary{background:var(--orange);c
         <div class="flow-num gold">2</div>
         <div class="flow-body">
           <h4>Encrypt</h4>
-          <p>Drop the file into <a href='./8z_shield_smart' style='color:var(--orange)'>8Z Shield</a>. Enter a passphrase. Download the <code>.8zv</code> file. Five seconds. No install required.</p>
+          <p>Drop the file into <a href='../8zS/index.html' style='color:var(--orange)'>8Z Shield</a>. Enter a passphrase. Download the <code>.8zv</code> file. Five seconds. No install required.</p>
         </div>
       </div>
       <div class="flow-connector"></div>
@@ -1163,21 +1196,24 @@ html[data-theme="light"] #shield-current .btn-primary{background:var(--orange);c
     </div>
 
     <div class="companion-grid vis">
-      <a class="companion-card" href="8z_shield_GPT.html">
+      <div class="companion-card archived">
         <div class="model gpt">ChatGPT</div>
         <h3>From Protected Pages to Capsule Security</h3>
         <p>Category theory. The "capsule" naming, six-stage roadmap, honest security boundaries, and the thesis that this is a new software distribution layer.</p>
-      </a>
-      <a class="companion-card" href="8z_shield_GEM.html">
+        <span class="archived-pill">Archived internal draft · March 2026</span>
+      </div>
+      <div class="companion-card archived">
         <div class="model gem">Gemini</div>
         <h3>The 8Z Singularity</h3>
         <p>Maximum extension. GPU VRAM protection, WebRTC sovereign swarms, 8Z-OS bootloaders, and DeFi without blockchains. Speculative but energizing.</p>
-      </a>
-      <a class="companion-card" href="8z_shield_GRO.html">
+        <span class="archived-pill">Archived internal draft · March 2026</span>
+      </div>
+      <div class="companion-card archived">
         <div class="model gro">Grok</div>
         <h3>The Infinite Ownership Layer</h3>
         <p>100 use cases across seven domains. Dream Team brainstorming, economic analysis, and a vision of digital ownership that stretches to 2100.</p>
-      </a>
+        <span class="archived-pill">Archived internal draft · March 2026</span>
+      </div>
     </div>
   </div>
 </section>
@@ -1189,7 +1225,7 @@ html[data-theme="light"] #shield-current .btn-primary{background:var(--orange);c
     <h2 class="section-title">Encrypt your first file in 30 seconds.</h2>
     <p class="section-sub">No install. No sign-up. No server. Open the browser encryptor, drop a file, enter a passphrase, download your <code style="font-family:var(--mono);font-size:13px;background:var(--bg3);padding:2px 6px;border-radius:3px;color:var(--teal)">.8zv</code>.</p>
     <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
-      <a class='btn-primary' href='./8z_shield_smart'>&#9889; Open 8Z Shield</a>
+      <a class='btn-primary' href='../8zS/index.html'>&#9889; Open 8Z Shield</a>
       <a class='btn-secondary' href='./BD_8z_publish.html'>Read the Technical Paper →</a>
     </div>
   </div>
@@ -1200,8 +1236,9 @@ html[data-theme="light"] #shield-current .btn-primary{background:var(--orange);c
   <div class="container">
     8Z Publish &bull; AIM&sup3; Institute &bull; Bojan Dobrečević &bull; March 2026<br>
     <span style="color:var(--text2)">Synthesized by Claude Opus 4.6 &bull; Research contributions: ChatGPT, Gemini, Grok</span><br>
-    <a href='./8z_shield_smart'>Open 8Z Shield</a> &bull;
+    <a href='../8zS/index.html'>Open 8Z Shield</a> &bull;
     <a href='./BD_8z_publish.html'>Technical Paper</a> &bull;
+    <a href='./BD_8Z_Publish3.html'>Publish v3</a> &bull;
     <a href='./BD_8z_auth.html'>8Z-Auth</a>
   </div>
 </footer>
@@ -1219,7 +1256,7 @@ setTimeout(() => document.querySelectorAll('.vis').forEach(el => el.classList.ad
 </script>
 
 </div></details>
-<footer class="container shield-current-footer">8Z Shield · BD × AI Lab · <span class="lang-en" lang="en">Current product overview · 9 September 2026</span><span class="lang-sl" lang="sl">Aktualni pregled izdelka · 9. september 2026</span><br><a data-entry-link="" href="../index-atlas.html">Atlas</a> · <a data-entry-link="" href="./index.html">BD</a> · <a href="#shield-overview"><span class="lang-en" lang="en">Back to current overview</span><span class="lang-sl" lang="sl">Nazaj na aktualni pregled</span></a></footer>
+<footer class="container shield-current-footer">8Z Shield · BD × AI Lab · <span class="lang-en" lang="en">Current product overview · December 2026</span><span class="lang-sl" lang="sl">Aktualni pregled izdelka · december 2026</span><br><a href="../8zS/index.html"><span class="lang-en" lang="en">8Z Shield Tool (/8zS/)</span><span class="lang-sl" lang="sl">Orodje 8Z Shield (/8zS/)</span></a> · <a href="./BD_8z_publish.html"><span class="lang-en" lang="en">Technical Paper</span><span class="lang-sl" lang="sl">Tehnični članek</span></a> · <a href="./BD_8Z_Publish3.html">Publish v3</a> · <a data-entry-link="" href="../index-atlas.html">Atlas</a> · <a data-entry-link="" href="./index.html">BD</a> · <a href="#shield-overview"><span class="lang-en" lang="en">Top</span><span class="lang-sl" lang="sl">Na vrh</span></a></footer>
 <script id="shield-presentation-controls">+(function(){
   var root=document.documentElement, themeToggle=document.getElementById('shield-theme-toggle');
   function themeLabel(){var light=root.dataset.theme==='light',sl=root.dataset.lang==='sl';var label=sl?(light?'Preklopi na temno temo':'Preklopi na svetlo temo'):(light?'Switch to dark theme':'Switch to light theme');themeToggle.setAttribute('aria-label',label);themeToggle.title=label;}

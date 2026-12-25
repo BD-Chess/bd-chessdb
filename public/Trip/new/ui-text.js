@@ -325,7 +325,61 @@
     '+1 min':'+1 min', '+5 min':'+5 min', '+15 min':'+15 min',
     '+1 hour':'+1 ura', '+4 hours':'+4 ure', '+12 hours':'+12 ur', '+1 day':'+1 dan',
     'Continuing Deep with additional time. Best route and search state kept; paused time is excluded.':'Nadaljevanje poglobljenega iskanja z dodatnim časom. Najboljša pot in stanje iskanja sta ohranjena; čas premora se ne šteje.',
-    'Deep continuation is no longer available. Start a new calculation.':'Nadaljevanje poglobljenega iskanja ni več na voljo. Zaženi nov izračun.'
+    'Deep continuation is no longer available. Start a new calculation.':'Nadaljevanje poglobljenega iskanja ni več na voljo. Zaženi nov izračun.',
+    'Skip to Trip Editor':'Preskoči na urejevalnik poti',
+    'Switch color theme':'Preklopi barvno temo',
+    'Quick samples (0-API):':'Hitri primeri (0-API):',
+    '🇸🇮 Slovenia (8)':'🇸🇮 Slovenija (8)',
+    '🇮🇹 Rome (8)':'🇮🇹 Rim (8)',
+    '🇫🇷 Paris (8)':'🇫🇷 Pariz (8)',
+    '⏰ Timed Trip (6)':'⏰ Časovna okna (6)',
+    '+ Add stop with window / priority':'+ Dodaj postanek (okno / prioriteta)',
+    'Add stop':'Dodaj postanek',
+    'Departure':'Odhod',
+    'Route type:':'Vrsta poti:',
+    'Round trip (loop)':'Krožna pot',
+    'Open (Start → End)':'Odprta (Začetek → Konec)',
+    'Exact Held-Karp DP':'Eksaktni Held-Karp DP',
+    '2-opt + Or-opt':'2-opt + Or-opt',
+    'Time-Window 2-opt + Or-opt':'Časovna okna · 2-opt + Or-opt',
+    'Exact Held-Karp DP · Proven optimum':'Eksaktni Held-Karp DP · Dokazan optimum',
+    'All time windows met':'Vsa časovna okna izpolnjena',
+    'Local Map (0-API)':'Lokalni zemljevid (0-API)',
+    'Google Map':'Google zemljevid',
+    'Show original order':'Prikaži prvotni red',
+    'Haversine straight-line distance — real road routes are typically 15–35% longer.':'Zračna razdalja (Haversine) — dejanska cestna pot je običajno 15–35 % daljša.',
+    'Directed road distance matrix (Google Routes).':'Usmerjena cestna matrika razdalj (Google Routes).',
+    'Original planar EUC_2D benchmark units (not kilometres).':'Izvirne ravninske enote EUC_2D (ne kilometri).',
+    'Open in Navigation (0-API)':'Odpri v navigaciji (0-API)',
+    'Open in OpenStreetMap':'Odpri v OpenStreetMap',
+    '🗺️ OpenStreetMap':'🗺️ OpenStreetMap',
+    '📄 Save JSON':'📄 Shrani JSON',
+    '📂 Import TXT / GPX / JSON':'📂 Uvozi TXT / GPX / JSON',
+    'JSON Downloaded!':'Datoteka JSON prenesena.',
+    'Imported from GPX!':'Uvoženo iz GPX!',
+    'Imported from JSON!':'Uvoženo iz JSON!',
+    'Imported from TXT!':'Uvoženo iz besedila!',
+    'Import failed: ':'Uvoz ni uspel: ',
+    'Local map rendered (0-API).':'Lokalni zemljevid prikazan (0-API).',
+    'Exact optimum found via Held-Karp DP!':'Dokazan optimum najden z algoritmom Held-Karp DP!',
+    'Optimized with 2-opt + Or-opt.':'Optimizirano z 2-opt + Or-opt.',
+    'Optimized with time-window & priority checks.':'Optimizirano s preverjanjem časovnih oken in prioritet.',
+    'Original order:':'Prvotni red:',
+    'Optimized:':'Optimizirano:',
+    'Saved:':'Prihranek:',
+    'Window':'Okno',
+    'Priority':'Prioriteta',
+    'High (P1)':'Visoka (P1)',
+    'Normal (P2)':'Običajna (P2)',
+    'Low (P3)':'Nizka (P3)',
+    'Role':'Vloga',
+    'Stop':'Postanek',
+    'Start (START)':'Začetek (START)',
+    'End (END)':'Konec (END)',
+    'Enter stop name and valid coordinates (-90..90, -180..180).':'Vnesi ime postanka in veljavne koordinate (−90..90, −180..180).',
+    'Stop added to editor.':'Postanek dodan v urejevalnik.',
+    'Direct Line enabled automatically for local 0-API optimization.':'Zračna linija je samodejno vklopljena za lokalno 0-API optimizacijo.',
+    'Optional: add @HH:MM-HH:MM for time window, P1/P2/P3 for priority, END for fixed finish.':'Opcijsko: dodaj @UU:MM-UU:MM za časovno okno, P1/P2/P3 za prioriteto, END za fiksni konec.'
   });
   const fragments={
     'paused_hidden':'premor zaradi skritega zavihka','paused_user':'uporabnikov premor','paused_budget':'proračun porabljen','preparing':'priprava','running':'računanje','pausing':'ustavljanje','saving':'shranjevanje',
@@ -361,6 +415,12 @@
 
     'Known optimum:':'Znani optimum:', 'Above known optimum:':'Nad znanim optimumom:', 'Best TSP distance:':'Najboljša vrednost TSP:', 'Planar TSP (EUC_2D)':'Ravninske razdalje TSP (EUC_2D)',
 
+    'Exact Held-Karp DP':'Eksaktni Held-Karp DP',
+    'Time-Window 2-opt + Or-opt':'Časovna okna · 2-opt + Or-opt',
+    'window violation(s)':'kršitev časovnega okna',
+    'All time windows met':'Vsa časovna okna izpolnjena',
+    'Fixed END':'Fiksni KONEC',
+    'Free END':'Prosti konec',
     'Our Optimize (Deep)':'Naša optimizacija (poglobljeno)', 'Our Optimize (Fast)':'Naša optimizacija (hitro)',
     'Compute time:':'Čas računanja:', '1 compute thread':'1 računska nit',
     'Entered order:':'Prvotni vrstni red:', 'Optimized order:':'Optimizirani vrstni red:',
@@ -400,7 +460,7 @@
 
     // Sentence translations first; proper names/addresses stay exactly as supplied.
     for(const [a,b] of Object.entries(words).sort((a,b)=>b[0].length-a[0].length))if(a.length>40)s=s.split(a).join(b);
-    const patterns=[[/^Invalid coordinates for "(.*?)"\. Latitude must be -90…90 and longitude -180…180\.$/,'Neveljavne koordinate za »$1«. Širina mora biti −90…90, dolžina −180…180.'],[/^Address lookup timed out for "(.*?)"\. Please retry\.$/,'Iskanje naslova za »$1« je poteklo. Poskusi znova.'],[/^Loaded: (.*)$/,'Naloženo: $1'],[/^Optimizing (\d+) stops\.\.\.$/,'Optimizacija $1 postankov …'],[/^Looking up (\d+) addresses\.\.\.$/,'Iskanje $1 naslovov …'],[/^AI added (\d+) Trip Editor line\(s\)\.$/,'Pomočnik je dodal $1 vrstic v urejevalnik.'],[/^Leg (\d+) \((\d+) stops\)$/,'Odsek $1 ($2 postankov)'],[/^Reading road distances: (.*?) batches \((.*?) route elements\)\.$/,'Pridobivanje cestnih razdalj: $1 sklopov ($2 elementov poti).'],[/^Search: /,'Iskanje: '],[/^Incompatible Brute Force checkpoint\.$/,'Shranjeni izračun ne ustreza tej poti.'],[/^Invalid Brute Force cursor\.$/,'Neveljavno stanje prekinjenega izračuna.'],[/^Air comparison could not complete: /,'Zračna primerjava ni uspela: '],[/^Optimization failed: /,'Optimizacija ni uspela: '],[/^Road route could not be drawn \((.*?)\)\./,'Cestne poti ni bilo mogoče izrisati ($1).'],[/^The chatbot (?:connection returned|request failed \()HTTP (\d+)\)?\. Please try again shortly\.$/,'Povezava s pomočnikom je vrnila HTTP $1. Poskusi znova.']];
+    const patterns=[[/^Invalid coordinates for "(.*?)"\. Latitude must be -90…90 and longitude -180…180\.$/,'Neveljavne koordinate za »$1«. Širina mora biti −90…90, dolžina −180…180.'],[/^Address lookup timed out for "(.*?)"\. Please retry\.$/,'Iskanje naslova za »$1« je poteklo. Poskusi znova.'],[/^Loaded: (.*)$/,'Naloženo: $1'],[/^Optimizing (\d+) stops\.\.\.$/,'Optimizacija $1 postankov …'],[/^Looking up (\d+) addresses\.\.\.$/,'Iskanje $1 naslovov …'],[/^AI added (\d+) Trip Editor line\(s\)\.$/,'Pomočnik je dodal $1 vrstic v urejevalnik.'],[/^OSM Leg (\d+) \((\d+) stops\)$/,'OSM Odsek $1 ($2 postankov)'],[/^Leg (\d+) \((\d+) stops\)$/,'Odsek $1 ($2 postankov)'],[/^(\d+) time-window violation\(s\) \(\+(\d+) min late\)$/,'$1 kršitev časovnega okna (+$2 min zamude)'],[/^Reading road distances: (.*?) batches \((.*?) route elements\)\.$/,'Pridobivanje cestnih razdalj: $1 sklopov ($2 elementov poti).'],[/^Search: /,'Iskanje: '],[/^Incompatible Brute Force checkpoint\.$/,'Shranjeni izračun ne ustreza tej poti.'],[/^Invalid Brute Force cursor\.$/,'Neveljavno stanje prekinjenega izračuna.'],[/^Air comparison could not complete: /,'Zračna primerjava ni uspela: '],[/^Optimization failed: /,'Optimizacija ni uspela: '],[/^Road route could not be drawn \((.*?)\)\./,'Cestne poti ni bilo mogoče izrisati ($1).'],[/^The chatbot (?:connection returned|request failed \()HTTP (\d+)\)?\. Please try again shortly\.$/,'Povezava s pomočnikom je vrnila HTTP $1. Poskusi znova.']];
     for(const [a,b] of patterns)s=s.replace(a,b);
     for(const [a,b] of Object.entries(fragments).sort((a,b)=>b[0].length-a[0].length))s=s.split(a).join(b);
     return s;

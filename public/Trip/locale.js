@@ -89,7 +89,18 @@
   window.addEventListener('storage', event => { if ([KEY, LEGACY, null].includes(event.key)) refresh(); });
   window.addEventListener('pageshow', refresh);
   window.addEventListener('focus', refresh);
-  if (!selection && /^https?:$/.test(location.protocol) && typeof fetch === 'function') {
+  const hostLower = location.hostname.toLowerCase();
+  const supportsGeoApi = hostLower === 'mdlxdcc.org' || hostLower === 'www.mdlxdcc.org';
+  if (!selection && !supportsGeoApi) {
+    try {
+      const langs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+      if (langs.some(l => /^sl\b/i.test(String(l)))) {
+        selection = {lang:'sl', source:'geo', at:Date.now()};
+        apply();
+      }
+    } catch (_) {}
+  }
+  if (!selection && supportsGeoApi && /^https?:$/.test(location.protocol) && typeof fetch === 'function') {
     const start = generation;
     controller = typeof AbortController === 'function' ? new AbortController() : null;
     let expired = false;

@@ -10,7 +10,7 @@
       emptyBody: 'Optimize a trip in LAB, then choose “On the road” from its route results.',
       planRoute: 'Plan a route', next: 'Next stop', current: 'Current stop',
       navigationNote: 'Navigation opens from your current location. Check the destination before setting off.',
-      apple: 'Open Apple Maps ↗', google: 'Open Google Maps ↗', previous: '← Previous stop',
+      apple: 'Open Apple Maps ↗', google: 'Open Google Maps ↗', osm: 'Open OpenStreetMap ↗', previous: '← Previous stop',
       visited: 'Mark stop visited ✓', stops: 'Stops', backToPlan: '← Back to Trip LAB',
       clear: 'Remove travel route', localInfo: 'Route and visited stops stay in this browser. No live location tracking runs here.',
       offlineInfo: 'This route is saved on this device. Maps may need an internet connection.',
@@ -26,7 +26,7 @@
       emptyBody: 'V PWA optimiziraj pot in nato pri rezultatih izberi »Na poti«.',
       planRoute: 'Načrtuj pot', next: 'Naslednja postaja', current: 'Trenutna postaja',
       navigationNote: 'Navigacija začne na tvoji trenutni lokaciji. Pred odhodom preveri cilj.',
-      apple: 'Odpri Apple Maps ↗', google: 'Odpri Google Maps ↗', previous: '← Prejšnja postaja',
+      apple: 'Odpri Apple Maps ↗', google: 'Odpri Google Maps ↗', osm: 'Odpri OpenStreetMap ↗', previous: '← Prejšnja postaja',
       visited: 'Označi kot obiskano ✓', stops: 'Postaje', backToPlan: '← Nazaj v Trip LAB',
       clear: 'Odstrani shranjeno pot', localInfo: 'Pot in obiskane postaje ostanejo v tem brskalniku. Tu ni sledenja lokaciji v živo.',
       offlineInfo: 'Pot je shranjena na tej napravi. Zemljevidi morda potrebujejo internet.',
@@ -58,7 +58,13 @@
           ((p.lat !== null || p.lon !== null) &&
            (!Number.isFinite(p.lat) || !Number.isFinite(p.lon) ||
             Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180))) return null;
-      return {name:p.name.trim(), lat:p.lat, lon:p.lon};
+      return {
+        name: p.name.trim(), lat: p.lat, lon: p.lon,
+        twStart: Number.isFinite(p.twStart) ? p.twStart : null,
+        twEnd: Number.isFinite(p.twEnd) ? p.twEnd : null,
+        priority: p.priority === 1 || p.priority === 3 ? p.priority : null,
+        violated: !!p.violated
+      };
     });
     return stops.includes(null) ? null : {...raw, stops};
   }
@@ -85,13 +91,24 @@
       $('saveWarning').hidden = false;
     }
   }
-  function mapLinks(target) {
+  function mapLinks(target, origin = null) {
     // No origin: the map application may use the person's present location.
     const destination = target.lat !== null
       ? `${target.lat.toFixed(6)},${target.lon.toFixed(6)}`
       : encodeURIComponent(target.name);
     $('appleLink').href = `https://maps.apple.com/?daddr=${destination}&dirflg=${route.mode === 'DRIVING' ? 'd' : 'w'}`;
     $('googleLink').href = `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=${route.mode === 'DRIVING' ? 'driving' : 'walking'}`;
+    if ($('osmLink')) {
+      const engine = route.mode === 'DRIVING' ? 'fossgis_osrm_car' : 'fossgis_osrm_foot';
+      if (target.lat !== null && origin && origin.lat !== null) {
+        const pair = `${origin.lat.toFixed(6)},${origin.lon.toFixed(6)};${target.lat.toFixed(6)},${target.lon.toFixed(6)}`;
+        $('osmLink').href = `https://www.openstreetmap.org/directions?engine=${engine}&route=${encodeURIComponent(pair)}`;
+      } else if (target.lat !== null) {
+        $('osmLink').href = `https://www.openstreetmap.org/?mlat=${target.lat.toFixed(6)}&mlon=${target.lon.toFixed(6)}#map=15/${target.lat.toFixed(6)}/${target.lon.toFixed(6)}`;
+      } else {
+        $('osmLink').href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(target.name)}`;
+      }
+    }
   }
   function drawStops() {
     const list = $('stopList');
@@ -126,7 +143,7 @@
     $('navigationNote').hidden = completed;
     $('visited').disabled = completed;
     $('previous').disabled = nextIndex <= 1;
-    if (!completed) mapLinks(sequence[nextIndex]);
+    if (!completed) mapLinks(sequence[nextIndex], sequence[nextIndex - 1]);
     drawStops();
   }
   function renderLanguage(lang) {
@@ -148,7 +165,30 @@
     } catch (_) {}
     return read('mdlxdcc-lang') === 'sl' ? 'sl' : 'en';
   }
+  function initTheme() {
+    const KEY = '8z_trip_theme_v1';
+    const root = document.documentElement;
+    const btn = $('themeToggle');
+    const saved = read(KEY);
+    const initial = (saved === 'light' || saved === 'dark') ? saved
+      : (window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    const apply = th => {
+      root.dataset.theme = th;
+      const isLight = th === 'light';
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(isLight));
+        btn.textContent = isLight ? '🌙' : '☀️';
+      }
+    };
+    apply(initial);
+    btn?.addEventListener('click', () => {
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem(KEY, next); } catch (_) {}
+      apply(next);
+    });
+  }
   function init() {
+    initTheme();
     route = savedRoute();
     if (route) {
       sequence = route.stops.slice();

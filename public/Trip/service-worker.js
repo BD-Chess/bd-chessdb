@@ -1,13 +1,14 @@
 /* Offline shell for the public Trip PWA only. Bump CACHE with every PWA asset change.
    No API, road response, or encrypted payload is persisted. */
-const CACHE = '8z-trip-current-public-20261009-bdhome1';
+const CACHE = '8z-trip-current-public-20261225-wh34';
 const ROOT = new URL('./', self.location.href);
 const SHELL = [
-  'index.html', 'travel.html', 'travel.css', 'travel.js',
+  'index.html', 'TripOpti.html', 'travel.html', 'travel.css', 'travel.js',
   'help.html', 'demo.html', 'demo.js',
   'style.css', 'locale.js', 'ui-text.js', 'tsp-catalog.js',
   'tsp-metric.js', 'tsp-library.js', 'tsp-optima.json', 'trips.js',
-  'help.js', 'road-matrix.js', 'brute-force.js', 'shield-codec.js',
+  'help.js', 'road-matrix.js', 'brute-force.js', 'held-karp.js',
+  'trip-io.js', 'trip-local-map.js', 'shield-codec.js',
   'private-client.js', 'app.js', 'lab.js', 'worker.js',
   'air-distance.js', 'deep-search.js', 'diagnostics-export.js',
   'manifest.webmanifest', 'presentation.js', 'pwa.js',
@@ -43,7 +44,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !ALLOWED.has(url.pathname)) return;
-  // A shared trip may be carried in ?trip=. Never put query URLs in Cache Storage.
+  // A shared trip may be carried in ?trip= or #trip=. Never put query URLs in Cache Storage.
   const cacheKey = new URL(url.pathname === ROOT.pathname ? 'index.html' : url.pathname, ROOT);
 
   event.respondWith((async () => {

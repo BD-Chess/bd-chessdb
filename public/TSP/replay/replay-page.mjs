@@ -10,6 +10,7 @@
 import { mountReplay } from './replay-player.mjs';
 import { parseRecording, REPLAY_LIMITS } from './replay-data.mjs';
 import { REPLAY_COPY } from './replay-copy.mjs';
+import { mountTourVerifier } from './tsp-verifier-ui.mjs';
 const root = document.getElementById('publicReplay'), message = document.getElementById('recordingMessage');
 const player = mountReplay(root);
 const lang = () => ((document.documentElement.dataset.lang || document.documentElement.lang || 'en').startsWith('sl') ? 'sl' : 'en');
@@ -79,3 +80,5 @@ async function open(path, button) {
 }
 for (const b of document.querySelectorAll('[data-recording]')) b.addEventListener('click', () => open(b.dataset.recording, b));
 window.tsp8zPublicReplay = { player, open, northUp, refLine };
+const verifierEl = document.getElementById('tour-verifier');
+if (verifierEl) mountTourVerifier(verifierEl);

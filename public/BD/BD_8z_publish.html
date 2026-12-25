@@ -1,109 +1,325 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>8Z Shield v1.0 Technical Paper</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<title>8Z Shield &amp; 8Z Publish — Technical Paper | BD × AI Lab</title>
+<meta name="description" content="Public technical paper for 8Z Shield &amp; 8Z Publish: client-side WebCrypto AES-256-GCM + PBKDF2-SHA256, Dual Key-Wrap, partial &lt;section data-shield&gt; encryption, In-RAM Roundtrip Self-Test, and honest R4 security boundaries.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f14'/%3E%3Cpath d='M32 10 50 17v15c0 12-18 23-18 23S14 44 14 32V17Z' fill='none' stroke='%23ffac59' stroke-width='3'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-family='Arial' font-size='18' fill='%23ffac59'%3E8z%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg-primary:#0a0c10;--bg-secondary:#12151c;--bg-tertiary:#1a1e28;--bg-card:#161a24;--border:#2a2f3c;--text-primary:#e8eaf0;--text-secondary:#8b93a6;--text-muted:#5a6275;--accent-green:#00e676;--accent-red:#ff4757;--accent-blue:#448aff;--accent-gold:#ffd740;--accent-purple:#b388ff;--accent-teal:#64ffda;--accent-orange:#ff9100;--font-display:'Playfair Display',Georgia,serif;--font-body:'DM Sans',sans-serif;--font-mono:'JetBrains Mono',monospace}
-*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth;font-size:16px}body{background:var(--bg-primary);color:var(--text-primary);font-family:var(--font-body);line-height:1.72;-webkit-font-smoothing:antialiased}::selection{background:var(--accent-orange);color:#000}
-.toc-nav{position:fixed;top:0;left:0;width:260px;height:100vh;background:var(--bg-secondary);border-right:1px solid var(--border);overflow-y:auto;z-index:100;padding:28px 0}.toc-brand{padding:0 24px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}.toc-brand h2{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--accent-orange);letter-spacing:2px;text-transform:uppercase}.toc-brand p{font-size:11px;color:var(--text-muted);margin-top:4px}
-.toc-nav a{display:block;padding:7px 24px;font-size:13px;color:var(--text-secondary);text-decoration:none;border-left:2px solid transparent}.toc-nav a:hover{color:var(--text-primary);background:var(--bg-tertiary)}.toc-nav a.ch{font-weight:600;color:var(--text-primary);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-top:14px;padding-top:10px;border-top:1px solid var(--border)}.toc-nav a.sub{padding-left:36px;font-size:12.5px}
-.main{margin-left:260px;max-width:900px;padding:48px 56px 120px}.cover{text-align:center;padding:80px 0 60px;border-bottom:1px solid var(--border);margin-bottom:60px}.cover-tag{font-family:var(--font-mono);font-size:12px;letter-spacing:3px;color:var(--accent-orange);text-transform:uppercase;margin-bottom:20px}.cover h1{font-family:var(--font-display);font-size:42px;font-weight:900;line-height:1.15;margin-bottom:18px}.cover h1 em{font-style:italic;color:var(--accent-orange)}.cover .subtitle{font-size:18px;color:var(--text-secondary);max-width:700px;margin:0 auto 28px;line-height:1.6}.cover .meta{font-family:var(--font-mono);font-size:12px;color:var(--text-muted)}
-.chapter{margin-bottom:64px;padding-top:32px;border-top:1px solid var(--border)}.chapter-num{font-family:var(--font-mono);font-size:11px;letter-spacing:3px;color:var(--accent-orange);text-transform:uppercase;margin-bottom:8px}.chapter h2{font-family:var(--font-display);font-size:32px;font-weight:700;line-height:1.25;margin-bottom:24px}.chapter h3{font-size:20px;font-weight:600;margin:36px 0 14px;padding-bottom:6px;border-bottom:1px solid var(--border)}.chapter h4{font-size:16px;font-weight:600;margin:24px 0 10px;color:var(--accent-teal)}
-p{margin-bottom:16px;color:var(--text-secondary)}strong{color:var(--text-primary);font-weight:600}em{color:var(--accent-gold);font-style:normal}ul{margin:0 0 18px 18px;color:var(--text-secondary)}li{margin-bottom:8px}
-.callout{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--accent-blue);padding:18px 22px;margin:20px 0;border-radius:4px}.callout.warn{border-left-color:var(--accent-gold)}.callout.success{border-left-color:var(--accent-green)}.callout.orange{border-left-color:var(--accent-orange)}.callout.danger{border-left-color:var(--accent-red)}.callout .callout-title{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;font-weight:600}.callout.warn .callout-title{color:var(--accent-gold)}.callout.success .callout-title{color:var(--accent-green)}.callout.orange .callout-title{color:var(--accent-orange)}.callout.danger .callout-title{color:var(--accent-red)}.callout p{margin-bottom:6px;font-size:14px}
-code{font-family:var(--font-mono);font-size:13px;background:var(--bg-tertiary);padding:2px 6px;border-radius:3px;color:var(--accent-teal)}pre{background:var(--bg-tertiary);border:1px solid var(--border);padding:18px 22px;border-radius:4px;overflow-x:auto;margin:16px 0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--text-secondary);white-space:pre-wrap}
-.tag{display:inline-block;font-family:var(--font-mono);font-size:10px;padding:2px 8px;border-radius:3px;letter-spacing:1px;text-transform:uppercase;margin-right:4px}.tag.green{background:rgba(0,230,118,.12);color:var(--accent-green)}.tag.gold{background:rgba(255,215,64,.12);color:var(--accent-gold)}.tag.blue{background:rgba(68,138,255,.12);color:var(--accent-blue)}.tag.orange{background:rgba(255,145,0,.12);color:var(--accent-orange)}.tag.red{background:rgba(255,71,87,.12);color:var(--accent-red)}
-.compare-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}.compare-table th{text-align:left;padding:10px 14px;background:var(--bg-tertiary);border:1px solid var(--border);font-family:var(--font-mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted)}.compare-table td{padding:9px 14px;border:1px solid var(--border);color:var(--text-secondary)}.compare-table td:first-child{font-family:var(--font-mono);color:var(--accent-teal);font-size:12px}
-.layer-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin:16px 0}.layer-card .layer-title{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--accent-teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
-.flow-diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:28px;margin:24px 0}.flow-step{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}.flow-icon{flex-shrink:0;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:14px;font-weight:700;border:2px solid var(--accent-orange);color:var(--accent-orange)}
-.footer-note{margin-top:60px;padding-top:24px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:11px;color:var(--text-muted)}
-@media (max-width:980px){.toc-nav{display:none}.main{margin-left:0;padding:32px 24px 80px}.cover h1{font-size:34px}}
+:root{
+  --bg-primary:#0b0f14;--bg-secondary:#121821;--bg-tertiary:#1a222d;--bg-card:#151c26;
+  --border:#2f3c4a;--text-primary:#eff3f8;--text-secondary:#b6c2cf;--text-muted:#98a6b5;
+  --accent-green:#5be3a8;--accent-red:#ff8b94;--accent-blue:#7cb4ff;--accent-gold:#ffd666;
+  --accent-teal:#6cebd1;--accent-orange:#ffac59;--accent-ink:#1a1006;
+  --font-display:Georgia,'Times New Roman',serif;
+  --font-body:'Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono:ui-monospace,Consolas,'Cascadia Mono',monospace;
+}
+html[data-theme="light"]{
+  --bg-primary:#f7f5f0;--bg-secondary:#eeebe4;--bg-tertiary:#e5e1d8;--bg-card:#ffffff;
+  --border:#c2bbb0;--text-primary:#1b2329;--text-secondary:#44525c;--text-muted:#55636d;
+  --accent-green:#0e6c4b;--accent-red:#a31c24;--accent-blue:#1a5296;--accent-gold:#835a00;
+  --accent-teal:#0a6a5e;--accent-orange:#964300;--accent-ink:#ffffff;
+  color-scheme:light;
+}
+html:not([data-lang="sl"]) .lang-sl,html[data-lang="sl"] .lang-en{display:none!important}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg-primary);color:var(--text-primary);font-family:var(--font-body);line-height:1.72;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent-orange);color:var(--accent-ink)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent-teal);outline-offset:3px}
+.skip-link{position:fixed;left:10px;top:-100px;z-index:200;background:var(--text-primary);color:var(--bg-primary);padding:12px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip-link:focus{top:10px}
+
+.topbar{position:sticky;top:0;z-index:120;background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top-links{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12.5px}
+.top-links a{display:inline-flex;align-items:center;min-height:44px;padding:4px 6px;color:var(--accent-teal);text-decoration:none}
+.top-links a:hover{text-decoration:underline;text-underline-offset:4px}
+.top-links a.cta-link{color:var(--accent-orange);font-weight:700}
+.controls{display:flex;gap:6px;align-items:center}
+.controls button{min-width:44px;min-height:44px;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text-primary);font-family:var(--font-mono);font-size:12.5px;cursor:pointer}
+.controls button[aria-pressed="true"]{border-color:var(--accent-orange);color:var(--accent-orange);font-weight:700}
+
+.toc-nav{position:fixed;top:62px;left:0;width:255px;height:calc(100vh - 62px);background:var(--bg-secondary);border-right:1px solid var(--border);overflow-y:auto;z-index:90;padding:24px 0}
+.toc-brand{padding:0 22px 16px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.toc-brand h2{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--accent-orange);letter-spacing:1.8px;text-transform:uppercase}
+.toc-brand p{font-size:12px;color:var(--text-muted);margin-top:4px;margin-bottom:0}
+.toc-nav a{display:flex;align-items:center;min-height:44px;padding:6px 22px;font-size:13.5px;color:var(--text-secondary);text-decoration:none;border-left:2px solid transparent}
+.toc-nav a:hover{color:var(--text-primary);background:var(--bg-tertiary);border-left-color:var(--accent-orange)}
+.toc-nav a.ch{font-weight:650;color:var(--text-primary);font-size:12px;letter-spacing:.9px;text-transform:uppercase;margin-top:8px;border-top:1px solid var(--border)}
+.toc-nav a.sub{padding-left:34px;font-size:13px}
+
+.main{margin-left:255px;max-width:900px;padding:38px 48px 100px}
+.cover{text-align:center;padding:48px 0 42px;border-bottom:1px solid var(--border);margin-bottom:44px}
+.cover-tag{font-family:var(--font-mono);font-size:12px;letter-spacing:2.5px;color:var(--accent-orange);text-transform:uppercase;margin-bottom:16px}
+.cover h1{font-family:var(--font-display);font-size:clamp(30px,5vw,44px);font-weight:700;line-height:1.15;margin-bottom:16px}
+.cover h1 em{font-style:italic;color:var(--accent-orange)}
+.cover .subtitle{font-size:17px;color:var(--text-secondary);max-width:680px;margin:0 auto 22px;line-height:1.6}
+.cover .meta{font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);margin-bottom:24px}
+.cover-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:9px;font-family:var(--font-mono);font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--border);color:var(--text-primary);background:var(--bg-card)}
+.btn.primary{background:var(--accent-orange);border-color:var(--accent-orange);color:var(--accent-ink)}
+.btn:hover{border-color:var(--accent-orange)}
+
+.chapter{margin-bottom:52px;padding-top:26px;border-top:1px solid var(--border)}
+.chapter-num{font-family:var(--font-mono);font-size:11.5px;letter-spacing:2.5px;color:var(--accent-orange);text-transform:uppercase;margin-bottom:8px}
+.chapter h2{font-family:var(--font-display);font-size:clamp(24px,3.6vw,32px);font-weight:700;line-height:1.25;margin-bottom:20px}
+.chapter h3{font-size:19px;font-weight:650;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+p{margin-bottom:15px;color:var(--text-secondary)}
+strong{color:var(--text-primary);font-weight:650}
+ul{margin:0 0 18px 20px;color:var(--text-secondary)}
+li{margin-bottom:8px}
+code{font-family:var(--font-mono);font-size:13px;background:var(--bg-tertiary);padding:2px 6px;border-radius:4px;color:var(--accent-teal);overflow-wrap:anywhere}
+pre{background:var(--bg-tertiary);border:1px solid var(--border);padding:16px 18px;border-radius:8px;overflow-x:auto;margin:16px 0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--text-primary);white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{background:none;padding:0;color:inherit}
+
+.callout{background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--accent-blue);padding:18px 20px;margin:20px 0;border-radius:8px}
+.callout.warn{border-left-color:var(--accent-gold)}
+.callout.success{border-left-color:var(--accent-green)}
+.callout.orange{border-left-color:var(--accent-orange)}
+.callout.danger{border-left-color:var(--accent-red)}
+.callout .callout-title{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:8px;font-weight:700}
+.callout.warn .callout-title{color:var(--accent-gold)}
+.callout.success .callout-title{color:var(--accent-green)}
+.callout.orange .callout-title{color:var(--accent-orange)}
+.callout.danger .callout-title{color:var(--accent-red)}
+.callout p:last-child{margin-bottom:0}
+
+.table-wrap{overflow-x:auto;margin:16px 0}
+.compare-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+.compare-table th{text-align:left;padding:10px 14px;background:var(--bg-tertiary);border:1px solid var(--border);font-family:var(--font-mono);font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--text-primary)}
+.compare-table td{padding:10px 14px;border:1px solid var(--border);color:var(--text-secondary)}
+.compare-table td:first-child{font-family:var(--font-mono);color:var(--accent-teal);font-size:12.5px;font-weight:600}
+
+.layer-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.layer-card .layer-title{font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--accent-teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.layer-card p:last-child{margin-bottom:0}
+
+.flow-diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:22px;margin:20px 0}
+.flow-step{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.flow-step:last-child{margin-bottom:0}
+.flow-icon{flex-shrink:0;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:14px;font-weight:700;border:2px solid var(--accent-orange);color:var(--accent-orange)}
+.flow-step p{margin:3px 0 0;font-size:14px}
+
+.footer-note{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--text-muted);line-height:1.8}
+.footer-note a{color:var(--accent-teal);display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+
+@media (max-width:980px){
+  .toc-nav{display:none}
+  .main{margin-left:0;padding:26px 20px 72px}
+}
+@media (max-width:600px){
+  .topbar{padding:8px 12px}
+  .main{padding:20px 14px 64px}
+  .cover{padding:28px 0 28px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="toc-nav">
-<div class="toc-brand"><h2>8Z Shield</h2><p>Public technical paper · v1.0</p></div>
-<a class="ch" href="#cover">Overview</a>
-<a class="sub" href="#what">What it is</a>
-<a class="sub" href="#modes">Deployment modes</a>
-<a class="ch" href="#buyers">For buyers</a>
-<a class="sub" href="#needtoknow">What users need to know</a>
-<a class="sub" href="#limits">Security limits</a>
-<a class="ch" href="#operators">For operators</a>
-<a class="sub" href="#outputs">Build outputs</a>
-<a class="sub" href="#positioning">Positioning</a>
-</div>
-<div class="main">
-<section class="cover" id="cover">
-  <div class="cover-tag">Public Technical Paper</div>
-  <h1>8Z Shield <em>v1.0</em></h1>
-  <div class="subtitle">A serverless controlled-deployment system for protected HTML, interactive tools, and premium digital artifacts.</div>
-  <div class="meta">Bojan Dobrečević · 2026 · Public Edition</div>
-</section>
+<a class="skip-link" href="#main-content"><span class="lang-en" lang="en">Skip to paper</span><span class="lang-sl" lang="sl">Preskoči na članek</span></a>
 
-<section class="chapter" id="what">
-  <div class="chapter-num">Chapter 01</div>
-  <h2>What 8Z Shield is</h2>
-  <p>8Z Shield turns ordinary HTML into a protected, deployable artifact. The core promise is simple: creators can ship interactive content without building a full SaaS stack, while still getting encryption, optional traceability, and optional deployment controls.</p>
-  <div class="callout success"><div class="callout-title">Core Claim</div><p>8Z Shield is not presented as a new cryptographic primitive. It is a layered product architecture for controlled delivery of browser-native digital artifacts.</p></div>
-  <div class="layer-card"><div class="layer-title">Core Layer</div><p>Encrypts final HTML into a standalone browser-unlock page. No server is required.</p></div>
-  <div class="layer-card"><div class="layer-title">Bundle Layer</div><p>Can also package protected files into a single <code>.8zv</code> bundle for archive, transport, or later extraction.</p></div>
-  <div class="layer-card"><div class="layer-title">Trace Layer</div><p>Optional fingerprinting marks each build to support later leak attribution.</p></div>
-</section>
-
-<section class="chapter" id="modes">
-  <div class="chapter-num">Chapter 02</div>
-  <h2>Deployment modes</h2>
-  <table class="compare-table">
-    <tr><th>Mode</th><th>Purpose</th><th>What the user sees</th></tr>
-    <tr><td>Core</td><td>Pure static protection</td><td>Open page, enter passphrase, unlock content</td></tr>
-    <tr><td>Managed Delivery</td><td>Flexible deployment presentation</td><td>Single public entry point with operator-controlled delivery flow</td></tr>
-    <tr><td>Origin Lock</td><td>Optional anti-rehost control</td><td>Some builds may only function correctly from the approved origin</td></tr>
-    <tr><td>Managed Recovery</td><td>Optional convenience mode</td><td>Recovery availability may be shown, but reset handling depends on the operator’s recovery gateway</td></tr>
-  </table>
-  <div class="callout warn"><div class="callout-title">Public Scope</div><p>This paper describes the operator-visible features and user-visible behavior. Internal deployment mechanics, private operator controls, and non-public build parameters belong in the private appendix.</p><p>This document is a public technical overview. Certain security and deployment controls are intentionally withheld from public disclosure. Further detail is available through direct contact with the author.</p></div>
-</section>
-
-<section class="chapter" id="buyers">
-  <div class="chapter-num">Chapter 03</div>
-  <h2>What users need to know</h2>
-  <h3 id="needtoknow">User-facing expectations</h3>
-  <ul>
-    <li>Protected builds open in a normal browser and ask for a passphrase.</li>
-    <li>Some builds may be tied to the official deployment origin.</li>
-    <li>Some builds may advertise managed recovery availability.</li>
-    <li>Some builds may be fingerprinted for leak attribution.</li>
-  </ul>
-  <div class="flow-diagram">
-    <div class="flow-step"><div class="flow-icon">1</div><div><strong>Receive link or file.</strong><p>The user receives either a standalone protected page or a deployment link.</p></div></div>
-    <div class="flow-step"><div class="flow-icon">2</div><div><strong>Enter passphrase.</strong><p>The passphrase unlocks the encrypted payload locally in the browser.</p></div></div>
-    <div class="flow-step"><div class="flow-icon">3</div><div><strong>Use the content.</strong><p>No permanent account system is required in core mode.</p></div></div>
+<header class="topbar">
+  <nav class="top-links" aria-label="8Z Shield navigation">
+    <a href="../index-atlas.html">← Atlas</a>
+    <a class="cta-link" href="../8zS/index.html"><span class="lang-en" lang="en">Open 8Z Shield Tool (/8zS/)</span><span class="lang-sl" lang="sl">Odpri 8Z Shield orodje (/8zS/)</span></a>
+    <a href="./8z_shield_landing.html"><span class="lang-en" lang="en">Overview</span><span class="lang-sl" lang="sl">Pregled</span></a>
+    <a href="./BD_8Z_Publish3.html">Publish v3</a>
+    <a href="./BD_8z_auth.html">8Z-Auth</a>
+  </nav>
+  <div class="controls">
+    <button type="button" id="btn-en" data-set-lang="en" aria-pressed="true">EN</button>
+    <button type="button" id="btn-sl" data-set-lang="sl" aria-pressed="false">SL</button>
+    <button type="button" id="btn-theme" aria-label="Switch color theme" title="Switch color theme">◐</button>
   </div>
-  <h3 id="limits">Security limits</h3>
-  <div class="callout danger"><div class="callout-title">Honest Limit</div><p>8Z Publish reduces exposure and raises abuse cost. It does not claim to make plaintext impossible after legitimate unlock.</p></div>
-  <p>The system is strongest against casual copying, rehosting, repository scraping, and operational misuse. It is not marketed as perfect DRM.</p>
-</section>
+</header>
 
-<section class="chapter" id="operators">
-  <div class="chapter-num">Chapter 04</div>
-  <h2>What operators get</h2>
-  <h3 id="outputs">Build outputs</h3>
-  <ul>
-    <li><code>.8zv</code> bundle for archive or extraction</li>
-    <li>Standalone protected HTML pages for direct hosting or delivery</li>
-    <li>Optional deployment outputs for controlled public delivery</li>
-    <li>Optional trace manifest</li>
-    <li>Optional recovery descriptor when managed recovery is enabled</li>
-  </ul>
-  <h3 id="positioning">Positioning</h3>
-  <p>8Z Shield sits in the gap between a plain downloadable file and a full SaaS application. That middle space is the product category: rich digital artifacts with controlled deployment but low infrastructure burden.</p>
-  <div class="callout orange"><div class="callout-title">Commercial Thesis</div><p>The product value is in the stack: packaging, protection, controlled delivery, origin control, traceability, and operator workflow. That combined shape is what makes the system differentiated.</p></div>
-  <div class="footer-note">Public paper ends here. Implementation-sensitive deployment details belong in the private appendix and are not included in this public edition.</div>
-</section>
-</div>
+<aside class="toc-nav" aria-label="Table of contents">
+  <div class="toc-brand">
+    <h2>8Z Shield</h2>
+    <p><span class="lang-en" lang="en">Public Technical Paper · v1.2</span><span class="lang-sl" lang="sl">Javni tehnični članek · v1.2</span></p>
+  </div>
+  <a class="ch" href="#cover"><span class="lang-en" lang="en">Overview</span><span class="lang-sl" lang="sl">Pregled</span></a>
+  <a class="sub" href="#what"><span class="lang-en" lang="en">What it is</span><span class="lang-sl" lang="sl">Kaj je 8Z Shield</span></a>
+  <a class="sub" href="#modes"><span class="lang-en" lang="en">Protection modes</span><span class="lang-sl" lang="sl">Načini zaščite</span></a>
+  <a class="ch" href="#buyers"><span class="lang-en" lang="en">For readers</span><span class="lang-sl" lang="sl">Za bralce</span></a>
+  <a class="sub" href="#needtoknow"><span class="lang-en" lang="en">4-step workflow</span><span class="lang-sl" lang="sl">4-koračni potek</span></a>
+  <a class="sub" href="#limits"><span class="lang-en" lang="en">R4 Security limits</span><span class="lang-sl" lang="sl">R4 Varnostne meje</span></a>
+  <a class="ch" href="#operators"><span class="lang-en" lang="en">For publishers</span><span class="lang-sl" lang="sl">Za založnike</span></a>
+  <a class="sub" href="#outputs"><span class="lang-en" lang="en">Build outputs</span><span class="lang-sl" lang="sl">Izhodi gradnje</span></a>
+  <a class="sub" href="#positioning"><span class="lang-en" lang="en">Positioning</span><span class="lang-sl" lang="sl">Umestitev</span></a>
+</aside>
+
+<main class="main" id="main-content">
+  <section class="cover" id="cover">
+    <div class="cover-tag"><span class="lang-en" lang="en">Public Technical Paper · WebCrypto v4</span><span class="lang-sl" lang="sl">Javni tehnični članek · WebCrypto v4</span></div>
+    <h1>8Z Shield <em>&amp; Publish</em></h1>
+    <div class="subtitle">
+      <span class="lang-en" lang="en">A client-side WebCrypto architecture for standalone encrypted HTML pages, partial <code>&lt;section data-shield&gt;</code> blocks, Dual Key-Wrap, and verifiable <code>.8zv</code> bundles.</span>
+      <span class="lang-sl" lang="sl">Odjemalska arhitektura WebCrypto za samostojne šifrirane strani HTML, delno šifriranje odsekov <code>&lt;section data-shield&gt;</code>, dvojni ovoj ključa in preverljive pakete <code>.8zv</code>.</span>
+    </div>
+    <div class="meta">Bojan Dobrečević · BD × AI Lab · 2026 · Public Edition</div>
+    <div class="cover-actions">
+      <a class="btn primary" href="../8zS/index.html"><span class="lang-en" lang="en">Launch Public Encryptor (/8zS/) →</span><span class="lang-sl" lang="sl">Odpri javni šifrirnik (/8zS/) →</span></a>
+      <a class="btn" href="./8z_shield_landing.html"><span class="lang-en" lang="en">Product Overview</span><span class="lang-sl" lang="sl">Pregled izdelka</span></a>
+      <a class="btn" href="./BD_8Z_Publish3.html"><span class="lang-en" lang="en">Full March 2026 v3 Paper</span><span class="lang-sl" lang="sl">Celotni članek v3 (marec 2026)</span></a>
+    </div>
+  </section>
+
+  <section class="chapter" id="what">
+    <div class="chapter-num"><span class="lang-en" lang="en">Chapter 01</span><span class="lang-sl" lang="sl">Poglavje 01</span></div>
+    <h2><span class="lang-en" lang="en">What 8Z Shield is</span><span class="lang-sl" lang="sl">Kaj je 8Z Shield</span></h2>
+    <p>
+      <span class="lang-en" lang="en">8Z Shield turns ordinary HTML into a self-contained, browser-unlockable encrypted artifact with zero server uploads. Creators can publish protected documents, interactive tools, or private appendices on any static host while retaining full control over keys and verification.</span>
+      <span class="lang-sl" lang="sl">8Z Shield pretvori običajen HTML v samostojen, v brskalniku odklepljiv šifriran dokument brez kakršnegakoli nalaganja na strežnik. Ustvarjalci lahko objavijo zaščitene dokumente, interaktivna orodja ali zasebne priloge na poljubnem statičnem gostovanju ter ohranijo popoln nadzor nad ključi in verifikacijo.</span>
+    </p>
+    <div class="callout success">
+      <div class="callout-title"><span class="lang-en" lang="en">Core Cryptographic Architecture (v4)</span><span class="lang-sl" lang="sl">Osrednja kriptografska arhitektura (v4)</span></div>
+      <p>
+        <span class="lang-en" lang="en">8Z Shield does not claim a novel cipher. It uses standard browser Web Crypto primitives: <strong>AES-256-GCM</strong> with a fresh random 256-bit Data Encryption Key (DEK), <strong>PBKDF2-HMAC-SHA256</strong> (≥ 250,000 iterations; 600,000 default), fresh random salts and 12-byte IVs via <code>crypto.getRandomValues</code>, and <strong>Dual Key-Wrap</strong> (Owner Key + optional revocable Guest Key unlocking the same DEK).</span>
+        <span class="lang-sl" lang="sl">8Z Shield ne trdi, da je izumil nov šifrirni algoritem. Uporablja standardne brskalniške Web Crypto primitive: <strong>AES-256-GCM</strong> s svežim naključnim 256-bitnim vsebinskim ključem (DEK), <strong>PBKDF2-HMAC-SHA256</strong> (≥ 250.000 iteracij; privzeto 600.000), sveže naključne soli in 12-B IV prek <code>crypto.getRandomValues</code> ter <strong>dvojni ovoj ključa (Dual Key-Wrap)</strong> (Lastniški ključ + neobvezni preklicni Gostujoči ključ za isti DEK).</span>
+      </p>
+    </div>
+
+    <div class="layer-card">
+      <div class="layer-title"><span class="lang-en" lang="en">Whole-Page &amp; Partial Section Layer</span><span class="lang-sl" lang="sl">Plast cele strani in delnih odsekov</span></div>
+      <p><span class="lang-en" lang="en">Encrypts either a complete HTML page or exclusively marked <code>&lt;section data-shield&gt;</code> blocks (plus legacy <code>class="8z-protected"</code>), keeping public HTML visible and readable.</span><span class="lang-sl" lang="sl">Šifrira bodisi celotno stran HTML bodisi izključno označene odseke <code>&lt;section data-shield&gt;</code> (ter starejše <code>class="8z-protected"</code>), tako da javni del HTML ostane viden in berljiv.</span></p>
+    </div>
+    <div class="layer-card">
+      <div class="layer-title"><span class="lang-en" lang="en">In-RAM Roundtrip Self-Test &amp; Entropy Meter</span><span class="lang-sl" lang="sl">In-RAM samotest in merilnik entropije</span></div>
+      <p><span class="lang-en" lang="en">Before download, the browser automatically verifies bit-exact <code>SHA-256</code> decryption across every active key slot (Owner and Guest), confirms rejection of a random invalid key (<code>WRONG_KEY_REJECTED</code>), checks for plaintext/key leaks, and displays an honest entropy estimate in bits.</span><span class="lang-sl" lang="sl">Pred prenosom brskalnik samodejno potrdi bitno identično <code>SHA-256</code> dešifriranje za vse nastavljene ključne reže (Lastniški in Gostujoči ključ), potrdi zavrnitev naključnega napačnega ključa (<code>WRONG_KEY_REJECTED</code>), preveri odsotnost čistopisa/ključev in prikaže pošteno oceno entropije v bitih.</span></p>
+    </div>
+    <div class="layer-card">
+      <div class="layer-title"><span class="lang-en" lang="en">Bundle (.8zv) &amp; Copy-Mark Layer</span><span class="lang-sl" lang="sl">Plast paketa (.8zv) in oznak kopij</span></div>
+      <p><span class="lang-en" lang="en">Packages multi-file projects into a single encrypted <code>.8zv</code> v4 archive for offline transport, and optionally embeds removable random copy identifiers (<code>8ZTrace v2</code>) with a private manifest.</span><span class="lang-sl" lang="sl">Združi večdatotečne projekte v en šifriran arhiv <code>.8zv</code> v4 za prenos brez povezave ter opcijsko doda odstranljive naključne oznake kopij (<code>8ZTrace v2</code>) z zasebnim manifestom.</span></p>
+    </div>
+  </section>
+
+  <section class="chapter" id="modes">
+    <div class="chapter-num"><span class="lang-en" lang="en">Chapter 02</span><span class="lang-sl" lang="sl">Poglavje 02</span></div>
+    <h2><span class="lang-en" lang="en">Protection &amp; deployment modes</span><span class="lang-sl" lang="sl">Načini zaščite in objave</span></h2>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th><span class="lang-en" lang="en">Mode</span><span class="lang-sl" lang="sl">Način</span></th>
+            <th><span class="lang-en" lang="en">Purpose</span><span class="lang-sl" lang="sl">Namen</span></th>
+            <th><span class="lang-en" lang="en">What the reader sees</span><span class="lang-sl" lang="sl">Kaj vidi bralec</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Whole Page</td>
+            <td><span class="lang-en" lang="en">Pure static document protection</span><span class="lang-sl" lang="sl">Čista statična zaščita dokumenta</span></td>
+            <td><span class="lang-en" lang="en">Unlock card; Owner or Guest key restores full HTML locally</span><span class="lang-sl" lang="sl">Obrazec za odklep; Lastniški ali Gostujoči ključ lokalno obnovi celoten HTML</span></td>
+          </tr>
+          <tr>
+            <td>&lt;section data-shield&gt;</td>
+            <td><span class="lang-en" lang="en">Public page with encrypted private appendices</span><span class="lang-sl" lang="sl">Javna stran s šifriranimi zasebnimi odseki</span></td>
+            <td><span class="lang-en" lang="en">Public HTML renders immediately; locked sections open in place on unlock</span><span class="lang-sl" lang="sl">Javni HTML se prikaže takoj; zaklenjeni odseki se po odklepu prikažejo na mestu</span></td>
+          </tr>
+          <tr>
+            <td>.8zv Bundle</td>
+            <td><span class="lang-en" lang="en">Multi-file &amp; binary archive encryption</span><span class="lang-sl" lang="sl">Šifriranje večdatotečnih in binarnih arhivov</span></td>
+            <td><span class="lang-en" lang="en">Restore locally in <code>/8zS/</code> Read tab and save verified ZIP</span><span class="lang-sl" lang="sl">Lokalna obnova v zavihku Beri v <code>/8zS/</code> in prenos potrjenega ZIP</span></td>
+          </tr>
+          <tr>
+            <td>Hosted Email Gate</td>
+            <td><span class="lang-en" lang="en">Optional server-assisted temporary sessions</span><span class="lang-sl" lang="sl">Opcijske strežniško podprte začasne seje</span></td>
+            <td><span class="lang-en" lang="en">Visitor enters email; server logs access and grants timed unlock session</span><span class="lang-sl" lang="sl">Obiskovalec vnese email; strežnik zabeleži dostop in odobri časovno sejo</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code>&lt;!-- Minimal partial section encryption example --&gt;
+&lt;section data-shield="Confidential annex"&gt;
+  &lt;h2&gt;Private content&lt;/h2&gt;
+  &lt;p&gt;Encrypted with AES-256-GCM; unlocked in browser RAM.&lt;/p&gt;
+&lt;/section&gt;</code></pre>
+  </section>
+
+  <section class="chapter" id="buyers">
+    <div class="chapter-num"><span class="lang-en" lang="en">Chapter 03</span><span class="lang-sl" lang="sl">Poglavje 03</span></div>
+    <h2><span class="lang-en" lang="en">Workflow &amp; R4 Security Limits</span><span class="lang-sl" lang="sl">Potek dela in R4 varnostne meje</span></h2>
+
+    <h3 id="needtoknow"><span class="lang-en" lang="en">4-step authoring &amp; reader flow</span><span class="lang-sl" lang="sl">4-koračni potek izdelave in odklepa</span></h3>
+    <div class="flow-diagram">
+      <div class="flow-step"><div class="flow-icon">1</div><div><strong><span class="lang-en" lang="en">Input or paste HTML.</span><span class="lang-sl" lang="sl">Vnesi ali naloži HTML.</span></strong><p><span class="lang-en" lang="en">Drop HTML/ZIP files or load the built-in <code>&lt;section data-shield&gt;</code> demo in <code>/8zS/</code>.</span><span class="lang-sl" lang="sl">Spusti HTML/ZIP datoteke ali naloži vgrajeni primer <code>&lt;section data-shield&gt;</code> v <code>/8zS/</code>.</span></p></div></div>
+      <div class="flow-step"><div class="flow-icon">2</div><div><strong><span class="lang-en" lang="en">Set Owner Key + optional revocable Guest Key.</span><span class="lang-sl" lang="sl">Nastavi Lastniški + opcijski preklicni Gostujoči ključ.</span></strong><p><span class="lang-en" lang="en">Check the live Entropy Meter (aim for ≥ 80–128 bits); both keys wrap one random 256-bit DEK independently.</span><span class="lang-sl" lang="sl">Preveri merilnik entropije (ciljaj na ≥ 80–128 bitov); oba ključa ločeno ovijeta en naključni 256-bitni DEK.</span></p></div></div>
+      <div class="flow-step"><div class="flow-icon">3</div><div><strong><span class="lang-en" lang="en">Verify In-RAM Roundtrip Self-Test.</span><span class="lang-sl" lang="sl">Potrdi In-RAM samotest in predogled.</span></strong><p><span class="lang-en" lang="en">Confirm bit-exact <code>SHA-256</code> match on every key slot, <code>WRONG_KEY_REJECTED PASS</code>, and zero plaintext leak.</span><span class="lang-sl" lang="sl">Potrdi bitno enako ujemanje <code>SHA-256</code> na vseh ključnih režah, <code>WRONG_KEY_REJECTED PASS</code> in odsotnost čistopisa.</span></p></div></div>
+      <div class="flow-step"><div class="flow-icon">4</div><div><strong><span class="lang-en" lang="en">Download standalone protected .html.</span><span class="lang-sl" lang="sl">Prenesi samostojno zaščiteno .html datoteko.</span></strong><p><span class="lang-en" lang="en">Host anywhere statically or send directly; keep your unencrypted original offline and share keys via a separate channel.</span><span class="lang-sl" lang="sl">Objavi na poljubnem statičnem gostovanju ali pošlji neposredno; izvirnik hrani ločeno, ključe pa deli po ločenem kanalu.</span></p></div></div>
+    </div>
+
+    <h3 id="limits"><span class="lang-en" lang="en">Honest R4 security limits</span><span class="lang-sl" lang="sl">Poštene R4 varnostne meje</span></h3>
+    <div class="callout danger">
+      <div class="callout-title"><span class="lang-en" lang="en">R4 Security Disclosure</span><span class="lang-sl" lang="sl">R4 Varnostna opomba</span></div>
+      <p><span class="lang-en" lang="en"><strong>1) Passphrase entropy bounds security:</strong> Client-side encryption is exposed to offline brute-force password guessing. Weak, short, or dictionary passphrases can be broken regardless of AES-256-GCM. Always choose long random passphrases.</span><span class="lang-sl" lang="sl"><strong>1) Entropija gesla omejuje varnost:</strong> Odjemalsko šifriranje je izpostavljeno offline ugibanju gesel. Šibka, kratka ali slovarska gesla je mogoče streti ne glede na AES-256-GCM. Vedno izberi dolge naključne fraze.</span></p>
+      <p><span class="lang-en" lang="en"><strong>2) No independent external pentest:</strong> Standard Web Crypto primitives are used, but this codebase has not undergone an independent third-party penetration test or formal audit.</span><span class="lang-sl" lang="sl"><strong>2) Brez neodvisnega zunanjega pentesta:</strong> Uporabljeni so standardni Web Crypto primitivi, vendar koda ni prestala neodvisnega zunanjega penetracijskega testa ali formalne revizije.</span></p>
+      <p><span class="lang-en" lang="en"><strong>3) Not DRM after unlock:</strong> An authorized reader who unlocks the file can read, save, or copy the decrypted HTML. Already downloaded copies cannot be revoked remotely.</span><span class="lang-sl" lang="sl"><strong>3) Ni DRM po odklepu:</strong> Pooblaščeni bralec, ki datoteko odklene, lahko dešifrirani HTML prebere, shrani ali kopira. Že prenesenih kopij ni mogoče preklicati na daljavo.</span></p>
+    </div>
+  </section>
+
+  <section class="chapter" id="operators">
+    <div class="chapter-num"><span class="lang-en" lang="en">Chapter 04</span><span class="lang-sl" lang="sl">Poglavje 04</span></div>
+    <h2><span class="lang-en" lang="en">What publishers get</span><span class="lang-sl" lang="sl">Kaj dobijo založniki in avtorji</span></h2>
+    <h3 id="outputs"><span class="lang-en" lang="en">Verified build outputs</span><span class="lang-sl" lang="sl">Preverjeni izhodi gradnje</span></h3>
+    <ul>
+      <li><span class="lang-en" lang="en">Standalone protected <code>.html</code> pages (whole-page or <code>&lt;section data-shield&gt;</code> partial mode) with zero external CDN dependencies</span><span class="lang-sl" lang="sl">Samostojne zaščitene datoteke <code>.html</code> (celotna stran ali delni način <code>&lt;section data-shield&gt;</code>) brez zunanjih CDN odvisnosti</span></li>
+      <li><span class="lang-en" lang="en"><code>.8zv</code> v4 encrypted multi-file archive preserving folder paths and binary assets</span><span class="lang-sl" lang="sl">Šifriran večdatotečni arhiv <code>.8zv</code> v4 z ohranjenimi mapami in binarnimi viri</span></li>
+      <li><span class="lang-en" lang="en">Machine-readable Build Receipt (<code>.json</code>) containing plaintext/output <code>SHA-256</code> digests and In-RAM self-test verification records</span><span class="lang-sl" lang="sl">Strojno berljivo potrdilo gradnje (<code>.json</code>) s <code>SHA-256</code> izvlečki ter zapisom In-RAM samotesta</span></li>
+      <li><span class="lang-en" lang="en">Optional private trace manifest (<code>8ZTrace v2</code>) for exact copy-marker checks</span><span class="lang-sl" lang="sl">Opcijski zasebni manifest kopij (<code>8ZTrace v2</code>) za natančno preverjanje oznak kopij</span></li>
+    </ul>
+
+    <h3 id="positioning"><span class="lang-en" lang="en">Positioning &amp; historical archive</span><span class="lang-sl" lang="sl">Umestitev in zgodovinski arhiv</span></h3>
+    <p><span class="lang-en" lang="en">8Z Shield sits between an unprotected downloadable file and a heavyweight SaaS backend: rich browser-native artifacts with verifiable local encryption, Dual Key-Wrap, and zero server lock-in.</span><span class="lang-sl" lang="sl">8Z Shield zapolnjuje vrzel med nezaščiteno datoteko in težkim SaaS zaledjem: bogati brskalniški dokumenti s preverljivim lokalnim šifriranjem, dvojnim ovojem ključa in brez strežniške vezanosti.</span></p>
+    <div class="callout orange">
+      <div class="callout-title"><span class="lang-en" lang="en">Historical Lineage</span><span class="lang-sl" lang="sl">Razvojna linija</span></div>
+      <p><span class="lang-en" lang="en">Want the full 11-chapter March 9, 2026 origin paper covering 8Z Publish monetization, DOM protection research, and the 4-AI collaboration? Read <a href="./BD_8Z_Publish3.html" style="color:var(--accent-teal)">8Z Publish v3 (March 2026 Archive) →</a>.</span><span class="lang-sl" lang="sl">Te zanima celotni 11-poglavni izvirni članek iz 9. marca 2026 o monetizaciji 8Z Publish, raziskavah zaščite DOM in sodelovanju 4 AI modelov? Preberi <a href="./BD_8Z_Publish3.html" style="color:var(--accent-teal)">8Z Publish v3 (arhiv marec 2026) →</a>.</span></p>
+    </div>
+
+    <div class="footer-note">
+      8Z Shield &amp; 8Z Publish · BD × AI Lab · 2026<br>
+      <a href="../8zS/index.html">8Z Shield Tool (/8zS/)</a> ·
+      <a href="./8z_shield_landing.html">8Z Shield Overview</a> ·
+      <a href="./BD_8Z_Publish3.html">8Z Publish v3</a> ·
+      <a href="./BD_8z_auth.html">8Z-Auth</a> ·
+      <a href="../index-atlas.html">Atlas</a>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){'use strict';
+  var root=document.documentElement;
+  function applyLang(l){
+    l=(l==='sl')?'sl':'en';
+    root.lang=l;root.dataset.lang=l;
+    document.querySelectorAll('[data-set-lang]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.setLang===l));});
+    try{localStorage.setItem('mdlxdcc-lang',l);localStorage.setItem('mdlxdcc-locale-v1',JSON.stringify({lang:l,source:'manual',at:Date.now()}));}catch(_){}
+  }
+  function applyTheme(t){
+    t=(t==='light')?'light':'dark';
+    root.dataset.theme=t;
+    var btn=document.getElementById('btn-theme');
+    var label=(root.dataset.lang==='sl')?(t==='light'?'Preklopi na temno temo':'Preklopi na svetlo temo'):(t==='light'?'Switch to dark theme':'Switch to light theme');
+    btn.setAttribute('aria-label',label);btn.title=label;
+    try{localStorage.setItem('mdlxdcc-theme',t);}catch(_){}
+  }
+  var initLang='en',initTheme='dark';
+  try{
+    var s=localStorage.getItem('mdlxdcc-lang');
+    if(s==='sl'||s==='en')initLang=s;
+    var q=new URLSearchParams(location.search).get('lang');
+    if(q==='sl'||q==='en')initLang=q;
+    var th=localStorage.getItem('mdlxdcc-theme');
+    if(th==='light'||th==='dark')initTheme=th;
+  }catch(_){}
+  applyLang(initLang);applyTheme(initTheme);
+  document.querySelectorAll('[data-set-lang]').forEach(function(b){b.addEventListener('click',function(){applyLang(b.dataset.setLang);applyTheme(root.dataset.theme);});});
+  document.getElementById('btn-theme').addEventListener('click',function(){applyTheme(root.dataset.theme==='dark'?'light':'dark');});
+})();
+</script>
 </body>
 </html>
