@@ -19,6 +19,7 @@
   const FLUSH_MAX_PACKETS = 1024;
   const KEEPALIVE_INTERVAL_MS = 30000;
   const WATCHDOG_SILENCE_MS = 20000;
+  const AUTO_BLACKOUT_MS = 15000;
   const PIXEL_SHIFTS = [[0, 0], [3, 2], [-3, 2], [0, -2]];
 
   const $ = (id) => document.getElementById(id);
@@ -60,6 +61,7 @@
     flushTimer: null,
     uiTimer: null,
     oledTimer: null,
+    autoBlackoutTimer: null,
     keepAliveTimer: null,
     watchdogTimer: null,
     pixelShiftIdx: 0,
@@ -459,7 +461,9 @@
       releaseKeepAwake();
       setHeaderBadge('PREKLICANO', 'bad');
       const msg = err && err.message ? err.message : String(err);
-      logStatus('Povezava ni uspela [' + step + ']: ' + msg + (msg === '2' ? ' (iOS Bluefy GATT/BT — zapri uradni Muse app, preveri Nastavitve->Bluefy->Bluetooth in poskusi gumb Vse BLE naprave)' : ''));
+      logStatus('Povezava ni uspela [' + step + ']: ' + msg + (msg === '2' ? ' (zapri uradni Muse app ali poskusi Vse BLE naprave spodaj)' : ''), true);
+      const adv = $('advDrawer');
+      if (adv) adv.open = true;
     }
   }
 
@@ -519,7 +523,7 @@
     state.reconnectAttempt = 0;
     state.lastPktMs = Date.now();
     setHeaderBadge('SNEMAM · ' + state.preset.toUpperCase(), 'ok');
-    logStatus('Povezano z ' + (dev.name || 'Muse') + ' (' + state.preset + '). Preveri 4 pikice stika, nato tapni 🌙 Nočno snemanje.');
+    logStatus('Povezano z ' + (dev.name || 'Muse') + ' (' + state.preset + '). Preveri 4 zelene pikice, nato tapni 🌙 Spanje (črn cel zaslon).');
     toggleRecordingButtons(true);
     startTimers();
   }
@@ -797,6 +801,7 @@
     if (state.flushTimer) { clearInterval(state.flushTimer); state.flushTimer = null; }
     if (state.uiTimer) { clearInterval(state.uiTimer); state.uiTimer = null; }
     if (state.oledTimer) { clearTimeout(state.oledTimer); state.oledTimer = null; }
+    if (state.autoBlackoutTimer) { clearTimeout(state.autoBlackoutTimer); state.autoBlackoutTimer = null; }
     if (state.keepAliveTimer) { clearInterval(state.keepAliveTimer); state.keepAliveTimer = null; }
     if (state.watchdogTimer) { clearInterval(state.watchdogTimer); state.watchdogTimer = null; }
     if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
@@ -832,16 +837,39 @@
     if (meta) meta.setAttribute('content', isNight ? '#000000' : '#0b1120');
   }
 
-  function enterOledNightMode() {
+  function clearAutoBlackout() {
+    if (state.autoBlackoutTimer) {
+      clearTimeout(state.autoBlackoutTimer);
+      state.autoBlackoutTimer = null;
+    }
+  }
+
+  function scheduleAutoBlackout() {
+    clearAutoBlackout();
+    if (!state.oledMode) return;
+    state.autoBlackoutTimer = setTimeout(() => {
+      if (!state.oledMode || state.holdActive) return;
+      const ov = $('oledOverlay');
+      if (ov) ov.classList.add('blackout');
+    }, AUTO_BLACKOUT_MS);
+  }
+
+  function enterOledNightMode(markSleep) {
+    // 1-tap sleep: automatically stamp [S] Spanje when entering from the main Sleep button
+    if (markSleep && state.recording) {
+      recordMarker('S', 'Spanje');
+      logStatus('Oznaka [S] Spanje zapisana · popolnoma črn nočni zaslon aktiven.');
+    }
     // Re-prime 8zTSP wake video & fullscreen synchronously on tap!
     if (state.recording) primeKeepAwakeSync();
     tryEnterFullscreen();
     setNightChrome(true);
     state.oledMode = true;
+    clearAutoBlackout();
     $('setupView').classList.add('hidden');
     const ov = $('oledOverlay');
     ov.classList.remove('hidden');
-    // Start 100% pure pitch-black (zero red text); tap anywhere reveals HUD, tap empty hides again
+    // Start 100% pure pitch-black (zero red text); tap anywhere reveals HUD, tap empty or 15s hides again
     ov.classList.add('blackout');
     const stopBtn = $('oledHoldStop');
     if (stopBtn) stopBtn.classList.toggle('hidden', !state.recording);
@@ -867,6 +895,7 @@
 
   function exitOledToMenu() {
     state.oledMode = false;
+    clearAutoBlackout();
     if (state.oledTimer) { clearTimeout(state.oledTimer); state.oledTimer = null; }
     tryExitFullscreen();
     setNightChrome(false);
@@ -1098,14 +1127,19 @@
   }
 
   function toggleRecordingButtons(active) {
-    $('btnConnect').disabled = active;
-    $('btnConnectAll').disabled = active;
-    $('btnDemoTest').disabled = active;
-    $('presetSelect').disabled = active;
-    $('btnEnterOled').classList.remove('hidden');
-    const sm = $('setupMarkers');
-    if (sm) sm.classList.toggle('hidden', !active);
-    $('btnStopNow').classList.toggle('hidden', !active);
+    const conn = $('btnConnect');
+    if (conn) {
+      conn.disabled = active;
+      conn.classList.toggle('hidden', active);
+    }
+    const lp = $('livePanel');
+    if (lp) lp.classList.toggle('hidden', !active);
+    const ca = $('btnConnectAll');
+    if (ca) ca.disabled = active;
+    const dt = $('btnDemoTest');
+    if (dt) dt.disabled = active;
+    const ps = $('presetSelect');
+    if (ps) ps.disabled = active;
   }
 
   function setHeaderBadge(text, cls) {
@@ -1119,9 +1153,14 @@
     if (el) el.textContent = 'WakeLock: ' + txt;
   }
 
-  function logStatus(msg) {
+  function logStatus(msg, isErr) {
     const el = $('statusLog');
     if (el) el.textContent = `[${new Date().toTimeString().slice(0, 8)}] ${msg}`;
+    const qm = $('quickMsg');
+    if (qm) {
+      qm.textContent = msg;
+      qm.classList.toggle('err', Boolean(isErr));
+    }
   }
 
   async function refreshSessionsList() {
@@ -1179,16 +1218,19 @@
     let holdStart = 0;
 
     const cancelHold = () => {
+      const wasActive = state.holdActive;
       state.holdActive = false;
       if (state.holdTimer) { clearTimeout(state.holdTimer); state.holdTimer = null; }
       if (state.holdTickTimer) { clearInterval(state.holdTickTimer); state.holdTickTimer = null; }
       btn.textContent = 'PRIDRŽI 2 s ZA KONEC & SHRANJEVANJE';
+      if (wasActive && state.oledMode) scheduleAutoBlackout();
     };
 
     const startHold = (ev) => {
       if (ev && ev.cancelable) ev.preventDefault();
       if (state.holdActive) return;
       cancelHold();
+      clearAutoBlackout();
       state.holdActive = true;
       holdStart = Date.now();
       btn.textContent = 'DRŽI… 1.8 s';
@@ -1235,10 +1277,24 @@
     $('btnConnect').addEventListener('click', () => connectAndStart(false));
     $('btnConnectAll').addEventListener('click', () => connectAndStart(true));
     $('btnDemoTest').addEventListener('click', () => runDemoSelftest());
-    $('btnEnterOled').addEventListener('click', () => enterOledNightMode());
+    $('btnEnterOled').addEventListener('click', () => enterOledNightMode(true));
+    const prevNight = $('btnPreviewNight');
+    if (prevNight) prevNight.addEventListener('click', () => enterOledNightMode(false));
     $('btnStopNow').addEventListener('click', () => stopAndSealRecording());
     const backBtn = $('oledBackBtn');
     if (backBtn) backBtn.addEventListener('click', () => exitOledToMenu());
+
+    const psSel = $('presetSelect');
+    if (psSel) {
+      psSel.addEventListener('change', () => {
+        const p = psSel.value || 'p21';
+        const sum = $('advSummary');
+        if (sum) sum.textContent = '⚙ Nastavitve, profil (' + p + ') & diagnostika';
+        if (!state.recording) {
+          logStatus('Izbran profil ' + p + '. Zapri uradni Muse app, nato poveži trak.');
+        }
+      });
+    }
 
     const oledOv = $('oledOverlay');
     if (oledOv) {
@@ -1247,10 +1303,14 @@
         if (oledOv.classList.contains('blackout')) {
           oledOv.classList.remove('blackout');
           renderOledStatus(false);
+          scheduleAutoBlackout();
           return;
         }
         if (!ev.target.closest('button')) {
+          clearAutoBlackout();
           oledOv.classList.add('blackout');
+        } else {
+          scheduleAutoBlackout();
         }
       });
     }
