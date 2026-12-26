@@ -3,25 +3,597 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' cfhlocal:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'none'; connect-src 'self' cfhlocal: http://127.0.0.1:18790 https:; object-src 'none'; base-uri 'self';">
+  <meta name="theme-color" content="#0b0f14" id="metaThemeColor">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="CFH-Muse">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#080c12">
-  <meta name="description" content="Local-First 0-Float WASM EEG/fNIRS Research Workstation, Honest Media Workspace, Blind Experiment Studio &amp; True-Black Sleep Recorder under AC0.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' cfhlocal:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' cfhlocal: http://127.0.0.1:18790 https:; object-src 'none'; base-uri 'self';">
-  <title>CFH-Muse Web · EEG/fNIRS Research, Media, Studio &amp; Sleep</title>
+  <meta name="apple-mobile-web-app-title" content="CFH-Muse">
+  <meta name="description" content="CFH-Muse Web · Dark OLED EEG/fNIRS, 3D Mind Space, Blind Experiment Studio, 0-Hz Sleep Recorder &amp; External Media Catalog · AC0 Research Only · 0 B to Cloud.">
+  <title>CFH-Muse Web · Dark OLED EEG/fNIRS, 3D Mind Space, Studio, Sleep &amp; Media</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div id="cfhAppRoot"></div>
+  <!-- =====================================================================
+       TOPBAR — Desktop OLED HeaderBar Mirror (Brand, Origin, 4 Electrodes, BLE, Rec, SL/EN)
+       ===================================================================== -->
+  <header class="cfh-topbar" id="cfhTopbar">
+    <div class="topbar-primary">
+      <a class="brand-link" href="/" data-i18n-title-sl="Nazaj na BD × AI Lab (mdlxdcc.org)" data-i18n-title-en="Back to BD × AI Lab (mdlxdcc.org)">
+        <span class="brand-mark" aria-hidden="true">CFH</span>
+        <span class="brand-copy">
+          <span class="brand-name">CFH MOD Web</span>
+          <span class="brand-sub" data-i18n-sl="Muse S Athena · 0-Float OLED" data-i18n-en="Muse S Athena · 0-Float OLED">Muse S Athena · 0-Float OLED</span>
+        </span>
+      </a>
+
+      <span id="originBadge" class="origin-badge synth" role="status" data-i18n-sl="SYNTH TOK" data-i18n-en="SYNTH STREAM">SYNTH TOK</span>
+
+      <div class="electrode-bar" id="electrodeBar" role="group" data-i18n-aria-sl="Stanje stika 4 EEG elektrod" data-i18n-aria-en="4 EEG electrode contact quality">
+        <span class="elec-item" data-elec="TP9" title="TP9">
+          <span id="elecDotTP9" class="elec-dot st-0" aria-hidden="true"></span>
+          <span class="elec-lbl">TP9</span>
+        </span>
+        <span class="elec-item" data-elec="AF7" title="AF7">
+          <span id="elecDotAF7" class="elec-dot st-0" aria-hidden="true"></span>
+          <span class="elec-lbl">AF7</span>
+        </span>
+        <span class="elec-item" data-elec="AF8" title="AF8">
+          <span id="elecDotAF8" class="elec-dot st-0" aria-hidden="true"></span>
+          <span class="elec-lbl">AF8</span>
+        </span>
+        <span class="elec-item" data-elec="TP10" title="TP10">
+          <span id="elecDotTP10" class="elec-dot st-0" aria-hidden="true"></span>
+          <span class="elec-lbl">TP10</span>
+        </span>
+      </div>
+
+      <span id="wasmStatusPill" class="telemetry-pill" data-i18n-title-sl="0-Float WASM ABI 0x00010002 stanje" data-i18n-title-en="0-Float WASM ABI 0x00010002 status">WASM 0x00010002</span>
+      <span id="bleTelemetryPill" class="telemetry-pill">BLE: -- · --% · 0 Hz</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btnConnectBle" class="btn sm primary" data-i18n-sl="🔗 Muse BLE" data-i18n-en="🔗 Muse BLE">🔗 Muse BLE</button>
+      <button type="button" id="btnRecordToggle" class="btn sm rec-btn" aria-pressed="false" data-i18n-sl="● Snemaj" data-i18n-en="● Record">● Snemaj</button>
+      <span id="recTimerPill" class="telemetry-pill mono-pill" aria-live="off">00:00</span>
+      <button type="button" id="btnQuickMarker" class="btn sm" disabled data-i18n-sl="🏷 Oznaka" data-i18n-en="🏷 Marker" data-i18n-title-sl="Ročna oznaka (samo med snemanjem)" data-i18n-title-en="Manual marker (only while recording)">🏷 Oznaka</button>
+      <button type="button" id="btnTopbarMore" class="btn sm topbar-more-btn" aria-expanded="false" aria-controls="topbarSecondary" data-i18n-sl="⋯ Orodja" data-i18n-en="⋯ Tools">⋯ Orodja</button>
+    </div>
+
+    <div class="topbar-secondary" id="topbarSecondary">
+      <button type="button" id="btnIosBridge" class="btn sm" data-i18n-sl="iOS Most" data-i18n-en="iOS Bridge" data-i18n-title-sl="Poveži lokalni iOS / macOS CoreBluetooth most (127.0.0.1:18790)" data-i18n-title-en="Connect local iOS / macOS CoreBluetooth bridge (127.0.0.1:18790)">iOS Most</button>
+      <button type="button" id="btnSimToggle" class="btn sm active" aria-pressed="true" data-i18n-sl="Synth Tok" data-i18n-en="Synth Stream">Synth Tok</button>
+      <button type="button" id="btnFitCheck" class="btn sm" data-i18n-sl="Fit-Check" data-i18n-en="Fit-Check">Fit-Check</button>
+      <button type="button" id="btnImportSession" class="btn sm" data-i18n-sl="📂 Uvozi" data-i18n-en="📂 Import">📂 Uvozi</button>
+      <input type="file" id="inpImportFile" accept=".txt,.csv,.json,.edf" hidden>
+      <button type="button" id="btnThemeToggle" class="btn sm" aria-pressed="false" data-i18n-sl="◐ OLED" data-i18n-en="◐ OLED" data-i18n-title-sl="Preklopi Dark / True-Black OLED" data-i18n-title-en="Toggle Dark / True-Black OLED">◐ OLED</button>
+      <div class="lang-switch" role="group" aria-label="SL / EN">
+        <button type="button" id="btnLangSl" class="btn sm lang-btn active" data-set-lang="sl" aria-pressed="true">SL</button>
+        <button type="button" id="btnLangEn" class="btn sm lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" id="btnAiGuide" class="btn sm accent-pu" aria-expanded="false" aria-controls="aiGuideDrawer" data-i18n-sl="✦ AI Vodnik" data-i18n-en="✦ AI Guide">✦ AI Vodnik</button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       5-TAB NAVIGATION BAR (1/5 .. 5/5) — Desktop Top Bar & Mobile Landscape Left Rail
+       ===================================================================== -->
+  <nav class="mode-bar" id="modeBar" role="tablist" data-i18n-aria-sl="Glavni delovni zavihki 1/5 do 5/5" data-i18n-aria-en="Main workspace tabs 1/5 to 5/5">
+    <button type="button" class="mode-tab active" role="tab" id="tabBtnLive" data-mode="live" aria-selected="true" aria-controls="viewLive">
+      <span data-i18n-sl="1/5 · Živi 3D &amp; Meritev" data-i18n-en="1/5 · Live 3D &amp; Monitor">1/5 · Živi 3D &amp; Meritev</span>
+    </button>
+    <button type="button" class="mode-tab" role="tab" id="tabBtnBento" data-mode="bento" aria-selected="false" aria-controls="paneAnalytics">
+      <span data-i18n-sl="2/5 · 7 Grafov (G1–G7)" data-i18n-en="2/5 · 7 Graphs (G1–G7)">2/5 · 7 Grafov (G1–G7)</span>
+    </button>
+    <button type="button" class="mode-tab" role="tab" id="tabBtnStudio" data-mode="studio" aria-selected="false" aria-controls="viewStudio">
+      <span data-i18n-sl="3/5 · Slepi Experiment Studio" data-i18n-en="3/5 · Blind Experiment Studio">3/5 · Slepi Experiment Studio</span>
+    </button>
+    <button type="button" class="mode-tab" role="tab" id="tabBtnSleep" data-mode="sleep" aria-selected="false" aria-controls="viewSleep">
+      <span data-i18n-sl="4/5 · 0-Hz Sleep Recorder" data-i18n-en="4/5 · 0-Hz Sleep Recorder">4/5 · 0-Hz Sleep Recorder</span>
+    </button>
+    <button type="button" class="mode-tab" role="tab" id="tabBtnMedia" data-mode="media" aria-selected="false" aria-controls="viewMedia">
+      <span data-i18n-sl="5/5 · Mediji &amp; Frekvence" data-i18n-en="5/5 · Listen &amp; Watch Media">5/5 · Mediji &amp; Frekvence</span>
+    </button>
+  </nav>
+
+  <!-- =====================================================================
+       5 OLED KPI CARDS STRIP — Mirroring KpiCard in oled_ui.py
+       ===================================================================== -->
+  <section class="kpi-strip" id="kpiStrip" data-i18n-aria-sl="Ključni 0-Float biometrični kazalniki" data-i18n-aria-en="Key 0-Float biometric indicators">
+    <article class="kpi-card kpi-accent-coral" id="kpiCardPsi" data-kpi="psi">
+      <div class="kpi-head">
+        <span class="kpi-label" data-i18n-sl="Ψ_8z · Koherenca polja" data-i18n-en="Ψ_8z · Field Coherence">Ψ_8z · Koherenca polja</span>
+      </div>
+      <div class="kpi-main">
+        <span class="kpi-val" id="kpiValPsi">--</span>
+        <span class="kpi-unit" id="kpiUnitPsi">bpb</span>
+      </div>
+      <div class="kpi-sub" id="kpiSubPsi" data-i18n-sl="0-Float globalna integracija" data-i18n-en="0-Float global integration">0-Float globalna integracija</div>
+    </article>
+
+    <article class="kpi-card kpi-accent-purple" id="kpiCardMse" data-kpi="mse">
+      <div class="kpi-head">
+        <span class="kpi-label" data-i18n-sl="Bitshift-MSE · Kompleksnost" data-i18n-en="Bitshift-MSE · Complexity">Bitshift-MSE · Kompleksnost</span>
+      </div>
+      <div class="kpi-main">
+        <span class="kpi-val" id="kpiValMse">--</span>
+        <span class="kpi-unit" id="kpiUnitMse">idx</span>
+      </div>
+      <div class="kpi-sub" id="kpiSubMse" data-i18n-sl="Večskalna entropija + I_8z" data-i18n-en="Multi-scale entropy + I_8z">Večskalna entropija + I_8z</div>
+    </article>
+
+    <article class="kpi-card kpi-accent-gold" id="kpiCardDwpli" data-kpi="dwpli">
+      <div class="kpi-head">
+        <span class="kpi-label" data-i18n-sl="dwPLI · Fazna sinhronija" data-i18n-en="dwPLI · Phase Synchrony">dwPLI · Fazna sinhronija</span>
+      </div>
+      <div class="kpi-main">
+        <span class="kpi-val" id="kpiValDwpli">--</span>
+        <span class="kpi-unit" id="kpiUnitDwpli">idx</span>
+      </div>
+      <div class="kpi-sub" id="kpiSubDwpli" data-i18n-sl="AF7↔AF8 · NCD_8z vezava" data-i18n-en="AF7↔AF8 · NCD_8z coupling">AF7↔AF8 · NCD_8z vezava</div>
+    </article>
+
+    <article class="kpi-card kpi-accent-orange" id="kpiCardFnirs" data-kpi="fnirs">
+      <div class="kpi-head">
+        <span class="kpi-label" data-i18n-sl="fNIRS · ΔHbO₂ &amp; Oxy-Z" data-i18n-en="fNIRS · ΔHbO₂ &amp; Oxy-Z">fNIRS · ΔHbO₂ &amp; Oxy-Z</span>
+      </div>
+      <div class="kpi-main">
+        <span class="kpi-val" id="kpiValFnirs">--</span>
+        <span class="kpi-unit" id="kpiUnitFnirs">z</span>
+      </div>
+      <div class="kpi-sub" id="kpiSubFnirs" data-i18n-sl="MBLL čelna oksigenacija" data-i18n-en="MBLL prefrontal oxygenation">MBLL čelna oksigenacija</div>
+    </article>
+
+    <article class="kpi-card kpi-accent-green" id="kpiCardQuality" data-kpi="quality">
+      <div class="kpi-head">
+        <span class="kpi-label" data-i18n-sl="Stik · PPG &amp; Stabilnost" data-i18n-en="Contact · PPG &amp; Stability">Stik · PPG &amp; Stabilnost</span>
+      </div>
+      <div class="kpi-main">
+        <span class="kpi-val" id="kpiValQuality">--</span>
+        <span class="kpi-unit" id="kpiUnitQuality">%</span>
+      </div>
+      <div class="kpi-sub" id="kpiSubQuality" data-i18n-sl="4 elektrode · HR &amp; IMU" data-i18n-en="4 electrodes · HR &amp; IMU">4 elektrode · HR &amp; IMU</div>
+    </article>
+  </section>
+
+  <!-- =====================================================================
+       UNIFIED SPLIT-DOCK & BENTO WORKSPACE (.prototype-unified_v2)
+       ===================================================================== -->
+  <main class="prototype-unified_v2" id="workspaceRoot" data-active-mode="live">
+    <!-- LEFT / ANALYTICS PANE: 7 MINI-GRAPHS (G1..G7) -->
+    <section class="pane-analytics" id="paneAnalytics" data-i18n-aria-sl="7 biometričnih mini-grafov G1 do G7" data-i18n-aria-en="7 biometric mini-graphs G1 to G7">
+      <div class="pane-toolbar">
+        <span class="pane-title" data-i18n-sl="Telemetrija G1–G7 (256 Hz EEG + 64 Hz fNIRS/IMU)" data-i18n-en="Telemetry G1–G7 (256 Hz EEG + 64 Hz fNIRS/IMU)">Telemetrija G1–G7 (256 Hz EEG + 64 Hz fNIRS/IMU)</span>
+        <div class="pane-toolbar-actions">
+          <select id="selGraphWindow" class="sel sm" data-i18n-aria-sl="Časovno okno grafov" data-i18n-aria-en="Graph time window">
+            <option value="10">10 s</option>
+            <option value="30" selected>30 s</option>
+            <option value="60">60 s</option>
+          </select>
+          <button type="button" id="btnFreezeGraphs" class="btn sm" aria-pressed="false" data-i18n-sl="⏸ Zamrzni" data-i18n-en="⏸ Freeze">⏸ Zamrzni</button>
+          <button type="button" id="btnExpandAllGraphs" class="btn sm" data-i18n-sl="⛶ Cel zaslon" data-i18n-en="⛶ Fullscreen">⛶ Cel zaslon</button>
+        </div>
+      </div>
+
+      <div class="minigraph-grid" id="minigraphGrid">
+        <article class="minigraph-card tile-span-2" id="cardG1" data-graph="G1">
+          <header class="minigraph-head">
+            <span class="minigraph-title" data-i18n-sl="G1 · 4-Ch EEG Valovi (TP9 · AF7 · AF8 · TP10)" data-i18n-en="G1 · 4-Ch EEG Waveforms (TP9 · AF7 · AF8 · TP10)">G1 · 4-Ch EEG Valovi (TP9 · AF7 · AF8 · TP10)</span>
+            <div class="minigraph-meta">
+              <span class="minigraph-val" id="valG1">-- μV</span>
+              <button type="button" class="btn xs graph-fs-btn" data-open-fs="G1" title="G1 Fullscreen">⛶</button>
+            </div>
+          </header>
+          <canvas id="cvG1" class="mini-cv" width="560" height="132"></canvas>
+        </article>
+
+        <article class="minigraph-card" id="cardG2" data-graph="G2">
+          <header class="minigraph-head">
+            <span class="minigraph-title" data-i18n-sl="G2 · Stik 4 elektrod" data-i18n-en="G2 · 4-Electrode Contact">G2 · Stik 4 elektrod</span>
+            <div class="minigraph-meta">
+              <span class="minigraph-val" id="valG2">α --%</span>
+              <button type="button" class="btn xs graph-fs-btn" data-open-fs="G2" title="G2 Fullscreen">⛶</button>
+            </div>
+          </header>
+          <canvas id="cvG2" class="mini-cv" width="360" height="124"></canvas>
+        </article>
+
+        <article class="minigraph-card" id="cardG3" data-graph="G3">
+          <header class="minigraph-head">
+            <span class="minigraph-title" data-i18n-sl="G3 · Gibanje ACC / GYRO (52 Hz)" data-i18n-en="G3 · Motion ACC / GYRO (52 Hz)">G3 · Gibanje ACC / GYRO (52 Hz)</span>
+            <div class="minigraph-meta">
+              <span class="minigraph-val" id="valG3">-- bp</span>
+              <button type="button" class="btn xs graph-fs-btn" data-open-fs="G3" title="G3 Fullscreen">⛶</button>
+            </div>
+          </header>
+          <canvas id="cvG3" class="mini-cv" width="360" height="124"></canvas>
+        </article>
+
+        <article class="minigraph-card" id="cardG4" data-graph="G4">
+          <header class="minigraph-head">
+            <span class="minigraph-title" data-i18n-sl="G4 · Bitshift-MSE &amp; I_8z (0-Float)" data-i18n-en="G4 · Bitshift-MSE &amp; I_8z (0-Float)">G4 · Bitshift-MSE &amp; I_8z (0-Float)</span>
+            <div class="minigraph-meta">
+              <span class="minigraph-val" id="valG4">--</span>
+              <button type="button" class="btn xs graph-fs-btn" data-open-fs="G4" title="G4 Fullscreen">⛶</button>
+            </div>
+          </header>
+          <canvas id="cvG4" class="mini-cv" width="360" height="124"></canvas>
+        </article>
+
+        <article class="minigraph-card" id="cardG5" data-graph="G5">
+          <header class="minigraph-head">
+            <span class="minigraph-title" data-i18n-sl="G5 · dwPLI &amp; NCD_8z (Fazna vezava)" data-i18n-en="G5 · dwPLI &amp; NCD_8z (Phase Coupling)">G5 · dwPLI &amp; NCD_8z (Fazna vezava)</span>
+            <div class="minigraph-meta">
+              <span class="minigraph-val" id="valG5">--</span>
+              <button type="button" class="btn xs graph-fs-btn" data-open-fs="G5" title="G5 Fullscreen">⛶</button>
+            </div>
+          </header>
+          <canvas id="cvG5" class="mini-cv" width="360" height="124"></canvas>
+        </article>
+
+        <article class="minigraph-card tile-span-2" id="cardG6" data-graph="G6">
+          <header class="minigraph-head">
+            <span class="minigraph-title" data-i18n-sl="G6 · I_8z, Morton &amp; Falsifier F1–F5" data-i18n-en="G6 · I_8z, Morton &amp; Falsifier F1–F5">G6 · I_8z, Morton &amp; Falsifier F1–F5</span>
+            <div class="minigraph-meta">
+              <span class="minigraph-val" id="valG6">Oxy-Z --</span>
+              <button type="button" class="btn xs graph-fs-btn" data-open-fs="G6" title="G6 Fullscreen">⛶</button>
+            </div>
+          </header>
+          <canvas id="cvG6" class="mini-cv" width="560" height="132"></canvas>
+        </article>
+
+        <article class="minigraph-card" id="cardG7" data-graph="G7">
+          <header class="minigraph-head">
+            <span class="minigraph-title" data-i18n-sl="G7 · PPG Utrip &amp; IMU Nagib glave" data-i18n-en="G7 · PPG Heart Rate &amp; IMU Head Tilt">G7 · PPG Utrip &amp; IMU Nagib glave</span>
+            <div class="minigraph-meta">
+              <span class="minigraph-val" id="valG7">-- bpm</span>
+              <button type="button" class="btn xs graph-fs-btn" data-open-fs="G7" title="G7 Fullscreen">⛶</button>
+            </div>
+          </header>
+          <canvas id="cvG7" class="mini-cv" width="360" height="124"></canvas>
+        </article>
+      </div>
+    </section>
+
+    <!-- RESIZABLE SPLIT DIVIDER -->
+    <div class="split-divider" id="splitDivider" role="separator" aria-orientation="vertical" tabindex="0" data-i18n-title-sl="Povleci za spremembo razmerja Split-Dock" data-i18n-title-en="Drag to resize Split-Dock panes"></div>
+
+    <!-- RIGHT / MAIN PANE: CONTEXTUAL VIEWS (1/5 Live 3D, 3/5 Studio, 4/5 Sleep, 5/5 Media) + 6 EXPORTS -->
+    <section class="pane-main" id="paneMain">
+      <!-- TAB 1/5: LIVE 3D MIND SPACE & MANUAL MARKERS -->
+      <div class="tab-view" id="viewLive" data-tab-panel="live">
+        <div id="cfhLive3DMount"></div>
+
+        <section class="studio-card" id="liveMarkersCard">
+          <header class="card-head">
+            <h2 class="card-title" data-i18n-sl="Ročne oznake stanj &amp; dnevnik seje" data-i18n-en="Manual State Markers &amp; Session Log">Ročne oznake stanj &amp; dnevnik seje</h2>
+            <span class="telemetry-pill" id="markerCountPill">0</span>
+          </header>
+          <div class="marker-quick-row">
+            <button type="button" class="cfh3d-btn cfh3d-mark-n manual-mark-trigger" data-mark-code="N" disabled data-i18n-sl="[N] Normal" data-i18n-en="[N] Normal">[N] Normal</button>
+            <button type="button" class="cfh3d-btn cfh3d-mark-d manual-mark-trigger" data-mark-code="D" disabled data-i18n-sl="[D] Dih" data-i18n-en="[D] Breath">[D] Dih</button>
+            <button type="button" class="cfh3d-btn cfh3d-mark-s manual-mark-trigger" data-mark-code="S" disabled data-i18n-sl="[S] Spanje" data-i18n-en="[S] Sleep">[S] Spanje</button>
+            <button type="button" class="cfh3d-btn cfh3d-mark-a manual-mark-trigger" data-mark-code="A" disabled data-i18n-sl="[A] AC sync" data-i18n-en="[A] AC sync">[A] AC sync</button>
+            <button type="button" class="cfh3d-btn cfh3d-mark-m manual-mark-trigger" data-mark-code="M" disabled data-i18n-sl="[M] Medij" data-i18n-en="[M] Media">[M] Medij</button>
+          </div>
+          <div class="marker-custom-row">
+            <input type="text" id="inpCustomMarker" class="inp" maxlength="120" autocomplete="off" data-i18n-ph-sl="Poljubna ročna opomba (samo med aktivnim snemanjem)..." data-i18n-ph-en="Custom manual annotation (active recording only)...">
+            <button type="button" id="btnAddCustomMarker" class="btn sm primary" disabled data-i18n-sl="+ Zapiši oznako" data-i18n-en="+ Log Marker">+ Zapiši oznako</button>
+          </div>
+          <div class="marker-log-box" id="markerLogList" role="log" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- TAB 3/5: BLIND EXPERIMENT STUDIO -->
+      <div class="tab-view" id="viewStudio" data-tab-panel="studio" hidden>
+        <section class="studio-card">
+          <header class="card-head">
+            <h2 class="card-title" data-i18n-sl="3/5 · Slepi Experiment Studio (A/B naključni bloki)" data-i18n-en="3/5 · Blind Experiment Studio (Randomized A/B Blocks)">3/5 · Slepi Experiment Studio (A/B naključni bloki)</h2>
+            <span class="telemetry-pill" id="studioStateBadge" data-i18n-sl="PRIPRAVLJEN" data-i18n-en="READY">PRIPRAVLJEN</span>
+          </header>
+
+          <div class="warn-box">
+            <strong data-i18n-sl="Metodološka zapora (AC0 · Brez zvoka):" data-i18n-en="Methodological Guard (AC0 · Zero Audio):">Metodološka zapora (AC0 · Brez zvoka):</strong>
+            <span data-i18n-sl=" Med slepim poskusom so vsi zvočni dražljaji v brskalniku izklopljeni (Biofeedback HARD-OFF). Prehodi blokov so označeni izključno z vizualnim signalom, razkritje ključev A/B pa se izvede šele ob zaključku vseh parov." data-i18n-en=" During blind trials all browser audio generators remain locked off (Biofeedback HARD-OFF). Block transitions use visual-only cues, and A/B condition labels unblind only after all pairs complete."> Med slepim poskusom so vsi zvočni dražljaji v brskalniku izklopljeni (Biofeedback HARD-OFF). Prehodi blokov so označeni izključno z vizualnim signalom, razkritje ključev A/B pa se izvede šele ob zaključku vseh parov.</span>
+          </div>
+
+          <div class="studio-grid-2">
+            <div class="studio-subcard">
+              <h3 class="subcard-title" data-i18n-sl="Konfiguracija protokola" data-i18n-en="Protocol Configuration">Konfiguracija protokola</h3>
+              <label class="field-lbl" for="inpStudioName" data-i18n-sl="Ime eksperimenta" data-i18n-en="Experiment Name">Ime eksperimenta</label>
+              <input type="text" id="inpStudioName" class="inp" value="CFH_AB_Protocol_01" maxlength="80">
+
+              <div class="field-row-2">
+                <div>
+                  <label class="field-lbl" for="inpStudioCondA" data-i18n-sl="Pogoj A (resnični naziv)" data-i18n-en="Condition A (true label)">Pogoj A (resnični naziv)</label>
+                  <input type="text" id="inpStudioCondA" class="inp" value="Baseline / Normal" maxlength="60">
+                </div>
+                <div>
+                  <label class="field-lbl" for="inpStudioCondB" data-i18n-sl="Pogoj B (resnični naziv)" data-i18n-en="Condition B (true label)">Pogoj B (resnični naziv)</label>
+                  <input type="text" id="inpStudioCondB" class="inp" value="Target State / Focus" maxlength="60">
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div>
+                  <label class="field-lbl" for="selStudioBlockSec" data-i18n-sl="Dolžina bloka" data-i18n-en="Block Duration">Dolžina bloka</label>
+                  <select id="selStudioBlockSec" class="sel">
+                    <option value="15">15 s</option>
+                    <option value="30" selected>30 s</option>
+                    <option value="60">60 s</option>
+                    <option value="120">120 s</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-lbl" for="selStudioPairs" data-i18n-sl="Število AB parov" data-i18n-en="Number of AB Pairs">Število AB parov</label>
+                  <select id="selStudioPairs" class="sel">
+                    <option value="3">3 (6 blokov)</option>
+                    <option value="4" selected>4 (8 blokov)</option>
+                    <option value="6">6 (12 blokov)</option>
+                    <option value="8">8 (16 blokov)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="studio-btn-row">
+                <button type="button" id="btnStudioStart" class="btn sm primary" data-i18n-sl="▶ Začni slepi protokol" data-i18n-en="▶ Start Blind Protocol">▶ Začni slepi protokol</button>
+                <button type="button" id="btnStudioAbort" class="btn sm danger" disabled data-i18n-sl="■ Prekini" data-i18n-en="■ Abort">■ Prekini</button>
+                <button type="button" id="btnStudioUnblind" class="btn sm" disabled data-i18n-sl="🔓 Razkrij &amp; Izračunaj" data-i18n-en="🔓 Unblind &amp; Compute">🔓 Razkrij &amp; Izračunaj</button>
+              </div>
+            </div>
+
+            <div class="studio-subcard">
+              <h3 class="subcard-title" data-i18n-sl="Aktivni slepi blok &amp; vizualni znak" data-i18n-en="Active Blind Block &amp; Visual Cue">Aktivni slepi blok &amp; vizualni znak</h3>
+              <div class="studio-live-cue" id="studioVisualCueBox">
+                <div class="studio-blind-mask" id="studioBlindMaskLabel" data-i18n-sl="ČAKANJE NA ZAGON" data-i18n-en="WAITING TO START">ČAKANJE NA ZAGON</div>
+                <div class="studio-timer-big" id="studioBlockCountdown">00:00</div>
+                <div class="studio-progress-sub" id="studioProgressText" data-i18n-sl="Blok 0 / 0 · Vizualni prehod brez zvoka" data-i18n-en="Block 0 / 0 · Silent visual transition">Blok 0 / 0 · Vizualni prehod brez zvoka</div>
+              </div>
+              <div class="studio-stats-verdict" id="studioStatsVerdict" data-i18n-sl="Statistični povzetek (Wilcoxon / Mann-Whitney / permutacijski p &amp; Cliffov δ) se izpiše po razkritju." data-i18n-en="Statistical summary (Wilcoxon / Mann-Whitney / permutation p &amp; Cliff's δ) appears after unblinding.">Statistični povzetek (Wilcoxon / Mann-Whitney / permutacijski p &amp; Cliffov δ) se izpiše po razkritju.</div>
+            </div>
+          </div>
+
+          <div class="table-scroll-wrap">
+            <table class="cfh-tbl" id="tblStudioBlocks">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n-sl="Slepa koda" data-i18n-en="Blind Code">Slepa koda</th>
+                  <th data-i18n-sl="Razkriti pogoj" data-i18n-en="Unblinded Cond">Razkriti pogoj</th>
+                  <th>Ψ_8z</th>
+                  <th>MSE</th>
+                  <th>dwPLI</th>
+                  <th>Oxy-Z</th>
+                  <th data-i18n-sl="Kakovost" data-i18n-en="Quality">Kakovost</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyStudioBlocks">
+                <tr>
+                  <td colspan="8" class="tbl-empty" data-i18n-sl="Ni še posnetih blokov v tej seji." data-i18n-en="No recorded blocks in this session yet.">Ni še posnetih blokov v tej seji.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4/5: TRUE-BLACK 0-HZ SLEEP RECORDER -->
+      <div class="tab-view" id="viewSleep" data-tab-panel="sleep" hidden>
+        <section class="sleep-pwa-banner">
+          <div class="sleep-pwa-copy">
+            <strong data-i18n-sl="🌙 Samostojni CFH Sleep PWA (/cfh-muse/sleep/)" data-i18n-en="🌙 Standalone CFH Sleep PWA (/cfh-muse/sleep/)">🌙 Samostojni CFH Sleep PWA (/cfh-muse/sleep/)</strong>
+            <p data-i18n-sl="Za celonočno snemanje na telefonu ali tablici ob postelji lahko odprete tudi namensko lahko aplikacijo Sleep PWA." data-i18n-en="For dedicated overnight bedside recording on phone or tablet, you can also launch the standalone lightweight Sleep PWA.">Za celonočno snemanje na telefonu ali tablici ob postelji lahko odprete tudi namensko lahko aplikacijo Sleep PWA.</p>
+          </div>
+          <a class="btn sm primary" href="/cfh-muse/sleep/" data-i18n-sl="Odpri /cfh-muse/sleep/ →" data-i18n-en="Open /cfh-muse/sleep/ →">Odpri /cfh-muse/sleep/ →</a>
+        </section>
+
+        <section class="studio-card">
+          <header class="card-head">
+            <h2 class="card-title" data-i18n-sl="4/5 · True-Black 0-Hz Sleep Recorder" data-i18n-en="4/5 · True-Black 0-Hz Sleep Recorder">4/5 · True-Black 0-Hz Sleep Recorder</h2>
+            <span class="telemetry-pill" id="sleepRecorderBadge" data-i18n-sl="MIROVANJE" data-i18n-en="IDLE">MIROVANJE</span>
+          </header>
+
+          <div class="danger-box">
+            <strong data-i18n-sl="0-Hz OLED varovalo baterije in teme:" data-i18n-en="0-Hz OLED Battery &amp; Darkness Guard:">0-Hz OLED varovalo baterije in teme:</strong>
+            <span data-i18n-sl=" Ko zaklenete True-Black zaslon (#000000), se ustavijo vse osvežitve 2D/3D platen (0 Hz UI) in vse CSS animacije, medtem ko BLE + 0-Float WASM v ozadju neprekinjeno zapisujeta epohe za jutranji EDF+C in .8zc izvoz." data-i18n-en=" Locking the True-Black screen (#000000) halts all 2D/3D canvas redraws (0 Hz UI) and all CSS animations while BLE + 0-Float WASM continuously capture overnight epochs for morning EDF+C and .8zc export."> Ko zaklenete True-Black zaslon (#000000), se ustavijo vse osvežitve 2D/3D platen (0 Hz UI) in vse CSS animacije, medtem ko BLE + 0-Float WASM v ozadju neprekinjeno zapisujeta epohe za jutranji EDF+C in .8zc izvoz.</span>
+          </div>
+
+          <div class="studio-grid-2">
+            <div class="studio-subcard">
+              <h3 class="subcard-title" data-i18n-sl="Stanje nočnega zajema" data-i18n-en="Overnight Capture Status">Stanje nočnega zajema</h3>
+              <div class="sleep-kv-list">
+                <div class="sleep-kv"><span data-i18n-sl="Posnete epohe:" data-i18n-en="Recorded Epochs:">Posnete epohe:</span><strong id="sleepEpochsVal">0</strong></div>
+                <div class="sleep-kv"><span data-i18n-sl="Trajanje spanja:" data-i18n-en="Sleep Elapsed:">Trajanje spanja:</span><strong id="sleepElapsedVal">00:00:00</strong></div>
+                <div class="sleep-kv"><span data-i18n-sl="Wake Lock zaslona:" data-i18n-en="Screen Wake Lock:">Wake Lock zaslona:</span><strong id="sleepWakeLockVal" data-i18n-sl="Neaktiven" data-i18n-en="Inactive">Neaktiven</strong></div>
+                <div class="sleep-kv"><span data-i18n-sl="Baterija Muse:" data-i18n-en="Muse Battery:">Baterija Muse:</span><strong id="sleepBatteryVal">--%</strong></div>
+              </div>
+            </div>
+
+            <div class="studio-subcard">
+              <h3 class="subcard-title" data-i18n-sl="Upravljanje True-Black snemalnika" data-i18n-en="True-Black Recorder Controls">Upravljanje True-Black snemalnika</h3>
+              <div class="sleep-actions-stack">
+                <button type="button" id="btnStartSleepRec" class="btn primary" data-i18n-sl="● Začni nočno snemanje + True-Black 0-Hz" data-i18n-en="● Start Sleep Recording + True-Black 0-Hz">● Začni nočno snemanje + True-Black 0-Hz</button>
+                <button type="button" id="btnEngageSleepOled" class="btn" data-i18n-sl="🌑 Zakleni True-Black OLED zaslon (0-Hz)" data-i18n-en="🌑 Engage True-Black OLED Lock (0-Hz)">🌑 Zakleni True-Black OLED zaslon (0-Hz)</button>
+                <button type="button" id="btnStopSleepRec" class="btn danger" disabled data-i18n-sl="■ Ustavi nočno snemanje" data-i18n-en="■ Stop Sleep Recording">■ Ustavi nočno snemanje</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 5/5: MEDIJI & FREKVENCE / LISTEN & WATCH MEDIA -->
+      <div class="tab-view" id="viewMedia" data-tab-panel="media" hidden>
+        <div id="mediaTabMount" class="media-tab-wrap"></div>
+      </div>
+
+      <!-- SHARED DETERMINISTIC 6-FORMAT SESSION EXPORT CARD -->
+      <section class="studio-card export-dock-card" id="sessionExportCard">
+        <header class="card-head">
+          <h2 class="card-title" data-i18n-sl="Deterministični izvoz seje (6 formatov · SHA-256)" data-i18n-en="Deterministic Session Export (6 formats · SHA-256)">Deterministični izvoz seje (6 formatov · SHA-256)</h2>
+          <span class="telemetry-pill" id="exportEpochsPill" data-i18n-sl="0 epoh" data-i18n-en="0 epochs">0 epoh</span>
+        </header>
+        <div class="export-btn-strip">
+          <button type="button" id="btnExportTxt" class="btn sm" data-export-fmt="txt">.TXT (Raw)</button>
+          <button type="button" id="btnExportCsv" class="btn sm" data-export-fmt="csv">.CSV (Matrix)</button>
+          <button type="button" id="btnExportJson" class="btn sm" data-export-fmt="json">.JSON (Bundle)</button>
+          <button type="button" id="btnExportMd" class="btn sm" data-export-fmt="md">.MD (Report)</button>
+          <button type="button" id="btnExportEdf" class="btn sm primary" data-export-fmt="edf">.EDF (EDF+C)</button>
+          <button type="button" id="btnExport8zc" class="btn sm accent-cy" data-export-fmt="8zc">.8ZC (8z-Pack)</button>
+          <button type="button" id="btnResetSession" class="btn sm danger" data-i18n-sl="↺ Nova seja" data-i18n-en="↺ Reset Session">↺ Nova seja</button>
+        </div>
+        <div class="export-hash-bar" id="exportSha256Line">SHA-256: --</div>
+      </section>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MOBILE BOTTOM NAVIGATION BAR (mobile-portrait)
+       ===================================================================== -->
+  <nav class="mobile-nav-bar" id="mobileNavBar" data-i18n-aria-sl="Mobilna navigacija 1/5 do 5/5" data-i18n-aria-en="Mobile navigation 1/5 to 5/5">
+    <button type="button" class="mode-tab active" data-mode="live" aria-selected="true">
+      <span class="mnav-num">1/5</span>
+      <span class="mnav-lbl" data-i18n-sl="3D &amp; Živo" data-i18n-en="3D &amp; Live">3D &amp; Živo</span>
+    </button>
+    <button type="button" class="mode-tab" data-mode="bento" aria-selected="false">
+      <span class="mnav-num">2/5</span>
+      <span class="mnav-lbl" data-i18n-sl="7 Grafov" data-i18n-en="7 Graphs">7 Grafov</span>
+    </button>
+    <button type="button" class="mode-tab" data-mode="studio" aria-selected="false">
+      <span class="mnav-num">3/5</span>
+      <span class="mnav-lbl" data-i18n-sl="Studio" data-i18n-en="Studio">Studio</span>
+    </button>
+    <button type="button" class="mode-tab" data-mode="sleep" aria-selected="false">
+      <span class="mnav-num">4/5</span>
+      <span class="mnav-lbl" data-i18n-sl="Spanje" data-i18n-en="Sleep">Spanje</span>
+    </button>
+    <button type="button" class="mode-tab" data-mode="media" aria-selected="false">
+      <span class="mnav-num">5/5</span>
+      <span class="mnav-lbl" data-i18n-sl="Mediji" data-i18n-en="Media">Mediji</span>
+    </button>
+  </nav>
+
+  <!-- =====================================================================
+       AC0 RESEARCH FOOTER
+       ===================================================================== -->
+  <footer class="cfh-footer" id="cfhFooter">
+    <div class="footer-left">
+      <strong>AC0 / RESEARCH ONLY · 0 B personal EEG</strong>
+      <span class="footer-sep">·</span>
+      <span data-i18n-sl="Vsa obdelava poteka lokalno v 0-Float WASM; brez medicinskih diagnoz ali trditev." data-i18n-en="All processing runs locally in 0-Float WASM; no medical diagnosis or clinical claims.">Vsa obdelava poteka lokalno v 0-Float WASM; brez medicinskih diagnoz ali trditev.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/cfh-muse/sleep/" data-i18n-sl="Sleep PWA (/cfh-muse/sleep/)" data-i18n-en="Sleep PWA (/cfh-muse/sleep/)">Sleep PWA (/cfh-muse/sleep/)</a>
+      <span class="footer-sep">·</span>
+      <a href="/" data-i18n-sl="BD × AI Lab (/)" data-i18n-en="BD × AI Lab (/)">BD × AI Lab (/)</a>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       AI VODNIK DRAWER (CFHRoseGuide)
+       ===================================================================== -->
+  <aside class="ai-guide-drawer" id="aiGuideDrawer" hidden data-i18n-aria-sl="CFH Rose AI Raziskovalni vodnik" data-i18n-aria-en="CFH Rose AI Research Guide">
+    <header class="drawer-head">
+      <div>
+        <strong data-i18n-sl="✦ CFH Rose Vodnik" data-i18n-en="✦ CFH Rose Guide">✦ CFH Rose Vodnik</strong>
+        <div class="drawer-sub" data-i18n-sl="Lokalni metodološki svetovalec · 0 B v oblak" data-i18n-en="Local methodological advisor · 0 B to cloud">Lokalni metodološki svetovalec · 0 B v oblak</div>
+      </div>
+      <button type="button" id="btnCloseAiGuide" class="btn xs" aria-label="Close">✕</button>
+    </header>
+    <div class="ai-quick-prompts" id="aiQuickPrompts">
+      <button type="button" class="btn xs ai-chip" data-ai-topic="fit" data-i18n-sl="Stik elektrod" data-i18n-en="Electrode Fit">Stik elektrod</button>
+      <button type="button" class="btn xs ai-chip" data-ai-topic="metrics" data-i18n-sl="Ψ_8z &amp; MSE" data-i18n-en="Ψ_8z &amp; MSE">Ψ_8z &amp; MSE</button>
+      <button type="button" class="btn xs ai-chip" data-ai-topic="fnirs" data-i18n-sl="fNIRS Oxy-Z" data-i18n-en="fNIRS Oxy-Z">fNIRS Oxy-Z</button>
+      <button type="button" class="btn xs ai-chip" data-ai-topic="blind" data-i18n-sl="Slepi Studio" data-i18n-en="Blind Studio">Slepi Studio</button>
+      <button type="button" class="btn xs ai-chip" data-ai-topic="sleep" data-i18n-sl="0-Hz Spanje" data-i18n-en="0-Hz Sleep">0-Hz Spanje</button>
+    </div>
+    <div class="ai-messages-box" id="aiMessagesBox" role="log" aria-live="polite"></div>
+    <div class="ai-input-row">
+      <input type="text" id="inpAiQuery" class="inp" maxlength="220" autocomplete="off" data-i18n-ph-sl="Vprašaj o metriki, artefaktih ali protokolu..." data-i18n-ph-en="Ask about metrics, artifacts, or protocol...">
+      <button type="button" id="btnSendAiQuery" class="btn sm primary" data-i18n-sl="Pošlji" data-i18n-en="Ask">Pošlji</button>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       FIT-CHECK & BRIDGE DIAGNOSTICS MODAL
+       ===================================================================== -->
+  <div class="modal-backdrop" id="fitCheckModal" hidden role="dialog" aria-modal="true" aria-labelledby="fitModalTitle">
+    <div class="modal-card">
+      <header class="card-head">
+        <h2 class="card-title" id="fitModalTitle" data-i18n-sl="Muse S Athena · Fit-Check &amp; iOS Most" data-i18n-en="Muse S Athena · Fit-Check &amp; iOS Bridge">Muse S Athena · Fit-Check &amp; iOS Most</h2>
+        <button type="button" id="btnCloseFitModal" class="btn xs" aria-label="Close">✕</button>
+      </header>
+      <p class="modal-note" data-i18n-sl="Preverite nizek šum (< 25 μV RMS) na vseh 4 EEG kanalih (TP9, AF7, AF8, TP10) ter tesen stik optičnega fNIRS senzorja na čelu brez mišične napetosti." data-i18n-en="Verify low noise (< 25 μV RMS) across all 4 EEG channels (TP9, AF7, AF8, TP10) and flush forehead contact for the optical fNIRS sensor without jaw or brow tension.">Preverite nizek šum (&lt; 25 μV RMS) na vseh 4 EEG kanalih (TP9, AF7, AF8, TP10) ter tesen stik optičnega fNIRS senzorja na čelu brez mišične napetosti.</p>
+      <div class="fit-channels-grid" id="fitChannelsGrid">
+        <div class="fit-ch-box"><span>TP9</span><strong id="fitValTP9">--</strong></div>
+        <div class="fit-ch-box"><span>AF7</span><strong id="fitValAF7">--</strong></div>
+        <div class="fit-ch-box"><span>AF8</span><strong id="fitValAF8">--</strong></div>
+        <div class="fit-ch-box"><span>TP10</span><strong id="fitValTP10">--</strong></div>
+      </div>
+      <div class="fit-bridge-row">
+        <label class="field-lbl" for="inpBridgeUrl" data-i18n-sl="Lokalni CoreBluetooth most URL" data-i18n-en="Local CoreBluetooth Bridge URL">Lokalni CoreBluetooth most URL</label>
+        <div class="marker-custom-row">
+          <input type="url" id="inpBridgeUrl" class="inp" value="http://127.0.0.1:18790/events">
+          <button type="button" id="btnConnectBridgeNow" class="btn sm primary" data-i18n-sl="Poveži most" data-i18n-en="Connect Bridge">Poveži most</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       FULLSCREEN GRAPH OVERLAY (G1..G7)
+       ===================================================================== -->
+  <div class="graph-fullscreen-overlay" id="graphFullscreenOverlay" hidden role="dialog" aria-modal="true" data-i18n-aria-sl="Celozaslonski pregled grafov G1–G7" data-i18n-aria-en="Fullscreen G1–G7 Graph Inspector">
+    <header class="fs-topbar">
+      <strong id="fsGraphTitle" data-i18n-sl="Celozaslonska telemetrija (G1–G7)" data-i18n-en="Fullscreen Telemetry (G1–G7)">Celozaslonska telemetrija (G1–G7)</strong>
+      <div class="fs-topbar-actions">
+        <button type="button" id="btnFsShowAll" class="btn sm" data-i18n-sl="Vseh 7 grafov" data-i18n-en="All 7 Graphs">Vseh 7 grafov</button>
+        <button type="button" id="btnCloseGraphFs" class="btn sm danger" data-i18n-sl="✕ Zapri" data-i18n-en="✕ Close">✕ Zapri</button>
+      </div>
+    </header>
+    <div class="fs-canvas-grid" id="fsCanvasGrid">
+      <div class="fs-canvas-wrap" data-fs-slot="G1"><div class="fs-slot-lbl">G1 · EEG (TP9/AF7/AF8/TP10)</div><canvas id="fsCvG1"></canvas></div>
+      <div class="fs-canvas-wrap" data-fs-slot="G2"><div class="fs-slot-lbl" data-i18n-sl="G2 · Stik 4 elektrod" data-i18n-en="G2 · 4-Electrode Contact">G2 · Stik 4 elektrod</div><canvas id="fsCvG2"></canvas></div>
+      <div class="fs-canvas-wrap" data-fs-slot="G3"><div class="fs-slot-lbl" data-i18n-sl="G3 · Gibanje ACC / GYRO (52 Hz)" data-i18n-en="G3 · Motion ACC / GYRO (52 Hz)">G3 · Gibanje ACC / GYRO (52 Hz)</div><canvas id="fsCvG3"></canvas></div>
+      <div class="fs-canvas-wrap" data-fs-slot="G4"><div class="fs-slot-lbl">G4 · Bitshift-MSE &amp; I_8z</div><canvas id="fsCvG4"></canvas></div>
+      <div class="fs-canvas-wrap" data-fs-slot="G5"><div class="fs-slot-lbl">G5 · dwPLI &amp; NCD_8z</div><canvas id="fsCvG5"></canvas></div>
+      <div class="fs-canvas-wrap" data-fs-slot="G6"><div class="fs-slot-lbl" data-i18n-sl="G6 · I_8z, Morton &amp; Falsifier F1–F5" data-i18n-en="G6 · I_8z, Morton &amp; Falsifier F1–F5">G6 · I_8z, Morton &amp; Falsifier F1–F5</div><canvas id="fsCvG6"></canvas></div>
+      <div class="fs-canvas-wrap" data-fs-slot="G7"><div class="fs-slot-lbl">G7 · PPG &amp; IMU Tilt</div><canvas id="fsCvG7"></canvas></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TRUE-BLACK 0-HZ SLEEP OLED LOCK OVERLAY (0 CSS ANIMATIONS)
+       ===================================================================== -->
+  <div class="sleep-oled-lock" id="sleepOledLock" hidden>
+    <div class="sleep-oled-minimal">
+      <div class="sleep-oled-tag">CFH 0-Hz TRUE-BLACK SLEEP LOCK</div>
+      <div class="sleep-oled-stat" id="sleepLockSummary">0-Hz UI FROZEN · WASM CAPTURE ACTIVE</div>
+      <button type="button" id="btnUnlockSleepOled" class="sleep-unlock-btn" data-i18n-sl="2× klik za odklep zaslona" data-i18n-en="Double-click to unlock screen">2× klik za odklep zaslona</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       STRICT DETERMINISTIC SCRIPT LOAD ORDER (1..8) + SW REGISTRATION
+       ===================================================================== -->
   <script src="./cfh_wasm_inline.js"></script>
   <script src="./cfh_experiment_stats.js"></script>
   <script src="./cfh_rose_guide.js"></script>
+  <script src="./cfh_i18n.js"></script>
   <script src="./cfh_unified_core.js"></script>
+  <script src="./cfh_live3d.js"></script>
+  <script src="./cfh_media_tab.js"></script>
   <script src="./app.js"></script>
-  <script>if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));}</script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

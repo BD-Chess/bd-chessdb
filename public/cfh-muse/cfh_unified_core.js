@@ -30,12 +30,8 @@
     { id: 'G7', idx: 6, titleSl: 'Optika / PPG RMSSD / fNIRS',    titleEn: 'Optics / PPG RMSSD / fNIRS' }
   ];
 
-  const MEDIA_PRESETS = [
-    { cond: 'A', label: 'A · Dokumentarec (YouTube vgradljiv)', url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE' },
-    { cond: 'B', label: 'B · Običajna sproščujoča glasba (YouTube)', url: 'https://www.youtube.com/watch?v=DWcJFNfaw9c' },
-    { cond: 'C', label: 'C · Izbrana glasba za umirjanje misli (YT Playlist)', url: 'https://www.youtube.com/playlist?list=PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i' },
-    { cond: 'YTM', label: 'YouTube Music (Companion Split-View)', url: 'https://music.youtube.com/' }
-  ];
+  // Mediji se upravljajo izključno v CFHMediaTab kot čisti zunanji https:// YouTube in YouTube Music linki.
+  const MEDIA_PRESETS = [];
 
   const CFH_1HZ_COLS = [
     'elapsed_s', 'dt_s', 'block_id', 'state_label', 'hr_bpm', 'rmssd_strict_ms', 'ppg_sqi',
@@ -109,7 +105,7 @@
       tileSpans: { G1: 2, G5: 2 },   // Used by P3_AdaptiveTile
 
       // Media Workspace State (Zero-Biometry OOPIF + Honest Split-View + Auto-Pause)
-      mediaUrl: MEDIA_PRESETS[0].url,
+      mediaUrl: '',
       mediaLoaded: false,            // Click-to-Load gate: false at boot => 0 external HTTP calls!
       mediaKind: 'none',             // 'none' | 'youtube_embed' | 'companion_popup' | 'local_audio'
       mediaPlayingState: -1,         // YT playerState: 1=playing, 2=paused
@@ -494,6 +490,21 @@
       const m = arr.reduce((a, b) => a + b, 0) / arr.length;
       return Math.sqrt(arr.reduce((s, x) => s + (x - m) * (x - m), 0) / arr.length) + 1e-9;
     };
+    if (series.length > 0) {
+      const oxyDiffs = series.map((pt) => (Number(pt.dHbO2) || 0) - (Number(pt.dHbR) || 0));
+      const oxyMean = oxyDiffs.reduce((a, b) => a + b, 0) / oxyDiffs.length;
+      const oxySd = oxyDiffs.length >= 2
+        ? Math.sqrt(oxyDiffs.reduce((s, x) => s + (x - oxyMean) * (x - oxyMean), 0) / oxyDiffs.length)
+        : 0;
+      for (let i = 0; i < series.length; i++) {
+        if (oxyDiffs.length < 2 || oxySd < 1e-9) {
+          series[i].oxyZ = 0;
+        } else {
+          const z = (oxyDiffs[i] - oxyMean) / oxySd;
+          series[i].oxyZ = Math.max(-3.0, Math.min(3.0, Number.isFinite(z) ? z : 0));
+        }
+      }
+    }
     return { status16, series, rWlBp: 3400, oxyVolBp: Math.min(30000, Math.round((std(oxyArr) / std(volArr)) * 10000)) };
   }
 
@@ -752,130 +763,90 @@
   }
 
   // -------------------------------------------------------------------------
-  // 5. Separated WebAudio Buses (BiofeedbackBus HARD-OFF vs ProtocolCueBus)
+  // 5. Silent Visual-Only Protocol Cues & Biofeedback Hard-Off (Zero Audio)
   // -------------------------------------------------------------------------
-  function ensureAudioCtx(state) {
-    if (!state.audioCtx) {
-      const AC = global.AudioContext || global.webkitAudioContext;
-      if (AC) state.audioCtx = new AC();
-    }
-    if (state.audioCtx && state.audioCtx.state === 'suspended' && !state.sleepRecording) {
-      state.audioCtx.resume().catch(() => {});
-    }
-    return state.audioCtx;
-  }
-
   function engageBiofeedbackHardOff(state, reason) {
+    if (!state) return;
     state.biofeedbackEnabled = false;
     state.biofeedbackLockedOff = true;
-    if (state.biofeedbackGain) {
-      try { state.biofeedbackGain.gain.value = 0; state.biofeedbackGain.disconnect(); } catch (_) {}
-      state.biofeedbackGain = null;
+    state.biofeedbackGain = null;
+    state.biofeedbackNode = null;
+    if (Array.isArray(state.rawTxtLines)) {
+      state.rawTxtLines.push(`#BIOFEEDBACK_HARD_OFF\treason=${reason || 'LOCKED'}\t${new Date().toISOString()}`);
     }
-    if (state.biofeedbackNode) {
-      try { state.biofeedbackNode.stop(); state.biofeedbackNode.disconnect(); } catch (_) {}
-      state.biofeedbackNode = null;
-    }
-    state.rawTxtLines.push(`#BIOFEEDBACK_HARD_OFF\treason=${reason || 'LOCKED'}\t${new Date().toISOString()}`);
   }
 
-  function toggleProceduralBiofeedback(state, wantOn) {
-    if (state.blindExperimentActive || state.sleepRecording || state.mode === 'studio' || state.mode === 'sleep') {
-      engageBiofeedbackHardOff(state, 'EXPERIMENT_OR_SLEEP_GUARD');
-      return false;
-    }
-    state.biofeedbackLockedOff = false;
-    if (!wantOn) {
-      state.biofeedbackEnabled = false;
-      if (state.biofeedbackNode) {
-        try { state.biofeedbackNode.stop(); state.biofeedbackNode.disconnect(); } catch (_) {}
-        state.biofeedbackNode = null;
-      }
-      return false;
-    }
-    const ctx = ensureAudioCtx(state);
-    if (!ctx) return false;
-    // Clean-Room 32-bit LFSR procedural pink-filtered wind/wave noise (0 B external audio files!)
-    const len = ctx.sampleRate * 2;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const ch = buf.getChannelData(0);
-    let lfsr = 0xACE1CAFE >>> 0, b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < len; i++) {
-      const bit = ((lfsr >>> 0) ^ (lfsr >>> 2) ^ (lfsr >>> 3) ^ (lfsr >>> 5)) & 1;
-      lfsr = ((lfsr >>> 1) | (bit << 31)) >>> 0;
-      const white = ((lfsr & 0xFFFF) / 32768.0) - 1.0;
-      b0 = 0.997 * b0 + white * 0.029;
-      b1 = 0.985 * b1 + white * 0.032;
-      b2 = 0.950 * b2 + white * 0.048;
-      ch[i] = (b0 + b1 + b2) * 0.22;
-    }
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    const filt = ctx.createBiquadFilter();
-    filt.type = 'lowpass';
-    filt.frequency.value = 420;
-    const gain = ctx.createGain();
-    gain.gain.value = 0.06;
-    src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
-    src.start();
-    state.biofeedbackNode = src;
-    state.biofeedbackGain = gain;
-    state.biofeedbackEnabled = true;
-    return true;
+  function toggleProceduralBiofeedback(state) {
+    engageBiofeedbackHardOff(state, 'HARD_OFF_NO_BUILTIN_AUDIO');
+    return false;
   }
 
   function playProtocolCueChime(state, freqHz) {
-    // HARD-OFF during Sleep Recorder! Alive on separate ProtocolCueBus during Experiment Studio!
-    if (state.sleepRecording || state.mode === 'sleep') return;
-    try {
-      const ctx = ensureAudioCtx(state);
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = freqHz || 528;
-      gain.gain.setValueAtTime(0.0008, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.09, ctx.currentTime + 0.02); // Fixed gentle -20 dBFS envelope
-      gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 0.24);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.25);
-    } catch (_) {
-      state.rawTxtLines.push(`#CUE_AUDIO_FAILED\t${new Date().toISOString()}`);
-    }
+    if (!state || state.sleepRecording || state.mode === 'sleep') return null;
+    const cue = {
+      tsIso: new Date().toISOString(),
+      tsMs: Date.now(),
+      cueHz: freqHz || 528,
+      visualOnly: true
+    };
+    state.lastVisualCue = cue;
+    return cue;
   }
 
   // -------------------------------------------------------------------------
-  // 6. Media URL Sanitizer (YouTube / Playlist / YouTube Music Detection)
+  // 6. Strict External YouTube / YouTube Music URL Validator
   // -------------------------------------------------------------------------
-  function parseMediaUrl(rawUrl) {
+  const CORE_ALLOWED_YT_HOSTS = [
+    'youtube.com',
+    'www.youtube.com',
+    'm.youtube.com',
+    'youtu.be',
+    'music.youtube.com'
+  ];
+
+  function isAllowedYoutubeUrlCore(rawUrl) {
+    if (global.CFHMediaTab && typeof global.CFHMediaTab.isAllowedYoutubeUrl === 'function') {
+      return global.CFHMediaTab.isAllowedYoutubeUrl(rawUrl);
+    }
     const u = String(rawUrl || '').trim();
-    if (!u) return { kind: 'none', cleanUrl: '' };
-    if (/music\.youtube\.com/i.test(u)) {
-      return { kind: 'companion_popup', reason: 'YOUTUBE_MUSIC_DRM_ACCOUNT', cleanUrl: u };
+    if (!u) return { ok: false, reason: 'EMPTY_URL' };
+    if (/\s/.test(u)) return { ok: false, reason: 'WHITESPACE_IN_URL' };
+    let parsed;
+    try {
+      parsed = new URL(u);
+    } catch (_) {
+      return { ok: false, reason: 'INVALID_URL_FORMAT' };
     }
-    const listMatch = u.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
-    const vidMatch = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
-    const originParam = (global.location && global.location.origin && global.location.origin.startsWith('http'))
-      ? `&origin=${encodeURIComponent(global.location.origin)}`
-      : '';
-    if (vidMatch) {
-      const listPart = listMatch ? `&list=${encodeURIComponent(listMatch[1])}` : '';
+    if (parsed.protocol !== 'https:') {
+      return { ok: false, reason: 'HTTPS_REQUIRED' };
+    }
+    if (parsed.username || parsed.password) {
+      return { ok: false, reason: 'CREDENTIALS_NOT_ALLOWED' };
+    }
+    const host = String(parsed.hostname || '').toLowerCase();
+    if (CORE_ALLOWED_YT_HOSTS.indexOf(host) === -1) {
+      return { ok: false, reason: 'DISALLOWED_HOST' };
+    }
+    return {
+      ok: true,
+      platform: host === 'music.youtube.com' ? 'YT Music' : 'YouTube',
+      cleanUrl: parsed.toString()
+    };
+  }
+
+  function parseMediaUrl(rawUrl) {
+    const check = isAllowedYoutubeUrlCore(rawUrl);
+    if (check && check.ok) {
       return {
-        kind: 'youtube_embed',
-        videoId: vidMatch[1],
-        embedUrl: `https://www.youtube-nocookie.com/embed/${vidMatch[1]}?enablejsapi=1&rel=0&playsinline=1${listPart}${originParam}`,
-        cleanUrl: `https://www.youtube.com/watch?v=${vidMatch[1]}`
+        kind: 'external_youtube',
+        cleanUrl: check.cleanUrl || String(rawUrl || '').trim(),
+        platform: check.platform || 'YouTube'
       };
     }
-    if (listMatch) {
-      return {
-        kind: 'youtube_embed',
-        listId: listMatch[1],
-        embedUrl: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listMatch[1])}&enablejsapi=1&rel=0&playsinline=1${originParam}`,
-        cleanUrl: `https://www.youtube.com/playlist?list=${listMatch[1]}`
-      };
-    }
-    return { kind: 'companion_popup', reason: 'EXTERNAL_NON_EMBED_URL', cleanUrl: u };
+    return {
+      kind: 'rejected',
+      reason: (check && check.reason) ? check.reason : 'DISALLOWED_MEDIA_URL'
+    };
   }
 
   // -------------------------------------------------------------------------
@@ -911,7 +882,7 @@
         e.dccPass ? 1 : 0, e.rejectFlags, '0b' + e.falsifierMask.toString(2).padStart(5, '0'),
         vLabel, fmt(e.fpz50Pct, 2),
         e.contactStatus[0], e.contactStatus[1], e.contactStatus[2], e.contactStatus[3],
-        fmt(e.dHbO2, 4), fmt(e.dHbR, 4), fmt(e.dHbT, 4), '0.000', '0.000', '0.340'
+        fmt(e.dHbO2, 4), fmt(e.dHbR, 4), fmt(e.dHbT, 4), fmt(e.fnirsOxyZ, 3), '0.000', '0.340'
       ].join(','));
     }
     const csvTxt = csvRows.join('\n') + '\n';
