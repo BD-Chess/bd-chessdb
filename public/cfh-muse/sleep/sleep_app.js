@@ -17,6 +17,8 @@
 
   const FLUSH_INTERVAL_MS = 20000;
   const FLUSH_MAX_PACKETS = 1024;
+  const KEEPALIVE_INTERVAL_MS = 30000;
+  const WATCHDOG_SILENCE_MS = 20000;
   const PIXEL_SHIFTS = [[0, 0], [3, 2], [-3, 2], [0, -2]];
 
   const $ = (id) => document.getElementById(id);
@@ -33,6 +35,9 @@
     preset: 'p21',
     sessionId: null,
     startMs: 0,
+    lastPktMs: 0,
+    activeStreamMs: 0,
+    reconnecting: false,
     packets: 0,
     lostSeq8: 0,
     lostPkt16: 0,
@@ -55,15 +60,22 @@
     flushTimer: null,
     uiTimer: null,
     oledTimer: null,
+    keepAliveTimer: null,
+    watchdogTimer: null,
     pixelShiftIdx: 0,
     reconnectTimer: null,
     reconnectAttempt: 0,
+    wakeWanted: false,
+    wakeMode: 'off',
     wakeLock: null,
+    wakeVideo: null,
+    wakeVideoTimer: null,
     silentAudio: null,
     contactOk: [null, null, null, null],
     lastContactEvalMs: 0,
     holdTimer: null,
-    holdTickTimer: null
+    holdTickTimer: null,
+    holdActive: false
   };
 
   // -------------------------------------------------------------------------
@@ -218,40 +230,124 @@
   }
 
   // -------------------------------------------------------------------------
-  // Silent Audio + Wake Lock Keep-Awake (helps Bluefy/PWA stay alive)
+  // Triple Anti-Sleep Shield (ported from /8zTSP/app.js + iOS gesture-sync):
+  // 1) Screen Wake Lock API + visibilitychange re-acquire
+  // 2) 16x16 canvas.captureStream(1) -> hidden muted playsinline <video>
+  // 3) Silent PCM WAV <audio loop> backup
+  // IMPORTANT: primeKeepAwakeSync() MUST run synchronously inside a user tap!
   // -------------------------------------------------------------------------
-  async function acquireKeepAwake() {
+  function stopWakeVideoFallback() {
+    if (state.wakeVideoTimer) { clearInterval(state.wakeVideoTimer); state.wakeVideoTimer = null; }
+    if (state.wakeVideo) {
+      try {
+        state.wakeVideo.pause();
+        if (state.wakeVideo.srcObject && state.wakeVideo.srcObject.getTracks) {
+          state.wakeVideo.srcObject.getTracks().forEach((t) => t.stop());
+        }
+        state.wakeVideo.srcObject = null;
+        state.wakeVideo.remove();
+      } catch (_) {}
+      state.wakeVideo = null;
+    }
+  }
+
+  function startWakeVideoFallback() {
+    if (!state.wakeWanted || state.wakeVideo) return Boolean(state.wakeVideo);
     try {
-      if ('wakeLock' in navigator && navigator.wakeLock && navigator.wakeLock.request) {
-        state.wakeLock = await navigator.wakeLock.request('screen');
-        state.wakeLock.addEventListener('release', () => {
-          updateWakeLabel('Sproščen');
-          if (state.recording && document.visibilityState === 'visible') {
-            navigator.wakeLock.request('screen').then((wl) => {
-              state.wakeLock = wl;
-              updateWakeLabel('AKTIVEN');
-            }).catch(() => {});
+      const canvas = document.createElement('canvas');
+      canvas.width = 16;
+      canvas.height = 16;
+      const ctx = canvas.getContext('2d');
+      if (!ctx || typeof canvas.captureStream !== 'function') return false;
+      let tick = 0;
+      const paint = () => {
+        ctx.fillStyle = (tick++ & 1) ? '#010101' : '#000000';
+        ctx.fillRect(0, 0, 16, 16);
+      };
+      paint();
+      const stream = canvas.captureStream(1);
+      const v = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.loop = true;
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.setAttribute('aria-hidden', 'true');
+      v.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;right:0;z-index:-1';
+      v.srcObject = stream;
+      document.body.appendChild(v);
+      state.wakeVideo = v;
+      state.wakeVideoTimer = setInterval(paint, 4000);
+      const p = v.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { stopWakeVideoFallback(); });
+      }
+      if (state.wakeMode !== 'screen') {
+        state.wakeMode = 'video-8zTSP';
+        updateWakeLabel('video-8zTSP');
+      }
+      return true;
+    } catch (_) {
+      stopWakeVideoFallback();
+      return false;
+    }
+  }
+
+  function primeKeepAwakeSync() {
+    state.wakeWanted = true;
+    // Start BOTH canvas-video (8zTSP) and silent-audio synchronously within the tap gesture!
+    const vidOk = startWakeVideoFallback();
+    startSilentAudioLoop();
+    if (!vidOk && state.wakeMode === 'off') {
+      state.wakeMode = 'audio';
+      updateWakeLabel('audio');
+    }
+    acquireScreenWakeLock();
+  }
+
+  async function acquireScreenWakeLock() {
+    if (!state.wakeWanted) return;
+    if (state.wakeLock && !state.wakeLock.released) {
+      state.wakeMode = 'screen';
+      updateWakeLabel('screen+vid');
+      return;
+    }
+    if ('wakeLock' in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+      try {
+        const s = await navigator.wakeLock.request('screen');
+        if (!state.wakeWanted) { s.release().catch(() => {}); return; }
+        state.wakeLock = s;
+        state.wakeMode = 'screen';
+        updateWakeLabel(state.wakeVideo ? 'screen+vid' : 'screen');
+        s.addEventListener('release', () => {
+          if (state.wakeLock === s) state.wakeLock = null;
+          if (state.wakeWanted && state.recording && document.visibilityState === 'visible') {
+            acquireScreenWakeLock();
+          } else if (state.wakeWanted && state.wakeVideo) {
+            updateWakeLabel('video-8zTSP');
           }
         });
-        updateWakeLabel('AKTIVEN');
-      } else {
-        updateWakeLabel('Ročni (Auto-Lock=Nikoli)');
-      }
-    } catch (_) {
-      updateWakeLabel('Ročni (Auto-Lock=Nikoli)');
+        return;
+      } catch (_) {}
     }
-    startSilentAudioLoop();
+    if (state.wakeWanted && !state.wakeVideo) {
+      const ok = startWakeVideoFallback();
+      updateWakeLabel(ok ? 'video-8zTSP' : (state.silentAudio ? 'audio' : 'Ročni'));
+    }
   }
 
   function releaseKeepAwake() {
-    if (state.wakeLock) {
-      state.wakeLock.release().catch(() => {});
-      state.wakeLock = null;
-    }
+    state.wakeWanted = false;
+    const s = state.wakeLock;
+    state.wakeLock = null;
+    if (s) s.release().catch(() => {});
+    stopWakeVideoFallback();
     if (state.silentAudio) {
       try { state.silentAudio.pause(); } catch (_) {}
       state.silentAudio = null;
     }
+    state.wakeMode = 'off';
     updateWakeLabel('—');
   }
 
@@ -336,6 +432,9 @@
     state.demoMode = false;
     state.userStopped = false;
 
+    // Prime 8zTSP video+WakeLock+audio synchronously inside user tap BEFORE any await!
+    primeKeepAwakeSync();
+
     setHeaderBadge('ISKANJE BLE…', 'warn');
     logStatus('Iščem Muse S Athena (' + preset + ', brez L1)…');
 
@@ -353,10 +452,11 @@
 
       initNewSession(preset, false);
       step = 'keepAwake';
-      await acquireKeepAwake();
+      await acquireScreenWakeLock();
       step = 'attachGatt';
       await attachGattAndStream(dev, (s) => { step = s; });
     } catch (err) {
+      releaseKeepAwake();
       setHeaderBadge('PREKLICANO', 'bad');
       const msg = err && err.message ? err.message : String(err);
       logStatus('Povezava ni uspela [' + step + ']: ' + msg + (msg === '2' ? ' (iOS Bluefy GATT/BT — zapri uradni Muse app, preveri Nastavitve->Bluefy->Bluetooth in poskusi gumb Vse BLE naprave)' : ''));
@@ -415,7 +515,9 @@
     await runAthenaHandshake(ctrl, state.preset);
 
     state.recording = true;
+    state.reconnecting = false;
     state.reconnectAttempt = 0;
+    state.lastPktMs = Date.now();
     setHeaderBadge('SNEMAM · ' + state.preset.toUpperCase(), 'ok');
     logStatus('Povezano z ' + (dev.name || 'Muse') + ' (' + state.preset + '). Preveri 4 pikice stika, nato vklopi črni OLED način.');
     toggleRecordingButtons(true);
@@ -423,17 +525,32 @@
   }
 
   function onDisconnected() {
-    if (state.userStopped || !state.recording) return;
+    if (state.userStopped || !state.recording || state.reconnecting) return;
+    state.reconnecting = true;
     state.reconnects += 1;
     recordMarker('RECONNECT_DROP', 'BLE prekinitev #' + state.reconnects);
     setHeaderBadge('PONOVNA POVEZAVA…', 'warn');
     scheduleReconnect();
   }
 
+  function triggerWatchdogReconnect() {
+    if (state.userStopped || !state.recording || state.demoMode || state.reconnecting) return;
+    state.reconnecting = true;
+    state.reconnects += 1;
+    recordMarker('WATCHDOG_SILENCE', 'Tišina >20s, obnavljam BLE #' + state.reconnects);
+    setHeaderBadge('BLE TIŠINA -> OBNOVA…', 'warn');
+    try {
+      if (state.device && state.device.gatt && state.device.gatt.connected) {
+        state.device.gatt.disconnect();
+      }
+    } catch (_) {}
+    scheduleReconnect();
+  }
+
   function scheduleReconnect() {
     if (state.userStopped || !state.device) return;
     state.reconnectAttempt += 1;
-    const waitMs = Math.min(10000, state.reconnectAttempt * 2000);
+    const waitMs = Math.min(12000, state.reconnectAttempt * 2000);
     if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
     state.reconnectTimer = setTimeout(async () => {
       if (state.userStopped || !state.device) return;
@@ -466,6 +583,11 @@
   function onDataPacket(chIdx, u8) {
     if (!state.recording) return;
     const now = Date.now();
+    if (state.lastPktMs > 0) {
+      const dt = now - state.lastPktMs;
+      if (dt > 0 && dt < 5000) state.activeStreamMs += dt;
+    }
+    state.lastPktMs = now;
     state.packets += 1;
 
     // 16-bit pkt_index (bytes[1:3] LE mod 65536) + 8-bit sub-packet seq + 32-bit tick wrap
@@ -603,6 +725,9 @@
     state.preset = preset;
     state.demoMode = Boolean(isDemo);
     state.startMs = Date.now();
+    state.lastPktMs = Date.now();
+    state.activeStreamMs = 0;
+    state.reconnecting = false;
     state.packets = 0;
     state.lostSeq8 = 0;
     state.lostPkt16 = 0;
@@ -647,17 +772,40 @@
       if (!state.recording || state.oledMode) return;
       renderSetupTelemetry();
     }, 1000);
+
+    // Muse S Athena periodic keep-alive ("s" status/battery query every 30s, like desktop ble_transport.py)
+    if (!state.demoMode) {
+      state.keepAliveTimer = setInterval(() => {
+        if (!state.recording || state.reconnecting || !state.ctrlChar) return;
+        if (state.device && state.device.gatt && state.device.gatt.connected) {
+          writeCmdSafe(state.ctrlChar, 's').catch(() => {});
+        }
+      }, KEEPALIVE_INTERVAL_MS);
+
+      // Silent BLE drop watchdog: if >20s with 0 packets, force clean reconnect even if Bluefy missed disconnect event
+      state.watchdogTimer = setInterval(() => {
+        if (!state.recording || state.reconnecting || state.demoMode) return;
+        const silenceMs = Date.now() - (state.lastPktMs || state.startMs);
+        if (silenceMs >= WATCHDOG_SILENCE_MS) {
+          triggerWatchdogReconnect();
+        }
+      }, 5000);
+    }
   }
 
   function stopTimers() {
     if (state.flushTimer) { clearInterval(state.flushTimer); state.flushTimer = null; }
     if (state.uiTimer) { clearInterval(state.uiTimer); state.uiTimer = null; }
     if (state.oledTimer) { clearTimeout(state.oledTimer); state.oledTimer = null; }
+    if (state.keepAliveTimer) { clearInterval(state.keepAliveTimer); state.keepAliveTimer = null; }
+    if (state.watchdogTimer) { clearInterval(state.watchdogTimer); state.watchdogTimer = null; }
     if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
   }
 
   function enterOledNightMode() {
     if (!state.recording) return;
+    // Re-prime 8zTSP wake video synchronously on tap!
+    primeKeepAwakeSync();
     state.oledMode = true;
     $('setupView').classList.add('hidden');
     $('oledOverlay').classList.remove('hidden');
@@ -676,14 +824,30 @@
     nextTick();
   }
 
+  function exitOledToMenu() {
+    state.oledMode = false;
+    if (state.oledTimer) { clearTimeout(state.oledTimer); state.oledTimer = null; }
+    $('oledOverlay').classList.add('hidden');
+    $('setupView').classList.remove('hidden');
+    renderSetupTelemetry();
+  }
+
   function renderOledStatus(doShift) {
     const mins = Math.floor((Date.now() - state.startMs) / 60000);
     const hh = String(Math.floor(mins / 60)).padStart(2, '0');
     const mm = String(mins % 60).padStart(2, '0');
-    $('oledRec').textContent = `● REC · ${hh}:${mm}`;
+    const tokMins = Math.floor(state.activeStreamMs / 60000);
+    const thh = String(Math.floor(tokMins / 60)).padStart(2, '0');
+    const tmm = String(tokMins % 60).padStart(2, '0');
+    const silenceSec = Math.max(0, Math.floor((Date.now() - (state.lastPktMs || state.startMs)) / 1000));
+    const bleSilent = !state.demoMode && silenceSec >= 15;
+    $('oledRec').textContent = bleSilent
+      ? `⚠ BLE TIŠINA (${silenceSec}s) · ${hh}:${mm}`
+      : `● REC · ${hh}:${mm} (tok ${thh}:${tmm})`;
     const batTxt = state.lastBatPct !== null ? `${state.lastBatPct.toFixed(0)} %` : '—';
     const lossTxt = state.lostSeq8 > 0 ? ` · izg:${state.lostSeq8}` : '';
-    $('oledSub').textContent = `${state.preset} · Trak: ${batTxt} · Paketi: ${state.packets.toLocaleString('sl-SI')}${lossTxt}\nWAL: ${state.chunksWritten} blokov (${formatBytes(state.rawBytesWritten)})`;
+    const wakeTxt = state.wakeVideo ? (state.wakeLock ? 'scr+vid' : 'vid-8zTSP') : state.wakeMode;
+    $('oledSub').textContent = `${state.preset} · Trak: ${batTxt} · Paketi: ${state.packets.toLocaleString('sl-SI')}${lossTxt}\nWAL: ${state.chunksWritten} bl. (${formatBytes(state.rawBytesWritten)}) · Wake: ${wakeTxt} · Rec: ${state.reconnects}`;
 
     const ids = ['odTP9', 'odAF7', 'odAF8', 'odTP10'];
     for (let i = 0; i < 4; i++) {
@@ -963,16 +1127,19 @@
     let holdStart = 0;
 
     const cancelHold = () => {
+      state.holdActive = false;
       if (state.holdTimer) { clearTimeout(state.holdTimer); state.holdTimer = null; }
       if (state.holdTickTimer) { clearInterval(state.holdTickTimer); state.holdTickTimer = null; }
       btn.textContent = 'PRIDRŽI 2 s ZA KONEC & SHRANJEVANJE';
     };
 
     const startHold = (ev) => {
-      ev.preventDefault();
+      if (ev && ev.cancelable) ev.preventDefault();
+      if (state.holdActive) return;
       cancelHold();
+      state.holdActive = true;
       holdStart = Date.now();
-      btn.textContent = 'DRŽI… 2.0 s';
+      btn.textContent = 'DRŽI… 1.8 s';
       state.holdTickTimer = setInterval(() => {
         const rem = Math.max(0, 1.8 - (Date.now() - holdStart) / 1000);
         btn.textContent = `DRŽI… ${rem.toFixed(1)} s`;
@@ -983,10 +1150,14 @@
       }, 1800);
     };
 
+    btn.addEventListener('touchstart', startHold, { passive: false });
+    btn.addEventListener('touchend', cancelHold);
+    btn.addEventListener('touchcancel', cancelHold);
     btn.addEventListener('pointerdown', startHold);
     btn.addEventListener('pointerup', cancelHold);
     btn.addEventListener('pointerleave', cancelHold);
     btn.addEventListener('pointercancel', cancelHold);
+    btn.addEventListener('contextmenu', (ev) => ev.preventDefault());
   }
 
   // -------------------------------------------------------------------------
@@ -1014,6 +1185,17 @@
     $('btnDemoTest').addEventListener('click', () => runDemoSelftest());
     $('btnEnterOled').addEventListener('click', () => enterOledNightMode());
     $('btnStopNow').addEventListener('click', () => stopAndSealRecording());
+    const backBtn = $('oledBackBtn');
+    if (backBtn) backBtn.addEventListener('click', () => exitOledToMenu());
+
+    document.addEventListener('visibilitychange', () => {
+      if (state.recording && document.visibilityState === 'visible') {
+        acquireScreenWakeLock();
+        if (state.wakeVideo && state.wakeVideo.paused) {
+          state.wakeVideo.play().catch(() => {});
+        }
+      }
+    });
 
     $('oledMarkers').addEventListener('click', (ev) => {
       const b = ev.target.closest('button[data-marker]');

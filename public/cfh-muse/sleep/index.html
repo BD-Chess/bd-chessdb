@@ -287,13 +287,27 @@
     #oledHoldStop {
       width: 100%;
       max-width: 380px;
-      background: #060101;
-      border: 1px solid #301013;
-      color: #6e2328;
+      background: #140405;
+      border: 1px solid #7f1d1d;
+      color: #dc2626;
       border-radius: 14px;
       padding: 16px 12px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #oledBackBtn {
+      background: transparent;
+      border: 1px solid #381215;
+      color: #7f2d32;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.76rem;
       font-weight: 600;
+      margin-top: 8px;
       touch-action: manipulation;
     }
     #oledAck {
@@ -308,7 +322,7 @@
 <body>
   <div class="wrap" id="setupView">
     <div class="hdr">
-      <div class="title">CFH-Muse Sleep · OLED <small style="font-weight:400;color:var(--muted)">v1.1</small></div>
+      <div class="title">CFH-Muse Sleep · OLED <small style="font-weight:400;color:var(--muted)">v1.2</small></div>
       <span class="badge" id="hdrState">PRIPRAVLJEN</span>
     </div>
 
@@ -357,8 +371,8 @@
       <strong>Kratka navodila za iPhone 18 Pro (nocoj):</strong><br>
       1. Odpri to stran v brezplačni aplikaciji <strong>Bluefy (Web BLE Browser)</strong> iz App Store (Apple Safari še nima Web Bluetootha).<br>
       2. Popolnoma zapri uradno aplikacijo Muse (Swipe Up), da sprosti Bluetooth.<br>
-      3. Priklopi iPhone na polnilec, znižaj svetlost zaslona na minimum, v <em>Nastavitve → Zaslon → Samodejni zaklep</em> začasno nastavi <em>Nikoli</em> (da Bluefy ponoči ne zaspi), vklopi <strong>črni OLED način</strong> in obrni telefon z zaslonom navzdol.<br>
-      4. Zjutraj pridrži gumb <strong>KONEC</strong> za 2 s in izvozi <code>.txt</code> (100 % OpenMuse format za naš 3D/Python analizator).
+      3. Priklopi iPhone na polnilec, znižaj svetlost zaslona na minimum, vklopi <strong>črni OLED način</strong> (vgrajen ima <code>8zTSP</code> anti-sleep video+WakeLock ščit in 30 s BLE keep-alive) in obrni telefon z zaslonom navzdol. Za dodatno varnost lahko v <em>Nastavitve → Zaslon → Samodejni zaklep</em> nastaviš <em>Nikoli</em>.<br>
+      4. Zjutraj pridrži rdeči gumb <strong>KONEC</strong> za 2 s (ali tapni <em>Nazaj na meni</em> → <em>Ustavi</em>) in izvozi <code>.txt</code> (100 % OpenMuse format za naš 3D/Python analizator).
     </div>
   </div>
 
@@ -382,10 +396,13 @@
       <button class="night-btn" data-marker="W" type="button">[W] Zbujen</button>
     </div>
 
-    <button id="oledHoldStop" type="button">PRIDRŽI 2 s ZA KONEC &amp; SHRANJEVANJE</button>
+    <div style="width:100%;max-width:380px;text-align:center">
+      <button id="oledHoldStop" type="button">PRIDRŽI 2 s ZA KONEC &amp; SHRANJEVANJE</button>
+      <button id="oledBackBtn" type="button">Nazaj na meni (snemanje teče dalje)</button>
+    </div>
   </div>
 
-  <script src="./sleep_app.js"></script>
+  <script src="./sleep_app.js?v=1.2.0"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

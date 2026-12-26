@@ -1,8 +1,9 @@
-/* CFH-Muse Sleep PWA Service Worker — Offline-First (0 external CDN calls) */
-const CACHE_NAME = 'cfh-muse-sleep-v1.1.0';
+/* CFH-Muse Sleep PWA Service Worker — Network-First for code, Offline-First fallback */
+const CACHE_NAME = 'cfh-muse-sleep-v1.2.0';
 const ASSETS = [
   './',
   './index.html',
+  './sleep_app.js?v=1.2.0',
   './sleep_app.js',
   './manifest.webmanifest',
   './icon.svg',
@@ -26,6 +27,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const isCode = url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('.js');
+  if (isCode) {
+    event.respondWith(
+      fetch(event.request).then((resp) => {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+        }
+        return resp;
+      }).catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
