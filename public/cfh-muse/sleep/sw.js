@@ -1,5 +1,5 @@
 /* CFH-Muse Sleep PWA Service Worker — Offline-First (0 external CDN calls) */
-const CACHE_NAME = 'cfh-muse-sleep-v1.0.0';
+const CACHE_NAME = 'cfh-muse-sleep-v1.1.0';
 const ASSETS = [
   './',
   './index.html',

@@ -339,49 +339,66 @@
     setHeaderBadge('ISKANJE BLE…', 'warn');
     logStatus('Iščem Muse S Athena (' + preset + ', brez L1)…');
 
+    let step = 'requestDevice';
     try {
       const opts = acceptAll
-        ? { acceptAllDevices: true, optionalServices: [MUSE_SERVICE_SHORT, MUSE_SERVICE_FULL] }
+        ? { acceptAllDevices: true, optionalServices: [MUSE_SERVICE_FULL] }
         : {
-            filters: [{ services: [MUSE_SERVICE_SHORT] }, { namePrefix: 'Muse' }],
-            optionalServices: [MUSE_SERVICE_SHORT, MUSE_SERVICE_FULL]
+            filters: [{ services: [MUSE_SERVICE_FULL] }, { namePrefix: 'Muse' }],
+            optionalServices: [MUSE_SERVICE_FULL]
           };
       const dev = await navigator.bluetooth.requestDevice(opts);
       state.device = dev;
       dev.addEventListener('gattserverdisconnected', onDisconnected);
 
       initNewSession(preset, false);
+      step = 'keepAwake';
       await acquireKeepAwake();
-      await attachGattAndStream(dev);
+      step = 'attachGatt';
+      await attachGattAndStream(dev, (s) => { step = s; });
     } catch (err) {
       setHeaderBadge('PREKLICANO', 'bad');
-      logStatus('Povezava ni uspela: ' + (err && err.message ? err.message : err));
+      const msg = err && err.message ? err.message : String(err);
+      logStatus('Povezava ni uspela [' + step + ']: ' + msg + (msg === '2' ? ' (iOS Bluefy GATT/BT — zapri uradni Muse app, preveri Nastavitve->Bluefy->Bluetooth in poskusi gumb Vse BLE naprave)' : ''));
     }
   }
 
-  async function attachGattAndStream(dev) {
+  async function attachGattAndStream(dev, onStep) {
+    const mark = (s) => { if (onStep) onStep(s); };
     setHeaderBadge('POVEZOVANJE…', 'warn');
+    mark('gatt.connect');
     const server = await dev.gatt.connect();
     state.server = server;
+    await sleepMs(350);
 
+    mark('getPrimaryService');
     let svc = null;
     try {
       svc = await server.getPrimaryService(MUSE_SERVICE_FULL);
     } catch (_) {
+      await sleepMs(250);
       svc = await server.getPrimaryService(MUSE_SERVICE_SHORT);
     }
+    await sleepMs(300);
 
+    mark('ctrl.getCharacteristic');
     const ctrl = await svc.getCharacteristic(CONTROL_UUID);
     state.ctrlChar = ctrl;
+    await sleepMs(200);
+    mark('ctrl.startNotifications');
     await ctrl.startNotifications();
     ctrl.addEventListener('characteristicvaluechanged', (ev) => {
       const u8 = new Uint8Array(ev.target.value.buffer, ev.target.value.byteOffset, ev.target.value.byteLength);
       onControlPacket(u8);
     });
+    await sleepMs(250);
 
     for (const [uuid, chIdx] of [[DATA1_UUID, 1], [DATA2_UUID, 2]]) {
       try {
+        mark('data' + chIdx + '.getCharacteristic');
         const ch = await svc.getCharacteristic(uuid);
+        await sleepMs(200);
+        mark('data' + chIdx + '.startNotifications');
         await ch.startNotifications();
         ch.addEventListener('characteristicvaluechanged', (ev) => {
           const dv = ev.target.value;
@@ -389,10 +406,12 @@
           copy.set(new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength));
           onDataPacket(chIdx, copy);
         });
+        await sleepMs(200);
       } catch (_) {}
     }
 
     setHeaderBadge('HANDSHAKE…', 'warn');
+    mark('handshake');
     await runAthenaHandshake(ctrl, state.preset);
 
     state.recording = true;
@@ -719,13 +738,15 @@
     logStatus('Zaganjam 5-sekundni suhi WAL test (p21 EEG4 0x11 + 0x88 baterija)…');
     startTimers();
 
-    let seq = 0;
+    let seq1 = 0;
+    let seq2 = 0;
     let tick = 100000;
     const makePkt = (isBat) => {
       const payloadLen = isBat ? 16 : 28;
       const u = new Uint8Array(14 + payloadLen);
+      const s = isBat ? seq2 : seq1;
       u[0] = u.length;
-      u[1] = seq & 0xFF;
+      u[1] = s & 0xFF;
       const dv = new DataView(u.buffer);
       dv.setUint32(2, tick >>> 0, true);
       u[9] = isBat ? 0x88 : 0x11;
@@ -733,11 +754,11 @@
         const rawSoc = Math.round(98.5 * 256);
         u[14] = rawSoc & 0xFF;
         u[15] = (rawSoc >> 8) & 0xFF;
+        seq2 = (seq2 + 1) & 0xFF;
       } else {
-        // Non-railed 14-bit synthetic midscale wave (~8192 +/- 200)
-        for (let i = 14; i < u.length; i++) u[i] = (0x55 + ((seq + i * 7) & 0x3F)) & 0xFF;
+        for (let i = 14; i < u.length; i++) u[i] = (0x55 + ((s + i * 7) & 0x3F)) & 0xFF;
+        seq1 = (seq1 + 1) & 0xFF;
       }
-      seq = (seq + 1) & 0xFF;
       tick += 4000;
       return u;
     };
