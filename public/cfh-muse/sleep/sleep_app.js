@@ -1,0 +1,1030 @@
+/* CFH-Muse Sleep · Minimalist True-Black OLED Overnight Recorder for Muse S Athena
+ * 100% Clean-Room OpenMuse BLE protocol (p21 default ~8-10h, p1035, p1041, NO L1).
+ * 0 Hz graphics, 0 DSP, 0 external CDNs, binary chunked IndexedDB WAL (<15 MB RAM over 10h).
+ */
+(function () {
+  'use strict';
+
+  const MUSE_SERVICE_SHORT = 0xfe8d;
+  const MUSE_SERVICE_FULL  = '0000fe8d-0000-1000-8000-00805f9b34fb';
+  const CONTROL_UUID       = '273e0001-4c4d-454d-96be-f03bac821358';
+  const DATA1_UUID         = '273e0013-4c4d-454d-96be-f03bac821358';
+  const DATA2_UUID         = '273e0014-4c4d-454d-96be-f03bac821358';
+
+  const CHAR_MAP = [CONTROL_UUID, DATA1_UUID, DATA2_UUID];
+  const DB_NAME = 'cfh_muse_sleep_v1';
+  const DB_VER  = 1;
+
+  const FLUSH_INTERVAL_MS = 20000;
+  const FLUSH_MAX_PACKETS = 1024;
+  const PIXEL_SHIFTS = [[0, 0], [3, 2], [-3, 2], [0, -2]];
+
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    db: null,
+    recording: false,
+    oledMode: false,
+    userStopped: false,
+    demoMode: false,
+    device: null,
+    server: null,
+    ctrlChar: null,
+    preset: 'p21',
+    sessionId: null,
+    startMs: 0,
+    packets: 0,
+    lostSeq8: 0,
+    lostPkt16: 0,
+    clockWraps: 0,
+    reconnects: 0,
+    chunksWritten: 0,
+    rawBytesWritten: 0,
+    lastBatPct: null,
+    batCurve: [],
+    lastBatCurveMs: 0,
+    markers: [],
+    lastSeqByChar: [null, null, null],
+    lastPkt16ByChar: [null, null, null],
+    lastTickU32: null,
+    ctrlBuf: '',
+    pendingPkts: [],
+    pendingBytes: 0,
+    flushing: false,
+    lastFlushMs: 0,
+    flushTimer: null,
+    uiTimer: null,
+    oledTimer: null,
+    pixelShiftIdx: 0,
+    reconnectTimer: null,
+    reconnectAttempt: 0,
+    wakeLock: null,
+    silentAudio: null,
+    contactOk: [null, null, null, null],
+    lastContactEvalMs: 0,
+    holdTimer: null,
+    holdTickTimer: null
+  };
+
+  // -------------------------------------------------------------------------
+  // IndexedDB Binary Chunked WAL (Zero-OOM overnight storage)
+  // -------------------------------------------------------------------------
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = (ev) => {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains('sessions')) {
+          db.createObjectStore('sessions', { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains('chunks')) {
+          const st = db.createObjectStore('chunks', { keyPath: ['sessionId', 'chunkIdx'] });
+          st.createIndex('bySession', 'sessionId', { unique: false });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IndexedDB open error'));
+    });
+  }
+
+  function idbPut(storeName, value) {
+    return new Promise((resolve, reject) => {
+      const tx = state.db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).put(value);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('IndexedDB write error'));
+    });
+  }
+
+  function idbGetAllSessions() {
+    return new Promise((resolve, reject) => {
+      const tx = state.db.transaction('sessions', 'readonly');
+      const req = tx.objectStore('sessions').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbGetSession(id) {
+    return new Promise((resolve, reject) => {
+      const tx = state.db.transaction('sessions', 'readonly');
+      const req = tx.objectStore('sessions').get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbGetChunks(sessionId) {
+    return new Promise((resolve, reject) => {
+      const tx = state.db.transaction('chunks', 'readonly');
+      const idx = tx.objectStore('chunks').index('bySession');
+      const req = idx.getAll(IDBKeyRange.only(sessionId));
+      req.onsuccess = () => {
+        const list = req.result || [];
+        list.sort((a, b) => a.chunkIdx - b.chunkIdx);
+        resolve(list);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbDeleteSession(sessionId) {
+    return new Promise((resolve, reject) => {
+      const tx = state.db.transaction(['sessions', 'chunks'], 'readwrite');
+      tx.objectStore('sessions').delete(sessionId);
+      const idx = tx.objectStore('chunks').index('bySession');
+      const curReq = idx.openKeyCursor(IDBKeyRange.only(sessionId));
+      curReq.onsuccess = () => {
+        const cur = curReq.result;
+        if (cur) {
+          tx.objectStore('chunks').delete(cur.primaryKey);
+          cur.continue();
+        }
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  function buildSessionMeta(status) {
+    return {
+      id: state.sessionId,
+      preset: state.preset,
+      demo: state.demoMode,
+      startIso: new Date(state.startMs).toISOString(),
+      endIso: status === 'SEALED' ? new Date().toISOString() : null,
+      updatedIso: new Date().toISOString(),
+      status: status || (state.recording ? 'RECORDING' : 'SEALED'),
+      packets: state.packets,
+      lostSeq8: state.lostSeq8,
+      lostPkt16: state.lostPkt16,
+      clockWraps: state.clockWraps,
+      reconnects: state.reconnects,
+      chunksCount: state.chunksWritten,
+      rawBytes: state.rawBytesWritten,
+      lastBatPct: state.lastBatPct,
+      batCurve: state.batCurve.slice(-600),
+      markers: state.markers.slice()
+    };
+  }
+
+  async function flushPendingToIdb(finalSeal) {
+    if (!state.db || !state.sessionId) return;
+    if (state.flushing) {
+      if (finalSeal) {
+        await sleepMs(120);
+        return flushPendingToIdb(true);
+      }
+      return;
+    }
+    state.flushing = true;
+    try {
+      const batch = state.pendingPkts;
+      const totalBytes = state.pendingBytes;
+      state.pendingPkts = [];
+      state.pendingBytes = 0;
+
+      if (batch.length > 0) {
+        const buf = new ArrayBuffer(totalBytes);
+        const dv = new DataView(buf);
+        const u8 = new Uint8Array(buf);
+        let off = 0;
+        for (let i = 0; i < batch.length; i++) {
+          const p = batch[i];
+          dv.setFloat64(off, p.ts, true);
+          u8[off + 8] = p.ch;
+          u8[off + 9] = 0;
+          dv.setUint16(off + 10, p.data.length, true);
+          u8.set(p.data, off + 12);
+          off += 12 + p.data.length;
+        }
+        state.chunksWritten += 1;
+        state.rawBytesWritten += buf.byteLength;
+        await idbPut('chunks', {
+          sessionId: state.sessionId,
+          chunkIdx: state.chunksWritten,
+          tsIso: new Date().toISOString(),
+          packetCount: batch.length,
+          bytes: buf
+        });
+        state.lastFlushMs = Date.now();
+      }
+      await idbPut('sessions', buildSessionMeta(finalSeal ? 'SEALED' : 'RECORDING'));
+    } catch (err) {
+      logStatus('Opozorilo WAL zapisa: ' + (err && err.message ? err.message : err));
+    } finally {
+      state.flushing = false;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Silent Audio + Wake Lock Keep-Awake (helps Bluefy/PWA stay alive)
+  // -------------------------------------------------------------------------
+  async function acquireKeepAwake() {
+    try {
+      if ('wakeLock' in navigator && navigator.wakeLock && navigator.wakeLock.request) {
+        state.wakeLock = await navigator.wakeLock.request('screen');
+        state.wakeLock.addEventListener('release', () => {
+          updateWakeLabel('Sproščen');
+          if (state.recording && document.visibilityState === 'visible') {
+            navigator.wakeLock.request('screen').then((wl) => {
+              state.wakeLock = wl;
+              updateWakeLabel('AKTIVEN');
+            }).catch(() => {});
+          }
+        });
+        updateWakeLabel('AKTIVEN');
+      } else {
+        updateWakeLabel('Ročni (Auto-Lock=Nikoli)');
+      }
+    } catch (_) {
+      updateWakeLabel('Ročni (Auto-Lock=Nikoli)');
+    }
+    startSilentAudioLoop();
+  }
+
+  function releaseKeepAwake() {
+    if (state.wakeLock) {
+      state.wakeLock.release().catch(() => {});
+      state.wakeLock = null;
+    }
+    if (state.silentAudio) {
+      try { state.silentAudio.pause(); } catch (_) {}
+      state.silentAudio = null;
+    }
+    updateWakeLabel('—');
+  }
+
+  function startSilentAudioLoop() {
+    if (state.silentAudio) return;
+    try {
+      // 1-second 8kHz 8-bit PCM silent WAV (0 dB silence, zero external files)
+      const numSamples = 8000;
+      const buf = new ArrayBuffer(44 + numSamples);
+      const dv = new DataView(buf);
+      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      dv.setUint32(4, 36 + numSamples, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true);
+      dv.setUint16(22, 1, true);
+      dv.setUint32(24, 8000, true);
+      dv.setUint32(28, 8000, true);
+      dv.setUint16(32, 1, true);
+      dv.setUint16(34, 8, true);
+      writeStr(36, 'data');
+      dv.setUint32(40, numSamples, true);
+      new Uint8Array(buf, 44).fill(128); // 8-bit unsigned PCM silence = 0x80
+      const url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      const audio = new Audio(url);
+      audio.loop = true;
+      audio.volume = 0.001;
+      audio.setAttribute('playsinline', '');
+      audio.play().catch(() => {});
+      state.silentAudio = audio;
+    } catch (_) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // Muse S Athena BLE Protocol (OpenMuse Clean-Room, p21 default, NO L1)
+  // -------------------------------------------------------------------------
+  function frameCmd(cmd) {
+    const p = cmd + '\n';
+    const u = new Uint8Array(p.length + 1);
+    u[0] = p.length;
+    for (let i = 0; i < p.length; i++) u[i + 1] = p.charCodeAt(i);
+    return u;
+  }
+
+  async function writeCmdSafe(ctrl, cmd) {
+    const payload = frameCmd(cmd);
+    if (typeof ctrl.writeValueWithoutResponse === 'function') {
+      try {
+        await ctrl.writeValueWithoutResponse(payload);
+        return;
+      } catch (_) {}
+    }
+    await ctrl.writeValue(payload);
+  }
+
+  async function runAthenaHandshake(ctrl, preset) {
+    const seq = [
+      ['v6', 160],
+      ['s', 160],
+      ['h', 160],
+      [preset, 160],
+      ['s', 160],
+      ['dc001', 60],
+      ['dc001', 90],
+      ['s', 80]
+    ];
+    for (let i = 0; i < seq.length; i++) {
+      await writeCmdSafe(ctrl, seq[i][0]);
+      await sleepMs(seq[i][1]);
+    }
+  }
+
+  async function connectAndStart(acceptAll) {
+    if (!navigator.bluetooth) {
+      logStatus('Web Bluetooth ni na voljo v tem brskalniku. Na iPhonu odpri to stran v brezplačni aplikaciji Bluefy (Web BLE Browser) iz App Store.');
+      return;
+    }
+    const preset = $('presetSelect').value || 'p21';
+    state.preset = preset;
+    state.demoMode = false;
+    state.userStopped = false;
+
+    setHeaderBadge('ISKANJE BLE…', 'warn');
+    logStatus('Iščem Muse S Athena (' + preset + ', brez L1)…');
+
+    try {
+      const opts = acceptAll
+        ? { acceptAllDevices: true, optionalServices: [MUSE_SERVICE_SHORT, MUSE_SERVICE_FULL] }
+        : {
+            filters: [{ services: [MUSE_SERVICE_SHORT] }, { namePrefix: 'Muse' }],
+            optionalServices: [MUSE_SERVICE_SHORT, MUSE_SERVICE_FULL]
+          };
+      const dev = await navigator.bluetooth.requestDevice(opts);
+      state.device = dev;
+      dev.addEventListener('gattserverdisconnected', onDisconnected);
+
+      initNewSession(preset, false);
+      await acquireKeepAwake();
+      await attachGattAndStream(dev);
+    } catch (err) {
+      setHeaderBadge('PREKLICANO', 'bad');
+      logStatus('Povezava ni uspela: ' + (err && err.message ? err.message : err));
+    }
+  }
+
+  async function attachGattAndStream(dev) {
+    setHeaderBadge('POVEZOVANJE…', 'warn');
+    const server = await dev.gatt.connect();
+    state.server = server;
+
+    let svc = null;
+    try {
+      svc = await server.getPrimaryService(MUSE_SERVICE_FULL);
+    } catch (_) {
+      svc = await server.getPrimaryService(MUSE_SERVICE_SHORT);
+    }
+
+    const ctrl = await svc.getCharacteristic(CONTROL_UUID);
+    state.ctrlChar = ctrl;
+    await ctrl.startNotifications();
+    ctrl.addEventListener('characteristicvaluechanged', (ev) => {
+      const u8 = new Uint8Array(ev.target.value.buffer, ev.target.value.byteOffset, ev.target.value.byteLength);
+      onControlPacket(u8);
+    });
+
+    for (const [uuid, chIdx] of [[DATA1_UUID, 1], [DATA2_UUID, 2]]) {
+      try {
+        const ch = await svc.getCharacteristic(uuid);
+        await ch.startNotifications();
+        ch.addEventListener('characteristicvaluechanged', (ev) => {
+          const dv = ev.target.value;
+          const copy = new Uint8Array(dv.byteLength);
+          copy.set(new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength));
+          onDataPacket(chIdx, copy);
+        });
+      } catch (_) {}
+    }
+
+    setHeaderBadge('HANDSHAKE…', 'warn');
+    await runAthenaHandshake(ctrl, state.preset);
+
+    state.recording = true;
+    state.reconnectAttempt = 0;
+    setHeaderBadge('SNEMAM · ' + state.preset.toUpperCase(), 'ok');
+    logStatus('Povezano z ' + (dev.name || 'Muse') + ' (' + state.preset + '). Preveri 4 pikice stika, nato vklopi črni OLED način.');
+    toggleRecordingButtons(true);
+    startTimers();
+  }
+
+  function onDisconnected() {
+    if (state.userStopped || !state.recording) return;
+    state.reconnects += 1;
+    recordMarker('RECONNECT_DROP', 'BLE prekinitev #' + state.reconnects);
+    setHeaderBadge('PONOVNA POVEZAVA…', 'warn');
+    scheduleReconnect();
+  }
+
+  function scheduleReconnect() {
+    if (state.userStopped || !state.device) return;
+    state.reconnectAttempt += 1;
+    const waitMs = Math.min(10000, state.reconnectAttempt * 2000);
+    if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
+    state.reconnectTimer = setTimeout(async () => {
+      if (state.userStopped || !state.device) return;
+      try {
+        await attachGattAndStream(state.device);
+        recordMarker('RECONNECT_OK', 'BLE obnovljen #' + state.reconnects);
+      } catch (_) {
+        scheduleReconnect();
+      }
+    }, waitMs);
+  }
+
+  function onControlPacket(u8) {
+    try {
+      const txt = new TextDecoder().decode(u8);
+      state.ctrlBuf += txt;
+      const m = state.ctrlBuf.match(/"bp"\s*:\s*([0-9.]+)/g);
+      if (m && m.length) {
+        const last = m[m.length - 1].match(/([0-9.]+)/);
+        if (last) {
+          const pct = Math.max(0, Math.min(100, parseFloat(last[1])));
+          updateBattery(pct);
+          state.ctrlBuf = '';
+        }
+      }
+      if (state.ctrlBuf.length > 2048) state.ctrlBuf = state.ctrlBuf.slice(-512);
+    } catch (_) {}
+  }
+
+  function onDataPacket(chIdx, u8) {
+    if (!state.recording) return;
+    const now = Date.now();
+    state.packets += 1;
+
+    // 16-bit pkt_index (bytes[1:3] LE mod 65536) + 8-bit sub-packet seq + 32-bit tick wrap
+    if (u8.length >= 3) {
+      const p16 = u8[1] | (u8[2] << 8);
+      const prev16 = state.lastPkt16ByChar[chIdx];
+      if (prev16 !== null) {
+        const d16 = (p16 - prev16) & 0xFFFF;
+        if (d16 > 1 && d16 <= 256) state.lostPkt16 += (d16 - 1);
+      }
+      state.lastPkt16ByChar[chIdx] = p16;
+    }
+
+    if (u8.length >= 14) {
+      walkAthenaSubpackets(chIdx, u8, now);
+    }
+
+    state.pendingPkts.push({ ts: now, ch: chIdx, data: u8 });
+    state.pendingBytes += 12 + u8.length;
+
+    if (state.pendingPkts.length >= FLUSH_MAX_PACKETS) {
+      flushPendingToIdb(false);
+    }
+  }
+
+  function walkAthenaSubpackets(chIdx, b, now) {
+    let off = 0;
+    while (off + 14 <= b.length) {
+      const plen = b[off];
+      if (plen < 14 || off + plen > b.length) break;
+
+      const seq = b[off + 1];
+      const prev = state.lastSeqByChar[chIdx];
+      if (prev !== null) {
+        const d = (seq - prev) & 0xFF;
+        if (d > 1 && d <= 64) state.lostSeq8 += (d - 1);
+      }
+      state.lastSeqByChar[chIdx] = seq;
+
+      const tick = (b[off + 2] | (b[off + 3] << 8) | (b[off + 4] << 16) | (b[off + 5] << 24)) >>> 0;
+      if (state.lastTickU32 !== null && state.lastTickU32 > 0xF0000000 && tick < 0x10000000) {
+        state.clockWraps += 1;
+      }
+      state.lastTickU32 = tick;
+
+      const pid = b[off + 9];
+      const pStart = off + 14;
+      const pEnd = off + plen;
+      off += plen;
+
+      // Battery subpacket (0x88 / 0x98)
+      if ((pid === 0x88 && pEnd - pStart >= 16) || (pid === 0x98 && pEnd - pStart >= 20)) {
+        const raw = Math.min(25600, b[pStart] | (b[pStart + 1] << 8));
+        updateBattery(raw / 256.0);
+        continue;
+      }
+
+      // Ultra-lightweight O(1) contact sanity check every 5 s (0 FFT, 0 DSP)
+      if ((pid === 0x11 || pid === 0x12) && (now - state.lastContactEvalMs) >= 5000 && pEnd - pStart >= 28) {
+        state.lastContactEvalMs = now;
+        evalQuickContact(b, pStart);
+      }
+
+      const firstLen = subpacketLen(pid);
+      if (!firstLen || pStart + firstLen > pEnd) continue;
+      let s = pStart + firstLen;
+      while (s + 5 <= pEnd) {
+        const stag = b[s];
+        const rem = pEnd - (s + 5);
+        if ((stag === 0x88 && rem >= 16) || (stag === 0x98 && rem >= 20)) {
+          const raw = Math.min(25600, b[s + 5] | (b[s + 6] << 8));
+          updateBattery(raw / 256.0);
+          break;
+        }
+        const sdl = subpacketLen(stag);
+        if (!sdl || s + 5 + sdl > pEnd) break;
+        s += 5 + sdl;
+      }
+    }
+  }
+
+  function subpacketLen(tag) {
+    if (tag === 0x11 || tag === 0x12) return 28;
+    if (tag === 0x34) return 30;
+    if (tag === 0x35 || tag === 0x36) return 40;
+    if (tag === 0x47) return 36;
+    if (tag === 0x53) return 24;
+    return 0;
+  }
+
+  // Unpack first 4 samples x 4 channels of 14-bit EEG to check non-railed contact
+  function evalQuickContact(b, pStart) {
+    // 4 samples * 4 ch = 16 * 14 bits = 224 bits = 28 bytes (LSB-first packed)
+    const vals = [[], [], [], []];
+    let bitPos = 0;
+    for (let smp = 0; smp < 4; smp++) {
+      for (let ch = 0; ch < 4; ch++) {
+        let v = 0;
+        for (let k = 0; k < 14; k++) {
+          const byteIdx = pStart + ((bitPos + k) >> 3);
+          const bitInByte = (bitPos + k) & 7;
+          if ((b[byteIdx] >> bitInByte) & 1) v |= (1 << k);
+        }
+        bitPos += 14;
+        vals[ch].push(v);
+      }
+    }
+    for (let ch = 0; ch < 4; ch++) {
+      const arr = vals[ch];
+      const mn = Math.min(arr[0], arr[1], arr[2], arr[3]);
+      const mx = Math.max(arr[0], arr[1], arr[2], arr[3]);
+      const railed = (mn <= 8 || mx >= 16375);
+      const flat = (mx - mn === 0);
+      state.contactOk[ch] = (!railed && !flat);
+    }
+  }
+
+  function updateBattery(pct) {
+    state.lastBatPct = pct;
+    const now = Date.now();
+    if (now - state.lastBatCurveMs >= 60000 || state.batCurve.length === 0) {
+      state.lastBatCurveMs = now;
+      state.batCurve.push({ ts: new Date(now).toISOString(), pct: Math.round(pct * 10) / 10 });
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Session Lifecycle, Markers, OLED True-Black Lock & Demo Selftest
+  // -------------------------------------------------------------------------
+  function initNewSession(preset, isDemo) {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    state.sessionId = (isDemo ? 'demo_' : 'sleep_') + stamp + '_' + preset;
+    state.preset = preset;
+    state.demoMode = Boolean(isDemo);
+    state.startMs = Date.now();
+    state.packets = 0;
+    state.lostSeq8 = 0;
+    state.lostPkt16 = 0;
+    state.clockWraps = 0;
+    state.reconnects = 0;
+    state.chunksWritten = 0;
+    state.rawBytesWritten = 0;
+    state.lastBatPct = null;
+    state.batCurve = [];
+    state.lastBatCurveMs = 0;
+    state.markers = [];
+    state.lastSeqByChar = [null, null, null];
+    state.lastPkt16ByChar = [null, null, null];
+    state.lastTickU32 = null;
+    state.pendingPkts = [];
+    state.pendingBytes = 0;
+    state.lastFlushMs = Date.now();
+    state.contactOk = [null, null, null, null];
+    state.lastContactEvalMs = 0;
+  }
+
+  function recordMarker(code, label) {
+    if (!state.sessionId) return;
+    const m = { ts: new Date().toISOString(), code, label: label || code };
+    state.markers.push(m);
+    if (state.oledMode) {
+      const ack = $('oledAck');
+      if (ack) {
+        ack.textContent = `Zapisana oznaka [${code}] · ${m.ts.slice(11, 19)}`;
+        setTimeout(() => { if ($('oledAck')) $('oledAck').textContent = ''; }, 3000);
+      }
+    }
+  }
+
+  function startTimers() {
+    stopTimers();
+    state.flushTimer = setInterval(() => {
+      if (state.recording) flushPendingToIdb(false);
+    }, FLUSH_INTERVAL_MS);
+
+    state.uiTimer = setInterval(() => {
+      if (!state.recording || state.oledMode) return;
+      renderSetupTelemetry();
+    }, 1000);
+  }
+
+  function stopTimers() {
+    if (state.flushTimer) { clearInterval(state.flushTimer); state.flushTimer = null; }
+    if (state.uiTimer) { clearInterval(state.uiTimer); state.uiTimer = null; }
+    if (state.oledTimer) { clearTimeout(state.oledTimer); state.oledTimer = null; }
+    if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
+  }
+
+  function enterOledNightMode() {
+    if (!state.recording) return;
+    state.oledMode = true;
+    $('setupView').classList.add('hidden');
+    $('oledOverlay').classList.remove('hidden');
+    renderOledStatus(false);
+
+    // 0 Hz animation! Refresh minimal red status only once every 15 seconds, shift 3px every 60s
+    let tickCount = 0;
+    const nextTick = () => {
+      if (!state.recording || !state.oledMode) return;
+      state.oledTimer = setTimeout(() => {
+        tickCount += 1;
+        renderOledStatus((tickCount % 4) === 0);
+        nextTick();
+      }, 15000);
+    };
+    nextTick();
+  }
+
+  function renderOledStatus(doShift) {
+    const mins = Math.floor((Date.now() - state.startMs) / 60000);
+    const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+    const mm = String(mins % 60).padStart(2, '0');
+    $('oledRec').textContent = `● REC · ${hh}:${mm}`;
+    const batTxt = state.lastBatPct !== null ? `${state.lastBatPct.toFixed(0)} %` : '—';
+    const lossTxt = state.lostSeq8 > 0 ? ` · izg:${state.lostSeq8}` : '';
+    $('oledSub').textContent = `${state.preset} · Trak: ${batTxt} · Paketi: ${state.packets.toLocaleString('sl-SI')}${lossTxt}\nWAL: ${state.chunksWritten} blokov (${formatBytes(state.rawBytesWritten)})`;
+
+    const ids = ['odTP9', 'odAF7', 'odAF8', 'odTP10'];
+    for (let i = 0; i < 4; i++) {
+      const el = $(ids[i]);
+      if (!el) continue;
+      el.className = 'od' + (state.contactOk[i] === true ? ' ok' : state.contactOk[i] === false ? ' bad' : '');
+    }
+
+    if (doShift) {
+      state.pixelShiftIdx = (state.pixelShiftIdx + 1) % PIXEL_SHIFTS.length;
+      const sh = PIXEL_SHIFTS[state.pixelShiftIdx];
+      $('oledBox').style.transform = `translate(${sh[0]}px, ${sh[1]}px)`;
+    }
+  }
+
+  async function stopAndSealRecording() {
+    state.userStopped = true;
+    state.recording = false;
+    state.oledMode = false;
+    stopTimers();
+
+    $('oledOverlay').classList.add('hidden');
+    $('setupView').classList.remove('hidden');
+
+    if (state.ctrlChar && state.device && state.device.gatt && state.device.gatt.connected) {
+      try { await writeCmdSafe(state.ctrlChar, 'h'); } catch (_) {}
+    }
+    if (state.device && state.device.gatt && state.device.gatt.connected) {
+      try { state.device.gatt.disconnect(); } catch (_) {}
+    }
+    state.device = null;
+    state.server = null;
+    state.ctrlChar = null;
+
+    releaseKeepAwake();
+    await flushPendingToIdb(true);
+
+    setHeaderBadge('ZAPEČATENO', 'ok');
+    toggleRecordingButtons(false);
+    renderSetupTelemetry();
+    logStatus(`Snemanje zapečateno (${state.sessionId}): ${state.packets} paketov v ${state.chunksWritten} blokih (${formatBytes(state.rawBytesWritten)}). Pripravljeno za izvoz spodaj.`);
+    await refreshSessionsList();
+  }
+
+  // 5-second dry selftest (synthesizes real-framed p21 EEG4 0x11 + 0x88 battery packets)
+  async function runDemoSelftest() {
+    if (state.recording) return;
+    initNewSession('p21', true);
+    state.recording = true;
+    toggleRecordingButtons(true);
+    setHeaderBadge('SUHI TEST (5 s)…', 'warn');
+    logStatus('Zaganjam 5-sekundni suhi WAL test (p21 EEG4 0x11 + 0x88 baterija)…');
+    startTimers();
+
+    let seq = 0;
+    let tick = 100000;
+    const makePkt = (isBat) => {
+      const payloadLen = isBat ? 16 : 28;
+      const u = new Uint8Array(14 + payloadLen);
+      u[0] = u.length;
+      u[1] = seq & 0xFF;
+      const dv = new DataView(u.buffer);
+      dv.setUint32(2, tick >>> 0, true);
+      u[9] = isBat ? 0x88 : 0x11;
+      if (isBat) {
+        const rawSoc = Math.round(98.5 * 256);
+        u[14] = rawSoc & 0xFF;
+        u[15] = (rawSoc >> 8) & 0xFF;
+      } else {
+        // Non-railed 14-bit synthetic midscale wave (~8192 +/- 200)
+        for (let i = 14; i < u.length; i++) u[i] = (0x55 + ((seq + i * 7) & 0x3F)) & 0xFF;
+      }
+      seq = (seq + 1) & 0xFF;
+      tick += 4000;
+      return u;
+    };
+
+    const tEnd = Date.now() + 5000;
+    let step = 0;
+    while (Date.now() < tEnd && state.recording) {
+      onDataPacket(1, makePkt(false));
+      if (step % 15 === 0) onDataPacket(2, makePkt(true));
+      step += 1;
+      await sleepMs(40);
+    }
+    if (state.recording) {
+      await stopAndSealRecording();
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Export OpenMuse .TXT + Manifest .JSON (Streaming Blob + iOS Share Sheet)
+  // -------------------------------------------------------------------------
+  const HEX_LUT = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
+  function bytesToHex(u8) {
+    let s = '';
+    for (let i = 0; i < u8.length; i++) s += HEX_LUT[u8[i]];
+    return s;
+  }
+
+  async function buildSessionTxtBlob(sessionId) {
+    const meta = await idbGetSession(sessionId);
+    const chunks = await idbGetChunks(sessionId);
+    const parts = [];
+    parts.push(`#CFH_SLEEP_PWA_V1\tsession=${sessionId}\tpreset=${meta ? meta.preset : 'p21'}\tdemo=${meta && meta.demo ? 1 : 0}\tstart=${meta ? meta.startIso : ''}\n`);
+    if (meta && Array.isArray(meta.markers)) {
+      for (const m of meta.markers) {
+        parts.push(`#MARKER\t${m.ts}\t${m.code}\t${m.label}\n`);
+      }
+    }
+    for (let c = 0; c < chunks.length; c++) {
+      const buf = chunks[c].bytes;
+      const dv = new DataView(buf);
+      const u8 = new Uint8Array(buf);
+      let off = 0;
+      const lines = [];
+      while (off + 12 <= buf.byteLength) {
+        const tsMs = dv.getFloat64(off, true);
+        const chIdx = u8[off + 8];
+        const plen = dv.getUint16(off + 10, true);
+        if (off + 12 + plen > buf.byteLength) break;
+        const slice = u8.subarray(off + 12, off + 12 + plen);
+        const uuid = CHAR_MAP[chIdx] || DATA1_UUID;
+        lines.push(`${new Date(tsMs).toISOString()}\t${uuid}\t${bytesToHex(slice)}`);
+        off += 12 + plen;
+      }
+      if (lines.length) parts.push(lines.join('\n') + '\n');
+    }
+    return {
+      filename: `cfh_muse_${sessionId}.txt`,
+      blob: new Blob(parts, { type: 'text/plain;charset=utf-8' }),
+      meta
+    };
+  }
+
+  async function exportSessionTxt(sessionId, preferShare) {
+    logStatus('Pripravljam OpenMuse .TXT za ' + sessionId + '…');
+    try {
+      const { filename, blob } = await buildSessionTxtBlob(sessionId);
+      if (preferShare && navigator.share && navigator.canShare) {
+        const file = new File([blob], filename, { type: 'text/plain' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: filename });
+          logStatus('Deljeno prek iOS Share Sheet: ' + filename + ' (' + formatBytes(blob.size) + ').');
+          return;
+        }
+      }
+      triggerDownload(filename, blob);
+      logStatus('Izvoženo: ' + filename + ' (' + formatBytes(blob.size) + ').');
+    } catch (err) {
+      logStatus('Izvoz preklican ali napaka: ' + (err && err.message ? err.message : err));
+    }
+  }
+
+  async function exportSessionManifest(sessionId) {
+    const meta = await idbGetSession(sessionId);
+    if (!meta) return;
+    const chunks = await idbGetChunks(sessionId);
+    const out = Object.assign({}, meta, {
+      chunkCheck: chunks.map((c) => ({ idx: c.chunkIdx, ts: c.tsIso, pkts: c.packetCount, bytes: c.bytes.byteLength }))
+    });
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    triggerDownload(`cfh_muse_${sessionId}_manifest.json`, blob);
+    logStatus('Izvožen manifest za ' + sessionId + '.');
+  }
+
+  function triggerDownload(filename, blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000);
+  }
+
+  // -------------------------------------------------------------------------
+  // UI Rendering
+  // -------------------------------------------------------------------------
+  function renderSetupTelemetry() {
+    const sec = state.startMs ? Math.max(0, Math.floor((Date.now() - state.startMs) / 1000)) : 0;
+    const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    $('stDur').textContent = `${hh}:${mm}:${ss}`;
+    $('stBat').textContent = state.lastBatPct !== null ? `${state.lastBatPct.toFixed(1)} %` : '—';
+    $('stPkts').textContent = `${state.packets.toLocaleString('sl-SI')} / ${state.lostSeq8}`;
+    $('stWal').textContent = `${state.chunksWritten} bl. (${formatBytes(state.rawBytesWritten)})`;
+
+    const ids = ['dTP9', 'dAF7', 'dAF8', 'dTP10'];
+    for (let i = 0; i < 4; i++) {
+      const el = $(ids[i]);
+      if (!el) continue;
+      el.className = 'dot' + (state.contactOk[i] === true ? ' ok' : state.contactOk[i] === false ? ' bad' : '');
+    }
+  }
+
+  function toggleRecordingButtons(active) {
+    $('btnConnect').disabled = active;
+    $('btnConnectAll').disabled = active;
+    $('btnDemoTest').disabled = active;
+    $('presetSelect').disabled = active;
+    $('btnEnterOled').classList.toggle('hidden', !active);
+    $('btnStopNow').classList.toggle('hidden', !active);
+  }
+
+  function setHeaderBadge(text, cls) {
+    const b = $('hdrState');
+    b.textContent = text;
+    b.className = 'badge' + (cls ? ' ' + cls : '');
+  }
+
+  function updateWakeLabel(txt) {
+    const el = $('stWake');
+    if (el) el.textContent = 'WakeLock: ' + txt;
+  }
+
+  function logStatus(msg) {
+    const el = $('statusLog');
+    if (el) el.textContent = `[${new Date().toTimeString().slice(0, 8)}] ${msg}`;
+  }
+
+  async function refreshSessionsList() {
+    const box = $('sessionsList');
+    if (!state.db) { box.textContent = 'IndexedDB ni na voljo.'; return; }
+    const list = await idbGetAllSessions();
+    list.sort((a, b) => (b.startIso || '').localeCompare(a.startIso || ''));
+    if (!list.length) {
+      box.textContent = 'Na telefonu še ni shranjenih nočnih sej.';
+      return;
+    }
+    box.innerHTML = '';
+    for (const s of list) {
+      const div = document.createElement('div');
+      div.className = 'sess-item';
+      const batEnd = s.lastBatPct !== null && s.lastBatPct !== undefined ? `${Number(s.lastBatPct).toFixed(0)} %` : '—';
+      div.innerHTML = `
+        <div class="sess-head">
+          <span>${escapeHtml(s.id)}</span>
+          <span class="badge ${s.status === 'SEALED' ? 'ok' : 'warn'}">${escapeHtml(s.status || 'OPEN')}</span>
+        </div>
+        <div class="sess-meta">
+          Profil: <strong>${escapeHtml(s.preset || 'p21')}</strong> · Paketi: ${Number(s.packets || 0).toLocaleString('sl-SI')} (izg8: ${s.lostSeq8 || 0}, izg16: ${s.lostPkt16 || 0})<br>
+          WAL: ${s.chunksCount || 0} blokov (${formatBytes(s.rawBytes || 0)}) · Zadnja bat.: ${batEnd} · Reconnect: ${s.reconnects || 0}
+        </div>
+        <div class="sess-actions">
+          <button class="btn ok" data-act="share" data-id="${escapeHtml(s.id)}" type="button">Deli / Shrani .TXT</button>
+          <button class="btn primary" data-act="dl" data-id="${escapeHtml(s.id)}" type="button">Prenesi .TXT</button>
+          <button class="btn ghost" data-act="json" data-id="${escapeHtml(s.id)}" type="button">Manifest .JSON</button>
+          <button class="btn danger" data-act="del" data-id="${escapeHtml(s.id)}" type="button">Izbriši</button>
+        </div>
+      `;
+      box.appendChild(div);
+    }
+  }
+
+  function formatBytes(n) {
+    if (!n) return '0 B';
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function sleepMs(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+  // -------------------------------------------------------------------------
+  // Hold-2s safe stop button for OLED night screen
+  // -------------------------------------------------------------------------
+  function wireHoldStopButton() {
+    const btn = $('oledHoldStop');
+    let holdStart = 0;
+
+    const cancelHold = () => {
+      if (state.holdTimer) { clearTimeout(state.holdTimer); state.holdTimer = null; }
+      if (state.holdTickTimer) { clearInterval(state.holdTickTimer); state.holdTickTimer = null; }
+      btn.textContent = 'PRIDRŽI 2 s ZA KONEC & SHRANJEVANJE';
+    };
+
+    const startHold = (ev) => {
+      ev.preventDefault();
+      cancelHold();
+      holdStart = Date.now();
+      btn.textContent = 'DRŽI… 2.0 s';
+      state.holdTickTimer = setInterval(() => {
+        const rem = Math.max(0, 1.8 - (Date.now() - holdStart) / 1000);
+        btn.textContent = `DRŽI… ${rem.toFixed(1)} s`;
+      }, 150);
+      state.holdTimer = setTimeout(() => {
+        cancelHold();
+        stopAndSealRecording();
+      }, 1800);
+    };
+
+    btn.addEventListener('pointerdown', startHold);
+    btn.addEventListener('pointerup', cancelHold);
+    btn.addEventListener('pointerleave', cancelHold);
+    btn.addEventListener('pointercancel', cancelHold);
+  }
+
+  // -------------------------------------------------------------------------
+  // Boot
+  // -------------------------------------------------------------------------
+  async function boot() {
+    const banner = $('bleCompatBanner');
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (!navigator.bluetooth) {
+      banner.classList.remove('hidden');
+      banner.classList.add('ios-warn');
+      banner.innerHTML = isIOS
+        ? '<strong>iPhone Safari zaznan (brez Web Bluetootha):</strong> Za takojšnjo povezavo z Muse S Athena nocoj odpri ta isti URL v brezplačni aplikaciji <strong>Bluefy — Web BLE Browser</strong> (App Store). Pravi nativni <code>CFH-Muse Sleep</code> prek tvojega TestFlighta (za zaklenjen zaslon) pripravimo jutri.'
+        : '<strong>Web Bluetooth ni zaznan:</strong> Odpri stran v brskalniku Chrome/Edge (Android/Windows) ali Bluefy (iPhone) prek HTTPS. Suhi test (WAL) deluje povsod.';
+    }
+
+    try {
+      state.db = await openDb();
+    } catch (err) {
+      logStatus('Napaka IndexedDB: ' + (err && err.message ? err.message : err));
+    }
+
+    $('btnConnect').addEventListener('click', () => connectAndStart(false));
+    $('btnConnectAll').addEventListener('click', () => connectAndStart(true));
+    $('btnDemoTest').addEventListener('click', () => runDemoSelftest());
+    $('btnEnterOled').addEventListener('click', () => enterOledNightMode());
+    $('btnStopNow').addEventListener('click', () => stopAndSealRecording());
+
+    $('oledMarkers').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-marker]');
+      if (!b) return;
+      const code = b.getAttribute('data-marker');
+      const labels = { S: 'Spanje', A: 'AC sync', W: 'Zbujen' };
+      recordMarker(code, labels[code] || code);
+    });
+
+    $('sessionsList').addEventListener('click', async (ev) => {
+      const b = ev.target.closest('button[data-act]');
+      if (!b) return;
+      const act = b.getAttribute('data-act');
+      const sid = b.getAttribute('data-id');
+      if (act === 'share') await exportSessionTxt(sid, true);
+      else if (act === 'dl') await exportSessionTxt(sid, false);
+      else if (act === 'json') await exportSessionManifest(sid);
+      else if (act === 'del') {
+        if (confirm('Izbrisati sejo ' + sid + ' iz telefona?')) {
+          await idbDeleteSession(sid);
+          await refreshSessionsList();
+        }
+      }
+    });
+
+    wireHoldStopButton();
+    await refreshSessionsList();
+  }
+
+  window.addEventListener('beforeunload', () => {
+    if (state.recording) flushPendingToIdb(false);
+  });
+
+  boot();
+})();
