@@ -286,7 +286,7 @@
     }
     .hidden { display: none !important; }
 
-    /* TRUE-BLACK FULLSCREEN NIGHT RECORDING OVERLAY (original dim dark-red on pure #000000 OLED) */
+    /* TRUE-BLACK FULLSCREEN NIGHT RECORDING OVERLAY (100% pitch-black by default; tap anywhere -> dim dark-red HUD; tap empty -> pure black) */
     #oledOverlay {
       position: fixed;
       inset: 0;
@@ -303,6 +303,8 @@
       padding: calc(28px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)) 18px;
       user-select: none;
       -webkit-user-select: none;
+      cursor: pointer;
+      touch-action: manipulation;
     }
     #oledContent {
       width: 100%;
@@ -312,6 +314,17 @@
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
+      transition: opacity 0.18s ease;
+    }
+    #oledOverlay.blackout #oledContent {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .oled-hint {
+      font-size: 0.72rem;
+      color: #4d1417;
+      margin-top: 8px;
+      text-align: center;
     }
     #oledBox {
       text-align: center;
@@ -407,7 +420,7 @@
 <body>
   <div class="wrap" id="setupView">
     <div class="hdr">
-      <div class="title">CFH-Muse Sleep <small style="font-weight:500;color:var(--muted)">v1.4</small></div>
+      <div class="title">CFH-Muse Sleep <small style="font-weight:500;color:var(--muted)">v1.5</small></div>
       <div class="hdr-right">
         <div class="font-ctrl" role="group" aria-label="Velikost pisave">
           <button id="fontDec" class="font-btn" type="button" aria-label="Manjša pisava">−</button>
@@ -465,16 +478,16 @@
     </div>
 
     <div class="notice">
-      <strong>Kratka navodila za iPhone 18 Pro (v1.4):</strong><br>
+      <strong>Kratka navodila za iPhone 18 Pro (v1.5):</strong><br>
       1. Odpri to stran v <strong>Bluefy (Web BLE Browser)</strong> in zapri uradno aplikacijo Muse (Swipe Up).<br>
       2. V tem berljivem <strong>Dark mode</strong> pogledu (velikost črk zgoraj <code>− 100% +</code>) poveži trak, preveri 4 zelene pikice stika in tok paketov.<br>
-      3. Ko greš spat, tapni <strong>🌙 Nočno snemanje</strong> — preklopi v cel zaslon s temno rdečimi črkami na čistem črnem OLED ozadju (<code>8zTSP</code> anti-sleep ščit + 30 s BLE keep-alive; svetlost telefona znižaj po želji).<br>
-      4. Zjutraj pridrži <strong>PRIDRŽI 2 s ZA KONEC &amp; SHRANJEVANJE</strong> (ali tapni <strong>Nazaj v Dark mode</strong>) in izvozi <code>.txt</code>.
+      3. Ko greš spat, tapni <strong>🌙 Nočno snemanje</strong> — preklopi v cel zaslon in <strong>popolnoma črn OLED</strong> (brez rdečih črk, <code>0 %</code> svetlobe, plus <code>8zTSP</code> anti-sleep ščit in 30 s BLE keep-alive).<br>
+      4. Tapni <strong>enkrat kamorkoli</strong> za prikaz temno rdečih podatkov/gumbov; tapni <strong>v prazno</strong>, da spet izginejo v popolno črnino. Zjutraj pridrži <strong>KONEC (2 s)</strong> ali tapni <strong>Nazaj v Dark mode</strong> in izvozi <code>.txt</code>.
     </div>
   </div>
 
   <!-- TRUE-BLACK FULLSCREEN NIGHT RECORDING OVERLAY -->
-  <div id="oledOverlay" class="hidden" role="dialog" aria-label="Celozaslonsko nočno snemanje">
+  <div id="oledOverlay" class="hidden blackout" role="dialog" aria-label="Celozaslonsko nočno snemanje">
     <div id="oledContent">
       <div id="oledBox">
         <div id="oledRec">● REC · 00:00</div>
@@ -497,11 +510,12 @@
       <div style="width:100%;text-align:center">
         <button id="oledHoldStop" type="button">PRIDRŽI 2 s ZA KONEC &amp; SHRANJEVANJE</button>
         <button id="oledBackBtn" type="button">Nazaj v Dark mode (snemanje teče dalje)</button>
+        <div class="oled-hint">Tapni v prazno za popolnoma črn zaslon</div>
       </div>
     </div>
   </div>
 
-  <script src="./sleep_app.js?v=1.4.0"></script>
+  <script src="./sleep_app.js?v=1.5.0"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

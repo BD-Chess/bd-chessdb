@@ -839,7 +839,10 @@
     setNightChrome(true);
     state.oledMode = true;
     $('setupView').classList.add('hidden');
-    $('oledOverlay').classList.remove('hidden');
+    const ov = $('oledOverlay');
+    ov.classList.remove('hidden');
+    // Start 100% pure pitch-black (zero red text); tap anywhere reveals HUD, tap empty hides again
+    ov.classList.add('blackout');
     const stopBtn = $('oledHoldStop');
     if (stopBtn) stopBtn.classList.toggle('hidden', !state.recording);
     const mRow = $('oledMarkers');
@@ -1236,6 +1239,21 @@
     $('btnStopNow').addEventListener('click', () => stopAndSealRecording());
     const backBtn = $('oledBackBtn');
     if (backBtn) backBtn.addEventListener('click', () => exitOledToMenu());
+
+    const oledOv = $('oledOverlay');
+    if (oledOv) {
+      oledOv.addEventListener('click', (ev) => {
+        if (!state.oledMode) return;
+        if (oledOv.classList.contains('blackout')) {
+          oledOv.classList.remove('blackout');
+          renderOledStatus(false);
+          return;
+        }
+        if (!ev.target.closest('button')) {
+          oledOv.classList.add('blackout');
+        }
+      });
+    }
 
     document.addEventListener('visibilitychange', () => {
       if (state.recording && document.visibilityState === 'visible') {
