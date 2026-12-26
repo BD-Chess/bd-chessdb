@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Muse Sleep">
   <meta name="theme-color" content="#0b1120" id="metaThemeColor">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self';">
-  <title>CFH-Muse Sleep · iPhone nočni snemalnik</title>
+  <title>CFH-Muse Sleep v2.0 · iPhone nočni snemalnik</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -24,6 +24,7 @@
       --accent: #38bdf8;
       --ok: #34d399;
       --warn: #fbbf24;
+      --pillow: #f59e0b;
       --bad: #f87171;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -192,12 +193,14 @@
       color: #f1f5f9;
       font-size: 0.86rem;
       font-weight: 600;
-      padding: 11px 12px;
+      padding: 11px 10px;
     }
     .btn.danger { background: #991b1b; border-color: #f87171; color: #ffffff; font-size: 0.9rem; padding: 12px 14px; }
     .btn:disabled { opacity: 0.45; pointer-events: none; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .row2 .btn { margin-top: 0; }
+    .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .row3 .btn { margin-top: 0; padding: 11px 6px; font-size: 0.82rem; }
     select {
       width: 100%;
       background: var(--surface);
@@ -205,7 +208,7 @@
       border: 1px solid #3b527d;
       border-radius: 10px;
       padding: 11px 11px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 500;
       margin-bottom: 10px;
     }
@@ -218,7 +221,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 14px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .dot-item {
       display: inline-flex;
@@ -237,7 +240,25 @@
     }
     .dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(52, 211, 153, 0.55); }
     .dot.warn { background: var(--warn); }
+    .dot.pillow {
+      background: var(--pillow);
+      border: 1.5px solid #fde68a;
+      box-shadow: 0 0 7px rgba(245, 158, 11, 0.42);
+    }
     .dot.bad { background: var(--bad); }
+    .live-bar {
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #cbd5e1;
+      background: #101a2e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
     .stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -339,6 +360,50 @@
       letter-spacing: 0.05em;
       margin-bottom: 6px;
     }
+    .auto-opts {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .chk-row.locked {
+      color: #fde68a;
+      cursor: default;
+    }
+    .lock-pill {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #451a03;
+      border: 1px solid #d97706;
+      color: #fde68a;
+      margin-left: auto;
+      white-space: nowrap;
+    }
     .wake-row {
       display: flex;
       justify-content: space-between;
@@ -397,17 +462,25 @@
       color: #8c2227;
     }
     #oledSub {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #6b1a1e;
-      margin-top: 10px;
-      line-height: 1.6;
+      margin-top: 8px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      white-space: pre-line;
+    }
+    #oledLiveBar {
+      font-size: 0.77rem;
+      color: #7a2420;
+      margin-top: 7px;
+      line-height: 1.45;
       font-variant-numeric: tabular-nums;
     }
     #oledDots {
       display: flex;
       justify-content: center;
       gap: 14px;
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 0.74rem;
       color: #5c161a;
     }
@@ -420,11 +493,12 @@
       background: #300c0e;
     }
     .od.ok { background: #7c1f24; }
-    .od.bad { background: #20080a; }
+    .od.pillow { background: #6b4110; border: 1px solid #8f5716; }
+    .od.bad { background: #20080a; border: 1px solid #4a1216; }
     #oledMarkers {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
       width: 100%;
     }
     .night-btn {
@@ -432,8 +506,8 @@
       border: 1px solid #2e0c0e;
       color: #7a1e23;
       border-radius: 12px;
-      padding: 14px 8px;
-      font-size: 0.85rem;
+      padding: 13px 8px;
+      font-size: 0.84rem;
       font-weight: 600;
       touch-action: manipulation;
     }
@@ -485,7 +559,7 @@
 <body>
   <div class="wrap" id="setupView">
     <div class="hdr">
-      <div class="title">CFH-Muse Sleep <small style="font-weight:500;color:var(--muted)">v1.6</small></div>
+      <div class="title">CFH-Muse Sleep <small style="font-weight:500;color:var(--muted)">v2.0</small></div>
       <div class="hdr-right">
         <div class="font-ctrl" role="group" aria-label="Velikost pisave">
           <button id="fontDec" class="font-btn" type="button" aria-label="Manjša pisava">−</button>
@@ -510,6 +584,8 @@
           <span class="dot-item"><span class="dot" id="dTP10"></span>TP10</span>
         </div>
 
+        <div id="liveStateBar" class="live-bar">Lega: — · Faza: Normalno · Profil: p21 · Preklopi: 0</div>
+
         <div class="stats">
           <div class="stat"><div class="k">Trajanje</div><div class="v" id="stDur">00:00:00</div></div>
           <div class="stat"><div class="k">Baterija</div><div class="v" id="stBat">—</div></div>
@@ -519,7 +595,8 @@
 
         <button id="btnEnterOled" class="btn sleep-go" type="button">🌙 Spanje (črn cel zaslon)</button>
 
-        <div id="setupMarkers" class="row2">
+        <div id="setupMarkers" class="row3">
+          <button class="btn ghost" data-marker="N" type="button">[N] Normalno</button>
           <button class="btn ghost" data-marker="A" type="button">[A] AC sync</button>
           <button class="btn ghost" data-marker="W" type="button">[W] Zbujen</button>
         </div>
@@ -540,12 +617,49 @@
     <details id="advDrawer" class="drawer">
       <summary id="advSummary">⚙ Nastavitve, profil (p21) &amp; diagnostika</summary>
       <div class="drawer-body">
-        <div class="drawer-label">Profil traku Muse S Athena</div>
+        <div class="drawer-label">Osnovni profil traku Muse S Athena</div>
         <select id="presetSelect" aria-label="Profil Muse S Athena">
-          <option value="p21" selected>p21 · Sleep Max-Autonomy (EEG4 256Hz + IMU, optika OFF · ~8–10 h)</option>
-          <option value="p1035">p1035 · Sleep + Dim PPG/NIR (EEG4 + 4 optike + IMU · ~6–7,8 h)</option>
-          <option value="p1041">p1041 · Polni (EEG8 + 16 optik + IMU, brez L1 · ~3,4 h)</option>
+          <option value="p21" selected>p21 · Varčni nočni (preverjen 0,0000 % izgube, EEG4 + ACC/GYRO, optika OFF · ~8–10 h)</option>
+          <option value="p1021">p1021 · Athena 14-bit nočni (EEG4 14-bit + ACC/GYRO + 1 Hz baterija + DRL/REF, optika OFF · ~8–10 h)</option>
+          <option value="p1035">p1035 · Varčni + 4ch PPG/Optika LOW POWER (~6–7,8 h)</option>
+          <option value="p1031">p1031 · Polni 16ch Optika LOW POWER (fNIRS + HRV, manj porabe &amp; šibkejši rdeči sij · ~4,5–6 h)</option>
+          <option value="p1032">p1032 · Polni 16ch Optika HIGH POWER (največja globina fNIRS · ~3–4 h)</option>
+          <option value="p1041">p1041 · 8ch EEG + 16ch Optika LOW POWER</option>
         </select>
+
+        <div class="drawer-label">Dinamični profil spanja (AUTO REM/MDL)</div>
+        <select id="autoProfileSelect" aria-label="Dinamični profil spanja AUTO REM/MDL">
+          <option value="off" selected>OFF (Fiksni izbrani profil)</option>
+          <option value="p1031">AUTO varčni: osnovni → p1031 (16ch LOW POWER v REM/uspavanju)</option>
+          <option value="p1032">AUTO polni: osnovni → p1032 (16ch HIGH POWER v REM/uspavanju)</option>
+          <option value="p1035">AUTO blagi: osnovni → p1035 (4ch PPG LOW POWER v REM/uspavanju)</option>
+        </select>
+
+        <div class="auto-opts">
+          <label class="chk-row" for="chkAutoN1">
+            <input type="checkbox" id="chkAutoN1" checked>
+            <span>15 min uspavanje (N1) v polnem načinu</span>
+          </label>
+          <label class="chk-row" for="chkAutoHourly">
+            <input type="checkbox" id="chkAutoHourly" checked>
+            <span>Kratek 2 min optični utrip 1× na uro</span>
+          </label>
+          <label class="chk-row locked" for="chkBatGuard">
+            <input type="checkbox" id="chkBatGuard" checked disabled>
+            <span>Varuh baterije &lt;= 25 % (zaklene nazaj na osnovni profil)</span>
+            <span class="lock-pill">vedno aktiven</span>
+          </label>
+        </div>
+
+        <div class="drawer-label">Profil lege spanja (Posture-Aware)</div>
+        <select id="postureProfileSelect" aria-label="Profil lege spanja">
+          <option value="auto" selected>Samodejno (ACC 52 Hz)</option>
+          <option value="right_side">Desni bok (TP10 na vzglavniku)</option>
+          <option value="left_side">Levi bok (TP9 na vzglavniku)</option>
+          <option value="supine">Hrbet</option>
+        </select>
+
+        <button id="btnTestSwitch" class="btn ghost" type="button" disabled>Test BLE preklopa → p1031 → nazaj (10 s)</button>
 
         <div class="row2">
           <button id="btnConnectAll" class="btn ghost" type="button">Vse BLE naprave</button>
@@ -557,14 +671,16 @@
           <span id="stWake">WakeLock: —</span>
           <span>Auto-črnina: 15 s</span>
         </div>
-        <div class="mono" id="statusLog">Pripravljen (v1.6).</div>
+        <div class="mono" id="dspLog">DSP 1 Hz: čakam na tok podatkov…</div>
+        <div class="mono" id="statusLog">Pripravljen (v2.0).</div>
 
         <div class="notice" style="margin-top:12px;margin-bottom:0">
-          <strong>Kako deluje (v1.6):</strong><br>
-          1. Tapni <strong>Poveži Muse S Athena &amp; Snemaj</strong> (snemanje začne takoj) in preveri 4 zelene pikice.<br>
-          2. Ko greš spat, tapni en sam gumb <strong>🌙 Spanje (črn cel zaslon)</strong> — hkrati zapiše oznako <code>[S]</code> in ugasne cel zaslon v popolno črnino.<br>
-          3. Ponoči tapni <strong>enkrat kamorkoli</strong> za temno rdeče podatke/gumbe; tap v prazno ali <code>15 s</code> mirovanja vse spet ugasne.<br>
-          4. Zjutraj pridrži <strong>KONEC (2 s)</strong> in spodaj tapni <strong>Deli / Shrani .TXT</strong>.
+          <strong>Kako deluje (v2.0):</strong><br>
+          1. Tapni <strong>Poveži Muse S Athena &amp; Snemaj</strong> — začne v mirnem bloku <code>B0_PRE (Normalno)</code> za čisto osnovno kalibracijo.<br>
+          2. Ko greš spat, tapni en sam gumb <strong>🌙 Spanje (črn cel zaslon)</strong> — zapiše <code>#MARKER S SPANJE</code> in ugasne zaslon v popolno črnino.<br>
+          3. Ob spanju na boku se vzglavniški kanal (npr. <code>TP10</code> na desnem boku) označi z nežno jantarno pikico in uteži samodejno preusmerijo na čista zgornja kanala.<br>
+          4. V načinu <code>AUTO REM/MDL</code> trak ob zaznavi REM/uspavanja dinamično vklopi optiko in pri <code>&lt;= 25 %</code> baterije varno zaklene osnovni profil.<br>
+          5. Zjutraj pridrži <strong>KONEC (2 s)</strong> in spodaj tapni <strong>Deli / Shrani .TXT</strong>.
         </div>
       </div>
     </details>
@@ -576,6 +692,7 @@
       <div id="oledBox">
         <div id="oledRec">● REC · 00:00</div>
         <div id="oledSub">p21 · Trak: — · Paketi: 0 · WAL: 0</div>
+        <div id="oledLiveBar">Lega: — · Faza: Normalno · Profil: p21 · Preklopi: 0</div>
         <div id="oledDots">
           <span><i class="od" id="odTP9"></i>TP9</span>
           <span><i class="od" id="odAF7"></i>AF7</span>
@@ -587,6 +704,7 @@
 
       <div id="oledMarkers">
         <button class="night-btn" data-marker="S" type="button">[S] Spanje</button>
+        <button class="night-btn" data-marker="N" type="button">[N] Normalno</button>
         <button class="night-btn" data-marker="A" type="button">[A] AC sync</button>
         <button class="night-btn" data-marker="W" type="button">[W] Zbujen</button>
       </div>
@@ -599,7 +717,8 @@
     </div>
   </div>
 
-  <script src="./sleep_app.js?v=1.6.0"></script>
+<script src="./sleep_dsp_v2.js?v=2.0.0"></script>
+  <script src="./sleep_app.js?v=2.0.0"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

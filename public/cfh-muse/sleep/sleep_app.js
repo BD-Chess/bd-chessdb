@@ -24,7 +24,7 @@
 
   const $ = (id) => document.getElementById(id);
 
-  const state = {
+const state = {
     db: null,
     recording: false,
     oledMode: false,
@@ -34,6 +34,20 @@
     server: null,
     ctrlChar: null,
     preset: 'p21',
+    basePreset: 'p21',
+    autoTarget: 'p1031',
+    autoN1: true,
+    autoHourly: true,
+    postureProfile: 'auto',
+    dspTimer: null,
+    dsp: null,
+    posture: 'UNKNOWN',
+    contactState: ['ok', 'ok', 'ok', 'ok'],
+    rejectFlags: 0,
+    remStreakSec: 0,
+    batGuardLocked: false,
+    autoFaultLocked: false,
+    lastSwitchDownMs: 0,
     sessionId: null,
     startMs: 0,
     lastPktMs: 0,
@@ -79,6 +93,44 @@
     holdTickTimer: null,
     holdActive: false
   };
+
+  const DSP_MIRROR_KEYS = [
+    'posture',
+    'contactState',
+    'rejectFlags',
+    'remStreakSec',
+    'batGuardLocked',
+    'autoFaultLocked',
+    'lastSwitchDownMs'
+  ];
+
+  function bindDspMirrors() {
+    if (!state.dsp) return;
+    for (const k of DSP_MIRROR_KEYS) {
+      Object.defineProperty(state, k, {
+        enumerable: true,
+        configurable: true,
+        get() {
+          return state.dsp ? state.dsp.getState()[k] : undefined;
+        },
+        set(v) {
+          if (state.dsp) state.dsp.getState()[k] = v;
+        }
+      });
+    }
+  }
+
+  function syncDspState() {
+    if (!state.dsp) return;
+    const ds = state.dsp.getState();
+    if (!ds) return;
+    if (ds.eegReady && Array.isArray(ds.contactState)) {
+      for (let i = 0; i < 4; i++) {
+        const cs = ds.contactState[i];
+        state.contactOk[i] = cs === 'ok' ? true : (cs === 'bad' ? false : null);
+      }
+    }
+  }
 
   // -------------------------------------------------------------------------
   // IndexedDB Binary Chunked WAL (Zero-OOM overnight storage)
@@ -617,7 +669,7 @@
     }
   }
 
-  function walkAthenaSubpackets(chIdx, b, now) {
+function walkAthenaSubpackets(chIdx, b, now) {
     let off = 0;
     while (off + 14 <= b.length) {
       const plen = b[off];
@@ -649,7 +701,14 @@
         continue;
       }
 
-      // Ultra-lightweight O(1) contact sanity check every 5 s (0 FFT, 0 DSP)
+      // Feed primary EEG / IMU subpackets into CFH_DSP_V2
+      if (state.dsp) {
+        if (pid === 0x11 && pEnd - pStart >= 28) state.dsp.ingestEeg4(b, pStart);
+        else if (pid === 0x12 && pEnd - pStart >= 28) state.dsp.ingestEeg8(b, pStart);
+        else if (pid === 0x47 && pEnd - pStart >= 36) state.dsp.ingestAccGyro(b, pStart);
+      }
+
+      // Ultra-lightweight O(1) contact sanity check every 5 s (fallback pre-DSP)
       if ((pid === 0x11 || pid === 0x12) && (now - state.lastContactEvalMs) >= 5000 && pEnd - pStart >= 28) {
         state.lastContactEvalMs = now;
         evalQuickContact(b, pStart);
@@ -660,15 +719,21 @@
       let s = pStart + firstLen;
       while (s + 5 <= pEnd) {
         const stag = b[s];
-        const rem = pEnd - (s + 5);
+        const sOff = s + 5;
+        const rem = pEnd - sOff;
         if ((stag === 0x88 && rem >= 16) || (stag === 0x98 && rem >= 20)) {
-          const raw = Math.min(25600, b[s + 5] | (b[s + 6] << 8));
+          const raw = Math.min(25600, b[sOff] | (b[sOff + 1] << 8));
           updateBattery(raw / 256.0);
           break;
         }
         const sdl = subpacketLen(stag);
-        if (!sdl || s + 5 + sdl > pEnd) break;
-        s += 5 + sdl;
+        if (!sdl || sOff + sdl > pEnd) break;
+        if (state.dsp) {
+          if (stag === 0x11) state.dsp.ingestEeg4(b, sOff);
+          else if (stag === 0x12) state.dsp.ingestEeg8(b, sOff);
+          else if (stag === 0x47) state.dsp.ingestAccGyro(b, sOff);
+        }
+        s = sOff + sdl;
       }
     }
   }
@@ -721,12 +786,14 @@
   // -------------------------------------------------------------------------
   // Session Lifecycle, Markers, OLED True-Black Lock & Demo Selftest
   // -------------------------------------------------------------------------
-  function initNewSession(preset, isDemo) {
+function initNewSession(preset, isDemo) {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
-    state.sessionId = (isDemo ? 'demo_' : 'sleep_') + stamp + '_' + preset;
-    state.preset = preset;
+    const base = preset || 'p21';
+    state.sessionId = (isDemo ? 'demo_' : 'sleep_') + stamp + '_' + base;
+    state.basePreset = base;
+    state.preset = base;
     state.demoMode = Boolean(isDemo);
     state.startMs = Date.now();
     state.lastPktMs = Date.now();
@@ -751,6 +818,19 @@
     state.lastFlushMs = Date.now();
     state.contactOk = [null, null, null, null];
     state.lastContactEvalMs = 0;
+    if (state.dsp) {
+      state.dsp.reset(
+        state.basePreset,
+        {
+          autoTarget: state.autoTarget,
+          autoN1: state.autoN1,
+          autoHourly: state.autoHourly
+        },
+        state.postureProfile
+      );
+      syncDspState();
+    }
+    recordMarker('B0_PRE', 'Normalno');
   }
 
   function recordMarker(code, label) {
@@ -768,9 +848,22 @@
 
   function startTimers() {
     stopTimers();
+    if (state.dspTimer) {
+      clearInterval(state.dspTimer);
+      state.dspTimer = null;
+    }
+
     state.flushTimer = setInterval(() => {
       if (state.recording) flushPendingToIdb(false);
     }, FLUSH_INTERVAL_MS);
+
+    state.dspTimer = setInterval(() => {
+      if (!state.recording || !state.dsp) return;
+      const nowMs = Date.now();
+      state.dsp.runDspEpoch1Hz(nowMs);
+      state.dsp.evaluateDynamicPreset(nowMs);
+      syncDspState();
+    }, 1000);
 
     state.uiTimer = setInterval(() => {
       if (!state.recording || state.oledMode) return;
@@ -854,11 +947,15 @@
     }, AUTO_BLACKOUT_MS);
   }
 
-  function enterOledNightMode(markSleep) {
-    // 1-tap sleep: automatically stamp [S] Spanje when entering from the main Sleep button
+function enterOledNightMode(markSleep) {
+    // 1-tap sleep: automatically stamp [S] SPANJE and inform DSP engine
     if (markSleep && state.recording) {
-      recordMarker('S', 'Spanje');
-      logStatus('Oznaka [S] Spanje zapisana · popolnoma črn nočni zaslon aktiven.');
+      recordMarker('S', 'SPANJE');
+      if (state.dsp) {
+        state.dsp.onSleepMarked(Date.now());
+        syncDspState();
+      }
+      logStatus('Oznaka [S] SPANJE zapisana · popolnoma črn nočni zaslon aktiven.');
     }
     // Re-prime 8zTSP wake video & fullscreen synchronously on tap!
     if (state.recording) primeKeepAwakeSync();
@@ -905,6 +1002,10 @@
   }
 
   function renderOledStatus(doShift) {
+    const liveBar = $('oledLiveBar');
+    if (liveBar && state.dsp) {
+      liveBar.textContent = state.dsp.formatLiveBar();
+    }
     if (!state.recording) {
       $('oledRec').textContent = '🌙 NOČNO SNEMANJE · PRIPRAVLJEN';
       $('oledSub').textContent = 'Snemanje še ne teče — tapni spodaj za vrnitev v Dark mode.';
@@ -926,11 +1027,17 @@
     const wakeTxt = state.wakeVideo ? (state.wakeLock ? 'scr+vid' : 'vid-8zTSP') : state.wakeMode;
     $('oledSub').textContent = `${state.preset} · Trak: ${batTxt} · Paketi: ${state.packets.toLocaleString('sl-SI')}${lossTxt}\nWAL: ${state.chunksWritten} bl. (${formatBytes(state.rawBytesWritten)}) · Wake: ${wakeTxt} · Rec: ${state.reconnects}`;
 
+    const ds = state.dsp ? state.dsp.getState() : null;
     const ids = ['odTP9', 'odAF7', 'odAF8', 'odTP10'];
     for (let i = 0; i < 4; i++) {
       const el = $(ids[i]);
       if (!el) continue;
-      el.className = 'od' + (state.contactOk[i] === true ? ' ok' : state.contactOk[i] === false ? ' bad' : '');
+      if (ds && ds.eegReady && Array.isArray(ds.contactState)) {
+        const cs = ds.contactState[i];
+        el.className = 'od' + (cs === 'ok' ? ' ok' : cs === 'pillow' ? ' pillow' : cs === 'bad' ? ' bad' : '');
+      } else {
+        el.className = 'od' + (state.contactOk[i] === true ? ' ok' : state.contactOk[i] === false ? ' bad' : '');
+      }
     }
 
     if (doShift) {
@@ -945,6 +1052,28 @@
     state.recording = false;
     state.oledMode = false;
     stopTimers();
+    if (state.dspTimer) {
+      clearInterval(state.dspTimer);
+      state.dspTimer = null;
+    }
+    if (state.watchdogTimer) {
+      clearTimeout(state.watchdogTimer);
+      state.watchdogTimer = null;
+    }
+    if (state.dsp) {
+      const snap = Object.assign({}, state.dsp.getState());
+      state.dsp.reset(
+        state.basePreset || state.preset || 'p21',
+        {
+          autoTarget: state.autoTarget,
+          autoN1: state.autoN1,
+          autoHourly: state.autoHourly
+        },
+        state.postureProfile || 'auto'
+      );
+      Object.assign(state.dsp.getState(), snap);
+      syncDspState();
+    }
 
     tryExitFullscreen();
     setNightChrome(false);
@@ -1029,14 +1158,14 @@
     return s;
   }
 
-  async function buildSessionTxtBlob(sessionId) {
+async function buildSessionTxtBlob(sessionId) {
     const meta = await idbGetSession(sessionId);
     const chunks = await idbGetChunks(sessionId);
     const parts = [];
-    parts.push(`#CFH_SLEEP_PWA_V1\tsession=${sessionId}\tpreset=${meta ? meta.preset : 'p21'}\tdemo=${meta && meta.demo ? 1 : 0}\tstart=${meta ? meta.startIso : ''}\n`);
+    parts.push(`#CFH_SLEEP_PWA_V2\tsession=${sessionId}\tpreset=${meta ? meta.preset : 'p21'}\tdemo=${meta && meta.demo ? 1 : 0}\tstart=${meta ? meta.startIso : ''}\n`);
     if (meta && Array.isArray(meta.markers)) {
       for (const m of meta.markers) {
-        parts.push(`#MARKER\t${m.ts}\t${m.code}\t${m.label}\n`);
+        parts.push(`#MARKER ${m.ts} ${m.code}${m.label ? ' ' + m.label : ''}\n`);
       }
     }
     for (let c = 0; c < chunks.length; c++) {
@@ -1108,7 +1237,7 @@
   // -------------------------------------------------------------------------
   // UI Rendering
   // -------------------------------------------------------------------------
-  function renderSetupTelemetry() {
+function renderSetupTelemetry() {
     const sec = state.startMs ? Math.max(0, Math.floor((Date.now() - state.startMs) / 1000)) : 0;
     const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
     const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
@@ -1118,11 +1247,22 @@
     $('stPkts').textContent = `${state.packets.toLocaleString('sl-SI')} / ${state.lostSeq8}`;
     $('stWal').textContent = `${state.chunksWritten} bl. (${formatBytes(state.rawBytesWritten)})`;
 
+    const lsb = $('liveStateBar');
+    if (lsb && state.dsp) lsb.textContent = state.dsp.formatLiveBar();
+    const dlog = $('dspLog');
+    if (dlog && state.dsp) dlog.textContent = state.dsp.formatDspDiag();
+
+    const ds = state.dsp ? state.dsp.getState() : null;
     const ids = ['dTP9', 'dAF7', 'dAF8', 'dTP10'];
     for (let i = 0; i < 4; i++) {
       const el = $(ids[i]);
       if (!el) continue;
-      el.className = 'dot' + (state.contactOk[i] === true ? ' ok' : state.contactOk[i] === false ? ' bad' : '');
+      if (ds && ds.eegReady && Array.isArray(ds.contactState)) {
+        const cs = ds.contactState[i];
+        el.className = 'dot' + (cs === 'ok' ? ' ok' : cs === 'pillow' ? ' pillow' : cs === 'bad' ? ' bad' : '');
+      } else {
+        el.className = 'dot' + (state.contactOk[i] === true ? ' ok' : state.contactOk[i] === false ? ' bad' : '');
+      }
     }
   }
 
@@ -1140,14 +1280,18 @@
     if (dt) dt.disabled = active;
     const ps = $('presetSelect');
     if (ps) ps.disabled = active;
+    const ap = $('autoProfileSelect');
+    if (ap) ap.disabled = active;
+    const tsBtn = $('btnTestSwitch');
+    if (tsBtn) tsBtn.disabled = !(active && !state.demoMode);
   }
 
   function setHeaderBadge(text, cls) {
     const b = $('hdrState');
+    if (!b) return;
     b.textContent = text;
     b.className = 'badge' + (cls ? ' ' + cls : '');
   }
-
   function updateWakeLabel(txt) {
     const el = $('stWake');
     if (el) el.textContent = 'WakeLock: ' + txt;
@@ -1262,7 +1406,7 @@
     const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     if (!navigator.bluetooth) {
       banner.classList.remove('hidden');
-      banner.classList.add('ios-warn');
+banner.classList.add('ios-warn');
       banner.innerHTML = isIOS
         ? '<strong>iPhone Safari zaznan (brez Web Bluetootha):</strong> Za takojšnjo povezavo z Muse S Athena nocoj odpri ta isti URL v brezplačni aplikaciji <strong>Bluefy — Web BLE Browser</strong> (App Store). Pravi nativni <code>CFH-Muse Sleep</code> prek tvojega TestFlighta (za zaklenjen zaslon) pripravimo jutri.'
         : '<strong>Web Bluetooth ni zaznan:</strong> Odpri stran v brskalniku Chrome/Edge (Android/Windows) ali Bluefy (iPhone) prek HTTPS. Suhi test (WAL) deluje povsod.';
@@ -1274,6 +1418,72 @@
       logStatus('Napaka IndexedDB: ' + (err && err.message ? err.message : err));
     }
 
+    if (globalThis.CFH_DSP_V2 && typeof globalThis.CFH_DSP_V2.createEngine === 'function') {
+      state.dsp = globalThis.CFH_DSP_V2.createEngine({
+        writeCmdSafe: (cmd) => (state.ctrlChar ? writeCmdSafe(state.ctrlChar, cmd) : Promise.resolve()),
+        recordMarker: (code, label) => recordMarker(code, label),
+        logStatus: (msg) => logStatus(msg),
+        setHeaderBadge: (text, cls) => setHeaderBadge(text, cls),
+        getAppState: () => state,
+        setAppPreset: (p) => { state.preset = p; },
+        sleepMs: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+      });
+      bindDspMirrors();
+    }
+
+    const updateAdvSummary = () => {
+      const sum = $('advSummary');
+      if (!sum) return;
+      const autoTxt = state.autoTarget ? 'AUTO→' + state.autoTarget : 'ROČNO';
+      sum.textContent = '⚙ Nastavitve, profil (' + state.basePreset + ' · ' + autoTxt + ') & diagnostika';
+    };
+
+    const setAutoConfig = (cfg) => {
+      if (!cfg || typeof cfg !== 'object') return;
+      if (cfg.autoTarget !== undefined) state.autoTarget = cfg.autoTarget;
+      if (cfg.autoN1 !== undefined) state.autoN1 = Boolean(cfg.autoN1);
+      if (cfg.autoHourly !== undefined) state.autoHourly = Boolean(cfg.autoHourly);
+      if (state.dsp) {
+        state.dsp.setAutoConfig({
+          autoTarget: state.autoTarget,
+          autoN1: state.autoN1,
+          autoHourly: state.autoHourly
+        });
+      }
+      updateAdvSummary();
+    };
+
+    const setPostureProfile = (profile) => {
+      const valid = (profile === 'right_side' || profile === 'left_side' || profile === 'supine') ? profile : 'auto';
+      state.postureProfile = valid;
+      if (state.dsp) state.dsp.setPostureProfile(valid);
+    };
+
+    const psSel = $('presetSelect');
+    if (psSel && psSel.value) state.basePreset = psSel.value;
+    const apSel = $('autoProfileSelect');
+    if (apSel) state.autoTarget = apSel.value;
+    const chkN1 = $('chkAutoN1');
+    if (chkN1) state.autoN1 = Boolean(chkN1.checked);
+    const chkHourly = $('chkAutoHourly');
+    if (chkHourly) state.autoHourly = Boolean(chkHourly.checked);
+    const posSel = $('postureProfileSelect');
+    if (posSel && posSel.value) state.postureProfile = posSel.value;
+
+    if (state.dsp) {
+      state.dsp.reset(
+        state.basePreset,
+        {
+          autoTarget: state.autoTarget,
+          autoN1: state.autoN1,
+          autoHourly: state.autoHourly
+        },
+        state.postureProfile
+      );
+      syncDspState();
+    }
+    updateAdvSummary();
+
     $('btnConnect').addEventListener('click', () => connectAndStart(false));
     $('btnConnectAll').addEventListener('click', () => connectAndStart(true));
     $('btnDemoTest').addEventListener('click', () => runDemoSelftest());
@@ -1284,14 +1494,63 @@
     const backBtn = $('oledBackBtn');
     if (backBtn) backBtn.addEventListener('click', () => exitOledToMenu());
 
-    const psSel = $('presetSelect');
     if (psSel) {
       psSel.addEventListener('change', () => {
         const p = psSel.value || 'p21';
-        const sum = $('advSummary');
-        if (sum) sum.textContent = '⚙ Nastavitve, profil (' + p + ') & diagnostika';
+        state.basePreset = p;
         if (!state.recording) {
+          state.preset = p;
+          if (state.dsp) {
+            state.dsp.reset(
+              state.basePreset,
+              {
+                autoTarget: state.autoTarget,
+                autoN1: state.autoN1,
+                autoHourly: state.autoHourly
+              },
+              state.postureProfile
+            );
+            syncDspState();
+          }
           logStatus('Izbran profil ' + p + '. Zapri uradni Muse app, nato poveži trak.');
+        }
+        updateAdvSummary();
+      });
+    }
+
+    if (apSel) {
+      apSel.addEventListener('change', () => {
+        setAutoConfig({ autoTarget: apSel.value });
+      });
+    }
+    if (chkN1) {
+      chkN1.addEventListener('change', () => {
+        setAutoConfig({ autoN1: Boolean(chkN1.checked) });
+      });
+    }
+    if (chkHourly) {
+      chkHourly.addEventListener('change', () => {
+        setAutoConfig({ autoHourly: Boolean(chkHourly.checked) });
+      });
+    }
+    if (posSel) {
+      posSel.addEventListener('change', () => {
+        setPostureProfile(posSel.value || 'auto');
+        renderSetupTelemetry();
+      });
+    }
+
+    const btnTestSwitch = $('btnTestSwitch');
+    if (btnTestSwitch) {
+      btnTestSwitch.addEventListener('click', async () => {
+        if (!state.dsp || !state.recording || state.demoMode) return;
+        btnTestSwitch.disabled = true;
+        try {
+          await state.dsp.runManualSwitchTest();
+          syncDspState();
+          renderSetupTelemetry();
+        } finally {
+          btnTestSwitch.disabled = !(state.recording && !state.demoMode);
         }
       });
     }
@@ -1330,10 +1589,19 @@
         const b = ev.target.closest('button[data-marker]');
         if (!b) return;
         const code = b.getAttribute('data-marker');
-        const labels = { S: 'Spanje', A: 'AC sync', W: 'Zbujen' };
+        const labels = { N: 'B0_NORMAL', S: 'SPANJE', A: 'AC sync', W: 'Zbujen' };
+        if (state.dsp) {
+          if (code === 'N') state.dsp.setBlock('B0_NORMAL');
+          else if (code === 'S') {
+            state.dsp.onSleepMarked(Date.now());
+            syncDspState();
+          } else if (code === 'A') state.dsp.setBlock('S_AC');
+          else if (code === 'W') state.dsp.setBlock('W');
+        }
         recordMarker(code, labels[code] || code);
         if (!state.oledMode) {
           logStatus('Zapisana oznaka [' + code + '] (' + (labels[code] || code) + ') · ' + new Date().toLocaleTimeString('sl-SI'));
+          renderSetupTelemetry();
         }
       });
     };
@@ -1378,6 +1646,38 @@
     });
 
     wireHoldStopButton();
+
+    globalThis.__CFH_SLEEP_V2__ = {
+      state,
+      dsp: state.dsp,
+      initNewSession,
+      onDataPacket,
+      runDspEpoch1Hz: (nowMs) => {
+        if (!state.dsp) return null;
+        const r = state.dsp.runDspEpoch1Hz(nowMs);
+        syncDspState();
+        return r;
+      },
+      evaluateDynamicPreset: (nowMs) => {
+        if (!state.dsp) return;
+        const r = state.dsp.evaluateDynamicPreset(nowMs);
+        syncDspState();
+        return r;
+      },
+      switchPresetSafe: async (targetPreset, reason) => {
+        if (!state.dsp) return false;
+        const r = await state.dsp.switchPresetSafe(targetPreset, reason);
+        syncDspState();
+        return r;
+      },
+      recordMarker,
+      flushPendingToIdb,
+      stopAndSealRecording,
+      buildSessionTxtBlob,
+      setAutoConfig,
+      setPostureProfile
+    };
+
     await refreshSessionsList();
   }
 
