@@ -4,42 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Muse Sleep">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#f3f6fb" id="metaThemeColor">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self';">
-  <title>CFH-Muse Sleep · Nočni snemalnik (True-Black OLED)</title>
+  <title>CFH-Muse Sleep · iPhone snemalnik (Svetli način + Nočni OLED)</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
     :root {
-      --bg: #000000;
-      --card: #090b0f;
-      --border: #19212c;
-      --text: #dce4ee;
-      --muted: #7f8fa3;
-      --accent: #38bdf8;
-      --ok: #34d399;
-      --warn: #f59e0b;
-      --bad: #f87171;
-      --night-text: #6b2226;
-      --night-dim: #3d1215;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --border: #d5dfec;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --ok: #059669;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --oled-alpha: 0.22;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
-      background: #000000;
+      background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       min-height: 100%;
       overscroll-behavior: none;
     }
+    html.night-active, body.night-active {
+      background: #000000 !important;
+      overflow: hidden;
+    }
     .wrap {
       max-width: 520px;
       margin: 0 auto;
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)) 14px;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)) 14px;
     }
     .hdr {
       display: flex;
@@ -49,61 +53,65 @@
       margin-bottom: 12px;
     }
     .title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
     }
     .badge {
       font-size: 0.72rem;
-      padding: 3px 8px;
+      font-weight: 700;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       color: var(--muted);
-      background: #05070a;
+      background: #ffffff;
       white-space: nowrap;
     }
-    .badge.ok { border-color: #164e3f; color: var(--ok); }
-    .badge.warn { border-color: #5c3d0d; color: var(--warn); }
-    .badge.bad { border-color: #5c1c1c; color: var(--bad); }
+    .badge.ok { border-color: #6ee7b7; background: #ecfdf5; color: #047857; }
+    .badge.warn { border-color: #fcd34d; background: #fffbeb; color: #b45309; }
+    .badge.bad { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
+      border-radius: 16px;
+      padding: 14px;
       margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
     .card h2 {
-      margin: 0 0 8px 0;
-      font-size: 0.85rem;
+      margin: 0 0 10px 0;
+      font-size: 0.78rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
     }
     .notice {
-      font-size: 0.8rem;
-      line-height: 1.45;
-      color: #b8c6d8;
-      background: #0c1118;
-      border: 1px solid #243244;
-      border-radius: 10px;
-      padding: 10px 11px;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #334155;
+      background: #eaf2fb;
+      border: 1px solid #bfd6f2;
+      border-radius: 12px;
+      padding: 11px 12px;
       margin-bottom: 12px;
     }
     .notice.ios-warn {
-      border-color: #5c3d0d;
-      background: #140e05;
-      color: #f6d59a;
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #78350f;
     }
     .btn {
       width: 100%;
       appearance: none;
-      border: 1px solid var(--border);
-      background: #101620;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
       color: var(--text);
       border-radius: 12px;
       padding: 14px 14px;
       font-size: 0.96rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -113,24 +121,32 @@
       touch-action: manipulation;
     }
     .btn:first-child { margin-top: 0; }
-    .btn:active { opacity: 0.82; }
-    .btn.primary { background: #0e3a56; border-color: #1e6b99; color: #e6f6ff; }
-    .btn.sleep-go { background: #29090c; border-color: #6e1f26; color: #f6b8bc; }
-    .btn.ok { background: #0b3326; border-color: #17694f; color: #baf7df; }
-    .btn.ghost { background: #06080c; color: var(--muted); font-size: 0.84rem; padding: 10px 12px; }
-    .btn.danger { background: #260b0b; border-color: #662020; color: #fca5a5; }
-    .btn:disabled { opacity: 0.42; pointer-events: none; }
+    .btn:active { opacity: 0.84; transform: scale(0.99); }
+    .btn.primary { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+    .btn.sleep-go {
+      background: #0f172a;
+      border-color: #020617;
+      color: #f8fafc;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    }
+    .btn.ok { background: #059669; border-color: #047857; color: #ffffff; }
+    .btn.ghost { background: #f1f5f9; border-color: #cbd5e1; color: #334155; font-size: 0.84rem; font-weight: 600; padding: 11px 12px; }
+    .btn.danger { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .row2 .btn { margin-top: 0; }
+    .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .row3 .btn { margin-top: 0; padding: 10px 6px; font-size: 0.82rem; }
     select {
       width: 100%;
-      background: #06080c;
+      background: #f8fafc;
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
-      padding: 10px 11px;
+      padding: 11px 11px;
       font-size: 0.88rem;
-      margin-bottom: 8px;
+      font-weight: 500;
+      margin-bottom: 10px;
     }
     .stats {
       display: grid;
@@ -138,32 +154,33 @@
       gap: 8px;
     }
     .stat {
-      background: #05070a;
-      border: 1px solid #141b24;
-      border-radius: 10px;
-      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 11px;
     }
-    .stat .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .stat .v { font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .stat .k { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat .v { font-size: 1.06rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 2px; }
     .dots {
       display: flex;
       gap: 10px;
       align-items: center;
-      margin-top: 10px;
+      margin-top: 11px;
       flex-wrap: wrap;
     }
     .dot-item {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
     }
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: #273240;
+      background: #cbd5e1;
       display: inline-block;
     }
     .dot.ok { background: var(--ok); }
@@ -171,17 +188,21 @@
     .dot.bad { background: var(--bad); }
     .mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.76rem;
-      color: #8fa2b8;
+      font-size: 0.77rem;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
       white-space: pre-wrap;
       word-break: break-word;
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .sess-item {
-      border: 1px solid #18212d;
-      background: #05070a;
-      border-radius: 10px;
-      padding: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 11px;
       margin-top: 8px;
     }
     .sess-head {
@@ -189,14 +210,15 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 8px;
-      font-size: 0.84rem;
-      font-weight: 600;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
     }
     .sess-meta {
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--muted);
       margin-top: 4px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .sess-actions {
       display: grid;
@@ -211,12 +233,15 @@
     }
     .hidden { display: none !important; }
 
-    /* TRUE-BLACK OLED NIGHT OVERLAY (0 Hz rAF, 0 CSS animations, red melatonin-safe text) */
+    /* TRUE-BLACK FULLSCREEN OLED NIGHT OVERLAY (0% OLED pixel glow on black, adjustable ultra-dim text) */
     #oledOverlay {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
       background: #000000;
-      color: var(--night-text);
+      color: #a83238;
       z-index: 9999;
       display: flex;
       flex-direction: column;
@@ -226,21 +251,40 @@
       user-select: none;
       -webkit-user-select: none;
     }
+    #oledContent {
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      opacity: var(--oled-alpha);
+      transition: opacity 0.25s ease;
+    }
+    #oledOverlay.ultra-black #oledContent {
+      opacity: 0.06;
+    }
+    #oledOverlay.mid-night #oledContent {
+      opacity: 0.34;
+    }
+    #oledOverlay.bright-night #oledContent {
+      opacity: 0.72;
+    }
     #oledBox {
       text-align: center;
       width: 100%;
-      max-width: 360px;
     }
     #oledRec {
       font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       font-variant-numeric: tabular-nums;
-      color: #7c2429;
+      color: #e04f56;
     }
     #oledSub {
-      font-size: 0.82rem;
-      color: #55191d;
+      font-size: 0.84rem;
+      color: #b8444a;
       margin-top: 10px;
       line-height: 1.6;
       font-variant-numeric: tabular-nums;
@@ -250,8 +294,8 @@
       justify-content: center;
       gap: 14px;
       margin-top: 14px;
-      font-size: 0.72rem;
-      color: #461518;
+      font-size: 0.74rem;
+      color: #9c383d;
     }
     .od {
       width: 7px;
@@ -259,37 +303,57 @@
       border-radius: 50%;
       display: inline-block;
       margin-right: 4px;
-      background: #2b0d10;
+      background: #401417;
     }
-    .od.ok { background: #5c1e22; }
-    .od.bad { background: #20090b; }
+    .od.ok { background: #c4474e; }
+    .od.bad { background: #260b0d; }
+    #oledDimRow {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .dim-chip {
+      background: #080202;
+      border: 1px solid #4a181b;
+      color: #c24b52;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .dim-chip.active {
+      border-color: #e0535a;
+      color: #ff8a90;
+      background: #1a0607;
+    }
     #oledMarkers {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       width: 100%;
-      max-width: 380px;
     }
     .night-btn {
-      background: #050101;
-      border: 1px solid #260c0e;
-      color: #5c1e22;
+      background: #080202;
+      border: 1px solid #4a181b;
+      color: #c44a50;
       border-radius: 12px;
       padding: 14px 8px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 600;
       touch-action: manipulation;
     }
     .night-btn:active {
-      border-color: #6b2226;
-      color: #8f3036;
+      border-color: #e0535a;
+      color: #ff9499;
     }
     #oledHoldStop {
       width: 100%;
-      max-width: 380px;
-      background: #140405;
-      border: 1px solid #7f1d1d;
-      color: #dc2626;
+      background: #1a0506;
+      border: 1px solid #991b1b;
+      color: #ef4444;
       border-radius: 14px;
       padding: 16px 12px;
       font-size: 0.9rem;
@@ -300,21 +364,22 @@
       -webkit-touch-callout: none;
     }
     #oledBackBtn {
-      background: transparent;
-      border: 1px solid #381215;
-      color: #7f2d32;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      margin-top: 8px;
+      width: 100%;
+      background: #0a0303;
+      border: 1px solid #591d21;
+      color: #d9646a;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 10px;
       touch-action: manipulation;
     }
     #oledAck {
       min-height: 18px;
-      font-size: 0.74rem;
-      color: #6e2328;
-      margin-top: 6px;
+      font-size: 0.76rem;
+      color: #e0535a;
+      margin-top: 8px;
       text-align: center;
     }
   </style>
@@ -322,7 +387,7 @@
 <body>
   <div class="wrap" id="setupView">
     <div class="hdr">
-      <div class="title">CFH-Muse Sleep · OLED <small style="font-weight:400;color:var(--muted)">v1.2</small></div>
+      <div class="title">CFH-Muse Sleep <small style="font-weight:500;color:var(--muted)">v1.3</small></div>
       <span class="badge" id="hdrState">PRIPRAVLJEN</span>
     </div>
 
@@ -340,7 +405,12 @@
         <button id="btnConnectAll" class="btn ghost" type="button">Vse BLE naprave (Bluefy fallback)</button>
         <button id="btnDemoTest" class="btn ghost" type="button">Suhi test (5 s WAL)</button>
       </div>
-      <button id="btnEnterOled" class="btn sleep-go hidden" type="button">Vklopi črni OLED nočni zaslon (0 Hz)</button>
+      <button id="btnEnterOled" class="btn sleep-go" type="button">🌙 Cel zaslon &amp; min. osvetljenost (nočni OLED)</button>
+      <div id="setupMarkers" class="row3 hidden">
+        <button class="btn ghost" data-marker="S" type="button">[S] Spanje</button>
+        <button class="btn ghost" data-marker="A" type="button">[A] AC sync</button>
+        <button class="btn ghost" data-marker="W" type="button">[W] Zbujen</button>
+      </div>
       <button id="btnStopNow" class="btn danger hidden" type="button">Ustavi &amp; Zapečati snemanje</button>
     </div>
 
@@ -359,7 +429,7 @@
         <span class="dot-item"><span class="dot" id="dTP10"></span>TP10</span>
         <span class="dot-item" id="stWake" style="margin-left:auto">WakeLock: —</span>
       </div>
-      <div class="mono" id="statusLog">Pripravljen. Privzeti profil p21 ohrani 100 % 256 Hz 14-bit EEG + 52 Hz IMU brez optičnih LED.</div>
+      <div class="mono" id="statusLog">Pripravljen (svetli način). Poveži trak, preveri 4 pikice stika, nato tapni 🌙 Cel zaslon &amp; min. osvetljenost.</div>
     </div>
 
     <div class="card">
@@ -368,41 +438,48 @@
     </div>
 
     <div class="notice">
-      <strong>Kratka navodila za iPhone 18 Pro (nocoj):</strong><br>
-      1. Odpri to stran v brezplačni aplikaciji <strong>Bluefy (Web BLE Browser)</strong> iz App Store (Apple Safari še nima Web Bluetootha).<br>
-      2. Popolnoma zapri uradno aplikacijo Muse (Swipe Up), da sprosti Bluetooth.<br>
-      3. Priklopi iPhone na polnilec, znižaj svetlost zaslona na minimum, vklopi <strong>črni OLED način</strong> (vgrajen ima <code>8zTSP</code> anti-sleep video+WakeLock ščit in 30 s BLE keep-alive) in obrni telefon z zaslonom navzdol. Za dodatno varnost lahko v <em>Nastavitve → Zaslon → Samodejni zaklep</em> nastaviš <em>Nikoli</em>.<br>
-      4. Zjutraj pridrži rdeči gumb <strong>KONEC</strong> za 2 s (ali tapni <em>Nazaj na meni</em> → <em>Ustavi</em>) in izvozi <code>.txt</code> (100 % OpenMuse format za naš 3D/Python analizator).
+      <strong>Kratka navodila za iPhone 18 Pro (v1.3):</strong><br>
+      1. Odpri to stran v <strong>Bluefy (Web BLE Browser)</strong> in zapri uradno aplikacijo Muse (Swipe Up).<br>
+      2. V tem <strong>svetlem pogledu</strong> mirno poveži trak, preveri 4 zelene pikice stika in živi tok paketov.<br>
+      3. Ko greš spat, tapni <strong>🌙 Cel zaslon &amp; min. osvetljenost</strong> (vklopi pravi celozaslonski črni OLED, kjer so črni piksli fizično ugasnjeni, plus <code>8zTSP</code> anti-sleep video+WakeLock ščit in 30 s BLE keep-alive; sistemsko svetlost iPhona lahko še dodatno spustiš na minimum).<br>
+      4. Zjutraj tapni <strong>☀ Nazaj na svetli zaslon</strong> (ali pridrži rdeči <strong>KONEC</strong> 2 s) in izvozi <code>.txt</code>.
     </div>
   </div>
 
-  <!-- TRUE-BLACK OLED NIGHT OVERLAY -->
-  <div id="oledOverlay" class="hidden" role="dialog" aria-label="Nočni OLED snemalnik">
-    <div id="oledBox">
-      <div id="oledRec">● REC · 00:00</div>
-      <div id="oledSub">p21 · Trak: — · Paketi: 0 · WAL: 0</div>
-      <div id="oledDots">
-        <span><i class="od" id="odTP9"></i>TP9</span>
-        <span><i class="od" id="odAF7"></i>AF7</span>
-        <span><i class="od" id="odAF8"></i>AF8</span>
-        <span><i class="od" id="odTP10"></i>TP10</span>
+  <!-- TRUE-BLACK FULLSCREEN OLED NIGHT OVERLAY -->
+  <div id="oledOverlay" class="hidden ultra-black" role="dialog" aria-label="Celozaslonski nočni OLED snemalnik">
+    <div id="oledContent">
+      <div id="oledBox">
+        <div id="oledRec">● REC · 00:00</div>
+        <div id="oledSub">p21 · Trak: — · Paketi: 0 · WAL: 0</div>
+        <div id="oledDots">
+          <span><i class="od" id="odTP9"></i>TP9</span>
+          <span><i class="od" id="odAF7"></i>AF7</span>
+          <span><i class="od" id="odAF8"></i>AF8</span>
+          <span><i class="od" id="odTP10"></i>TP10</span>
+        </div>
+        <div id="oledDimRow" aria-label="Stopnja zatemnitve">
+          <button class="dim-chip active" data-dim="ultra-black" type="button">Min (6 %)</button>
+          <button class="dim-chip" data-dim="mid-night" type="button">Noč (34 %)</button>
+          <button class="dim-chip" data-dim="bright-night" type="button">Berljivo (72 %)</button>
+        </div>
+        <div id="oledAck"></div>
       </div>
-      <div id="oledAck"></div>
-    </div>
 
-    <div id="oledMarkers">
-      <button class="night-btn" data-marker="S" type="button">[S] Spanje</button>
-      <button class="night-btn" data-marker="A" type="button">[A] AC sync</button>
-      <button class="night-btn" data-marker="W" type="button">[W] Zbujen</button>
-    </div>
+      <div id="oledMarkers">
+        <button class="night-btn" data-marker="S" type="button">[S] Spanje</button>
+        <button class="night-btn" data-marker="A" type="button">[A] AC sync</button>
+        <button class="night-btn" data-marker="W" type="button">[W] Zbujen</button>
+      </div>
 
-    <div style="width:100%;max-width:380px;text-align:center">
-      <button id="oledHoldStop" type="button">PRIDRŽI 2 s ZA KONEC &amp; SHRANJEVANJE</button>
-      <button id="oledBackBtn" type="button">Nazaj na meni (snemanje teče dalje)</button>
+      <div style="width:100%;text-align:center">
+        <button id="oledHoldStop" type="button">PRIDRŽI 2 s ZA KONEC &amp; SHRANJEVANJE</button>
+        <button id="oledBackBtn" type="button">☀ Nazaj na svetli zaslon (snemanje teče dalje)</button>
+      </div>
     </div>
   </div>
 
-  <script src="./sleep_app.js?v=1.2.0"></script>
+  <script src="./sleep_app.js?v=1.3.0"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

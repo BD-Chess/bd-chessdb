@@ -802,14 +802,52 @@
     if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
   }
 
+  function tryEnterFullscreen() {
+    try {
+      const el = document.documentElement;
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (fn) {
+        const res = fn.call(el);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function tryExitFullscreen() {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const fn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (fn) {
+          const res = fn.call(document);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        }
+      }
+    } catch (_) {}
+  }
+
+  function setNightChrome(isNight) {
+    document.documentElement.classList.toggle('night-active', isNight);
+    document.body.classList.toggle('night-active', isNight);
+    const meta = $('metaThemeColor');
+    if (meta) meta.setAttribute('content', isNight ? '#000000' : '#f3f6fb');
+  }
+
   function enterOledNightMode() {
-    if (!state.recording) return;
-    // Re-prime 8zTSP wake video synchronously on tap!
-    primeKeepAwakeSync();
+    // Re-prime 8zTSP wake video & fullscreen synchronously on tap!
+    if (state.recording) primeKeepAwakeSync();
+    tryEnterFullscreen();
+    setNightChrome(true);
     state.oledMode = true;
     $('setupView').classList.add('hidden');
     $('oledOverlay').classList.remove('hidden');
+    const stopBtn = $('oledHoldStop');
+    if (stopBtn) stopBtn.classList.toggle('hidden', !state.recording);
+    const mRow = $('oledMarkers');
+    if (mRow) mRow.classList.toggle('hidden', !state.recording);
     renderOledStatus(false);
+
+    if (state.oledTimer) { clearTimeout(state.oledTimer); state.oledTimer = null; }
+    if (!state.recording) return;
 
     // 0 Hz animation! Refresh minimal red status only once every 15 seconds, shift 3px every 60s
     let tickCount = 0;
@@ -827,12 +865,19 @@
   function exitOledToMenu() {
     state.oledMode = false;
     if (state.oledTimer) { clearTimeout(state.oledTimer); state.oledTimer = null; }
+    tryExitFullscreen();
+    setNightChrome(false);
     $('oledOverlay').classList.add('hidden');
     $('setupView').classList.remove('hidden');
     renderSetupTelemetry();
   }
 
   function renderOledStatus(doShift) {
+    if (!state.recording) {
+      $('oledRec').textContent = '🌙 NOČNI OLED · PRIPRAVLJEN';
+      $('oledSub').textContent = 'Snemanje še ne teče — tapni spodaj za vrnitev na svetli zaslon.';
+      return;
+    }
     const mins = Math.floor((Date.now() - state.startMs) / 60000);
     const hh = String(Math.floor(mins / 60)).padStart(2, '0');
     const mm = String(mins % 60).padStart(2, '0');
@@ -869,6 +914,8 @@
     state.oledMode = false;
     stopTimers();
 
+    tryExitFullscreen();
+    setNightChrome(false);
     $('oledOverlay').classList.add('hidden');
     $('setupView').classList.remove('hidden');
 
@@ -1052,7 +1099,9 @@
     $('btnConnectAll').disabled = active;
     $('btnDemoTest').disabled = active;
     $('presetSelect').disabled = active;
-    $('btnEnterOled').classList.toggle('hidden', !active);
+    $('btnEnterOled').classList.remove('hidden');
+    const sm = $('setupMarkers');
+    if (sm) sm.classList.toggle('hidden', !active);
     $('btnStopNow').classList.toggle('hidden', !active);
   }
 
@@ -1197,13 +1246,34 @@
       }
     });
 
-    $('oledMarkers').addEventListener('click', (ev) => {
-      const b = ev.target.closest('button[data-marker]');
-      if (!b) return;
-      const code = b.getAttribute('data-marker');
-      const labels = { S: 'Spanje', A: 'AC sync', W: 'Zbujen' };
-      recordMarker(code, labels[code] || code);
-    });
+    const wireMarkerRow = (rowEl) => {
+      if (!rowEl) return;
+      rowEl.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-marker]');
+        if (!b) return;
+        const code = b.getAttribute('data-marker');
+        const labels = { S: 'Spanje', A: 'AC sync', W: 'Zbujen' };
+        recordMarker(code, labels[code] || code);
+        if (!state.oledMode) {
+          logStatus('Zapisana oznaka [' + code + '] (' + (labels[code] || code) + ') · ' + new Date().toLocaleTimeString('sl-SI'));
+        }
+      });
+    };
+    wireMarkerRow($('oledMarkers'));
+    wireMarkerRow($('setupMarkers'));
+
+    const dimRow = $('oledDimRow');
+    if (dimRow) {
+      dimRow.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-dim]');
+        if (!b) return;
+        const mode = b.getAttribute('data-dim');
+        const ov = $('oledOverlay');
+        ov.classList.remove('ultra-black', 'mid-night', 'bright-night');
+        ov.classList.add(mode);
+        dimRow.querySelectorAll('.dim-chip').forEach((c) => c.classList.toggle('active', c === b));
+      });
+    }
 
     $('sessionsList').addEventListener('click', async (ev) => {
       const b = ev.target.closest('button[data-act]');
