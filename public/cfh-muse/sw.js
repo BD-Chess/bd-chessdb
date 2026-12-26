@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cfh-muse-web-v2-prod-20261225';
+const CACHE_NAME = 'cfh-muse-web-v2-prod-20261226-45cec2e0';
 const ASSETS = [
   './',
   './index.html',

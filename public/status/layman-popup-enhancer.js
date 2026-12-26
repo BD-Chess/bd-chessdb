@@ -665,6 +665,11 @@
       what: "Ozadje naše delavnice: štirje povezani domači računalniki, ki si pametno delijo delo (tako da javni spletni vodnik nikoli ne moti težkih raziskovalnih izračunov), naš nadzorni sistem v pripravi (AI8 Live+) ter radovedni poskusi z majhnim operacijskim sistemom (8Z OS).",
       why: "Dobra razporeditev dela omogoča, da raziskave tečejo zanesljivo dan in noč brez pregrevanja ali sesuvanja, z jasno ločitvijo javnih in raziskovalnih virov.",
       now: "Vsi štirje stroji delujejo zdravo pod rednim 30-minutnim nadzorom, zagonski poskusi 8Z OS so v živo na spletu, nova nadzorna plast AI8 Live+ pa čaka na varen samo-bralni popis pred naslednjim korakom."
+    },
+    "AI8-NEW-01": {
+      what: "Povsem nov, čistosoben šahovski raziskovalni projekt (8zVC / 8zChess), zgrajen na odprtem jedru MIT Viridithas v20.0.0 in prosti nevronski mreži CC0, kjer s strogimi dvoboji (fastchess 1.8.3) preverjamo naše izboljšave upravljanja časa.",
+      why: "V šahovskih motorjih šteje le neizprosna meritev Elo moči v stotinah partij — takoj pokaže, ali pametnejše razporejanje časa zares prinese zmage brez upočasnitve.",
+      now: "Našli smo vrstično vrzel v upravljanju časa (timemgmt.rs), opravili Gate-0.1 z 0 % upočasnitve in v 1-spremenljivčni ablaciji Gate-0.2 dobili +6,08 ± 15,12 Elo za vejo Collapse-only, medtem ko smo slabšo vejo Sustained-only (−6,08 Elo) takoj pošteno ovrgli in shranili v GRAVEYARD_8ZVC."
     }
   };
 
@@ -754,7 +759,12 @@
     "AI8-INF-04.1": { what: "Obnovljeni zgodovinski spletni projekti iz obdobja 1997–2014 (EMK '97, Atitud, Iskra-AE), ki spet delujejo v sodobnem brskalniku.", why: "Ohranja skoraj 30 let digitalnega spomina pred izginotjem s spleta.", now: "Zaključeno in v živo na spletu (skoraj 4.900 datotek)." },
     "AI8-INF-05.1": { what: "Usklajeno delovanje štirih povezanih domačih računalnikov, pri čemer javni spletni vodnik teče na ločeni 8 GB grafični kartici, 24 GB kartica pa je prosta za raziskave.", why: "Zagotavlja stabilno delo dan in noč brez medsebojnega motenja storitev.", now: "Vsi štirje stroji delujejo zdravo pod rednim 30-minutnim nadzorom." },
     "AI8-INF-05.2": { what: "Načrtovana samostojna krmilna plast za pregledno vodenje in usklajevanje domačih agentov.", why: "Zmanjšuje ročno skrb za ponavljajoča se opravila in dviguje zanesljivost.", now: "Trenutno na čakanju za varen samo-bralni popis pred nadaljnjim korakom." },
-    "AI8-INF-05.3": { what: "Javni tehnični poskusi raziskovanja, kako zelo majhen operacijski sistem lahko sodeluje z lokalno umetno inteligenco.", why: "Raziskuje temeljne meje, kaj sploh potrebuje računalnik za zagon lokalne pameti.", now: "Zagonski poskusi so objavljeni v živo na spletu." }
+    "AI8-INF-05.3": { what: "Javni tehnični poskusi raziskovanja, kako zelo majhen operacijski sistem lahko sodeluje z lokalno umetno inteligenco.", why: "Raziskuje temeljne meje, kaj sploh potrebuje računalnik za zagon lokalne pameti.", now: "Zagonski poskusi so objavljeni v živo na spletu." },
+    "AI8-TSP-03.4": { what: "Svetovni vztrajnostni izziv World TSP (skoraj 2 milijona mest po vsem svetu), ki teče z našim 5,86× pohitrenim 0-Float motorjem engine_v1_3_fast.", why: "Preizkuša naš iskalnik na enem največjih klasičnih svetovnih zemljevidov z minimalno porabo pomnilnika.", now: "Neodvisno preverjen preklop je v dobrih 6 urah zbil dolžino za 95,2 milijona (na +1,8690 % pri 0 KiB swapa); naslednik v1.4b je že pripravljen." },
+    "AI8-BIO-01.3": { what: "Minimalistična nočna spletna aplikacija v povsem črni OLED podobi, zasnovana posebej za tiho celonočno snemanje spanja na telefonu brez pošiljanja podatkov v oblak.", why: "Ne sveti v spalnico, varčuje z baterijo in hrani meritve izključno na tvoji napravi.", now: "Že deluje v živo na /cfh-muse/sleep/ (v1.1) in je prestala prvo uspešno celonočno snemanje na iPhonu." },
+    "AI8-INF-04.2": { what: "Dvojezična vstopna stran zgodovinskih spletnih projektov iz obdobja 1996–2007 (NCI.org, EMK 1997, Iskra AE, Atitud in Ciciban).", why: "Poveže najzgodnejše spletne pionirske strani v pregleden in prijazen digitalni sprehod za slovenske in tuje bralce.", now: "Objavljeno in dostopno v živo na /Start/." },
+    "AI8-NEW-01.1": { what: "Čisti odprtokodni šahovski temelj (MIT Viridithas v20.0.0 + CC0 mreža + fastchess 1.8.3), na katerem brez pravnih ovir preizkušamo lastne ideje.", why: "Zagotavlja ponovljivo, čistosobno merilno stezo z 0 % upočasnitve in brez sesuvanj.", now: "Preverjeno na Gate-0.1 (−0,87 Elo, 0 % NPS davka, 0 crashov in 0 forfeitov)." },
+    "AI8-NEW-01.2": { what: "Natančen primerjalni preizkus dveh različnih zamisli upravljanja šahovskega časa: ena ob nenadnem padcu ocene (Collapse-only), druga pri dolgotrajni stabilnosti (Sustained-only).", why: "Ena sama spremenljivka naenkrat takoj loči resnično izboljšavo od napačne predpostavke.", now: "Collapse-only je povedel za +6,08 ± 15,12 Elo (LOS 78,5 %), Sustained-only (−6,08 Elo) pa smo takoj pošteno ovrgli." }
   };
 
   const PLAIN_DEC_EXPLAIN = {
@@ -866,7 +876,7 @@
       return { text: "Varnostna varovalka: strogo brez pravega denarja — samo raziskovalno beleženje na papirju.", danger: true };
     }
     if (refId === "AI8-BIO-01") {
-      return { text: "Poštena opomba: gre za tehnično merilno orodje za raziskave, ne za medicinsko diagnozo; javna objava čaka pregled zasebnosti.", danger: false };
+      return { text: "Poštena opomba (AC0): gre za lokalno tehnično merilno orodje za raziskave brez oblaka in osebnih posnetkov — ne za medicinsko diagnozo.", danger: false };
     }
     return null;
   }

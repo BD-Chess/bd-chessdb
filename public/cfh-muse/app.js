@@ -178,6 +178,60 @@
               <div id="mediaStatusLine" class="mono" style="font-size:0.76rem;color:var(--mu)">Status medija: PRIPRAVLJEN (0 zunanjih povezav)</div>
             </section>
 
+            <!-- Live 3D Mind Space Card (Pure Canvas 2D · 0% GPU · 90s Comet + Session Memory · CSP style-src 'self' clean) -->
+            <section id="sectionLive3dMind" data-arena="live-3d-mind" class="cfh3d-card">
+              <div class="cfh3d-row">
+                <div class="cfh3d-grp">
+                  <strong class="cfh3d-title">🌌 <span class="sl">Živi 3D Prostor misli</span><span class="en">Live 3D Mind Space</span></strong>
+                  <button id="btnWeb3dTiltZero" class="btn sm cfh3d-tilt-pill tilt-ok" type="button" title="Klikni za umeritev 0,0° pokončnega naklona glave">Naklon: 0,0° ● OK</button>
+                </div>
+                <div class="cfh3d-grp">
+                  <button id="btnWeb3dRot" class="btn sm cfh3d-btn" type="button">⟳ Auto</button>
+                  <button id="btnWeb3dReset" class="btn sm" type="button" title="Ponastavi 3D kamero">↺</button>
+                  <button id="btnWeb3dFs" class="btn sm primary" type="button">⛶ Celoten 3D</button>
+                </div>
+              </div>
+
+              <div class="cfh3d-row">
+                <div class="cfh3d-grp">
+                  <button class="btn sm cfh3d-btn active" data-3d-preset="0" type="button">1 · α·δ·HR</button>
+                  <button class="btn sm cfh3d-btn" data-3d-preset="1" type="button">2 · bMSE·β·HbO₂</button>
+                  <button class="btn sm cfh3d-btn" data-3d-preset="2" type="button">3 · Ψ·bMSE·EMG</button>
+                  <button id="btnWeb3dWater" class="btn sm cfh3d-btn" type="button">4 · 3D Spekter</button>
+                </div>
+                <div class="cfh3d-grp">
+                  <button class="btn sm cfh3d-btn" data-3d-tail="30" type="button">30s</button>
+                  <button class="btn sm cfh3d-btn active" data-3d-tail="90" type="button">90s</button>
+                  <button class="btn sm cfh3d-btn" data-3d-tail="180" type="button">3m</button>
+                  <button class="btn sm cfh3d-btn" data-3d-tail="0" type="button">Cela</button>
+                  <button id="btnWeb3dHideN" class="btn sm cfh3d-btn active" type="button">✓ Skrij [N]</button>
+                  <button id="btnWeb3dStretch" class="btn sm cfh3d-btn" type="button">Avto-razteg</button>
+                </div>
+              </div>
+
+              <div class="cfh3d-row">
+                <div class="cfh3d-grp">
+                  <button class="btn sm cfh3d-mark-d" data-3d-mark="D" type="button">[D] Dih</button>
+                  <button class="btn sm cfh3d-mark-s" data-3d-mark="S" type="button">[S] Spanje</button>
+                  <button class="btn sm cfh3d-mark-a" data-3d-mark="A" type="button">[A] AC sync</button>
+                  <button class="btn sm cfh3d-mark-m" data-3d-mark="M" type="button">[M] Kaos</button>
+                  <button class="btn sm cfh3d-mark-n active" data-3d-mark="N" type="button">[N] Prehod</button>
+                </div>
+                <div id="boxWeb3dAxes" class="cfh3d-axis-row">
+                  <span class="cfh3d-axis-lbl mono">X:</span>
+                  <select id="selWeb3dX" class="cfh3d-axis-sel" aria-label="3D os X"></select>
+                  <span class="cfh3d-axis-lbl mono">Y:</span>
+                  <select id="selWeb3dY" class="cfh3d-axis-sel" aria-label="3D os Y"></select>
+                  <span class="cfh3d-axis-lbl mono">Z:</span>
+                  <select id="selWeb3dZ" class="cfh3d-axis-sel" aria-label="3D os Z"></select>
+                </div>
+              </div>
+
+              <div class="cfh3d-canvas-wrap">
+                <canvas id="cvLive3dMind" class="cfh3d-canvas" aria-label="Živi 3D Prostor misli"></canvas>
+              </div>
+            </section>
+
             <!-- Live KPI Summary Card (visible in Live mode / Mobile Live tab) -->
             <section id="sectionLiveKpis" class="studio-card">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
@@ -489,7 +543,7 @@
     // -----------------------------------------------------------------------
     // Session Decoding & Full 0-Float WASM Epoch Pipeline
     // -----------------------------------------------------------------------
-    function loadTxtSessionIntoState(txt, originType, sidLabel) {
+    function loadTxtSessionIntoState(txt, originType, sidLabel, optsKeepRawLines) {
       if (state.sleepRecording) {
         state.sleepDspCallsDuringSleep++;
         return;
@@ -504,9 +558,21 @@
       if (sidLabel) state.sessionId = sidLabel;
 
       const lines = txt.split(/\r?\n/).filter((l) => l.length > 0);
-      state.rawTxtLines = lines;
+      if (!optsKeepRawLines) state.rawTxtLines = lines;
       const firstData = lines.find((l) => !l.startsWith('#') && l.includes('\t'));
       if (firstData) state.startTimeIso = firstData.split('\t')[0];
+      const t0IsoMs = Date.parse(state.startTimeIso) || 0;
+      const parsedMarkers = [];
+      for (let li = 0; li < lines.length; li++) {
+        const ln = lines[li];
+        if (ln.startsWith('#MARKER\t')) {
+          const parts = ln.split('\t');
+          const mMs = Date.parse(parts[1] || '');
+          const mSec = (t0IsoMs > 0 && Number.isFinite(mMs)) ? Math.max(0, (mMs - t0IsoMs) / 1000.0) : Number(parts[3] || 0);
+          const mCode = (parts[2] || 'N').trim().toUpperCase().slice(0, 1);
+          if ('DSAMN'.includes(mCode)) parsedMarkers.push({ tSec: mSec, code: mCode });
+        }
+      }
 
       const dec = wasmH.decodeTxtBytes(new TextEncoder().encode(txt));
       const { ne, no, ni, eegFlat, optFlat, imuFlat, batFlat } = dec;
@@ -554,12 +620,23 @@
 
         const imuEnd = Math.min(ni, Math.floor(((s0 + winEeg) / 256.0) * 52));
         const imuStart = Math.max(0, imuEnd - Math.floor((winEeg / 256.0) * 52));
-        let gyroSq = 0, gyroN = 0;
+        let gyroSq = 0, gyroN = 0, accXSum = 0, accYSum = 0, accZSum = 0;
         for (let g = imuStart; g < imuEnd; g++) {
+          accXSum += imuFlat[g * 6] / 16384.0;
+          accYSum += imuFlat[g * 6 + 1] / 16384.0;
+          accZSum += imuFlat[g * 6 + 2] / 16384.0;
           const gx = imuFlat[g * 6 + 3] * -0.0074768, gy = imuFlat[g * 6 + 4] * -0.0074768, gz = imuFlat[g * 6 + 5] * -0.0074768;
           gyroSq += (gx * gx + gy * gy + gz * gz) / 3.0; gyroN++;
         }
         const gyroRmsDeg = gyroN ? Math.sqrt(gyroSq / gyroN) : 0.4;
+        let imuPitchRawDeg = NaN;
+        if (gyroN > 0) {
+          const axM = accXSum / gyroN, ayM = accYSum / gyroN, azM = accZSum / gyroN;
+          if (Math.hypot(axM, ayM, azM) > 0.05) {
+            const yz = (azM >= -1e-6 ? 1 : -1) * Math.hypot(ayM, azM);
+            imuPitchRawDeg = (Math.atan2(-axM, yz) * 180.0) / Math.PI;
+          }
+        }
 
         const optEnd = Math.min(no, Math.floor(((s0 + winEeg) / 256.0) * 64));
         const optStart = Math.max(0, optEnd - Math.floor((winEeg / 256.0) * 64));
@@ -581,18 +658,56 @@
         prevDcc = wRes.dccPass ? 1 : 0;
         const fnRow = fnirs.series[Math.min(fnirs.series.length - 1, Math.max(0, tSec - 1))] || { dHbO2: 0, dHbR: 0, dHbT: 0 };
 
+        const mseVals = wRes.mseSampenBp.map((v) => (v === 0xFFFFFFFF ? NaN : v / 10000.0));
+        const finiteMse = mseVals.filter(Number.isFinite).sort((a, b) => a - b);
+        const bmseMean = finiteMse.length ? finiteMse[finiteMse.length >> 1] : NaN;
+        const totPow = spec ? Math.max(1e-9, spec.total) : 1.0;
+        const alphaPct = spec ? (100.0 * spec.alpha) / totPow : 0.0;
+        const deltaPct = spec ? (100.0 * spec.delta) / totPow : 0.0;
+        const thetaPct = spec ? (100.0 * spec.theta) / totPow : 0.0;
+        const betaPct = spec ? (100.0 * spec.beta) / totPow : 0.0;
+        const psdDb36 = new Array(36).fill(0);
+        if (spec && spec.freqs && spec.psd) {
+          for (let fi = 0; fi < 36; fi++) {
+            const fHz = fi + 1;
+            const bin = Math.min(spec.psd.length - 1, Math.max(1, Math.round((fHz * 512) / 256)));
+            psdDb36[fi] = 10.0 * Math.log10(Math.max(1e-9, spec.psd[bin]));
+          }
+          const sortedRef = psdDb36.slice(3, 30).slice().sort((a, b) => a - b);
+          const medDb = sortedRef[sortedRef.length >> 1] || 0;
+          for (let fi = 0; fi < 36; fi++) {
+            psdDb36[fi] = Math.max(-14, Math.min(14, Number((psdDb36[fi] - medDb + 1.5).toFixed(2))));
+          }
+        }
+        let st3d = (state.live3d && state.live3d.activeMark) || 'N';
+        if (parsedMarkers.length) {
+          st3d = 'N';
+          for (let mi = 0; mi < parsedMarkers.length; mi++) {
+            if (parsedMarkers[mi].tSec <= tSec + 0.5) st3d = parsedMarkers[mi].code;
+          }
+        }
+        if (state.live3d && Number.isFinite(imuPitchRawDeg)) {
+          state.live3d.imuRawDeg = imuPitchRawDeg;
+          if (st3d === 'D' || state.live3d.imuRefDeg === null) {
+            state.live3d.imuRefDeg = imuPitchRawDeg;
+          }
+          state.live3d.headTiltDeg = imuPitchRawDeg - state.live3d.imuRefDeg;
+        }
+
         state.epochs.push({
           s0, sEnd: s0 + winEeg,
           tSec, dtS: Math.round(hopEeg / 256.0),
           hr: ppg.hr, rmssd: ppg.rmssd, sqi: ppg.sqi, ppgWave: ppg.wave, nPairs: ppg.nPairs,
-          spec, emgUv2, eogRatio, gyroRmsDeg,
+          spec, emgUv2, eogRatio, gyroRmsDeg, imuPitchRawDeg,
+          alphaPct, deltaPct, thetaPct, betaPct, bmseMean, psdDb36, state3d: st3d,
+          beta1f: spec ? spec.beta1f : 1.0,
           tpBipWave: Array.from(tpBipUv.slice(-512)),
           afBipWave: Array.from(afBipUv.slice(-512)),
           apGradWave: Array.from(apGradUv.slice(-512)),
           dwpliAlpha: wRes.dwpliBp[2] / 10000.0, dwpli1_20: wRes.dwpliBp[4] / 10000.0,
           dwpliBands: wRes.dwpliBp.map((v) => v / 10000.0),
           p95Alpha: wRes.p95Bp[2] / 10000.0, p99Alpha: wRes.p99Bp[2] / 10000.0,
-          mse4: wRes.mseSampenBp.map((v) => (v === 0xFFFFFFFF ? NaN : v / 10000.0)),
+          mse4: mseVals,
           psi8z: wRes.psi8zQ16 / 65536.0, i8zSym: wRes.i8zSymQ16 / 65536.0, i8zEx: wRes.i8zExcessQ16 / 65536.0,
           morton: wRes.mortonBp / 10000.0, mortonBp: wRes.mortonBp,
           dccBp: wRes.dccBp, dccPass: wRes.dccPass, rejectFlags: wRes.rejectFlags,
@@ -839,11 +954,13 @@
       const isMob = (zone === 'mobile-portrait' || zone === 'mobile-landscape');
       const analyticsPane = document.getElementById('analyticsPane');
       const mediaHost = document.getElementById('mediaPersistentHost');
+      const live3dSec = document.getElementById('sectionLive3dMind');
       const liveKpis = document.getElementById('sectionLiveKpis');
       const secStudio = document.getElementById('sectionStudio');
       const secHist = document.getElementById('sectionHistory');
       const secCust = document.getElementById('sectionCustom');
       const secSleep = document.getElementById('sectionSleepSetup');
+      const blindHide = Boolean(state.blindExperimentActive && state.blindGraphsHidden);
 
       if (isMob && state.mode !== 'sleep') {
         analyticsPane.classList.toggle('hidden', state.mobileTab !== 'graphs');
@@ -855,6 +972,7 @@
         } else {
           mediaHost.style.position = ''; mediaHost.style.left = ''; mediaHost.style.width = '';
         }
+        if (live3dSec) live3dSec.classList.toggle('hidden', (state.mobileTab !== 'live' && state.mobileTab !== 'graphs') || blindHide);
         liveKpis.classList.toggle('hidden', state.mobileTab !== 'live');
         secStudio.classList.toggle('hidden', state.mobileTab !== 'studio');
         secHist.classList.toggle('hidden', state.mobileTab !== 'history');
@@ -864,11 +982,16 @@
         analyticsPane.classList.toggle('hidden', state.mode === 'sleep');
         mediaHost.style.position = ''; mediaHost.style.left = ''; mediaHost.style.width = '';
         mediaHost.classList.toggle('hidden', state.mode !== 'live' && state.mode !== 'studio');
+        if (live3dSec) live3dSec.classList.toggle('hidden', state.mode !== 'live' || blindHide);
         liveKpis.classList.toggle('hidden', state.mode !== 'live');
         secStudio.classList.toggle('hidden', state.mode !== 'studio');
         secHist.classList.toggle('hidden', state.mode !== 'history');
         secCust.classList.toggle('hidden', state.mode !== 'custom');
         secSleep.classList.toggle('hidden', state.mode !== 'sleep');
+      }
+
+      if (live3dSec && !live3dSec.classList.contains('hidden')) {
+        renderLive3dMindSpace();
       }
 
       // Blind mask over media video frame when blind B vs C audio comparison runs
@@ -1083,6 +1206,16 @@
       }
       if (u8.length >= 16 && (u8[9] === 0x88 || u8[9] === 0x98)) {
         state.headbandBatPct = (u8[14] | (u8[15] << 8)) / 256.0;
+      }
+      if (!state.sleepRecording && state.wasmReady && state.rawTxtLines.length >= 120) {
+        const nowMs = Date.now();
+        if (!state._lastLiveBleDspMs || (nowMs - state._lastLiveBleDspMs >= 1000)) {
+          state._lastLiveBleDspMs = nowMs;
+          const markerLines = state.rawTxtLines.filter((l) => l.startsWith('#MARKER\t') || l.startsWith('#CFH_DATA_ORIGIN\t'));
+          const recentData = state.rawTxtLines.slice(-4800).filter((l) => !l.startsWith('#'));
+          const sliceTxt = markerLines.concat(recentData).join('\n') + '\n';
+          loadTxtSessionIntoState(sliceTxt, 'LIVE_BLE_HARDWARE', state.sessionId, true);
+        }
       }
     }
 
@@ -1320,6 +1453,11 @@
     // Sleep Recorder True-Black OLED 0-Hz Mode & Chunked WAL Crash Selftest
     // -----------------------------------------------------------------------
     function enterSleepOledLock() {
+      if (state.live3d && state.live3d.rotTimerId) {
+        clearInterval(state.live3d.rotTimerId);
+        state.live3d.rotTimerId = null;
+        state.live3d.autoRot = false;
+      }
       Core.engageBiofeedbackHardOff(state, 'SLEEP_RECORDER_OLED');
       pauseEmbeddedMediaForOverlay('SLEEP_RECORDER_START');
       const existIfr = document.getElementById('ytEmbedIframe');
@@ -1449,9 +1587,620 @@
     }
 
     // -----------------------------------------------------------------------
+    // Live 3D Mind Space Engine (Pure Canvas 2D · 0% GPU · Locked Bounds · 90s Comet)
+    // -----------------------------------------------------------------------
+    const LIVE3D_STATES = {
+      D: { code: 'D', name: '[D] Dih',     col: '#38bdf8', rgb: [56, 189, 248] },
+      S: { code: 'S', name: '[S] Spanje',  col: '#818cf8', rgb: [129, 140, 248] },
+      A: { code: 'A', name: '[A] AC sync', col: '#fb923c', rgb: [251, 146, 60] },
+      M: { code: 'M', name: '[M] Kaos',    col: '#648573', rgb: [100, 133, 115] },
+      N: { code: 'N', name: '[N] Prehod',  col: '#64748b', rgb: [100, 116, 139] }
+    };
+    const LIVE3D_METRICS = [
+      { key: 'alphaPct',   lbl: 'Alpha',        unit: '%',   phys: [0, 40],       dec: 1 },
+      { key: 'deltaPct',   lbl: 'Delta',        unit: '%',   phys: [0, 55],       dec: 1 },
+      { key: 'thetaPct',   lbl: 'Theta',        unit: '%',   phys: [0, 40],       dec: 1 },
+      { key: 'betaPct',    lbl: 'Beta',         unit: '%',   phys: [5, 60],       dec: 1 },
+      { key: 'hr',         lbl: 'HR',           unit: 'bpm', phys: [52, 85],      dec: 0 },
+      { key: 'bmseMean',   lbl: 'Bitshift-MSE', unit: '',    phys: [0.40, 1.85],  dec: 2 },
+      { key: 'beta1f',     lbl: '1/f β',        unit: '',    phys: [-0.20, 1.90], dec: 2 },
+      { key: 'dHbO2',      lbl: 'ΔHbO₂',        unit: 'µM',  phys: [-2.5, 2.5],   dec: 2 },
+      { key: 'dHbR',       lbl: 'ΔHbR',         unit: 'µM',  phys: [-2.0, 2.0],   dec: 2 },
+      { key: 'psi8z',      lbl: 'Psi_8z',       unit: 'bpb', phys: [3.10, 3.90],  dec: 2 },
+      { key: 'dwpliAlpha', lbl: 'dwPLI(α)',     unit: '',    phys: [-0.15, 0.35], dec: 2 },
+      { key: 'emgUv2',     lbl: 'Čelni EMG',    unit: 'µV²', phys: [0, 80],       dec: 1 }
+    ];
+    const LIVE3D_MMAP = Object.fromEntries(LIVE3D_METRICS.map((m) => [m.key, m]));
+    const LIVE3D_PRESETS = [
+      ['alphaPct', 'deltaPct', 'hr'],
+      ['bmseMean', 'beta1f', 'dHbO2'],
+      ['psi8z', 'bmseMean', 'emgUv2']
+    ];
+
+    state.live3d = {
+      mode: 'phase',
+      presetIdx: 0,
+      axX: 'alphaPct',
+      axY: 'deltaPct',
+      axZ: 'hr',
+      tailSec: 90,
+      hideN: true,
+      stretch: false,
+      autoRot: false,
+      rotTimerId: null,
+      activeMark: 'N',
+      imuRawDeg: NaN,
+      imuRefDeg: null,
+      headTiltDeg: 0.0,
+      camP: { yaw: -2.40, pitch: 0.36, zoom: 1.0 },
+      camW: { yaw: -0.34, pitch: 0.42, zoom: 1.0 },
+      hits: [],
+      hoverTip: null,
+      fsModal: false
+    };
+
+    function fmtSl3d(v, dec, signed) {
+      if (!Number.isFinite(v)) return '—';
+      const s = (signed && v >= 0 ? '+' : '') + v.toFixed(dec);
+      return s.replace('.', ',');
+    }
+
+    function projLive3d(nx, ny, nz, cam, cx, cy, sc) {
+      const cyw = Math.cos(cam.yaw), syw = Math.sin(cam.yaw);
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+      const x1 = nx * cyw - ny * syw;
+      const y1 = nx * syw + ny * cyw;
+      const yCam = nz * cp + y1 * sp;
+      const zDep = y1 * cp - nz * sp;
+      const pr = 4.2 / Math.max(1.25, 4.2 + zDep);
+      return { x: cx + x1 * sc * cam.zoom * pr, y: cy - yCam * sc * cam.zoom * pr, d: zDep, p: pr };
+    }
+
+    function outwardNorm3d(p0, p1, c2d) {
+      const dx = p1.x - p0.x, dy = p1.y - p0.y;
+      const ln = Math.hypot(dx, dy) || 1;
+      let nx = -dy / ln, ny = dx / ln;
+      const mx = 0.5 * (p0.x + p1.x), my = 0.5 * (p0.y + p1.y);
+      if (nx * (mx - c2d.x) + ny * (my - c2d.y) < 0) { nx = -nx; ny = -ny; }
+      return { x: nx, y: ny };
+    }
+
+    function updateWeb3dTiltPill() {
+      const btn = document.getElementById('btnWeb3dTiltZero');
+      if (!btn) return;
+      const tilt = state.live3d.headTiltDeg;
+      btn.classList.remove('tilt-ok', 'tilt-warn', 'tilt-fwd');
+      if (!Number.isFinite(tilt)) {
+        btn.classList.add('tilt-ok');
+        btn.textContent = 'Naklon: —';
+      } else if (tilt > 3.0) {
+        btn.classList.add('tilt-warn');
+        btn.textContent = `Naklon: ${fmtSl3d(tilt, 1, true)}° ⚠ Nazaj`;
+      } else if (tilt < -20.0) {
+        btn.classList.add('tilt-fwd');
+        btn.textContent = `Naklon: ${fmtSl3d(tilt, 1, true)}° ↓ Naprej`;
+      } else {
+        btn.classList.add('tilt-ok');
+        btn.textContent = `Naklon: ${fmtSl3d(tilt, 1, true)}° ● OK`;
+      }
+    }
+
+    function renderLive3dMindSpace() {
+      if (state.sleepRecording || state.mode === 'sleep') {
+        if (state.sleepRecording) state.sleepCanvasDrawsDuringSleep++;
+        return;
+      }
+      const cv = document.getElementById('cvLive3dMind');
+      if (!cv || cv.closest('.hidden')) return;
+      updateWeb3dTiltPill();
+
+      const l3 = state.live3d;
+      const cardEl = document.getElementById('sectionLive3dMind');
+      const isFs = Boolean(
+        l3.fsModal ||
+        (cardEl && (document.fullscreenElement === cardEl || document.webkitFullscreenElement === cardEl))
+      );
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(200, Math.floor(rect.width || cv.clientWidth || 320));
+      const H = Math.max(220, Math.floor(rect.height || cv.clientHeight || (isFs ? 600 : 300)));
+      const dpr = Math.min(isFs ? 2.0 : 1.25, global.devicePixelRatio || 1);
+      const pW = Math.floor(W * dpr), pH = Math.floor(H * dpr);
+      if (cv.width !== pW || cv.height !== pH) { cv.width = pW; cv.height = pH; }
+      const ctx = cv.getContext('2d');
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const allPts = state.epochs || [];
+      const nonN = allPts.filter((p) => (p.state3d || 'N') !== 'N');
+      const visPts = l3.hideN ? (nonN.length ? nonN : allPts) : allPts;
+      const hasNFallback = Boolean(l3.hideN && !nonN.length && allPts.length);
+      l3.hits = [];
+
+      if (!visPts.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Čakam na 1 Hz Muse tok … (Zaklenjena 3D kocka · 90 s komet)', W * 0.5, H * 0.5);
+        ctx.restore();
+        return;
+      }
+
+      if (l3.mode === 'water') {
+        const tailPts = (l3.tailSec > 0 && visPts.length > 2)
+          ? visPts.filter((p) => (visPts[visPts.length - 1].tSec - p.tSec) <= l3.tailSec + 0.01)
+          : visPts;
+        const usePts = tailPts.length >= 2 ? tailPts : visPts;
+        const cx = W * 0.50, cy = H * 0.50, sc = Math.min(W, H) * 0.285, cam = l3.camW;
+        const P = (x, y, z) => projLive3d(x, y, z, cam, cx, cy, sc);
+        const fToX = (f) => -1 + 2 * ((f - 1) / 35);
+        const dbToZ = (db) => -1 + 2 * Math.max(0, Math.min(1, (db + 12) / 23));
+        const by = (Math.cos(cam.yaw) * Math.cos(cam.pitch)) >= 0 ? 1.06 : -1.06;
+        const frontY = -by;
+
+        const bands = [
+          [1, 4, 'rgba(251,146,60,0.09)', 'Delta', 2.0, '#fdba74'],
+          [4, 8, 'rgba(168,85,247,0.08)', 'Theta', 6.0, '#d8b4fe'],
+          [8, 12, 'rgba(56,189,248,0.18)', 'Alpha 10Hz', 10.2, '#38bdf8'],
+          [13, 30, 'rgba(148,163,184,0.06)', 'Beta', 21.5, '#94a3b8']
+        ];
+        bands.forEach((bz) => {
+          const q = [P(fToX(bz[0]), -1.06, -1), P(fToX(bz[1]), -1.06, -1), P(fToX(bz[1]), 1.06, -1), P(fToX(bz[0]), 1.06, -1)];
+          ctx.fillStyle = bz[2];
+          ctx.beginPath(); q.forEach((pt, i) => (i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y))); ctx.closePath(); ctx.fill();
+        });
+
+        const stride = Math.max(1, Math.floor(usePts.length / 64));
+        const slices = [];
+        for (let i = 0; i < usePts.length; i += stride) {
+          const ny = usePts.length > 1 ? (-1.02 + 2.04 * (i / (usePts.length - 1))) : 0;
+          slices.push({ pt: usePts[i], isHead: i + stride >= usePts.length, ny, d: P(0, ny, 0).d });
+        }
+        slices.sort((a, b) => b.d - a.d);
+        slices.forEach((sl) => {
+          const stc = sl.pt.state3d || 'N';
+          const sm = LIVE3D_STATES[stc] || LIVE3D_STATES.N;
+          const psd = sl.pt.psdDb36 || new Array(36).fill(0);
+          const curve = psd.map((db, fi) => P(fToX(fi + 1), sl.ny, dbToZ(db)));
+          const bL = P(-1, sl.ny, -1), bR = P(1, sl.ny, -1);
+          ctx.fillStyle = sl.isHead ? `rgba(${sm.rgb.join(',')},0.26)` : 'rgba(8,14,28,0.80)';
+          ctx.beginPath(); ctx.moveTo(bL.x, bL.y); curve.forEach((c) => ctx.lineTo(c.x, c.y)); ctx.lineTo(bR.x, bR.y); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = sl.isHead ? '#ffffff' : `rgba(${sm.rgb.join(',')},${stc === 'M' ? 0.38 : (stc === 'N' ? 0.42 : 0.85)})`;
+          ctx.lineWidth = sl.isHead ? 2.3 : 1.35;
+          ctx.beginPath(); curve.forEach((c, idx) => (idx ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y))); ctx.stroke();
+        });
+
+        const c2d = P(0, 0, -0.2);
+        const fe0 = P(-1, frontY, -1), fe1 = P(1, frontY, -1);
+        const nf = outwardNorm3d(fe0, fe1, c2d);
+        ctx.font = '10px ui-monospace, Consolas, monospace';
+        [1, 4, 8, 10, 14, 20, 30, 36].forEach((f) => {
+          const pf = P(fToX(f), frontY, -1);
+          ctx.fillStyle = f === 10 ? '#38bdf8' : '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.fillText(f === 1 ? '1Hz' : (f === 36 ? '36Hz' : String(f)), pf.x + nf.x * 13, pf.y + nf.y * 13);
+        });
+      } else {
+        const cx = W * 0.50, cy = H * 0.49, sc = Math.min(W, H) * 0.268, cam = l3.camP;
+        const P = (x, y, z) => projLive3d(x, y, z, cam, cx, cy, sc);
+        const boundsOf = (k) => {
+          const m = LIVE3D_MMAP[k] || LIVE3D_METRICS[0];
+          if (!l3.stretch) return m.phys;
+          const vs = allPts.filter((p) => ['D', 'S', 'A'].includes(p.state3d)).map((p) => p[k]).filter(Number.isFinite);
+          if (vs.length < 4) return m.phys;
+          const lo = Math.min(...vs), hi = Math.max(...vs), sp = (hi - lo) || 1;
+          return [lo - 0.12 * sp, hi + 0.12 * sp];
+        };
+        const norm = (v, b) => Math.max(-1.05, Math.min(1.05, -1 + 2 * ((v - b[0]) / ((b[1] - b[0]) || 1))));
+        const bx = boundsOf(l3.axX), by = boundsOf(l3.axY), bz = boundsOf(l3.axZ);
+
+        const dirX = Math.sin(cam.yaw) * Math.cos(cam.pitch);
+        const dirY = Math.cos(cam.yaw) * Math.cos(cam.pitch);
+        const dirZ = -Math.sin(cam.pitch);
+        const wx = dirX >= 0 ? 1 : -1, wy = dirY >= 0 ? 1 : -1, wz = dirZ <= 0.25 ? -1 : 1;
+
+        ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+        ctx.lineWidth = 1;
+        [-0.5, 0, 0.5].forEach((g) => {
+          [[[g,-1,wz],[g,1,wz]],[[-1,g,wz],[1,g,wz]],[[g,wy,-1],[g,wy,1]],[[-1,wy,g],[1,wy,g]],[[wx,g,-1],[wx,g,1]],[[wx,-1,g],[wx,1,g]]]
+            .forEach(([a, b]) => { const pa = P(...a), pb = P(...b); ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); });
+        });
+        const edges = [[[-1,-1,-1],[1,-1,-1]],[[1,-1,-1],[1,1,-1]],[[1,1,-1],[-1,1,-1]],[[-1,1,-1],[-1,-1,-1]],
+          [[-1,-1,1],[1,-1,1]],[[1,-1,1],[1,1,1]],[[1,1,1],[-1,1,1]],[[-1,1,1],[-1,-1,1]],
+          [[-1,-1,-1],[-1,-1,1]],[[1,-1,-1],[1,-1,1]],[[1,1,-1],[1,1,1]],[[-1,1,-1],[-1,1,1]]];
+        ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+        edges.forEach(([a, b]) => { const pa = P(...a), pb = P(...b); ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); });
+
+        const c2d = P(0, 0, 0);
+        const fx = -wx, fy = -wy, fz = wz;
+        [
+          [l3.axX, bx, [-1, fy, fz], [1, fy, fz], '#38bdf8'],
+          [l3.axY, by, [fx, -1, fz], [fx, 1, fz], '#a5b4fc'],
+          [l3.axZ, bz, [fx, -fy, -1], [fx, -fy, 1], '#fdba74']
+        ].forEach(([mk, mb, c0, c1, acol]) => {
+          const meta = LIVE3D_MMAP[mk] || LIVE3D_METRICS[0];
+          const p0 = P(...c0), p1 = P(...c1);
+          const nrm = outwardNorm3d(p0, p1, c2d);
+          ctx.strokeStyle = acol; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+          ctx.font = '10px ui-monospace, Consolas, monospace';
+          ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          [[0.08, mb[0]], [0.50, 0.5 * (mb[0] + mb[1])], [0.92, mb[1]]].forEach(([fr, tv]) => {
+            ctx.fillText(fmtSl3d(tv, meta.dec, false), p0.x + fr * (p1.x - p0.x) + nrm.x * 14, p0.y + fr * (p1.y - p0.y) + nrm.y * 14);
+          });
+          ctx.font = '700 10.5px system-ui, sans-serif';
+          ctx.fillStyle = acol;
+          const tStr = meta.unit ? `${meta.lbl} [${meta.unit}]` : meta.lbl;
+          ctx.fillText(tStr, p0.x + 0.72 * (p1.x - p0.x) + nrm.x * 32, p0.y + 0.72 * (p1.y - p0.y) + nrm.y * 32);
+        });
+
+        let carryX = 0.5 * (bx[0] + bx[1]), carryY = 0.5 * (by[0] + by[1]), carryZ = 0.5 * (bz[0] + bz[1]);
+        for (let i = 0; i < allPts.length; i++) {
+          if (Number.isFinite(allPts[i][l3.axX])) { carryX = allPts[i][l3.axX]; break; }
+        }
+        for (let i = 0; i < allPts.length; i++) {
+          if (Number.isFinite(allPts[i][l3.axY])) { carryY = allPts[i][l3.axY]; break; }
+        }
+        for (let i = 0; i < allPts.length; i++) {
+          if (Number.isFinite(allPts[i][l3.axZ])) { carryZ = allPts[i][l3.axZ]; break; }
+        }
+
+        const tLatest = visPts[visPts.length - 1].tSec || 0;
+        const mapped = visPts.map((pt, idx) => {
+          const vx = Number.isFinite(pt[l3.axX]) ? (carryX = pt[l3.axX]) : carryX;
+          const vy = Number.isFinite(pt[l3.axY]) ? (carryY = pt[l3.axY]) : carryY;
+          const vz = Number.isFinite(pt[l3.axZ]) ? (carryZ = pt[l3.axZ]) : carryZ;
+          const nx = norm(vx, bx), ny = norm(vy, by), nz = norm(vz, bz);
+          const q = P(nx, ny, nz);
+          const age = Math.max(0, tLatest - (pt.tSec || 0));
+          const inComet = l3.tailSec <= 0 || age <= l3.tailSec + 0.01;
+          const frac = l3.tailSec <= 0 ? 1.0 : Math.max(0, 1 - age / Math.max(1, l3.tailSec));
+          return { pt, idx, nx, ny, nz, q, inComet, frac, isHead: idx === visPts.length - 1 };
+        });
+
+        const prims = [];
+        // Centroid soft bubbles across entire session memory
+        ['D', 'S', 'A', 'M'].forEach((stc) => {
+          const sub = mapped.filter((m) => (m.pt.state3d || 'N') === stc);
+          if (sub.length < 2) return;
+          const sm = LIVE3D_STATES[stc];
+          const mx = sub.reduce((s, x) => s + x.nx, 0) / sub.length;
+          const my = sub.reduce((s, x) => s + x.ny, 0) / sub.length;
+          const mz = sub.reduce((s, x) => s + x.nz, 0) / sub.length;
+          const cq = P(mx, my, mz);
+          const br = stc === 'M' ? 14 : 19;
+          prims.push({ d: cq.d - 0.02, fn: () => {
+            const g = ctx.createRadialGradient(cq.x, cq.y, 1, cq.x, cq.y, br);
+            g.addColorStop(0, `rgba(${sm.rgb.join(',')},${stc === 'M' ? 0.20 : 0.36})`);
+            g.addColorStop(1, `rgba(${sm.rgb.join(',')},0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(cq.x, cq.y, br, 0, Math.PI * 2); ctx.fill();
+            ctx.font = '700 10px system-ui, sans-serif';
+            ctx.fillStyle = sm.col; ctx.textAlign = 'center';
+            ctx.fillText(`${sm.name} (${sub.length})`, cq.x, cq.y - 10);
+          } });
+        });
+
+        // Comet ribbon + 12% background session mist threads
+        for (let i = 1; i < mapped.length; i++) {
+          const a = mapped[i - 1], b = mapped[i];
+          if ((b.pt.tSec - a.pt.tSec) > 20 || (a.pt.state3d || 'N') !== (b.pt.state3d || 'N')) continue;
+          const stc = b.pt.state3d || 'N';
+          const sm = LIVE3D_STATES[stc] || LIVE3D_STATES.N;
+          const al = b.inComet ? (stc === 'M' ? 0.35 : (0.28 + 0.64 * b.frac)) : 0.12;
+          const lw = b.inComet ? (1.2 + 1.9 * b.frac) : 0.9;
+          prims.push({ d: 0.5 * (a.q.d + b.q.d) + 0.02, fn: () => {
+            ctx.strokeStyle = `rgba(${sm.rgb.join(',')},${al})`;
+            ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(a.q.x, a.q.y); ctx.lineTo(b.q.x, b.q.y); ctx.stroke();
+          } });
+        }
+
+        // Points: 12% mist vs bright 3D comet spheres
+        mapped.forEach((m) => {
+          const stc = m.pt.state3d || 'N';
+          const sm = LIVE3D_STATES[stc] || LIVE3D_STATES.N;
+          const rad = Math.max(2.0, (m.isHead ? 6.0 : (m.inComet ? (3.0 + 1.8 * m.frac) : 2.3)) * m.q.p);
+          const al = m.isHead ? 1.0 : (m.inComet ? (stc === 'M' ? 0.40 : (0.48 + 0.50 * m.frac)) : 0.12);
+          prims.push({ d: m.q.d - (m.isHead ? 0.14 : 0), fn: () => {
+            if (m.isHead) {
+              const hg = ctx.createRadialGradient(m.q.x, m.q.y, 1, m.q.x, m.q.y, rad * 2.8);
+              hg.addColorStop(0, `rgba(${sm.rgb.join(',')},0.55)`);
+              hg.addColorStop(1, `rgba(${sm.rgb.join(',')},0)`);
+              ctx.fillStyle = hg;
+              ctx.beginPath(); ctx.arc(m.q.x, m.q.y, rad * 2.8, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = `rgba(${sm.rgb.join(',')},${al})`;
+            ctx.beginPath(); ctx.arc(m.q.x, m.q.y, rad, 0, Math.PI * 2); ctx.fill();
+            if (m.isHead) {
+              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.9;
+              ctx.beginPath(); ctx.arc(m.q.x, m.q.y, rad + 3.2, 0, Math.PI * 2); ctx.stroke();
+            }
+          } });
+
+          l3.hits.push({
+            x: m.q.x, y: m.q.y, r: Math.max(8, rad + 4), col: sm.col,
+            lines: [
+              `${sm.name} · t = ${m.pt.tSec} s`,
+              `α ${fmtSl3d(m.pt.alphaPct, 1)}% · δ ${fmtSl3d(m.pt.deltaPct, 1)}% · HR ${fmtSl3d(m.pt.hr, 0)}`,
+              `bMSE ${fmtSl3d(m.pt.bmseMean, 2)} · 1/f β ${fmtSl3d(m.pt.beta1f, 2)} · ΔHbO₂ ${fmtSl3d(m.pt.dHbO2, 2, true)} µM`,
+              `Psi_8z ${fmtSl3d(m.pt.psi8z, 2)} · EMG ${fmtSl3d(m.pt.emgUv2, 1)} µV²`
+            ]
+          });
+        });
+
+        prims.sort((a, b) => b.d - a.d);
+        prims.forEach((it) => it.fn());
+      }
+
+      // Top-left live HUD pill + Bottom legend + Synthetic watermark + Canvas-drawn hover tooltip (0 inline styles!)
+      const last = visPts[visPts.length - 1];
+      const lsm = LIVE3D_STATES[last.state3d || 'N'] || LIVE3D_STATES.N;
+      const tailTxt = l3.tailSec <= 0 ? 'Cela' : `${l3.tailSec}s`;
+      const hudTxt = `● ${lsm.name} · α ${fmtSl3d(last.alphaPct, 1)}% · δ ${fmtSl3d(last.deltaPct, 1)}% · HR ${fmtSl3d(last.hr, 0)} · komet ${tailTxt}`;
+      ctx.font = '700 10.5px ui-monospace, Consolas, monospace';
+      const hw = Math.min(W - 16, ctx.measureText(hudTxt).width + 16);
+      ctx.fillStyle = 'rgba(7,12,22,0.86)';
+      ctx.strokeStyle = lsm.col;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(8, 8, hw, 21, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = lsm.col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(hudTxt, 15, 18.5, hw - 14);
+
+      ctx.font = '700 10px system-ui, sans-serif';
+      let lx = 10;
+      const leg = [['● [D] Dih', '#38bdf8'], ['● [S] Spanje', '#818cf8'], ['● [A] AC sync', '#fb923c'], ['✕ [M] Kaos', '#7ea18e']];
+      if (!l3.hideN || hasNFallback) leg.push(['● [N] Prehod', '#94a3b8']);
+      leg.forEach(([lt, lc]) => {
+        const wItem = ctx.measureText(lt).width + 10;
+        if (lx + wItem < W - 110) {
+          ctx.fillStyle = lc;
+          ctx.fillText(lt, lx, H - 11);
+          lx += wItem;
+        }
+      });
+
+      if (state.dataOrigin === 'SYNTHETIC_SELFTEST') {
+        ctx.font = '700 9.5px ui-monospace, Consolas, monospace';
+        ctx.fillStyle = '#ffd154';
+        ctx.textAlign = 'right';
+        ctx.fillText('SIMULIRANI 3D', W - 10, H - 11);
+      }
+
+      if (l3.hoverTip) {
+        const tp = l3.hoverTip;
+        ctx.font = '10.5px ui-monospace, Consolas, monospace';
+        const tw = Math.min(W - 16, Math.max(...tp.lines.map((s) => ctx.measureText(s).width)) + 18);
+        const th = tp.lines.length * 15 + 12;
+        const tx = tp.x + 12 + tw <= W - 6 ? tp.x + 12 : Math.max(6, tp.x - tw - 12);
+        const ty = tp.y + 12 + th <= H - 6 ? tp.y + 12 : Math.max(6, tp.y - th - 12);
+        ctx.fillStyle = 'rgba(5,9,20,0.95)';
+        ctx.strokeStyle = tp.col;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.roundRect(tx, ty, tw, th, 7); ctx.fill(); ctx.stroke();
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        tp.lines.forEach((ln, idx) => {
+          ctx.fillStyle = idx === 0 ? tp.col : '#e2e8f0';
+          ctx.fillText(ln, tx + 9, ty + 13 + idx * 15, tw - 16);
+        });
+      }
+      ctx.restore();
+    }
+
+    function recordLive3dMarker(code) {
+      if (!'DSAMN'.includes(code)) return;
+      state.live3d.activeMark = code;
+      const iso = new Date().toISOString();
+      state.rawTxtLines.push(`#MARKER\t${iso}\t${code}\t${state.recElapsedSec}`);
+      state.markers.push({ tSec: state.recElapsedSec, code, iso });
+      if (state.epochs.length) {
+        state.epochs[state.epochs.length - 1].state3d = code;
+      }
+      if (code === 'D' && Number.isFinite(state.live3d.imuRawDeg)) {
+        state.live3d.imuRefDeg = state.live3d.imuRawDeg;
+        state.live3d.headTiltDeg = 0.0;
+      }
+      document.querySelectorAll('[data-3d-mark]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-3d-mark') === code);
+      });
+      renderLive3dMindSpace();
+    }
+
+    function wireLive3dEvents() {
+      const l3 = state.live3d;
+      ['selWeb3dX', 'selWeb3dY', 'selWeb3dZ'].forEach((id, idx) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = LIVE3D_METRICS.map((m) => `<option value="${m.key}">${m.unit ? `${m.lbl} [${m.unit}]` : m.lbl}</option>`).join('');
+        sel.value = LIVE3D_PRESETS[0][idx];
+        sel.addEventListener('change', () => {
+          l3.axX = document.getElementById('selWeb3dX').value;
+          l3.axY = document.getElementById('selWeb3dY').value;
+          l3.axZ = document.getElementById('selWeb3dZ').value;
+          l3.mode = 'phase';
+          l3.presetIdx = -1;
+          document.querySelectorAll('[data-3d-preset]').forEach((b) => b.classList.remove('active'));
+          document.getElementById('btnWeb3dWater').classList.remove('active');
+          renderLive3dMindSpace();
+        });
+      });
+
+      document.querySelectorAll('[data-3d-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = parseInt(b.getAttribute('data-3d-preset'), 10) || 0;
+          const pr = LIVE3D_PRESETS[idx];
+          l3.mode = 'phase';
+          l3.presetIdx = idx;
+          l3.axX = pr[0]; l3.axY = pr[1]; l3.axZ = pr[2];
+          document.getElementById('selWeb3dX').value = pr[0];
+          document.getElementById('selWeb3dY').value = pr[1];
+          document.getElementById('selWeb3dZ').value = pr[2];
+          document.querySelectorAll('[data-3d-preset]').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('btnWeb3dWater').classList.remove('active');
+          document.getElementById('boxWeb3dAxes').classList.remove('hidden');
+          renderLive3dMindSpace();
+        });
+      });
+
+      document.getElementById('btnWeb3dWater').addEventListener('click', (ev) => {
+        l3.mode = l3.mode === 'water' ? 'phase' : 'water';
+        ev.currentTarget.classList.toggle('active', l3.mode === 'water');
+        document.querySelectorAll('[data-3d-preset]').forEach((x, i) => x.classList.toggle('active', l3.mode === 'phase' && i === l3.presetIdx));
+        document.getElementById('boxWeb3dAxes').classList.toggle('hidden', l3.mode === 'water');
+        renderLive3dMindSpace();
+      });
+
+      document.querySelectorAll('[data-3d-tail]').forEach((b) => {
+        b.addEventListener('click', () => {
+          l3.tailSec = parseInt(b.getAttribute('data-3d-tail'), 10) || 0;
+          document.querySelectorAll('[data-3d-tail]').forEach((x) => x.classList.toggle('active', x === b));
+          renderLive3dMindSpace();
+        });
+      });
+
+      document.getElementById('btnWeb3dHideN').addEventListener('click', (ev) => {
+        l3.hideN = !l3.hideN;
+        ev.currentTarget.classList.toggle('active', l3.hideN);
+        ev.currentTarget.textContent = (l3.hideN ? '✓ ' : '☐ ') + 'Skrij [N]';
+        renderLive3dMindSpace();
+      });
+
+      document.getElementById('btnWeb3dStretch').addEventListener('click', (ev) => {
+        l3.stretch = !l3.stretch;
+        ev.currentTarget.classList.toggle('active', l3.stretch);
+        renderLive3dMindSpace();
+      });
+
+      document.getElementById('btnWeb3dTiltZero').addEventListener('click', () => {
+        if (Number.isFinite(l3.imuRawDeg)) {
+          l3.imuRefDeg = l3.imuRawDeg;
+          l3.headTiltDeg = 0.0;
+          renderLive3dMindSpace();
+        }
+      });
+
+      document.getElementById('btnWeb3dRot').addEventListener('click', (ev) => {
+        l3.autoRot = !l3.autoRot;
+        ev.currentTarget.classList.toggle('active', l3.autoRot);
+        if (l3.rotTimerId) { clearInterval(l3.rotTimerId); l3.rotTimerId = null; }
+        if (l3.autoRot && !state.sleepRecording) {
+          l3.rotTimerId = setInterval(() => {
+            if (!l3.autoRot || state.sleepRecording) return;
+            if (l3.mode === 'water') l3.camW.yaw += 0.015;
+            else l3.camP.yaw += 0.017;
+            renderLive3dMindSpace();
+          }, 50);
+        }
+      });
+
+      document.getElementById('btnWeb3dReset').addEventListener('click', () => {
+        l3.camP = { yaw: -2.40, pitch: 0.36, zoom: 1.0 };
+        l3.camW = { yaw: -0.34, pitch: 0.42, zoom: 1.0 };
+        renderLive3dMindSpace();
+      });
+
+      const card3d = document.getElementById('sectionLive3dMind');
+      const btnFs3d = document.getElementById('btnWeb3dFs');
+      const sync3dFsBtn = () => {
+        const nativeFs = (document.fullscreenElement === card3d || document.webkitFullscreenElement === card3d);
+        const on = Boolean(nativeFs || l3.fsModal);
+        btnFs3d.textContent = on ? '✕ Izhod 3D' : '⛶ Celoten 3D';
+        setTimeout(() => renderLive3dMindSpace(), 40);
+      };
+      btnFs3d.addEventListener('click', async () => {
+        const nativeFs = (document.fullscreenElement === card3d || document.webkitFullscreenElement === card3d);
+        if (nativeFs) {
+          try { await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); } catch (_) {}
+          sync3dFsBtn();
+          return;
+        }
+        if (l3.fsModal) {
+          l3.fsModal = false;
+          card3d.classList.remove('cfh3d-fs-modal');
+          sync3dFsBtn();
+          return;
+        }
+        if (state.autoPauseOnFullscreen || state.mediaKind === 'youtube_embed') {
+          pauseEmbeddedMediaForOverlay('FULLSCREEN_3D_MIND');
+        }
+        if (card3d.requestFullscreen) {
+          try { await card3d.requestFullscreen(); sync3dFsBtn(); return; } catch (_) {}
+        }
+        l3.fsModal = true;
+        card3d.classList.add('cfh3d-fs-modal');
+        sync3dFsBtn();
+      });
+      document.addEventListener('fullscreenchange', sync3dFsBtn);
+      document.addEventListener('webkitfullscreenchange', sync3dFsBtn);
+
+      document.querySelectorAll('[data-3d-mark]').forEach((b) => {
+        b.addEventListener('click', () => recordLive3dMarker(b.getAttribute('data-3d-mark')));
+      });
+
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && l3.fsModal) {
+          l3.fsModal = false;
+          card3d.classList.remove('cfh3d-fs-modal');
+          sync3dFsBtn();
+          return;
+        }
+        const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+        const ku = (ev.key || '').toUpperCase();
+        if ('DSAMN'.includes(ku) && ku.length === 1 && state.mode === 'live' && !state.sleepRecording) {
+          recordLive3dMarker(ku);
+        }
+      });
+
+      const cv = document.getElementById('cvLive3dMind');
+      let dragging = false, lx = 0, ly = 0;
+      cv.addEventListener('pointerdown', (ev) => {
+        dragging = true; lx = ev.clientX; ly = ev.clientY;
+        l3.hoverTip = null;
+        try { cv.setPointerCapture(ev.pointerId); } catch (_) {}
+      });
+      cv.addEventListener('pointermove', (ev) => {
+        if (dragging) {
+          const dx = ev.clientX - lx, dy = ev.clientY - ly;
+          lx = ev.clientX; ly = ev.clientY;
+          const cam = l3.mode === 'water' ? l3.camW : l3.camP;
+          cam.yaw += dx * 0.0085;
+          cam.pitch = Math.max(-1.32, Math.min(1.32, cam.pitch + dy * 0.0075));
+          renderLive3dMindSpace();
+          return;
+        }
+        const r = cv.getBoundingClientRect();
+        const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+        let best = null, bestD2 = 1e9;
+        for (let i = 0; i < l3.hits.length; i++) {
+          const h = l3.hits[i];
+          const d2 = (mx - h.x) * (mx - h.x) + (my - h.y) * (my - h.y);
+          if (d2 <= h.r * h.r && d2 < bestD2) { best = h; bestD2 = d2; }
+        }
+        if (best !== l3.hoverTip) {
+          l3.hoverTip = best;
+          renderLive3dMindSpace();
+        }
+      });
+      const endDrag = () => { dragging = false; };
+      cv.addEventListener('pointerup', endDrag);
+      cv.addEventListener('pointercancel', endDrag);
+      cv.addEventListener('pointerleave', () => {
+        if (!dragging && l3.hoverTip) { l3.hoverTip = null; renderLive3dMindSpace(); }
+      });
+      cv.addEventListener('wheel', (ev) => {
+        ev.preventDefault();
+        const cam = l3.mode === 'water' ? l3.camW : l3.camP;
+        cam.zoom = Math.max(0.58, Math.min(2.35, cam.zoom * (ev.deltaY < 0 ? 1.09 : 0.915)));
+        renderLive3dMindSpace();
+      }, { passive: false });
+    }
+
+    // -----------------------------------------------------------------------
     // Event Wiring (including .iframe-drag-shield splitter & YouTube messages)
     // -----------------------------------------------------------------------
     function wireEvents() {
+      wireLive3dEvents();
       global.addEventListener('resize', () => renderAllUi());
 
       // Strict YouTube OOPIF postMessage listener (validates origin & source! ZBOR Opus M11b)
