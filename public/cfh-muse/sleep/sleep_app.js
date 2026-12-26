@@ -519,7 +519,7 @@
     state.reconnectAttempt = 0;
     state.lastPktMs = Date.now();
     setHeaderBadge('SNEMAM · ' + state.preset.toUpperCase(), 'ok');
-    logStatus('Povezano z ' + (dev.name || 'Muse') + ' (' + state.preset + '). Preveri 4 pikice stika, nato vklopi črni OLED način.');
+    logStatus('Povezano z ' + (dev.name || 'Muse') + ' (' + state.preset + '). Preveri 4 pikice stika, nato tapni 🌙 Nočno snemanje.');
     toggleRecordingButtons(true);
     startTimers();
   }
@@ -829,7 +829,7 @@
     document.documentElement.classList.toggle('night-active', isNight);
     document.body.classList.toggle('night-active', isNight);
     const meta = $('metaThemeColor');
-    if (meta) meta.setAttribute('content', isNight ? '#000000' : '#f3f6fb');
+    if (meta) meta.setAttribute('content', isNight ? '#000000' : '#0b1120');
   }
 
   function enterOledNightMode() {
@@ -874,8 +874,8 @@
 
   function renderOledStatus(doShift) {
     if (!state.recording) {
-      $('oledRec').textContent = '🌙 NOČNI OLED · PRIPRAVLJEN';
-      $('oledSub').textContent = 'Snemanje še ne teče — tapni spodaj za vrnitev na svetli zaslon.';
+      $('oledRec').textContent = '🌙 NOČNO SNEMANJE · PRIPRAVLJEN';
+      $('oledSub').textContent = 'Snemanje še ne teče — tapni spodaj za vrnitev v Dark mode.';
       return;
     }
     const mins = Math.floor((Date.now() - state.startMs) / 60000);
@@ -1262,18 +1262,26 @@
     wireMarkerRow($('oledMarkers'));
     wireMarkerRow($('setupMarkers'));
 
-    const dimRow = $('oledDimRow');
-    if (dimRow) {
-      dimRow.addEventListener('click', (ev) => {
-        const b = ev.target.closest('button[data-dim]');
-        if (!b) return;
-        const mode = b.getAttribute('data-dim');
-        const ov = $('oledOverlay');
-        ov.classList.remove('ultra-black', 'mid-night', 'bright-night');
-        ov.classList.add(mode);
-        dimRow.querySelectorAll('.dim-chip').forEach((c) => c.classList.toggle('active', c === b));
-      });
-    }
+    const FONT_KEY = 'cfh_muse_sleep_font_pct';
+    let fontPct = 100;
+    try {
+      const saved = parseInt(localStorage.getItem(FONT_KEY) || '100', 10);
+      if (saved >= 80 && saved <= 150) fontPct = saved;
+    } catch (_) {}
+    const applyFontPct = (pct) => {
+      fontPct = Math.max(80, Math.min(150, Math.round(pct / 10) * 10));
+      document.documentElement.style.setProperty('--font-scale', (fontPct / 100).toFixed(2));
+      const lbl = $('fontReset');
+      if (lbl) lbl.textContent = fontPct + '%';
+      try { localStorage.setItem(FONT_KEY, String(fontPct)); } catch (_) {}
+    };
+    applyFontPct(fontPct);
+    const bDec = $('fontDec');
+    const bRes = $('fontReset');
+    const bInc = $('fontInc');
+    if (bDec) bDec.addEventListener('click', () => applyFontPct(fontPct - 10));
+    if (bRes) bRes.addEventListener('click', () => applyFontPct(100));
+    if (bInc) bInc.addEventListener('click', () => applyFontPct(fontPct + 10));
 
     $('sessionsList').addEventListener('click', async (ev) => {
       const b = ev.target.closest('button[data-act]');

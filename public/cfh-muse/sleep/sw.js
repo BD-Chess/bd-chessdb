@@ -1,9 +1,9 @@
 /* CFH-Muse Sleep PWA Service Worker — Network-First for code, Offline-First fallback */
-const CACHE_NAME = 'cfh-muse-sleep-v1.3.0';
+const CACHE_NAME = 'cfh-muse-sleep-v1.4.0';
 const ASSETS = [
   './',
   './index.html',
-  './sleep_app.js?v=1.3.0',
+  './sleep_app.js?v=1.4.0',
   './sleep_app.js',
   './manifest.webmanifest',
   './icon.svg',
