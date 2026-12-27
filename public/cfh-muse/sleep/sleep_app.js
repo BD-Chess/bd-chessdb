@@ -35,7 +35,7 @@ const state = {
     ctrlChar: null,
     preset: 'p21',
     basePreset: 'p21',
-    autoTarget: 'p1031',
+    autoTarget: '',
     autoN1: true,
     autoHourly: true,
     postureProfile: 'auto',
@@ -212,10 +212,11 @@ const state = {
     });
   }
 
-  function buildSessionMeta(status) {
+function buildSessionMeta(status) {
     return {
       id: state.sessionId,
       preset: state.preset,
+      basePreset: state.basePreset || state.preset || 'p21',
       demo: state.demoMode,
       startIso: new Date(state.startMs).toISOString(),
       endIso: status === 'SEALED' ? new Date().toISOString() : null,
@@ -1162,7 +1163,7 @@ async function buildSessionTxtBlob(sessionId) {
     const meta = await idbGetSession(sessionId);
     const chunks = await idbGetChunks(sessionId);
     const parts = [];
-    parts.push(`#CFH_SLEEP_PWA_V2\tsession=${sessionId}\tpreset=${meta ? meta.preset : 'p21'}\tdemo=${meta && meta.demo ? 1 : 0}\tstart=${meta ? meta.startIso : ''}\n`);
+    parts.push(`#CFH_SLEEP_PWA_V2\tsession=${sessionId}\tpreset=${meta ? meta.preset : 'p21'}\tbase_preset=${meta ? (meta.basePreset || meta.preset || 'p21') : 'p21'}\tdemo=${meta && meta.demo ? 1 : 0}\tstart=${meta ? meta.startIso : ''}\n`);
     if (meta && Array.isArray(meta.markers)) {
       for (const m of meta.markers) {
         parts.push(`#MARKER ${m.ts} ${m.code}${m.label ? ' ' + m.label : ''}\n`);
@@ -1431,21 +1432,24 @@ banner.classList.add('ios-warn');
       bindDspMirrors();
     }
 
+const normAuto = (v) => (!v || String(v).trim().toLowerCase() === 'off') ? '' : String(v).trim();
+
     const updateAdvSummary = () => {
       const sum = $('advSummary');
       if (!sum) return;
-      const autoTxt = state.autoTarget ? 'AUTO→' + state.autoTarget : 'ROČNO';
+      const t = normAuto(state.autoTarget);
+      const autoTxt = t ? 'AUTO→' + t : 'ROČNO';
       sum.textContent = '⚙ Nastavitve, profil (' + state.basePreset + ' · ' + autoTxt + ') & diagnostika';
     };
 
     const setAutoConfig = (cfg) => {
       if (!cfg || typeof cfg !== 'object') return;
-      if (cfg.autoTarget !== undefined) state.autoTarget = cfg.autoTarget;
+      if (cfg.autoTarget !== undefined) state.autoTarget = normAuto(cfg.autoTarget);
       if (cfg.autoN1 !== undefined) state.autoN1 = Boolean(cfg.autoN1);
       if (cfg.autoHourly !== undefined) state.autoHourly = Boolean(cfg.autoHourly);
       if (state.dsp) {
         state.dsp.setAutoConfig({
-          autoTarget: state.autoTarget,
+          autoTarget: normAuto(state.autoTarget),
           autoN1: state.autoN1,
           autoHourly: state.autoHourly
         });
@@ -1462,7 +1466,7 @@ banner.classList.add('ios-warn');
     const psSel = $('presetSelect');
     if (psSel && psSel.value) state.basePreset = psSel.value;
     const apSel = $('autoProfileSelect');
-    if (apSel) state.autoTarget = apSel.value;
+    state.autoTarget = apSel ? normAuto(apSel.value) : normAuto(state.autoTarget);
     const chkN1 = $('chkAutoN1');
     if (chkN1) state.autoN1 = Boolean(chkN1.checked);
     const chkHourly = $('chkAutoHourly');
@@ -1474,7 +1478,7 @@ banner.classList.add('ios-warn');
       state.dsp.reset(
         state.basePreset,
         {
-          autoTarget: state.autoTarget,
+          autoTarget: normAuto(state.autoTarget),
           autoN1: state.autoN1,
           autoHourly: state.autoHourly
         },
@@ -1483,7 +1487,6 @@ banner.classList.add('ios-warn');
       syncDspState();
     }
     updateAdvSummary();
-
     $('btnConnect').addEventListener('click', () => connectAndStart(false));
     $('btnConnectAll').addEventListener('click', () => connectAndStart(true));
     $('btnDemoTest').addEventListener('click', () => runDemoSelftest());

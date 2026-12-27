@@ -214,6 +214,12 @@
       secRawCount = 0;
     }
 
+function normAutoTarget(v) {
+      if (v === null || v === undefined) return '';
+      const s = String(v).trim();
+      return (!s || s.toLowerCase() === 'off') ? '' : s;
+    }
+
     function reset(basePreset, autoCfg, postureProfile) {
       clearWatchdog();
       eegBuf.fill(0);
@@ -234,7 +240,7 @@
           : 'auto';
       const cfg = autoCfg && typeof autoCfg === 'object' ? autoCfg : {};
       const autoTarget =
-        cfg.autoTarget !== undefined ? cfg.autoTarget : 'p1031';
+        cfg.autoTarget !== undefined ? normAutoTarget(cfg.autoTarget) : 'p1031';
       const autoN1 = cfg.autoN1 !== undefined ? !!cfg.autoN1 : true;
       const autoHourly =
         cfg.autoHourly !== undefined ? !!cfg.autoHourly : true;
@@ -312,17 +318,16 @@
       dspState.lastEpochMs = 0;
     }
 
-    function setAutoConfig(cfg) {
+function setAutoConfig(cfg) {
       if (!cfg || typeof cfg !== 'object') return;
       if (cfg.autoTarget !== undefined) {
-        dspState.autoCfg.autoTarget = cfg.autoTarget;
+        dspState.autoCfg.autoTarget = normAutoTarget(cfg.autoTarget);
       }
       if (cfg.autoN1 !== undefined) dspState.autoCfg.autoN1 = !!cfg.autoN1;
       if (cfg.autoHourly !== undefined) {
         dspState.autoCfg.autoHourly = !!cfg.autoHourly;
       }
     }
-
     function setPostureProfile(profile) {
       const valid =
         profile === 'right_side' ||
@@ -979,7 +984,7 @@
       return true;
     }
 
-    function evaluateDynamicPreset(nowMs) {
+function evaluateDynamicPreset(nowMs) {
       const ts = typeof nowMs === 'number' ? nowMs : Date.now();
       const app = getApp();
       const curPreset = app.preset || dspState.basePreset;
@@ -1001,18 +1006,18 @@
         return;
       }
 
+      const target = normAutoTarget(cfg.autoTarget);
       if (
         dspState.batGuardLocked ||
         dspState.autoFaultLocked ||
         dspState.switchBusy ||
         dspState.manualTestActive ||
-        !cfg.autoTarget ||
-        cfg.autoTarget === base
+        !target ||
+        target === base
       ) {
         return;
       }
 
-      const target = cfg.autoTarget;
       const cooldownOk =
         dspState.lastSwitchDownMs === 0 ||
         ts - dspState.lastSwitchDownMs >= MS_5M;
@@ -1080,10 +1085,10 @@
         return { ok: false, reason: 'busy' };
       }
 
+      const normTarget = normAutoTarget(dspState.autoCfg.autoTarget);
       const target =
-        dspState.autoCfg.autoTarget &&
-        dspState.autoCfg.autoTarget !== dspState.basePreset
-          ? dspState.autoCfg.autoTarget
+        normTarget && normTarget !== dspState.basePreset
+          ? normTarget
           : dspState.basePreset === 'p1031'
           ? 'p1032'
           : 'p1031';
@@ -1116,19 +1121,19 @@
       const curPreset = app.preset || dspState.basePreset;
       const posLabel =
         POSTURE_LABELS[dspState.effectivePosture] || POSTURE_LABELS.UNKNOWN;
+      const normTarget = normAutoTarget(dspState.autoCfg.autoTarget);
       let modeTag;
       if (dspState.batGuardLocked) {
         modeTag = 'BAT≤25%';
       } else if (dspState.autoFaultLocked) {
         modeTag = 'FAULT';
-      } else if (dspState.autoCfg.autoTarget) {
-        modeTag = `AUTO→${dspState.autoCfg.autoTarget}`;
+      } else if (normTarget) {
+        modeTag = `AUTO→${normTarget}`;
       } else {
         modeTag = 'ROČNO';
       }
       return `Lega: ${posLabel} · Faza: ${dspState.stage} · Profil: ${curPreset} (${modeTag}) · Preklopi: ${dspState.switchCount}`;
     }
-
     function formatDspDiag() {
       const eogStr =
         dspState.eogAntiCorr === null ? 'null' : dspState.eogAntiCorr.toFixed(3);

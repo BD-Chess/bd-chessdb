@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Muse Sleep">
   <meta name="theme-color" content="#0b1120" id="metaThemeColor">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self';">
-  <title>CFH-Muse Sleep v2.0 · iPhone nočni snemalnik</title>
+  <title>CFH-Muse Sleep v2.0.1 · iPhone nočni snemalnik</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -559,7 +559,7 @@
 <body>
   <div class="wrap" id="setupView">
     <div class="hdr">
-      <div class="title">CFH-Muse Sleep <small style="font-weight:500;color:var(--muted)">v2.0</small></div>
+      <div class="title">CFH-Muse Sleep <small style="font-weight:500;color:var(--muted)">v2.0.1</small></div>
       <div class="hdr-right">
         <div class="font-ctrl" role="group" aria-label="Velikost pisave">
           <button id="fontDec" class="font-btn" type="button" aria-label="Manjša pisava">−</button>
@@ -627,14 +627,13 @@
           <option value="p1041">p1041 · 8ch EEG + 16ch Optika LOW POWER</option>
         </select>
 
-        <div class="drawer-label">Dinamični profil spanja (AUTO REM/MDL)</div>
+<div class="drawer-label">Dinamični profil spanja (AUTO REM/MDL)</div>
         <select id="autoProfileSelect" aria-label="Dinamični profil spanja AUTO REM/MDL">
-          <option value="off" selected>OFF (Fiksni izbrani profil)</option>
+          <option value="" selected>OFF (Fiksni izbrani profil)</option>
           <option value="p1031">AUTO varčni: osnovni → p1031 (16ch LOW POWER v REM/uspavanju)</option>
           <option value="p1032">AUTO polni: osnovni → p1032 (16ch HIGH POWER v REM/uspavanju)</option>
           <option value="p1035">AUTO blagi: osnovni → p1035 (4ch PPG LOW POWER v REM/uspavanju)</option>
         </select>
-
         <div class="auto-opts">
           <label class="chk-row" for="chkAutoN1">
             <input type="checkbox" id="chkAutoN1" checked>
@@ -672,10 +671,10 @@
           <span>Auto-črnina: 15 s</span>
         </div>
         <div class="mono" id="dspLog">DSP 1 Hz: čakam na tok podatkov…</div>
-        <div class="mono" id="statusLog">Pripravljen (v2.0).</div>
+        <div class="mono" id="statusLog">Pripravljen (v2.0.1).</div>
 
         <div class="notice" style="margin-top:12px;margin-bottom:0">
-          <strong>Kako deluje (v2.0):</strong><br>
+          <strong>Kako deluje (v2.0.1):</strong><br>
           1. Tapni <strong>Poveži Muse S Athena &amp; Snemaj</strong> — začne v mirnem bloku <code>B0_PRE (Normalno)</code> za čisto osnovno kalibracijo.<br>
           2. Ko greš spat, tapni en sam gumb <strong>🌙 Spanje (črn cel zaslon)</strong> — zapiše <code>#MARKER S SPANJE</code> in ugasne zaslon v popolno črnino.<br>
           3. Ob spanju na boku se vzglavniški kanal (npr. <code>TP10</code> na desnem boku) označi z nežno jantarno pikico in uteži samodejno preusmerijo na čista zgornja kanala.<br>
@@ -716,9 +715,8 @@
       </div>
     </div>
   </div>
-
-<script src="./sleep_dsp_v2.js?v=2.0.0"></script>
-  <script src="./sleep_app.js?v=2.0.0"></script>
+<script src="./sleep_dsp_v2.js?v=2.0.1"></script>
+  <script src="./sleep_app.js?v=2.0.1"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
