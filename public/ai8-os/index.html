@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="sl" data-lang="sl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BD × AI Lab · AI8-Live &amp; AI8-OS R8 (Dopolnitev R8: Člen 5)</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #101a1c;
+      --surface: #172527;
+      --surface2: #1d2e31;
+      --ink: #edf0e7;
+      --muted: #a8b6b2;
+      --line: #35484a;
+      --accent: #b7d9bb;
+      --accent2: #88cbc6;
+      --warn: #e6c687;
+      --lock: #d9a7a0;
+      --glow: rgba(136, 203, 198, 0.22);
+      --glow-strong: rgba(183, 217, 187, 0.34);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ec;
+      --surface: #eeece3;
+      --surface2: #e4e1d5;
+      --ink: #203c38;
+      --muted: #5c7068;
+      --line: #c7d0c5;
+      --accent: #396846;
+      --accent2: #206d69;
+      --warn: #8a5b13;
+      --lock: #8c3b32;
+      --glow: rgba(32, 109, 105, 0.14);
+      --glow-strong: rgba(57, 104, 70, 0.22);
+      --shadow: 0 10px 26px rgba(32, 60, 56, 0.1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    a {
+      color: var(--accent2);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    a:hover, a:focus-visible {
+      color: var(--accent);
+    }
+
+    /* Language visibility */
+    [data-lang="sl"] .i18n-en { display: none !important; }
+    [data-lang="en"] .i18n-sl { display: none !important; }
+
+    /* Top Staging Bar */
+    .staging-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 0.55rem 1rem;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+    }
+    .staging-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+    }
+    .staging-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.75rem;
+      font-size: 0.8rem;
+      min-width: 0;
+    }
+    .badge-staging {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--surface2);
+      border: 1px solid var(--warn);
+      color: var(--warn);
+      font-weight: 700;
+      font-size: 0.74rem;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .staging-note {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .staging-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .btn-ctrl, .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.34rem 0.72rem;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-ctrl:hover, .btn-ctrl:focus-visible, .link-pill:hover, .link-pill:focus-visible {
+      border-color: var(--accent2);
+      outline: none;
+    }
+    .btn-ctrl:active {
+      transform: translateY(1px);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 1.75rem 1.15rem 3.5rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 0.65rem 0 1.5rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.75rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent2);
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+    }
+    .hero h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .hero-lead {
+      margin: 0 0 1.35rem;
+      max-width: 960px;
+      font-size: 1.02rem;
+      color: var(--muted);
+    }
+    .hero-lead strong {
+      color: var(--ink);
+    }
+
+    .identity-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card-accent {
+      border-left: 4px solid var(--accent);
+    }
+    .card-accent2 {
+      border-left: 4px solid var(--accent2);
+    }
+    .card-warn {
+      border-left: 4px solid var(--warn);
+    }
+    .card-lock {
+      border-left: 4px solid var(--lock);
+    }
+    .card-kicker {
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 0.3rem;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.12rem;
+      line-height: 1.3;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .card p + p {
+      margin-top: 0.55rem;
+    }
+    .card strong {
+      color: var(--ink);
+    }
+    .guarantee-strip {
+      background: var(--surface2);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent2);
+      border-radius: 10px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .guarantee-strip strong {
+      color: var(--ink);
+    }
+
+    /* Section Headings */
+    .section {
+      margin-top: 2.35rem;
+    }
+    .section-header {
+      margin-bottom: 1rem;
+    }
+    .section-header h2 {
+      margin: 0 0 0.3rem;
+      font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+      letter-spacing: -0.01em;
+    }
+    .section-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+      max-width: 920px;
+    }
+
+    /* Cockpit: SVG + Sticky Inspector */
+    .cockpit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.95rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-live { background: var(--accent); }
+    .dot-cycle { background: var(--accent2); }
+    .dot-staging { background: var(--warn); }
+    .dot-guard { background: var(--lock); }
+
+    /* Quick-select chips */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      margin-bottom: 0.9rem;
+      padding: 0.65rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .chip-btn {
+      padding: 0.28rem 0.58rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .chip-btn:hover, .chip-btn:focus-visible {
+      color: var(--ink);
+      border-color: var(--accent2);
+      outline: none;
+    }
+    .chip-btn.is-active {
+      background: var(--accent2);
+      color: #0b1516;
+      border-color: var(--accent2);
+      font-weight: 700;
+    }
+    [data-theme="light"] .chip-btn.is-active {
+      color: #ffffff;
+    }
+
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 1.1rem;
+      align-items: start;
+    }
+    .svg-frame {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.65rem;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+    #arch-svg {
+      display: block;
+      width: 100%;
+      min-width: 860px;
+      height: auto;
+      user-select: none;
+    }
+
+    /* SVG Styles & Upright Figure-8 Animation */
+    .band-bg {
+      fill: var(--surface2);
+      fill-opacity: 0.48;
+      stroke: var(--line);
+      stroke-width: 1;
+      stroke-dasharray: 4 4;
+    }
+    .band-label {
+      fill: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .rhp8-halo {
+      fill: none;
+      stroke: var(--accent2);
+      stroke-width: 18;
+      stroke-opacity: 0.12;
+      stroke-linecap: round;
+    }
+    .rhp8-track {
+      fill: none;
+      stroke: var(--accent2);
+      stroke-width: 3.5;
+      stroke-opacity: 0.72;
+    }
+    .rhp8-flow {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3;
+      stroke-dasharray: 12 16;
+      stroke-linecap: round;
+      animation: rhp8Flow 26s linear infinite;
+    }
+    .rhp8-flow-rev {
+      fill: none;
+      stroke: var(--warn);
+      stroke-width: 2;
+      stroke-dasharray: 6 22;
+      stroke-opacity: 0.85;
+      stroke-linecap: round;
+      animation: rhp8FlowRev 32s linear infinite;
+    }
+    @keyframes rhp8Flow {
+      from { stroke-dashoffset: 560; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes rhp8FlowRev {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 560; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rhp8-flow, .rhp8-flow-rev {
+        animation: none;
+      }
+    }
+
+    .arch-edge {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 1.65;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease, stroke-opacity 0.18s ease;
+    }
+    .arch-edge.edge-dashed {
+      stroke-dasharray: 5 4;
+    }
+    .arch-edge.is-lit {
+      stroke: var(--accent);
+      stroke-width: 2.8;
+      stroke-opacity: 1;
+    }
+
+    .arch-node {
+      cursor: pointer;
+      outline: none;
+    }
+    .arch-node .node-box {
+      fill: var(--surface);
+      stroke: var(--line);
+      stroke-width: 1.6;
+      transition: stroke 0.15s ease, stroke-width 0.15s ease, fill 0.15s ease;
+    }
+    .arch-node[data-tone="live"] .node-box { stroke: var(--accent); }
+    .arch-node[data-tone="cycle"] .node-box { stroke: var(--accent2); stroke-width: 2.2; }
+    .arch-node[data-tone="staging"] .node-box { stroke: var(--warn); }
+    .arch-node[data-tone="guard"] .node-box { stroke: var(--lock); }
+
+    .arch-node:hover .node-box,
+    .arch-node:focus-visible .node-box {
+      fill: var(--surface2);
+      stroke-width: 2.5;
+    }
+    .arch-node.is-selected .node-box {
+      fill: var(--surface2);
+      stroke: var(--accent);
+      stroke-width: 3.2;
+      filter: drop-shadow(0 0 8px var(--glow-strong));
+    }
+    .node-title {
+      fill: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .node-sub {
+      fill: var(--muted);
+      font-size: 10.5px;
+    }
+    .node-tag {
+      fill: var(--accent2);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .waist-pill {
+      fill: var(--surface2);
+      stroke: var(--accent2);
+      stroke-width: 1.4;
+    }
+    .loop-caption {
+      fill: var(--accent2);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* Inspector Drawer */
+    .inspector {
+      position: sticky;
+      top: 4.1rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.15rem 1.2rem;
+      box-shadow: var(--shadow);
+    }
+    .insp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .insp-layer {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent2);
+    }
+    .insp-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: var(--surface2);
+      border: 1px solid var(--line);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .inspector h3 {
+      margin: 0 0 0.85rem;
+      font-size: 1.14rem;
+      line-height: 1.28;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 0.65rem;
+    }
+    .insp-block {
+      margin-bottom: 0.85rem;
+    }
+    .insp-block:last-child {
+      margin-bottom: 0;
+    }
+    .insp-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.22rem;
+    }
+    .insp-label.not-label {
+      color: var(--lock);
+    }
+    .insp-label.gate-label {
+      color: var(--accent);
+    }
+    .insp-text {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Grids for Below-Cockpit Sections */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .list-clean {
+      margin: 0.5rem 0 0;
+      padding-left: 1.1rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .list-clean li {
+      margin-bottom: 0.35rem;
+    }
+    .list-clean li strong {
+      color: var(--ink);
+    }
+
+    /* Tables */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      min-width: 600px;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.95rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface2);
+      color: var(--ink);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    td {
+      color: var(--muted);
+    }
+    td strong {
+      color: var(--ink);
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 0.14rem 0.48rem;
+      border-radius: 5px;
+      background: var(--surface2);
+      border: 1px solid var(--line);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .pill-warn {
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+    .pill-lock {
+      color: var(--lock);
+      border-color: var(--lock);
+    }
+
+    .callout-box {
+      margin-top: 1rem;
+      background: var(--surface2);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--lock);
+      border-radius: 10px;
+      padding: 0.95rem 1.15rem;
+      font-size: 0.89rem;
+      color: var(--muted);
+    }
+    .callout-box strong {
+      color: var(--ink);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 3rem;
+      padding-top: 1.35rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .cockpit-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .inspector {
+        position: static;
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 820px) {
+      .identity-grid, .grid-3, .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 720px) {
+      .container {
+        padding: 1.2rem 0.85rem 2.5rem;
+      }
+      .grid-4 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .staging-inner {
+        align-items: flex-start;
+      }
+      .chips-wrap {
+        max-height: 148px;
+        overflow-y: auto;
+      }
+      .staging-bar {
+        position: static;
+      }
+    }
+
+    /* Stage 2 accessibility and responsive containment */
+    .badge-staging {
+      white-space: normal;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .staging-meta, .staging-controls, .svg-frame, .table-wrap, .inspector {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .card, .guarantee-strip, .insp-text, .footer, .callout-box, .staging-note {
+      overflow-wrap: anywhere;
+    }
+    .insp-top {
+      flex-wrap: wrap;
+    }
+    .btn-ctrl:focus-visible, .link-pill:focus-visible, .chip-btn:focus-visible,
+    .svg-frame:focus-visible, .table-wrap:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent2);
+      outline-offset: 3px;
+    }
+    .arch-node:focus-visible .node-box {
+      stroke: var(--accent2);
+      stroke-width: 3.5;
+      stroke-dasharray: 6 3;
+    }
+    .band-label {
+      text-transform: none;
+    }
+    [data-motion-paused="true"] .rhp8-flow,
+    [data-motion-paused="true"] .rhp8-flow-rev {
+      animation-play-state: paused;
+    }
+    #btn-motion:disabled {
+      cursor: default;
+      opacity: 0.75;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP PRODUCTION BAR -->
+  <header class="staging-bar" role="banner">
+    <div class="staging-inner">
+      <div class="staging-meta">
+        <span class="badge-staging">
+          <span aria-hidden="true">●</span>
+          <span class="i18n-sl">LIVE · AI8-Live / AI8-OS R8 (RHP8) · BD GO</span>
+          <span class="i18n-en">LIVE · AI8-Live / AI8-OS R8 (RHP8) · BD GO</span>
+        </span>
+        <span class="staging-note">
+          <span class="i18n-sl">Ustavna dopolnitev R8 (Člen 5) · 0 prelomnih URL migracij · R1–R7 100 % nedotaknjeni · 2026-12-27</span>
+          <span class="i18n-en">Constitutional Amendment R8 (Article 5) · 0 breaking URL migrations · R1–R7 100% intact · 2026-12-27</span>
+        </span>
+      </div>
+      <div class="staging-controls">
+        <a class="link-pill" href="../">
+          <span aria-hidden="true">←</span>
+          <span class="i18n-sl">Domov (MDL×DCC.org)</span>
+          <span class="i18n-en">Home (MDL×DCC.org)</span>
+        </a>
+        <button type="button" id="btn-lang" class="btn-ctrl" aria-label="Preklopi jezik SL / EN">
+          <span class="mono">SL ↔ EN</span>
+        </button>
+        <button type="button" id="btn-theme" class="btn-ctrl" aria-label="Preklopi temo Dark / Light">
+          <span class="i18n-sl">Tema: Temna</span>
+          <span class="i18n-en">Theme: Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO SECTION -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="eyebrow">
+        <span>BD × AI Lab · AI8-Live &amp; AI8-OS · R8 (Člen 5 / Article 5)</span>
+      </div>
+      <h1 id="hero-title">
+        <span class="i18n-sl">AI8-Live – živi raziskovalni laboratorij, ki ga poganja AI8-OS.</span>
+        <span class="i18n-en">AI8-Live – a living research laboratory powered by AI8-OS.</span>
+      </h1>
+      <p class="hero-lead">
+        <span class="i18n-sl">
+          Ustavna dopolnitev <strong>R8 (Člen 5)</strong> utrjuje jasno razmejitev identitete in uvaja živo pokončno osmico <strong>RHP8</strong> za neprekinjeno meddomensko odkrivanje ter empirično preverjanje v <strong>Areni (R4)</strong> — <strong>neprekinjeno 24/7, tudi ko ustanovitelj spi ali pohaja</strong>.
+        </span>
+        <span class="i18n-en">
+          Constitutional Amendment <strong>R8 (Article 5)</strong> codifies crisp identity boundaries and introduces the living upright figure-8 <strong>RHP8</strong> for continuous cross-domain discovery and empirical verification in the <strong>Arena (R4)</strong> — running <strong>continuously 24/7 — even when the founder sleeps or hikes</strong>.
+        </span>
+      </p>
+
+      <div class="identity-grid">
+        <article class="card card-accent">
+          <div class="card-kicker">
+            <span class="i18n-sl">ŽIVA RAZISKOVALNA HIŠA</span>
+            <span class="i18n-en">LIVING RESEARCH HOUSE</span>
+          </div>
+          <h2>AI8-Live</h2>
+          <p class="i18n-sl">
+            Celotna živa raziskovalna hiša: človeška avtoriteta <strong>BD</strong>, AI agenti, en sam aktivni koordinator (<code>Gem1 #5 / G5</code>, <code>epoch 5</code>), neodvisna svetovalca z dostopom samo za branje (<code>GD</code>, <code>G4</code>), računalniška flota štirih gostiteljev (<code>OMEN · BD-VM · Razer · HP PC</code>), <strong>41 javnih projektnih skupin</strong> (<code>A–D</code>) in preverjeni raziskovalni rezultati. Raziskovalni proces poteka <strong>neprekinjeno 24/7 — tudi ko ustanovitelj spi ali pohaja</strong>.
+          </p>
+          <p class="i18n-en">
+            The entire living research house: founder <strong>BD</strong>, AI agents, single active coordinator (<code>Gem1 #5 / G5</code>, <code>epoch 5</code>), independent read-only advisors (<code>GD</code>, <code>G4</code>), 4-host compute fleet (<code>OMEN · BD-VM · Razer · HP PC</code>), <strong>41 public project groups</strong> (<code>A–D</code>), and verified results running <strong>continuously 24/7 — even when the founder sleeps or hikes</strong>.
+          </p>
+        </article>
+
+        <article class="card card-accent2">
+          <div class="card-kicker">
+            <span class="i18n-sl">OPERACIJSKI SISTEM SODELOVANJA</span>
+            <span class="i18n-en">COLLABORATION OPERATING SYSTEM</span>
+          </div>
+          <h2>AI8-OS</h2>
+          <p class="i18n-sl">
+            Operacijski sistem raziskovalnega sodelovanja in cikličnega razvoja, ki poganja <strong>AI8-Live</strong>: usklajuje zakup koordinatorja (<code>COORDINATOR_LEASE.json</code>), protokole <code>fRHP</code>, <code>fRHPi</code> in pokončno osmico <code>RHP8</code>, <code>TEAMWORK R7.1</code>, <code>ZBORx</code>, dokazna vrata <code>Arena (R4) + 8zNAS</code> ter objavo brez drifta (<code>8zWEB</code>).
+          </p>
+          <p class="i18n-en">
+            The operating system of research collaboration and cyclic development powering <strong>AI8-Live</strong>: orchestrating coordinator leasing (<code>COORDINATOR_LEASE.json</code>), protocols <code>fRHP</code>, <code>fRHPi</code>, and the upright figure-8 <code>RHP8</code>, <code>TEAMWORK R7.1</code>, <code>ZBORx</code>, evidence gates <code>Arena (R4) + 8zNAS</code>, and zero-drift publication (<code>8zWEB</code>).
+          </p>
+        </article>
+      </div>
+
+      <div class="guarantee-strip">
+        <span class="i18n-sl">
+          <strong>Izrecno jamstvo nezlomljivosti (Non-Breaking Guarantee):</strong> <code>AI8-OS</code> NE preimenuje in NE nadomešča strojnega <strong><code>8Z OS</code></strong> (<code>/OS/</code>); raziskovalni organ <strong><code>8zMMM</code></strong> ohranja <code>/BDxAI/8zmind/</code>, <code>8zmind.*</code> in <code>READ-ONLY 8zmind_v03</code>; ustavne revizije <strong><code>R1–R7</code></strong> ostajajo 100 % bajtno nedotaknjene pod create-only <strong><code>R8 (Člen 5)</code></strong>; <strong><code>AI8E</code></strong> Strangler/Adapter (<code>8zmmm.ai8e</code>, <code>[OFF | DUAL | EVO]</code>) ohranja obstoječa ogrodja do preverjenega <code>PASS</code>.
+        </span>
+        <span class="i18n-en">
+          <strong>Explicit Non-Breaking Guarantee:</strong> <code>AI8-OS</code> does NOT rename or replace bare-metal <strong><code>8Z OS</code></strong> (<code>/OS/</code>); research organ <strong><code>8zMMM</code></strong> preserves <code>/BDxAI/8zmind/</code>, <code>8zmind.*</code>, and <code>READ-ONLY 8zmind_v03</code>; constitutional revisions <strong><code>R1–R7</code></strong> remain 100% byte-intact under create-only <strong><code>R8 (Article 5)</code></strong>; <strong><code>AI8E</code></strong> Strangler/Adapter (<code>8zmmm.ai8e</code>, <code>[OFF | DUAL | EVO]</code>) preserves existing harnesses until verified <code>PASS</code>.
+        </span>
+      </div>
+    </section>
+
+    <!-- CENTERPIECE INTERACTIVE SVG COCKPIT -->
+    <section class="section" aria-labelledby="cockpit-title">
+      <div class="section-header">
+        <h2 id="cockpit-title">
+          <span class="i18n-sl">Interaktivna arhitektura AI8-Live &amp; AI8-OS R8 · Živa pokončna osmica (RHP8)</span>
+          <span class="i18n-en">Interactive AI8-Live &amp; AI8-OS R8 Architecture · Living Upright Figure-8 (RHP8)</span>
+        </h2>
+        <p>
+          <span class="i18n-sl">Izberite katerokoli izmed 15 vozlišč na diagramu ali hitrih gumbih spodaj (Tipkovnica: <code>Tab</code> + <code>Enter/Preslednica</code> ali klik) za pregled vloge, razmejitve (Kaj NI) in dokaznih vrat.</span>
+          <span class="i18n-en">Select any of the 15 nodes in the diagram or quick-select chips below (Keyboard: <code>Tab</code> + <code>Enter/Space</code> or click) to inspect its Role, What It Is NOT, and Evidence Gates.</span>
+        </p>
+      </div>
+
+      <div class="cockpit-bar">
+        <button type="button" id="btn-motion" class="btn-ctrl" aria-pressed="false">
+          <span class="i18n-sl">Premor animacije RHP8</span>
+          <span class="i18n-en">Pause RHP8 animation</span>
+        </button>
+        <div class="legend" role="group" aria-label="Legenda statusov">
+          <span class="legend-item"><span class="dot dot-live"></span><span class="i18n-sl">DELUJOČE (LIVE)</span><span class="i18n-en">LIVE MODULE</span></span>
+          <span class="legend-item"><span class="dot dot-cycle"></span><span class="i18n-sl">RHP8 Živa osmica (Cikel)</span><span class="i18n-en">RHP8 Living Figure-8 (Cycle)</span></span>
+          <span class="legend-item"><span class="dot dot-staging"></span><span class="i18n-sl">CILJNO / STAGING (R8)</span><span class="i18n-en">TARGET / STAGING (R8)</span></span>
+          <span class="legend-item"><span class="dot dot-guard"></span><span class="i18n-sl">Ustavna varovalka / BD GO</span><span class="i18n-en">Constitutional Guard / BD GO</span></span>
+        </div>
+      </div>
+
+      <!-- Quick-Select Chips for Desktop & Effortless Mobile Inspection -->
+      <div id="quick-chips" class="chips-wrap" role="group" aria-label="Hitra izbira vozlišč"></div>
+
+      <div class="cockpit-grid">
+        <div class="svg-frame" tabindex="0" role="region" aria-label="Vodoravno pomični arhitekturni diagram">
+          <svg id="arch-svg" viewBox="0 0 1160 920" role="group" aria-label="Interaktivni arhitekturni diagram AI8-Live in AI8-OS R8 z živo pokončno osmico RHP8">
+            <defs>
+              <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent)" />
+              </marker>
+              <marker id="arrow-accent2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent2)" />
+              </marker>
+              <marker id="arrow-line" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--muted)" />
+              </marker>
+            </defs>
+
+            <!-- Structural Horizontal Bands -->
+            <rect class="band-bg" x="18" y="16" width="1124" height="106" rx="10" />
+            <text class="band-label" data-sl="PAS 1 · ČLOVEŠKA AVTORITETA IN NEODVISNO SVETOVANJE" data-en="BAND 1 · HUMAN AUTHORITY &amp; INDEPENDENT READ-ONLY ADVISORS" x="32" y="34">PAS 1 · ČLOVEŠKA AVTORITETA IN NEODVISNO SVETOVANJE</text>
+
+            <rect class="band-bg" x="18" y="134" width="1124" height="106" rx="10" />
+            <text class="band-label" data-sl="PAS 2 · AI8-OS KOORDINACIJA (G5) &amp; 24/7 RAČUNALNIŠKA FLOTA" data-en="BAND 2 · AI8-OS COORDINATION (G5) &amp; 24/7 COMPUTE FLEET" x="32" y="152">PAS 2 · AI8-OS KOORDINACIJA (G5) &amp; 24/7 RAČUNALNIŠKA FLOTA</text>
+
+            <rect class="band-bg" x="18" y="252" width="1124" height="236" rx="10" />
+            <text class="band-label" data-sl="PAS 3 · ZGORNJA ZANKA OSMICE (8) · DIVERGENCA, MEDDOMENSKO ODKRIVANJE &amp; 8zMMM" data-en="BAND 3 · UPPER LOOP OF FIGURE-8 (8) · DIVERGENCE, CROSS-DOMAIN DISCOVERY &amp; 8zMMM" x="32" y="270">PAS 3 · ZGORNJA ZANKA OSMICE (8) · DIVERGENCA, MEDDOMENSKO ODKRIVANJE &amp; 8zMMM</text>
+
+            <rect class="band-bg" x="18" y="500" width="1124" height="278" rx="10" />
+            <text class="band-label" data-sl="PAS 4 · SPODNJA ZANKA OSMICE (8) · KONVERGENCA, ARENA (R4), 8zNAS, SPOMIN &amp; 8zWEB" data-en="BAND 4 · LOWER LOOP OF FIGURE-8 (8) · CONVERGENCE, ARENA (R4), 8zNAS, MEMORY &amp; 8zWEB" x="32" y="518">PAS 4 · SPODNJA ZANKA OSMICE (8) · KONVERGENCA, ARENA (R4), 8zNAS, MEMORY &amp; 8zWEB</text>
+
+            <rect class="band-bg" x="18" y="790" width="1124" height="114" rx="10" />
+            <text class="band-label" data-sl="PAS 5 · JAVNI PORTFELJ AI8-Live · 41 SKUPIN V 4 RAZREDIH PREVERJANJA (A–D)" data-en="BAND 5 · AI8-Live PUBLIC PORTFOLIO · 41 GROUPS ACROSS 4 VERIFICATION CLASSES (A–D)" x="32" y="808">PAS 5 · JAVNI PORTFELJ AI8-Live · 41 SKUPIN V 4 RAZREDIH PREVERJANJA (A–D)</text>
+
+            <!-- LIVING UPRIGHT FIGURE-8 (RHP8) INFINITY TRACK -->
+            <!-- Continuous Upright Figure-8 crossing at waist (580, 488):
+                 Waist -> Upper-Left (8zMMM) -> Top Apex -> Upper-Right (SeedSpark/CDTE) -> Waist -> Lower-Left (fRHP/ZBORx) -> Bottom Arena -> Lower-Right (RoSE/GRAVEYARD) -> back UP to Waist -->
+            <path id="rhp8-halo-path" class="rhp8-halo"
+              d="M 580 488
+                 C 390 455, 250 405, 260 335
+                 C 270 320, 450 330, 580 330
+                 C 710 330, 890 320, 900 335
+                 C 910 405, 770 455, 580 488
+                 C 395 522, 235 575, 245 655
+                 C 255 723, 435 740, 580 740
+                 C 725 740, 875 723, 885 655
+                 C 895 575, 765 522, 580 488 Z" />
+
+            <path id="rhp8-base-track" class="rhp8-track"
+              d="M 580 488
+                 C 390 455, 250 405, 260 335
+                 C 270 320, 450 330, 580 330
+                 C 710 330, 890 320, 900 335
+                 C 910 405, 770 455, 580 488
+                 C 395 522, 235 575, 245 655
+                 C 255 723, 435 740, 580 740
+                 C 725 740, 875 723, 885 655
+                 C 895 575, 765 522, 580 488 Z" />
+
+            <path id="rhp8-energy-flow" class="rhp8-flow"
+              d="M 580 488
+                 C 390 455, 250 405, 260 335
+                 C 270 320, 450 330, 580 330
+                 C 710 330, 890 320, 900 335
+                 C 910 405, 770 455, 580 488
+                 C 395 522, 235 575, 245 655
+                 C 255 723, 435 740, 580 740
+                 C 725 740, 875 723, 885 655
+                 C 895 575, 765 522, 580 488 Z" />
+
+            <path id="rhp8-reverse-pulse" class="rhp8-flow-rev"
+              d="M 580 488
+                 C 390 455, 250 405, 260 335
+                 C 270 320, 450 330, 580 330
+                 C 710 330, 890 320, 900 335
+                 C 910 405, 770 455, 580 488
+                 C 395 522, 235 575, 245 655
+                 C 255 723, 435 740, 580 740
+                 C 725 740, 875 723, 885 655
+                 C 895 575, 765 522, 580 488 Z" />
+
+            <!-- Directional Arrow Guides along the Upright Figure-8 -->
+            <path d="M 545 330 L 615 330" stroke="var(--accent)" stroke-width="2.4" fill="none" marker-end="url(#arrow-accent)" />
+            <path d="M 795 434 L 725 456" stroke="var(--accent2)" stroke-width="2.4" fill="none" marker-end="url(#arrow-accent2)" />
+            <path d="M 435 522 L 365 546" stroke="var(--accent2)" stroke-width="2.4" fill="none" marker-end="url(#arrow-accent2)" />
+            <path d="M 540 740 L 620 740" stroke="var(--accent)" stroke-width="2.4" fill="none" marker-end="url(#arrow-accent)" />
+            <path d="M 805 552 L 730 524" stroke="var(--accent)" stroke-width="2.4" fill="none" marker-end="url(#arrow-accent)" />
+            <path d="M 430 455 L 360 432" stroke="var(--accent2)" stroke-width="2.4" fill="none" marker-end="url(#arrow-accent2)" />
+
+            <!-- Loop Labels & Cross-Domain Bridge Caption -->
+            <rect class="waist-pill" x="325" y="281" width="510" height="24" rx="12" />
+            <text class="loop-caption" data-maxw="486" text-anchor="middle" x="580" y="297"
+              data-sl="8zTSP ↔ 8zC ↔ 8zAI ↔ 8zVC ↔ CFH-Muse ↔ Izumi"
+              data-en="8zTSP ↔ 8zC ↔ 8zAI ↔ 8zVC ↔ CFH-Muse ↔ Inventions">8zTSP ↔ 8zC ↔ 8zAI ↔ 8zVC ↔ CFH-Muse ↔ Izumi</text>
+
+            <rect class="waist-pill" x="345" y="754" width="470" height="22" rx="11" />
+            <text class="loop-caption" data-maxw="446" text-anchor="middle" x="580" y="769"
+              data-sl="ARENA (R4) → 8zNAS → RoSE / GRAVEYARD → RHP8"
+              data-en="ARENA (R4) → 8zNAS → RoSE / GRAVEYARD → RHP8">ARENA (R4) → 8zNAS → RoSE / GRAVEYARD → RHP8</text>
+
+            <!-- STRUCTURAL CONNECTOR EDGES (data-from / data-to for interactive lighting) -->
+            <g id="svg-edges">
+              <!-- Band 1 -> Band 2 & Band 3 -->
+              <path class="arch-edge" data-from="bd" data-to="ai8os_coord" d="M 210 112 L 330 162" marker-end="url(#arrow-line)" />
+              <path class="arch-edge" data-from="bd" data-to="hai8" d="M 355 78 L 415 78" marker-end="url(#arrow-line)" />
+              <path class="arch-edge edge-dashed" data-from="hai8" data-to="rhp8_core" d="M 590 112 V 246 H 845 V 311 H 580 V 420" marker-end="url(#arrow-accent2)" />
+              <path class="arch-edge edge-dashed" data-from="advisors" data-to="ai8os_coord" d="M 805 112 L 560 162" marker-end="url(#arrow-line)" />
+              <path class="arch-edge edge-dashed" data-from="advisors" data-to="arena_nas" d="M 1115 90 H 1134 V 638 H 670 V 654" marker-end="url(#arrow-line)" />
+
+              <!-- Band 2 <-> Band 3 -->
+              <path class="arch-edge" data-from="ai8os_coord" data-to="hosts_fleet" d="M 570 196 L 615 196" marker-end="url(#arrow-line)" />
+              <path class="arch-edge" data-from="ai8os_coord" data-to="mind_states" d="M 130 230 H 28 V 355 H 55" marker-end="url(#arrow-line)" />
+              <path class="arch-edge" data-from="hosts_fleet" data-to="seedspark_cdte" d="M 925 230 V 318" marker-end="url(#arrow-line)" />
+              <path class="arch-edge edge-dashed" data-from="hosts_fleet" data-to="arena_nas" d="M 1100 204 H 1126 V 630 H 600 V 654" marker-end="url(#arrow-line)" />
+
+              <!-- Upper Loop internal connections -->
+              <path class="arch-edge" data-from="mind_states" data-to="rhp8_core" d="M 390 365 L 430 420" marker-end="url(#arrow-accent2)" />
+              <path class="arch-edge" data-from="rhp8_core" data-to="mind_states" d="M 405 448 L 380 392" marker-end="url(#arrow-accent)" />
+              <path class="arch-edge" data-from="rhp8_core" data-to="seedspark_cdte" d="M 735 420 L 770 365" marker-end="url(#arrow-accent2)" />
+              <path class="arch-edge" data-from="seedspark_cdte" data-to="rhp8_core" d="M 770 388 L 755 442" marker-end="url(#arrow-accent)" />
+
+              <!-- Waist -> Lower Loop Convergence -->
+              <path class="arch-edge" data-from="rhp8_core" data-to="frhp_frhpi" d="M 450 506 L 260 546" marker-end="url(#arrow-accent2)" />
+              <path class="arch-edge" data-from="frhp_frhpi" data-to="rhp8_core" d="M 395 575 H 415 V 535 L 480 506" marker-end="url(#arrow-accent)" />
+              <path class="arch-edge" data-from="frhp_frhpi" data-to="teamwork_zbor" d="M 215 618 L 235 654" marker-end="url(#arrow-line)" />
+              <path class="arch-edge" data-from="teamwork_zbor" data-to="arena_nas" d="M 405 690 L 435 690" marker-end="url(#arrow-accent)" />
+              <path class="arch-edge" data-from="arena_nas" data-to="rose_graveyard" d="M 725 690 L 755 690" marker-end="url(#arrow-accent)" />
+              <path class="arch-edge" data-from="rose_graveyard" data-to="rhp8_core" d="M 855 654 V 646 H 740 V 540 L 690 506" marker-end="url(#arrow-accent)" />
+
+              <!-- Verification -> Publication & Portfolio -->
+              <path class="arch-edge" data-from="arena_nas" data-to="web_dist" d="M 710 654 L 730 640 V 582 H 765" marker-end="url(#arrow-line)" />
+              <path class="arch-edge" data-from="arena_nas" data-to="classes_ab" d="M 460 726 V 730 H 320 V 782 H 570 V 814 H 530 V 822" marker-end="url(#arrow-line)" />
+              <path class="arch-edge" data-from="web_dist" data-to="classes_cd" d="M 1105 600 H 1118 V 814 H 1050 V 822" marker-end="url(#arrow-line)" />
+            </g>
+
+            <!-- 15 INTERACTIVE NODES -->
+            <!-- Band 1 -->
+            <g class="arch-node" tabindex="0" role="button" data-node-id="bd" data-tone="guard"
+               aria-label="1 · BD · Človeška avtoriteta in rezervirani GO">
+              <rect class="node-box" x="45" y="44" width="310" height="68" rx="9" />
+              <text class="node-title" data-maxw="286" x="59" y="66"
+                data-sl="1 · BD (Človeška avtoriteta)"
+                data-en="1 · BD (Human Authority)">1 · BD (Človeška avtoriteta)</text>
+              <text class="node-sub" data-maxw="286" x="59" y="84"
+                data-sl="Vizija, semena, ustavne meje in rezervirani BD GO"
+                data-en="Vision, seeds, constitutional bounds &amp; reserved BD GO">Vizija, semena, ustavne meje in rezervirani BD GO</text>
+              <text class="node-tag" data-maxw="286" x="59" y="101"
+                data-sl="USTAVNA AVTORITETA · R1–R8 (Člen 5)"
+                data-en="CONSTITUTIONAL AUTHORITY · R1–R8 (Art. 5)">USTAVNA AVTORITETA · R1–R8 (Člen 5)</text>
+            </g>
+
+            <g class="arch-node" tabindex="0" role="button" data-node-id="hai8" data-tone="live"
+               aria-label="2 · HAI8 (/hai8/) · Vstopna točka analogij R5">
+              <rect class="node-box" x="415" y="44" width="330" height="68" rx="9" />
+              <text class="node-title" data-maxw="306" x="429" y="66"
+                data-sl="2 · HAI8 (/hai8/) · Vstop analogij R5"
+                data-en="2 · HAI8 (/hai8/) · R5 Analogy Entry">2 · HAI8 (/hai8/) · Vstop analogij R5</text>
+              <text class="node-sub" data-maxw="306" x="429" y="84"
+                data-sl="Iskre sodelovanja človek × AI: NE → zasuk → EVREKA!"
+                data-en="Human × AI sparks: NO → pivot → EUREKA!">Iskre sodelovanja človek × AI: NE → zasuk → EVREKA!</text>
+              <text class="node-tag" data-maxw="306" x="429" y="101"
+                data-sl="DELUJOČE · Hrani zgornjo zanko RHP8"
+                data-en="LIVE · Feeds RHP8 upper discovery loop">DELUJOČE · Hrani zgornjo zanko RHP8</text>
+            </g>
+
+            <g class="arch-node" tabindex="0" role="button" data-node-id="advisors" data-tone="guard"
+               aria-label="3 · GD × G4 · Neodvisna svetovalca z dostopom samo za branje">
+              <rect class="node-box" x="805" y="44" width="310" height="68" rx="9" />
+              <text class="node-title" data-maxw="286" x="819" y="66"
+                data-sl="3 · GD × G4 (Neodvisna svetovalca)"
+                data-en="3 · GD × G4 (Independent Advisors)">3 · GD × G4 (Neodvisna svetovalca)</text>
+              <text class="node-sub" data-maxw="286" x="819" y="84"
+                data-sl="Zunanji R4 &amp; notranji R6 pregled · 0 cronov · 0 ukazov"
+                data-en="External R4 &amp; internal R6 review · 0 crons · 0 fleet cmds">Zunanji R4 &amp; notranji R6 pregled · 0 cronov · 0 ukazov</text>
+              <text class="node-tag" data-maxw="286" x="819" y="101"
+                data-sl="NEODVISNA PRESOJA · G4 ≠ Gate-4"
+                data-en="INDEPENDENT AUDIT · G4 ≠ Gate-4">NEODVISNA PRESOJA · G4 ≠ Gate-4</text>
+            </g>
+
+            <!-- Band 2 -->
+            <g class="arch-node" tabindex="0" role="button" data-node-id="ai8os_coord" data-tone="live"
+               aria-label="4 · AI8-OS · Koordinator G5 (epoch 5)">
+              <rect class="node-box" x="90" y="162" width="480" height="68" rx="9" />
+              <text class="node-title" data-maxw="454" x="104" y="184"
+                data-sl="4 · AI8-OS · G5 (epoch 5 · Gem1 #5 · 24/7)"
+                data-en="4 · AI8-OS · G5 (epoch 5 · Gem1 #5 · 24/7)">4 · AI8-OS · G5 (epoch 5 · Gem1 #5 · 24/7)</text>
+              <text class="node-sub" data-maxw="454" x="104" y="202"
+                data-sl="SINGLE_ACTIVE_COORDINATOR · COORDINATOR_LEASE.json · 3 croni"
+                data-en="SINGLE_ACTIVE_COORDINATOR · COORDINATOR_LEASE.json · 3 crons">SINGLE_ACTIVE_COORDINATOR · COORDINATOR_LEASE.json · 3 croni</text>
+              <text class="node-tag" data-maxw="454" x="104" y="219"
+                data-sl="DELUJOČE · GpuLeaseBrokerV04 · Brez dvojnega pisanja"
+                data-en="LIVE · GpuLeaseBrokerV04 · Split-brain prevented">DELUJOČE · GpuLeaseBrokerV04 · Brez dvojnega pisanja</text>
+            </g>
+
+            <g class="arch-node" tabindex="0" role="button" data-node-id="hosts_fleet" data-tone="live"
+               aria-label="5 · AI8-Live · 4 gostitelji 24/7">
+              <rect class="node-box" x="615" y="162" width="485" height="68" rx="9" />
+              <text class="node-title" data-maxw="458" x="629" y="184"
+                data-sl="5 · AI8-Live · 4 gostitelji (24/7 računalniška flota)"
+                data-en="5 · AI8-Live · 4 Hosts (24/7 Compute Fleet)">5 · AI8-Live · 4 gostitelji (24/7 računalniška flota)</text>
+              <text class="node-sub" data-maxw="458" x="629" y="202"
+                data-sl="OMEN RTX 5090 ≤21.5 GiB · BD-VM 8vCPU/60GiB · Razer RTX 3080 ≤7.2 GiB · HP PC (GemW)"
+                data-en="OMEN RTX 5090 ≤21.5 GiB · BD-VM 8vCPU/60GiB · Razer RTX 3080 ≤7.2 GiB · HP PC (GemW)">OMEN RTX 5090 ≤21.5 GiB · BD-VM 8vCPU/60GiB · Razer RTX 3080 ≤7.2 GiB · HP PC (GemW)</text>
+              <text class="node-tag" data-maxw="458" x="629" y="219"
+                data-sl="DELUJOČE 24/7 · Tudi ko ustanovitelj spi ali pohaja"
+                data-en="LIVE 24/7 · Even when the founder sleeps or hikes">DELUJOČE 24/7 · Tudi ko ustanovitelj spi ali pohaja</text>
+            </g>
+
+            <!-- Band 3: Upper Loop & Waist of the Upright Figure-8 -->
+            <g class="arch-node" tabindex="0" role="button" data-node-id="mind_states" data-tone="live"
+               aria-label="6 · 8zMMM · Mind & Mirror">
+              <rect class="node-box" x="55" y="318" width="335" height="74" rx="9" />
+              <text class="node-title" data-maxw="310" x="69" y="340"
+                data-sl="6 · 8zMMM · Mind &amp; Mirror (/BDxAI/8zmind/)"
+                data-en="6 · 8zMMM · Mind &amp; Mirror (/BDxAI/8zmind/)">6 · 8zMMM · Mind &amp; Mirror (/BDxAI/8zmind/)</text>
+              <text class="node-sub" data-maxw="310" x="69" y="358"
+                data-sl="WAKE Gate-4 ≤256 MiB · REM/NREM · Mirror R→W ≤1.5%"
+                data-en="WAKE Gate-4 ≤256 MiB · REM/NREM · Mirror R→W ≤1.5%">WAKE Gate-4 ≤256 MiB · REM/NREM · Mirror R→W ≤1.5%</text>
+              <text class="node-tag" data-maxw="310" x="69" y="376"
+                data-sl="DELUJOČE · R0 Parse First · READ-ONLY 8zmind_v03"
+                data-en="LIVE · R0 Parse First · READ-ONLY 8zmind_v03">DELUJOČE · R0 Parse First · READ-ONLY 8zmind_v03</text>
+            </g>
+
+            <g class="arch-node" tabindex="0" role="button" data-node-id="seedspark_cdte" data-tone="live"
+               aria-label="8 · SeedSpark, CDTE in AI8E">
+              <rect class="node-box" x="770" y="318" width="335" height="74" rx="9" />
+              <text class="node-title" data-maxw="310" x="784" y="340"
+                data-sl="8 · SeedSpark · CDTE · AI8E"
+                data-en="8 · SeedSpark · CDTE · AI8E">8 · SeedSpark · CDTE · AI8E</text>
+              <text class="node-sub" data-maxw="310" x="784" y="358"
+                data-sl="spark_inbox · CDTE P01..P24 ISOLATED · 8zmmm.ai8e"
+                data-en="spark_inbox · CDTE P01..P24 ISOLATED · 8zmmm.ai8e">spark_inbox · CDTE P01..P24 ISOLATED · 8zmmm.ai8e</text>
+              <text class="node-tag" data-maxw="310" x="784" y="376"
+                data-sl="DELUJOČE F0 · Strangler [OFF | DUAL | EVO]"
+                data-en="LIVE F0 · Strangler [OFF | DUAL | EVO]">DELUJOČE F0 · Strangler [OFF | DUAL | EVO]</text>
+            </g>
+
+            <!-- NODE 7: RHP8 WAIST OF THE UPRIGHT FIGURE-8 (CENTERPIECE) -->
+            <g class="arch-node is-selected" tabindex="0" role="button" data-node-id="rhp8_core" data-tone="cycle"
+               aria-label="7 · RHP8 · Živa pokončna osmica na stičišču zank">
+              <rect class="node-box" x="405" y="420" width="350" height="86" rx="14" />
+              <text class="node-title" data-maxw="324" x="421" y="444"
+                data-sl="7 · RHP8 · Živa pokončna osmica (8)"
+                data-en="7 · RHP8 · Living Upright Figure-8 (8)">7 · RHP8 · Živa pokončna osmica (8)</text>
+              <text class="node-sub" data-maxw="324" x="421" y="463"
+                data-sl="Trajno meddomensko povezovanje · Tudi 3+ domen"
+                data-en="Continuous cross-domain synthesis · Including 3+ domains">Trajno meddomensko povezovanje · Tudi 3+ domen</text>
+              <text class="node-tag" data-maxw="324" x="421" y="482"
+                data-sl="STIČIŠČE OSMICE · ODKRIVANJE ⇅ PREVERJANJE"
+                data-en="FIGURE-8 CROSSING · DISCOVERY ⇅ VERIFICATION">STIČIŠČE OSMICE · ODKRIVANJE ⇅ PREVERJANJE</text>
+            </g>
+
+            <!-- Band 4: Lower Loop of the Upright Figure-8 -->
+            <g class="arch-node" tabindex="0" role="button" data-node-id="frhp_frhpi" data-tone="staging"
+               aria-label="9 · fRHPi in fRHP (11+1)">
+              <rect class="node-box" x="55" y="546" width="340" height="72" rx="9" />
+              <text class="node-title" data-maxw="314" x="69" y="568"
+                data-sl="9 · fRHPi &amp; fRHP (11+1 + Meta-Carbon)"
+                data-en="9 · fRHPi &amp; fRHP (11+1 + Meta-Carbon)">9 · fRHPi &amp; fRHP (11+1 + Meta-Carbon)</text>
+              <text class="node-sub" data-maxw="314" x="69" y="586"
+                data-sl="fRHPi znotraj domene · fRHP konvergentni načrt &amp; merila"
+                data-en="fRHPi intra-domain · fRHP convergent spec &amp; benchmarks">fRHPi znotraj domene · fRHP konvergentni načrt &amp; merila</text>
+              <text class="node-tag" data-maxw="314" x="69" y="604"
+                data-sl="ORKESTRIRANO G5 · Prehod v izvršljive hipoteze"
+                data-en="G5 ORCHESTRATED · Transition to testable hypotheses">ORKESTRIRANO G5 · Prehod v izvršljive hipoteze</text>
+            </g>
+
+            <g class="arch-node" tabindex="0" role="button" data-node-id="teamwork_zbor" data-tone="staging"
+               aria-label="10 · TEAMWORK R7.1 in ZBORx">
+              <rect class="node-box" x="75" y="654" width="330" height="72" rx="9" />
+              <text class="node-title" data-maxw="304" x="89" y="676"
+                data-sl="10 · TEAMWORK R7.1 &amp; ZBORx"
+                data-en="10 · TEAMWORK R7.1 &amp; ZBORx">10 · TEAMWORK R7.1 &amp; ZBORx</text>
+              <text class="node-sub" data-maxw="304" x="89" y="694"
+                data-sl="L0–L3 · ZBOR6/10+ · ≥2/3 kvorum · 1/6 dokazan veto"
+                data-en="L0–L3 · ZBOR6/10+ · ≥2/3 quorum · 1/6 proven veto">L0–L3 · ZBOR6/10+ · ≥2/3 kvorum · 1/6 dokazan veto</text>
+              <text class="node-tag" data-maxw="304" x="89" y="712"
+                data-sl="ORKESTRIRANO G5 · Vrnitev 5→4 največ 2×"
+                data-en="G5 ORCHESTRATED · Stepback 5→4 max 2×">ORKESTRIRANO G5 · Vrnitev 5→4 največ 2×</text>
+            </g>
+
+            <g class="arch-node" tabindex="0" role="button" data-node-id="arena_nas" data-tone="live"
+               aria-label="11 · Arena (R4) in 8zNAS neodvisno preverjanje">
+              <rect class="node-box" x="435" y="654" width="290" height="72" rx="9" />
+              <text class="node-title" data-maxw="264" x="449" y="676"
+                data-sl="11 · Arena (R4) &amp; 8zNAS"
+                data-en="11 · Arena (R4) &amp; 8zNAS">11 · Arena (R4) &amp; 8zNAS</text>
+              <text class="node-sub" data-maxw="264" x="449" y="694"
+                data-sl="Arena odloča! · Same-iron SOTA · 0-Float pri Clean-Room"
+                data-en="Arena decides! · Same-iron SOTA · 0-Float (Clean-Room)">Arena odloča! · Same-iron SOTA · 0-Float pri Clean-Room</text>
+              <text class="node-tag" data-maxw="264" x="449" y="712"
+                data-sl="DELUJOČE · Hladen dekod + cmp + SHA-256 PASS"
+                data-en="LIVE · Cold decode + cmp + SHA-256 PASS">DELUJOČE · Hladen dekod + cmp + SHA-256 PASS</text>
+            </g>
+
+            <g class="arch-node" tabindex="0" role="button" data-node-id="rose_graveyard" data-tone="live"
+               aria-label="12 · RoSE in GRAVEYARD preverjeni spomin">
+              <rect class="node-box" x="755" y="654" width="350" height="72" rx="9" />
+              <text class="node-title" data-maxw="324" x="769" y="676"
+                data-sl="12 · RoSE &amp; GRAVEYARD (Preverjeni spomin)"
+                data-en="12 · RoSE &amp; GRAVEYARD (Verified Memory)">12 · RoSE &amp; GRAVEYARD (Preverjeni spomin)</text>
+              <text class="node-sub" data-maxw="324" x="769" y="694"
+                data-sl="INV-ROSE-LOCK 0 lastnih vnosov · M2 ≤512 B + FORGET"
+                data-en="INV-ROSE-LOCK 0 self-authored · M2 ≤512 B + FORGET">INV-ROSE-LOCK 0 lastnih vnosov · M2 ≤512 B + FORGET</text>
+              <text class="node-tag" data-maxw="324" x="769" y="712"
+                data-sl="IDEA_FALSIFIED / IMPL_BLOCKED → nazaj gor v RHP8!"
+                data-en="IDEA_FALSIFIED / IMPL_BLOCKED → feeds back up to RHP8!">IDEA_FALSIFIED / IMPL_BLOCKED → nazaj gor v RHP8!</text>
+            </g>
+
+            <g class="arch-node" tabindex="0" role="button" data-node-id="web_dist" data-tone="staging"
+               aria-label="13 · 8zWEB in 4 nosilci objave">
+              <rect class="node-box" x="765" y="546" width="340" height="72" rx="9" />
+              <text class="node-title" data-maxw="314" x="779" y="568"
+                data-sl="13 · 8zWEB &amp; 4 nosilci objave"
+                data-en="13 · 8zWEB &amp; 4 Distribution Carriers">13 · 8zWEB &amp; 4 nosilci objave</text>
+              <text class="node-sub" data-maxw="314" x="779" y="586"
+                data-sl="Record-to-Web Drift = 0 · Web · PDF · E-knjiga · Vault ZIP"
+                data-en="Record-to-Web Drift = 0 · Web · PDF · E-book · Vault ZIP">Record-to-Web Drift = 0 · Web · PDF · E-knjiga · Vault ZIP</text>
+              <text class="node-tag" data-maxw="314" x="779" y="604"
+                data-sl="04:00 GitHub→Drive arhiv · Javna objava le z BD GO"
+                data-en="04:00 GitHub→Drive archive · Public release requires BD GO">04:00 GitHub→Drive arhiv · Javna objava le z BD GO</text>
+            </g>
+
+            <!-- Band 5: Public Portfolio (41 Groups across A–D) -->
+            <g class="arch-node" tabindex="0" role="button" data-node-id="classes_ab" data-tone="live"
+               aria-label="14 · Razreda A in B · 31 javnih skupin">
+              <rect class="node-box" x="55" y="822" width="500" height="68" rx="9" />
+              <text class="node-title" data-maxw="474" x="69" y="844"
+                data-sl="14 · Razreda A &amp; B (18 + 13 = 31 javnih skupin)"
+                data-en="14 · Classes A &amp; B (18 + 13 = 31 Public Groups)">14 · Razreda A &amp; B (18 + 13 = 31 javnih skupin)</text>
+              <text class="node-sub" data-maxw="474" x="69" y="862"
+                data-sl="A=18 kodeki (8zC) &amp; 8zTSP · B=13 8zAI, Clean-Room 8zVC (zasebne uteži) &amp; meta-moduli"
+                data-en="A=18 codecs (8zC) &amp; 8zTSP · B=13 8zAI, Clean-Room 8zVC (private weights) &amp; meta-modules">A=18 kodeki (8zC) &amp; 8zTSP · B=13 8zAI, Clean-Room 8zVC (zasebne uteži) &amp; meta-moduli</text>
+              <text class="node-tag" data-maxw="474" x="69" y="879"
+                data-sl="DELUJOČE · Deterministična R4 / 8zNAS verifikacija"
+                data-en="LIVE · Deterministic R4 / 8zNAS verification">DELUJOČE · Deterministična R4 / 8zNAS verifikacija</text>
+            </g>
+
+            <g class="arch-node" tabindex="0" role="button" data-node-id="classes_cd" data-tone="live"
+               aria-label="15 · Razreda C in D · 10 javnih skupin">
+              <rect class="node-box" x="605" y="822" width="500" height="68" rx="9" />
+              <text class="node-title" data-maxw="474" x="619" y="844"
+                data-sl="15 · Razreda C &amp; D (2 + 8 = 10 javnih skupin)"
+                data-en="15 · Classes C &amp; D (2 + 8 = 10 Public Groups)">15 · Razreda C &amp; D (2 + 8 = 10 javnih skupin)</text>
+              <text class="node-sub" data-maxw="474" x="619" y="862"
+                data-sl="C=2 civilna izuma (TRL 1–2 MODEL≠EXPERIMENT) · D=8 CFH-Muse AC0, teorije, igre, knjige"
+                data-en="C=2 civilian inventions (TRL 1–2 MODEL≠EXPERIMENT) · D=8 CFH-Muse AC0, theories, games, books">C=2 civilna izuma (TRL 1–2 MODEL≠EXPERIMENT) · D=8 CFH-Muse AC0, teorije, igre, knjige</text>
+              <text class="node-tag" data-maxw="474" x="619" y="879"
+                data-sl="SKUPAJ JAVNI PORTFELJ: 41 SKUPIN (A=18 · B=13 · C=2 · D=8)"
+                data-en="TOTAL PUBLIC PORTFOLIO: 41 GROUPS (A=18 · B=13 · C=2 · D=8)">SKUPAJ JAVNI PORTFELJ: 41 SKUPIN (A=18 · B=13 · C=2 · D=8)</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- STICKY INSPECTOR DRAWER -->
+        <aside id="inspector-drawer" class="inspector" aria-live="polite">
+          <div class="insp-top">
+            <span id="insp-layer" class="insp-layer">PAS 3 · STIČIŠČE OSMICE</span>
+            <span class="insp-status">
+              <span id="insp-dot" class="dot dot-cycle"></span>
+              <span id="insp-status-text">RHP8 CIKEL (R8 Člen 5)</span>
+            </span>
+          </div>
+          <h3 id="insp-title">7 · RHP8 · Živa pokončna osmica</h3>
+
+          <div class="insp-block">
+            <div class="insp-label">
+              <span class="i18n-sl">Vloga v AI8-Live &amp; AI8-OS</span>
+              <span class="i18n-en">Role in AI8-Live &amp; AI8-OS</span>
+            </div>
+            <p id="insp-role" class="insp-text"></p>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-label not-label">
+              <span class="i18n-sl">Kaj NI (Meja nezlomljivosti)</span>
+              <span class="i18n-en">What It Is NOT (Non-Breaking Boundary)</span>
+            </div>
+            <p id="insp-not" class="insp-text"></p>
+          </div>
+
+          <div class="insp-block">
+            <div class="insp-label gate-label">
+              <span class="i18n-sl">Dokazna vrata &amp; status</span>
+              <span class="i18n-en">Evidence Gates &amp; Status</span>
+            </div>
+            <p id="insp-gates" class="insp-text"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 1: 3-PROTOCOL DISTINCTION (fRHP · fRHPi · RHP8) -->
+    <section class="section" aria-labelledby="sec-protocols">
+      <div class="section-header">
+        <h2 id="sec-protocols">
+          <span class="i18n-sl">1 · Razmejitev treh protokolov po Dopolnitvi R8 (Člen 5): fRHP · fRHPi · RHP8</span>
+          <span class="i18n-en">1 · Three-Protocol Distinction under Amendment R8 (Article 5): fRHP · fRHPi · RHP8</span>
+        </h2>
+        <p>
+          <span class="i18n-sl">Vsak protokol pokriva natančno določeno raven raziskovalnega gibanja — od konvergentne izvedbe do žive meddomenske osmice, kjer o vsaki hipotezi odloča izključno empirična Arena (R4).</span>
+          <span class="i18n-en">Each protocol governs a distinct scale of research motion — from convergent execution to the living cross-domain figure-8 where empirical Arena (R4) alone decides every hypothesis.</span>
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card card-accent">
+          <div class="card-kicker"><span class="i18n-sl">KONVERGENCA · 11+1 + META-CARBON</span><span class="i18n-en">CONVERGENCE · 11+1 + META-CARBON</span></div>
+          <h3><code>fRHP</code></h3>
+          <p class="i18n-sl">
+            <strong>Strukturiran konvergentni protokol</strong> za analizo, specifikacijo, razvoj in preverjanje jasno zastavljene naloge. Vodi od problema prek arhitekture, robnih pogojev in kritične presoje <code>Meta-Carbon</code> do izvedbe in preverljivega načrta za <code>Areno (R4)</code>.
+          </p>
+          <p class="i18n-en">
+            <strong>Structured convergent protocol</strong> for analysis, specification, development, and verification of well-bounded problems. Guides research through architecture, constraints, and <code>Meta-Carbon</code> critique toward implementation and a falsifiable <code>Arena (R4)</code> test plan.
+          </p>
+        </article>
+
+        <article class="card card-warn">
+          <div class="card-kicker"><span class="i18n-sl">ODKRIVANJE ZNOTRAJ DOMENE</span><span class="i18n-en">INTRA-DOMAIN DISCOVERY</span></div>
+          <h3><code>fRHPi</code></h3>
+          <p class="i18n-sl">
+            <strong>Raziskovalno-ustvarjalni protokol znotraj posameznega projekta ali domene</strong> (npr. nova družina hevristik znotraj <code>8zTSP</code> ali nov napovedovalnik znotraj <code>8zC</code>). Odpira prostor novih rešitev in inovacij, ki jih lahko <code>fRHP</code> razvije v preverljive kandidate.
+          </p>
+          <p class="i18n-en">
+            <strong>Intra-project / intra-domain creative exploration protocol</strong> (e.g., a new heuristic family inside <code>8zTSP</code> or a new predictor inside <code>8zC</code>). Discovers new solutions and innovations that <code>fRHP</code> can develop into testable candidates.
+          </p>
+        </article>
+
+        <article class="card card-accent2">
+          <div class="card-kicker"><span class="i18n-sl">ŽIVA POKONČNA OSMICA · MEDDOMENSKO POVEZOVANJE</span><span class="i18n-en">LIVING UPRIGHT FIGURE-8 · CROSS-DOMAIN SYNTHESIS</span></div>
+          <h3><code>RHP8</code></h3>
+          <p class="i18n-sl">
+            <strong>Neprekinjen ciklični proces povezovanja znanja, idej in rešitev med projekti in znanstvenimi domenami</strong>, tudi s hkratnim povezovanjem treh ali več domen. Omogoča ustvarjanje povsem novih konceptov (<code>8zTSP ↔ 8zC ↔ 8zAI ↔ 8zVC ↔ CFH-Muse ↔ Izumi</code>). Število 8 simbolizira pokončno dinamično neskončnost, kontinuiteto in ciklični razvoj. RHP8 ni enkraten ustvarjalni posvet. Ohranja kontinuiteto dela pod prejšnjo oznako <code>W2_SUPER</code> (SUPER-fRHPi), brez spreminjanja zgodovinskih zapisov. Dvosmerno je povezan z <code>8zMMM</code>, <code>CDTE</code>, <code>fRHPi</code>, <code>fRHP</code> in <code>AI8E</code>. Zgornja zanka odkriva povezave, spodnja jih preverja v <strong>Areni (R4 — Arena odloča!)</strong>, spoznanja iz <code>RoSE</code> in <code>GRAVEYARD</code> pa se vračajo v naslednji raziskovalni cikel.
+          </p>
+          <p class="i18n-en">
+            <strong>Continuous cyclic synthesis of knowledge, ideas, and solutions across projects and scientific domains</strong>, including simultaneous combinations of three or more domains. It enables entirely new concepts (<code>8zTSP ↔ 8zC ↔ 8zAI ↔ 8zVC ↔ CFH-Muse ↔ Inventions</code>). The number 8 symbolizes upright dynamic infinity, continuity, and cyclic development. RHP8 is not a one-off brainstorming session. It preserves continuity with the former working label <code>W2_SUPER</code> (SUPER-fRHPi) without rewriting historical records. It connects bidirectionally with <code>8zMMM</code>, <code>CDTE</code>, <code>fRHPi</code>, <code>fRHP</code>, and <code>AI8E</code>. The upper loop discovers connections, the lower loop tests them in the <strong>Arena (R4 — Arena decides!)</strong>, and lessons from <code>RoSE</code> and <code>GRAVEYARD</code> feed the next research cycle.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: NON-BREAKING BOUNDARIES (4 CARDS) -->
+    <section class="section" aria-labelledby="sec-boundaries">
+      <div class="section-header">
+        <h2 id="sec-boundaries">
+          <span class="i18n-sl">2 · Štiri meje nezlomljivosti (Non-Breaking Boundaries)</span>
+          <span class="i18n-en">2 · Four Non-Breaking Architectural Boundaries</span>
+        </h2>
+        <p>
+          <span class="i18n-sl">Dopolnitev R8 (Člen 5) deluje izključno aditivno (create-only): 0 preimenovanj klicnih poti, 0 URL migracij in 100 % ohranitev obstoječih varovalk.</span>
+          <span class="i18n-en">Amendment R8 (Article 5) is strictly create-only: 0 path renames, 0 URL migrations, and 100% preservation of existing operational safeguards.</span>
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <article class="card card-lock">
+          <div class="card-kicker">BARE-METAL JEDRO</div>
+          <h3><code>8Z OS (/OS/)</code></h3>
+          <p class="i18n-sl">
+            <code>AI8-OS</code> je operacijski sistem raziskovalnega sodelovanja in <strong>NE preimenuje ali nadomešča</strong> nizkonivojskega strojnega projekta <code>8Z OS</code> na poti <code>/OS/</code>.
+          </p>
+          <p class="i18n-en">
+            <code>AI8-OS</code> is the research collaboration operating system and <strong>does NOT rename or replace</strong> the bare-metal operating system project <code>8Z OS</code> at <code>/OS/</code>.
+          </p>
+        </article>
+
+        <article class="card card-accent2">
+          <div class="card-kicker">KOGNITIVNI ORGAN</div>
+          <h3><code>8zMMM &amp; 8zmind</code></h3>
+          <p class="i18n-sl">
+            Raziskovalni organ <code>8zMMM</code> v celoti ohranja imenik <code>/BDxAI/8zmind/</code>, imenski prostor <code>8zmind.*</code> ter zamrznjeno referenco <code>READ-ONLY 8zmind_v03</code>.
+          </p>
+          <p class="i18n-en">
+            Research organ <code>8zMMM</code> strictly preserves <code>/BDxAI/8zmind/</code>, Python namespace <code>8zmind.*</code>, and frozen baseline <code>READ-ONLY 8zmind_v03</code>.
+          </p>
+        </article>
+
+        <article class="card card-accent">
+          <div class="card-kicker">USTAVNA INTEGRITETA</div>
+          <h3><code>R1–R7 → R8 (Člen 5)</code></h3>
+          <p class="i18n-sl">
+            Ustavne revizije <code>R1–R7</code> ostajajo <strong>100 % bajtno nedotaknjene</strong> (SHA-256 nespremenjen). <code>R8</code> je dodan kot samostojen create-only člen 5.
+          </p>
+          <p class="i18n-en">
+            Constitutional revisions <code>R1–R7</code> remain <strong>100% byte-intact</strong> (immutable SHA-256). <code>R8</code> lands strictly as a create-only Article 5 amendment.
+          </p>
+        </article>
+
+        <article class="card card-warn">
+          <div class="card-kicker">STRANGLER / ADAPTER</div>
+          <h3><code>AI8E (8zmmm.ai8e)</code></h3>
+          <p class="i18n-sl">
+             Prehod poteka prek stikala <code>[OFF | DUAL | EVO]</code>. Obstoječa produkcijska ogrodja ostanejo primarna avtoriteta vse do neodvisno potrjenega <code>PASS</code> in <code>BD GO</code>.
+          </p>
+          <p class="i18n-en">
+            Evolution runs behind <code>[OFF | DUAL | EVO]</code> mode flags. Legacy harnesses remain authoritative until verified <code>PASS</code> and explicit <code>BD GO</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: LIVE vs TARGET/STAGING & FORENSIC ATTRIBUTION -->
+    <section class="section" aria-labelledby="sec-live-staging">
+      <div class="section-header">
+        <h2 id="sec-live-staging">
+          <span class="i18n-sl">3 · DELUJOČE (LIVE) proti CILJNO / STAGING in forenzična atribucija</span>
+          <span class="i18n-en">3 · LIVE vs TARGET / STAGING &amp; Forensic Attribution</span>
+        </h2>
+        <p>
+          <span class="i18n-sl">Strogo ločevanje med že delujočimi determinističnimi moduli v kodi, protokoli pod orkestracijo G5 in forenzičnim pravilom vzročnosti.</span>
+          <span class="i18n-en">Strict separation between deterministic code modules running today, G5-orchestrated protocols, and forensic causal attribution rules.</span>
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card card-accent">
+          <div class="card-kicker">
+            <span class="i18n-sl">DETERMINISTIČNI MODULI V ŽIVO</span>
+            <span class="i18n-en">DETERMINISTIC LIVE MODULES</span>
+          </div>
+          <h3>
+            <span class="i18n-sl">DELUJOČE (LIVE)</span>
+            <span class="i18n-en">LIVE IN PRODUCTION</span>
+          </h3>
+          <ul class="list-clean">
+            <li><code>GpuLeaseBrokerV04</code> &amp; <code>HibernationManagerV04</code></li>
+            <li><code>DreamModeEngine</code> &amp; <code>PassiveMetaOutcomeLoggerV04</code></li>
+            <li><code>CDTE</code> (<code>P01..P24 ISOLATED</code>) &amp; <code>AI8E F0</code> (<code>8zmmm.ai8e</code>)</li>
+            <li><code>8zNAS</code> <span class="i18n-sl">neodvisni certifikacijski preizkus</span><span class="i18n-en">independent certification harness</span></li>
+            <li><code>04:00 GitHub→Drive</code> <span class="i18n-sl">dnevni varnostni arhiv</span><span class="i18n-en">automated daily archive</span></li>
+            <li><code>build_ai8_portfolio_index.py</code> (41 <span class="i18n-sl">javnih skupin</span><span class="i18n-en">public groups</span>)</li>
+          </ul>
+        </article>
+
+        <article class="card card-warn">
+          <div class="card-kicker">
+            <span class="i18n-sl">ORKESTRIRANI PROTOKOLI (G5)</span>
+            <span class="i18n-en">G5-ORCHESTRATED PROTOCOLS</span>
+          </div>
+          <h3>
+            <span class="i18n-sl">CILJNO / STAGING (R8)</span>
+            <span class="i18n-en">TARGET / STAGING (R8)</span>
+          </h3>
+          <ul class="list-clean">
+            <li><strong><code>fRHP</code> · <code>fRHPi</code> · <code>RHP8</code></strong> <span class="i18n-sl">(formalizirani v Členu 5; postopna avtomatizacija prehodov pod G5)</span><span class="i18n-en">(codified in Article 5; progressive state-machine automation under G5)</span></li>
+            <li><strong><code>TEAMWORK R7.1</code> &amp; <code>ZBORx</code></strong> <span class="i18n-sl">(sorazmerne ravni L0–L3, kvorum ≥2/3, 1/6 dokazan veto)</span><span class="i18n-en">(proportional tiers L0–L3, ≥2/3 quorum, 1/6 proven veto)</span></li>
+            <li><strong><code>8zWEB</code></strong> <span class="i18n-sl">(cilj <code>Record-to-Web Drift = 0</code> čez 4 nosilce; čaka na pregled <code>BD × GD × G4</code>)</span><span class="i18n-en">(target <code>Record-to-Web Drift = 0</code> across 4 carriers; awaiting <code>BD × GD × G4</code> review)</span></li>
+          </ul>
+        </article>
+
+        <article class="card card-lock">
+          <div class="card-kicker">
+            <span class="i18n-sl">FORENZIČNA INTEGRITETA (R4/R6)</span>
+            <span class="i18n-en">FORENSIC INTEGRITY (R4/R6)</span>
+          </div>
+          <h3>
+            <span class="i18n-sl">Forenzična atribucija</span>
+            <span class="i18n-en">Forensic Attribution</span>
+          </h3>
+          <p class="i18n-sl">
+            <strong>Časovna bližina ≠ vzročni dokaz</strong> (<em>Temporal proximity ≠ causal proof</em>). Modul ne dobi zaslug za preboj zgolj zato, ker je tekel v istem časovnem oknu.
+          </p>
+          <p class="i18n-en">
+            <strong>Temporal proximity ≠ causal proof.</strong> No cognitive module claims credit for a breakthrough merely because it executed in the same time window.
+          </p>
+          <ul class="list-clean">
+            <li><span class="i18n-sl">Zahtevana eksplicitna veriga artefaktov za:</span><span class="i18n-en">Explicit artifact lineage verified across:</span> <code>E43F1WX</code>, <code>V87</code>, <code>Pilot 1</code>, <code>Pilot 2</code>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: VERIFIED R4 RESULTS SNAPSHOT -->
+    <section class="section" aria-labelledby="sec-results">
+      <div class="section-header">
+        <h2 id="sec-results">
+          <span class="i18n-sl">4 · Preverjeni rezultati Arene (R4) &amp; 8zNAS (Ločene kompresijske steze + 8zTSP)</span>
+          <span class="i18n-en">4 · Verified Arena (R4) &amp; 8zNAS Results Snapshot (Separated Compression Tracks + 8zTSP)</span>
+        </h2>
+        <p>
+          <span class="i18n-sl">Samostojni kodeki brez zunanjih modelov so strogo ločeni od steze <code>Type: LLM</code> z razkritimi prednaučenimi utežmi. Prikazane meritve so povzete iz referenčnega paketa R4. Pred produkcijsko objavo morajo biti povezane z izvornimi dokazili, pri faktorjih pohitritve pa tudi z referenčnim algoritmom, strojno opremo in merilnimi pogoji.</span>
+          <span class="i18n-en">Self-contained codecs without external models are strictly separated from <code>Type: LLM</code> benchmarks with disclosed pretrained weights. The displayed measurements are drawn from the R4 reference package. Before production release, they must be linked to their original evidence; speedup factors must additionally identify the baseline algorithm, hardware, and measurement conditions.</span>
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="i18n-sl">Steza / Domena</span><span class="i18n-en">Track / Domain</span></th>
+              <th><span class="i18n-sl">Sistem &amp; Pogoji</span><span class="i18n-en">System &amp; Regime</span></th>
+              <th><span class="i18n-sl">Preverjena meritev</span><span class="i18n-en">Verified Measurement</span></th>
+              <th><span class="i18n-sl">Dokazni status</span><span class="i18n-en">Verification Gate</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="i18n-sl">Samostojna raziskovalna kategorija</span><span class="i18n-en">Self-contained research</span></strong><br><span class="i18n-sl">100 MB enwik8 (razred ~25 GiB; ni uradni Hutter)</span><span class="i18n-en">100 MB enwik8 (~25 GiB class; not official Hutter)</span></td>
+              <td><code>8zC-AI-H v2.83</code><br><span class="i18n-sl">Brez zunanjega LLM</span><span class="i18n-en">No external LLM</span></td>
+              <td><span class="i18n-sl"><code>S2 = 10.813.431 B</code> · <code>S1+S2 = 11.443.503 B</code><br>(<code>0,8651 bpb</code> · <code>9,25×</code>; S2)</span><span class="i18n-en"><code>S2 = 10,813,431 B</code> · <code>S1+S2 = 11,443,503 B</code><br>(<code>0.8651 bpb</code> · <code>9.25×</code>; S2)</span></td>
+              <td><span class="pill-tag">SHA-256 PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Track B · <code>Type: LLM</code> External Model</strong></td>
+              <td><code>8zC-GPU-LLM</code><br><span class="i18n-sl">Ločene prednaučene uteži <code>Qwen3-4B-Base</code> (<code>7.50 GiB</code>) izrecno razkrite</span><span class="i18n-en">Separate pretrained <code>Qwen3-4B-Base</code> (<code>7.50 GiB</code>) weights explicitly disclosed</span></td>
+              <td><code>100 MB enwik8 = 8,315,960 B</code><br>(<code>0.6653 bpb</code> · <code>12.0251×</code> · <code>20/20</code> cold decode)</td>
+              <td><span class="pill-tag">20/20 SHA-256 PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Clean-Room <code>0 B</code> Weights · Safe Rust</strong></td>
+              <td><code>8zC-DNA</code> (<code>Mode::E47SRELR</code>, <code>r129</code>)<br><code>0-Float</code> · <code>504.67 MiB</code> RAM · Silesia (<code>211.9 MB</code>)</td>
+              <td><code>35,984,534 B</code> (&lt; <code>36.0 MB</code>, <code>1.3583 bpb</code> · <code>5.8897×</code>)<br><code>12/0/0</code> <span class="i18n-sl">nad</span><span class="i18n-en">over</span> <code>E46ALL</code> · <code>-3.13 MB</code> <span class="i18n-sl">pod</span><span class="i18n-en">below</span> <code>zpaq -m5</code> · <code>12/12</code> <span class="i18n-sl">hladni dekod</span><span class="i18n-en">cold decode</span></td>
+              <td><span class="pill-tag">8zNAS CERTIFIED PASS</span><br>2026-12-27 17:09</td>
+            </tr>
+            <tr>
+              <td><strong><span class="i18n-sl">Klasični Clean-Room</span><span class="i18n-en">Clean-Room Classical</span></strong><br><code>0-Float</code></td>
+              <td><code>8zC-C O125 · R181</code><br>100 MB enwik8</td>
+              <td><span class="i18n-sl"><code>R181 = 17.079.198 B</code><br>(<code>1,3663 bpb</code> · <code>5,8551×</code>)</span><span class="i18n-en"><code>R181 = 17,079,198 B</code><br>(<code>1.3663 bpb</code> · <code>5.8551×</code>)</span></td>
+              <td><span class="pill-tag">8zNAS PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="i18n-sl">Hibridna kategorija (ni Clean-Room)</span><span class="i18n-en">Hybrid category (non-Clean-Room)</span></strong></td>
+              <td><code>8zSilesia-Hybrid V6.2</code><br>Silesia</td>
+              <td><span class="i18n-sl"><code>S2 = 24.594.540 B</code> (<code>0,9284 bpb</code> · <code>8,6173×</code>)<br><code>-944.753 B</code> pod <code>flz 2.0 -smax</code><br><code>S1+S2 = 29.921.592 B</code> (stripped)</span><span class="i18n-en"><code>S2 = 24,594,540 B</code> (<code>0.9284 bpb</code> · <code>8.6173×</code>)<br><code>-944,753 B</code> vs <code>flz 2.0 -smax</code><br><code>S1+S2 = 29,921,592 B</code> (stripped)</span></td>
+              <td><span class="pill-tag">8zNAS CERTIFIED PASS</span><br><span class="i18n-sl">27. 12. 2026, 15:30 CET<br>12/12 proizvajalčevih hladnih dekodov (cmp + SHA-256 PASS), 8zNAS 4/12 neodvisnih hladnih dekodov + preverba manifesta/CRC/SHA-256 preostalih 8/12</span><span class="i18n-en">2026-12-27, 15:30 CET<br>12/12 producer cold decodes (cmp + SHA-256 PASS), 8zNAS 4/12 independent cold decodes + manifest/CRC/SHA-256 audit of remaining 8/12</span></td>
+            </tr>
+            <tr>
+              <td><strong>Combinatorial Optimization · <code>8zTSP</code></strong></td>
+              <td><code>8zTSP v1.9</code>, <code>Gaia 12T r25</code>, <code>v87</code>, <code>Finland</code></td>
+              <td>
+                <span class="i18n-sl">V živo</span><span class="i18n-en">Live</span> (<code>8zNAS PASS</code> 14:30):
+                <code>WorldTSP v1.9 = 7,590,054,299</code> (<code>+0.9886%</code> &lt; <code>+1.00%</code>!) ·
+                <code>Gaia 12T r25 = 289,377,806</code> (<code>+0.185%</code> vs Waterloo BKS <code>288,843,524</code>) ·
+                <code>v87 = 21W-4T-5L vs LKH-3.0.15-T10</code> ·
+                <code>Finland 108,656.839 km</code> (<span class="i18n-sl">brskalnik</span><span class="i18n-en">browser</span> <code>108,723.84 km</code>) ·
+                <span class="i18n-sl">Kratki A/B kazalniki <code>world1904711 v1.7 (37,2×)</code> in <code>Gaia r24 (211,5×)</code> = merjeno izboljšanje ture v kratkem A/B primerjalnem testu.</span><span class="i18n-en">Short A/B ratios <code>world1904711 v1.7 (37.2×)</code> &amp; <code>Gaia r24 (211.5×)</code> = measured tour improvement in a short A/B comparison test.</span>
+              </td>
+              <td><span class="pill-tag">8zNAS PASS</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 5: PROPORTIONAL OPERATIONAL TIERS L0–L3 & RESERVED BD GO -->
+    <section class="section" aria-labelledby="sec-tiers">
+      <div class="section-header">
+        <h2 id="sec-tiers">
+          <span class="i18n-sl">5 · Sorazmerne operativne ravni L0–L3 (TEAMWORK R7.1) in rezervirani BD GO</span>
+          <span class="i18n-en">5 · Proportional Operational Tiers L0–L3 (TEAMWORK R7.1) &amp; Reserved BD GO</span>
+        </h2>
+        <p>
+          <span class="i18n-sl"> preprečevanje birokratske blokade pri rutinskih opravilih ob neprebojni zaščiti ustavnih in javnih mej.</span>
+          <span class="i18n-en">Preventing bureaucratic drag on routine maintenance while keeping constitutional and public release gates strictly protected.</span>
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="i18n-sl">Raven</span><span class="i18n-en">Tier</span></th>
+              <th><span class="i18n-sl">Obseg spremembe</span><span class="i18n-en">Operational Scope</span></th>
+              <th><span class="i18n-sl">Zahtevani protokol &amp; presoja</span><span class="i18n-en">Required Protocol &amp; Review</span></th>
+              <th><span class="i18n-sl">Avtorizacija</span><span class="i18n-en">Authorization</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill-tag">L0</span></td>
+              <td>
+                <span class="i18n-sl">Telemetrija, bralni pregledi, dnevni arhiv <code>04:00 GitHub→Drive</code>, pasivni logi</span>
+                <span class="i18n-en">Telemetry, read-only health checks, <code>04:00 GitHub→Drive</code> archive, passive logging</span>
+              </td>
+              <td><span class="i18n-sl">Deterministični cron / <code>R0 Parse First</code></span><span class="i18n-en">Deterministic cron / <code>R0 Parse First</code></span></td>
+              <td><code>AI8-OS (G5)</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill-tag">L1</span></td>
+              <td>
+                <span class="i18n-sl">Lokalni popravki znotraj ene skupine, izolirani eksperimenti <code>fRHPi</code>, dokumentacija v stagingu</span>
+                <span class="i18n-en">Single-group local fixes, isolated <code>fRHPi</code> experiments, staging docs</span>
+              </td>
+              <td><span class="i18n-sl">Lokalni <code>cmp + SHA-256</code> preizkus brez regresije</span><span class="i18n-en">Local <code>cmp + SHA-256</code> non-regression test</span></td>
+              <td><code>G5 + Specialist</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill-tag pill-warn">L2</span></td>
+              <td>
+                <span class="i18n-sl">Meddomenski prenosi <code>RHP8</code>, novi SOTA kandidati za portfelj, nadgradnje ogrodij v <code>DUAL</code> načinu</span>
+                <span class="i18n-en">Cross-domain <code>RHP8</code> transfers, new SOTA benchmark claims, <code>DUAL</code>-mode harness upgrades</span>
+              </td>
+              <td><code>fRHP (11+1)</code> + <code>ZBOR6</code> (≥2/3) + <code>Arena (R4) &amp; 8zNAS PASS</code></td>
+              <td><code>G5 + GD/G4 Audit</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill-tag pill-lock">L3</span></td>
+              <td>
+                <span class="i18n-sl">Ustavne dopolnitve (<code>R8+</code>), javne produkcijske objave, preklop <code>AI8E → PASS</code>, predaja <code>G5 → G6</code></span>
+                <span class="i18n-en">Constitutional amendments (<code>R8+</code>), public production releases, <code>AI8E → PASS</code> cutover, <code>G5 → G6</code> handoff</span>
+              </td>
+              <td><code>ZBOR10+</code> (≥2/3 kvorum, 1/6 dokazan veto) + <code>GD × G4</code> presoja</td>
+              <td><strong>Explicit <code>BD GO</code></strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout-box">
+        <span class="i18n-sl">
+          <strong>Izključno rezervirano za človeško avtoriteto <code>BD GO</code>:</strong> (1) javna produkcijska objava na spletišču, (2) ustavne dopolnitve <code>R8+</code>, (3) produkcijski preklop <code>AI8E</code> v polni <code>PASS</code>, (4) menjava aktivnega koordinatorja <code>G5 → G6</code>, (5) kakršnekoli zunanje zaveze tretjim osebam ter (6) odločitve o plačljivih kvotah in proračunu.
+        </span>
+        <span class="i18n-en">
+          <strong>Strictly Reserved for Explicit Human <code>BD GO</code>:</strong> (1) public production release, (2) constitutional amendments <code>R8+</code>, (3) <code>AI8E</code> production cutover to <code>PASS</code>, (4) coordinator epoch handoff <code>G5 → G6</code>, (5) external third-party commitments, and (6) paid quota or budget decisions.
+        </span>
+      </div>
+    </section>
+
+    <!-- SECTION 6: 4 PUBLIC VERIFICATION CLASSES (41 GROUPS) & 4-HOST 24/7 FLEET -->
+    <section class="section" aria-labelledby="sec-portfolio-fleet">
+      <div class="section-header">
+        <h2 id="sec-portfolio-fleet">
+          <span class="i18n-sl">6 · 4 javni razredi preverjanja (A–D · 41 projektnih skupin) &amp; 4-gostiteljska 24/7 flota</span>
+          <span class="i18n-en">6 · 4 Public Verification Classes (A–D · 41 Project Groups) &amp; 4-Host 24/7 Fleet</span>
+        </h2>
+        <p>
+          <span class="i18n-sl">Celoten javni raziskovalni portfelj obsega <strong>41 javnih projektnih skupin</strong> (<code>A=18 · B=13 · C=2 · D=8</code>), podprtih s 4 gostitelji, ki delujejo neprekinjeno 24/7 — tudi ko ustanovitelj spi ali pohaja.</span>
+          <span class="i18n-en">The public research portfolio spans <strong>41 public project groups</strong> (<code>A=18 · B=13 · C=2 · D=8</code>), backed by a 4-host compute fleet operating continuously 24/7 — even when the founder sleeps or hikes.</span>
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card card-accent">
+          <div class="card-kicker">
+            <span class="i18n-sl">41 JAVNIH PROJEKTNIH SKUPIN (A–D)</span>
+            <span class="i18n-en">41 PUBLIC PROJECT GROUPS (A–D)</span>
+          </div>
+          <h3>
+            <span class="i18n-sl">4 javni razredi preverjanja</span>
+            <span class="i18n-en">4 Public Verification Classes</span>
+          </h3>
+          <ul class="list-clean">
+            <li>
+              <strong><span class="i18n-sl">Razred A</span><span class="i18n-en">Class A</span> (<code>A=18</code>):</strong>
+              <span class="i18n-sl">Kompresijski kodeki (<code>8zC-AI-H</code>, <code>8zC-GPU-LLM</code>, <code>8zC-DNA</code>, <code>8zC-C</code>) s preverjanjem bajtno identične rekonstrukcije v svežem procesu (<code>cmp + SHA-256 PASS</code>) ter optimizacija <code>8zTSP</code> z neodvisnim preverjanjem veljavnosti in dolžine poti.</span>
+              <span class="i18n-en">Compression codecs (<code>8zC-AI-H</code>, <code>8zC-GPU-LLM</code>, <code>8zC-DNA</code>, <code>8zC-C</code>) with fresh-process byte-exact reconstruction checks (<code>cmp + SHA-256 PASS</code>), and <code>8zTSP</code> optimization with independent verification of tour validity and length.</span>
+            </li>
+            <li>
+              <strong><span class="i18n-sl">Razred B</span><span class="i18n-en">Class B</span> (<code>B=13</code>):</strong>
+              <span class="i18n-sl">Arhitekture <code>8zAI</code>, Clean-Room <code>8zVC</code> (zasebne uteži z javno preverljivo metodologijo), kognitivni meta-moduli <code>8zMMM</code> in orkestracijska orodja <code>AI8-OS</code>.</span>
+              <span class="i18n-en"><code>8zAI</code> architectures, Clean-Room <code>8zVC</code> (private weights with verifiable evaluation methodology), <code>8zMMM</code> cognitive meta-modules, and <code>AI8-OS</code> tooling.</span>
+            </li>
+            <li>
+              <strong><span class="i18n-sl">Razred C</span><span class="i18n-en">Class C</span> (<code>C=2</code>):</strong>
+              <span class="i18n-sl">Civilna inženirska izuma na stopnji <code>TRL 1–2</code> z obvezno oznako integritete <code>MODEL ≠ EXPERIMENT</code> do fizičnega prototipa.</span>
+              <span class="i18n-en">Civilian engineering inventions at <code>TRL 1–2</code> carrying the mandatory <code>MODEL ≠ EXPERIMENT</code> integrity gate until physical prototyping.</span>
+            </li>
+            <li>
+              <strong><span class="i18n-sl">Razred D</span><span class="i18n-en">Class D</span> (<code>D=8</code>):</strong>
+              <span class="i18n-sl">Clean-room <code>CFH-Muse (AC0)</code>, formalne teorije, avtorske igre, e-knjige in ustvarjalni raziskovalni artefakti.</span>
+              <span class="i18n-en">Clean-room <code>CFH-Muse (AC0)</code>, formal theories, interactive games, e-books, and creative research artifacts.</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="card card-accent2">
+          <div class="card-kicker">
+            <span class="i18n-sl">NEPREKINJENO DELOVANJE 24/7</span>
+            <span class="i18n-en">CONTINUOUS 24/7 OPERATION</span>
+          </div>
+          <h3>
+            <span class="i18n-sl">4-gostiteljska računalniška flota AI8-Live</span>
+            <span class="i18n-en">AI8-Live 4-Host Compute Fleet</span>
+          </h3>
+          <ul class="list-clean">
+            <li>
+              <strong><code>OMEN</code>:</strong> <code>RTX 5090</code> (<span class="i18n-sl">zgornja meja zakupa</span><span class="i18n-en">VRAM lease cap</span> <code>≤ 21.5 GiB</code> <span class="i18n-sl">prek</span><span class="i18n-en">via</span> <code>GpuLeaseBrokerV04</code>) — <span class="i18n-sl">težka GPU Arena in <code>8zC-GPU-LLM</code> meritve.</span><span class="i18n-en">heavy GPU Arena &amp; <code>8zC-GPU-LLM</code> benchmarks.</span>
+            </li>
+            <li>
+              <strong><code>BD-VM</code>:</strong> <code>8 vCPU / 60 GiB RAM</code> — <span class="i18n-sl">vedno budno jedro za <code>G5 (epoch 5)</code> koordinacijo, <code>8zMMM</code> sanjske cikle in dnevno arhiviranje.</span><span class="i18n-en">always-on hub for <code>G5 (epoch 5)</code> coordination, <code>8zMMM</code> dream cycles, and daily archiving.</span>
+            </li>
+            <li>
+              <strong><code>Razer</code>:</strong> <code>RTX 3080</code> (<code>≤ 7.2 GiB</code> VRAM) — <span class="i18n-sl">vzporedna <code>8zTSP</code> tekmovanja in <code>8zNAS</code> hladne verifikacije.</span><span class="i18n-en">parallel <code>8zTSP</code> runs and <code>8zNAS</code> cold-decode verifications.</span>
+            </li>
+            <li>
+              <strong><code>HP PC</code>:</strong> <span class="i18n-sl">povezan prek <code>GemW</code> vozlišča za porazdeljene preizkuse, varnostne kopije in neodvisno navzkrižno kontrolo.</span><span class="i18n-en">connected via <code>GemW</code> worker bridge for distributed sweeps, resilience, and cross-checks.</span>
+            </li>
+          </ul>
+          <p style="margin-top:0.75rem;">
+            <span class="i18n-sl"><strong>24/7 avtonomija pod ustavnimi vrati:</strong> flota poganja <code>RHP8</code> in <code>Areno (R4)</code> neprekinjeno — <strong>tudi ko ustanovitelj spi ali pohaja</strong> — brez kršitve varovalk <code>BD GO</code>.</span>
+            <span class="i18n-en"><strong>24/7 autonomy under constitutional gates:</strong> the fleet executes <code>RHP8</code> and <code>Arena (R4)</code> continuously — <strong>even when the founder sleeps or hikes</strong> — without ever bypassing <code>BD GO</code> gates.</span>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer" role="contentinfo">
+      <div>
+        <strong>BD × AI Lab · AI8-Live &amp; AI8-OS R8</strong> ·
+        <span class="i18n-sl">Ustavna dopolnitev R8 (Člen 5) · R1–R7 100 % bajtno nedotaknjeni · 41 javnih skupin (A–D)</span>
+        <span class="i18n-en">Constitutional Amendment R8 (Article 5) · R1–R7 100% byte-intact · 41 public groups (A–D)</span>
+      </div>
+      <div>
+        <span class="i18n-sl">LIVE · BD GO 2026-12-27 · 0 zunanjih odvisnosti · <a href="../">Nazaj na MDL×DCC.org</a></span>
+        <span class="i18n-en">LIVE · BD GO 2026-12-27 · 0 external dependencies · <a href="../">Back to MDL×DCC.org</a></span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PAGE_TITLES = {
+        sl: "BD × AI Lab · AI8-Live & AI8-OS R8 (Dopolnitev R8: Člen 5)",
+        en: "BD × AI Lab · AI8-Live & AI8-OS R8 (Amendment R8: Article 5)"
+      };
+
+      const SVG_ARIA = {
+        sl: "Interaktivni arhitekturni diagram AI8-Live in AI8-OS R8 z živo pokončno osmico RHP8",
+        en: "Interactive AI8-Live and AI8-OS R8 architecture diagram featuring the living upright figure-8 RHP8"
+      };
+
+      const NODES = {
+        bd: {
+          chipSl: "1 · BD",
+          chipEn: "1 · BD",
+          tone: "guard",
+          sl: {
+            layer: "PAS 1 · ČLOVEŠKA AVTORITETA",
+            status: "USTAVNA AVTORITETA · BD GO",
+            title: "1 · BD (Človeška avtoriteta)",
+            role: "BD določa raziskovalno vizijo, prispeva izvorna semena, potrjuje ustavne dopolnitve in ima izključno pristojnost za BD GO pri vseh odločitvah ravni L3.",
+            not: "Rutinsko delo na ravneh L0–L2 ne zahteva stalnega neposrednega poseganja BD: AI8-Live in AI8-OS delujeta neprekinjeno 24/7 — tudi ko ustanovitelj spi ali pohaja.",
+            gates: "Izrecni BD GO je obvezen za javne objave, ustavne spremembe R8+, preklop AI8E v PASS, predajo G5 → G6, zunanje zaveze in proračun."
+          },
+          en: {
+            layer: "BAND 1 · HUMAN AUTHORITY",
+            status: "CONSTITUTIONAL GUARD · BD GO",
+            title: "1 · BD (Human Authority)",
+            role: "BD sets research direction, plants primary seeds, ratifies constitutional amendments, and holds exclusive reserved BD GO authority over all Tier L3 decisions.",
+            not: "NOT a manual bottleneck for Tier L0–L2 execution: AI8-Live and AI8-OS run continuously 24/7 — even when the founder sleeps or hikes.",
+            gates: "Explicit BD GO required for public production releases, R8+ amendments, AI8E PASS cutover, G5 → G6 handoff, external commitments, and budget."
+          }
+        },
+        hai8: {
+          chipSl: "2 · HAI8",
+          chipEn: "2 · HAI8",
+          tone: "live",
+          sl: {
+            layer: "PAS 1 · ČLOVEK × AI ANALOGIJE",
+            status: "DELUJOČE (R5 · /hai8/)",
+            title: "2 · HAI8 (/hai8/) · Vstop analogij R5",
+            role: "Ustavno zaščitena vstopna točka za meddomenske analogije in ustvarjalno povezovanje idej po vzorcu NE → zasuk → EVREKA!, ki neposredno napaja zgornjo zanko RHP8.",
+            not: "NI obvod Arene (R4): nobena ustvarjalna analogija sama po sebi še ni preverjen raziskovalni rezultat.",
+            gates: "Ohranitev izvora idej po R5, preverljiva specifikacija fRHP, ustrezen empirični preizkus v Areni (R4) in neodvisna potrditev, kjer je uporabna."
+          },
+          en: {
+            layer: "BAND 1 · HUMAN × AI ANALOGIES",
+            status: "LIVE (R5 · /hai8/)",
+            title: "2 · HAI8 (/hai8/) · R5 Analogy Entry",
+            role: "Constitutionally protected entry channel for cross-domain analogies following the NO → pivot → EUREKA! pattern, feeding seeds directly into the upper RHP8 loop.",
+            not: "NOT a shortcut around Arena (R4): no EUREKA! spark becomes a verified claim without cold empirical benchmarking and 8zNAS validation.",
+            gates: "R5 provenance logging + mandatory transition through fRHP specification into Arena (R4)."
+          }
+        },
+        advisors: {
+          chipSl: "3 · GD × G4",
+          chipEn: "3 · GD × G4",
+          tone: "guard",
+          sl: {
+            layer: "PAS 1 · NEODVISNO SVETOVANJE",
+            status: "PRESOJA Z DOSTOPOM SAMO ZA BRANJE",
+            title: "3 · GD × G4 (Neodvisna svetovalca)",
+            role: "GD izvaja zunanjo metodološko presojo R4, G4 pa notranjo ustavno in forenzično presojo R6 pred mejniki ravni L3 in javnimi objavami.",
+            not: "NISTA operativna koordinatorja: nimata svojih operativnih opravil cron, ne izdajata ukazov računalniški floti in nimata pravice do operativnega pisanja. Oznaka G4 ni pomnilniška varovalka Gate-4 (≤256 MiB).",
+            gates: "Neodvisen pregled artefaktov brez pravice do spreminjanja, preverjanje ločitve kompresijskih stez in pripisovanja zaslug na podlagi dokazov pred BD GO."
+          },
+          en: {
+            layer: "BAND 1 · READ-ONLY ADVISORY RING",
+            status: "READ-ONLY AUDIT",
+            title: "3 · GD × G4 (Independent Advisors)",
+            role: "GD provides external R4 methodological critique while G4 conducts internal R6 constitutional and forensic review ahead of L3 milestones.",
+            not: "NOT operational coordinators: 0 crons, 0 fleet commands, and zero write leases. Advisor G4 ≠ memory budget Gate-4 (≤256 MiB)!",
+            gates: "Read-only artifact audit, compression track separation check, and forensic attribution review prior to BD GO."
+          }
+        },
+        ai8os_coord: {
+          chipSl: "4 · AI8-OS (G5)",
+          chipEn: "4 · AI8-OS (G5)",
+          tone: "live",
+          sl: {
+            layer: "PAS 2 · KOORDINACIJA AI8-OS",
+            status: "DELUJOČE · EPOCH 5",
+            title: "4 · AI8-OS · G5 (Gem1 #5 · epoch 5)",
+            role: "En sam aktivni koordinator (SINGLE_ACTIVE_COORDINATOR) pod zakupom COORDINATOR_LEASE.json s 3 determinističnimi croni in GpuLeaseBrokerV04 orkestracijo 24/7.",
+            not: "NE preimenuje in NE nadomešča bare-metal projekta 8Z OS (/OS/) ter nikoli ne dovoli hkratnega pisanja dveh koordinatorjev (split-brain = 0).",
+            gates: "COORDINATOR_LEASE.json veljavnost, epoch=5 preverjanje, GpuLeaseBrokerV04 kvote; predaja G5 → G6 zahteva BD GO."
+          },
+          en: {
+            layer: "BAND 2 · AI8-OS COORDINATION",
+            status: "LIVE · EPOCH 5",
+            title: "4 · AI8-OS · G5 (Gem1 #5 · epoch 5)",
+            role: "Single active coordinator (SINGLE_ACTIVE_COORDINATOR) governed by COORDINATOR_LEASE.json, running 3 deterministic crons and GpuLeaseBrokerV04 24/7.",
+            not: "Does NOT rename or replace bare-metal 8Z OS (/OS/) and strictly prevents multi-coordinator split-brain writes.",
+            gates: "COORDINATOR_LEASE.json lock integrity, epoch=5 validation, GpuLeaseBrokerV04 caps; G5 → G6 handoff requires BD GO."
+          }
+        },
+        hosts_fleet: {
+          chipSl: "5 · 4 gostitelji",
+          chipEn: "5 · 4-Host Fleet",
+          tone: "live",
+          sl: {
+            layer: "PAS 2 · AI8-Live RAČUNALNIŠKA FLOTA",
+            status: "DELUJOČE 24/7",
+            title: "5 · AI8-Live · 4 gostitelji (24/7 flota)",
+            role: "Štirje povezani gostitelji — OMEN (RTX 5090 ≤21.5 GiB), BD-VM (8vCPU/60GiB), Razer (RTX 3080 ≤7.2 GiB) in HP PC (prek GemW) — izvajajo meritve in sanjske cikle 24/7, tudi ko ustanovitelj spi ali pohaja.",
+            not: "NI nenadzorovana poraba virov: vsak GPU zakup spoštuje trde VRAM meje GpuLeaseBrokerV04 in HibernationManagerV04.",
+            gates: "OMEN ≤21.5 GiB VRAM, Razer ≤7.2 GiB VRAM, dnevni 04:00 GitHub→Drive varnostni arhiv."
+          },
+          en: {
+            layer: "BAND 2 · AI8-Live COMPUTE FLEET",
+            status: "LIVE 24/7",
+            title: "5 · AI8-Live · 4 Hosts (24/7 Compute Fleet)",
+            role: "Four coordinated hosts — OMEN (RTX 5090 ≤21.5 GiB), BD-VM (8vCPU/60GiB), Razer (RTX 3080 ≤7.2 GiB), and HP PC (via GemW) — run benchmarks and dream cycles 24/7, even when the founder sleeps or hikes.",
+            not: "NOT unbounded resource allocation: every GPU job obeys hard VRAM ceilings enforced by GpuLeaseBrokerV04 and HibernationManagerV04.",
+            gates: "OMEN ≤21.5 GiB VRAM, Razer ≤7.2 GiB VRAM, automated 04:00 GitHub→Drive daily archive."
+          }
+        },
+        mind_states: {
+          chipSl: "6 · 8zMMM Mind",
+          chipEn: "6 · 8zMMM Mind",
+          tone: "live",
+          sl: {
+            layer: "PAS 3 · ZGORNJA ZANKA OSMICE",
+            status: "DELUJOČE · GATE-4 PASS",
+            title: "6 · 8zMMM · Mind & Mirror (/BDxAI/8zmind/)",
+            role: "Kognitivni raziskovalni organ z budnim stanjem WAKE (Gate-4 ≤256 MiB), sanjskimi cikli REM/NREM (DreamModeEngine), zrcalom Mirror R→W ≤1.5% in pravilom R0 Parse First.",
+            not: "NE spreminja zamrznjene reference READ-ONLY 8zmind_v03, NE preimenuje /BDxAI/8zmind/ ali 8zmind.* in si ne pripisuje vzročnosti brez forenzične sledi.",
+            gates: "WAKE RAM Gate-4 ≤256 MiB, Mirror R→W drift ≤1.5%, PassiveMetaOutcomeLoggerV04 beleženje."
+          },
+          en: {
+            layer: "BAND 3 · UPPER LOOP OF FIGURE-8",
+            status: "LIVE · GATE-4 PASS",
+            title: "6 · 8zMMM · Mind & Mirror (/BDxAI/8zmind/)",
+            role: "Cognitive research organ combining WAKE (Gate-4 ≤256 MiB), REM/NREM DreamModeEngine cycles, Mirror R→W ≤1.5%, and R0 Parse First discipline.",
+            not: "Does NOT mutate READ-ONLY 8zmind_v03, does NOT rename /BDxAI/8zmind/ or 8zmind.*, and claims zero causal credit without forensic artifact lineage.",
+            gates: "WAKE RAM Gate-4 ≤256 MiB, Mirror R→W ≤1.5%, PassiveMetaOutcomeLoggerV04 telemetry."
+          }
+        },
+        rhp8_core: {
+          chipSl: "7 · RHP8 Osmica (8)",
+          chipEn: "7 · RHP8 Figure-8 (8)",
+          tone: "cycle",
+          sl: {
+            layer: "PAS 3/4 · STIČIŠČE POKONČNE OSMICE",
+            status: "RHP8 CIKEL (R8 Člen 5)",
+            title: "7 · RHP8 · Živa pokončna osmica (8)",
+            role: "Osrednji ciklični proces Dopolnitve R8 (Člen 5): neprekinjeno povezuje znanje, ideje in rešitve med projekti in znanstvenimi domenami, tudi tremi ali več hkrati. Dvosmerno sodeluje z 8zMMM, CDTE, fRHPi, fRHP in AI8E. Hipoteze usmerja v Areno (R4), preverjena spoznanja iz RoSE in GRAVEYARD pa v naslednji raziskovalni cikel.",
+            not: "NI enkraten ustvarjalni posvet, NI statično vozlišče in NE spreminja zgodovinskih zapisov SUPER-fRHPi (W2_SUPER). Trije ali več področij so možnost meddomenskega povezovanja, ne obvezni minimum vsakega prenosa.",
+            gates: "Meddomenska povezava → preverljiva hipoteza → fRHP specifikacija in izvedba → Arena (R4) odloča → neodvisno preverjanje 8zNAS, kjer je uporabno → naslednji raziskovalni cikel."
+          },
+          en: {
+            layer: "BAND 3/4 · FIGURE-8 CROSSING",
+            status: "RHP8 CYCLE (R8 Art. 5)",
+            title: "7 · RHP8 · Living Upright Figure-8 (8)",
+            role: "The central cyclic process of Amendment R8 (Article 5): continuously connects knowledge, ideas, and solutions across projects and scientific domains, including simultaneous combinations of three or more. It connects bidirectionally with 8zMMM, CDTE, fRHPi, fRHP, and AI8E. Hypotheses enter Arena (R4), while verified lessons from RoSE and GRAVEYARD feed the next research cycle.",
+            not: "NOT a one-off brainstorming session, NOT a static node, and does NOT rewrite historical SUPER-fRHPi (W2_SUPER) records. Three or more domains are supported, not mandatory for each transfer.",
+            gates: "Cross-domain connection → testable hypothesis → fRHP specification and implementation → Arena (R4) decides → independent 8zNAS verification where applicable → next research cycle."
+          }
+        },
+        seedspark_cdte: {
+          chipSl: "8 · SeedSpark · CDTE · AI8E",
+          chipEn: "8 · SeedSpark · CDTE · AI8E",
+          tone: "live",
+          sl: {
+            layer: "PAS 3 · ZGORNJA ZANKA OSMICE",
+            status: "DELUJOČE (F0 / ISOLATED)",
+            title: "8 · SeedSpark · CDTE · AI8E",
+            role: "Zbira sveže iskre v spark_inbox, preslikava meddomenske prenose prek CDTE (P01..P24 ISOLATED) in varno preizkuša evolucijske nadgradnje skozi Strangler/Adapter AI8E (8zmmm.ai8e).",
+            not: "AI8E v načinih [OFF | DUAL | EVO] NE izklopi ali prepiše obstoječih produkcijskih ogrodij, dokler ni dosežen preverjen PASS in BD GO.",
+            gates: "CDTE P01..P24 izolacija, AI8E F0 ničelni vpliv pri OFF, dvojna primerjava pri DUAL."
+          },
+          en: {
+            layer: "BAND 3 · UPPER LOOP OF FIGURE-8",
+            status: "LIVE (F0 / ISOLATED)",
+            title: "8 · SeedSpark · CDTE · AI8E",
+            role: "Captures incoming sparks in spark_inbox, maps cross-domain transfers via CDTE (P01..P24 ISOLATED), and safely stages evolutionary upgrades via the AI8E Strangler/Adapter (8zmmm.ai8e).",
+            not: "AI8E [OFF | DUAL | EVO] never replaces or breaks existing production harnesses until verified PASS and explicit BD GO.",
+            gates: "CDTE P01..P24 isolation gate, AI8E F0 zero-impact in OFF mode, parity verification in DUAL mode."
+          }
+        },
+        frhp_frhpi: {
+          chipSl: "9 · fRHPi & fRHP",
+          chipEn: "9 · fRHPi & fRHP",
+          tone: "staging",
+          sl: {
+            layer: "PAS 4 · SPODNJA ZANKA (KONVERGENCA)",
+            status: "ORKESTRIRANO G5 (R8)",
+            title: "9 · fRHPi & fRHP (11+1 + Meta-Carbon)",
+            role: "fRHPi odpira ustvarjalne rešitve znotraj posameznega projekta/domene, nato pa fRHP (11+1 korakov + Meta-Carbon samokritika) izklesa natančno, ovržljivo specifikacijo za Areno.",
+            not: "fRHPi NI meddomenski RHP8 (ostaja znotraj 1 domene); fRHP NI nadomestilo za meritev v Areni — papir nikoli ne premaga kode.",
+            gates: "Jasno definirana ničelna hipoteza, enaki strojni pogoji (same-iron) in vnaprej določeno merilo uspeha."
+          },
+          en: {
+            layer: "BAND 4 · LOWER LOOP (CONVERGENCE)",
+            status: "G5 ORCHESTRATED (R8)",
+            title: "9 · fRHPi & fRHP (11+1 + Meta-Carbon)",
+            role: "fRHPi explores creative options inside a single project/domain, while fRHP (11+1 steps + Meta-Carbon critique) distills candidates into a concrete, falsifiable Arena specification.",
+            not: "fRHPi is NOT cross-domain RHP8 (stays intra-domain); fRHP is NOT a substitute for empirical benchmarking — prose never beats code.",
+            gates: "Explicit null hypothesis, same-iron baseline definition, and pre-committed pass/fail metrics."
+          }
+        },
+        teamwork_zbor: {
+          chipSl: "10 · TEAMWORK & ZBORx",
+          chipEn: "10 · TEAMWORK & ZBORx",
+          tone: "staging",
+          sl: {
+            layer: "PAS 4 · VEČAGENTNA PRESOJA",
+            status: "R7.1 · KVORUM ≥2/3",
+            title: "10 · TEAMWORK R7.1 & ZBORx",
+            role: "Sorazmerno usklajevanje L0–L3 in strukturirani posvet ZBOR6 / ZBOR10+ z najmanj 2/3 kvorumom, pravico 1/6 dokazanega veta in omejitvijo povratnega koraka 5→4 na največ 2×.",
+            not: "NI glasovanje o resnici brez dokazov: niti soglasni ZBOR ne more preglasiti padlega SHA-256 preizkusa v Areni (R4).",
+            gates: "Kvorum ≥2/3, veto velja le ob priloženem tehničnem dokazu (1/6 proven veto), anti-loop varovalka 5→4 max 2×."
+          },
+          en: {
+            layer: "BAND 4 · MULTI-AGENT DELIBERATION",
+            status: "R7.1 · ≥2/3 QUORUM",
+            title: "10 · TEAMWORK R7.1 & ZBORx",
+            role: "Proportional L0–L3 workflow and ZBOR6 / ZBOR10+ deliberation enforcing ≥2/3 quorum, 1/6 evidence-backed veto, and bounded 5→4 stepback (max 2×).",
+            not: "NOT truth-by-voting: even a unanimous ZBOR cannot override a failed SHA-256 decode or regression in Arena (R4).",
+            gates: "≥2/3 quorum, 1/6 veto requires reproducible proof, 5→4 stepback capped at max 2× to prevent livelock."
+          }
+        },
+        arena_nas: {
+          chipSl: "11 · Arena (R4) & 8zNAS",
+          chipEn: "11 · Arena (R4) & 8zNAS",
+          tone: "live",
+          sl: {
+            layer: "PAS 4 · EMPIRIČNO SODIŠČE",
+            status: "DELUJOČE · ARENA ODLOČA!",
+            title: "11 · Arena (R4) & 8zNAS",
+            role: "Vrhovni empirični razsodnik: Arena odloča! Primerjava na istem železu (same-iron SOTA), 0-Float pri Clean-Room kodekih ter neodvisna verifikacija 8zNAS z izrecno navedenim obsegom hladnih dekodov, bajtnih primerjav (cmp) in preverjanja SHA-256.",
+            not: "NE meša kategorij: 8zC-AI-H v2.83 — Samostojna raziskovalna kategorija / 100 MB enwik8 (razred ~25 GiB; ni uradni Hutter) · S2 = 10.813.431 B · S1+S2 = 11.443.503 B. Ločeno poroča Track B Type: LLM z zunanjimi utežmi (8zC-GPU-LLM = 8.315.960 B, 0,6653 bpb, 12,0251×, 20/20 hladni dec PASS), Clean-Room 0-Float 8zC-C O125 R181 = 17.079.198 B (1,3663 bpb, 5,8551×, 8zNAS PASS), Clean-Room 8zC-DNA Mode::E47SRELR = 35.984.534 B (< 36,0 MB, 1,3583 bpb, 5,8897×, 504,67 MiB, 12/0/0 nad E46ALL, -3,13 MB pod zpaq -m5, 8zNAS CERTIFIED PASS) in 8zSilesia-Hybrid V6.2, ki ni Clean-Room: S2 = 24.594.540 B (0,9284 bpb, 8,6173×, -944.753 B pod flz 2.0 -smax), S1+S2 = 29.921.592 B (stripped), 8zNAS CERTIFIED PASS. V živo: WorldTSP v1.9 = 7.590.054.299 (+0,9886 %) in Gaia 12T r25 = 289.377.806 (+0,185 %); World 37,2× in Gaia 211,5× pomenita merjeno izboljšanje ture v kratkem A/B primerjalnem testu.",
+            gates: "Pri brezizgubnih kodekih: hladen dekod v svežem procesu + cmp bajtna identičnost + SHA-256 PASS + razkritje vseh uteži in pomnilniških pogojev. V6.2 (8zNAS CERTIFIED PASS, 27. 12. 2026, 15:30 CET): 12/12 proizvajalčevih hladnih dekodov (cmp + SHA-256 PASS), 8zNAS 4/12 neodvisnih hladnih dekodov + preverba manifesta/CRC/SHA-256 preostalih 8/12. Pri optimizaciji: preverjanje veljavnosti ture, dolžine in primerjalnih pogojev."
+          },
+          en: {
+            layer: "BAND 4 · EMPIRICAL TRIBUNAL",
+            status: "LIVE · ARENA DECIDES!",
+            title: "11 · Arena (R4) & 8zNAS",
+            role: "Supreme empirical arbiter: Arena decides! Enforces same-iron SOTA baselines, 0-Float for Clean-Room codecs, and independent 8zNAS verification with explicitly disclosed cold-decode, byte-level cmp, and SHA-256 audit coverage.",
+            not: "NEVER conflates categories: 8zC-AI-H v2.83 — Self-contained research / 100 MB enwik8 (~25 GiB class; not official Hutter) · S2 = 10,813,431 B · S1+S2 = 11,443,503 B. Reports Track B Type: LLM external weights (8zC-GPU-LLM = 8,315,960 B, 0.6653 bpb, 12.0251×, 20/20 cold dec PASS), Clean-Room 0-Float 8zC-C O125 R181 = 17,079,198 B (1.3663 bpb, 5.8551×, 8zNAS PASS), Clean-Room 8zC-DNA Mode::E47SRELR = 35,984,534 B (< 36.0 MB, 1.3583 bpb, 5.8897×, 504.67 MiB, 12/0/0 over E46ALL, -3.13 MB below zpaq -m5, 8zNAS CERTIFIED PASS), and non-Clean-Room 8zSilesia-Hybrid V6.2 separately: S2 = 24,594,540 B (0.9284 bpb, 8.6173×, -944,753 B vs flz 2.0 -smax), S1+S2 = 29,921,592 B (stripped), 8zNAS CERTIFIED PASS. Live: WorldTSP v1.9 = 7,590,054,299 (+0.9886%) & Gaia 12T r25 = 289,377,806 (+0.185%); World 37.2× and Gaia 211.5× each represent measured tour improvement in a short A/B comparison test.",
+            gates: "For lossless codecs: fresh-process cold decode + byte-exact cmp + SHA-256 PASS + full disclosure of weights and memory conditions. V6.2 (8zNAS CERTIFIED PASS, 2026-12-27, 15:30 CET): 12/12 producer cold decodes (cmp + SHA-256 PASS), 8zNAS 4/12 independent cold decodes + manifest/CRC/SHA-256 audit of remaining 8/12. For optimization: verification of tour validity, length, and comparison conditions."
+          }
+        },
+        rose_graveyard: {
+          chipSl: "12 · RoSE & GRAVEYARD",
+          chipEn: "12 · RoSE & GRAVEYARD",
+          tone: "live",
+          sl: {
+            layer: "PAS 4 · PREVERJENI SPOMIN → RHP8",
+            status: "INV-ROSE-LOCK AKTIVEN",
+            title: "12 · RoSE & GRAVEYARD (Spomin in povratek)",
+            role: "RoSE hrani le neodvisno potrjene lekcije (M2 ≤512 B + FORGET higiena), GRAVEYARD pa ločeno beleži IDEA_FALSIFIED in IMPL_BLOCKED — oboje se vrača navzgor skozi pas RHP8, da sistem ne ponavlja slepih ulic in ob novi strojni opremi obudi blokirane ideje.",
+            not: "RoSE ima 0 samopisanih (0 self-authored) vnosov brez dokaznih vrat (INV-ROSE-LOCK); GRAVEYARD NI izbris znanja, temveč strukturiran zemljevid ovržb.",
+            gates: "INV-ROSE-LOCK (0 self-authored), M2 zapis ≤512 B, obvezna ločitev IDEA_FALSIFIED proti IMPL_BLOCKED."
+          },
+          en: {
+            layer: "BAND 4 · VERIFIED MEMORY → RHP8",
+            status: "INV-ROSE-LOCK ACTIVE",
+            title: "12 · RoSE & GRAVEYARD (Memory Return)",
+            role: "RoSE stores verified lessons (M2 ≤512 B + FORGET hygiene) while GRAVEYARD distinguishes IDEA_FALSIFIED from IMPL_BLOCKED — curving back UP through the RHP8 waist to prevent dead-end repeats and revisit blocked ideas when hardware evolves.",
+            not: "RoSE allows 0 self-authored unverified entries (INV-ROSE-LOCK); GRAVEYARD is NOT silent deletion, but structured falsification memory.",
+            gates: "INV-ROSE-LOCK (0 self-authored), M2 ≤512 B cap, strict IDEA_FALSIFIED vs IMPL_BLOCKED classification."
+          }
+        },
+        web_dist: {
+          chipSl: "13 · 8zWEB in 4 nosilci",
+          chipEn: "13 · 8zWEB & 4 Carriers",
+          tone: "live",
+          sl: {
+            layer: "PAS 4 · OBJAVA BREZ ODSTOPANJ",
+            status: "DELUJOČE · DRIFT = 0",
+            title: "13 · 8zWEB in 4 nosilci objave",
+            role: "Enotna veriga od preverjenih kanoničnih zapisov do štirih nosilcev objave (splet, PDF, e-knjiga, Vault ZIP), s ciljem Record-to-Web Drift = 0 in dnevnim arhivom 04:00 GitHub→Drive.",
+            not: "Objava ne spreminja obstoječih javnih poti (/OS/, /BDxAI/8zmind/, R1–R7) in vzdržuje 0 B zasebnih podatkov.",
+            gates: "Preverjanje usklajenosti z build_ai8_portfolio_index.py, pregled GD × G4 in izrecni BD GO pred javno objavo."
+          },
+          en: {
+            layer: "BAND 4 · ZERO-DRIFT PUBLICATION",
+            status: "LIVE · DRIFT = 0",
+            title: "13 · 8zWEB & 4 Distribution Carriers",
+            role: "Unified pipeline compiling verified canonical records into 4 carriers (Web, PDF, E-book, Vault ZIP) targeting Record-to-Web Drift = 0 alongside the 04:00 GitHub→Drive archive.",
+            not: "Production publication preserves all existing public routes (/OS/, /BDxAI/8zmind/, R1–R7) and enforces 0 B private data.",
+            gates: "build_ai8_portfolio_index.py parity check, GD × G4 review, and explicit BD GO prior to public release."
+          }
+        },
+        classes_ab: {
+          chipSl: "14 · Razreda A in B (31)",
+          chipEn: "14 · Classes A & B (31)",
+          tone: "live",
+          sl: {
+            layer: "PAS 5 · JAVNI PORTFELJ (A=18 · B=13)",
+            status: "31 JAVNIH SKUPIN",
+            title: "14 · Razreda A in B (18 + 13 = 31 skupin)",
+            role: "Razred A (18 skupin) obsega kodeke 8zC in reševalnike 8zTSP. Razred B (13 skupin) zajema 8zAI, Clean-Room 8zVC (zasebne uteži z javno metodologijo) ter kognitivne met module.",
+            not: "Primerjave ne smejo prikrivati zunanjih modelov ali obiti preverjanja, ki je ustrezno posamezni raziskovalni domeni.",
+            gates: "Razred A: kodeki — bajtno identično dekodiranje v svežem procesu in SHA-256 PASS; TSP — veljavnost ter dolžina poti. Razred B: ponovljivo vrednotenje in izrecno določene omejitve posameznega sistema, vključno z Gate-4, kjer ta velja."
+          },
+          en: {
+            layer: "BAND 5 · PUBLIC PORTFOLIO (A=18 · B=13)",
+            status: "31 PUBLIC GROUPS",
+            title: "14 · Classes A & B (18 + 13 = 31 Groups)",
+            role: "Class A (18 groups) covers 8zC codecs and 8zTSP solvers. Class B (13 groups) covers 8zAI, Clean-Room 8zVC (private weights with verifiable methodology), and cognitive meta-modules.",
+            not: "Comparisons must not conceal external models or bypass verification appropriate to their research domain.",
+            gates: "Class A: codecs — fresh-process bit-exact decoding and SHA-256 PASS; TSP — tour validity and length. Class B: reproducible evaluation and explicit system-specific resource limits, including Gate-4 where applicable."
+          }
+        },
+        classes_cd: {
+          chipSl: "15 · Razreda C & D (10)",
+          chipEn: "15 · Classes C & D (10)",
+          tone: "live",
+          sl: {
+            layer: "PAS 5 · JAVNI PORTFELJ (C=2 · D=8)",
+            status: "10 JAVNIH SKUPIN (SKUPAJ 41)",
+            title: "15 · Razreda C & D (2 + 8 = 10 skupin)",
+            role: "Razred C (2 skupini) obsega civilna inženirska izuma na stopnji TRL 1–2; Razred D (8 skupin) obsega clean-room CFH-Muse (AC0), formalne teorije, igre in knjige. Skupaj z A in B tvori 41 javnih skupin.",
+            not: "Razred C nikoli ne prikazuje računalniške simulacije kot fizičnega eksperimenta (stroga oznaka MODEL ≠ EXPERIMENT).",
+            gates: "Razred C: TRL 1–2 razkritje in MODEL ≠ EXPERIMENT varovalka. Razred D: clean-room AC0 izvor in avtorska integriteta."
+          },
+          en: {
+            layer: "BAND 5 · PUBLIC PORTFOLIO (C=2 · D=8)",
+            status: "10 PUBLIC GROUPS (41 TOTAL)",
+            title: "15 · Classes C & D (2 + 8 = 10 Groups)",
+            role: "Class C (2 groups) covers civilian inventions at TRL 1–2; Class D (8 groups) covers clean-room CFH-Muse (AC0), formal theories, games, and books — completing all 41 public project groups.",
+            not: "Class C never presents numerical simulation as physical lab proof (strict MODEL ≠ EXPERIMENT badge).",
+            gates: "Class C: TRL 1–2 disclosure & MODEL ≠ EXPERIMENT gate. Class D: clean-room AC0 provenance & artifact integrity."
+          }
+        }
+      };
+
+      const TONE_DOT = {
+        live: "dot dot-live",
+        cycle: "dot dot-cycle",
+        staging: "dot dot-staging",
+        guard: "dot dot-guard"
+      };
+
+      let currentLang = "sl";
+      let currentTheme = "dark";
+      let selectedNodeId = "rhp8_core";
+
+      const htmlEl = document.documentElement;
+      const btnLang = document.getElementById("btn-lang");
+      const btnTheme = document.getElementById("btn-theme");
+      const svgEl = document.getElementById("arch-svg");
+      const chipsWrap = document.getElementById("quick-chips");
+      const svgNodes = Array.from(document.querySelectorAll(".arch-node"));
+      const svgEdges = Array.from(document.querySelectorAll(".arch-edge"));
+
+      const inspLayer = document.getElementById("insp-layer");
+      const inspDot = document.getElementById("insp-dot");
+      const inspStatus = document.getElementById("insp-status-text");
+      const inspTitle = document.getElementById("insp-title");
+      const inspRole = document.getElementById("insp-role");
+      const inspNot = document.getElementById("insp-not");
+      const inspGates = document.getElementById("insp-gates");
+
+      function renderChips() {
+        chipsWrap.innerHTML = "";
+        Object.keys(NODES).forEach(function (id) {
+          const item = NODES[id];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn" + (id === selectedNodeId ? " is-active" : "");
+          btn.dataset.nodeId = id;
+          btn.textContent = currentLang === "sl" ? item.chipSl : item.chipEn;
+          btn.setAttribute("aria-pressed", id === selectedNodeId ? "true" : "false");
+          btn.addEventListener("click", function () {
+            selectNode(id);
+          });
+          chipsWrap.appendChild(btn);
+        });
+      }
+
+      function updateInspector() {
+        const entry = NODES[selectedNodeId];
+        if (!entry) return;
+        const copy = entry[currentLang];
+        inspLayer.textContent = copy.layer;
+        inspStatus.textContent = copy.status;
+        inspTitle.textContent = copy.title;
+        inspRole.textContent = copy.role;
+        inspNot.textContent = copy.not;
+        inspGates.textContent = copy.gates;
+        inspDot.className = TONE_DOT[entry.tone] || "dot dot-live";
+      }
+
+      function selectNode(nodeId) {
+        if (!NODES[nodeId]) return;
+        selectedNodeId = nodeId;
+
+        svgNodes.forEach(function (g) {
+          const active = g.dataset.nodeId === nodeId;
+          g.classList.toggle("is-selected", active);
+          g.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        svgEdges.forEach(function (edge) {
+          const connected = edge.dataset.from === nodeId || edge.dataset.to === nodeId;
+          edge.classList.toggle("is-lit", connected);
+        });
+
+        Array.from(chipsWrap.querySelectorAll(".chip-btn")).forEach(function (chip) {
+          const active = chip.dataset.nodeId === nodeId;
+          chip.classList.toggle("is-active", active);
+          chip.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        updateInspector();
+      }
+
+      function fitSvgText() {
+        if (!svgEl.isConnected || svgEl.getBoundingClientRect().width <= 0) return;
+
+        const texts = svgEl.querySelectorAll("text[data-maxw]");
+        texts.forEach(function (t) {
+          t.style.removeProperty("font-size");
+          t.removeAttribute("textLength");
+          t.removeAttribute("lengthAdjust");
+
+          if (typeof t.getComputedTextLength !== "function") return;
+
+          const base = parseFloat(window.getComputedStyle(t).fontSize) || 12;
+          const maxW = parseFloat(t.dataset.maxw);
+          const naturalWidth = t.getComputedTextLength();
+
+          if (!(maxW > 0) || !(naturalWidth > maxW)) return;
+
+          const size = Math.max(9.5, Math.min(base, base * maxW / naturalWidth));
+          t.style.fontSize = size.toFixed(2) + "px";
+
+          if (t.getComputedTextLength() > maxW) {
+            t.setAttribute("textLength", String(maxW));
+            t.setAttribute("lengthAdjust", "spacingAndGlyphs");
+          }
+        });
+      }
+
+      function syncSvgLanguage() {
+        svgEl.setAttribute("aria-label", SVG_ARIA[currentLang]);
+        const localizedEls = svgEl.querySelectorAll("[data-sl][data-en]");
+        localizedEls.forEach(function (el) {
+          el.textContent = currentLang === "sl" ? el.getAttribute("data-sl") : el.getAttribute("data-en");
+        });
+        svgNodes.forEach(function (g) {
+          const id = g.dataset.nodeId;
+          if (NODES[id]) {
+            const copy = NODES[id][currentLang];
+            g.setAttribute("aria-label", copy.title + " · " + copy.status);
+          }
+        });
+        fitSvgText();
+      }
+
+      function updateThemeButtonText() {
+        const slSpan = btnTheme.querySelector(".i18n-sl");
+        const enSpan = btnTheme.querySelector(".i18n-en");
+        const dark = currentTheme === "dark";
+        slSpan.textContent = dark ? "Tema: temna" : "Tema: svetla";
+        enSpan.textContent = dark ? "Theme: Dark" : "Theme: Light";
+        btnTheme.setAttribute("aria-label", currentLang === "sl"
+          ? (dark ? "Tema: temna. Preklopi na svetlo temo." : "Tema: svetla. Preklopi na temno temo.")
+          : (dark ? "Theme: Dark. Switch to light theme." : "Theme: Light. Switch to dark theme."));
+      }
+
+      function syncStaticLanguage() {
+        const sl = currentLang === "sl";
+        const boundaries = document.getElementById("sec-boundaries").closest("section");
+        const boundaryLabels = sl
+          ? ["NIZKONIVOJSKO JEDRO", "KOGNITIVNI ORGAN", "USTAVNA INTEGRITETA", "STRANGLER / ADAPTER"]
+          : ["BARE-METAL CORE", "COGNITIVE RESEARCH ORGAN", "CONSTITUTIONAL INTEGRITY", "STRANGLER / ADAPTER"];
+
+        boundaries.querySelectorAll(".card-kicker").forEach(function (el, i) {
+          if (boundaryLabels[i]) el.textContent = boundaryLabels[i];
+        });
+
+        const revisionTitle = boundaries.querySelectorAll("h3 code")[2];
+        if (revisionTitle) revisionTitle.textContent = sl ? "R1–R7 → R8 (Člen 5)" : "R1–R7 → R8 (Article 5)";
+
+        const legend = document.querySelector(".legend");
+        if (legend) legend.setAttribute("aria-label", sl ? "Legenda statusov" : "Status legend");
+
+        const svgFrame = document.querySelector(".svg-frame");
+        if (svgFrame) svgFrame.setAttribute("aria-label", sl ? "Vodoravno pomični arhitekturni diagram" : "Horizontally scrollable architecture diagram");
+
+        document.querySelectorAll(".table-wrap").forEach(function (wrap) {
+          const section = wrap.closest("section");
+          const heading = section && section.querySelector("h2");
+          wrap.setAttribute("tabindex", "0");
+          wrap.setAttribute("role", "region");
+          if (heading && heading.id) wrap.setAttribute("aria-labelledby", heading.id);
+        });
+
+        const tiers = document.getElementById("sec-tiers").closest("section");
+        const rows = tiers.querySelectorAll("tbody tr");
+        if (rows[1]) rows[1].cells[3].querySelector("code").textContent = sl ? "G5 + specialist" : "G5 + Specialist";
+        if (rows[2]) rows[2].cells[3].querySelector("code").textContent = sl ? "G5 + presoja GD/G4" : "G5 + GD/G4 Audit";
+        if (rows[3]) {
+          const reviewCell = rows[3].cells[2];
+          reviewCell.replaceChildren();
+          const zbor = document.createElement("code");
+          zbor.textContent = "ZBOR10+";
+          const advisors = document.createElement("code");
+          advisors.textContent = "GD × G4";
+          reviewCell.append(zbor, sl ? " (≥2/3 kvorum, 1/6 dokazani veto) + presoja " : " (≥2/3 quorum, 1/6 evidence-backed veto) + review by ", advisors);
+          const approval = rows[3].cells[3].querySelector("strong");
+          if (approval) {
+            const token = document.createElement("code");
+            token.textContent = "BD GO";
+            approval.replaceChildren(sl ? "Izrecni " : "Explicit ", token);
+          }
+        }
+      }
+
+      function setLanguage(lang) {
+        currentLang = lang === "en" ? "en" : "sl";
+        htmlEl.setAttribute("lang", currentLang);
+        htmlEl.setAttribute("data-lang", currentLang);
+        document.title = PAGE_TITLES[currentLang];
+        btnLang.setAttribute(
+          "aria-label",
+          currentLang === "sl" ? "Preklopi jezik na angleščino (EN)" : "Switch language to Slovenian (SL)"
+        );
+        chipsWrap.setAttribute(
+          "aria-label",
+          currentLang === "sl" ? "Hitra izbira vozlišč" : "Quick node selector"
+        );
+        updateThemeButtonText();
+        syncStaticLanguage();
+        syncSvgLanguage();
+        renderChips();
+        updateInspector();
+        window.requestAnimationFrame(fitSvgText);
+      }
+
+      function setTheme(theme) {
+        currentTheme = theme === "light" ? "light" : "dark";
+        htmlEl.setAttribute("data-theme", currentTheme);
+        updateThemeButtonText();
+      }
+
+      // Wire interactive SVG nodes (Click + Enter/Space)
+      svgNodes.forEach(function (g) {
+        g.addEventListener("click", function () {
+          selectNode(g.dataset.nodeId);
+        });
+        g.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectNode(g.dataset.nodeId);
+          }
+        });
+      });
+
+      btnLang.addEventListener("click", function () {
+        setLanguage(currentLang === "sl" ? "en" : "sl");
+      });
+
+      btnTheme.addEventListener("click", function () {
+        setTheme(currentTheme === "dark" ? "light" : "dark");
+      });
+
+      const btnMotion = document.getElementById("btn-motion");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let motionPaused = false;
+
+      function syncMotion() {
+        const paused = motionPaused || reducedMotion.matches;
+        htmlEl.setAttribute("data-motion-paused", String(paused));
+        btnMotion.setAttribute("aria-pressed", String(paused));
+        btnMotion.disabled = reducedMotion.matches;
+      }
+
+      btnMotion.addEventListener("click", function () {
+        motionPaused = !motionPaused;
+        syncMotion();
+      });
+
+      if (typeof reducedMotion.addEventListener === "function") {
+        reducedMotion.addEventListener("change", syncMotion);
+      } else if (typeof reducedMotion.addListener === "function") {
+        reducedMotion.addListener(syncMotion);
+      }
+
+      let fitPending = false;
+      function scheduleSvgFit() {
+        if (fitPending) return;
+        fitPending = true;
+        window.requestAnimationFrame(function () {
+          fitPending = false;
+          fitSvgText();
+        });
+      }
+
+      window.addEventListener("resize", scheduleSvgFit);
+      if (typeof ResizeObserver === "function") {
+        const observer = new ResizeObserver(scheduleSvgFit);
+        observer.observe(svgEl.parentElement);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleSvgFit);
+      }
+
+      // Initialize
+      setTheme("dark");
+      setLanguage("sl");
+      selectNode("rhp8_core");
+      syncMotion();
+      scheduleSvgFit();
+    })();
+  </script>
+</body>
+</html>

@@ -1745,11 +1745,6 @@
           "id": "AI8-PHY-09",
           "item": "C03_DGTE_HTH · V2A samo-ovržen (S_E < 1)",
           "reason": "Poštena samo-ovržba v HOLD proti ločenemu Kaplan+ORC."
-        },
-        {
-          "id": "AI8-APP-04",
-          "item": "8zTrade · HSR-PiX artefakt & 0/2 VAULT-ready strategij",
-          "reason": "Strogo NO_GO_CAPITAL do neodvisne verifikacije realiziranega tržnega zdrsa."
         }
       ]
     },
@@ -2979,35 +2974,6 @@
         ]
       },
       {
-        "id": "AI8-APP-04",
-        "domain": "Igre & Aplikacije",
-        "name": "8zTrade (8zT, BackLab & 4-tirni raziskovalni okvir)",
-        "version": "r2_core_fix1",
-        "badges": [
-          "HOLD",
-          "BLOKIRANO"
-        ],
-        "verified_result": "BUG_A/B/C + pending stacking popravljeni (RUN1==RUN2, 0 FP), HOLD_LOW_N zaprt (N≥30), stay-out 8/8 VAL; NO_GO_CAPITAL (0/2 VAULT-ready).",
-        "done": "Forenzični PnL audit (HSR-PiX razkrit kot artefakt), 71-mesečni korpus BTC/ETH/SOL, preklop na Lane M0 (0/0 fee + spread + 8h funding), zaprti bugi A/B/C, zapečateni Tir 4 VAULT pri 8zNAS. Zasebni delovni pogledi izločeni iz javnega prikaza.",
-        "running": "Pasivno beleženje papirnih podatkov (0 pravega kapitala).",
-        "waiting": "Kalibracija S7 in priprava na Tir 4 šele po neodvisni verifikaciji realiziranega tržnega zdrsa.",
-        "blocked": "Čaka neodvisno kalibracijo realiziranega zdrsa (ostaja strogo NO_GO_CAPITAL).",
-        "r4_comparison": "Strogo NO_GO_CAPITAL / KEEP_RESEARCH; 0 strategij z revidiranim pozitivnim LCB95 na Tiru 4.",
-        "next_milestone": "Paritetni podpis realnih poslov in 1. validirani vstop v Tir 4 VAULT.",
-        "bd_decisions": "Odločitev o nadaljevanju raziskovalne kalibracije zdrsa (brez pravega kapitala).",
-        "public_url": "https://www.mdlxdcc.org/8zt/report/",
-        "subprojects": [
-          {
-            "sub_id": "AI8-APP-04.1",
-            "name": "8zTrade BackLab r2_core_fix1 (Tir 1–4)",
-            "kind": "Raziskovalni okvir",
-            "status": "BLOKIRANO",
-            "note": "0 FP, RUN1==RUN2, strogo NO_GO_CAPITAL; čaka neodvisno kalibracijo zdrsa.",
-            "url": "https://www.mdlxdcc.org/8zt/report/"
-          }
-        ]
-      },
-      {
         "id": "AI8-APP-05",
         "domain": "Igre & Aplikacije",
         "name": "Manjše igre, programi & stranski eksperimenti (8zS, Flip4M, Crossword, 8zCoding, HW-OOD)",
@@ -3258,9 +3224,9 @@
   },
   {
     "id": "2026-12-26-delta",
-    "label": "26. 12. 2026 · Božična Delta",
-    "cutoff_cet": "2026-12-26 12:30 CET",
-    "heartbeat": "Opoldanska uskladitev (12:30 CET)",
+    "label": "27. 12. 2026 · AI8-OS R8 & 5× 8zNAS PASS",
+    "cutoff_cet": "2026-12-27 21:00 CET",
+    "heartbeat": "Večerna produkcijska objava AI8-OS R8 (BD GO)",
     "mode": "Primerjava PREJ → POTEM · Zeleni pas",
     "baseline_file": "AI8_CHRISTMAS_DELTA_20261226.md (AI8_CHRISTMAS_BASELINE_20261225.md ostaja nedotaknjen)",
     "errata": [
@@ -3386,19 +3352,19 @@
       "top_achievements": [
         {
           "id": "AI8-CMP-03",
-          "title": "8zC-DNA Mode::E43F1WX (r112, 0 B uteži, 8zNAS CERTIFIED 8/8)",
-          "metric": "38.451.390 B (1,451416 bpb, 5,5119×) · −661.199 B pod zpaq -m5",
-          "detail": "100 % Clean-Room 0-Float Rust (b\"8ZDNA207\", mode_id=196) na vseh 12/12 Silesia premaga zpaq -m5 (39.112.589 B) za −1,6905 % z 10/12 zmagami pri 1,93× manj RAM (Peak MaxRSS 501,18 MiB ≤ 505 MiB), −1.170.159 B pod E42B (12/12), −10,00 MB (−20,65 %) pod xz -9e, 0 FP/GPL/swapa."
+          "title": "8zC-DNA Mode::E47SRELR (r129, 0 B uteži, 8zNAS CERTIFIED 17:09)",
+          "metric": "35.984.534 B (< 36,0 MB · 1,3583 bpb · 5,8897×) · −3,13 MB pod zpaq -m5",
+          "detail": "100 % Clean-Room 0-Float Rust (b\"8ZDNA267\", mode_u16=284) na vseh 12/12 Silesia: 12/0/0 nad E46ALL (−406.152 B), 12/12 nad zpaq -m5 (−3.128.055 B) pri 504,67 MiB RAM, 12/12 neodvisnih hladnih dekodov + 5/5 OOD PASS."
         },
         {
           "id": "AI8-CMP-04",
-          "title": "8zSilesia-Hybrid V6.1 (GPL/meta-arena · 8zNAS CERTIFIED · najnižji primerjani S2)",
-          "metric": "25.243.390 B S2 (0,952857 bpb) · ooffice = 1.164.701 B",
-          "detail": "Najnižji primerjani S2 kandidat (−295.903 B pod Mahoney #1 flz 2.0 -smax, −289.650 B pod flz 2.1, −335.001 B pod v3). Pošten R4 obseg: 8/12 hladno dekodiranih fizičnih arhivov + 4/12 V5 manifest; S1+S2 = 31,84 MB stripped; zunanja prijava na Mahoneyjevo lestvico je še odprta; popolni 12/12 fizični V6.2 na Razerju že pri 10/12 = 25.156.675 B."
+          "title": "8zSilesia-Hybrid V6.2 (GPL/meta · 8zNAS CERTIFIED 15:30) & 8zC-GPU-LLM (Track B)",
+          "metric": "V6.2 S2 = 24.594.540 B (S1+S2 = 29,92 MB < 30 MB) · GPU-LLM = 8.315.960 B (External-LLM)",
+          "detail": "V6.2 (ločeno od Clean-Room, brez globalne 0-Float trditve): −944.753 B pod Mahoney #1 flz 2.0 -smax, 12/12 proizv. hladni dec + 4/12 8zNAS + 8/12 manifest/CRC. Ločeni Track B CAT-2 External-LLM 8zC-GPU-LLM (Qwen3-4B-Base): 100 MB enwik8 = 8.315.960 B (0,6653 bpb, 12,0251×, 20/20 hladni dec PASS)."
         },
         {
           "id": "AI8-TSP-01",
-          "title": "8zTSP v87 (10T) · Razer 120/120 blind R4 Arena (V87_CERT: PASS)",
+          "title": "8zTSP v87 (10T) · 120/120 blind R4 Arena (V87_CERT: PASS)",
           "metric": "21W–4T–5L vs LKH-3.0.15-T10 · 15–0–0 na TSPLIB",
           "detail": "Povp. gap +0,0268 % vs +0,0632 % (2,36× tesneje pri 3,2× manj RAM) in 26W–3T–1L vs LKH-10x1T (15–0–0 na TSPLIB)."
         },
@@ -3410,9 +3376,9 @@
         },
         {
           "id": "AI8-TSP-03",
-          "title": "World TSP (world1904711) v1.3_fast (CERTIFIED) & Gaia r22_hgpx2",
-          "metric": "World 7.656.221.787 (+1,8690 %, −95,2 M) · Gaia 290.354.872",
-          "detail": "engine_v1_3_fast (5,86×) + zero-loss preklop (0 KiB swapa v 6h 17m); Gaia 12T r22_hgpx2 (−29.333 v 10 h); v1.4b & Gaia r23 0-Float potrjena."
+          "title": "8zTSP v1.9 & Gaia 12T r25 (8zNAS CERTIFIED 14:30) + AI8-OS R8 (/ai8-os/)",
+          "metric": "WorldTSP = 7.590.054.299 (+0,9886 % < +1,00 %!) · Gaia = 289.377.806 (+0,185 %)",
+          "detail": "WorldTSP v1.9 prebil pod +1,00 % od Waterloo BKS; Gaia 12T r25 pri +0,185 % od BKS (288.843.524). Objavljena tudi ustavna arhitektura AI8-Live / AI8-OS R8 (RHP8, /ai8-os/, 41 javnih skupin A–D)."
         },
         {
           "id": "AI8-AI-02",
@@ -3713,13 +3679,13 @@
         "id": "AI8-TSP-03",
         "domain": "8zTSP",
         "name": "8zTSP-Gaia 3D (gaia2079471), World TSP (world1904711), 8zTSP-M & 100M/10B OOC",
-        "version": "World v1.3_fast · Gaia r22_hgpx2",
+        "version": "World v1.9 · Gaia 12T r25",
         "badges": [
           "8zNAS CERTIFIED",
           "V PROD",
           "V TEKU"
         ],
-        "verified_result": "World TSP (world1904711, BD-VM C3): engine_v1_3_fast (5,86×, 8zNAS CERTIFIED PASS) + zero-loss preklop → 7.656.221.787 (+1,8690 %, −95,2 M v 6h 17m, 0 KiB swapa). Gaia 12T r22_hgpx2 (--hgpx2-mode 2b, OMEN): 290.354.872 (−29.333 v 10 h). v1.4b (+5,07 %) & Gaia r23_fast_submit prevedena & 0-Float potrjena.",
+        "verified_result": "8zTSP v1.9 & Gaia r25 (8zNAS CERTIFIED PASS 2026-12-27 14:30): v živo WorldTSP (world1904711) = 7.590.054.299 (+0,9886 % od Waterloo BKS — prvič pod +1,00 %!) in Gaia 12T r25 = 289.377.806 (+0,185 % od Waterloo BKS 288.843.524). Kratki A/B razmerji 37,2× / 211,5× pomenita merjeno izboljšanje ture v kratkem A/B testu.",
         "done": "Zagon World TSP (world1904711) in 8zNAS certifikacija engine_v1_3_fast (5,86×) z zero-loss preklopom (+3,136 % → +1,8690 % pri 0 KiB swapa); varna promocija Gaia 12T na r22_hgpx2 (--hgpx2-mode 2b); prevedena in 0-Float potrjena v1.4b (OBS-01/02 + donor_pos_cache +5,07 %) ter Gaia r23_fast_submit.",
         "running": "World TSP (world1904711) v1.3_fast na BD-VM C3 (7.656.221.787 = +1,8690 %, 0 KiB swapa) in Gaia 12T r22_hgpx2 na OMEN (290.354.872).",
         "waiting": "Lock-free donor_select + inkrementalni reanchor + 3D +W/2 za r22_frhp; deviški blind_50k_s3 za 8zTSP-M. World-on-Demand v pripravi.",
@@ -3764,13 +3730,13 @@
         "id": "AI8-CMP-01",
         "domain": "8zC Kompresija",
         "name": "8zC-L O125, 8zC-C V3, 8zC-PDF, 8zC-ELF, 8zC-InvGen & 8zip",
-        "version": "O125 R177 · V3 W20",
+        "version": "O125 R181 · V3 W20",
         "badges": [
           "8zNAS CERTIFIED",
           "V PROD",
           "V TEKU"
         ],
-        "verified_result": "O125 R177 (Type C, Clean-Room 0-Float Rust) 100M enwik8 = 17.079.908 B (1,366393 bpb, −189 B pod 8zNAS CERTIFIED R167 [17.080.097 B], −1.394 B pod R153 [17.081.302 B], −775.821 B pod zpaq 6.42, MaxRSS 4,4952 GiB enc / 4,4705 GiB dec ≤ 4,50 GiB, CMP+SHA PASS); enwik7 = 1.873.603 B; V3 306/306 PASS; ELF −6,6 KB vs UPX.",
+        "verified_result": "O125 R181 (Type C, Clean-Room 0-Float Rust, 0 B uteži, 8zNAS CERTIFIED PASS 2026-12-27 14:13) 100M enwik8 = 17.079.198 B (1,3663 bpb, 5,8551×, −710 B pod R177, −776.531 B pod zpaq 6.42); enwik7 = 1.873.603 B; V3 306/306 PASS; ELF −6,6 KB vs UPX.",
         "done": "O125 R177 100 MB enwik8 CMP+SHA PASS (17.079.908 B, ENC_VS_DEC_MATCH=100/100, −189 B pod certificiranim R167 in −1.394 B pod R153); 8zNAS certifikata R153 & R167; 8zC-C V3 Wave 20 (Silesia 37,47 MB, 9-fmt 7,75 MB, wasm32 578 KB, 1-klik repro PASS), 8zC-ELF R2 (308.374 B), 8zC-PDF v11.2, InvGen r3.1/r4, 8zip/ReZIP.",
         "running": "8zC O125 R178 analiza cold→warm prečkanja po zaključku R177 (17.079.908 B CMP+SHA PASS) na BD-VM C0.",
         "waiting": "8zNAS certifikacija R177 (ali neposredno R178+ po cold→warm fiksiranju); 8zC-PROMO pavziran.",
@@ -3849,13 +3815,13 @@
         "id": "AI8-CMP-03",
         "domain": "8zC Kompresija",
         "name": "8zC-DNA, 3-načinski Cold Storage, GRUCell-DNA & DNA × 8Z",
-        "version": "Mode::E43F1WX (r112) / E44",
+        "version": "Mode::E47SRELR (r129)",
         "badges": [
           "8zNAS CERTIFIED",
           "V PROD",
           "V TEKU"
         ],
-        "verified_result": "Silesia 8zC-DNA Mode::E43F1WX (r112, b\"8ZDNA207\", mode_id=196, 100 % Clean-Room 0-Float Rust, 0 B uteži, 8zNAS CERTIFIED PASS 8/8): 38.451.390 B (1,451416 bpb, 5,5119×, prihranek 81,8573 %) — PREMAGA zpaq -m5 (39.112.589 B, ~967 MiB) za −661.199 B (−1,6905 %) z 10/12 zmagami pri 1,93× manj RAM (Peak MaxRSS 501,18 MiB ≤ 505 MiB)! −1.170.159 B pod E42B (12/12), −1.253.213 B pod E40F, −10.004.614 B (−20,65 %) pod xz -9e, 0 FP/GPL/swapa.",
+        "verified_result": "Silesia 8zC-DNA Mode::E47SRELR (r129, b\"8ZDNA267\", mode_u16=284, 100 % Clean-Room 0-Float Rust, 0 B uteži, 8zNAS CERTIFIED PASS 2026-12-27 17:09): 35.984.534 B (< 36,0 MB!, 1,358300 bpb, 5,8897×, prihranek 83,0212 %) — 12/0/0 nad E46ALL (−406.152 B), −3,13 MB (−3.128.055 B, 12/12) pod zpaq -m5 pri 504,67 MiB RAM (REBUILT 504,61 MiB ≤ 512 MiB), 12/12 neodvisnih hladnih dekodov + 5/5 OOD PASS.",
         "done": "Mode::E43F1WX (r112) 12/12 Silesia 8zNAS CERTIFIED PASS (8/8: 38.451.390 B = 1,451416 bpb, −661.199 B pod zpaq -m5, 10/12 zmag pri 1,93× manj RAM 501,18 MiB, 0 FP/GPL/swapa); 3-načinski Cold Storage (CERTIFIED + 1-klik repro PASS); GRUCell-DNA v5.1; DNA × 8Z (/crp/DNA.html).",
         "running": "AI8-SEED E44 (ciljana povrnitev webster +30 KB in zadnja 2/12 ooffice/mr + OOD test) na BD-VM C6.",
         "waiting": "OOD / izven-Silesia preverjanje E43F1WX; GRU v5.5 decode; cgroup 512M dvoboj proti libbsc/bcm/zpaq -m4; 8zC-DNA R4 pilot podobnih slik/zvoka.",
@@ -3900,13 +3866,13 @@
         "id": "AI8-CMP-04",
         "domain": "8zC Kompresija",
         "name": "8zSilesia-Hybrid V6.1/V6.2 (GPL/meta-arena), 8zC-GPU-LLM (Track B) & Tir B (8zC-GPU-Zero A-14)",
-        "version": "V6.1/V6.2 (10/12) · A-14 · GPU-LLM 9/20",
+        "version": "V6.2 (12/12 CERT) · A-14 · GPU-LLM 20/20 PASS",
         "badges": [
           "8zNAS CERTIFIED",
           "V PROD",
           "V TEKU"
         ],
-        "verified_result": "8zSilesia-Hybrid V6.1 (GPL/meta-arena, strogo ločeno od Clean-Room jeder, 8zNAS CERTIFIED PASS): 25.243.390 B S2 (0,952857 bpb, všteto 156 B 8ZHV6, S1+S2 = 31,84 MB stripped) — najnižji primerjani S2 kandidat (−295.903 B pod Mahoney #1 flz 2.0 -smax, −289.650 B pod flz 2.1 -smax, −335.001 B pod silesia-hybrid v3); ooffice = 1.164.701 B. Obseg V6.1: 8/12 hladno dekodiranih fizičnih arhivov + 4/12 V5 manifest; zunanja prijava na Mahoneyjevo lestvico odprta. Val 2b V6.2 že 25.156.675 B (10/12 fizičnih). Tir B A-14 prebil pod 1,500 bpb (enwik7). 8zC-GPU-LLM 100 MB (Track B Qwen3-4B-Base, NE Hutter): 9/20 (45 MB) = 3.747.545 B (0,6662 bpb, 12,01×).",
+        "verified_result": "8zSilesia-Hybrid V6.2 (GPL/meta-arena, ločeno od Clean-Room, brez globalne 0-Float trditve, 8zNAS CERTIFIED PASS 2026-12-27 15:30): S2 = 24.594.540 B (0,9284 bpb, 8,6173×, −944.753 B pod Mahoney #1 flz 2.0 -smax), S1+S2 = 29.921.592 B stripped (< 30 MB), 0 B slovarjev/uteži, 12/12 proizv. hladni dec + 8zNAS 4/12 neodvisnih + 8/12 manifest/CRC. Strogo ločeni Track B / CAT-2 External-LLM 8zC-GPU-LLM (Qwen3-4B-Base): 100 MB enwik8 = 8.315.960 B (0,665277 bpb, 12,0251×, 20/20 hladni dec + fc /b + SHA-256 PASS — nikoli mešano s samostojnim Hutterjem ali 8zC-AI-H v2.83 10.813.431 B S2 / 11.443.503 B S1+S2).",
         "done": "8zSilesia-Hybrid V6.1 8zNAS CERTIFIED PASS (25.243.390 B S2 = najnižji primerjani S2 kandidat pred flz 2.1, flz 2.0 in silesia-hybrid v3; 8/12 fizičnih + 4/12 V5 manifest; ooffice 1.164.701 B); V6.2 Val 2b 10/12 fizičnih hladno dekodiranih (dickens 1.853.881 B & samba SP02 1.569.466 B cmp+SHA PASS + GAL_LUT objdump=0 PASS); Tir B A-14 prebil pod 1,500 bpb na 10 MB enwik7 (0 B uteži).",
         "running": "1) OMEN RTX 5090: 8zC-GPU-LLM 100 MB enwik8 (Track B deljeni Qwen3-4B-Base, NE Hutter) — 9/20 chunkov (45 MB) zapečatenih = 3.747.545 B (0,6662 bpb, 12,01×), projekcija ~8,33 MB / 100 MB, Commit 73,7 %, 0 Event 153 v 8 h (sledi ločen hladni decode + SHA-256). 2) Razer: V6.2 Val 2b (25.156.675 B pri 10/12 fizičnih; webster teče, sledi mozilla).",
         "waiting": "Zaključek V6.2 (webster + mozilla za popolnih 12/12 fizičnih hladno dekodiranih arhivov) ter hladni decode + SHA-256 za 8zC-GPU-LLM 100 MB.",
@@ -5404,11 +5370,6 @@
           why: "Pokaže, da tehnologija in umetna inteligenca nista samo hladna matematika, ampak lahko služita tudi zgodbam, stripu in samostojnemu založništvu z minimalnimi stroški.",
           now: "Vse javne zgodbe in galerije delujejo v živo, dnevni tok NARA pa neprekinjeno izhaja že 68 dni zapored. V načrtu je še dodajanje digitalnih žigov izvora (C2PA), da bo vsak obiskovalec videl poreklo vsebin."
         },
-        "AI8-APP-04": {
-          what: "Strog raziskovalni peskovnik za preverjanje matematičnih pravil na večletnih zgodovinskih podatkih kripto trgov — s trdo varovalko, da se na njem NE uporablja niti en evro pravega denarja.",
-          why: "Finančni podatki so polni slepilnih vzorcev, ki na preteklosti izgledajo sijajno, v živo pa prinesejo izgubo; ta okvir služi predvsem odkrivanju takšnih pasti.",
-          now: "Projekt je iz varnostnih razlogov strogo blokiran za pravi kapital: forenzični pregled je odkril stare napake in lažen uspeh, trenutno pa nobena strategija ne izpolnjuje strogih pogojev, zato beležimo izključno papirne podatke."
-        },
         "AI8-APP-05": {
           what: "Škatla zabavnih manjših spletnih iger (Sudoku, strateška igra Flip4M z obračanjem gravitacije in magneti ter križanke) in nekaj starejših programerskih poskusov, na katerih smo preizkušali svoje ideje.",
           why: "Igre so najbolj prijazen način, da obiskovalec sam na lastni koži preizkusi, kako delujejo omejitve, pametna izbira in iskanje rešitev.",
@@ -5516,7 +5477,6 @@
         "AI8-APP-03.2": { what: "Eksperimentalni 8-stranski strip, pri katerem je vsak prizor izdelan v dveh ločenih kadrih — posebej za pokončni telefon in posebej za širok zaslon.", why: "Strip je tako udobno berljiv na telefonu brez neprijetnega povečevanja drobnega besedila.", now: "Tehnično preverjeno (39 parov oziroma 78 kompozicij); čaka še uskladitev končne objave." },
         "AI8-APP-03.3": { what: "Spletna vizualna zgodbena trilogija z vzdušjem ekološke napetosti.", why: "Raziskuje filmsko pripovedovanje na spletu kot dopolnilo tehničnim projektom.", now: "Objavljeno in dostopno v živo na spletu." },
         "AI8-APP-03.4": { what: "Vizualna spletna galerija, ki skozi štiri poti razmišlja o vlogi človeka sredi sveta prostora, časa, informacij in vprašanj.", why: "Spomni, da je v središču vse te tehnologije še vedno človekova radovednost in presoja.", now: "Objavljeno in dostopno v živo na glavni strani." },
-        "AI8-APP-04.1": { what: "Raziskovalni simulator zgodovinskih trgov brez pravega denarja, ki z neizprosnimi testi lovi skrite napake in lažne dobičke.", why: "Ščiti pred iluzijami finančnih modelov, ki dobro delujejo le na papirju.", now: "Strogo blokirano za pravi kapital; beležijo se le papirni podatki, dokler se ne preveri realni tržni zdrs." },
         "AI8-APP-05.1": { what: "Interaktivna spletna igra Sudoku, ki ti pokaže logične korake sklepanja (podprta z več kot 400 testi).", why: "Prijazna miselna igra in hkrati prikaz, kako program omejuje možne izbire.", now: "Že deluje v živo v brskalniku; raziskovalni Python solver pa ne tekmuje po hitrosti s C++ rekorderji." },
         "AI8-APP-05.2": { what: "Zabavna strateška različica igre Štiri v vrsto, pri kateri lahko med partijo obračaš gravitacijo in uporabljaš magnete.", why: "Svež, takoj razumljiv preobrat klasične družabne igre za kratko razgibavanje možganov.", now: "Že deluje v živo v brskalniku." },
         "AI8-APP-05.3": { what: "Spletna igra križank, ki hkrati služi kot nazoren prikaz, kako računalnik izbira besede z najmanj zapleti.", why: "Skozi znano igro približa zamisel pametne izbire brez zapletenih formul.", now: "Že deluje v živo v brskalniku." },
@@ -5636,9 +5596,6 @@
         }
         if (refId === "AI8-CMP-05" && type !== "decision") {
           return { text: "Poštena opomba: 1-gigabajtni poskus še teče — dokler se ne zaključi in ne preveri brez ene same napake, to še ni zaključen rekord.", danger: false };
-        }
-        if (refId === "AI8-APP-04") {
-          return { text: "Varnostna varovalka: strogo brez pravega denarja — samo raziskovalno beleženje na papirju.", danger: true };
         }
         if (refId === "AI8-BIO-01") {
           return { text: "Poštena opomba (AC0): gre za lokalno tehnično merilno orodje za raziskave brez oblaka in osebnih posnetkov — ne za medicinsko diagnozo.", danger: false };
