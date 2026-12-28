@@ -25,10 +25,11 @@ def canonical_sha256(obj: object) -> str:
 
 
 def repo_file_sha256(rel_path: str) -> str:
+    """Compute canonical LF git-blob SHA-256 (matching live Linux/Netlify HTTP bytes across OS checkouts)."""
     p = ROOT / rel_path
     if not p.exists():
         raise FileNotFoundError(f"Required repo artifact missing: {p}")
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def verify_local_if_present(abs_path: str, expected_sha256: str) -> str:
@@ -239,6 +240,7 @@ def build_facts_payload() -> dict:
             "value": "3,42 MB",
             "value_en": "3.42 MB",
             "unit": "(+5,40 B)",
+            "unit_en": "(+5.40 B)",
             "label_sl": "Most 8zTSP ↔ 8zC (.json.8zc & .tsp.8zc)",
             "label_en": "8zTSP ↔ 8zC Bridge (.json.8zc & .tsp.8zc)",
             "baseline_label": "log₂(N!)/8 · xz −44,1 %",
@@ -534,7 +536,7 @@ def build_facts_payload() -> dict:
 
     payload = {
         "schema": "8z.showcase.facts/1",
-        "generated_at": "2026-12-28T19:45:00Z",
+        "generated_at": "2026-12-28T19:54:00Z",
         "generator": "scripts/build_showcase_facts.py",
         "fleet_public_names": ["OMEN (RTX 5090)", "BD-VM", "Razer (RTX 3080)", "HP PC"],
         "ios_apps_count": 8,

@@ -20,9 +20,9 @@
 
 /* 1 · KONSTANTE ========================================================== */
 
-const VERSION = '1.1.1-r4-trace';
+const VERSION = '1.1.2-r4-trace';
 
-const CACHE_NAME = 'bdxai-demo-v11-r2';
+const CACHE_NAME = 'bdxai-demo-v11-r3';
 const CACHE_PREFIX = 'bdxai-demo-';
 
 const OFFLINE_URL = '/demo/index.html';
