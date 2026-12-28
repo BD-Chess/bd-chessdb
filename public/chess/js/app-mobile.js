@@ -27,7 +27,7 @@
       (node.id==='appTabs'||node.tagName==='DIALOG'?screen:content).append(node);
     }
     const previewTools = byId('appPreviewDesktopTools');
-    const appLang = doc.querySelector('.app-web-nav .app-language');
+    const appLang = content.querySelector('.app-web-nav .app-language');
     if (previewTools && appLang) previewTools.append(appLang);
     doc.body.append(stage);
     const choices=['375','390','402','430'],select=byId('appPreviewWidth'),key=(globalThis.ChessDataGuard?.key('ChessBest:CURRENT:v2:preview-width') || 'ChessBest:CURRENT:v2:preview-width');
