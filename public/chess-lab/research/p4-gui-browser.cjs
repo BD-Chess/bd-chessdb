@@ -153,11 +153,11 @@ test('P4 A mixed loading/searching/complete/failed cards have stable geometry an
     await page.screenshot({path:path.join(evidence,spec.label+'-cards-before.png'),fullPage:true});
     await page.locator('#btnAnalyzeAll').click();await page.waitForFunction(()=>window.__P4.calls.length===4&&window.__P4.calls.filter(c=>c.options).length===3);
     await page.evaluate(()=>{
-      const calls=window.__P4.calls,sf=calls.find(c=>c.mode.startsWith('sf-')),rle=calls.find(c=>c.mode==='reckless'),ber=calls.find(c=>c.mode==='berserk'),lc=calls.find(c=>c.mode==='lc0');
+      const calls=window.__P4.calls,sf=calls.find(c=>c.mode.startsWith('sf-')),rle=calls.find(c=>c.mode==='reckless'),ez=calls.find(c=>c.mode==='8zchess'),lc=calls.find(c=>c.mode==='lc0');
       const value=c=>({fen:c.options.fen,linesDepth:18,actualSearchMs:1250,lines:[{depth:18,pv:['e2e4'],score:{type:'cp',white:22}}]});
-      sf.resolve(value(sf));rle.options.onInfo({},value(rle));ber.reject(Error('Controlled unavailable fixture'));lc.preparation?.onProgress?.({phase:'local',loaded:90*1048576,total:95*1048576});
+      sf.resolve(value(sf));rle.options.onInfo({},value(rle));ez.reject(Error('Controlled unavailable fixture'));lc.preparation?.onProgress?.({phase:'local',loaded:90*1048576,total:95*1048576});
     });
-    await page.waitForFunction(()=>document.querySelector('[data-eval-source="SF"]').dataset.analysisState==='complete'&&document.querySelector('[data-eval-source="BER"]').dataset.analysisState==='failed');
+    await page.waitForFunction(()=>document.querySelector('[data-eval-source="SF"]').dataset.analysisState==='complete'&&document.querySelector('[data-eval-source="8ZC"]').dataset.analysisState==='failed');
     const busy=await geometry(page);records.push({...spec,case:'mixed geometry observation',idle,busy});
     usableLayout(await settledLayout(page),spec.label+' mixed active fixture');
     await page.screenshot({path:path.join(evidence,spec.label+'-cards-mixed-active.png'),fullPage:true});
@@ -232,7 +232,7 @@ test('P4 B responsive Deep, Appearance, locale and native touch-help preserve th
         ['#analysisLink','aria-label','Link engine cards to displayed evaluation','Poveži kartice motorjev s prikazano oceno'],
         ['#btnAnalysisDeepen','title','Refresh ChessDB evaluations for the current position','Osveži ocene ChessDB za trenutni položaj'],
         ['#analysisCpuThreads','title','CDB has no configurable local search threads. Your local CPU setting is retained.','CDB nima nastavljivih niti lokalnega iskanja. Lokalna nastavitev CPU je ohranjena.'],
-        ['#allEvalBadges','aria-label','ChessDB, Stockfish, ChessDCC, Reckless, LC Zero and Berserk comparison','Primerjava ChessDB, Stockfish, ChessDCC, Reckless, LC Zero in Berserk'],
+        ['#allEvalBadges','aria-label','ChessDB, 8zChess, ChessDCC, Stockfish, LC Zero and Reckless/Berserk comparison','Primerjava ChessDB, 8zChess, ChessDCC, Stockfish, LC Zero in Reckless/Berserk'],
         ['#humanWhiteName','placeholder','Human White','Beli igralec']
       ])assert.equal(await page.locator(selector).getAttribute(attr),lang==='sl'?sl:en,'public '+attr+' at '+spec.label);
       assert.deepEqual(await page.evaluate(()=>window.ChessLabHost.getAnalysisActivity().owners.find(o=>o.owner==='deep').children.map(c=>c.id)),ids);
