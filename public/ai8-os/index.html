@@ -1507,6 +1507,24 @@
               </td>
               <td><span class="pill-tag">8zNAS PASS</span></td>
             </tr>
+            <tr>
+              <td><strong><a href="/8zB/" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">8zB Core v0.2.1</a></strong><br><code>0-Float · AC0</code></td>
+              <td><span class="i18n-sl">Eksaktno celoštevilsko strukturno in vgrajeno jedro (<code>/8zB/</code>)</span><span class="i18n-en">Exact Integer Structural &amp; Embedded Kernel (<code>/8zB/</code>)</span></td>
+              <td><span class="i18n-sl"><code>0</code> FP v <code>116.532</code> x86-64 asm vrsticah in <code>0</code> ARM VFP; <code>10M pink_1f</code>: <code>3,60 s</code> 4T / <code>12,25 s</code> 1T; <code>17/17</code> zmag pri <code>m=2</code> na E-jedru 20 (<code>1,50×</code> <code>sine_sync 10k</code>; <code>126,54×</code> <code>40k</code>); poštene regresije pri <code>m ≥ 3</code> (<code>0,73×</code> / <code>0,93×</code>). Statična <code>#![no_std]</code> ARM Cortex-M33 ELF + sklad odtisa: <code>81,85 KiB</code> (<code>mcu_8192_i16</code>) in <code>49,71 KiB</code> (<code>mcu_4096_i32</code>) znotraj ciljnega proračuna SRAM &le; <code>88 KiB</code> (še brez meritve ciklov na fizičnem ARM čipu).</span><span class="i18n-en"><code>0</code> FP in <code>116,532</code> x86-64 asm lines &amp; <code>0</code> ARM VFP; <code>10M pink_1f</code>: <code>3.60 s</code> 4T / <code>12.25 s</code> 1T; <code>17/17</code> <code>m=2</code> wins on E-core 20 (<code>1.50×</code> <code>sine_sync 10k</code>; <code>126.54×</code> <code>40k</code>); honest <code>m ≥ 3</code> regressions (<code>0.73×</code> / <code>0.93×</code>). Static <code>#![no_std]</code> ARM Cortex-M33 ELF + stack footprints: <code>81.85 KiB</code> (<code>mcu_8192_i16</code>) &amp; <code>49.71 KiB</code> (<code>mcu_4096_i32</code>) within target SRAM budget &le; <code>88 KiB</code> (no physical ARM chip cycle measurement yet).</span></td>
+              <td><span class="pill-tag">R4 VERIFIED</span></td>
+            </tr>
+            <tr>
+              <td><strong>W1_06 (RHP8 Pilot)</strong></td>
+              <td><span class="i18n-sl">Eksaktno celoštevilsko ortogonalno varovalo omejitev (sintetični pilot)</span><span class="i18n-en">Exact Integer Orthogonal Constraint Guard (Synthetic Toy PoC)</span></td>
+              <td><span class="i18n-sl"><code>31,91 % → 0,000000 %</code> slovnični zdrs in <code>59,0 %</code> zmanjšanje domenske napake — strogo na sintetičnem linearnem / igračnem modelu (<code>d = 256, r = 16, N_g = 64</code>), NE preizkus na živem LLM modelu.</span><span class="i18n-en"><code>31.91% → 0.000000%</code> grammar drift &amp; <code>59.0%</code> domain error reduction — strictly on a synthetic linear / toy model (<code>d = 256, r = 16, N_g = 64</code>), NOT a live LLM benchmark.</span></td>
+              <td><span class="pill-tag pill-warn">SYNTHETIC POC</span></td>
+            </tr>
+            <tr>
+              <td><strong>R1 Frontier Pilot 1</strong></td>
+              <td><span class="i18n-sl">OV, GF(2)-SAT in n² × n² Sudoku kalibracija (0 % GPU)</span><span class="i18n-en">OV, GF(2)-SAT &amp; n² × n² Sudoku Calibration (0% GPU)</span></td>
+              <td><span class="i18n-sl">Začetni kalibracijski pilot (NI dokaz novega splošnega SAT/CSP algoritma): OV <code>1,22×–8,50×</code> strukturirano proti <code>0,74×–1,55×</code> naključno; Tseitin <code>&gt; 1.929×</code> / <code>&gt; 1.277×</code> in 16×16 Sudoku <code>&gt; 239×</code> strogo spodnje meje ob časovni omejitvi osnove; naključni 3-SAT <code>0,48×–0,88×</code>; 25×25 Sudoku <code>1,0×</code>. Naslednji korak: H2H proti CryptoMiniSat/CaDiCaL in DLX s predpropagacijo.</span><span class="i18n-en">Initial calibration pilot (NOT proof of a new general SAT/CSP algorithm): OV <code>1.22×–8.50×</code> structured vs <code>0.74×–1.55×</code> random; Tseitin <code>&gt; 1,929×</code> / <code>&gt; 1,277×</code> &amp; 16×16 Sudoku <code>&gt; 239×</code> strictly lower bounds at baseline timeout; random 3-SAT <code>0.48×–0.88×</code>; 25×25 Sudoku <code>1.0×</code>. Next: H2H vs CryptoMiniSat/CaDiCaL &amp; pre-propagating DLX.</span></td>
+              <td><span class="pill-tag pill-warn">PILOT R1</span></td>
+            </tr>
           </tbody>
         </table>
       </div>

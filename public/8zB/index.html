@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="sl" data-lang="sl" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>8zB — Boundary Collapse Engine · BD × AI Lab</title>
+  <meta name="description" content="8zB (Boundary Collapse Engine · Core · Applied · Frontier) — Layer 1 Public Measurement Dossier. Verified 0-Float exact computation benchmarks and RHP8 cross-domain outcomes by BD × AI Lab." />
+  <meta name="robots" content="index,follow" />
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #101a1c;
+      --surface: #172527;
+      --surface2: #1d2e31;
+      --ink: #edf0e7;
+      --muted: #a8b6b2;
+      --line: #35484a;
+      --accent: #b7d9bb;
+      --accent2: #88cbc6;
+      --warn: #e6c687;
+      --lock: #d9a7a0;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      --grid-line: rgba(136, 203, 198, 0.045);
+    }
+    [data-theme="light"] {
+      --bg: #f6f3ec;
+      --surface: #eeece3;
+      --surface2: #e4e1d5;
+      --ink: #203c38;
+      --muted: #5c7068;
+      --line: #c7d0c5;
+      --accent: #396846;
+      --accent2: #206d69;
+      --warn: #8a5b13;
+      --lock: #8c3b32;
+      --shadow: 0 8px 24px rgba(32, 60, 56, 0.08);
+      --grid-line: rgba(32, 109, 105, 0.05);
+    }
+    [data-lang="sl"] .i18n-en { display: none !important; }
+    [data-lang="en"] .i18n-sl { display: none !important; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.58;
+      font-size: 16px;
+    }
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+    }
+    a { color: var(--accent2); text-decoration: none; }
+    a:hover, a:focus-visible { text-decoration: underline; }
+
+    .container {
+      width: min(1220px, calc(100% - 2rem));
+      margin: 0 auto;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .pill-brand {
+      border-color: var(--accent2);
+      color: var(--accent);
+    }
+    .pill-stage {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .pill-ac0 {
+      border-color: var(--lock);
+      color: var(--lock);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      font-weight: 500;
+      padding: 0.2rem 0.1rem;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.36rem 0.74rem;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover, .btn:focus-visible {
+      border-color: var(--accent2);
+      background: var(--surface2);
+      text-decoration: none;
+    }
+    .btn-gate {
+      border-color: var(--lock);
+      color: var(--lock);
+    }
+    .btn-gate:hover {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    /* Sections & Headings */
+    main { padding: 2.2rem 0 3.6rem; }
+    section { margin-bottom: 3.1rem; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent2);
+      margin-bottom: 0.3rem;
+    }
+    h1 {
+      font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+      line-height: 1.16;
+      margin: 0.25rem 0 0.75rem;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: clamp(1.28rem, 2.2vw, 1.65rem);
+      line-height: 1.25;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: 1.05rem;
+      line-height: 1.32;
+      margin: 0 0 0.45rem;
+    }
+    p { margin: 0 0 0.8rem; }
+    p:last-child { margin-bottom: 0; }
+    .muted { color: var(--muted); }
+
+    /* Hero */
+    .hero-card {
+      background: linear-gradient(155deg, var(--surface), var(--surface2));
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+    .question-box {
+      margin: 1.15rem 0 1.35rem;
+      padding: 1.05rem 1.2rem;
+      border-left: 4px solid var(--accent);
+      background: color-mix(in srgb, var(--bg) 52%, var(--surface));
+      border-radius: 0 10px 10px 0;
+      font-size: 1.03rem;
+      font-style: italic;
+    }
+    .question-meta {
+      display: block;
+      margin-top: 0.45rem;
+      font-style: normal;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .entity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-top: 1.1rem;
+    }
+    .entity-pill {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.85rem 0.95rem;
+      font-size: 0.88rem;
+    }
+    .entity-pill strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+      font-size: 0.93rem;
+    }
+    .entity-pill.ac0-box strong { color: var(--lock); }
+
+    /* 5 KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.85rem;
+      margin-top: 1.1rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-val {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.15;
+      margin-bottom: 0.35rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .kpi-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+    .kpi-desc b { color: var(--ink); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.15rem 1.2rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    .track-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.1rem 1.15rem;
+      transition: border-color 0.16s ease;
+    }
+    .track-card.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .track-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .track-tag {
+      font-size: 0.74rem;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--accent2);
+      font-weight: 700;
+    }
+    .track-body {
+      margin-top: 0.75rem;
+      font-size: 0.89rem;
+      color: var(--ink);
+    }
+    .track-body.collapsed { display: none; }
+    .track-list {
+      margin: 0.5rem 0 0;
+      padding-left: 1.1rem;
+    }
+    .track-list li {
+      margin-bottom: 0.42rem;
+      color: var(--muted);
+    }
+    .track-list li b { color: var(--ink); }
+
+    /* SVG Map Box */
+    .svg-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .svg-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+    }
+    .svg-node { cursor: pointer; }
+    .svg-node rect { transition: stroke-width 0.15s ease, filter 0.15s ease; }
+    .svg-node:hover rect { stroke-width: 2.3px; }
+    .map-inspector {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Callouts */
+    .callout {
+      margin-top: 1rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: 10px;
+      border: 1px solid var(--warn);
+      background: color-mix(in srgb, var(--warn) 9%, var(--surface));
+      font-size: 0.89rem;
+    }
+    .callout-lock {
+      border-color: var(--lock);
+      background: color-mix(in srgb, var(--lock) 10%, var(--surface));
+    }
+    .callout-title {
+      font-weight: 700;
+      color: var(--warn);
+      margin-bottom: 0.3rem;
+      display: block;
+    }
+    .callout-lock .callout-title { color: var(--lock); }
+
+    /* Tabs & Tables */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+    .tab-group {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.44rem 0.88rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface2);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .filter-pills {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .filter-btn {
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.77rem;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      border-color: var(--accent2);
+      color: var(--accent2);
+      background: var(--surface2);
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 640px;
+    }
+    th, td {
+      padding: 0.58rem 0.72rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.77rem;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: color-mix(in srgb, var(--surface2) 55%, transparent); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge-ok {
+      display: inline-block;
+      padding: 0.12rem 0.44rem;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .badge-warn {
+      display: inline-block;
+      padding: 0.12rem 0.44rem;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--warn) 16%, transparent);
+      color: var(--warn);
+      border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .badge-est {
+      display: inline-block;
+      padding: 0.12rem 0.44rem;
+      border-radius: 5px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      font-size: 0.72rem;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.05rem;
+      position: relative;
+    }
+    .step-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    /* Layer 2 Gate */
+    .gate-panel {
+      background: linear-gradient(160deg, var(--surface), var(--surface2));
+      border: 1px solid var(--lock);
+      border-radius: 14px;
+      padding: 1.45rem;
+    }
+    .tier-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin: 1rem 0 1.15rem;
+    }
+    .tier-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 0.78rem 0.9rem;
+      font-size: 0.83rem;
+    }
+    .tier-box strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--accent2);
+    }
+    .unlock-form {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.85rem;
+    }
+    .input-pass {
+      flex: 1 1 240px;
+      max-width: 380px;
+      padding: 0.52rem 0.78rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+    .input-pass:focus {
+      outline: 2px solid var(--accent2);
+      border-color: transparent;
+    }
+    .status-box {
+      margin-top: 0.75rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      min-height: 1.3em;
+    }
+    .status-box.err { color: var(--lock); font-weight: 600; }
+    .status-box.ok { color: var(--accent); font-weight: 600; }
+    .layer2-view {
+      margin-top: 1.15rem;
+      padding: 1.2rem;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--bg);
+    }
+    .layer2-sec {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1.6rem 0 2.2rem;
+      background: var(--surface);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .entity-grid, .grid-3, .grid-2, .tier-strip, .timeline, .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-card, .gate-panel { padding: 1.15rem; }
+      .topbar-inner { gap: 0.55rem; }
+      .nav-links { gap: 0.6rem; font-size: 0.81rem; }
+    }
+
+    .kpi-label { font-size: 0.76rem; color: var(--accent2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.25rem; }
+    .kpi-value { font-size: 1.32rem; font-weight: 800; color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 0.25rem; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.42; }
+    .badge { display: inline-block; padding: 0.16rem 0.52rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--surface2); border: 1px solid var(--accent2); color: var(--accent2); }
+    .kpi-caption { margin-top: 0.85rem; font-size: 0.78rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <span class="pill pill-brand">BD × AI Lab · 8zB (Boundary Collapse Engine)</span>
+        <span class="pill pill-stage">
+          <span class="i18n-sl">LIVE · Layer 1 Javno</span>
+          <span class="i18n-en">LIVE · Layer 1 Public</span>
+        </span>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/"><span class="i18n-sl">Domov</span><span class="i18n-en">Home</span></a>
+        <a href="/ai8-os/">AI8-OS R8</a>
+        <a href="/cfh-muse/">CFH-Muse</a>
+        <a href="/crp/MDLxDCC-Arena-Millennium.html">Millennium Arena</a>
+        <a href="/status/">Status</a>
+      </nav>
+      <div class="controls">
+        <button type="button" class="btn mono" id="btn-lang" aria-label="Toggle language">SL | EN</button>
+        <button type="button" class="btn" id="btn-theme" aria-label="Toggle color theme">
+          <span class="i18n-sl" id="theme-lbl-sl">Temno / Svetlo</span>
+          <span class="i18n-en" id="theme-lbl-en">Dark / Light</span>
+        </button>
+        <a href="#layer2-gate" class="btn btn-gate">
+          <span class="i18n-sl">Layer 2 Odklep</span>
+          <span class="i18n-en">Layer 2 Unlock</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. HERO & CENTRAL RESEARCH QUESTION -->
+    <section id="hero">
+      <div class="hero-card">
+        <div class="eyebrow">
+          <span class="i18n-sl">SAMOSTOJNI KROVNI RAZISKOVALNI PROGRAM · CORE · APPLIED · FRONTIER · RAVEN 1 (JAVNI MERILNI DOSJE)</span>
+          <span class="i18n-en">STANDALONE FLAGSHIP RESEARCH PROGRAM · CORE · APPLIED · FRONTIER · LAYER 1 PUBLIC DOSSIER</span>
+        </div>
+        <h1>8zB — Boundary Collapse Engine</h1>
+        <p class="muted">
+          <span class="i18n-sl">Preverjene črno-škatelne meritve, skalirni eksponenti, pošteni R4 kompromisi in meddomenski prenosi RHP8 brez razkrivanja internih podatkovnih struktur (strogi 3-slojni IP požarni zid).</span>
+          <span class="i18n-en">Verified black-box measurements, scaling curves, honest R4 comparisons, and RHP8 cross-domain outcomes under a strict 3-tier public IP firewall.</span>
+        </p>
+
+        <blockquote class="question-box">
+          <span class="i18n-sl">»Koliko računanja na odločitveni meji (robni lupini) lahko odstranimo s prepoznavo strukture problema in eksaktno 0-Float spremembo reprezentacije, ne da bi izgubili en sam bit eksaktnosti (Δ == 0) — in kje so stroge matematične meje, ko takšen kolaps ni mogoč?«</span>
+          <span class="i18n-en">“How much computation on the decision boundary (boundary shell) can we eliminate by recognizing problem structure and applying an exact 0-Float change of representation without losing a single bit of exactness (Δ == 0) — and where are the strict mathematical limits where such collapse is impossible?”</span>
+          <span class="question-meta mono">8zB_R1_FINAL.md §0 · AC0 / RESEARCH ONLY</span>
+        </blockquote>
+
+        <div class="entity-grid" aria-label="Entity Separation">
+          <div class="entity-pill">
+            <strong>8zB (<a href="/8zB/">/8zB/</a>)</strong>
+            <span class="i18n-sl">Samostojni krovni raziskovalni projekt (<code>Core · Applied · Frontier</code>) za eksaktni kolaps računanja na odločitveni meji.</span>
+            <span class="i18n-en">Standalone flagship research project (<code>Core · Applied · Frontier</code>) investigating exact boundary-shell computation collapse.</span>
+          </div>
+          <div class="entity-pill">
+            <strong>Bitshift-MSE (<code>v0.1.1 → v0.2.1</code>)</strong>
+            <span class="i18n-sl">Samostojna Clean-Room <code>0-Float</code> Rust / C-ABI knjižnica — prvi strojno potrjeni uspeh programa <code>8zB</code>.</span>
+            <span class="i18n-en">Standalone Clean-Room <code>0-Float</code> Rust / C-ABI library — the first hardware-verified success of <code>8zB</code>.</span>
+          </div>
+          <div class="entity-pill ac0-box">
+            <strong>CFH-Muse (<a href="/cfh-muse/">/cfh-muse/</a>)</strong>
+            <span class="i18n-sl">Ločen samostojni nevro-signalni raziskovalni projekt pod strogim požarnim zidom <b>AC0 / RESEARCH ONLY</b> (<code>0</code> medicinskih trditev, <code>0 B</code> osebnih podatkov).</span>
+            <span class="i18n-en">Separate standalone neurosignal research project under strict <b>AC0 / RESEARCH ONLY</b> firewall (<code>0</code> medical claims, <code>0 B</code> personal data).</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid" aria-label="Verified Hardware KPIs">
+  <div class="kpi-card">
+    <div class="kpi-label" data-en="N = 10⁷ Large-Scale R4 Arena" data-sl="N = 10⁷ velikoskalna R4 arena">N = 10⁷ Large-Scale R4 Arena</div>
+    <div class="kpi-value" data-en="3,60 s (4T) / 12,25 s (1T)" data-sl="3,60 s (4T) / 12,25 s (1T)">3,60 s (4T) / 12,25 s (1T)</div>
+    <div class="kpi-sub" data-en="10M pink_1f m=2 (3.601,7 ms 4T / 12.250,7 ms 1T, 799 MB RSS, α̂=1,218); white_noise 10M: 3,78 s 4T / 12,38 s 1T; lsb_shell_adv 10M: 557,20 ms 4T / 562,54 ms 1T." data-sl="10M pink_1f m=2 (3.601,7 ms 4T / 12.250,7 ms 1T, 799 MB RSS, α̂=1,218); white_noise 10M: 3,78 s 4T / 12,38 s 1T; lsb_shell_adv 10M: 557,20 ms 4T / 562,54 ms 1T.">10M pink_1f m=2 (3.601,7 ms 4T / 12.250,7 ms 1T, 799 MB RSS, α̂=1,218); white_noise 10M: 3,78 s 4T / 12,38 s 1T; lsb_shell_adv 10M: 557,20 ms 4T / 562,54 ms 1T.</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label" data-en="m = 2 H2H Suite (E-core 20, 1T)" data-sl="m = 2 H2H zbirka (E-jedro 20, 1T)">m = 2 H2H Suite (E-core 20, 1T)</div>
+    <div class="kpi-value" data-en="17/17 Wins · 126,54×" data-sl="17/17 zmag · 126,54×">17/17 Wins · 126,54×</div>
+    <div class="kpi-sub" data-en="ΔB = ΔA = 0 vs u128 BruteForce (N ≤ 20k); sine_sync 10k: 1,50× vs v0.1.1 (2,20× vs v0.2.0, regression eliminated); lsb_shell_adv 40k: 126,54× E-core (134,87× P-core v0.2.0 ref)." data-sl="ΔB = ΔA = 0 proti u128 BruteForce (N ≤ 20k); sine_sync 10k: 1,50× proti v0.1.1 (2,20× proti v0.2.0, regresija odpravljena); lsb_shell_adv 40k: 126,54× E-jedro (134,87× P-jedro v0.2.0 ref).">ΔB = ΔA = 0 vs u128 BruteForce (N ≤ 20k); sine_sync 10k: 1,50× vs v0.1.1 (2,20× vs v0.2.0, regression eliminated); lsb_shell_adv 40k: 126,54× E-core (134,87× P-core v0.2.0 ref).</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label" data-en="Static & Binary 0-Float Audit" data-sl="Statična in binarna 0-Float presoja">Static &amp; Binary 0-Float Audit</div>
+    <div class="kpi-value" data-en="0 FP / 116.532 asm + 0 VFP" data-sl="0 FP / 116.532 asm + 0 VFP">0 FP / 116.532 asm + 0 VFP</div>
+    <div class="kpi-sub" data-en="#![forbid(unsafe_code)], #![deny(clippy::float_arithmetic)], 0 warnings, 13/13 release tests PASS; 0 SSE/AVX/x87 FP in 116.532 x86-64 lines; 0 ARM VFP/FP across 5.226 / 5.247 Cortex-M33 instructions." data-sl="#![forbid(unsafe_code)], #![deny(clippy::float_arithmetic)], 0 opozoril, 13/13 release testov PASS; 0 SSE/AVX/x87 FP v 116.532 x86-64 vrsticah; 0 ARM VFP/FP v 5.226 / 5.247 Cortex-M33 ukazih.">#![forbid(unsafe_code)], #![deny(clippy::float_arithmetic)], 0 warnings, 13/13 release tests PASS; 0 SSE/AVX/x87 FP in 116.532 x86-64 lines; 0 ARM VFP/FP across 5.226 / 5.247 Cortex-M33 instructions.</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label" data-en="#![no_std] ARM Cortex-M33 Static ELF" data-sl="#![no_std] ARM Cortex-M33 statični ELF">#![no_std] ARM Cortex-M33 Static ELF</div>
+    <div class="kpi-value" data-en="81,85 / 49,71 KiB SRAM" data-sl="81,85 / 49,71 KiB SRAM">81,85 / 49,71 KiB SRAM</div>
+    <div class="kpi-sub" data-en="Within target SRAM budget ≤ 88 KiB (0 B heap): static footprints from real compiled #![no_std] ARM Cortex-M33 ELF + stack analysis for mcu_8192_i16 (81,85 KiB) & mcu_4096_i32 (49,71 KiB); no physical ARM chip cycle measurement yet." data-sl="Znotraj ciljnega proračuna SRAM ≤ 88 KiB (0 B kopice): statična odtisa iz realno prevedenega #![no_std] ARM Cortex-M33 ELF + analize sklada za mcu_8192_i16 (81,85 KiB) in mcu_4096_i32 (49,71 KiB); še brez meritve ciklov na fizičnem ARM čipu.">Within target SRAM budget ≤ 88 KiB (0 B heap): static footprints from real compiled #![no_std] ARM Cortex-M33 ELF + stack analysis for mcu_8192_i16 (81,85 KiB) &amp; mcu_4096_i32 (49,71 KiB); no physical ARM chip cycle measurement yet.</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label" data-en="Gap Resilience & Causal Step" data-sl="Odpornost na vrzeli in kavzalni korak">Gap Resilience &amp; Causal Step</div>
+    <div class="kpi-value" data-en="2,54× Gap · 24,79 µs" data-sl="2,54× vrzeli · 24,79 µs">2,54× Gap · 24,79 µs</div>
+    <div class="kpi-sub" data-en="2,54× lower gap bias on interrupted streams and 24,79 µs causal integer step latency (0% GPU, pure integer pipeline, AC0 / RESEARCH ONLY)." data-sl="2,54× nižja pristranskost ob vrzelih v toku in 24,79 µs zakasnitev kavzalnega celoštevilskega koraka (0% GPU, čista celoštevilska cev, AC0 / RESEARCH ONLY).">2,54× lower gap bias on interrupted streams and 24,79 µs causal integer step latency (0% GPU, pure integer pipeline, AC0 / RESEARCH ONLY).</div>
+  </div>
+</div>
+<p class="kpi-caption" data-en="Verified baseline: 8zB Core v0.2.1 (2026-12-28, GD R4_PREVERBA 2026-12-28 01:17 CET) on HP OMEN MAX 16 (HP PC), 0% GPU, pinned E-core 20 (1T) & E-cores 20..23 (4T), rustc 1.100.1, AC0 / RESEARCH ONLY. Includes transparent disclosure of remaining m ≥ 3 regressions (pink_1f m=4 N=4.096: 0,73×; sine_sync m=3 N=10.000: 0,93×) below." data-sl="Preverjena osnova: 8zB Core v0.2.1 (2026-12-28, GD R4_PREVERBA 2026-12-28 01:17 CET) na HP OMEN MAX 16 (HP PC), 0% GPU, pripeto E-jedro 20 (1T) in E-jedra 20..23 (4T), rustc 1.100.1, AC0 / RESEARCH ONLY. Vključuje transparentno razkritje preostalih regresij za m ≥ 3 (pink_1f m=4 N=4.096: 0,73×; sine_sync m=3 N=10.000: 0,93×) spodaj.">Verified baseline: 8zB Core v0.2.1 (2026-12-28, GD R4_PREVERBA 2026-12-28 01:17 CET) on HP OMEN MAX 16 (HP PC), 0% GPU, pinned E-core 20 (1T) &amp; E-cores 20..23 (4T), rustc 1.100.1, AC0 / RESEARCH ONLY. Includes transparent disclosure of remaining m ≥ 3 regressions (pink_1f m=4 N=4.096: 0,73×; sine_sync m=3 N=10.000: 0,93×) below.</p>
+      </div>
+    </section>
+
+    <!-- 2. THREE PARALLEL TRACKS + RHP8 CROSS-DOMAIN MAP -->
+    <section id="tracks">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">CORE · APPLIED · FRONTIER × RHP8</div>
+          <h2>
+            <span class="i18n-sl">Tri vzporedne raziskovalne smeri in interaktivni zemljevid RHP8</span>
+            <span class="i18n-en">Three Parallel Tracks &amp; Interactive RHP8 Cross-Domain Map</span>
+          </h2>
+        </div>
+        <span class="muted" style="font-size:0.84rem;">
+          <span class="i18n-sl">Kliknite vozlišče na zemljevidu ali kartico smeri za podrobnosti</span>
+          <span class="i18n-en">Click any map node or track card to inspect architecture boundaries</span>
+        </span>
+      </div>
+
+      <div class="svg-panel">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 960 350" role="img" aria-label="RHP8 Cross-Domain Architecture Map">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent2)" />
+              </marker>
+            </defs>
+            <!-- Firewall separator between 8zB and CFH-Muse -->
+            <line x1="655" y1="18" x2="655" y2="232" stroke="var(--lock)" stroke-width="1.6" stroke-dasharray="6 5" />
+            <text x="665" y="32" fill="var(--lock)" font-size="10.5" font-weight="700">AC0 / RESEARCH ONLY FIREWALL</text>
+
+            <!-- Bidirectional RHP8 Connectors -->
+            <line x1="255" y1="95" x2="365" y2="95" stroke="var(--accent2)" stroke-width="1.8" marker-start="url(#arr)" marker-end="url(#arr)" />
+            <line x1="565" y1="95" x2="680" y2="95" stroke="var(--accent2)" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="150" y1="150" x2="150" y2="242" stroke="var(--accent2)" stroke-width="1.8" marker-start="url(#arr)" marker-end="url(#arr)" />
+            <line x1="465" y1="150" x2="465" y2="242" stroke="var(--accent2)" stroke-width="1.8" marker-start="url(#arr)" marker-end="url(#arr)" />
+            <line x1="255" y1="282" x2="355" y2="282" stroke="var(--accent2)" stroke-width="1.6" marker-start="url(#arr)" marker-end="url(#arr)" />
+            <line x1="575" y1="282" x2="680" y2="282" stroke="var(--accent2)" stroke-width="1.8" marker-start="url(#arr)" marker-end="url(#arr)" />
+
+            <!-- Flagship Node 1: 8zB -->
+            <g class="svg-node" data-node="8zb" tabindex="0">
+              <rect x="35" y="42" width="220" height="108" rx="12" fill="var(--surface2)" stroke="var(--accent)" stroke-width="2" />
+              <text x="52" y="68" fill="var(--accent)" font-size="15" font-weight="800">8zB (/8zB/) · Flagship #1</text>
+              <text x="52" y="89" fill="var(--ink)" font-size="12" font-weight="600">Boundary Collapse Engine</text>
+              <text x="52" y="110" fill="var(--muted)" font-size="11">1. Core · 2. Applied · 3. Frontier</text>
+              <text x="52" y="130" fill="var(--accent2)" font-size="10.5" font-family="monospace">0-Float · Δ == 0 · 3-Tier IP</text>
+            </g>
+
+            <!-- Clean-Room Library Node: Bitshift-MSE -->
+            <g class="svg-node" data-node="mse" tabindex="0">
+              <rect x="365" y="48" width="200" height="96" rx="11" fill="var(--bg)" stroke="var(--accent2)" stroke-width="1.7" />
+              <text x="382" y="73" fill="var(--accent2)" font-size="13.5" font-weight="800">Bitshift-MSE v0.2.1</text>
+              <text x="382" y="93" fill="var(--ink)" font-size="11.5">Clean-Room Rust / C-ABI</text>
+              <text x="382" y="112" fill="var(--muted)" font-size="10.5">10M: 3.60s 4T · 17/17 m=2 · 0 FP</text>
+              <text x="382" y="129" fill="var(--accent)" font-size="10.5" font-family="monospace">13/13 PASS · ARM 81.85 KiB</text>
+            </g>
+
+            <!-- Flagship Node 2: CFH-Muse -->
+            <g class="svg-node" data-node="cfh" tabindex="0">
+              <rect x="680" y="44" width="248" height="106" rx="12" fill="var(--surface2)" stroke="var(--lock)" stroke-width="2" />
+              <text x="697" y="69" fill="var(--lock)" font-size="14.5" font-weight="800">CFH-Muse (/cfh-muse/) · #2</text>
+              <text x="697" y="89" fill="var(--ink)" font-size="11.5" font-weight="600">Separate Neurosignal Flagship</text>
+              <text x="697" y="108" fill="var(--muted)" font-size="10.5">v1.2.2 (65/65 QA PASS) untouched</text>
+              <text x="697" y="127" fill="var(--warn)" font-size="10.5" font-family="monospace">v1.2.3 isolated A/B · 0 B personal</text>
+            </g>
+
+            <!-- RHP8 Cross-Domain Hub -->
+            <g class="svg-node" data-node="rhp8" tabindex="0">
+              <rect x="355" y="242" width="220" height="82" rx="11" fill="var(--surface2)" stroke="var(--accent2)" stroke-width="1.8" />
+              <text x="372" y="266" fill="var(--accent2)" font-size="13" font-weight="800">RHP8 Cross-Domain Bridges</text>
+              <text x="372" y="286" fill="var(--ink)" font-size="11">8zTSP ↔ Signals ↔ Compression ↔ AI</text>
+              <text x="372" y="305" fill="var(--muted)" font-size="10.5">-69% 3D prune · 1.0000 AUROC · 0% drift</text>
+            </g>
+
+            <!-- Track 1 Core Arena Node -->
+            <g class="svg-node" data-node="core" tabindex="0">
+              <rect x="35" y="242" width="220" height="82" rx="11" fill="var(--bg)" stroke="var(--line)" stroke-width="1.6" />
+              <text x="52" y="266" fill="var(--accent)" font-size="12.5" font-weight="700">8zB Core · R4 Scaling Arena</text>
+              <text x="52" y="285" fill="var(--ink)" font-size="11">N = 10³..10⁷ (1T vs 1T · 6T vs 6T)</text>
+              <text x="52" y="304" fill="var(--muted)" font-size="10.5">#![no_std] zero-heap MCU profiling</text>
+            </g>
+
+            <!-- Millennium Signal Arena Node -->
+            <g class="svg-node" data-node="frontier" tabindex="0">
+              <rect x="680" y="242" width="248" height="82" rx="11" fill="var(--bg)" stroke="var(--warn)" stroke-width="1.8" />
+              <text x="697" y="266" fill="var(--warn)" font-size="12.5" font-weight="800">8zB Frontier ↔ Millennium Arena</text>
+              <text x="697" y="285" fill="var(--ink)" font-size="11">OV · SAT · n²×n² CSP · TSP + DRAT/FRAT</text>
+              <text x="697" y="304" fill="var(--accent2)" font-size="10.5" font-family="monospace">/crp/MDLxDCC-Arena-Millennium.html</text>
+            </g>
+          </svg>
+        </div>
+        <div class="map-inspector" id="map-inspector">
+          <div>
+            <strong id="map-ins-title" style="color:var(--accent);">8zB (/8zB/)</strong> —
+            <span id="map-ins-desc">
+              <span class="i18n-sl">Samostojni krovni program (Core · Applied · Frontier), strogo ločen od projekta CFH-Muse in povezan prek dvosmernih mostov RHP8.</span>
+              <span class="i18n-en">Standalone flagship research program (Core · Applied · Frontier), strictly separated from CFH-Muse and linked via bidirectional RHP8 bridges.</span>
+            </span>
+          </div>
+          <a href="/crp/MDLxDCC-Arena-Millennium.html" class="btn mono" style="font-size:0.78rem;">
+            <span class="i18n-sl">Odpri Millennium Arena →</span>
+            <span class="i18n-en">Open Millennium Arena →</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- Track 1 -->
+        <article class="track-card" id="track-core">
+          <div class="track-header" data-toggle-track="core-body" role="button" tabindex="0" aria-expanded="true">
+            <h3>Track 1 · <code>8zB Core</code></h3>
+            <span class="track-tag">O(1) / O(N log N)</span>
+          </div>
+          <div class="track-body" id="core-body">
+            <p class="muted">
+              <span class="i18n-sl">Matematična dekompozicija robne lupine, stroge meje kompleksnosti in vgradno profiliranje brez kopice.</span>
+              <span class="i18n-en">Formal boundary-shell complexity regimes, 4-part cost decomposition, and zero-heap embedded profiling.</span>
+            </p>
+            <ul class="track-list">
+              <li>
+                <span class="i18n-sl"><b>Ločeni režimi kompleksnosti:</b> <code>O(1)</code> notranjost, <code>O(N log N)</code> primarni kolaps robne lupine za <code>m = 1, 2</code>, <code>O(N log² N)</code> splošna 3D diagonalna najslabša meja za <code>m = 2</code> ter odprta meja za <code>m ≥ 3</code> večkoordinatne robne celice (kjer splošni mešani primeri ostajajo kvadratni in so v aktivni preiskavi).</span>
+                <span class="i18n-en"><b>Separated complexity regimes:</b> <code>O(1)</code> interior, <code>O(N log N)</code> primary boundary collapse for <code>m = 1, 2</code>, <code>O(N log² N)</code> general 3D diagonal worst-case bound for <code>m = 2</code>, and the open <code>m ≥ 3</code> multi-coordinate boundary frontier where general mixed cells still remain quadratic and are actively investigated.</span>
+              </li>
+              <li>
+                <span class="i18n-sl"><b>4-komponentna stroškovna dekompozicija:</b> ločeno merjenje notranjega izločanja, primarne robne lupine, višjerednih oglišč in stroška spremembe reprezentacije.</span>
+                <span class="i18n-en"><b>4-component cost decomposition:</b> exact accounting across interior pruning, primary shell resolution, diagonal corner handling, and transform overhead.</span>
+              </li>
+              <li>
+                <span class="i18n-sl"><b>Progresivna R4 Arena:</b> <code>N = 10³..10⁷</code> (<code>1T proti 1T</code>, <code>6T proti 6T</code>) ter profiliranje pomnilniškega odtisa <code>#![no_std]</code> brez kopice (zero-heap MCU cilj 1. reda, brez vnaprej zatrjevanih kilobajtnih številk).</span>
+                <span class="i18n-en"><b>Progressive R4 Arena:</b> <code>N = 10³..10⁷</code> (<code>1T vs 1T</code>, <code>6T vs 6T</code>) plus MCU <code>#![no_std]</code> zero-heap embedded footprint profiling as an active Tier-1 goal.</span>
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Track 2 -->
+        <article class="track-card" id="track-applied">
+          <div class="track-header" data-toggle-track="applied-body" role="button" tabindex="0" aria-expanded="true">
+            <h3>Track 2 · <code>8zB Applied</code></h3>
+            <span class="track-tag">AC0 · End-to-End</span>
+          </div>
+          <div class="track-body" id="applied-body">
+            <p class="muted">
+              <span class="i18n-sl">Strogo izolirana integracija knjižnice <code>Bitshift-MSE v0.2.x</code> in neto sistemske arene RHP8.</span>
+              <span class="i18n-en">Strictly isolated branch integration and net end-to-end wall-clock Arenas across production domains.</span>
+            </p>
+            <ul class="track-list">
+              <li>
+                <span class="i18n-sl"><b>Izolacija veje CFH MOD:</b> potrjeni <code>CFH MOD v1.2.2</code> (<code>65/65 QA PASS</code>) ostaja <b>nedotaknjen</b>, medtem ko veja <code>v1.2.3</code> integrira <code>v0.2.x</code> za lokalno 6-metrično A/B holdout preverjanje pod <code>AC0 / RESEARCH ONLY</code>.</span>
+                <span class="i18n-en"><b>Strict branch isolation:</b> verified <code>CFH MOD v1.2.2</code> (<code>65/65 QA PASS</code>) remains untouched while <code>v1.2.3</code> integrates <code>v0.2.x</code> in a separate branch for 6-metric local A/B holdout testing under <code>AC0</code>.</span>
+              </li>
+              <li>
+                <span class="i18n-sl"><b>8zTSP neto Arena:</b> polno končno merjenje (wall-clock) na instancah <code>Gaia 2.08M</code> in <code>world1904711</code> brez poseganja v aktivne hišne maratone.</span>
+                <span class="i18n-en"><b>8zTSP net Arena:</b> end-to-end wall-clock verification on <code>Gaia 2.08M</code> &amp; <code>world1904711</code> with zero interruption to running house marathons.</span>
+              </li>
+              <li>
+                <span class="i18n-sl"><b>8zC / 8zC-DNAH &amp; 8zAI / RoSE:</b> celotni korpus <code>12/12</code> Silesia in <code>enwik8</code> ter stabilnost podprostorov pri zveznem učenju <code>8zAI / RoSE</code>.</span>
+                <span class="i18n-en"><b>8zC / 8zC-DNAH &amp; 8zAI / RoSE:</b> full <code>12/12</code> Silesia corpus &amp; <code>enwik8</code> S1+S2 compression Arena, plus continual subspace retention in <code>8zAI / RoSE</code>.</span>
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Track 3 -->
+        <article class="track-card" id="track-frontier">
+  <div class="track-header">
+    <span class="badge" data-en="R1 FRONTIER PILOT 1 · CPU-ONLY CALIBRATION" data-sl="R1 FRONTIER PILOT 1 · SAMO-CPU KALIBRACIJA">R1 FRONTIER PILOT 1 · CPU-ONLY CALIBRATION</span>
+    <h3 data-en="Structural Pre-Analysis Pilot Across OV, GF(2)-SAT & Generalized Sudoku" data-sl="Pilot strukturne predanalize za OV, GF(2)-SAT in posplošeni Sudoku">Structural Pre-Analysis Pilot Across OV, GF(2)-SAT &amp; Generalized Sudoku</h3>
+  </div>
+  <p class="track-disclaimer" data-en="Epistemic status (2026-12-28, HP PC, 0% GPU, AC0 / RESEARCH ONLY): Initial structural calibration pilot against minimal baseline solvers — NOT proof of a new general SAT or CSP algorithm." data-sl="Epistemični status (2026-12-28, HP PC, 0% GPU, AC0 / RESEARCH ONLY): Začetni kalibracijski pilot proti osnovnim reševalnikom — NI dokaz novega splošnega algoritma za SAT ali CSP.">Epistemic status (2026-12-28, HP PC, 0% GPU, AC0 / RESEARCH ONLY): Initial structural calibration pilot against minimal baseline solvers — NOT proof of a new general SAT or CSP algorithm.</p>
+  <ul class="track-list">
+    <li data-en="Orthogonal Vectors (OV, N = 250..1.600, d = 32..128): 1,22×–8,50× speedup on structured low-rank instances (0 exact mismatches) vs 0,74×–1,55× on uniform random critical negative controls (0,74× at N = 1.600, d = 128)." data-sl="Ortogonalni vektorji (OV, N = 250..1.600, d = 32..128): 1,22×–8,50× pohitritev na strukturiranih nizkorangovnih primerih (0 neujemanj) proti 0,74×–1,55× na enakomerno naključnih kritičnih negativnih kontrolah (0,74× pri N = 1.600, d = 128).">Orthogonal Vectors (OV, N = 250..1.600, d = 32..128): 1,22×–8,50× speedup on structured low-rank instances (0 exact mismatches) vs 0,74×–1,55× on uniform random critical negative controls (0,74× at N = 1.600, d = 128).</li>
+    <li data-en="SAT (GF(2) parity extraction vs basic DPLL): XOR-SAT (n = 20..120) reaches 0,57×–62,94×; Tseitin UNSAT (V = 12..24) reaches 7,82×–305,41×, while at V = 32 and V = 48 basic DPLL hits the 600 ms timeout so speedups are strictly lower bounds (> 1.929× and > 1.277×); random 3-SAT at phase transition m/n ≈ 4,26 (n = 20..50) confirms zero collapse (0,48×–0,88×)." data-sl="SAT (ekstrakcija paritete nad GF(2) proti osnovnemu DPLL): XOR-SAT (n = 20..120) doseže 0,57×–62,94×; Tseitin UNSAT (V = 12..24) doseže 7,82×–305,41×, medtem ko pri V = 32 in V = 48 osnovni DPLL zadene časovno omejitev 600 ms, zato sta razmerji strogo spodnji meji (> 1.929× in > 1.277×); naključni 3-SAT na faznem prehodu m/n ≈ 4,26 (n = 20..50) potrjuje ničelni kolaps (0,48×–0,88×).">SAT (GF(2) parity extraction vs basic DPLL): XOR-SAT (n = 20..120) reaches 0,57×–62,94×; Tseitin UNSAT (V = 12..24) reaches 7,82×–305,41×, while at V = 32 and V = 48 basic DPLL hits the 600 ms timeout so speedups are strictly lower bounds (&gt; 1.929× and &gt; 1.277×); random 3-SAT at phase transition m/n ≈ 4,26 (n = 20..50) confirms zero collapse (0,48×–0,88×).</li>
+    <li data-en="Generalized n² × n² Sudoku (9×9, 16×16, 25×25 vs basic DLX): 2,29×–8,72× on moderate tiers; 16×16 sparse hard (remove = 60%) hits the 2.500 ms basic DLX timeout vs 10,45 ms (strictly lower bound > 239×); 25×25 sparse hard (remove = 50%) hits the 2.500 ms timeout on BOTH solvers (1,0×)." data-sl="Posplošeni n² × n² Sudoku (9×9, 16×16, 25×25 proti osnovnemu DLX): 2,29×–8,72× na zmernih ravneh; 16×16 redki težki (odstranitev 60 %) zadene 2.500 ms časovno omejitev osnovnega DLX proti 10,45 ms (strogo spodnja meja > 239×); 25×25 redki težki (odstranitev 50 %) zadene 2.500 ms omejitev pri OBEH reševalnikih (1,0×).">Generalized n² × n² Sudoku (9×9, 16×16, 25×25 vs basic DLX): 2,29×–8,72× on moderate tiers; 16×16 sparse hard (remove = 60%) hits the 2.500 ms basic DLX timeout vs 10,45 ms (strictly lower bound &gt; 239×); 25×25 sparse hard (remove = 50%) hits the 2.500 ms timeout on BOTH solvers (1,0×).</li>
+  </ul>
+  <p class="track-next" data-en="Required Next Verification Step: Direct H2H comparison against strong XOR/GF(2)-aware industrial SAT solvers (e.g. CryptoMiniSat, CaDiCaL) and optimized DLX with constraint pre-propagation across multiple seeds and larger instance scales." data-sl="Naslednji obvezni verifikacijski korak: Neposredna H2H primerjava z močnimi industrijskimi SAT reševalniki z XOR/GF(2) podporo (npr. CryptoMiniSat, CaDiCaL) ter optimiziranim DLX s predpropagacijo omejitev čez več semen in večje velikosti primerov.">Required Next Verification Step: Direct H2H comparison against strong XOR/GF(2)-aware industrial SAT solvers (e.g. CryptoMiniSat, CaDiCaL) and optimized DLX with constraint pre-propagation across multiple seeds and larger instance scales.</p>
+</article>
+      </div>
+    </section>
+
+    <!-- 3. FIRST VERIFIED SUCCESS: BITSHIFT-MSE v0.2.0 BENCHMARK EXPLORER -->
+    <section id="benchmarks">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">FIRST VERIFIED SUCCESS · 8zB CORE v0.2.1 · RUST 1.100.1 · CPU-ONLY (0% GPU)</div>
+          <h2>
+            <span class="i18n-sl">Bitshift-MSE v0.2.1 — Črno-škatelni raziskovalnik meritev (HP OMEN MAX 16)</span>
+            <span class="i18n-en">Bitshift-MSE v0.2.1 — Black-Box Benchmark Explorer (HP OMEN MAX 16)</span>
+          </h2>
+        </div>
+        <div class="tab-group" role="tablist" aria-label="Benchmark Tabs">
+          <button type="button" class="tab-btn" role="tab" id="tab-btn-adv" aria-selected="true" aria-controls="panel-adv">
+            <span class="i18n-sl">Tab 1 · Adversarna robna lupina (lsb_shell_adv)</span>
+            <span class="i18n-en">Tab 1 · Adversarial Shell Scaling (lsb_shell_adv)</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-btn-real" aria-selected="false" aria-controls="panel-real">
+            <span class="i18n-sl">Tab 2 · Realistični signali + m ∈ {1,2,3}</span>
+            <span class="i18n-en">Tab 2 · Realistic Signals + Extra m Parity</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: ADVERSARIAL SCALING -->
+      <div id="panel-adv" role="tabpanel" aria-labelledby="tab-btn-adv">
+        <div class="svg-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.5rem;">
+            <strong style="font-size:0.92rem;">
+              <span class="i18n-sl">Log-Log skalirna krivulja (<code>lsb_shell_adv</code>, <code>m = 2</code>, <code>1T</code>): <code>v0.1.1</code> proti <code>v0.2.1</code> (E-jedro 20, do <code>N = 10⁷</code>, <code>α̂ = 1,049</code>)</span>
+              <span class="i18n-en">Log-Log Scaling Curve (<code>lsb_shell_adv</code>, <code>m = 2</code>, <code>1T</code>): <code>v0.1.1</code> vs <code>v0.2.1</code> (E-core 20, up to <code>N = 10⁷</code>, <code>α̂ = 1.049</code>)</span>
+            </strong>
+            <span class="mono muted" id="chart-hover-readout" style="font-size:0.8rem;">
+              N = 40.000 (E-core 20): 126,54× | N = 10⁷ (pink_1f): 3,60 s (4T) / 12,25 s (1T)
+            </span>
+          </div>
+          <div class="svg-wrap" id="adv-chart-wrap"></div>
+        </div>
+
+        <p class="muted" style="font-size:0.82rem;margin-bottom:0.65rem;">
+          <span class="i18n-sl">Whitelisted javni povzetek meritev <code>8zB Core v0.2.1</code> (HP OMEN MAX 16, <code>0 %</code> GPU, E-jedro 20 <code>1T</code> in E-jedra 20..23 <code>4T</code>; brez surovih internih JSON datotek v <code>public/</code>). Za <code>N ≤ 20.000</code> je pariteta potrjena proti polnemu eksaktnemu <code>u128</code> brute-force oraklju; za <code>N = 10⁶..10⁷</code> s <code>1T == 4T</code> in <code>5 × 2.000</code> lokalnimi brute-force okni; zgodovinska sonda <code>v0.2.0 N = 80.000</code> je izključno časovna sonda brez trditve o polni pariteti.</span>
+          <span class="i18n-en">Whitelisted public summary of <code>8zB Core v0.2.1</code> measurements (HP OMEN MAX 16, <code>0%</code> GPU, pinned E-core 20 <code>1T</code> &amp; E-cores 20..23 <code>4T</code>; zero raw internal JSON files served in <code>public/</code>). For <code>N ≤ 20,000</code>, exact parity is verified against a full <code>u128</code> brute-force oracle; for <code>N = 10⁶..10⁷</code>, via <code>1T == 4T</code> plus <code>5 × 2,000</code> random local brute-force windows; the historical <code>v0.2.0 N = 80,000</code> run is labeled strictly as a timing probe without full parity claim.</span>
+        </p>
+
+        <div class="table-wrap">
+          <table aria-label="Adversarial Boundary-Shell Scaling Table">
+            <thead>
+              <tr>
+                <th>Signal</th>
+                <th class="num">N</th>
+                <th class="num">v0.1.1 (1T)</th>
+                <th class="num">v0.2.1 (E-core)</th>
+                <th class="num"><span class="i18n-sl">Pohitritev / Obseg</span><span class="i18n-en">Speedup / Scope</span></th>
+                <th><span class="i18n-sl">Raven preverbe paritete (R4)</span><span class="i18n-en">Parity Verification Tier (R4)</span></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-adv"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: REALISTIC SIGNALS -->
+      <div id="panel-real" role="tabpanel" aria-labelledby="tab-btn-real" hidden>
+        <div class="filter-pills" id="signal-filters" aria-label="Filter by signal">
+          <button type="button" class="filter-btn active" data-sig="all">All (20)</button>
+          <button type="button" class="filter-btn mono" data-sig="white_noise">white_noise</button>
+          <button type="button" class="filter-btn mono" data-sig="pink_1f">pink_1f</button>
+          <button type="button" class="filter-btn mono" data-sig="lorenz_x">lorenz_x</button>
+          <button type="button" class="filter-btn mono" data-sig="sine_sync">sine_sync</button>
+          <button type="button" class="filter-btn mono" data-sig="m_ge_3">m ≥ 3 (incl. R4 regressions)</button>
+        </div>
+
+        <div class="table-wrap">
+          <table aria-label="Realistic Signals and Extra m Parity Table">
+            <thead>
+              <tr>
+                <th>Signal</th>
+                <th class="num">m</th>
+                <th class="num">N</th>
+                <th class="num">v0.1.1 (1T)</th>
+                <th class="num">v0.2.1</th>
+                <th class="num"><span class="i18n-sl">Pohitritev / Regresija</span><span class="i18n-en">Speedup / Trade-Off</span></th>
+                <th><span class="i18n-sl">Raven preverbe paritete &amp; R4 opomba</span><span class="i18n-en">Parity Tier &amp; R4 Note</span></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-real"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HONEST R4 TRADE-OFF & COMPLEXITY BOUNDARIES BOX -->
+      <div class="callout" id="r4-tradeoff-box">
+  <h3 data-en="GD R4_PREVERBA (2026-12-28 01:17 CET) — Honest Regressions, Parity Tiers & Static ARM Scope" data-sl="GD R4_PREVERBA (2026-12-28 01:17 CET) — Poštene regresije, ravni paritete in obseg statičnega ARM">GD R4_PREVERBA (2026-12-28 01:17 CET) — Honest Regressions, Parity Tiers &amp; Static ARM Scope</h3>
+  <ul>
+    <li data-en="m = 2 Regression Eliminated (17/17 E-core 20 1T Wins): sine_sync at N = 10.000 improved from 2,6789 ms (v0.1.1) to 1,7860 ms in v0.2.1 (1,50× vs v0.1.1; 2,20× vs v0.2.0), resolving the prior 0,67×/0,68× regression with ΔB = ΔA = 0 exact u128 BruteForce parity." data-sl="Odpravljena regresija pri m = 2 (17/17 zmag na E-jedru 20, 1T): sine_sync pri N = 10.000 se je izboljšal z 2,6789 ms (v0.1.1) na 1,7860 ms v v0.2.1 (1,50× proti v0.1.1; 2,20× proti v0.2.0), s čimer je odpravljena prejšnja regresija 0,67×/0,68× ob eksaktni u128 BruteForce pariteti ΔB = ΔA = 0.">m = 2 Regression Eliminated (17/17 E-core 20 1T Wins): sine_sync at N = 10.000 improved from 2,6789 ms (v0.1.1) to 1,7860 ms in v0.2.1 (1,50× vs v0.1.1; 2,20× vs v0.2.0), resolving the prior 0,67×/0,68× regression with ΔB = ΔA = 0 exact u128 BruteForce parity.</li>
+    <li data-en="Honest Remaining m ≥ 3 Regressions in v0.2.1: pink_1f m=4 N=4.096 runs at 0,73× vs v0.1.1 (3,5384 ms vs 2,5851 ms; 0,78× vs v0.2.0), sine_sync m=3 N=10.000 runs at 0,93× vs v0.1.1 (3,0047 ms vs 2,7988 ms; 0,97× vs v0.2.0), and narrow periodic sine_sync at N=100k (m=3, 4) runs at 79,17 vs 43,68 ms and 39,63 vs 22,41 ms vs v0.2.0 — whereas v0.2.1 wins cleanly on pink_1f m=3 N=4.096 (1,27×), sine_sync m=4 N=10.000 (1,19×), pink_1f N=10⁶ m=3,4 (1,38× / 3,23× vs v0.2.0), and adversarial multi-axis shells at 100k (5,16×–5,28×)." data-sl="Poštene preostale regresije pri m ≥ 3 v v0.2.1: pink_1f m=4 N=4.096 doseže 0,73× proti v0.1.1 (3,5384 ms proti 2,5851 ms; 0,78× proti v0.2.0), sine_sync m=3 N=10.000 doseže 0,93× proti v0.1.1 (3,0047 ms proti 2,7988 ms; 0,97× proti v0.2.0), ozko periodični sine_sync pri N=100k (m=3, 4) pa 79,17 proti 43,68 ms in 39,63 proti 22,41 ms proti v0.2.0 — medtem ko v0.2.1 čisto zmaga na pink_1f m=3 N=4.096 (1,27×), sine_sync m=4 N=10.000 (1,19×), pink_1f N=10⁶ m=3,4 (1,38× / 3,23× proti v0.2.0) ter adverzarijskih večosnih lupinah pri 100k (5,16×–5,28×).">Honest Remaining m ≥ 3 Regressions in v0.2.1: pink_1f m=4 N=4.096 runs at 0,73× vs v0.1.1 (3,5384 ms vs 2,5851 ms; 0,78× vs v0.2.0), sine_sync m=3 N=10.000 runs at 0,93× vs v0.1.1 (3,0047 ms vs 2,7988 ms; 0,97× vs v0.2.0), and narrow periodic sine_sync at N=100k (m=3, 4) runs at 79,17 vs 43,68 ms and 39,63 vs 22,41 ms vs v0.2.0 — whereas v0.2.1 wins cleanly on pink_1f m=3 N=4.096 (1,27×), sine_sync m=4 N=10.000 (1,19×), pink_1f N=10⁶ m=3,4 (1,38× / 3,23× vs v0.2.0), and adversarial multi-axis shells at 100k (5,16×–5,28×).</li>
+    <li data-en="Tiered Exact Parity Protocol: Full O(N²) u128 BruteForce parity (ΔB = ΔA = 0) applies to all runs with N ≤ 20.000. Large-scale R4 Arena runs (N = 10⁵..10⁷, timeout 45 s, max_rss 2 GiB) verify exact 1T == 4T invariance, v0.2.0 agreement where applicable, plus 5 × 2.000 random local windows against exact u128 brute-force (NOT full O(N²) brute-force at 10⁷). The historical v0.2.0 N = 80.000 (4,13 ms) point was strictly a P-core timing probe without full exact parity verification." data-sl="Stopnjevan protokol paritete: Polna O(N²) u128 BruteForce pariteta (ΔB = ΔA = 0) velja za vse teke z N ≤ 20.000. Velikoskalni teki R4 arene (N = 10⁵..10⁷, omejitev 45 s, max_rss 2 GiB) preverjajo eksaktno invariantnost 1T == 4T, ujemanje z v0.2.0 kjer je smiselno ter 5 × 2.000 naključnih lokalnih oken proti eksaktnemu u128 brute-force (NE polnega O(N²) brute-force pri 10⁷). Zgodovinska točka v0.2.0 N = 80.000 (4,13 ms) je bila strogo časovna sonda na P-jedru brez polnega preverjanja eksaktne paritete.">Tiered Exact Parity Protocol: Full O(N²) u128 BruteForce parity (ΔB = ΔA = 0) applies to all runs with N ≤ 20.000. Large-scale R4 Arena runs (N = 10⁵..10⁷, timeout 45 s, max_rss 2 GiB) verify exact 1T == 4T invariance, v0.2.0 agreement where applicable, plus 5 × 2.000 random local windows against exact u128 brute-force (NOT full O(N²) brute-force at 10⁷). The historical v0.2.0 N = 80.000 (4,13 ms) point was strictly a P-core timing probe without full exact parity verification.</li>
+    <li data-en="Static ARM Cortex-M33 ELF vs Physical Silicon: Within target SRAM budget ≤ 88 KiB (0 B heap, 0 dynamic VLA, 0 ARM VFP/FP opcodes), mcu_8192_i16 (81,85 KiB SRAM; 82,55 KiB conservative; Flash 14,07 KiB) and mcu_4096_i32 (49,71 KiB SRAM; 50,41 KiB conservative; Flash 13,98 KiB) are static footprints from real compiled #![no_std] ARM Cortex-M33 ELF + stack analysis — physical ARM chip cycle/ms timing remains the next hardware verification step." data-sl="Statični ARM Cortex-M33 ELF proti fizičnemu siliciju: Znotraj ciljnega proračuna SRAM ≤ 88 KiB (0 B kopice, 0 dinamičnih VLA, 0 ARM VFP/FP ukazov) sta mcu_8192_i16 (81,85 KiB SRAM; 82,55 KiB konzervativno; Flash 14,07 KiB) in mcu_4096_i32 (49,71 KiB SRAM; 50,41 KiB konzervativno; Flash 13,98 KiB) statična odtisa iz realno prevedenega #![no_std] ARM Cortex-M33 ELF + analize sklada — meritev ciklov in ms na fizičnem ARM čipu ostaja naslednji korak strojne verifikacije.">Static ARM Cortex-M33 ELF vs Physical Silicon: Within target SRAM budget ≤ 88 KiB (0 B heap, 0 dynamic VLA, 0 ARM VFP/FP opcodes), mcu_8192_i16 (81,85 KiB SRAM; 82,55 KiB conservative; Flash 14,07 KiB) and mcu_4096_i32 (49,71 KiB SRAM; 50,41 KiB conservative; Flash 13,98 KiB) are static footprints from real compiled #![no_std] ARM Cortex-M33 ELF + stack analysis — physical ARM chip cycle/ms timing remains the next hardware verification step.</li>
+  </ul>
+</div>
+
+      <!-- SIGNAL PROCESSING & CAUSAL VERIFICATION STRIP -->
+      <div class="grid-3" style="margin-top:1.1rem;">
+        <div class="card">
+          <div class="eyebrow">0-FLOAT MULTI-SCALE ANTI-ALIASING</div>
+          <h3>
+            <span class="i18n-sl">Celoštevilsko večskalno glajenje</span>
+            <span class="i18n-en">Integer Multi-Scale Anti-Aliasing</span>
+          </h3>
+          <p class="muted" style="font-size:0.86rem;">
+            <span class="i18n-sl">Izboljša dušenje zapornega pasu pri <code>τ = 4, 96 Hz</code> z <code>-8,98 dB</code> (stari boxcar) na <b>-27,26 dB</b> (ortogonalni profil brez prekrivanja, beli šum <code>ρ₁ = -0,00851 ≈ 0</code>) in <b>-31,58 dB</b> (visoko-zavrnitveni Nyquistov profil, <code>-18,43 dB</code> pri <code>40 Hz</code>), ter na <b>-30,82 dB</b> pri <code>τ = 2, 96 Hz</code> (<code>ρ₁ = -0,00743 ≈ 0</code>).</span>
+            <span class="i18n-en">Improves stopband rejection at <code>τ = 4, 96 Hz</code> from <code>-8.98 dB</code> (legacy boxcar) to <b>-27.26 dB</b> (zero-overlap orthogonal profile, white-noise <code>ρ₁ = -0.00851 ≈ 0</code>) and <b>-31.58 dB</b> (high-rejection Nyquist profile, <code>-18.43 dB</code> at <code>40 Hz</code>), plus <b>-30.82 dB</b> at <code>τ = 2, 96 Hz</code> (<code>ρ₁ = -0.00743 ≈ 0</code>).</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">GAP-AWARE DROPOUT INVARIANCE</div>
+          <h3>
+            <span class="i18n-sl">Odpornost na paketne izpade (13,09 %)</span>
+            <span class="i18n-en">Gap-Aware Dropout Handling (13.09%)</span>
+          </h3>
+          <p class="muted" style="font-size:0.86rem;">
+            <span class="i18n-sl">Ob <code>13,09 %</code> gručastih 8-vzorčnih izpadih (<code>N = 8.192</code>) zniža absolutno pristranskost entropije za <b>2,54×</b> (<code>0,02023 → 0,00797</code> v <code>3,343 ms</code>), tvori <b>0 parov čez vrzeli</b> in je bitno invariantna na poljubno okvarjene vrednosti znotraj izpadlih vzorcev.</span>
+            <span class="i18n-en">Under <code>13.09%</code> burst 8-sample dropouts (<code>N = 8,192</code>), cuts absolute entropy bias <b>2.54×</b> (<code>0.02023 → 0.00797</code> in <code>3.343 ms</code>) with <b>0 pairs across gaps</b> and strict bit-invariance to corrupted dropped samples.</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">STRICT CAUSAL CHANGE DETECTION</div>
+          <h3>
+            <span class="i18n-sl">Strogo kavzalno okno 0,75 s (0 prihodnosti)</span>
+            <span class="i18n-en">Strict Causal 0.75 s Detection (0 Future)</span>
+          </h3>
+          <p class="muted" style="font-size:0.86rem;">
+            <span class="i18n-sl">Hitri <code>0,75 s</code> detektor teče v <b>24,79 µs/okno</b> (<code>FPR = 1,00 %</code> pri <code>N = 600</code> MC @ <code>α = 1 %</code> pod obarvanim <code>0-lag</code> šumom in <code>+50×</code> stopničastimi sunki); <code>2,00 s</code> spremljevalec v <b>152,11 µs/okno</b> (<code>FPR = 0,50 % / 1,17 %</code>); eksaktna <code>0</code> na identičnih <code>0-lag</code> signalih in <code>Δ = 0</code> ob motnji prihodnjih vzorcev <code>±10⁸</code>.</span>
+            <span class="i18n-en">Fast <code>0.75 s</code> detector executes in <b>24.79 µs/window</b> (<code>FPR = 1.00%</code> across <code>N = 600</code> MC @ <code>α = 1%</code> under colored <code>0-lag</code> noise and <code>+50×</code> step bursts); <code>2.00 s</code> companion runs in <b>152.11 µs/window</b> (<code>FPR = 0.50% / 1.17%</code>); exact <code>0</code> on identical <code>0-lag</code> signals and <code>Δ = 0</code> under <code>+10⁸ / -10⁸</code> future perturbation.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RHP8 CROSS-DOMAIN PILOT OUTCOMES -->
+    <section id="rhp8-pilots">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">RHP8 BIDIRECTIONAL TRANSFER · BLACK-BOX VERIFIED PILOTS</div>
+          <h2>
+            <span class="i18n-sl">Meddomenski pilotni rezultati RHP8 (4 domene)</span>
+            <span class="i18n-en">High-Level RHP8 Cross-Domain Pilot Outcomes</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="eyebrow">8zTSP · 3D SPATIAL PRUNING PILOT</div>
+          <h3>
+            <span class="i18n-sl">8zTSP — Eksaktno 0-Float prostorsko obrezovanje (-69,0 %)</span>
+            <span class="i18n-en">8zTSP — Exact 0-Float 3D Spatial Pruning (-69.0%)</span>
+          </h3>
+          <p class="muted" style="font-size:0.88rem;">
+            <span class="i18n-sl"><code>0-Float</code> eksaktno geometrijsko obrezovanje na <code>Pi-3D-M-4096.tsp</code> (<code>512</code> poizvedb) zmanjša število kandidatov <code>L_inf</code> kocke za <b>-69,0 %</b> (<code>31.826 → 9.867</code>) z <b>0 lažnimi izločitvami</b> (<code>1,000×</code> eksaktna sferna pariteta). Naslednji korak: polna neto časovna Arena na <code>Gaia 2.08M</code> in <code>world1904711</code>.</span>
+            <span class="i18n-en"><code>0-Float</code> exact geometric pruning on <code>Pi-3D-M-4096.tsp</code> (<code>512</code> queries) cuts <code>L_inf</code> cube candidates by <b>-69.0%</b> (<code>31,826 → 9,867</code>) with <b>0 false prunes</b> (<code>1.000×</code> exact sphere parity). Next: full net wall-clock Arena on <code>Gaia 2.08M</code> &amp; <code>world1904711</code>.</span>
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">8zC · L1 CACHE-RESIDENT REGIME DETECTION</div>
+          <h3>
+            <span class="i18n-sl">8zC — Detekcija režimov v 1.152 B SRAM (AUROC = 1,0000)</span>
+            <span class="i18n-en">8zC — 1,152 B SRAM Stream Regime Detector (AUROC = 1.0000)</span>
+          </h3>
+          <p class="muted" style="font-size:0.88rem;">
+            <span class="i18n-sl"><code>0-Float</code> tokovni detektor kompleksnosti <code>O(1)</code>/bajt v samo <b>1.152 B SRAM</b> doseže <b>AUROC = 1,0000</b> pri ločevanju histogramsko izenačenih gladkih 2D slik od psevdonaključnih blokov (kjer 1D Shannonova entropija doseže <code>AUROC = 0,0000</code>), z robno latenco <b>24 B</b>. Naslednji korak: polna neto <code>S1+S2</code> Arena na korpusih Silesia in <code>enwik8</code>.</span>
+            <span class="i18n-en"><code>0-Float</code> <code>O(1)</code>/byte stream detector fitting in <b>1,152 B SRAM</b> achieves <b>AUROC = 1.0000</b> separating histogram-equalized smooth 2D imagery from pseudorandom blocks (where 1D Shannon entropy scores <code>AUROC = 0.0000</code>), with <b>24 B</b> boundary latency. Next: full net <code>S1+S2</code> Arena on Silesia &amp; <code>enwik8</code>.</span>
+          </p>
+        </article>
+
+        <article class="card" id="w106-pilot-card">
+  <div class="card-meta">
+    <span class="badge" data-en="W1_06 · SYNTHETIC LINEAR TOY POC (AC0)" data-sl="W1_06 · SINTETIČNI LINEARNI PILOT (AC0)">W1_06 · SYNTHETIC LINEAR TOY POC (AC0)</span>
+  </div>
+  <h3 data-en="8zAI / 8zLLM — RHP8 Exact Integer Constraint Guard Pilot" data-sl="8zAI / 8zLLM — RHP8 pilot eksaktnega celoštevilskega varovala omejitev">8zAI / 8zLLM — RHP8 Exact Integer Constraint Guard Pilot</h3>
+  <p data-en="Reduces structural grammar drift from 31,91% → 0,000000% while retaining a 59,0% domain error reduction via exact integer orthogonal constraint subspace projection (0% GPU, pure integer arithmetic)." data-sl="Zniža strukturni slovnični zdrs z 31,91% → 0,000000% ob ohranjenem 59,0% zmanjšanju domenske napake prek eksaktne celoštevilske projekcije na ortogonalni omejitveni podprostor (0% GPU, čista celoštevilska aritmetika)."></p>
+  <p class="card-caveat" data-en="Mandatory R4 Scope Boundary: 31,91% → 0,000000% drift (59,0% domain error reduction) is strictly a synthetic linear / toy model proof-of-concept (d = 256, r = 16, N_g = 64), NOT a live LLM benchmark!" data-sl="Obvezna meja obsega R4: zdrs 31,91% → 0,000000% (59,0% zmanjšanje domenske napake) je strogo dokaz koncepta na sintetičnem linearnem / igračnem modelu (d = 256, r = 16, N_g = 64) in NI preizkus na živem LLM modelu!">Mandatory R4 Scope Boundary: 31,91% → 0,000000% drift (59,0% domain error reduction) is strictly a synthetic linear / toy model proof-of-concept (d = 256, r = 16, N_g = 64), NOT a live LLM benchmark!</p>
+</article>
+
+        <article class="card">
+          <div class="eyebrow">8zMMM × AI8E · ZERO-GPU COMPRESSION NOVELTY &amp; LOCK</div>
+          <h3>
+            <span class="i18n-sl">8zMMM × AI8E — Kompresijsko preverjanje novosti in zaklep pri 0 % GPU</span>
+            <span class="i18n-en">8zMMM × AI8E — Zero-GPU Compression Novelty &amp; Self-Write Lock</span>
+          </h3>
+          <p class="muted" style="font-size:0.88rem;">
+            <span class="i18n-sl">Kompresijsko preverjanje novosti čez <code>40.594 B</code> dejanskih dnevnikov napak doseže <b>100 % ločitev (0 prekrivanja)</b> med dvojniki (<code>10/10</code> ujetih, <code>2,97 bpc</code>) in pristnimi meddomenskimi prenosi (<code>10/10</code> ohranjenih, <code>4,92 bpc</code>) pri <code>0 %</code> GPU; samozaklep pisanja blokira <code>100/100</code> nepooblaščenih vpisov (<code>0</code> vdorov).</span>
+            <span class="i18n-en">Compression-based novelty gating over <code>40,594 B</code> of real failure logs achieves <b>100% separation (0 overlap)</b> between duplicates (<code>10/10</code> caught, <code>2.97 bpc</code>) and genuine cross-domain transfers (<code>10/10</code> preserved, <code>4.92 bpc</code>) at <code>0%</code> GPU; self-write lock blocks <code>100/100</code> unauthorized writes (<code>0</code> breaches).</span>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. PUBLIC ORIGIN STORY -->
+    <section id="origin">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">BD SEED → SELF-REFUTATION → RHP8 → 8zB</div>
+          <h2>
+            <span class="i18n-sl">Javna zgodba o nastanku: od prostorske analogije do univerzalnega pogona</span>
+            <span class="i18n-en">Public Origin Story: From Spatial Analogy to Universal Boundary Engine</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="step-card">
+          <span class="step-num">01 · R5 ANALOGY</span>
+          <h3>
+            <span class="i18n-sl">Človeška analogija</span>
+            <span class="i18n-en">Human Analogy</span>
+          </h3>
+          <p class="muted" style="font-size:0.86rem;">
+            <span class="i18n-sl">Prenos eksaktnega celoštevilskega prostorskega bitnega premikanja iz <code>8zTSP</code> v večskalno kompleksnost signalov (<code>Bitshift-MSE v0.1.1</code> in ločeni raziskovalni program <code>CFH-Muse</code>).</span>
+            <span class="i18n-en">Carrying exact integer spatial bit-shifting from <code>8zTSP</code> into multi-scale signal complexity (<code>Bitshift-MSE v0.1.1</code> &amp; <code>CFH-Muse</code>).</span>
+          </p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">02 · R3 / R4 SELF-REFUTATION</span>
+          <h3>
+            <span class="i18n-sl">Stroga samoopustitev iluzij</span>
+            <span class="i18n-en">Rigorous Self-Refutation</span>
+          </h3>
+          <p class="muted" style="font-size:0.86rem;">
+            <span class="i18n-sl">Adversarno obremenitveno testiranje lastnega pogona <code>v0.1.1</code> je razgalilo kvadratni zid <code>Ω(N²)</code> na kvantizacijski robni lupini (<code>284,5 ms</code> pri <code>N = 40.000</code>, <code>α ≈ 2,70</code>).</span>
+            <span class="i18n-en">Stress-testing our own <code>v0.1.1</code> engine exposed the quadratic <code>Ω(N²)</code> wall on the quantization boundary shell (<code>284.5 ms</code> at <code>N = 40,000</code>, <code>α ≈ 2.70</code>).</span>
+          </p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">03 · v0.2.0 COLLAPSE &amp; RHP8</span>
+          <h3>
+            <span class="i18n-sl">Kolaps meje in povratni most</span>
+            <span class="i18n-en">Boundary Collapse &amp; RHP8</span>
+          </h3>
+          <p class="muted" style="font-size:0.86rem;">
+            <span class="i18n-sl">Omejitev izračuna izključno na aktivne prostostne stopnje na meji je prinesla <code>134,87×</code> pohitritev (<code>0</code> FP ukazov, <code>Δ = 0</code>) ter sprožila dvosmerne mostove <code>RHP8</code> nazaj v <code>8zTSP</code> in <code>8zC</code>.</span>
+            <span class="i18n-en">Isolating computation strictly to active boundary degrees of freedom achieved <code>134.87×</code> speedup (<code>0</code> FP opcodes, <code>Δ = 0</code>) and sparked bidirectional <code>RHP8</code> bridges back to <code>8zTSP</code> and <code>8zC</code>.</span>
+          </p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">04 · 8zB PROGRAM</span>
+          <h3>
+            <span class="i18n-sl">Univerzalni pogon (8zB)</span>
+            <span class="i18n-en">Universal Engine (8zB)</span>
+          </h3>
+          <p class="muted" style="font-size:0.86rem;">
+            <span class="i18n-sl">Posplošitev vprašanja iz ene knjižnice v 3-tirni znanstveni program (<code>Core · Applied · Frontier</code>) s strogo 3-slojno IP higieno in nič motnjami aktivnih hišnih maratonov.</span>
+            <span class="i18n-en">Generalizing the question from one library into a 3-track scientific program (<code>Core · Applied · Frontier</code>) with strict 3-tier IP hygiene and zero interruption to running house marathons.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. VERIFICATION MANIFEST (SHA-256 & 0-FLOAT AUDIT) -->
+    <section id="manifest" aria-labelledby="manifest-heading">
+  <div class="section-header">
+    <span class="badge" data-en="PUBLIC VERIFICATION SUMMARY · GD R4_PREVERBA" data-sl="JAVNI POVZETEK VERIFIKACIJE · GD R4_PREVERBA">PUBLIC VERIFICATION SUMMARY · GD R4_PREVERBA</span>
+    <h2 id="manifest-heading" data-en="Whitelisted Verification Gates (8zB Core v0.2.1 & R1 Pilot 1)" data-sl="Odobrena javna verifikacijska vrata (8zB Core v0.2.1 in R1 Pilot 1)">Whitelisted Verification Gates (8zB Core v0.2.1 &amp; R1 Pilot 1)</h2>
+    <p data-en="Audited on HP OMEN MAX 16 (HP PC), 0% GPU, pinned E-core 20 (1T) & E-cores 20..23 (4T), rustc 1.100.1 (2026-12-28, AC0 / RESEARCH ONLY). Internal build paths and raw binary manifests are omitted under Layer 1 IP hygiene." data-sl="Preverjeno na HP OMEN MAX 16 (HP PC), 0% GPU, pripeto E-jedro 20 (1T) in E-jedra 20..23 (4T), rustc 1.100.1 (2026-12-28, AC0 / RESEARCH ONLY). Interne gradbene poti in surovi binarni manifesti so izpuščeni skladno z IP higieno ravni Layer 1.">Audited on HP OMEN MAX 16 (HP PC), 0% GPU, pinned E-core 20 (1T) &amp; E-cores 20..23 (4T), rustc 1.100.1 (2026-12-28, AC0 / RESEARCH ONLY). Internal build paths and raw binary manifests are omitted under Layer 1 IP hygiene.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="manifest-table">
+      <thead>
+        <tr>
+          <th data-en="Verification Gate" data-sl="Verifikacijska vrata">Verification Gate</th>
+          <th data-en="Target Scope" data-sl="Ciljni obseg">Target Scope</th>
+          <th data-en="Verified Evidence (2026-12-28)" data-sl="Preverjeni dokazi (2026-12-28)">Verified Evidence (2026-12-28)</th>
+          <th data-en="Status" data-sl="Status">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-en="Static & x86-64 0-Float Gate" data-sl="Statična in x86-64 0-Float vrata">Static &amp; x86-64 0-Float Gate</td>
+          <td data-en="8zB Core v0.2.1 release crate" data-sl="8zB Core v0.2.1 izdajni paket">8zB Core v0.2.1 release crate</td>
+          <td data-en="#![forbid(unsafe_code)], #![deny(clippy::float_arithmetic)], 0 clippy warnings, 13/13 release tests PASS, 0 SSE/AVX/x87 FP opcodes across 116.532 x86-64 asm lines (v0.2.0: 0 in 91.227)." data-sl="#![forbid(unsafe_code)], #![deny(clippy::float_arithmetic)], 0 clippy opozoril, 13/13 release testov PASS, 0 SSE/AVX/x87 FP ukazov v 116.532 x86-64 asm vrsticah (v0.2.0: 0 v 91.227).">#![forbid(unsafe_code)], #![deny(clippy::float_arithmetic)], 0 clippy warnings, 13/13 release tests PASS, 0 SSE/AVX/x87 FP opcodes across 116.532 x86-64 asm lines (v0.2.0: 0 in 91.227).</td>
+          <td><span class="status-pill pass">PASS (13/13)</span></td>
+        </tr>
+        <tr>
+          <td data-en="#![no_std] ARM Cortex-M33 Static ELF Gate" data-sl="#![no_std] ARM Cortex-M33 statična ELF vrata">#![no_std] ARM Cortex-M33 Static ELF Gate</td>
+          <td data-en="mcu_4096_i32 & mcu_8192_i16 (target SRAM budget ≤ 88 KiB)" data-sl="mcu_4096_i32 in mcu_8192_i16 (ciljni proračun SRAM ≤ 88 KiB)">mcu_4096_i32 &amp; mcu_8192_i16 (target SRAM budget ≤ 88 KiB)</td>
+          <td data-en="0 ARM VFP/FP opcodes across 5.226 / 5.247 instructions; 0 B heap; static footprints from real compiled #![no_std] ARM Cortex-M33 ELF + stack analysis: 49,71 KiB (50,41 KiB conservative; Flash 13,98 KiB) & 81,85 KiB (82,55 KiB conservative; Flash 14,07 KiB) within target SRAM budget ≤ 88 KiB (no physical ARM chip cycle measurement yet)." data-sl="0 ARM VFP/FP ukazov v 5.226 / 5.247 ukazih; 0 B kopice; statična odtisa iz realno prevedenega #![no_std] ARM Cortex-M33 ELF + analize sklada: 49,71 KiB (50,41 KiB konzervativno; Flash 13,98 KiB) in 81,85 KiB (82,55 KiB konzervativno; Flash 14,07 KiB) znotraj ciljnega proračuna SRAM ≤ 88 KiB (še brez meritve ciklov na fizičnem ARM čipu).">0 ARM VFP/FP opcodes across 5.226 / 5.247 instructions; 0 B heap; static footprints from real compiled #![no_std] ARM Cortex-M33 ELF + stack analysis: 49,71 KiB (50,41 KiB conservative; Flash 13,98 KiB) &amp; 81,85 KiB (82,55 KiB conservative; Flash 14,07 KiB) within target SRAM budget ≤ 88 KiB (no physical ARM chip cycle measurement yet).</td>
+          <td><span class="status-pill pass">STATIC ELF PASS</span></td>
+        </tr>
+        <tr>
+          <td data-en="m = 2 Same-Core H2H Parity & Speed Gate" data-sl="m = 2 H2H vrata paritete in hitrosti na istem jedru">m = 2 Same-Core H2H Parity &amp; Speed Gate</td>
+          <td data-en="E-core 20 (1T), 5 signal families" data-sl="E-jedro 20 (1T), 5 družin signalov">E-core 20 (1T), 5 signal families</td>
+          <td data-en="17/17 wins vs v0.1.1 (1,34×–126,54×), including sine_sync 10k at 1,50× vs v0.1.1 (2,20× vs v0.2.0); ΔB = ΔA = 0 exact parity vs u128 BruteForce across all N ≤ 20.000." data-sl="17/17 zmag proti v0.1.1 (1,34×–126,54×), vključno s sine_sync 10k pri 1,50× proti v0.1.1 (2,20× proti v0.2.0); ΔB = ΔA = 0 eksaktna pariteta proti u128 BruteForce za vse N ≤ 20.000.">17/17 wins vs v0.1.1 (1,34×–126,54×), including sine_sync 10k at 1,50× vs v0.1.1 (2,20× vs v0.2.0); ΔB = ΔA = 0 exact parity vs u128 BruteForce across all N ≤ 20.000.</td>
+          <td><span class="status-pill pass">PASS (17/17)</span></td>
+        </tr>
+        <tr>
+          <td data-en="Large-Scale R4 Arena up to N = 10⁷" data-sl="Velikoskalna R4 arena do N = 10⁷">Large-Scale R4 Arena up to N = 10⁷</td>
+          <td data-en="E-core 20 (1T) & E-cores 20..23 (4T), ≤ 2 GiB RSS" data-sl="E-jedro 20 (1T) in E-jedra 20..23 (4T), ≤ 2 GiB RSS">E-core 20 (1T) &amp; E-cores 20..23 (4T), ≤ 2 GiB RSS</td>
+          <td data-en="pink_1f 10⁷: 3,60 s 4T / 12,25 s 1T (799 MB); white_noise 10⁷: 3,78 s 4T / 12,38 s 1T (794 MB); lsb_shell_adv 10⁷: 557,20 ms 4T / 562,54 ms 1T (538 MB); near_constant_adv 10⁷: 657,40 ms 4T / 882,47 ms 1T (700 MB). Verified via 1T == 4T + 5 × 2.000 random local u128 brute-force windows." data-sl="pink_1f 10⁷: 3,60 s 4T / 12,25 s 1T (799 MB); white_noise 10⁷: 3,78 s 4T / 12,38 s 1T (794 MB); lsb_shell_adv 10⁷: 557,20 ms 4T / 562,54 ms 1T (538 MB); near_constant_adv 10⁷: 657,40 ms 4T / 882,47 ms 1T (700 MB). Preverjeno prek 1T == 4T + 5 × 2.000 naključnih lokalnih u128 brute-force oken.">pink_1f 10⁷: 3,60 s 4T / 12,25 s 1T (799 MB); white_noise 10⁷: 3,78 s 4T / 12,38 s 1T (794 MB); lsb_shell_adv 10⁷: 557,20 ms 4T / 562,54 ms 1T (538 MB); near_constant_adv 10⁷: 657,40 ms 4T / 882,47 ms 1T (700 MB). Verified via 1T == 4T + 5 × 2.000 random local u128 brute-force windows.</td>
+          <td><span class="status-pill pass">PASS (10⁷)</span></td>
+        </tr>
+        <tr>
+          <td data-en="GD R4 Honesty & Pilot Scope Gate" data-sl="GD R4 vrata poštenosti in obsega pilotov">GD R4 Honesty &amp; Pilot Scope Gate</td>
+          <td data-en="m ≥ 3 trade-offs, W1_06 & R1 Frontier Pilot 1" data-sl="kompromisi m ≥ 3, W1_06 in R1 Frontier Pilot 1">m ≥ 3 trade-offs, W1_06 &amp; R1 Frontier Pilot 1</td>
+          <td data-en="Discloses remaining m ≥ 3 regressions (0,73× pink_1f m=4 4.096; 0,93× sine_sync m=3 10.000; 100k periodic m=3,4), W1_06 synthetic linear/toy model boundary (d=256, r=16, N_g=64), and R1 Pilot 1 calibration lower bounds (> 1.929×, > 1.277×, > 239×; 25×25 mutual timeout 1,0×)." data-sl="Razkriva preostale regresije za m ≥ 3 (0,73× pink_1f m=4 4.096; 0,93× sine_sync m=3 10.000; 100k periodični m=3,4), mejo sintetičnega linearnega/igračnega modela pri W1_06 (d=256, r=16, N_g=64) ter spodnje meje kalibracije R1 Pilota 1 (> 1.929×, > 1.277×, > 239×; 25×25 obojestranska časovna omejitev 1,0×).">Discloses remaining m ≥ 3 regressions (0,73× pink_1f m=4 4.096; 0,93× sine_sync m=3 10.000; 100k periodic m=3,4), W1_06 synthetic linear/toy model boundary (d=256, r=16, N_g=64), and R1 Pilot 1 calibration lower bounds (&gt; 1.929×, &gt; 1.277×, &gt; 239×; 25×25 mutual timeout 1,0×).</td>
+          <td><span class="status-pill info">AUDITED R4</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout epistemic-note">
+    <p data-en="Mandatory SHA-256 Epistemic Disclaimer: Cryptographic SHA-256 digests recorded in offline lab logs verify artifact identity, file integrity, and byte-identical build reproducibility ONLY — SHA-256 does NOT prove mathematical correctness, algorithmic optimality, physical cycle timing on untested hardware, or patent novelty." data-sl="Obvezno epistemično pojasnilo o SHA-256: Kriptografski izvlečki SHA-256 v laboratorijskih dnevnikih dokazujejo IZKLJUČNO identiteto artefakta, integriteto datotek in ponovljivost gradnje — SHA-256 NE dokazuje matematične pravilnosti, algoritmične optimalnosti, časov ciklov na nepreizkušeni strojni opremi ali patentne novosti.">Mandatory SHA-256 Epistemic Disclaimer: Cryptographic SHA-256 digests recorded in offline lab logs verify artifact identity, file integrity, and byte-identical build reproducibility ONLY — SHA-256 does NOT prove mathematical correctness, algorithmic optimality, physical cycle timing on untested hardware, or patent novelty.</p>
+  </div>
+</section>
+
+    <!-- 7. LAYER 2 (A+) SERVER-SIDE PROTECTED GUEST BRIEF GATE -->
+    <section id="layer2-gate">
+      <div class="gate-panel">
+        <div class="eyebrow" style="color:var(--lock);">3-TIER IP ARCHITECTURE · SERVER-SIDE A+ BRIEF GATE</div>
+        <h2>
+          <span class="i18n-sl">Raven 2 (<code>A+</code>) — Strežniško zaščiten konceptualni povzetek za goste</span>
+          <span class="i18n-en">Layer 2 (<code>A+</code>) — Server-Side Protected Guest Brief Gate</span>
+        </h2>
+        <p class="muted" style="margin-top:0.35rem;font-size:0.9rem;">
+          <span class="i18n-sl">Ta javna stran (Raven 1) vsebuje <code>0 B</code> zaščitene vsebine Ravni 2. Odklep pošlje avtentikacijski zahtevek na <code>POST /api/8zb-brief-unlock</code> in prikaže konceptualni povzetek <code>A+</code> izključno v delovnem pomnilniku brskalnika (RAM).</span>
+          <span class="i18n-en">This client document (Layer 1) embeds <code>0 B</code> of protected Layer 2 text. Unlocking queries <code>POST /api/8zb-brief-unlock</code> with <code>no-store</code> caching and renders the <code>A+</code> conceptual brief strictly in volatile browser RAM.</span>
+        </p>
+
+        <div class="tier-strip">
+          <div class="tier-box">
+            <strong>Layer 1 · Public</strong>
+            <span class="i18n-sl">Črno-škatelne meritve, skalirni eksponenti, R4 kompromisi in <code>SHA-256</code> manifest (javno na <code>/8zB/</code>).</span>
+            <span class="i18n-en">Verified black-box timings, scaling exponents, honest R4 trade-offs, and <code>SHA-256</code> manifest.</span>
+          </div>
+          <div class="tier-box">
+            <strong style="color:var(--warn);">Layer 2 · Server-Side A+</strong>
+            <span class="i18n-sl">Konceptualni arhitekturni povzetek za vabljene recenzente prek <code>POST /api/8zb-brief-unlock</code> (samo v RAM).</span>
+            <span class="i18n-en">Conceptual architectural guest brief delivered dynamically via <code>POST /api/8zb-brief-unlock</code> (RAM-only).</span>
+          </div>
+          <div class="tier-box">
+            <strong style="color:var(--lock);">Layer 3 · Private Vault / EPO</strong>
+            <span class="i18n-sl">Polni matematični dokazi, interne strukture, izvorna koda in patentni zahtevki (<code>0 B</code> na spletu).</span>
+            <span class="i18n-en">Complete formal proofs, internal mechanisms, Clean-Room Rust source, and EPO dossier (<code>0 B</code> online).</span>
+          </div>
+        </div>
+
+        <form class="unlock-form" id="z8b-unlock-form" autocomplete="off">
+          <label for="z8b-unlock-pass" class="mono" style="font-size:0.82rem;">
+            <span class="i18n-sl">Geslo za Raven 2 (A+):</span>
+            <span class="i18n-en">Layer 2 (A+) Passphrase:</span>
+          </label>
+          <input
+            id="z8b-unlock-pass"
+            type="password"
+            class="input-pass"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="••••••••••••"
+            required
+          />
+          <button type="submit" id="z8b-unlock-btn" class="btn btn-primary">
+            <span class="i18n-sl">Odkleni v RAM</span>
+            <span class="i18n-en">Unlock to RAM</span>
+          </button>
+          <button type="button" id="z8b-lock-btn" class="btn btn-gate" hidden>
+            <span class="i18n-sl">Zakleni in izbriši iz RAM-a</span>
+            <span class="i18n-en">Lock &amp; Clear from RAM</span>
+          </button>
+        </form>
+
+        <div id="z8b-unlock-status" class="status-box" role="status" aria-live="polite"></div>
+        <div id="z8b-layer2-view" class="layer2-view" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+        <span class="pill pill-ac0">AC0 / RESEARCH ONLY</span>
+        <span>BD × AI Lab · AI8-Live / AI8-OS R8 · 8zB R1 Final · 2026-12-28</span>
+      </div>
+      <nav class="nav-links" aria-label="Footer">
+        <a href="/"><span class="i18n-sl">Domov</span><span class="i18n-en">Home</span></a>
+        <a href="/ai8-os/">/ai8-os/</a>
+        <a href="/cfh-muse/">/cfh-muse/</a>
+        <a href="/crp/MDLxDCC-Arena-Millennium.html">Millennium Arena</a>
+        <a href="/status/">/status/</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var root = document.documentElement;
+      var currentLang = 'sl';
+      var currentTheme = 'dark';
+      var activeSignalFilter = 'all';
+      var layer2RamStore = null;
+
+      /* --- Whitelisted Verified Data Arrays (8zB Core v0.2.1 · GD R4_PREVERBA, 0 raw JSON fetches) --- */
+      const advRows = [
+  {
+    signal: 'lsb_shell_adv',
+    m: 2,
+    n: '256',
+    v011: '0,0214 ms',
+    v021: '0,0057 ms',
+    speedup: '3,75×',
+    parityEn: 'ΔB = 0, ΔA = 0 vs exact u128 BruteForce (E-core 20, 1T)',
+    paritySl: 'ΔB = 0, ΔA = 0 proti eksaktnemu u128 BruteForce (E-jedro 20, 1T)'
+  },
+  {
+    signal: 'lsb_shell_adv',
+    m: 2,
+    n: '1.024',
+    v011: '0,2104 ms',
+    v021: '0,0179 ms',
+    speedup: '11,75×',
+    parityEn: 'ΔB = 0, ΔA = 0 vs exact u128 BruteForce (E-core 20, 1T)',
+    paritySl: 'ΔB = 0, ΔA = 0 proti eksaktnemu u128 BruteForce (E-jedro 20, 1T)'
+  },
+  {
+    signal: 'lsb_shell_adv',
+    m: 2,
+    n: '4.096',
+    v011: '1,0624 ms',
+    v021: '0,0734 ms',
+    speedup: '14,47×',
+    parityEn: 'ΔB = 0, ΔA = 0 vs exact u128 BruteForce (E-core 20, 1T)',
+    paritySl: 'ΔB = 0, ΔA = 0 proti eksaktnemu u128 BruteForce (E-jedro 20, 1T)'
+  },
+  {
+    signal: 'lsb_shell_adv',
+    m: 2,
+    n: '10.000',
+    v011: '9,5195 ms',
+    v021: '0,2864 ms',
+    speedup: '33,24×',
+    parityEn: 'ΔB = 0, ΔA = 0 vs exact u128 BruteForce (E-core 20, 1T)',
+    paritySl: 'ΔB = 0, ΔA = 0 proti eksaktnemu u128 BruteForce (E-jedro 20, 1T)'
+  },
+  {
+    signal: 'lsb_shell_adv',
+    m: 2,
+    n: '40.000',
+    v011: '213,72 ms',
+    v021: '1,6889 ms',
+    speedup: '126,54× (E-core) / 134,87× (P-core v0.2.0 ref)',
+    parityEn: 'v0.1.1 == v0.2.0 == v0.2.1 + 5×2.000 local u128 brute-force windows (1,14× faster than v0.2.0; P-core v0.2.0: 284,51 → 2,11 ms)',
+    paritySl: 'v0.1.1 == v0.2.0 == v0.2.1 + 5×2.000 lokalnih u128 brute-force oken (1,14× hitreje od v0.2.0; P-jedro v0.2.0: 284,51 → 2,11 ms)'
+  },
+  {
+    signal: 'lsb_shell_adv (v0.2.0 probe)',
+    m: 2,
+    n: '80.000',
+    v011: '—',
+    v021: '4,13 ms (v0.2.0 P-core)',
+    speedup: 'Probe only',
+    parityEn: 'Historical v0.2.0 timing probe ONLY — no full exact O(N²) parity check performed',
+    paritySl: 'Zgodovinska časovna sonda v0.2.0 — BREZ polnega preverjanja eksaktne O(N²) paritete'
+  },
+  {
+    signal: 'lsb_shell_adv',
+    m: 2,
+    n: '10.000.000 (10⁷)',
+    v011: '— (timeout > 45 s)',
+    v021: '557,20 ms (4T) / 562,54 ms (1T)',
+    speedup: 'R4 10⁷ Scale (538 MB RSS, α̂ = 1,049)',
+    parityEn: '1T == 4T exact agreement + 5×2.000 random local u128 brute-force windows (not full O(N²) at 10⁷)',
+    paritySl: 'Eksaktno ujemanje 1T == 4T + 5×2.000 naključnih lokalnih u128 brute-force oken (ne polni O(N²) pri 10⁷)'
+  },
+  {
+    signal: 'near_constant_adv',
+    m: 2,
+    n: '10.000.000 (10⁷)',
+    v011: '— (timeout > 45 s)',
+    v021: '657,40 ms (4T) / 882,47 ms (1T)',
+    speedup: 'R4 10⁷ Scale (700 MB RSS, α̂ = 1,019)',
+    parityEn: '1T == 4T exact agreement + 5×2.000 random local u128 brute-force windows (not full O(N²) at 10⁷)',
+    paritySl: 'Eksaktno ujemanje 1T == 4T + 5×2.000 naključnih lokalnih u128 brute-force oken (ne polni O(N²) pri 10⁷)'
+  }
+];
+
+const realRows = [
+  { signal: 'white_noise', m: 2, n: '1.024', v011: '0,2150 ms', v021: '0,0826 ms', speedup: '2,60×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'white_noise', m: 2, n: '4.096', v011: '1,2297 ms', v021: '0,6013 ms', speedup: '2,05×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'white_noise', m: 2, n: '10.000', v011: '4,5998 ms', v021: '2,1601 ms', speedup: '2,13×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'pink_1f', m: 2, n: '1.024', v011: '0,2281 ms', v021: '0,0956 ms', speedup: '2,39×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'pink_1f', m: 2, n: '4.096', v011: '1,5402 ms', v021: '0,6843 ms', speedup: '2,25×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'pink_1f', m: 2, n: '10.000', v011: '5,7600 ms', v021: '2,5008 ms', speedup: '2,30×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'lorenz_x', m: 2, n: '1.024', v011: '0,2504 ms', v021: '0,0908 ms', speedup: '2,76×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'lorenz_x', m: 2, n: '4.096', v011: '1,3026 ms', v021: '0,8291 ms', speedup: '1,57×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'lorenz_x', m: 2, n: '10.000', v011: '4,5182 ms', v021: '3,3643 ms', speedup: '1,34×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'sine_sync', m: 2, n: '1.024', v011: '0,2086 ms', v021: '0,1078 ms', speedup: '1,94×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'sine_sync', m: 2, n: '4.096', v011: '1,0976 ms', v021: '0,5181 ms', speedup: '2,12×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'sine_sync', m: 2, n: '10.000', v011: '2,6789 ms', v021: '1,7860 ms', speedup: '1,50× (2,20× vs v0.2.0)', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce — v0.2.0 0,67×/0,68× regression eliminated', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce — regresija 0,67×/0,68× iz v0.2.0 odpravljena' },
+  { signal: 'pink_1f', m: 3, n: '4.096', v011: 'v0.1.1 baseline', v021: 'v0.2.1 E-core 20', speedup: '1,27×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'pink_1f', m: 4, n: '4.096', v011: '2,5851 ms', v021: '3,5384 ms', speedup: '0,73× (0,78× vs v0.2.0)', regression: true, parityEn: 'Honest m=4 short-N regression; ΔB = ΔA = 0 vs u128 BruteForce', paritySl: 'Poštena regresija za m=4 pri kratkem N; ΔB = ΔA = 0 proti u128 BruteForce' },
+  { signal: 'sine_sync', m: 3, n: '10.000', v011: '2,7988 ms', v021: '3,0047 ms', speedup: '0,93× (0,97× vs v0.2.0)', regression: true, parityEn: 'Honest m=3 periodic regression (also 79,17 vs 43,68 ms at 100k m=3 & 39,63 vs 22,41 ms m=4 vs v0.2.0); ΔB = ΔA = 0', paritySl: 'Poštena periodična regresija za m=3 (tudi 79,17 proti 43,68 ms pri 100k m=3 in 39,63 proti 22,41 ms m=4 proti v0.2.0); ΔB = ΔA = 0' },
+  { signal: 'sine_sync', m: 4, n: '10.000', v011: 'v0.1.1 baseline', v021: 'v0.2.1 E-core 20', speedup: '1,19×', regression: false, parityEn: 'ΔB = ΔA = 0 vs u128 BruteForce (E-core 20, 1T)', paritySl: 'ΔB = ΔA = 0 proti u128 BruteForce (E-jedro 20, 1T)' },
+  { signal: 'pink_1f', m: 3, n: '1.000.000 (10⁶)', v011: '—', v021: '1,08 s (4T) / 8,81 s (1T)', speedup: '1,38× vs v0.2.0 (1T, 92 MB RSS)', regression: false, parityEn: '1T == 4T + v0.2.0 + 5×2.000 local u128 brute-force windows', paritySl: '1T == 4T + v0.2.0 + 5×2.000 lokalnih u128 brute-force oken' },
+  { signal: 'pink_1f', m: 4, n: '1.000.000 (10⁶)', v011: '—', v021: '2,06 s (4T) / 5,77 s (1T)', speedup: '3,23× vs v0.2.0 (1T, 135 MB RSS)', regression: false, parityEn: '1T == 4T + v0.2.0 + 5×2.000 local u128 brute-force windows', paritySl: '1T == 4T + v0.2.0 + 5×2.000 lokalnih u128 brute-force oken' },
+  { signal: 'pink_1f', m: 2, n: '10.000.000 (10⁷)', v011: '— (timeout > 45 s)', v021: '3,60 s (4T) / 12,25 s (1T)', speedup: 'R4 10⁷ Scale (799 MB RSS, α̂ = 1,218)', regression: false, parityEn: '1T == 4T (3.601,7 ms / 12.250,7 ms) + 5×2.000 random local u128 brute-force windows', paritySl: '1T == 4T (3.601,7 ms / 12.250,7 ms) + 5×2.000 naključnih lokalnih u128 brute-force oken' },
+  { signal: 'white_noise', m: 2, n: '10.000.000 (10⁷)', v011: '— (timeout > 45 s)', v021: '3,78 s (4T) / 12,38 s (1T)', speedup: 'R4 10⁷ Scale (794 MB RSS, α̂ = 1,255)', regression: false, parityEn: '1T == 4T (3.777,0 ms / 12.382,8 ms) + 5×2.000 random local u128 brute-force windows', paritySl: '1T == 4T (3.777,0 ms / 12.382,8 ms) + 5×2.000 naključnih lokalnih u128 brute-force oken' }
+];
+
+      /* Numeric chart points for exact log-log E-core 20 H2H scaling (lsb_shell_adv, m=2, 1T) */
+      var advChartPts = [
+        { n: 256,   v011: 0.0214,  v021: 0.0057, sp: 3.75 },
+        { n: 1024,  v011: 0.2104,  v021: 0.0179, sp: 11.75 },
+        { n: 4096,  v011: 1.0624,  v021: 0.0734, sp: 14.47 },
+        { n: 10000, v011: 9.5195,  v021: 0.2864, sp: 33.24 },
+        { n: 40000, v011: 213.72,  v021: 1.6889, sp: 126.54 },
+        { n: 10000000, v011: null, v021: 562.54, sp: null }
+      ];
+
+      var nodeDescriptions = {
+        '8zb': {
+          title: '8zB (/8zB/) · Core · Applied · Frontier',
+          sl: 'Samostojni krovni program za eksaktni 0-Float kolaps računanja na odločitveni meji (Δ == 0) s 3-slojnim IP požarnim zidom.',
+          en: 'Standalone flagship program for exact 0-Float decision-boundary collapse (Δ == 0) governed by a 3-tier IP firewall.',
+          card: 'track-core'
+        },
+        'mse': {
+          title: 'Bitshift-MSE v0.2.1 (Rust / C-ABI + ARM Cortex-M33)',
+          sl: 'Prvi strojno potrjeni uspeh 8zB: 10M pink v 3,60 s (4T) / 12,25 s (1T), 17/17 zmag m=2 (1,50× sine_sync 10k), 0 FP v 116.532 vrsticah x86-64 + 0 ARM VFP, statični Cortex-M33 SRAM 81,85 / 49,71 KiB (ciljni proračun ≤ 88 KiB).',
+          en: 'First hardware-verified success of 8zB: 10M pink in 3.60 s (4T) / 12.25 s (1T), 17/17 m=2 wins (1.50× sine_sync 10k), 0 FP in 116,532 x86-64 lines + 0 ARM VFP, static Cortex-M33 SRAM 81.85 / 49.71 KiB (target budget ≤ 88 KiB).',
+          card: 'track-core'
+        },
+        'cfh': {
+          title: 'CFH-Muse (/cfh-muse/) · AC0 / RESEARCH ONLY',
+          sl: 'Ločen samostojni nevro-signalni projekt (0 medicinskih trditev, 0 B osebnih podatkov). CFH MOD v1.2.2 (65/65 QA PASS) ostaja nedotaknjen, v1.2.3 teče v ločeni A/B veji.',
+          en: 'Separate standalone neurosignal project (0 medical claims, 0 B personal data). CFH MOD v1.2.2 (65/65 QA PASS) is untouched; v1.2.3 runs in an isolated A/B branch.',
+          card: 'track-applied'
+        },
+        'rhp8': {
+          title: 'RHP8 Cross-Domain Bridges',
+          sl: 'Dvosmerni piloti: 8zTSP (-69,0 % 3D kandidatov, 0 lažnih izločitev), 8zC (1.152 B SRAM, AUROC = 1,0000), 8zAI (0,000000 % zdrs na sintetičnem linearnem modelu, ne živem LLM) in 8zMMM × AI8E (100 % ločitev novosti pri 0 % GPU).',
+          en: 'Bidirectional pilots: 8zTSP (-69.0% 3D candidates, 0 false prunes), 8zC (1,152 B SRAM, AUROC = 1.0000), 8zAI (0.000000% drift on synthetic linear/toy model, not live LLM), and 8zMMM × AI8E (100% novelty separation at 0% GPU).',
+          card: 'track-applied'
+        },
+        'core': {
+          title: 'Track 1 · 8zB Core v0.2.1 Arena',
+          sl: 'Progresivna R4 Arena N = 10³..10⁷, 17/17 zmag m=2, poštene preostale regresije m ≥ 3 (0,73× / 0,93×) ter statični #![no_std] ARM Cortex-M33 ELF odtisi (brez fizične meritve ciklov na ARM čipu).',
+          en: 'Progressive R4 Arena N = 10³..10⁷, 17/17 m=2 wins, transparent remaining m ≥ 3 regressions (0.73× / 0.93×), and static #![no_std] ARM Cortex-M33 ELF footprints (no physical ARM cycle timing yet).',
+          card: 'track-core'
+        },
+        'frontier': {
+          title: 'Track 3 · 8zB Frontier ↔ Millennium Signal Arena',
+          sl: 'Začetni kalibracijski pilot (R1 Frontier Pilot 1, ne dokaz novega SAT algoritma): timeout razmerja izključno kot spodnje meje (> X×), poštene negativne kontrole in naslednji korak proti močnim XOR/GF(2)-zavednim SAT reševalnikom in DLX s predpropagacijo.',
+          en: 'Initial calibration pilot (R1 Frontier Pilot 1, NOT proof of a new SAT algorithm): timeout ratios reported strictly as lower bounds (> X×), honest negative controls, and next step vs strong XOR/GF(2)-aware SAT solvers & pre-propagating DLX.',
+          card: 'track-frontier'
+        }
+      };
+
+      function fmtInt(n) {
+        if (n === null || n === undefined) return '—';
+        var s = String(Math.round(n));
+        var sep = currentLang === 'sl' ? '.' : ',';
+        return s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+      }
+
+      function fmtDec(val, digits) {
+        if (val === null || val === undefined) return '—';
+        var s = Number(val).toFixed(digits);
+        return currentLang === 'sl' ? s.replace('.', ',') : s;
+      }
+
+      function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      function renderAdvTable() {
+        var tbody = document.getElementById('tbody-adv');
+        if (!tbody) return;
+        tbody.replaceChildren();
+        advRows.forEach(function (row) {
+          var tr = el('tr');
+          tr.appendChild(el('td', 'mono', row.signal));
+          tr.appendChild(el('td', 'num mono', row.n));
+          tr.appendChild(el('td', 'num mono muted', row.v011));
+          tr.appendChild(el('td', 'num mono', row.v021));
+          var tdSp = el('td', 'num mono', row.speedup);
+          tdSp.style.fontWeight = '700';
+          tdSp.style.color = row.speedup.indexOf('Probe') >= 0 ? 'var(--warn)' : 'var(--accent)';
+          tr.appendChild(tdSp);
+          var tdPar = el('td');
+          var badge = el('span', row.speedup.indexOf('Probe') >= 0 ? 'badge-warn' : 'badge-ok',
+            row.speedup.indexOf('Probe') >= 0 ? 'PROBE ONLY' : 'R4 VERIFIED');
+          tdPar.appendChild(badge);
+          var span = el('span', 'muted', ' ' + (currentLang === 'sl' ? row.paritySl : row.parityEn));
+          span.style.fontSize = '0.78rem';
+          tdPar.appendChild(span);
+          tr.appendChild(tdPar);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderAdvChart() {
+        var wrap = document.getElementById('adv-chart-wrap');
+        if (!wrap) return;
+        wrap.replaceChildren();
+        var ns = 'http://www.w3.org/2000/svg';
+        var W = 880, H = 270, padL = 68, padR = 30, padT = 22, padB = 42;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+
+        var minLogX = Math.log10(200), maxLogX = Math.log10(15000000);
+        var minLogY = -2.5, maxLogY = 3.2;
+
+        function xOf(n) { return padL + ((Math.log10(n) - minLogX) / (maxLogX - minLogX)) * plotW; }
+        function yOf(ms) { return padT + plotH - ((Math.log10(ms) - minLogY) / (maxLogY - minLogY)) * plotH; }
+
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', 'Log-log scaling comparison chart v0.1.1 vs v0.2.1 up to 10M');
+
+        [-2, -1, 0, 1, 2, 3].forEach(function (ly) {
+          var msVal = Math.pow(10, ly);
+          var y = yOf(msVal);
+          var line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', padL); line.setAttribute('x2', W - padR);
+          line.setAttribute('y1', y); line.setAttribute('y2', y);
+          line.setAttribute('stroke', 'var(--line)'); line.setAttribute('stroke-width', '1');
+          line.setAttribute('stroke-dasharray', '3 3');
+          svg.appendChild(line);
+          var lbl = document.createElementNS(ns, 'text');
+          lbl.setAttribute('x', padL - 8); lbl.setAttribute('y', y + 4);
+          lbl.setAttribute('text-anchor', 'end'); lbl.setAttribute('fill', 'var(--muted)');
+          lbl.setAttribute('font-size', '10.5'); lbl.setAttribute('font-family', 'monospace');
+          lbl.textContent = msVal >= 1 ? msVal + ' ms' : msVal.toFixed(ly === -1 ? 1 : 2) + ' ms';
+          svg.appendChild(lbl);
+        });
+
+        advChartPts.forEach(function (r) {
+          var x = xOf(r.n);
+          var vline = document.createElementNS(ns, 'line');
+          vline.setAttribute('x1', x); vline.setAttribute('x2', x);
+          vline.setAttribute('y1', padT); vline.setAttribute('y2', padT + plotH);
+          vline.setAttribute('stroke', 'var(--line)'); vline.setAttribute('stroke-width', '0.7');
+          svg.appendChild(vline);
+          var xlbl = document.createElementNS(ns, 'text');
+          xlbl.setAttribute('x', x); xlbl.setAttribute('y', H - 14);
+          xlbl.setAttribute('text-anchor', 'middle'); xlbl.setAttribute('fill', 'var(--muted)');
+          xlbl.setAttribute('font-size', '10.5'); xlbl.setAttribute('font-family', 'monospace');
+          xlbl.textContent = r.n >= 1000000 ? '10M' : (r.n >= 1000 ? (r.n / 1000) + 'k' : String(r.n));
+          svg.appendChild(xlbl);
+        });
+
+        var pts011 = advChartPts.filter(function (r) { return r.v011 !== null; })
+          .map(function (r) { return xOf(r.n).toFixed(1) + ',' + yOf(r.v011).toFixed(1); }).join(' ');
+        var poly011 = document.createElementNS(ns, 'polyline');
+        poly011.setAttribute('points', pts011); poly011.setAttribute('fill', 'none');
+        poly011.setAttribute('stroke', 'var(--lock)'); poly011.setAttribute('stroke-width', '2.4');
+        svg.appendChild(poly011);
+
+        var pts021 = advChartPts.map(function (r) { return xOf(r.n).toFixed(1) + ',' + yOf(r.v021).toFixed(1); }).join(' ');
+        var poly021 = document.createElementNS(ns, 'polyline');
+        poly021.setAttribute('points', pts021); poly021.setAttribute('fill', 'none');
+        poly021.setAttribute('stroke', 'var(--accent)'); poly021.setAttribute('stroke-width', '2.6');
+        svg.appendChild(poly021);
+
+        var readout = document.getElementById('chart-hover-readout');
+        advChartPts.forEach(function (r) {
+          if (r.v011 !== null) {
+            var c1 = document.createElementNS(ns, 'circle');
+            c1.setAttribute('cx', xOf(r.n)); c1.setAttribute('cy', yOf(r.v011));
+            c1.setAttribute('r', '4.8'); c1.setAttribute('fill', 'var(--lock)');
+            c1.style.cursor = 'pointer';
+            c1.addEventListener('mouseenter', function () {
+              if (readout) readout.textContent = 'N = ' + fmtInt(r.n) + ' → v0.1.1: ' + fmtDec(r.v011, 2) + ' ms | v0.2.1: ' + fmtDec(r.v021, 4) + ' ms (' + fmtDec(r.sp, 2) + '×)';
+            });
+            svg.appendChild(c1);
+          }
+          var c2 = document.createElementNS(ns, 'circle');
+          c2.setAttribute('cx', xOf(r.n)); c2.setAttribute('cy', yOf(r.v021));
+          c2.setAttribute('r', '5.2'); c2.setAttribute('fill', 'var(--accent)');
+          c2.style.cursor = 'pointer';
+          c2.addEventListener('mouseenter', function () {
+            if (readout) readout.textContent = r.sp ? ('N = ' + fmtInt(r.n) + ' → v0.2.1: ' + fmtDec(r.v021, 4) + ' ms (' + fmtDec(r.sp, 2) + '× E-core 20)') : ('N = 10M → v0.2.1: 562.54 ms (1T) / 557.20 ms (4T), α̂ = 1.049');
+          });
+          svg.appendChild(c2);
+        });
+
+        var leg1 = document.createElementNS(ns, 'text');
+        leg1.setAttribute('x', padL + 12); leg1.setAttribute('y', padT + 16);
+        leg1.setAttribute('fill', 'var(--lock)'); leg1.setAttribute('font-size', '11.5'); leg1.setAttribute('font-weight', '700');
+        leg1.textContent = '● v0.1.1 (1T E-core 20)';
+        svg.appendChild(leg1);
+
+        var leg2 = document.createElementNS(ns, 'text');
+        leg2.setAttribute('x', padL + 200); leg2.setAttribute('y', padT + 16);
+        leg2.setAttribute('fill', 'var(--accent)'); leg2.setAttribute('font-size', '11.5'); leg2.setAttribute('font-weight', '700');
+        leg2.textContent = '● v0.2.1 (1T E-core 20, up to N = 10⁷, α̂ = 1.049)';
+        svg.appendChild(leg2);
+
+        wrap.appendChild(svg);
+      }
+
+      function renderRealTable() {
+        var tbody = document.getElementById('tbody-real');
+        if (!tbody) return;
+        tbody.replaceChildren();
+        realRows.forEach(function (row) {
+          if (activeSignalFilter === 'm_ge_3') {
+            if (row.m < 3) return;
+          } else if (activeSignalFilter !== 'all') {
+            if (row.signal !== activeSignalFilter) return;
+          }
+          var tr = el('tr');
+          tr.appendChild(el('td', 'mono', row.signal));
+          tr.appendChild(el('td', 'num mono', String(row.m)));
+          tr.appendChild(el('td', 'num mono', row.n));
+          tr.appendChild(el('td', 'num mono muted', row.v011));
+          tr.appendChild(el('td', 'num mono', row.v021));
+          var tdSp = el('td', 'num mono', row.speedup);
+          tdSp.style.fontWeight = '700';
+          tdSp.style.color = row.regression ? 'var(--warn)' : 'var(--accent)';
+          tr.appendChild(tdSp);
+          var tdNote = el('td');
+          tdNote.appendChild(el('span', row.regression ? 'badge-warn' : 'badge-ok', row.regression ? 'R4 REGRESSION' : 'R4 PASS'));
+          var sp = el('span', 'muted', ' ' + (currentLang === 'sl' ? row.paritySl : row.parityEn));
+          sp.style.fontSize = '0.78rem';
+          tdNote.appendChild(sp);
+          tr.appendChild(tdNote);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderManifest() {
+        /* Manifest section is now a static whitelisted public verification summary table (0 raw JSON / internal paths). */
+      }
+
+      /* --- Layer 2 Safe DOM Renderer (Zero innerHTML, RAM-only) --- */
+      function renderLayer2Brief() {
+        var view = document.getElementById('z8b-layer2-view');
+        var lockBtn = document.getElementById('z8b-lock-btn');
+        view.replaceChildren();
+        if (!layer2RamStore || !layer2RamStore.brief) {
+          view.hidden = true;
+          lockBtn.hidden = true;
+          return;
+        }
+        var bObj = layer2RamStore.brief[currentLang] || layer2RamStore.brief.en || layer2RamStore.brief.sl || layer2RamStore.brief;
+        view.hidden = false;
+        lockBtn.hidden = false;
+
+        var topRow = el('div');
+        topRow.style.display = 'flex';
+        topRow.style.justifyContent = 'space-between';
+        topRow.style.alignItems = 'center';
+        topRow.style.flexWrap = 'wrap';
+        topRow.style.gap = '0.5rem';
+
+        var badge = el('span', 'pill pill-stage mono', String(bObj.accessClass || layer2RamStore.accessClass || 'A+ · RAM ONLY'));
+        topRow.appendChild(badge);
+        view.appendChild(topRow);
+
+        if (bObj.title) {
+          var h3 = el('h3', null, String(bObj.title));
+          h3.style.marginTop = '0.65rem';
+          h3.style.fontSize = '1.2rem';
+          view.appendChild(h3);
+        }
+        if (bObj.subtitle) {
+          view.appendChild(el('p', 'muted', String(bObj.subtitle)));
+        }
+
+        if (Array.isArray(bObj.sections)) {
+          bObj.sections.forEach(function (sec) {
+            var secDiv = el('div', 'layer2-sec');
+            if (sec.heading) {
+              secDiv.appendChild(el('h3', null, String(sec.heading)));
+            }
+            if (Array.isArray(sec.paragraphs)) {
+              sec.paragraphs.forEach(function (pTxt) {
+                secDiv.appendChild(el('p', null, String(pTxt)));
+              });
+            }
+            if (Array.isArray(sec.bullets) && sec.bullets.length > 0) {
+              var ul = el('ul', 'track-list');
+              sec.bullets.forEach(function (bTxt) {
+                var li = el('li', null, String(bTxt));
+                li.style.color = 'var(--ink)';
+                ul.appendChild(li);
+              });
+              secDiv.appendChild(ul);
+            }
+            view.appendChild(secDiv);
+          });
+        }
+      }
+
+      function wipeLayer2Ram(showMsg) {
+        layer2RamStore = null;
+        var view = document.getElementById('z8b-layer2-view');
+        var lockBtn = document.getElementById('z8b-lock-btn');
+        var status = document.getElementById('z8b-unlock-status');
+        view.replaceChildren();
+        view.hidden = true;
+        lockBtn.hidden = true;
+        if (showMsg) {
+          status.className = 'status-box';
+          status.textContent = currentLang === 'sl'
+            ? 'Raven 2 je zaklenjena in izbrisana iz delovnega pomnilnika (RAM).'
+            : 'Layer 2 locked and wiped from browser RAM.';
+        }
+      }
+
+      /* --- Language & Theme State --- */
+      function setLang(lang, persist) {
+        currentLang = lang === 'en' ? 'en' : 'sl';
+        root.setAttribute('lang', currentLang);
+        root.setAttribute('data-lang', currentLang);
+        document.getElementById('btn-lang').textContent = currentLang === 'sl' ? 'SL · EN' : 'EN · SL';
+        if (persist) {
+          try { localStorage.setItem('z8b_lang', currentLang); } catch (e) {}
+        }
+        renderAdvTable();
+        renderAdvChart();
+        renderRealTable();
+        document.querySelectorAll('[data-sl][data-en]').forEach(function (n) { n.textContent = n.getAttribute(currentLang === 'sl' ? 'data-sl' : 'data-en'); });
+        renderManifest();
+        if (layer2RamStore) renderLayer2Brief();
+      }
+
+      function setTheme(theme, persist) {
+        currentTheme = theme === 'light' ? 'light' : 'dark';
+        root.setAttribute('data-theme', currentTheme);
+        if (persist) {
+          try { localStorage.setItem('z8b_theme', currentTheme); } catch (e) {}
+        }
+      }
+
+      /* --- Initialization & Event Wiring --- */
+      function init() {
+        var savedTheme = null;
+        var savedLang = null;
+        try {
+          savedTheme = localStorage.getItem('z8b_theme');
+          savedLang = localStorage.getItem('z8b_lang');
+        } catch (e) {}
+
+        var params = new URLSearchParams(window.location.search);
+        var urlLang = params.get('lang');
+        if (urlLang === 'en' || urlLang === 'sl') {
+          savedLang = urlLang;
+        }
+
+        setTheme(savedTheme || 'dark', false);
+        setLang(savedLang || 'sl', false);
+
+        document.getElementById('btn-lang').addEventListener('click', function () {
+          setLang(currentLang === 'sl' ? 'en' : 'sl', true);
+        });
+
+        document.getElementById('btn-theme').addEventListener('click', function () {
+          setTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+        });
+
+        // Tabs
+        var btnAdv = document.getElementById('tab-btn-adv');
+        var btnReal = document.getElementById('tab-btn-real');
+        var panelAdv = document.getElementById('panel-adv');
+        var panelReal = document.getElementById('panel-real');
+
+        btnAdv.addEventListener('click', function () {
+          btnAdv.setAttribute('aria-selected', 'true');
+          btnReal.setAttribute('aria-selected', 'false');
+          panelAdv.hidden = false;
+          panelReal.hidden = true;
+        });
+        btnReal.addEventListener('click', function () {
+          btnReal.setAttribute('aria-selected', 'true');
+          btnAdv.setAttribute('aria-selected', 'false');
+          panelReal.hidden = false;
+          panelAdv.hidden = true;
+        });
+
+        // Signal filter buttons
+        document.querySelectorAll('#signal-filters .filter-btn').forEach(function (fb) {
+          fb.addEventListener('click', function () {
+            document.querySelectorAll('#signal-filters .filter-btn').forEach(function (b) { b.classList.remove('active'); });
+            fb.classList.add('active');
+            activeSignalFilter = fb.getAttribute('data-sig') || 'all';
+            renderRealTable();
+          });
+        });
+
+        // Expand/collapse track cards
+        document.querySelectorAll('[data-toggle-track]').forEach(function (hdr) {
+          hdr.addEventListener('click', function () {
+            var targetId = hdr.getAttribute('data-toggle-track');
+            var body = document.getElementById(targetId);
+            var isCollapsed = body.classList.toggle('collapsed');
+            hdr.setAttribute('aria-expanded', String(!isCollapsed));
+          });
+        });
+
+        // Interactive RHP8 SVG nodes
+        document.querySelectorAll('.svg-node').forEach(function (node) {
+          function inspect() {
+            var key = node.getAttribute('data-node');
+            var info = nodeDescriptions[key];
+            if (!info) return;
+            document.getElementById('map-ins-title').textContent = info.title;
+            var descWrap = document.getElementById('map-ins-desc');
+            descWrap.replaceChildren();
+            descWrap.appendChild(el('span', 'i18n-sl', info.sl));
+            descWrap.appendChild(el('span', 'i18n-en', info.en));
+            document.querySelectorAll('.track-card').forEach(function (tc) { tc.classList.remove('highlight'); });
+            if (info.card) {
+              var cardEl = document.getElementById(info.card);
+              if (cardEl) cardEl.classList.add('highlight');
+            }
+          }
+          node.addEventListener('click', inspect);
+          node.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              inspect();
+            }
+          });
+        });
+
+        // Layer 2 Server-Side Unlock Form
+        var form = document.getElementById('z8b-unlock-form');
+        var passInput = document.getElementById('z8b-unlock-pass');
+        var unlockBtn = document.getElementById('z8b-unlock-btn');
+        var lockBtn = document.getElementById('z8b-lock-btn');
+        var statusBox = document.getElementById('z8b-unlock-status');
+
+        lockBtn.addEventListener('click', function () {
+          wipeLayer2Ram(true);
+        });
+
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var password = passInput.value;
+          passInput.value = '';
+          if (!password) return;
+
+          unlockBtn.disabled = true;
+          statusBox.className = 'status-box';
+          statusBox.textContent = currentLang === 'sl'
+            ? 'Preverjanje dostopa prek POST /api/8zb-brief-unlock …'
+            : 'Verifying credentials via POST /api/8zb-brief-unlock …';
+
+          fetch('/api/8zb-brief-unlock', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            cache: 'no-store',
+            body: JSON.stringify({ schema: '8zBBriefUnlockV1', password: password })
+          })
+            .then(function (res) {
+              password = '';
+              if (res.status === 200) {
+                return res.json().then(function (payload) {
+                  layer2RamStore = payload;
+                  statusBox.className = 'status-box ok';
+                  statusBox.textContent = currentLang === 'sl'
+                    ? 'Odklenjeno v RAM (0 B shranjenih na disku ali v localStorage).'
+                    : 'Unlocked in volatile RAM (0 B persisted to disk or localStorage).';
+                  renderLayer2Brief();
+                });
+              } else if (res.status === 401 || res.status === 403) {
+                wipeLayer2Ram(false);
+                statusBox.className = 'status-box err';
+                statusBox.textContent = currentLang === 'sl'
+                  ? 'Dostop zavrnjen (401/403): neveljavno geslo za Raven 2.'
+                  : 'Access denied (401/403): invalid Layer 2 passphrase.';
+              } else if (res.status === 503) {
+                wipeLayer2Ram(false);
+                statusBox.className = 'status-box err';
+                statusBox.textContent = currentLang === 'sl'
+                  ? 'Storitev odklepa trenutno ni aktivna na tem vozlišču (503).'
+                  : 'Layer 2 unlock endpoint is currently unavailable on this node (503).';
+              } else {
+                wipeLayer2Ram(false);
+                statusBox.className = 'status-box err';
+                statusBox.textContent = currentLang === 'sl'
+                  ? 'Strežniška napaka pri odklepu Ravni 2 (HTTP ' + res.status + ').'
+                  : 'Server error during Layer 2 unlock request (HTTP ' + res.status + ').';
+              }
+            })
+            .catch(function () {
+              password = '';
+              wipeLayer2Ram(false);
+              statusBox.className = 'status-box err';
+              statusBox.textContent = currentLang === 'sl'
+                ? 'Omrežna povezava do /api/8zb-brief-unlock ni dosegljiva (statični predogled).'
+                : 'Network request to /api/8zb-brief-unlock unreachable (static preview mode).';
+            })
+            .finally(function () {
+              unlockBtn.disabled = false;
+            });
+        });
+
+        /* No raw internal JSON fetched in public Layer 1. */
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

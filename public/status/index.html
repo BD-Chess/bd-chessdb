@@ -3224,9 +3224,9 @@
   },
   {
     "id": "2026-12-26-delta",
-    "label": "27. 12. 2026 · AI8-OS R8 & 5× 8zNAS PASS",
-    "cutoff_cet": "2026-12-27 21:00 CET",
-    "heartbeat": "Večerna produkcijska objava AI8-OS R8 (BD GO)",
+    "label": "28. 12. 2026 · 8zB Core v0.2.1 PROD LIVE + AI8-OS R8",
+    "cutoff_cet": "2026-12-28 20:54 CET",
+    "heartbeat": "Produkcijska objava /8zB/ (BD GO): Core v0.2.1 (N=10⁷, 17/17 m=2, statični ARM Cortex-M33) + R1 Frontier Pilot 1 + enotna trojica RHP/RHPi/RHP8",
     "mode": "Primerjava PREJ → POTEM · Zeleni pas",
     "baseline_file": "AI8_CHRISTMAS_DELTA_20261226.md (AI8_CHRISTMAS_BASELINE_20261225.md ostaja nedotaknjen)",
     "errata": [
@@ -3350,6 +3350,12 @@
     ],
     "summary": {
       "top_achievements": [
+        {
+          "id": "AI8-8ZB-01",
+          "title": "8zB Core v0.2.1 (N=10⁷ · 17/17 m=2 · statični Cortex-M33 ELF) + R1 Frontier Pilot 1 (PROD LIVE)",
+          "metric": "10M pink: 3,60 s (4T) / 12,25 s (1T) · sine_sync 10k 1,50× · 0 FP (116.532 asm) · ARM SRAM 81,85 / 49,71 KiB (ciljni proračun ≤ 88 KiB)",
+          "detail": "Produkcijska objava /8zB/ (BD GO 2026-12-28 20:54 CET) po GD R4_PREVERBA: 17/17 zmag m=2 na E-jedru 20 (regresija 0,67× odpravljena na 1,50×), pošteno prikazani preostali m≥3 regresiji (0,73× pink_1f m=4 4k, 0,93× sine_sync m=3 10k), ločena pariteta (u128 brute-force za N≤20k; 1T==4T + 5×2k oken za 10⁶–10⁷; v0.2.0 80k le časovna sonda), statični Cortex-M33 ELF brez fizične meritve ciklov, W1_06 označen kot sintetični linearni model (ne živi LLM), R1 Frontier Pilot 1 označen kot začetna kalibracija s spodnjimi mejami (> X×)."
+        },
         {
           "id": "AI8-CMP-03",
           "title": "8zC-DNA Mode::E47SRELR (r129, 0 B uteži, 8zNAS CERTIFIED 17:09)",
@@ -5111,6 +5117,36 @@
             "kind": "SPRT verifikacija",
             "status": "V TEKU",
             "note": "Gate-0.2a Collapse-only +6,08 ± 15,12 Elo (usmerjevalni signal, 95 % CI prečka 0), Gate-0.2b odložen (Sustained-only −6,08 Elo ovrženo); Gate-0.3 teče: 760/2000, 51,12 %, LOS 90,24 %, LLR +0,43."
+          }
+        ]
+      },
+      {
+        "id": "AI8-8ZB-01",
+        "domain": "Mejni kolaps & Algoritmi",
+        "name": "8zB (Boundary Collapse Engine · Core · Applied · Frontier)",
+        "version": "R1 Final · Core v0.2.1 · PROD LIVE",
+        "badges": [
+          "VERIFICIRANO",
+          "LIVE"
+        ],
+        "verified_result": "Core v0.2.1 (0 % GPU, E-jedro 20 / E-jedra 20..23): 10M pink_1f v 3,60 s (4T) / 12,25 s (1T, 799 MB), 10M white_noise 3,78 s (4T) / 12,38 s (1T), 17/17 zmag m=2 (sine_sync 10k = 1,50× proti v0.1.1; 126,54× pri 40k), 0 FP v 116.532 vrsticah x86-64 in 0 ARM VFP, 13/13 release testov PASS, statična #![no_std] Cortex-M33 SRAM odtisa 81,85 KiB (mcu_8192_i16) in 49,71 KiB (mcu_4096_i32) znotraj ciljnega proračuna ≤ 88 KiB (0 B kopice; še brez fizične meritve ciklov na ARM čipu).",
+        "done": "Javna produkcijska objava /8zB/ (BD GO 2026-12-28 20:54 CET) pod A+ 3-slojnim požarnim zidom (Layer 1 javni /8zB/, Layer 2 strežniško zaščiten konceptualni povzetek v Netlify Blobs brez jedrnih receptov, Layer 3 lokalni trezor), verificirano 0-Float Rust jedro Core v0.2.1 in dvosmerni raziskovalni most s samostojnim CFH-Muse pod AC0.",
+        "running": "Spremljanje produkcijske objave /8zB/, priprava H2H primerjave Frontier proti XOR/GF(2)-zavednim SAT reševalnikom in optimiziranemu DLX s predpropagacijo.",
+        "waiting": "Fizična meritev ciklov na ARM Cortex-M33 čipu, odprava preostalih m ≥ 3 regresij (0,73× / 0,93×) ter 6-metrična zamrznjena holdout A/B validacija v izolirani veji CFH MOD.",
+        "blocked": "0 razkritij internih podatkovnih struktur, filtrov ali projekcijskih receptov (zaklenjeno na EPO/IP varovalko A+ in avtomatski 6-površinski leak-test).",
+        "r4_comparison": "m=2: 17/17 zmag proti referenčnemu v0.1.1 (sine_sync 10k 1,50×; lsb_shell_adv 40k 126,54× E-jedro / 134,87× P-jedro). m≥3: pošteno izkazani regresiji pri kratkem pink_1f m=4 N=4.096 (0,73×) in periodičnem sine_sync m=3 N=10k (0,93×). W1_06 (31,91 % → 0 %) je sintetični linearni model (NE živi LLM). R1 Frontier Pilot 1 je začetna kalibracija s spodnjimi mejami (> 1.929× / > 1.277× / > 239×) ob negativnih kontrolah (3-SAT 0,48×–0,88×).",
+        "links": [
+          {
+            "label": "8zB Flagship (/8zB/)",
+            "href": "/8zB/"
+          },
+          {
+            "label": "CFH-Muse Bridge (/cfh-muse/)",
+            "href": "/cfh-muse/"
+          },
+          {
+            "label": "AI8-OS Architecture (/ai8-os/)",
+            "href": "/ai8-os/"
           }
         ]
       }
