@@ -91,6 +91,7 @@ export class Z8ChessEngineController {
     this.ready = false;
     this.cached = false;
     this.initPromise = null;
+    this._searching = false;
     this.opSeq = 0;
   }
 
@@ -138,7 +139,8 @@ export class Z8ChessEngineController {
 
   async stop() {
     this.opSeq++;
-    if (!this.engine) return;
+    if (!this.engine || !this._searching) return;
+    this._searching = false;
     try {
       await this.engine.stop();
       this.ready = true;
@@ -224,7 +226,10 @@ export class Z8ChessEngineController {
     if (mySeq !== this.opSeq) return { aborted: true };
 
     const eng = await this._ensureInstance();
-    await eng.stop();
+    if (this._searching) {
+      this._searching = false;
+      await eng.stop();
+    }
     if (mySeq !== this.opSeq) return { aborted: true };
 
     await this._syncPosition(fen, historyUci, customStart);
@@ -265,7 +270,9 @@ export class Z8ChessEngineController {
       if (depth > 0) searchOpts.depth = depth;
       else searchOpts.movetime = Math.max(50, movetime);
 
+      this._searching = true;
       const res = await eng.analyze(searchOpts);
+      this._searching = false;
       if (mySeq !== this.opSeq) return { aborted: true };
 
       const elapsedMs = performance.now() - t0;
@@ -322,6 +329,7 @@ export class Z8ChessEngineController {
       }
       throw err;
     } finally {
+      if (mySeq === this.opSeq) this._searching = false;
       offInfo();
     }
   }
@@ -338,7 +346,10 @@ export class Z8ChessEngineController {
     if (mySeq !== this.opSeq) return null;
 
     const eng = await this._ensureInstance();
-    await eng.stop();
+    if (this._searching) {
+      this._searching = false;
+      await eng.stop();
+    }
     if (mySeq !== this.opSeq) return null;
 
     await this._syncPosition(fen, historyUci, customStart);
@@ -347,77 +358,85 @@ export class Z8ChessEngineController {
     const sideToMove = fen.split(' ')[1] === 'b' ? 'b' : 'w';
     const sideSign = sideToMove === 'b' ? -1 : 1;
 
-    if (onStep) onStep(0, candidateUcis.length);
-    const bestRes = await eng.analyze({ multiPv: 1, movetime: 450 });
-    if (mySeq !== this.opSeq) return null;
-
-    const bestUci = bestRes.bestMove || bestRes.lines?.[0]?.pv?.[0] || candidateUcis[0];
-    const bestScoreW = uciInfoToScoreWhite(
-      bestRes.lines?.[0] || { scoreCp: bestRes.scoreCp, mate: bestRes.mate },
-      sideToMove
-    );
-    const bestStm = bestScoreW * sideSign;
-    const bestDepth = bestRes.depth || 1;
-    const bestSan = uciToSan(fen, bestUci);
-
-    const candidates = [];
-    let winningIndex = -1;
-    let winningStm = -Infinity;
-
-    for (let i = 0; i < candidateUcis.length; i++) {
-      const uci = candidateUcis[i];
+    try {
+      if (onStep) onStep(0, candidateUcis.length);
+      this._searching = true;
+      const bestRes = await eng.analyze({ multiPv: 1, movetime: 450 });
+      this._searching = false;
       if (mySeq !== this.opSeq) return null;
-      if (onStep) onStep(i + 1, candidateUcis.length);
 
-      let scoreW;
-      let depth;
-      if (uci === bestUci) {
-        scoreW = bestScoreW;
-        depth = bestDepth;
-      } else {
-        const res = await eng.analyze({ multiPv: 1, movetime: 260, searchMoves: [uci] });
+      const bestUci = bestRes.bestMove || bestRes.lines?.[0]?.pv?.[0] || candidateUcis[0];
+      const bestScoreW = uciInfoToScoreWhite(
+        bestRes.lines?.[0] || { scoreCp: bestRes.scoreCp, mate: bestRes.mate },
+        sideToMove
+      );
+      const bestStm = bestScoreW * sideSign;
+      const bestDepth = bestRes.depth || 1;
+      const bestSan = uciToSan(fen, bestUci);
+
+      const candidates = [];
+      let winningIndex = -1;
+      let winningStm = -Infinity;
+
+      for (let i = 0; i < candidateUcis.length; i++) {
+        const uci = candidateUcis[i];
         if (mySeq !== this.opSeq) return null;
-        scoreW = uciInfoToScoreWhite(
-          res.lines?.[0] || { scoreCp: res.scoreCp, mate: res.mate },
-          sideToMove
-        );
-        depth = res.depth || 1;
+        if (onStep) onStep(i + 1, candidateUcis.length);
+
+        let scoreW;
+        let depth;
+        if (uci === bestUci) {
+          scoreW = bestScoreW;
+          depth = bestDepth;
+        } else {
+          this._searching = true;
+          const res = await eng.analyze({ multiPv: 1, movetime: 260, searchMoves: [uci] });
+          this._searching = false;
+          if (mySeq !== this.opSeq) return null;
+          scoreW = uciInfoToScoreWhite(
+            res.lines?.[0] || { scoreCp: res.scoreCp, mate: res.mate },
+            sideToMove
+          );
+          depth = res.depth || 1;
+        }
+
+        const candStm = scoreW * sideSign;
+        const cpLoss = uci === bestUci ? 0 : Math.max(0, bestStm - candStm);
+        let isGood;
+        if (uci === bestUci) {
+          isGood = true;
+        } else if (bestStm >= 85000) {
+          isGood = candStm >= 85000 || candStm >= 500;
+        } else {
+          isGood = cpLoss <= 60;
+        }
+
+        const idx = candidates.length;
+        candidates.push({
+          uciMove: uci,
+          sanMove: uciToSan(fen, uci),
+          scoreCpWhite: scoreW,
+          cpLossVsBest: cpLoss,
+          isGood,
+          depth,
+        });
+
+        if (isGood && (winningIndex < 0 || candStm > winningStm)) {
+          winningIndex = idx;
+          winningStm = candStm;
+        }
       }
 
-      const candStm = scoreW * sideSign;
-      const cpLoss = uci === bestUci ? 0 : Math.max(0, bestStm - candStm);
-      let isGood;
-      if (uci === bestUci) {
-        isGood = true;
-      } else if (bestStm >= 85000) {
-        isGood = candStm >= 85000 || candStm >= 500;
-      } else {
-        isGood = cpLoss <= 60;
-      }
-
-      const idx = candidates.length;
-      candidates.push({
-        uciMove: uci,
-        sanMove: uciToSan(fen, uci),
-        scoreCpWhite: scoreW,
-        cpLossVsBest: cpLoss,
-        isGood,
-        depth,
-      });
-
-      if (isGood && (winningIndex < 0 || candStm > winningStm)) {
-        winningIndex = idx;
-        winningStm = candStm;
-      }
+      return {
+        bestUci,
+        bestSan,
+        bestScoreCpWhite: bestScoreW,
+        bestDepth,
+        winningIndex,
+        candidates,
+      };
+    } finally {
+      if (mySeq === this.opSeq) this._searching = false;
     }
-
-    return {
-      bestUci,
-      bestSan,
-      bestScoreCpWhite: bestScoreW,
-      bestDepth,
-      winningIndex,
-      candidates,
-    };
   }
 }

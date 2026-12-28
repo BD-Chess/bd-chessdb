@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-shell-v1.0.0-20261228';
+const SHELL_CACHE = '8zchess-shell-v1.0.1-20261228';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_MARKER = '/engines/8zchess/v1.0-8zvc-c110/';
 

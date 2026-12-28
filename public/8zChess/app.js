@@ -373,6 +373,7 @@ async function stopAllSearches() {
   state.isHintSearching = false;
   state.isAnalyzing = false;
   state.isEvaluatingPlayLearn = false;
+  renderAll();
   await releaseWakeLock();
   await engine.stop();
   renderAll();
@@ -382,6 +383,7 @@ async function stopAnalysisOnly() {
   searchRunId++;
   stopAnalysisTimer();
   state.isAnalyzing = false;
+  renderAll();
   if (!state.isEngineThinking && !state.isHintSearching) {
     await releaseWakeLock();
   }
@@ -402,6 +404,7 @@ async function toggleAnalysis() {
     triggerLiveAnalysis();
   } else {
     state.analysisSnapshot = null;
+    renderAll();
     await stopAnalysisOnly();
     renderAll();
   }
@@ -487,6 +490,7 @@ async function requestOrStopHint() {
     searchRunId++;
     state.isHintSearching = false;
     state.hintMove = null;
+    renderAll();
     await engine.stop();
     await releaseWakeLock();
     renderAll();
