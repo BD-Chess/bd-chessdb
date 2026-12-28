@@ -1243,13 +1243,15 @@ function renderVideo(step) {
       setHidden(poster, false);
     }
     if (video) {
-      if (spec.src) {
+      if (spec.src && !state.reducedMotion) {
         if (video.getAttribute('src') !== spec.src) video.setAttribute('src', spec.src);
         video.muted = true;
         video.loop = true;
+        video.playsInline = true;
         const p = video.play();
         if (p && typeof p.catch === 'function') p.catch(() => {});
       } else {
+        try { video.pause(); } catch (err) { /* tiho */ }
         video.removeAttribute('src');
       }
     }
@@ -1559,11 +1561,11 @@ async function boot() {
   syncUrl();
 
   paintKioskQr();
+  registerServiceWorker();
 
   await show(0);
 
   refreshFacts();
-  registerServiceWorker();
 }
 
 boot();

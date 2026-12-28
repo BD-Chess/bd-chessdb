@@ -295,12 +295,35 @@ def build_facts_payload() -> dict:
         },
     }
 
+    media_dir = ROOT / "public" / "demo" / "media"
+    flow_slots = [
+        ("F1", "F1_coffee_hands"),
+        ("F2", "F2_night_fleet"),
+        ("F3", "F3_nordic_lights"),
+        ("F4", "F4_amber_crystal"),
+        ("F5", "F5_dawn_water"),
+    ]
+    flow_media = {}
+    for slot, stem in flow_slots:
+        mp4_p = media_dir / f"{stem}.mp4"
+        webp_p = media_dir / f"{stem}_poster.webp"
+        if mp4_p.exists() and webp_p.exists():
+            flow_media[slot] = {
+                "id": stem,
+                "src": f"./media/{stem}.mp4",
+                "poster": f"./media/{stem}_poster.webp",
+                "mp4_bytes": mp4_p.stat().st_size,
+                "poster_bytes": webp_p.stat().st_size,
+                "sha256": hashlib.sha256(mp4_p.read_bytes()).hexdigest()[:16],
+            }
+
     payload = {
         "schema": "8z.showcase.facts/1",
         "generated_at": "2026-12-28T00:00:00Z",
         "generator": "scripts/build_showcase_facts.py",
         "fleet_public_names": ["OMEN (RTX 5090)", "BD-VM", "Razer (RTX 3080)", "HP PC"],
         "ios_apps_count": 8,
+        "flow_media": flow_media,
         "ios_apps_public": [
             "8zSudoku",
             "CFH Mind Lab",

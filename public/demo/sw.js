@@ -20,15 +20,15 @@
 
 /* 1 · KONSTANTE ========================================================== */
 
-const VERSION = '1.0.0-w5';
+const VERSION = '1.1.0-v11';
 
-const CACHE_NAME = 'bdxai-demo-v10-r2';
+const CACHE_NAME = 'bdxai-demo-v11-r1';
 const CACHE_PREFIX = 'bdxai-demo-';
 
 const OFFLINE_URL = '/demo/index.html';
 const OFFLINE_ALIAS = '/demo/';
 
-/* Poti, ki se predpomnijo ob namestitvi. Natanko teh 18. */
+/* Poti, ki se predpomnijo ob namestitvi (v1.1: 18 jeder + 10 Flow media datotek). */
 const PRECACHE_ASSETS = [
   '/demo/',
   '/demo/index.html',
@@ -37,6 +37,16 @@ const PRECACHE_ASSETS = [
   '/demo/manifest.webmanifest',
   '/demo/data/showcase_facts.json',
   '/demo/data/profiles.json',
+  '/demo/media/F1_coffee_hands.mp4',
+  '/demo/media/F1_coffee_hands_poster.webp',
+  '/demo/media/F2_night_fleet.mp4',
+  '/demo/media/F2_night_fleet_poster.webp',
+  '/demo/media/F3_nordic_lights.mp4',
+  '/demo/media/F3_nordic_lights_poster.webp',
+  '/demo/media/F4_amber_crystal.mp4',
+  '/demo/media/F4_amber_crystal_poster.webp',
+  '/demo/media/F5_dawn_water.mp4',
+  '/demo/media/F5_dawn_water_poster.webp',
   '/shared/hero-kernel.mjs',
   '/shared/studies/pattern.mjs',
   '/shared/studies/pi.mjs',
