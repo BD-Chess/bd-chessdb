@@ -4,19 +4,19 @@
   if(typeof module==='object'&&module.exports)module.exports=api;else root.ChessEngineCards=api;
 })(typeof window==='object'?window:globalThis,function(root){
   'use strict';
-  const fallbackModes=['sf-lite','sf-full','berserk'];
-  const fallbackRoles={'sf-lite':'SF','sf-full':'SF',berserk:'BER',reckless:'RLE',lc0:'LC0'};
+  const fallbackModes=['sf-lite','sf-full','8zchess','berserk'];
+  const fallbackRoles={'sf-lite':'SF','sf-full':'SF','8zchess':'8ZC',berserk:'BER',reckless:'RLE',lc0:'LC0'};
   function create(host){
     const session=host.session||root.ChessAnalysisSession;
     const registry=host.registry||root.ChessEngineRegistry;
     const available=()=>registry?.modes?.().filter(mode=>registry.supported(mode))||fallbackModes;
     const roleFor=mode=>registry?.roleFor?.(mode)||fallbackRoles[mode];
-    const label=mode=>registry?.label?.(mode)||({'sf-lite':'Stockfish Lite','sf-full':'Stockfish Full',berserk:'Berserk',reckless:'Reckless',lc0:'LCZero'}[mode]||mode);
+    const label=mode=>registry?.label?.(mode)||({'sf-lite':'Stockfish Lite','sf-full':'Stockfish Full','8zchess':'8zChess',berserk:'Berserk',reckless:'Reckless',lc0:'LCZero'}[mode]||mode);
     const now=()=>root.performance?.now?.()??Date.now();
     const results=new Map(),jobs=new Map(),queue=[],attempts=new Map(),recentActivity=new Map();
     let serial=0,batch=null,destroyed=false,draining=false,preparedSlot=null;
     // Every retained adapter resets its actual search state; one slot caps mobile RAM.
-    const reusable=mode=>['sf-lite','sf-full','berserk','reckless','lc0'].includes(mode);
+    const reusable=mode=>['sf-lite','sf-full','8zchess','berserk','reckless','lc0'].includes(mode);
     let cooldownUntil=0,pumpTimer=null,lastPosition=null;
     const retired=new WeakSet();
     function dispose(engine){if(!engine||retired.has(engine))return;retired.add(engine);engine.destroy();if(mobile())cooldownUntil=now()+(host.teardownGraceMs??350);}
@@ -227,7 +227,8 @@
       if(batch){if(automatic){batch.automatic=true;return Promise.resolve([]);}stopAll();return Promise.resolve([]);}
       const ctx=context();if(!ctx.canAnalyze)return Promise.resolve([]);
       const variant=ctx.settings?.sfCardMode||'sf-lite';
-      const modes=registry?.participants?.(variant)||[variant,'berserk'];
+      const slotCfg=ctx.settings?.slot6Engine||ctx.settings?.slot5Engine?ctx.settings:session.getSettings?.();
+      const modes=registry?.participants?.(variant,slotCfg)||[variant,'berserk'];
       const base=baseTime(ctx);
       for(const mode of modes){const job=jobs.get(mode);if(job&&job.options.movetime!==base)stop(mode,'batch-base-time');}
       batch={modes,automatic,scheduling:true};changed();

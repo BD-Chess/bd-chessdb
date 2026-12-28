@@ -34,7 +34,8 @@ test('desktop separates top analysis controls from three aligned bottom rows', (
   assert.deepEqual([...doc.querySelectorAll('#desktopViewTabs [data-desktop-view]')].map(node => node.textContent), ['Moves','Review','Deep','DCC']);
   assert.match(layout, /\['btnNew', 'btnGames'\]/);
   assert.match(html, /id="btnAnalysisDeepen"[^>]*>Refresh evals<\/button>/);
-  assert.deepEqual([...doc.querySelector('#analysisSource').options].map(option => option.textContent), ['ChessDB.cn (CDB)','SF Lite','SF Full','Reckless','LCZero','Berserk']);
+  assert.deepEqual([...doc.querySelector('#analysisSource').options].map(option => option.textContent), ['ChessDB.cn (CDB)','8zChess','SF Lite','SF Full','LCZero','Reckless','Berserk']);
+  assert.ok(doc.querySelector('#settingCardSlot6'));
   assert.equal(doc.querySelector('#analysisSource').value, 'cdb');
   assert.equal(doc.querySelector('#analysisCpuThreads').value, 'none');
   assert.equal(doc.querySelector('#analysisCpuThreads').textContent,'CPU —');

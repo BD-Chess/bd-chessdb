@@ -124,7 +124,7 @@ test('All Engines starts four CPU-1 searches together with a full hour each on d
     await tick();
     assert.equal(Session.capabilities().sequential,false);
     assert.equal(Session.capabilities().totalThreads,4);
-    assert.deepEqual(fake.calls.map(c=>c.id),[sfCardMode,'lc0','reckless','berserk']);
+    assert.deepEqual(fake.calls.map(c=>c.id),[sfCardMode,'8zchess','lc0','reckless']);
     assert(fake.calls.every(c=>c.prepareCalled&&!c.options),'all four prepare before timed searches');
     for(const call of fake.calls.slice(0,3))call.ready.resolve();await tick();
     assert(fake.calls.slice(0,3).every(c=>c.options?.movetime===3600000),'each ready engine starts its full budget without waiting for the last loader');
@@ -176,13 +176,14 @@ test('All Engines preparation failure leaves the other three concurrent searches
   const {Session}=fixture();Session.configure({analysisMode:'all'});
   const fake=preparingAdapters(),session=Session.create({Chess,adapterFactory:fake.factory});
   const run=session.analyze({fen:START,movetime:3600000,multiPV:1});await tick();
-  fake.calls[1].ready.reject(new Error('LCZero unavailable'));
-  for(const call of fake.calls.filter((_,i)=>i!==1))call.ready.resolve();await tick();
-  assert.equal(fake.calls[1].options,null);
-  assert(fake.calls.filter((_,i)=>i!==1).every(c=>c.options),'healthy peers do not wait for a search completion');
-  for(const call of fake.calls.filter((_,i)=>i!==1))call.complete(result(START,'e2e4'));
+  const lcCall=fake.calls.find(c=>c.id==='lc0');
+  lcCall.ready.reject(new Error('LCZero unavailable'));
+  for(const call of fake.calls.filter(c=>c!==lcCall))call.ready.resolve();await tick();
+  assert.equal(lcCall.options,null);
+  assert(fake.calls.filter(c=>c!==lcCall).every(c=>c.options),'healthy peers do not wait for a search completion');
+  for(const call of fake.calls.filter(c=>c!==lcCall))call.complete(result(START,'e2e4'));
   const done=await run;assert.equal(done.status,'partial');assert.equal(done.children.lc0.status,'failed');
-  assert.equal(done.children.berserk.status,'complete');session.destroy();
+  assert.equal(done.children['8zchess'].status,'complete');session.destroy();
 });
 
 test('a silent preparation times out without blocking healthy All Engines peers or accepting late readiness',async t=>{

@@ -11,7 +11,7 @@
     panel.innerHTML = `<header class="deep-header"><div><h2 id="deepAnalysisTitle">Deep analysis</h2><p data-deep="engine-intro">SF Lite · runs on this device.</p></div><button type="button" data-deep="close" aria-label="Return to moves and DCC">×</button></header>
       <p class="deep-intro">Analyze the current position and compare independent lines. Each move is opt-in; turning it off cancels future automatic searches. A current search may finish. Scores below are from White’s perspective.</p>
       <details class="deep-position"><summary>Pinned position</summary><code data-deep="fen"></code><button type="button" data-deep="use">Use current board position</button></details>
-      <div class="deep-settings"><label>Analysis mode<select data-deep="mode" aria-label="Deep analysis mode"><option value="sf-lite" selected>SF Lite</option><option value="sf-full">SF Full</option><option value="berserk">Berserk</option><option value="reckless">Reckless</option><option value="lc0">LCZero NN</option><option value="sf-lc0">SF &amp; LC Zero</option><option value="sf-reckless">SF &amp; Reckless</option><option value="sf-berserk">SF &amp; Berserk</option><option value="all">All Engines</option></select></label><label>CPU<select data-deep="threads" aria-label="Local search CPU threads"><option value="1" selected>CPU 1</option></select></label><label><span data-deep="budget-label">Search depth</span><select data-deep="budget"><option value="depth:14">14</option><option value="depth:18">18</option><option value="depth:22">22</option><option value="depth:26">26</option><option value="depth:30">30</option><option value="depth:34">34</option><option value="depth:38">38</option><option value="depth:42">42</option><option value="infinite">Until I stop</option></select><output class="deep-dual-time" data-deep="dual-time" hidden></output></label><label>Time<select data-deep="time" aria-label="Deep analysis search time"><option value="off" selected>Off</option><option value="10000">10s</option><option value="30000">30s</option><option value="60000">1m</option><option value="300000">5m</option><option value="900000">15m</option><option value="1800000">30m</option><option value="3600000">1h</option><option value="14400000">4h</option><option value="infinite">Until I stop</option></select></label><label>Lines<select data-deep="multipv"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label></div>
+      <div class="deep-settings"><label>Analysis mode<select data-deep="mode" aria-label="Deep analysis mode"><option value="sf-lite" selected>SF Lite</option><option value="sf-full">SF Full</option><option value="8zchess">8zChess (8zVC)</option><option value="lc0">LCZero NN</option><option value="reckless">Reckless</option><option value="berserk">Berserk</option><option value="sf-8zchess">SF &amp; 8zChess</option><option value="sf-lc0">SF &amp; LC Zero</option><option value="sf-reckless">SF &amp; Reckless</option><option value="sf-berserk">SF &amp; Berserk</option><option value="all">All Engines</option></select></label><label>CPU<select data-deep="threads" aria-label="Local search CPU threads"><option value="1" selected>CPU 1</option></select></label><label><span data-deep="budget-label">Search depth</span><select data-deep="budget"><option value="depth:14">14</option><option value="depth:18">18</option><option value="depth:22">22</option><option value="depth:26">26</option><option value="depth:30">30</option><option value="depth:34">34</option><option value="depth:38">38</option><option value="depth:42">42</option><option value="infinite">Until I stop</option></select><output class="deep-dual-time" data-deep="dual-time" hidden></output></label><label>Time<select data-deep="time" aria-label="Deep analysis search time"><option value="off" selected>Off</option><option value="10000">10s</option><option value="30000">30s</option><option value="60000">1m</option><option value="300000">5m</option><option value="900000">15m</option><option value="1800000">30m</option><option value="3600000">1h</option><option value="14400000">4h</option><option value="infinite">Until I stop</option></select></label><label>Lines<select data-deep="multipv"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label></div>
       <p class="deep-budget-note" data-deep="budget-note" hidden></p><p class="deep-budget-note" data-deep="time-note" hidden></p>
       <p class="deep-allocation" data-deep="allocation" role="status"></p><p class="deep-dcc-note" data-deep="dcc-note" hidden>DCC is unavailable for these engine scores. The separate DCC view remains available.</p>
       <small data-berserk-status role="status" hidden></small>
@@ -21,7 +21,7 @@
       <p class="deep-status" data-deep="status" role="status">Ready. The engine stays idle until you start.</p>
       <div class="deep-lines" data-deep="lines" aria-label="Engine principal variations"></div>
       <section class="deep-preview" data-deep="preview" hidden><div data-deep="preview-board"></div><div><h3>Variation preview</h3><p data-deep="preview-text"></p><button type="button" data-deep="save">Save line to study</button><p class="deep-note">The main board stays at your original position.</p></div></section>
-      <p class="deep-note">SF Lite and Berserk each use one search thread. SF Full uses the effective thread count shown above. These local evaluations are separate from DCC. <a href="vendor/ENGINE_NOTICES.md" target="_blank" rel="noopener">Build, source &amp; license</a></p>`;
+      <p class="deep-note">SF Lite, 8zChess, Reckless and Berserk each use one search thread. SF Full uses the effective thread count shown above. These local evaluations are separate from DCC. <a href="vendor/ENGINE_NOTICES.md" target="_blank" rel="noopener">Build, source &amp; license</a></p>`;
     workspace.appendChild(panel);
     const el = name => panel.querySelector('[data-deep="' + name + '"]');
     // Collapse configuration, never the primary actions/results. Native details
@@ -46,7 +46,7 @@
     const configuredMode = () => session?.getSettings?.()?.analysisMode || 'sf-lite';
     const positionKey = context => JSON.stringify([typeof context === 'string' ? context : context?.fen,
       typeof context === 'string' ? null : context?.positionHistory || null]);
-    const modeLabels = { cdb: 'ChessDB', 'sf-lite': 'SF Lite', 'sf-full': 'SF Full', berserk: 'Berserk', reckless:'Reckless',lc0:'LCZero NN', 'sf-lc0':'SF & LC Zero', 'sf-reckless':'SF & Reckless', 'sf-berserk':'SF & Berserk', all:'All Engines' };
+    const modeLabels = { cdb: 'ChessDB', '8zchess': '8zChess', 'sf-lite': 'SF Lite', 'sf-full': 'SF Full', berserk: 'Berserk', reckless:'Reckless',lc0:'LCZero NN', 'sf-8zchess':'SF & 8zChess', 'sf-lc0':'SF & LC Zero', 'sf-reckless':'SF & Reckless', 'sf-berserk':'SF & Berserk', all:'All Engines' };
     function reflectTime(settings = session?.getSettings?.() || {}) {
       if (settings.deepTimeMs != null) {
         const value = settings.deepTimeMs === -1 || settings.deepTimeMs === 'infinite' ? 'infinite' : Number(settings.deepTimeMs) > 0 ? String(settings.deepTimeMs) : 'off';
@@ -168,6 +168,7 @@
       const provided = engine.name || engine.reportedName;
       if (provided) return provided;
       if (key === 'sf-full') return 'Stockfish Full' + (engine.version ? ' ' + engine.version : '');
+      if (key === '8zchess') return '8zChess (8zVC)';
       if(key==='lc0'||key==='reckless')return root.ChessEngineRegistry?.label(key)||key;
       if (key === 'berserk') return 'Berserk' + (engine.version ? ' ' + engine.version : '');
       if (key === 'reckless') return 'Reckless' + (engine.version ? ' ' + engine.version : '');
@@ -411,6 +412,7 @@
         el('start').disabled = true; el('stop').disabled = false;
         el('status').textContent = session?.isGroup?.(configuredMode()) ? 'Preparing '+modeLabels[configuredMode()]+' on demand…' :
           configuredMode() === 'sf-full' ? 'Loading SF Full on demand…' :
+          configuredMode() === '8zchess' ? 'Loading 8zChess (8zVC) on demand…' :
           configuredMode() === 'berserk' ? 'Loading Berserk on demand…' :
           configuredMode() === 'reckless' ? 'Loading Reckless on demand…' :
           configuredMode() === 'lc0' ? 'Loading LCZero network on demand…' : 'Loading Stockfish 18 Lite (~7 MB on first use)…';
@@ -548,7 +550,9 @@
     }
     unregisterControls = root.ChessAnalysisControls?.registerDeep?.(panel) || null;
     const settingsKey=settings=>JSON.stringify([settings?.analysisMode,
-      ['sf-lc0','sf-reckless','sf-berserk','all'].includes(settings?.analysisMode)?settings?.sfCardMode:null,
+      ['sf-8zchess','sf-lc0','sf-reckless','sf-berserk','all'].includes(settings?.analysisMode)?settings?.sfCardMode:null,
+      settings?.analysisMode==='all'?settings?.slot5Engine:null,
+      settings?.analysisMode==='all'?settings?.slot6Engine:null,
       settings?.sfFullThreadsRequested,settings?.hashMB,settings?.deepTimeMs]);
     let analysisSettingsKey=settingsKey(session?.getSettings?.());
     unsubscribeSettings = session?.subscribeSettings?.(settings => {

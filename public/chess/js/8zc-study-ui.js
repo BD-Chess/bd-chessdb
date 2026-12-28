@@ -7,10 +7,11 @@
     const provider = receipt.provider;
     if (mode === 'sf-full' || /stockfish.*full/i.test(id)) return 'Stockfish Full';
     if (mode === 'sf-lite' || /stockfish.*lite/i.test(id)) return 'Stockfish Lite';
+    if (mode === '8zchess' || /8zchess|8zvc/i.test(id)) return '8zChess (8zVC)';
     if (mode === 'berserk' || /berserk/i.test(id)) return 'Berserk';
     if (mode === 'reckless' || /reckless/i.test(id)) return 'Reckless';
     if (mode === 'lc0' || /lc0|lczero|maia/i.test(id)) return 'LC0' + (/maia/i.test(id + ' ' + (receipt.engineName || receipt.engine?.name || '')) ? ' / Maia1900' : '') + (mode === 'lc0' ? ' (browser PUCT)' : '');
-    return ({ CDB: 'CDB', SF: 'Stockfish (variant unknown)', BER: 'Berserk', RLE: 'Reckless', LC0: 'LC0 (network unknown)' })[provider] || 'Unknown provider';
+    return ({ CDB: 'CDB', '8ZC': '8zChess', SF: 'Stockfish (variant unknown)', BER: 'Berserk', RLE: 'Reckless', LC0: 'LC0 (network unknown)' })[provider] || 'Unknown provider';
   }
   function scoreText(item, candidate) {
     const receipt = item.analysis.receipt || {}, move = candidate.move || candidate.uci;

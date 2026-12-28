@@ -21,7 +21,7 @@ function fixture(t,{mobile=false,hc=1,variant='sf-lite',unavailable=[]}={}){
 }
 for(const mobile of [false,true])for(const variant of ['sf-lite','sf-full'])test(`lower All starts four independent full-budget families: mobile=${mobile}, ${variant}, hardwareConcurrency=1`,async t=>{
   const x=fixture(t,{mobile,variant}),run=x.cards.analyzeAll();await tick();
-  assert.deepEqual(x.calls.map(c=>c.mode),[variant,'reckless','lc0','berserk']);
+  assert.deepEqual(x.calls.map(c=>c.mode),[variant,'8zchess','lc0','reckless']);
   for(const c of x.calls)c.ready.resolve();await tick();assert(x.calls.every(c=>c.options&&!c.destroyed));
   assert(x.calls.every(c=>c.options.movetime===3600000&&c.options.multiPV===3&&c.options.fen===START));
   await x.advance(3599000);assert.equal(x.cards.isRunning(),true,'one hour is not divided by four or capped');

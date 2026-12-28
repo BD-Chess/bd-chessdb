@@ -85,7 +85,7 @@ for(const app of [false,true])test('P4 B '+(app?'APP':'desktop')+' SL→EN→SL 
     const publicAttributes=[
       [x.el('analysisLink'),'aria-label','Link engine cards to displayed evaluation','Poveži kartice motorjev s prikazano oceno'],
       [x.el('analysisLink').parentElement,'title','Link card selection to the evaluation bar, board scores and candidates','Poveži izbiro kartice s prikazom ocene in kandidatov na šahovnici'],
-      [x.el('allEvalBadges'),'aria-label','ChessDB, Stockfish, ChessDCC, Reckless, LC Zero and Berserk comparison','Primerjava ChessDB, Stockfish, ChessDCC, Reckless, LC Zero in Berserk'],
+      [x.el('allEvalBadges'),'aria-label','ChessDB, 8zChess, ChessDCC, Stockfish, LC Zero and Reckless/Berserk comparison','Primerjava ChessDB, 8zChess, ChessDCC, Stockfish, LC Zero in Reckless/Berserk'],
       [x.el('btnAnalysisDeepen'),'title','Refresh ChessDB evaluations for the current position','Osveži ocene ChessDB za trenutni položaj'],
       [x.el('analysisCpuThreads'),'title','CDB has no configurable local search threads. Your local CPU setting is retained.','CDB nima nastavljivih niti lokalnega iskanja. Lokalna nastavitev CPU je ohranjena.'],
       [x.el('humanWhiteName'),'placeholder','Human White','Beli igralec'],

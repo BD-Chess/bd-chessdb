@@ -1,7 +1,7 @@
 /* Browser-local simulation setup and history. Scheduling and engine work live in the host. */
 (function (root) {
   'use strict';
-  const ENGINES = { raw: 'CDB/SF', dcc: 'CDB/SF + DCC', sf: 'SF', 'sf-dcc': 'SF + DCC', lc0: 'LCZero', reckless: 'Reckless', berserk: 'Berserk' };
+  const ENGINES = { raw: 'CDB/SF', dcc: 'CDB/SF + DCC', sf: 'SF', 'sf-dcc': 'SF + DCC', '8zchess': '8zChess', lc0: 'LCZero', reckless: 'Reckless', berserk: 'Berserk' };
   function create(host = {}) {
     const doc = root.document, dialog = doc.createElement('dialog');
     dialog.id = 'simTournamentDialog'; dialog.className = 'tournament-dialog';
@@ -205,14 +205,14 @@
         title.textContent = event.name || event.config?.name || 'Simulation'; state.textContent = `${event.state || 'saved'} · ${complete}/${games.length} complete`; summary.append(title, state);
         const runIds = new Set(games.map(game => game.runId).filter(Boolean));
         const decisions = runs.filter(run => run.eventId === event.id || runIds.has(run.id)).flatMap(run => run.trace || []);
-        const counts = { CDB: 0, SF: 0, LC0: 0, RLE: 0, BER: 0, unknown: 0, changed: 0 };
+        const counts = { CDB: 0, '8ZC': 0, SF: 0, LC0: 0, RLE: 0, BER: 0, unknown: 0, changed: 0 };
         for (const decision of decisions) {
           const source = decision.actual_provider || decision.provider;
-          if (['CDB', 'SF', 'LC0', 'RLE', 'BER'].includes(source)) counts[source]++; else counts.unknown++;
+          if (['CDB', '8ZC', 'SF', 'LC0', 'RLE', 'BER'].includes(source)) counts[source]++; else counts.unknown++;
           if (decision.changed && (decision.dcc_requested || ['dcc', 'sf-dcc'].includes(decision.policy))) counts.changed++;
         }
         const statistics = doc.createElement('span'); statistics.className = 'tournament-event-stats';
-        const nativeCounts = [['LC0', 'LC0'], ['RLE', 'Reckless'], ['BER', 'Berserk']]
+        const nativeCounts = [['8ZC', '8zChess'], ['LC0', 'LC0'], ['RLE', 'Reckless'], ['BER', 'Berserk']]
           .filter(([source]) => counts[source]).map(([source, name]) => ` · ${name} ${counts[source]}`).join('');
         statistics.textContent = `Actual decisions · CDB ${counts.CDB} · SF ${counts.SF}${nativeCounts} · DCC changes ${counts.changed}${counts.unknown ? ' · unknown source ' + counts.unknown : ''}`;
         summary.appendChild(statistics); card.appendChild(summary);

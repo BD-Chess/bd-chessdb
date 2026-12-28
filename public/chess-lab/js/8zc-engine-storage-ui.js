@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const store=window.ChessEngineAssetStore,section=document.getElementById('engineStorage');if(!store||!section)return;
-  const modes=['sf-lite','sf-full','berserk','reckless','lc0'],names={'sf-lite':'SF Lite','sf-full':'SF Full',berserk:'Berserk',reckless:'Reckless',lc0:'LC Zero'};
+  const modes=['sf-lite','sf-full','8zchess','lc0','reckless','berserk'],names={'sf-lite':'SF Lite','sf-full':'SF Full','8zchess':'8zChess',lc0:'LC Zero',reckless:'Reckless',berserk:'Berserk'};
   const rows=new Map();let saving=null,refreshing=false,lastEstimate=null,lastPersistence=null;
   const tr=text=>window.ChessLanguage?.translate(text)||text;
   const name=mode=>mode==='sf-full'&&window.ChessLanguage?.getLanguage()==='sl'?'SF':names[mode];

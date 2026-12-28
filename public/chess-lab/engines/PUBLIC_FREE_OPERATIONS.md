@@ -19,6 +19,7 @@ new engine searches do not send positions or PGNs to a remote inference service.
 | Family | Actual implementation | New cold transfer |
 | --- | --- | --- |
 | Stockfish | Existing SF18 Lite or SF19 Full single-thread on ordinary Pages | Lite is in the existing PWA shell; Full adds about 110 MB |
+| 8zChess (`8zVC`) | BD × AI Lab Phase-1 winner (`C110_CV`, MIT Viridithas v20.0.0 foundation), SIMD WASM + CC0 zstd NNUE (3 chunks), one worker | About 52.9 MiB (55.5 MB) |
 | Reckless | Real 0.10.0-dev Rust engine, SIMD WASM, embedded original NNUE, one worker | About 64.5 MB |
 | LCZero | Real Maia 1900 Lc0 neural network with browser PUCT, ORT WASM CPU, one thread | About 16.1 MB, including a 3.48 MB model |
 | Berserk | Existing Berserk14 WASM and original verified NNUE | About 26 MB |
@@ -81,6 +82,7 @@ new hosting or billing. No billing-enabled fallback is created automatically.
 
 | Component | Source and notices |
 | --- | --- |
+| 8zChess (`8zVC`) / browser package | [Version manifest](8zchess/v1.0-8zvc-c110/manifest.json), [MIT + CC0-1.0 attribution and build notices](8zchess/v1.0-8zvc-c110/NOTICE.md) |
 | Reckless / browser package | [Version manifest](reckless/v0.10.0-a6fa482c-r8/manifest.json), [AGPL and exact corresponding source offer](reckless/v0.10.0-a6fa482c-r8/SOURCE.md) |
 | LCZero / Maia / browser PUCT | [Version manifest](lc0/v0.32.1-maia1900-r8/manifest.json), [GPL/MIT/BSD notices, original model and build recipe](lc0/v0.32.1-maia1900-r8/README.md) |
 | Existing Stockfish and Berserk | [Existing author/source/license notices](../vendor/ENGINE_NOTICES.md) |

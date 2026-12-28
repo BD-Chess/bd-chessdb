@@ -3,7 +3,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http');
 const {chromium}=require('playwright');
 const repo=path.resolve(__dirname,'../../..'),base=path.join(repo,'public');
-const mime={'.html':'text/html','.js':'application/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.wasm':'application/wasm','.webmanifest':'application/manifest+json'};
+const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.wasm':'application/wasm','.webmanifest':'application/manifest+json'};
 const fixture='[Event "Disposable P3 ordinary game"]\n[Result "*"]\n\n1. e4 {P3 retention} e5 2. Nf3 *';
 let browser,server,origin,evidence,tmp;
 const records=[],errors=[];

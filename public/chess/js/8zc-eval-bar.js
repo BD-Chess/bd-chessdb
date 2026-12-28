@@ -116,14 +116,27 @@
     const dccProgress = document.getElementById('dccProgress');
     const sourceScores = new Map();
     const dccChoices = new Map();
-    const sources = ['CDB','SF','DCC','RLE','LC0','BER'];
-    const names={CDB:'ChessDB',SF:'Stockfish',DCC:'ChessDCC',RLE:'Reckless',LC0:'LC Zero',BER:'Berserk'};
+    const names={CDB:'ChessDB','8ZC':'8zChess',DCC:'ChessDCC',SF:'Stockfish',LC0:'LC Zero',RLE:'Reckless',BER:'Berserk'};
+    const labRoles=new Set(['CDB','8ZC','DCC']);
     const cards = new Map();
+    let renderedOrder = '';
+    function activeSources() {
+      const sessionSettings = globalThis.ChessAnalysisSession?.getSettings?.();
+      const slots = {
+        slot5Engine: settings.slot5Engine || sessionSettings?.slot5Engine || 'lc0',
+        slot6Engine: settings.slot6Engine || sessionSettings?.slot6Engine || 'reckless'
+      };
+      if (globalThis.ChessEngineRegistry?.cardRoles) return globalThis.ChessEngineRegistry.cardRoles(slots);
+      const roleMap = { lc0: 'LC0', reckless: 'RLE', berserk: 'BER', '8zchess': '8ZC' };
+      return ['CDB', '8ZC', 'DCC', 'SF', roleMap[slots.slot5Engine] || 'LC0', roleMap[slots.slot6Engine] || 'RLE'];
+    }
     function cardNodes(source) {
       if (cards.has(source)) return cards.get(source);
       const actionable = typeof onBadgeAction === 'function';
       const badge = document.createElement(actionable ? 'button' : 'div');
       badge.className = 'all-eval-badge'; badge.dataset.evalSource = source;
+      badge.dataset.cardRow = labRoles.has(source) ? 'lab' : 'rivals';
+      if (source === '8ZC') badge.dataset.cardFlagship = '8zchess';
       if (actionable) {
         let stopOnly = false;
         badge.type = 'button';
@@ -139,8 +152,28 @@
       main.append(title, move); if (source !== 'DCC') main.append(score);
       if (source === 'DCC' && dccProgress) note.append(dccProgress);
       const detail=document.createElement('small');detail.className='all-eval-detail';detail.hidden=true;
-      badge.append(main, note, detail); comparison.append(badge);
+      badge.append(main, note, detail);
       const nodes = { badge, main, title, move, score, note, detail }; cards.set(source, nodes); return nodes;
+    }
+    function syncCards(sources) {
+      const orderKey = sources.join(',');
+      if (orderKey === renderedOrder) return;
+      if (typeof comparison.replaceChildren === 'function') {
+        const ordered = sources.map((source, index) => {
+          const nodes = cardNodes(source);
+          if (nodes.badge.dataset) nodes.badge.dataset.cardSlot = String(index + 1);
+          return nodes.badge;
+        });
+        comparison.replaceChildren(...ordered);
+      } else {
+        if (Array.isArray(comparison.children)) comparison.children.length = 0;
+        sources.forEach((source, index) => {
+          const nodes = cardNodes(source);
+          if (nodes.badge.dataset) nodes.badge.dataset.cardSlot = String(index + 1);
+          comparison.append(nodes.badge);
+        });
+      }
+      renderedOrder = orderKey;
     }
     let lastKnown = null, batchDepth = 0, paintPending = false;
     function renderComparison(fen, visible) {
@@ -151,9 +184,11 @@
       if (!visible) return;
       // Keep buttons (and their children) alive across native engine info events.
       // Replacing a touch target between pointer-down and pointer-up can lose Stop.
+      const sources = activeSources();
+      syncCards(sources);
       for (const source of sources) {
         const actionable = typeof onBadgeAction === 'function';
-        const placeholder=source==='RLE'?!globalThis.ChessEngineRegistry?.supported('reckless'):source==='LC0'?!globalThis.ChessEngineRegistry?.supported('lc0'):false;
+        const placeholder=source==='RLE'?!globalThis.ChessEngineRegistry?.supported('reckless'):source==='LC0'?!globalThis.ChessEngineRegistry?.supported('lc0'):source==='8ZC'?(globalThis.ChessEngineRegistry?!globalThis.ChessEngineRegistry.supported('8zchess'):false):false;
         const enabled=source==='CDB'?settings.cdbEnabled!==false:!placeholder;
         const control=getBadgeControl?.(source);
         const { badge, title:engineTitle, move, score, note, detail } = cardNodes(source);
@@ -268,7 +303,7 @@
       const deep = source === 'SF' ? sourceScores.get(`${fen}:SF`) : null;
       const preserved = deep?.origin === 'deep' && Date.now() - deep.at < 300000;
       scores.set(fen, { score: preserved ? deep.score : score, source, settled, at: Date.now() });
-      if (source === 'CDB' || source === 'SF' || source === 'BER' || source === 'RLE' || source === 'LC0') updateSource(fen, score, source);
+      if (source === 'CDB' || source === 'SF' || source === '8ZC' || source === 'BER' || source === 'RLE' || source === 'LC0') updateSource(fen, score, source);
       if (scores.size > 250) scores.delete(scores.keys().next().value);
       // A late response may be cached, but never painted onto a different position.
       if (game.fen() === fen) render();
@@ -315,8 +350,8 @@
       if (game.fen() === fen) render();
     }
     function clearLocalSources(fen) {
-      for(const role of ['SF','BER','RLE','LC0'])sourceScores.delete(`${fen}:${role}`);
-      if(['SF','BER','RLE','LC0'].includes(scores.get(fen)?.source))scores.delete(fen);
+      for(const role of ['SF','8ZC','BER','RLE','LC0'])sourceScores.delete(`${fen}:${role}`);
+      if(['SF','8ZC','BER','RLE','LC0'].includes(scores.get(fen)?.source))scores.delete(fen);
       lastKnown=null;if(game.fen()===fen)render();
     }
     function batch(update) {
@@ -401,7 +436,7 @@
       if (source === 'CDB' && Number.isFinite(pick.raw_best_score)) {
         item.cdbKnown = true; item.cdbSettled = true;
         paint(item, pick.raw_best_score, 'CDB', pick.raw_best);
-      } else if (['SF','BER','RLE','LC0'].includes(source)) {
+      } else if (['SF','8ZC','BER','RLE','LC0'].includes(source)) {
         const score = pick.native_score || (pick.score_type === 'mate'
           ? (Number.isFinite(pick.raw_best_mate_in) ? { type: 'mate', white: pick.raw_best_mate_in * (item.fen.split(' ')[1] === 'b' ? -1 : 1) } : null)
           : pick.raw_best_score);

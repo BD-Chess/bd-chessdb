@@ -6,14 +6,21 @@
 })(typeof window === 'object' ? window : globalThis, function(root, Deep, Registry) {
   'use strict';
   const abortError=()=>Object.assign(new Error('Cancelled'),{name:'AbortError'});
-  const GROUPS = {'sf-lc0':['lc0'], 'sf-reckless':['reckless'], 'sf-berserk':['berserk'], all:['lc0','reckless','berserk']};
-  const MODES = ['sf-lite','sf-full','berserk','reckless','lc0',...Object.keys(GROUPS)];
+  const GROUPS = {'sf-8zchess':['8zchess'], 'sf-lc0':['lc0'], 'sf-reckless':['reckless'], 'sf-berserk':['berserk'], all:null};
+  const MODES = ['sf-lite','sf-full','8zchess','berserk','reckless','lc0',...Object.keys(GROUPS)];
   const isGroup = mode => Object.hasOwn(GROUPS,mode);
   const registry=root.ChessEngineRegistry||Registry;
-  const participants = (mode,variant=settings.sfCardMode) => (isGroup(mode)?[variant,...GROUPS[mode]]:[mode])
-    .filter(id=>mode!=='all'||registry?.supported?.(id)!==false);
+  const participants = (mode,variant=settings.sfCardMode) => {
+    if (mode === 'all') {
+      if (registry?.participants) return registry.participants(variant, settings);
+      return [variant==='sf-full'?'sf-full':'sf-lite','8zchess',settings.slot5Engine||'lc0',settings.slot6Engine||'reckless']
+        .filter(id=>registry?.supported?.(id)!==false);
+    }
+    return (isGroup(mode)?[variant,...GROUPS[mode]]:[mode])
+      .filter(id=>mode!=='all'||registry?.supported?.(id)!==false);
+  };
   const rootMoveSupport=mode=>registry?.rootSupport?.(participants(mode))||{supported:false,reason:'Restricted first moves unavailable: engine capabilities could not be verified.'};
-  const BOARD_SOURCES = ['cdb','sf-lite','sf-full','reckless','lc0','berserk'];
+  const BOARD_SOURCES = ['cdb','8zchess','sf-lite','sf-full','lc0','reckless','berserk'];
   // New controls start with CDB / one thread; earlier R2 preferences remain in their original key.
   const STORAGE = (globalThis.ChessDataGuard?.key('ChessBest:CURRENT:v2:analysis-engine-r3') || 'ChessBest:CURRENT:v2:analysis-engine-r3');
   const listeners = new Set(), instances = new Set();
@@ -24,13 +31,17 @@
   let networkWrites = Promise.resolve();
   let savedCardMode='sf-lite';
   try{const key=root.ChessLabStorage?.KEYS?.settings||(globalThis.ChessDataGuard?.key('ChessBest:CURRENT:v2:settings') || 'ChessBest:CURRENT:v2:settings');savedCardMode=JSON.parse(root.localStorage?.getItem(key)||'null')?.sfCardMode==='sf-full'?'sf-full':'sf-lite';}catch(_){}
-  let settings = { analysisMode:'sf-lite', boardSource:'cdb', sfCardMode:savedCardMode, sfFullThreadsRequested:1, hashMB:16, engineMemoryPolicy:'one' };
+  let settings = { analysisMode:'sf-lite', boardSource:'cdb', sfCardMode:savedCardMode, slot5Engine:'lc0', slot6Engine:'reckless', sfFullThreadsRequested:1, hashMB:16, engineMemoryPolicy:'one' };
   try { const old = JSON.parse(root.localStorage?.getItem(STORAGE) || root.localStorage?.getItem((globalThis.ChessDataGuard?.key('ChessBest:CURRENT:v2:analysis-engine') || 'ChessBest:CURRENT:v2:analysis-engine')) || 'null'); if (old) settings = sanitize(old); } catch (_) {}
   function sanitize(value) {
     const mode = ['auto','cdb','sf','cdb-sf-lite','CDB | SF Lite'].includes(value.analysisMode)?'sf-lite':value.analysisMode;
     const requested = value.sfFullThreadsRequested;
+    const slot5Bench = registry?.slotBench?.('slot5') || ['lc0'];
+    const slot6Bench = registry?.slotBench?.('slot6') || ['reckless','berserk'];
     return { analysisMode:MODES.includes(mode) ? mode : 'sf-lite',
       sfCardMode:value.sfCardMode==='sf-full'?'sf-full':value.sfCardMode==='sf-lite'?'sf-lite':savedCardMode,
+      slot5Engine:slot5Bench.includes(value.slot5Engine) ? value.slot5Engine : 'lc0',
+      slot6Engine:slot6Bench.includes(value.slot6Engine) ? value.slot6Engine : 'reckless',
       boardSource:BOARD_SOURCES.includes(value.boardSource) ? value.boardSource : 'cdb',
       sfFullThreadsRequested:Number.isInteger(Number(requested))&&Number(requested)>=1&&Number(requested)<=8?Number(requested):1,
       hashMB:Math.min(64, Math.max(8, Number(value.hashMB) || 16)),
@@ -53,7 +64,7 @@
     const effectiveSFThreads = full ? Math.min(maxSFThreads, requested === 'auto' ? auto : requested) : 1;
     const threadCounts=ids.map(id=>id==='sf-full'?effectiveSFThreads:1);
     const totalThreads=sequential?Math.max(...threadCounts):threadCounts.reduce((a,b)=>a+b,0);
-    const names={'sf-lite':'SF Lite','sf-full':'SF Full',lc0:'LCZero NN',reckless:'Reckless',berserk:'Berserk'};
+    const names={'sf-lite':'SF Lite','sf-full':'SF Full','8zchess':'8zChess',lc0:'LCZero NN',reckless:'Reckless',berserk:'Berserk'};
     const label=ids.map((id,i)=>names[id]+' · '+threadCounts[i]).join(sequential?' → ':' + ');
     const message = full && !isolated ? environment.location?.hostname?.endsWith('github.io') ? 'This GitHub Pages session is not cross-origin isolated; SF Full uses the full single-thread fallback. Multiple SF threads require an isolated host.' : 'Full single-thread fallback · host isolation is required for multiple SF threads.' : full && requested !== 'auto' && requested > maxSFThreads ? `SF threads clamped to ${maxSFThreads}; CPU resources are shared.` : 'CPU resources are shared; hardwareConcurrency is only a hint.';
     return { isolated, hardwareConcurrency:hc, mobile, maxSFThreads, effectiveSFThreads, berserkThreads:1, totalThreads,
@@ -186,7 +197,8 @@
     if (JSON.stringify(next) === JSON.stringify(settings)) return getSettings();
     // Changing the board's display source does not cancel independent analysis.
     const computeChanged = ['analysisMode','sfFullThreadsRequested','hashMB'].some(key=>next[key]!==settings[key]) ||
-      isGroup(next.analysisMode)&&next.sfCardMode!==settings.sfCardMode;
+      isGroup(next.analysisMode)&&next.sfCardMode!==settings.sfCardMode ||
+      next.analysisMode==='all'&&(next.slot5Engine!==settings.slot5Engine||next.slot6Engine!==settings.slot6Engine);
     if(computeChanged){++generation; for (const instance of instances) instance.stop();}
     settings = next;
     if(memory){
@@ -201,13 +213,15 @@
   const descriptors = {
     'sf-full': {id:'stockfish-js-19.0.1-full',name:'Stockfish 19 Full',version:'19.0.1',backend:'wasm',maxThreads:8,
       source:'https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.1'},
+    '8zchess':{id:'8zchess-1.0-8zvc-c110-wasm-simd-single',name:'8zChess (8zVC)',version:'1.0-8zvc-c110',backend:'wasm-simd',maxThreads:1,
+      network:'viridithas.nnue.zst',source:'engines/8zchess/v1.0-8zvc-c110/NOTICE.md'},
     berserk:{id:'berserk-14-wasm-scalar',name:'Berserk 14',version:'14',backend:'wasm-scalar',maxThreads:1,
       network:'berserk-9b84c340af7e.nn',source:'https://github.com/manthedan/0x88/tree/5b8d6c930168cd645dd34d646055f303fae2b5b1/engines/berserk'}
   };
   // Reusable single-engine adapter for matched DCC continuation probes.
   // It uses the same pinned engine/network and actual thread policy as Deep.
   function rawBackendFor(mode, Chess) {
-    if(['reckless','lc0'].includes(mode))return browserBackend(mode,Chess);
+    if(['8zchess','reckless','lc0'].includes(mode))return browserBackend(mode,Chess);
     if(mode==='sf-lite')return {create:config=>Deep.create({Chess,threads:1,hashMB:Math.min(settings.hashMB,capabilities(mode).mobile?16:64),...config})};
     if(!['sf-full','berserk'].includes(mode))return Deep;
     return {create(){
@@ -268,8 +282,8 @@
       const controller=new AbortController();
       async function ensure(opts={}){
         if(cancelled||opts.signal?.aborted)throw abortError();
-        if(!pending)pending=import(new URL('engines/'+(mode==='lc0'?'lc0':'reckless')+'/adapter.mjs',root.document?.baseURI||'http://localhost/chess/').href)
-          .then(module=>{if(cancelled)throw abortError();return adapter=module.create({Chess,hashMB:settings.hashMB});});
+        if(!pending)pending=import(new URL('engines/'+(mode==='lc0'?'lc0':mode==='8zchess'?'8zchess':'reckless')+'/adapter.mjs',root.document?.baseURI||'http://localhost/chess/').href)
+          .then(module=>{if(cancelled)throw abortError();return adapter=module.create({Chess,hashMB:Math.min(settings.hashMB,capabilities(mode).mobile?16:64)});});
         const engine=await pending;
         if(cancelled||opts.signal?.aborted)throw abortError();
         return engine;
@@ -282,7 +296,7 @@
     }};
   }
   const memory=root.document&&root.ChessEngineMemory?.create({
-    modes:['sf-lite','sf-full','berserk','reckless','lc0'],policy:settings.engineMemoryPolicy,
+    modes:['sf-lite','sf-full','8zchess','berserk','reckless','lc0'],policy:settings.engineMemoryPolicy,
     canWarm:()=>!root.document.hidden,
     keyFor:mode=>{const caps=capabilities(mode);return [mode,caps.isolated?'isolated':'single',mode==='sf-full'?caps.effectiveSFThreads:1,Math.min(settings.hashMB,caps.mobile?16:64)].join(':');},
     createEngine:mode=>cachedEngine(mode,rawBackendFor(mode,root.Chess).create({Chess:root.Chess}))
@@ -430,8 +444,8 @@
               child.budgetNote='LCZero uses '+movetime/1000+' s; the selected '+(limits.depth!=null?'depth':'node limit')+' applies to the other engines.';
             }
             child.effectiveBudget={depth:child.limits.depth,nodes:child.limits.nodes,movetime:child.limits.movetime,infinite:child.limits.infinite};
-            const browserMode=['reckless','lc0'].includes(child.id);
-            const meta = browserMode?{id:child.id,name:child.id==='lc0'?'LCZero NN / browser PUCT':'Reckless'}:child.id === 'sf-lite' ? Deep.ENGINE : descriptors[child.id];
+            const browserMode=['8zchess','reckless','lc0'].includes(child.id);
+            const meta = browserMode?(child.id==='8zchess'?descriptors['8zchess']:{id:child.id,name:child.id==='lc0'?'LCZero NN / browser PUCT':'Reckless'}):child.id === 'sf-lite' ? Deep.ENGINE : descriptors[child.id];
             if (!meta) throw new Error('Unsupported engine mode');
             const base = root.document?.baseURI || 'http://localhost/chess/';
             const variant = caps.isolated ? 'threaded' : 'single';
@@ -546,5 +560,5 @@
       try{const record=await networkStore('get');if(!record?.buffer||record.buffer.byteLength!==BERSERK_NET.bytes)return false;
         if(verify)await verifyNetwork(record.buffer);return true;}catch(_){return false;}
     }});
-  return {create,configure,getSettings,capabilities,participants,rootMoveSupport,isGroup,backendFor,engineMemory:memory,loadBerserkNetwork,restoreBerserkNetwork,ensureBerserkNetwork,clearBerserkNetwork,BERSERK_NET,MODES,BOARD_SOURCES,descriptors,cardModes:()=>root.ChessEngineRegistry?.participants(settings.sfCardMode)||[settings.sfCardMode,'berserk'],subscribeSettings(fn){listeners.add(fn);return()=>listeners.delete(fn);}};
+  return {create,configure,getSettings,capabilities,participants,rootMoveSupport,isGroup,backendFor,engineMemory:memory,loadBerserkNetwork,restoreBerserkNetwork,ensureBerserkNetwork,clearBerserkNetwork,BERSERK_NET,MODES,BOARD_SOURCES,descriptors,cardModes:()=>root.ChessEngineRegistry?.participants(settings.sfCardMode,settings)||[settings.sfCardMode,'8zchess',settings.slot5Engine||'lc0',settings.slot6Engine||'reckless'],subscribeSettings(fn){listeners.add(fn);return()=>listeners.delete(fn);}};
 });

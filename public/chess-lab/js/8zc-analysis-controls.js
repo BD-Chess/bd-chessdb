@@ -1,27 +1,30 @@
 /* Shared, idle-safe controls for the board source and the Deep analysis session. */
 (function (root) {
   'use strict';
-  const choices = ['cdb', 'sf-lite', 'sf-full', 'reckless', 'lc0', 'berserk'];
-  const labels = { cdb: 'ChessDB', 'sf-lite': 'SF Lite', 'sf-full': 'SF Full', reckless:'Reckless',lc0:'LCZero NN',berserk: 'Berserk', 'sf-lc0':'SF & LC Zero', 'sf-reckless':'SF & Reckless', 'sf-berserk': 'SF & Berserk', all:'All Engines' };
+  const choices = ['cdb', '8zchess', 'sf-lite', 'sf-full', 'lc0', 'reckless', 'berserk'];
+  const labels = { cdb: 'ChessDB', '8zchess': '8zChess', 'sf-lite': 'SF Lite', 'sf-full': 'SF Full', reckless:'Reckless',lc0:'LCZero NN',berserk: 'Berserk', 'sf-8zchess':'SF & 8zChess', 'sf-lc0':'SF & LC Zero', 'sf-reckless':'SF & Reckless', 'sf-berserk': 'SF & Berserk', all:'All Engines' };
   const session = root.ChessAnalysisSession;
   const topMode = document.getElementById('analysisSource');
   const topThreads = document.getElementById('analysisCpuThreads');
   let deepPanel = null;
   let networkLoadError = '';
-  const requested = () => session?.getSettings?.() || { boardSource:'cdb', analysisMode:'sf-lite', sfCardMode:'sf-lite', sfFullThreadsRequested:1 };
+  const requested = () => session?.getSettings?.() || { boardSource:'cdb', analysisMode:'sf-lite', sfCardMode:'sf-lite', slot5Engine:'lc0', slot6Engine:'reckless', sfFullThreadsRequested:1 };
   const normalizeMode = mode => mode === 'sf' ? 'sf-lite' : mode === 'auto' ? 'cdb' : choices.includes(mode) ? mode : 'cdb';
   const normalizeThreads = value => Number.isInteger(Number(value)) && Number(value)>=1 && Number(value)<=8 ? Number(value) : 1;
   const isSF = mode => mode === 'sf-lite' || mode === 'sf-full';
   const sfToggle = document.getElementById('analysisSFFull');
   const sfSetting = document.getElementById('settingSFEngine');
+  const slot5Setting = document.getElementById('settingCardSlot5');
+  const slot6Setting = document.getElementById('settingCardSlot6');
   const modeControl = () => deepPanel?.querySelector('[data-deep="mode"]');
   const threadControl = () => deepPanel?.querySelector('[data-deep="threads"]');
   const linked=()=>!!document.getElementById('analysisLink')?.checked;
-  const group=mode=>['sf-lc0','sf-reckless','sf-berserk','all'].includes(mode);
-  const members=mode=>session?.participants?.(mode)||[requested().sfCardMode,...({'sf-lc0':['lc0'],'sf-reckless':['reckless'],'sf-berserk':['berserk'],all:['lc0','reckless','berserk']}[mode]||[])];
+  const group=mode=>['sf-8zchess','sf-lc0','sf-reckless','sf-berserk','all'].includes(mode);
+  const members=mode=>session?.participants?.(mode)||[requested().sfCardMode,...({'sf-8zchess':['8zchess'],'sf-lc0':['lc0'],'sf-reckless':['reckless'],'sf-berserk':['berserk'],all:['8zchess',requested().slot5Engine||'lc0',requested().slot6Engine||'reckless']}[mode]||[])];
 
   function allocationText(mode, caps) {
     if (mode === 'cdb') return 'ChessDB · online position data';
+    if (mode === '8zchess') return '8zChess (8zVC) · 1 search thread';
     if (mode === 'sf-lite') return 'SF Lite · 1 thread';
     if (mode === 'berserk') return 'Berserk · 1 thread';
     if(mode==='reckless')return 'Reckless · 1 search thread';
@@ -65,6 +68,8 @@
     reflectThreads(threadControl(),deepMode,settings,deepCaps);
     if(sfToggle)sfToggle.checked=settings.sfCardMode==='sf-full';
     if(sfSetting)sfSetting.value=settings.sfCardMode==='sf-full'?'sf-full':'sf-lite';
+    if(slot5Setting)slot5Setting.value=settings.slot5Engine||'lc0';
+    if(slot6Setting)slot6Setting.value=settings.slot6Engine||'reckless';
     const cardTime=document.getElementById('settingAnalysisTime');
     if(cardTime&&Number(settings.analysisTimeMs)>0){
       const time=String(settings.analysisTimeMs);
@@ -123,7 +128,7 @@
         (deepCaps.sequential&&neural&&(time==='infinite'||time==='off'&&budget?.value==='infinite')?' Choose a finite Time so every engine gets a turn.':'');
     }
     for(const select of [topMode,modeControl()])for(const option of select?.options||[]){
-      if(['reckless','lc0'].includes(option.value))option.disabled=!root.ChessEngineRegistry?.supported(option.value);
+      if(['8zchess','reckless','lc0'].includes(option.value))option.disabled=!root.ChessEngineRegistry?.supported(option.value);
     }
     const dcc = document.getElementById('analysisDccModeNote');
     if (dcc) dcc.hidden = true;
@@ -195,6 +200,8 @@
     if(patch.boardSource&&patch.boardSource!==old.boardSource)notifyBoard(true);
   }
   function changeSFVariant(event){setSFVariant(event.target===sfToggle?(sfToggle.checked?'sf-full':'sf-lite'):event.target.value);}
+  function changeCardSlot5(event){session?.configure?.({slot5Engine:event.target.value});reflect();}
+  function changeCardSlot6(event){session?.configure?.({slot6Engine:event.target.value});reflect();}
   function syncLinkedDeep(){
     if(!linked()||!deepPanel||deepPanel.hidden)return;
     const old=requested(),mode=old.analysisMode,ids=group(mode)?members(mode):[mode];
@@ -205,6 +212,8 @@
   topThreads?.addEventListener('change', changeThreads);
   sfToggle?.addEventListener('change',changeSFVariant);
   sfSetting?.addEventListener('change',changeSFVariant);
+  slot5Setting?.addEventListener('change',changeCardSlot5);
+  slot6Setting?.addEventListener('change',changeCardSlot6);
   const unsubscribe = session?.subscribeSettings?.(reflect);
   function registerDeep(panel) {
     deepPanel = panel;
@@ -225,5 +234,6 @@
     unsubscribe?.(); topMode?.removeEventListener('change', changeMode);
     topThreads?.removeEventListener('change', changeThreads);
     sfToggle?.removeEventListener('change',changeSFVariant);sfSetting?.removeEventListener('change',changeSFVariant);
+    slot5Setting?.removeEventListener('change',changeCardSlot5);slot6Setting?.removeEventListener('change',changeCardSlot6);
   } };
 })(window);

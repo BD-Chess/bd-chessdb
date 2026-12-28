@@ -149,14 +149,14 @@ test('source cards keep provider top moves and depths, clear stale FENs and iden
     view.updateSource(b.fen(), 100, 'CDB', null, 'e4');
     view.updateSource(b.fen(), -30, 'SF', 18, 'Nf3');
     view.updateDCC(b.fen(), 'Nf3', 'CDB');
-    assert.deepEqual(badges.children.map(row => row.children[0].children[0].textContent), ['ChessDB','Stockfish','ChessDCC','Reckless','LC Zero','Berserk']);
+    assert.deepEqual(badges.children.map(row => row.children[0].children[0].textContent), ['ChessDB','8zChess','ChessDCC','Stockfish','LC Zero','Reckless']);
     assert.deepEqual(cells('CDB'), ['ChessDB', 'e4', '+1.00', 'Position data']);
     assert.deepEqual(cells('SF'), ['Stockfish', 'Nf3', '-0.30', 'Lite · depth 18']);
     assert.deepEqual(cells('DCC'), ['ChessDCC', 'Nf3', 'Measured']);
     for (const selected of ['auto', 'sf', 'dcc', 'all']) {
       settings.analysisSource = selected; view.render();
       assert.equal(badges.hidden, false, `${selected} shows the three computed results`);
-      assert.deepEqual(badges.children.map(row => row.children[0].children[0].textContent), ['ChessDB','Stockfish','ChessDCC','Reckless','LC Zero','Berserk']);
+      assert.deepEqual(badges.children.map(row => row.children[0].children[0].textContent), ['ChessDB','8zChess','ChessDCC','Stockfish','LC Zero','Reckless']);
       assert.deepEqual(cells('CDB'), ['ChessDB', 'e4', '+1.00', 'Position data']);
       assert.deepEqual(cells('SF'), ['Stockfish', 'Nf3', '-0.30', 'Lite · depth 18']);
       assert.deepEqual(cells('DCC'), ['ChessDCC', 'Nf3', 'Measured']);
@@ -233,7 +233,7 @@ test('every analysis mode shows six source cards; Hide Eval hides the row; Hide 
   for (const selected of ['auto','cdb','sf','dcc','all']) {
     settings.analysisSource=selected;view.render();
     assert.equal(row.hidden,false,`${selected} displays all provider cards`);
-    assert.deepEqual([...row.children].map(card=>card.querySelector('strong').textContent),['ChessDB','Stockfish','ChessDCC','Reckless','LC Zero','Berserk']);
+    assert.deepEqual([...row.children].map(card=>card.querySelector('strong').textContent),['ChessDB','8zChess','ChessDCC','Stockfish','LC Zero','Reckless']);
     assert.equal(row.parentElement.classList.contains('has-all-evals'),true);
   }
   assert.equal(timers.size,0,'saved rotation seconds do not schedule hidden mobile timers');
@@ -289,7 +289,7 @@ test('a grouped update paints every independent source once, including nested ba
     view.batch(()=>{
       view.updateSource(fen,{type:'cp',white:25},'SF',14,'e4',false,'deep');
       view.batch(()=>{
-        view.updateSource(fen,{type:'cp',white:35},'BER',15,'d4');
+        view.updateSource(fen,{type:'cp',white:35},'8ZC',15,'d4');
         view.updateSource(fen,{type:'cp',white:15},'RLE',16,'Nf3');
         view.updateSource(fen,{type:'q',white:0.2},'LC0',null,'c4');
       });
@@ -297,11 +297,30 @@ test('a grouped update paints every independent source once, including nested ba
       assert.equal(controlReads,0,'intermediate source changes do not repaint all badges');
     });
     assert.equal(controlReads,6,'one final comparison render reads six independent badge controls');
-    for(const [role,move]of [['SF','e4'],['BER','d4'],['RLE','Nf3'],['LC0','c4']])
+    for(const [role,move]of [['SF','e4'],['8ZC','d4'],['RLE','Nf3'],['LC0','c4']])
       assert.equal(document.querySelector(`[data-eval-source="${role}"] .all-eval-move`).textContent,move);
     assert.equal(document.getElementById('positionEvalLabel').textContent,'+0.25');
-    assert.throws(()=>view.batch(()=>{view.updateSource(fen,40,'BER',17,'d4');throw Error('consumer failed');}),/consumer failed/);
+    assert.throws(()=>view.batch(()=>{view.updateSource(fen,40,'8ZC',17,'d4');throw Error('consumer failed');}),/consumer failed/);
     assert.equal(controlReads,12,'accepted updates still flush after a callback fails');
-    view.updateSource(fen,45,'BER',18,'d4');assert.equal(controlReads,18,'later unbatched updates remain immediate');
+    view.updateSource(fen,45,'8ZC',18,'d4');assert.equal(controlReads,18,'later unbatched updates remain immediate');
+  }finally{global.document=previous;global.ChessEngineRegistry=previousRegistry;dom.window.close();}
+});
+
+test('2x3 layout swaps Card 6 cleanly between Reckless and Berserk while preserving Row 1 (Lab) and Row 2 (Rivals)',()=>{
+  const {JSDOM}=require('jsdom'),dom=new JSDOM('<body><div id="positionEval"></div><span id="positionEvalLabel"></span><div><div id="allEvalBadges"></div></div></body>');
+  const previous=global.document,previousRegistry=global.ChessEngineRegistry;
+  global.document=dom.window.document;global.ChessEngineRegistry=require('../js/8zc-engine-registry.js');
+  try{
+    const g=new Chess(),settings={analysisSource:'cdb',slot6Engine:'reckless'};
+    const view=E.create({game:g,settings,isVisible:()=>true});
+    view.render();
+    const row=document.getElementById('allEvalBadges');
+    assert.deepEqual([...row.children].map(c=>c.dataset.evalSource),['CDB','8ZC','DCC','SF','LC0','RLE']);
+    assert.deepEqual([...row.children].map(c=>c.dataset.cardRow),['lab','lab','lab','rivals','rivals','rivals']);
+    settings.slot6Engine='berserk';view.render();
+    assert.deepEqual([...row.children].map(c=>c.dataset.evalSource),['CDB','8ZC','DCC','SF','LC0','BER']);
+    assert.equal(row.children[5].querySelector('strong').textContent,'Berserk');
+    settings.slot6Engine='reckless';view.render();
+    assert.deepEqual([...row.children].map(c=>c.dataset.evalSource),['CDB','8ZC','DCC','SF','LC0','RLE']);
   }finally{global.document=previous;global.ChessEngineRegistry=previousRegistry;dom.window.close();}
 });

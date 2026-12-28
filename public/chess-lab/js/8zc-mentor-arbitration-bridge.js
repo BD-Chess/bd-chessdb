@@ -166,6 +166,7 @@
     const SOURCE_NAMES = Object.freeze([
       'LEGAL',
       'SF',
+      '8ZC',
       'CDB',
       'DCC',
       'LC0',

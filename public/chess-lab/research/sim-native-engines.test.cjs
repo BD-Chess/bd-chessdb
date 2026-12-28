@@ -32,7 +32,7 @@ function harness(t, mode, extra={}) {
   t.after(async()=>{await runner.pause();await runner.settled();});
   return {runner,game,runs,events,calls,errors,start:cfg=>runner.start({format:'single',white:mode,black:mode,limitMode:'move-time',moveTimeMs:1000,movePauseMs:0,...cfg},[{id:'start',startFen:game.fen()}])};
 }
-for(const mode of ['lc0','reckless','berserk']) test(mode+' actually plays both sides, preserves identity and resumes without SF/CDB substitution',async t=>{
+for(const mode of ['8zchess','lc0','reckless','berserk']) test(mode+' actually plays both sides, preserves identity and resumes without SF/CDB substitution',async t=>{
   const h=harness(t,mode);const event=await h.start();await h.runner.settled();
   assert.deepEqual(h.errors,[]);assert.equal(h.calls.length,4);assert.equal(h.game.history().length,4);
   const run=[...h.runs.values()][0];assert.equal(run.white,mode);assert.equal(run.black,mode);
@@ -64,10 +64,10 @@ test('unscored native bestmove is unknown, illegal bestmove and mismatched FEN a
   assert.equal(SIM.engineDecision(Chess,fen,'berserk',{...s,bestMove:'a1a8'}),null);
   assert.equal(SIM.engineDecision(Chess,fen,'berserk',{...s,fen:fen.replace(' w ',' b ')}),null);
 });
-test('seven explicitly selected engines get every pairing, while legacy default remains four',()=>{
+test('eight explicitly selected engines get every pairing, while legacy default remains four',()=>{
   const opening=[{id:'start',startFen:new Chess().fen()}];assert.equal(T.createSchedule({format:'round-robin'},opening).length,12);
-  const games=T.createSchedule({format:'round-robin',engines:SIM.ENGINES},opening);assert.equal(games.length,42);
-  for(const mode of SIM.ENGINES)assert.equal(games.filter(g=>g.white===mode).length,6);
+  const games=T.createSchedule({format:'round-robin',engines:SIM.ENGINES},opening);assert.equal(games.length,56);
+  for(const mode of SIM.ENGINES)assert.equal(games.filter(g=>g.white===mode).length,7);
   assert.equal(T.standings([{white:'lc0',black:'berserk',state:'complete',result:'1-0'}])[0].label,'LCZero');
 });
 test('neural native payload survives actual Sim archive export/import',async()=>{
@@ -92,7 +92,7 @@ test('both Sim selectors expose all engines and LC0 switches to an honest suppor
   dom.window.eval(fs.readFileSync(require.resolve('../js/8zc-tournament-ui.js'),'utf8'));
   dom.window.ChessTournamentUI.create({});const d=dom.window.document.getElementById('simTournamentDialog');
   const select=n=>d.querySelector('[data-ui="'+n+'"]');
-  assert.deepEqual([...select('white').options].map(o=>o.value),[...SIM.ENGINES]);assert.equal(select('black').options.length,7);
+  assert.deepEqual([...select('white').options].map(o=>o.value),[...SIM.ENGINES]);assert.equal(select('black').options.length,8);
   select('white').value='lc0';select('white').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
   assert.equal(select('limit-mode').value,'move-time');assert(select('limit-mode').querySelector('[value="depth"]').disabled);
   select('white').value='reckless';select('white').dispatchEvent(new dom.window.Event('change',{bubbles:true}));assert(!select('limit-mode').querySelector('[value="depth"]').disabled);
@@ -102,7 +102,7 @@ test('saved event statistics identify every native provider and retain truly unk
   dom.window.eval(fs.readFileSync(require.resolve('../js/8zc-tournament-ui.js'),'utf8'));
   const ui=dom.window.ChessTournamentUI.create({});
   ui.render([{id:'native-event',name:'Native sources',games:[]}],[{eventId:'native-event',trace:
-    ['LC0','RLE','BER','LC0','CDB','SF','unrecognized'].map(actual_provider=>({actual_provider}))}]);
+    ['8ZC','LC0','RLE','BER','LC0','CDB','SF','unrecognized'].map(actual_provider=>({actual_provider}))}]);
   const text=dom.window.document.querySelector('.tournament-event-stats').textContent;
-  for(const part of ['CDB 1','SF 1','LC0 2','Reckless 1','Berserk 1','unknown source 1'])assert(text.includes(part),text);
+  for(const part of ['CDB 1','SF 1','8zChess 1','LC0 2','Reckless 1','Berserk 1','unknown source 1'])assert(text.includes(part),text);
 });

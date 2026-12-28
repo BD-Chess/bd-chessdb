@@ -30,3 +30,9 @@ Public release: see BERSERK_NETWORK_STATUS.md. The original NNUE is served lazil
 ## R8 public engine additions
 
 Reckless and LCZero NN / Maia1900 / browser PUCT are separately versioned browser components. Their exact binaries, model, source and license notices are available in [Public free operations](../engines/PUBLIC_FREE_OPERATIONS.md), with [Reckless source offer](../engines/reckless/v0.10.0-a6fa482c-r8/SOURCE.md) and [LCZero model/source/build notices](../engines/lc0/v0.32.1-maia1900-r8/README.md). Searches remain on the visitor device; no runtime CDN, paid API or BD host is required.
+
+## 8zChess (`8zVC`, `v1.0-8zvc-c110`)
+
+- **Engine:** `8zChess (8zVC)` — BD × AI Lab Phase-1 winner (`C110_CV`, `0-Float Q10` DCC Time Management), built on the **MIT-licensed** [cosmobobak/viridithas](https://github.com/cosmobobak/viridithas) v20.0.0 foundation (`0631113e2215714c54d397cce9a8caebc5e6f8ee`). License: [MIT](../engines/8zchess/v1.0-8zvc-c110/LICENSE).
+- **Network:** `viridithas.nnue.zst` (52,442,657 bytes, SHA-256 `066c172e22c25ee3d3b4084ad44ff761426f906a9c536cabd0127d17413d0585`), split into three `<20 MiB` static parts (`viridithas.nnue.zst.part0..2`) and verified end-to-end before loading. License: [CC0-1.0](../engines/8zchess/v1.0-8zvc-c110/NETWORK_LICENSE_CC0.txt).
+- **Zero GPL/AGPL contamination:** Standalone MIT + CC0-1.0 browser component (`wasm32-unknown-unknown + simd128`, Hash capped `<= 64 MiB`, canonical `bench 14 = 3,749,873` bit-exact). See [8zChess NOTICE](../engines/8zchess/v1.0-8zvc-c110/NOTICE.md) and [manifest](../engines/8zchess/v1.0-8zvc-c110/manifest.json).

@@ -7,8 +7,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const VERSION = '1.0.2-lab';
-  const ENGINES = ['raw', 'dcc', 'sf', 'sf-dcc', 'lc0', 'reckless', 'berserk'];
-  const LABELS = { raw: 'CDB/SF', dcc: 'CDB/SF + DCC', sf: 'SF', 'sf-dcc': 'SF + DCC', lc0: 'LCZero', reckless: 'Reckless', berserk: 'Berserk' };
+  const ENGINES = ['raw', 'dcc', 'sf', 'sf-dcc', '8zchess', 'lc0', 'reckless', 'berserk'];
+  const LABELS = { raw: 'CDB/SF', dcc: 'CDB/SF + DCC', sf: 'SF', 'sf-dcc': 'SF + DCC', '8zchess': '8zChess', lc0: 'LCZero', reckless: 'Reckless', berserk: 'Berserk' };
   const integer = (value, fallback, low, high) => Number.isFinite(Number(value)) ? Math.min(high, Math.max(low, Math.trunc(Number(value)))) : fallback;
   const uniqueEngines = values => [...new Set((Array.isArray(values) ? values : []).filter(value => ENGINES.includes(value)))];
   function normalizeConfig(input = {}) {

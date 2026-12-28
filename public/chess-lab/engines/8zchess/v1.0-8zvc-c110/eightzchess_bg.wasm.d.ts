@@ -1,0 +1,34 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_engine_free: (a: number, b: number) => void;
+export const engine_bench: (a: number, b: number, c: number, d: number) => void;
+export const engine_engine_info: (a: number, b: number) => void;
+export const engine_fen: (a: number, b: number) => void;
+export const engine_go_search: (a: number, b: number, c: number, d: bigint, e: number, f: number, g: number, h: number, i: number) => void;
+export const engine_last_bestmove: (a: number, b: number) => void;
+export const engine_last_depth: (a: number) => number;
+export const engine_last_nodes: (a: number) => bigint;
+export const engine_last_score: (a: number) => number;
+export const engine_make_move: (a: number, b: number, c: number, d: number) => void;
+export const engine_new: (a: number, b: number) => void;
+export const engine_reset: (a: number) => void;
+export const engine_set_dcc_options: (a: number, b: number, c: number, d: number, e: number) => void;
+export const engine_set_hash_mb: (a: number, b: number) => void;
+export const engine_set_position: (a: number, b: number, c: number, d: number) => void;
+export const is_nnue_loaded: () => number;
+export const load_nnue_zst: (a: number, b: number, c: number) => void;
+export const viridithas_bishop_attacks: (a: number, b: bigint) => bigint;
+export const viridithas_king_attacks: (a: number) => bigint;
+export const viridithas_knight_attacks: (a: number) => bigint;
+export const viridithas_lsb: (a: bigint) => number;
+export const viridithas_pawn_attacks: (a: number, b: number) => bigint;
+export const viridithas_popcount: (a: bigint) => number;
+export const viridithas_poplsb: (a: number) => bigint;
+export const viridithas_queen_attacks: (a: number, b: bigint) => bigint;
+export const viridithas_rook_attacks: (a: number, b: bigint) => bigint;
+export const __wbindgen_export: (a: number) => void;
+export const __wbindgen_add_to_stack_pointer: (a: number) => number;
+export const __wbindgen_export2: (a: number, b: number) => number;
+export const __wbindgen_export3: (a: number, b: number, c: number) => void;
+export const __wbindgen_export4: (a: number, b: number, c: number, d: number) => number;

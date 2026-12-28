@@ -7,12 +7,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const VERSION = '1.4.0-lab';
-  const LABELS = Object.freeze({ raw: 'CDB/SF', dcc: 'CDB/SF + DCC', sf: 'SF', 'sf-dcc': 'SF + DCC', lc0: 'LCZero', reckless: 'Reckless', berserk: 'Berserk' });
+  const LABELS = Object.freeze({ raw: 'CDB/SF', dcc: 'CDB/SF + DCC', sf: 'SF', 'sf-dcc': 'SF + DCC', '8zchess': '8zChess', lc0: 'LCZero', reckless: 'Reckless', berserk: 'Berserk' });
   const ENGINES = Object.freeze(Object.keys(LABELS));
   const policy = value => ENGINES.includes(value) ? value : 'raw';
   const label = value => LABELS[policy(value)];
-  const localMode = value => ['lc0', 'reckless', 'berserk'].includes(value) ? value : null;
-  const provider = value => ({lc0:'LC0', reckless:'RLE', berserk:'BER'})[value] || (policy(value).startsWith('sf') ? 'SF' : 'CDB');
+  const localMode = value => ['8zchess', 'lc0', 'reckless', 'berserk'].includes(value) ? value : null;
+  const provider = value => ({'8zchess':'8ZC', lc0:'LC0', reckless:'RLE', berserk:'BER'})[value] || (policy(value).startsWith('sf') ? 'SF' : 'CDB');
   const escapeTag = value => String(value ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ');
   const legal = (Chess, fen, move) => {
     if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move || '')) return false;

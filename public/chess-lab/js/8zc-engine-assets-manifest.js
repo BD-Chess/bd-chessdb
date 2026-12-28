@@ -221,6 +221,78 @@
       "identity": "f46ccd78885086ece51dd70a4926b7586a30d9b02803eceb6425f74248d4f231"
     },
     {
+      "mode": "8zchess",
+      "variant": "single-thread-simd128",
+      "version": "1.0-8zvc-c110",
+      "files": [
+        {
+          "path": "engines/8zchess/adapter.mjs",
+          "bytes": 175,
+          "sha256": "4792577ce1b379348af8da558eba95709d634bb64c50cad99205503f41e61fc4"
+        },
+        {
+          "path": "engines/8zchess/v1.0-8zvc-c110/adapter.mjs",
+          "bytes": 16859,
+          "sha256": "5843788f2faf813b0e6b851ee59b0124b6401055436534bbcca83d11f0bd9256"
+        },
+        {
+          "path": "engines/8zchess/v1.0-8zvc-c110/eightzchess-engine.js",
+          "bytes": 10374,
+          "sha256": "e786679d30e65d7aee590f4936584dc8b0c500384b609bbff65d1dfac5d2b938"
+        },
+        {
+          "path": "engines/8zchess/v1.0-8zvc-c110/eightzchess-worker.js",
+          "bytes": 20011,
+          "sha256": "79cf5cfc3b113c710f7513a2c9a0fd332f66ed7bea6017df7114e910ecd78d45"
+        },
+        {
+          "path": "engines/8zchess/v1.0-8zvc-c110/eightzchess.js",
+          "bytes": 19175,
+          "sha256": "42027959f5563d9b135d4eccdc56f319beb638a0524a50e13f0766742f92f56a"
+        },
+        {
+          "path": "engines/8zchess/v1.0-8zvc-c110/eightzchess_bg.wasm",
+          "bytes": 2968561,
+          "sha256": "5555482c07424a833f3d62fcf57afe3d6873cb069b5f7af4ff3340c4184cf800"
+        },
+        {
+          "path": "engines/8zchess/v1.0-8zvc-c110/viridithas.nnue.zst.part0",
+          "bytes": 19922944,
+          "sha256": "207495a2bf1fef3be0524b5a42a07e5f2e0b0e8472f608b167601a0f404a088e"
+        },
+        {
+          "path": "engines/8zchess/v1.0-8zvc-c110/viridithas.nnue.zst.part1",
+          "bytes": 19922944,
+          "sha256": "6ea5a1521723d637c6ceddff00831c9f4efc58f14e931ee0a439f01d58b62189"
+        },
+        {
+          "path": "engines/8zchess/v1.0-8zvc-c110/viridithas.nnue.zst.part2",
+          "bytes": 12596769,
+          "sha256": "30e19ffb6a19933be58a6f9fcd5daa66438f4b82f3599ca7b962d3d064262013"
+        }
+      ],
+      "source": "engines/8zchess/v1.0-8zvc-c110/NOTICE.md",
+      "license": "MIT + CC0-1.0",
+      "combined": {
+        "bytes": 52442657,
+        "sha256": "066c172e22c25ee3d3b4084ad44ff761426f906a9c536cabd0127d17413d0585",
+        "parts": [
+          "engines/8zchess/v1.0-8zvc-c110/viridithas.nnue.zst.part0",
+          "engines/8zchess/v1.0-8zvc-c110/viridithas.nnue.zst.part1",
+          "engines/8zchess/v1.0-8zvc-c110/viridithas.nnue.zst.part2"
+        ]
+      },
+      "embeddedNetwork": {
+        "name": "viridithas.nnue.zst",
+        "sha256": "066c172e22c25ee3d3b4084ad44ff761426f906a9c536cabd0127d17413d0585",
+        "bytes": 52442657,
+        "license": "CC0-1.0",
+        "storage": "chunked zstd CC0 NNUE parts"
+      },
+      "bytes": 55477812,
+      "identity": "9c842e89e3a6152a27f7dd99ad00ae44605694a9706fdcdf865bed9d58d647f7"
+    },
+    {
       "mode": "reckless",
       "variant": "single-thread-simd128",
       "version": "0.10.0-dev-a6fa482c-r8.1",

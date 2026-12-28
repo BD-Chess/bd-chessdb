@@ -722,14 +722,14 @@ gameBuckets.forEach((bucket, bucketIndex) => {
   let deepAnalysisFen = null;
   let activeLookaheadId = 0;
   let latestDCCReceipt = null;
-  let sourceAnalyses = { CDB: null, SF: null, RLE:null, LC0:null, BER:null, DCC: null };
+  let sourceAnalyses = { CDB: null, '8ZC': null, SF: null, RLE:null, LC0:null, BER:null, DCC: null };
   const analysisMemo = new Map();
   const analysisPending = new Map();
   const requestPending = new Map();
   const simRequests = new Set();
   let engineCards = null, evalHistoryFingerprint=null, linkedCard=null;
   const cardControlCache=new Map();
-  function cacheCardControls(){if(engineCards)for(const source of ['SF','RLE','LC0','BER'])cardControlCache.set(source,engineCards.state(source));}
+  function cacheCardControls(){if(engineCards)for(const source of ['SF','8ZC','RLE','LC0','BER'])cardControlCache.set(source,engineCards.state(source));}
   let analysisActivity = null, activityPositionKey = null, probeActivity = null, probeSerial = 0, interactiveStopped = !!window.ChessDataGuard?.restoredPaused;
   const canAnalyzeInteractive = () => !document.hidden && !offlineEvidence && showEval && !simRunning && !replayRunning && !playState.assistanceLocked;
   const refreshAnalysisActivity = () => analysisActivity?.refresh();
@@ -770,15 +770,15 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     engineCards?.stopAll('shared-stop');deepUI?.stop();stopInteractiveProbe();
     refreshAnalysisActivity();
   }
-  const cardMode = source => source==='BER'?'berserk':source==='RLE'?'reckless':source==='LC0'?'lc0':source==='CDB'?'cdb':settings.sfCardMode;
+  const cardMode = source => source==='8ZC'?'8zchess':source==='BER'?'berserk':source==='RLE'?'reckless':source==='LC0'?'lc0':source==='CDB'?'cdb':settings.sfCardMode;
   function linkedDCCMode(receipt) {
     if (!receipt || receipt.fen && receipt.fen !== game.fen()) return null;
     if (receipt.provider === 'CDB') return 'cdb';
     const role = receipt.provider, registry = window.ChessEngineRegistry;
-    const identityMode = (registry?.modes?.() || ['sf-lite','sf-full','berserk']).find(mode =>
+    const identityMode = (registry?.modes?.() || ['sf-lite','sf-full','8zchess','berserk']).find(mode =>
       receipt.engineId && (receipt.engineId === mode || receipt.engineId ===
         (mode === 'sf-lite' ? window.ChessDeepEngine?.ENGINE?.id : window.ChessAnalysisSession?.descriptors?.[mode]?.id)));
-    const recorded = receipt.engineMode || identityMode || (role === 'BER' && !receipt.engineId ? 'berserk' : null);
+    const recorded = receipt.engineMode || identityMode || (role === 'BER' && !receipt.engineId ? 'berserk' : role === '8ZC' && !receipt.engineId ? '8zchess' : null);
     if (!recorded || identityMode && identityMode !== recorded || registry?.roleFor(recorded) !== role) return null;
     return recorded;
   }
@@ -797,9 +797,15 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     positionEval.render();
   }
   settings.sfCardMode = window.ChessAnalysisSession?.getSettings?.().sfCardMode || (settings.sfCardMode === 'sf-full' ? 'sf-full' : 'sf-lite');
+  settings.slot5Engine = window.ChessAnalysisSession?.getSettings?.().slot5Engine || 'lc0';
+  settings.slot6Engine = window.ChessAnalysisSession?.getSettings?.().slot6Engine || 'reckless';
   window.ChessAnalysisSession?.subscribeSettings?.(next=>{
-    if(settings.sfCardMode===next.sfCardMode)return;
+    const nextSlot5 = next.slot5Engine || 'lc0';
+    const nextSlot6 = next.slot6Engine || 'reckless';
+    if(settings.sfCardMode===next.sfCardMode&&settings.slot5Engine===nextSlot5&&settings.slot6Engine===nextSlot6)return;
     settings.sfCardMode=next.sfCardMode;
+    settings.slot5Engine=nextSlot5;
+    settings.slot6Engine=nextSlot6;
     cacheCardControls();persistSettings();
     positionEval.render();
   });
@@ -813,7 +819,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
           title: dccViewActive ? 'Click to show moves' : 'Click to show DCC analysis', pressed: dccViewActive };
       }
       const available = !offlineEvidence && showEval && !simRunning && !replayRunning && !(playState.active && playState.assistanceLocked);
-      if(['SF','BER','RLE','LC0'].includes(source)){
+      if(['SF','8ZC','BER','RLE','LC0'].includes(source)){
         const activity=analysisActivity?.card(source),external=(activity?.busy||activity?.following)&&activity.owner!=='cards';
         return {...(external?{disabled:!available,working:true,title:activity.action,variant:activity.child.mode==='sf-full'?'Full':'Lite'}:
           cardControlCache.get(source)||{disabled:!available,title:'Analyze local engine'}),
@@ -834,7 +840,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       // must not start a new, larger-budget search on pointer-up.
       if(stopped||intent.stopOnly)return;
       selectLinkedCard(source);
-      if (['SF','BER','RLE','LC0'].includes(source)) {
+      if (['SF','8ZC','BER','RLE','LC0'].includes(source)) {
         engineCards?.analyze(cardMode(source));
       }
       else if (source === 'CDB') refreshCDBCurrentPosition();
@@ -912,7 +918,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     analysisGeneration++;
     activeLookaheadId++;
     lastAnalysisResult = null; activeAnalysisProvider = null; activeAnalysisFen = null;
-    sourceAnalyses = { CDB: null, SF: null, RLE:null, LC0:null, BER:null, DCC: null };
+    sourceAnalyses = { CDB: null, '8ZC': null, SF: null, RLE:null, LC0:null, BER:null, DCC: null };
     if (localController) localController.abort();
     if (localProvider) localProvider.destroy();
     localController = null; localProvider = null;
@@ -1068,7 +1074,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     const positionHistory = { startFen: game.header().FEN || new Chess().fen(),
       moves: game.history({ verbose: true }).map(normalizeUci) };
     const provider = role === 'DCC' ? analysis.receipt?.provider : role;
-    if (!['CDB', 'SF', 'BER','RLE','LC0'].includes(provider)) return;
+    if (!['CDB', '8ZC', 'SF', 'BER','RLE','LC0'].includes(provider)) return;
     const receipt = { ...analysis.receipt, ...details, fen, provider, role,
       scorePOV: 'root player to move', positionHistory,
       // Attached workspace history is not a claim that a FEN-only provider
@@ -1088,7 +1094,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
   function currentSourceAnalyses() {
     const fen = game.fen(), history = { startFen: game.header().FEN || new Chess().fen(),
       moves: game.history({ verbose: true }).map(normalizeUci) };
-    return Object.fromEntries(['CDB', 'SF', 'BER','RLE','LC0', 'DCC'].map(role => {
+    return Object.fromEntries(['CDB', '8ZC', 'SF', 'BER','RLE','LC0', 'DCC'].map(role => {
       const entry = sourceAnalyses[role], snapshot = entry?.snapshot;
       const current = entry?.generation === analysisGeneration && snapshot?.receipt.fen === fen &&
         JSON.stringify(snapshot.receipt.positionHistory) === JSON.stringify(history);
@@ -1549,11 +1555,11 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     decorateDCCPresentation(result);
     recordSourceAnalysis('DCC', baseFen, result);
     positionEval.updateDCC(baseFen, result.dcc1Move ? uciToSan(baseFen, result.dcc1Move) : null, result.receipt.engineName || result.receipt.provider, hasMeasuredDCCChoice(result) ? 'ready' : 'raw-safety');
-    if (source === 'cdb' && result.receipt.provider==='CDB' || source==='berserk'&&result.receipt.provider==='BER' || ['sf-lite','sf-full'].includes(source)&&result.receipt.provider==='SF') showAnalysisCandidates(moveList, result.receipt.provider, result);
+    if (source === 'cdb' && result.receipt.provider==='CDB' || source==='8zchess'&&result.receipt.provider==='8ZC' || source==='berserk'&&result.receipt.provider==='BER' || ['sf-lite','sf-full'].includes(source)&&result.receipt.provider==='SF') showAnalysisCandidates(moveList, result.receipt.provider, result);
     lastAnalysisResult = result;
     labListeners.forEach(listener => listener(getLabContext()));
     // CDB-derived DCC scores must never replace SF overlay score provenance.
-    const canDecorate = source === 'cdb' ? result.receipt.provider === 'CDB' : source==='berserk' ? result.receipt.provider==='BER' : ['sf-lite','sf-full'].includes(source)&&result.receipt.provider === 'SF';
+    const canDecorate = source === 'cdb' ? result.receipt.provider === 'CDB' : source==='8zchess' ? result.receipt.provider==='8ZC' : source==='berserk' ? result.receipt.provider==='BER' : ['sf-lite','sf-full'].includes(source)&&result.receipt.provider === 'SF';
     if (canDecorate && (settings.dccEnabled || source === 'dcc' || source === 'all'))
       latestDCCResults.forEach(data => updateDCCBadge(data.move, data, 'done'));
     dccMoveAnnotations[baseFen] = latestDCCResults.slice();
@@ -1824,6 +1830,10 @@ gameBuckets.forEach((bucket, bucketIndex) => {
   function applySettings() {
     document.getElementById('settingSFDepth').value = settings.sfAnalysisDepth;
     document.getElementById('settingSFEngine').value = settings.sfCardMode;
+    const slot6El = document.getElementById('settingCardSlot6');
+    if (slot6El) slot6El.value = settings.slot6Engine || 'reckless';
+    const slot5El = document.getElementById('settingCardSlot5');
+    if (slot5El) slot5El.value = settings.slot5Engine || 'lc0';
     positionEval.render();
     document.getElementById('settingEvalMode').value = settings.evalMode;
     /* theme */
@@ -1952,7 +1962,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     if (!panel) return;
     panel.replaceChildren(); panel.style.display = moves.length ? 'block' : 'none';
     if (!moves.length) return;
-    const title = document.createElement('strong'); title.textContent = `${analysis?.receipt?.engineName || (provider === 'SF' ? 'Stockfish 18 Lite' : provider === 'BER' ? 'Berserk 14' : 'ChessDB')} · raw #1 ${uciToSan(game.fen(), moves[0].move)}`;
+    const title = document.createElement('strong'); title.textContent = `${analysis?.receipt?.engineName || (provider === 'SF' ? 'Stockfish 18 Lite' : provider === '8ZC' ? '8zChess (8zVC)' : provider === 'BER' ? 'Berserk 14' : 'ChessDB')} · raw #1 ${uciToSan(game.fen(), moves[0].move)}`;
     panel.appendChild(title);
     for (const move of moves.slice(0, Math.min(settings.topN || 5, 8))) {
       const row = document.createElement('div');
@@ -2001,10 +2011,10 @@ gameBuckets.forEach((bucket, bucketIndex) => {
       if(cached?.lines?.length){publishEngineSnapshot(cached,{depth:cached.requestedDepth});status.textContent=(cached.engine?.name||selected)+' · cached analysis';}
       else status.textContent=(window.ChessEngineRegistry?.label(selected)||selected)+' · ready, press Deeper search';
     }else status.textContent=selected==='cdb'?(cdb.moves.length?'ChessDB · position data':cdb.reason||'ChessDB unavailable'):
-      (selected==='reckless'?'Reckless':'LCZero')+' · unavailable in this release';
+      (selected==='8zchess'?'8zChess':selected==='reckless'?'Reckless':'LCZero')+' · unavailable in this release';
     if(dcc)await dcc;
     else if(selected==='cdb'||['reckless','lc0'].includes(selected)){
-      const fallback=engineCards?.get(settings.sfCardMode,fen)||engineCards?.get('berserk',fen);
+      const fallback=engineCards?.get(settings.sfCardMode,fen)||engineCards?.get('8zchess',fen)||engineCards?.get('berserk',fen);
       if(fallback?.lines?.length)publishEngineSnapshot(fallback,{depth:fallback.requestedDepth});
       else{latestDCCResults=[];latestDCCReceipt={status:'unknown',reason:'No measured DCC source'};
         positionEval.updateDCC(fen,null,null,'unavailable');renderDCCView();}
@@ -2761,6 +2771,7 @@ function jumpTo(i, { preserveTiming = false } = {}){
   document.getElementById('btnResetSettings').onclick = () => {
     for (const key of Object.keys(settings)) delete settings[key];
     Object.assign(settings, JSON.parse(JSON.stringify(defaultSettings)));
+    window.ChessAnalysisSession?.configure?.({ slot5Engine: 'lc0', slot6Engine: 'reckless' });
     writeLocal(STORAGE_KEY_SETTINGS, null);
     applySettings(); tournamentRunner?.refreshEvaluation?.(); updateBoard(false);
   };
@@ -3009,7 +3020,7 @@ function jumpTo(i, { preserveTiming = false } = {}){
     for(const [mode,child]of Object.entries(snapshot.children||{[snapshot.mode]:snapshot})){
       const moves=localMoves(fen,child),best=child.lines?.find(line=>(line.multipv||1)===1);
       if(!moves.length||!best)continue;
-      const role=window.ChessEngineRegistry?.roleFor(mode)||(mode==='berserk'?'BER':'SF'),name=child.engine?.name||window.ChessEngineRegistry?.label(mode)||mode;
+      const role=window.ChessEngineRegistry?.roleFor(mode)||(mode==='8zchess'?'8ZC':mode==='berserk'?'BER':'SF'),name=child.engine?.name||window.ChessEngineRegistry?.label(mode)||mode;
       positionEval.updateSource(fen,best.score,role,best.depth,uciToSan(fen,moves[0].move),!!child.limits?.searchMoves?.length,'deep',
         {variant:mode==='sf-full'?'Full':mode==='sf-lite'?'Lite':child.engine?.variant||mode,engineName:name});
       recordSourceMoves(role,fen,{moves,source:name},{engineName:name,engineId:child.engine?.id||mode,engineMode:mode,
@@ -3026,7 +3037,7 @@ function jumpTo(i, { preserveTiming = false } = {}){
         showAnalysisCandidates(moves,role,{receipt:{engineName:name}});
       }
       // Displaying a retained result after a variant toggle must not start DCC probes.
-      if(interactiveStopped||engineCards?.isAllRunning()||deepUI?.isRunning?.()||search.displayOnly||['reckless','lc0'].includes(mode)||search.streaming&&Object.keys(snapshot.children||{}).length>1)continue;
+      if(interactiveStopped||engineCards?.isAllRunning()||deepUI?.isRunning?.()||search.displayOnly||['8zchess','reckless','lc0'].includes(mode)||search.streaming&&Object.keys(snapshot.children||{}).length>1)continue;
       if(Object.keys(snapshot.children||{}).length>1&&selectedSource!==mode)continue;
       const fallbackDCC=!sourceAnalyses.CDB?.snapshot?.allMoves?.length;
       // Reuse a valid CDB decision instead of launching local DCC probes.
@@ -3170,8 +3181,8 @@ function jumpTo(i, { preserveTiming = false } = {}){
       legalMoves: game.moves({ verbose: true }).map(m => ({ san: m.san, uci: normalizeUci(m) })),
       scorePOV: 'root player to move; candidate scores are typed as cp, mate or native neural Q', analysisProvider: provider, dccConfig: config,
       analysisCandidates: candidates, cdbCandidates: candidatesFor(analysisSources.CDB),
-      sfCandidates:candidatesFor(analysisSources.SF),recklessCandidates:candidatesFor(analysisSources.RLE),lc0Candidates:candidatesFor(analysisSources.LC0),berserkCandidates:candidatesFor(analysisSources.BER),
-      sourceReceipts: Object.fromEntries(['CDB', 'SF', 'BER','RLE','LC0', 'DCC'].map(role => [role, analysisSources[role]?.receipt || null])),
+      sfCandidates:candidatesFor(analysisSources.SF),eightZChessCandidates:candidatesFor(analysisSources['8ZC']),recklessCandidates:candidatesFor(analysisSources.RLE),lc0Candidates:candidatesFor(analysisSources.LC0),berserkCandidates:candidatesFor(analysisSources.BER),
+      sourceReceipts: Object.fromEntries(['CDB', '8ZC', 'SF', 'BER','RLE','LC0', 'DCC'].map(role => [role, analysisSources[role]?.receipt || null])),
       dccReceipt: dcc?.receipt || { status: 'unknown', reason: 'Current-position DCC analysis is not ready.' },
       dccCandidates: data.slice(0, 10).map(r => ({ move: r.move, san: uciToSan(fen, r.move), rawCp: r.raw,
         dccRankScore: r.dccScore, endCp: r.endEval, stability: r.stability, shape: r.adsr?.shape,

@@ -5,11 +5,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const playwright=require('playwright'),{createHash}=require('node:crypto');
 const opt=k=>process.argv.find(x=>x.startsWith('--'+k+'='))?.slice(k.length+3);
 const root=path.resolve(__dirname,'..'),kind=opt('browser')||'chromium',output=path.resolve(opt('output')||'engine-cache-evidence');
-const families=['sf-lite','sf-full','berserk','reckless','lc0'],role=m=>({'sf-lite':'SF','sf-full':'SF',berserk:'BER',reckless:'RLE',lc0:'LC0'}[m]);
+const families=['sf-lite','sf-full','8zchess','berserk','reckless','lc0'],role=m=>({'sf-lite':'SF','sf-full':'SF','8zchess':'8ZC',berserk:'BER',reckless:'RLE',lc0:'LC0'}[m]);
 const report={schema:'chessbest.r12.actual-engine-cache.v1',browser:kind,physicalIPhone:false,startedAt:new Date().toISOString(),checks:[],results:{},requests:[],responses:[],serverRequests:[],pageErrors:[]};
 let browser,context,server,p,phase='boot',networkAllowed=true;
 const check=(name,ok)=>{assert(ok,name);report.checks.push(name);console.log('PASS '+name);};
-const optional=u=>/\/(?:vendor\/(?:stockfish-full|berserk)|engines\/(?:reckless|lc0))\//.test(new URL(u).pathname);
+const optional=u=>/\/(?:vendor\/(?:stockfish-full|berserk)|engines\/(?:8zchess|reckless|lc0))\//.test(new URL(u).pathname);
 async function serve(){
  const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.wasm':'application/wasm','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png'};
  server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local'),name=decodeURIComponent(u.pathname).slice('/chess-lab/'.length)||'index.html';if(!u.pathname.startsWith('/chess-lab/')||name.includes('..'))return res.writeHead(404).end();
@@ -26,11 +26,18 @@ async function boot(url){
 async function budget(page,ms=600){await page.evaluate(ms=>{const n=document.getElementById('settingAnalysisTime');if(![...n.options].some(o=>o.value===String(ms)))n.add(new Option('Bounded acceptance',String(ms)));n.value=String(ms);n.dispatchEvent(new Event('change',{bubbles:true}));},ms);}
 async function position(page,moves){await page.evaluate(moves=>ChessLabHost.navigate({startFen:new Chess().fen(),moves}),moves);}
 async function quiescent(page){await page.waitForFunction(()=>{const a=ChessLabHost.getAnalysisActivity();return !a.owners.some(o=>o.running||o.pending||o.following);},null,{timeout:30000});}
+async function ensureCardVisible(page,mode){
+ if(mode==='berserk'||mode==='reckless'){
+  await page.evaluate(slot6=>ChessAnalysisSession.configure({slot6Engine:slot6}),mode);
+  await page.locator('[data-eval-source="'+role(mode)+'"]').waitFor({state:'visible',timeout:5000});
+ }
+}
 async function run(page,mode){
  // A completed card can still own a genuine follow-on DCC probe. Its next
  // click means Stop until that probe settles; wait for the actual owner here.
  await quiescent(page);
  await budget(page);if(mode.startsWith('sf-'))await page.locator('#analysisSFFull').setChecked(mode==='sf-full');
+ await ensureCardVisible(page,mode);
  await quiescent(page);
  const previous=await page.evaluate(mode=>ChessLabHost.getEngineCardResult(mode)?.jobId,mode),started=Date.now();
  await page.locator('[data-eval-source="'+role(mode)+'"]').click();
@@ -46,7 +53,7 @@ async function preserve(page){
  return page.evaluate(()=>({studies:localStorage.getItem('ChessBest:LAB:v2:studies'),sentinel:localStorage.getItem('R12-unrelated-app-sentinel')}));
 }
 async function stopCase(page,mode){
- await budget(page,3000);await page.locator('[data-eval-source="'+role(mode)+'"]').click();await page.waitForFunction(role=>/Analyzing/.test(ChessLabHost.getEngineCardState(role).note),role(mode),{timeout:90000});
+ await budget(page,3000);await ensureCardVisible(page,mode);await page.locator('[data-eval-source="'+role(mode)+'"]').click();await page.waitForFunction(role=>/Analyzing/.test(ChessLabHost.getEngineCardState(role).note),role(mode),{timeout:90000});
  await page.waitForTimeout(100);await page.locator('[data-eval-source="'+role(mode)+'"]').click();await page.waitForFunction(role=>!ChessLabHost.getEngineCardState(role).working,role(mode),{timeout:4000});
  check(mode+' Stop closes actual search',!await page.evaluate(role=>ChessLabHost.getEngineCardState(role).working,role(mode)));
 }
@@ -104,19 +111,20 @@ async function stopCase(page,mode){
  check('offline preserves saved Study nodes/annotation and unrelated storage',keep.studies.includes('R12 cache data-loss guard')&&keep.sentinel==='retained');
  phase='offline-stop-all';await stopCase(p,'berserk');await stopCase(p,'reckless');await stopCase(p,'lc0');
  // Explicit native fault injection: a synchronous blocked Berserk ignores queued Stop.
- await position(p,['b1c3','d7d5']);await budget(p,400);await p.evaluate(()=>{window.__forceBerserkHang=true;});
+ await position(p,['b1c3','d7d5']);await budget(p,400);await ensureCardVisible(p,'berserk');await p.evaluate(()=>{window.__forceBerserkHang=true;});
  await p.locator('[data-eval-source="BER"]').click();
  await p.waitForFunction(()=>!ChessLabHost.getEngineCardState('BER').working&&!!ChessLabHost.getEngineCardResult('berserk'),null,{timeout:6000});
  const fault=await p.evaluate(()=>ChessLabHost.getEngineCardResult('berserk'));report.results['fault-injection:berserk']=fault;
  check('real blocked Berserk watchdog terminates worker and retains last valid PV',fault.status==='stopped'&&fault.forcedStop&&fault.lines.length>0&&await p.evaluate(()=>__cacheWorkers.some(w=>w.fault==='go infinite'&&w.terminated)));
  await p.evaluate(()=>{window.__forceBerserkHang=false;});report.results['fault-recovery:berserk']=await run(p,'berserk');
- const beforeAll=await p.evaluate(()=>Object.fromEntries(['sf-full','reckless','lc0','berserk'].map(m=>[m,ChessLabHost.getEngineCardResult(m)?.jobId])));
+ await ensureCardVisible(p,'reckless');
+ const beforeAll=await p.evaluate(()=>Object.fromEntries(['sf-full','8zchess','lc0','reckless'].map(m=>[m,ChessLabHost.getEngineCardResult(m)?.jobId])));
  await budget(p,600);await p.locator('#analysisSFFull').check();await quiescent(p);await p.locator('#btnAnalyzeAll').click();
- await p.waitForFunction(()=>['SF','BER','RLE','LC0'].some(r=>ChessLabHost.getEngineCardState(r).working),null,{timeout:5000});
- await p.waitForFunction(()=>!ChessLabHost.getEngineCardState('SF').working&&!ChessLabHost.getEngineCardState('BER').working&&!ChessLabHost.getEngineCardState('RLE').working&&!ChessLabHost.getEngineCardState('LC0').working&&!document.querySelector('.is-batch-participant'),null,{timeout:120000});
- check('offline All searches four genuine families with the same base time',await p.evaluate(old=>['sf-full','reckless','lc0','berserk'].every(m=>{const r=ChessLabHost.getEngineCardResult(m);return r?.status==='complete'&&r.jobId!==old[m]&&r.requestedTimeMs===600;}),beforeAll));
+ await p.waitForFunction(()=>['SF','8ZC','RLE','LC0'].some(r=>ChessLabHost.getEngineCardState(r).working),null,{timeout:5000});
+ await p.waitForFunction(()=>!ChessLabHost.getEngineCardState('SF').working&&!ChessLabHost.getEngineCardState('8ZC').working&&!ChessLabHost.getEngineCardState('RLE').working&&!ChessLabHost.getEngineCardState('LC0').working&&!document.querySelector('.is-batch-participant'),null,{timeout:120000});
+ check('offline All searches four genuine families with the same base time',await p.evaluate(old=>['sf-full','8zchess','lc0','reckless'].every(m=>{const r=ChessLabHost.getEngineCardResult(m);return r?.status==='complete'&&r.jobId!==old[m]&&r.requestedTimeMs===600;}),beforeAll));
  check('mobile retains at most one live heavy prepared worker',await p.evaluate(()=>__cacheWorkers.filter(w=>!w.terminated).length)<=1);
- await budget(p,5000);await quiescent(p);await p.locator('#btnAnalyzeAll').click();await p.waitForTimeout(100);await p.locator('#btnAnalyzeAll').click();check('Stop all removes active and queued jobs',await p.evaluate(()=>['SF','RLE','LC0','BER'].every(r=>!ChessLabHost.getEngineCardState(r).working)));
+ await budget(p,5000);await quiescent(p);await p.locator('#btnAnalyzeAll').click();await p.waitForTimeout(100);await p.locator('#btnAnalyzeAll').click();check('Stop all removes active and queued jobs',await p.evaluate(()=>['SF','8ZC','RLE','LC0','BER'].every(r=>!ChessLabHost.getEngineCardState(r).working)));
  phase='remove-eviction';
  const coreCaches=await p.evaluate(async()=> (await caches.keys()).filter(n=>n.startsWith('chessbest-chess-lab-')));
  await p.evaluate(()=>ChessEngineAssetStore.remove('reckless'));

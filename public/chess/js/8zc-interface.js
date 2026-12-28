@@ -5,8 +5,8 @@
   function start(){
     const dialog=doc.createElement('dialog');dialog.id='analysisHelp';dialog.className='analysis-help-dialog';dialog.setAttribute('aria-labelledby','analysisHelpTitle');
     dialog.innerHTML='<header><h2 id="analysisHelpTitle">Analysis help</h2><button type="button" data-close-analysis-help aria-label="Close analysis help">×</button></header><dl>'+[
-      ['CPU per engine','CPU applies to each engine. SF Full uses the effective count shown; Lite, Reckless, LC0 and Berserk keep their supported limits.'],
-      ['All engines','All runs the four families concurrently, each with its full selected budget. Stop all stops interactive analysis, not games, Sim or replay.'],
+      ['CPU per engine','CPU applies to each engine. SF Full uses the effective count shown; Lite, 8zChess, Reckless, LC0 and Berserk keep their supported limits.'],
+      ['All engines','All runs the four active board-card engines concurrently (Stockfish, 8zChess, LC Zero and your Card 6 choice: Reckless or Berserk), each with its full selected budget. Stop all stops interactive analysis, not games, Sim or replay.'],
       ['Each move','Off by default. Enable Cards/All or Deep explicitly. Stop disables follow; Analyze starts a new search. Only one follow owner is armed.'],
       ['Link and display','Link selects the source shown on the board. Displaying ChessDB does not mean a local Deep search has stopped. A Deep card Stop stops its whole Deep group.'],
       ['Time and depth','Time is a search limit for each engine, excluding loading. With Time Off, depth applies where supported. Elapsed search time is measured separately.'],

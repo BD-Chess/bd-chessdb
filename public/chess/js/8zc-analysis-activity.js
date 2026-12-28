@@ -3,7 +3,7 @@
 (function(root){
   'use strict';
   const liveStates=new Set(['queued','loading','preparing','ready','searching','running','stopping']);
-  const role=mode=>({'sf-lite':'SF','sf-full':'SF',lc0:'LC0',reckless:'RLE',berserk:'BER'}[mode]);
+  const role=mode=>({'sf-lite':'SF','sf-full':'SF','8zchess':'8ZC',lc0:'LC0',reckless:'RLE',berserk:'BER'}[mode]);
   const active=s=>(s?.owners||[]).some(o=>o.running||o.following||o.pending);
   function card(s,source,preferred){
     const matches=(s?.owners||[]).flatMap(owner=>(owner.children||[]).filter(child=>role(child.mode)===source).map(child=>({owner:owner.owner,following:!!owner.following,child,current:child.positionKey===s.positionKey})));
@@ -31,7 +31,7 @@
     let compactPhase=phase;
     if(['searching','running'].includes(c.state)&&Number.isFinite(c.searchElapsedMs))compactPhase='▶ '+sec(c.searchElapsedMs)+(limit?'/'+limit:'');
     if(['loading','preparing','ready'].includes(c.state)&&Number.isFinite(c.progress?.loaded))compactPhase=(docLang()==='sl'?'Nal. ':'Load ')+(c.progress.loaded/1048576).toFixed(1).replace(/\.0$/,'')+(Number.isFinite(c.progress.total)?'/'+(c.progress.total/1048576).toFixed(1).replace(/\.0$/,''):'')+' MiB';
-    const title=(c.mode==='sf-full'?'SF Full':c.mode==='sf-lite'?'SF Lite':c.mode==='lc0'?'LC Zero':c.label||c.mode)+(item.owner==='cards'?'':' · '+l[item.owner]);
+    const title=(c.mode==='sf-full'?'SF Full':c.mode==='sf-lite'?'SF Lite':c.mode==='8zchess'?'8zChess':c.mode==='lc0'?'LC Zero':c.label||c.mode)+(item.owner==='cards'?'':' · '+l[item.owner]);
     return {...item,busy,title,phase,compactPhase,compactDetail,detail:[location,coverage].filter(Boolean).join(' · '),result:r,
       action:item.owner==='deep'?l.stopDeep:item.owner==='probe'?l.stopProbe:undefined,
       note:[location,l[c.state]||c.state,coverage,item.following?l.armed:''].filter(Boolean).join(' · ')};
@@ -51,7 +51,7 @@
     function paint(){
       frame=null;if(destroyed)return;
       lastSnapshot=host.getSnapshot();const s=lastSnapshot,l=lex(),running=active(s);
-      for(const source of ['SF','RLE','LC0','BER']){const item=card(s,source,preferred.get(source));if(item)preferred.set(source,item.owner);}
+      for(const source of ['SF','8ZC','RLE','LC0','BER']){const item=card(s,source,preferred.get(source));if(item)preferred.set(source,item.owner);}
       for(const b of buttons){
         if(!running&&doc.activeElement===b){const target=b.id==='settingsStopAnalysis'?byId('btnCloseSettings'):b.id==='toolsStopAnalysis'?byId('btnCloseLabTools'):byId('appMore');target?.focus({preventScroll:true});}
         b.hidden=!running;b.disabled=!running;b.title=l.scope;b.setAttribute('aria-label',l.stop);text(b,l.stopAll);
