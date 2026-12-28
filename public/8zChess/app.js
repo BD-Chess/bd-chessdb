@@ -1,0 +1,2551 @@
+/* 8zChess Standalone PWA — Main Application Controller
+ * 1:1 parity with iOS 8zChess v1.3.2 + Max Power 8zVC (C110_CV) WASM-SIMD128 (Hash 64 MB).
+ * Zero inline scripts/styles, zero external CDNs, works on both mdlxdcc.org and chessbest.org.
+ * SPDX-License-Identifier: MIT
+ */
+
+import { detectInitialLanguage, t } from './i18n.js';
+import { getPieceSvg } from './pieces.js';
+import { TOP_CHESSBEST_GAMES } from './top-games.js';
+import {
+  START_FEN,
+  createChess,
+  moveToUci,
+  parseUci,
+  squareIndex,
+  formatScore,
+  formatElapsed,
+  whiteEvalRatio,
+  staticEvalWhite,
+  repetitionKey,
+  findKingSquare,
+  parsePositionOrPgn,
+} from './chess-logic.js';
+import {
+  Z8ChessEngineController,
+  STRENGTH_CONFIG,
+  checkNnueCached,
+  clearNnueCache,
+} from './engine-client.js';
+
+const PREFS_KEY = 'z8chess.web.prefs.v1';
+const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+const TIME_CONTROLS = {
+  untimed: { id: 'untimed', label: '∞', initialSec: 0, incSec: 0 },
+  blitz3_2: { id: 'blitz3_2', label: '3+2', initialSec: 180, incSec: 2 },
+  blitz5_0: { id: 'blitz5_0', label: '5+0', initialSec: 300, incSec: 0 },
+  rapid10_0: { id: 'rapid10_0', label: '10+0', initialSec: 600, incSec: 0 },
+  rapid15_10: { id: 'rapid15_10', label: '15+10', initialSec: 900, incSec: 10 },
+};
+
+const ANALYSIS_DURATIONS = [
+  { id: 'sec30', seconds: 30, labelEn: '30s', labelSl: '30s' },
+  { id: 'min1', seconds: 60, labelEn: '1m', labelSl: '1m' },
+  { id: 'min5', seconds: 300, labelEn: '5m', labelSl: '5m' },
+  { id: 'min15', seconds: 900, labelEn: '15m', labelSl: '15m' },
+  { id: 'hour1', seconds: 3600, labelEn: '1h', labelSl: '1h' },
+  { id: 'hour4', seconds: 14400, labelEn: '4h', labelSl: '4h' },
+  { id: 'day1', seconds: 86400, labelEn: '1d', labelSl: '1 dan' },
+];
+
+const BOARD_THEMES = [
+  { id: 'blue', nameKey: 'themeBlue', subKey: 'themeBlueSub', lCls: 'sw-blue-l', dCls: 'sw-blue-d' },
+  { id: 'green', nameKey: 'themeGreen', subKey: 'themeGreenSub', lCls: 'sw-green-l', dCls: 'sw-green-d' },
+  { id: 'wood', nameKey: 'themeWood', subKey: 'themeWoodSub', lCls: 'sw-wood-l', dCls: 'sw-wood-d' },
+  { id: 'slate', nameKey: 'themeSlate', subKey: 'themeSlateSub', lCls: 'sw-slate-l', dCls: 'sw-slate-d' },
+];
+
+const STRENGTH_ORDER = ['casual', 'club', 'strong', 'max'];
+
+function loadPrefs() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {};
+  } catch (_) {}
+  return {
+    lang: detectInitialLanguage(saved.lang),
+    boardTheme: BOARD_THEMES.some((b) => b.id === saved.boardTheme) ? saved.boardTheme : 'blue',
+    strength: STRENGTH_CONFIG[saved.strength] ? saved.strength : 'max',
+    timeControl: TIME_CONTROLS[saved.timeControl] ? saved.timeControl : 'blitz5_0',
+    evalFormat: saved.evalFormat === 'pawns' ? 'pawns' : 'centipawns',
+    analysisDuration: ANALYSIS_DURATIONS.some((d) => d.id === saved.analysisDuration) ? saved.analysisDuration : 'min5',
+    tournamentMode: saved.tournamentMode === true,
+  };
+}
+
+function savePrefs(prefs) {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch (_) {}
+}
+
+const byId = (id) => document.getElementById(id);
+
+const prefs = loadPrefs();
+
+const state = {
+  // Game position & timeline
+  startFen: START_FEN,
+  customStart: false,
+  timelineFens: [START_FEN],
+  moveHistory: [], // { from, to, promotion, san, uci, color, fullmove, fenAfter }
+  viewingPly: 0,
+  repetitionCounts: { [repetitionKey(START_FEN)]: 1 },
+  status: { type: 'ongoing', winner: null },
+
+  // Mode & clocks
+  // playMode: 'playWhite' | 'playBlack' | 'twoPlayer' | 'engineVsEngine' | 'playLearnWhite' | 'playLearnBlack'
+  playMode: 'playWhite',
+  boardFlipped: false,
+  whiteTimeRemaining: TIME_CONTROLS[prefs.timeControl].initialSec,
+  blackTimeRemaining: TIME_CONTROLS[prefs.timeControl].initialSec,
+  isSelfPlayPaused: false,
+
+  // Board interaction
+  selectedSquare: null,
+  legalMovesForSelection: [],
+  pendingPromotion: null, // { from, to, color }
+  hideBoardOverlays: false,
+
+  // Engine & inspector
+  engineState: 'downloading', // 'downloading' | 'loading-cache' | 'ready' | 'error'
+  engineCached: false,
+  engineError: '',
+  downloadPct: 0,
+  downloadLoadedMb: '0.0',
+  downloadTotalMb: '52.4',
+  activePanelTab: 'moves', // 'moves' | 'thinking'
+  evalCpWhite: 0,
+  inspectorDepth: 0,
+  inspectorNodes: 0,
+  inspectorNps: 0,
+  inspectorLines: [],
+
+  // Search flags
+  isEngineThinking: false,
+  isHintSearching: false,
+  hintMove: null, // { from, to, uci }
+  isAnalysisEnabled: false,
+  isAnalyzing: false,
+  analysisSnapshot: null,
+  analysisElapsedSec: 0,
+  analysisStartTs: 0,
+
+  // Play & Learn
+  playLearnPicks: [], // [{ from, to, promotion, uci }]
+  playLearnExcludedUcis: new Set(),
+  playLearnAttempt: 1,
+  playLearnBanner: '',
+  playLearnBannerIsSuccess: false,
+  playLearnLastSnapshot: null,
+  isEvaluatingPlayLearn: false,
+  playLearnEvalProgress: { done: 0, total: 3 },
+  playLearnTotalMoves: 0,
+  playLearnFirstTryHits: 0,
+
+  // New Game modal draft
+  draftSide: 'white', // 'white' | 'black' | 'random' | 'twoPlayer' | 'engineVsEngine'
+  draftPlayLearn: false,
+  draftTimeControl: prefs.timeControl,
+  draftStrength: prefs.strength,
+
+  // Load modal tab
+  loadTab: 'top20',
+  topGamesQuery: '',
+};
+
+let clockInterval = null;
+let analysisTimerInterval = null;
+let wakeLockSentinel = null;
+let bannerHideTimer = null;
+let selfPlayDelayTimer = null;
+let searchRunId = 0;
+
+// ── Screen Wake Lock API (keeps device awake during long MultiPV-5 analysis) ──
+async function acquireWakeLock() {
+  if (!navigator.wakeLock?.request) return;
+  if (wakeLockSentinel && !wakeLockSentinel.released) return;
+  try {
+    wakeLockSentinel = await navigator.wakeLock.request('screen');
+    wakeLockSentinel.addEventListener('release', () => {
+      wakeLockSentinel = null;
+      renderStatus();
+    });
+    renderStatus();
+  } catch (_) {}
+}
+
+async function releaseWakeLock() {
+  if (!wakeLockSentinel) return;
+  try {
+    await wakeLockSentinel.release();
+  } catch (_) {}
+  wakeLockSentinel = null;
+  renderStatus();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && (state.isAnalyzing || state.isEngineThinking)) {
+    acquireWakeLock();
+  }
+});
+
+// ── Mutual Link Resolution (ChessBest <-> 8zChess across both domains) ──
+function resolveChessBestHref() {
+  const host = (window.location.hostname || '').toLowerCase();
+  return host.endsWith('chessbest.org') ? '/' : '/chess/';
+}
+
+function syncMutualLinks() {
+  const cbHref = resolveChessBestHref();
+  const footerLink = byId('footerChessBestLink');
+  const aboutLink = byId('aboutChessBestLink');
+  if (footerLink) footerLink.href = cbHref;
+  if (aboutLink) aboutLink.href = cbHref;
+}
+
+// ── Helper Getters ──
+function tr(key, vars) {
+  return t(prefs.lang, key, vars);
+}
+
+function getStrengthLabel(id, full = false) {
+  if (id === 'casual') return tr('strCasual');
+  if (id === 'club') return tr('strClub');
+  if (id === 'strong') return tr('strStrong');
+  return full ? tr('strMaxFull') : tr('strMax');
+}
+
+function getAnalysisDurationPreset() {
+  return ANALYSIS_DURATIONS.find((d) => d.id === prefs.analysisDuration) || ANALYSIS_DURATIONS[2];
+}
+
+function getDurationLabel(preset) {
+  return prefs.lang === 'sl' ? preset.labelSl : preset.labelEn;
+}
+
+function isPlayLearnMode() {
+  return state.playMode === 'playLearnWhite' || state.playMode === 'playLearnBlack';
+}
+
+function isEngineVsEngine() {
+  return state.playMode === 'engineVsEngine';
+}
+
+function isViewingLive() {
+  return state.viewingPly === state.moveHistory.length;
+}
+
+function displayedFen() {
+  const idx = Math.max(0, Math.min(state.viewingPly, state.timelineFens.length - 1));
+  return state.timelineFens[idx];
+}
+
+function liveFen() {
+  return state.timelineFens[state.timelineFens.length - 1];
+}
+
+function displayedLastMove() {
+  if (state.viewingPly <= 0 || state.viewingPly > state.moveHistory.length) return null;
+  return state.moveHistory[state.viewingPly - 1];
+}
+
+function isGameOver() {
+  return state.status.type !== 'ongoing';
+}
+
+function isTournamentLocked() {
+  return prefs.tournamentMode && !isGameOver();
+}
+
+function isHumanTurn() {
+  if (state.isEngineThinking || state.isEvaluatingPlayLearn) return false;
+  if (!isViewingLive()) {
+    if (isTournamentLocked()) return false;
+    const g = createChess(displayedFen());
+    return g.moves().length > 0;
+  }
+  if (isGameOver()) return false;
+  const turn = createChess(liveFen()).turn();
+  if (state.playMode === 'twoPlayer') return true;
+  if (state.playMode === 'engineVsEngine') return false;
+  if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') return turn === 'w';
+  return turn === 'b';
+}
+
+function isPlayLearnPickActive() {
+  return isPlayLearnMode() && isViewingLive() && isHumanTurn() && !isGameOver();
+}
+
+function playLearnTargetCount() {
+  if (!isPlayLearnPickActive()) return 3;
+  const legal = createChess(displayedFen()).moves({ verbose: true });
+  const untried = legal.filter((m) => !state.playLearnExcludedUcis.has(moveToUci(m)));
+  return Math.max(1, Math.min(3, untried.length));
+}
+
+function canUndo() {
+  if (isTournamentLocked()) return false;
+  if (state.isEvaluatingPlayLearn) return false;
+  if (state.playLearnPicks.length > 0) return true;
+  return state.moveHistory.length > 0 && !state.isEngineThinking;
+}
+
+function canHint() {
+  if (isTournamentLocked()) return false;
+  return !state.isEngineThinking && !state.isEvaluatingPlayLearn;
+}
+
+function getOnBoardBadges() {
+  if (!state.isAnalysisEnabled || !state.analysisSnapshot || !state.analysisSnapshot.lines?.length) {
+    return [];
+  }
+  const seenDest = new Set();
+  const badges = [];
+  for (const line of state.analysisSnapshot.lines) {
+    if (line.rank !== 1 && !line.isQualityGood) continue;
+    if (!seenDest.has(line.to)) {
+      seenDest.add(line.to);
+      badges.push(line);
+    }
+  }
+  return badges;
+}
+
+// ── Engine Controller Setup ──
+const engine = new Z8ChessEngineController({
+  onStatus(info) {
+    state.engineState = info.state;
+    state.engineCached = !!info.cached;
+    state.engineError = info.error || '';
+    renderHeader();
+    renderNnueBanner();
+    renderSettingsModalContent();
+    if (info.state === 'ready') {
+      clearTimeout(bannerHideTimer);
+      bannerHideTimer = setTimeout(() => {
+        const banner = byId('nnueBanner');
+        if (banner && state.engineState === 'ready') banner.hidden = true;
+      }, 2800);
+    }
+  },
+  onProgress(p) {
+    const total = p.total || 55411218;
+    const loaded = Math.min(total, p.loaded || 0);
+    state.downloadPct = Math.min(100, Math.round((loaded / total) * 100));
+    state.downloadLoadedMb = (loaded / 1048576).toFixed(1);
+    state.downloadTotalMb = (total / 1048576).toFixed(1);
+    renderHeader();
+    renderNnueBanner();
+  },
+});
+
+// ── Search Lifecycle & Cancellation ──
+function stopAnalysisTimer() {
+  if (analysisTimerInterval) {
+    clearInterval(analysisTimerInterval);
+    analysisTimerInterval = null;
+  }
+}
+
+function startAnalysisTimer(maxSeconds) {
+  stopAnalysisTimer();
+  state.analysisStartTs = Date.now();
+  state.analysisElapsedSec = 0;
+  analysisTimerInterval = setInterval(() => {
+    if (!state.isAnalyzing) {
+      stopAnalysisTimer();
+      return;
+    }
+    const el = Math.floor((Date.now() - state.analysisStartTs) / 1000);
+    state.analysisElapsedSec = Math.min(el, maxSeconds);
+    renderStatus();
+    if (state.activePanelTab === 'thinking') renderInspector();
+  }, 1000);
+}
+
+async function stopAllSearches() {
+  searchRunId++;
+  clearTimeout(selfPlayDelayTimer);
+  stopAnalysisTimer();
+  state.isEngineThinking = false;
+  state.isHintSearching = false;
+  state.isAnalyzing = false;
+  state.isEvaluatingPlayLearn = false;
+  await releaseWakeLock();
+  await engine.stop();
+  renderAll();
+}
+
+async function stopAnalysisOnly() {
+  searchRunId++;
+  stopAnalysisTimer();
+  state.isAnalyzing = false;
+  if (!state.isEngineThinking && !state.isHintSearching) {
+    await releaseWakeLock();
+  }
+  await engine.stop();
+}
+
+// ── Live MultiPV-5 Analysis ──
+async function toggleAnalysis() {
+  state.isAnalysisEnabled = !state.isAnalysisEnabled;
+  if (state.isAnalysisEnabled) {
+    state.hintMove = null;
+    if (isEngineVsEngine() && !state.isSelfPlayPaused) {
+      state.isSelfPlayPaused = true;
+      await stopAllSearches();
+      state.isAnalysisEnabled = true;
+    }
+    renderAll();
+    triggerLiveAnalysis();
+  } else {
+    state.analysisSnapshot = null;
+    await stopAnalysisOnly();
+    renderAll();
+  }
+}
+
+async function triggerLiveAnalysis() {
+  if (!state.isAnalysisEnabled) return;
+  if (state.isEngineThinking || state.isEvaluatingPlayLearn) return;
+
+  const fen = displayedFen();
+  const legal = createChess(fen).moves();
+  if (!legal.length) {
+    state.analysisSnapshot = null;
+    await stopAnalysisOnly();
+    renderAll();
+    return;
+  }
+
+  const runId = ++searchRunId;
+  stopAnalysisTimer();
+  state.isHintSearching = false;
+  state.hintMove = null;
+  state.isAnalyzing = true;
+
+  const dur = getAnalysisDurationPreset();
+  const targetMs = dur.seconds * 1000;
+  const historyUci = state.customStart
+    ? []
+    : state.moveHistory.slice(0, state.viewingPly).map((m) => m.uci);
+
+  startAnalysisTimer(dur.seconds);
+  acquireWakeLock();
+  renderAll();
+
+  try {
+    const res = await engine.search({
+      fen,
+      historyUci,
+      customStart: state.customStart,
+      multiPv: 5,
+      movetime: targetMs,
+      onSnapshot(snap) {
+        if (runId !== searchRunId || !state.isAnalysisEnabled) return;
+        applyMultiPvSnapshot(snap);
+      },
+    });
+    if (runId !== searchRunId) return;
+    stopAnalysisTimer();
+    state.isAnalyzing = false;
+    await releaseWakeLock();
+    if (!res.aborted && res.snapshot && state.isAnalysisEnabled) {
+      applyMultiPvSnapshot(res.snapshot);
+    }
+    renderAll();
+  } catch (_) {
+    if (runId !== searchRunId) return;
+    stopAnalysisTimer();
+    state.isAnalyzing = false;
+    await releaseWakeLock();
+    renderAll();
+  }
+}
+
+function applyMultiPvSnapshot(snap) {
+  state.analysisSnapshot = snap;
+  state.inspectorDepth = snap.depth;
+  state.inspectorNodes = snap.nodes;
+  state.inspectorNps = snap.nps;
+  state.inspectorLines = snap.lines;
+  if (snap.lines[0]) {
+    state.evalCpWhite = snap.lines[0].scoreCpWhite;
+  }
+  renderHeader();
+  renderEvalBar();
+  renderBoardOverlays();
+  renderStatus();
+  if (state.activePanelTab === 'thinking') renderInspector();
+}
+
+// ── Hint Toggle (ON / OFF) ──
+async function requestOrStopHint() {
+  if (state.isHintSearching) {
+    searchRunId++;
+    state.isHintSearching = false;
+    state.hintMove = null;
+    await engine.stop();
+    await releaseWakeLock();
+    renderAll();
+    return;
+  }
+  if (state.hintMove) {
+    state.hintMove = null;
+    renderAll();
+    return;
+  }
+  if (!canHint()) return;
+
+  const fen = displayedFen();
+  if (!createChess(fen).moves().length) return;
+
+  const wasAnalysisOn = state.isAnalysisEnabled;
+  if (state.isAnalyzing) {
+    stopAnalysisTimer();
+    state.isAnalyzing = false;
+  }
+
+  const runId = ++searchRunId;
+  state.isHintSearching = true;
+  state.hintMove = null;
+  renderAll();
+
+  const historyUci = state.customStart
+    ? []
+    : state.moveHistory.slice(0, state.viewingPly).map((m) => m.uci);
+
+  try {
+    const res = await engine.search({
+      fen,
+      historyUci,
+      customStart: state.customStart,
+      multiPv: 1,
+      movetime: 1500,
+      onSnapshot(snap) {
+        if (runId !== searchRunId) return;
+        state.inspectorDepth = snap.depth;
+        state.inspectorNodes = snap.nodes;
+        state.inspectorNps = snap.nps;
+        state.inspectorLines = snap.lines;
+        const top = snap.lines[0];
+        if (top) {
+          state.evalCpWhite = top.scoreCpWhite;
+          state.hintMove = { from: top.from, to: top.to, uci: top.uciMove };
+          renderHeader();
+          renderEvalBar();
+          renderBoard();
+          renderBoardOverlays();
+          if (state.activePanelTab === 'thinking') renderInspector();
+        }
+      },
+    });
+    if (runId !== searchRunId) return;
+    state.isHintSearching = false;
+    if (!res.aborted && res.snapshot?.lines?.[0]) {
+      const top = res.snapshot.lines[0];
+      state.inspectorDepth = res.snapshot.depth;
+      state.inspectorNodes = res.snapshot.nodes;
+      state.inspectorNps = res.snapshot.nps;
+      state.inspectorLines = res.snapshot.lines;
+      state.evalCpWhite = top.scoreCpWhite;
+      state.hintMove = { from: top.from, to: top.to, uci: top.uciMove };
+    }
+    renderAll();
+    if (wasAnalysisOn && state.isAnalysisEnabled && !state.hintMove) {
+      triggerLiveAnalysis();
+    }
+  } catch (_) {
+    if (runId !== searchRunId) return;
+    state.isHintSearching = false;
+    renderAll();
+  }
+}
+
+// ── Engine Move Execution ──
+function scheduleEngineMove(delayMs = 0) {
+  if (isGameOver()) return;
+  if (isEngineVsEngine() && state.isSelfPlayPaused) return;
+
+  clearTimeout(selfPlayDelayTimer);
+  const runId = ++searchRunId;
+  stopAnalysisTimer();
+  state.isAnalyzing = false;
+  state.isHintSearching = false;
+  state.hintMove = null;
+  state.isEngineThinking = true;
+  acquireWakeLock();
+  renderAll();
+
+  const exec = async () => {
+    if (runId !== searchRunId) return;
+    const fen = liveFen();
+    const historyUci = state.customStart ? [] : state.moveHistory.map((m) => m.uci);
+    const cfg = STRENGTH_CONFIG[prefs.strength] || STRENGTH_CONFIG.max;
+
+    // Smart clock-aware cap in timed games for Max Power / Strong
+    let movetime = cfg.movetimeMs;
+    const tc = TIME_CONTROLS[prefs.timeControl];
+    if (tc.initialSec > 0 && cfg.depth === 0) {
+      const side = createChess(fen).turn();
+      const remSec = side === 'w' ? state.whiteTimeRemaining : state.blackTimeRemaining;
+      if (remSec > 0) {
+        const budgetMs = Math.round((remSec / 28 + tc.incSec * 0.7) * 1000);
+        movetime = Math.max(350, Math.min(cfg.movetimeMs, budgetMs));
+      }
+    }
+
+    try {
+      const res = await engine.search({
+        fen,
+        historyUci,
+        customStart: state.customStart,
+        multiPv: 1,
+        depth: cfg.depth,
+        movetime,
+        onSnapshot(snap) {
+          if (runId !== searchRunId) return;
+          state.inspectorDepth = snap.depth;
+          state.inspectorNodes = snap.nodes;
+          state.inspectorNps = snap.nps;
+          if (snap.lines[0]) {
+            state.evalCpWhite = snap.lines[0].scoreCpWhite;
+          }
+          renderHeader();
+          renderEvalBar();
+          renderStatus();
+          if (state.activePanelTab === 'thinking') renderInspector();
+        },
+      });
+      if (runId !== searchRunId) return;
+      state.isEngineThinking = false;
+      await releaseWakeLock();
+      if (res.aborted) {
+        renderAll();
+        return;
+      }
+
+      if (res.snapshot) {
+        state.inspectorDepth = res.snapshot.depth;
+        state.inspectorNodes = res.snapshot.nodes;
+        state.inspectorNps = res.snapshot.nps;
+        state.inspectorLines = res.snapshot.lines;
+        if (res.snapshot.lines[0]) {
+          state.evalCpWhite = res.snapshot.lines[0].scoreCpWhite;
+        }
+      }
+
+      const bestUci = res.bestMove;
+      const g = createChess(fen);
+      let mv = null;
+      if (bestUci) {
+        const p = parseUci(bestUci);
+        if (p) mv = g.move({ from: p.from, to: p.to, promotion: p.promotion });
+      }
+      if (!mv) {
+        const fallback = g.moves({ verbose: true })[0];
+        if (fallback) mv = g.move(fallback);
+      }
+      if (mv) {
+        commitMove({ from: mv.from, to: mv.to, promotion: mv.promotion });
+      } else {
+        renderAll();
+      }
+    } catch (_) {
+      if (runId !== searchRunId) return;
+      state.isEngineThinking = false;
+      await releaseWakeLock();
+      renderAll();
+    }
+  };
+
+  if (delayMs > 0) {
+    selfPlayDelayTimer = setTimeout(exec, delayMs);
+  } else {
+    exec();
+  }
+}
+
+// ── Play & Learn (3-Candidate Trainer) ──
+function clearPlayLearnRound(resetStats = false) {
+  state.playLearnPicks = [];
+  state.playLearnExcludedUcis = new Set();
+  state.playLearnAttempt = 1;
+  state.playLearnLastSnapshot = null;
+  if (resetStats) {
+    state.playLearnBanner = '';
+    state.playLearnBannerIsSuccess = false;
+    state.playLearnTotalMoves = 0;
+    state.playLearnFirstTryHits = 0;
+  }
+}
+
+function handlePlayLearnPick(moveObj) {
+  const uci = moveToUci(moveObj);
+  if (state.playLearnExcludedUcis.has(uci)) {
+    state.playLearnBannerIsSuccess = false;
+    state.playLearnBanner = tr('playLearnAlreadyTried');
+    renderStatus();
+    return;
+  }
+
+  const existingIdx = state.playLearnPicks.findIndex((p) => p.uci === uci);
+  if (existingIdx >= 0) {
+    state.playLearnPicks.splice(existingIdx, 1);
+    renderAll();
+    return;
+  }
+
+  state.playLearnPicks.push({
+    from: moveObj.from,
+    to: moveObj.to,
+    promotion: moveObj.promotion || null,
+    uci,
+  });
+  renderAll();
+
+  if (state.playLearnPicks.length >= playLearnTargetCount()) {
+    evaluatePlayLearnPicks();
+  }
+}
+
+async function evaluatePlayLearnPicks() {
+  const picks = state.playLearnPicks.slice();
+  if (!picks.length) return;
+
+  const runId = ++searchRunId;
+  stopAnalysisTimer();
+  state.isAnalyzing = false;
+  state.isHintSearching = false;
+  state.isEvaluatingPlayLearn = true;
+  state.playLearnEvalProgress = { done: 0, total: picks.length };
+  renderAll();
+
+  const fen = liveFen();
+  const historyUci = state.customStart ? [] : state.moveHistory.map((m) => m.uci);
+  const candUcis = picks.map((p) => p.uci);
+
+  try {
+    const snap = await engine.evaluateCandidates({
+      fen,
+      historyUci,
+      customStart: state.customStart,
+      candidateUcis: candUcis,
+      onStep(done, total) {
+        if (runId !== searchRunId) return;
+        state.playLearnEvalProgress = { done, total };
+        renderStatus();
+      },
+    });
+    if (runId !== searchRunId) return;
+    state.isEvaluatingPlayLearn = false;
+    if (!snap) {
+      renderAll();
+      return;
+    }
+
+    state.playLearnLastSnapshot = snap;
+    state.evalCpWhite = snap.bestScoreCpWhite;
+    state.inspectorDepth = snap.bestDepth;
+
+    const summary = snap.candidates
+      .map((c) => `${c.sanMove} ${formatScore(c.scoreCpWhite, prefs.evalFormat)}${c.isGood ? '✓' : '✗'}`)
+      .join(' · ');
+
+    if (snap.winningIndex >= 0 && snap.winningIndex < snap.candidates.length) {
+      const winner = snap.candidates[snap.winningIndex];
+      const winPick = picks.find((p) => p.uci === winner.uciMove) || parseUci(winner.uciMove);
+      state.playLearnTotalMoves += 1;
+      if (state.playLearnAttempt === 1) state.playLearnFirstTryHits += 1;
+      state.playLearnBannerIsSuccess = true;
+      state.playLearnBanner = tr('playLearnPlayed', {
+        san: winner.sanMove,
+        score: formatScore(winner.scoreCpWhite, prefs.evalFormat),
+        summary,
+      });
+      state.playLearnPicks = [];
+      state.playLearnExcludedUcis = new Set();
+      state.playLearnAttempt = 1;
+      if (winPick) {
+        commitMove({ from: winPick.from, to: winPick.to, promotion: winPick.promotion });
+      } else {
+        renderAll();
+      }
+    } else {
+      for (const u of candUcis) state.playLearnExcludedUcis.add(u);
+      state.playLearnPicks = [];
+      state.playLearnAttempt += 1;
+      const nextTarget = playLearnTargetCount();
+      state.playLearnBannerIsSuccess = false;
+      state.playLearnBanner = tr('playLearnNoneGood', {
+        n: candUcis.length,
+        next: nextTarget,
+        attempt: state.playLearnAttempt,
+      });
+      renderAll();
+    }
+  } catch (_) {
+    if (runId !== searchRunId) return;
+    state.isEvaluatingPlayLearn = false;
+    renderAll();
+  }
+}
+
+// ── Game Lifecycle & Move Commit ──
+function rebuildRepetitionCounts() {
+  const counts = {};
+  for (const f of state.timelineFens) {
+    const k = repetitionKey(f);
+    counts[k] = (counts[k] || 0) + 1;
+  }
+  state.repetitionCounts = counts;
+}
+
+function evaluateTerminalStatus(fen, repCount) {
+  const g = createChess(fen);
+  if (g.in_checkmate()) {
+    const winner = g.turn() === 'w' ? 'b' : 'w';
+    state.status = { type: 'checkmate', winner };
+  } else if (g.in_stalemate()) {
+    state.status = { type: 'stalemate', winner: null };
+  } else if (repCount >= 3) {
+    state.status = { type: 'drawThreefold', winner: null };
+  } else if (Number(fen.split(' ')[4]) >= 100) {
+    state.status = { type: 'drawFiftyMove', winner: null };
+  } else if (g.insufficient_material()) {
+    state.status = { type: 'drawInsufficient', winner: null };
+  } else {
+    state.status = { type: 'ongoing', winner: null };
+  }
+}
+
+function branchIfReviewingHistory() {
+  if (isViewingLive()) return;
+  const keep = Math.max(0, Math.min(state.viewingPly, state.moveHistory.length));
+  state.moveHistory = state.moveHistory.slice(0, keep);
+  state.timelineFens = state.timelineFens.slice(0, keep + 1);
+  rebuildRepetitionCounts();
+  state.status = { type: 'ongoing', winner: null };
+}
+
+function handleUserChosenMove(moveObj) {
+  state.selectedSquare = null;
+  state.legalMovesForSelection = [];
+  if (isPlayLearnPickActive()) {
+    handlePlayLearnPick(moveObj);
+  } else {
+    branchIfReviewingHistory();
+    commitMove(moveObj);
+  }
+}
+
+function commitMove(moveObj) {
+  const curFen = liveFen();
+  const g = createChess(curFen);
+  const mover = g.turn();
+  const fullmove = Number(curFen.split(' ')[5]) || 1;
+  const played = g.move({ from: moveObj.from, to: moveObj.to, promotion: moveObj.promotion });
+  if (!played) return;
+
+  const nextFen = g.fen();
+  state.timelineFens.push(nextFen);
+  state.moveHistory.push({
+    from: played.from,
+    to: played.to,
+    promotion: played.promotion || null,
+    san: played.san,
+    uci: moveToUci(played),
+    color: mover,
+    fullmove,
+    fenAfter: nextFen,
+  });
+  state.viewingPly = state.moveHistory.length;
+  state.selectedSquare = null;
+  state.legalMovesForSelection = [];
+  state.hintMove = null;
+  state.analysisSnapshot = null;
+
+  const tc = TIME_CONTROLS[prefs.timeControl];
+  if (tc.initialSec > 0 && tc.incSec > 0) {
+    if (mover === 'w') state.whiteTimeRemaining += tc.incSec;
+    else state.blackTimeRemaining += tc.incSec;
+  }
+
+  const rk = repetitionKey(nextFen);
+  const repCount = (state.repetitionCounts[rk] || 0) + 1;
+  state.repetitionCounts[rk] = repCount;
+
+  evaluateTerminalStatus(nextFen, repCount);
+  startClockIfNeeded();
+
+  if (!isGameOver()) {
+    if (isEngineVsEngine()) {
+      if (!state.isSelfPlayPaused) {
+        scheduleEngineMove(260);
+      } else if (state.isAnalysisEnabled) {
+        triggerLiveAnalysis();
+      }
+    } else if (state.playMode === 'twoPlayer') {
+      if (state.isAnalysisEnabled) {
+        triggerLiveAnalysis();
+      } else {
+        state.evalCpWhite = staticEvalWhite(nextFen);
+      }
+    } else if (!isHumanTurn()) {
+      scheduleEngineMove(120);
+    } else if (state.isAnalysisEnabled) {
+      triggerLiveAnalysis();
+    }
+  } else {
+    stopClock();
+    if (state.isAnalyzing) stopAnalysisOnly();
+  }
+
+  renderAll();
+}
+
+async function resetGame() {
+  await stopAllSearches();
+  stopClock();
+  await engine.newGame();
+
+  state.startFen = START_FEN;
+  state.customStart = false;
+  state.timelineFens = [START_FEN];
+  state.moveHistory = [];
+  state.viewingPly = 0;
+  state.repetitionCounts = { [repetitionKey(START_FEN)]: 1 };
+  state.status = { type: 'ongoing', winner: null };
+  state.selectedSquare = null;
+  state.legalMovesForSelection = [];
+  state.pendingPromotion = null;
+  state.evalCpWhite = 0;
+  state.hintMove = null;
+  state.analysisSnapshot = null;
+  state.inspectorLines = [];
+  state.inspectorDepth = 0;
+  state.inspectorNodes = 0;
+  state.inspectorNps = 0;
+  state.isSelfPlayPaused = false;
+  clearPlayLearnRound(true);
+
+  const tc = TIME_CONTROLS[prefs.timeControl];
+  state.whiteTimeRemaining = tc.initialSec;
+  state.blackTimeRemaining = tc.initialSec;
+  state.boardFlipped = (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack');
+
+  startClockIfNeeded();
+  renderAll();
+
+  if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack' || isEngineVsEngine()) {
+    scheduleEngineMove(150);
+  } else if (state.isAnalysisEnabled) {
+    triggerLiveAnalysis();
+  }
+}
+
+async function undoMove() {
+  if (!canUndo()) return;
+  if (state.playLearnPicks.length > 0) {
+    state.playLearnPicks.pop();
+    renderAll();
+    return;
+  }
+
+  await stopAllSearches();
+  if (isEngineVsEngine()) state.isSelfPlayPaused = true;
+  if (!isViewingLive()) branchIfReviewingHistory();
+
+  const isHumanVsAi =
+    state.playMode === 'playWhite' ||
+    state.playMode === 'playBlack' ||
+    isPlayLearnMode();
+  const steps = (isHumanVsAi && state.moveHistory.length >= 2 && isHumanTurn()) ? 2 : 1;
+
+  for (let i = 0; i < steps; i++) {
+    if (!state.moveHistory.length || state.timelineFens.length <= 1) break;
+    state.moveHistory.pop();
+    state.timelineFens.pop();
+  }
+
+  state.viewingPly = state.moveHistory.length;
+  rebuildRepetitionCounts();
+  state.selectedSquare = null;
+  state.legalMovesForSelection = [];
+  state.hintMove = null;
+  state.analysisSnapshot = null;
+  state.status = { type: 'ongoing', winner: null };
+  clearPlayLearnRound(false);
+  state.evalCpWhite = staticEvalWhite(liveFen());
+  renderAll();
+
+  if (state.isAnalysisEnabled) {
+    triggerLiveAnalysis();
+  }
+}
+
+function selectPly(ply) {
+  const clamped = Math.max(0, Math.min(ply, state.moveHistory.length));
+  if (clamped === state.viewingPly) return;
+  if (isEngineVsEngine() && !state.isSelfPlayPaused) {
+    state.isSelfPlayPaused = true;
+    stopAllSearches();
+  }
+  state.viewingPly = clamped;
+  state.selectedSquare = null;
+  state.legalMovesForSelection = [];
+  state.hintMove = null;
+  state.playLearnPicks = [];
+  state.analysisSnapshot = null;
+  if (state.isAnalysisEnabled) {
+    triggerLiveAnalysis();
+  } else {
+    state.evalCpWhite = staticEvalWhite(displayedFen());
+  }
+  renderAll();
+}
+
+async function playAnalysisCandidate(line) {
+  if (state.isEngineThinking || state.isEvaluatingPlayLearn) return;
+  const g = createChess(displayedFen());
+  const parsed = parseUci(line.uciMove);
+  if (!parsed) return;
+  const check = g.move({ from: parsed.from, to: parsed.to, promotion: parsed.promotion });
+  if (!check) return;
+  if (isEngineVsEngine()) {
+    state.isSelfPlayPaused = true;
+    await stopAllSearches();
+  }
+  handleUserChosenMove({ from: parsed.from, to: parsed.to, promotion: parsed.promotion });
+}
+
+async function loadPositionOrPgn(rawText) {
+  const parsed = parsePositionOrPgn(rawText);
+  if (!parsed) return tr('errParsePgnFen');
+
+  await stopAllSearches();
+  stopClock();
+  await engine.newGame();
+
+  state.startFen = parsed.startFen;
+  state.customStart = parsed.customStart;
+  state.timelineFens = [parsed.startFen, ...parsed.moves.map((m) => m.fenAfter)];
+  state.moveHistory = parsed.moves;
+  state.viewingPly = parsed.moves.length;
+  rebuildRepetitionCounts();
+
+  state.selectedSquare = null;
+  state.legalMovesForSelection = [];
+  state.hintMove = null;
+  state.analysisSnapshot = null;
+  state.pendingPromotion = null;
+  state.isSelfPlayPaused = isEngineVsEngine();
+  clearPlayLearnRound(false);
+
+  const tc = TIME_CONTROLS[prefs.timeControl];
+  state.whiteTimeRemaining = tc.initialSec;
+  state.blackTimeRemaining = tc.initialSec;
+
+  const finalFen = liveFen();
+  evaluateTerminalStatus(finalFen, state.repetitionCounts[repetitionKey(finalFen)] || 1);
+  state.evalCpWhite = staticEvalWhite(finalFen);
+  startClockIfNeeded();
+  renderAll();
+
+  if (state.isAnalysisEnabled && !isGameOver()) {
+    triggerLiveAnalysis();
+  } else if (!isGameOver() && !isEngineVsEngine() && !isHumanTurn()) {
+    scheduleEngineMove(200);
+  }
+  return null;
+}
+
+// ── Clocks (Tournament Mode OFF = visual red orientation only, never blocks!) ──
+function stopClock() {
+  if (clockInterval) {
+    clearInterval(clockInterval);
+    clockInterval = null;
+  }
+}
+
+function startClockIfNeeded() {
+  stopClock();
+  const tc = TIME_CONTROLS[prefs.timeControl];
+  if (tc.initialSec <= 0) return;
+  clockInterval = setInterval(() => {
+    if (isGameOver() || !state.moveHistory.length) return;
+    if (isEngineVsEngine() && state.isSelfPlayPaused) return;
+    const turn = createChess(liveFen()).turn();
+    if (turn === 'w') {
+      state.whiteTimeRemaining = Math.max(0, state.whiteTimeRemaining - 0.2);
+      if (state.whiteTimeRemaining <= 0 && prefs.tournamentMode) {
+        state.status = { type: 'timeout', winner: 'b' };
+        stopClock();
+        stopAllSearches();
+        renderAll();
+        return;
+      }
+    } else {
+      state.blackTimeRemaining = Math.max(0, state.blackTimeRemaining - 0.2);
+      if (state.blackTimeRemaining <= 0 && prefs.tournamentMode) {
+        state.status = { type: 'timeout', winner: 'w' };
+        stopClock();
+        stopAllSearches();
+        renderAll();
+        return;
+      }
+    }
+    renderClocks();
+  }, 200);
+}
+
+function formatClock(sec) {
+  const tc = TIME_CONTROLS[prefs.timeControl];
+  if (tc.initialSec <= 0) return '∞';
+  const s = Math.max(0, Math.ceil(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function exportPgn() {
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+  const engName = `8zChess 8zVC (${getStrengthLabel(prefs.strength)})`;
+  let whiteName = 'Player White';
+  let blackName = 'Player Black';
+  if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') {
+    blackName = engName;
+  } else if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack') {
+    whiteName = engName;
+  } else if (state.playMode === 'engineVsEngine') {
+    whiteName = engName;
+    blackName = engName;
+  }
+
+  let result = '*';
+  if (state.status.type === 'checkmate' || state.status.type === 'timeout') {
+    result = state.status.winner === 'w' ? '1-0' : '0-1';
+  } else if (state.status.type !== 'ongoing') {
+    result = '1/2-1/2';
+  }
+
+  const headers = [
+    '[Event "8zChess Web PWA Game"]',
+    '[Site "BD x AI Lab · 8zChess (8zVC C110_CV)"]',
+    `[Date "${dateStr}"]`,
+    `[White "${whiteName}"]`,
+    `[Black "${blackName}"]`,
+    `[Result "${result}"]`,
+    `[TimeControl "${TIME_CONTROLS[prefs.timeControl].label}"]`,
+  ];
+  if (state.customStart) {
+    headers.push('[SetUp "1"]');
+    headers.push(`[FEN "${state.startFen}"]`);
+  }
+
+  const tokens = [];
+  state.moveHistory.forEach((rec, idx) => {
+    if (rec.color === 'w') tokens.push(`${rec.fullmove}. ${rec.san}`);
+    else if (idx === 0) tokens.push(`${rec.fullmove}... ${rec.san}`);
+    else tokens.push(rec.san);
+  });
+  tokens.push(result);
+  return `${headers.join('\n')}\n\n${tokens.join(' ')}\n`;
+}
+
+// ── Board Square Selection & Drag-and-Drop ──
+function handleSquareClick(sqName) {
+  if (!isHumanTurn()) return;
+  const fen = displayedFen();
+  const g = createChess(fen);
+
+  if (state.selectedSquare) {
+    if (state.selectedSquare === sqName) {
+      state.selectedSquare = null;
+      state.legalMovesForSelection = [];
+      renderBoard();
+      return;
+    }
+    const matching = state.legalMovesForSelection.filter((m) => m.to === sqName);
+    if (matching.length > 0) {
+      if (matching.length > 1 && matching[0].promotion) {
+        openPromotionModal(state.selectedSquare, sqName, g.turn());
+        return;
+      }
+      handleUserChosenMove({ from: matching[0].from, to: matching[0].to, promotion: matching[0].promotion });
+      return;
+    }
+  }
+
+  const piece = g.get(sqName);
+  if (piece && piece.color === g.turn()) {
+    state.selectedSquare = sqName;
+    state.legalMovesForSelection = g.moves({ square: sqName, verbose: true });
+    renderBoard();
+  } else {
+    state.selectedSquare = null;
+    state.legalMovesForSelection = [];
+    renderBoard();
+  }
+}
+
+function openPromotionModal(from, to, color) {
+  state.pendingPromotion = { from, to, color };
+  const grid = byId('promoGrid');
+  grid.innerHTML = '';
+  const pieces = [
+    { type: 'q', label: tr('queen') },
+    { type: 'r', label: tr('rook') },
+    { type: 'b', label: tr('bishop') },
+    { type: 'n', label: tr('knight') },
+  ];
+  for (const p of pieces) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'promo-btn';
+    btn.innerHTML = `<span class="promo-piece">${getPieceSvg(color, p.type)}</span><span>${p.label}</span>`;
+    btn.addEventListener('click', () => {
+      const pending = state.pendingPromotion;
+      state.pendingPromotion = null;
+      byId('modalPromotion').close();
+      if (pending) {
+        handleUserChosenMove({ from: pending.from, to: pending.to, promotion: p.type });
+      }
+    });
+    grid.appendChild(btn);
+  }
+  byId('promoTitle').textContent = tr('promoteTitle');
+  byId('modalPromotion').showModal();
+}
+
+// Unified pointer drag-and-drop + click handler on the board
+let dragCtx = null;
+
+function squareFromPoint(clientX, clientY) {
+  const frame = byId('boardFrame');
+  const rect = frame.getBoundingClientRect();
+  if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+    return null;
+  }
+  const colIdx = Math.min(7, Math.max(0, Math.floor(((clientX - rect.left) / rect.width) * 8)));
+  const rowIdx = Math.min(7, Math.max(0, Math.floor(((clientY - rect.top) / rect.height) * 8)));
+  const rank = state.boardFlipped ? rowIdx : (7 - rowIdx);
+  const file = state.boardFlipped ? (7 - colIdx) : colIdx;
+  return `${FILES[file]}${rank + 1}`;
+}
+
+function cleanupDrag() {
+  if (!dragCtx) return;
+  if (dragCtx.ghost) dragCtx.ghost.remove();
+  if (dragCtx.sourceEl) dragCtx.sourceEl.classList.remove('is-dragging');
+  dragCtx = null;
+}
+
+function setupBoardPointerEvents() {
+  const grid = byId('boardGrid');
+
+  grid.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (!isHumanTurn()) return;
+    const sqEl = e.target.closest('.sq');
+    if (!sqEl) return;
+    const sqName = sqEl.dataset.sq;
+    const g = createChess(displayedFen());
+    const piece = g.get(sqName);
+
+    // If tapping a destination square of an already selected piece, let pointerup/click handle it cleanly
+    if (state.selectedSquare && state.legalMovesForSelection.some((m) => m.to === sqName)) {
+      return;
+    }
+
+    if (piece && piece.color === g.turn()) {
+      const sqRect = sqEl.getBoundingClientRect();
+      dragCtx = {
+        pointerId: e.pointerId,
+        fromSq: sqName,
+        piece,
+        startX: e.clientX,
+        startY: e.clientY,
+        sqSize: sqRect.width,
+        dragging: false,
+        ghost: null,
+        sourceEl: sqEl,
+        legalMoves: g.moves({ square: sqName, verbose: true }),
+      };
+      try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
+
+  grid.addEventListener('pointermove', (e) => {
+    if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
+    const dist = Math.hypot(e.clientX - dragCtx.startX, e.clientY - dragCtx.startY);
+    if (!dragCtx.dragging && dist >= 6) {
+      dragCtx.dragging = true;
+      state.selectedSquare = dragCtx.fromSq;
+      state.legalMovesForSelection = dragCtx.legalMoves;
+      renderBoard();
+      const freshSource = grid.querySelector(`.sq[data-sq="${dragCtx.fromSq}"]`);
+      if (freshSource) {
+        freshSource.classList.add('is-dragging');
+        dragCtx.sourceEl = freshSource;
+      }
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.style.width = `${dragCtx.sqSize * 0.96}px`;
+      ghost.style.height = `${dragCtx.sqSize * 0.96}px`;
+      ghost.innerHTML = getPieceSvg(dragCtx.piece.color, dragCtx.piece.type);
+      document.body.appendChild(ghost);
+      dragCtx.ghost = ghost;
+    }
+    if (dragCtx.dragging && dragCtx.ghost) {
+      dragCtx.ghost.style.left = `${e.clientX}px`;
+      dragCtx.ghost.style.top = `${e.clientY}px`;
+    }
+  });
+
+  const finishPointer = (e) => {
+    if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
+    const ctx = dragCtx;
+    const wasDragging = ctx.dragging;
+    const targetSq = squareFromPoint(e.clientX, e.clientY);
+    cleanupDrag();
+
+    if (wasDragging) {
+      if (targetSq && targetSq !== ctx.fromSq) {
+        const matching = ctx.legalMoves.filter((m) => m.to === targetSq);
+        if (matching.length > 0) {
+          if (matching.length > 1 && matching[0].promotion) {
+            openPromotionModal(ctx.fromSq, targetSq, ctx.piece.color);
+          } else {
+            handleUserChosenMove({ from: matching[0].from, to: matching[0].to, promotion: matching[0].promotion });
+          }
+          return;
+        }
+      }
+      // Dropped outside legal squares -> keep selected or clear
+      state.selectedSquare = null;
+      state.legalMovesForSelection = [];
+      renderBoard();
+    } else {
+      // Short click on own piece
+      handleSquareClick(ctx.fromSq);
+    }
+  };
+
+  grid.addEventListener('pointerup', finishPointer);
+  grid.addEventListener('pointercancel', () => cleanupDrag());
+
+  grid.addEventListener('click', (e) => {
+    // Only handle clicks on empty/enemy squares or destination squares (own-piece clicks handled by pointerup)
+    const sqEl = e.target.closest('.sq');
+    if (!sqEl) return;
+    const sqName = sqEl.dataset.sq;
+    const g = createChess(displayedFen());
+    const piece = g.get(sqName);
+    if (piece && piece.color === g.turn() && !state.legalMovesForSelection.some((m) => m.to === sqName)) {
+      return;
+    }
+    handleSquareClick(sqName);
+  });
+}
+
+// ── Rendering Functions ──
+function renderHeader() {
+  document.documentElement.lang = prefs.lang;
+  document.documentElement.dataset.lang = prefs.lang;
+  document.body.dataset.boardTheme = prefs.boardTheme;
+
+  const sub = byId('brandSubtitle');
+  if (state.engineState === 'downloading') {
+    sub.textContent = tr('appSubtitleLoading', { pct: state.downloadPct, mb: state.downloadLoadedMb });
+  } else if (state.engineState === 'loading-cache') {
+    sub.textContent = tr('appSubtitleCache');
+  } else if (state.engineState === 'error') {
+    sub.textContent = tr('appSubtitleError');
+  } else {
+    sub.textContent = tr('appSubtitleReady', {
+      strength: getStrengthLabel(prefs.strength),
+      tc: TIME_CONTROLS[prefs.timeControl].label,
+    });
+  }
+
+  const evalPill = byId('evalPill');
+  evalPill.textContent = formatScore(state.evalCpWhite, prefs.evalFormat);
+  evalPill.classList.toggle('is-black-adv', state.evalCpWhite < 0);
+
+  byId('btnFlip').setAttribute('aria-label', tr('flipBoard'));
+  byId('btnFlip').title = tr('flipBoard');
+  byId('btnInfo').setAttribute('aria-label', tr('settingsAbout'));
+  byId('btnInfo').title = tr('settingsAbout');
+  const footerBuiltOn = byId('footerBuiltOnLabel');
+  if (footerBuiltOn) footerBuiltOn.textContent = tr('footerBuiltOn');
+}
+
+function renderNnueBanner() {
+  const banner = byId('nnueBanner');
+  const txt = byId('nnueBannerText');
+  const pct = byId('nnueBannerPct');
+  const fill = byId('nnueProgressFill');
+
+  banner.classList.remove('is-ready', 'is-error');
+  if (state.engineState === 'downloading') {
+    banner.hidden = false;
+    if (state.downloadPct >= 99) {
+      txt.textContent = tr('nnueDecompressing');
+      pct.textContent = '100 %';
+      fill.style.width = '100%';
+    } else {
+      txt.textContent = tr('nnueDownloading', {
+        loaded: state.downloadLoadedMb,
+        total: state.downloadTotalMb,
+        pct: state.downloadPct,
+      });
+      pct.textContent = `${state.downloadPct} %`;
+      fill.style.width = `${state.downloadPct}%`;
+    }
+  } else if (state.engineState === 'loading-cache') {
+    banner.hidden = false;
+    txt.textContent = tr('appSubtitleCache');
+    pct.textContent = 'CACHE';
+    fill.style.width = '100%';
+  } else if (state.engineState === 'ready') {
+    banner.classList.add('is-ready');
+    txt.textContent = state.engineCached ? tr('nnueReadyCached') : tr('nnueReadyFresh');
+    pct.textContent = '64 MB';
+    fill.style.width = '100%';
+  } else if (state.engineState === 'error') {
+    banner.hidden = false;
+    banner.classList.add('is-error');
+    txt.textContent = state.engineError || tr('appSubtitleError');
+    pct.textContent = 'ERR';
+    fill.style.width = '0%';
+  }
+}
+
+function renderClocks() {
+  const curTurn = createChess(liveFen()).turn();
+  const tc = TIME_CONTROLS[prefs.timeControl];
+
+  const renderOne = (isTop) => {
+    const color = (state.boardFlipped === isTop) ? 'w' : 'b';
+    const active = !isGameOver() && isViewingLive() && curTurn === color;
+    const rem = color === 'w' ? state.whiteTimeRemaining : state.blackTimeRemaining;
+    const flagged = tc.initialSec > 0 && rem <= 0.05;
+
+    const strip = byId(isTop ? 'topClockStrip' : 'bottomClockStrip');
+    const dot = byId(isTop ? 'topClockDot' : 'bottomClockDot');
+    const nameEl = byId(isTop ? 'topClockName' : 'bottomClockName');
+    const timeEl = byId(isTop ? 'topClockTime' : 'bottomClockTime');
+
+    strip.classList.toggle('is-active', active);
+    dot.classList.toggle('is-white', color === 'w');
+    dot.classList.toggle('is-black', color === 'b');
+
+    const colorLabel = color === 'w' ? tr('white') : tr('black');
+    const strLabel = getStrengthLabel(prefs.strength);
+    let title;
+    if (state.playMode === 'twoPlayer') {
+      title = `${colorLabel} (${tr('human')})`;
+    } else if (state.playMode === 'engineVsEngine') {
+      title = `8zVC (${strLabel})`;
+    } else if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') {
+      title = color === 'b' ? `8zVC (${strLabel})` : `${colorLabel} (${tr('you')})`;
+    } else {
+      title = color === 'w' ? `8zVC (${strLabel})` : `${colorLabel} (${tr('you')})`;
+    }
+    nameEl.textContent = title;
+    timeEl.textContent = formatClock(rem);
+    timeEl.classList.toggle('is-flagged', flagged);
+  };
+
+  renderOne(true);
+  renderOne(false);
+}
+
+function renderEvalBar() {
+  const bar = byId('evalBar');
+  const topEl = byId('evalBarTop');
+  const wFrac = whiteEvalRatio(state.evalCpWhite);
+  const topFrac = state.boardFlipped ? wFrac : (1.0 - wFrac);
+  bar.classList.toggle('is-flipped', state.boardFlipped);
+  topEl.style.height = `${Math.max(2, Math.min(98, topFrac * 100)).toFixed(2)}%`;
+}
+
+function renderBoard() {
+  const grid = byId('boardGrid');
+  const fen = displayedFen();
+  const g = createChess(fen);
+  const board = g.board();
+  const legalTargets = new Set(state.legalMovesForSelection.map((m) => m.to));
+  const lastMv = displayedLastMove();
+  const checkedKingSq = g.in_check() ? findKingSquare(fen, g.turn()) : null;
+
+  const frag = document.createDocumentFragment();
+  for (let rowIdx = 0; rowIdx < 8; rowIdx++) {
+    const rank = state.boardFlipped ? rowIdx : (7 - rowIdx);
+    const boardRow = 7 - rank; // chess.js board[0] = rank 8
+    for (let colIdx = 0; colIdx < 8; colIdx++) {
+      const file = state.boardFlipped ? (7 - colIdx) : colIdx;
+      const sqName = `${FILES[file]}${rank + 1}`;
+      const isDark = ((rank + file) & 1) === 0;
+      const cell = board[boardRow][file];
+
+      const sqBtn = document.createElement('button');
+      sqBtn.type = 'button';
+      sqBtn.className = 'sq';
+      if (isDark) sqBtn.classList.add('is-dark');
+      if (lastMv && (lastMv.from === sqName || lastMv.to === sqName)) sqBtn.classList.add('is-last');
+      if (state.hintMove && !state.hideBoardOverlays && (state.hintMove.from === sqName || state.hintMove.to === sqName)) {
+        sqBtn.classList.add('is-hint');
+      }
+      if (state.selectedSquare === sqName) sqBtn.classList.add('is-selected');
+      if (checkedKingSq === sqName) sqBtn.classList.add('is-check');
+      sqBtn.dataset.sq = sqName;
+      sqBtn.setAttribute('aria-label', cell ? `${sqName} ${cell.color === 'w' ? 'White' : 'Black'} ${cell.type}` : sqName);
+
+      if (colIdx === 0) {
+        const rk = document.createElement('span');
+        rk.className = 'coord-rank';
+        rk.textContent = String(rank + 1);
+        sqBtn.appendChild(rk);
+      }
+      if (rowIdx === 7) {
+        const fl = document.createElement('span');
+        fl.className = 'coord-file';
+        fl.textContent = FILES[file];
+        sqBtn.appendChild(fl);
+      }
+
+      if (legalTargets.has(sqName)) {
+        const ind = document.createElement('span');
+        ind.className = cell ? 'legal-ring' : 'legal-dot';
+        sqBtn.appendChild(ind);
+      }
+
+      if (cell) {
+        const pw = document.createElement('span');
+        pw.className = 'piece-wrap';
+        pw.innerHTML = getPieceSvg(cell.color, cell.type);
+        sqBtn.appendChild(pw);
+      }
+
+      frag.appendChild(sqBtn);
+    }
+  }
+  grid.innerHTML = '';
+  grid.appendChild(frag);
+}
+
+function squareCenterCoords(sqName) {
+  const idx = squareIndex(sqName);
+  const rank = idx >> 3;
+  const file = idx & 7;
+  const rowIdx = state.boardFlipped ? rank : (7 - rank);
+  const colIdx = state.boardFlipped ? (7 - file) : file;
+  return {
+    xPct: (colIdx + 0.5) * 12.5,
+    yPct: (rowIdx + 0.5) * 12.5,
+    x800: (colIdx + 0.5) * 100,
+    y800: (rowIdx + 0.5) * 100,
+  };
+}
+
+function renderBoardOverlays() {
+  const svg = byId('boardArrowsSvg');
+  const layer = byId('boardBadgesLayer');
+
+  if (state.hideBoardOverlays) {
+    svg.innerHTML = '';
+    layer.innerHTML = '';
+    return;
+  }
+
+  // 1. Vector Arrows (Analysis #1, Hint, Play & Learn 1..3)
+  const arrows = [];
+  const badges = getOnBoardBadges();
+  if (state.isAnalysisEnabled && badges[0]) {
+    arrows.push({ from: badges[0].from, to: badges[0].to, kind: 'analysis' });
+  }
+  if (state.hintMove) {
+    arrows.push({ from: state.hintMove.from, to: state.hintMove.to, kind: 'hint' });
+  }
+  state.playLearnPicks.forEach((p, idx) => {
+    arrows.push({ from: p.from, to: p.to, kind: 'playLearn', num: idx + 1 });
+  });
+
+  const plPalette = ['#2ad598', '#00e5ff', '#f59e0b'];
+  const svgParts = [];
+  for (const a of arrows) {
+    const p1 = squareCenterCoords(a.from);
+    const p2 = squareCenterCoords(a.to);
+    const dx = p2.x800 - p1.x800;
+    const dy = p2.y800 - p1.y800;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 2) continue;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const sx = p1.x800 + ux * 18;
+    const sy = p1.y800 + uy * 18;
+    const tx = p2.x800 - ux * 10;
+    const ty = p2.y800 - uy * 10;
+    const headLen = 34;
+    const headHalfW = 22;
+    const shaftEx = tx - ux * headLen * 0.72;
+    const shaftEy = ty - uy * headLen * 0.72;
+    const lx = tx - ux * headLen - uy * headHalfW;
+    const ly = ty - uy * headLen + ux * headHalfW;
+    const rx = tx - ux * headLen + uy * headHalfW;
+    const ry = ty - uy * headLen - ux * headHalfW;
+
+    let color = '#2ad598';
+    let opacity = 0.50;
+    let width = 13;
+    if (a.kind === 'hint') {
+      color = '#00e5ff';
+      opacity = 0.88;
+      width = 15;
+    } else if (a.kind === 'playLearn') {
+      color = plPalette[(a.num - 1) % plPalette.length];
+      opacity = 0.82;
+      width = 14;
+    }
+
+    svgParts.push(
+      `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${shaftEx.toFixed(1)}" y2="${shaftEy.toFixed(1)}" stroke="${color}" stroke-opacity="${opacity}" stroke-width="${width}" stroke-linecap="round"/>` +
+      `<polygon points="${tx.toFixed(1)},${ty.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)} ${rx.toFixed(1)},${ry.toFixed(1)}" fill="${color}" fill-opacity="${Math.min(1, opacity + 0.08)}"/>`
+    );
+
+    if (a.num) {
+      const bx = p1.x800 + dx * 0.62;
+      const by = p1.y800 + dy * 0.62;
+      svgParts.push(
+        `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="19" fill="${color}" stroke="#ffffff" stroke-width="3"/>` +
+        `<text x="${bx.toFixed(1)}" y="${(by + 8).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="24" font-weight="900" fill="#020409">${a.num}</text>`
+      );
+    }
+  }
+  svg.innerHTML = svgParts.join('');
+
+  // 2. Top-5 Smart Quality Filtered Eval Badges directly on destination squares
+  layer.innerHTML = '';
+  if (!badges.length) return;
+  const g = createChess(displayedFen());
+  for (const line of badges) {
+    const pos = squareCenterCoords(line.to);
+    const occupied = Boolean(g.get(line.to));
+    const yShift = occupied ? -3.2 : 0; // slight lift on occupied square so piece stays clear
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'eval-badge-btn';
+    if (line.rank === 1) btn.classList.add('is-rank-1');
+    else if (line.rank === 2) btn.classList.add('is-rank-2');
+    btn.style.left = `${pos.xPct}%`;
+    btn.style.top = `${pos.yPct + yShift}%`;
+    const baseScore = formatScore(line.scoreCpWhite, prefs.evalFormat);
+    btn.textContent = line.rank === 1 ? `${baseScore}★` : baseScore;
+    btn.title = `#${line.rank} ${line.sanMove} (${baseScore})`;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playAnalysisCandidate(line);
+    });
+    layer.appendChild(btn);
+  }
+}
+
+function renderNavStrip() {
+  byId('btnNavStart').disabled = state.viewingPly === 0;
+  byId('btnNavPrev').disabled = state.viewingPly === 0;
+  byId('btnNavNext').disabled = state.viewingPly >= state.moveHistory.length;
+  byId('btnNavEnd').disabled = state.viewingPly >= state.moveHistory.length;
+
+  const hideBtn = byId('btnToggleOverlays');
+  hideBtn.textContent = state.hideBoardOverlays ? tr('showOverlays') : tr('hideOverlays');
+  hideBtn.classList.toggle('is-hidden-state', state.hideBoardOverlays);
+  hideBtn.setAttribute('aria-pressed', String(state.hideBoardOverlays));
+
+  byId('btnNavStart').title = tr('navStart');
+  byId('btnNavPrev').title = tr('navPrev');
+  byId('btnNavNext').title = tr('navNext');
+  byId('btnNavEnd').title = tr('navEnd');
+}
+
+function renderStatus() {
+  const left = byId('statusLeft');
+  const right = byId('statusRight');
+  const plBanner = byId('playLearnBanner');
+  left.innerHTML = '';
+  right.innerHTML = '';
+
+  const addSpinner = (cls = '') => {
+    const sp = document.createElement('span');
+    sp.className = `spinner ${cls}`.trim();
+    left.appendChild(sp);
+  };
+  const addText = (text, cls = '') => {
+    const s = document.createElement('span');
+    s.className = `status-text ${cls}`.trim();
+    s.textContent = text;
+    left.appendChild(s);
+  };
+
+  if (state.isEvaluatingPlayLearn) {
+    addSpinner('is-gold');
+    addText(tr('evaluatingPlayLearn', state.playLearnEvalProgress), 'is-gold');
+  } else if (state.isEngineThinking) {
+    addSpinner();
+    addText(tr('engineThinking'), 'is-green');
+    const stopBtn = document.createElement('button');
+    stopBtn.type = 'button';
+    stopBtn.className = 'mini-pill';
+    stopBtn.textContent = tr('stop');
+    stopBtn.addEventListener('click', async () => {
+      if (isEngineVsEngine()) state.isSelfPlayPaused = true;
+      await stopAllSearches();
+    });
+    left.appendChild(stopBtn);
+  } else if (state.isHintSearching) {
+    addSpinner('is-cyan');
+    addText(tr('hintSearching'), 'is-cyan');
+  } else if (isGameOver() && isViewingLive()) {
+    let msg = '';
+    if (state.status.type === 'checkmate') {
+      msg = tr('checkmate', { winner: state.status.winner === 'w' ? tr('white') : tr('black') });
+    } else if (state.status.type === 'timeout') {
+      msg = tr('timeout', { winner: state.status.winner === 'w' ? tr('white') : tr('black') });
+    } else {
+      msg = tr(state.status.type);
+    }
+    addText(msg, 'is-gold');
+  } else if (isPlayLearnPickActive()) {
+    const pill = document.createElement('span');
+    pill.className = 'mini-pill';
+    pill.textContent = tr('playLearnPick', {
+      picked: state.playLearnPicks.length,
+      target: playLearnTargetCount(),
+    });
+    left.appendChild(pill);
+  } else if (!isViewingLive()) {
+    addText(tr('reviewingPly', { ply: state.viewingPly, total: state.moveHistory.length }), 'is-cyan');
+  } else {
+    const g = createChess(displayedFen());
+    const sideLabel = g.turn() === 'w' ? tr('white') : tr('black');
+    const inCheck = g.in_check();
+    addText(tr('toMove', { side: sideLabel }) + (inCheck ? tr('checkSuffix') : ''), inCheck ? 'is-check' : '');
+  }
+
+  // Right status badges
+  if (prefs.tournamentMode) {
+    const tPill = document.createElement('span');
+    tPill.className = 'mini-pill';
+    tPill.textContent = tr('tournamentBadge');
+    right.appendChild(tPill);
+  }
+
+  if (isEngineVsEngine() && !isGameOver()) {
+    const pBtn = document.createElement('button');
+    pBtn.type = 'button';
+    pBtn.className = 'mini-pill';
+    pBtn.textContent = state.isSelfPlayPaused ? tr('resume') : tr('pause');
+    pBtn.addEventListener('click', async () => {
+      if (state.isSelfPlayPaused) {
+        state.isSelfPlayPaused = false;
+        state.viewingPly = state.moveHistory.length;
+        if (state.isAnalysisEnabled) {
+          state.isAnalysisEnabled = false;
+          await stopAnalysisOnly();
+        }
+        scheduleEngineMove(100);
+      } else {
+        state.isSelfPlayPaused = true;
+        await stopAllSearches();
+      }
+      renderAll();
+    });
+    right.appendChild(pBtn);
+  } else if (isPlayLearnMode() && state.playLearnTotalMoves > 0) {
+    const scoreEl = document.createElement('span');
+    scoreEl.className = 'mini-pill is-green';
+    scoreEl.textContent = tr('playLearnFirstTry', {
+      hits: state.playLearnFirstTryHits,
+      total: state.playLearnTotalMoves,
+    });
+    right.appendChild(scoreEl);
+  } else if (state.isAnalysisEnabled) {
+    const dur = getAnalysisDurationPreset();
+    const aWrap = document.createElement('span');
+    aWrap.className = 'mini-pill is-green';
+    const knps = state.inspectorNps ? `${Math.round(state.inspectorNps / 1000)}k` : '…';
+    aWrap.textContent = `d${Math.max(1, state.inspectorDepth)} · ${knps} · ${formatElapsed(state.analysisElapsedSec)}/${getDurationLabel(dur)}`;
+    right.appendChild(aWrap);
+  }
+
+  if (isPlayLearnMode() && state.playLearnBanner) {
+    plBanner.hidden = false;
+    plBanner.textContent = state.playLearnBanner;
+    plBanner.classList.toggle('is-success', state.playLearnBannerIsSuccess);
+  } else {
+    plBanner.hidden = true;
+  }
+}
+
+function renderActionGrid() {
+  byId('lblUndo').textContent = tr('undo');
+  byId('lblExport').textContent = tr('exportBtn');
+  byId('lblNew').textContent = tr('newGame');
+  byId('lblHint').textContent = state.isHintSearching ? tr('stop') : tr('hint');
+  byId('lblAnalysis').textContent = tr('analysis');
+  byId('lblLoad').textContent = tr('load');
+  byId('lblMoves').textContent = tr('moves');
+  byId('lblThinking').textContent = tr('thinking');
+  byId('lblSettings').textContent = tr('settings');
+
+  byId('btnUndo').disabled = !canUndo();
+
+  const hintBtn = byId('btnHint');
+  hintBtn.disabled = !canHint() && !state.isHintSearching;
+  hintBtn.classList.remove('is-active-cyan', 'is-active-red');
+  if (state.isHintSearching) hintBtn.classList.add('is-active-red');
+  else if (!isTournamentLocked() && state.hintMove) hintBtn.classList.add('is-active-cyan');
+
+  const anaBtn = byId('btnAnalysis');
+  anaBtn.classList.toggle('is-active-green', state.isAnalysisEnabled);
+  anaBtn.setAttribute('aria-pressed', String(state.isAnalysisEnabled));
+
+  const mBtn = byId('btnTabMoves');
+  const tBtn = byId('btnTabThinking');
+  mBtn.classList.toggle('is-active-cyan', state.activePanelTab === 'moves');
+  tBtn.classList.toggle('is-active-green', state.activePanelTab === 'thinking');
+}
+
+function renderInspector() {
+  const card = byId('inspectorCard');
+  const titleEl = byId('inspectorTitle');
+  const metricsEl = byId('inspectorMetrics');
+  const scrollEl = byId('inspectorScroll');
+
+  const isThinking = state.activePanelTab === 'thinking';
+  card.classList.toggle('is-thinking', isThinking);
+  titleEl.className = isThinking ? 'inspector-title-green' : 'inspector-title-cyan';
+
+  if (!isThinking) {
+    titleEl.textContent = tr('movesHeading', { ply: state.viewingPly, total: state.moveHistory.length });
+    metricsEl.textContent = '';
+
+    if (!state.moveHistory.length) {
+      scrollEl.innerHTML = `<div class="inspector-empty">${tr('movesEmpty')}</div>`;
+      return;
+    }
+
+    const list = document.createElement('div');
+    list.className = 'moves-list';
+
+    let i = 0;
+    while (i < state.moveHistory.length) {
+      const rec = state.moveHistory[i];
+      const row = document.createElement('div');
+      row.className = 'move-row';
+
+      const num = document.createElement('span');
+      num.className = 'move-num';
+      num.textContent = `${rec.fullmove}.`;
+      row.appendChild(num);
+
+      if (rec.color === 'w') {
+        const wPly = i + 1;
+        row.appendChild(makePlyChip(rec.san, wPly));
+        if (i + 1 < state.moveHistory.length && state.moveHistory[i + 1].color === 'b') {
+          const bPly = i + 2;
+          row.appendChild(makePlyChip(state.moveHistory[i + 1].san, bPly));
+          i += 2;
+        } else {
+          row.appendChild(document.createElement('span'));
+          i += 1;
+        }
+      } else {
+        const dots = document.createElement('span');
+        dots.className = 'ply-placeholder';
+        dots.textContent = '...';
+        row.appendChild(dots);
+        row.appendChild(makePlyChip(rec.san, i + 1));
+        i += 1;
+      }
+      list.appendChild(row);
+    }
+
+    scrollEl.innerHTML = '';
+    scrollEl.appendChild(list);
+    const curBtn = list.querySelector('.ply-chip.is-current');
+    if (curBtn) curBtn.scrollIntoView({ block: 'nearest' });
+  } else {
+    const dur = getAnalysisDurationPreset();
+    titleEl.textContent = state.isAnalysisEnabled
+      ? `8zVC · ${formatElapsed(state.analysisElapsedSec)} / ${getDurationLabel(dur)}`
+      : '8zVC (C110_CV · Hash 64 MB)';
+
+    const knps = state.inspectorNps ? Math.round(state.inspectorNps / 1000) : 0;
+    const wakeTag = wakeLockSentinel ? ` · ${tr('wakeLockActive')}` : '';
+    metricsEl.textContent = state.inspectorDepth > 0
+      ? `d${state.inspectorDepth} · ${formatScore(state.evalCpWhite, prefs.evalFormat)} · ${knps} kNPS${wakeTag}`
+      : '';
+
+    const frag = document.createDocumentFragment();
+
+    if (isPlayLearnMode() && state.playLearnLastSnapshot) {
+      const plSnap = state.playLearnLastSnapshot;
+      const recap = document.createElement('div');
+      recap.className = 'pl-recap';
+      const head = document.createElement('div');
+      head.className = 'pl-recap-title';
+      head.textContent = tr('playLearnBestHeader', {
+        san: plSnap.bestSan,
+        score: formatScore(plSnap.bestScoreCpWhite, prefs.evalFormat),
+      });
+      recap.appendChild(head);
+      const chips = document.createElement('div');
+      chips.className = 'pl-chips';
+      for (const c of plSnap.candidates) {
+        const ch = document.createElement('span');
+        ch.className = `pl-chip ${c.isGood ? 'is-good' : ''}`;
+        ch.textContent = `${c.sanMove} ${formatScore(c.scoreCpWhite, prefs.evalFormat)} ${c.isGood ? '✓' : '✗'}`;
+        chips.appendChild(ch);
+      }
+      recap.appendChild(chips);
+      frag.appendChild(recap);
+    }
+
+    if (!state.inspectorLines.length) {
+      const empty = document.createElement('div');
+      empty.className = 'inspector-empty';
+      empty.textContent = state.engineState === 'ready' ? tr('thinkingEmpty') : tr('thinkingWaiting');
+      frag.appendChild(empty);
+    } else {
+      const list = document.createElement('div');
+      list.className = 'pv-list';
+      for (const line of state.inspectorLines) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'pv-row';
+        if (line.rank === 1) row.classList.add('is-best');
+        if (line.isQualityGood) row.classList.add('is-good');
+
+        const rk = document.createElement('span');
+        rk.className = 'pv-rank';
+        rk.textContent = `#${line.rank}`;
+
+        const sc = document.createElement('span');
+        sc.className = 'pv-score';
+        sc.textContent = formatScore(line.scoreCpWhite, prefs.evalFormat);
+
+        const mv = document.createElement('span');
+        mv.className = 'pv-moves';
+        mv.textContent = line.sanPv || line.sanMove;
+
+        row.append(rk, sc, mv);
+        row.addEventListener('click', () => playAnalysisCandidate(line));
+        list.appendChild(row);
+      }
+      frag.appendChild(list);
+    }
+
+    scrollEl.innerHTML = '';
+    scrollEl.appendChild(frag);
+  }
+}
+
+function makePlyChip(san, ply) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'ply-chip';
+  if (state.viewingPly === ply) btn.classList.add('is-current');
+  btn.textContent = san;
+  btn.addEventListener('click', () => selectPly(ply));
+  return btn;
+}
+
+function renderAll() {
+  renderHeader();
+  renderNnueBanner();
+  renderClocks();
+  renderEvalBar();
+  renderBoard();
+  renderBoardOverlays();
+  renderNavStrip();
+  renderStatus();
+  renderActionGrid();
+  renderInspector();
+}
+
+// ── Modal: New Game ──
+function openNewGameModal() {
+  if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') state.draftSide = 'white';
+  else if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack') state.draftSide = 'black';
+  else if (state.playMode === 'twoPlayer') state.draftSide = 'twoPlayer';
+  else state.draftSide = 'engineVsEngine';
+  state.draftPlayLearn = isPlayLearnMode();
+  state.draftTimeControl = prefs.timeControl;
+  state.draftStrength = prefs.strength;
+  renderNewGameModalContent();
+  byId('modalNewGame').showModal();
+}
+
+function renderNewGameModalContent() {
+  byId('newGameTitle').textContent = tr('newGameTitle');
+  byId('modalNewGame').querySelector('.modal-close').textContent = tr('cancel');
+  byId('newSecSide').textContent = tr('secSideMode');
+  byId('newSecPlayLearn').textContent = tr('secPlayLearn');
+  byId('newPlToggleLabel').textContent = tr('playLearnToggleLabel');
+  byId('newPlToggleDesc').textContent = tr('playLearnToggleDesc');
+  byId('newSecTime').textContent = tr('secTimeControl');
+  byId('newSecStrength').textContent = tr('secStrength');
+  byId('btnStartNewGame').textContent = tr('startGame');
+
+  const sideWrap = byId('newSideChoices');
+  sideWrap.innerHTML = '';
+  const sides = [
+    { id: 'white', label: tr('modeWhite'), cls: 'is-active-green' },
+    { id: 'black', label: tr('modeBlack'), cls: 'is-active-green' },
+    { id: 'random', label: tr('modeRandom'), cls: 'is-active-cyan' },
+    { id: 'twoPlayer', label: tr('mode2P'), cls: 'is-active-cyan' },
+    { id: 'engineVsEngine', label: tr('modeEvE'), cls: 'is-active-gold' },
+  ];
+  for (const s of sides) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pill-btn ${state.draftSide === s.id ? s.cls : ''}`;
+    b.textContent = s.label;
+    b.addEventListener('click', () => {
+      state.draftSide = s.id;
+      if (s.id === 'twoPlayer' || s.id === 'engineVsEngine') {
+        state.draftPlayLearn = false;
+      }
+      renderNewGameModalContent();
+    });
+    sideWrap.appendChild(b);
+  }
+
+  const plToggle = byId('newPlayLearnToggle');
+  plToggle.checked = state.draftPlayLearn;
+  const plPitch = byId('newPlayLearnPitch');
+  plPitch.textContent = tr('playLearnPitch');
+  plPitch.hidden = !state.draftPlayLearn;
+
+  const tcWrap = byId('newTimeChoices');
+  tcWrap.innerHTML = '';
+  for (const tc of Object.values(TIME_CONTROLS)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pill-btn ${state.draftTimeControl === tc.id ? 'is-active-gold' : ''}`;
+    b.textContent = tc.label;
+    b.addEventListener('click', () => {
+      state.draftTimeControl = tc.id;
+      renderNewGameModalContent();
+    });
+    tcWrap.appendChild(b);
+  }
+
+  const stWrap = byId('newStrengthChoices');
+  stWrap.innerHTML = '';
+  for (const sid of STRENGTH_ORDER) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pill-btn ${state.draftStrength === sid ? 'is-active-cyan' : ''}`;
+    b.textContent = getStrengthLabel(sid);
+    b.addEventListener('click', () => {
+      state.draftStrength = sid;
+      renderNewGameModalContent();
+    });
+    stWrap.appendChild(b);
+  }
+}
+
+// ── Modal: Load Game / Position (Top 20 ChessBest + PGN/FEN/File) ──
+function openLoadModal() {
+  byId('loadTopError').hidden = true;
+  byId('loadCustomError').hidden = true;
+  renderLoadModalContent();
+  byId('modalLoad').showModal();
+}
+
+function renderLoadModalContent() {
+  byId('loadTitle').textContent = tr('loadTitle');
+  byId('modalLoad').querySelector('.modal-close').textContent = tr('cancel');
+  const tabTop = byId('btnLoadTabTop20');
+  const tabCust = byId('btnLoadTabCustom');
+  tabTop.textContent = tr('tabTop20');
+  tabCust.textContent = tr('tabCustom');
+  tabTop.className = `pill-btn ${state.loadTab === 'top20' ? 'is-active-gold' : ''}`;
+  tabCust.className = `pill-btn ${state.loadTab === 'custom' ? 'is-active-cyan' : ''}`;
+
+  byId('loadPaneTop20').hidden = state.loadTab !== 'top20';
+  byId('loadPaneCustom').hidden = state.loadTab !== 'custom';
+  byId('topGamesSearch').placeholder = tr('searchPlaceholder');
+  byId('loadCustomIntro').textContent = tr('loadCustomIntro');
+  byId('btnUploadPgn').textContent = tr('uploadFile');
+  byId('btnPastePgn').textContent = tr('pasteClipboard');
+  byId('btnSampleMate2').textContent = tr('mateIn2Fen');
+  byId('btnClearLoadText').textContent = tr('clear');
+  byId('loadTextInput').placeholder = tr('loadPlaceholder');
+  byId('btnLoadSubmit').textContent = tr('loadSubmit');
+
+  renderTopGamesList();
+}
+
+function renderTopGamesList() {
+  const list = byId('topGamesList');
+  const q = state.topGamesQuery.trim().toLowerCase();
+  const filtered = q
+    ? TOP_CHESSBEST_GAMES.filter((g) =>
+        g.white.toLowerCase().includes(q) ||
+        g.black.toLowerCase().includes(q) ||
+        g.event.toLowerCase().includes(q) ||
+        g.year.includes(q) ||
+        g.eco.toLowerCase().includes(q) ||
+        g.subtitleEN.toLowerCase().includes(q) ||
+        g.subtitleSL.toLowerCase().includes(q)
+      )
+    : TOP_CHESSBEST_GAMES;
+
+  list.innerHTML = '';
+  if (!filtered.length) {
+    list.innerHTML = `<div class="inspector-empty">${tr('noGamesFound')}</div>`;
+    return;
+  }
+
+  for (const game of filtered) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'game-item';
+    btn.dataset.gameId = String(game.id);
+    const sub = prefs.lang === 'sl' ? game.subtitleSL : game.subtitleEN;
+    btn.innerHTML = `
+      <div class="game-item-top">
+        <div><span class="game-item-num">#${game.id}</span><span class="game-item-players">${game.white} – ${game.black}</span></div>
+        <span class="game-item-res ${game.result === '0-1' ? 'is-black' : ''}">${game.result}</span>
+      </div>
+      <div class="game-item-meta">${game.event} (${game.year}) · ${game.eco}</div>
+      <div class="game-item-sub">${sub}</div>
+    `;
+    btn.addEventListener('click', async () => {
+      const err = await loadPositionOrPgn(game.pgn);
+      if (err) {
+        const el = byId('loadTopError');
+        el.textContent = err;
+        el.hidden = false;
+      } else {
+        byId('modalLoad').close();
+      }
+    });
+    list.appendChild(btn);
+  }
+}
+
+// ── Modal: Export PGN / FEN ──
+function openExportModal() {
+  byId('exportTitle').textContent = tr('exportTitle');
+  byId('modalExport').querySelector('.modal-close').textContent = tr('close');
+  byId('exportPgnLabel').textContent = tr('pgnLabel');
+  byId('exportFenLabel').textContent = tr('fenLabel');
+  byId('btnCopyPgn').textContent = tr('copyPgn');
+  byId('btnDownloadPgn').textContent = tr('downloadPgn');
+  byId('btnCopyFen').textContent = tr('copyFen');
+  byId('exportPgnText').value = exportPgn();
+  byId('exportFenText').value = displayedFen();
+  byId('exportToast').hidden = true;
+  byId('modalExport').showModal();
+}
+
+// ── Modal: Settings & About ──
+function openSettingsModal() {
+  byId('cacheToast').hidden = true;
+  renderSettingsModalContent();
+  byId('modalSettings').showModal();
+}
+
+function renderSettingsModalContent() {
+  byId('settingsTitle').textContent = tr('settingsTitle');
+  byId('modalSettings').querySelector('.modal-close').textContent = tr('done');
+  byId('setSecLang').textContent = tr('secLanguage');
+  byId('setSecGameplay').textContent = tr('secGameplay');
+  byId('setTournamentLabel').textContent = tr('secTournament');
+  byId('setTournamentDesc').textContent = tr('secTournamentDesc');
+  byId('setSecEvalFmt').textContent = tr('secEvalFormat');
+  byId('btnFmtCp').textContent = tr('fmtCentipawns');
+  byId('btnFmtPawns').textContent = tr('fmtPawns');
+  byId('setSecAnalysisTime').textContent = tr('secAnalysisTime');
+  byId('setAnalysisDesc').textContent = tr('secAnalysisDesc');
+  byId('setSecTheme').textContent = tr('secBoardTheme');
+  byId('setSecAbout').textContent = tr('secAbout');
+  byId('aboutEngineLine').textContent = tr('aboutEngineLine');
+  byId('aboutHonestNote').textContent = tr('aboutHonestNote');
+  const nnueStat = state.engineState === 'ready'
+    ? (state.engineCached ? tr('statusCached') : tr('statusReady'))
+    : tr('statusLoading');
+  byId('aboutNnueStatus').textContent = tr('aboutNnueStatus', { status: nnueStat });
+  byId('btnClearNnueCache').textContent = tr('clearCacheBtn');
+  const aboutViri = byId('aboutViridithas');
+  aboutViri.textContent = '';
+  aboutViri.appendChild(document.createTextNode(tr('aboutViridithasPrefix')));
+  const viriLink = document.createElement('a');
+  viriLink.id = 'aboutViridithasLink';
+  viriLink.href = 'https://github.com/cosmobobak/viridithas';
+  viriLink.target = '_blank';
+  viriLink.rel = 'noopener noreferrer';
+  viriLink.textContent = 'Viridithas';
+  aboutViri.appendChild(viriLink);
+  aboutViri.appendChild(document.createTextNode(tr('aboutViridithasSuffix')));
+  byId('aboutHomeLink').textContent = `${tr('backToHome')} ↗`;
+
+  byId('btnLangSl').className = `pill-btn ${prefs.lang === 'sl' ? 'is-active-cyan' : ''}`;
+  byId('btnLangEn').className = `pill-btn ${prefs.lang === 'en' ? 'is-active-cyan' : ''}`;
+
+  byId('btnFmtCp').className = `pill-btn ${prefs.evalFormat === 'centipawns' ? 'is-active-cyan' : ''}`;
+  byId('btnFmtPawns').className = `pill-btn ${prefs.evalFormat === 'pawns' ? 'is-active-cyan' : ''}`;
+
+  byId('toggleTournament').checked = prefs.tournamentMode;
+  byId('setTournamentLabel').classList.toggle('is-gold', prefs.tournamentMode);
+
+  // Strength buttons
+  const stWrap = byId('setStrengthChoices');
+  stWrap.innerHTML = '';
+  for (const sid of STRENGTH_ORDER) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pill-btn ${prefs.strength === sid ? 'is-active-cyan' : ''}`;
+    b.textContent = getStrengthLabel(sid);
+    b.addEventListener('click', () => {
+      prefs.strength = sid;
+      savePrefs(prefs);
+      renderSettingsModalContent();
+      renderHeader();
+      renderClocks();
+    });
+    stWrap.appendChild(b);
+  }
+
+  // Analysis Duration presets (30s, 1m, 5m, 15m, 1h, 4h, 1d / 1 dan)
+  const durWrap = byId('setAnalysisDurChoices');
+  durWrap.innerHTML = '';
+  for (const d of ANALYSIS_DURATIONS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pill-btn ${prefs.analysisDuration === d.id ? 'is-active-green' : ''}`;
+    b.textContent = getDurationLabel(d);
+    b.dataset.durId = d.id;
+    b.addEventListener('click', () => {
+      prefs.analysisDuration = d.id;
+      savePrefs(prefs);
+      renderSettingsModalContent();
+      if (state.isAnalysisEnabled && state.isAnalyzing) {
+        triggerLiveAnalysis();
+      }
+    });
+    durWrap.appendChild(b);
+  }
+
+  // Board Theme swatches
+  const thWrap = byId('setThemeChoices');
+  thWrap.innerHTML = '';
+  for (const th of BOARD_THEMES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `theme-card ${prefs.boardTheme === th.id ? 'is-active' : ''}`;
+    b.innerHTML = `
+      <span class="theme-swatch" aria-hidden="true">
+        <span class="${th.lCls}"></span><span class="${th.dCls}"></span>
+        <span class="${th.dCls}"></span><span class="${th.lCls}"></span>
+      </span>
+      <span class="theme-label">
+        <strong>${tr(th.nameKey)}</strong>
+        <small>${tr(th.subKey)}</small>
+      </span>
+    `;
+    b.addEventListener('click', () => {
+      prefs.boardTheme = th.id;
+      savePrefs(prefs);
+      document.body.dataset.boardTheme = th.id;
+      renderSettingsModalContent();
+    });
+    thWrap.appendChild(b);
+  }
+}
+
+// ── Event Wiring ──
+function wireEvents() {
+  // Header
+  byId('btnBrandSettings').addEventListener('click', openSettingsModal);
+  byId('btnInfo').addEventListener('click', openSettingsModal);
+  byId('btnFlip').addEventListener('click', () => {
+    state.boardFlipped = !state.boardFlipped;
+    renderClocks();
+    renderEvalBar();
+    renderBoard();
+    renderBoardOverlays();
+  });
+
+  // Navigation strip
+  byId('btnNavStart').addEventListener('click', () => selectPly(0));
+  byId('btnNavPrev').addEventListener('click', () => selectPly(state.viewingPly - 1));
+  byId('btnNavNext').addEventListener('click', () => selectPly(state.viewingPly + 1));
+  byId('btnNavEnd').addEventListener('click', () => selectPly(state.moveHistory.length));
+  byId('btnToggleOverlays').addEventListener('click', () => {
+    state.hideBoardOverlays = !state.hideBoardOverlays;
+    renderNavStrip();
+    renderBoard();
+    renderBoardOverlays();
+  });
+
+  // 3x3 Action Grid
+  byId('btnUndo').addEventListener('click', undoMove);
+  byId('btnExport').addEventListener('click', openExportModal);
+  byId('btnNew').addEventListener('click', openNewGameModal);
+  byId('btnHint').addEventListener('click', requestOrStopHint);
+  byId('btnAnalysis').addEventListener('click', toggleAnalysis);
+  byId('btnLoad').addEventListener('click', openLoadModal);
+  byId('btnTabMoves').addEventListener('click', () => {
+    state.activePanelTab = 'moves';
+    renderActionGrid();
+    renderInspector();
+  });
+  byId('btnTabThinking').addEventListener('click', () => {
+    state.activePanelTab = 'thinking';
+    renderActionGrid();
+    renderInspector();
+  });
+  byId('btnSettings').addEventListener('click', openSettingsModal);
+
+  // Generic modal close buttons & backdrop click
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const dlg = byId(btn.dataset.closeModal);
+      if (dlg?.open) dlg.close();
+    });
+  });
+  document.querySelectorAll('dialog.app-modal').forEach((dlg) => {
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+  });
+
+  // New Game modal controls
+  byId('newPlayLearnToggle').addEventListener('change', (e) => {
+    state.draftPlayLearn = e.target.checked;
+    if (state.draftPlayLearn && (state.draftSide === 'twoPlayer' || state.draftSide === 'engineVsEngine')) {
+      state.draftSide = 'white';
+    }
+    renderNewGameModalContent();
+  });
+
+  byId('btnStartNewGame').addEventListener('click', () => {
+    prefs.timeControl = state.draftTimeControl;
+    prefs.strength = state.draftStrength;
+    savePrefs(prefs);
+
+    let resolvedSide = state.draftSide;
+    if (resolvedSide === 'random') {
+      resolvedSide = Math.random() < 0.5 ? 'white' : 'black';
+    }
+    if (resolvedSide === 'twoPlayer') state.playMode = 'twoPlayer';
+    else if (resolvedSide === 'engineVsEngine') state.playMode = 'engineVsEngine';
+    else if (state.draftPlayLearn) {
+      state.playMode = resolvedSide === 'white' ? 'playLearnWhite' : 'playLearnBlack';
+    } else {
+      state.playMode = resolvedSide === 'white' ? 'playWhite' : 'playBlack';
+    }
+    byId('modalNewGame').close();
+    resetGame();
+  });
+
+  // Load modal controls
+  byId('btnLoadTabTop20').addEventListener('click', () => {
+    state.loadTab = 'top20';
+    renderLoadModalContent();
+  });
+  byId('btnLoadTabCustom').addEventListener('click', () => {
+    state.loadTab = 'custom';
+    renderLoadModalContent();
+  });
+  byId('topGamesSearch').addEventListener('input', (e) => {
+    state.topGamesQuery = e.target.value;
+    renderTopGamesList();
+  });
+  byId('btnUploadPgn').addEventListener('click', () => byId('fileInputPgn').click());
+  byId('fileInputPgn').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      byId('loadTextInput').value = text;
+      byId('loadCustomError').hidden = true;
+    } catch (_) {
+      const el = byId('loadCustomError');
+      el.textContent = tr('errReadFile');
+      el.hidden = false;
+    }
+    e.target.value = '';
+  });
+  byId('btnPastePgn').addEventListener('click', async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        byId('loadTextInput').value = text;
+        byId('loadCustomError').hidden = true;
+      } else {
+        throw new Error('empty');
+      }
+    } catch (_) {
+      const el = byId('loadCustomError');
+      el.textContent = tr('errEmptyClipboard');
+      el.hidden = false;
+    }
+  });
+  byId('btnSampleMate2').addEventListener('click', () => {
+    byId('loadTextInput').value = 'r1b2bkr/ppp3pp/2n5/3qp3/2B5/8/PPPP1PPP/RNB1K2R w KQ - 0 9';
+    byId('loadCustomError').hidden = true;
+  });
+  byId('btnClearLoadText').addEventListener('click', () => {
+    byId('loadTextInput').value = '';
+    byId('loadCustomError').hidden = true;
+  });
+  byId('btnLoadSubmit').addEventListener('click', async () => {
+    const raw = byId('loadTextInput').value.trim();
+    const errEl = byId('loadCustomError');
+    if (!raw) {
+      errEl.textContent = tr('errEmptyInput');
+      errEl.hidden = false;
+      return;
+    }
+    const err = await loadPositionOrPgn(raw);
+    if (err) {
+      errEl.textContent = err;
+      errEl.hidden = false;
+    } else {
+      errEl.hidden = true;
+      byId('modalLoad').close();
+    }
+  });
+
+  // Export modal controls
+  const showExportToast = () => {
+    const toast = byId('exportToast');
+    toast.textContent = tr('copied');
+    toast.hidden = false;
+    setTimeout(() => { toast.hidden = true; }, 1800);
+  };
+  byId('btnCopyPgn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(byId('exportPgnText').value);
+      showExportToast();
+    } catch (_) {}
+  });
+  byId('btnCopyFen').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(byId('exportFenText').value);
+      showExportToast();
+    } catch (_) {}
+  });
+  byId('btnDownloadPgn').addEventListener('click', () => {
+    const blob = new Blob([byId('exportPgnText').value], { type: 'application/x-chess-pgn;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `8zChess_${new Date().toISOString().slice(0, 10)}.pgn`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // Settings modal controls
+  document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      prefs.lang = btn.dataset.setLang === 'sl' ? 'sl' : 'en';
+      savePrefs(prefs);
+      renderSettingsModalContent();
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-eval-fmt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      prefs.evalFormat = btn.dataset.evalFmt === 'pawns' ? 'pawns' : 'centipawns';
+      savePrefs(prefs);
+      renderSettingsModalContent();
+      renderAll();
+    });
+  });
+
+  byId('toggleTournament').addEventListener('change', (e) => {
+    prefs.tournamentMode = e.target.checked;
+    savePrefs(prefs);
+    if (prefs.tournamentMode) {
+      if (state.isHintSearching) requestOrStopHint();
+      state.hintMove = null;
+    } else if (state.status.type === 'timeout') {
+      state.status = { type: 'ongoing', winner: null };
+      startClockIfNeeded();
+    }
+    renderSettingsModalContent();
+    renderAll();
+  });
+
+  byId('btnClearNnueCache').addEventListener('click', async () => {
+    await clearNnueCache();
+    state.engineCached = await checkNnueCached();
+    renderSettingsModalContent();
+    const ct = byId('cacheToast');
+    ct.textContent = tr('cacheCleared');
+    ct.hidden = false;
+  });
+
+  // Keyboard shortcuts (desktop)
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); selectPly(state.viewingPly - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); selectPly(state.viewingPly + 1); }
+    else if (e.key === 'Home') { e.preventDefault(); selectPly(0); }
+    else if (e.key === 'End') { e.preventDefault(); selectPly(state.moveHistory.length); }
+  });
+}
+
+// ── PWA Service Worker Registration ──
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (!/^https?:$/.test(window.location.protocol)) return;
+  navigator.serviceWorker.register('/8zChess/sw.js', { scope: '/8zChess/' }).catch(() => {});
+}
+
+// ── Boot ──
+syncMutualLinks();
+setupBoardPointerEvents();
+wireEvents();
+renderAll();
+registerServiceWorker();
+
+// Warm up 8zVC (C110_CV) NNUE WASM-SIMD128 immediately in background
+engine.init().catch(() => {});
+
+// Expose clean diagnostic handle for automated QA (read-only)
+window.__Z8CHESS__ = {
+  getState: () => ({
+    lang: prefs.lang,
+    strength: prefs.strength,
+    evalFormat: prefs.evalFormat,
+    analysisDuration: prefs.analysisDuration,
+    tournamentMode: prefs.tournamentMode,
+    engineState: state.engineState,
+    engineCached: state.engineCached,
+    viewingPly: state.viewingPly,
+    totalPlies: state.moveHistory.length,
+    evalCpWhite: state.evalCpWhite,
+    isAnalysisEnabled: state.isAnalysisEnabled,
+    isAnalyzing: state.isAnalyzing,
+    inspectorDepth: state.inspectorDepth,
+    inspectorNps: state.inspectorNps,
+    inspectorLinesCount: state.inspectorLines.length,
+    badgesCount: getOnBoardBadges().length,
+    hintMove: state.hintMove,
+    fen: displayedFen(),
+  }),
+};

@@ -237,3 +237,28 @@
   X-Content-Type-Options: nosniff
   Cache-Control: public, max-age=300, must-revalidate
 
+# 8zChess standalone PWA (/8zChess/) — Max Power 8zVC (C110_CV) WASM-SIMD128
+/8zChess
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Cache-Control: no-store, max-age=0
+
+/8zChess/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+
+/8zChess/index.html
+  Cache-Control: no-store, max-age=0
+
+/8zChess/sw.js
+  Cache-Control: no-store, max-age=0
+  Service-Worker-Allowed: /8zChess/
+
+/8zChess/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: no-cache, max-age=0, must-revalidate
+

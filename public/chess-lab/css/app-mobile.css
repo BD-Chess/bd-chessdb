@@ -267,23 +267,96 @@ body.app-mobile.workspace-settings-open #board-container { display: none !import
 /* The compact Stop lives inside the existing APP header. */
 body.app-mobile #appStopAnalysis{width:auto!important;max-width:66px;font-size:10px!important;flex:0 0 auto}
 
-/* Compact ?view=app & mobile board redesign:
- * 1) Hide duplicate web brand & top language bar in ?view=app (~140px saved).
- * 2) Move Auto/Tap (Each move) out of the mobile board strip into Settings.
- * 3) Ultra-slim study bar + under-board |< < Hide > >| directly above 2x3 engine cards. */
+/* Compact unified mobile & ?view=app board redesign (1:1 iOS layout):
+ * 1) Hide redundant web utility bar (EN|SL stays in Settings & desktop APP preview) and BOARD heading on all mobile views.
+ * 2) Ultra-slim 1-line top bar (no duplicate ChessBest title) with BD x AI Lab home link + 8zChess shortcut.
+ * 3) Move Auto/Tap (Each move) out of the mobile board strip into Settings.
+ * 4) Under-board |< < Hide/Skrij > >| directly above 2x3 engine cards on ALL mobile & ?view=app views. */
 body.app-mobile .board-engine-row .analysis-follow-toggle { display: none !important; }
 body.app-mobile .app-board-controls #btnHideEval.is-eval-hidden {
   border-color: var(--ui-accent);
   color: var(--ui-accent);
   background: var(--ui-raised);
 }
+body.app-mobile {
+  --app-web-nav-height: 28px;
+}
 body.app-mobile[data-app-presentation="app"] {
   --app-web-nav-height: 0px;
 }
-body.app-mobile[data-app-presentation="app"] .app-web-nav,
-body.app-mobile[data-app-presentation="app"] .app-brand-name,
-body.app-mobile[data-app-presentation="app"] .board-heading {
+body.app-mobile .app-web-nav,
+body.app-mobile .board-heading {
   display: none !important;
+}
+body.app-mobile[data-app-presentation="app"] .app-brand-name {
+  display: none !important;
+}
+body.app-mobile:not([data-app-presentation="app"]) .app-brand-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(100%, 430px);
+  min-height: 26px;
+  margin: 0 auto;
+  padding: 2px 8px;
+  background: var(--ui-inset);
+  border-bottom: 1px solid var(--ui-border);
+  font: 650 11px/1.2 system-ui, sans-serif;
+  text-align: left;
+}
+body.app-mobile .app-brand-name .app-brand-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+body.app-mobile .app-brand-name .app-brand-icon {
+  width: 17px;
+  height: 17px;
+  margin-right: 0;
+}
+body.app-mobile .app-brand-name .app-brand-wordmark {
+  display: none;
+}
+body.app-mobile .app-brand-name a.bd-lab-home {
+  margin-left: 0;
+  font: 700 11px/1.35 system-ui, sans-serif;
+  padding: 2px 2px;
+}
+.app-8zchess-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #34d399;
+  font: 700 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+body.light-theme .app-8zchess-link {
+  background: rgba(16, 118, 79, 0.10);
+  border-color: rgba(16, 118, 79, 0.50);
+  color: #0e6b48;
+}
+.app-8zchess-link:hover,
+.app-8zchess-link:focus-visible {
+  background: rgba(52, 211, 153, 0.24);
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+.app-mobile-header .app-8zchess-header-link {
+  display: none;
+}
+body.app-mobile[data-app-presentation="app"] .app-mobile-header .app-8zchess-header-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 7px;
+  min-height: 30px;
 }
 body.app-mobile.app-preview-desktop .app-preview-toolbar .app-language {
   display: inline-flex;
@@ -296,12 +369,12 @@ body.app-mobile.app-preview-desktop .app-preview-toolbar .app-language button {
   min-height: 34px;
   padding: 2px 6px;
 }
-body.app-mobile[data-app-presentation="app"] .app-mobile-header {
+body.app-mobile .app-mobile-header {
   min-height: 44px;
   padding: 2px 6px;
   gap: 5px;
 }
-body.app-mobile[data-app-presentation="app"] .app-mobile-header button {
+body.app-mobile .app-mobile-header button {
   flex: 0 0 38px;
   min-width: 38px;
   min-height: 36px;
@@ -309,41 +382,41 @@ body.app-mobile[data-app-presentation="app"] .app-mobile-header button {
   font-size: 18px;
   border-radius: 8px;
 }
-body.app-mobile[data-app-presentation="app"] #appStopAnalysis {
+body.app-mobile #appStopAnalysis {
   min-height: 44px;
   height: 44px;
 }
-body.app-mobile[data-app-presentation="app"] .app-mobile-title {
+body.app-mobile .app-mobile-title {
   flex-direction: row;
   align-items: baseline;
   gap: 6px;
   line-height: 1.15;
 }
-body.app-mobile[data-app-presentation="app"] .app-mobile-title strong {
+body.app-mobile .app-mobile-title strong {
   font-size: 12.5px;
   flex: 0 1 auto;
 }
-body.app-mobile[data-app-presentation="app"] .app-mobile-title small {
+body.app-mobile .app-mobile-title small {
   margin-top: 0;
   font-size: 10.5px;
   flex: 0 1 auto;
 }
-body.app-mobile[data-app-presentation="app"] #main {
+body.app-mobile #main {
   padding: 2px 6px 0;
 }
-body.app-mobile[data-app-presentation="app"] #board-container {
+body.app-mobile #board-container {
   margin: 0 0 4px;
   padding: 4px 6px 6px !important;
   border-radius: 9px;
 }
-body.app-mobile[data-app-presentation="app"] .app-board-controls {
+body.app-mobile .app-board-controls {
   gap: 4px;
   margin-top: 4px;
 }
-body.app-mobile[data-app-presentation="app"] .app-board-controls .top-buttons {
+body.app-mobile .app-board-controls .top-buttons {
   gap: 4px;
 }
-body.app-mobile[data-app-presentation="app"] .app-board-controls .top-buttons .btn {
+body.app-mobile .app-board-controls .top-buttons .btn {
   min-height: 36px;
   height: 36px;
   padding: 2px;
@@ -351,17 +424,17 @@ body.app-mobile[data-app-presentation="app"] .app-board-controls .top-buttons .b
   font-weight: 700;
   border-radius: 8px;
 }
-body.app-mobile[data-app-presentation="app"] .app-board-controls #btnHideEval {
+body.app-mobile .app-board-controls #btnHideEval {
   font-size: 12px;
   letter-spacing: .01em;
 }
-body.app-mobile[data-app-presentation="app"] .board-actions.has-all-evals {
+body.app-mobile .board-actions.has-all-evals {
   padding: 2px 0;
 }
-body.app-mobile[data-app-presentation="app"] .all-eval-badges {
+body.app-mobile .all-eval-badges {
   gap: 4px;
 }
-body.app-mobile[data-app-presentation="app"] .all-eval-badges .all-eval-badge {
+body.app-mobile .all-eval-badges .all-eval-badge {
   height: max(68px, calc(var(--card-unit, 12px) * 5.6));
   min-height: 68px;
   padding: 4px 3px;

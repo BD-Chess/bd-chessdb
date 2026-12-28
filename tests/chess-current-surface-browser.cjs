@@ -20,7 +20,15 @@ test('CURRENT desktop, phone and APP omit channel links in SL/EN and both themes
     const app=spec.mobile||spec.app;
     for(const light of [false,true])for(const lang of ['en','sl']){
       await p.evaluate(v=>document.body.classList.toggle('light-theme',v),light);
-      await p.locator((app?'.app-language':'.desktop-language')+' [data-app-lang="'+lang+'"]').click();
+      if(spec.mobile){
+        await p.locator('#appMore').click();
+        await p.locator('#btnSettings').click();
+        await p.locator('.settings-language [data-app-lang="'+lang+'"]').click();
+        await p.keyboard.press('Escape');
+        await p.locator('#settingsPanel').waitFor({state:'hidden'});
+      }else{
+        await p.locator((app?'.app-language':'.desktop-language')+' [data-app-lang="'+lang+'"]').click();
+      }
       await p.locator(app?'[data-app-tab="deep"]':'button[data-desktop-view="deep"]').click();
       const state=await p.evaluate(()=>({channel:document.body.dataset.channel,lang:document.documentElement.lang,
         selectors:document.querySelectorAll('.bd-version-selector,.app-channel-nav,.app-preview-nav,nav[aria-label="Application versions"]').length,
