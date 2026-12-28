@@ -43,7 +43,7 @@ const MIN_STEP_MS = 1200;
 const KERNEL_URL = '../shared/hero-kernel.mjs';
 const studyUrl = (id) => '../shared/studies/' + String(id) + '.mjs';
 
-/* 13 javnih ključev iz showcase_facts.json (vrstni red = vrstni red tabele) */
+/* 14 javnih ključev iz showcase_facts.json (vrstni red = vrstni red tabele) */
 const FACT_KEYS = [
   'pattern_law',
   'pi_by_area',
@@ -55,6 +55,7 @@ const FACT_KEYS = [
   'c_enwik8_hutter_arena',
   'c_silesia_hybrid_v62',
   'c_silesia_dna_cleanroom',
+  'c_silesia_dna_r131_2g',
   'ai_cvetka_27b_local',
   'ai_rose_100to1',
   'cfh_muse_3d_ac0'
@@ -92,6 +93,10 @@ const UI = {
     ipTierCol: 'Nivo',
     ipTextCol: 'Kaj je notri',
     noData: 'Podatek ni na voljo',
+    noPublicSha: 'ni javnega SHA-256',
+    shaArtifact: 'art',
+    shaManifest: 'cert',
+    shaReport: 'poročilo',
     chip: '⚡ Preizkusi čip',
     ctrlToggleRule: 'Vzorec ↔ Pravilo',
     ctrlPi: 'k/n',
@@ -121,6 +126,10 @@ const UI = {
     ipTierCol: 'Tier',
     ipTextCol: 'What is inside',
     noData: 'Not available',
+    noPublicSha: 'no public SHA-256',
+    shaArtifact: 'art',
+    shaManifest: 'cert',
+    shaReport: 'report',
     chip: '⚡ Test the chip',
     ctrlToggleRule: 'Pattern ↔ Rule',
     ctrlPi: 'k/n',
@@ -458,7 +467,8 @@ function factText(f, lang) {
   let raw = f.value;
   if (lang === 'en' && f.value_en != null && f.value_en !== '') raw = f.value_en;
   if (raw == null || raw === '') return '·';
-  const unit = f.unit ? ' ' + f.unit : '';
+  const unitRaw = (lang === 'en' && f.unit_en != null && f.unit_en !== '') ? f.unit_en : f.unit;
+  const unit = unitRaw ? ' ' + unitRaw : '';
   return String(raw) + unit;
 }
 
@@ -472,6 +482,30 @@ function shortSha(sha) {
   if (!sha) return '·';
   const s = String(sha);
   return s.length > 14 ? s.slice(0, 12) + '…' : s;
+}
+
+function formatShaCell(f, lang) {
+  const t = UI[lang] || UI.sl;
+  if (!f) return { text: '·', title: '' };
+  const art = f.artifact_sha256 || null;
+  const man = f.manifest_sha256 || null;
+  const src = f.source_sha256 || art || man || null;
+  const scope = (lang === 'en' ? (f.verification_scope_en || f.verification_scope_sl) : (f.verification_scope_sl || f.verification_scope_en)) || '';
+  const ref = f.result_ref || '';
+  if (!src) {
+    const label = t.noPublicSha + (f.result_ref_short ? ' · ' + f.result_ref_short : '');
+    const tip = [t.noPublicSha, ref, scope].filter(Boolean).join(' — ');
+    return { text: label, title: tip };
+  }
+  const parts = [];
+  if (art) parts.push(t.shaArtifact + ': ' + shortSha(art));
+  if (man) parts.push((art ? t.shaManifest : t.shaReport) + ': ' + shortSha(man));
+  if (!parts.length) parts.push(shortSha(src));
+  const tipParts = [];
+  if (art) tipParts.push('artifact (' + (f.artifact_name || 'file') + '): ' + art);
+  if (man) tipParts.push('manifest (' + (f.manifest_name || 'report') + '): ' + man);
+  if (scope) tipParts.push(scope);
+  return { text: parts.join(' · '), title: tipParts.join(' | ') };
 }
 
 /* ---------------------------------------------------------------- postavitev */
@@ -960,11 +994,20 @@ function renderR4() {
     const rows = FACT_KEYS.map((key) => {
       const f = bag[key] || null;
       const tr = node('tr', { dataset: { fact: key } });
+      const shaInfo = formatShaCell(f, lang);
       tr.append(
         node('th', { className: 'cell-label', attrs: { scope: 'row' }, text: f ? ((lang === 'en' ? f.label_en : f.label_sl) || key) : key }),
         node('td', { className: 'cell-value chip-mono', text: f ? factText(f, lang) : '·' }),
         node('td', { className: 'cell-date', text: (f && f.verified_date) || '·' }),
-        node('td', { className: 'cell-sha chip-mono', text: shortSha(f && f.source_sha256) }),
+        node('td', {
+          className: 'cell-sha chip-mono',
+          text: shaInfo.text,
+          attrs: shaInfo.title ? { title: shaInfo.title } : undefined,
+          dataset: {
+            artifactSha256: (f && f.artifact_sha256) || '',
+            manifestSha256: (f && f.manifest_sha256) || ''
+          }
+        }),
         node('td', {
           className: 'cell-status',
           text: (f && f.r4_status) || '·',

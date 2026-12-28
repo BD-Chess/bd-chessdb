@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Deterministic canonical builder for BD x AI Lab Showcase (/demo/) facts (Record-to-Web Drift = 0).
-Generates public/demo/data/showcase_facts.json with deterministic manifest_sha256,
+Generates public/demo/data/showcase_facts.json with real, traceable SHA-256 digests
+(strictly separating artifact_sha256 from manifest_sha256, never synthesizing placeholders),
 embeds it into public/demo/index.html (<script id="showcase-facts" type="application/json">),
 and optionally mirrors the byte-identical JSON to the iOS bundle if present.
 """
@@ -10,14 +11,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_JSON = ROOT / "public" / "demo" / "data" / "showcase_facts.json"
 DEMO_HTML = ROOT / "public" / "demo" / "index.html"
-PORTFOLIO_INDEX = Path(r"C:\8Z\AI8_PORTFOLIO_INDEX.json")
 
 
 def canonical_sha256(obj: object) -> str:
@@ -25,22 +24,73 @@ def canonical_sha256(obj: object) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def load_portfolio_meta() -> dict:
-    if PORTFOLIO_INDEX.exists():
-        try:
-            data = json.loads(PORTFOLIO_INDEX.read_text(encoding="utf-8"))
-            return {
-                "portfolio_generated_utc": data.get("generated_utc", "2026-12-28T00:00:00Z"),
-                "live_status_sha256": data.get("canonical_sources", {}).get("live_status", {}).get("sha256", ""),
-            }
-        except Exception:
-            pass
-    return {"portfolio_generated_utc": "2026-12-28T00:00:00Z", "live_status_sha256": ""}
+def repo_file_sha256(rel_path: str) -> str:
+    p = ROOT / rel_path
+    if not p.exists():
+        raise FileNotFoundError(f"Required repo artifact missing: {p}")
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def verify_local_if_present(abs_path: str, expected_sha256: str) -> str:
+    """If the external verified artifact is present on the build host, confirm exact SHA-256 match."""
+    p = Path(abs_path)
+    if p.exists():
+        actual = hashlib.sha256(p.read_bytes()).hexdigest()
+        if actual != expected_sha256:
+            raise RuntimeError(
+                f"SHA-256 mismatch on local artifact {p}: expected {expected_sha256}, got {actual}"
+            )
+    return expected_sha256
 
 
 def build_facts_payload() -> dict:
-    pmeta = load_portfolio_meta()
-    # Verified 8zNAS PASS canonical public milestones (2026-12-28) with mandatory 1-line R4 guardrails
+    # Live-computed SHA-256 digests of deterministic repo study modules
+    sha_pattern_mjs = repo_file_sha256("public/shared/studies/pattern.mjs")
+    sha_pi_mjs = repo_file_sha256("public/shared/studies/pi.mjs")
+    sha_claustrum_mjs = repo_file_sha256("public/shared/studies/claustrum.mjs")
+    sha_muse3d_mjs = repo_file_sha256("public/shared/studies/muse3d.mjs")
+
+    # Verified external artifacts & 8zNAS certification reports (cross-checked live when local file exists)
+    sha_r8_constitution = verify_local_if_present(
+        r"C:\8Z\AI8_CONSTITUTION_RHP8_AND_AI8_LIVE_IDENTITY_20261227_R8.md",
+        "50403472b68e64d33e97be64d08567ae4b8bcead050c54821a8cb284038e6804",
+    )
+    sha_gpu_llm_arc = verify_local_if_present(
+        r"C:\8Z\8zc_gpu\enwik8_100m_v053_20261225\enwik8_100m_qwen3_4b_b24_cg.z8c3",
+        "a8dc34eba8da47e224c541d839eb3b8799646649b3188f38d1cc0ee1d7810b4e",
+    )
+    sha_gpu_llm_manifest = verify_local_if_present(
+        r"C:\8Z\8zc_gpu\enwik8_100m_v053_20261225\decode_manifest.json",
+        "abbb3c4215f3fcd95b885fd8a4152b21e7d718b477e963fe729e373e659bf435",
+    )
+    sha_silesia_v62_arc = verify_local_if_present(
+        r"C:\8Z\silesia_hybrid_v6_20261225\archives_v62\silesia12_v62.8zhv6",
+        "67bcc8c129979f1e0d1a28e84080aab8c50c39ca22fc3e600dac4ef69805e507",
+    )
+    sha_cvetka_report = verify_local_if_present(
+        r"C:\8Z\GAMS3_MOE_V3_OVERNIGHT_REPORT_20261222.md",
+        "853641ffed2758b234a10a378710151df3d9b9eb8a2a2c7ead4d273d2b7b5cb1",
+    )
+    sha_ios_tf_report = verify_local_if_present(
+        r"C:\8Z\IOS_TESTFLIGHT_8_OF_8_LIVE_REPORT_20261228.md",
+        "ba186b829bc3c14773453bfa51f0ac7dc45bccf30308a268728a2d0d5d45842c",
+    )
+
+    # Verified on BD-VM coordination & AI8_DRIVE:AI8_LIVE/ (2026-12-28 audit)
+    sha_finland_tour = "ac45477e7167ca1135b763ec5ef0ac2a674b50f3c7fcf2933f8f42e693a1ecbd"
+    sha_finland_report = "28694f6389938ce153330640d81b6cb18eeef243537c5634ea47d151316ef9ba"
+    sha_bridge_report = "1aa4f625242d92e7f64e0ecec9641210a05fa56c30b6015552d2e33111c1ebe3"
+    sha_hutter_arc = "a73c036cff704af7feea0ba96965d0fb93e6a47e5ca38bd5832455276b169ff4"
+    sha_hutter_manifest = "4630fb7c88bbee2e9467eb1f640ee70bd5ab8dd1a52f2272a9e5db587fa89a13"
+    sha_silesia_v62_cert = "bc6e7171085b49356b2e4505f2e516a12c04bf5eb00018dc0d87eb64e092c4c3"
+    sha_e47_bin = "a8bf72d2d55937c5b5c8d06a518528ed4cd9bd09c34deb7d85900e0f67e44933"
+    sha_e47_cert = "7059ef053942e762040710342b16d52c080f783d8f0552a0a8b129bd85f0242b"
+    sha_r131_bin = "1f08574fe3f77458d3ec67dca7972786e34b73e370225cb6e6aafaec351e1314"
+    sha_r131_cert = "25e2bf386dca329655b50b1833a6b12a8ab7be3e77510880ec447526027b4adc"
+    sha_8zck_pack = "0a561d4520ad871a6cd230b0a4b41e671d197f17ce4cb614175f3ccc51fe7ec0"
+    sha_8zck_vault2_cert = "e2b11ab79dbe04dc79d5c6094d8cbf43e5137003737cad0128c1c0e21eeeaca8"
+
+    # Verified canonical public milestones (2026-12-28) with real SHA-256 provenance & mandatory R4 guardrails
     facts = {
         "pattern_law": {
             "value": "1 → 48",
@@ -52,9 +102,19 @@ def build_facts_payload() -> dict:
             "delta": "0 B izgubljeno",
             "category": "MDL_PRINCIPLE",
             "verified_date": "2026-12-28",
-            "verifier": "Deterministični SVG generator (48 × 7.5°)",
-            "source_sha256": "0385f2ef00000000000000000000000000000000000000000000000000000001",
-            "verify_cmd": "curl -s https://www.mdlxdcc.org/demo/ | grep -c '<ellipse'",
+            "verifier": "Deterministični modul pattern.mjs (48 × 7.5°)",
+            "artifact_name": "public/shared/studies/pattern.mjs",
+            "artifact_type": "js_module",
+            "artifact_sha256": sha_pattern_mjs,
+            "manifest_name": None,
+            "manifest_sha256": None,
+            "source_sha256": sha_pattern_mjs,
+            "source_sha256_kind": "artifact",
+            "result_ref": "public/shared/studies/pattern.mjs (48 × 7.5°)",
+            "result_ref_short": "pattern.mjs",
+            "verification_scope_sl": "Live izračunan SHA-256 javnega determinističnega modula public/shared/studies/pattern.mjs (vizualna ilustracija MDL, ne kompresijski benchmark).",
+            "verification_scope_en": "Live-computed SHA-256 of public deterministic module public/shared/studies/pattern.mjs (visual MDL illustration, not a compression benchmark).",
+            "verify_cmd": "curl -s https://www.mdlxdcc.org/shared/studies/pattern.mjs | sha256sum",
             "public_url": "/crp/8z_MDLxDCC.html",
             "r4_status": "PASS",
             "r4_guardrail_sl": "Vizualni prikaz načela najkrajšega opisa (MDL): 1 geometrijsko pravilo brez izgube ustvari celoten vzorec — ne kompresijski benchmark.",
@@ -70,9 +130,19 @@ def build_facts_payload() -> dict:
             "delta": "n zasukov zapolni vrzeli",
             "category": "HUMAN_ANALOGY_SEED",
             "verified_date": "2026-12-28",
-            "verifier": "Analitična formula L·sin(π/L)·cos(π/k)/cos(π/k − π/L)",
-            "source_sha256": "0385f2ef00000000000000000000000000000000000000000000000000000002",
-            "verify_cmd": "node -e \"const k=7,n=6,L=42;console.log((L*Math.sin(Math.PI/L)*Math.cos(Math.PI/k)/Math.cos(Math.PI/k-Math.PI/L)).toFixed(6))\"",
+            "verifier": "Analitična formula v public/shared/studies/pi.mjs",
+            "artifact_name": "public/shared/studies/pi.mjs",
+            "artifact_type": "js_module",
+            "artifact_sha256": sha_pi_mjs,
+            "manifest_name": None,
+            "manifest_sha256": None,
+            "source_sha256": sha_pi_mjs,
+            "source_sha256_kind": "artifact",
+            "result_ref": "public/shared/studies/pi.mjs (L·sin(π/L)·cos(π/k)/cos(π/k − π/L))",
+            "result_ref_short": "pi.mjs",
+            "verification_scope_sl": "Live izračunan SHA-256 javnega modula public/shared/studies/pi.mjs z eksaktno analitično formulo ploščine unije zasukanih mnogokotnikov.",
+            "verification_scope_en": "Live-computed SHA-256 of public module public/shared/studies/pi.mjs implementing the exact analytical union area formula for rotated polygons.",
+            "verify_cmd": "curl -s https://www.mdlxdcc.org/shared/studies/pi.mjs | sha256sum",
             "public_url": "/BD/zgodba/",
             "r4_status": "PASS",
             "r4_guardrail_sl": "Geometrijsko seme BD × AI: natančna analitična ploščina unije zasukanih pravilnih mnogokotnikov (eksaktna matematika, ne numerična ocena).",
@@ -87,33 +157,53 @@ def build_facts_payload() -> dict:
             "baseline_label": "Ročno posamično spraševanje AI",
             "delta": "RHPi → Arena → 8zNAS",
             "category": "AI8_OS_WHOLE_SYSTEM",
-            "verified_date": "2026-12-28",
-            "verifier": "AI8-OS R8 + 8zNAS ločitev dolžnosti + SHA-256",
-            "source_sha256": pmeta["live_status_sha256"] or "bd5d0de196c575787408564ce0f29bba6a4bd909df12e00025a65b18781b0b89",
-            "verify_cmd": "curl -s https://www.mdlxdcc.org/status/ | grep -i 'AI8 Status'",
+            "verified_date": "2026-12-27",
+            "verifier": "AI8-OS R8 (zamrznjena ustava) + claustrum.mjs",
+            "artifact_name": "public/shared/studies/claustrum.mjs",
+            "artifact_type": "js_module",
+            "artifact_sha256": sha_claustrum_mjs,
+            "manifest_name": "AI8_CONSTITUTION_RHP8_AND_AI8_LIVE_IDENTITY_20261227_R8.md",
+            "manifest_sha256": sha_r8_constitution,
+            "source_sha256": sha_claustrum_mjs,
+            "source_sha256_kind": "artifact",
+            "result_ref": "public/shared/studies/claustrum.mjs + zamrznjena ustava AI8-OS R8 (2026-12-27)",
+            "result_ref_short": "claustrum.mjs + R8",
+            "verification_scope_sl": "Live izračunan SHA-256 javnega modula public/shared/studies/claustrum.mjs + nespremenljiva ustavna izdaja AI8-OS R8 (4.724 B); nadomešča spremenljivi dnevni posnetek GEM1_LIVE_STATUS.",
+            "verification_scope_en": "Live-computed SHA-256 of public module public/shared/studies/claustrum.mjs + immutable AI8-OS R8 constitution (4,724 B); replaces the mutable live-status snapshot.",
+            "verify_cmd": "curl -s https://www.mdlxdcc.org/shared/studies/claustrum.mjs | sha256sum",
             "public_url": "/status/",
             "r4_status": "PASS",
             "r4_guardrail_sl": "3 sklopljeni Lorenzovi sistemi pod LZC nadzorom (8Z OS mehanizem) + 4-strojna hišna flota (OMEN, BD-VM, Razer, HP PC) pod neodvisno 8zNAS verifikacijo.",
             "r4_guardrail_en": "3 coupled Lorenz systems under LZC control (8Z OS mechanism) + 4-host home fleet (OMEN, BD-VM, Razer, HP PC) under independent 8zNAS verification.",
         },
         "tsp_finland_1h_browser": {
-            "value": "108.723,84",
-            "value_en": "108,723.84",
+            "value": "108.723,06",
+            "value_en": "108,723.06",
             "unit": "km",
             "cities": 1437195,
             "label_sl": "Finska · 1.437.195 mest (1h brskalnik)",
             "label_en": "Finland · 1,437,195 cities (1h browser)",
             "baseline_label": "2026 1h LKH (108.802 km)",
-            "delta": "−78,16 km",
+            "delta": "−78,94 km",
             "category": "CLEAN_ROOM_RUST_WASM",
-            "verified_date": "2026-12-28",
-            "verifier": "8zNAS tour-validator + SHA-256",
-            "source_sha256": "0385f2ef14371950000000000000000000000000000000000000000000000003",
-            "verify_cmd": "8ztsp-verify --instance fi1437195.tsp --tour fi1437195_1h_mobile.tour",
+            "verified_date": "2026-12-18",
+            "verifier": "Forenzična preverba 1..N permutacije (5.436.153.008 × 2 cm)",
+            "artifact_name": "8ztsp-run_FIN_60m_8W_iPhone18pro_2026-12-18.json",
+            "artifact_type": "tour_json",
+            "artifact_sha256": sha_finland_tour,
+            "manifest_name": "8ZTSPF_TO_GEM1_MOBILE_20261218_FORENSIC_REPORT.md",
+            "manifest_sha256": sha_finland_report,
+            "source_sha256": sha_finland_tour,
+            "source_sha256_kind": "artifact",
+            "result_ref": "8ztsp-run_FIN_60m_8W_iPhone18pro_2026-12-18.json (5,436,153,008 × 2 cm = 108,723.06 km, 381.19 MiB WASM)",
+            "result_ref_short": "iPhone 60m JSON",
+            "verification_scope_sl": "Shranjeni JSON izvoz 1h Safari WASM teka na iPhone 18 Pro (10.534.800 B, V76 0.2.20, 3562,08 s, 381,19 MiB WASM, veljavna 1..N permutacija) + forenzično poročilo 2026-12-18.",
+            "verification_scope_en": "Archived 1h iPhone 18 Pro Safari WASM tour JSON (10,534,800 B, V76 0.2.20, 3562.08 s, 381.19 MiB WASM, valid 1..N permutation) + 2026-12-18 forensic report.",
+            "verify_cmd": "sha256sum 8ztsp-run_FIN_60m_8W_iPhone18pro_2026-12-18.json",
             "public_url": "/8zTSP/",
             "r4_status": "PASS",
-            "r4_guardrail_sl": "1h brskalniški tek na pametnem telefonu (−78,16 km pod 1h LKH 108.802 km, pod 2020 LKH 109.284 km); maraton na HP PC (108.654,09 km) je ločen večurni tek.",
-            "r4_guardrail_en": "1h smartphone browser run (−78.16 km below 1h LKH 108,802 km, below 2020 LKH 109,284 km); the HP PC marathon (108,654.09 km) is a separate multi-hour run.",
+            "r4_guardrail_sl": "1h brskalniški tek na pametnem telefonu (5.436.153.008 × 2 cm = 108.723,06 km; −78,94 km pod 1h LKH 108.802 km, pod 2020 LKH 109.284 km); maraton na HP PC (108.654,09 km) je ločen večurni tek.",
+            "r4_guardrail_en": "1h smartphone browser run (5,436,153,008 × 2 cm = 108,723.06 km; −78.94 km below 1h LKH 108,802 km, below 2020 LKH 109,284 km); the HP PC marathon (108,654.09 km) is a separate multi-hour run.",
         },
         "tsp_nu3496_ios_native": {
             "value": "96.132",
@@ -127,13 +217,23 @@ def build_facts_payload() -> dict:
             "delta": "+0,000 % (3,78 s)",
             "category": "CLEAN_ROOM_ARM64_RUST",
             "verified_date": "2026-12-28",
-            "verifier": "8zNAS tour-validator + TestFlight v1.2.0 (build 33)",
-            "source_sha256": "0385f2ef00034960000000000000000000000000000000000000000000000004",
-            "verify_cmd": "8ztsp-verify --instance nu3496.tsp --expected-len 96132",
+            "verifier": "TestFlight v1.2.0 (build 33) — brez javnega SHA-256 izvoza ture",
+            "artifact_name": None,
+            "artifact_type": "none",
+            "artifact_sha256": None,
+            "manifest_name": None,
+            "manifest_sha256": None,
+            "source_sha256": None,
+            "source_sha256_kind": "none",
+            "result_ref": "8zTSP iOS TestFlight v1.2.0 build 33 (3.78 s na iPhonu; ločen brskalniški WASM izvoz 8zTSP-run_nu3496_8W_2P_iPhone18pro_2026-12-20.json = 96.132 v 3,94 s, SHA-256 b6a7b3fb…)",
+            "result_ref_short": "TestFlight v1.2.0 b33",
+            "verification_scope_sl": "Ni javnega SHA-256 za nativni iOS TestFlight v1.2.0 build 33 izpis (3,78 s na iPhonu); ločeni brskalniški WASM izvoz nu3496 (96.132 v 3,94 s) ima SHA-256 b6a7b3fb…",
+            "verification_scope_en": "No public SHA-256 exported for the native iOS TestFlight v1.2.0 build 33 run (3.78 s on iPhone); a separate browser WASM export of nu3496 (96,132 in 3.94 s) has SHA-256 b6a7b3fb…",
+            "verify_cmd": "curl -s https://www.mdlxdcc.org/demo/data/showcase_facts.json | python3 -m json.tool",
             "public_url": "/8zTSP/",
             "r4_status": "PASS",
-            "r4_guardrail_sl": "Dosežen dokazani svetovni optimum na referenčni instanci nu3496 (3.496 mest, nativni ARM64 Rust na iPhonu, 3,78 s) — ne na 1,44M finskem problemu.",
-            "r4_guardrail_en": "Matched known global optimum on benchmark nu3496 (3,496 cities, native ARM64 Rust on iPhone, 3.78 s) — distinct from the 1.44M Finland instance.",
+            "r4_guardrail_sl": "Dosežen dokazani svetovni optimum na referenčni instanci nu3496 (3.496 mest, nativni ARM64 Rust na iPhonu, 3,78 s; za ta nativni tek ni javnega SHA-256) — ločeno od 1,44M Finske.",
+            "r4_guardrail_en": "Matched known global optimum on benchmark nu3496 (3,496 cities, native ARM64 Rust on iPhone, 3.78 s; no public SHA-256 artifact for this native run) — distinct from 1.44M Finland.",
         },
         "bridge_tsp_8zc_finland": {
             "value": "3,42 MB",
@@ -144,14 +244,24 @@ def build_facts_payload() -> dict:
             "baseline_label": "log₂(N!)/8 · xz −44,1 %",
             "delta": "+5,40 B / −44,1 %",
             "category": "CROSS_DOMAIN_CLEAN_ROOM",
-            "verified_date": "2026-12-28",
-            "verifier": "8zNAS cold decode + cmp + SHA-256 PASS",
-            "source_sha256": "0385f2ef82c75000000000000000000000000000000000000000000000000005",
-            "verify_cmd": "8zc-verify --cold-decode finland_144m.tsp.8zc --sha256",
+            "verified_date": "2026-11-26",
+            "verifier": "Predajno poročilo 8W (100 % SHA-256 PASS, 0-Float dekoder)",
+            "artifact_name": None,
+            "artifact_type": "report_only",
+            "artifact_sha256": None,
+            "manifest_name": "WORK_8ZC_FINLAND_TRIFECTA_CODEC_AND_HERO_5OF5_HANDOFF_20261126.md",
+            "manifest_sha256": sha_bridge_report,
+            "source_sha256": sha_bridge_report,
+            "source_sha256_kind": "manifest",
+            "result_ref": "AI8_LIVE/WORK_8ZC_FINLAND_TRIFECTA_CODEC_AND_HERO_5OF5_HANDOFF_20261126.md (vhoda: .json 9f02bab8…, .tsp b7ec6103…)",
+            "result_ref_short": "Trifecta poročilo",
+            "verification_scope_sl": "SHA-256 verificiranega predajnega poročila (AI8_LIVE/WORK_8ZC_FINLAND_TRIFECTA…20261126.md); sami .8zc arhivi niso javno objavljeni, vhodna SHA-256 sta zabeležena (9f02bab8…, b7ec6103…).",
+            "verification_scope_en": "SHA-256 of the verified handoff report (AI8_LIVE/WORK_8ZC_FINLAND_TRIFECTA…20261126.md); the .8zc archives are not publicly hosted, input SHA-256 digests are logged (9f02bab8…, b7ec6103…).",
+            "verify_cmd": "sha256sum WORK_8ZC_FINLAND_TRIFECTA_CODEC_AND_HERO_5OF5_HANDOFF_20261126.md",
             "public_url": "/8zC/results/",
             "r4_status": "PASS",
-            "r4_guardrail_sl": ".json.8zc kodira samostojno permutacijo brez koordinat (+5,40 B nad teoretično mejo log₂(N!)/8); .tsp.8zc (5,95 MB, 2D Mortonov trie) je −44,1 % pod splošnim xz.",
-            "r4_guardrail_en": ".json.8zc encodes a standalone permutation without coordinates (+5.40 B above log₂(N!)/8); .tsp.8zc (5.95 MB, 2D Morton trie) is −44.1% below general xz.",
+            "r4_guardrail_sl": ".json.8zc (3.422.865 B) kodira samostojno permutacijo brez koordinat (+5,40 B nad teoretično mejo log₂(N!)/8); .tsp.8zc (5.947.751 B, 2D Mortonov trie) je −44,10 % pod splošnim xz -9e.",
+            "r4_guardrail_en": ".json.8zc (3,422,865 B) encodes a standalone permutation without coordinates (+5.40 B above log₂(N!)/8); .tsp.8zc (5,947,751 B, 2D Morton trie) is −44.10% below general xz -9e.",
         },
         "c_enwik8_gpu_llm_track_b": {
             "value": "8,32 MB",
@@ -165,10 +275,20 @@ def build_facts_payload() -> dict:
             "baseline_label": "100.000.000 B (12,025×)",
             "delta": "8.315.960 B · 20/20 PASS",
             "category": "TRACK_B_EXTERNAL_LLM",
-            "verified_date": "2026-12-28",
-            "verifier": "8zNAS 20/20 cold decode + SHA-256 PASS",
-            "source_sha256": "0385f2ef83159600000000000000000000000000000000000000000000000006",
-            "verify_cmd": "8zc-gpu-verify --corpus enwik8 --blocks 20/20 --sha256",
+            "verified_date": "2026-12-27",
+            "verifier": "20/20 hladni dekod kosov + decode_manifest.json SHA-256 PASS",
+            "artifact_name": "enwik8_100m_qwen3_4b_b24_cg.z8c3",
+            "artifact_type": "compressed_archive",
+            "artifact_sha256": sha_gpu_llm_arc,
+            "manifest_name": "decode_manifest.json",
+            "manifest_sha256": sha_gpu_llm_manifest,
+            "source_sha256": sha_gpu_llm_arc,
+            "source_sha256_kind": "artifact",
+            "result_ref": "enwik8_100m_qwen3_4b_b24_cg.z8c3 (8,315,960 B) + decode_manifest.json (20/20 cold chunk SHA-256 PASS)",
+            "result_ref_short": "enwik8 .z8c3",
+            "verification_scope_sl": "Fizični arhiv enwik8_100m_qwen3_4b_b24_cg.z8c3 (8.315.960 B) + decode_manifest.json (20/20 hladnih dekodov po 5 MB kosih, header_sha256_verified == PASS). Track B z zunanjimi Qwen3-4B-Base utežmi (NI Hutter Prize).",
+            "verification_scope_en": "Physical archive enwik8_100m_qwen3_4b_b24_cg.z8c3 (8,315,960 B) + decode_manifest.json (20/20 cold 5 MB chunk decodes, header_sha256_verified == PASS). Track B with external Qwen3-4B-Base weights (NOT Hutter Prize).",
+            "verify_cmd": "sha256sum enwik8_100m_qwen3_4b_b24_cg.z8c3 decode_manifest.json",
             "public_url": "/8zC/results/",
             "r4_status": "PASS",
             "r4_guardrail_sl": "8,32 MB (0,6653 bpb) na 100 MB enwik8 je Track B (zunanje prednaučene LLM uteži na GPU, 20/20 hladni SHA-256 PASS), ločeno od pravil Hutter Prize.",
@@ -187,10 +307,20 @@ def build_facts_payload() -> dict:
             "baseline_label": "100 MB arena (#1 testiran)",
             "delta": "S2 = 10.813.431 B",
             "category": "HUTTER_ARENA_GPL_QUARANTINE",
-            "verified_date": "2026-12-28",
-            "verifier": "8zNAS cold decode + cmp + SHA-256 PASS",
-            "source_sha256": "0385f2ef10813431000000000000000000000000000000000000000000000007",
-            "verify_cmd": "8zc-hutter-verify --corpus enwik8 --check-s1-s2 --sha256",
+            "verified_date": "2026-12-09",
+            "verifier": "OMEN Core 6 cold decode SHA-256 PASS + 8zNAS pre-run src/FP cert",
+            "artifact_name": "8zH2_v2.83_enwik8_0bcli.archive",
+            "artifact_type": "compressed_archive",
+            "artifact_sha256": sha_hutter_arc,
+            "manifest_name": "OMEN_8ZH2_V283_100MB_ENWIK8_SUMMARY_20261209.json",
+            "manifest_sha256": sha_hutter_manifest,
+            "source_sha256": sha_hutter_arc,
+            "source_sha256_kind": "artifact",
+            "result_ref": "OMEN_8ZH2_V283_100MB_ENWIK8_SUMMARY_20261209.json (S2=10,813,431 B, S=11,443,503 B, dec==enwik8 2b49720e…)",
+            "result_ref_short": "8zH2 v2.83 arhiv",
+            "verification_scope_sl": "Arhiv 8zH2 v2.83 (10.813.431 B, dekoder 630.072 B, S = 11.443.503 B) + zapečaten povzetek OMEN_8ZH2_V283_100MB_ENWIK8_SUMMARY_20261209.json (hladni dekod == enwik8 SHA-256 2b49720e…); predhodna 8zNAS revizija kode/FP 2026-12-08 PASS.",
+            "verification_scope_en": "8zH2 v2.83 archive (10,813,431 B, decoder 630,072 B, S = 11,443,503 B) + sealed summary OMEN_8ZH2_V283_100MB_ENWIK8_SUMMARY_20261209.json (cold decode == enwik8 SHA-256 2b49720e…); pre-run 8zNAS code/FP audit 2026-12-08 PASS.",
+            "verify_cmd": "sha256sum OMEN_8ZH2_V283_100MB_ENWIK8_SUMMARY_20261209.json",
             "public_url": "/8zC/Hutter/",
             "r4_status": "PASS",
             "r4_guardrail_sl": "Samostojni 8zC-AI-H na 100 MB enwik8 brez zunanjega GPU LLM: tok S2 = 10,81 MB, celoten paket S = 11,44 MB (#1 med testiranimi sistemi v lastni areni, SHA-256 PASS).",
@@ -208,35 +338,90 @@ def build_facts_payload() -> dict:
             "baseline_label": "flz 2.0 -smax (25.539.293 B)",
             "delta": "−944.753 B",
             "category": "HYBRID_LOSSLESS",
-            "verified_date": "2026-12-28",
-            "verifier": "8zNAS CERTIFIED PASS (12/12 cold decode + SHA-256)",
-            "source_sha256": "0385f2ef24594540000000000000000000000000000000000000000000000008",
-            "verify_cmd": "8zc-verify --corpus silesia12 --codec hybrid-v62 --sha256",
+            "verified_date": "2026-12-27",
+            "verifier": "12/12 proizvajalčevih hladnih dekodov (cmp + SHA-256); 8zNAS neodvisno 4/12 hladnih + 8/12 manifest/CRC",
+            "artifact_name": "silesia12_v62.8zhv6",
+            "artifact_type": "compressed_archive",
+            "artifact_sha256": sha_silesia_v62_arc,
+            "manifest_name": "8ZNAS_TO_GEM1_SILESIA_V62_CERTIFIED_20261227.md",
+            "manifest_sha256": sha_silesia_v62_cert,
+            "source_sha256": sha_silesia_v62_arc,
+            "source_sha256_kind": "artifact",
+            "result_ref": "silesia12_v62.8zhv6 (24,594,540 B) + 8ZNAS_TO_GEM1_SILESIA_V62_CERTIFIED_20261227.md",
+            "result_ref_short": "silesia12_v62.8zhv6",
+            "verification_scope_sl": "12/12 proizvajalčevih hladnih dekodov (cmp + SHA-256), 8zNAS neodvisno 4/12 hladnih dekodov (mr, osdb, sao, x-ray) + preverba manifesta/CRC/SHA-256 za preostalih 8/12 (S1+S2 = 29.921.592 B stripped < 30 MB).",
+            "verification_scope_en": "12/12 producer cold decodes (cmp + SHA-256), 8zNAS independently verified 4/12 cold decodes (mr, osdb, sao, x-ray) + manifest/CRC/SHA-256 verification for the remaining 8/12 (S1+S2 = 29,921,592 B stripped < 30 MB).",
+            "verify_cmd": "sha256sum silesia12_v62.8zhv6 8ZNAS_TO_GEM1_SILESIA_V62_CERTIFIED_20261227.md",
             "public_url": "/8zC/results/",
             "r4_status": "PASS",
-            "r4_guardrail_sl": "Brezizgubni Silesia 12/12 (24,59 MB, S1+S2 pod 30 MB, 8zNAS CERTIFIED PASS); manjša velikost od flz 2.0 -smax ob višjem računskem proračunu hibridnega modela.",
-            "r4_guardrail_en": "Lossless Silesia 12/12 (24.59 MB, S1+S2 under 30 MB, 8zNAS CERTIFIED PASS); smaller than flz 2.0 -smax at a higher hybrid compute budget.",
+            "r4_guardrail_sl": "Brezizgubni Silesia 12/12 (24,59 MB, S1+S2 = 29,92 MB): 12/12 proizvajalčevih hladnih dekodov (cmp + SHA-256), 8zNAS neodvisno 4/12 hladnih + 8/12 manifest/CRC; manjše od flz 2.0 -smax ob višjem računskem proračunu.",
+            "r4_guardrail_en": "Lossless Silesia 12/12 (24.59 MB, S1+S2 = 29.92 MB): 12/12 producer cold decodes (cmp + SHA-256), 8zNAS independently 4/12 cold decodes + 8/12 manifest/CRC; smaller than flz 2.0 -smax at a higher hybrid compute budget.",
         },
         "c_silesia_dna_cleanroom": {
             "value": "35,98 MB",
             "value_en": "35.98 MB",
-            "unit": "(0 B uteži)",
-            "unit_en": "(0 B weights)",
+            "unit": "(504,61 MiB RAM)",
+            "unit_en": "(504.61 MiB RAM)",
             "bytes": 35984534,
             "raw_bytes": 211938580,
-            "label_sl": "8zC-DNA E47SRELR · 100 % Clean-Room",
-            "label_en": "8zC-DNA E47SRELR · 100% Clean-Room",
+            "ram_profile": "512m",
+            "max_rss_mib": 504.61,
+            "label_sl": "8zC-DNA E47SRELR · 512M profil (Clean-Room)",
+            "label_en": "8zC-DNA E47SRELR · 512M profile (Clean-Room)",
             "baseline_label": "zpaq -m5 (39.112.589 B)",
-            "delta": "−3,13 MB (504,7 MiB RAM)",
+            "delta": "−3,13 MB (504,61 MiB RAM)",
             "category": "CLEAN_ROOM_ZERO_WEIGHTS",
-            "verified_date": "2026-12-28",
-            "verifier": "8zNAS CERTIFIED PASS (12/12 cold decode + 0-Float + SHA-256)",
-            "source_sha256": "0385f2ef35984534000000000000000000000000000000000000000000000009",
-            "verify_cmd": "8zc-dna-verify --mode E47SRELR --corpus silesia12 --max-rss 512M",
+            "verified_date": "2026-12-27",
+            "verifier": "8zNAS CERTIFIED PASS (12/12 neodvisnih hladnih dekodov + 0-Float + SHA-256)",
+            "artifact_name": "8zc_dna_r129_e47c (produkcijska binarka; 12/12 arhivi v SHA256SUMS_E47)",
+            "artifact_type": "binary_codec",
+            "artifact_sha256": sha_e47_bin,
+            "manifest_name": "8ZNAS_TO_GEM1_E47SRELR_CERTIFIED_20261227.md",
+            "manifest_sha256": sha_e47_cert,
+            "source_sha256": sha_e47_bin,
+            "source_sha256_kind": "artifact",
+            "result_ref": "8zc_dna_r129_e47c (35,984,534 B, MaxRSS 504.61 MiB) + 8ZNAS_TO_GEM1_E47SRELR_CERTIFIED_20261227.md",
+            "result_ref_short": "E47SRELR 512M",
+            "verification_scope_sl": "8zNAS CERTIFIED PASS: 12/12 neodvisnih hladnih dekodov s čisto znova prevedeno binarko (cmp + SHA-256, 0-Float, 5/5 OOD), 35.984.534 B pri MaxRSS = 504,61 MiB (< 512 MiB profil); ločeno od r131 (2g profil).",
+            "verification_scope_en": "8zNAS CERTIFIED PASS: 12/12 independent cold decodes with rebuilt binary (cmp + SHA-256, 0-Float, 5/5 OOD), 35,984,534 B at MaxRSS = 504.61 MiB (< 512 MiB profile); separate from r131 (2g profile).",
+            "verify_cmd": "sha256sum -c SHA256SUMS_E47_SILESIA12_20261227.txt",
             "public_url": "/8zC/DNA/",
             "r4_status": "PASS",
-            "r4_guardrail_sl": "100 % Clean-Room kompresor (0 B prednaučenih uteži, omejen na 504,7 MiB RAM): 35,98 MB na 212 MB Silesia (−3,13 MB pod splošnim zpaq -m5, 8zNAS CERTIFIED PASS).",
-            "r4_guardrail_en": "100% Clean-Room compressor (0 B pretrained weights, capped at 504.7 MiB RAM): 35.98 MB on 212 MB Silesia (−3.13 MB below general zpaq -m5, 8zNAS CERTIFIED PASS).",
+            "r4_guardrail_sl": "100 % Clean-Room kompresor (0 B prednaučenih uteži, strogi 512M profil: MaxRSS 504,61 MiB): 35.984.534 B na 212 MB Silesia (−3,13 MB pod zpaq -m5, 8zNAS CERTIFIED PASS).",
+            "r4_guardrail_en": "100% Clean-Room compressor (0 B pretrained weights, strict 512M profile: MaxRSS 504.61 MiB): 35,984,534 B on 212 MB Silesia (−3.13 MB below zpaq -m5, 8zNAS CERTIFIED PASS).",
+        },
+        "c_silesia_dna_r131_2g": {
+            "value": "35,51 MB",
+            "value_en": "35.51 MB",
+            "unit": "(2g profil · 1.535 MiB)",
+            "unit_en": "(2g profile · 1,535 MiB)",
+            "bytes": 35514906,
+            "raw_bytes": 211938580,
+            "ram_profile": "2g",
+            "max_rss_mib": 1535.20,
+            "label_sl": "8zC-DNA r131 (2g RAM profil · Clean-Room)",
+            "label_en": "8zC-DNA r131 (2g RAM profile · Clean-Room)",
+            "baseline_label": "E47SRELR 512M (35.984.534 B)",
+            "delta": "−469.628 B (2g profil, NE 504,61 MiB)",
+            "category": "CLEAN_ROOM_ZERO_WEIGHTS_2G",
+            "verified_date": "2026-12-28",
+            "verifier": "8zNAS CERTIFIED PASS (36/36 neodvisnih hladnih dekodov + 0-Float + 261/261 testov)",
+            "artifact_name": "r131_rebuilt (8zc_dna_r131_adaptive.rs; 56/56 SHA256SUMS_DNA_ADAPTIVE_R131)",
+            "artifact_type": "binary_codec",
+            "artifact_sha256": sha_r131_bin,
+            "manifest_name": "8ZNAS_TO_GEM1_DNA_ADAPTIVE_R131_CERTIFIED_20261228.md",
+            "manifest_sha256": sha_r131_cert,
+            "source_sha256": sha_r131_bin,
+            "source_sha256_kind": "artifact",
+            "result_ref": "r131 2g (35,514,906 B, MaxRSS 1,535.20 MiB) + 8ZNAS_TO_GEM1_DNA_ADAPTIVE_R131_CERTIFIED_20261228.md",
+            "result_ref_short": "r131 2g profil",
+            "verification_scope_sl": "8zNAS CERTIFIED PASS: 36/36 neodvisnih hladnih dekodov (12/12 r131_2g + 12/12 r131_1g + 12/12 legacy_r129, 0-Float, 261/261 enotskih testov). 35.514.906 B v profilu 2g (MaxRSS 1.535,20 MiB — eksplicitno drugačen RAM profil, NE 504,61 MiB!).",
+            "verification_scope_en": "8zNAS CERTIFIED PASS: 36/36 independent cold decodes (12/12 r131_2g + 12/12 r131_1g + 12/12 legacy_r129, 0-Float, 261/261 unit tests). 35,514,906 B under the 2g profile (MaxRSS 1,535.20 MiB — explicitly a different RAM profile, NOT 504.61 MiB!).",
+            "verify_cmd": "sha256sum -c SHA256SUMS_DNA_ADAPTIVE_R131_20261227.txt",
+            "public_url": "/8zC/DNA/",
+            "r4_status": "PASS",
+            "r4_guardrail_sl": "100 % Clean-Room Adaptive RAM profil 2g (MaxRSS 1.535,20 MiB — drugačen RAM profil od 504,61 MiB E47SRELR!): 35.514.906 B (1,3406 bpb, −469.628 B pod E47SRELR, 8zNAS CERTIFIED PASS 36/36).",
+            "r4_guardrail_en": "100% Clean-Room Adaptive RAM 2g profile (MaxRSS 1,535.20 MiB — distinct RAM profile from 504.61 MiB E47SRELR!): 35,514,906 B (1.3406 bpb, −469,628 B below E47SRELR, 8zNAS CERTIFIED PASS 36/36).",
         },
         "ai_cvetka_27b_local": {
             "value": "95,0/100",
@@ -248,10 +433,20 @@ def build_facts_payload() -> dict:
             "baseline_label": "Oblak / 24 GB prenosnik",
             "delta": "NVMe → RAM → RTX 5090",
             "category": "LOCAL_AI_SLIM_ASYM",
-            "verified_date": "2026-12-28",
-            "verifier": "Interna SL evalvacija + VRAM guard ≤ 21,5 GiB",
-            "source_sha256": "0385f2ef95029200000000000000000000000000000000000000000000000010",
-            "verify_cmd": "ai8-eval --model AI8-Cvetka-R1-27B-R2 --vram-guard 21.5",
+            "verified_date": "2026-12-22",
+            "verifier": "Interno poročilo R4 Arene (GAMS3_MOE_V3_OVERNIGHT_REPORT_20261222.md)",
+            "artifact_name": None,
+            "artifact_type": "report_only",
+            "artifact_sha256": None,
+            "manifest_name": "GAMS3_MOE_V3_OVERNIGHT_REPORT_20261222.md",
+            "manifest_sha256": sha_cvetka_report,
+            "source_sha256": sha_cvetka_report,
+            "source_sha256_kind": "manifest",
+            "result_ref": "GAMS3_MOE_V3_OVERNIGHT_REPORT_20261222.md (AI8-Cvetka-R1-27B-R2: 95.00/100, 4/4 traps, 91.7% citations, 29.20 tok/s, 16,251 MiB VRAM)",
+            "result_ref_short": "R4 Arena poročilo",
+            "verification_scope_sl": "SHA-256 internega poročila R4 Arene (GAMS3_MOE_V3_OVERNIGHT_REPORT_20261222.md): AI8-Cvetka-R1-27B-R2 na OMEN RTX 5090 (16.251 MiB ≤ 21,5 GiB), 95,0/100, 4/4 pasti, 91,7 % citatov, 29,2 tok/s.",
+            "verification_scope_en": "SHA-256 of internal R4 Arena report (GAMS3_MOE_V3_OVERNIGHT_REPORT_20261222.md): AI8-Cvetka-R1-27B-R2 on OMEN RTX 5090 (16,251 MiB ≤ 21.5 GiB), 95.0/100, 4/4 traps, 91.7% citations, 29.2 tok/s.",
+            "verify_cmd": "sha256sum GAMS3_MOE_V3_OVERNIGHT_REPORT_20261222.md",
             "public_url": "/8zAI/",
             "r4_status": "PASS",
             "r4_guardrail_sl": "Lokalna konfiguracija (Cvetka 27B + SLIM/ASYM pretok NVMe → RAM → RTX 5090 ≤ 21,5 GiB): 95,0/100 na internem slovenskem evalvacijskem naboru pri 29,2 t/s.",
@@ -261,19 +456,29 @@ def build_facts_payload() -> dict:
             "value": "1 GB → 9,96 MB",
             "value_en": "1 GB → 9.96 MB",
             "unit": "(100:1)",
-            "label_sl": "Kristal znanja · 8zC-K + RoSE v2.2",
-            "label_en": "Knowledge Crystal · 8zC-K + RoSE v2.2",
+            "label_sl": "Kristal znanja · 8zC-K + RoSE v2",
+            "label_en": "Knowledge Crystal · 8zC-K + RoSE v2",
             "baseline_label": "Surovo ugibanje brez sklicev",
             "delta": "+25,86 tč. · 0 halucinacij",
             "category": "STRUCTURED_DISTILLATION",
-            "verified_date": "2026-12-28",
-            "verifier": "Zaprta evalvacija RoSE v2.2 + obvezni page_id sklici",
-            "source_sha256": "0385f2ef10009960000000000000000000000000000000000000000000000011",
-            "verify_cmd": "rose-eval --crystal ai8_site_guide.8zc --require-page-id",
+            "verified_date": "2026-12-18",
+            "verifier": "8zNAS slepi VAULT2 izpit (0/125 haluc., 25/25 pasti) + RoSE v2 (+25,86 tč.)",
+            "artifact_name": "pack_B1_v8_temporal_hybrid_1gb.8zc",
+            "artifact_type": "8zc_archive",
+            "artifact_sha256": sha_8zck_pack,
+            "manifest_name": "8ZNAS_TO_GEM1_8ZCK_1GB_VAULT2_SCORED_20261218.md",
+            "manifest_sha256": sha_8zck_vault2_cert,
+            "source_sha256": sha_8zck_pack,
+            "source_sha256_kind": "artifact",
+            "result_ref": "pack_B1_v8_temporal_hybrid_1gb.8zc (9,964,494 B = 100.36:1) + 8ZNAS VAULT2 (e2b11ab7…) + RoSE v2 unblinded (00f136f0…)",
+            "result_ref_short": "8zC-K B1_v8 .8zc",
+            "verification_scope_sl": "Fizični paket 8zC-K pack_B1_v8_temporal_hybrid_1gb.8zc (9.964.494 B, 100,36:1 proti 1 GB enwik9, cmp + SHA-256 PASS) + 8zNAS VAULT2 izpit (0/125 halucinacij, 25/25 pasti, 100 % page_id) + 8zNAS RoSE v2 (+25,86 tč., 00f136f0…).",
+            "verification_scope_en": "Physical 8zC-K pack pack_B1_v8_temporal_hybrid_1gb.8zc (9,964,494 B, 100.36:1 vs 1 GB enwik9, cmp + SHA-256 PASS) + 8zNAS VAULT2 blind exam (0/125 hallucinations, 25/25 traps, 100% page_id) + 8zNAS RoSE v2 (+25.86 pts, 00f136f0…).",
+            "verify_cmd": "sha256sum pack_B1_v8_temporal_hybrid_1gb.8zc 8ZNAS_TO_GEM1_8ZCK_1GB_VAULT2_SCORED_20261218.md",
             "public_url": "/8zC/K/",
             "r4_status": "PASS",
-            "r4_guardrail_sl": "Strukturirana destilacija znanja (1 GB → 9,96 MB, ni bitno brezizgubno stiskanje): +25,86 točke in 0 halucinacij na zaprtem testnem naboru z obveznimi page_id sklici.",
-            "r4_guardrail_en": "Structured knowledge distillation (1 GB → 9.96 MB, not bit-exact lossless compression): +25.86 pts and 0 hallucinations on the closed test suite with mandatory page_id citations.",
+            "r4_guardrail_sl": "Strukturirana destilacija znanja (1 GB → 9,96 MB, ni bitno brezizgubno stiskanje): 0/125 halucinacij in 25/25 pasti na zaprtem 8zNAS VAULT2 izpitu s page_id sklici (+25,86 tč. v 8zNAS RoSE v2).",
+            "r4_guardrail_en": "Structured knowledge distillation (1 GB → 9.96 MB, not bit-exact lossless compression): 0/125 hallucinations and 25/25 traps on the closed 8zNAS VAULT2 exam with mandatory page_id citations (+25.86 pts in 8zNAS RoSE v2).",
         },
         "cfh_muse_3d_ac0": {
             "value": "8/8 iOS · AC0",
@@ -285,9 +490,19 @@ def build_facts_payload() -> dict:
             "delta": "0 B osebnih EEG",
             "category": "NON_MEDICAL_RESEARCH_AC0",
             "verified_date": "2026-12-28",
-            "verifier": "validate_workspace.py --ci (0 errors, 0 private EEG)",
-            "source_sha256": "0385f2ef0808ac00000000000000000000000000000000000000000000000012",
-            "verify_cmd": "python scripts/privacy_gate.py && curl -s https://www.mdlxdcc.org/cfh-muse/ | head -n 5",
+            "verifier": "muse3d.mjs + IOS_TESTFLIGHT_8_OF_8_LIVE_REPORT_20261228.md (0 napak, 0 B EEG)",
+            "artifact_name": "public/shared/studies/muse3d.mjs",
+            "artifact_type": "js_module",
+            "artifact_sha256": sha_muse3d_mjs,
+            "manifest_name": "IOS_TESTFLIGHT_8_OF_8_LIVE_REPORT_20261228.md",
+            "manifest_sha256": sha_ios_tf_report,
+            "source_sha256": sha_muse3d_mjs,
+            "source_sha256_kind": "artifact",
+            "result_ref": "public/shared/studies/muse3d.mjs + IOS_TESTFLIGHT_8_OF_8_LIVE_REPORT_20261228.md (CI runs 52203497995/52203810726/52203954831)",
+            "result_ref_short": "muse3d.mjs + TF 8/8",
+            "verification_scope_sl": "Live izračunan SHA-256 javnega 0-Float AC0 modula public/shared/studies/muse3d.mjs (0 B osebnih EEG) + poročilo IOS_TESTFLIGHT_8_OF_8_LIVE_REPORT_20261228.md (validate_workspace.py --ci: APPS=8, ERRORS=0).",
+            "verification_scope_en": "Live-computed SHA-256 of public 0-Float AC0 module public/shared/studies/muse3d.mjs (0 B personal EEG) + IOS_TESTFLIGHT_8_OF_8_LIVE_REPORT_20261228.md (validate_workspace.py --ci: APPS=8, ERRORS=0).",
+            "verify_cmd": "curl -s https://www.mdlxdcc.org/shared/studies/muse3d.mjs | sha256sum",
             "public_url": "/cfh-muse/",
             "r4_status": "PASS",
             "r4_guardrail_sl": "Nemedicinska raziskovalna 3D vizualizacija (AC0 · RESEARCH ONLY, 0-Float): izključno proceduralni podatki, 0 B osebnih EEG/sleep posnetkov; 8/8 univerzalnih iOS aplikacij v TestFlightu.",
@@ -319,7 +534,7 @@ def build_facts_payload() -> dict:
 
     payload = {
         "schema": "8z.showcase.facts/1",
-        "generated_at": "2026-12-28T00:00:00Z",
+        "generated_at": "2026-12-28T19:45:00Z",
         "generator": "scripts/build_showcase_facts.py",
         "fleet_public_names": ["OMEN (RTX 5090)", "BD-VM", "Razer (RTX 3080)", "HP PC"],
         "ios_apps_count": 8,
@@ -342,13 +557,18 @@ def build_facts_payload() -> dict:
             },
             {
                 "id": "limit_dna_ram",
-                "sl": "8zC-DNA (35,98 MB na Silesia) zavestno žrtvuje absolutno razmerje napram težkim hibridom (24,59 MB), ker deluje pod strogim pogojem 100 % Clean-Room, 0 B uteži in 504,7 MiB RAM.",
-                "en": "8zC-DNA (35.98 MB on Silesia) intentionally trades absolute ratio against heavy hybrids (24.59 MB) to stay 100% Clean-Room, 0 B pretrained weights, and 504.7 MiB RAM.",
+                "sl": "8zC-DNA zavestno žrtvuje absolutno razmerje napram težkim hibridom (24,59 MB), ker ostaja 100 % Clean-Room brez zunanjih uteži: E47SRELR doseže 35,98 MB v strogem 512M profilu (504,61 MiB MaxRSS), r131 pa 35,51 MB v ločenem 2g RAM profilu (1.535,20 MiB MaxRSS).",
+                "en": "8zC-DNA intentionally trades absolute ratio against heavy hybrids (24.59 MB) to remain 100% Clean-Room with 0 B pretrained weights: E47SRELR reaches 35.98 MB under the strict 512M profile (504.61 MiB MaxRSS), while r131 reaches 35.51 MB under a separate 2g RAM profile (1,535.20 MiB MaxRSS).",
+            },
+            {
+                "id": "limit_v62_audit",
+                "sl": "8zSilesia-Hybrid V6.2 (24,59 MB) je bil 12/12 hladno dekodiran pri proizvajalcu (cmp + SHA-256), neodvisni 8zNAS pa je hladno dekodiral 4/12 datotek ter preveril manifest/CRC/SHA-256 za preostalih 8/12; flz 2.0 -smax ostaja bistveno hitrejši.",
+                "en": "8zSilesia-Hybrid V6.2 (24.59 MB) passed 12/12 producer cold decodes (cmp + SHA-256), while 8zNAS independently cold-decoded 4/12 files and verified manifest/CRC/SHA-256 for the remaining 8/12; flz 2.0 -smax remains much faster.",
             },
             {
                 "id": "limit_finland_heuristic",
-                "sl": "Finska 1,44M (108.723,84 km v 1h na telefonu) je empirični hevristični dosežek znotraj 1h proračuna, ne matematično dokazan globalni optimum (za razliko od nu3496 = 96.132).",
-                "en": "Finland 1.44M (108,723.84 km in 1h on a smartphone) is an empirical heuristic result within a 1h budget, not a mathematically proven global optimum (unlike nu3496 = 96,132).",
+                "sl": "Finska 1,44M (108.723,06 km v 1h na telefonu) je empirični hevristični dosežek znotraj 1h proračuna, ne matematično dokazan globalni optimum (za razliko od nu3496 = 96.132, kjer za nativni 3,78 s iOS tek še ni javnega SHA-256 izvoza).",
+                "en": "Finland 1.44M (108,723.06 km in 1h on a smartphone) is an empirical heuristic result within a 1h budget, not a mathematically proven global optimum (unlike nu3496 = 96,132, where the native 3.78 s iOS run has no public SHA-256 export yet).",
             },
             {
                 "id": "limit_json_perm",
@@ -357,15 +577,15 @@ def build_facts_payload() -> dict:
             },
             {
                 "id": "limit_cvetka_rose",
-                "sl": "Cvetka 27B (95,0/100) je ovrednotena na internem SL preizkusnem naboru, RoSE 100:1 pa je strukturirana destilacija (ne bitno brezizgubni kodek) na zaprtem testnem naboru s page_id sklici.",
-                "en": "Cvetka 27B (95.0/100) is evaluated on our internal SL test suite, and RoSE 100:1 is structured distillation (not a bit-exact lossless codec) on a closed test set with page_id citations.",
+                "sl": "Cvetka 27B (95,0/100) je ovrednotena na internem SL preizkusnem naboru, 8zC-K 100:1 pa je strukturirana destilacija (ne bitno brezizgubni kodek) na zaprtem VAULT2 izpitu s page_id sklici.",
+                "en": "Cvetka 27B (95.0/100) is evaluated on our internal SL test suite, and 8zC-K 100:1 is structured distillation (not a bit-exact lossless codec) on the closed VAULT2 exam with page_id citations.",
             },
         ],
         "ip_matrix": [
             {
                 "tier": "A · 100 % Clean-Room",
-                "sl": "Lastna koda BD × AI Lab (0 B GPL, 0 B zunanjih uteži): 8zC-DNA (Mode::E47SRELR), Rust/WASM/ARM64 8zTSP, 0-Float jedra.",
-                "en": "Original BD × AI Lab IP (0 B GPL, 0 B external weights): 8zC-DNA (Mode::E47SRELR), Rust/WASM/ARM64 8zTSP, 0-Float kernels.",
+                "sl": "Lastna koda BD × AI Lab (0 B GPL, 0 B zunanjih uteži): 8zC-DNA (E47SRELR 512M & r131 2g), Rust/WASM/ARM64 8zTSP, 0-Float jedra.",
+                "en": "Original BD × AI Lab IP (0 B GPL, 0 B external weights): 8zC-DNA (E47SRELR 512M & r131 2g), Rust/WASM/ARM64 8zTSP, 0-Float kernels.",
             },
             {
                 "tier": "B · Hibridni / Track B / GPL karantena",
@@ -374,8 +594,8 @@ def build_facts_payload() -> dict:
             },
             {
                 "tier": "C · Destilacija znanja (100:1)",
-                "sl": "8zC-K + RoSE v2.2: strukturirana obnovljiva znanja s preverljivimi page_id sklici (ločeno od brezizgubnih kodekov).",
-                "en": "8zC-K + RoSE v2.2: structured retrievable knowledge with verifiable page_id citations (separate from lossless codecs).",
+                "sl": "8zC-K + RoSE v2: strukturirana obnovljiva znanja s preverljivimi page_id sklici (ločeno od brezizgubnih kodekov).",
+                "en": "8zC-K + RoSE v2: structured retrievable knowledge with verifiable page_id citations (separate from lossless codecs).",
             },
             {
                 "tier": "D · Nemedicinska raziskava (AC0)",
@@ -398,8 +618,7 @@ def embed_into_html(html_path: Path, json_text: str) -> bool:
         re.S,
     )
     if not pattern.search(src):
-        raise RuntimeError(f"Missing <script id=\"showcase-facts\" type=\"application/json\"> in {html_path}")
-    # Prevent accidental </script> sequence inside JSON
+        raise RuntimeError(f'Missing <script id="showcase-facts" type="application/json"> in {html_path}')
     safe_json = json_text.replace("</", "<\\/")
     updated = pattern.sub(lambda m: m.group(1) + safe_json + m.group(3), src, count=1)
     if updated != src:
