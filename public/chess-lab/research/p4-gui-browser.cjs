@@ -47,7 +47,8 @@ test('P4 final title is legible in both themes and languages while native expans
       await page.locator('[data-open-appearance]').click();await page.locator('#settingTheme').setChecked(light);
       await page.keyboard.press('Escape');await page.locator('#settingsPanel').waitFor({state:'hidden'});
       for(const lang of ['sl','en']){
-        await page.locator((app?'.app-language':'.desktop-language')+' [data-app-lang="'+lang+'"]').click();
+        if(app){await page.locator('[data-open-appearance]').click();await page.locator('.settings-language [data-app-lang="'+lang+'"]').click();await page.keyboard.press('Escape');await page.locator('#settingsPanel').waitFor({state:'hidden'});}
+        else await page.locator('.desktop-language [data-app-lang="'+lang+'"]').click();
         for(const expanded of [false,true]){
           if((await configuration.getAttribute('open')!==null)!==expanded)await summary.click();
           const observed=await summary.evaluate(el=>{
@@ -208,7 +209,8 @@ test('P4 B responsive Deep, Appearance, locale and native touch-help preserve th
     await page.locator(spec.app?'[data-app-tab="deep"]':'button[data-desktop-view="deep"]').click();
     await deep.waitFor({state:'visible'});assert.equal(await deep.locator('[data-deep="configuration"]').getAttribute('open'),null);
     for(const lang of ['sl','en','sl']){
-      await page.locator((spec.app?'.app-language':'.desktop-language')+' [data-app-lang="'+lang+'"]').click();
+      if(spec.app&&!spec.preview){await page.locator('[data-open-appearance]').click();await page.locator('.settings-language [data-app-lang="'+lang+'"]').click();await page.keyboard.press('Escape');await page.locator('#settingsPanel').waitFor({state:'hidden'});}
+      else await page.locator((spec.app?'.app-language':'.desktop-language')+' [data-app-lang="'+lang+'"]').click();
       assert.equal(await deep.locator('[data-deep="status"]').textContent(),lang==='sl'?'Analiziraj položaj začne novo iskanje. Vsaka poteza je izklopljena.':'Analyze position starts a new search. Each move is off.');
       assert.equal(await page.evaluate(()=>window.__P4.calls.length),0);
     }
@@ -256,7 +258,8 @@ test('P4 B responsive Deep, Appearance, locale and native touch-help preserve th
     await page.screenshot({path:path.join(evidence,spec.label+'-P4-deep-SL.png'),fullPage:true});
     await page.locator(spec.app?'#appStopAnalysis':'#btnAnalyzeAll').click();await page.waitForFunction(()=>window.__P4.calls.every(c=>c.destroyed));
     for(const lang of ['en','sl','en']){
-      await page.locator((spec.app?'.app-language':'.desktop-language')+' [data-app-lang="'+lang+'"]').click();
+      if(spec.app&&!spec.preview){await page.locator('[data-open-appearance]').click();await page.locator('.settings-language [data-app-lang="'+lang+'"]').click();await page.keyboard.press('Escape');await page.locator('#settingsPanel').waitFor({state:'hidden'});}
+      else await page.locator((spec.app?'.app-language':'.desktop-language')+' [data-app-lang="'+lang+'"]').click();
       const stopped=await deep.locator('[data-deep="status"]').textContent();
       assert.match(stopped,lang==='sl'?/Ustavljeno/:/Stopped/,'actual stopped status follows locale');
     }

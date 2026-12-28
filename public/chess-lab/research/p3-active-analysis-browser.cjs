@@ -141,7 +141,11 @@ test('Chromium APP Quick preparation Stop, natural focus, late loader, status la
   await page.waitForFunction(()=>window.ChessLabHost.getReviewGame().totalPly===3);
   await page.locator('[data-app-tab="board"]').click();await page.locator('#first').click();await page.locator('#next').click();
   const before=await retention(page);assert.equal(before.cursor,1);assert.equal(before.total,3);
-  await page.locator('#analysisAllMoves').check();await page.waitForFunction(()=>window.__P3.calls.length===4);
+  await page.locator('#appMore').click();await page.locator('#btnSettings').click();
+  await page.waitForFunction(()=>document.querySelector('#settingsPanel').contains(document.activeElement));
+  await page.locator('#settingEngineRunMode').selectOption('auto');
+  await page.keyboard.press('Escape');await page.locator('#settingsPanel').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.__P3.calls.length===4);
   const ids=(await activity(page)).owners.find(o=>o.owner==='cards').children.map(c=>c.id);
   for(const view of ['moves','review','dcc','board']){
     await page.locator('[data-app-tab="'+view+'"]').click();assert.deepEqual((await activity(page)).owners.find(o=>o.owner==='cards').children.map(c=>c.id),ids);
@@ -165,8 +169,12 @@ test('Chromium APP Quick preparation Stop, natural focus, late loader, status la
   await page.locator('[data-app-tab="deep"]').click();await page.locator('[data-app-tab="moves"]').click();
   assert.deepEqual(await retention(page),before);await page.reload();await page.waitForFunction(()=>!!window.ChessLabHost&&document.body.dataset.appView==='board');
   assert.deepEqual(await retention(page),before);assert.equal(await page.evaluate(()=>window.__P3.calls.length),0,'reload restores no live jobs');
-  await page.locator('.app-language [data-app-lang="sl"]').click();await page.locator('.app-language [data-app-lang="en"]').click();
+  await page.locator('#appMore').click();await page.locator('#btnSettings').click();
+  await page.waitForFunction(()=>document.querySelector('#settingsPanel').contains(document.activeElement));
+  await page.locator('.settings-language [data-app-lang="sl"]').click();await page.locator('.settings-language [data-app-lang="en"]').click();
+  assert.equal(await page.locator('#settingEngineRunMode').inputValue(),'tap');
   assert.equal(await page.locator('#analysisAllMoves').isChecked(),false);
+  await page.keyboard.press('Escape');await page.locator('#settingsPanel').waitFor({state:'hidden'});
   records.push({case:'APP402 controlled adapters: preparation Stop plus ordinary file import/cursor1/P3 view switching/reload',before,after:await retention(page),ids,serviceWorkers:'blocked only for controlled adapter case',physicalDevice:false,pass:true});
   assert.deepEqual(errors,[]);
 });

@@ -2103,7 +2103,7 @@ gameBuckets.forEach((bucket, bucketIndex) => {
     cell.appendChild(ov);
     // if badges arrive after “Try Later”, flip the button back
     const btn = document.getElementById('btnHideEval');
-    if (btn.innerText === 'Try Later') { btn.innerText = 'Hide Eval'; btn.style.background = ''; }
+    if (btn && btn.innerText === 'Try Later') { setHideEvalLabel(showEval); btn.style.background = ''; }
 
   }
 
@@ -2438,7 +2438,7 @@ function startEvalRetry() {
     if (overlays.length > 0) {
       // Got annotations—stop retrying and reset button
       clearInterval(evalRetryTimer);
-      btn.innerText = 'Hide Eval';
+      setHideEvalLabel(showEval);
       btn.style.background = '';
     } else if (evalRetries >= 2) {  // Two retries exhausted
       clearInterval(evalRetryTimer);
@@ -2447,7 +2447,7 @@ function startEvalRetry() {
       btn.style.background = '#9c27b0';
       setTimeout(() => {
         // Revert back to default
-        btn.innerText = 'Hide Eval';
+        setHideEvalLabel(showEval);
         btn.style.background = '';
       }, settings.tryLaterDuration);
     }
@@ -2760,12 +2760,16 @@ function jumpTo(i, { preserveTiming = false } = {}){
     panel.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } });
   });
 
-  document.getElementById('btnFlip').onclick = () => {
+  const flipBoardAction = () => {
     settings.flipBoard = !settings.flipBoard;
     saveSettings();
     applySettings();
     updateBoard(false);
+    document.dispatchEvent(new CustomEvent('chess:board-flipped', { detail: { flipped: !!settings.flipBoard } }));
+    return true;
   };
+  document.getElementById('btnFlip').onclick = flipBoardAction;
+  window.chessBestFlipBoard = flipBoardAction;
 
   // Reset all settings back to defaults
   document.getElementById('btnResetSettings').onclick = () => {
@@ -2782,6 +2786,16 @@ function jumpTo(i, { preserveTiming = false } = {}){
      16. HIDE / SHOW EVAL
   ------------------------------------------------------------------*/
 
+	function setHideEvalLabel(visible) {
+      const btn = document.getElementById('btnHideEval');
+      if (!btn) return;
+      const isMobile = document.body.classList.contains('app-mobile');
+      btn.classList.toggle('is-eval-hidden', !visible);
+      btn.setAttribute('aria-pressed', String(!visible));
+      btn.textContent = isMobile ? (visible ? 'Hide' : 'Show') : (visible ? 'Hide Eval' : 'Show Eval');
+    }
+    window.chessBestSyncHideEval = () => setHideEvalLabel(simRunning ? settings.showSimEval !== false : replayRunning ? evalBarVisible : showEval);
+
 	document.getElementById('btnHideEval').onclick = () => {
       if (simRunning || replayRunning) {
         evalBarVisible = simRunning ? settings.showSimEval === false : !evalBarVisible;
@@ -2792,7 +2806,7 @@ function jumpTo(i, { preserveTiming = false } = {}){
           if (lastDecision) renderSimDecision(lastDecision.pick, lastDecision.fen, lastDecision.caption);
         }
         positionEval.render();
-        document.getElementById('btnHideEval').textContent = evalBarVisible ? 'Hide Eval' : 'Show Eval';
+        setHideEvalLabel(evalBarVisible);
         return;
       }
 	  showEval = !showEval;
@@ -2800,8 +2814,7 @@ function jumpTo(i, { preserveTiming = false } = {}){
 	  positionEval.render();
 	  // cancel any pending retries when hiding
 	  if (!showEval && evalRetryTimer) clearInterval(evalRetryTimer);
-	  const label = showEval ? 'Hide<br>Eval' : 'Show<br>Eval';
-	  document.getElementById('btnHideEval').innerHTML = label;
+	  setHideEvalLabel(showEval);
 	  // only fetch & show badges when visible
 	  if (showEval) {
 		setTimeout(fetchAnnotations, 0);
@@ -2819,8 +2832,7 @@ function jumpTo(i, { preserveTiming = false } = {}){
 	};
 	
 	// initialize the Hide/Show label on page load
-	document.getElementById('btnHideEval').innerHTML =
-		showEval ? 'Hide<br>Eval' : 'Show<br>Eval';
+	setHideEvalLabel(showEval);
 
 	/* ------------------------------------------------------------------
 	   17. Thresholds collapse/expand in Settings panel
@@ -2987,8 +2999,8 @@ function jumpTo(i, { preserveTiming = false } = {}){
     e.preventDefault();
     if (simRunning) pauseSimulation();
 	const btn = document.getElementById('btnHideEval');
-	btn.innerText = 'Hide Eval';
-	btn.style.background = '';
+	setHideEvalLabel(showEval);
+	if (btn) btn.style.background = '';
     if(e.key==='ArrowLeft'){ game.undo(); workspace.history(); updateBoard(false); }
     else if(e.key==='ArrowRight'){
       const m=fullHistory[game.history().length];
@@ -3086,6 +3098,8 @@ function jumpTo(i, { preserveTiming = false } = {}){
       positionEval.render();
       const follow=document.getElementById('analysisAllMoves');
       if(follow)follow.checked=!!engineCards?.isFollowing();
+      const runMode=document.getElementById('settingEngineRunMode');
+      if(runMode)runMode.value=engineCards?.isFollowing()?'auto':'tap';
       const button=document.getElementById('btnAnalyzeAll');
       if(button){const running=engineCards?.isAllRunning();button.classList.toggle('is-working',!!running);
         button.querySelector('.all-desktop-label').textContent=running?'Stop all':'All engines';
@@ -3299,6 +3313,11 @@ function jumpTo(i, { preserveTiming = false } = {}){
     if(window.ChessAnalysisActivity?.active(interactiveAnalysisSnapshot()))stopInteractiveAnalysis();else engineCards?.analyzeAll();
   });
   document.getElementById('analysisAllMoves').addEventListener('change',event=>engineCards?.setFollowing(event.target.checked));
+  const engineRunModeSelect=document.getElementById('settingEngineRunMode');
+  if(engineRunModeSelect){
+    engineRunModeSelect.value=engineCards?.isFollowing()?'auto':'tap';
+    engineRunModeSelect.addEventListener('change',event=>engineCards?.setFollowing(event.target.value==='auto'));
+  }
   const linkToggle=document.getElementById('analysisLink');
   linkToggle.checked=!!settings.analysisLink;
   if(settings.analysisLink)linkedCard=settings.analysisSource==='cdb'?'CDB':window.ChessEngineRegistry?.roleFor(settings.analysisSource);
@@ -3764,7 +3783,7 @@ function refreshPlayUi() {
   if (askInput) askInput.disabled = !ENABLE_COACH;
   if (askBtn) askBtn.disabled = !ENABLE_COACH;
   if (!playState.active) setCoachNotice('');
-  if (btnHide) btnHide.textContent = (simRunning ? settings.showSimEval !== false : replayRunning ? evalBarVisible : showEval) ? 'Hide Eval' : 'Show Eval';
+  if (btnHide) setHideEvalLabel(simRunning ? settings.showSimEval !== false : replayRunning ? evalBarVisible : showEval);
 }
 
 function enterActiveSession(mode, opts = {}) {

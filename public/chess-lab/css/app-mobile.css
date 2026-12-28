@@ -266,3 +266,104 @@ body.app-mobile.workspace-settings-open #board-container { display: none !import
 
 /* The compact Stop lives inside the existing APP header. */
 body.app-mobile #appStopAnalysis{width:auto!important;max-width:66px;font-size:10px!important;flex:0 0 auto}
+
+/* Compact ?view=app & mobile board redesign:
+ * 1) Hide duplicate web brand & top language bar in ?view=app (~140px saved).
+ * 2) Move Auto/Tap (Each move) out of the mobile board strip into Settings.
+ * 3) Ultra-slim study bar + under-board |< < Hide > >| directly above 2x3 engine cards. */
+body.app-mobile .board-engine-row .analysis-follow-toggle { display: none !important; }
+body.app-mobile .app-board-controls #btnHideEval.is-eval-hidden {
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+  background: var(--ui-raised);
+}
+body.app-mobile[data-app-presentation="app"] {
+  --app-web-nav-height: 0px;
+}
+body.app-mobile[data-app-presentation="app"] .app-web-nav,
+body.app-mobile[data-app-presentation="app"] .app-brand-name,
+body.app-mobile[data-app-presentation="app"] .board-heading {
+  display: none !important;
+}
+body.app-mobile.app-preview-desktop .app-preview-toolbar .app-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  justify-self: end;
+  font: 700 11px/1.2 system-ui, sans-serif;
+}
+body.app-mobile.app-preview-desktop .app-preview-toolbar .app-language button {
+  min-height: 34px;
+  padding: 2px 6px;
+}
+body.app-mobile[data-app-presentation="app"] .app-mobile-header {
+  min-height: 44px;
+  padding: 2px 6px;
+  gap: 5px;
+}
+body.app-mobile[data-app-presentation="app"] .app-mobile-header button {
+  flex: 0 0 38px;
+  min-width: 38px;
+  min-height: 36px;
+  height: 36px;
+  font-size: 18px;
+  border-radius: 8px;
+}
+body.app-mobile[data-app-presentation="app"] #appStopAnalysis {
+  min-height: 44px;
+  height: 44px;
+}
+body.app-mobile[data-app-presentation="app"] .app-mobile-title {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.15;
+}
+body.app-mobile[data-app-presentation="app"] .app-mobile-title strong {
+  font-size: 12.5px;
+  flex: 0 1 auto;
+}
+body.app-mobile[data-app-presentation="app"] .app-mobile-title small {
+  margin-top: 0;
+  font-size: 10.5px;
+  flex: 0 1 auto;
+}
+body.app-mobile[data-app-presentation="app"] #main {
+  padding: 2px 6px 0;
+}
+body.app-mobile[data-app-presentation="app"] #board-container {
+  margin: 0 0 4px;
+  padding: 4px 6px 6px !important;
+  border-radius: 9px;
+}
+body.app-mobile[data-app-presentation="app"] .app-board-controls {
+  gap: 4px;
+  margin-top: 4px;
+}
+body.app-mobile[data-app-presentation="app"] .app-board-controls .top-buttons {
+  gap: 4px;
+}
+body.app-mobile[data-app-presentation="app"] .app-board-controls .top-buttons .btn {
+  min-height: 36px;
+  height: 36px;
+  padding: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+body.app-mobile[data-app-presentation="app"] .app-board-controls #btnHideEval {
+  font-size: 12px;
+  letter-spacing: .01em;
+}
+body.app-mobile[data-app-presentation="app"] .board-actions.has-all-evals {
+  padding: 2px 0;
+}
+body.app-mobile[data-app-presentation="app"] .all-eval-badges {
+  gap: 4px;
+}
+body.app-mobile[data-app-presentation="app"] .all-eval-badges .all-eval-badge {
+  height: max(68px, calc(var(--card-unit, 12px) * 5.6));
+  min-height: 68px;
+  padding: 4px 3px;
+  gap: 2px;
+}

@@ -6,10 +6,11 @@
   const ua = root.navigator?.userAgent || '';
   const tablet = /iPad|Tablet|PlayBook|Silk/i.test(ua);
   const phone = !tablet && (root.navigator?.userAgentData?.mobile === true || /iPhone|iPod|Windows Phone|Android.+Mobile/i.test(ua));
-  const native = !!root.Capacitor?.isNativePlatform?.();
+  const native = !!root.Capacitor?.isNativePlatform?.() || /ChessBestApp/i.test(ua);
   const requestedView = new URLSearchParams(root.location.search).get('view')?.toLowerCase() || '';
   const appMode = requestedView === 'app';
-  const desktopPreview = appMode && !native && !phone;
+  const narrowViewport = (root.innerWidth || 0) > 0 && root.innerWidth <= 520;
+  const desktopPreview = appMode && !native && !phone && !narrowViewport;
   if (!native && !phone && !appMode) return;
   doc.body.classList.add('app-mobile');
   if (desktopPreview) doc.body.classList.add('app-preview-desktop');
@@ -25,6 +26,9 @@
       if(node.id==='appPreviewDesktopTools'||node.tagName==='SCRIPT')continue;
       (node.id==='appTabs'||node.tagName==='DIALOG'?screen:content).append(node);
     }
+    const previewTools = byId('appPreviewDesktopTools');
+    const appLang = doc.querySelector('.app-web-nav .app-language');
+    if (previewTools && appLang) previewTools.append(appLang);
     doc.body.append(stage);
     const choices=['375','390','402','430'],select=byId('appPreviewWidth'),key=(globalThis.ChessDataGuard?.key('ChessBest:LAB:v2:preview-width') || 'ChessBest:LAB:v2:preview-width');
     let saved;try{saved=root.localStorage.getItem(key);}catch(_){}
@@ -245,15 +249,24 @@
     if (!host || !byId('appTabs')) return;
     initTopLineSetting();
     // Move existing controls, keeping their IDs and event listeners intact.
+    // Place |< < Hide > >| directly underneath the chessboard and right ABOVE the 2x3 engine cards.
     const controls = byId('appBoardControls');
     const analysisRow = doc.querySelector('.analysis-source-row');
     const navRow = doc.querySelector('.top-buttons');
+    const boardActions = doc.querySelector('#board-container > .board-actions');
     const status = doc.querySelector('.analysis-status-row') || byId('analysisSourceStatus');
     const actionRow = doc.createElement('div'); actionRow.className = 'app-action-row';
     const analysisSlot = doc.createElement('div'); analysisSlot.className = 'app-analysis-slot';
     analysisSlot.append(analysisRow);
     actionRow.append(analysisSlot);
-    controls.append(navRow, actionRow, byId('appTopLine'));
+    if (boardActions) controls.append(navRow, boardActions, actionRow, byId('appTopLine'));
+    else controls.append(navRow, actionRow, byId('appTopLine'));
+    if (byId('prev')) byId('prev').textContent = '<';
+    if (byId('next')) byId('next').textContent = '>';
+    root.chessBestSyncHideEval?.();
+    doc.addEventListener('chess:board-flipped', event => {
+      if (miniBoard) miniBoard.orientation(event.detail?.flipped ? 'black' : 'white');
+    });
     byId('appClocks').append(byId('workspaceClockSlot'), byId('humanSession'));
     host.onChange(updatePosition);
     for (const tab of byId('appTabs').querySelectorAll('[data-app-tab]')) {

@@ -868,7 +868,14 @@
   "Visited root candidates, not equal-depth MultiPV": "Obiskani začetni kandidati, ne MultiPV pri enaki globini",
   "Engines run in sequence, so total time is longer.": "Motorji tečejo zaporedno, zato je skupni čas daljši.",
   "Choose a finite Time so every engine gets a turn.": "Izberi končni čas, da pride na vrsto vsak motor.",
-  "FIDE World Championship 2026": "Svetovno prvenstvo FIDE 2026"
+  "FIDE World Championship 2026": "Svetovno prvenstvo FIDE 2026",
+  "Hide": "Skrij",
+  "Show": "Prikaži",
+  "Language:": "Jezik:",
+  "Engine mode:": "Način motorjev:",
+  "Tap (on demand)": "Na klik (na zahtevo)",
+  "Auto (each move)": "Samodejno (vsaka poteza)",
+  "Tap runs engines only when you tap a card or All engines. Auto searches every new position automatically.": "Na klik zažene motorje le ob kliku kartice ali Vsi motorji. Samodejno analizira vsak nov položaj."
 };
   for(const [en,sl]of Object.entries(additions))TO_SL.set(en,sl);
   for(const [en,sl]of TO_SL)if(sl.includes('SF Full'))TO_SL.set(en,sl.replace(/\bSF Full\b/g,'SF'));
