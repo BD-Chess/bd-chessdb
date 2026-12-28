@@ -996,6 +996,18 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
 </style>
 
 <style id="ai8os-landing-umbrella-style">
+.ai8os-umbrella,
+.ai8os-staging-bar {
+  --ai8os-pill-bg: var(--accent);
+}
+:root[data-theme="light"] .ai8os-umbrella,
+:root[data-theme="light"] .ai8os-staging-bar {
+  --ai8os-pill-bg: #244d33;
+}
+.ai8os-umbrella [hidden] {
+  display: none !important;
+}
+
 .ai8os-staging-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1015,8 +1027,8 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
   align-items: center;
   padding: 0.14rem 0.55rem;
   border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
+  background: var(--ai8os-pill-bg);
+  color: var(--bg);
   font-weight: 700;
   font-size: calc(0.7rem * var(--scale, 1));
   letter-spacing: 0.05em;
@@ -1038,11 +1050,150 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
 }
 
 .ai8os-umbrella {
-  max-width: var(--max, 1160px);
-  margin: 2.5rem auto 3rem;
-  padding: 0 1.25rem;
+  margin: 0;
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--line);
   box-sizing: border-box;
 }
+
+.ai8os-banner-card {
+  padding: 23px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--surface) 94%, var(--accent2)), var(--surface));
+  box-sizing: border-box;
+}
+.ai8os-banner-heading {
+  margin: 0 0 17px;
+}
+.ai8os-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 8px;
+}
+.ai8os-banner-kicker {
+  font: 600 0.65rem/1.4 Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent2);
+}
+.ai8os-banner-heading h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.24;
+  color: var(--ink);
+}
+.ai8os-banner-lead {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+.ai8os-entry-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.ai8os-entry-btn {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 69px;
+  padding: 13px 14px;
+  text-align: left;
+  text-decoration: none;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.ai8os-entry-btn:hover {
+  border-color: var(--accent2);
+  background: color-mix(in srgb, var(--surface) 94%, var(--accent2));
+}
+.ai8os-entry-btn:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 3px;
+}
+.ai8os-entry-btn[aria-expanded="true"] {
+  border-color: var(--accent2);
+}
+.ai8os-entry-btn-accent {
+  background: color-mix(in srgb, var(--surface) 94%, var(--accent2));
+}
+.ai8os-entry-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ai8os-entry-label > [aria-hidden],
+.ai8os-entry-icon {
+  color: var(--accent2);
+  font-weight: 400;
+  flex-shrink: 0;
+}
+.ai8os-entry-sub {
+  display: block;
+  margin-top: 7px;
+  font: 500 0.6rem/1.5 Consolas, monospace;
+  color: var(--accent2);
+}
+
+.ai8os-body {
+  margin-top: 12px;
+}
+.ai8os-collapse-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.ai8os-collapse-note {
+  font-size: calc(0.76rem * var(--scale, 1));
+  color: var(--muted);
+}
+.ai8os-collapse-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper, var(--bg));
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(0.8rem * var(--scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.ai8os-collapse-btn:hover {
+  border-color: var(--accent2);
+  background: color-mix(in srgb, var(--surface) 94%, var(--accent2));
+}
+.ai8os-collapse-btn:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 3px;
+}
+
 .ai8os-shell {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1078,7 +1229,7 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
   padding: 0.24rem 0.7rem;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: var(--wash);
+  background: var(--wash, var(--surface));
   font-size: calc(0.74rem * var(--scale, 1));
   font-weight: 600;
   color: var(--ink);
@@ -1089,6 +1240,7 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
   border-radius: 50%;
   background: #10b981;
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  flex-shrink: 0;
 }
 .ai8os-header h2 {
   margin: 0;
@@ -1106,7 +1258,7 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
   margin: 0;
   padding: 0.65rem 0.9rem;
   border-radius: 10px;
-  background: var(--wash);
+  background: var(--wash, var(--bg));
   border-left: 3px solid var(--accent);
   color: var(--muted);
   font-size: calc(0.83rem * var(--scale, 1));
@@ -1147,9 +1299,9 @@ html:not([data-lang=sl]) .dna-essay-sl,html[data-lang=sl] .dna-essay-en{display:
   border-color: var(--accent);
 }
 .ai8os-filter-btn[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: var(--ai8os-pill-bg);
+  border-color: var(--ai8os-pill-bg);
+  color: var(--bg);
 }
 .ai8os-filter-status {
   padding: 0.55rem 0.85rem;
@@ -1250,7 +1402,7 @@ html[data-lang=sl] .ai8os-svg .en {
   stroke-dasharray: 5 4;
 }
 .ai8os-svg-waist {
-  fill: var(--accent);
+  fill: var(--ai8os-pill-bg);
   stroke: var(--paper, var(--bg));
   stroke-width: 2.5;
 }
@@ -1273,14 +1425,15 @@ html[data-lang=sl] .ai8os-svg .en {
   font-family: inherit;
 }
 .ai8os-svg-waist-text {
-  fill: #ffffff;
+  fill: var(--bg);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.04em;
   font-family: inherit;
 }
 .ai8os-svg-waist-sub {
-  fill: rgba(255, 255, 255, 0.92);
+  fill: var(--bg);
+  opacity: 0.92;
   font-size: 10px;
   font-weight: 600;
   font-family: inherit;
@@ -1358,7 +1511,7 @@ html[data-lang=sl] .ai8os-svg .en {
   border: 2px solid var(--accent);
   border-radius: 20px;
   padding: 0.85rem;
-  background: linear-gradient(180deg, var(--wash), var(--surface));
+  background: linear-gradient(180deg, var(--wash, var(--bg)), var(--surface));
   display: grid;
   gap: 0.45rem;
 }
@@ -1369,14 +1522,15 @@ html[data-lang=sl] .ai8os-svg .en {
   align-items: center;
   padding: 0.45rem 1.15rem;
   border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
+  background: var(--ai8os-pill-bg);
+  color: var(--bg);
   font-weight: 800;
   font-size: calc(0.84rem * var(--scale, 1));
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
   text-align: center;
 }
 .ai8os-m-waist small {
+  color: var(--bg);
   font-weight: 600;
   font-size: calc(0.7rem * var(--scale, 1));
   opacity: 0.92;
@@ -1467,7 +1621,7 @@ html[data-lang=sl] .ai8os-svg .en {
   font-size: 0.92em;
   padding: 0.08rem 0.3rem;
   border-radius: 4px;
-  background: var(--wash);
+  background: var(--wash, var(--surface));
   color: var(--ink);
 }
 
@@ -1479,7 +1633,7 @@ html[data-lang=sl] .ai8os-svg .en {
   gap: 0.6rem 1rem;
   padding: 0.75rem 1rem;
   border-radius: 12px;
-  background: var(--wash);
+  background: var(--wash, var(--bg));
   border: 1px solid var(--line);
   font-size: calc(0.84rem * var(--scale, 1));
   color: var(--ink);
@@ -1517,7 +1671,7 @@ html[data-lang=sl] .ai8os-svg .en {
 }
 .ai8os-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
 }
 .ai8os-provenance {
@@ -1530,6 +1684,12 @@ html[data-lang=sl] .ai8os-svg .en {
 }
 
 @media (max-width: 920px) {
+  .ai8os-entry-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ai8os-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .ai8os-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1540,6 +1700,9 @@ html[data-lang=sl] .ai8os-svg .en {
     grid-template-columns: 1fr;
   }
 }
+
+.ai8os-umbrella .ai8os-banner-card,
+.ai8os-umbrella .ai8os-body,
 .ai8os-umbrella .ai8os-shell,
 .ai8os-umbrella .ai8os-shell > *,
 .ai8os-umbrella .ai8os-card,
@@ -1563,13 +1726,23 @@ html[data-lang=sl] .ai8os-svg .en {
   border-style: dashed;
   border-color: var(--accent2, var(--accent));
 }
+
+@media (max-width: 620px) {
+  .ai8os-banner-card {
+    padding: 17px;
+  }
+}
+
 @media (max-width: 600px) {
   .ai8os-umbrella .ai8-vision-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .ai8os-umbrella {
-    padding: 0 0.75rem;
-    margin: 1.75rem auto 2.25rem;
+    margin: 0;
+    padding: 14px 0 17px;
+  }
+  .ai8os-entry-buttons {
+    grid-template-columns: 1fr;
   }
   .ai8os-shell {
     padding: 1rem;
@@ -1964,8 +2137,8 @@ html[data-lang=sl] .ai8os-svg .en {
         <a class="tool-link has-tip" href="./BD/BD_AIM3_RHP.html">
           <span>RHP</span><span class="arrow" aria-hidden="true">↗︎</span>
           <span class="tip-balloon" role="tooltip">
-            <span class="tip-title"><span class="en" lang="en">RHP · fRHP · fRHPi · RHP8</span><span class="sl" lang="sl">RHP · fRHP · fRHPi · RHP8</span></span>
-            <span class="tip-body"><span class="en" lang="en">Three complementary protocols: fRHP (convergent verification), fRHPi (in-domain innovation), and RHP8 (cyclic cross-domain figure-8 synthesis).</span><span class="sl" lang="sl">Trije dopolnjujoči se protokoli: fRHP (konvergentna verifikacija), fRHPi (inovacije znotraj domene) in RHP8 (ciklično meddomensko povezovanje v obliki pokončne osmice).</span></span>
+            <span class="tip-title"><span class="en" lang="en">RHP · RHPi · RHP8</span><span class="sl" lang="sl">RHP · RHPi · RHP8</span></span>
+            <span class="tip-body"><span class="en" lang="en">Three complementary protocols: RHP (convergent verification), RHPi (in-domain innovation), and RHP8 (cyclic cross-domain figure-8 synthesis).</span><span class="sl" lang="sl">Trije dopolnjujoči se protokoli: RHP (konvergentna verifikacija), RHPi (inovacije znotraj domene) in RHP8 (ciklično meddomensko povezovanje v obliki pokončne osmice).</span></span>
           </span>
         </a>
         <a class="tool-link has-tip" href="./index-todo.html">
@@ -2147,30 +2320,47 @@ html[data-lang=sl] .ai8os-svg .en {
 
 <!-- AI8_OS_UMBRELLA_STAGING_20261226 -->
 <section class="ai8-vision ai8os-umbrella" id="ai8-os" aria-labelledby="ai8os-umbrella-title">
-  <div class="ai8os-shell">
-    <!-- 1. Header & Foreground Identity -->
-    <header class="ai8os-header">
-      <div class="ai8os-kicker-row">
-        <span class="ai8os-kicker">BD × AI Lab · AI8-Live · AI8-OS R8 (<span class="en" lang="en">Article 5</span><span class="sl" lang="sl">Člen 5</span>)</span>
-        <span class="ai8os-live-badge">
-          <span class="ai8os-live-dot" aria-hidden="true"></span>
-          <span class="en" lang="en">24/7 Living House · 4 Hosts · 41 Public Groups</span>
-          <span class="sl" lang="sl">Živa hiša 24/7 · 4 gostitelji · 41 javnih skupin</span>
-        </span>
-      </div>
-      <h2 id="ai8os-umbrella-title">
-        <span class="en" lang="en">AI8-Live – a living research laboratory powered by AI8-OS.</span>
-        <span class="sl" lang="sl">AI8-Live – živi raziskovalni laboratorij, ki ga poganja AI8-OS.</span>
-      </h2>
-      <p class="ai8os-lead">
-        <span class="en" lang="en"><strong>AI8-Live</strong> is our entire living research house running continuously <strong>24/7 — even when the founder sleeps or hikes</strong>. <strong>AI8-OS</strong> is the operating system of research collaboration, governance, and cyclic <strong>RHP8</strong> cross-domain discovery that coordinates human authority, persistent local execution, blind hardware Arenas, and verified memory.</span>
-        <span class="sl" lang="sl"><strong>AI8-Live</strong> je naša celotna živa raziskovalna hiša, ki deluje neprekinjeno <strong>24/7 — tudi ko ustanovitelj spi ali pohaja</strong>. <strong>AI8-OS</strong> je operacijski sistem raziskovalnega sodelovanja, upravljanja in cikličnega meddomenskega razvoja <strong>RHP8</strong>, ki povezuje človeško avtoriteto, trajno lokalno izvajanje, slepe strojne Arene in preverjeni spomin.</span>
-      </p>
+<div class="ai8os-banner-card">
+  <header class="ai8os-banner-heading">
+    <div class="ai8os-banner-top">
+      <span class="ai8os-banner-kicker">BD × AI LAB · AI8-LIVE · AI8-OS R8</span>
+      <span class="ai8os-live-badge">
+        <span class="ai8os-live-dot" aria-hidden="true"></span>
+        <span class="en" lang="en">24/7 Living House · 4 Hosts · 41 Public Groups</span><span class="sl" lang="sl">Živa hiša 24/7 · 4 gostitelji · 41 javnih skupin</span>
+      </span>
+    </div>
+    <h2 id="ai8os-umbrella-title"><span class="en" lang="en">AI8-Live – a living research laboratory powered by AI8-OS.</span><span class="sl" lang="sl">AI8-Live – živi raziskovalni laboratorij, ki ga poganja AI8-OS.</span></h2>
+    <p class="ai8os-banner-lead"><span class="en" lang="en">Human-guided (BD GO) 24/7 multi-model architecture uniting Upright Figure-8 discovery (RHP · RHPi · RHP8), blind R4 Arena verification, and RoSE memory.</span><span class="sl" lang="sl">Človeško vodena (BD GO) 24/7 večmodelna arhitektura, ki povezuje odkrivanje v pokončni osmici (RHP · RHPi · RHP8), slepo Areno R4 in trajni spomin RoSE.</span></p>
+  </header>
+  <div class="ai8os-entry-buttons" role="group" aria-label="AI8-Live / AI8-OS">
+    <button type="button" class="ai8os-entry-btn" id="ai8os-toggle-btn" aria-expanded="false" aria-controls="ai8os-body">
+      <span class="ai8os-entry-label">
+        <span class="ai8os-lbl-expand"><span class="en" lang="en">Expand AI8-OS</span><span class="sl" lang="sl">Razgrni AI8-OS</span></span>
+        <span class="ai8os-lbl-collapse" hidden><span class="en" lang="en">Collapse AI8-OS</span><span class="sl" lang="sl">Strni AI8-OS</span></span>
+        <span class="ai8os-entry-icon" aria-hidden="true">+</span>
+      </span>
+      <span class="ai8os-entry-sub"><span class="en" lang="en">8 layers · diagram &amp; cards</span><span class="sl" lang="sl">8 slojev · diagram in kartice</span></span>
+    </button>
+    <button type="button" class="ai8os-entry-btn" id="ai8os-quick-cycle" data-ai8os-quick="cycle">
+      <span class="ai8os-entry-label"><span class="en" lang="en">Upright Figure-8 RHP8</span><span class="sl" lang="sl">Pokončna osmica RHP8</span><span aria-hidden="true">↗</span></span>
+      <span class="ai8os-entry-sub">RHP · RHPi · RHP8</span>
+    </button>
+    <button type="button" class="ai8os-entry-btn" id="ai8os-quick-metrics" data-ai8os-quick="metrics">
+      <span class="ai8os-entry-label"><span class="en" lang="en">R4 Measurements</span><span class="sl" lang="sl">Meritve R4</span><span aria-hidden="true">↗</span></span>
+      <span class="ai8os-entry-sub"><span class="en" lang="en">6 verified categories</span><span class="sl" lang="sl">6 preverjenih kategorij</span></span>
+    </button>
+    <a class="ai8os-entry-btn ai8os-entry-btn-accent" href="./ai8-os/">
+      <span class="ai8os-entry-label"><span class="en" lang="en">Full AI8-OS Page</span><span class="sl" lang="sl">Celotna stran AI8-OS</span><span aria-hidden="true">↗</span></span>
+      <span class="ai8os-entry-sub"><span class="en" lang="en">Standalone full page</span><span class="sl" lang="sl">Samostojna polna stran</span></span>
+    </a>
+  </div>
+</div>
+  <div class="ai8os-body" id="ai8os-body" hidden>
+    <div class="ai8os-shell">
       <p class="ai8os-nonbreaking">
         <span class="en" lang="en"><strong>Non-breaking R8 contract:</strong> <code>AI8-OS</code> never renames the standalone bare-metal <a href="/OS/">8Z OS</a> project; <code>8zMMM</code> preserves <a href="/BDxAI/8zmind/">/BDxAI/8zmind/</a> &amp; <code>8zmind.*</code> paths; and canonical baselines <code>R1–R7</code> remain untouched under create-only <code>R8</code>.</span>
         <span class="sl" lang="sl"><strong>Neporušitvena pogodba R8:</strong> <code>AI8-OS</code> ne preimenuje samostojnega strojnega projekta <a href="/OS/">8Z OS</a>; <code>8zMMM</code> ohranja poti <a href="/BDxAI/8zmind/">/BDxAI/8zmind/</a> in <code>8zmind.*</code>; kanonične osnove <code>R1–R7</code> pa ostajajo pod dodajalnim pravilom <code>R8</code> popolnoma nedotaknjene.</span>
       </p>
-    </header>
 
     <!-- 2. Interactive Filter Controls + Upright Figure-8 (RHP8) Desktop SVG + Mobile Upright Figure-8 Map -->
     <div class="ai8os-controls">
@@ -2262,16 +2452,16 @@ html[data-lang=sl] .ai8os-svg .en {
 
         <!-- TOP LOOP NODES (DIVERGENCE & CROSS-DOMAIN DISCOVERY) -->
         <g data-ai8os-node="cycle">
-          <!-- Top-Left: BD Seeds + fRHPi -->
+          <!-- Top-Left: BD Seeds + RHPi -->
           <rect class="ai8os-svg-box-live" x="34" y="132" width="286" height="82" rx="10"/>
-          <text class="ai8os-svg-kicker" x="50" y="153">IN-DOMAIN SPARK · fRHPi</text>
+          <text class="ai8os-svg-kicker" x="50" y="153">IN-DOMAIN SPARK · RHPi</text>
           <g class="en" lang="en">
-            <text class="ai8os-svg-title" x="50" y="172">BD Seeds + fRHPi Discovery</text>
+            <text class="ai8os-svg-title" x="50" y="172">BD Seeds + RHPi Discovery</text>
             <text class="ai8os-svg-sub" x="50" y="190">New hypotheses &amp; wild variations</text>
             <text class="ai8os-svg-sub" x="50" y="205">inside a single domain before crossing</text>
           </g>
           <g class="sl" lang="sl">
-            <text class="ai8os-svg-title" x="50" y="172">Semena BD + odkrivanje fRHPi</text>
+            <text class="ai8os-svg-title" x="50" y="172">Semena BD + odkrivanje RHPi</text>
             <text class="ai8os-svg-sub" x="50" y="190">Nove hipoteze in drzne variacije</text>
             <text class="ai8os-svg-sub" x="50" y="205">znotraj posamezne domene pred prenosom</text>
           </g>
@@ -2321,9 +2511,9 @@ html[data-lang=sl] .ai8os-svg .en {
 
         <!-- BOTTOM LOOP NODES (CONVERGENCE, ARENA R4, 8zNAS & MEMORY RETURN) -->
         <g data-ai8os-node="cycle evidence">
-          <!-- Bottom-Left: fRHP (11+1) + TEAMWORK R7.1 & ZBORx -->
+          <!-- Bottom-Left: RHP (11+1) + TEAMWORK R7.1 & ZBORx -->
           <rect class="ai8os-svg-box-live" x="34" y="348" width="286" height="86" rx="10"/>
-          <text class="ai8os-svg-kicker" x="50" y="369">CONVERGENCE · fRHP (11+1)</text>
+          <text class="ai8os-svg-kicker" x="50" y="369">CONVERGENCE · RHP (11+1)</text>
           <g class="en" lang="en">
             <text class="ai8os-svg-title" x="50" y="388">TEAMWORK R7.1 &amp; ZBORx</text>
             <text class="ai8os-svg-sub" x="50" y="406">Strict spec, clean-room implementation,</text>
@@ -2429,7 +2619,7 @@ html[data-lang=sl] .ai8os-svg .en {
 
         <div class="ai8os-m-loop is-staging" data-ai8os-node="cycle">
           <div class="ai8os-m-kicker"><span class="en" lang="en">Top Loop of 8 · Divergence &amp; Discovery</span><span class="sl" lang="sl">Zgornja zanka 8 · Divergenca in odkrivanje</span></div>
-          <div class="ai8os-m-title">BD Seeds + fRHPi ↔ RHP8 Hub ↔ 8zMMM</div>
+          <div class="ai8os-m-title">BD Seeds + RHPi ↔ RHP8 Hub ↔ 8zMMM</div>
           <p class="ai8os-m-body">
             <span class="en" lang="en">Continuous cross-domain synthesis, including combinations of three or more domains (8zTSP ↔ 8zC ↔ 8zAI ↔ 8zVC ↔ CFH-Muse ↔ Inventions), supported by CDTE &amp; AI8E.</span>
             <span class="sl" lang="sl">Neprekinjeno meddomensko povezovanje, tudi treh ali več domen hkrati (8zTSP ↔ 8zC ↔ 8zAI ↔ 8zVC ↔ CFH-Muse ↔ izumi), s podporo CDTE in AI8E.</span>
@@ -2443,7 +2633,7 @@ html[data-lang=sl] .ai8os-svg .en {
 
         <div class="ai8os-m-loop" data-ai8os-node="cycle evidence">
           <div class="ai8os-m-kicker"><span class="en" lang="en">Bottom Loop of 8 · Convergence &amp; Arena R4</span><span class="sl" lang="sl">Spodnja zanka 8 · Konvergenca in Arena R4</span></div>
-          <div class="ai8os-m-title"><span class="en" lang="en">fRHP (11+1) → ZBORx → Arena Decides! → 8zNAS</span><span class="sl" lang="sl">fRHP (11+1) → ZBORx → Arena odloča! → 8zNAS</span></div>
+          <div class="ai8os-m-title"><span class="en" lang="en">RHP (11+1) → ZBORx → Arena Decides! → 8zNAS</span><span class="sl" lang="sl">RHP (11+1) → ZBORx → Arena odloča! → 8zNAS</span></div>
           <p class="ai8os-m-body">
             <span class="en" lang="en">Verified outcomes enter RoSE + GRAVEYARD and flow ↺ back UP through the RHP8 waist into new cross-domain cycles.</span>
             <span class="sl" lang="sl">Preverjeni izidi vstopijo v spomin RoSE + GRAVEYARD in tečejo ↺ NAVZGOR skozi pas RHP8 v nove meddomenske cikle.</span>
@@ -2480,7 +2670,7 @@ html[data-lang=sl] .ai8os-svg .en {
       </div>
     </div>
 
-    <!-- 3. Three-Protocol Distinction Strip (fRHP · fRHPi · RHP8) -->
+    <!-- 3. Three-Protocol Distinction Strip (RHP · RHPi · RHP8) -->
     <div>
       <h3 class="ai8os-subhead">
         <span class="en" lang="en">Three Complementary Research Protocols</span>
@@ -2489,7 +2679,7 @@ html[data-lang=sl] .ai8os-svg .en {
     </div>
     <div class="ai8os-grid-3">
       <article class="ai8os-card">
-        <span class="ai8os-card-tag">fRHP · 11+1</span>
+        <span class="ai8os-card-tag">RHP · 11+1</span>
         <h3><span class="en" lang="en">Convergent Engineering &amp; Proof</span><span class="sl" lang="sl">Konvergentni razvoj in verifikacija</span></h3>
         <p>
           <span class="en" lang="en">Disciplined convergent analysis, formal specification, clean-room implementation, and deterministic hardware verification inside an explicit benchmark contract.</span>
@@ -2497,7 +2687,7 @@ html[data-lang=sl] .ai8os-svg .en {
         </p>
       </article>
       <article class="ai8os-card">
-        <span class="ai8os-card-tag">fRHPi</span>
+        <span class="ai8os-card-tag">RHPi</span>
         <h3><span class="en" lang="en">In-Domain Idea Discovery</span><span class="sl" lang="sl">Odkrivanje idej znotraj domene</span></h3>
         <p>
           <span class="en" lang="en">Structured divergent exploration for discovering novel mechanisms, kernel mutations, and architectural breakthroughs inside a single project or domain.</span>
@@ -2582,8 +2772,8 @@ html[data-lang=sl] .ai8os-svg .en {
           <span class="ai8-vision-kicker"><span class="en" lang="en">Work</span><span class="sl" lang="sl">Delo</span></span>
           <strong><span class="en" lang="en">How We Work Today</span><span class="sl" lang="sl">Kako delamo danes</span></strong>
           <span>
-            <span class="en" lang="en">AI8-OS, TEAMWORK R7.1, fRHP / fRHPi / RHP8, ZBORx reviews, Arena R4, 8zNAS &amp; GRAVEYARD.</span>
-            <span class="sl" lang="sl">AI8-OS, TEAMWORK R7.1, fRHP / fRHPi / RHP8, presoje ZBORx, Arena R4, 8zNAS in GRAVEYARD.</span>
+            <span class="en" lang="en">AI8-OS, TEAMWORK R7.1, RHP / RHPi / RHP8, ZBORx reviews, Arena R4, 8zNAS &amp; GRAVEYARD.</span>
+            <span class="sl" lang="sl">AI8-OS, TEAMWORK R7.1, RHP / RHPi / RHP8, presoje ZBORx, Arena R4, 8zNAS in GRAVEYARD.</span>
           </span>
         </span>
         <span class="ai8-vision-arrow" aria-hidden="true">→</span>
@@ -2634,7 +2824,7 @@ html[data-lang=sl] .ai8os-svg .en {
     </div>
 
     <!-- 6. Verified Measurements Block (Clearly Separated R4 Categories + Verified 8zTSP) -->
-    <div>
+    <div id="ai8os-metrics-section">
       <h3 class="ai8os-subhead">
         <span class="en" lang="en">Verified Arena R4 Measurements · Strictly Separated Categories</span>
         <span class="sl" lang="sl">Preverjene meritve Arene R4 · Strogo ločene kategorije</span>
@@ -2711,8 +2901,8 @@ html[data-lang=sl] .ai8os-svg .en {
             <span class="sl" lang="sl">4-strojna flota 24/7 (<code>OMEN · BD-VM · Razer · HP PC</code>), ki jo pod avtoriteto BD koordinira <code>G5 (Gem1 #5)</code>.</span>
           </li>
           <li>
-            <span class="en" lang="en"><code>TEAMWORK R7.1</code>, <code>fRHP (11+1)</code>, <code>fRHPi</code>, <code>ZBORx</code>, <code>8zNAS</code> independent verification, <code>RoSE</code> &amp; <code>GRAVEYARD</code>.</span>
-            <span class="sl" lang="sl"><code>TEAMWORK R7.1</code>, <code>fRHP (11+1)</code>, <code>fRHPi</code>, <code>ZBORx</code>, neodvisna verifikacija <code>8zNAS</code>, <code>RoSE</code> in <code>GRAVEYARD</code>.</span>
+            <span class="en" lang="en"><code>TEAMWORK R7.1</code>, <code>RHP (11+1)</code>, <code>RHPi</code>, <code>ZBORx</code>, <code>8zNAS</code> independent verification, <code>RoSE</code> &amp; <code>GRAVEYARD</code>.</span>
+            <span class="sl" lang="sl"><code>TEAMWORK R7.1</code>, <code>RHP (11+1)</code>, <code>RHPi</code>, <code>ZBORx</code>, neodvisna verifikacija <code>8zNAS</code>, <code>RoSE</code> in <code>GRAVEYARD</code>.</span>
           </li>
           <li>
             <span class="en" lang="en"><code>Cvetka · AI8</code> bilingual guide, 41 public groups (<code>A=18 · B=13 · C=2 · D=8</code>), and audited <code>8zC</code> / <code>8zTSP</code> Arena baselines.</span>
@@ -2745,6 +2935,15 @@ html[data-lang=sl] .ai8os-svg .en {
       <span class="en" lang="en"><strong>Provenance (R4 / R6 / R8 Article 5):</strong> Empirical metrics above refer to domain-specific verification artifacts: cold-decode SHA-256 / 8zNAS evidence for lossless compression and verified tour measurements for optimization. Self-contained ~25 GiB research codecs (not official Hutter), Track B external-LLM codecs, 0-weight Clean-Room 0-Float codecs, and non-Clean-Room Hybrid codecs are reported in separate non-conflated categories. For 8zSilesia-Hybrid V6.2: 12/12 producer cold decodes (cmp + SHA-256 PASS), 8zNAS 4/12 independent cold decodes + manifest/CRC/SHA-256 audit of remaining 8/12. Published under official BD GO (2026-12-27).</span>
       <span class="sl" lang="sl"><strong>Sledljivost dokazov (R4 / R6 / R8 Člen 5):</strong> Zgornje empirične meritve se sklicujejo na domensko specifične verifikacijske artefakte: dokaze hladnih dekodov SHA-256 / 8zNAS pri brezizgubni kompresiji in preverjene meritve tur pri optimizaciji. Samostojni raziskovalni kodeki razreda ~25 GiB (ni uradni Hutter), kodeki z zunanjim LLM Track B, Clean-Room 0-Float kodeki brez uteži in hibridni kodeki, ki niso Clean-Room, so prikazani v strogo ločenih kategorijah. Za 8zSilesia-Hybrid V6.2: 12/12 proizvajalčevih hladnih dekodov (cmp + SHA-256 PASS), 8zNAS 4/12 neodvisnih hladnih dekodov + preverba manifesta/CRC/SHA-256 preostalih 8/12. Objavljeno pod uradnim BD GO (27. 12. 2026).</span>
     </p>
+
+    <div class="ai8os-collapse-bar">
+  <span class="ai8os-collapse-note"><span class="en" lang="en">AI8-Live · AI8-OS R8 Architecture</span><span class="sl" lang="sl">AI8-Live · Arhitektura AI8-OS R8</span></span>
+  <button type="button" class="ai8os-collapse-btn" data-ai8os-collapse="true" aria-controls="ai8os-body">
+    <span aria-hidden="true">↑</span>
+    <span class="en" lang="en">Collapse AI8-OS</span><span class="sl" lang="sl">Strni AI8-OS</span>
+  </button>
+</div>
+    </div>
   </div>
 </section>
 
@@ -2752,28 +2951,19 @@ html[data-lang=sl] .ai8os-svg .en {
 (function () {
   var root = document.getElementById('ai8-os');
   if (!root || root.getAttribute('data-ai8os-runtime-ready') === 'true') return;
+  root.setAttribute('data-ai8os-runtime-ready', 'true');
+
+  var body = root.querySelector('#ai8os-body');
+  var toggleBtn = root.querySelector('#ai8os-toggle-btn');
+  var lblExpand = toggleBtn ? toggleBtn.querySelector('.ai8os-lbl-expand') : null;
+  var lblCollapse = toggleBtn ? toggleBtn.querySelector('.ai8os-lbl-collapse') : null;
+  var entryIcon = toggleBtn ? toggleBtn.querySelector('.ai8os-entry-icon') : null;
+
   var svg = root.querySelector('#ai8os-desktop-svg');
   var mobileMap = root.querySelector('#ai8os-mobile-map');
   var statusBox = root.querySelector('#ai8os-filter-status');
   var buttons = root.querySelectorAll('[data-ai8os-filter]');
-  if (!svg || !mobileMap || !statusBox || !buttons.length) return;
-  root.setAttribute('data-ai8os-runtime-ready', 'true');
   var steps = root.querySelectorAll('[data-ai8os-step]');
-  function syncSteps(mode) {
-    for (var i = 0; i < steps.length; i++) {
-      var tokens = (steps[i].getAttribute('data-ai8os-step') || '').split(/\s+/);
-      steps[i].hidden = mode !== 'all' && tokens.indexOf(mode) === -1;
-    }
-  }
-  root.addEventListener('click', function (event) {
-    var button = event.target.closest('[data-ai8os-filter]');
-    if (button && root.contains(button)) {
-      var mode = button.getAttribute('data-ai8os-filter');
-      syncSteps(Object.prototype.hasOwnProperty.call(descriptions, mode) ? mode : 'all');
-    }
-  });
-  syncSteps('all');
-  if (!buttons.length) return;
 
   var descriptions = {
     all: {
@@ -2785,8 +2975,8 @@ html[data-lang=sl] .ai8os-svg .en {
       sl: 'Sloj 1 · Avtoriteta in flota 24/7: BD ima rezervirani GO; G5 (Gem1 #5, epoha 5) koordinira 24/7 na OMEN, BD-VM, Razer in HP PC; GD × G4 svetujeta samo za branje (0 cronov, 0 ukazov).'
     },
     cycle: {
-      en: 'Layer 2 · Upright Figure-8 (RHP8): Top loop links 3+ domains (BD Seeds + fRHPi ↔ RHP8 Hub ↔ 8zMMM/CDTE/AI8E), crosses the RHP8 waist, and converges through fRHP (11+1) & ZBORx.',
-      sl: 'Sloj 2 · Pokončna osmica (RHP8): zgornja zanka povezuje 3+ domene (Semena BD + fRHPi ↔ RHP8 vozlišče ↔ 8zMMM/CDTE/AI8E), prečka pas RHP8 in konvergira skozi fRHP (11+1) ter ZBORx.'
+      en: 'Layer 2 · Upright Figure-8 (RHP8): Top loop links 3+ domains (BD Seeds + RHPi ↔ RHP8 Hub ↔ 8zMMM/CDTE/AI8E), crosses the RHP8 waist, and converges through RHP (11+1) & ZBORx.',
+      sl: 'Sloj 2 · Pokončna osmica (RHP8): zgornja zanka povezuje 3+ domene (Semena BD + RHPi ↔ RHP8 vozlišče ↔ 8zMMM/CDTE/AI8E), prečka pas RHP8 in konvergira skozi RHP (11+1) ter ZBORx.'
     },
     evidence: {
       en: 'Layer 3 · Empirical Arena (R4) & Memory Return: Blind hardware Arena decides! 8zNAS verifies SHA-256 cold decode; RoSE + GRAVEYARD feed verified knowledge back UP into RHP8.',
@@ -2802,8 +2992,15 @@ html[data-lang=sl] .ai8os-svg .en {
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function syncSteps(mode) {
+    for (var i = 0; i < steps.length; i++) {
+      var tokens = (steps[i].getAttribute('data-ai8os-step') || '').split(/\s+/);
+      steps[i].hidden = mode !== 'all' && tokens.indexOf(mode) === -1;
+    }
+  }
+
   function applyFilter(key) {
-    var mode = descriptions[key] ? key : 'all';
+    var mode = Object.prototype.hasOwnProperty.call(descriptions, key) ? key : 'all';
     if (svg) svg.setAttribute('data-active-filter', mode);
     if (mobileMap) mobileMap.setAttribute('data-active-filter', mode);
     for (var i = 0; i < buttons.length; i++) {
@@ -2816,13 +3013,85 @@ html[data-lang=sl] .ai8os-svg .en {
         '<span class="en" lang="en">' + escapeHtml(descriptions[mode].en) + '</span>' +
         '<span class="sl" lang="sl">' + escapeHtml(descriptions[mode].sl) + '</span>';
     }
+    syncSteps(mode);
   }
 
-  for (var j = 0; j < buttons.length; j++) {
-    buttons[j].addEventListener('click', function () {
-      applyFilter(this.getAttribute('data-ai8os-filter'));
+  function getScrollBehavior() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+  }
+
+  function scrollToTarget(el) {
+    if (!el || typeof el.scrollIntoView !== 'function') return;
+    requestAnimationFrame(function () {
+      el.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
     });
   }
+
+  function setExpanded(expanded) {
+    var isOpen = Boolean(expanded);
+    if (body) body.hidden = !isOpen;
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (lblExpand) lblExpand.hidden = isOpen;
+    if (lblCollapse) lblCollapse.hidden = !isOpen;
+    if (entryIcon) entryIcon.textContent = isOpen ? '\u2212' : '+';
+  }
+
+  setExpanded(body ? !body.hidden : false);
+  applyFilter('all');
+
+  root.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+
+    var toggle = target.closest('#ai8os-toggle-btn');
+    if (toggle && root.contains(toggle)) {
+      var nextOpen = body ? body.hidden : toggle.getAttribute('aria-expanded') !== 'true';
+      setExpanded(nextOpen);
+      return;
+    }
+
+    var quickBtn = target.closest('[data-ai8os-quick]');
+    if (quickBtn && root.contains(quickBtn)) {
+      var quickMode = quickBtn.getAttribute('data-ai8os-quick');
+      setExpanded(true);
+      if (quickMode === 'cycle') {
+        applyFilter('cycle');
+        requestAnimationFrame(function () {
+          var frame = root.querySelector('.ai8os-diagram-frame');
+          var dest = (frame && frame.offsetHeight > 0) ? frame : (mobileMap || frame || body);
+          if (dest && typeof dest.scrollIntoView === 'function') {
+            dest.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
+          }
+        });
+      } else if (quickMode === 'metrics') {
+        applyFilter('evidence');
+        var metrics = root.querySelector('#ai8os-metrics-section') || root.querySelector('.ai8os-metrics-grid');
+        scrollToTarget(metrics || body);
+      }
+      return;
+    }
+
+    var collapseBtn = target.closest('[data-ai8os-collapse]');
+    if (collapseBtn && root.contains(collapseBtn)) {
+      setExpanded(false);
+      if (toggleBtn && typeof toggleBtn.focus === 'function') {
+        try {
+          toggleBtn.focus({ preventScroll: true });
+        } catch (err) {
+          toggleBtn.focus();
+        }
+      }
+      scrollToTarget(root);
+      return;
+    }
+
+    var filterBtn = target.closest('[data-ai8os-filter]');
+    if (filterBtn && root.contains(filterBtn)) {
+      applyFilter(filterBtn.getAttribute('data-ai8os-filter'));
+    }
+  });
 })();
 </script>
 
@@ -3030,7 +3299,7 @@ const seed=[
 ['crp/8z_MDLxDCC.html','8z–MDL×DCC architecture','mdl dcc mdlxdcc mdldcc 8z architecture minimum description length dynamic complexity controller arhitektura metoda','Core architecture and evidence.','Osrednja arhitektura in dokazni zapisi.'],
 ['crp/MDLxDCC.html','MDL×DCC Explained','mdl dcc mdlxdcc explained domain map metoda razlaga','MDL×DCC explanation and domain map.','Razlaga MDL×DCC in zemljevid domen.'],
 ['crp/ToE.html','8Z × CFH ToE','toe theory of encoding theory of everything 8z cfh cch compression entropy information physics consciousness encoding zavest entropija fizika','8Z × CFH Theory of Encoding research programme.','Raziskovalni program 8Z × CFH Theory of Encoding.'],
-['crp/AC-WFP-vs-Wolfram-Ruliad.html','AC-WFP vs. Wolfram’s Ruliad (fRHP R07)','ac-wfp acwfp wolfram ruliad frhp r07 wf-qf ac0 zbor qca banach lamperti demarcation razmejitev','Bilingual (SL/EN) fRHP R07 demarcation of AC-WFP / WF-QF_v0.6 vs. Wolfram’s Ruliad under the AC0 firewall.','Dvojezična (SL/EN) razmejitev fRHP R07 med AC-WFP / WF-QF_v0.6 in Wolframovim Ruliadom pod požarnim zidom AC0.'],
+['crp/AC-WFP-vs-Wolfram-Ruliad.html','AC-WFP vs. Wolfram’s Ruliad (RHP R07)','ac-wfp acwfp wolfram ruliad rhp r07 wf-qf ac0 zbor qca banach lamperti demarcation razmejitev','Bilingual (SL/EN) RHP R07 demarcation of AC-WFP / WF-QF_v0.6 vs. Wolfram’s Ruliad under the AC0 firewall.','Dvojezična (SL/EN) razmejitev RHP R07 med AC-WFP / WF-QF_v0.6 in Wolframovim Ruliadom pod požarnim zidom AC0.'],
 ['OS/index.html','8Z OS','8Z OS OS 8zos operating system 8z operating system claustrum digital claustrum','8Z OS origin story and operating-system project.','Izvorna zgodba in projekt operacijskega sistema 8Z OS.'],
 ['Nara/','Nara / Illuminara','nara illuminara story stories fiction literature narrative zgodba zgodbe','A world of stories.','Svet zgodb.'],
 ['Nara/dualframe-lab/','DualFrame AI — LAB','dualframe dualfram dualframe ai df dual frame image expansion smart reframe outpainting landscape portrait slike galerija orientacija primerjava','Private image orientation gallery and comparison LAB. Live AI generation is not yet enabled.','Zasebna galerija pokončnih in ležečih slik ter primerjalni LAB. Pravo AI-generiranje še ni vključeno.','lab'],
@@ -3051,7 +3320,7 @@ const seed=[
 ['BDxAI/8zmind/','8zMind · Continuous-Thinking Local AI','8zmind mind dcc dynamic complexity controller rose continual learning rtx 5090 architecture','8zMind v3 architecture: Dynamic Complexity Controller (DCC), continual RoSE learning, and RTX 5090 pilot.','Arhitektura 8zMind v3: Dynamic Complexity Controller (DCC), stalno učenje RoSE in lokalni RTX 5090 pilot.'],
 ['BDxAI/future/','AI8 Vision · From R7.1 to Frontier AI8','future vision vizija prihodnost frontier ai8 mdl dcc hierarchy thinkers','Five architectural steps from TEAMWORK R7.1 toward a Frontier AI8 system built on MDL × DCC.','Pet razvojnih stopnic od TEAMWORK R7.1 do frontier sistema AI8 na osnovi MDL × DCC.'],
 ['BDxAI/garage-vs-world/','AI8 Garage vs. the World · 6/6 Blind ZBOR6 Portfolio Audit','garage vs world garaza proti svetu bdxai zbor6 r4 r6 sota audit 8ztsp 20t 8zc 8zai transferability benchmark','Unvarnished R4/R6 world comparison of the 8-domain AI8 Garage portfolio (6/6 blind ZBOR6, 20T 612/612, whole-portfolio & transferability).','Poštena R4/R6 svetovna primerjava celotnega 8-domenskega portfelja AI8 Garaže (6/6 slepi ZBOR6, 20T 612/612, celotni portfelji in prenosljivost).'],
-['hai8/','HAI8 · Human–AI Continuity Workshop','hai8 human ai continuity delavnica workshop seme seed analogija rhp frhp protocol','Open workshop HAI8: bring a seed idea, develop and refine it in cycles with any AI.','Odprta delavnica HAI8: prinesi seme, z AI ga razvij in preizkusi v ciklih.'],
+['hai8/','HAI8 · Human–AI Continuity Workshop','hai8 human ai continuity delavnica workshop seme seed analogija rhp rhpi rhp8 protocol','Open workshop HAI8: bring a seed idea, develop and refine it in cycles with any AI.','Odprta delavnica HAI8: prinesi seme, z AI ga razvij in preizkusi v ciklih.'],
 ['ai8-studio/','AI8 Debatni Studio · 4 Local Model Profiles','ai8 studio debatni studio vodnik dvoboj triada zbor-4 cvetka gams rose rhp omen razer','Fullscreen AI8 Debate Studio for local models (Guide, Duel, Triad, ZBOR-4) with live telemetry.','Celozaslonski AI8 Debatni Studio brez gesla za lokalne modele (Vodnik, Dvoboj, Triada, ZBOR-4).'],
 ['8zAI/','8zAI — Local Modular LLMs & Compression','8zai 8z ai local ai localai llm compression cvetka gams slim asym glm 4.5 air qwen triton vram mirror','Local modular LLMs (27B–420B on 24 GB GPU), Cvetka 27B, GLM-4.5-Air 107B, and 8zAI-Mirror F2+F2.5.','Lokalni modularni LLM-ji (27B–420B na 24 GB GPU), Cvetka 27B, GLM-4.5-Air 107B in 8zAI-Mirror.'],
 ['8zllm/','8zLLM — Structural Intelligence & Inference','8zllm llm weights utezi vram tensor compression inference local ai','Compact weights, lower real VRAM footprint, and efficient local LLM inference research.','Raziskave kompaktnih uteži, manjše porabe VRAM in učinkovitega izvajanja LLM-jev.'],

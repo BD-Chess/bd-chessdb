@@ -33,8 +33,8 @@
       title: { sl: '01 · R5 Analogni prevod & neobremenjeno človeško seme', en: '01 · R5 Analogical Translation & Human Seed' },
       badge: 'HUMAN COMPASS',
       desc: {
-        sl: 'AI sleče ozko grlo strokovnega žargona v preprosto fizično analogijo in na glas pove njeno skrito omejitev; BD nato poda sveže neobremenjeno seme, ki samodejno odpre široki fRHP 11+1.',
-        en: 'AI strips jargon into a vivid physical analogy and states its hidden constraint out loud; BD provides an unburdened human seed, automatically activating wide fRHP 11+1 exploration.'
+        sl: 'AI sleče ozko grlo strokovnega žargona v preprosto fizično analogijo in na glas pove njeno skrito omejitev; BD nato poda sveže neobremenjeno seme, ki samodejno odpre široki RHP 11+1.',
+        en: 'AI strips jargon into a vivid physical analogy and states its hidden constraint out loud; BD provides an unburdened human seed, automatically activating wide RHP 11+1 exploration.'
       },
       owners: ['BD (Human Compass)', 'HAI8 Open Workshop'],
       gate: {
@@ -51,10 +51,10 @@
       }
     },
     {
-      code: '02 · fRHP',
+      code: '02 · RHP',
       groups: ['all', 'frhp'],
-      short: { sl: 'fRHP 11+1 + Dedup', en: 'fRHP 11+1 + Dedup' },
-      title: { sl: '02 · 11 izoliranih glasov fRHP + Razer GRAVEYARD Dedup', en: '02 · 11 Isolated fRHP Voices + Razer GRAVEYARD Dedup' },
+      short: { sl: 'RHP 11+1 + Dedup', en: 'RHP 11+1 + Dedup' },
+      title: { sl: '02 · 11 izoliranih glasov RHP + Razer GRAVEYARD Dedup', en: '02 · 11 Isolated RHP Voices + Razer GRAVEYARD Dedup' },
       badge: 'WIDE EXPLORATION',
       desc: {
         sl: '11 resnično izoliranih strokovnih in kritičnih glasov (V01..V11) neodvisno razdela isto seme brez vpogleda v sosede. Razer RTX 3080 izvede ne-blokirajoči semantični dedup proti GRAVEYARD_<PROJEKT>.md (max 25 vnosov).',
@@ -284,7 +284,7 @@
 
     var docRoot = document.documentElement;
     var filterMode = 'all';
-    var activeStage = 3; // highlight Meta-Carbon / fRHP by default
+    var activeStage = 3; // highlight Meta-Carbon / RHP by default
     var activeArt = 0;
     var activeGate = 0;
 
@@ -300,7 +300,7 @@
       var modeBar = '<div class="twx-mode-bar">' +
         '<div class="twx-btn-group" role="group" aria-label="' + (lang === 'sl' ? 'Filter pogleda časovnice' : 'Timeline view filter') + '">' +
         '<button type="button" class="twx-btn" data-tw-mode="all" aria-pressed="' + (filterMode === 'all') + '">' + (lang === 'sl' ? 'Celoten krog (0→6)' : 'Full Cycle (0→6)') + '</button>' +
-        '<button type="button" class="twx-btn" data-tw-mode="frhp" aria-pressed="' + (filterMode === 'frhp') + '">' + (lang === 'sl' ? 'fRHP 11+1 + Meta-Carbon + ZBOR6' : 'fRHP 11+1 + Meta-Carbon + ZBOR6') + '</button>' +
+        '<button type="button" class="twx-btn" data-tw-mode="frhp" aria-pressed="' + (filterMode === 'frhp') + '">' + (lang === 'sl' ? 'RHP 11+1 + Meta-Carbon + ZBOR6' : 'RHP 11+1 + Meta-Carbon + ZBOR6') + '</button>' +
         '<button type="button" class="twx-btn" data-tw-mode="audit" aria-pressed="' + (filterMode === 'audit') + '">' + (lang === 'sl' ? '8zNAS, Bug-Fix 5→4 & VAULT' : '8zNAS, Bug-Fix 5→4 & VAULT') + '</button>' +
         '</div></div>';
 

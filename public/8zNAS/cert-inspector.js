@@ -189,15 +189,15 @@
       title: { sl: 'Korak 1 · R5 Analogni prevod & človeško seme (HAI8)', en: 'Step 1 · R5 Analogical Translation & Human Seed (HAI8)' },
       owners: ['BD (Human Compass)', 'HAI8 Workshop'],
       gate: { sl: 'Analogija + izrečena skrita omejitev + neobremenjeno seme', en: 'Analogy + stated hidden limit + unburdened human seed' },
-      telemetry: { sl: 'R5 seme samodejno vklopi široko raziskovanje fRHP 11+1.', en: 'A fresh R5 seed automatically triggers wide fRHP 11+1 exploration.' },
+      telemetry: { sl: 'R5 seme samodejno vklopi široko raziskovanje RHP 11+1.', en: 'A fresh R5 seed automatically triggers wide RHP 11+1 exploration.' },
       failure: { sl: 'Če AI predlaga rešitev prezgodaj (pred Korakom 3 HAI8), je protokol kršen.', en: 'If AI proposes solutions prematurely (before HAI8 Step 3), the protocol is violated.' }
     },
     {
       idx: '02',
       nas: false,
       mode: 'frhp',
-      short: { sl: 'fRHP 11+1', en: 'fRHP 11+1' },
-      title: { sl: 'Korak 2 · 11 izoliranih glasov fRHP + GRAVEYARD Dedup', en: 'Step 2 · 11 Isolated fRHP Voices + GRAVEYARD Dedup' },
+      short: { sl: 'RHP 11+1', en: 'RHP 11+1' },
+      title: { sl: 'Korak 2 · 11 izoliranih glasov RHP + GRAVEYARD Dedup', en: 'Step 2 · 11 Isolated RHP Voices + GRAVEYARD Dedup' },
       owners: ['11× Isolated Voices (V01..V11)', 'Razer RTX 3080 Dedup', 'OMEN RTX 5090'],
       gate: { sl: '0 navzkrižnega vpogleda med V01..V11 + Razer GRAVEYARD dedup (max 25)', en: 'Zero cross-peek across V01..V11 + Razer GRAVEYARD dedup (max 25)' },
       telemetry: { sl: 'Ne-blokirajoči Razer dedup z 0 € stroška + takojšen fallback na Linux VM / Jedro 6.', en: 'Non-blocking €0 Razer dedup with immediate fallback to Linux VM / Core 6.' },
@@ -362,7 +362,7 @@
       var lang = getLang();
       var st = TW_STAGES[activeTwIdx];
 
-      var stripHtml = '<div class="tw-stage-strip" role="group" aria-label="' + (lang === 'en' ? 'TEAMWORK R7.1 + fRHP stages' : 'Koraki TEAMWORK R7.1 + fRHP') + '">';
+      var stripHtml = '<div class="tw-stage-strip" role="group" aria-label="' + (lang === 'en' ? 'TEAMWORK R7.1 + RHP stages' : 'Koraki TEAMWORK R7.1 + RHP') + '">';
       TW_STAGES.forEach(function (item, idx) {
         stripHtml += '<button type="button" class="tw-stage-btn" data-tw-idx="' + idx + '" data-nas-owned="' + item.nas + '" aria-pressed="' + (idx === activeTwIdx) + '">' +
           '<span class="tw-st-idx">' + item.idx + (item.nas ? ' · 8zNAS' : '') + '</span>' +

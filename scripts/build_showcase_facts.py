@@ -85,7 +85,7 @@ def build_facts_payload() -> dict:
             "label_sl": "OMEN · BD-VM · Razer · HP PC",
             "label_en": "OMEN · BD-VM · Razer · HP PC",
             "baseline_label": "Ročno posamično spraševanje AI",
-            "delta": "fRHPi → Arena → 8zNAS",
+            "delta": "RHPi → Arena → 8zNAS",
             "category": "AI8_OS_WHOLE_SYSTEM",
             "verified_date": "2026-12-28",
             "verifier": "AI8-OS R8 + 8zNAS ločitev dolžnosti + SHA-256",

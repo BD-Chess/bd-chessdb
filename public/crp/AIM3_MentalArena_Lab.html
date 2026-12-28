@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AIm³ MentalArena Lab · Offline Manual Council &amp; Blind Unblinder</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230b1220%27/%3E%3Ctext x=%2716%27 y=%2722%27 text-anchor=%27middle%27 font-family=%27monospace%27 font-size=%2715%27 font-weight=%27bold%27 fill=%27%2338d7ff%27%3E8Z%3C/text%3E%3C/svg%3E">
-<meta name="description" content="100% client-side Offline Manual Council and Blind Unblinder Lab for AIm³ MentalArena and fRHP 11+1 workflows: seeded A–F blinding, 0–100 rubric scoring, median/IQR/Kendall's W consensus, sealed key reveal, and JSON/Markdown export.">
+<meta name="description" content="100% client-side Offline Manual Council and Blind Unblinder Lab for AIm³ MentalArena and RHP 11+1 workflows: seeded A–F blinding, 0–100 rubric scoring, median/IQR/Kendall's W consensus, sealed key reveal, and JSON/Markdown export.">
 <style>
 :root{
   --bg:#05070d;
@@ -264,7 +264,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   <div>
     <div class="brand" data-i18n="brand">Offline Manual Council &amp; Blind Unblinder · v1.0</div>
     <h1 data-i18n="pageTitle">AIm³ MentalArena Lab</h1>
-    <p class="sub" data-i18n="pageSub">100% browser-side council workbench for multi-LLM RHP/fRHP workflows. Zero backend dependency, zero dead API calls: generate seeded blind codes (A–F), inspect conflicts, enter 0–100 judge scores, compute Median/IQR/Kendall’s W, and unlock the sealed key.</p>
+    <p class="sub" data-i18n="pageSub">100% browser-side council workbench for multi-LLM RHP workflows. Zero backend dependency, zero dead API calls: generate seeded blind codes (A–F), inspect conflicts, enter 0–100 judge scores, compute Median/IQR/Kendall’s W, and unlock the sealed key.</p>
     <div class="controls-bar" role="group" aria-label="Language and theme controls">
       <button type="button" class="sm ghost" id="langEnBtn" onclick="setLang('en')" aria-pressed="true">EN</button>
       <button type="button" class="sm ghost" id="langSlBtn" onclick="setLang('sl')" aria-pressed="false">SL</button>
@@ -298,7 +298,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
     <div class="two">
       <div>
         <label for="title" data-i18n="lblTitle">Run title</label>
-        <input id="title" value="fRHP 11+1 + 6-Judge Blind ZBOR Council Run">
+        <input id="title" value="RHP 11+1 + 6-Judge Blind ZBOR Council Run">
         <label for="seed" data-i18n="lblSeed">BD seed / problem statement</label>
         <textarea id="seed">Design and evaluate a clean-room compression or reasoning architecture under R4 public SOTA baselines. Produce a testable, falsifiable specification with an explicit 3-section Open Questions closing block.</textarea>
       </div>
@@ -307,7 +307,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
           <div>
             <label for="profile" data-i18n="lblProfile">Protocol profile</label>
             <select id="profile">
-              <option value="fRHP-11+1-ZBOR">fRHP 11+1 + Meta-Carbon + 6-Judge ZBOR</option>
+              <option value="fRHP-11+1-ZBOR">RHP 11+1 + Meta-Carbon + 6-Judge ZBOR</option>
               <option value="MentalArena-Council">MentalArena-Council (Top-5 / Top-6)</option>
               <option value="RHPm">RHPm (Practical Hybrid)</option>
               <option value="RHPr">RHPr (Retrieval Repair)</option>
@@ -544,7 +544,7 @@ const I18N = {
     skipToMain: 'Skip to main content',
     brand: 'Offline Manual Council & Blind Unblinder · v1.0',
     pageTitle: 'AIm³ MentalArena Lab',
-    pageSub: '100% browser-side council workbench for multi-LLM RHP/fRHP workflows. Zero backend dependency, zero dead API calls: generate seeded blind codes (A–F), inspect conflicts, enter 0–100 judge scores, compute Median/IQR/Kendall’s W, and unlock the sealed key.',
+    pageSub: '100% browser-side council workbench for multi-LLM RHP workflows. Zero backend dependency, zero dead API calls: generate seeded blind codes (A–F), inspect conflicts, enter 0–100 judge scores, compute Median/IQR/Kendall’s W, and unlock the sealed key.',
     themeBtnLight: '☀ Light theme',
     themeBtnDark: '🌙 Dark theme',
     modePillText: '100% Client-Side Offline Mode',
@@ -644,7 +644,7 @@ const I18N = {
     skipToMain: 'Preskoči na glavno vsebino',
     brand: 'Offline ročni svet in slepi odklep · v1.0',
     pageTitle: 'AIm³ MentalArena Lab',
-    pageSub: '100 % odjemalska delovna miza za več-LLM RHP/fRHP delovne tokove. Brez zalednega strežnika in brez mrtvih API klicev: deterministično slepo šifriranje (A–F), analiza konfliktov, ocenjevanje 0–100, Mediana/IQR/Kendallov W in zaklenjeno razkritje ključa.',
+    pageSub: '100 % odjemalska delovna miza za več-LLM RHP delovne tokove. Brez zalednega strežnika in brez mrtvih API klicev: deterministično slepo šifriranje (A–F), analiza konfliktov, ocenjevanje 0–100, Mediana/IQR/Kendallov W in zaklenjeno razkritje ključa.',
     themeBtnLight: '☀ Svetla tema',
     themeBtnDark: '🌙 Temna tema',
     modePillText: '100 % odjemalski offline način',
@@ -767,7 +767,7 @@ function createEmptyState() {
   return {
     runId: '',
     createdAt: '',
-    title: 'fRHP 11+1 + 6-Judge Blind ZBOR Council Run',
+    title: 'RHP 11+1 + 6-Judge Blind ZBOR Council Run',
     seed: 'Design and evaluate a clean-room compression or reasoning architecture under R4 public SOTA baselines. Produce a testable, falsifiable specification with an explicit 3-section Open Questions closing block.',
     profile: 'fRHP-11+1-ZBOR',
     outputType: 'architecture_spec',
@@ -1064,7 +1064,7 @@ function buildExpandedPrompt() {
     `## Task Seed`,
     state.seed.trim(),
     ``,
-    `## Epistemic & Verification Rules (AI8 R4 / fRHP Standard)`,
+    `## Epistemic & Verification Rules (AI8 R4 / RHP Standard)`,
     `1. Public SOTA First (R4): Benchmark every claim against the strongest documented public baseline under equal hardware/conditions.`,
     `2. Sessions propose and critique; the Arena decides. Without an empirical measurement, mark any feasible idea UNTESTED, never REFUTED.`,
     `3. State exact assumptions, failure modes, and the cheapest falsifier test for every major claim.`,
@@ -1101,7 +1101,7 @@ function loadDemoRun() {
   const now = new Date();
   state.runId = 'MA-DEMO-20261225';
   state.createdAt = now.toISOString();
-  state.title = 'fRHP 11+1 Synthesis Benchmark · Clean-Room Codec Spec';
+  state.title = 'RHP 11+1 Synthesis Benchmark · Clean-Room Codec Spec';
   state.seed = 'Design a deterministic, 100% clean-room compression architecture balancing fast multi-threaded decode with strong ratio under R4 SOTA baselines (zstd, xz, paq8px). Include falsifier tests and 3-section Open Questions.';
   state.profile = 'fRHP-11+1-ZBOR';
   state.outputType = 'architecture_spec';
@@ -1231,7 +1231,7 @@ function removeCandidate(id) {
 
 function sanitizeForBlind(text, allNames) {
   let clean = String(text || '');
-  // Strip explicit fRHP voice tags like [V01]..[V11]
+  // Strip explicit RHP voice tags like [V01]..[V11]
   clean = clean.replace(/\[V\d{2}\]/g, '[REF]');
   // Count any leak mentions of model family names
   const leakPatterns = [/\bchatgpt\b/gi, /\bgpt-\d/gi, /\bclaude\b/gi, /\bgemini\b/gi, /\bmeta-carbon\b/gi, /\bcarbon visoka\b/gi, /\bneon visoka\b/gi, /\bhelium visoka\b/gi, /\bdeepseek\b/gi, /\bmistral\b/gi, /\bgrok\b/gi];
@@ -1364,7 +1364,7 @@ function buildConflictMap() {
   lines.push('', '## 3. Recommended Critique Axes for Round 2',
     '- Verify any candidate missing R4 SOTA baseline normalization.',
     '- Inspect unique technical terms above: are they genuine breakthroughs or unsupported complexity?',
-    '- Apply fRHP Epistemic Rule: mark untested ideas UNTESTED and specify the cheapest Arena falsifier.');
+    '- Apply RHP Epistemic Rule: mark untested ideas UNTESTED and specify the cheapest Arena falsifier.');
   const txt = lines.join('\n');
   $('output').textContent = txt;
   upsertArtifact('03_conflict_map_blind.md', txt);

@@ -532,7 +532,7 @@
       now: "Katalog 24 prenosljivih principov je že izdelan, pravkar pa v polnem teku poteka lov za 20 najboljšimi prenosi in prvimi 5 preizkusnimi piloti (skupaj z odkritim seznamom neuspelih prenosov). Prvi že dokazani plod takšnega prenosa je samostojna knjižnica Bitshift-MSE."
     },
     "AI8-AI-05": {
-      what: "To je naš »recept« za sodelovanje človeka in več modelov umetne inteligence: najprej 11 ločenih glasov neodvisno razmisli o problemu (fRHP), nato 6 sodnikov slepo oceni predloge brez pristranskosti (ZBOR), na koncu pa neizprosen avtomatski revizor (8zNAS) do zadnjega bita preveri, ali rešitev res deluje.",
+      what: "To je naš »recept« za sodelovanje človeka in več modelov umetne inteligence: najprej 11 ločenih glasov neodvisno razmisli o problemu (RHP), nato 6 sodnikov slepo oceni predloge brez pristranskosti (ZBOR), na koncu pa neizprosen avtomatski revizor (8zNAS) do zadnjega bita preveri, ali rešitev res deluje.",
       why: "En sam klepetalnik se zlahka zmoti ali ti zgolj pritrdi; takšen postopek pa izloči slabe zamisli, prihrani ogromno časa in zahteva oprijemljive dokaze namesto praznih obljub.",
       now: "Interaktivna delavnica HAI8 in revizor 8zNAS že delujeta v praksi in sta neodvisno preverjena, celoten protokol pa uporabljamo vsak dan. Pošteno pa priznavamo, da ga za zdaj uporabljamo le sami in še ni bil preizkušen na skupini neodvisnih zunanjih ljudi."
     },
