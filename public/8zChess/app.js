@@ -52,6 +52,13 @@ import {
   applyMoveClockIncrement,
   formatPgnTimeControl,
 } from './time-controls.js?v=20261229-v151';
+import {
+  buildAutosaveSnapshot,
+  saveAutosaveSnapshot,
+  loadAutosaveSnapshot,
+  shouldRestoreAutosave,
+  reconstructGameFromAutosave,
+} from './autosave.js?v=20261229-v154';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -219,11 +226,24 @@ const state = {
 };
 
 let clockInterval = null;
+let clockTickCount = 0;
 let analysisTimerInterval = null;
 let wakeLockSentinel = null;
 let bannerHideTimer = null;
 let selfPlayDelayTimer = null;
 let searchRunId = 0;
+
+function persistAutosave() {
+  try {
+    const snap = buildAutosaveSnapshot({
+      state,
+      prefs,
+      pgn: exportPgn(),
+      playerColor: humanColorForMode(),
+    });
+    saveAutosaveSnapshot(snap);
+  } catch (_) {}
+}
 
 // ── Screen Wake Lock API (keeps device awake during long MultiPV-5 analysis) ──
 async function acquireWakeLock() {
@@ -249,10 +269,14 @@ async function releaseWakeLock() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && (state.isAnalyzing || state.isEngineThinking)) {
+  if (document.visibilityState === 'hidden') {
+    persistAutosave();
+  } else if (document.visibilityState === 'visible' && (state.isAnalyzing || state.isEngineThinking)) {
     acquireWakeLock();
   }
 });
+window.addEventListener('pagehide', persistAutosave);
+window.addEventListener('beforeunload', persistAutosave);
 
 // ── Mutual Link Resolution (ChessBest <-> 8zChess across both domains) ──
 function resolveChessBestHref() {
@@ -358,6 +382,7 @@ async function toggleQuickPlayLearn() {
     state.playMode = 'playLearnWhite';
     state.boardFlipped = false;
   }
+  persistAutosave();
   renderAll();
   if (!isGameOver() && isViewingLive() && !isHumanTurn()) {
     scheduleEngineMove(140);
@@ -541,6 +566,7 @@ async function stopAnalysisOnly() {
 // ── Live MultiPV-5 Analysis ──
 async function toggleAnalysis() {
   state.isAnalysisEnabled = !state.isAnalysisEnabled;
+  persistAutosave();
   if (state.isAnalysisEnabled) {
     state.hintMove = null;
     if (isEngineVsEngine() && !state.isSelfPlayPaused) {
@@ -1092,6 +1118,7 @@ function handlePlayLearnPick(moveObj) {
   const existingIdx = state.playLearnPicks.findIndex((p) => p.uci === uci);
   if (existingIdx >= 0) {
     state.playLearnPicks.splice(existingIdx, 1);
+    persistAutosave();
     renderAll();
     return;
   }
@@ -1102,6 +1129,7 @@ function handlePlayLearnPick(moveObj) {
     promotion: moveObj.promotion || null,
     uci,
   });
+  persistAutosave();
   renderAll();
 
   if (state.playLearnPicks.length >= playLearnTargetCount()) {
@@ -1157,6 +1185,7 @@ function finalizePlayLearnSnapshot(fen, picks, candUcis, snap) {
     state.playLearnBanner = candUcis.length === 1
       ? tr('playLearnOneNotGood', { next: nextTarget, attempt: state.playLearnAttempt })
       : tr('playLearnNoneGood', { n: candUcis.length, next: nextTarget, attempt: state.playLearnAttempt });
+    persistAutosave();
     renderAll();
   }
 }
@@ -1375,6 +1404,7 @@ async function cancelPlayLearnUnlimited() {
   state.playLearnUnlimitedCtx = null;
   state.playLearnUnlimitedSnapshot = null;
   state.playLearnPicks = [];
+  persistAutosave();
   renderAll();
   await releaseWakeLock();
   await engine.stop();
@@ -1627,6 +1657,7 @@ function commitMove(moveObj) {
 
   evaluateTerminalStatus(nextFen, repCount);
   startClockIfNeeded();
+  persistAutosave();
 
   if (!isGameOver()) {
     if (isEngineVsEngine()) {
@@ -1710,6 +1741,7 @@ async function resetGame() {
   state.boardFlipped = (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack');
 
   startClockIfNeeded();
+  persistAutosave();
   renderAll();
 
   if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack' || isEngineVsEngine()) {
@@ -1723,6 +1755,7 @@ async function undoMove() {
   if (!canUndo()) return;
   if (state.playLearnPicks.length > 0) {
     state.playLearnPicks.pop();
+    persistAutosave();
     renderAll();
     return;
   }
@@ -1762,6 +1795,7 @@ async function undoMove() {
   state.status = { type: 'ongoing', winner: null };
   clearPlayLearnRound(false);
   state.evalCpWhite = staticEvalWhite(liveFen());
+  persistAutosave();
   renderAll();
 
   if (state.isAnalysisEnabled) {
@@ -1788,6 +1822,7 @@ function selectPly(ply) {
   } else {
     state.evalCpWhite = staticEvalWhite(displayedFen());
   }
+  persistAutosave();
   renderAll();
 }
 
@@ -1841,6 +1876,7 @@ async function loadPositionOrPgn(rawText) {
   evaluateTerminalStatus(finalFen, state.repetitionCounts[repetitionKey(finalFen)] || 1);
   state.evalCpWhite = staticEvalWhite(finalFen);
   startClockIfNeeded();
+  persistAutosave();
   renderAll();
 
   if (state.isAnalysisEnabled && !isGameOver()) {
@@ -1874,6 +1910,7 @@ function startClockIfNeeded() {
         stopClock();
         stopAllSearches();
         finalizeCurrentGameIfNeeded();
+        persistAutosave();
         renderAll();
         return;
       }
@@ -1884,10 +1921,13 @@ function startClockIfNeeded() {
         stopClock();
         stopAllSearches();
         finalizeCurrentGameIfNeeded();
+        persistAutosave();
         renderAll();
         return;
       }
     }
+    clockTickCount = (clockTickCount + 1) % 10;
+    if (clockTickCount === 0) persistAutosave();
     renderClocks();
   }, 200);
 }
@@ -3707,12 +3747,14 @@ function wireEvents() {
   byId('btnPlayLearnClear').addEventListener('click', () => {
     if (state.playLearnPicks.length > 0) {
       state.playLearnPicks = [];
+      persistAutosave();
       renderAll();
     }
   });
   byId('btnPlayLearnCancel')?.addEventListener('click', cancelPlayLearnUnlimited);
   byId('btnFlip').addEventListener('click', () => {
     state.boardFlipped = !state.boardFlipped;
+    persistAutosave();
     renderClocks();
     renderEvalBar();
     renderBoard();
@@ -3971,6 +4013,7 @@ function wireEvents() {
       startClockIfNeeded();
     }
     renderSettingsModalContent();
+    persistAutosave();
     renderAll();
   });
 
@@ -4007,7 +4050,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v153';
+      const k = 'z8chess.sw.reloaded.v154';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -4019,15 +4062,96 @@ function registerServiceWorker() {
     .catch(() => {});
 }
 
+function restoreAutosaveOnBoot() {
+  try {
+    const saved = loadAutosaveSnapshot();
+    if (!shouldRestoreAutosave(saved)) return false;
+    const rebuilt = reconstructGameFromAutosave(saved, {
+      createChess,
+      moveToUci,
+      parseUci,
+      repetitionKey,
+      startFen: START_FEN,
+    });
+    if (!rebuilt) return false;
+
+    if (saved.timeControlId && TIME_CONTROLS[saved.timeControlId]) {
+      prefs.timeControl = saved.timeControlId;
+    }
+    if (saved.strengthId && STRENGTH_CONFIG[saved.strengthId]) {
+      prefs.strength = saved.strengthId;
+    }
+    if (typeof saved.tournamentMode === 'boolean') {
+      prefs.tournamentMode = saved.tournamentMode;
+    }
+    savePrefs(prefs);
+
+    state.startFen = rebuilt.startFen;
+    state.customStart = rebuilt.customStart;
+    state.timelineFens = rebuilt.timelineFens;
+    state.moveHistory = rebuilt.moveHistory;
+    state.viewingPly = rebuilt.viewingPly;
+    state.repetitionCounts = rebuilt.repetitionCounts;
+    state.playMode = rebuilt.playMode;
+    state.boardFlipped = Boolean(saved.boardFlipped);
+    state.isAnalysisEnabled = Boolean(saved.isAnalysisEnabled);
+    state.playLearnPicks = rebuilt.playLearnPicks;
+    state.playLearnExcludedUcis = rebuilt.playLearnExcludedUcis;
+    state.playLearnAttempt = Math.max(1, Math.floor(Number(saved.playLearnAttempt) || 1));
+    state.playLearnFirstTryHits = Math.max(0, Math.floor(Number(saved.playLearnFirstTryHits) || 0));
+    state.playLearnTotalMoves = Math.max(0, Math.floor(Number(saved.playLearnTotalMoves) || 0));
+
+    const tc = TIME_CONTROLS[prefs.timeControl];
+    if (tc.initialSec > 0) {
+      state.whiteTimeRemaining = Number.isFinite(Number(saved.whiteTimeMs))
+        ? Math.max(0, Number(saved.whiteTimeMs) / 1000)
+        : tc.initialSec;
+      state.blackTimeRemaining = Number.isFinite(Number(saved.blackTimeMs))
+        ? Math.max(0, Number(saved.blackTimeMs) / 1000)
+        : tc.initialSec;
+    } else {
+      state.whiteTimeRemaining = 0;
+      state.blackTimeRemaining = 0;
+    }
+    state.whiteBonusAwarded = Boolean(saved.whiteBonusAwarded);
+    state.blackBonusAwarded = Boolean(saved.blackBonusAwarded);
+
+    if (isEngineVsEngine()) {
+      state.isSelfPlayPaused = true;
+    }
+
+    const finalFen = liveFen();
+    evaluateTerminalStatus(finalFen, state.repetitionCounts[repetitionKey(finalFen)] || 1);
+    state.evalCpWhite = staticEvalWhite(displayedFen());
+    startClockIfNeeded();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 // ── Boot ──
 syncMutualLinks();
 setupBoardPointerEvents();
 wireEvents();
+const restoredFromAutosave = restoreAutosaveOnBoot();
 renderAll();
 registerServiceWorker();
 
-// Warm up 8zVC (C110_CV) NNUE WASM-SIMD128 immediately in background
-engine.init().catch(() => {});
+// Warm up 8zVC immediately in background & safely resume restored Analysis / engine turn
+engine.init().then(() => {
+  if (!restoredFromAutosave || isGameOver()) return;
+  if (isEngineVsEngine()) {
+    if (state.isAnalysisEnabled) triggerLiveAnalysis();
+    return;
+  }
+  if (!isHumanTurn() && isViewingLive()) {
+    // Respects ∞ hard manual-commit invariant (never auto-commits in ∞!) and timed play cleanly
+    scheduleEngineMove(150);
+  } else if (state.isAnalysisEnabled) {
+    triggerLiveAnalysis();
+  }
+}).catch(() => {});
 
 // Expose clean diagnostic handle for automated QA (read-only)
 window.__Z8CHESS__ = {
