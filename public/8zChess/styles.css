@@ -638,12 +638,21 @@ a:hover {
   pointer-events: none;
 }
 
-.eval-badge-btn {
+.sq-badge-stack {
   position: absolute;
   transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.eval-badge-btn {
+  position: relative;
   pointer-events: auto;
   font-family: var(--mono);
-  font-size: clamp(9.5px, 2.5vw, 12px);
+  font-size: clamp(9.5px, 2.4vw, 11.5px);
   font-weight: 900;
   line-height: 1.1;
   white-space: nowrap;
@@ -657,7 +666,7 @@ a:hover {
 }
 
 .eval-badge-btn:hover {
-  transform: translate(-50%, -50%) scale(1.07);
+  transform: scale(1.07);
 }
 
 .eval-badge-btn.is-rank-1 {
@@ -670,6 +679,36 @@ a:hover {
 .eval-badge-btn.is-rank-2 {
   color: var(--cyan);
   border-color: rgba(0, 229, 255, 0.85);
+}
+
+/* ChessDB Top-5 On-Board Soft Pastel Rectangles (visually distinct from 8zVC ellipses!) */
+.cdb-badge-btn {
+  position: relative;
+  pointer-events: auto;
+  font-family: var(--mono);
+  font-size: clamp(8.5px, 2.15vw, 10.5px);
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: rgba(226, 240, 253, 0.90);
+  color: #16233a;
+  border: 1px solid rgba(147, 197, 253, 0.88);
+  box-shadow: 0 1px 4px rgba(2, 6, 23, 0.42);
+  transition: transform 0.12s, background 0.12s;
+}
+
+.cdb-badge-btn:hover {
+  transform: scale(1.07);
+  background: rgba(240, 247, 255, 0.97);
+}
+
+.cdb-badge-btn.is-rank-1 {
+  background: rgba(224, 231, 255, 0.94);
+  color: #1e1b4b;
+  border-color: rgba(165, 180, 252, 0.95);
+  box-shadow: 0 1px 6px rgba(129, 140, 248, 0.45);
 }
 
 /* Floating drag piece ghost */
@@ -732,28 +771,84 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .quick-pl-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 36px;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: 9px;
   background: var(--panel);
   border: 1px solid rgba(245, 158, 11, 0.36);
   color: rgba(255, 255, 255, 0.92);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.quick-cdb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--panel);
+  border: 1px solid rgba(147, 197, 253, 0.34);
+  color: #cbd5e1;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.quick-cdb-btn:hover:not(:disabled) {
+  background: var(--panel-alt);
+  border-color: rgba(147, 197, 253, 0.65);
+  color: #e0f2fe;
+}
+
+.quick-cdb-btn.is-active {
+  background: rgba(224, 242, 254, 0.18);
+  border-color: rgba(186, 230, 253, 0.80);
+  color: #e0f2fe;
+  box-shadow: 0 0 10px rgba(147, 197, 253, 0.24);
+}
+
+.quick-cdb-btn:disabled {
+  opacity: 0.42;
+}
+
+.quick-cdb-btn .cdb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.65);
+  flex: 0 0 auto;
+}
+
+.quick-cdb-btn.is-active .cdb-dot {
+  background: #bae6fd;
+  box-shadow: 0 0 6px rgba(186, 230, 253, 0.85);
+}
+
+.quick-cdb-btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
 }
 
 .quick-pl-btn:hover {
@@ -2390,6 +2485,125 @@ dialog.app-modal[open] {
   font-weight: 700;
 }
 
+/* ── ChessDB (CDB) Panel in Thinking Inspector & Policy Controls (v1.6) ── */
+.sec-kicker.is-cdb {
+  color: #bae6fd;
+}
+
+.mini-pill.is-cdb {
+  border-color: rgba(147, 197, 253, 0.55);
+  background: rgba(224, 242, 254, 0.14);
+  color: #e0f2fe;
+}
+
+.cdb-policy-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cdb-panel {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(147, 197, 253, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cdb-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 900;
+  color: #bae6fd;
+  letter-spacing: 0.03em;
+}
+
+.cdb-panel-status {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.cdb-panel-note {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  padding: 6px 4px;
+}
+
+.cdb-pv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cdb-pv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(224, 242, 254, 0.045);
+  border: 1px solid rgba(147, 197, 253, 0.18);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.cdb-pv-row:hover {
+  background: rgba(224, 242, 254, 0.11);
+  border-color: rgba(147, 197, 253, 0.45);
+}
+
+.cdb-pv-rank {
+  color: #93c5fd;
+  font-weight: 800;
+  min-width: 22px;
+}
+
+.cdb-score-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  background: rgba(226, 240, 253, 0.90);
+  color: #16233a;
+  border: 1px solid rgba(147, 197, 253, 0.88);
+  font-size: 11px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.cdb-pv-row.is-best .cdb-score-chip {
+  background: rgba(224, 231, 255, 0.94);
+  color: #1e1b4b;
+  border-color: rgba(165, 180, 252, 0.95);
+}
+
+.cdb-pv-san {
+  color: #f8fafc;
+  font-weight: 800;
+}
+
+.cdb-pv-meta {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 /* Narrow phone tweaks (390x844 and 360px) */
 @media (max-width: 440px) {
   .app-shell {
@@ -2400,6 +2614,18 @@ dialog.app-modal[open] {
     font-size: 13px;
     padding: 8px 4px;
     gap: 4px;
+  }
+  .quick-pl-btn {
+    padding: 6px 7px;
+    font-size: 11px;
+  }
+  .quick-cdb-btn {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .quick-elo-btn {
+    padding: 6px 7px;
+    font-size: 10.5px;
   }
   .choice-grid-5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));

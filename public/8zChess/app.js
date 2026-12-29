@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261229-v153';
+import { detectInitialLanguage, t } from './i18n.js?v=20261229-v160';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -58,7 +58,12 @@ import {
   loadAutosaveSnapshot,
   shouldRestoreAutosave,
   reconstructGameFromAutosave,
-} from './autosave.js?v=20261229-v154';
+} from './autosave.js?v=20261229-v160';
+import {
+  ChessDbClient,
+  cdbFenKey,
+  pickChessDbMove,
+} from './chessdb-client.js?v=20261229-v160';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -118,6 +123,8 @@ function loadPrefs() {
       ? saved.omenThreads
       : 8,
     omenHashMB: HASH_CHOICES_OMEN.includes(saved.omenHashMB) ? saved.omenHashMB : 256,
+    cdbEvalsEnabled: saved.cdbEvalsEnabled === true,
+    cdbMovePolicy: saved.cdbMovePolicy === 'variety' ? 'variety' : 'best',
   };
 }
 
@@ -132,6 +139,7 @@ const byId = (id) => document.getElementById(id);
 const prefs = loadPrefs();
 const eloTracker = new ChessEloTracker();
 const deepEvalCache = new DeepEvalCache();
+const chessDb = new ChessDbClient();
 document.body.dataset.boardTheme = prefs.boardTheme;
 
 const state = {
@@ -146,6 +154,7 @@ const state = {
 
   // Mode & clocks
   // playMode: 'playWhite' | 'playBlack' | 'twoPlayer' | 'engineVsEngine' | 'playLearnWhite' | 'playLearnBlack'
+  //         | 'humanVsCdbWhite' | 'z8vcVsCdb' | 'cdbVsZ8vc'
   playMode: 'playWhite',
   boardFlipped: false,
   whiteTimeRemaining: TIME_CONTROLS[prefs.timeControl].initialSec,
@@ -189,6 +198,12 @@ const state = {
   analysisElapsedSec: 0,
   analysisStartTs: 0,
 
+  // ChessDB (CDB) dual-eval overlay & opponent state (v1.6)
+  isCdbTurnThinking: false,
+  cdbTurnNotice: '',
+  cdbHandedOver: false,
+  cdbEvalState: { fenKey: '', status: 'idle', moves: [], top5: [] },
+
   // Play & Learn
   playLearnPicks: [], // [{ from, to, promotion, uci }]
   playLearnExcludedUcis: new Set(),
@@ -205,8 +220,9 @@ const state = {
   playLearnFirstTryHits: 0,
 
   // New Game modal draft
-  draftSide: 'white', // 'white' | 'black' | 'random' | 'twoPlayer' | 'engineVsEngine'
+  draftSide: 'white', // 'white' | 'black' | 'random' | 'twoPlayer' | 'engineVsEngine' | 'humanVsCdbWhite' | 'z8vcVsCdb' | 'cdbVsZ8vc'
   draftPlayLearn: false,
+  draftCdbPolicy: prefs.cdbMovePolicy,
   draftTimeControl: prefs.timeControl,
   draftStrength: prefs.strength,
 
@@ -232,6 +248,8 @@ let wakeLockSentinel = null;
 let bannerHideTimer = null;
 let selfPlayDelayTimer = null;
 let searchRunId = 0;
+let cdbEvalSeq = 0;
+let cdbEvalAbort = null;
 
 function persistAutosave() {
   try {
@@ -329,18 +347,37 @@ function isPlayLearnMode() {
   return state.playMode === 'playLearnWhite' || state.playMode === 'playLearnBlack';
 }
 
+function isCdbMatchMode(mode = state.playMode) {
+  return mode === 'humanVsCdbWhite' || mode === 'z8vcVsCdb' || mode === 'cdbVsZ8vc';
+}
+
 function isEngineVsEngine() {
-  return state.playMode === 'engineVsEngine';
+  return (
+    state.playMode === 'engineVsEngine' ||
+    state.playMode === 'z8vcVsCdb' ||
+    state.playMode === 'cdbVsZ8vc'
+  );
+}
+
+function sideController(color, mode = state.playMode) {
+  if (mode === 'twoPlayer') return 'human';
+  if (mode === 'playWhite' || mode === 'playLearnWhite') return color === 'w' ? 'human' : '8zvc';
+  if (mode === 'playBlack' || mode === 'playLearnBlack') return color === 'b' ? 'human' : '8zvc';
+  if (mode === 'engineVsEngine') return '8zvc';
+  if (mode === 'humanVsCdbWhite') return color === 'w' ? 'human' : 'cdb';
+  if (mode === 'z8vcVsCdb') return color === 'w' ? '8zvc' : 'cdb';
+  if (mode === 'cdbVsZ8vc') return color === 'w' ? 'cdb' : '8zvc';
+  return 'human';
 }
 
 function humanColorForMode() {
-  if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') return 'w';
+  if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite' || state.playMode === 'humanVsCdbWhite') return 'w';
   if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack') return 'b';
   return null;
 }
 
 function activeEloStyle() {
-  if (state.playMode === 'twoPlayer' || state.playMode === 'engineVsEngine') return null;
+  if (state.playMode === 'twoPlayer' || isEngineVsEngine() || state.playMode === 'humanVsCdbWhite') return null;
   if (isPlayLearnMode()) return 'playLearn';
   return prefs.tournamentMode ? 'tournament' : 'freePlay';
 }
@@ -385,7 +422,7 @@ async function toggleQuickPlayLearn() {
   persistAutosave();
   renderAll();
   if (!isGameOver() && isViewingLive() && !isHumanTurn()) {
-    scheduleEngineMove(140);
+    scheduleAutoTurn(140);
   }
 }
 
@@ -420,7 +457,7 @@ function isUnlimitedTime() {
 }
 
 function isHumanTurn() {
-  if (state.isEngineThinking || state.pendingEngineMove || state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return false;
+  if (state.isEngineThinking || state.isCdbTurnThinking || state.pendingEngineMove || state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return false;
   if (!isViewingLive()) {
     if (isTournamentLocked()) return false;
     const g = createChess(displayedFen());
@@ -428,10 +465,7 @@ function isHumanTurn() {
   }
   if (isGameOver()) return false;
   const turn = createChess(liveFen()).turn();
-  if (state.playMode === 'twoPlayer') return true;
-  if (state.playMode === 'engineVsEngine') return false;
-  if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') return turn === 'w';
-  return turn === 'b';
+  return sideController(turn) === 'human';
 }
 
 function isPlayLearnPickActive() {
@@ -449,12 +483,12 @@ function canUndo() {
   if (isTournamentLocked()) return false;
   if (state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return false;
   if (state.playLearnPicks.length > 0) return true;
-  return state.moveHistory.length > 0 && !state.isEngineThinking;
+  return state.moveHistory.length > 0 && !state.isEngineThinking && !state.isCdbTurnThinking;
 }
 
 function canHint() {
   if (isTournamentLocked()) return false;
-  return !state.isEngineThinking && !state.pendingEngineMove && !state.isEvaluatingPlayLearn && !state.isEvaluatingPlayLearnUnlimited;
+  return !state.isEngineThinking && !state.isCdbTurnThinking && !state.pendingEngineMove && !state.isEvaluatingPlayLearn && !state.isEvaluatingPlayLearnUnlimited;
 }
 
 function getOnBoardBadges() {
@@ -471,6 +505,110 @@ function getOnBoardBadges() {
     }
   }
   return badges;
+}
+
+function getCdbOnBoardBadges() {
+  if (!prefs.cdbEvalsEnabled || isTournamentLocked() || state.hideBoardOverlays) {
+    return [];
+  }
+  const curKey = cdbFenKey(displayedFen());
+  if (state.cdbEvalState.status !== 'ok' || state.cdbEvalState.fenKey !== curKey) {
+    return [];
+  }
+  const seenDest = new Set();
+  const out = [];
+  for (const m of state.cdbEvalState.top5 || []) {
+    if (!seenDest.has(m.to)) {
+      seenDest.add(m.to);
+      out.push(m);
+      if (out.length >= 5) break;
+    }
+  }
+  return out;
+}
+
+function clearCdbEvalState() {
+  cdbEvalSeq++;
+  if (cdbEvalAbort) {
+    try { cdbEvalAbort.abort(); } catch (_) {}
+    cdbEvalAbort = null;
+  }
+  state.cdbEvalState = { fenKey: '', status: 'idle', moves: [], top5: [] };
+}
+
+async function refreshCdbEvalsForCurrentPosition() {
+  if (!prefs.cdbEvalsEnabled || isTournamentLocked()) {
+    clearCdbEvalState();
+    return;
+  }
+  const fen = displayedFen();
+  const key = cdbFenKey(fen);
+  const legalCount = createChess(fen).moves().length;
+  if (!legalCount) {
+    state.cdbEvalState = { fenKey: key, status: 'out_of_book', moves: [], top5: [] };
+    renderBoardOverlays();
+    if (state.activePanelTab === 'thinking') renderInspector();
+    return;
+  }
+
+  const cached = chessDb.getCached(fen);
+  if (cached) {
+    state.cdbEvalState = {
+      fenKey: key,
+      status: cached.status,
+      moves: cached.moves,
+      top5: cached.top5,
+    };
+    renderBoardOverlays();
+    if (state.activePanelTab === 'thinking') renderInspector();
+    return;
+  }
+
+  if (cdbEvalAbort) {
+    try { cdbEvalAbort.abort(); } catch (_) {}
+  }
+  const ctrl = new AbortController();
+  cdbEvalAbort = ctrl;
+  const reqSeq = ++cdbEvalSeq;
+  state.cdbEvalState = { fenKey: key, status: 'loading', moves: [], top5: [] };
+  renderBoardOverlays();
+  if (state.activePanelTab === 'thinking') renderInspector();
+
+  try {
+    const res = await chessDb.queryPosition(fen, { signal: ctrl.signal });
+    if (reqSeq !== cdbEvalSeq || !prefs.cdbEvalsEnabled || isTournamentLocked()) return;
+    if (cdbFenKey(displayedFen()) !== key) return;
+    state.cdbEvalState = {
+      fenKey: key,
+      status: res.status,
+      moves: res.moves,
+      top5: res.top5,
+    };
+    renderBoardOverlays();
+    if (state.activePanelTab === 'thinking') renderInspector();
+  } catch (err) {
+    if (err?.name === 'AbortError' || reqSeq !== cdbEvalSeq) return;
+    if (cdbFenKey(displayedFen()) !== key) return;
+    state.cdbEvalState = { fenKey: key, status: 'error', moves: [], top5: [] };
+    renderBoardOverlays();
+    if (state.activePanelTab === 'thinking') renderInspector();
+  }
+}
+
+function toggleCdbEvals() {
+  if (isTournamentLocked()) return;
+  prefs.cdbEvalsEnabled = !prefs.cdbEvalsEnabled;
+  savePrefs(prefs);
+  persistAutosave();
+  if (prefs.cdbEvalsEnabled) {
+    renderQuickModeBar();
+    refreshCdbEvalsForCurrentPosition();
+  } else {
+    clearCdbEvalState();
+    renderQuickModeBar();
+    renderBoardOverlays();
+    if (state.activePanelTab === 'thinking') renderInspector();
+  }
 }
 
 // ── Engine Controller Setup (3-Tier: OMEN Native Turbo -> WASM-MT SAB -> WASM-1T) ──
@@ -538,6 +676,7 @@ async function stopAllSearches() {
   clearTimeout(selfPlayDelayTimer);
   stopAnalysisTimer();
   state.isEngineThinking = false;
+  state.isCdbTurnThinking = false;
   state.engineSearchBestSnapshot = null;
   state.pendingEngineMove = null;
   state.isHintSearching = false;
@@ -957,7 +1096,83 @@ function resumeEngineThinking() {
     state.isSelfPlayPaused = false;
   }
   state.viewingPly = state.moveHistory.length;
-  scheduleEngineMove(80);
+  scheduleAutoTurn(80);
+}
+
+function scheduleAutoTurn(delayMs = 0) {
+  if (isGameOver()) return;
+  if (isEngineVsEngine() && state.isSelfPlayPaused) return;
+  const turn = createChess(liveFen()).turn();
+  const ctrl = sideController(turn);
+  if (ctrl === 'cdb') {
+    scheduleChessDbMove(delayMs);
+  } else if (ctrl === '8zvc') {
+    scheduleEngineMove(delayMs);
+  }
+}
+
+function scheduleChessDbMove(delayMs = 0) {
+  if (isGameOver()) return;
+  if (isEngineVsEngine() && state.isSelfPlayPaused) return;
+
+  clearTimeout(selfPlayDelayTimer);
+  const runId = ++searchRunId;
+  stopAnalysisTimer();
+  state.isAnalyzing = false;
+  state.isHintSearching = false;
+  state.hintMove = null;
+  state.engineTurnPaused = false;
+  state.pendingEngineMove = null;
+  state.engineSearchBestSnapshot = null;
+  state.isEngineThinking = false;
+  state.isCdbTurnThinking = true;
+  renderAll();
+
+  const exec = async () => {
+    if (runId !== searchRunId) return;
+    const fen = liveFen();
+    try {
+      const res = await chessDb.queryPosition(fen);
+      if (runId !== searchRunId) return;
+      state.isCdbTurnThinking = false;
+
+      if (res.status === 'ok' && res.moves.length > 0) {
+        const chosen = pickChessDbMove(res.moves, prefs.cdbMovePolicy);
+        if (chosen) {
+          state.cdbHandedOver = false;
+          state.evalCpWhite = chosen.scoreCpWhite;
+          state.cdbTurnNotice = tr('cdbBookMoveStatus', {
+            score: formatScore(chosen.scoreCpWhite, prefs.evalFormat),
+          });
+          commitMove({
+            from: chosen.from,
+            to: chosen.to,
+            promotion: chosen.promotion || undefined,
+          });
+          return;
+        }
+      }
+
+      // Out of ChessDB book (or network error) -> seamlessly hand over to 8zVC!
+      state.cdbHandedOver = true;
+      state.cdbTurnNotice = tr('cdbOutOfBookHandover');
+      renderAll();
+      scheduleEngineMove(60);
+    } catch (_) {
+      if (runId !== searchRunId) return;
+      state.isCdbTurnThinking = false;
+      state.cdbHandedOver = true;
+      state.cdbTurnNotice = tr('cdbOutOfBookHandover');
+      renderAll();
+      scheduleEngineMove(60);
+    }
+  };
+
+  if (delayMs > 0) {
+    selfPlayDelayTimer = setTimeout(exec, delayMs);
+  } else {
+    exec();
+  }
 }
 
 function scheduleEngineMove(delayMs = 0) {
@@ -1662,7 +1877,7 @@ function commitMove(moveObj) {
   if (!isGameOver()) {
     if (isEngineVsEngine()) {
       if (!state.isSelfPlayPaused) {
-        scheduleEngineMove(260);
+        scheduleAutoTurn(260);
       } else if (state.isAnalysisEnabled) {
         triggerLiveAnalysis();
       }
@@ -1673,9 +1888,12 @@ function commitMove(moveObj) {
         state.evalCpWhite = staticEvalWhite(nextFen);
       }
     } else if (!isHumanTurn()) {
-      scheduleEngineMove(120);
+      scheduleAutoTurn(120);
     } else if (state.isAnalysisEnabled) {
       triggerLiveAnalysis();
+    }
+    if (prefs.cdbEvalsEnabled) {
+      refreshCdbEvalsForCurrentPosition();
     }
   } else {
     // If a human move delivered immediate checkmate, record 0-loss exact #1 move cleanly
@@ -1730,6 +1948,9 @@ async function resetGame() {
   state.inspectorNps = 0;
   state.isSelfPlayPaused = false;
   state.engineTurnPaused = false;
+  state.isCdbTurnThinking = false;
+  state.cdbTurnNotice = '';
+  state.cdbHandedOver = false;
   clearPlayLearnRound(true);
   resetCurrentGameEloScratch();
 
@@ -1743,9 +1964,10 @@ async function resetGame() {
   startClockIfNeeded();
   persistAutosave();
   renderAll();
+  if (prefs.cdbEvalsEnabled) refreshCdbEvalsForCurrentPosition();
 
-  if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack' || isEngineVsEngine()) {
-    scheduleEngineMove(150);
+  if (sideController('w') !== 'human') {
+    scheduleAutoTurn(150);
   } else if (state.isAnalysisEnabled) {
     triggerLiveAnalysis();
   }
@@ -1776,6 +1998,7 @@ async function undoMove() {
   const isHumanVsAi =
     state.playMode === 'playWhite' ||
     state.playMode === 'playBlack' ||
+    state.playMode === 'humanVsCdbWhite' ||
     isPlayLearnMode();
   const steps = (isHumanVsAi && state.moveHistory.length >= 2 && isHumanTurn()) ? 2 : 1;
 
@@ -1792,12 +2015,15 @@ async function undoMove() {
   state.hintMove = null;
   state.analysisSnapshot = null;
   state.analysisSnapshotFen = null;
+  state.cdbTurnNotice = '';
+  state.cdbHandedOver = false;
   state.status = { type: 'ongoing', winner: null };
   clearPlayLearnRound(false);
   state.evalCpWhite = staticEvalWhite(liveFen());
   persistAutosave();
   renderAll();
 
+  if (prefs.cdbEvalsEnabled) refreshCdbEvalsForCurrentPosition();
   if (state.isAnalysisEnabled) {
     triggerLiveAnalysis();
   }
@@ -1817,6 +2043,9 @@ function selectPly(ply) {
   state.playLearnPicks = [];
   state.analysisSnapshot = null;
   state.analysisSnapshotFen = null;
+  if (prefs.cdbEvalsEnabled) {
+    refreshCdbEvalsForCurrentPosition();
+  }
   if (state.isAnalysisEnabled) {
     triggerLiveAnalysis();
   } else {
@@ -1827,7 +2056,7 @@ function selectPly(ply) {
 }
 
 async function playAnalysisCandidate(line) {
-  if (state.isEngineThinking || state.pendingEngineMove || state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return;
+  if (state.isEngineThinking || state.isCdbTurnThinking || state.pendingEngineMove || state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return;
   const g = createChess(displayedFen());
   const parsed = parseUci(line.uciMove);
   if (!parsed) return;
@@ -1863,6 +2092,9 @@ async function loadPositionOrPgn(rawText) {
   state.pendingPromotion = null;
   state.isSelfPlayPaused = isEngineVsEngine();
   state.engineTurnPaused = false;
+  state.isCdbTurnThinking = false;
+  state.cdbTurnNotice = '';
+  state.cdbHandedOver = false;
   clearPlayLearnRound(false);
   resetCurrentGameEloScratch();
 
@@ -1878,11 +2110,12 @@ async function loadPositionOrPgn(rawText) {
   startClockIfNeeded();
   persistAutosave();
   renderAll();
+  if (prefs.cdbEvalsEnabled) refreshCdbEvalsForCurrentPosition();
 
   if (state.isAnalysisEnabled && !isGameOver()) {
     triggerLiveAnalysis();
   } else if (!isGameOver() && !isEngineVsEngine() && !isHumanTurn()) {
-    scheduleEngineMove(200);
+    scheduleAutoTurn(200);
   }
   return null;
 }
@@ -1940,16 +2173,15 @@ function exportPgn() {
   const now = new Date();
   const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
   const engName = `8zChess 8zVC (${getStrengthLabel(prefs.strength)})`;
-  let whiteName = tr('playerWhitePgn');
-  let blackName = tr('playerBlackPgn');
-  if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') {
-    blackName = engName;
-  } else if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack') {
-    whiteName = engName;
-  } else if (state.playMode === 'engineVsEngine') {
-    whiteName = engName;
-    blackName = engName;
-  }
+  const cdbName = `ChessDB -> ${engName}`;
+  const nameForSide = (color) => {
+    const ctrl = sideController(color);
+    if (ctrl === '8zvc') return engName;
+    if (ctrl === 'cdb') return cdbName;
+    return color === 'w' ? tr('playerWhitePgn') : tr('playerBlackPgn');
+  };
+  const whiteName = nameForSide('w');
+  const blackName = nameForSide('b');
 
   let result = '*';
   if (state.status.type === 'checkmate' || state.status.type === 'timeout') {
@@ -2286,15 +2518,16 @@ function renderClocks() {
 
     const colorLabel = color === 'w' ? tr('white') : tr('black');
     const strLabel = getStrengthLabel(prefs.strength);
+    const ctrl = sideController(color);
     let title;
-    if (state.playMode === 'twoPlayer') {
-      title = `${colorLabel} (${tr('human')})`;
-    } else if (state.playMode === 'engineVsEngine') {
+    if (ctrl === '8zvc') {
       title = `8zVC (${strLabel})`;
-    } else if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') {
-      title = color === 'b' ? `8zVC (${strLabel})` : `${colorLabel} (${tr('you')})`;
+    } else if (ctrl === 'cdb') {
+      title = state.cdbHandedOver ? tr('cdbPlayerHandedOver') : tr('cdbPlayerLabel');
+    } else if (state.playMode === 'twoPlayer') {
+      title = `${colorLabel} (${tr('human')})`;
     } else {
-      title = color === 'w' ? `8zVC (${strLabel})` : `${colorLabel} (${tr('you')})`;
+      title = `${colorLabel} (${tr('you')})`;
     }
     nameEl.textContent = title;
     timeEl.textContent = formatClock(rem);
@@ -2471,29 +2704,69 @@ function renderBoardOverlays() {
   }
   svg.innerHTML = svgParts.join('');
 
-  // 2. Top-5 Smart Quality Filtered Eval Badges directly on destination squares
+  // 2. On-Board Eval Badges: 8zVC Top-5 ellipses + optional ChessDB (CDB) Top-5 soft pastel rectangles
+  //    Stacked inside .sq-badge-stack when sharing a target square (guaranteed zero overlap!),
+  //    or rendered cleanly on CDB's own destination square when recommendations differ.
   layer.innerHTML = '';
-  if (!badges.length) return;
-  const g = createChess(displayedFen());
+  const cdbBadges = getCdbOnBoardBadges();
+  if (!badges.length && !cdbBadges.length) return;
+
+  const sqMap = new Map();
   for (const line of badges) {
-    const pos = squareCenterCoords(line.to);
-    const occupied = Boolean(g.get(line.to));
-    const yShift = occupied ? -3.2 : 0; // slight lift on occupied square so piece stays clear
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'eval-badge-btn';
-    if (line.rank === 1) btn.classList.add('is-rank-1');
-    else if (line.rank === 2) btn.classList.add('is-rank-2');
-    btn.style.left = `${pos.xPct}%`;
-    btn.style.top = `${pos.yPct + yShift}%`;
-    const baseScore = formatScore(line.scoreCpWhite, prefs.evalFormat);
-    btn.textContent = line.rank === 1 ? `${baseScore}★` : baseScore;
-    btn.title = `#${line.rank} ${line.sanMove} (${baseScore})`;
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      playAnalysisCandidate(line);
-    });
-    layer.appendChild(btn);
+    sqMap.set(line.to, { eng: line, cdb: null });
+  }
+  for (const cm of cdbBadges) {
+    const existing = sqMap.get(cm.to);
+    if (existing) existing.cdb = cm;
+    else sqMap.set(cm.to, { eng: null, cdb: cm });
+  }
+
+  const g = createChess(displayedFen());
+  for (const [sq, pair] of sqMap.entries()) {
+    const pos = squareCenterCoords(sq);
+    const occupied = Boolean(g.get(sq));
+    const hasBoth = Boolean(pair.eng && pair.cdb);
+    const yShift = occupied ? (hasBoth ? -1.4 : -3.2) : 0;
+
+    const stack = document.createElement('div');
+    stack.className = 'sq-badge-stack';
+    stack.dataset.sq = sq;
+    stack.style.left = `${pos.xPct}%`;
+    stack.style.top = `${pos.yPct + yShift}%`;
+
+    if (pair.eng) {
+      const line = pair.eng;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'eval-badge-btn';
+      if (line.rank === 1) btn.classList.add('is-rank-1');
+      else if (line.rank === 2) btn.classList.add('is-rank-2');
+      const baseScore = formatScore(line.scoreCpWhite, prefs.evalFormat);
+      btn.textContent = line.rank === 1 ? `${baseScore}★` : baseScore;
+      btn.title = `8zVC #${line.rank} ${line.sanMove} (${baseScore})`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playAnalysisCandidate(line);
+      });
+      stack.appendChild(btn);
+    }
+
+    if (pair.cdb) {
+      const cm = pair.cdb;
+      const cBtn = document.createElement('button');
+      cBtn.type = 'button';
+      cBtn.className = `cdb-badge-btn${cm.rank === 1 ? ' is-rank-1' : ''}`;
+      const cScore = formatScore(cm.scoreCpWhite, prefs.evalFormat);
+      cBtn.textContent = cm.rank === 1 ? `${cScore}★` : cScore;
+      cBtn.title = `ChessDB #${cm.rank} ${cm.san} (${cScore})`;
+      cBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playAnalysisCandidate({ uciMove: cm.uci });
+      });
+      stack.appendChild(cBtn);
+    }
+
+    layer.appendChild(stack);
   }
 }
 
@@ -2521,6 +2794,8 @@ function renderNavStrip() {
 function renderQuickModeBar() {
   const plBtn = byId('btnQuickPlayLearn');
   const plLbl = byId('lblQuickPlayLearn');
+  const cdbBtn = byId('btnToggleCdb');
+  const cdbLbl = byId('lblToggleCdb');
   const eloBtn = byId('quickEloBadge');
   if (!plBtn || !eloBtn) return;
 
@@ -2529,6 +2804,17 @@ function renderQuickModeBar() {
   plBtn.setAttribute('aria-pressed', String(plOn));
   plBtn.title = tr('quickPlayLearnTitle');
   if (plLbl) plLbl.textContent = plOn ? tr('quickPlayLearnOn') : tr('quickPlayLearnOff');
+
+  if (cdbBtn) {
+    const locked = isTournamentLocked();
+    const cdbOn = prefs.cdbEvalsEnabled && !locked;
+    cdbBtn.disabled = locked;
+    cdbBtn.hidden = locked;
+    cdbBtn.classList.toggle('is-active', cdbOn);
+    cdbBtn.setAttribute('aria-pressed', String(cdbOn));
+    cdbBtn.title = tr('cdbBtnTitle');
+    if (cdbLbl) cdbLbl.textContent = tr('cdbBtnLabel');
+  }
 
   eloBtn.title = tr('quickEloTitle');
   eloBtn.classList.remove('is-gold', 'is-green');
@@ -2623,6 +2909,9 @@ function renderStatus() {
   } else if (state.isEvaluatingPlayLearn) {
     addSpinner('is-gold');
     addText(tr('evaluatingPlayLearn', state.playLearnEvalProgress), 'is-gold');
+  } else if (state.isCdbTurnThinking) {
+    addSpinner('is-cyan');
+    addText(tr('cdbThinking'), 'is-cyan');
   } else if (state.isEngineThinking) {
     addSpinner();
     addText(isUnlimitedTime() ? tr('engineThinkingUnlimited') : tr('engineThinking'), 'is-green');
@@ -2732,7 +3021,7 @@ function renderStatus() {
           state.isAnalysisEnabled = false;
           await stopAnalysisOnly();
         }
-        scheduleEngineMove(100);
+        scheduleAutoTurn(100);
       } else {
         state.isSelfPlayPaused = true;
         await stopAllSearches();
@@ -2765,6 +3054,10 @@ function renderStatus() {
     plBanner.hidden = false;
     plBanner.textContent = state.playLearnBanner;
     plBanner.classList.toggle('is-success', state.playLearnBannerIsSuccess);
+  } else if (isCdbMatchMode() && state.cdbTurnNotice) {
+    plBanner.hidden = false;
+    plBanner.textContent = state.cdbTurnNotice;
+    plBanner.classList.toggle('is-success', !state.cdbHandedOver);
   } else {
     plBanner.hidden = true;
   }
@@ -2985,6 +3278,84 @@ function renderInspector() {
       frag.appendChild(list);
     }
 
+    // ChessDB (Top-5) block directly below 8zVC lines when CDB toggle is ON
+    if (prefs.cdbEvalsEnabled && !isTournamentLocked()) {
+      const cdbPanel = document.createElement('div');
+      cdbPanel.className = 'cdb-panel';
+      const head = document.createElement('div');
+      head.className = 'cdb-panel-head';
+      const hTitle = document.createElement('span');
+      hTitle.textContent = tr('cdbPanelHeading');
+      const hStat = document.createElement('span');
+      hStat.className = 'cdb-panel-status';
+
+      const cdbSt = state.cdbEvalState;
+      const curKey = cdbFenKey(displayedFen());
+      const matchesCur = cdbSt.fenKey === curKey;
+
+      if (!matchesCur || cdbSt.status === 'loading') {
+        hStat.textContent = tr('cdbLoading');
+        head.append(hTitle, hStat);
+        cdbPanel.appendChild(head);
+        const note = document.createElement('div');
+        note.className = 'cdb-panel-note';
+        note.textContent = tr('cdbLoading');
+        cdbPanel.appendChild(note);
+      } else if (cdbSt.status === 'ok' && cdbSt.top5?.length) {
+        hStat.textContent = tr('cdbMovesCount', { n: cdbSt.moves.length });
+        head.append(hTitle, hStat);
+        cdbPanel.appendChild(head);
+
+        const cList = document.createElement('div');
+        cList.className = 'cdb-pv-list';
+        for (const cm of cdbSt.top5) {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `cdb-pv-row${cm.rank === 1 ? ' is-best' : ''}`;
+
+          const rk = document.createElement('span');
+          rk.className = 'cdb-pv-rank';
+          rk.textContent = `#${cm.rank}`;
+
+          const sc = document.createElement('span');
+          sc.className = 'cdb-score-chip';
+          sc.textContent = formatScore(cm.scoreCpWhite, prefs.evalFormat);
+
+          const san = document.createElement('span');
+          san.className = 'cdb-pv-san';
+          san.textContent = cm.san;
+
+          row.append(rk, sc, san);
+          if (cm.note || cm.winrate != null) {
+            const meta = document.createElement('span');
+            meta.className = 'cdb-pv-meta';
+            meta.textContent = cm.note || `${cm.winrate.toFixed(1)}%`;
+            row.appendChild(meta);
+          }
+          row.addEventListener('click', () => playAnalysisCandidate({ uciMove: cm.uci }));
+          cList.appendChild(row);
+        }
+        cdbPanel.appendChild(cList);
+      } else if (cdbSt.status === 'error') {
+        hStat.textContent = '';
+        head.append(hTitle, hStat);
+        cdbPanel.appendChild(head);
+        const note = document.createElement('div');
+        note.className = 'cdb-panel-note';
+        note.textContent = tr('cdbError');
+        cdbPanel.appendChild(note);
+      } else {
+        hStat.textContent = '';
+        head.append(hTitle, hStat);
+        cdbPanel.appendChild(head);
+        const note = document.createElement('div');
+        note.className = 'cdb-panel-note';
+        note.textContent = tr('cdbOutOfBook');
+        cdbPanel.appendChild(note);
+      }
+      frag.appendChild(cdbPanel);
+    }
+
     scrollEl.innerHTML = '';
     scrollEl.appendChild(frag);
   }
@@ -3019,8 +3390,12 @@ function openNewGameModal() {
   if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') state.draftSide = 'white';
   else if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack') state.draftSide = 'black';
   else if (state.playMode === 'twoPlayer') state.draftSide = 'twoPlayer';
+  else if (state.playMode === 'humanVsCdbWhite') state.draftSide = 'humanVsCdbWhite';
+  else if (state.playMode === 'z8vcVsCdb') state.draftSide = 'z8vcVsCdb';
+  else if (state.playMode === 'cdbVsZ8vc') state.draftSide = 'cdbVsZ8vc';
   else state.draftSide = 'engineVsEngine';
   state.draftPlayLearn = isPlayLearnMode();
+  state.draftCdbPolicy = prefs.cdbMovePolicy;
   state.draftTimeControl = prefs.timeControl;
   state.draftStrength = prefs.strength;
   renderNewGameModalContent();
@@ -3046,20 +3421,39 @@ function renderNewGameModalContent() {
     { id: 'random', label: tr('modeRandom'), cls: 'is-active-cyan' },
     { id: 'twoPlayer', label: tr('mode2P'), cls: 'is-active-cyan' },
     { id: 'engineVsEngine', label: tr('modeEvE'), cls: 'is-active-gold' },
+    { id: 'humanVsCdbWhite', label: tr('modeHumanVsCdb'), cls: 'is-active-cyan' },
+    { id: 'z8vcVsCdb', label: tr('mode8zvcVsCdb'), cls: 'is-active-gold' },
+    { id: 'cdbVsZ8vc', label: tr('modeCdbVs8zvc'), cls: 'is-active-gold' },
   ];
   for (const s of sides) {
     const b = document.createElement('button');
     b.type = 'button';
+    b.dataset.sideId = s.id;
     b.className = `pill-btn ${state.draftSide === s.id ? s.cls : ''}`;
     b.textContent = s.label;
     b.addEventListener('click', () => {
       state.draftSide = s.id;
-      if (s.id === 'twoPlayer' || s.id === 'engineVsEngine') {
+      if (s.id !== 'white' && s.id !== 'black' && s.id !== 'random') {
         state.draftPlayLearn = false;
       }
       renderNewGameModalContent();
     });
     sideWrap.appendChild(b);
+  }
+
+  const cdbPolicyBox = byId('newCdbPolicyBox');
+  if (cdbPolicyBox) {
+    const showCdbPol = isCdbMatchMode(state.draftSide);
+    cdbPolicyBox.hidden = !showCdbPol;
+    if (showCdbPol) {
+      byId('newCdbPolicyLabel').textContent = tr('cdbPolicyLabel');
+      const bBest = byId('btnNewCdbBest');
+      const bVar = byId('btnNewCdbVariety');
+      bBest.textContent = tr('cdbPolicyBest');
+      bVar.textContent = tr('cdbPolicyVariety');
+      bBest.className = `pill-btn ${state.draftCdbPolicy === 'best' ? 'is-active-cyan' : ''}`;
+      bVar.className = `pill-btn ${state.draftCdbPolicy === 'variety' ? 'is-active-cyan' : ''}`;
+    }
   }
 
   const plToggle = byId('newPlayLearnToggle');
@@ -3662,6 +4056,21 @@ function renderSettingsModalContent() {
   byId('toggleTournament').checked = prefs.tournamentMode;
   byId('setTournamentLabel').classList.toggle('is-gold', prefs.tournamentMode);
 
+  const setCdbLbl = byId('setCdbPolicyLabel');
+  if (setCdbLbl) {
+    setCdbLbl.textContent = tr('cdbPolicyLabel');
+    const sb = byId('btnSetCdbBest');
+    const sv = byId('btnSetCdbVariety');
+    if (sb) {
+      sb.textContent = tr('cdbPolicyBest');
+      sb.className = `pill-btn ${prefs.cdbMovePolicy === 'best' ? 'is-active-cyan' : ''}`;
+    }
+    if (sv) {
+      sv.textContent = tr('cdbPolicyVariety');
+      sv.className = `pill-btn ${prefs.cdbMovePolicy === 'variety' ? 'is-active-cyan' : ''}`;
+    }
+  }
+
   // Strength buttons
   const stWrap = byId('setStrengthChoices');
   stWrap.innerHTML = '';
@@ -3734,6 +4143,7 @@ function wireEvents() {
   byId('btnBrandSettings').addEventListener('click', () => openSettingsModal(false));
   byId('btnInfo').addEventListener('click', () => openSettingsModal(false));
   byId('btnQuickPlayLearn').addEventListener('click', toggleQuickPlayLearn);
+  byId('btnToggleCdb')?.addEventListener('click', toggleCdbEvals);
   byId('quickEloBadge').addEventListener('click', () => openSettingsModal(true));
   byId('gameSummaryBtn').addEventListener('click', () => openSettingsModal(true));
   byId('btnPlayNow').addEventListener('click', playNow);
@@ -3827,15 +4237,34 @@ function wireEvents() {
   // New Game modal controls
   byId('newPlayLearnToggle').addEventListener('change', (e) => {
     state.draftPlayLearn = e.target.checked;
-    if (state.draftPlayLearn && (state.draftSide === 'twoPlayer' || state.draftSide === 'engineVsEngine')) {
+    if (state.draftPlayLearn && state.draftSide !== 'white' && state.draftSide !== 'black' && state.draftSide !== 'random') {
       state.draftSide = 'white';
     }
     renderNewGameModalContent();
   });
 
+  document.querySelectorAll('[data-new-cdb-policy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.draftCdbPolicy = btn.dataset.newCdbPolicy === 'variety' ? 'variety' : 'best';
+      renderNewGameModalContent();
+    });
+  });
+
+  document.querySelectorAll('[data-set-cdb-policy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      prefs.cdbMovePolicy = btn.dataset.setCdbPolicy === 'variety' ? 'variety' : 'best';
+      savePrefs(prefs);
+      persistAutosave();
+      renderSettingsModalContent();
+    });
+  });
+
   byId('btnStartNewGame').addEventListener('click', () => {
     prefs.timeControl = state.draftTimeControl;
     prefs.strength = state.draftStrength;
+    if (isCdbMatchMode(state.draftSide)) {
+      prefs.cdbMovePolicy = state.draftCdbPolicy === 'variety' ? 'variety' : 'best';
+    }
     savePrefs(prefs);
 
     let resolvedSide = state.draftSide;
@@ -3844,6 +4273,9 @@ function wireEvents() {
     }
     if (resolvedSide === 'twoPlayer') state.playMode = 'twoPlayer';
     else if (resolvedSide === 'engineVsEngine') state.playMode = 'engineVsEngine';
+    else if (resolvedSide === 'humanVsCdbWhite') state.playMode = 'humanVsCdbWhite';
+    else if (resolvedSide === 'z8vcVsCdb') state.playMode = 'z8vcVsCdb';
+    else if (resolvedSide === 'cdbVsZ8vc') state.playMode = 'cdbVsZ8vc';
     else if (state.draftPlayLearn) {
       state.playMode = resolvedSide === 'white' ? 'playLearnWhite' : 'playLearnBlack';
     } else {
@@ -4008,9 +4440,13 @@ function wireEvents() {
     if (prefs.tournamentMode) {
       if (state.isHintSearching) requestOrStopHint();
       state.hintMove = null;
-    } else if (state.status.type === 'timeout') {
-      state.status = { type: 'ongoing', winner: null };
-      startClockIfNeeded();
+      clearCdbEvalState();
+    } else {
+      if (state.status.type === 'timeout') {
+        state.status = { type: 'ongoing', winner: null };
+        startClockIfNeeded();
+      }
+      if (prefs.cdbEvalsEnabled) refreshCdbEvalsForCurrentPosition();
     }
     renderSettingsModalContent();
     persistAutosave();
@@ -4050,7 +4486,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v154';
+      const k = 'z8chess.sw.reloaded.v160';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -4083,6 +4519,12 @@ function restoreAutosaveOnBoot() {
     }
     if (typeof saved.tournamentMode === 'boolean') {
       prefs.tournamentMode = saved.tournamentMode;
+    }
+    if (typeof saved.cdbEvalsEnabled === 'boolean') {
+      prefs.cdbEvalsEnabled = saved.cdbEvalsEnabled;
+    }
+    if (saved.cdbMovePolicy === 'variety' || saved.cdbMovePolicy === 'best') {
+      prefs.cdbMovePolicy = saved.cdbMovePolicy;
     }
     savePrefs(prefs);
 
@@ -4136,6 +4578,9 @@ setupBoardPointerEvents();
 wireEvents();
 const restoredFromAutosave = restoreAutosaveOnBoot();
 renderAll();
+if (prefs.cdbEvalsEnabled && !isTournamentLocked()) {
+  refreshCdbEvalsForCurrentPosition();
+}
 registerServiceWorker();
 
 // Warm up 8zVC immediately in background & safely resume restored Analysis / engine turn
@@ -4147,7 +4592,7 @@ engine.init().then(() => {
   }
   if (!isHumanTurn() && isViewingLive()) {
     // Respects ∞ hard manual-commit invariant (never auto-commits in ∞!) and timed play cleanly
-    scheduleEngineMove(150);
+    scheduleAutoTurn(150);
   } else if (state.isAnalysisEnabled) {
     triggerLiveAnalysis();
   }
@@ -4193,6 +4638,14 @@ window.__Z8CHESS__ = {
     inspectorNps: state.inspectorNps,
     inspectorLinesCount: state.inspectorLines.length,
     badgesCount: getOnBoardBadges().length,
+    cdbEvalsEnabled: prefs.cdbEvalsEnabled,
+    cdbMovePolicy: prefs.cdbMovePolicy,
+    cdbStatus: state.cdbEvalState.status,
+    cdbBadgesCount: getCdbOnBoardBadges().length,
+    cdbTop5Count: state.cdbEvalState.top5?.length || 0,
+    cdbHandedOver: state.cdbHandedOver,
+    cdbTurnNotice: state.cdbTurnNotice,
+    isCdbTurnThinking: state.isCdbTurnThinking,
     hintMove: state.hintMove,
     lastGameSummary: state.lastGameSummary,
     fen: displayedFen(),

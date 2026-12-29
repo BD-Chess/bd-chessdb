@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v153">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v160">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -91,10 +91,13 @@
 
       <section class="side-column" aria-label="Nadzor igre in analiza">
         <div class="side-column-inner">
-        <!-- 1-Click Play & Learn Mode Toggle + Live Active ELO Pill -->
+        <!-- 1-Click Play & Learn Mode Toggle + CDB Dual-Eval Toggle + Live Active ELO Pill -->
         <div id="quickModeBar" class="quick-mode-bar">
           <button type="button" id="btnQuickPlayLearn" class="quick-pl-btn" aria-pressed="false">
             <span aria-hidden="true">🎯</span><span id="lblQuickPlayLearn">Igraj in se uči</span>
+          </button>
+          <button type="button" id="btnToggleCdb" class="quick-cdb-btn" aria-pressed="false" title="Prikaži Top-5 ocen ChessDB pod ocenami 8zVC">
+            <span class="cdb-dot" aria-hidden="true"></span><span id="lblToggleCdb">CDB</span>
           </button>
           <button type="button" id="quickEloBadge" class="quick-elo-btn" title="Odpri ELO in statistiko proti 8zVC">
             🧩 ELO 1500
@@ -169,6 +172,13 @@
       <div class="card-section">
         <span id="newSecSide" class="sec-kicker is-green">STRAN IN NAČIN IGRE</span>
         <div id="newSideChoices" class="choice-grid-2"></div>
+        <div id="newCdbPolicyBox" class="cdb-policy-box" hidden>
+          <span id="newCdbPolicyLabel" class="sec-kicker is-cdb">IZBIRA POTEZ CHESSDB</span>
+          <div class="choice-grid-2">
+            <button type="button" id="btnNewCdbBest" class="pill-btn" data-new-cdb-policy="best">Najboljša (#1)</button>
+            <button type="button" id="btnNewCdbVariety" class="pill-btn" data-new-cdb-policy="variety">Raznolika (≤ 10 cp)</button>
+          </div>
+        </div>
       </div>
 
       <div class="card-section is-gold">
@@ -334,6 +344,12 @@
         <span id="setSecGameplay" class="sec-kicker">IGRANJE IN MOTOR</span>
         <div id="setStrengthChoices" class="choice-grid-4"></div>
         <div class="divider"></div>
+        <span id="setCdbPolicyLabel" class="sec-kicker is-cdb">IZBIRA POTEZ CHESSDB</span>
+        <div class="choice-grid-2">
+          <button type="button" id="btnSetCdbBest" class="pill-btn" data-set-cdb-policy="best">Najboljša (#1)</button>
+          <button type="button" id="btnSetCdbVariety" class="pill-btn" data-set-cdb-policy="variety">Raznolika (≤ 10 cp)</button>
+        </div>
+        <div class="divider"></div>
         <div class="toggle-row">
           <div class="toggle-copy">
             <span id="setTournamentLabel" class="toggle-title">Turnirska pravila</span>
@@ -398,6 +414,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20261229-v154" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261229-v160" type="module"></script>
 </body>
 </html>

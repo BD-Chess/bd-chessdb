@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-shell-v1.5.4-20261229';
+const SHELL_CACHE = '8zchess-shell-v1.6.0-20261229';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -15,15 +15,17 @@ const SHELL_ASSETS = [
   '/8zChess/',
   '/8zChess/index.html',
   '/8zChess/styles.css',
-  '/8zChess/styles.css?v=20261229-v153',
+  '/8zChess/styles.css?v=20261229-v160',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20261229-v154',
+  '/8zChess/boot.js?v=20261229-v160',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20261229-v154',
+  '/8zChess/app.js?v=20261229-v160',
   '/8zChess/autosave.js',
-  '/8zChess/autosave.js?v=20261229-v154',
+  '/8zChess/autosave.js?v=20261229-v160',
+  '/8zChess/chessdb-client.js',
+  '/8zChess/chessdb-client.js?v=20261229-v160',
   '/8zChess/i18n.js',
-  '/8zChess/i18n.js?v=20261229-v153',
+  '/8zChess/i18n.js?v=20261229-v160',
   '/8zChess/pieces.js',
   '/8zChess/top-games.js',
   '/8zChess/chess-logic.js',
@@ -102,6 +104,9 @@ self.addEventListener('fetch', (event) => {
 
   // Never intercept cross-origin requests (e.g. OMEN Native Turbo http://127.0.0.1:18845)
   if (url.origin !== self.location.origin) return;
+
+  // Never cache Netlify serverless functions (e.g. /.netlify/functions/queryall ChessDB) — always network-only!
+  if (url.pathname.startsWith('/.netlify/functions/')) return;
 
   // Cache-first for large immutable NNUE parts & WASM binaries; network-first for small MT worker JS
   if (url.pathname.includes(ENGINE_DIR_MARKER)) {

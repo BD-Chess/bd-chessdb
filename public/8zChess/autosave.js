@@ -15,6 +15,9 @@ const VALID_MODES = new Set([
   'engineVsEngine',
   'playLearnWhite',
   'playLearnBlack',
+  'humanVsCdbWhite',
+  'z8vcVsCdb',
+  'cdbVsZ8vc',
 ]);
 
 export function buildAutosaveSnapshot({ state, prefs, pgn, playerColor = null }) {
@@ -56,6 +59,8 @@ export function buildAutosaveSnapshot({ state, prefs, pgn, playerColor = null })
     playLearnFirstTryHits: Math.max(0, Math.floor(Number(state.playLearnFirstTryHits) || 0)),
     playLearnTotalMoves: Math.max(0, Math.floor(Number(state.playLearnTotalMoves) || 0)),
     isAnalysisEnabled: Boolean(state.isAnalysisEnabled),
+    cdbEvalsEnabled: Boolean(prefs.cdbEvalsEnabled),
+    cdbMovePolicy: prefs.cdbMovePolicy === 'variety' ? 'variety' : 'best',
     boardFlipped: Boolean(state.boardFlipped),
     tournamentMode: Boolean(prefs.tournamentMode),
   };
@@ -94,6 +99,7 @@ export function shouldRestoreAutosave(saved) {
     (Array.isArray(saved.playLearnPicks) && saved.playLearnPicks.length > 0) ||
     saved.playLearnEnabled ||
     saved.isAnalysisEnabled ||
+    saved.cdbEvalsEnabled ||
     saved.boardFlipped ||
     (saved.gameMode && saved.gameMode !== 'playWhite') ||
     (saved.timeControlId && saved.timeControlId !== 'blitz5_0')
