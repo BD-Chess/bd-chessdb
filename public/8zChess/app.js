@@ -491,8 +491,12 @@ function canHint() {
   return !state.isEngineThinking && !state.isCdbTurnThinking && !state.pendingEngineMove && !state.isEvaluatingPlayLearn && !state.isEvaluatingPlayLearnUnlimited;
 }
 
+function wantsDualEngineEvals() {
+  return (state.isAnalysisEnabled || prefs.cdbEvalsEnabled) && !isTournamentLocked();
+}
+
 function getOnBoardBadges() {
-  if (!state.isAnalysisEnabled || !state.analysisSnapshot || !state.analysisSnapshot.lines?.length) {
+  if (!wantsDualEngineEvals() || !state.analysisSnapshot || !state.analysisSnapshot.lines?.length) {
     return [];
   }
   const seenDest = new Set();
@@ -595,7 +599,7 @@ async function refreshCdbEvalsForCurrentPosition() {
   }
 }
 
-function toggleCdbEvals() {
+async function toggleCdbEvals() {
   if (isTournamentLocked()) return;
   prefs.cdbEvalsEnabled = !prefs.cdbEvalsEnabled;
   savePrefs(prefs);
@@ -603,11 +607,44 @@ function toggleCdbEvals() {
   if (prefs.cdbEvalsEnabled) {
     renderQuickModeBar();
     refreshCdbEvalsForCurrentPosition();
+
+    // BD v1.6.1: When CDB evals are ON, ALWAYS also show live 8zVC Top-5 evals alongside CDB
+    // (including live MultiPV-5 during 8zVC vs ChessDB / ChessDB vs 8zVC without pausing the match!)
+    if (state.isEvaluatingPlayLearnUnlimited && state.playLearnUnlimitedCtx) {
+      refreshPlayLearnUnlimitedLiveSnapshot(
+        state.playLearnUnlimitedCtx.fen,
+        state.playLearnUnlimitedCtx.candUcis
+      );
+      renderAll();
+      return;
+    }
+    if (state.isEngineThinking) {
+      // Restart active 8zVC turn cleanly with MultiPV=5 (warm TT!) so 8zVC + CDB badges appear side by side!
+      scheduleEngineMove(0);
+      return;
+    }
+    if (!isGameOver() && !state.isCdbTurnThinking && !(isEngineVsEngine() && !state.isSelfPlayPaused)) {
+      if (!state.isAnalyzing) {
+        triggerLiveAnalysis();
+        return;
+      }
+    }
+    renderAll();
   } else {
     clearCdbEvalState();
-    renderQuickModeBar();
-    renderBoardOverlays();
-    if (state.activePanelTab === 'thinking') renderInspector();
+    if (!state.isAnalysisEnabled) {
+      state.analysisSnapshot = null;
+      state.analysisSnapshotFen = null;
+      if (state.isEvaluatingPlayLearnUnlimited && state.playLearnUnlimitedCtx) {
+        refreshPlayLearnUnlimitedLiveSnapshot(
+          state.playLearnUnlimitedCtx.fen,
+          state.playLearnUnlimitedCtx.candUcis
+        );
+      } else if (state.isAnalyzing) {
+        await stopAnalysisOnly();
+      }
+    }
+    renderAll();
   }
 }
 
@@ -739,10 +776,11 @@ async function toggleAnalysis() {
     renderAll();
     triggerLiveAnalysis();
   } else {
-    state.analysisSnapshot = null;
-    state.analysisSnapshotFen = null;
+    if (!wantsDualEngineEvals()) {
+      state.analysisSnapshot = null;
+      state.analysisSnapshotFen = null;
+    }
     if (state.isEvaluatingPlayLearnUnlimited && state.playLearnUnlimitedCtx) {
-      // Hide analysis badges without interrupting ongoing Play & Learn deepening!
       refreshPlayLearnUnlimitedLiveSnapshot(
         state.playLearnUnlimitedCtx.fen,
         state.playLearnUnlimitedCtx.candUcis
@@ -750,7 +788,7 @@ async function toggleAnalysis() {
       renderAll();
       return;
     }
-    if (state.isEngineThinking) {
+    if (state.isEngineThinking || wantsDualEngineEvals()) {
       renderAll();
       return;
     }
@@ -761,8 +799,8 @@ async function toggleAnalysis() {
 }
 
 async function triggerLiveAnalysis() {
-  if (!state.isAnalysisEnabled) return;
-  if (state.isEngineThinking || state.pendingEngineMove || state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return;
+  if (!wantsDualEngineEvals()) return;
+  if (state.isEngineThinking || state.isCdbTurnThinking || state.pendingEngineMove || state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return;
 
   const fen = displayedFen();
   const legal = createChess(fen).moves();
@@ -798,7 +836,7 @@ async function triggerLiveAnalysis() {
       multiPv: 5,
       movetime: targetMs,
       onSnapshot(snap) {
-        if (runId !== searchRunId || !state.isAnalysisEnabled) return;
+        if (runId !== searchRunId || !wantsDualEngineEvals()) return;
         applyMultiPvSnapshot(snap, fen);
       },
     });
@@ -806,7 +844,7 @@ async function triggerLiveAnalysis() {
     stopAnalysisTimer();
     state.isAnalyzing = false;
     await releaseWakeLock();
-    if (!res.aborted && res.snapshot && state.isAnalysisEnabled) {
+    if (!res.aborted && res.snapshot && wantsDualEngineEvals()) {
       applyMultiPvSnapshot(res.snapshot, fen);
     }
     renderAll();
@@ -1137,6 +1175,16 @@ function scheduleChessDbMove(delayMs = 0) {
       state.isCdbTurnThinking = false;
 
       if (res.status === 'ok' && res.moves.length > 0) {
+        if (prefs.cdbEvalsEnabled && !isTournamentLocked()) {
+          state.cdbEvalState = {
+            fenKey: res.fenKey,
+            status: res.status,
+            moves: res.moves,
+            top5: res.top5,
+          };
+          renderBoardOverlays();
+          if (state.activePanelTab === 'thinking') renderInspector();
+        }
         const chosen = pickChessDbMove(res.moves, prefs.cdbMovePolicy);
         if (chosen) {
           state.cdbHandedOver = false;
@@ -1168,8 +1216,9 @@ function scheduleChessDbMove(delayMs = 0) {
     }
   };
 
-  if (delayMs > 0) {
-    selfPlayDelayTimer = setTimeout(exec, delayMs);
+  const pacedDelay = (isEngineVsEngine() && prefs.cdbEvalsEnabled) ? Math.max(delayMs, 420) : delayMs;
+  if (pacedDelay > 0) {
+    selfPlayDelayTimer = setTimeout(exec, pacedDelay);
   } else {
     exec();
   }
@@ -1190,6 +1239,9 @@ function scheduleEngineMove(delayMs = 0) {
   state.engineSearchBestSnapshot = null;
   state.isEngineThinking = true;
   acquireWakeLock();
+  if (prefs.cdbEvalsEnabled && !isTournamentLocked() && state.cdbEvalState.fenKey !== cdbFenKey(liveFen())) {
+    refreshCdbEvalsForCurrentPosition();
+  }
   renderAll();
 
   const exec = async () => {
@@ -1217,7 +1269,7 @@ function scheduleEngineMove(delayMs = 0) {
     }
 
     try {
-      const wantMultiPv5 = state.isAnalysisEnabled && !isTournamentLocked();
+      const wantMultiPv5 = wantsDualEngineEvals();
       const res = await engine.search({
         fen,
         historyUci,
@@ -1234,7 +1286,7 @@ function scheduleEngineMove(delayMs = 0) {
           state.inspectorNodes = snap.nodes;
           state.inspectorNps = snap.nps;
           state.inspectorLines = snap.lines;
-          const showAna = state.isAnalysisEnabled && !isTournamentLocked();
+          const showAna = wantsDualEngineEvals();
           if (showAna) {
             state.analysisSnapshot = snap;
             state.analysisSnapshotFen = fen;
@@ -1280,7 +1332,7 @@ function scheduleEngineMove(delayMs = 0) {
           state.inspectorNodes = res.snapshot.nodes;
           state.inspectorNps = res.snapshot.nps;
           state.inspectorLines = res.snapshot.lines;
-          if (state.isAnalysisEnabled && !isTournamentLocked()) {
+          if (wantsDualEngineEvals()) {
             state.analysisSnapshot = res.snapshot;
             state.analysisSnapshotFen = fen;
           }
@@ -1471,11 +1523,11 @@ function refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis) {
   state.inspectorDepth = Math.max(merged.bestDepth || 0, ...merged.candidates.map((c) => c.depth || 0));
 
   const liveLines = buildLiveLinesFromDeepCache(fen, candUcis, {
-    includeGlobalTop5: state.isAnalysisEnabled,
+    includeGlobalTop5: wantsDualEngineEvals(),
   });
   state.inspectorLines = liveLines;
 
-  if (state.isAnalysisEnabled && liveLines.length) {
+  if (wantsDualEngineEvals() && liveLines.length) {
     state.analysisSnapshot = {
       depth: state.inspectorDepth || 1,
       nodes: state.inspectorNodes || 0,
@@ -1624,7 +1676,7 @@ async function cancelPlayLearnUnlimited() {
   await releaseWakeLock();
   await engine.stop();
   renderAll();
-  if (state.isAnalysisEnabled && !isGameOver() && isViewingLive()) {
+  if (wantsDualEngineEvals() && !isGameOver() && isViewingLive()) {
     triggerLiveAnalysis();
   }
 }
@@ -1878,18 +1930,18 @@ function commitMove(moveObj) {
     if (isEngineVsEngine()) {
       if (!state.isSelfPlayPaused) {
         scheduleAutoTurn(260);
-      } else if (state.isAnalysisEnabled) {
+      } else if (wantsDualEngineEvals()) {
         triggerLiveAnalysis();
       }
     } else if (state.playMode === 'twoPlayer') {
-      if (state.isAnalysisEnabled) {
+      if (wantsDualEngineEvals()) {
         triggerLiveAnalysis();
       } else {
         state.evalCpWhite = staticEvalWhite(nextFen);
       }
     } else if (!isHumanTurn()) {
       scheduleAutoTurn(120);
-    } else if (state.isAnalysisEnabled) {
+    } else if (wantsDualEngineEvals()) {
       triggerLiveAnalysis();
     }
     if (prefs.cdbEvalsEnabled) {
@@ -1968,7 +2020,7 @@ async function resetGame() {
 
   if (sideController('w') !== 'human') {
     scheduleAutoTurn(150);
-  } else if (state.isAnalysisEnabled) {
+  } else if (wantsDualEngineEvals()) {
     triggerLiveAnalysis();
   }
 }
@@ -2024,7 +2076,7 @@ async function undoMove() {
   renderAll();
 
   if (prefs.cdbEvalsEnabled) refreshCdbEvalsForCurrentPosition();
-  if (state.isAnalysisEnabled) {
+  if (wantsDualEngineEvals()) {
     triggerLiveAnalysis();
   }
 }
@@ -2046,7 +2098,7 @@ function selectPly(ply) {
   if (prefs.cdbEvalsEnabled) {
     refreshCdbEvalsForCurrentPosition();
   }
-  if (state.isAnalysisEnabled) {
+  if (wantsDualEngineEvals()) {
     triggerLiveAnalysis();
   } else {
     state.evalCpWhite = staticEvalWhite(displayedFen());
@@ -2112,7 +2164,7 @@ async function loadPositionOrPgn(rawText) {
   renderAll();
   if (prefs.cdbEvalsEnabled) refreshCdbEvalsForCurrentPosition();
 
-  if (state.isAnalysisEnabled && !isGameOver()) {
+  if (wantsDualEngineEvals() && !isGameOver() && (isEngineVsEngine() || isHumanTurn())) {
     triggerLiveAnalysis();
   } else if (!isGameOver() && !isEngineVsEngine() && !isHumanTurn()) {
     scheduleAutoTurn(200);
@@ -2640,7 +2692,7 @@ function renderBoardOverlays() {
   const arrows = [];
   const badges = state.hideBoardOverlays ? [] : getOnBoardBadges();
   if (!state.hideBoardOverlays) {
-    if (state.isAnalysisEnabled && badges[0]) {
+    if (wantsDualEngineEvals() && badges[0]) {
       arrows.push({ from: badges[0].from, to: badges[0].to, kind: 'analysis' });
     }
     if (state.hintMove) {
@@ -3243,7 +3295,7 @@ function renderInspector() {
         empty.textContent = tr('thinkingWaiting');
       } else if (state.isEvaluatingPlayLearnUnlimited || state.isEvaluatingPlayLearn) {
         empty.textContent = tr('thinkingDeepeningPicks');
-      } else if (state.isEngineThinking || state.isAnalyzing || state.isAnalysisEnabled || state.isHintSearching) {
+      } else if (state.isEngineThinking || state.isAnalyzing || wantsDualEngineEvals() || state.isHintSearching) {
         empty.textContent = tr('thinkingSearching');
       } else {
         empty.textContent = tr('thinkingEmpty');
@@ -4486,7 +4538,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v160';
+      const k = 'z8chess.sw.reloaded.v161';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -4583,17 +4635,21 @@ if (prefs.cdbEvalsEnabled && !isTournamentLocked()) {
 }
 registerServiceWorker();
 
-// Warm up 8zVC immediately in background & safely resume restored Analysis / engine turn
+// Warm up 8zVC immediately in background & safely resume restored Analysis / CDB dual evals / engine turn
 engine.init().then(() => {
-  if (!restoredFromAutosave || isGameOver()) return;
+  if (isGameOver()) return;
+  if (!restoredFromAutosave) {
+    if (wantsDualEngineEvals() && isHumanTurn()) triggerLiveAnalysis();
+    return;
+  }
   if (isEngineVsEngine()) {
-    if (state.isAnalysisEnabled) triggerLiveAnalysis();
+    if (wantsDualEngineEvals()) triggerLiveAnalysis();
     return;
   }
   if (!isHumanTurn() && isViewingLive()) {
     // Respects ∞ hard manual-commit invariant (never auto-commits in ∞!) and timed play cleanly
     scheduleAutoTurn(150);
-  } else if (state.isAnalysisEnabled) {
+  } else if (wantsDualEngineEvals()) {
     triggerLiveAnalysis();
   }
 }).catch(() => {});
