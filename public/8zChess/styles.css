@@ -296,12 +296,19 @@ a:hover {
 }
 
 @media (min-width: 900px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100dvh;
+  }
   .app-shell {
-    padding: 14px 20px 18px;
+    margin: auto 0;
+    padding: 14px 22px 18px;
     gap: 10px;
   }
   .workspace {
-    grid-template-columns: minmax(420px, 600px) minmax(330px, 1fr);
+    grid-template-columns: minmax(420px, 550px) minmax(350px, 1fr);
     gap: 18px;
     align-items: stretch;
   }
@@ -691,6 +698,311 @@ a:hover {
   background: rgba(245, 158, 11, 0.18);
   border-color: rgba(245, 158, 11, 0.58);
 }
+
+/* ── 1-Click Play & Learn Bar + Live Active ELO Pill ── */
+.quick-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quick-pl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: var(--panel);
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.quick-pl-btn:hover {
+  background: var(--panel-alt);
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+.quick-pl-btn.is-active {
+  background: rgba(52, 211, 153, 0.18);
+  border-color: rgba(52, 211, 153, 0.72);
+  color: var(--green);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.20);
+}
+
+.quick-pl-btn:focus-visible,
+.quick-elo-btn:focus-visible,
+.game-summary-btn:focus-visible,
+.elo-reset-btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.quick-elo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--panel);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-elo-btn:hover {
+  background: var(--panel-alt);
+}
+
+.quick-elo-btn.is-gold {
+  border-color: rgba(245, 158, 11, 0.50);
+  color: var(--gold);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.quick-elo-btn.is-green {
+  border-color: rgba(52, 211, 153, 0.50);
+  color: var(--green);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+/* End-of-game ELO Summary Card in Status Strip */
+.game-summary-btn {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  font-family: var(--mono);
+}
+
+.game-summary-btn:hover {
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.game-summary-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.game-summary-elo.is-up { color: var(--green); }
+.game-summary-elo.is-down { color: var(--gold); }
+.game-summary-perf { color: var(--cyan); font-weight: 700; }
+.game-summary-solo { color: var(--gold); font-weight: 700; }
+
+.game-summary-sub {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.84);
+  font-weight: 600;
+}
+
+/* ── ELO & Statistics Section in Settings Modal (3 Strictly Separated Profiles) ── */
+.sec-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.elo-reset-btn {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.36);
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.elo-reset-btn:hover {
+  background: rgba(248, 113, 113, 0.22);
+}
+
+.elo-reset-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(248, 113, 113, 0.10);
+  border: 1px solid rgba(248, 113, 113, 0.40);
+}
+
+.elo-reset-confirm-msg {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.pill-btn.is-danger {
+  background: rgba(248, 113, 113, 0.22);
+  border-color: rgba(248, 113, 113, 0.68);
+  color: #fecaca;
+}
+
+.elo-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.elo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.elo-card.is-gold { border-color: rgba(245, 158, 11, 0.32); }
+.elo-card.is-green { border-color: rgba(52, 211, 153, 0.34); }
+.elo-card.is-cyan { border-color: rgba(0, 229, 255, 0.30); }
+
+.elo-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.elo-card-title {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.elo-card.is-gold .elo-card-title { color: var(--gold); }
+.elo-card.is-green .elo-card-title { color: var(--green); }
+.elo-card.is-cyan .elo-card-title { color: var(--cyan); }
+
+.elo-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.elo-rating-badge {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.elo-rating-badge.is-gold {
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(245, 158, 11, 0.58);
+}
+
+.elo-rating-badge.is-green {
+  background: rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.58);
+}
+
+.elo-rating-badge.is-cyan {
+  background: rgba(0, 229, 255, 0.20);
+  border: 1px solid rgba(0, 229, 255, 0.55);
+}
+
+.elo-rating-badge.is-solo {
+  font-size: 11.5px;
+  color: var(--gold);
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.48);
+}
+
+.elo-card-sub {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.elo-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.elo-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--mono);
+  min-width: 0;
+}
+
+.elo-chip-k {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.elo-chip-v {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.elo-chip-v.is-green { color: var(--green); }
+.elo-chip-v.is-cyan { color: var(--cyan); }
+.elo-chip-v.is-gold { color: var(--gold); }
+
+.elo-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.elo-card-meta strong {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.elo-card.is-gold .elo-card-meta strong { color: var(--gold); }
+.elo-card.is-cyan .elo-card-meta strong { color: var(--cyan); }
 
 /* ── Compact Status Strip ── */
 .status-strip {

@@ -1,15 +1,22 @@
-/* 8zChess Web PWA — Bilingual SL / EN Dictionary & Persistence (BD x AI Lab) */
+/* 8zChess Web PWA — Complete Bilingual SL / EN Dictionary & Persistence (BD x AI Lab, v1.1)
+ * Zero mixed English words in Slovenian (SL) mode.
+ */
 
 export const I18N = {
   en: {
+    pageTitle: '8zChess — Max Power 8zVC NNUE · BD × AI Lab',
     appSubtitleReady: '{strength} · {tc} · 8zVC WASM-SIMD128',
     appSubtitleLoading: 'Loading 8zVC NNUE ({pct}%) · {mb} / 52.4 MB',
     appSubtitleCache: 'Initializing 8zVC NNUE from cache...',
-    appSubtitleError: 'Engine error — click Settings',
+    appSubtitleError: 'Engine error — open Settings',
     nnueDownloading: 'One-time NNUE download: {loaded} / {total} MB ({pct}%) — cached offline afterwards',
     nnueDecompressing: 'Verifying SHA-256 & decompressing 8zVC NNUE into WASM...',
     nnueReadyFresh: '8zVC (C110_CV) WASM-SIMD128 ready · Hash 64 MB · NNUE cached offline',
     nnueReadyCached: '8zVC (C110_CV) ready from offline cache · Hash 64 MB',
+    badgeCache: 'CACHE',
+    badgeErr: 'ERR',
+    evalPillTitle: 'Position evaluation',
+    brandAria: '8zChess Settings & About',
 
     // Header & nav
     flipBoard: 'Flip board',
@@ -20,6 +27,12 @@ export const I18N = {
     navPrev: 'Previous move',
     navNext: 'Next move',
     navEnd: 'Latest move',
+
+    // 1-Click Play & Learn Bar
+    quickPlayLearnOff: 'Play & Learn',
+    quickPlayLearnOn: 'Play & Learn · ON',
+    quickPlayLearnTitle: 'Toggle 3-move Play & Learn trainer',
+    quickEloTitle: 'Open ELO & Statistics vs 8zVC',
 
     // 3x3 Grid
     undo: 'Undo',
@@ -48,6 +61,16 @@ export const I18N = {
     modeEvE: '8zVC vs 8zVC',
     modePlayLearnWhite: 'Play & Learn (White)',
     modePlayLearnBlack: 'Play & Learn (Black)',
+    playerWhitePgn: 'Player White',
+    playerBlackPgn: 'Player Black',
+
+    // Piece names (aria-label)
+    pieceP: 'pawn',
+    pieceN: 'knight',
+    pieceB: 'bishop',
+    pieceR: 'rook',
+    pieceQ: 'queen',
+    pieceK: 'king',
 
     // Strengths
     strCasual: 'Casual',
@@ -74,6 +97,8 @@ export const I18N = {
     playLearnPitch: "Play your top three moves and I'll play your top one. If none is good I'll tell you to pick three other ones, and we'll repeat it until you get at least one good move ;)",
     playLearnBestHeader: 'PLAY & LEARN · BEST: {san} ({score})',
     wakeLockActive: 'Wake Lock ON',
+    depthShort: 'd',
+    knpsShort: 'kNPS',
 
     // Terminal statuses
     checkmate: 'Checkmate — {winner} wins',
@@ -86,6 +111,7 @@ export const I18N = {
     // Panels
     movesHeading: 'MOVES ({ply}/{total})',
     movesEmpty: 'No moves yet. Tap or drag a piece to play, or turn on Analysis for live Top-5 evals.',
+    thinkingHeadingIdle: '8zVC (C110_CV · Hash 64 MB)',
     thinkingEmpty: 'Tap Analysis for live MultiPV-5 lines & on-board badges, or Hint for the best move.',
     thinkingWaiting: 'Waiting for 8zVC (C110_CV) WASM-SIMD128 to finish loading...',
 
@@ -141,6 +167,32 @@ export const I18N = {
     // Settings & About modal
     settingsTitle: 'Settings & About',
     secLanguage: 'LANGUAGE',
+    secEloStats: 'ELO & STATISTICS vs 8zVC',
+    eloResetBtn: 'Reset',
+    eloResetConfirmMsg: 'Clear all 3 ELO profiles (Tournament, Play & Learn, Free Play) and deviation stats back to 1500?',
+    eloResetConfirmYes: 'Reset All',
+    eloResetDone: 'All 3 ELO profiles reset to 1500.',
+    eloTournamentLabel: 'Tournament',
+    eloTournamentSub: 'Strict clock · no Undo/Hint (truest ELO)',
+    eloPlayLearnLabel: 'Play & Learn',
+    eloPlayLearnSub: '3-candidate trainer (Play & Learn + 1st-try Solo)',
+    eloFreePlayLabel: 'Free Play',
+    eloFreePlaySub: 'Relaxed play with Undo & Hint allowed',
+    eloChipWdl: 'W/D/L',
+    eloChipAcpl: 'ACPL',
+    eloChipWinLoss: 'Win% loss',
+    eloChipTop1: '#1 exact',
+    eloChipPlayedDelta: 'Played Δ',
+    eloChipFirstBest: '1st best Δ',
+    eloChipAll3: 'All 3 Δ',
+    eloLastPerf: 'Last Perf: {val}',
+    eloMovesCount: 'Moves: {val}',
+    eloAssistCounts: 'Undo {undos} · Hint {hints}',
+    eloPlMeta: '1st-try: {hit} · Avg tries: {tries}',
+    eloSoloLabel: 'Solo',
+    eloSummaryPerf: 'Perf {val}',
+    eloSummaryLine: 'ACPL {cp} cp · Win% -{wl}% · #1 {top1}%',
+    eloSummaryFirstTry: '· 1st {rate}%',
     secGameplay: 'GAMEPLAY & ENGINE',
     secTournament: 'Tournament Rules',
     secTournamentDesc: 'OFF (default): 0:00 turns red as visual guide only and play continues. ON: 0:00 forfeits the game, and Undo/Hint are locked during play.',
@@ -175,14 +227,19 @@ export const I18N = {
   },
 
   sl: {
+    pageTitle: '8zChess — Največja moč 8zVC NNUE · BD × AI Lab',
     appSubtitleReady: '{strength} · {tc} · 8zVC WASM-SIMD128',
     appSubtitleLoading: 'Nalagam 8zVC NNUE ({pct} %) · {mb} / 52,4 MB',
     appSubtitleCache: 'Zaganjam 8zVC NNUE iz predpomnilnika...',
     appSubtitleError: 'Napaka motorja — odpri Nastavi',
-    nnueDownloading: 'Enkratni prenos NNUE: {loaded} / {total} MB ({pct} %) — nato shranjeno za offline zagon',
+    nnueDownloading: 'Enkratni prenos NNUE: {loaded} / {total} MB ({pct} %) — nato shranjeno za delovanje brez povezave',
     nnueDecompressing: 'Preverjam SHA-256 in razpakiram 8zVC NNUE v WASM...',
-    nnueReadyFresh: '8zVC (C110_CV) WASM-SIMD128 pripravljen · Hash 64 MB · NNUE v predpomnilniku',
-    nnueReadyCached: '8zVC (C110_CV) pripravljen iz predpomnilnika · Hash 64 MB',
+    nnueReadyFresh: '8zVC (C110_CV) WASM-SIMD128 pripravljen · 64 MB · NNUE v predpomnilniku',
+    nnueReadyCached: '8zVC (C110_CV) pripravljen iz predpomnilnika · 64 MB',
+    badgeCache: 'SHRANJ.',
+    badgeErr: 'NAPAKA',
+    evalPillTitle: 'Ocena pozicije',
+    brandAria: '8zChess Nastavi in o programu',
 
     // Header & nav
     flipBoard: 'Obrni šahovnico',
@@ -193,6 +250,12 @@ export const I18N = {
     navPrev: 'Prejšnja poteza',
     navNext: 'Naslednja poteza',
     navEnd: 'Zadnja poteza',
+
+    // 1-Click Play & Learn Bar
+    quickPlayLearnOff: 'Igraj in se uči',
+    quickPlayLearnOn: 'Igraj in se uči · VKLOPLJENO',
+    quickPlayLearnTitle: 'Takoj preklopi 3-potezni trener Igraj in se uči',
+    quickEloTitle: 'Odpri ELO in statistiko proti 8zVC',
 
     // 3x3 Grid
     undo: 'Razveljavi',
@@ -213,21 +276,31 @@ export const I18N = {
     human: 'Človek',
     you: 'Ti',
     twoPlayers: '2 igralca',
-    engineVsEngine: '8zVC vs 8zVC',
+    engineVsEngine: '8zVC proti 8zVC',
     modeWhite: 'Beli proti 8zVC',
     modeBlack: 'Črni proti 8zVC',
     modeRandom: 'Naključno proti 8zVC',
     mode2P: '2 igralca',
-    modeEvE: '8zVC vs 8zVC',
+    modeEvE: '8zVC proti 8zVC',
     modePlayLearnWhite: 'Igraj in se uči (Beli)',
     modePlayLearnBlack: 'Igraj in se uči (Črni)',
+    playerWhitePgn: 'Igralec Beli',
+    playerBlackPgn: 'Igralec Črni',
 
-    // Strengths
-    strCasual: 'Casual',
-    strClub: 'Club',
-    strStrong: 'Strong',
-    strMax: 'Max Power',
-    strMaxFull: 'Max Power 8zVC',
+    // Piece names (aria-label)
+    pieceP: 'kmet',
+    pieceN: 'skakač',
+    pieceB: 'lovec',
+    pieceR: 'trdnjava',
+    pieceQ: 'dama',
+    pieceK: 'kralj',
+
+    // Strengths (100% clean Slovenian!)
+    strCasual: 'Sproščeno',
+    strClub: 'Klubsko',
+    strStrong: 'Močno',
+    strMax: 'Največja moč',
+    strMaxFull: 'Največja moč 8zVC',
 
     // Status strip
     toMove: '{side} na potezi',
@@ -247,6 +320,8 @@ export const I18N = {
     playLearnPitch: 'Predlagaj svoje 3 najboljše poteze, jaz pa odigram tvojo najboljšo. Če nobena ni dobra, ti povem, da izbereš 3 druge — ponavljava, dokler ne najdeš vsaj ene dobre poteze ;)',
     playLearnBestHeader: 'IGRAJ IN SE UČI · NAJBOLJŠA: {san} ({score})',
     wakeLockActive: 'Zaslon buden',
+    depthShort: 'g',
+    knpsShort: 'k/s',
 
     // Terminal statuses
     checkmate: 'Šah-mat — zmaga {winner}',
@@ -258,8 +333,9 @@ export const I18N = {
 
     // Panels
     movesHeading: 'POTEZE ({ply}/{total})',
-    movesEmpty: 'Še ni potez. Klikni ali povleci figuro za igro, ali vklopi Analizo za žive Top-5 ocene.',
-    thinkingEmpty: 'Vklopi Analizo za žive MultiPV-5 linije in ocene na poljih ali Namig za najboljšo potezo.',
+    movesEmpty: 'Še ni potez. Klikni ali povleci figuro za igro ali vklopi Analizo za žive ocene najboljših 5 potez.',
+    thinkingHeadingIdle: '8zVC (C110_CV · 64 MB)',
+    thinkingEmpty: 'Vklopi Analizo za žive 5-linijske ocene na šahovnici ali Namig za najboljšo potezo.',
     thinkingWaiting: 'Čakam, da se 8zVC (C110_CV) WASM-SIMD128 naloži...',
 
     // Modals
@@ -274,12 +350,12 @@ export const I18N = {
     playLearnToggleLabel: 'Igraj in se uči',
     playLearnToggleDesc: 'Vsako potezo predlagaj 3 kandidate; 8zVC oceni vse 3 in odigra tvojo najboljšo dobro potezo (≤ 60 cp izgube).',
     secTimeControl: 'ČAS IGRANJA',
-    secStrength: 'JAKOST · 8zVC (C110_CV · HASH 64 MB)',
+    secStrength: 'JAKOST · 8zVC (C110_CV · 64 MB)',
     startGame: 'Začni igro',
 
     // Load modal
     loadTitle: 'Naloži partijo / pozicijo',
-    tabTop20: 'Top 20 · ChessBest.org',
+    tabTop20: '20 mojsterskih · ChessBest.org',
     tabCustom: 'PGN / FEN / Datoteka',
     searchPlaceholder: 'Išči igralca, turnir, leto, ECO...',
     loadCustomIntro: 'Uvozi šahovsko partijo (PGN) ali pozicijo (FEN) iz datoteke, odložišča ali neposrednega besedila.',
@@ -314,34 +390,60 @@ export const I18N = {
     // Settings & About modal
     settingsTitle: 'Nastavi in o programu',
     secLanguage: 'JEZIK',
+    secEloStats: 'ELO IN STATISTIKA PROTI 8zVC',
+    eloResetBtn: 'Ponastavi',
+    eloResetConfirmMsg: 'Izbrišem vse 3 ELO profile (Turnir, Igraj in se uči, Prosta igra) ter statistiko odmikov nazaj na 1500?',
+    eloResetConfirmYes: 'Ponastavi vse',
+    eloResetDone: 'Vsi 3 ELO profili so ponastavljeni na 1500.',
+    eloTournamentLabel: 'Turnir',
+    eloTournamentSub: 'Na čas · brez Razveljavi / Namiga (najbolj pravi ELO)',
+    eloPlayLearnLabel: 'Igraj in se uči',
+    eloPlayLearnSub: 'Trener 3 potez (Igraj in se uči + 1. poskus samostojno)',
+    eloFreePlayLabel: 'Prosta igra',
+    eloFreePlaySub: 'Sproščena igra z dovoljenim Razveljavi / Namigom',
+    eloChipWdl: 'Z/R/P',
+    eloChipAcpl: 'Povp. Δ',
+    eloChipWinLoss: 'Izg. zmage',
+    eloChipTop1: '#1 točno',
+    eloChipPlayedDelta: 'Odigr. Δ',
+    eloChipFirstBest: '1. posk. Δ',
+    eloChipAll3: 'Vse 3 Δ',
+    eloLastPerf: 'Zadnja moč: {val}',
+    eloMovesCount: 'Poteze: {val}',
+    eloAssistCounts: 'Razvelj. {undos} · Namigi {hints}',
+    eloPlMeta: '1. poskus: {hit} · Povp. posk.: {tries}',
+    eloSoloLabel: 'Samost.',
+    eloSummaryPerf: 'Moč {val}',
+    eloSummaryLine: 'Povp. Δ {cp} cp · Izg. -{wl} % · #1 {top1} %',
+    eloSummaryFirstTry: '· 1. posk. {rate} %',
     secGameplay: 'IGRANJE IN MOTOR',
     secTournament: 'Turnirska pravila',
     secTournamentDesc: 'IZKLOPLJENO (privzeto): ura 0:00 se le rdeče obarva kot orientacija, igra teče naprej brez blokade. VKLOPLJENO: 0:00 zaključi partijo, Razveljavi in Namig sta med igro zaklenjena.',
     secEvalFormat: 'ZAPIS OCENE',
     fmtCentipawns: 'Stotinke (+45)',
     fmtPawns: 'Kmeti (+0.45)',
-    secAnalysisTime: 'ČAS ANALIZE (MULTIPV 5)',
-    secAnalysisDesc: 'Neprekinjeno poglablja MultiPV-5 ocene na šahovnici in linije do izbranega časa (Namig ostane hiter). Uporablja Screen Wake Lock, če ga brskalnik podpira.',
+    secAnalysisTime: 'ČAS ANALIZE (5 LINIJ)',
+    secAnalysisDesc: 'Neprekinjeno poglablja ocene 5 najboljših potez na šahovnici in linije do izbranega časa (Namig ostane hiter). Ohranja zaslon buden, če brskalnik to podpira.',
     secBoardTheme: 'BARVA ŠAHOVNICE',
     themeBlue: 'Modra',
     themeBlueSub: 'Privzeta',
-    themeGreen: 'Zelenkasta',
+    themeGreen: 'Zelena',
     themeGreenSub: 'ChessBest',
-    themeWood: 'Rjavkasta',
+    themeWood: 'Rjava',
     themeWoodSub: 'Klasična',
     themeSlate: 'Siva',
-    themeSlateSub: 'Monokrom',
+    themeSlateSub: 'Enobarvna',
     secAbout: 'O PROGRAMU IN LICENCE',
-    aboutEngineLine: '8zVC (C110_CV) · NNUE v109 · WASM-SIMD128 · Hash 64 MB · 0-Float Q10 DCC-TM',
-    aboutHonestNote: 'Brskalniški WASM-SIMD128 teče eno-nitno (~217k nps, Hash 64 MB, bit-exact bench 14 = 3.749.873, MIT + CC0-1.0). Za večnitno nativno hitrost na Apple Silicon / iPhone / iPad je na voljo nativna iOS aplikacija 8zChess.',
+    aboutEngineLine: '8zVC (C110_CV) · NNUE v109 · WASM-SIMD128 · 64 MB · 0-Float Q10 DCC-TM',
+    aboutHonestNote: 'Brskalniški WASM-SIMD128 teče eno-nitno (~217 tisoč vozlišč/s, 64 MB, bitno točen preizkus 14 = 3.749.873, MIT + CC0-1.0). Za večnitno nativno hitrost na Apple Silicon / iPhone / iPad je na voljo nativna iOS aplikacija 8zChess.',
     aboutNnueStatus: 'NNUE v109 (52,44 MB · SHA-256 066c172e... · CC0-1.0): {status}',
     statusReady: 'PRIPRAVLJEN',
     statusCached: 'V PREDPOMNILNIKU',
     statusLoading: 'NALAGANJE',
-    clearCacheBtn: 'Počisti offline NNUE predpomnilnik',
-    cacheCleared: 'Offline NNUE predpomnilnik je počiščen.',
+    clearCacheBtn: 'Počisti predpomnilnik NNUE brez povezave',
+    cacheCleared: 'Predpomnilnik NNUE brez povezave je počiščen.',
     aboutViridithasPrefix: 'Osnovano na odprtokodnem motorju ',
-    aboutViridithasSuffix: ' v20.0.0 (Cosmo Bobak · MIT · NNUE CC0-1.0, commit 0631113e). Nadgradil BD × AI Lab z 8zVC C110_CV 0-Float Q10 DCC-TM, pametnim filtrom Top-5 ocen in načinom Igraj in se uči. Brez GPL kode, 100 % samostojno.',
+    aboutViridithasSuffix: ' v20.0.0 (Cosmo Bobak · MIT · NNUE CC0-1.0, različica 0631113e). Nadgradil BD × AI Lab z 8zVC C110_CV 0-Float Q10 DCC-TM, pametnim filtrom ocen najboljših 5 potez in načinom Igraj in se uči. Brez GPL kode, 100 % samostojno.',
     footerBuiltOn: 'Osnovano na motorju',
     backToHome: 'Domov na MDL×DCC.org',
     day1Label: '1 dan',

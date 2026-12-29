@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>8zChess — Max Power 8zVC NNUE · BD × AI Lab</title>
-  <meta name="description" content="Standalone 8zChess PWA powered by 8zVC (C110_CV) NNUE WASM-SIMD128: Max Power play, MultiPV-5 on-board analysis, Play & Learn trainer, and Top 20 ChessBest games.">
+  <title>8zChess — Največja moč 8zVC NNUE · BD × AI Lab</title>
+  <meta name="description" content="Samostojna 8zChess PWA aplikacija z motorjem 8zVC (C110_CV) NNUE WASM-SIMD128: analiza 5 najboljših potez, Igraj in se uči, 3 ELO profili in 20 mojsterskih iger ChessBest.">
   <meta name="theme-color" content="#020409">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,22 +15,22 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v11">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
     <!-- Single Compact Top Bar -->
     <header class="topbar">
-      <button type="button" id="btnBrandSettings" class="brand-btn" aria-label="8zChess Settings & About">
+      <button type="button" id="btnBrandSettings" class="brand-btn" aria-label="8zChess Nastavi in o programu">
         <span class="brand-row">
           <span class="brand-8z">8z</span><span class="brand-chess">Chess</span>
         </span>
-        <span id="brandSubtitle" class="brand-sub">Max Power · 5+0 · 8zVC WASM-SIMD128</span>
+        <span id="brandSubtitle" class="brand-sub">Največja moč · 5+0 · 8zVC WASM-SIMD128</span>
       </button>
       <div class="topbar-actions">
-        <span id="evalPill" class="eval-pill" aria-live="polite" title="Position evaluation">0</span>
-        <button type="button" id="btnFlip" class="icon-btn is-flip" aria-label="Flip board" title="Flip board">⇄</button>
-        <button type="button" id="btnInfo" class="icon-btn is-info" aria-label="Settings & About" title="Settings & About">ⓘ</button>
+        <span id="evalPill" class="eval-pill" aria-live="polite" title="Ocena pozicije">0</span>
+        <button type="button" id="btnFlip" class="icon-btn is-flip" aria-label="Obrni šahovnico" title="Obrni šahovnico">⇄</button>
+        <button type="button" id="btnInfo" class="icon-btn is-info" aria-label="Nastavi in o programu" title="Nastavi in o programu">ⓘ</button>
       </div>
     </header>
 
@@ -52,7 +52,7 @@
         <div id="topClockStrip" class="clock-strip">
           <div class="clock-player">
             <span id="topClockDot" class="clock-dot is-black" aria-hidden="true"></span>
-            <span id="topClockName" class="clock-name">8zVC (Max Power)</span>
+            <span id="topClockName" class="clock-name">8zVC (Največja moč)</span>
           </div>
           <span id="topClockTime" class="clock-time">5:00</span>
         </div>
@@ -89,7 +89,17 @@
         </nav>
       </section>
 
-      <section class="side-column" aria-label="Game controls and analysis">
+      <section class="side-column" aria-label="Nadzor igre in analiza">
+        <!-- 1-Click Play & Learn Mode Toggle + Live Active ELO Pill -->
+        <div id="quickModeBar" class="quick-mode-bar">
+          <button type="button" id="btnQuickPlayLearn" class="quick-pl-btn" aria-pressed="false">
+            <span aria-hidden="true">🎯</span><span id="lblQuickPlayLearn">Igraj in se uči</span>
+          </button>
+          <button type="button" id="quickEloBadge" class="quick-elo-btn" title="Odpri ELO in statistiko proti 8zVC">
+            🧩 ELO 1500
+          </button>
+        </div>
+
         <!-- Compact Status Strip -->
         <div class="status-strip" role="status" aria-live="polite">
           <div class="status-main-row">
@@ -99,6 +109,7 @@
             <div id="statusRight" class="status-right"></div>
           </div>
           <div id="playLearnBanner" class="play-learn-banner" hidden></div>
+          <button type="button" id="gameSummaryBtn" class="game-summary-btn" hidden></button>
         </div>
 
         <!-- 3 × 3 Action Button Grid -->
@@ -171,7 +182,7 @@
       </div>
 
       <div class="card-section">
-        <span id="newSecStrength" class="sec-kicker">JAKOST · 8zVC (C110_CV · HASH 64 MB)</span>
+        <span id="newSecStrength" class="sec-kicker">JAKOST · 8zVC (C110_CV · 64 MB)</span>
         <div id="newStrengthChoices" class="choice-grid-4"></div>
       </div>
 
@@ -187,7 +198,7 @@
     </div>
     <div class="modal-body">
       <div class="choice-grid-2">
-        <button type="button" id="btnLoadTabTop20" class="pill-btn is-active-gold">Top 20 · ChessBest.org</button>
+        <button type="button" id="btnLoadTabTop20" class="pill-btn is-active-gold">20 mojsterskih · ChessBest.org</button>
         <button type="button" id="btnLoadTabCustom" class="pill-btn">PGN / FEN / Datoteka</button>
       </div>
 
@@ -266,6 +277,23 @@
         </div>
       </div>
 
+      <!-- ELO & Statistics vs 8zVC (3 Strictly Separated Profiles, 1:1 iOS v1.3.3) -->
+      <div id="eloStatsSection" class="card-section is-gold">
+        <div class="sec-head-row">
+          <span id="setSecElo" class="sec-kicker is-gold">ELO IN STATISTIKA PROTI 8zVC</span>
+          <button type="button" id="btnEloReset" class="elo-reset-btn">↺ Ponastavi</button>
+        </div>
+        <div id="eloResetConfirmBar" class="elo-reset-confirm" hidden>
+          <span id="eloResetConfirmMsg" class="elo-reset-confirm-msg"></span>
+          <div class="choice-grid-2">
+            <button type="button" id="btnEloResetCancel" class="pill-btn">Prekliči</button>
+            <button type="button" id="btnEloResetConfirm" class="pill-btn is-danger">Ponastavi vse</button>
+          </div>
+        </div>
+        <div id="eloResetToast" class="toast-msg" hidden></div>
+        <div id="eloCardsList" class="elo-cards-list"></div>
+      </div>
+
       <!-- Gameplay & Tournament Rules -->
       <div class="card-section">
         <span id="setSecGameplay" class="sec-kicker">IGRANJE IN MOTOR</span>
@@ -309,7 +337,7 @@
         <p id="aboutHonestNote" class="about-copy"></p>
         <p id="aboutNnueStatus" class="about-mono"></p>
         <div class="choice-row">
-          <button type="button" id="btnClearNnueCache" class="pill-btn">Počisti offline NNUE predpomnilnik</button>
+          <button type="button" id="btnClearNnueCache" class="pill-btn">Počisti predpomnilnik NNUE brez povezave</button>
         </div>
         <div id="cacheToast" class="toast-msg" hidden></div>
         <div class="divider"></div>

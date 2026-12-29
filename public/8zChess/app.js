@@ -27,6 +27,13 @@ import {
   checkNnueCached,
   clearNnueCache,
 } from './engine-client.js';
+import {
+  ChessEloTracker,
+  ChessEloMath,
+  createCurrentGameMetrics,
+  styleDerived,
+  playLearnExtraDerived,
+} from './elo-tracker.js';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -63,9 +70,13 @@ function loadPrefs() {
   try {
     saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {};
   } catch (_) {}
+  const chosenTheme = saved.themeUserChosen === true && BOARD_THEMES.some((b) => b.id === saved.boardTheme)
+    ? saved.boardTheme
+    : 'blue';
   return {
     lang: detectInitialLanguage(saved.lang),
-    boardTheme: BOARD_THEMES.some((b) => b.id === saved.boardTheme) ? saved.boardTheme : 'blue',
+    boardTheme: chosenTheme,
+    themeUserChosen: saved.themeUserChosen === true,
     strength: STRENGTH_CONFIG[saved.strength] ? saved.strength : 'max',
     timeControl: TIME_CONTROLS[saved.timeControl] ? saved.timeControl : 'blitz5_0',
     evalFormat: saved.evalFormat === 'pawns' ? 'pawns' : 'centipawns',
@@ -83,6 +94,8 @@ function savePrefs(prefs) {
 const byId = (id) => document.getElementById(id);
 
 const prefs = loadPrefs();
+const eloTracker = new ChessEloTracker();
+document.body.dataset.boardTheme = prefs.boardTheme;
 
 const state = {
   // Game position & timeline
@@ -153,6 +166,16 @@ const state = {
   // Load modal tab
   loadTab: 'top20',
   topGamesQuery: '',
+
+  // 3-Style ELO & Deviation Tracking (1:1 iOS ChessEloTracker v1.3.3)
+  currentGameMetrics: createCurrentGameMetrics(),
+  lastGameSummary: null,
+  currentGameFinalized: false,
+  pendingHumanEvalBeforeStm: null,
+  pendingHumanMoveUci: null,
+  pendingHumanExpectedBestUci: null,
+  pendingHumanStyle: null,
+  lastKnownBestMoveUci: null,
 };
 
 let clockInterval = null;
@@ -231,6 +254,61 @@ function isPlayLearnMode() {
 
 function isEngineVsEngine() {
   return state.playMode === 'engineVsEngine';
+}
+
+function humanColorForMode() {
+  if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') return 'w';
+  if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack') return 'b';
+  return null;
+}
+
+function activeEloStyle() {
+  if (state.playMode === 'twoPlayer' || state.playMode === 'engineVsEngine') return null;
+  if (isPlayLearnMode()) return 'playLearn';
+  return prefs.tournamentMode ? 'tournament' : 'freePlay';
+}
+
+function resetCurrentGameEloScratch() {
+  state.currentGameMetrics = createCurrentGameMetrics();
+  state.lastGameSummary = null;
+  state.currentGameFinalized = false;
+  state.pendingHumanEvalBeforeStm = null;
+  state.pendingHumanMoveUci = null;
+  state.pendingHumanExpectedBestUci = null;
+  state.pendingHumanStyle = null;
+  state.lastKnownBestMoveUci = null;
+}
+
+function livePlayLearnBadgeText() {
+  const pl = styleDerived(eloTracker.store.playLearn);
+  const ex = playLearnExtraDerived(eloTracker.store.playLearnExtra);
+  if (state.currentGameMetrics.evaluatedMoves > 0) {
+    const avg = Math.round(state.currentGameMetrics.totalCpLoss / state.currentGameMetrics.evaluatedMoves);
+    return `🎯 ELO ${pl.roundedElo} · ${tr('eloSoloLabel')} ${ex.roundedSoloElo} · Δ${avg}cp`;
+  }
+  if (eloTracker.store.playLearn.evaluatedMoves > 0) {
+    return `🎯 ELO ${pl.roundedElo} · ${tr('eloSoloLabel')} ${ex.roundedSoloElo} · Δ${Math.round(pl.avgCpLoss)}cp`;
+  }
+  return `🎯 ELO ${pl.roundedElo} · ${tr('eloSoloLabel')} ${ex.roundedSoloElo}`;
+}
+
+async function toggleQuickPlayLearn() {
+  await stopAllSearches();
+  state.selectedSquare = null;
+  state.legalMovesForSelection = [];
+  clearPlayLearnRound(false);
+  if (isPlayLearnMode()) {
+    state.playMode = state.playMode === 'playLearnBlack' ? 'playBlack' : 'playWhite';
+  } else if (state.playMode === 'playBlack') {
+    state.playMode = 'playLearnBlack';
+  } else {
+    state.playMode = 'playLearnWhite';
+    state.boardFlipped = false;
+  }
+  renderAll();
+  if (!isGameOver() && isViewingLive() && !isHumanTurn()) {
+    scheduleEngineMove(140);
+  }
 }
 
 function isViewingLive() {
@@ -476,6 +554,9 @@ function applyMultiPvSnapshot(snap) {
   state.inspectorLines = snap.lines;
   if (snap.lines[0]) {
     state.evalCpWhite = snap.lines[0].scoreCpWhite;
+    if (isViewingLive() && isHumanTurn()) {
+      state.lastKnownBestMoveUci = snap.lines[0].uciMove;
+    }
   }
   renderHeader();
   renderEvalBar();
@@ -505,6 +586,10 @@ async function requestOrStopHint() {
 
   const fen = displayedFen();
   if (!createChess(fen).moves().length) return;
+
+  if (activeEloStyle() === 'freePlay' && isViewingLive()) {
+    state.currentGameMetrics.hintsUsed += 1;
+  }
 
   const wasAnalysisOn = state.isAnalysisEnabled;
   if (state.isAnalyzing) {
@@ -556,6 +641,9 @@ async function requestOrStopHint() {
       state.inspectorLines = res.snapshot.lines;
       state.evalCpWhite = top.scoreCpWhite;
       state.hintMove = { from: top.from, to: top.to, uci: top.uciMove };
+      if (isViewingLive() && isHumanTurn()) {
+        state.lastKnownBestMoveUci = top.uciMove;
+      }
     }
     renderAll();
     if (wasAnalysisOn && state.isAnalysisEnabled && !state.hintMove) {
@@ -641,6 +729,35 @@ function scheduleEngineMove(delayMs = 0) {
         }
       }
 
+      // Score the preceding human move (0 ms extra search overhead!) for Tournament / Free Play
+      const humanColor = humanColorForMode();
+      if (
+        state.pendingHumanStyle &&
+        state.pendingHumanEvalBeforeStm != null &&
+        humanColor &&
+        res.snapshot?.lines?.[0]
+      ) {
+        const sign = humanColor === 'w' ? 1 : -1;
+        const afterStm = res.snapshot.lines[0].scoreCpWhite * sign;
+        const cpLoss = ChessEloMath.clampedCpLoss(state.pendingHumanEvalBeforeStm, afterStm);
+        const isExactTop1 = state.pendingHumanExpectedBestUci
+          ? (state.pendingHumanMoveUci === state.pendingHumanExpectedBestUci || cpLoss === 0)
+          : (cpLoss === 0);
+        eloTracker.recordStandardMove({
+          style: state.pendingHumanStyle,
+          beforeStm: state.pendingHumanEvalBeforeStm,
+          afterStm,
+          exactTop1: isExactTop1,
+          gameMetrics: state.currentGameMetrics,
+        });
+        state.pendingHumanEvalBeforeStm = null;
+        state.pendingHumanMoveUci = null;
+        state.pendingHumanExpectedBestUci = null;
+        state.pendingHumanStyle = null;
+      }
+
+      const ponderUci = res.snapshot?.lines?.[0]?.pvUci?.[1] || null;
+
       const bestUci = res.bestMove;
       const g = createChess(fen);
       let mv = null;
@@ -654,6 +771,7 @@ function scheduleEngineMove(delayMs = 0) {
       }
       if (mv) {
         commitMove({ from: mv.from, to: mv.to, promotion: mv.promotion });
+        state.lastKnownBestMoveUci = ponderUci;
       } else {
         renderAll();
       }
@@ -754,6 +872,16 @@ async function evaluatePlayLearnPicks() {
     state.evalCpWhite = snap.bestScoreCpWhite;
     state.inspectorDepth = snap.bestDepth;
 
+    // Record 1:1 iOS Play & Learn round stats (both failed 1st-try rounds and winning rounds!)
+    const userColor = fen.split(' ')[1] === 'b' ? 'b' : 'w';
+    const attemptUsed = state.playLearnAttempt;
+    eloTracker.recordPlayLearnRound({
+      snapshot: snap,
+      userColor,
+      attemptNumber: attemptUsed,
+      gameMetrics: state.currentGameMetrics,
+    });
+
     const summary = snap.candidates
       .map((c) => `${c.sanMove} ${formatScore(c.scoreCpWhite, prefs.evalFormat)}${c.isGood ? '✓' : '✗'}`)
       .join(' · ');
@@ -845,6 +973,31 @@ function handleUserChosenMove(moveObj) {
   }
 }
 
+function finalizeCurrentGameIfNeeded() {
+  if (state.currentGameFinalized || !isGameOver()) return;
+  const style = activeEloStyle();
+  const humanColor = humanColorForMode();
+  if (!style || !humanColor) return;
+  if (state.moveHistory.length < 2 && state.currentGameMetrics.evaluatedMoves < 1) return;
+
+  let outcomeScore;
+  if (state.status.type === 'checkmate' || state.status.type === 'timeout') {
+    outcomeScore = state.status.winner === humanColor ? 1.0 : 0.0;
+  } else if (state.status.type !== 'ongoing') {
+    outcomeScore = 0.5;
+  } else {
+    return;
+  }
+
+  state.currentGameFinalized = true;
+  state.lastGameSummary = eloTracker.finalizeGame({
+    style,
+    outcomeScore,
+    strengthId: prefs.strength,
+    gameMetrics: state.currentGameMetrics,
+  });
+}
+
 function commitMove(moveObj) {
   const curFen = liveFen();
   const g = createChess(curFen);
@@ -852,6 +1005,21 @@ function commitMove(moveObj) {
   const fullmove = Number(curFen.split(' ')[5]) || 1;
   const played = g.move({ from: moveObj.from, to: moveObj.to, promotion: moveObj.promotion });
   if (!played) return;
+
+  // Capture standard human move baseline for 0 ms-overhead Tournament / Free Play deviation tracking
+  const isStandardHumanMove =
+    (state.playMode === 'playWhite' && mover === 'w') ||
+    (state.playMode === 'playBlack' && mover === 'b');
+  const style = activeEloStyle();
+  if (isStandardHumanMove && (style === 'tournament' || style === 'freePlay')) {
+    const sign = mover === 'w' ? 1 : -1;
+    const baselineWhite = (state.moveHistory.length === 0 && !state.customStart) ? 25 : state.evalCpWhite;
+    state.pendingHumanEvalBeforeStm = baselineWhite * sign;
+    state.pendingHumanMoveUci = moveToUci(played);
+    state.pendingHumanExpectedBestUci = state.lastKnownBestMoveUci;
+    state.pendingHumanStyle = style;
+  }
+  state.lastKnownBestMoveUci = null;
 
   const nextFen = g.fen();
   state.timelineFens.push(nextFen);
@@ -903,8 +1071,28 @@ function commitMove(moveObj) {
       triggerLiveAnalysis();
     }
   } else {
+    // If a human move delivered immediate checkmate, record 0-loss exact #1 move cleanly
+    if (
+      state.status.type === 'checkmate' &&
+      state.pendingHumanStyle &&
+      state.pendingHumanEvalBeforeStm != null &&
+      state.status.winner === mover
+    ) {
+      eloTracker.recordStandardMove({
+        style: state.pendingHumanStyle,
+        beforeStm: state.pendingHumanEvalBeforeStm,
+        afterStm: 90000,
+        exactTop1: true,
+        gameMetrics: state.currentGameMetrics,
+      });
+      state.pendingHumanEvalBeforeStm = null;
+      state.pendingHumanMoveUci = null;
+      state.pendingHumanExpectedBestUci = null;
+      state.pendingHumanStyle = null;
+    }
     stopClock();
     if (state.isAnalyzing) stopAnalysisOnly();
+    finalizeCurrentGameIfNeeded();
   }
 
   renderAll();
@@ -934,6 +1122,7 @@ async function resetGame() {
   state.inspectorNps = 0;
   state.isSelfPlayPaused = false;
   clearPlayLearnRound(true);
+  resetCurrentGameEloScratch();
 
   const tc = TIME_CONTROLS[prefs.timeControl];
   state.whiteTimeRemaining = tc.initialSec;
@@ -961,6 +1150,15 @@ async function undoMove() {
   await stopAllSearches();
   if (isEngineVsEngine()) state.isSelfPlayPaused = true;
   if (!isViewingLive()) branchIfReviewingHistory();
+
+  if (activeEloStyle() === 'freePlay') {
+    state.currentGameMetrics.undosUsed += 1;
+  }
+  state.pendingHumanEvalBeforeStm = null;
+  state.pendingHumanMoveUci = null;
+  state.pendingHumanExpectedBestUci = null;
+  state.pendingHumanStyle = null;
+  state.lastKnownBestMoveUci = null;
 
   const isHumanVsAi =
     state.playMode === 'playWhite' ||
@@ -1047,6 +1245,7 @@ async function loadPositionOrPgn(rawText) {
   state.pendingPromotion = null;
   state.isSelfPlayPaused = isEngineVsEngine();
   clearPlayLearnRound(false);
+  resetCurrentGameEloScratch();
 
   const tc = TIME_CONTROLS[prefs.timeControl];
   state.whiteTimeRemaining = tc.initialSec;
@@ -1088,6 +1287,7 @@ function startClockIfNeeded() {
         state.status = { type: 'timeout', winner: 'b' };
         stopClock();
         stopAllSearches();
+        finalizeCurrentGameIfNeeded();
         renderAll();
         return;
       }
@@ -1097,6 +1297,7 @@ function startClockIfNeeded() {
         state.status = { type: 'timeout', winner: 'w' };
         stopClock();
         stopAllSearches();
+        finalizeCurrentGameIfNeeded();
         renderAll();
         return;
       }
@@ -1116,8 +1317,8 @@ function exportPgn() {
   const now = new Date();
   const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
   const engName = `8zChess 8zVC (${getStrengthLabel(prefs.strength)})`;
-  let whiteName = 'Player White';
-  let blackName = 'Player Black';
+  let whiteName = tr('playerWhitePgn');
+  let blackName = tr('playerBlackPgn');
   if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') {
     blackName = engName;
   } else if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack') {
@@ -1220,6 +1421,7 @@ function openPromotionModal(from, to, color) {
     grid.appendChild(btn);
   }
   byId('promoTitle').textContent = tr('promoteTitle');
+  byId('modalPromotion').querySelector('.modal-close').textContent = tr('cancel');
   byId('modalPromotion').showModal();
 }
 
@@ -1359,6 +1561,7 @@ function renderHeader() {
   document.documentElement.lang = prefs.lang;
   document.documentElement.dataset.lang = prefs.lang;
   document.body.dataset.boardTheme = prefs.boardTheme;
+  document.title = tr('pageTitle');
 
   const sub = byId('brandSubtitle');
   if (state.engineState === 'downloading') {
@@ -1377,7 +1580,9 @@ function renderHeader() {
   const evalPill = byId('evalPill');
   evalPill.textContent = formatScore(state.evalCpWhite, prefs.evalFormat);
   evalPill.classList.toggle('is-black-adv', state.evalCpWhite < 0);
+  evalPill.title = tr('evalPillTitle');
 
+  byId('btnBrandSettings').setAttribute('aria-label', tr('brandAria'));
   byId('btnFlip').setAttribute('aria-label', tr('flipBoard'));
   byId('btnFlip').title = tr('flipBoard');
   byId('btnInfo').setAttribute('aria-label', tr('settingsAbout'));
@@ -1411,7 +1616,7 @@ function renderNnueBanner() {
   } else if (state.engineState === 'loading-cache') {
     banner.hidden = false;
     txt.textContent = tr('appSubtitleCache');
-    pct.textContent = 'CACHE';
+    pct.textContent = tr('badgeCache');
     fill.style.width = '100%';
   } else if (state.engineState === 'ready') {
     banner.classList.add('is-ready');
@@ -1422,7 +1627,7 @@ function renderNnueBanner() {
     banner.hidden = false;
     banner.classList.add('is-error');
     txt.textContent = state.engineError || tr('appSubtitleError');
-    pct.textContent = 'ERR';
+    pct.textContent = tr('badgeErr');
     fill.style.width = '0%';
   }
 }
@@ -1506,7 +1711,11 @@ function renderBoard() {
       if (state.selectedSquare === sqName) sqBtn.classList.add('is-selected');
       if (checkedKingSq === sqName) sqBtn.classList.add('is-check');
       sqBtn.dataset.sq = sqName;
-      sqBtn.setAttribute('aria-label', cell ? `${sqName} ${cell.color === 'w' ? 'White' : 'Black'} ${cell.type}` : sqName);
+      const pieceKeyMap = { p: 'pieceP', n: 'pieceN', b: 'pieceB', r: 'pieceR', q: 'pieceQ', k: 'pieceK' };
+      sqBtn.setAttribute(
+        'aria-label',
+        cell ? `${sqName} ${cell.color === 'w' ? tr('white') : tr('black')} ${tr(pieceKeyMap[cell.type] || 'pieceP')}` : sqName
+      );
 
       if (colIdx === 0) {
         const rk = document.createElement('span');
@@ -1674,10 +1883,45 @@ function renderNavStrip() {
   byId('btnNavEnd').title = tr('navEnd');
 }
 
+function renderQuickModeBar() {
+  const plBtn = byId('btnQuickPlayLearn');
+  const plLbl = byId('lblQuickPlayLearn');
+  const eloBtn = byId('quickEloBadge');
+  if (!plBtn || !eloBtn) return;
+
+  const plOn = isPlayLearnMode();
+  plBtn.classList.toggle('is-active', plOn);
+  plBtn.setAttribute('aria-pressed', String(plOn));
+  plBtn.title = tr('quickPlayLearnTitle');
+  if (plLbl) plLbl.textContent = plOn ? tr('quickPlayLearnOn') : tr('quickPlayLearnOff');
+
+  eloBtn.title = tr('quickEloTitle');
+  eloBtn.classList.remove('is-gold', 'is-green');
+  const style = activeEloStyle();
+  if (style === 'playLearn') {
+    eloBtn.classList.add('is-green');
+    eloBtn.textContent = livePlayLearnBadgeText();
+  } else if (style === 'tournament') {
+    const d = styleDerived(eloTracker.store.tournament);
+    eloBtn.classList.add('is-gold');
+    eloBtn.textContent = eloTracker.store.tournament.evaluatedMoves > 0
+      ? `🏆 ELO ${d.roundedElo} · Δ${Math.round(d.avgCpLoss)}cp`
+      : `🏆 ELO ${d.roundedElo}`;
+  } else if (style === 'freePlay') {
+    const d = styleDerived(eloTracker.store.freePlay);
+    eloBtn.textContent = eloTracker.store.freePlay.evaluatedMoves > 0
+      ? `🧩 ELO ${d.roundedElo} · Δ${Math.round(d.avgCpLoss)}cp`
+      : `🧩 ELO ${d.roundedElo}`;
+  } else {
+    eloBtn.textContent = '📊 ELO';
+  }
+}
+
 function renderStatus() {
   const left = byId('statusLeft');
   const right = byId('statusRight');
   const plBanner = byId('playLearnBanner');
+  const summaryBtn = byId('gameSummaryBtn');
   left.innerHTML = '';
   right.innerHTML = '';
 
@@ -1779,8 +2023,8 @@ function renderStatus() {
     const dur = getAnalysisDurationPreset();
     const aWrap = document.createElement('span');
     aWrap.className = 'mini-pill is-green';
-    const knps = state.inspectorNps ? `${Math.round(state.inspectorNps / 1000)}k` : '…';
-    aWrap.textContent = `d${Math.max(1, state.inspectorDepth)} · ${knps} · ${formatElapsed(state.analysisElapsedSec)}/${getDurationLabel(dur)}`;
+    const knps = state.inspectorNps ? `${Math.round(state.inspectorNps / 1000)}${tr('knpsShort')}` : '…';
+    aWrap.textContent = `${tr('depthShort')}${Math.max(1, state.inspectorDepth)} · ${knps} · ${formatElapsed(state.analysisElapsedSec)}/${getDurationLabel(dur)}`;
     right.appendChild(aWrap);
   }
 
@@ -1790,6 +2034,53 @@ function renderStatus() {
     plBanner.classList.toggle('is-success', state.playLearnBannerIsSuccess);
   } else {
     plBanner.hidden = true;
+  }
+
+  // End-of-game ELO summary card (1:1 with iOS ContentView)
+  if (summaryBtn) {
+    if (isGameOver() && isViewingLive() && state.lastGameSummary) {
+      const s = state.lastGameSummary;
+      const emoji = s.style === 'tournament' ? '🏆' : (s.style === 'playLearn' ? '🎯' : '🧩');
+      const deltaStr = s.eloDelta >= 0 ? `+${s.eloDelta}` : `${s.eloDelta}`;
+      summaryBtn.innerHTML = '';
+      const topRow = document.createElement('div');
+      topRow.className = 'game-summary-top';
+
+      const eloEl = document.createElement('span');
+      eloEl.className = `game-summary-elo ${s.eloDelta >= 0 ? 'is-up' : 'is-down'}`;
+      eloEl.textContent = `${emoji} ELO ${s.newElo} (${deltaStr})`;
+      topRow.appendChild(eloEl);
+
+      if (s.perfElo != null) {
+        const perfEl = document.createElement('span');
+        perfEl.className = 'game-summary-perf';
+        perfEl.textContent = `· ${tr('eloSummaryPerf', { val: s.perfElo })}`;
+        topRow.appendChild(perfEl);
+      }
+      if (s.soloElo != null) {
+        const soloEl = document.createElement('span');
+        soloEl.className = 'game-summary-solo';
+        soloEl.textContent = `· ${tr('eloSoloLabel')} ${s.soloElo}`;
+        topRow.appendChild(soloEl);
+      }
+
+      const subRow = document.createElement('div');
+      subRow.className = 'game-summary-sub';
+      let subTxt = tr('eloSummaryLine', {
+        cp: Math.round(s.avgCpLoss),
+        wl: s.avgWinPctLoss.toFixed(1),
+        top1: Math.round(s.exactTop1Rate),
+      });
+      if (s.firstTryRate != null) {
+        subTxt += ` ${tr('eloSummaryFirstTry', { rate: Math.round(s.firstTryRate) })}`;
+      }
+      subRow.textContent = subTxt;
+
+      summaryBtn.append(topRow, subRow);
+      summaryBtn.hidden = false;
+    } else {
+      summaryBtn.hidden = true;
+    }
   }
 }
 
@@ -1885,12 +2176,12 @@ function renderInspector() {
     const dur = getAnalysisDurationPreset();
     titleEl.textContent = state.isAnalysisEnabled
       ? `8zVC · ${formatElapsed(state.analysisElapsedSec)} / ${getDurationLabel(dur)}`
-      : '8zVC (C110_CV · Hash 64 MB)';
+      : tr('thinkingHeadingIdle');
 
     const knps = state.inspectorNps ? Math.round(state.inspectorNps / 1000) : 0;
     const wakeTag = wakeLockSentinel ? ` · ${tr('wakeLockActive')}` : '';
     metricsEl.textContent = state.inspectorDepth > 0
-      ? `d${state.inspectorDepth} · ${formatScore(state.evalCpWhite, prefs.evalFormat)} · ${knps} kNPS${wakeTag}`
+      ? `${tr('depthShort')}${state.inspectorDepth} · ${formatScore(state.evalCpWhite, prefs.evalFormat)} · ${knps} ${tr('knpsShort')}${wakeTag}`
       : '';
 
     const frag = document.createDocumentFragment();
@@ -1975,6 +2266,7 @@ function renderAll() {
   renderBoard();
   renderBoardOverlays();
   renderNavStrip();
+  renderQuickModeBar();
   renderStatus();
   renderActionGrid();
   renderInspector();
@@ -2160,16 +2452,175 @@ function openExportModal() {
 }
 
 // ── Modal: Settings & About ──
-function openSettingsModal() {
+function openSettingsModal(scrollToElo = false) {
   byId('cacheToast').hidden = true;
+  byId('eloResetConfirmBar').hidden = true;
+  byId('eloResetToast').hidden = true;
   renderSettingsModalContent();
   byId('modalSettings').showModal();
+  if (scrollToElo) {
+    byId('eloStatsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function makeEloChip(label, value, colorCls = '') {
+  const chip = document.createElement('div');
+  chip.className = 'elo-chip';
+  const k = document.createElement('span');
+  k.className = 'elo-chip-k';
+  k.textContent = label;
+  const v = document.createElement('span');
+  v.className = `elo-chip-v ${colorCls}`.trim();
+  v.textContent = value;
+  chip.append(k, v);
+  return chip;
+}
+
+function renderEloStatsSection() {
+  byId('setSecElo').textContent = tr('secEloStats');
+  byId('btnEloReset').textContent = `↺ ${tr('eloResetBtn')}`;
+  byId('eloResetConfirmMsg').textContent = tr('eloResetConfirmMsg');
+  byId('btnEloResetCancel').textContent = tr('cancel');
+  byId('btnEloResetConfirm').textContent = tr('eloResetConfirmYes');
+
+  const wrap = byId('eloCardsList');
+  wrap.innerHTML = '';
+  const store = eloTracker.store;
+
+  const makeStandardCard = (emoji, label, sub, stats, cls, showAssist) => {
+    const d = styleDerived(stats);
+    const hasMoves = stats.evaluatedMoves > 0;
+    const card = document.createElement('div');
+    card.className = `elo-card ${cls}`;
+
+    const head = document.createElement('div');
+    head.className = 'elo-card-head';
+    const title = document.createElement('span');
+    title.className = 'elo-card-title';
+    title.textContent = `${emoji} ${label}`;
+    const badges = document.createElement('div');
+    badges.className = 'elo-card-badges';
+    const rating = document.createElement('span');
+    rating.className = `elo-rating-badge ${cls}`;
+    rating.textContent = `ELO ${d.roundedElo}`;
+    badges.appendChild(rating);
+    head.append(title, badges);
+
+    const subEl = document.createElement('div');
+    subEl.className = 'elo-card-sub';
+    subEl.textContent = sub;
+
+    const chips = document.createElement('div');
+    chips.className = 'elo-chips';
+    chips.append(
+      makeEloChip(tr('eloChipWdl'), `${stats.wins}/${stats.draws}/${stats.losses}`),
+      makeEloChip(tr('eloChipAcpl'), hasMoves ? `${Math.round(d.avgCpLoss)} cp` : '—', 'is-green'),
+      makeEloChip(tr('eloChipWinLoss'), hasMoves ? `${d.avgWinPctLoss.toFixed(1)} %` : '—', 'is-cyan'),
+      makeEloChip(tr('eloChipTop1'), hasMoves ? `${Math.round(d.exactTop1Rate)} %` : '—', 'is-gold')
+    );
+
+    const meta = document.createElement('div');
+    meta.className = 'elo-card-meta';
+    const metaLeft = document.createElement('span');
+    if (stats.lastGamePerfElo != null) {
+      const strong = document.createElement('strong');
+      strong.textContent = `${tr('eloLastPerf', { val: Math.round(stats.lastGamePerfElo) })} · `;
+      metaLeft.appendChild(strong);
+    }
+    metaLeft.appendChild(document.createTextNode(tr('eloMovesCount', { val: stats.evaluatedMoves })));
+    meta.appendChild(metaLeft);
+
+    if (showAssist) {
+      const assist = document.createElement('span');
+      assist.textContent = tr('eloAssistCounts', {
+        undos: d.avgUndosPerGame.toFixed(1),
+        hints: d.avgHintsPerGame.toFixed(1),
+      });
+      meta.appendChild(assist);
+    }
+
+    card.append(head, subEl, chips, meta);
+    return card;
+  };
+
+  // 1. Tournament Card
+  wrap.appendChild(makeStandardCard(
+    '🏆',
+    tr('eloTournamentLabel'),
+    tr('eloTournamentSub'),
+    store.tournament,
+    'is-gold',
+    false
+  ));
+
+  // 2. Play & Learn Card (dual ELO + 1st-try Solo ELO + exact deviation vs 8zVC #1)
+  {
+    const stats = store.playLearn;
+    const extra = store.playLearnExtra;
+    const d = styleDerived(stats);
+    const ex = playLearnExtraDerived(extra);
+    const card = document.createElement('div');
+    card.className = 'elo-card is-green';
+
+    const head = document.createElement('div');
+    head.className = 'elo-card-head';
+    const title = document.createElement('span');
+    title.className = 'elo-card-title';
+    title.textContent = `🎯 ${tr('eloPlayLearnLabel')}`;
+    const badges = document.createElement('div');
+    badges.className = 'elo-card-badges';
+    const plBadge = document.createElement('span');
+    plBadge.className = 'elo-rating-badge is-green';
+    plBadge.textContent = `ELO ${d.roundedElo}`;
+    const soloBadge = document.createElement('span');
+    soloBadge.className = 'elo-rating-badge is-solo';
+    soloBadge.textContent = `${tr('eloSoloLabel')} ${ex.roundedSoloElo}`;
+    badges.append(plBadge, soloBadge);
+    head.append(title, badges);
+
+    const subEl = document.createElement('div');
+    subEl.className = 'elo-card-sub';
+    subEl.textContent = tr('eloPlayLearnSub');
+
+    const chips = document.createElement('div');
+    chips.className = 'elo-chips';
+    chips.append(
+      makeEloChip(tr('eloChipPlayedDelta'), stats.evaluatedMoves > 0 ? `${Math.round(d.avgCpLoss)} cp` : '—', 'is-green'),
+      makeEloChip(tr('eloChipTop1'), stats.evaluatedMoves > 0 ? `${Math.round(d.exactTop1Rate)} %` : '—', 'is-gold'),
+      makeEloChip(tr('eloChipFirstBest'), extra.firstTryEvaluated > 0 ? `${Math.round(ex.firstTryBestAvgCpLoss)} cp` : '—', 'is-cyan'),
+      makeEloChip(tr('eloChipAll3'), extra.allPicksCount > 0 ? `${Math.round(ex.allPicksAvgCpLoss)} cp` : '—')
+    );
+
+    const meta = document.createElement('div');
+    meta.className = 'elo-card-meta';
+    const leftMeta = document.createElement('strong');
+    const hitStr = extra.completedMoves > 0 ? `${Math.round(ex.firstTryHitRate)} %` : '—';
+    const triesStr = extra.completedMoves > 0 ? ex.avgAttemptsPerMove.toFixed(2) : '—';
+    leftMeta.textContent = tr('eloPlMeta', { hit: hitStr, tries: triesStr });
+    const wdl = document.createElement('span');
+    wdl.textContent = `${stats.wins}/${stats.draws}/${stats.losses}`;
+    meta.append(leftMeta, wdl);
+
+    card.append(head, subEl, chips, meta);
+    wrap.appendChild(card);
+  }
+
+  // 3. Free Play Card (with Undo / Hint tracking)
+  wrap.appendChild(makeStandardCard(
+    '🧩',
+    tr('eloFreePlayLabel'),
+    tr('eloFreePlaySub'),
+    store.freePlay,
+    'is-cyan',
+    true
+  ));
 }
 
 function renderSettingsModalContent() {
   byId('settingsTitle').textContent = tr('settingsTitle');
   byId('modalSettings').querySelector('.modal-close').textContent = tr('done');
   byId('setSecLang').textContent = tr('secLanguage');
+  renderEloStatsSection();
   byId('setSecGameplay').textContent = tr('secGameplay');
   byId('setTournamentLabel').textContent = tr('secTournament');
   byId('setTournamentDesc').textContent = tr('secTournamentDesc');
@@ -2266,6 +2717,7 @@ function renderSettingsModalContent() {
     `;
     b.addEventListener('click', () => {
       prefs.boardTheme = th.id;
+      prefs.themeUserChosen = true;
       savePrefs(prefs);
       document.body.dataset.boardTheme = th.id;
       renderSettingsModalContent();
@@ -2277,8 +2729,11 @@ function renderSettingsModalContent() {
 // ── Event Wiring ──
 function wireEvents() {
   // Header
-  byId('btnBrandSettings').addEventListener('click', openSettingsModal);
-  byId('btnInfo').addEventListener('click', openSettingsModal);
+  byId('btnBrandSettings').addEventListener('click', () => openSettingsModal(false));
+  byId('btnInfo').addEventListener('click', () => openSettingsModal(false));
+  byId('btnQuickPlayLearn').addEventListener('click', toggleQuickPlayLearn);
+  byId('quickEloBadge').addEventListener('click', () => openSettingsModal(true));
+  byId('gameSummaryBtn').addEventListener('click', () => openSettingsModal(true));
   byId('btnFlip').addEventListener('click', () => {
     state.boardFlipped = !state.boardFlipped;
     renderClocks();
@@ -2316,7 +2771,26 @@ function wireEvents() {
     renderActionGrid();
     renderInspector();
   });
-  byId('btnSettings').addEventListener('click', openSettingsModal);
+  byId('btnSettings').addEventListener('click', () => openSettingsModal(false));
+
+  // ELO Reset inline confirmation
+  byId('btnEloReset').addEventListener('click', () => {
+    byId('eloResetToast').hidden = true;
+    byId('eloResetConfirmBar').hidden = !byId('eloResetConfirmBar').hidden;
+  });
+  byId('btnEloResetCancel').addEventListener('click', () => {
+    byId('eloResetConfirmBar').hidden = true;
+  });
+  byId('btnEloResetConfirm').addEventListener('click', () => {
+    eloTracker.resetAll();
+    state.lastGameSummary = null;
+    byId('eloResetConfirmBar').hidden = true;
+    const toast = byId('eloResetToast');
+    toast.textContent = tr('eloResetDone');
+    toast.hidden = false;
+    renderSettingsModalContent();
+    renderAll();
+  });
 
   // Generic modal close buttons & backdrop click
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
@@ -2534,6 +3008,9 @@ engine.init().catch(() => {});
 window.__Z8CHESS__ = {
   getState: () => ({
     lang: prefs.lang,
+    boardTheme: prefs.boardTheme,
+    playMode: state.playMode,
+    activeEloStyle: activeEloStyle(),
     strength: prefs.strength,
     evalFormat: prefs.evalFormat,
     analysisDuration: prefs.analysisDuration,
@@ -2550,6 +3027,8 @@ window.__Z8CHESS__ = {
     inspectorLinesCount: state.inspectorLines.length,
     badgesCount: getOnBoardBadges().length,
     hintMove: state.hintMove,
+    lastGameSummary: state.lastGameSummary,
     fen: displayedFen(),
   }),
+  getEloStore: () => JSON.parse(JSON.stringify(eloTracker.store)),
 };

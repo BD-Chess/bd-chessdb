@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-shell-v1.0.1-20261228';
+const SHELL_CACHE = '8zchess-shell-v1.1.0-20261229';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_MARKER = '/engines/8zchess/v1.0-8zvc-c110/';
 
@@ -19,6 +19,7 @@ const SHELL_ASSETS = [
   '/8zChess/pieces.js',
   '/8zChess/top-games.js',
   '/8zChess/chess-logic.js',
+  '/8zChess/elo-tracker.js',
   '/8zChess/engine-client.js',
   '/8zChess/engine-worker.js',
   '/8zChess/manifest.webmanifest',
