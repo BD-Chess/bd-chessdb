@@ -79,8 +79,8 @@
     },
     {
       "id": "limit_finland_heuristic",
-      "sl": "Finska 1,44M (108.723,06 km v 1h na telefonu) je empirični hevristični dosežek znotraj 1h proračuna, ne matematično dokazan globalni optimum (za razliko od nu3496 = 96.132, kjer za nativni 3,78 s iOS tek še ni javnega SHA-256 izvoza).",
-      "en": "Finland 1.44M (108,723.06 km in 1h on a smartphone) is an empirical heuristic result within a 1h budget, not a mathematically proven global optimum (unlike nu3496 = 96,132, where the native 3.78 s iOS run has no public SHA-256 export yet)."
+      "sl": "Finska 1,44M (108.723,06 km v 2 cm mreži / 108.723,84 km na izvirnih koordinatah UEF = −78,16 km pod 1h LKH 108.802 km; nativni iPhone 18 Pro b38 = 108.721,03 km v 1h) je empirični hevristični dosežek znotraj 1h proračuna, ne matematično dokazan globalni optimum (za razliko od nu3496 = 96.132, kjer za nativni 3,78 s iOS tek še ni javnega SHA-256 izvoza).",
+      "en": "Finland 1.44M (108,723.06 km on the 2 cm grid / 108,723.84 km on original UEF coordinates = −78.16 km below 1h LKH 108,802 km; native iPhone 18 Pro b38 = 108,721.03 km in 1h) is an empirical heuristic result within a 1h budget, not a mathematically proven global optimum (unlike nu3496 = 96,132, where the native 3.78 s iOS run has no public SHA-256 export yet)."
     },
     {
       "id": "limit_json_perm",
@@ -205,13 +205,13 @@
       "value_en": "108,723.06",
       "unit": "km",
       "cities": 1437195,
-      "label_sl": "Finska · 1.437.195 mest (1h brskalnik)",
-      "label_en": "Finland · 1,437,195 cities (1h browser)",
-      "baseline_label": "2026 1h LKH (108.802 km)",
-      "delta": "−78,94 km",
+      "label_sl": "Finska · 1.437.195 mest (1h brskalnik · 2 cm izvoz; 108.723,84 km izvirne koordinate)",
+      "label_en": "Finland · 1,437,195 cities (1h browser · 2 cm export; 108,723.84 km original coords)",
+      "baseline_label": "2026 1h LKH (108.802 km · izvirne koordinate)",
+      "delta": "−78,16 km (UEF)",
       "category": "CLEAN_ROOM_RUST_WASM",
       "verified_date": "2026-12-18",
-      "verifier": "Forenzična preverba 1..N permutacije (5.436.153.008 × 2 cm)",
+      "verifier": "Forenzična preverba 1..N permutacije (5.436.153.008 × 2 cm = 108.723,06 km; izvirne koordinate UEF = 108.723,84 km)",
       "artifact_name": "8ztsp-run_FIN_60m_8W_iPhone18pro_2026-12-18.json",
       "artifact_type": "tour_json",
       "artifact_sha256": "ac45477e7167ca1135b763ec5ef0ac2a674b50f3c7fcf2933f8f42e693a1ecbd",
@@ -219,15 +219,15 @@
       "manifest_sha256": "28694f6389938ce153330640d81b6cb18eeef243537c5634ea47d151316ef9ba",
       "source_sha256": "ac45477e7167ca1135b763ec5ef0ac2a674b50f3c7fcf2933f8f42e693a1ecbd",
       "source_sha256_kind": "artifact",
-      "result_ref": "8ztsp-run_FIN_60m_8W_iPhone18pro_2026-12-18.json (5,436,153,008 × 2 cm = 108,723.06 km, 381.19 MiB WASM)",
-      "result_ref_short": "iPhone 60m JSON",
-      "verification_scope_sl": "Shranjeni JSON izvoz 1h Safari WASM teka na iPhone 18 Pro (10.534.800 B, V76 0.2.20, 3562,08 s, 381,19 MiB WASM, veljavna 1..N permutacija) + forenzično poročilo 2026-12-18.",
-      "verification_scope_en": "Archived 1h iPhone 18 Pro Safari WASM tour JSON (10,534,800 B, V76 0.2.20, 3562.08 s, 381.19 MiB WASM, valid 1..N permutation) + 2026-12-18 forensic report.",
+      "result_ref": "8ztsp-run_FIN_60m_8W_iPhone18pro_2026-12-18.json (2 cm izvoz: 5,436,153,008 × 2 cm = 108,723.06 km; ponovni izračun iste ture na izvirnih koordinatah UEF = 108,723.84 km, −78.16 km vs UEF 108,802 km; glej /tsp/race.html)",
+      "result_ref_short": "iPhone 60m JSON (2 cm / UEF)",
+      "verification_scope_sl": "Shranjeni JSON izvoz 1h Safari WASM teka na iPhone 18 Pro (10.534.800 B, V76 0.2.20, 3562,08 s, 381,19 MiB WASM, veljavna 1..N permutacija, 2 cm mreža = 108.723,06 km) + ločen preračun iste ture na izvirnih koordinatah UEF = 108.723,84 km (−78,16 km proti 1h LKH 108.802 km, dokazilo na /tsp/race.html in v santa1437195_iphone18pro_8w_wasm_0220_5436153008.tour.gz).",
+      "verification_scope_en": "Archived 1h iPhone 18 Pro Safari WASM tour JSON (10,534,800 B, V76 0.2.20, 3562.08 s, 381.19 MiB WASM, valid 1..N permutation, 2 cm grid = 108,723.06 km) + separate recomputation of the exact same tour on original UEF coordinates = 108,723.84 km (−78.16 km vs 1h LKH 108,802 km, documented on /tsp/race.html and santa1437195_iphone18pro_8w_wasm_0220_5436153008.tour.gz).",
       "verify_cmd": "sha256sum 8ztsp-run_FIN_60m_8W_iPhone18pro_2026-12-18.json",
       "public_url": "/8zTSP/",
       "r4_status": "PASS",
-      "r4_guardrail_sl": "1h brskalniški tek na pametnem telefonu (5.436.153.008 × 2 cm = 108.723,06 km; −78,94 km pod 1h LKH 108.802 km, pod 2020 LKH 109.284 km); maraton na HP PC (108.654,09 km) je ločen večurni tek.",
-      "r4_guardrail_en": "1h smartphone browser run (5,436,153,008 × 2 cm = 108,723.06 km; −78.94 km below 1h LKH 108,802 km, below 2020 LKH 109,284 km); the HP PC marathon (108,654.09 km) is a separate multi-hour run."
+      "r4_guardrail_sl": "1h brskalniški tek na pametnem telefonu: izvorni 2 cm izvoz = 108.723,06 km (5.436.153.008 × 2 cm, avtentični SHA-256), ponovni izračun iste ture na izvirnih koordinatah UEF = 108.723,84 km (−78,16 km pod 1h LKH 108.802 km, pod 2020 LKH 109.284 km). Nativni iPhone 18 Pro 8zTSP iOS b38 (1h) = 108.721,03 km; maraton na HP PC (108.653,73 km) je ločen večurni tek.",
+      "r4_guardrail_en": "1h smartphone browser run: authentic 2 cm grid export = 108,723.06 km (5,436,153,008 × 2 cm, authentic SHA-256), recomputed on original UEF coordinates = 108,723.84 km (−78.16 km below 1h LKH 108,802 km, below 2020 LKH 109,284 km). Native iPhone 18 Pro 8zTSP iOS b38 (1h) = 108,721.03 km; the HP PC marathon (108,653.73 km) is a separate multi-hour run."
     },
     "tsp_nu3496_ios_native": {
       "value": "96.132",
@@ -534,5 +534,5 @@
       "r4_guardrail_en": "Non-medical research 3D visualization (AC0 · RESEARCH ONLY, 0-Float): strictly procedural data, 0 B personal EEG/sleep recordings; 8/8 universal iOS apps live in TestFlight."
     }
   },
-  "manifest_sha256": "7007123e7369fe835d92024c0b45780086f4baf9b6b3a0984058bb093b73b562"
+  "manifest_sha256": "66277ea4fecd8204be4bdd5addf5249523cfc22ec734d606e33145b13c01e010"
 }
