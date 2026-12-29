@@ -349,3 +349,29 @@ export class DeepEvalCache {
     };
   }
 }
+
+/**
+ * Pure Unlimited-Time (∞) Manual-Commit Gate (v1.4.1):
+ * In Unlimited time (initialSec <= 0), 8zVC NEVER auto-commits a move on engine turn OR
+ * in Play & Learn — it ALWAYS waits for an explicit "Play Now / Odigraj" confirmation.
+ */
+export function isUnlimitedManualTimeControl(timeControl) {
+  return !timeControl || Number(timeControl.initialSec) <= 0;
+}
+
+export function resolveEngineTurnDisposition({ timeControl, searchFinishedResult }) {
+  if (isUnlimitedManualTimeControl(timeControl)) {
+    return {
+      autoCommit: false,
+      pendingEngineMove: searchFinishedResult,
+    };
+  }
+  return {
+    autoCommit: true,
+    pendingEngineMove: null,
+  };
+}
+
+export function resolvePlayLearnSubmissionMode({ timeControl }) {
+  return isUnlimitedManualTimeControl(timeControl) ? 'manual-unlimited' : 'auto-timed';
+}

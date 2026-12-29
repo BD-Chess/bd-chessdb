@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v14">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v141">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -114,13 +114,14 @@
             <button type="button" id="btnResumeEngine" class="status-action-btn is-primary-green" hidden>▶ Nadaljuj</button>
             <button type="button" id="btnPlayLearnContinue" class="status-action-btn is-primary-green" hidden>▶ Nadaljuj</button>
             <button type="button" id="btnPlayLearnClear" class="status-action-btn is-subtle" hidden>✕ Počisti</button>
+            <button type="button" id="btnPlayLearnCancel" class="status-action-btn is-stop-red" hidden>✕ Prekliči</button>
           </div>
           <div id="playLearnBanner" class="play-learn-banner" hidden></div>
           <button type="button" id="gameSummaryBtn" class="game-summary-btn" hidden></button>
         </div>
 
         <!-- 3 × 3 Action Button Grid -->
-        <div class="action-grid" role="group" aria-label="Game actions">
+        <div class="action-grid" role="group" aria-label="Ukazi igre">
           <!-- Row 1 -->
           <button type="button" id="btnUndo" class="grid-btn"><span class="btn-ico" aria-hidden="true">↩</span><span id="lblUndo">Razveljavi</span></button>
           <button type="button" id="btnExport" class="grid-btn"><span class="btn-ico" aria-hidden="true">⇪</span><span id="lblExport">Izvozi</span></button>
@@ -136,7 +137,7 @@
         </div>
 
         <!-- Moves / Thinking Inspector -->
-        <section id="inspectorCard" class="inspector-card" aria-label="Moves and engine thinking">
+        <section id="inspectorCard" class="inspector-card" aria-label="Poteze in misli motorja">
           <div class="inspector-head">
             <span id="inspectorTitle" class="inspector-title-cyan">POTEZE (0/0)</span>
             <span id="inspectorMetrics" class="inspector-metrics"></span>
@@ -149,7 +150,7 @@
     <!-- Discreet Footer with R5 Attribution & Mutual Links (ChessBest & BD x AI Lab) -->
     <footer class="app-footer">
       <span id="footerAttribution">8zChess · 8zVC (C110_CV) WASM-SIMD128 · <span id="footerBuiltOnLabel">Osnovano na motorju</span> <a id="footerViridithasLink" href="https://github.com/cosmobobak/viridithas" target="_blank" rel="noopener noreferrer">Viridithas</a> (Cosmo Bobak · MIT · NNUE CC0-1.0)</span>
-      <nav class="footer-links" aria-label="Related BD x AI Lab apps">
+      <nav class="footer-links" aria-label="Sorodne aplikacije BD × AI Lab">
         <a id="footerChessBestLink" class="footer-link" href="/chess/">ChessBest ↗</a>
         <a class="footer-link is-lab" href="https://www.mdlxdcc.org/">BD × AI Lab ↗</a>
       </nav>
@@ -185,7 +186,8 @@
 
       <div class="card-section">
         <span id="newSecTime" class="sec-kicker is-gold">ČAS IGRANJA</span>
-        <div id="newTimeChoices" class="choice-grid-5"></div>
+        <div id="newTimeChoices" class="tc-groups"></div>
+        <div id="newTimeNote" class="tc-note" hidden></div>
       </div>
 
       <div class="card-section">
@@ -370,6 +372,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20261229-v14" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261229-v141" type="module"></script>
 </body>
 </html>

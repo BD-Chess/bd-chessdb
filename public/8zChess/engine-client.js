@@ -218,6 +218,7 @@ export class Z8ChessEngineController {
     multiPv = 1,
     movetime = 1500,
     depth = 0,
+    infinite = false,
     searchMoves = [],
     onSnapshot = null,
   }) {
@@ -267,7 +268,8 @@ export class Z8ChessEngineController {
 
     try {
       const searchOpts = { multiPv, searchMoves };
-      if (depth > 0) searchOpts.depth = depth;
+      if (infinite) searchOpts.infinite = true;
+      else if (depth > 0) searchOpts.depth = depth;
       else searchOpts.movetime = Math.max(50, movetime);
 
       this._searching = true;

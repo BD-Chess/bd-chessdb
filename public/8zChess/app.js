@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261229-v14';
+import { detectInitialLanguage, t } from './i18n.js?v=20261229-v141';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -27,26 +27,31 @@ import {
   STRENGTH_CONFIG,
   checkNnueCached,
   clearNnueCache,
-} from './engine-client.js?v=20261229-v14';
+} from './engine-client.js?v=20261229-v141';
 import {
   ChessEloTracker,
   ChessEloMath,
   createCurrentGameMetrics,
   styleDerived,
   playLearnExtraDerived,
-} from './elo-tracker.js?v=20261229-v14';
-import { DeepEvalCache, fenCacheKey } from './deep-eval-cache.js?v=20261229-v14';
+} from './elo-tracker.js?v=20261229-v141';
+import {
+  DeepEvalCache,
+  fenCacheKey,
+  isUnlimitedManualTimeControl,
+  resolveEngineTurnDisposition,
+  resolvePlayLearnSubmissionMode,
+} from './deep-eval-cache.js?v=20261229-v141';
+import {
+  TIME_CONTROLS,
+  TIME_CONTROL_GROUPS,
+  formatClockSeconds,
+  applyMoveClockIncrement,
+  formatPgnTimeControl,
+} from './time-controls.js?v=20261229-v141';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-
-const TIME_CONTROLS = {
-  untimed: { id: 'untimed', label: '∞', initialSec: 0, incSec: 0 },
-  blitz3_2: { id: 'blitz3_2', label: '3+2', initialSec: 180, incSec: 2 },
-  blitz5_0: { id: 'blitz5_0', label: '5+0', initialSec: 300, incSec: 0 },
-  rapid10_0: { id: 'rapid10_0', label: '10+0', initialSec: 600, incSec: 0 },
-  rapid15_10: { id: 'rapid15_10', label: '15+10', initialSec: 900, incSec: 10 },
-};
 
 const ANALYSIS_DURATIONS = [
   { id: 'sec30', seconds: 30, labelEn: '30s', labelSl: '30s' },
@@ -116,6 +121,8 @@ const state = {
   boardFlipped: false,
   whiteTimeRemaining: TIME_CONTROLS[prefs.timeControl].initialSec,
   blackTimeRemaining: TIME_CONTROLS[prefs.timeControl].initialSec,
+  whiteBonusAwarded: false,
+  blackBonusAwarded: false,
   isSelfPlayPaused: false,
 
   // Board interaction
@@ -142,6 +149,7 @@ const state = {
   isEngineThinking: false,
   engineTurnPaused: false,
   engineSearchBestSnapshot: null,
+  pendingEngineMove: null, // { fen, bestUci, snapshot } — parked in Unlimited (∞) until BD clicks Play Now!
   isHintSearching: false,
   hintMove: null, // { from, to, uci }
   isAnalysisEnabled: false,
@@ -159,6 +167,9 @@ const state = {
   playLearnBannerIsSuccess: false,
   playLearnLastSnapshot: null,
   isEvaluatingPlayLearn: false,
+  isEvaluatingPlayLearnUnlimited: false,
+  playLearnUnlimitedCtx: null, // { fen, picks, candUcis }
+  playLearnUnlimitedSnapshot: null,
   playLearnEvalProgress: { done: 0, total: 3 },
   playLearnTotalMoves: 0,
   playLearnFirstTryHits: 0,
@@ -345,8 +356,12 @@ function isTournamentLocked() {
   return prefs.tournamentMode && !isGameOver();
 }
 
+function isUnlimitedTime() {
+  return isUnlimitedManualTimeControl(TIME_CONTROLS[prefs.timeControl]);
+}
+
 function isHumanTurn() {
-  if (state.isEngineThinking || state.isEvaluatingPlayLearn) return false;
+  if (state.isEngineThinking || state.pendingEngineMove || state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return false;
   if (!isViewingLive()) {
     if (isTournamentLocked()) return false;
     const g = createChess(displayedFen());
@@ -373,14 +388,14 @@ function playLearnTargetCount() {
 
 function canUndo() {
   if (isTournamentLocked()) return false;
-  if (state.isEvaluatingPlayLearn) return false;
+  if (state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return false;
   if (state.playLearnPicks.length > 0) return true;
   return state.moveHistory.length > 0 && !state.isEngineThinking;
 }
 
 function canHint() {
   if (isTournamentLocked()) return false;
-  return !state.isEngineThinking && !state.isEvaluatingPlayLearn;
+  return !state.isEngineThinking && !state.pendingEngineMove && !state.isEvaluatingPlayLearn && !state.isEvaluatingPlayLearnUnlimited;
 }
 
 function getOnBoardBadges() {
@@ -457,9 +472,13 @@ async function stopAllSearches() {
   stopAnalysisTimer();
   state.isEngineThinking = false;
   state.engineSearchBestSnapshot = null;
+  state.pendingEngineMove = null;
   state.isHintSearching = false;
   state.isAnalyzing = false;
   state.isEvaluatingPlayLearn = false;
+  state.isEvaluatingPlayLearnUnlimited = false;
+  state.playLearnUnlimitedCtx = null;
+  state.playLearnUnlimitedSnapshot = null;
   renderAll();
   await releaseWakeLock();
   await engine.stop();
@@ -491,6 +510,7 @@ async function toggleAnalysis() {
     triggerLiveAnalysis();
   } else {
     state.analysisSnapshot = null;
+    state.analysisSnapshotFen = null;
     renderAll();
     await stopAnalysisOnly();
     renderAll();
@@ -499,12 +519,13 @@ async function toggleAnalysis() {
 
 async function triggerLiveAnalysis() {
   if (!state.isAnalysisEnabled) return;
-  if (state.isEngineThinking || state.isEvaluatingPlayLearn) return;
+  if (state.isEngineThinking || state.pendingEngineMove || state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return;
 
   const fen = displayedFen();
   const legal = createChess(fen).moves();
   if (!legal.length) {
     state.analysisSnapshot = null;
+    state.analysisSnapshotFen = null;
     await stopAnalysisOnly();
     renderAll();
     return;
@@ -752,7 +773,27 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
 }
 
 async function playNow() {
-  if (!state.isEngineThinking || isGameOver()) return;
+  if (isGameOver()) return;
+
+  // Case 1: Unlimited (∞) Play & Learn manual confirmation -> finalize & play deepest winning pick!
+  if (state.isEvaluatingPlayLearnUnlimited && state.playLearnUnlimitedCtx) {
+    confirmPlayLearnUnlimited();
+    return;
+  }
+
+  // Case 2: Unlimited (∞) Engine Turn already finished & parked in pendingEngineMove -> commit now!
+  if (state.pendingEngineMove) {
+    const pending = state.pendingEngineMove;
+    state.pendingEngineMove = null;
+    state.isEngineThinking = false;
+    state.engineTurnPaused = false;
+    state.engineSearchBestSnapshot = null;
+    applyEngineResultAndCommit(pending);
+    return;
+  }
+
+  // Case 3: Engine actively thinking -> interrupt & immediately commit best-so-far move!
+  if (!state.isEngineThinking) return;
   const fen = liveFen();
   const snap = state.engineSearchBestSnapshot;
   const bestUci = snap?.lines?.[0]?.uciMove || null;
@@ -763,6 +804,7 @@ async function playNow() {
   state.isEngineThinking = false;
   state.engineTurnPaused = false;
   state.engineSearchBestSnapshot = null;
+  state.pendingEngineMove = null;
 
   // Terminate synchronous WASM search immediately; engine.stop() increments opSeq synchronously
   // before commitMove() schedules any next move, so subsequent searches cleanly await worker respawn.
@@ -773,7 +815,28 @@ async function playNow() {
 }
 
 async function stopEngineThinking() {
+  if (state.isEvaluatingPlayLearnUnlimited) {
+    await cancelPlayLearnUnlimited();
+    return;
+  }
   if (!state.isEngineThinking) return;
+  const fen = liveFen();
+  const snap = state.engineSearchBestSnapshot;
+  if (isUnlimitedTime() && snap?.lines?.[0]) {
+    // In ∞ mode, preserve best-so-far move in pendingEngineMove so BD can still click Play Now or Resume!
+    searchRunId++;
+    clearTimeout(selfPlayDelayTimer);
+    state.isEngineThinking = false;
+    state.engineSearchBestSnapshot = null;
+    state.engineTurnPaused = !isEngineVsEngine();
+    if (isEngineVsEngine()) state.isSelfPlayPaused = true;
+    state.pendingEngineMove = { fen, bestUci: snap.lines[0].uciMove, snapshot: snap };
+    renderAll();
+    await releaseWakeLock();
+    await engine.stop();
+    renderAll();
+    return;
+  }
   if (isEngineVsEngine()) {
     state.isSelfPlayPaused = true;
   } else {
@@ -785,6 +848,7 @@ async function stopEngineThinking() {
 function resumeEngineThinking() {
   if (isGameOver()) return;
   state.engineTurnPaused = false;
+  state.pendingEngineMove = null;
   if (isEngineVsEngine()) {
     state.isSelfPlayPaused = false;
   }
@@ -803,6 +867,7 @@ function scheduleEngineMove(delayMs = 0) {
   state.isHintSearching = false;
   state.hintMove = null;
   state.engineTurnPaused = false;
+  state.pendingEngineMove = null;
   state.engineSearchBestSnapshot = null;
   state.isEngineThinking = true;
   acquireWakeLock();
@@ -813,19 +878,22 @@ function scheduleEngineMove(delayMs = 0) {
     const fen = liveFen();
     const historyUci = state.customStart ? [] : state.moveHistory.map((m) => m.uci);
     const cfg = STRENGTH_CONFIG[prefs.strength] || STRENGTH_CONFIG.max;
-
-    // Unlimited (∞) lets Max Power / Strong think much deeper (30 s / 8 s), with instant "Play Now" button.
-    // Timed games keep the smart clock-aware budget.
-    let movetime = cfg.movetimeMs;
     const tc = TIME_CONTROLS[prefs.timeControl];
-    if (tc.initialSec <= 0 && cfg.depth === 0) {
-      movetime = prefs.strength === 'max' ? 30000 : 8000;
+    const unlimited = isUnlimitedManualTimeControl(tc);
+
+    // Unlimited (∞): search infinitely (NO 30s cutoff, NO low depth cutoff) and NEVER auto-commit!
+    // Timed games: keep the smart clock-aware budget & auto-commit cleanly.
+    let movetime = cfg.movetimeMs;
+    let searchDepth = cfg.depth;
+    if (unlimited) {
+      searchDepth = 0;
     } else if (tc.initialSec > 0 && cfg.depth === 0) {
       const side = createChess(fen).turn();
       const remSec = side === 'w' ? state.whiteTimeRemaining : state.blackTimeRemaining;
+      const maxCapMs = (prefs.strength === 'max' && tc.initialSec >= 1800) ? 15000 : cfg.movetimeMs;
       if (remSec > 0) {
-        const budgetMs = Math.round((remSec / 28 + tc.incSec * 0.7) * 1000);
-        movetime = Math.max(350, Math.min(cfg.movetimeMs, budgetMs));
+        const budgetMs = Math.round((remSec / 30 + tc.incSec * 0.7) * 1000);
+        movetime = Math.max(350, Math.min(maxCapMs, budgetMs));
       }
     }
 
@@ -835,14 +903,17 @@ function scheduleEngineMove(delayMs = 0) {
         historyUci,
         customStart: state.customStart,
         multiPv: 1,
-        depth: cfg.depth,
+        depth: searchDepth,
         movetime,
+        infinite: unlimited,
         onSnapshot(snap) {
           if (runId !== searchRunId) return;
+          deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });
           state.engineSearchBestSnapshot = snap;
           state.inspectorDepth = snap.depth;
           state.inspectorNodes = snap.nodes;
           state.inspectorNps = snap.nps;
+          state.inspectorLines = snap.lines;
           if (snap.lines[0]) {
             state.evalCpWhite = snap.lines[0].scoreCpWhite;
           }
@@ -861,11 +932,35 @@ function scheduleEngineMove(delayMs = 0) {
         return;
       }
 
-      applyEngineResultAndCommit({
+      if (res.snapshot) {
+        deepEvalCache.recordSnapshot(fen, res.snapshot, { isGlobalSearch: true });
+      }
+
+      const resultPayload = {
         fen,
-        bestUci: res.bestMove,
+        bestUci: res.bestMove || res.snapshot?.lines?.[0]?.uciMove || null,
         snapshot: res.snapshot,
+      };
+      const disp = resolveEngineTurnDisposition({
+        timeControl: TIME_CONTROLS[prefs.timeControl],
+        searchFinishedResult: resultPayload,
       });
+
+      if (!disp.autoCommit) {
+        // HARD INVARIANT (∞): Even if search ended naturally (mate / max depth), park & wait for BD's Play Now!
+        state.pendingEngineMove = disp.pendingEngineMove;
+        if (res.snapshot) {
+          state.inspectorDepth = res.snapshot.depth;
+          state.inspectorNodes = res.snapshot.nodes;
+          state.inspectorNps = res.snapshot.nps;
+          state.inspectorLines = res.snapshot.lines;
+          if (res.snapshot.lines[0]) state.evalCpWhite = res.snapshot.lines[0].scoreCpWhite;
+        }
+        renderAll();
+        return;
+      }
+
+      applyEngineResultAndCommit(resultPayload);
     } catch (_) {
       if (runId !== searchRunId) return;
       state.isEngineThinking = false;
@@ -925,6 +1020,206 @@ function handlePlayLearnPick(moveObj) {
   }
 }
 
+function finalizePlayLearnSnapshot(fen, picks, candUcis, snap) {
+  state.playLearnLastSnapshot = snap;
+  state.evalCpWhite = snap.bestScoreCpWhite;
+  state.inspectorDepth = snap.bestDepth;
+
+  // Record 1:1 iOS Play & Learn round stats (both failed 1st-try rounds and winning rounds!)
+  const userColor = fen.split(' ')[1] === 'b' ? 'b' : 'w';
+  const attemptUsed = state.playLearnAttempt;
+  eloTracker.recordPlayLearnRound({
+    snapshot: snap,
+    userColor,
+    attemptNumber: attemptUsed,
+    gameMetrics: state.currentGameMetrics,
+  });
+
+  const summary = snap.candidates
+    .map((c) => `${c.sanMove} ${formatScore(c.scoreCpWhite, prefs.evalFormat)}${c.isGood ? '✓' : '✗'}`)
+    .join(' · ');
+
+  if (snap.winningIndex >= 0 && snap.winningIndex < snap.candidates.length) {
+    const winner = snap.candidates[snap.winningIndex];
+    const winPick = picks.find((p) => p.uci === winner.uciMove) || parseUci(winner.uciMove);
+    state.playLearnTotalMoves += 1;
+    if (state.playLearnAttempt === 1) state.playLearnFirstTryHits += 1;
+    state.playLearnBannerIsSuccess = true;
+    state.playLearnBanner = tr('playLearnPlayed', {
+      san: winner.sanMove,
+      score: formatScore(winner.scoreCpWhite, prefs.evalFormat),
+      depth: winner.depth || snap.bestDepth || 1,
+      summary,
+    });
+    state.playLearnPicks = [];
+    state.playLearnExcludedUcis = new Set();
+    state.playLearnAttempt = 1;
+    if (winPick) {
+      commitMove({ from: winPick.from, to: winPick.to, promotion: winPick.promotion });
+    } else {
+      renderAll();
+    }
+  } else {
+    for (const u of candUcis) state.playLearnExcludedUcis.add(u);
+    state.playLearnPicks = [];
+    state.playLearnAttempt += 1;
+    const nextTarget = playLearnTargetCount();
+    state.playLearnBannerIsSuccess = false;
+    state.playLearnBanner = candUcis.length === 1
+      ? tr('playLearnOneNotGood', { next: nextTarget, attempt: state.playLearnAttempt })
+      : tr('playLearnNoneGood', { n: candUcis.length, next: nextTarget, attempt: state.playLearnAttempt });
+    renderAll();
+  }
+}
+
+function refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis) {
+  const merged = deepEvalCache.buildMergedPlayLearnSnapshot({
+    fen,
+    candidateUcis: candUcis,
+    uciToSanFn: uciToSan,
+  });
+  state.playLearnUnlimitedSnapshot = merged;
+  state.playLearnLastSnapshot = merged;
+  state.evalCpWhite = merged.bestScoreCpWhite;
+  state.inspectorDepth = Math.max(merged.bestDepth || 0, ...merged.candidates.map((c) => c.depth || 0));
+  renderHeader();
+  renderEvalBar();
+  renderStatus();
+  if (state.activePanelTab === 'thinking') renderInspector();
+  return merged;
+}
+
+async function startPlayLearnUnlimited(fen, picks, candUcis, plan) {
+  const runId = ++searchRunId;
+  stopAnalysisTimer();
+  state.isAnalyzing = false;
+  state.isHintSearching = false;
+  state.isEvaluatingPlayLearn = false;
+  state.isEvaluatingPlayLearnUnlimited = true;
+  state.playLearnUnlimitedCtx = { fen, picks, candUcis };
+  acquireWakeLock();
+
+  // Immediately render whatever deep evaluations are already cached (0 ms!)
+  refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis);
+  renderAll();
+
+  const historyUci = state.customStart ? [] : state.moveHistory.map((m) => m.uci);
+
+  try {
+    // Phase 1: If no deep global reference bestMove exists yet, run a quick baseline probe
+    if (plan.needGlobalBest) {
+      const bestProbe = await engine.search({
+        fen,
+        historyUci,
+        customStart: state.customStart,
+        multiPv: 1,
+        movetime: 650,
+        onSnapshot(snap) {
+          if (runId !== searchRunId || !state.isEvaluatingPlayLearnUnlimited) return;
+          if (snap.nps) state.inspectorNps = snap.nps;
+          if (snap.nodes) state.inspectorNodes = snap.nodes;
+          deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });
+          refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis);
+        },
+      });
+      if (runId !== searchRunId || !state.isEvaluatingPlayLearnUnlimited) return;
+      if (!bestProbe.aborted && bestProbe.snapshot) {
+        deepEvalCache.recordSnapshot(fen, bestProbe.snapshot, { isGlobalSearch: true });
+        refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis);
+      }
+    }
+
+    // Phase 2: Quickly evaluate any missing/shallow candidates first so all picks have real scores immediately
+    for (const uci of plan.missingOrShallowUcis) {
+      if (runId !== searchRunId || !state.isEvaluatingPlayLearnUnlimited) return;
+      const res = await engine.search({
+        fen,
+        historyUci,
+        customStart: state.customStart,
+        multiPv: 1,
+        movetime: 600,
+        searchMoves: [uci],
+        onSnapshot(snap) {
+          if (runId !== searchRunId || !state.isEvaluatingPlayLearnUnlimited) return;
+          if (snap.nps) state.inspectorNps = snap.nps;
+          if (snap.nodes) state.inspectorNodes = snap.nodes;
+          deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: false });
+          refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis);
+        },
+      });
+      if (runId !== searchRunId || !state.isEvaluatingPlayLearnUnlimited) return;
+      if (!res.aborted && res.snapshot) {
+        deepEvalCache.recordSnapshot(fen, res.snapshot, { isGlobalSearch: false });
+        refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis);
+      }
+    }
+
+    // Phase 3: Continuous infinite deepening across ALL of BD's selected moves simultaneously!
+    // NEVER auto-commits even if go infinite returns naturally — ALWAYS waits for BD's Play Now click!
+    const deepRes = await engine.search({
+      fen,
+      historyUci,
+      customStart: state.customStart,
+      multiPv: candUcis.length,
+      searchMoves: candUcis,
+      infinite: true,
+      onSnapshot(snap) {
+        if (runId !== searchRunId || !state.isEvaluatingPlayLearnUnlimited) return;
+        if (snap.nps) state.inspectorNps = snap.nps;
+        if (snap.nodes) state.inspectorNodes = snap.nodes;
+        deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: false });
+        refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis);
+      },
+    });
+    if (runId !== searchRunId || !state.isEvaluatingPlayLearnUnlimited) return;
+    if (!deepRes.aborted && deepRes.snapshot) {
+      deepEvalCache.recordSnapshot(fen, deepRes.snapshot, { isGlobalSearch: false });
+      refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis);
+    }
+    await releaseWakeLock();
+    renderAll();
+  } catch (_) {
+    if (runId !== searchRunId) return;
+    await releaseWakeLock();
+    renderAll();
+  }
+}
+
+function confirmPlayLearnUnlimited() {
+  if (!state.isEvaluatingPlayLearnUnlimited || !state.playLearnUnlimitedCtx) return;
+  const { fen, picks, candUcis } = state.playLearnUnlimitedCtx;
+
+  searchRunId++;
+  state.isEvaluatingPlayLearnUnlimited = false;
+  state.playLearnUnlimitedCtx = null;
+  state.playLearnUnlimitedSnapshot = null;
+
+  // Stop background deepening synchronously before committing so engine turn cleanly awaits worker respawn
+  engine.stop().catch(() => {});
+  releaseWakeLock().catch(() => {});
+
+  // Build final winner strictly from deepest merged evaluations max(deepEvalCache, live)!
+  const finalSnap = deepEvalCache.buildMergedPlayLearnSnapshot({
+    fen,
+    candidateUcis: candUcis,
+    uciToSanFn: uciToSan,
+  });
+  finalizePlayLearnSnapshot(fen, picks, candUcis, finalSnap);
+}
+
+async function cancelPlayLearnUnlimited() {
+  if (!state.isEvaluatingPlayLearnUnlimited) return;
+  searchRunId++;
+  state.isEvaluatingPlayLearnUnlimited = false;
+  state.playLearnUnlimitedCtx = null;
+  state.playLearnUnlimitedSnapshot = null;
+  state.playLearnPicks = [];
+  renderAll();
+  await releaseWakeLock();
+  await engine.stop();
+  renderAll();
+}
+
 async function evaluatePlayLearnPicks() {
   const picks = state.playLearnPicks.slice();
   if (!picks.length) return;
@@ -940,6 +1235,12 @@ async function evaluatePlayLearnPicks() {
   ) ? state.analysisSnapshot : null;
 
   const plan = deepEvalCache.planPlayLearnEvaluation(fen, candUcis, { activeSnapshot: samePosSnap });
+
+  // HARD INVARIANT (v1.4.1): In Unlimited (∞) time, NEVER auto-commit — deepen continuously & wait for Play Now!
+  if (resolvePlayLearnSubmissionMode({ timeControl: TIME_CONTROLS[prefs.timeControl] }) === 'manual-unlimited') {
+    startPlayLearnUnlimited(fen, picks, candUcis, plan);
+    return;
+  }
 
   const runId = ++searchRunId;
   stopAnalysisTimer();
@@ -1007,55 +1308,7 @@ async function evaluatePlayLearnPicks() {
       return;
     }
 
-    state.playLearnLastSnapshot = snap;
-    state.evalCpWhite = snap.bestScoreCpWhite;
-    state.inspectorDepth = snap.bestDepth;
-
-    // Record 1:1 iOS Play & Learn round stats (both failed 1st-try rounds and winning rounds!)
-    const userColor = fen.split(' ')[1] === 'b' ? 'b' : 'w';
-    const attemptUsed = state.playLearnAttempt;
-    eloTracker.recordPlayLearnRound({
-      snapshot: snap,
-      userColor,
-      attemptNumber: attemptUsed,
-      gameMetrics: state.currentGameMetrics,
-    });
-
-    const summary = snap.candidates
-      .map((c) => `${c.sanMove} ${formatScore(c.scoreCpWhite, prefs.evalFormat)}${c.isGood ? '✓' : '✗'}`)
-      .join(' · ');
-
-    if (snap.winningIndex >= 0 && snap.winningIndex < snap.candidates.length) {
-      const winner = snap.candidates[snap.winningIndex];
-      const winPick = picks.find((p) => p.uci === winner.uciMove) || parseUci(winner.uciMove);
-      state.playLearnTotalMoves += 1;
-      if (state.playLearnAttempt === 1) state.playLearnFirstTryHits += 1;
-      state.playLearnBannerIsSuccess = true;
-      state.playLearnBanner = tr('playLearnPlayed', {
-        san: winner.sanMove,
-        score: formatScore(winner.scoreCpWhite, prefs.evalFormat),
-        depth: winner.depth || snap.bestDepth || 1,
-        summary,
-      });
-      state.playLearnPicks = [];
-      state.playLearnExcludedUcis = new Set();
-      state.playLearnAttempt = 1;
-      if (winPick) {
-        commitMove({ from: winPick.from, to: winPick.to, promotion: winPick.promotion });
-      } else {
-        renderAll();
-      }
-    } else {
-      for (const u of candUcis) state.playLearnExcludedUcis.add(u);
-      state.playLearnPicks = [];
-      state.playLearnAttempt += 1;
-      const nextTarget = playLearnTargetCount();
-      state.playLearnBannerIsSuccess = false;
-      state.playLearnBanner = candUcis.length === 1
-        ? tr('playLearnOneNotGood', { next: nextTarget, attempt: state.playLearnAttempt })
-        : tr('playLearnNoneGood', { n: candUcis.length, next: nextTarget, attempt: state.playLearnAttempt });
-      renderAll();
-    }
+    finalizePlayLearnSnapshot(fen, picks, candUcis, snap);
   } catch (_) {
     if (runId !== searchRunId) return;
     state.isEvaluatingPlayLearn = false;
@@ -1176,11 +1429,32 @@ function commitMove(moveObj) {
   state.legalMovesForSelection = [];
   state.hintMove = null;
   state.analysisSnapshot = null;
+  state.analysisSnapshotFen = null;
 
   const tc = TIME_CONTROLS[prefs.timeControl];
-  if (tc.initialSec > 0 && tc.incSec > 0) {
-    if (mover === 'w') state.whiteTimeRemaining += tc.incSec;
-    else state.blackTimeRemaining += tc.incSec;
+  if (tc.initialSec > 0) {
+    const moverCompletedMoves = state.customStart
+      ? fullmove
+      : state.moveHistory.filter((m) => m.color === mover).length;
+    if (mover === 'w') {
+      const upd = applyMoveClockIncrement({
+        remainingSec: state.whiteTimeRemaining,
+        tc,
+        moverCompletedMoves,
+        alreadyAwardedBonus: state.whiteBonusAwarded,
+      });
+      state.whiteTimeRemaining = upd.remainingSec;
+      state.whiteBonusAwarded = upd.bonusAwarded;
+    } else {
+      const upd = applyMoveClockIncrement({
+        remainingSec: state.blackTimeRemaining,
+        tc,
+        moverCompletedMoves,
+        alreadyAwardedBonus: state.blackBonusAwarded,
+      });
+      state.blackTimeRemaining = upd.remainingSec;
+      state.blackBonusAwarded = upd.bonusAwarded;
+    }
   }
 
   const rk = repetitionKey(nextFen);
@@ -1254,6 +1528,7 @@ async function resetGame() {
   state.evalCpWhite = 0;
   state.hintMove = null;
   state.analysisSnapshot = null;
+  state.analysisSnapshotFen = null;
   state.inspectorLines = [];
   state.inspectorDepth = 0;
   state.inspectorNodes = 0;
@@ -1266,6 +1541,8 @@ async function resetGame() {
   const tc = TIME_CONTROLS[prefs.timeControl];
   state.whiteTimeRemaining = tc.initialSec;
   state.blackTimeRemaining = tc.initialSec;
+  state.whiteBonusAwarded = false;
+  state.blackBonusAwarded = false;
   state.boardFlipped = (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack');
 
   startClockIfNeeded();
@@ -1317,6 +1594,7 @@ async function undoMove() {
   state.legalMovesForSelection = [];
   state.hintMove = null;
   state.analysisSnapshot = null;
+  state.analysisSnapshotFen = null;
   state.status = { type: 'ongoing', winner: null };
   clearPlayLearnRound(false);
   state.evalCpWhite = staticEvalWhite(liveFen());
@@ -1340,6 +1618,7 @@ function selectPly(ply) {
   state.hintMove = null;
   state.playLearnPicks = [];
   state.analysisSnapshot = null;
+  state.analysisSnapshotFen = null;
   if (state.isAnalysisEnabled) {
     triggerLiveAnalysis();
   } else {
@@ -1349,7 +1628,7 @@ function selectPly(ply) {
 }
 
 async function playAnalysisCandidate(line) {
-  if (state.isEngineThinking || state.isEvaluatingPlayLearn) return;
+  if (state.isEngineThinking || state.pendingEngineMove || state.isEvaluatingPlayLearn || state.isEvaluatingPlayLearnUnlimited) return;
   const g = createChess(displayedFen());
   const parsed = parseUci(line.uciMove);
   if (!parsed) return;
@@ -1381,6 +1660,7 @@ async function loadPositionOrPgn(rawText) {
   state.legalMovesForSelection = [];
   state.hintMove = null;
   state.analysisSnapshot = null;
+  state.analysisSnapshotFen = null;
   state.pendingPromotion = null;
   state.isSelfPlayPaused = isEngineVsEngine();
   state.engineTurnPaused = false;
@@ -1390,6 +1670,8 @@ async function loadPositionOrPgn(rawText) {
   const tc = TIME_CONTROLS[prefs.timeControl];
   state.whiteTimeRemaining = tc.initialSec;
   state.blackTimeRemaining = tc.initialSec;
+  state.whiteBonusAwarded = false;
+  state.blackBonusAwarded = false;
 
   const finalFen = liveFen();
   evaluateTerminalStatus(finalFen, state.repetitionCounts[repetitionKey(finalFen)] || 1);
@@ -1447,10 +1729,7 @@ function startClockIfNeeded() {
 }
 
 function formatClock(sec) {
-  const tc = TIME_CONTROLS[prefs.timeControl];
-  if (tc.initialSec <= 0) return '∞';
-  const s = Math.max(0, Math.ceil(sec));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return formatClockSeconds(sec, TIME_CONTROLS[prefs.timeControl]);
 }
 
 function exportPgn() {
@@ -1482,7 +1761,7 @@ function exportPgn() {
     `[White "${whiteName}"]`,
     `[Black "${blackName}"]`,
     `[Result "${result}"]`,
-    `[TimeControl "${TIME_CONTROLS[prefs.timeControl].label}"]`,
+    `[TimeControl "${formatPgnTimeControl(TIME_CONTROLS[prefs.timeControl])}"]`,
   ];
   if (state.customStart) {
     headers.push('[SetUp "1"]');
@@ -1908,20 +2187,17 @@ function renderBoardOverlays() {
   const svg = byId('boardArrowsSvg');
   const layer = byId('boardBadgesLayer');
 
-  if (state.hideBoardOverlays) {
-    svg.innerHTML = '';
-    layer.innerHTML = '';
-    return;
-  }
-
-  // 1. Vector Arrows (Analysis #1, Hint, Play & Learn 1..3)
+  // 1. Vector Arrows: Hide button hides ONLY engine overlays (Analysis & Hint),
+  //    NEVER the user's own Play & Learn pick arrows (1 / 2 / 3)!
   const arrows = [];
-  const badges = getOnBoardBadges();
-  if (state.isAnalysisEnabled && badges[0]) {
-    arrows.push({ from: badges[0].from, to: badges[0].to, kind: 'analysis' });
-  }
-  if (state.hintMove) {
-    arrows.push({ from: state.hintMove.from, to: state.hintMove.to, kind: 'hint' });
+  const badges = state.hideBoardOverlays ? [] : getOnBoardBadges();
+  if (!state.hideBoardOverlays) {
+    if (state.isAnalysisEnabled && badges[0]) {
+      arrows.push({ from: badges[0].from, to: badges[0].to, kind: 'analysis' });
+    }
+    if (state.hintMove) {
+      arrows.push({ from: state.hintMove.from, to: state.hintMove.to, kind: 'hint' });
+    }
   }
   state.playLearnPicks.forEach((p, idx) => {
     arrows.push({ from: p.from, to: p.to, kind: 'playLearn', num: idx + 1 });
@@ -2070,6 +2346,7 @@ function renderStatus() {
   const btnResumeEngine = byId('btnResumeEngine');
   const btnPlContinue = byId('btnPlayLearnContinue');
   const btnPlClear = byId('btnPlayLearnClear');
+  const btnPlCancel = byId('btnPlayLearnCancel');
   const plBanner = byId('playLearnBanner');
   const summaryBtn = byId('gameSummaryBtn');
   left.innerHTML = '';
@@ -2092,15 +2369,61 @@ function renderStatus() {
   let showResumeEngine = false;
   let showPlContinue = false;
   let showPlClear = false;
+  let showPlCancel = false;
+  let liveUnlimitedBanner = '';
 
-  if (state.isEvaluatingPlayLearn) {
+  if (state.isEvaluatingPlayLearnUnlimited) {
+    addSpinner('is-green');
+    addText(tr('playLearnUnlimitedScanning'), 'is-green');
+    showPlayNow = true;
+    showPlCancel = true;
+
+    const uSnap = state.playLearnUnlimitedSnapshot;
+    if (uSnap && Array.isArray(uSnap.candidates) && uSnap.candidates.length) {
+      const side = (state.playLearnUnlimitedCtx?.fen || liveFen()).split(' ')[1] === 'b' ? 'b' : 'w';
+      const sign = side === 'b' ? -1 : 1;
+      let leader = uSnap.candidates[0];
+      for (const c of uSnap.candidates) {
+        if ((c.scoreCpWhite * sign) > (leader.scoreCpWhite * sign)) leader = c;
+      }
+      const maxD = Math.max(uSnap.bestDepth || 1, ...uSnap.candidates.map((c) => c.depth || 1));
+      const sumParts = uSnap.candidates
+        .filter((c) => c.uciMove !== leader.uciMove)
+        .map((c) => `${c.sanMove} (${formatScore(c.scoreCpWhite, prefs.evalFormat)})`);
+      const summaryTail = sumParts.length ? sumParts.join(' · ') : formatScore(leader.scoreCpWhite, prefs.evalFormat);
+      liveUnlimitedBanner = sumParts.length
+        ? tr('playLearnUnlimitedLeading', {
+            depth: maxD,
+            san: leader.sanMove,
+            score: formatScore(leader.scoreCpWhite, prefs.evalFormat),
+            summary: summaryTail,
+          })
+        : `${tr('playLearnUnlimitedLeading', {
+            depth: maxD,
+            san: leader.sanMove,
+            score: formatScore(leader.scoreCpWhite, prefs.evalFormat),
+            summary: '',
+          }).replace(/\s*·\s*$/, '')}`;
+    }
+  } else if (state.isEvaluatingPlayLearn) {
     addSpinner('is-gold');
     addText(tr('evaluatingPlayLearn', state.playLearnEvalProgress), 'is-gold');
   } else if (state.isEngineThinking) {
     addSpinner();
-    addText(tr('engineThinking'), 'is-green');
+    addText(isUnlimitedTime() ? tr('engineThinkingUnlimited') : tr('engineThinking'), 'is-green');
     showPlayNow = true;
     showStopEngine = true;
+  } else if (state.pendingEngineMove && isViewingLive()) {
+    const pm = state.pendingEngineMove;
+    const topLine = pm.snapshot?.lines?.[0];
+    const san = topLine?.sanMove || (pm.bestUci ? uciToSan(pm.fen, pm.bestUci) : '…');
+    const score = formatScore(topLine ? topLine.scoreCpWhite : state.evalCpWhite, prefs.evalFormat);
+    const d = topLine?.depth || pm.snapshot?.depth || state.inspectorDepth || 1;
+    addText(tr('engineReadyPending', { san, score, depth: d }), 'is-green');
+    showPlayNow = true;
+    if (state.engineTurnPaused || (isEngineVsEngine() && state.isSelfPlayPaused)) {
+      showResumeEngine = true;
+    }
   } else if (state.isHintSearching) {
     addSpinner('is-cyan');
     addText(tr('hintSearching'), 'is-cyan');
@@ -2159,7 +2482,12 @@ function renderStatus() {
     btnPlClear.textContent = `✕ ${tr('clear')}`;
     btnPlClear.title = tr('playLearnClearTitle');
 
-    actionsRow.hidden = !(showPlayNow || showStopEngine || showResumeEngine || showPlContinue || showPlClear);
+    if (btnPlCancel) {
+      btnPlCancel.hidden = !showPlCancel;
+      btnPlCancel.textContent = `✕ ${tr('cancel')}`;
+    }
+
+    actionsRow.hidden = !(showPlayNow || showStopEngine || showResumeEngine || showPlContinue || showPlClear || showPlCancel);
   }
 
   // Right status badges
@@ -2170,7 +2498,7 @@ function renderStatus() {
     right.appendChild(tPill);
   }
 
-  if (state.isEngineThinking && state.inspectorDepth > 0) {
+  if ((state.isEngineThinking || state.isEvaluatingPlayLearnUnlimited) && state.inspectorDepth > 0) {
     const dPill = document.createElement('span');
     dPill.className = 'mini-pill is-green';
     const knps = state.inspectorNps ? ` · ${Math.round(state.inspectorNps / 1000)}${tr('knpsShort')}` : '';
@@ -2214,7 +2542,11 @@ function renderStatus() {
     right.appendChild(aWrap);
   }
 
-  if (isPlayLearnMode() && state.playLearnBanner) {
+  if (state.isEvaluatingPlayLearnUnlimited && liveUnlimitedBanner) {
+    plBanner.hidden = false;
+    plBanner.textContent = liveUnlimitedBanner;
+    plBanner.classList.add('is-success');
+  } else if (isPlayLearnMode() && state.playLearnBanner) {
     plBanner.hidden = false;
     plBanner.textContent = state.playLearnBanner;
     plBanner.classList.toggle('is-success', state.playLearnBannerIsSuccess);
@@ -2514,16 +2846,47 @@ function renderNewGameModalContent() {
 
   const tcWrap = byId('newTimeChoices');
   tcWrap.innerHTML = '';
-  for (const tc of Object.values(TIME_CONTROLS)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `pill-btn ${state.draftTimeControl === tc.id ? 'is-active-gold' : ''}`;
-    b.textContent = tc.label;
-    b.addEventListener('click', () => {
-      state.draftTimeControl = tc.id;
-      renderNewGameModalContent();
-    });
-    tcWrap.appendChild(b);
+  for (const grp of TIME_CONTROL_GROUPS) {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'tc-group';
+    const lbl = document.createElement('span');
+    lbl.className = 'tc-group-label';
+    if (grp.id === 'tcec') lbl.classList.add('is-tcec');
+    else if (grp.id === 'classical') lbl.classList.add('is-fide');
+    lbl.textContent = tr(grp.titleKey);
+    groupEl.appendChild(lbl);
+
+    const pills = document.createElement('div');
+    pills.className = 'tc-pills';
+    for (const tcId of grp.ids) {
+      const tc = TIME_CONTROLS[tcId];
+      if (!tc) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      const activeCls = grp.id === 'tcec' ? 'is-active-cyan' : 'is-active-gold';
+      b.className = `pill-btn tc-pill ${state.draftTimeControl === tc.id ? activeCls : ''}`;
+      b.dataset.tcId = tc.id;
+      b.textContent = tc.label;
+      b.addEventListener('click', () => {
+        state.draftTimeControl = tc.id;
+        renderNewGameModalContent();
+      });
+      pills.appendChild(b);
+    }
+    groupEl.appendChild(pills);
+    tcWrap.appendChild(groupEl);
+  }
+
+  const tcNoteEl = byId('newTimeNote');
+  if (tcNoteEl) {
+    const activeTc = TIME_CONTROLS[state.draftTimeControl];
+    if (activeTc?.noteKey) {
+      tcNoteEl.textContent = tr(activeTc.noteKey);
+      tcNoteEl.classList.toggle('is-cyan', activeTc.group === 'tcec');
+      tcNoteEl.hidden = false;
+    } else {
+      tcNoteEl.hidden = true;
+    }
   }
 
   const stWrap = byId('newStrengthChoices');
@@ -3036,6 +3399,7 @@ function wireEvents() {
       renderAll();
     }
   });
+  byId('btnPlayLearnCancel')?.addEventListener('click', cancelPlayLearnUnlimited);
   byId('btnFlip').addEventListener('click', () => {
     state.boardFlipped = !state.boardFlipped;
     renderClocks();
@@ -3302,7 +3666,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v14';
+      const k = 'z8chess.sw.reloaded.v141';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -3342,6 +3706,16 @@ window.__Z8CHESS__ = {
     evalCpWhite: state.evalCpWhite,
     isAnalysisEnabled: state.isAnalysisEnabled,
     isAnalyzing: state.isAnalyzing,
+    isEngineThinking: state.isEngineThinking,
+    hasPendingEngineMove: Boolean(state.pendingEngineMove),
+    isEvaluatingPlayLearnUnlimited: state.isEvaluatingPlayLearnUnlimited,
+    timeControl: prefs.timeControl,
+    whiteTimeRemaining: state.whiteTimeRemaining,
+    blackTimeRemaining: state.blackTimeRemaining,
+    whiteBonusAwarded: state.whiteBonusAwarded,
+    blackBonusAwarded: state.blackBonusAwarded,
+    hideBoardOverlays: state.hideBoardOverlays,
+    playLearnPicksCount: state.playLearnPicks.length,
     inspectorDepth: state.inspectorDepth,
     inspectorNps: state.inspectorNps,
     inspectorLinesCount: state.inspectorLines.length,
