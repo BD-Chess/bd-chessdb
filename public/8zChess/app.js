@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261229-v13';
+import { detectInitialLanguage, t } from './i18n.js?v=20261229-v14';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -20,20 +20,22 @@ import {
   repetitionKey,
   findKingSquare,
   parsePositionOrPgn,
+  uciToSan,
 } from './chess-logic.js';
 import {
   Z8ChessEngineController,
   STRENGTH_CONFIG,
   checkNnueCached,
   clearNnueCache,
-} from './engine-client.js?v=20261229-v13';
+} from './engine-client.js?v=20261229-v14';
 import {
   ChessEloTracker,
   ChessEloMath,
   createCurrentGameMetrics,
   styleDerived,
   playLearnExtraDerived,
-} from './elo-tracker.js?v=20261229-v13';
+} from './elo-tracker.js?v=20261229-v14';
+import { DeepEvalCache, fenCacheKey } from './deep-eval-cache.js?v=20261229-v14';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -95,6 +97,7 @@ const byId = (id) => document.getElementById(id);
 
 const prefs = loadPrefs();
 const eloTracker = new ChessEloTracker();
+const deepEvalCache = new DeepEvalCache();
 document.body.dataset.boardTheme = prefs.boardTheme;
 
 const state = {
@@ -144,6 +147,7 @@ const state = {
   isAnalysisEnabled: false,
   isAnalyzing: false,
   analysisSnapshot: null,
+  analysisSnapshotFen: null,
   analysisElapsedSec: 0,
   analysisStartTs: 0,
 
@@ -531,7 +535,7 @@ async function triggerLiveAnalysis() {
       movetime: targetMs,
       onSnapshot(snap) {
         if (runId !== searchRunId || !state.isAnalysisEnabled) return;
-        applyMultiPvSnapshot(snap);
+        applyMultiPvSnapshot(snap, fen);
       },
     });
     if (runId !== searchRunId) return;
@@ -539,7 +543,7 @@ async function triggerLiveAnalysis() {
     state.isAnalyzing = false;
     await releaseWakeLock();
     if (!res.aborted && res.snapshot && state.isAnalysisEnabled) {
-      applyMultiPvSnapshot(res.snapshot);
+      applyMultiPvSnapshot(res.snapshot, fen);
     }
     renderAll();
   } catch (_) {
@@ -551,8 +555,10 @@ async function triggerLiveAnalysis() {
   }
 }
 
-function applyMultiPvSnapshot(snap) {
+function applyMultiPvSnapshot(snap, fen = displayedFen()) {
+  deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });
   state.analysisSnapshot = snap;
+  state.analysisSnapshotFen = fen;
   state.inspectorDepth = snap.depth;
   state.inspectorNodes = snap.nodes;
   state.inspectorNps = snap.nps;
@@ -620,6 +626,7 @@ async function requestOrStopHint() {
       movetime: 1500,
       onSnapshot(snap) {
         if (runId !== searchRunId) return;
+        deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });
         state.inspectorDepth = snap.depth;
         state.inspectorNodes = snap.nodes;
         state.inspectorNps = snap.nps;
@@ -639,6 +646,7 @@ async function requestOrStopHint() {
     if (runId !== searchRunId) return;
     state.isHintSearching = false;
     if (!res.aborted && res.snapshot?.lines?.[0]) {
+      deepEvalCache.recordSnapshot(fen, res.snapshot, { isGlobalSearch: true });
       const top = res.snapshot.lines[0];
       state.inspectorDepth = res.snapshot.depth;
       state.inspectorNodes = res.snapshot.nodes;
@@ -921,30 +929,77 @@ async function evaluatePlayLearnPicks() {
   const picks = state.playLearnPicks.slice();
   if (!picks.length) return;
 
-  const runId = ++searchRunId;
-  stopAnalysisTimer();
-  state.isAnalyzing = false;
-  state.isHintSearching = false;
-  state.isEvaluatingPlayLearn = true;
-  state.playLearnEvalProgress = { done: 0, total: picks.length };
-  renderAll();
-
   const fen = liveFen();
-  const historyUci = state.customStart ? [] : state.moveHistory.map((m) => m.uci);
   const candUcis = picks.map((p) => p.uci);
 
+  // CRITICAL (v1.4): Sync active deep Analysis snapshot into deepEvalCache BEFORE stopping analysis!
+  const samePosSnap = (
+    state.analysisSnapshot &&
+    state.analysisSnapshotFen &&
+    fenCacheKey(state.analysisSnapshotFen) === fenCacheKey(fen)
+  ) ? state.analysisSnapshot : null;
+
+  const plan = deepEvalCache.planPlayLearnEvaluation(fen, candUcis, { activeSnapshot: samePosSnap });
+
+  const runId = ++searchRunId;
+  stopAnalysisTimer();
+  const wasAnalyzing = state.isAnalyzing;
+  state.isAnalyzing = false;
+  state.isHintSearching = false;
+
+  const historyUci = state.customStart ? [] : state.moveHistory.map((m) => m.uci);
+
   try {
-    const snap = await engine.evaluateCandidates({
-      fen,
-      historyUci,
-      customStart: state.customStart,
-      candidateUcis: candUcis,
-      onStep(done, total) {
-        if (runId !== searchRunId) return;
-        state.playLearnEvalProgress = { done, total };
-        renderStatus();
-      },
-    });
+    let snap;
+    if (plan.isCaseA) {
+      // Case A: All selected candidates & global best are ALREADY deeply cached -> 0 ms reuse, ZERO shallow search!
+      if (wasAnalyzing) {
+        engine.stop().catch(() => {});
+        releaseWakeLock().catch(() => {});
+      }
+      snap = deepEvalCache.buildMergedPlayLearnSnapshot({
+        fen,
+        candidateUcis: candUcis,
+        uciToSanFn: uciToSan,
+      });
+    } else {
+      // Case B: Evaluate ONLY missing/shallow candidates (and global best only if cachedRefDepth < 12),
+      // then monotonically merge so deeper cached evals are NEVER overwritten by shallower ones!
+      state.isEvaluatingPlayLearn = true;
+      const totalWork = (plan.needGlobalBest ? 1 : 0) + plan.missingOrShallowUcis.length;
+      state.playLearnEvalProgress = { done: 0, total: Math.max(1, totalWork) };
+      renderAll();
+
+      const fresh = await engine.evaluateMissingCandidates({
+        fen,
+        historyUci,
+        customStart: state.customStart,
+        needGlobalBest: plan.needGlobalBest,
+        missingUcis: plan.missingOrShallowUcis,
+        bestMovetimeMs: plan.bestMovetimeMs,
+        candidateMovetimeMs: plan.candidateMovetimeMs,
+        onStep(done, total) {
+          if (runId !== searchRunId) return;
+          state.playLearnEvalProgress = { done, total: Math.max(1, total) };
+          renderStatus();
+        },
+      });
+      if (runId !== searchRunId) return;
+      state.isEvaluatingPlayLearn = false;
+      if (!fresh || fresh.aborted) {
+        renderAll();
+        return;
+      }
+
+      snap = deepEvalCache.buildMergedPlayLearnSnapshot({
+        fen,
+        candidateUcis: candUcis,
+        freshBest: fresh.freshBest,
+        freshCandidates: fresh.freshCandidates,
+        uciToSanFn: uciToSan,
+      });
+    }
+
     if (runId !== searchRunId) return;
     state.isEvaluatingPlayLearn = false;
     if (!snap) {
@@ -979,6 +1034,7 @@ async function evaluatePlayLearnPicks() {
       state.playLearnBanner = tr('playLearnPlayed', {
         san: winner.sanMove,
         score: formatScore(winner.scoreCpWhite, prefs.evalFormat),
+        depth: winner.depth || snap.bestDepth || 1,
         summary,
       });
       state.playLearnPicks = [];
@@ -3246,7 +3302,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v13';
+      const k = 'z8chess.sw.reloaded.v14';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -3295,4 +3351,5 @@ window.__Z8CHESS__ = {
     fen: displayedFen(),
   }),
   getEloStore: () => JSON.parse(JSON.stringify(eloTracker.store)),
+  getDeepCacheEntry: (fen) => deepEvalCache.inspect(fen || displayedFen()),
 };

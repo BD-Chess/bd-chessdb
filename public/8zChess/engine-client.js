@@ -439,4 +439,106 @@ export class Z8ChessEngineController {
       if (mySeq === this.opSeq) this._searching = false;
     }
   }
+
+  /**
+   * Targeted Play & Learn evaluator (v1.4): evaluates ONLY missing/shallow candidates
+   * (and optionally the global best move when no deep cached reference exists).
+   * Returns { aborted, freshBest, freshCandidates } for monotonic merge into DeepEvalCache.
+   */
+  async evaluateMissingCandidates({
+    fen,
+    historyUci = [],
+    customStart = false,
+    needGlobalBest = true,
+    missingUcis = [],
+    bestMovetimeMs = 480,
+    candidateMovetimeMs = 320,
+    onStep = null,
+  }) {
+    const mySeq = ++this.opSeq;
+    await this.init();
+    if (mySeq !== this.opSeq) return { aborted: true };
+
+    const eng = await this._ensureInstance();
+    if (this._searching) {
+      this._searching = false;
+      await eng.stop();
+    }
+    if (mySeq !== this.opSeq) return { aborted: true };
+
+    await this._syncPosition(fen, historyUci, customStart);
+    if (mySeq !== this.opSeq) return { aborted: true };
+
+    const sideToMove = fen.split(' ')[1] === 'b' ? 'b' : 'w';
+    const totalSteps = (needGlobalBest ? 1 : 0) + missingUcis.length;
+    let step = 0;
+    let freshBest = null;
+    const freshCandidates = [];
+
+    try {
+      if (needGlobalBest) {
+        if (onStep) onStep(step, totalSteps);
+        this._searching = true;
+        const bestRes = await eng.analyze({ multiPv: 1, movetime: Math.max(150, bestMovetimeMs) });
+        this._searching = false;
+        if (mySeq !== this.opSeq) return { aborted: true };
+
+        const bestLine = bestRes.lines?.[0] || { scoreCp: bestRes.scoreCp, mate: bestRes.mate };
+        const bestUci = bestRes.bestMove || bestLine?.pv?.[0] || missingUcis[0] || '';
+        if (bestUci) {
+          freshBest = {
+            uci: bestUci,
+            san: uciToSan(fen, bestUci),
+            scoreCpWhite: uciInfoToScoreWhite(bestLine, sideToMove),
+            depth: bestRes.depth || bestLine?.depth || 1,
+            nodes: bestRes.nodes || bestLine?.nodes || 0,
+            pvUci: Array.isArray(bestLine?.pv) && bestLine.pv.length ? bestLine.pv : [bestUci],
+          };
+        }
+        step += 1;
+      }
+
+      for (let i = 0; i < missingUcis.length; i++) {
+        const uci = missingUcis[i];
+        if (mySeq !== this.opSeq) return { aborted: true };
+        if (onStep) onStep(step, totalSteps);
+
+        if (freshBest && freshBest.uci === uci) {
+          freshCandidates.push({ ...freshBest });
+          step += 1;
+          continue;
+        }
+
+        this._searching = true;
+        const res = await eng.analyze({
+          multiPv: 1,
+          movetime: Math.max(150, candidateMovetimeMs),
+          searchMoves: [uci],
+        });
+        this._searching = false;
+        if (mySeq !== this.opSeq) return { aborted: true };
+
+        const line = res.lines?.[0] || { scoreCp: res.scoreCp, mate: res.mate };
+        freshCandidates.push({
+          uci,
+          san: uciToSan(fen, uci),
+          scoreCpWhite: uciInfoToScoreWhite(line, sideToMove),
+          depth: res.depth || line?.depth || 1,
+          nodes: res.nodes || line?.nodes || 0,
+          pvUci: Array.isArray(line?.pv) && line.pv.length ? line.pv : [uci],
+        });
+        step += 1;
+      }
+
+      if (onStep) onStep(totalSteps, totalSteps);
+      return { aborted: false, freshBest, freshCandidates };
+    } catch (err) {
+      if (err?.name === 'AbortError' || err?.code === 'ABORTED' || mySeq !== this.opSeq) {
+        return { aborted: true };
+      }
+      throw err;
+    } finally {
+      if (mySeq === this.opSeq) this._searching = false;
+    }
+  }
 }
