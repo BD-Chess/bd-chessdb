@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261229-v15';
+import { detectInitialLanguage, t } from './i18n.js?v=20261229-v151';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -21,6 +21,8 @@ import {
   findKingSquare,
   parsePositionOrPgn,
   uciToSan,
+  smartQualityMask,
+  formatPvAsSan,
 } from './chess-logic.js';
 import {
   Z8ChessEngineController,
@@ -28,28 +30,28 @@ import {
   checkNnueCached,
   clearNnueCache,
   defaultWasmThreads,
-} from './engine-client.js?v=20261229-v15';
+} from './engine-client.js?v=20261229-v151';
 import {
   ChessEloTracker,
   ChessEloMath,
   createCurrentGameMetrics,
   styleDerived,
   playLearnExtraDerived,
-} from './elo-tracker.js?v=20261229-v15';
+} from './elo-tracker.js?v=20261229-v151';
 import {
   DeepEvalCache,
   fenCacheKey,
   isUnlimitedManualTimeControl,
   resolveEngineTurnDisposition,
   resolvePlayLearnSubmissionMode,
-} from './deep-eval-cache.js?v=20261229-v15';
+} from './deep-eval-cache.js?v=20261229-v151';
 import {
   TIME_CONTROLS,
   TIME_CONTROL_GROUPS,
   formatClockSeconds,
   applyMoveClockIncrement,
   formatPgnTimeControl,
-} from './time-controls.js?v=20261229-v15';
+} from './time-controls.js?v=20261229-v151';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -540,11 +542,40 @@ async function toggleAnalysis() {
       await stopAllSearches();
       state.isAnalysisEnabled = true;
     }
+    if (state.isEvaluatingPlayLearnUnlimited && state.playLearnUnlimitedCtx) {
+      // 0 ms instant badges & Misli PV lines without interrupting live ∞ Play & Learn deepening!
+      refreshPlayLearnUnlimitedLiveSnapshot(
+        state.playLearnUnlimitedCtx.fen,
+        state.playLearnUnlimitedCtx.candUcis
+      );
+      renderAll();
+      return;
+    }
+    if (state.isEngineThinking && state.engineSearchBestSnapshot) {
+      state.analysisSnapshot = state.engineSearchBestSnapshot;
+      state.analysisSnapshotFen = liveFen();
+      state.inspectorLines = state.engineSearchBestSnapshot.lines;
+      renderAll();
+      return;
+    }
     renderAll();
     triggerLiveAnalysis();
   } else {
     state.analysisSnapshot = null;
     state.analysisSnapshotFen = null;
+    if (state.isEvaluatingPlayLearnUnlimited && state.playLearnUnlimitedCtx) {
+      // Hide analysis badges without interrupting ongoing Play & Learn deepening!
+      refreshPlayLearnUnlimitedLiveSnapshot(
+        state.playLearnUnlimitedCtx.fen,
+        state.playLearnUnlimitedCtx.candUcis
+      );
+      renderAll();
+      return;
+    }
+    if (state.isEngineThinking) {
+      renderAll();
+      return;
+    }
     renderAll();
     await stopAnalysisOnly();
     renderAll();
@@ -948,11 +979,16 @@ function scheduleEngineMove(delayMs = 0) {
           state.inspectorNodes = snap.nodes;
           state.inspectorNps = snap.nps;
           state.inspectorLines = snap.lines;
+          if (state.isAnalysisEnabled) {
+            state.analysisSnapshot = snap;
+            state.analysisSnapshotFen = fen;
+          }
           if (snap.lines[0]) {
             state.evalCpWhite = snap.lines[0].scoreCpWhite;
           }
           renderHeader();
           renderEvalBar();
+          if (state.isAnalysisEnabled) renderBoardOverlays();
           renderStatus();
           if (state.activePanelTab === 'thinking') renderInspector();
         },
@@ -1106,6 +1142,60 @@ function finalizePlayLearnSnapshot(fen, picks, candUcis, snap) {
   }
 }
 
+function buildLiveLinesFromDeepCache(fen, candUcis, { includeGlobalTop5 = false } = {}) {
+  const side = fen.split(' ')[1] === 'b' ? 'b' : 'w';
+  const sign = side === 'b' ? -1 : 1;
+  const cached = deepEvalCache.inspect(fen);
+  const movesMap = cached?.moves || {};
+  const candSet = new Set((candUcis || []).map((u) => String(u).toLowerCase()));
+  const selected = new Map();
+
+  for (const u of candSet) {
+    if (movesMap[u]) selected.set(u, movesMap[u]);
+  }
+  if (includeGlobalTop5) {
+    const allSorted = Object.values(movesMap).sort((a, b) => {
+      const diff = (b.scoreCpWhite * sign) - (a.scoreCpWhite * sign);
+      return diff !== 0 ? diff : ((b.depth || 0) - (a.depth || 0));
+    });
+    for (const rec of allSorted.slice(0, 5)) {
+      if (!selected.has(rec.uci)) selected.set(rec.uci, rec);
+    }
+  }
+
+  const ordered = [...selected.values()].sort((a, b) => {
+    const diff = (b.scoreCpWhite * sign) - (a.scoreCpWhite * sign);
+    return diff !== 0 ? diff : ((b.depth || 0) - (a.depth || 0));
+  });
+  if (!ordered.length) return [];
+
+  const mask = smartQualityMask(ordered.map((r) => r.scoreCpWhite), side);
+  const lines = [];
+  for (let i = 0; i < ordered.length; i++) {
+    const rec = ordered[i];
+    const parsed = parseUci(rec.uci);
+    if (!parsed) continue;
+    const pvUci = Array.isArray(rec.pvUci) && rec.pvUci.length ? rec.pvUci : [rec.uci];
+    const sanMove = rec.san && rec.san !== rec.uci ? rec.san : uciToSan(fen, rec.uci);
+    lines.push({
+      rank: lines.length + 1,
+      uciMove: rec.uci,
+      from: parsed.from,
+      to: parsed.to,
+      fromSq: squareIndex(parsed.from),
+      toSq: squareIndex(parsed.to),
+      promotion: parsed.promotion || null,
+      scoreCpWhite: rec.scoreCpWhite,
+      depth: rec.depth || 1,
+      pvUci,
+      sanMove,
+      sanPv: formatPvAsSan(fen, pvUci, 8) || sanMove,
+      isQualityGood: Boolean(mask[i] || candSet.has(rec.uci)),
+    });
+  }
+  return lines;
+}
+
 function refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis) {
   const merged = deepEvalCache.buildMergedPlayLearnSnapshot({
     fen,
@@ -1116,8 +1206,26 @@ function refreshPlayLearnUnlimitedLiveSnapshot(fen, candUcis) {
   state.playLearnLastSnapshot = merged;
   state.evalCpWhite = merged.bestScoreCpWhite;
   state.inspectorDepth = Math.max(merged.bestDepth || 0, ...merged.candidates.map((c) => c.depth || 0));
+
+  const liveLines = buildLiveLinesFromDeepCache(fen, candUcis, {
+    includeGlobalTop5: state.isAnalysisEnabled,
+  });
+  state.inspectorLines = liveLines;
+
+  if (state.isAnalysisEnabled && liveLines.length) {
+    state.analysisSnapshot = {
+      depth: state.inspectorDepth || 1,
+      nodes: state.inspectorNodes || 0,
+      nps: state.inspectorNps || 0,
+      elapsedMs: 0,
+      lines: liveLines,
+    };
+    state.analysisSnapshotFen = fen;
+  }
+
   renderHeader();
   renderEvalBar();
+  renderBoardOverlays();
   renderStatus();
   if (state.activePanelTab === 'thinking') renderInspector();
   return merged;
@@ -1252,6 +1360,9 @@ async function cancelPlayLearnUnlimited() {
   await releaseWakeLock();
   await engine.stop();
   renderAll();
+  if (state.isAnalysisEnabled && !isGameOver() && isViewingLive()) {
+    triggerLiveAnalysis();
+  }
 }
 
 async function evaluatePlayLearnPicks() {
@@ -2129,6 +2240,7 @@ function renderClocks() {
     nameEl.textContent = title;
     timeEl.textContent = formatClock(rem);
     timeEl.classList.toggle('is-flagged', flagged);
+    timeEl.classList.toggle('is-unlimited', tc.initialSec <= 0);
   };
 
   renderOne(true);
@@ -2775,7 +2887,15 @@ function renderInspector() {
     if (!state.inspectorLines.length) {
       const empty = document.createElement('div');
       empty.className = 'inspector-empty';
-      empty.textContent = state.engineState === 'ready' ? tr('thinkingEmpty') : tr('thinkingWaiting');
+      if (state.engineState !== 'ready') {
+        empty.textContent = tr('thinkingWaiting');
+      } else if (state.isEvaluatingPlayLearnUnlimited || state.isEvaluatingPlayLearn) {
+        empty.textContent = tr('thinkingDeepeningPicks');
+      } else if (state.isEngineThinking || state.isAnalyzing || state.isAnalysisEnabled || state.isHintSearching) {
+        empty.textContent = tr('thinkingSearching');
+      } else {
+        empty.textContent = tr('thinkingEmpty');
+      }
       frag.appendChild(empty);
     } else {
       const list = document.createElement('div');
@@ -2894,12 +3014,14 @@ function renderNewGameModalContent() {
   for (const grp of TIME_CONTROL_GROUPS) {
     const groupEl = document.createElement('div');
     groupEl.className = 'tc-group';
-    const lbl = document.createElement('span');
-    lbl.className = 'tc-group-label';
-    if (grp.id === 'tcec') lbl.classList.add('is-tcec');
-    else if (grp.id === 'classical') lbl.classList.add('is-fide');
-    lbl.textContent = tr(grp.titleKey);
-    groupEl.appendChild(lbl);
+    if (grp.id !== 'unlimited') {
+      const lbl = document.createElement('span');
+      lbl.className = 'tc-group-label';
+      if (grp.id === 'tcec') lbl.classList.add('is-tcec');
+      else if (grp.id === 'classical') lbl.classList.add('is-fide');
+      lbl.textContent = tr(grp.titleKey);
+      groupEl.appendChild(lbl);
+    }
 
     const pills = document.createElement('div');
     pills.className = 'tc-pills';
@@ -2909,9 +3031,19 @@ function renderNewGameModalContent() {
       const b = document.createElement('button');
       b.type = 'button';
       const activeCls = grp.id === 'tcec' ? 'is-active-cyan' : 'is-active-gold';
-      b.className = `pill-btn tc-pill ${state.draftTimeControl === tc.id ? activeCls : ''}`;
+      const isInf = tc.id === 'untimed';
+      b.className = `pill-btn tc-pill ${isInf ? 'tc-pill-unlimited' : ''} ${state.draftTimeControl === tc.id ? activeCls : ''}`.trim();
       b.dataset.tcId = tc.id;
-      b.textContent = tc.label;
+      if (isInf) {
+        const glyph = document.createElement('span');
+        glyph.className = 'tc-inf-glyph';
+        glyph.textContent = '∞';
+        const txt = document.createElement('span');
+        txt.textContent = tr('tcGroupUnlimited');
+        b.append(glyph, txt);
+      } else {
+        b.textContent = tc.label;
+      }
       b.addEventListener('click', () => {
         state.draftTimeControl = tc.id;
         renderNewGameModalContent();
@@ -3856,7 +3988,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v15';
+      const k = 'z8chess.sw.reloaded.v151';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}

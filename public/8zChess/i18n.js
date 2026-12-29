@@ -129,6 +129,8 @@ export const I18N = {
     movesEmpty: 'No moves yet. Tap or drag a piece to play, or turn on Analysis for live Top-5 evals.',
     thinkingHeadingIdle: '8zVC ({backend} · {hash} MB)',
     thinkingEmpty: 'Tap Analysis for live MultiPV-5 lines & on-board badges, or Hint for the best move.',
+    thinkingDeepeningPicks: '8zVC deepening your selected moves...',
+    thinkingSearching: '8zVC calculating position...',
     thinkingWaiting: 'Waiting for 8zVC (C110_CV) WASM-SIMD128 to finish loading...',
 
     // Modals
@@ -414,6 +416,8 @@ export const I18N = {
     movesEmpty: 'Še ni potez. Klikni ali povleci figuro za igro ali vklopi Analizo za žive ocene najboljših 5 potez.',
     thinkingHeadingIdle: '8zVC ({backend} · {hash} MB)',
     thinkingEmpty: 'Vklopi Analizo za žive 5-linijske ocene na šahovnici ali Namig za najboljšo potezo.',
+    thinkingDeepeningPicks: '8zVC poglablja izbrane poteze...',
+    thinkingSearching: '8zVC računa pozicijo...',
     thinkingWaiting: 'Čakam, da se 8zVC (C110_CV) WASM-SIMD128 naloži...',
 
     // Modals

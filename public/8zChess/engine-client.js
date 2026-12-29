@@ -19,7 +19,7 @@ import {
   OMEN_BRIDGE_URL,
   probeOmenBridge,
   OmenNativeEngine,
-} from './omen-native-client.js?v=20261229-v15';
+} from './omen-native-client.js?v=20261229-v151';
 
 export const ENGINE_CACHE_NAME = '8zchess-nnue-v1.0-8zvc-c110';
 
