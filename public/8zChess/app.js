@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js';
+import { detectInitialLanguage, t } from './i18n.js?v=20261229-v12';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -26,14 +26,14 @@ import {
   STRENGTH_CONFIG,
   checkNnueCached,
   clearNnueCache,
-} from './engine-client.js';
+} from './engine-client.js?v=20261229-v12';
 import {
   ChessEloTracker,
   ChessEloMath,
   createCurrentGameMetrics,
   styleDerived,
   playLearnExtraDerived,
-} from './elo-tracker.js';
+} from './elo-tracker.js?v=20261229-v12';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -224,8 +224,10 @@ function syncMutualLinks() {
   const cbHref = resolveChessBestHref();
   const footerLink = byId('footerChessBestLink');
   const aboutLink = byId('aboutChessBestLink');
+  const archCbLink = byId('archLinkChessBest');
   if (footerLink) footerLink.href = cbHref;
   if (aboutLink) aboutLink.href = cbHref;
+  if (archCbLink) archCbLink.href = cbHref;
 }
 
 // ── Helper Getters ──
@@ -1878,9 +1880,13 @@ function renderNavStrip() {
   hideBtn.setAttribute('aria-pressed', String(state.hideBoardOverlays));
 
   byId('btnNavStart').title = tr('navStart');
+  byId('btnNavStart').setAttribute('aria-label', tr('navStart'));
   byId('btnNavPrev').title = tr('navPrev');
+  byId('btnNavPrev').setAttribute('aria-label', tr('navPrev'));
   byId('btnNavNext').title = tr('navNext');
+  byId('btnNavNext').setAttribute('aria-label', tr('navNext'));
   byId('btnNavEnd').title = tr('navEnd');
+  byId('btnNavEnd').setAttribute('aria-label', tr('navEnd'));
 }
 
 function renderQuickModeBar() {
@@ -2456,11 +2462,112 @@ function openSettingsModal(scrollToElo = false) {
   byId('cacheToast').hidden = true;
   byId('eloResetConfirmBar').hidden = true;
   byId('eloResetToast').hidden = true;
+  const archDet = byId('archResearchDetails');
+  if (archDet && !archDet.dataset.userToggled) {
+    archDet.open = window.innerWidth >= 768;
+  }
   renderSettingsModalContent();
   byId('modalSettings').showModal();
   if (scrollToElo) {
     byId('eloStatsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+}
+
+function makeArchItem(titleText, bodyText) {
+  const li = document.createElement('li');
+  const strong = document.createElement('strong');
+  strong.textContent = `${titleText} `;
+  li.append(strong, document.createTextNode(bodyText));
+  return li;
+}
+
+function renderArchResearchBlock() {
+  const wLabel = byId('nnueWeightsLabel');
+  const wActive = byId('nnueWeightActivePill');
+  const wRd = byId('nnueWeightRdPill');
+  if (wLabel) wLabel.textContent = tr('nnueWeightsLabel');
+  if (wActive) wActive.textContent = `● ${tr('nnueActiveLive')}`;
+  if (wRd) wRd.textContent = `◌ ${tr('nnueGen1Status')}`;
+
+  const sumEl = byId('archSummaryTitle');
+  const bodyEl = byId('archResearchBody');
+  if (!sumEl || !bodyEl) return;
+  sumEl.textContent = tr('archTitle');
+  bodyEl.innerHTML = '';
+
+  // Card 1: LIVE
+  const liveCard = document.createElement('div');
+  liveCard.className = 'arch-card is-live';
+  const liveHead = document.createElement('div');
+  liveHead.className = 'arch-card-head';
+  const liveBadge = document.createElement('span');
+  liveBadge.className = 'arch-badge is-live';
+  liveBadge.textContent = tr('archBadgeLive');
+  const liveSub = document.createElement('span');
+  liveSub.className = 'arch-card-sub';
+  liveSub.textContent = tr('archLiveSub');
+  liveHead.append(liveBadge, liveSub);
+  const liveList = document.createElement('ul');
+  liveList.className = 'arch-list';
+  liveList.append(
+    makeArchItem(tr('archLiveEngineTitle'), tr('archLiveEngineBody')),
+    makeArchItem(tr('archLiveUxTitle'), tr('archLiveUxBody'))
+  );
+  liveCard.append(liveHead, liveList);
+
+  // Card 2: ARENA · R&D
+  const rdCard = document.createElement('div');
+  rdCard.className = 'arch-card is-rd';
+  const rdHead = document.createElement('div');
+  rdHead.className = 'arch-card-head';
+  const rdBadge = document.createElement('span');
+  rdBadge.className = 'arch-badge is-rd';
+  rdBadge.textContent = tr('archBadgeRd');
+  const rdSub = document.createElement('span');
+  rdSub.className = 'arch-card-sub';
+  rdSub.textContent = tr('archRdSub');
+  rdHead.append(rdBadge, rdSub);
+  const rdList = document.createElement('ul');
+  rdList.className = 'arch-list';
+  rdList.append(
+    makeArchItem(tr('archRdNnueTitle'), tr('archRdNnueBody')),
+    makeArchItem(tr('archRdRetroTitle'), tr('archRdRetroBody')),
+    makeArchItem(tr('archRdRoseTitle'), tr('archRdRoseBody')),
+    makeArchItem(tr('archRdArenaTitle'), tr('archRdArenaBody'))
+  );
+  rdCard.append(rdHead, rdList);
+
+  // Cross-domain root note
+  const crossEl = document.createElement('p');
+  crossEl.className = 'arch-cross';
+  crossEl.textContent = tr('archCrossDomain');
+
+  // 3 clean links (Viridithas GitHub, ChessBest.org, BD x AI Lab)
+  const linksRow = document.createElement('div');
+  linksRow.className = 'arch-links';
+
+  const aViri = document.createElement('a');
+  aViri.id = 'archLinkViridithas';
+  aViri.className = 'arch-link is-gold';
+  aViri.href = 'https://github.com/cosmobobak/viridithas';
+  aViri.target = '_blank';
+  aViri.rel = 'noopener noreferrer';
+  aViri.textContent = `${tr('archLinkViridithas')} ↗`;
+
+  const aCb = document.createElement('a');
+  aCb.id = 'archLinkChessBest';
+  aCb.className = 'arch-link';
+  aCb.href = resolveChessBestHref();
+  aCb.textContent = `${tr('archLinkChessBest')} ↗`;
+
+  const aLab = document.createElement('a');
+  aLab.id = 'archLinkLab';
+  aLab.className = 'arch-link is-green';
+  aLab.href = 'https://www.mdlxdcc.org/';
+  aLab.textContent = `${tr('archLinkLab')} ↗`;
+
+  linksRow.append(aViri, aCb, aLab);
+  bodyEl.append(liveCard, rdCard, crossEl, linksRow);
 }
 
 function makeEloChip(label, value, colorCls = '') {
@@ -2638,6 +2745,7 @@ function renderSettingsModalContent() {
     : tr('statusLoading');
   byId('aboutNnueStatus').textContent = tr('aboutNnueStatus', { status: nnueStat });
   byId('btnClearNnueCache').textContent = tr('clearCacheBtn');
+  renderArchResearchBlock();
   const aboutViri = byId('aboutViridithas');
   aboutViri.textContent = '';
   aboutViri.appendChild(document.createTextNode(tr('aboutViridithasPrefix')));
@@ -2976,6 +3084,11 @@ function wireEvents() {
     ct.hidden = false;
   });
 
+  byId('archResearchDetails')?.addEventListener('toggle', () => {
+    const det = byId('archResearchDetails');
+    if (det && byId('modalSettings')?.open) det.dataset.userToggled = '1';
+  });
+
   // Keyboard shortcuts (desktop)
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('dialog[open]')) return;
@@ -2987,11 +3100,24 @@ function wireEvents() {
   });
 }
 
-// ── PWA Service Worker Registration ──
+// ── PWA Service Worker Registration (auto-updates without manual Ctrl+Shift+R) ──
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (!/^https?:$/.test(window.location.protocol)) return;
-  navigator.serviceWorker.register('/8zChess/sw.js', { scope: '/8zChess/' }).catch(() => {});
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    try {
+      const k = 'z8chess.sw.reloaded.v12';
+      if (sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k, '1');
+    } catch (_) {}
+    window.location.reload();
+  });
+  navigator.serviceWorker
+    .register('/8zChess/sw.js', { scope: '/8zChess/', updateViaCache: 'none' })
+    .then((reg) => reg.update().catch(() => {}))
+    .catch(() => {});
 }
 
 // ── Boot ──

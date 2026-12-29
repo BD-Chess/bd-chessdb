@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v11">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v12">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -47,7 +47,7 @@
 
     <!-- Responsive 2-Column Desktop / 1-Column Mobile Workspace -->
     <main class="workspace">
-      <section class="board-column" aria-label="Chessboard">
+      <section class="board-column" aria-label="Šahovnica">
         <!-- Top Player Clock -->
         <div id="topClockStrip" class="clock-strip">
           <div class="clock-player">
@@ -59,14 +59,14 @@
 
         <!-- Vertical Eval Bar + Interactive Chessboard -->
         <div class="board-stage">
-          <div id="evalBar" class="eval-bar" role="img" aria-label="Evaluation bar">
+          <div id="evalBar" class="eval-bar" role="img" aria-label="Stolpec ocene">
             <div id="evalBarTop" class="eval-bar-top"></div>
             <div class="eval-bar-mid" aria-hidden="true"></div>
           </div>
           <div id="boardFrame" class="board-frame">
-            <div id="boardGrid" class="board-grid" role="grid" aria-label="Interactive chessboard"></div>
+            <div id="boardGrid" class="board-grid" role="grid" aria-label="Interaktivna šahovnica"></div>
             <svg id="boardArrowsSvg" class="board-arrows-svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
-            <div id="boardBadgesLayer" class="board-badges-layer" aria-label="Analysis move evaluations"></div>
+            <div id="boardBadgesLayer" class="board-badges-layer" aria-label="Ocene potez analize"></div>
           </div>
         </div>
 
@@ -80,12 +80,12 @@
         </div>
 
         <!-- Always-Visible Move Navigation Bar (|<  <  Skrij/Prikaži  >  >|) -->
-        <nav class="nav-strip" aria-label="Move navigation">
-          <button type="button" id="btnNavStart" class="nav-btn" aria-label="First move" title="First move">|&lt;</button>
-          <button type="button" id="btnNavPrev" class="nav-btn" aria-label="Previous move" title="Previous move">&lt;</button>
+        <nav class="nav-strip" aria-label="Navigacija potez">
+          <button type="button" id="btnNavStart" class="nav-btn" aria-label="Začetek partije" title="Začetek partije">|&lt;</button>
+          <button type="button" id="btnNavPrev" class="nav-btn" aria-label="Prejšnja poteza" title="Prejšnja poteza">&lt;</button>
           <button type="button" id="btnToggleOverlays" class="nav-btn is-hide-toggle" aria-pressed="false">Skrij</button>
-          <button type="button" id="btnNavNext" class="nav-btn" aria-label="Next move" title="Next move">&gt;</button>
-          <button type="button" id="btnNavEnd" class="nav-btn" aria-label="Latest move" title="Latest move">&gt;|</button>
+          <button type="button" id="btnNavNext" class="nav-btn" aria-label="Naslednja poteza" title="Naslednja poteza">&gt;</button>
+          <button type="button" id="btnNavEnd" class="nav-btn" aria-label="Zadnja poteza" title="Zadnja poteza">&gt;|</button>
         </nav>
       </section>
 
@@ -319,7 +319,7 @@
           <button type="button" id="btnFmtPawns" class="pill-btn" data-eval-fmt="pawns">Kmeti (+0.45)</button>
         </div>
         <div class="divider"></div>
-        <span id="setSecAnalysisTime" class="sec-kicker is-green">ČAS ANALIZE (MULTIPV 5)</span>
+        <span id="setSecAnalysisTime" class="sec-kicker is-green">ČAS ANALIZE (5 LINIJ)</span>
         <div id="setAnalysisDurChoices" class="choice-grid-4"></div>
         <p id="setAnalysisDesc" class="toggle-desc"></p>
       </div>
@@ -330,16 +330,28 @@
         <div id="setThemeChoices" class="choice-grid-2"></div>
       </div>
 
-      <!-- About & Licenses + Mutual Links -->
+      <!-- About & Licenses + 8zVC Architecture & BD x AI Lab Research -->
       <div class="card-section is-gold">
         <span id="setSecAbout" class="sec-kicker is-gold">O PROGRAMU IN LICENCE</span>
         <p id="aboutEngineLine" class="about-mono"></p>
         <p id="aboutHonestNote" class="about-copy"></p>
-        <p id="aboutNnueStatus" class="about-mono"></p>
+        <div class="nnue-weights-box">
+          <span id="nnueWeightsLabel" class="sec-kicker is-green">UTEŽI NNUE</span>
+          <div class="nnue-weights-row">
+            <span id="nnueWeightActivePill" class="weight-pill is-live">● Viridithas v109 (CC0-1.0) · LIVE</span>
+            <span id="nnueWeightRdPill" class="weight-pill is-rd">◌ 8zVC NNUE+ Gen-1 · SPRT v teku</span>
+          </div>
+          <p id="aboutNnueStatus" class="about-mono"></p>
+        </div>
         <div class="choice-row">
           <button type="button" id="btnClearNnueCache" class="pill-btn">Počisti predpomnilnik NNUE brez povezave</button>
         </div>
         <div id="cacheToast" class="toast-msg" hidden></div>
+        <div class="divider"></div>
+        <details id="archResearchDetails" class="arch-details">
+          <summary id="archSummaryTitle" class="arch-summary">Arhitektura 8zVC in raziskave BD × AI Lab</summary>
+          <div id="archResearchBody" class="arch-body"></div>
+        </details>
         <div class="divider"></div>
         <p id="aboutViridithas" class="about-copy"></p>
         <div class="choice-grid-2">
@@ -351,6 +363,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261229-v12" type="module"></script>
 </body>
 </html>

@@ -1854,6 +1854,219 @@ dialog.app-modal[open] {
   line-height: 1.45;
   color: var(--cyan);
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* NNUE Weights Info Box (no fake switch, honest LIVE + R&D status) */
+.nnue-weights-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.nnue-weights-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.weight-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.weight-pill.is-live {
+  background: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: var(--green);
+}
+
+.weight-pill.is-rd {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px dashed rgba(245, 158, 11, 0.50);
+  color: var(--gold);
+}
+
+/* Collapsible 8zVC Architecture & BD x AI Lab Research Block */
+.arch-details {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  overflow: hidden;
+}
+
+.arch-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--cyan);
+  user-select: none;
+}
+
+.arch-summary::-webkit-details-marker {
+  display: none;
+}
+
+.arch-summary::after {
+  content: "▸";
+  font-size: 12px;
+  color: var(--cyan);
+  transition: transform 0.15s ease;
+  flex: 0 0 auto;
+}
+
+.arch-details[open] .arch-summary::after {
+  transform: rotate(90deg);
+}
+
+.arch-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+
+.arch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(2, 4, 9, 0.55);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.arch-card.is-live {
+  border-color: rgba(52, 211, 153, 0.34);
+}
+
+.arch-card.is-rd {
+  border-color: rgba(245, 158, 11, 0.34);
+}
+
+.arch-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arch-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  flex: 0 0 auto;
+}
+
+.arch-badge.is-live {
+  background: rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.65);
+  color: var(--green);
+}
+
+.arch-badge.is-rd {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.60);
+  color: var(--gold);
+}
+
+.arch-card-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.arch-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.85);
+  overflow-wrap: anywhere;
+}
+
+.arch-list strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.arch-cross {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(203, 213, 225, 0.88);
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(0, 229, 255, 0.06);
+  border: 1px solid rgba(0, 229, 255, 0.18);
+  overflow-wrap: anywhere;
+}
+
+.arch-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(0, 229, 255, 0.09);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  color: var(--cyan);
+}
+
+.arch-link:hover {
+  background: rgba(0, 229, 255, 0.18);
+  text-decoration: none;
+}
+
+.arch-link.is-green {
+  background: rgba(52, 211, 153, 0.10);
+  border-color: rgba(52, 211, 153, 0.30);
+  color: var(--green);
+}
+
+.arch-link.is-gold {
+  background: rgba(245, 158, 11, 0.10);
+  border-color: rgba(245, 158, 11, 0.30);
+  color: var(--gold);
 }
 
 .divider {
