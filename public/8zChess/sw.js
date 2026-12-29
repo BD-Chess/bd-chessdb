@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-shell-v1.6.2-20261229';
+const SHELL_CACHE = '8zchess-shell-v1.6.3-20261229';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -17,15 +17,15 @@ const SHELL_ASSETS = [
   '/8zChess/styles.css',
   '/8zChess/styles.css?v=20261229-v162',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20261229-v162',
+  '/8zChess/boot.js?v=20261229-v163',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20261229-v162',
+  '/8zChess/app.js?v=20261229-v163',
   '/8zChess/autosave.js',
   '/8zChess/autosave.js?v=20261229-v160',
   '/8zChess/chessdb-client.js',
   '/8zChess/chessdb-client.js?v=20261229-v160',
   '/8zChess/i18n.js',
-  '/8zChess/i18n.js?v=20261229-v160',
+  '/8zChess/i18n.js?v=20261229-v163',
   '/8zChess/pieces.js',
   '/8zChess/top-games.js',
   '/8zChess/chess-logic.js',

@@ -51,7 +51,7 @@ export const I18N = {
     cdbPolicyBest: 'Best (#1)',
     cdbPolicyVariety: 'Variety (≤ 10 cp)',
     cdbPlayerLabel: 'ChessDB → 8zVC',
-    cdbPlayerHandedOver: '8zVC (out of CDB)',
+    cdbPlayerHandedOver: '8zVC (CDB out of book)',
 
     // 3x3 Grid
     undo: 'Undo',
@@ -356,7 +356,7 @@ export const I18N = {
     cdbPolicyBest: 'Najboljša (#1)',
     cdbPolicyVariety: 'Raznolika (≤ 10 cp)',
     cdbPlayerLabel: 'ChessDB → 8zVC',
-    cdbPlayerHandedOver: '8zVC (izven baze)',
+    cdbPlayerHandedOver: '8zVC (CDB izven baze)',
 
     // 3x3 Grid
     undo: 'Razveljavi',
