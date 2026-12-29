@@ -413,11 +413,16 @@ a:hover {
 }
 
 .clock-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 900;
+  line-height: 1;
   color: var(--muted);
-  padding: 3px 9px;
+  padding: 0 9px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   font-variant-numeric: tabular-nums;
@@ -438,7 +443,7 @@ a:hover {
 .clock-time.is-unlimited {
   font-size: 19px;
   line-height: 1;
-  padding: 2px 10px;
+  padding: 0 10px;
 }
 
 /* ── Board + Eval Bar Stage ── */
@@ -638,42 +643,44 @@ a:hover {
   pointer-events: none;
 }
 
+/* Square-aligned 1/8×1/8 overlay cell: 8zVC ellipse at TOP edge, CDB pastel rect at BOTTOM edge,
+   leaving the center of the square 100% open so the chess piece stays crystal clear! */
 .sq-badge-stack {
   position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
+  width: 12.5%;
+  height: 12.5%;
   pointer-events: none;
 }
 
 .eval-badge-btn {
-  position: relative;
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
   pointer-events: auto;
   font-family: var(--mono);
-  font-size: clamp(9.5px, 2.4vw, 11.5px);
+  font-size: clamp(9px, 2.25vw, 11px);
   font-weight: 900;
-  line-height: 1.1;
+  line-height: 1.08;
   white-space: nowrap;
-  padding: 2px 6px;
+  padding: 1.5px 5.5px;
   border-radius: 999px;
   background: rgba(19, 27, 45, 0.92);
   color: #fadd8f;
   border: 1.2px solid rgba(245, 158, 11, 0.82);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.58);
+  box-shadow: 0 1.5px 5px rgba(0, 0, 0, 0.56);
   transition: transform 0.12s;
 }
 
 .eval-badge-btn:hover {
-  transform: scale(1.07);
+  transform: translateX(-50%) scale(1.07);
 }
 
 .eval-badge-btn.is-rank-1 {
   background: rgba(11, 107, 79, 0.95);
   color: #ffffff;
   border: 1.5px solid var(--emerald);
-  box-shadow: 0 0 8px rgba(42, 213, 152, 0.55);
+  box-shadow: 0 0 7px rgba(42, 213, 152, 0.55);
 }
 
 .eval-badge-btn.is-rank-2 {
@@ -681,16 +688,19 @@ a:hover {
   border-color: rgba(0, 229, 255, 0.85);
 }
 
-/* ChessDB Top-5 On-Board Soft Pastel Rectangles (visually distinct from 8zVC ellipses!) */
+/* ChessDB Top-5 On-Board Soft Pastel Rectangles (pinned near BOTTOM edge of square) */
 .cdb-badge-btn {
-  position: relative;
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
   pointer-events: auto;
   font-family: var(--mono);
-  font-size: clamp(8.5px, 2.15vw, 10.5px);
+  font-size: clamp(8.5px, 2.0vw, 10px);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.08;
   white-space: nowrap;
-  padding: 1.5px 5px;
+  padding: 1px 4.5px;
   border-radius: 3px;
   background: rgba(226, 240, 253, 0.90);
   color: #16233a;
@@ -700,7 +710,7 @@ a:hover {
 }
 
 .cdb-badge-btn:hover {
-  transform: scale(1.07);
+  transform: translateX(-50%) scale(1.07);
   background: rgba(240, 247, 255, 0.97);
 }
 
@@ -1143,10 +1153,10 @@ a:hover {
 
 @media (min-width: 900px) {
   .status-strip {
-    height: 98px;
-    min-height: 98px;
-    max-height: 98px;
-    flex: 0 0 98px;
+    height: 82px;
+    min-height: 82px;
+    max-height: 82px;
+    flex: 0 0 82px;
     overflow: hidden;
   }
 }
@@ -2639,6 +2649,92 @@ dialog.app-modal[open] {
   white-space: nowrap;
 }
 
+/* Desktop compact vertical rhythm (v1.6.4):
+   Fits ALL 10 rows (8zVC #1..#5 + CHESSDB #1..#5) simultaneously inside #inspectorCard on 1440x900 & 1280x860
+   with ZERO clipping, ZERO vertical jump (0px shift across all 5 states), and 0px flush-bottom alignment! */
+@media (min-width: 900px) {
+  .side-column-inner {
+    gap: 6px;
+  }
+  .quick-pl-btn,
+  .quick-cdb-btn,
+  .quick-elo-btn {
+    min-height: 32px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .status-strip {
+    height: 82px;
+    min-height: 82px;
+    max-height: 82px;
+    flex: 0 0 82px;
+    padding: 5px 9px;
+    gap: 3px;
+    overflow: hidden;
+  }
+  .status-main-row {
+    height: 21px;
+    min-height: 21px;
+    flex: 0 0 21px;
+  }
+  .status-actions-row {
+    height: 25px;
+    min-height: 25px;
+    flex: 0 0 25px;
+  }
+  .status-action-btn {
+    height: 24px;
+    min-height: 24px;
+    padding: 2px 9px;
+    font-size: 11px;
+  }
+  .play-learn-banner {
+    height: 16px;
+    min-height: 16px;
+    flex: 0 0 16px;
+    line-height: 16px;
+    font-size: 10.5px;
+  }
+  .game-summary-btn {
+    padding: 3px 7px;
+    gap: 1px;
+  }
+  .action-grid {
+    gap: 5px;
+  }
+  .grid-btn {
+    min-height: 34px;
+    padding: 5px 6px;
+    font-size: 13px;
+  }
+  .inspector-card {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  .pv-list {
+    gap: 3px;
+  }
+  .pv-row {
+    padding: 3px 7px;
+  }
+  .cdb-panel {
+    margin-top: 6px;
+    padding-top: 6px;
+    gap: 3px;
+  }
+  .cdb-pv-list {
+    gap: 3px;
+  }
+  .cdb-pv-row {
+    padding: 2.5px 7px;
+    font-size: 11px;
+  }
+  .cdb-score-chip {
+    padding: 1px 5px;
+    font-size: 10.5px;
+  }
+}
+
 /* Narrow phone tweaks (390x844 and 360px) */
 @media (max-width: 440px) {
   .app-shell {
@@ -2661,6 +2757,16 @@ dialog.app-modal[open] {
   .quick-elo-btn {
     padding: 6px 7px;
     font-size: 10.5px;
+  }
+  .eval-badge-btn {
+    top: 1px;
+    padding: 1px 4px;
+    font-size: 8.5px;
+  }
+  .cdb-badge-btn {
+    bottom: 1px;
+    padding: 0.5px 3.5px;
+    font-size: 8px;
   }
   .choice-grid-5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));

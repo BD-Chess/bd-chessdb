@@ -2676,6 +2676,8 @@ function squareCenterCoords(sqName) {
   const rowIdx = state.boardFlipped ? rank : (7 - rank);
   const colIdx = state.boardFlipped ? (7 - file) : file;
   return {
+    colPct: colIdx * 12.5,
+    rowPct: rowIdx * 12.5,
     xPct: (colIdx + 0.5) * 12.5,
     yPct: (rowIdx + 0.5) * 12.5,
     x800: (colIdx + 0.5) * 100,
@@ -2756,9 +2758,9 @@ function renderBoardOverlays() {
   }
   svg.innerHTML = svgParts.join('');
 
-  // 2. On-Board Eval Badges: 8zVC Top-5 ellipses + optional ChessDB (CDB) Top-5 soft pastel rectangles
-  //    Stacked inside .sq-badge-stack when sharing a target square (guaranteed zero overlap!),
-  //    or rendered cleanly on CDB's own destination square when recommendations differ.
+  // 2. On-Board Eval Badges: 8zVC Top-5 ellipses pinned near TOP edge of square,
+  //    optional ChessDB (CDB) Top-5 soft pastel rectangles pinned near BOTTOM edge of square,
+  //    keeping the entire square center 100% open so chess pieces stay crystal clear!
   layer.innerHTML = '';
   const cdbBadges = getCdbOnBoardBadges();
   if (!badges.length && !cdbBadges.length) return;
@@ -2773,18 +2775,13 @@ function renderBoardOverlays() {
     else sqMap.set(cm.to, { eng: null, cdb: cm });
   }
 
-  const g = createChess(displayedFen());
   for (const [sq, pair] of sqMap.entries()) {
     const pos = squareCenterCoords(sq);
-    const occupied = Boolean(g.get(sq));
-    const hasBoth = Boolean(pair.eng && pair.cdb);
-    const yShift = occupied ? (hasBoth ? -1.4 : -3.2) : 0;
-
     const stack = document.createElement('div');
     stack.className = 'sq-badge-stack';
     stack.dataset.sq = sq;
-    stack.style.left = `${pos.xPct}%`;
-    stack.style.top = `${pos.yPct + yShift}%`;
+    stack.style.left = `${pos.colPct}%`;
+    stack.style.top = `${pos.rowPct}%`;
 
     if (pair.eng) {
       const line = pair.eng;
@@ -4553,7 +4550,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v163';
+      const k = 'z8chess.sw.reloaded.v164';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
