@@ -551,10 +551,17 @@ async function toggleAnalysis() {
       renderAll();
       return;
     }
-    if (state.isEngineThinking && state.engineSearchBestSnapshot) {
-      state.analysisSnapshot = state.engineSearchBestSnapshot;
-      state.analysisSnapshotFen = liveFen();
-      state.inspectorLines = state.engineSearchBestSnapshot.lines;
+    if (state.isEngineThinking) {
+      if (!isTournamentLocked() && isUnlimitedTime()) {
+        // Restart ∞ engine turn seamlessly with MultiPV=5 (TT stays warm on WASM-MT & OMEN Native!)
+        scheduleEngineMove(0);
+        return;
+      }
+      if (state.engineSearchBestSnapshot) {
+        state.analysisSnapshot = state.engineSearchBestSnapshot;
+        state.analysisSnapshotFen = liveFen();
+        state.inspectorLines = state.engineSearchBestSnapshot.lines;
+      }
       renderAll();
       return;
     }
@@ -963,11 +970,12 @@ function scheduleEngineMove(delayMs = 0) {
     }
 
     try {
+      const wantMultiPv5 = state.isAnalysisEnabled && !isTournamentLocked();
       const res = await engine.search({
         fen,
         historyUci,
         customStart: state.customStart,
-        multiPv: 1,
+        multiPv: wantMultiPv5 ? 5 : 1,
         depth: searchDepth,
         movetime,
         infinite: unlimited,
@@ -979,7 +987,8 @@ function scheduleEngineMove(delayMs = 0) {
           state.inspectorNodes = snap.nodes;
           state.inspectorNps = snap.nps;
           state.inspectorLines = snap.lines;
-          if (state.isAnalysisEnabled) {
+          const showAna = state.isAnalysisEnabled && !isTournamentLocked();
+          if (showAna) {
             state.analysisSnapshot = snap;
             state.analysisSnapshotFen = fen;
           }
@@ -988,7 +997,7 @@ function scheduleEngineMove(delayMs = 0) {
           }
           renderHeader();
           renderEvalBar();
-          if (state.isAnalysisEnabled) renderBoardOverlays();
+          if (showAna) renderBoardOverlays();
           renderStatus();
           if (state.activePanelTab === 'thinking') renderInspector();
         },
@@ -1024,6 +1033,10 @@ function scheduleEngineMove(delayMs = 0) {
           state.inspectorNodes = res.snapshot.nodes;
           state.inspectorNps = res.snapshot.nps;
           state.inspectorLines = res.snapshot.lines;
+          if (state.isAnalysisEnabled && !isTournamentLocked()) {
+            state.analysisSnapshot = res.snapshot;
+            state.analysisSnapshotFen = fen;
+          }
           if (res.snapshot.lines[0]) state.evalCpWhite = res.snapshot.lines[0].scoreCpWhite;
         }
         renderAll();
@@ -3988,7 +4001,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v151';
+      const k = 'z8chess.sw.reloaded.v152';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
