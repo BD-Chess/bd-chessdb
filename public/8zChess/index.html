@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v160">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v162">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -104,15 +104,15 @@
           </button>
         </div>
 
-        <!-- Compact Status Strip -->
-        <div class="status-strip" role="status" aria-live="polite">
+        <!-- Compact Status Strip (Fixed-Height 0px Jump Lock) -->
+        <div id="statusCard" class="status-strip" role="status" aria-live="polite">
           <div class="status-main-row">
             <div id="statusLeft" class="status-left">
               <span id="statusText" class="status-text">Beli na potezi</span>
             </div>
             <div id="statusRight" class="status-right"></div>
           </div>
-          <div id="statusActionsRow" class="status-actions-row" hidden>
+          <div id="statusActionsRow" class="status-actions-row is-empty">
             <button type="button" id="btnPlayNow" class="status-action-btn is-primary-green" hidden>▶ Odigraj</button>
             <button type="button" id="btnStopEngine" class="status-action-btn is-stop-red" hidden>■ Ustavi</button>
             <button type="button" id="btnResumeEngine" class="status-action-btn is-primary-green" hidden>▶ Nadaljuj</button>
@@ -120,7 +120,7 @@
             <button type="button" id="btnPlayLearnClear" class="status-action-btn is-subtle" hidden>✕ Počisti</button>
             <button type="button" id="btnPlayLearnCancel" class="status-action-btn is-stop-red" hidden>✕ Prekliči</button>
           </div>
-          <div id="playLearnBanner" class="play-learn-banner" hidden></div>
+          <div id="playLearnBanner" class="play-learn-banner is-empty"></div>
           <button type="button" id="gameSummaryBtn" class="game-summary-btn" hidden></button>
         </div>
 
@@ -414,6 +414,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20261229-v161" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261229-v162" type="module"></script>
 </body>
 </html>

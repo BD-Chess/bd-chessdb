@@ -3017,7 +3017,8 @@ function renderStatus() {
     addText(tr('toMove', { side: sideLabel }) + (inCheck ? tr('checkSuffix') : ''), inCheck ? 'is-check' : '');
   }
 
-  // Persistent status action buttons (zero DOM destruction during rapid onSnapshot updates!)
+  // Persistent status action buttons (fixed slot height via .is-empty -> 0 px layout shift!)
+  const hasSummaryCard = Boolean(summaryBtn && isGameOver() && isViewingLive() && state.lastGameSummary);
   if (actionsRow) {
     btnPlayNow.hidden = !showPlayNow;
     btnPlayNow.textContent = `▶ ${tr('playNow')}`;
@@ -3043,7 +3044,9 @@ function renderStatus() {
       btnPlCancel.textContent = `✕ ${tr('cancel')}`;
     }
 
-    actionsRow.hidden = !(showPlayNow || showStopEngine || showResumeEngine || showPlContinue || showPlClear || showPlCancel);
+    const hasAnyAction = showPlayNow || showStopEngine || showResumeEngine || showPlContinue || showPlClear || showPlCancel;
+    actionsRow.hidden = hasSummaryCard;
+    actionsRow.classList.toggle('is-empty', !hasAnyAction);
   }
 
   // Right status badges
@@ -3098,20 +3101,32 @@ function renderStatus() {
     right.appendChild(aWrap);
   }
 
-  if (state.isEvaluatingPlayLearnUnlimited && liveUnlimitedBanner) {
+  if (hasSummaryCard) {
+    plBanner.hidden = true;
+    plBanner.classList.add('is-empty');
+  } else if (state.isEvaluatingPlayLearnUnlimited && liveUnlimitedBanner) {
     plBanner.hidden = false;
+    plBanner.classList.remove('is-empty');
     plBanner.textContent = liveUnlimitedBanner;
+    plBanner.title = liveUnlimitedBanner;
     plBanner.classList.add('is-success');
   } else if (isPlayLearnMode() && state.playLearnBanner) {
     plBanner.hidden = false;
+    plBanner.classList.remove('is-empty');
     plBanner.textContent = state.playLearnBanner;
+    plBanner.title = state.playLearnBanner;
     plBanner.classList.toggle('is-success', state.playLearnBannerIsSuccess);
   } else if (isCdbMatchMode() && state.cdbTurnNotice) {
     plBanner.hidden = false;
+    plBanner.classList.remove('is-empty');
     plBanner.textContent = state.cdbTurnNotice;
+    plBanner.title = state.cdbTurnNotice;
     plBanner.classList.toggle('is-success', !state.cdbHandedOver);
   } else {
-    plBanner.hidden = true;
+    plBanner.hidden = false;
+    plBanner.classList.add('is-empty');
+    plBanner.textContent = '\u00a0';
+    plBanner.title = '';
   }
 
   // End-of-game ELO summary card (1:1 with iOS ContentView)
@@ -4538,7 +4553,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v161';
+      const k = 'z8chess.sw.reloaded.v162';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
