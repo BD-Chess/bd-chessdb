@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261229-v12';
+import { detectInitialLanguage, t } from './i18n.js?v=20261229-v13';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -26,14 +26,14 @@ import {
   STRENGTH_CONFIG,
   checkNnueCached,
   clearNnueCache,
-} from './engine-client.js?v=20261229-v12';
+} from './engine-client.js?v=20261229-v13';
 import {
   ChessEloTracker,
   ChessEloMath,
   createCurrentGameMetrics,
   styleDerived,
   playLearnExtraDerived,
-} from './elo-tracker.js?v=20261229-v12';
+} from './elo-tracker.js?v=20261229-v13';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -137,6 +137,8 @@ const state = {
 
   // Search flags
   isEngineThinking: false,
+  engineTurnPaused: false,
+  engineSearchBestSnapshot: null,
   isHintSearching: false,
   hintMove: null, // { from, to, uci }
   isAnalysisEnabled: false,
@@ -450,6 +452,7 @@ async function stopAllSearches() {
   clearTimeout(selfPlayDelayTimer);
   stopAnalysisTimer();
   state.isEngineThinking = false;
+  state.engineSearchBestSnapshot = null;
   state.isHintSearching = false;
   state.isAnalyzing = false;
   state.isEvaluatingPlayLearn = false;
@@ -659,6 +662,128 @@ async function requestOrStopHint() {
 }
 
 // ── Engine Move Execution ──
+function pickInstantFallbackMove(fen) {
+  const g = createChess(fen);
+  const legal = g.moves({ verbose: true });
+  if (!legal.length) return null;
+  const side = g.turn();
+  const sign = side === 'w' ? 1 : -1;
+  let best = legal[0];
+  let bestScore = -Infinity;
+  for (const m of legal) {
+    g.move(m);
+    let sc;
+    if (g.in_checkmate()) sc = 90000;
+    else if (g.in_draw() || g.in_stalemate()) sc = 0;
+    else sc = staticEvalWhite(g.fen()) * sign;
+    g.undo();
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = m;
+    }
+  }
+  return best;
+}
+
+function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
+  if (snapshot) {
+    state.inspectorDepth = snapshot.depth;
+    state.inspectorNodes = snapshot.nodes;
+    state.inspectorNps = snapshot.nps;
+    state.inspectorLines = snapshot.lines;
+    if (snapshot.lines[0]) {
+      state.evalCpWhite = snapshot.lines[0].scoreCpWhite;
+    }
+  }
+
+  // Score the preceding human move (0 ms extra search overhead!) for Tournament / Free Play
+  const humanColor = humanColorForMode();
+  if (
+    state.pendingHumanStyle &&
+    state.pendingHumanEvalBeforeStm != null &&
+    humanColor &&
+    snapshot?.lines?.[0]
+  ) {
+    const sign = humanColor === 'w' ? 1 : -1;
+    const afterStm = snapshot.lines[0].scoreCpWhite * sign;
+    const cpLoss = ChessEloMath.clampedCpLoss(state.pendingHumanEvalBeforeStm, afterStm);
+    const isExactTop1 = state.pendingHumanExpectedBestUci
+      ? (state.pendingHumanMoveUci === state.pendingHumanExpectedBestUci || cpLoss === 0)
+      : (cpLoss === 0);
+    eloTracker.recordStandardMove({
+      style: state.pendingHumanStyle,
+      beforeStm: state.pendingHumanEvalBeforeStm,
+      afterStm,
+      exactTop1: isExactTop1,
+      gameMetrics: state.currentGameMetrics,
+    });
+    state.pendingHumanEvalBeforeStm = null;
+    state.pendingHumanMoveUci = null;
+    state.pendingHumanExpectedBestUci = null;
+    state.pendingHumanStyle = null;
+  }
+
+  const ponderUci = snapshot?.lines?.[0]?.pvUci?.[1] || null;
+  const g = createChess(fen);
+  let mv = null;
+  const candidateUci = bestUci || snapshot?.lines?.[0]?.uciMove || null;
+  if (candidateUci) {
+    const p = parseUci(candidateUci);
+    if (p) mv = g.move({ from: p.from, to: p.to, promotion: p.promotion });
+  }
+  if (!mv) {
+    const fb = pickInstantFallbackMove(fen);
+    if (fb) mv = g.move({ from: fb.from, to: fb.to, promotion: fb.promotion });
+  }
+  if (mv) {
+    commitMove({ from: mv.from, to: mv.to, promotion: mv.promotion });
+    state.lastKnownBestMoveUci = ponderUci;
+  } else {
+    renderAll();
+  }
+}
+
+async function playNow() {
+  if (!state.isEngineThinking || isGameOver()) return;
+  const fen = liveFen();
+  const snap = state.engineSearchBestSnapshot;
+  const bestUci = snap?.lines?.[0]?.uciMove || null;
+
+  // Cancel active search cleanly & play best-so-far move IMMEDIATELY (0 ms UI latency!)
+  searchRunId++;
+  clearTimeout(selfPlayDelayTimer);
+  state.isEngineThinking = false;
+  state.engineTurnPaused = false;
+  state.engineSearchBestSnapshot = null;
+
+  // Terminate synchronous WASM search immediately; engine.stop() increments opSeq synchronously
+  // before commitMove() schedules any next move, so subsequent searches cleanly await worker respawn.
+  engine.stop().catch(() => {});
+  releaseWakeLock().catch(() => {});
+
+  applyEngineResultAndCommit({ fen, bestUci, snapshot: snap });
+}
+
+async function stopEngineThinking() {
+  if (!state.isEngineThinking) return;
+  if (isEngineVsEngine()) {
+    state.isSelfPlayPaused = true;
+  } else {
+    state.engineTurnPaused = true;
+  }
+  await stopAllSearches();
+}
+
+function resumeEngineThinking() {
+  if (isGameOver()) return;
+  state.engineTurnPaused = false;
+  if (isEngineVsEngine()) {
+    state.isSelfPlayPaused = false;
+  }
+  state.viewingPly = state.moveHistory.length;
+  scheduleEngineMove(80);
+}
+
 function scheduleEngineMove(delayMs = 0) {
   if (isGameOver()) return;
   if (isEngineVsEngine() && state.isSelfPlayPaused) return;
@@ -669,6 +794,8 @@ function scheduleEngineMove(delayMs = 0) {
   state.isAnalyzing = false;
   state.isHintSearching = false;
   state.hintMove = null;
+  state.engineTurnPaused = false;
+  state.engineSearchBestSnapshot = null;
   state.isEngineThinking = true;
   acquireWakeLock();
   renderAll();
@@ -679,10 +806,13 @@ function scheduleEngineMove(delayMs = 0) {
     const historyUci = state.customStart ? [] : state.moveHistory.map((m) => m.uci);
     const cfg = STRENGTH_CONFIG[prefs.strength] || STRENGTH_CONFIG.max;
 
-    // Smart clock-aware cap in timed games for Max Power / Strong
+    // Unlimited (∞) lets Max Power / Strong think much deeper (30 s / 8 s), with instant "Play Now" button.
+    // Timed games keep the smart clock-aware budget.
     let movetime = cfg.movetimeMs;
     const tc = TIME_CONTROLS[prefs.timeControl];
-    if (tc.initialSec > 0 && cfg.depth === 0) {
+    if (tc.initialSec <= 0 && cfg.depth === 0) {
+      movetime = prefs.strength === 'max' ? 30000 : 8000;
+    } else if (tc.initialSec > 0 && cfg.depth === 0) {
       const side = createChess(fen).turn();
       const remSec = side === 'w' ? state.whiteTimeRemaining : state.blackTimeRemaining;
       if (remSec > 0) {
@@ -701,6 +831,7 @@ function scheduleEngineMove(delayMs = 0) {
         movetime,
         onSnapshot(snap) {
           if (runId !== searchRunId) return;
+          state.engineSearchBestSnapshot = snap;
           state.inspectorDepth = snap.depth;
           state.inspectorNodes = snap.nodes;
           state.inspectorNps = snap.nps;
@@ -715,71 +846,22 @@ function scheduleEngineMove(delayMs = 0) {
       });
       if (runId !== searchRunId) return;
       state.isEngineThinking = false;
+      state.engineSearchBestSnapshot = null;
       await releaseWakeLock();
       if (res.aborted) {
         renderAll();
         return;
       }
 
-      if (res.snapshot) {
-        state.inspectorDepth = res.snapshot.depth;
-        state.inspectorNodes = res.snapshot.nodes;
-        state.inspectorNps = res.snapshot.nps;
-        state.inspectorLines = res.snapshot.lines;
-        if (res.snapshot.lines[0]) {
-          state.evalCpWhite = res.snapshot.lines[0].scoreCpWhite;
-        }
-      }
-
-      // Score the preceding human move (0 ms extra search overhead!) for Tournament / Free Play
-      const humanColor = humanColorForMode();
-      if (
-        state.pendingHumanStyle &&
-        state.pendingHumanEvalBeforeStm != null &&
-        humanColor &&
-        res.snapshot?.lines?.[0]
-      ) {
-        const sign = humanColor === 'w' ? 1 : -1;
-        const afterStm = res.snapshot.lines[0].scoreCpWhite * sign;
-        const cpLoss = ChessEloMath.clampedCpLoss(state.pendingHumanEvalBeforeStm, afterStm);
-        const isExactTop1 = state.pendingHumanExpectedBestUci
-          ? (state.pendingHumanMoveUci === state.pendingHumanExpectedBestUci || cpLoss === 0)
-          : (cpLoss === 0);
-        eloTracker.recordStandardMove({
-          style: state.pendingHumanStyle,
-          beforeStm: state.pendingHumanEvalBeforeStm,
-          afterStm,
-          exactTop1: isExactTop1,
-          gameMetrics: state.currentGameMetrics,
-        });
-        state.pendingHumanEvalBeforeStm = null;
-        state.pendingHumanMoveUci = null;
-        state.pendingHumanExpectedBestUci = null;
-        state.pendingHumanStyle = null;
-      }
-
-      const ponderUci = res.snapshot?.lines?.[0]?.pvUci?.[1] || null;
-
-      const bestUci = res.bestMove;
-      const g = createChess(fen);
-      let mv = null;
-      if (bestUci) {
-        const p = parseUci(bestUci);
-        if (p) mv = g.move({ from: p.from, to: p.to, promotion: p.promotion });
-      }
-      if (!mv) {
-        const fallback = g.moves({ verbose: true })[0];
-        if (fallback) mv = g.move(fallback);
-      }
-      if (mv) {
-        commitMove({ from: mv.from, to: mv.to, promotion: mv.promotion });
-        state.lastKnownBestMoveUci = ponderUci;
-      } else {
-        renderAll();
-      }
+      applyEngineResultAndCommit({
+        fen,
+        bestUci: res.bestMove,
+        snapshot: res.snapshot,
+      });
     } catch (_) {
       if (runId !== searchRunId) return;
       state.isEngineThinking = false;
+      state.engineSearchBestSnapshot = null;
       await releaseWakeLock();
       renderAll();
     }
@@ -913,11 +995,9 @@ async function evaluatePlayLearnPicks() {
       state.playLearnAttempt += 1;
       const nextTarget = playLearnTargetCount();
       state.playLearnBannerIsSuccess = false;
-      state.playLearnBanner = tr('playLearnNoneGood', {
-        n: candUcis.length,
-        next: nextTarget,
-        attempt: state.playLearnAttempt,
-      });
+      state.playLearnBanner = candUcis.length === 1
+        ? tr('playLearnOneNotGood', { next: nextTarget, attempt: state.playLearnAttempt })
+        : tr('playLearnNoneGood', { n: candUcis.length, next: nextTarget, attempt: state.playLearnAttempt });
       renderAll();
     }
   } catch (_) {
@@ -1123,6 +1203,7 @@ async function resetGame() {
   state.inspectorNodes = 0;
   state.inspectorNps = 0;
   state.isSelfPlayPaused = false;
+  state.engineTurnPaused = false;
   clearPlayLearnRound(true);
   resetCurrentGameEloScratch();
 
@@ -1246,6 +1327,7 @@ async function loadPositionOrPgn(rawText) {
   state.analysisSnapshot = null;
   state.pendingPromotion = null;
   state.isSelfPlayPaused = isEngineVsEngine();
+  state.engineTurnPaused = false;
   clearPlayLearnRound(false);
   resetCurrentGameEloScratch();
 
@@ -1926,6 +2008,12 @@ function renderQuickModeBar() {
 function renderStatus() {
   const left = byId('statusLeft');
   const right = byId('statusRight');
+  const actionsRow = byId('statusActionsRow');
+  const btnPlayNow = byId('btnPlayNow');
+  const btnStopEngine = byId('btnStopEngine');
+  const btnResumeEngine = byId('btnResumeEngine');
+  const btnPlContinue = byId('btnPlayLearnContinue');
+  const btnPlClear = byId('btnPlayLearnClear');
   const plBanner = byId('playLearnBanner');
   const summaryBtn = byId('gameSummaryBtn');
   left.innerHTML = '';
@@ -1943,21 +2031,20 @@ function renderStatus() {
     left.appendChild(s);
   };
 
+  let showPlayNow = false;
+  let showStopEngine = false;
+  let showResumeEngine = false;
+  let showPlContinue = false;
+  let showPlClear = false;
+
   if (state.isEvaluatingPlayLearn) {
     addSpinner('is-gold');
     addText(tr('evaluatingPlayLearn', state.playLearnEvalProgress), 'is-gold');
   } else if (state.isEngineThinking) {
     addSpinner();
     addText(tr('engineThinking'), 'is-green');
-    const stopBtn = document.createElement('button');
-    stopBtn.type = 'button';
-    stopBtn.className = 'mini-pill';
-    stopBtn.textContent = tr('stop');
-    stopBtn.addEventListener('click', async () => {
-      if (isEngineVsEngine()) state.isSelfPlayPaused = true;
-      await stopAllSearches();
-    });
-    left.appendChild(stopBtn);
+    showPlayNow = true;
+    showStopEngine = true;
   } else if (state.isHintSearching) {
     addSpinner('is-cyan');
     addText(tr('hintSearching'), 'is-cyan');
@@ -1971,6 +2058,9 @@ function renderStatus() {
       msg = tr(state.status.type);
     }
     addText(msg, 'is-gold');
+  } else if (state.engineTurnPaused && isViewingLive() && !isHumanTurn() && !isEngineVsEngine()) {
+    addText(tr('enginePaused'), 'is-gold');
+    showResumeEngine = true;
   } else if (isPlayLearnPickActive()) {
     const pill = document.createElement('span');
     pill.className = 'mini-pill';
@@ -1979,6 +2069,10 @@ function renderStatus() {
       target: playLearnTargetCount(),
     });
     left.appendChild(pill);
+    if (state.playLearnPicks.length >= 1) {
+      showPlContinue = true;
+      showPlClear = true;
+    }
   } else if (!isViewingLive()) {
     addText(tr('reviewingPly', { ply: state.viewingPly, total: state.moveHistory.length }), 'is-cyan');
   } else {
@@ -1986,6 +2080,30 @@ function renderStatus() {
     const sideLabel = g.turn() === 'w' ? tr('white') : tr('black');
     const inCheck = g.in_check();
     addText(tr('toMove', { side: sideLabel }) + (inCheck ? tr('checkSuffix') : ''), inCheck ? 'is-check' : '');
+  }
+
+  // Persistent status action buttons (zero DOM destruction during rapid onSnapshot updates!)
+  if (actionsRow) {
+    btnPlayNow.hidden = !showPlayNow;
+    btnPlayNow.textContent = `▶ ${tr('playNow')}`;
+    btnPlayNow.title = tr('playNowTitle');
+
+    btnStopEngine.hidden = !showStopEngine;
+    btnStopEngine.textContent = `■ ${tr('stop')}`;
+    btnStopEngine.title = tr('stopEngineTitle');
+
+    btnResumeEngine.hidden = !showResumeEngine;
+    btnResumeEngine.textContent = `▶ ${tr('resume')}`;
+
+    btnPlContinue.hidden = !showPlContinue;
+    btnPlContinue.textContent = `▶ ${tr('continueBtn')}`;
+    btnPlContinue.title = tr('continueTitle');
+
+    btnPlClear.hidden = !showPlClear;
+    btnPlClear.textContent = `✕ ${tr('clear')}`;
+    btnPlClear.title = tr('playLearnClearTitle');
+
+    actionsRow.hidden = !(showPlayNow || showStopEngine || showResumeEngine || showPlContinue || showPlClear);
   }
 
   // Right status badges
@@ -1996,7 +2114,13 @@ function renderStatus() {
     right.appendChild(tPill);
   }
 
-  if (isEngineVsEngine() && !isGameOver()) {
+  if (state.isEngineThinking && state.inspectorDepth > 0) {
+    const dPill = document.createElement('span');
+    dPill.className = 'mini-pill is-green';
+    const knps = state.inspectorNps ? ` · ${Math.round(state.inspectorNps / 1000)}${tr('knpsShort')}` : '';
+    dPill.textContent = `${tr('depthShort')}${state.inspectorDepth}${knps}`;
+    right.appendChild(dPill);
+  } else if (isEngineVsEngine() && !isGameOver()) {
     const pBtn = document.createElement('button');
     pBtn.type = 'button';
     pBtn.className = 'mini-pill';
@@ -2842,6 +2966,20 @@ function wireEvents() {
   byId('btnQuickPlayLearn').addEventListener('click', toggleQuickPlayLearn);
   byId('quickEloBadge').addEventListener('click', () => openSettingsModal(true));
   byId('gameSummaryBtn').addEventListener('click', () => openSettingsModal(true));
+  byId('btnPlayNow').addEventListener('click', playNow);
+  byId('btnStopEngine').addEventListener('click', stopEngineThinking);
+  byId('btnResumeEngine').addEventListener('click', resumeEngineThinking);
+  byId('btnPlayLearnContinue').addEventListener('click', () => {
+    if (isPlayLearnPickActive() && state.playLearnPicks.length >= 1) {
+      evaluatePlayLearnPicks();
+    }
+  });
+  byId('btnPlayLearnClear').addEventListener('click', () => {
+    if (state.playLearnPicks.length > 0) {
+      state.playLearnPicks = [];
+      renderAll();
+    }
+  });
   byId('btnFlip').addEventListener('click', () => {
     state.boardFlipped = !state.boardFlipped;
     renderClocks();
@@ -3108,7 +3246,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v12';
+      const k = 'z8chess.sw.reloaded.v13';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
