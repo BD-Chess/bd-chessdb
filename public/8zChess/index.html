@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v141">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v15">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -303,6 +303,30 @@
         <div id="eloCardsList" class="elo-cards-list"></div>
       </div>
 
+      <!-- Engine Source, CPU Threads (Lazy SMP) & Hash -->
+      <div id="enginePerfSection" class="card-section is-cyan">
+        <span id="setSecEnginePerf" class="sec-kicker">MOTOR, CPU NITI IN HASH</span>
+        <div class="engine-status-box">
+          <div class="engine-status-head">
+            <span id="engineBackendPill" class="engine-backend-pill">● 8zVC WASM-MT</span>
+            <button type="button" id="btnCheckOmen" class="engine-check-btn">↻ Preveri</button>
+          </div>
+          <div id="engineOmenStatus" class="engine-omen-status">OMEN 127.0.0.1:18845: Ni zaznan</div>
+        </div>
+        <span id="setSecEngineSource" class="sec-kicker is-gold">VIR MOTORJA</span>
+        <div class="choice-grid-2">
+          <button type="button" id="btnSrcAuto" class="pill-btn" data-engine-src="auto">Samodejno (OMEN Turbo → WASM)</button>
+          <button type="button" id="btnSrcWasm" class="pill-btn" data-engine-src="wasm">Samo WASM</button>
+        </div>
+        <div class="divider"></div>
+        <span id="setSecThreads" class="sec-kicker is-green">CPU NITI (LAZY SMP)</span>
+        <div id="setThreadChoices" class="engine-pills-grid"></div>
+        <p id="setThreadsCaption" class="toggle-desc"></p>
+        <div class="divider"></div>
+        <span id="setSecHash" class="sec-kicker">HASH (TT POMNILNIK)</span>
+        <div id="setHashChoices" class="engine-pills-grid"></div>
+      </div>
+
       <!-- Gameplay & Tournament Rules -->
       <div class="card-section">
         <span id="setSecGameplay" class="sec-kicker">IGRANJE IN MOTOR</span>
@@ -372,6 +396,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20261229-v141" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261229-v15" type="module"></script>
 </body>
 </html>

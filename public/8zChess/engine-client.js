@@ -1,7 +1,8 @@
-/* 8zChess Web PWA — High-Level 8zVC (C110_CV) Engine Controller
- * Reuses shared /chess/engines/8zchess/v1.0-8zvc-c110/ (with automatic fallback to
- * /engines/8zchess/v1.0-8zvc-c110/ on chessbest.org). Hash 64 MB, DCC-TM C110_CV.
- * Supports single-move play, MultiPV-5 live analysis, fast Hint, and 3-candidate Play & Learn.
+/* 8zChess Web PWA — Unified 3-Tier 8zVC (C110_CV) Engine Controller (v1.5)
+ * Tier 1: Optional local OMEN Native Turbo (http://127.0.0.1:18845, AVX2/AVX-512, 1..12T, 16..1024 MiB Hash)
+ * Tier 2: Multi-Threaded Browser WASM-SIMD128 + SharedArrayBuffer Lazy SMP (v1.1-8zvc-mt, 1..8T, 16..256 MiB Hash)
+ * Tier 3: Safe Single-Thread Fallback WASM-SIMD128 (v1.0-8zvc-c110, 1T, 16..64 MiB Hash)
+ * Dual-domain asset resolution (/chess/engines/8zchess/* -> /engines/8zchess/*), zero 52.4 MB NNUE duplication.
  * SPDX-License-Identifier: MIT
  */
 
@@ -14,9 +15,20 @@ import {
   parseUci,
   squareIndex,
 } from './chess-logic.js';
+import {
+  OMEN_BRIDGE_URL,
+  probeOmenBridge,
+  OmenNativeEngine,
+} from './omen-native-client.js?v=20261229-v15';
 
 export const ENGINE_CACHE_NAME = '8zchess-nnue-v1.0-8zvc-c110';
-const ENGINE_BASES = [
+
+const MT_ENGINE_BASES = [
+  { mt: '/chess/engines/8zchess/v1.1-8zvc-mt/', nnue: '/chess/engines/8zchess/v1.0-8zvc-c110/' },
+  { mt: '/engines/8zchess/v1.1-8zvc-mt/', nnue: '/engines/8zchess/v1.0-8zvc-c110/' },
+];
+
+const ST_ENGINE_BASES = [
   '/chess/engines/8zchess/v1.0-8zvc-c110/',
   '/engines/8zchess/v1.0-8zvc-c110/',
 ];
@@ -35,27 +47,71 @@ export const STRENGTH_CONFIG = {
   max: { id: 'max', depth: 0, movetimeMs: 5000, hashMB: 64 },
 };
 
-let resolvedBase = null;
-let resolvedEngineCtor = null;
+export function getHardwareCores() {
+  try {
+    const c = Number(navigator?.hardwareConcurrency);
+    if (Number.isFinite(c) && c >= 1) return Math.floor(c);
+  } catch (_) {}
+  return 2;
+}
 
-async function resolveEngineRuntime() {
-  if (resolvedBase && resolvedEngineCtor) {
-    return { assetBaseUrl: resolvedBase, EightZChessEngine: resolvedEngineCtor };
+export function isWasmMtSupported() {
+  try {
+    return Boolean(
+      typeof window !== 'undefined' &&
+      window.crossOriginIsolated === true &&
+      typeof SharedArrayBuffer === 'function'
+    );
+  } catch (_) {
+    return false;
   }
+}
+
+export function defaultWasmThreads() {
+  if (!isWasmMtSupported()) return 1;
+  const hw = getHardwareCores();
+  return Math.max(1, Math.min(4, Math.floor(hw / 2)));
+}
+
+let cachedMtRuntime = null;
+let cachedStRuntime = null;
+
+async function resolveMtRuntime() {
+  if (cachedMtRuntime) return cachedMtRuntime;
   let lastErr = null;
-  for (const base of ENGINE_BASES) {
+  for (const pair of MT_ENGINE_BASES) {
     try {
-      const mod = await import(`${base}eightzchess-engine.js`);
-      if (typeof mod?.EightZChessEngine === 'function') {
-        resolvedBase = base;
-        resolvedEngineCtor = mod.EightZChessEngine;
-        return { assetBaseUrl: resolvedBase, EightZChessEngine: resolvedEngineCtor };
+      const mod = await import(`${pair.mt}eightzchess-mt-engine.js`);
+      if (typeof mod?.EightZChessMtEngine === 'function') {
+        cachedMtRuntime = {
+          assetBaseUrl: pair.mt,
+          nnueBaseUrl: pair.nnue,
+          Ctor: mod.EightZChessMtEngine,
+        };
+        return cachedMtRuntime;
       }
     } catch (err) {
       lastErr = err;
     }
   }
-  throw lastErr || new Error('Could not load shared 8zVC engine module');
+  throw lastErr || new Error('Could not load 8zVC MT engine module');
+}
+
+async function resolveStRuntime() {
+  if (cachedStRuntime) return cachedStRuntime;
+  let lastErr = null;
+  for (const base of ST_ENGINE_BASES) {
+    try {
+      const mod = await import(`${base}eightzchess-engine.js`);
+      if (typeof mod?.EightZChessEngine === 'function') {
+        cachedStRuntime = { assetBaseUrl: base, Ctor: mod.EightZChessEngine };
+        return cachedStRuntime;
+      }
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('Could not load 8zVC 1T engine module');
 }
 
 export async function checkNnueCached() {
@@ -63,10 +119,9 @@ export async function checkNnueCached() {
   try {
     const cache = await caches.open(ENGINE_CACHE_NAME);
     const origin = window.location.origin;
-    for (const base of ENGINE_BASES) {
-      const checks = await Promise.all(
-        ASSET_NAMES.map((name) => cache.match(`${origin}${base}${name}`))
-      );
+    for (const base of ST_ENGINE_BASES) {
+      const nnueOnly = ASSET_NAMES.slice(1);
+      const checks = await Promise.all(nnueOnly.map((n) => cache.match(`${origin}${base}${n}`)));
       if (checks.every((r) => Boolean(r && r.ok))) return true;
     }
     return false;
@@ -83,58 +138,290 @@ export async function clearNnueCache() {
 }
 
 export class Z8ChessEngineController {
-  constructor(callbacks = {}) {
-    this.onStatus = callbacks.onStatus || (() => {});
-    this.onProgress = callbacks.onProgress || (() => {});
-    this.workerUrl = new URL('./engine-worker.js', import.meta.url).href;
+  constructor({
+    onStatus,
+    onProgress,
+    sourceMode = 'auto',
+    wasmThreads = null,
+    wasmHashMB = 64,
+    omenThreads = 8,
+    omenHashMB = 256,
+  } = {}) {
+    this.onStatus = onStatus || (() => {});
+    this.onProgress = onProgress || (() => {});
+
+    this.sourceMode = sourceMode === 'wasm' ? 'wasm' : 'auto';
+    this.wasmThreads = wasmThreads != null ? Math.max(1, Math.min(8, Number(wasmThreads) || 1)) : defaultWasmThreads();
+    this.wasmHashMB = Math.max(16, Math.min(256, Number(wasmHashMB) || 64));
+    this.omenThreads = Math.max(1, Math.min(12, Number(omenThreads) || 8));
+    this.omenHashMB = Math.max(16, Math.min(1024, Number(omenHashMB) || 256));
+
+    this.backend = 'wasm-1t'; // 'omen-native' | 'wasm-mt' | 'wasm-1t'
+    this.omenAvailable = false;
+    this.omenHealth = null;
+
     this.engine = null;
     this.ready = false;
-    this.cached = false;
     this.initPromise = null;
-    this._searching = false;
     this.opSeq = 0;
+    this._searching = false;
   }
 
-  async _ensureInstance() {
-    if (!this.engine) {
-      const { assetBaseUrl, EightZChessEngine } = await resolveEngineRuntime();
-      this.engine = new EightZChessEngine({
-        assetBaseUrl,
-        workerUrl: this.workerUrl,
-        hashMB: 64,
-      });
-      this.engine.onDownloadProgress((p) => {
-        this.onProgress({
-          loaded: p.loaded || 0,
-          total: p.total || 55411218,
-          cached: this.cached,
-        });
-      });
+  getRuntimeInfo() {
+    const hw = getHardwareCores();
+    const coi = isWasmMtSupported();
+    if (this.backend === 'omen-native') {
+      const maxT = Math.max(1, Math.min(64, Number(this.omenHealth?.maxThreads) || 12));
+      const maxH = Math.max(16, Math.min(4096, Number(this.omenHealth?.maxHashMB) || 1024));
+      const effT = Math.max(1, Math.min(maxT, this.omenThreads));
+      const effH = Math.max(16, Math.min(maxH, this.omenHashMB));
+      return {
+        backend: 'omen-native',
+        simd: this.omenHealth?.simd || 'AVX2',
+        threads: effT,
+        maxThreads: maxT,
+        hashMB: effH,
+        maxHashMB: maxH,
+        hardwareCores: hw,
+        crossOriginIsolated: coi,
+        omenAvailable: this.omenAvailable,
+        omenHealth: this.omenHealth,
+        sourceMode: this.sourceMode,
+      };
     }
-    return this.engine;
+    if (this.backend === 'wasm-mt') {
+      const maxT = Math.max(1, Math.min(8, hw));
+      const effT = Math.max(1, Math.min(maxT, this.wasmThreads));
+      const effH = Math.max(16, Math.min(256, this.wasmHashMB));
+      return {
+        backend: 'wasm-mt',
+        simd: 'WASM-SIMD128',
+        threads: effT,
+        maxThreads: maxT,
+        hashMB: effH,
+        maxHashMB: 256,
+        hardwareCores: hw,
+        crossOriginIsolated: coi,
+        omenAvailable: this.omenAvailable,
+        omenHealth: this.omenHealth,
+        sourceMode: this.sourceMode,
+      };
+    }
+    return {
+      backend: 'wasm-1t',
+      simd: 'WASM-SIMD128',
+      threads: 1,
+      maxThreads: 1,
+      hashMB: Math.max(16, Math.min(64, this.wasmHashMB)),
+      maxHashMB: 64,
+      hardwareCores: hw,
+      crossOriginIsolated: coi,
+      omenAvailable: this.omenAvailable,
+      omenHealth: this.omenHealth,
+      sourceMode: this.sourceMode,
+    };
+  }
+
+  _emitStatus(stateName, extra = {}) {
+    this.onStatus({
+      state: stateName,
+      runtime: this.getRuntimeInfo(),
+      ...extra,
+    });
+  }
+
+  async _createOmenEngine(health) {
+    const maxT = Math.max(1, Math.min(64, Number(health?.maxThreads) || 12));
+    const maxH = Math.max(16, Math.min(4096, Number(health?.maxHashMB) || 1024));
+    const t = Math.max(1, Math.min(maxT, this.omenThreads));
+    const h = Math.max(16, Math.min(maxH, this.omenHashMB));
+    const eng = new OmenNativeEngine({
+      baseUrl: OMEN_BRIDGE_URL,
+      initialHealth: health,
+      threads: t,
+      hashMB: h,
+    });
+    await eng.init();
+    this.backend = 'omen-native';
+    this.omenAvailable = true;
+    this.omenHealth = eng.health || health;
+    this.omenThreads = eng.threads;
+    this.omenHashMB = eng.hashMB;
+    return eng;
+  }
+
+  async _createWasmEngine() {
+    const cached = await checkNnueCached();
+    this._emitStatus(cached ? 'loading-cache' : 'downloading', { cached });
+
+    if (isWasmMtSupported()) {
+      try {
+        const { assetBaseUrl, nnueBaseUrl, Ctor } = await resolveMtRuntime();
+        const maxT = Math.max(1, Math.min(8, getHardwareCores()));
+        const t = Math.max(1, Math.min(maxT, this.wasmThreads));
+        const h = Math.max(16, Math.min(256, this.wasmHashMB));
+        const eng = new Ctor({ assetBaseUrl, nnueBaseUrl, hashMB: h, threads: t });
+        eng.onDownloadProgress((p) => {
+          this.onProgress({
+            loaded: p.loaded || 0,
+            total: p.total || 55486737,
+            url: p.url || '',
+          });
+        });
+        await eng.init();
+        this.backend = 'wasm-mt';
+        this.wasmThreads = t;
+        this.wasmHashMB = h;
+        return eng;
+      } catch (_) {
+        // Safe automatic fallback to single-threaded v1.0-8zvc-c110
+      }
+    }
+
+    const { assetBaseUrl, Ctor } = await resolveStRuntime();
+    const h = Math.max(16, Math.min(64, this.wasmHashMB));
+    const eng = new Ctor({ assetBaseUrl, hashMB: h });
+    eng.onDownloadProgress((p) => {
+      this.onProgress({
+        loaded: p.loaded || 0,
+        total: p.total || 55411218,
+        url: p.url || '',
+      });
+    });
+    await eng.init();
+    this.backend = 'wasm-1t';
+    return eng;
   }
 
   async init() {
-    if (this.ready && this.engine) return true;
+    if (this.ready && this.engine) return this.engine;
     if (this.initPromise) return this.initPromise;
 
     this.initPromise = (async () => {
-      this.cached = await checkNnueCached();
-      this.onStatus({ state: this.cached ? 'loading-cache' : 'downloading', cached: this.cached });
-      const eng = await this._ensureInstance();
-      await eng.init();
-      this.ready = true;
-      this.cached = await checkNnueCached();
-      this.onStatus({ state: 'ready', cached: this.cached });
-      return true;
-    })().catch((err) => {
-      this.initPromise = null;
-      this.ready = false;
-      this.onStatus({ state: 'error', error: err?.message || String(err), cached: this.cached });
-      throw err;
-    });
+      try {
+        // Silent 400 ms probe for local OMEN Native Turbo bridge (127.0.0.1:18845)
+        const health = await probeOmenBridge({ baseUrl: OMEN_BRIDGE_URL, timeoutMs: 400 });
+        this.omenAvailable = Boolean(health);
+        this.omenHealth = health;
+
+        if (this.sourceMode === 'auto' && health) {
+          try {
+            this.engine = await this._createOmenEngine(health);
+            this.ready = true;
+            this._emitStatus('ready', { cached: true });
+            return this.engine;
+          } catch (_) {
+            this.omenAvailable = false;
+            this.omenHealth = null;
+          }
+        }
+
+        this.engine = await this._createWasmEngine();
+        this.ready = true;
+        const cached = await checkNnueCached();
+        this._emitStatus('ready', { cached });
+        return this.engine;
+      } catch (err) {
+        this.ready = false;
+        this.initPromise = null;
+        this._emitStatus('error', { error: err?.message || String(err) });
+        throw err;
+      }
+    })();
 
     return this.initPromise;
+  }
+
+  /**
+   * Re-probes OMEN Native bridge (on user button click) and switches seamlessly if sourceMode === 'auto'.
+   */
+  async probeAndMaybeSwitchOmen() {
+    const health = await probeOmenBridge({ baseUrl: OMEN_BRIDGE_URL, timeoutMs: 700 });
+    this.omenAvailable = Boolean(health);
+    this.omenHealth = health;
+
+    if (this.sourceMode === 'auto' && health && this.backend !== 'omen-native') {
+      await this.switchBackend('omen-native', health);
+    } else if (!health && this.backend === 'omen-native') {
+      await this.switchBackend('wasm');
+    } else {
+      this._emitStatus(this.ready ? 'ready' : 'downloading', { cached: true });
+    }
+    return this.getRuntimeInfo();
+  }
+
+  async switchBackend(target, preFetchedHealth = null) {
+    this.opSeq++;
+    this._searching = false;
+    const oldEng = this.engine;
+    this.engine = null;
+    this.ready = false;
+    this.initPromise = null;
+    if (oldEng) {
+      try { await oldEng.stop(); } catch (_) {}
+      try { oldEng.terminate(); } catch (_) {}
+    }
+
+    if (target === 'omen-native') {
+      const health = preFetchedHealth || await probeOmenBridge({ baseUrl: OMEN_BRIDGE_URL, timeoutMs: 700 });
+      this.omenAvailable = Boolean(health);
+      this.omenHealth = health;
+      if (health) {
+        this.engine = await this._createOmenEngine(health);
+        this.ready = true;
+        this._emitStatus('ready', { cached: true });
+        return this.getRuntimeInfo();
+      }
+    }
+
+    this.engine = await this._createWasmEngine();
+    this.ready = true;
+    const cached = await checkNnueCached();
+    this._emitStatus('ready', { cached });
+    return this.getRuntimeInfo();
+  }
+
+  async setSourceMode(mode) {
+    const next = mode === 'wasm' ? 'wasm' : 'auto';
+    this.sourceMode = next;
+    if (next === 'wasm' && this.backend === 'omen-native') {
+      return this.switchBackend('wasm');
+    }
+    if (next === 'auto' && this.backend !== 'omen-native') {
+      return this.probeAndMaybeSwitchOmen();
+    }
+    this._emitStatus(this.ready ? 'ready' : 'downloading', { cached: true });
+    return this.getRuntimeInfo();
+  }
+
+  async configure({ threads, hashMB } = {}) {
+    if (this.backend === 'omen-native') {
+      const maxT = Math.max(1, Math.min(64, Number(this.omenHealth?.maxThreads) || 12));
+      const maxH = Math.max(16, Math.min(4096, Number(this.omenHealth?.maxHashMB) || 1024));
+      if (threads != null) this.omenThreads = Math.max(1, Math.min(maxT, Number(threads) || 1));
+      if (hashMB != null) this.omenHashMB = Math.max(16, Math.min(maxH, Number(hashMB) || 256));
+      if (this.engine && this.ready) {
+        await this.stop();
+        await this.engine.configure({ threads: this.omenThreads, hashMB: this.omenHashMB });
+        this.omenHealth = this.engine.health || this.omenHealth;
+      }
+    } else if (this.backend === 'wasm-mt') {
+      const maxT = Math.max(1, Math.min(8, getHardwareCores()));
+      if (threads != null) this.wasmThreads = Math.max(1, Math.min(maxT, Number(threads) || 1));
+      if (hashMB != null) this.wasmHashMB = Math.max(16, Math.min(256, Number(hashMB) || 64));
+      if (this.engine && this.ready) {
+        await this.stop();
+        await this.engine.configure({ threads: this.wasmThreads, hashMB: this.wasmHashMB });
+      }
+    } else {
+      if (hashMB != null) this.wasmHashMB = Math.max(16, Math.min(64, Number(hashMB) || 64));
+      // 1T fallback: recreate/restart cleanly on hash change if needed
+      if (this.engine && this.ready && this.engine.hashMB !== this.wasmHashMB) {
+        await this.switchBackend('wasm');
+      }
+    }
+    this._emitStatus(this.ready ? 'ready' : 'downloading', { cached: true });
+    return this.getRuntimeInfo();
   }
 
   async stop() {
@@ -158,8 +445,11 @@ export class Z8ChessEngineController {
     } catch (_) {}
   }
 
-  async _syncPosition(fen, historyUci, customStart) {
-    const eng = await this._ensureInstance();
+  async _syncPosition(eng, fen, historyUci, customStart) {
+    if (this.backend === 'omen-native' && typeof eng.setPositionContext === 'function') {
+      eng.setPositionContext({ fen, historyUci, customStart });
+      return;
+    }
     if (!customStart && Array.isArray(historyUci) && historyUci.length > 0 && historyUci.length <= 160) {
       await eng.setPosition(START_FEN);
       for (const uci of historyUci) {
@@ -223,17 +513,16 @@ export class Z8ChessEngineController {
     onSnapshot = null,
   }) {
     const mySeq = ++this.opSeq;
-    await this.init();
+    const eng = await this.init();
     if (mySeq !== this.opSeq) return { aborted: true };
 
-    const eng = await this._ensureInstance();
     if (this._searching) {
       this._searching = false;
       await eng.stop();
     }
     if (mySeq !== this.opSeq) return { aborted: true };
 
-    await this._syncPosition(fen, historyUci, customStart);
+    await this._syncPosition(eng, fen, historyUci, customStart);
     if (mySeq !== this.opSeq) return { aborted: true };
 
     const t0 = performance.now();
@@ -247,9 +536,7 @@ export class Z8ChessEngineController {
       if (!info || !info.pv || !info.pv.length) return;
       const pvRank = info.multiPv || 1;
       if (pvRank > multiPv) return;
-      if (info.depth > bestDepth && pvRank === 1) {
-        bestDepth = info.depth;
-      }
+      if (info.depth > bestDepth && pvRank === 1) bestDepth = info.depth;
       bestNodes = Math.max(bestNodes, info.nodes || 0);
       if (info.nps) bestNps = info.nps;
       lineMap.set(pvRank, info);
@@ -267,7 +554,7 @@ export class Z8ChessEngineController {
     });
 
     try {
-      const searchOpts = { multiPv, searchMoves };
+      const searchOpts = { fen, multiPv, searchMoves };
       if (infinite) searchOpts.infinite = true;
       else if (depth > 0) searchOpts.depth = depth;
       else searchOpts.movetime = Math.max(50, movetime);
@@ -329,6 +616,23 @@ export class Z8ChessEngineController {
       if (err?.name === 'AbortError' || err?.code === 'ABORTED' || mySeq !== this.opSeq) {
         return { aborted: true };
       }
+      // If local OMEN bridge died mid-session, cleanly fall back to browser WASM!
+      if (this.backend === 'omen-native') {
+        this.omenAvailable = false;
+        this.omenHealth = null;
+        await this.switchBackend('wasm');
+        return this.search({
+          fen,
+          historyUci,
+          customStart,
+          multiPv,
+          movetime,
+          depth,
+          infinite,
+          searchMoves,
+          onSnapshot,
+        });
+      }
       throw err;
     } finally {
       if (mySeq === this.opSeq) this._searching = false;
@@ -336,116 +640,9 @@ export class Z8ChessEngineController {
     }
   }
 
-  async evaluateCandidates({
-    fen,
-    historyUci = [],
-    customStart = false,
-    candidateUcis = [],
-    onStep = null,
-  }) {
-    const mySeq = ++this.opSeq;
-    await this.init();
-    if (mySeq !== this.opSeq) return null;
-
-    const eng = await this._ensureInstance();
-    if (this._searching) {
-      this._searching = false;
-      await eng.stop();
-    }
-    if (mySeq !== this.opSeq) return null;
-
-    await this._syncPosition(fen, historyUci, customStart);
-    if (mySeq !== this.opSeq) return null;
-
-    const sideToMove = fen.split(' ')[1] === 'b' ? 'b' : 'w';
-    const sideSign = sideToMove === 'b' ? -1 : 1;
-
-    try {
-      if (onStep) onStep(0, candidateUcis.length);
-      this._searching = true;
-      const bestRes = await eng.analyze({ multiPv: 1, movetime: 450 });
-      this._searching = false;
-      if (mySeq !== this.opSeq) return null;
-
-      const bestUci = bestRes.bestMove || bestRes.lines?.[0]?.pv?.[0] || candidateUcis[0];
-      const bestScoreW = uciInfoToScoreWhite(
-        bestRes.lines?.[0] || { scoreCp: bestRes.scoreCp, mate: bestRes.mate },
-        sideToMove
-      );
-      const bestStm = bestScoreW * sideSign;
-      const bestDepth = bestRes.depth || 1;
-      const bestSan = uciToSan(fen, bestUci);
-
-      const candidates = [];
-      let winningIndex = -1;
-      let winningStm = -Infinity;
-
-      for (let i = 0; i < candidateUcis.length; i++) {
-        const uci = candidateUcis[i];
-        if (mySeq !== this.opSeq) return null;
-        if (onStep) onStep(i + 1, candidateUcis.length);
-
-        let scoreW;
-        let depth;
-        if (uci === bestUci) {
-          scoreW = bestScoreW;
-          depth = bestDepth;
-        } else {
-          this._searching = true;
-          const res = await eng.analyze({ multiPv: 1, movetime: 260, searchMoves: [uci] });
-          this._searching = false;
-          if (mySeq !== this.opSeq) return null;
-          scoreW = uciInfoToScoreWhite(
-            res.lines?.[0] || { scoreCp: res.scoreCp, mate: res.mate },
-            sideToMove
-          );
-          depth = res.depth || 1;
-        }
-
-        const candStm = scoreW * sideSign;
-        const cpLoss = uci === bestUci ? 0 : Math.max(0, bestStm - candStm);
-        let isGood;
-        if (uci === bestUci) {
-          isGood = true;
-        } else if (bestStm >= 85000) {
-          isGood = candStm >= 85000 || candStm >= 500;
-        } else {
-          isGood = cpLoss <= 60;
-        }
-
-        const idx = candidates.length;
-        candidates.push({
-          uciMove: uci,
-          sanMove: uciToSan(fen, uci),
-          scoreCpWhite: scoreW,
-          cpLossVsBest: cpLoss,
-          isGood,
-          depth,
-        });
-
-        if (isGood && (winningIndex < 0 || candStm > winningStm)) {
-          winningIndex = idx;
-          winningStm = candStm;
-        }
-      }
-
-      return {
-        bestUci,
-        bestSan,
-        bestScoreCpWhite: bestScoreW,
-        bestDepth,
-        winningIndex,
-        candidates,
-      };
-    } finally {
-      if (mySeq === this.opSeq) this._searching = false;
-    }
-  }
-
   /**
-   * Targeted Play & Learn evaluator (v1.4): evaluates ONLY missing/shallow candidates
-   * (and optionally the global best move when no deep cached reference exists).
-   * Returns { aborted, freshBest, freshCandidates } for monotonic merge into DeepEvalCache.
+   * Targeted Play & Learn evaluator (v1.4/v1.5): evaluates ONLY missing/shallow candidates
+   * (and optionally global best move when no deep cached reference exists).
    */
   async evaluateMissingCandidates({
     fen,
@@ -458,17 +655,16 @@ export class Z8ChessEngineController {
     onStep = null,
   }) {
     const mySeq = ++this.opSeq;
-    await this.init();
+    const eng = await this.init();
     if (mySeq !== this.opSeq) return { aborted: true };
 
-    const eng = await this._ensureInstance();
     if (this._searching) {
       this._searching = false;
       await eng.stop();
     }
     if (mySeq !== this.opSeq) return { aborted: true };
 
-    await this._syncPosition(fen, historyUci, customStart);
+    await this._syncPosition(eng, fen, historyUci, customStart);
     if (mySeq !== this.opSeq) return { aborted: true };
 
     const sideToMove = fen.split(' ')[1] === 'b' ? 'b' : 'w';
@@ -481,7 +677,7 @@ export class Z8ChessEngineController {
       if (needGlobalBest) {
         if (onStep) onStep(step, totalSteps);
         this._searching = true;
-        const bestRes = await eng.analyze({ multiPv: 1, movetime: Math.max(150, bestMovetimeMs) });
+        const bestRes = await eng.analyze({ fen, multiPv: 1, movetime: Math.max(150, bestMovetimeMs) });
         this._searching = false;
         if (mySeq !== this.opSeq) return { aborted: true };
 
@@ -513,6 +709,7 @@ export class Z8ChessEngineController {
 
         this._searching = true;
         const res = await eng.analyze({
+          fen,
           multiPv: 1,
           movetime: Math.max(150, candidateMovetimeMs),
           searchMoves: [uci],

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261229-v141';
+import { detectInitialLanguage, t } from './i18n.js?v=20261229-v15';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -27,31 +27,36 @@ import {
   STRENGTH_CONFIG,
   checkNnueCached,
   clearNnueCache,
-} from './engine-client.js?v=20261229-v141';
+  defaultWasmThreads,
+} from './engine-client.js?v=20261229-v15';
 import {
   ChessEloTracker,
   ChessEloMath,
   createCurrentGameMetrics,
   styleDerived,
   playLearnExtraDerived,
-} from './elo-tracker.js?v=20261229-v141';
+} from './elo-tracker.js?v=20261229-v15';
 import {
   DeepEvalCache,
   fenCacheKey,
   isUnlimitedManualTimeControl,
   resolveEngineTurnDisposition,
   resolvePlayLearnSubmissionMode,
-} from './deep-eval-cache.js?v=20261229-v141';
+} from './deep-eval-cache.js?v=20261229-v15';
 import {
   TIME_CONTROLS,
   TIME_CONTROL_GROUPS,
   formatClockSeconds,
   applyMoveClockIncrement,
   formatPgnTimeControl,
-} from './time-controls.js?v=20261229-v141';
+} from './time-controls.js?v=20261229-v15';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+const THREAD_CHOICES_WASM = [1, 2, 4, 6, 8];
+const THREAD_CHOICES_OMEN = [1, 2, 4, 6, 8, 12];
+const HASH_CHOICES_WASM = [16, 32, 64, 128, 256];
+const HASH_CHOICES_OMEN = [16, 32, 64, 128, 256, 512, 1024];
 
 const ANALYSIS_DURATIONS = [
   { id: 'sec30', seconds: 30, labelEn: '30s', labelSl: '30s' },
@@ -89,6 +94,15 @@ function loadPrefs() {
     evalFormat: saved.evalFormat === 'pawns' ? 'pawns' : 'centipawns',
     analysisDuration: ANALYSIS_DURATIONS.some((d) => d.id === saved.analysisDuration) ? saved.analysisDuration : 'min5',
     tournamentMode: saved.tournamentMode === true,
+    engineSource: saved.engineSource === 'wasm' ? 'wasm' : 'auto',
+    wasmThreads: Number.isInteger(saved.wasmThreads) && saved.wasmThreads >= 1 && saved.wasmThreads <= 8
+      ? saved.wasmThreads
+      : defaultWasmThreads(),
+    wasmHashMB: HASH_CHOICES_WASM.includes(saved.wasmHashMB) ? saved.wasmHashMB : 64,
+    omenThreads: Number.isInteger(saved.omenThreads) && saved.omenThreads >= 1 && saved.omenThreads <= 12
+      ? saved.omenThreads
+      : 8,
+    omenHashMB: HASH_CHOICES_OMEN.includes(saved.omenHashMB) ? saved.omenHashMB : 256,
   };
 }
 
@@ -135,6 +149,7 @@ const state = {
   engineState: 'downloading', // 'downloading' | 'loading-cache' | 'ready' | 'error'
   engineCached: false,
   engineError: '',
+  engineRuntime: null,
   downloadPct: 0,
   downloadLoadedMb: '0.0',
   downloadTotalMb: '52.4',
@@ -250,6 +265,17 @@ function syncMutualLinks() {
 // ── Helper Getters ──
 function tr(key, vars) {
   return t(prefs.lang, key, vars);
+}
+
+function getBackendBadgeLabel(rt = state.engineRuntime || engine?.getRuntimeInfo?.()) {
+  if (!rt) return tr('backendWasm1tLabel');
+  if (rt.backend === 'omen-native') {
+    return tr('backendOmenLabel', { threads: rt.threads });
+  }
+  if (rt.backend === 'wasm-mt') {
+    return tr('backendWasmMtLabel', { threads: rt.threads });
+  }
+  return tr('backendWasm1tLabel');
 }
 
 function getStrengthLabel(id, full = false) {
@@ -414,14 +440,21 @@ function getOnBoardBadges() {
   return badges;
 }
 
-// ── Engine Controller Setup ──
+// ── Engine Controller Setup (3-Tier: OMEN Native Turbo -> WASM-MT SAB -> WASM-1T) ──
 const engine = new Z8ChessEngineController({
+  sourceMode: prefs.engineSource,
+  wasmThreads: prefs.wasmThreads,
+  wasmHashMB: prefs.wasmHashMB,
+  omenThreads: prefs.omenThreads,
+  omenHashMB: prefs.omenHashMB,
   onStatus(info) {
     state.engineState = info.state;
     state.engineCached = !!info.cached;
     state.engineError = info.error || '';
+    state.engineRuntime = info.runtime || engine.getRuntimeInfo();
     renderHeader();
     renderNnueBanner();
+    renderInspector();
     renderSettingsModalContent();
     if (info.state === 'ready') {
       clearTimeout(bannerHideTimer);
@@ -432,7 +465,7 @@ const engine = new Z8ChessEngineController({
     }
   },
   onProgress(p) {
-    const total = p.total || 55411218;
+    const total = p.total || 55486737;
     const loaded = Math.min(total, p.loaded || 0);
     state.downloadPct = Math.min(100, Math.round((loaded / total) * 100));
     state.downloadLoadedMb = (loaded / 1048576).toFixed(1);
@@ -441,6 +474,7 @@ const engine = new Z8ChessEngineController({
     renderNnueBanner();
   },
 });
+state.engineRuntime = engine.getRuntimeInfo();
 
 // ── Search Lifecycle & Cancellation ──
 function stopAnalysisTimer() {
@@ -1993,6 +2027,7 @@ function renderHeader() {
     sub.textContent = tr('appSubtitleReady', {
       strength: getStrengthLabel(prefs.strength),
       tc: TIME_CONTROLS[prefs.timeControl].label,
+      backend: getBackendBadgeLabel(),
     });
   }
 
@@ -2038,9 +2073,18 @@ function renderNnueBanner() {
     pct.textContent = tr('badgeCache');
     fill.style.width = '100%';
   } else if (state.engineState === 'ready') {
+    const rt = state.engineRuntime || engine.getRuntimeInfo();
     banner.classList.add('is-ready');
-    txt.textContent = state.engineCached ? tr('nnueReadyCached') : tr('nnueReadyFresh');
-    pct.textContent = '64 MB';
+    if (rt.backend === 'omen-native') {
+      txt.textContent = tr('nnueReadyOmen', { simd: rt.simd, threads: rt.threads, hash: rt.hashMB });
+      pct.textContent = `${rt.threads}T · ${rt.hashMB} MB`;
+    } else {
+      const bLbl = getBackendBadgeLabel(rt);
+      txt.textContent = state.engineCached
+        ? tr('nnueReadyCached', { backend: bLbl, hash: rt.hashMB })
+        : tr('nnueReadyFresh', { backend: bLbl, hash: rt.hashMB });
+      pct.textContent = `${rt.threads}T · ${rt.hashMB} MB`;
+    }
     fill.style.width = '100%';
   } else if (state.engineState === 'error') {
     banner.hidden = false;
@@ -2692,9 +2736,10 @@ function renderInspector() {
     if (curBtn) curBtn.scrollIntoView({ block: 'nearest' });
   } else {
     const dur = getAnalysisDurationPreset();
+    const rt = state.engineRuntime || engine.getRuntimeInfo();
     titleEl.textContent = state.isAnalysisEnabled
-      ? `8zVC · ${formatElapsed(state.analysisElapsedSec)} / ${getDurationLabel(dur)}`
-      : tr('thinkingHeadingIdle');
+      ? `${getBackendBadgeLabel(rt)} · ${formatElapsed(state.analysisElapsedSec)} / ${getDurationLabel(dur)}`
+      : tr('thinkingHeadingIdle', { backend: getBackendBadgeLabel(rt), hash: rt.hashMB });
 
     const knps = state.inspectorNps ? Math.round(state.inspectorNps / 1000) : 0;
     const wakeTag = wakeLockSentinel ? ` · ${tr('wakeLockActive')}` : '';
@@ -3266,11 +3311,126 @@ function renderEloStatsSection() {
   ));
 }
 
+function renderEnginePerfSection() {
+  const rt = state.engineRuntime || engine.getRuntimeInfo();
+  const isOmen = rt.backend === 'omen-native';
+  const isFallback = rt.backend === 'wasm-1t';
+
+  byId('setSecEnginePerf').textContent = tr('secEnginePerf');
+  byId('setSecEngineSource').textContent = tr('secEngineSource');
+  byId('btnSrcAuto').textContent = tr('srcAuto');
+  byId('btnSrcWasm').textContent = tr('srcWasmOnly');
+  byId('btnSrcAuto').className = `pill-btn ${prefs.engineSource === 'auto' ? 'is-active-green' : ''}`;
+  byId('btnSrcWasm').className = `pill-btn ${prefs.engineSource === 'wasm' ? 'is-active-cyan' : ''}`;
+
+  const pill = byId('engineBackendPill');
+  pill.className = `engine-backend-pill ${isOmen ? 'is-omen' : (isFallback ? 'is-fallback' : '')}`.trim();
+  pill.textContent = `● ${getBackendBadgeLabel(rt)} · ${rt.hashMB} MB`;
+
+  const chkBtn = byId('btnCheckOmen');
+  chkBtn.textContent = `↻ ${tr('omenBtnCheck')}`;
+
+  const omenEl = byId('engineOmenStatus');
+  omenEl.classList.toggle('is-connected', rt.omenAvailable);
+  omenEl.textContent = rt.omenAvailable
+    ? tr('omenStatusConnected', {
+        simd: rt.omenHealth?.simd || 'AVX2',
+        maxT: rt.omenHealth?.maxThreads || 12,
+      })
+    : tr('omenStatusOffline');
+
+  // CPU Threads (Lazy SMP)
+  byId('setSecThreads').textContent = tr('secCpuThreads');
+  const tWrap = byId('setThreadChoices');
+  tWrap.innerHTML = '';
+  const threadOpts = isOmen ? THREAD_CHOICES_OMEN : THREAD_CHOICES_WASM;
+  for (const n of threadOpts) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const disabled = n > rt.maxThreads;
+    const active = rt.threads === n;
+    b.className = `pill-btn ${active ? (isOmen ? 'is-active-green' : 'is-active-cyan') : ''}`;
+    b.disabled = disabled;
+    b.dataset.threads = String(n);
+    b.textContent = `${n}T`;
+    b.addEventListener('click', async () => {
+      if (disabled || rt.threads === n) return;
+      const wasAnalysing = state.isAnalysisEnabled && !isGameOver();
+      if (state.isAnalyzing || state.isEngineThinking) await stopAllSearches();
+      if (isOmen) prefs.omenThreads = n;
+      else prefs.wasmThreads = n;
+      savePrefs(prefs);
+      state.engineRuntime = await engine.configure({ threads: n });
+      renderSettingsModalContent();
+      renderHeader();
+      renderInspector();
+      if (wasAnalysing) {
+        state.isAnalysisEnabled = true;
+        triggerLiveAnalysis();
+      }
+    });
+    tWrap.appendChild(b);
+  }
+
+  const capEl = byId('setThreadsCaption');
+  if (isOmen) {
+    capEl.textContent = tr('threadsCaptionOmen', {
+      simd: rt.simd,
+      threads: rt.threads,
+      maxT: rt.maxThreads,
+      hash: rt.hashMB,
+      maxH: rt.maxHashMB,
+    });
+  } else if (rt.backend === 'wasm-mt') {
+    capEl.textContent = tr('threadsCaptionWasmMt', {
+      cores: rt.hardwareCores,
+      threads: rt.threads,
+      maxT: rt.maxThreads,
+    });
+  } else {
+    capEl.textContent = tr('threadsCaptionWasm1t');
+  }
+
+  // Hash (TT Memory)
+  byId('setSecHash').textContent = tr('secHashMb');
+  const hWrap = byId('setHashChoices');
+  hWrap.innerHTML = '';
+  const hashOpts = isOmen ? HASH_CHOICES_OMEN : HASH_CHOICES_WASM;
+  for (const mb of hashOpts) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const disabled = mb > rt.maxHashMB;
+    const active = rt.hashMB === mb;
+    b.className = `pill-btn ${active ? (isOmen ? 'is-active-green' : 'is-active-gold') : ''}`;
+    b.disabled = disabled;
+    b.dataset.hashMb = String(mb);
+    b.textContent = `${mb} MB`;
+    b.addEventListener('click', async () => {
+      if (disabled || rt.hashMB === mb) return;
+      const wasAnalysing = state.isAnalysisEnabled && !isGameOver();
+      if (state.isAnalyzing || state.isEngineThinking) await stopAllSearches();
+      if (isOmen) prefs.omenHashMB = mb;
+      else prefs.wasmHashMB = mb;
+      savePrefs(prefs);
+      state.engineRuntime = await engine.configure({ hashMB: mb });
+      renderSettingsModalContent();
+      renderHeader();
+      renderInspector();
+      if (wasAnalysing) {
+        state.isAnalysisEnabled = true;
+        triggerLiveAnalysis();
+      }
+    });
+    hWrap.appendChild(b);
+  }
+}
+
 function renderSettingsModalContent() {
   byId('settingsTitle').textContent = tr('settingsTitle');
   byId('modalSettings').querySelector('.modal-close').textContent = tr('done');
   byId('setSecLang').textContent = tr('secLanguage');
   renderEloStatsSection();
+  renderEnginePerfSection();
   byId('setSecGameplay').textContent = tr('secGameplay');
   byId('setTournamentLabel').textContent = tr('secTournament');
   byId('setTournamentDesc').textContent = tr('secTournamentDesc');
@@ -3601,6 +3761,36 @@ function wireEvents() {
   });
 
   // Settings modal controls
+  document.querySelectorAll('[data-engine-src]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const next = btn.dataset.engineSrc === 'wasm' ? 'wasm' : 'auto';
+      if (prefs.engineSource === next) return;
+      const wasAnalysing = state.isAnalysisEnabled && !isGameOver();
+      if (state.isAnalyzing || state.isEngineThinking) await stopAllSearches();
+      prefs.engineSource = next;
+      savePrefs(prefs);
+      state.engineRuntime = await engine.setSourceMode(next);
+      renderSettingsModalContent();
+      renderAll();
+      if (wasAnalysing) {
+        state.isAnalysisEnabled = true;
+        triggerLiveAnalysis();
+      }
+    });
+  });
+
+  byId('btnCheckOmen')?.addEventListener('click', async () => {
+    const wasAnalysing = state.isAnalysisEnabled && !isGameOver();
+    if (state.isAnalyzing || state.isEngineThinking) await stopAllSearches();
+    state.engineRuntime = await engine.probeAndMaybeSwitchOmen();
+    renderSettingsModalContent();
+    renderAll();
+    if (wasAnalysing) {
+      state.isAnalysisEnabled = true;
+      triggerLiveAnalysis();
+    }
+  });
+
   document.querySelectorAll('[data-set-lang]').forEach((btn) => {
     btn.addEventListener('click', () => {
       prefs.lang = btn.dataset.setLang === 'sl' ? 'sl' : 'en';
@@ -3666,7 +3856,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v141';
+      const k = 'z8chess.sw.reloaded.v15';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -3701,6 +3891,14 @@ window.__Z8CHESS__ = {
     tournamentMode: prefs.tournamentMode,
     engineState: state.engineState,
     engineCached: state.engineCached,
+    engineBackend: (state.engineRuntime || engine.getRuntimeInfo()).backend,
+    engineThreads: (state.engineRuntime || engine.getRuntimeInfo()).threads,
+    engineMaxThreads: (state.engineRuntime || engine.getRuntimeInfo()).maxThreads,
+    engineHashMB: (state.engineRuntime || engine.getRuntimeInfo()).hashMB,
+    engineMaxHashMB: (state.engineRuntime || engine.getRuntimeInfo()).maxHashMB,
+    engineSource: prefs.engineSource,
+    omenAvailable: (state.engineRuntime || engine.getRuntimeInfo()).omenAvailable,
+    crossOriginIsolated: Boolean(window.crossOriginIsolated),
     viewingPly: state.viewingPly,
     totalPlies: state.moveHistory.length,
     evalCpWhite: state.evalCpWhite,

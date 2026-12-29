@@ -1,42 +1,63 @@
-/* 8zChess Standalone PWA Service Worker (v1.2)
+/* 8zChess Standalone PWA Service Worker (v1.5)
  * Network-first for lightweight /8zChess/ app-shell HTML/JS/CSS/manifest (instant updates without Ctrl+Shift+R)
- * with full offline cache fallback; cache-first for the 52.4 MB shared 8zVC WASM/NNUE files and icons.
+ * with full offline cache fallback; cache-first for shared 8zVC WASM/NNUE files (both v1.0 & v1.1-mt)
+ * with automatic CORP/COEP header guarantee for pre-existing cached NNUE parts!
+ * Never intercepts cross-origin localhost OMEN Native Turbo (127.0.0.1:18845).
  * SPDX-License-Identifier: MIT
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-shell-v1.4.1-20261229';
+const SHELL_CACHE = '8zchess-shell-v1.5.0-20261229';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
-const ENGINE_MARKER = '/engines/8zchess/v1.0-8zvc-c110/';
+const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
 const SHELL_ASSETS = [
   '/8zChess/',
   '/8zChess/index.html',
   '/8zChess/styles.css',
-  '/8zChess/styles.css?v=20261229-v141',
+  '/8zChess/styles.css?v=20261229-v15',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20261229-v141',
+  '/8zChess/boot.js?v=20261229-v15',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20261229-v141',
+  '/8zChess/app.js?v=20261229-v15',
   '/8zChess/i18n.js',
-  '/8zChess/i18n.js?v=20261229-v141',
+  '/8zChess/i18n.js?v=20261229-v15',
   '/8zChess/pieces.js',
   '/8zChess/top-games.js',
   '/8zChess/chess-logic.js',
   '/8zChess/deep-eval-cache.js',
-  '/8zChess/deep-eval-cache.js?v=20261229-v141',
+  '/8zChess/deep-eval-cache.js?v=20261229-v15',
   '/8zChess/time-controls.js',
-  '/8zChess/time-controls.js?v=20261229-v141',
+  '/8zChess/time-controls.js?v=20261229-v15',
   '/8zChess/elo-tracker.js',
-  '/8zChess/elo-tracker.js?v=20261229-v141',
+  '/8zChess/elo-tracker.js?v=20261229-v15',
+  '/8zChess/omen-native-client.js',
+  '/8zChess/omen-native-client.js?v=20261229-v15',
   '/8zChess/engine-client.js',
-  '/8zChess/engine-client.js?v=20261229-v141',
+  '/8zChess/engine-client.js?v=20261229-v15',
   '/8zChess/engine-worker.js',
   '/8zChess/manifest.webmanifest',
   '/8zChess/icons/icon.svg',
   '/8zChess/icons/icon-192.png',
   '/8zChess/icons/icon-512.png',
 ];
+
+function ensureIsolationHeaders(response, includeCoop = false) {
+  if (!response || response.type === 'opaque') return response;
+  const needCorp = !response.headers.get('cross-origin-resource-policy');
+  const needCoep = !response.headers.get('cross-origin-embedder-policy');
+  const needCoop = includeCoop && !response.headers.get('cross-origin-opener-policy');
+  if (!needCorp && !needCoep && !needCoop) return response;
+  const headers = new Headers(response.headers);
+  if (needCorp) headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+  if (needCoep) headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  if (needCoop) headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -77,20 +98,40 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Never intercept cross-origin requests (e.g. OMEN Native Turbo http://127.0.0.1:18845)
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first for shared 8zVC WASM & NNUE parts (52.4 MB one-time download)
-  if (url.pathname.includes(ENGINE_MARKER)) {
+  // Cache-first for large immutable NNUE parts & WASM binaries; network-first for small MT worker JS
+  if (url.pathname.includes(ENGINE_DIR_MARKER)) {
+    const isLargeBinary = url.pathname.endsWith('.wasm') || /\.nnue\.zst\.part\d+$/.test(url.pathname);
+    if (isLargeBinary) {
+      event.respondWith(
+        caches.open(ENGINE_CACHE).then(async (cache) => {
+          const cached = await cache.match(req);
+          if (cached && cached.ok) return ensureIsolationHeaders(cached, false);
+          const fresh = await fetch(req);
+          if (fresh && fresh.ok) {
+            cache.put(req, fresh.clone()).catch(() => {});
+          }
+          return ensureIsolationHeaders(fresh, false);
+        })
+      );
+      return;
+    }
+    // Engine JS glue/workers: network-first with offline cache fallback + guaranteed CORP/COEP
     event.respondWith(
-      caches.open(ENGINE_CACHE).then(async (cache) => {
-        const cached = await cache.match(req);
-        if (cached && cached.ok) return cached;
-        const fresh = await fetch(req);
-        if (fresh && fresh.ok) {
-          cache.put(req, fresh.clone()).catch(() => {});
-        }
-        return fresh;
-      })
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
+          if (res && res.ok && res.type === 'basic') {
+            caches.open(SHELL_CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
+          }
+          return ensureIsolationHeaders(res, false);
+        })
+        .catch(async () => {
+          const cache = await caches.open(SHELL_CACHE);
+          const cached = await cache.match(req);
+          return cached ? ensureIsolationHeaders(cached, false) : undefined;
+        })
     );
     return;
   }
@@ -100,17 +141,17 @@ self.addEventListener('fetch', (event) => {
   const isOwnApp = url.pathname.startsWith('/8zChess/') || url.pathname === '/8zChess';
   if (!isOwnApp && !isChessLib) return;
 
-  // Cache-first for static icons & chess.min.js
+  // Cache-first for static icons & chess.min.js (with guaranteed CORP header for COEP)
   if (isChessLib || url.pathname.startsWith('/8zChess/icons/')) {
     event.respondWith(
       caches.open(SHELL_CACHE).then(async (cache) => {
         const cached = await cache.match(req);
-        if (cached && cached.ok) return cached;
+        if (cached && cached.ok) return ensureIsolationHeaders(cached, false);
         const fresh = await fetch(req);
         if (fresh && fresh.ok && fresh.type === 'basic') {
           cache.put(req, fresh.clone()).catch(() => {});
         }
-        return fresh;
+        return ensureIsolationHeaders(fresh, false);
       })
     );
     return;
@@ -126,15 +167,15 @@ self.addEventListener('fetch', (event) => {
           const key = isNav ? '/8zChess/index.html' : req;
           caches.open(SHELL_CACHE).then((c) => c.put(key, copy)).catch(() => {});
         }
-        return res;
+        return ensureIsolationHeaders(res, isNav);
       })
       .catch(async () => {
         const cache = await caches.open(SHELL_CACHE);
-        return (
+        const hit =
           (await cache.match(req)) ||
           (await cache.match(req, { ignoreSearch: true })) ||
-          (isNav ? ((await cache.match('/8zChess/index.html')) || (await cache.match('/8zChess/'))) : undefined)
-        );
+          (isNav ? ((await cache.match('/8zChess/index.html')) || (await cache.match('/8zChess/'))) : undefined);
+        return hit ? ensureIsolationHeaders(hit, isNav) : undefined;
       })
   );
 });
