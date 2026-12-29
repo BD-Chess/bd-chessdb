@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-shell-v1.5.2-20261229';
+const SHELL_CACHE = '8zchess-shell-v1.5.3-20261229';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -15,13 +15,13 @@ const SHELL_ASSETS = [
   '/8zChess/',
   '/8zChess/index.html',
   '/8zChess/styles.css',
-  '/8zChess/styles.css?v=20261229-v151',
+  '/8zChess/styles.css?v=20261229-v153',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20261229-v152',
+  '/8zChess/boot.js?v=20261229-v153',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20261229-v152',
+  '/8zChess/app.js?v=20261229-v153',
   '/8zChess/i18n.js',
-  '/8zChess/i18n.js?v=20261229-v151',
+  '/8zChess/i18n.js?v=20261229-v153',
   '/8zChess/pieces.js',
   '/8zChess/top-games.js',
   '/8zChess/chess-logic.js',
@@ -34,7 +34,7 @@ const SHELL_ASSETS = [
   '/8zChess/omen-native-client.js',
   '/8zChess/omen-native-client.js?v=20261229-v151',
   '/8zChess/engine-client.js',
-  '/8zChess/engine-client.js?v=20261229-v151',
+  '/8zChess/engine-client.js?v=20261229-v153',
   '/8zChess/engine-worker.js',
   '/8zChess/manifest.webmanifest',
   '/8zChess/icons/icon.svg',

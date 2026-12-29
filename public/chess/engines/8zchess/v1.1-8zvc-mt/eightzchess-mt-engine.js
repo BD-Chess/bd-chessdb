@@ -36,11 +36,11 @@ export class EightZChessMtEngine {
     this.assetBaseUrl = normalizeBaseUrl(options.assetBaseUrl, moduleBaseUrl());
     this.nnueBaseUrl = normalizeBaseUrl(options.nnueBaseUrl, new URL('../v1.0-8zvc-c110/', this.assetBaseUrl).href);
     this.workerUrl = new URL(options.workerUrl || 'eightzchess-mt-worker.js', this.assetBaseUrl).href;
-    this.glueFile = options.glueFile || 'eightzchess_mt.js';
-    this.wasmFile = options.wasmFile || 'eightzchess_mt_bg.wasm';
+    this.glueFile = options.glueFile || 'eightzchess_mt.js?v=32t';
+    this.wasmFile = options.wasmFile || 'eightzchess_mt_bg.wasm?v=32t';
     this.nnueParts = options.nnueParts?.length ? [...options.nnueParts] : [...DEFAULT_NNUE_PARTS];
     this.hashMB = Math.max(1, Math.min(256, Number(options.hashMB) || 64));
-    this.threads = Math.max(1, Math.min(8, Number(options.threads) || 1));
+    this.threads = Math.max(1, Math.min(32, Number(options.threads) || 1));
 
     this._worker = null;
     this._workerGeneration = 0;
@@ -94,7 +94,7 @@ export class EightZChessMtEngine {
   async configure({ threads, hashMB } = {}) {
     await this._cancelActiveAnalysis();
     await this.init();
-    if (threads != null) this.threads = Math.max(1, Math.min(8, Number(threads) || 1));
+    if (threads != null) this.threads = Math.max(1, Math.min(32, Number(threads) || 1));
     if (hashMB != null) this.hashMB = Math.max(1, Math.min(256, Number(hashMB) || 64));
     const { promise } = this._request('configure', {
       threads: this.threads,

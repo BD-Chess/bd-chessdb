@@ -15,7 +15,7 @@ const EXPECTED_NNUE_BYTES = 52442657;
 const EXPECTED_NNUE_SHA256 = '066c172e22c25ee3d3b4084ad44ff761426f906a9c536cabd0127d17413d0585';
 const MAX_HASH_MB = 256;
 const DEFAULT_HASH_MB = 64;
-const MAX_THREADS = 8;
+const MAX_THREADS = 32;
 
 function workerError(message, code = 'EIGHTZCHESS_MT_ERROR') {
   const error = new Error(message);
@@ -217,10 +217,10 @@ async function ensureHelpers(totalThreads, baseUrl) {
     w.postMessage({ module: wasmModule, memory: sharedMemory, helperIdx: idx });
   }
   if (needed > 0 && bindings?.wasm_mt_ready_mask) {
-    const mask = (1 << needed) - 1;
+    const mask = needed >= 31 ? 0x7fffffff : (((1 << needed) - 1) >>> 0);
     const t0 = performance.now();
-    while ((bindings.wasm_mt_ready_mask() & mask) !== mask) {
-      if (performance.now() - t0 > 10000) {
+    while ((((bindings.wasm_mt_ready_mask() >>> 0) & mask) >>> 0) !== mask) {
+      if (performance.now() - t0 > 12000) {
         throw workerError(`Helper workers timed out (readyMask=${bindings.wasm_mt_ready_mask()})`, 'HELPER_TIMEOUT');
       }
       await new Promise((r) => setTimeout(r, 5));
@@ -250,7 +250,7 @@ async function ensureInitialized(config = {}, requestId = null) {
       throw workerError(`Invalid 8zChess MT bindings at ${glueUrl}`, 'INVALID_BINDINGS');
     }
     wasmModule = await WebAssembly.compile(wasmBytes);
-    sharedMemory = new WebAssembly.Memory({ initial: 513, maximum: 10240, shared: true });
+    sharedMemory = new WebAssembly.Memory({ initial: 513, maximum: 16384, shared: true });
     await bindings.default({ module_or_path: wasmModule, memory: sharedMemory });
     if (!bindings.is_nnue_loaded()) {
       bindings.load_nnue_zst(nnueBytes);

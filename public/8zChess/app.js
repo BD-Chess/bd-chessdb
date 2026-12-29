@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261229-v151';
+import { detectInitialLanguage, t } from './i18n.js?v=20261229-v153';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -30,7 +30,7 @@ import {
   checkNnueCached,
   clearNnueCache,
   defaultWasmThreads,
-} from './engine-client.js?v=20261229-v151';
+} from './engine-client.js?v=20261229-v153';
 import {
   ChessEloTracker,
   ChessEloMath,
@@ -55,10 +55,16 @@ import {
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-const THREAD_CHOICES_WASM = [1, 2, 4, 6, 8];
-const THREAD_CHOICES_OMEN = [1, 2, 4, 6, 8, 12];
 const HASH_CHOICES_WASM = [16, 32, 64, 128, 256];
 const HASH_CHOICES_OMEN = [16, 32, 64, 128, 256, 512, 1024];
+
+function buildThreadChoices(maxThreads) {
+  const cap = Math.max(1, Math.min(64, Number(maxThreads) || 1));
+  const milestones = [1, 2, 4, 6, 8, 12, 16, 20, 24, 32, 48, 64];
+  const out = milestones.filter((n) => n <= cap);
+  if (!out.includes(cap)) out.push(cap);
+  return out;
+}
 
 const ANALYSIS_DURATIONS = [
   { id: 'sec30', seconds: 30, labelEn: '30s', labelSl: '30s' },
@@ -97,11 +103,11 @@ function loadPrefs() {
     analysisDuration: ANALYSIS_DURATIONS.some((d) => d.id === saved.analysisDuration) ? saved.analysisDuration : 'min5',
     tournamentMode: saved.tournamentMode === true,
     engineSource: saved.engineSource === 'wasm' ? 'wasm' : 'auto',
-    wasmThreads: Number.isInteger(saved.wasmThreads) && saved.wasmThreads >= 1 && saved.wasmThreads <= 8
+    wasmThreads: Number.isInteger(saved.wasmThreads) && saved.wasmThreads >= 1 && saved.wasmThreads <= 32
       ? saved.wasmThreads
       : defaultWasmThreads(),
     wasmHashMB: HASH_CHOICES_WASM.includes(saved.wasmHashMB) ? saved.wasmHashMB : 64,
-    omenThreads: Number.isInteger(saved.omenThreads) && saved.omenThreads >= 1 && saved.omenThreads <= 12
+    omenThreads: Number.isInteger(saved.omenThreads) && saved.omenThreads >= 1 && saved.omenThreads <= 64
       ? saved.omenThreads
       : 8,
     omenHashMB: HASH_CHOICES_OMEN.includes(saved.omenHashMB) ? saved.omenHashMB : 256,
@@ -3484,11 +3490,11 @@ function renderEnginePerfSection() {
       })
     : tr('omenStatusOffline');
 
-  // CPU Threads (Lazy SMP)
+  // CPU Threads (Lazy SMP — dynamically unlocks up to full detected hardware max!)
   byId('setSecThreads').textContent = tr('secCpuThreads');
   const tWrap = byId('setThreadChoices');
   tWrap.innerHTML = '';
-  const threadOpts = isOmen ? THREAD_CHOICES_OMEN : THREAD_CHOICES_WASM;
+  const threadOpts = buildThreadChoices(rt.maxThreads);
   for (const n of threadOpts) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -4001,7 +4007,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v152';
+      const k = 'z8chess.sw.reloaded.v153';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}

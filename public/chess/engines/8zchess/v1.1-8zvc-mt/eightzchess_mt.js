@@ -497,7 +497,7 @@ function __wbg_get_imports(memory) {
         table.set(offset + 3, false);
         ;
     };
-    imports.wbg.memory = memory || new WebAssembly.Memory({initial:513,maximum:10240,shared:true});
+    imports.wbg.memory = memory || new WebAssembly.Memory({initial:513,maximum:16384,shared:true});
 
     return imports;
 }

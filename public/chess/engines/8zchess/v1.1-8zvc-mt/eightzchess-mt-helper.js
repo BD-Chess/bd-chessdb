@@ -5,7 +5,7 @@
  */
 import { initSync, wasm_mt_helper_loop } from './eightzchess_mt.js';
 
-const HELPER_STACK_BYTES = 4 * 1024 * 1024;
+const HELPER_STACK_BYTES = 2 * 1024 * 1024;
 
 self.onmessage = (event) => {
   const { module, memory, helperIdx } = event.data || {};

@@ -151,9 +151,9 @@ export class Z8ChessEngineController {
     this.onProgress = onProgress || (() => {});
 
     this.sourceMode = sourceMode === 'wasm' ? 'wasm' : 'auto';
-    this.wasmThreads = wasmThreads != null ? Math.max(1, Math.min(8, Number(wasmThreads) || 1)) : defaultWasmThreads();
+    this.wasmThreads = wasmThreads != null ? Math.max(1, Math.min(32, Number(wasmThreads) || 1)) : defaultWasmThreads();
     this.wasmHashMB = Math.max(16, Math.min(256, Number(wasmHashMB) || 64));
-    this.omenThreads = Math.max(1, Math.min(12, Number(omenThreads) || 8));
+    this.omenThreads = Math.max(1, Math.min(64, Number(omenThreads) || 8));
     this.omenHashMB = Math.max(16, Math.min(1024, Number(omenHashMB) || 256));
 
     this.backend = 'wasm-1t'; // 'omen-native' | 'wasm-mt' | 'wasm-1t'
@@ -171,7 +171,7 @@ export class Z8ChessEngineController {
     const hw = getHardwareCores();
     const coi = isWasmMtSupported();
     if (this.backend === 'omen-native') {
-      const maxT = Math.max(1, Math.min(64, Number(this.omenHealth?.maxThreads) || 12));
+      const maxT = Math.max(1, Math.min(64, Number(this.omenHealth?.maxThreads) || 24));
       const maxH = Math.max(16, Math.min(4096, Number(this.omenHealth?.maxHashMB) || 1024));
       const effT = Math.max(1, Math.min(maxT, this.omenThreads));
       const effH = Math.max(16, Math.min(maxH, this.omenHashMB));
@@ -190,7 +190,7 @@ export class Z8ChessEngineController {
       };
     }
     if (this.backend === 'wasm-mt') {
-      const maxT = Math.max(1, Math.min(8, hw));
+      const maxT = Math.max(1, Math.min(32, hw));
       const effT = Math.max(1, Math.min(maxT, this.wasmThreads));
       const effH = Math.max(16, Math.min(256, this.wasmHashMB));
       return {
@@ -231,7 +231,7 @@ export class Z8ChessEngineController {
   }
 
   async _createOmenEngine(health) {
-    const maxT = Math.max(1, Math.min(64, Number(health?.maxThreads) || 12));
+    const maxT = Math.max(1, Math.min(64, Number(health?.maxThreads) || 24));
     const maxH = Math.max(16, Math.min(4096, Number(health?.maxHashMB) || 1024));
     const t = Math.max(1, Math.min(maxT, this.omenThreads));
     const h = Math.max(16, Math.min(maxH, this.omenHashMB));
@@ -257,7 +257,7 @@ export class Z8ChessEngineController {
     if (isWasmMtSupported()) {
       try {
         const { assetBaseUrl, nnueBaseUrl, Ctor } = await resolveMtRuntime();
-        const maxT = Math.max(1, Math.min(8, getHardwareCores()));
+        const maxT = Math.max(1, Math.min(32, getHardwareCores()));
         const t = Math.max(1, Math.min(maxT, this.wasmThreads));
         const h = Math.max(16, Math.min(256, this.wasmHashMB));
         const eng = new Ctor({ assetBaseUrl, nnueBaseUrl, hashMB: h, threads: t });
@@ -299,8 +299,8 @@ export class Z8ChessEngineController {
 
     this.initPromise = (async () => {
       try {
-        // Silent 400 ms probe for local OMEN Native Turbo bridge (127.0.0.1:18845)
-        const health = await probeOmenBridge({ baseUrl: OMEN_BRIDGE_URL, timeoutMs: 400 });
+        // Silent 700 ms probe for local OMEN Native Turbo bridge (127.0.0.1:18845)
+        const health = await probeOmenBridge({ baseUrl: OMEN_BRIDGE_URL, timeoutMs: 700 });
         this.omenAvailable = Boolean(health);
         this.omenHealth = health;
 
@@ -396,7 +396,7 @@ export class Z8ChessEngineController {
 
   async configure({ threads, hashMB } = {}) {
     if (this.backend === 'omen-native') {
-      const maxT = Math.max(1, Math.min(64, Number(this.omenHealth?.maxThreads) || 12));
+      const maxT = Math.max(1, Math.min(64, Number(this.omenHealth?.maxThreads) || 24));
       const maxH = Math.max(16, Math.min(4096, Number(this.omenHealth?.maxHashMB) || 1024));
       if (threads != null) this.omenThreads = Math.max(1, Math.min(maxT, Number(threads) || 1));
       if (hashMB != null) this.omenHashMB = Math.max(16, Math.min(maxH, Number(hashMB) || 256));
@@ -406,7 +406,7 @@ export class Z8ChessEngineController {
         this.omenHealth = this.engine.health || this.omenHealth;
       }
     } else if (this.backend === 'wasm-mt') {
-      const maxT = Math.max(1, Math.min(8, getHardwareCores()));
+      const maxT = Math.max(1, Math.min(32, getHardwareCores()));
       if (threads != null) this.wasmThreads = Math.max(1, Math.min(maxT, Number(threads) || 1));
       if (hashMB != null) this.wasmHashMB = Math.max(16, Math.min(256, Number(hashMB) || 64));
       if (this.engine && this.ready) {

@@ -331,6 +331,28 @@ a:hover {
   min-width: 0;
 }
 
+.side-column-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  /* Bulletproof desktop height lock: left .board-column defines exact grid row height;
+     right .side-column-inner sits inside inset:0 so #inspectorCard NEVER pushes below |< < Skrij > >|! */
+  .side-column {
+    position: relative;
+    min-height: 0;
+  }
+  .side-column-inner {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
 /* ── Clock Strips ── */
 .clock-strip {
   display: flex;
@@ -1248,7 +1270,14 @@ a:hover {
 @media (min-width: 900px) {
   .inspector-card {
     max-height: none;
-    min-height: 290px;
+    min-height: 0;
+    flex: 1 1 0;
+    overflow: hidden;
+  }
+  .inspector-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
   }
 }
 
