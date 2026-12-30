@@ -1,5 +1,5 @@
-/* 8zChess Lab Standalone PWA Service Worker (v1.9.6-lab)
- * Strictly scoped to /8zChess-lab/ with isolated SHELL_CACHE ('8zchess-lab-v1.9.6').
+/* 8zChess Lab Standalone PWA Service Worker (v1.9.7-lab)
+ * Strictly scoped to /8zChess-lab/ with isolated SHELL_CACHE ('8zchess-lab-v1.9.7').
  * NEVER touches production /8zChess/ caches or registrations.
  * Shares immutable 52.4 MB NNUE v109 binary cache (ENGINE_CACHE) safely.
  * Applies CORP/COEP isolation headers to /chess/vendor/stockfish-full/* (Stockfish 19 WASM, GPL-3.0).
@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-lab-v1.9.6';
+const SHELL_CACHE = '8zchess-lab-v1.9.7';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const SF19_CACHE = '8zchess-sf19-v19.0.1';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
@@ -17,11 +17,11 @@ const SHELL_ASSETS = [
   '/8zChess-lab/',
   '/8zChess-lab/index.html',
   '/8zChess-lab/styles.css',
-  '/8zChess-lab/styles.css?v=20261230-v193lab',
+  '/8zChess-lab/styles.css?v=20261230-v197lab',
   '/8zChess-lab/boot.js',
-  '/8zChess-lab/boot.js?v=20261230-v196lab',
+  '/8zChess-lab/boot.js?v=20261230-v197lab',
   '/8zChess-lab/app.js',
-  '/8zChess-lab/app.js?v=20261230-v196lab',
+  '/8zChess-lab/app.js?v=20261230-v197lab',
   '/8zChess-lab/time-manager.js',
   '/8zChess-lab/time-manager.js?v=20261230-v192lab',
   '/8zChess-lab/engine-elo-tracker.js',
@@ -41,7 +41,7 @@ const SHELL_ASSETS = [
   '/8zChess-lab/tournament.js',
   '/8zChess-lab/tournament.js?v=20261230-v196lab',
   '/8zChess-lab/i18n.js',
-  '/8zChess-lab/i18n.js?v=20261230-v196lab',
+  '/8zChess-lab/i18n.js?v=20261230-v197lab',
   '/8zChess-lab/pieces.js',
   '/8zChess-lab/top-games.js',
   '/8zChess-lab/chess-logic.js',

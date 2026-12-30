@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261230-v196lab';
+import { detectInitialLanguage, t } from './i18n.js?v=20261230-v197lab';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -244,6 +244,7 @@ const state = {
   downloadTotalMb: '52.4',
   activePanelTab: 'moves', // 'moves' | 'thinking' | 'stats'
   evalCpWhite: 0,
+  sf19EvalCpWhite: null,
   inspectorDepth: 0,
   inspectorNodes: 0,
   inspectorNps: 0,
@@ -1400,7 +1401,11 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot, engineKey = '8zvc'
     state.inspectorNps = snapshot.nps;
     state.inspectorLines = snapshot.lines;
     if (snapshot.lines[0]) {
-      state.evalCpWhite = snapshot.lines[0].scoreCpWhite;
+      if (engineKey === 'sf19') {
+        state.sf19EvalCpWhite = snapshot.lines[0].scoreCpWhite;
+      } else {
+        state.evalCpWhite = snapshot.lines[0].scoreCpWhite;
+      }
     }
   }
 
@@ -1788,7 +1793,11 @@ function scheduleEngineMove(delayMs = 0, engineKey = '8zvc') {
             state.analysisSnapshotFen = fen;
           }
           if (snap.lines[0]) {
-            state.evalCpWhite = snap.lines[0].scoreCpWhite;
+            if (isSf19Turn) {
+              state.sf19EvalCpWhite = snap.lines[0].scoreCpWhite;
+            } else {
+              state.evalCpWhite = snap.lines[0].scoreCpWhite;
+            }
           }
           renderHeader();
           renderEvalBar();
@@ -1839,7 +1848,10 @@ function scheduleEngineMove(delayMs = 0, engineKey = '8zvc') {
             state.analysisSnapshot = res.snapshot;
             state.analysisSnapshotFen = fen;
           }
-          if (res.snapshot.lines[0]) state.evalCpWhite = res.snapshot.lines[0].scoreCpWhite;
+          if (res.snapshot.lines[0]) {
+            if (isSf19Turn) state.sf19EvalCpWhite = res.snapshot.lines[0].scoreCpWhite;
+            else state.evalCpWhite = res.snapshot.lines[0].scoreCpWhite;
+          }
         }
         renderAll();
         return;
@@ -2982,6 +2994,7 @@ async function resetGame({ opening = null, preserveTournament = false } = {}) {
   state.legalMovesForSelection = [];
   state.pendingPromotion = null;
   state.evalCpWhite = staticEvalWhite(startFen);
+  state.sf19EvalCpWhite = null;
   state.labEvalHistory = { 0: state.evalCpWhite };
   clearLabPositionOverlays({ clearRefutationOffer: true });
   state.hintMove = null;
@@ -3101,6 +3114,7 @@ function selectPly(ply) {
     triggerLiveAnalysis();
   } else {
     state.evalCpWhite = staticEvalWhite(displayedFen());
+    state.sf19EvalCpWhite = null;
   }
   persistAutosave();
   renderAll();
@@ -3206,6 +3220,7 @@ async function loadPositionOrPgn(rawText, { loadedGameMeta = null, keepStatsTab 
   state.evalCpWhite = state.loadedGameMeta?.finalEvalCpWhite != null
     ? state.loadedGameMeta.finalEvalCpWhite
     : staticEvalWhite(finalFen);
+  state.sf19EvalCpWhite = null;
   startClockIfNeeded();
   persistAutosave();
   renderAll();
@@ -3569,9 +3584,28 @@ function renderHeader() {
   }
 
   const evalPill = byId('evalPill');
-  evalPill.textContent = formatScore(state.evalCpWhite, prefs.evalFormat);
-  evalPill.classList.toggle('is-black-adv', state.evalCpWhite < 0);
-  evalPill.title = tr('evalPillTitle');
+  const sf19Pill = byId('evalSf19Pill');
+  const isSf19Mode = isSf19TournamentMatchup(state.playMode);
+  const z8ScoreStr = formatScore(state.evalCpWhite, prefs.evalFormat);
+  if (isSf19Mode) {
+    evalPill.textContent = `8zVC: ${z8ScoreStr}`;
+    evalPill.classList.add('is-dual');
+    evalPill.classList.toggle('is-black-adv', state.evalCpWhite < 0);
+    evalPill.title = `8zVC: ${z8ScoreStr}`;
+    if (sf19Pill) {
+      const hasSf19Eval = state.sf19EvalCpWhite !== null && Number.isFinite(Number(state.sf19EvalCpWhite));
+      const sfStr = hasSf19Eval ? formatScore(state.sf19EvalCpWhite, prefs.evalFormat) : '—';
+      sf19Pill.textContent = `SF19: ${sfStr}`;
+      sf19Pill.title = `Stockfish 19: ${sfStr}`;
+      sf19Pill.hidden = false;
+    }
+  } else {
+    evalPill.textContent = z8ScoreStr;
+    evalPill.classList.remove('is-dual');
+    evalPill.classList.toggle('is-black-adv', state.evalCpWhite < 0);
+    evalPill.title = tr('evalPillTitle');
+    if (sf19Pill) sf19Pill.hidden = true;
+  }
 
   byId('btnBrandSettings').setAttribute('aria-label', tr('brandAria'));
   byId('btnFlip').setAttribute('aria-label', tr('flipBoard'));
@@ -4849,6 +4883,29 @@ function renderEvalBar() {
   const topFrac = state.boardFlipped ? wFrac : (1.0 - wFrac);
   bar.classList.toggle('is-flipped', state.boardFlipped);
   topEl.style.height = `${Math.max(2, Math.min(98, topFrac * 100)).toFixed(2)}%`;
+
+  const sfMarker = byId('evalSf19Marker');
+  const showSf19 =
+    isSf19TournamentMatchup(state.playMode) &&
+    state.sf19EvalCpWhite !== null &&
+    Number.isFinite(Number(state.sf19EvalCpWhite));
+  if (sfMarker) {
+    sfMarker.hidden = !showSf19;
+    if (showSf19) {
+      const sfFrac = whiteEvalRatio(state.sf19EvalCpWhite);
+      const sfTopFrac = state.boardFlipped ? sfFrac : (1.0 - sfFrac);
+      sfMarker.style.top = `${Math.max(2, Math.min(98, sfTopFrac * 100)).toFixed(2)}%`;
+      const sfScoreStr = formatScore(state.sf19EvalCpWhite, prefs.evalFormat);
+      const tip = `SF19: ${sfScoreStr}`;
+      sfMarker.title = tip;
+      sfMarker.setAttribute('aria-label', tip);
+      bar.title = `8zVC: ${formatScore(state.evalCpWhite, prefs.evalFormat)} · ${tip}`;
+    } else {
+      sfMarker.removeAttribute('title');
+      sfMarker.removeAttribute('aria-label');
+      bar.removeAttribute('title');
+    }
+  }
 }
 
 function renderBoard() {
@@ -7339,7 +7396,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = '8zchess_lab.sw.reloaded.v196';
+      const k = '8zchess_lab.sw.reloaded.v197';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -7434,6 +7491,7 @@ function restoreAutosaveOnBoot() {
     const finalFen = liveFen();
     evaluateTerminalStatus(finalFen, state.repetitionCounts[repetitionKey(finalFen)] || 1);
     state.evalCpWhite = staticEvalWhite(displayedFen());
+    state.sf19EvalCpWhite = null;
     startClockIfNeeded();
     return true;
   } catch (_) {
@@ -7504,9 +7562,9 @@ engine.init().then(() => {
 
 // Expose clean diagnostic handle for automated QA (read-only)
 window.__Z8CHESS__ = {
-  appVersion: 'v1.9.6-lab',
+  appVersion: 'v1.9.7-lab',
   getState: () => ({
-    appVersion: 'v1.9.6-lab',
+    appVersion: 'v1.9.7-lab',
     lang: prefs.lang,
     boardTheme: prefs.boardTheme,
     playMode: state.playMode,
@@ -7536,6 +7594,7 @@ window.__Z8CHESS__ = {
     viewingPly: state.viewingPly,
     totalPlies: state.moveHistory.length,
     evalCpWhite: state.evalCpWhite,
+    sf19EvalCpWhite: state.sf19EvalCpWhite,
     isAnalysisEnabled: state.isAnalysisEnabled,
     isAnalyzing: state.isAnalyzing,
     isEngineThinking: state.isEngineThinking,
