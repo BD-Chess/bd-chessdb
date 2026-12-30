@@ -1,10 +1,13 @@
-/* 8zChess Web PWA — Optional Local OMEN Native Turbo Bridge Client (http://127.0.0.1:18845)
+/* 8zChess LAB Web PWA — Optional Local OMEN Native Turbo Bridge Client (LAB :18846 -> PROD :18845)
  * Speaks exact SSE POST /search, POST /configure, POST /newgame, POST /stop, GET /health contract.
- * Silent 400ms probe with zero console errors when offline; cleanly falls back to browser WASM.
+ * Supports isolated external UCI Stockfish 19 via LAB bridge (:18846/sf19) with clean fallback to :18845 + WASM.
+ * Silent 450ms probe with zero console errors when offline; cleanly falls back to browser WASM.
  * SPDX-License-Identifier: MIT
  */
 
-export const OMEN_BRIDGE_URL = 'http://127.0.0.1:18845';
+export const OMEN_LAB_BRIDGE_URL = 'http://127.0.0.1:18846';
+export const OMEN_PROD_BRIDGE_URL = 'http://127.0.0.1:18845';
+export const OMEN_BRIDGE_URL = OMEN_LAB_BRIDGE_URL;
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 function createAbortError(message = 'OMEN Native search aborted') {
@@ -46,6 +49,34 @@ export async function probeOmenBridge({
 }
 
 /**
+ * Silently probes LAB bridge (127.0.0.1:18846, 8zVC + SF19) first,
+ * falling back to PROD bridge (127.0.0.1:18845, 8zVC only).
+ * Returns { baseUrl, health } or null if neither is reachable.
+ */
+export async function probeBestOmenBridge({
+  timeoutMs = 450,
+  fetchImpl = typeof fetch === 'function' ? fetch : null,
+} = {}) {
+  const labHealth = await probeOmenBridge({
+    baseUrl: OMEN_LAB_BRIDGE_URL,
+    timeoutMs,
+    fetchImpl,
+  });
+  if (labHealth) {
+    return { baseUrl: OMEN_LAB_BRIDGE_URL, health: labHealth };
+  }
+  const prodHealth = await probeOmenBridge({
+    baseUrl: OMEN_PROD_BRIDGE_URL,
+    timeoutMs,
+    fetchImpl,
+  });
+  if (prodHealth) {
+    return { baseUrl: OMEN_PROD_BRIDGE_URL, health: prodHealth };
+  }
+  return null;
+}
+
+/**
  * Parses a single SSE event block (`event: ...\ndata: ...`) into { event, data }.
  */
 export function parseSseBlock(block) {
@@ -71,6 +102,7 @@ export function parseSseBlock(block) {
 export class OmenNativeEngine {
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl || OMEN_BRIDGE_URL).replace(/\/+$/, '');
+    this.engineId = options.engineId === 'sf19' || options.engineId === '8zvc' ? options.engineId : null;
     this.fetchImpl = options.fetchImpl || ((...a) => fetch(...a));
     this.health = options.initialHealth || null;
     this.threads = Math.max(1, Math.min(this.maxThreads, Number(options.threads) || 8));
@@ -82,6 +114,10 @@ export class OmenNativeEngine {
     this._infoCallbacks = new Set();
     this._outputCallbacks = new Set();
     this._progressCallbacks = new Set();
+  }
+
+  _withEngine(body) {
+    return this.engineId ? { ...body, engine: this.engineId } : body;
   }
 
   get maxThreads() {
@@ -115,11 +151,11 @@ export class OmenNativeEngine {
       mode: 'cors',
       credentials: 'omit',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: JSON.stringify(this._withEngine({
         threads: this.threads,
         hashMB: this.hashMB,
         clearHash: Boolean(clearHash),
-      }),
+      })),
     });
     if (!res.ok) throw new Error(`OMEN /configure failed (${res.status})`);
     const data = await res.json();
@@ -161,7 +197,7 @@ export class OmenNativeEngine {
         mode: 'cors',
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
-        body: '{}',
+        body: JSON.stringify(this._withEngine({})),
       });
       if (res.ok) {
         const data = await res.json();
@@ -186,7 +222,7 @@ export class OmenNativeEngine {
         mode: 'cors',
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
-        body: '{"wait":false}',
+        body: JSON.stringify(this._withEngine({ wait: false })),
         signal: stopCtrl.signal,
       });
       clearTimeout(timer);
@@ -203,11 +239,11 @@ export class OmenNativeEngine {
     const ctrl = new AbortController();
     this._activeAbort = ctrl;
 
-    const payload = {
+    const payload = this._withEngine({
       threads: this.threads,
       hashMB: this.hashMB,
       multiPV: Math.min(10, Math.max(1, Number(options.multiPv) || 1)),
-    };
+    });
     if (this._positionCtx.startpos) {
       payload.startpos = true;
       if (this._positionCtx.moves?.length) payload.moves = this._positionCtx.moves;

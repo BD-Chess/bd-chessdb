@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261230-v191lab';
+import { detectInitialLanguage, t } from './i18n.js?v=20261230-v195lab';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -30,7 +30,12 @@ import {
   checkNnueCached,
   clearNnueCache,
   defaultWasmThreads,
-} from './engine-client.js?v=20261230-v192lab';
+} from './engine-client.js?v=20261230-v195lab';
+import {
+  Sf19EngineController,
+  formatSf19BackendLabel,
+  SF19_LICENSE_LABEL,
+} from './sf19-client.js?v=20261230-v195lab';
 import {
   ChessEloTracker,
   ChessEloMath,
@@ -62,7 +67,7 @@ import {
   loadAutosaveSnapshot,
   shouldRestoreAutosave,
   reconstructGameFromAutosave,
-} from './autosave.js?v=20261230-v180';
+} from './autosave.js?v=20261230-v195lab';
 import {
   ChessDbClient,
   cdbFenKey,
@@ -75,6 +80,9 @@ import {
 } from './tcec-openings.js?v=20261230-v180';
 import {
   TOURNAMENT_GAME_COUNTS,
+  TOURNAMENT_MATCHUPS,
+  isCdbTournamentMatchup,
+  isSf19TournamentMatchup,
   createTournament,
   getGameSpecForIndex,
   createAdjudicationTracker,
@@ -89,7 +97,7 @@ import {
   loadTournamentStateSync,
   loadTournamentStateWithIdb,
   clearTournamentState,
-} from './tournament.js?v=20261230-v180';
+} from './tournament.js?v=20261230-v195lab';
 import { buildChessBestTransferHref } from './pgn-transfer.js?v=20261230-v180';
 import {
   EngineEloTracker,
@@ -97,8 +105,8 @@ import {
   buildLedgerEntryFromTournament,
   parseTournamentPgnForLedger,
   buildEngineEloMarkdown,
-} from './engine-elo-tracker.js?v=20261230-v191lab';
-import { renderEngineEloPanel } from './engine-elo-ui.js?v=20261230-v191lab';
+} from './engine-elo-tracker.js?v=20261230-v195lab';
+import { renderEngineEloPanel } from './engine-elo-ui.js?v=20261230-v195lab';
 import {
   DEFAULT_LAB_FEATURES,
   normalizeLabFeatures,
@@ -243,6 +251,11 @@ const state = {
 
   // Search flags
   isEngineThinking: false,
+  activeTurnEngine: '8zvc', // '8zvc' | 'sf19'
+  sf19State: 'idle', // 'idle' | 'downloading' | 'ready' | 'error'
+  sf19Runtime: null,
+  sf19DownloadPct: 0,
+  sf19Error: '',
   engineTurnPaused: false,
   engineSearchBestSnapshot: null,
   pendingEngineMove: null, // { fen, bestUci, snapshot } — parked in Unlimited (∞) until BD clicks Play Now!
@@ -411,25 +424,33 @@ function resolveChessBestHref() {
 
 async function tryOpenStandaloneAppViaOmen(appKey, hashFragment = '') {
   if (typeof fetch !== 'function') return false;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 450);
-  try {
-    const body = { app: appKey };
-    if (hashFragment && hashFragment.startsWith('#')) body.hash = hashFragment;
-    const res = await fetch('http://127.0.0.1:18845/open-app', {
-      method: 'POST',
-      mode: 'cors',
-      credentials: 'omit',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: ctrl.signal,
-    });
-    return Boolean(res && res.ok);
-  } catch (_) {
-    return false;
-  } finally {
-    clearTimeout(timer);
+  const rt = state.engineRuntime || engine?.getRuntimeInfo?.();
+  const candidates = [];
+  if (rt?.omenBaseUrl) candidates.push(rt.omenBaseUrl);
+  for (const u of ['http://127.0.0.1:18846', 'http://127.0.0.1:18845']) {
+    if (!candidates.includes(u)) candidates.push(u);
   }
+  const body = { app: appKey };
+  if (hashFragment && hashFragment.startsWith('#')) body.hash = hashFragment;
+  for (const baseUrl of candidates) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 450);
+    try {
+      const res = await fetch(`${baseUrl}/open-app`, {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: ctrl.signal,
+      });
+      if (res && res.ok) return true;
+    } catch (_) {
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return false;
 }
 
 async function handleChessBestStandaloneClick(e, el, includePgn = true) {
@@ -512,19 +533,58 @@ function getDurationLabel(preset) {
   return prefs.lang === 'sl' ? preset.labelSl : preset.labelEn;
 }
 
+function getSf19Label(rt = state.sf19Runtime || sf19Engine?.getRuntimeInfo?.()) {
+  return formatSf19BackendLabel(rt);
+}
+
+function getTournamentMatchupLabel(matchup) {
+  if (matchup === 'engineVsEngine') return tr('tournMatch8zvc8zvc');
+  if (matchup === 'z8vcVsSf19' || matchup === 'sf19VsZ8vc') return tr('tournMatch8zvcSf19');
+  if (matchup === 'z8vcVsCdbSf19' || matchup === 'cdbSf19VsZ8vc') return tr('tournMatch8zvcCdbSf19');
+  return tr('tournMatch8zvcCdb');
+}
+
+function getTournamentPlayerName(tourn, side, forPgn = false) {
+  const strLabel = getStrengthLabel(prefs.strength);
+  const z8Name = forPgn ? `8zChess 8zVC (${strLabel})` : `8zVC (${strLabel})`;
+  if (!tourn) return z8Name;
+  if (tourn.matchup === 'engineVsEngine') {
+    const lbl = side === 'A' ? (tourn.playerALabel || '8zVC (A)') : (tourn.playerBLabel || '8zVC (B)');
+    return `${lbl} (${strLabel})`;
+  }
+  if (side === 'A') return z8Name;
+  if (tourn.matchup === 'z8vcVsSf19') {
+    return tourn.opponentBackendLabel || getSf19Label();
+  }
+  if (tourn.matchup === 'z8vcVsCdbSf19') {
+    return `CDB+SF19 (${tourn.opponentBackendLabel || getSf19Label()})`;
+  }
+  return `CDB+8zVC (${strLabel})`;
+}
+
 function isPlayLearnMode() {
   return state.playMode === 'playLearnWhite' || state.playMode === 'playLearnBlack';
 }
 
 function isCdbMatchMode(mode = state.playMode) {
-  return mode === 'humanVsCdbWhite' || mode === 'z8vcVsCdb' || mode === 'cdbVsZ8vc';
+  return (
+    mode === 'humanVsCdbWhite' ||
+    mode === 'z8vcVsCdb' ||
+    mode === 'cdbVsZ8vc' ||
+    mode === 'z8vcVsCdbSf19' ||
+    mode === 'cdbSf19VsZ8vc'
+  );
 }
 
 function isEngineVsEngine() {
   return (
     state.playMode === 'engineVsEngine' ||
     state.playMode === 'z8vcVsCdb' ||
-    state.playMode === 'cdbVsZ8vc'
+    state.playMode === 'cdbVsZ8vc' ||
+    state.playMode === 'z8vcVsSf19' ||
+    state.playMode === 'sf19VsZ8vc' ||
+    state.playMode === 'z8vcVsCdbSf19' ||
+    state.playMode === 'cdbSf19VsZ8vc'
   );
 }
 
@@ -536,6 +596,10 @@ function sideController(color, mode = state.playMode) {
   if (mode === 'humanVsCdbWhite') return color === 'w' ? 'human' : 'cdb';
   if (mode === 'z8vcVsCdb') return color === 'w' ? '8zvc' : 'cdb';
   if (mode === 'cdbVsZ8vc') return color === 'w' ? 'cdb' : '8zvc';
+  if (mode === 'z8vcVsSf19') return color === 'w' ? '8zvc' : 'sf19';
+  if (mode === 'sf19VsZ8vc') return color === 'w' ? 'sf19' : '8zvc';
+  if (mode === 'z8vcVsCdbSf19') return color === 'w' ? '8zvc' : 'cdb-sf19';
+  if (mode === 'cdbSf19VsZ8vc') return color === 'w' ? 'cdb-sf19' : '8zvc';
   return 'human';
 }
 
@@ -821,6 +885,34 @@ async function toggleCdbEvals() {
   }
 }
 
+const sf19Engine = new Sf19EngineController({
+  sourceMode: prefs.engineSource,
+  wasmThreads: prefs.wasmThreads,
+  wasmHashMB: prefs.wasmHashMB,
+  omenThreads: prefs.omenThreads,
+  omenHashMB: prefs.omenHashMB,
+  onStatus(info) {
+    state.sf19State = info.state || (info.ready ? 'ready' : 'idle');
+    state.sf19Error = info.error || '';
+    state.sf19Runtime = info.runtime || sf19Engine.getRuntimeInfo();
+    if (state.tournament && isSf19TournamentMatchup(state.tournament.matchup) && state.sf19State === 'ready') {
+      state.tournament.opponentBackendLabel = formatSf19BackendLabel(state.sf19Runtime);
+    }
+    renderClocks();
+    renderStatus();
+    renderTournamentBar();
+    if (state.activePanelTab === 'stats') renderInspector();
+  },
+  onProgress(p) {
+    const total = p.total || 99076105;
+    const loaded = Math.min(total, p.loaded || 0);
+    state.sf19State = 'downloading';
+    state.sf19DownloadPct = Math.min(100, Math.round((loaded / total) * 100));
+    renderStatus();
+  },
+});
+state.sf19Runtime = sf19Engine.getRuntimeInfo();
+
 // ── Engine Controller Setup (3-Tier: OMEN Native Turbo -> WASM-MT SAB -> WASM-1T) ──
 const engine = new Z8ChessEngineController({
   sourceMode: prefs.engineSource,
@@ -833,8 +925,11 @@ const engine = new Z8ChessEngineController({
     state.engineCached = !!info.cached;
     state.engineError = info.error || '';
     state.engineRuntime = info.runtime || engine.getRuntimeInfo();
+    sf19Engine.syncLabBridge(state.engineRuntime?.omenLabBridge ? state.engineRuntime.omenHealth : null);
+    state.sf19Runtime = sf19Engine.getRuntimeInfo();
     renderHeader();
     renderNnueBanner();
+    renderClocks();
     renderInspector();
     renderSettingsModalContent();
     if (info.state === 'ready') {
@@ -897,7 +992,10 @@ async function stopAllSearches() {
   state.playLearnUnlimitedSnapshot = null;
   renderAll();
   await releaseWakeLock();
-  await engine.stop();
+  await Promise.all([
+    engine.stop().catch(() => {}),
+    Promise.resolve(sf19Engine.stop()).catch(() => {}),
+  ]);
   renderAll();
 }
 
@@ -1295,7 +1393,7 @@ function pickInstantFallbackMove(fen) {
   return best;
 }
 
-function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
+function applyEngineResultAndCommit({ fen, bestUci, snapshot, engineKey = '8zvc' }) {
   if (snapshot) {
     state.inspectorDepth = snapshot.depth;
     state.inspectorNodes = snapshot.nodes;
@@ -1389,6 +1487,7 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
   }
   if (mv) {
     const evalScoreWhite = snapshot?.lines?.[0]?.scoreCpWhite ?? null;
+    const moveSource = engineKey === 'sf19' ? 'sf19' : '8zvc';
     commitMove(
       { from: mv.from, to: mv.to, promotion: mv.promotion },
       evalScoreWhite != null
@@ -1396,9 +1495,9 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
             evaluatedScoreWhite: evalScoreWhite,
             depth: snapshot?.depth || null,
             nps: snapshot?.nps || null,
-            source: '8zvc',
+            source: moveSource,
           }
-        : null
+        : { source: moveSource }
     );
     state.lastKnownBestMoveUci = ponderUci;
   } else {
@@ -1443,9 +1542,10 @@ async function playNow() {
   // Terminate synchronous WASM search immediately; engine.stop() increments opSeq synchronously
   // before commitMove() schedules any next move, so subsequent searches cleanly await worker respawn.
   engine.stop().catch(() => {});
+  Promise.resolve(sf19Engine.stop()).catch(() => {});
   releaseWakeLock().catch(() => {});
 
-  applyEngineResultAndCommit({ fen, bestUci, snapshot: snap });
+  applyEngineResultAndCommit({ fen, bestUci, snapshot: snap, engineKey: state.activeTurnEngine || '8zvc' });
 }
 
 async function stopEngineThinking() {
@@ -1464,10 +1564,13 @@ async function stopEngineThinking() {
     state.engineSearchBestSnapshot = null;
     state.engineTurnPaused = !isEngineVsEngine();
     if (isEngineVsEngine()) state.isSelfPlayPaused = true;
-    state.pendingEngineMove = { fen, bestUci: snap.lines[0].uciMove, snapshot: snap };
+    state.pendingEngineMove = { fen, bestUci: snap.lines[0].uciMove, snapshot: snap, engineKey: state.activeTurnEngine || '8zvc' };
     renderAll();
     await releaseWakeLock();
-    await engine.stop();
+    await Promise.all([
+      engine.stop().catch(() => {}),
+      Promise.resolve(sf19Engine.stop()).catch(() => {}),
+    ]);
     renderAll();
     return;
   }
@@ -1502,13 +1605,17 @@ function scheduleAutoTurn(delayMs = 0) {
   const turn = createChess(liveFen()).turn();
   const ctrl = sideController(turn);
   if (ctrl === 'cdb') {
-    scheduleChessDbMove(delayMs);
+    scheduleChessDbMove(delayMs, '8zvc');
+  } else if (ctrl === 'cdb-sf19') {
+    scheduleChessDbMove(delayMs, 'sf19');
+  } else if (ctrl === 'sf19') {
+    scheduleEngineMove(delayMs, 'sf19');
   } else if (ctrl === '8zvc') {
-    scheduleEngineMove(delayMs);
+    scheduleEngineMove(delayMs, '8zvc');
   }
 }
 
-function scheduleChessDbMove(delayMs = 0) {
+function scheduleChessDbMove(delayMs = 0, handoverEngine = '8zvc') {
   if (isGameOver()) return;
   if (isEngineVsEngine() && state.isSelfPlayPaused) return;
 
@@ -1563,18 +1670,18 @@ function scheduleChessDbMove(delayMs = 0) {
         }
       }
 
-      // Out of ChessDB book (or network error) -> seamlessly hand over to 8zVC!
+      // Out of ChessDB book (or network error) -> seamlessly hand over to 8zVC or Stockfish 19!
       state.cdbHandedOver = true;
-      state.cdbTurnNotice = tr('cdbOutOfBookHandover');
+      state.cdbTurnNotice = handoverEngine === 'sf19' ? tr('cdbOutOfBookHandoverSf19') : tr('cdbOutOfBookHandover');
       renderAll();
-      scheduleEngineMove(60);
+      scheduleEngineMove(60, handoverEngine);
     } catch (_) {
       if (runId !== searchRunId) return;
       state.isCdbTurnThinking = false;
       state.cdbHandedOver = true;
-      state.cdbTurnNotice = tr('cdbOutOfBookHandover');
+      state.cdbTurnNotice = handoverEngine === 'sf19' ? tr('cdbOutOfBookHandoverSf19') : tr('cdbOutOfBookHandover');
       renderAll();
-      scheduleEngineMove(60);
+      scheduleEngineMove(60, handoverEngine);
     }
   };
 
@@ -1586,7 +1693,7 @@ function scheduleChessDbMove(delayMs = 0) {
   }
 }
 
-function scheduleEngineMove(delayMs = 0) {
+function scheduleEngineMove(delayMs = 0, engineKey = '8zvc') {
   if (isGameOver()) return;
   if (isEngineVsEngine() && state.isSelfPlayPaused) return;
 
@@ -1599,6 +1706,7 @@ function scheduleEngineMove(delayMs = 0) {
   state.engineTurnPaused = false;
   state.pendingEngineMove = null;
   state.engineSearchBestSnapshot = null;
+  state.activeTurnEngine = engineKey === 'sf19' ? 'sf19' : '8zvc';
   state.isEngineThinking = true;
   acquireWakeLock();
   if (prefs.cdbEvalsEnabled && !isTournamentLocked() && state.cdbEvalState.fenKey !== cdbFenKey(liveFen())) {
@@ -1653,8 +1761,10 @@ function scheduleEngineMove(delayMs = 0) {
     }
 
     try {
-      const wantMultiPv5 = wantsDualEngineEvals();
-      const res = await engine.search({
+      const isSf19Turn = state.activeTurnEngine === 'sf19';
+      const targetEngine = isSf19Turn ? sf19Engine : engine;
+      const wantMultiPv5 = !isSf19Turn && wantsDualEngineEvals();
+      const res = await targetEngine.search({
         fen,
         historyUci,
         customStart: state.customStart,
@@ -1666,13 +1776,13 @@ function scheduleEngineMove(delayMs = 0) {
         adaptiveBudget,
         onSnapshot(snap) {
           if (runId !== searchRunId) return;
-          deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });
+          if (!isSf19Turn) deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });
           state.engineSearchBestSnapshot = snap;
           state.inspectorDepth = snap.depth;
           state.inspectorNodes = snap.nodes;
           state.inspectorNps = snap.nps;
           state.inspectorLines = snap.lines;
-          const showAna = wantsDualEngineEvals();
+          const showAna = wantMultiPv5;
           if (showAna) {
             state.analysisSnapshot = snap;
             state.analysisSnapshotFen = fen;
@@ -1688,6 +1798,12 @@ function scheduleEngineMove(delayMs = 0) {
         },
       });
       if (runId !== searchRunId) return;
+      if (isSf19Turn) {
+        state.sf19Runtime = sf19Engine.getRuntimeInfo();
+        if (state.tournament && isSf19TournamentMatchup(state.tournament.matchup)) {
+          state.tournament.opponentBackendLabel = formatSf19BackendLabel(state.sf19Runtime);
+        }
+      }
       state.isEngineThinking = false;
       state.engineSearchBestSnapshot = null;
       await releaseWakeLock();
@@ -1696,7 +1812,7 @@ function scheduleEngineMove(delayMs = 0) {
         return;
       }
 
-      if (res.snapshot) {
+      if (res.snapshot && !isSf19Turn) {
         deepEvalCache.recordSnapshot(fen, res.snapshot, { isGlobalSearch: true });
       }
 
@@ -1704,6 +1820,7 @@ function scheduleEngineMove(delayMs = 0) {
         fen,
         bestUci: res.bestMove || res.snapshot?.lines?.[0]?.uciMove || null,
         snapshot: res.snapshot,
+        engineKey: isSf19Turn ? 'sf19' : '8zvc',
       };
       const disp = resolveEngineTurnDisposition({
         timeControl: TIME_CONTROLS[prefs.timeControl],
@@ -1729,8 +1846,9 @@ function scheduleEngineMove(delayMs = 0) {
       }
 
       applyEngineResultAndCommit(resultPayload);
-    } catch (_) {
+    } catch (err) {
       if (runId !== searchRunId) return;
+      console.error('[8zChess-lab] scheduleEngineMove error:', err);
       state.isEngineThinking = false;
       state.engineSearchBestSnapshot = null;
       await releaseWakeLock();
@@ -2490,15 +2608,12 @@ function onTournamentGameFinished() {
 
   clearTimeout(tournamentNextTimer);
   const { result, termination } = getCurrentResultAndTermination();
+  if (isSf19TournamentMatchup(state.tournament.matchup)) {
+    state.tournament.opponentBackendLabel = getSf19Label();
+  }
   const pgn = exportPgn({ tournamentSpec: spec });
-  const engLabel = `8zVC (${getStrengthLabel(prefs.strength)})`;
-  const cdbLabel = `CDB+8zVC (${getStrengthLabel(prefs.strength)})`;
-  const whiteName = state.tournament.matchup === 'engineVsEngine'
-    ? `${spec.whiteLabel} (${getStrengthLabel(prefs.strength)})`
-    : (spec.whiteSide === 'A' ? engLabel : cdbLabel);
-  const blackName = state.tournament.matchup === 'engineVsEngine'
-    ? `${spec.blackLabel} (${getStrengthLabel(prefs.strength)})`
-    : (spec.blackSide === 'A' ? engLabel : cdbLabel);
+  const whiteName = getTournamentPlayerName(state.tournament, spec.whiteSide, false);
+  const blackName = getTournamentPlayerName(state.tournament, spec.blackSide, false);
 
   const cdbMovesCount = state.moveHistory.filter((m) => m.source === 'cdb').length;
   const finalEvalCpWhite = Number.isFinite(Number(state.evalCpWhite)) ? Math.round(state.evalCpWhite) : null;
@@ -2512,7 +2627,7 @@ function onTournamentGameFinished() {
     result,
     termination,
     plies: state.moveHistory.length,
-    cdbMoves: state.tournament.matchup === 'engineVsEngine' ? null : cdbMovesCount,
+    cdbMoves: isCdbTournamentMatchup(state.tournament.matchup) ? cdbMovesCount : null,
     finalEvalCpWhite,
     telemetry: gameTelemetry,
     pgn,
@@ -2600,6 +2715,7 @@ async function startNewTournament() {
     strengthId: state.draftStrength,
     cdbMovePolicy: state.draftCdbPolicy,
     adjudicate: state.draftTournAdjudicate,
+    opponentBackendLabel: isSf19TournamentMatchup(state.draftTournMatchup) ? getSf19Label() : '',
     openings,
   });
   clearTournamentStatsAutoHide();
@@ -2828,6 +2944,9 @@ async function resetGame({ opening = null, preserveTournament = false } = {}) {
   await stopAllSearches();
   stopClock();
   await engine.newGame();
+  if (sf19Engine.ready) {
+    await sf19Engine.newGame().catch(() => {});
+  }
 
   let startFen = START_FEN;
   let customStart = false;
@@ -3008,6 +3127,9 @@ async function loadPositionOrPgn(rawText, { loadedGameMeta = null, keepStatsTab 
   await stopAllSearches();
   stopClock();
   await engine.newGame();
+  if (sf19Engine.ready) {
+    await sf19Engine.newGame().catch(() => {});
+  }
 
   state.startFen = parsed.startFen;
   state.customStart = parsed.customStart;
@@ -3159,17 +3281,14 @@ function exportPgn({ tournamentSpec = null } = {}) {
   let whiteName;
   let blackName;
   if (spec && state.tournament) {
-    if (state.tournament.matchup === 'engineVsEngine') {
-      whiteName = `${spec.whiteLabel} (${getStrengthLabel(prefs.strength)})`;
-      blackName = `${spec.blackLabel} (${getStrengthLabel(prefs.strength)})`;
-    } else {
-      whiteName = spec.whiteSide === 'A' ? engName : cdbName;
-      blackName = spec.blackSide === 'A' ? engName : cdbName;
-    }
+    whiteName = getTournamentPlayerName(state.tournament, spec.whiteSide, true);
+    blackName = getTournamentPlayerName(state.tournament, spec.blackSide, true);
   } else {
     const nameForSide = (color) => {
       const ctrl = sideController(color);
       if (ctrl === '8zvc') return engName;
+      if (ctrl === 'sf19') return getSf19Label();
+      if (ctrl === 'cdb-sf19') return `CDB+SF19 (${getSf19Label()})`;
       if (ctrl === 'cdb') return `ChessDB -> ${engName}`;
       return color === 'w' ? tr('playerWhitePgn') : tr('playerBlackPgn');
     };
@@ -3200,6 +3319,10 @@ function exportPgn({ tournamentSpec = null } = {}) {
   }
   if (spec) {
     headers.push(`[EngineBackend "${getBackendBadgeLabel()}"]`);
+    if (state.tournament && isSf19TournamentMatchup(state.tournament.matchup)) {
+      headers.push(`[OpponentEngine "${state.tournament.opponentBackendLabel || getSf19Label()}"]`);
+      headers.push('[OpponentLicense "GPL-3.0-only (external UCI)"]');
+    }
   }
   if (state.customStart) {
     headers.push('[SetUp "1"]');
@@ -3457,6 +3580,8 @@ function renderHeader() {
   byId('btnInfo').title = tr('settingsAbout');
   const footerBuiltOn = byId('footerBuiltOnLabel');
   if (footerBuiltOn) footerBuiltOn.textContent = tr('footerBuiltOn');
+  const footerSf19 = byId('footerSf19License');
+  if (footerSf19) footerSf19.textContent = tr('footerSf19License');
 }
 
 function renderNnueBanner() {
@@ -3536,9 +3661,10 @@ function renderTournamentBar() {
   const isPaused = tourn.status === 'paused';
   bar.classList.toggle('is-done', isDone);
 
-  const matchupLbl = tourn.matchup === 'engineVsEngine'
-    ? tr('tournMatch8zvc8zvc')
-    : tr('tournMatch8zvcCdb');
+  const baseMatchupLbl = getTournamentMatchupLabel(tourn.matchup);
+  const matchupLbl = isSf19TournamentMatchup(tourn.matchup)
+    ? `${baseMatchupLbl} (${tourn.opponentBackendLabel || getSf19Label()})`
+    : baseMatchupLbl;
   const curGameNum = Math.min(tourn.totalGames, stats.completed + 1);
   const titleEl = byId('tournBarTitle');
   if (isDone) {
@@ -4345,6 +4471,12 @@ function renderTournamentStatsInInspector(scrollEl, titleEl, metricsEl) {
   pairPill.textContent = `${tr('tournStatsPairs')} ${st.completedPairs}/${st.pairCount}`;
 
   pills.append(wdlPill, eloPill, losPill, pairPill);
+  if (isSf19TournamentMatchup(tourn.matchup)) {
+    const sfPill = document.createElement('span');
+    sfPill.className = 'ts-pill is-cyan';
+    sfPill.textContent = tourn.opponentBackendLabel || getSf19Label();
+    pills.appendChild(sfPill);
+  }
   hero.append(heroTop, pills);
   body.appendChild(hero);
 
@@ -4686,6 +4818,13 @@ function renderClocks() {
       title = `${lbl} (${strLabel})`;
     } else if (ctrl === '8zvc') {
       title = `8zVC (${strLabel})`;
+    } else if (ctrl === 'sf19') {
+      title = getSf19Label();
+    } else if (ctrl === 'cdb-sf19') {
+      const sfShort = getSf19Label().replace(/^Stockfish 19 · /, '');
+      title = state.cdbHandedOver
+        ? tr('cdbSf19PlayerHandedOver', { backend: sfShort })
+        : tr('cdbSf19PlayerLabel', { backend: sfShort });
     } else if (ctrl === 'cdb') {
       title = state.cdbHandedOver ? tr('cdbPlayerHandedOver') : tr('cdbPlayerLabel');
     } else if (state.playMode === 'twoPlayer') {
@@ -5121,8 +5260,20 @@ function renderStatus() {
     addSpinner('is-cyan');
     addText(tr('cdbThinking'), 'is-cyan');
   } else if (state.isEngineThinking) {
-    addSpinner();
-    addText(isUnlimitedTime() ? tr('engineThinkingUnlimited') : tr('engineThinking'), 'is-green');
+    addSpinner(state.activeTurnEngine === 'sf19' ? 'is-cyan' : '');
+    if (state.activeTurnEngine === 'sf19') {
+      if (state.sf19State === 'downloading') {
+        addText(tr('sf19Loading', { pct: state.sf19DownloadPct }), 'is-cyan');
+      } else {
+        const sfLbl = getSf19Label();
+        addText(
+          isUnlimitedTime() ? tr('sf19ThinkingUnlimited', { label: sfLbl }) : tr('sf19Thinking', { label: sfLbl }),
+          'is-cyan'
+        );
+      }
+    } else {
+      addText(isUnlimitedTime() ? tr('engineThinkingUnlimited') : tr('engineThinking'), 'is-green');
+    }
     showPlayNow = true;
     showStopEngine = true;
   } else if (state.pendingEngineMove && isViewingLive()) {
@@ -5754,9 +5905,7 @@ function renderNewGameModalContent() {
         done: stats.completed,
         total: stats.totalGames,
       });
-      const mLbl = state.tournament.matchup === 'engineVsEngine'
-        ? tr('tournMatch8zvc8zvc')
-        : tr('tournMatch8zvcCdb');
+      const mLbl = getTournamentMatchupLabel(state.tournament.matchup);
       byId('newTournSavedStats').textContent = `${mLbl} · +${stats.winsA} =${stats.draws} -${stats.lossesA} · Ptnml [${stats.ptnml.join(',')}] · ΔElo ${stats.eloStr}`;
       const bRes = byId('btnModalTournResume');
       bRes.hidden = state.tournament.status === 'completed';
@@ -5778,12 +5927,20 @@ function renderNewGameModalContent() {
   byId('tournSecMatchup').textContent = tr('tournSecMatchup');
   byId('btnTournMatchCdb').textContent = tr('tournMatch8zvcCdb');
   byId('btnTournMatchSelf').textContent = tr('tournMatch8zvc8zvc');
+  if (byId('btnTournMatchSf19')) {
+    byId('btnTournMatchSf19').textContent = tr('tournMatch8zvcSf19');
+    byId('btnTournMatchSf19').className = `pill-btn ${state.draftTournMatchup === 'z8vcVsSf19' ? 'is-active-gold' : ''}`;
+  }
+  if (byId('btnTournMatchCdbSf19')) {
+    byId('btnTournMatchCdbSf19').textContent = tr('tournMatch8zvcCdbSf19');
+    byId('btnTournMatchCdbSf19').className = `pill-btn ${state.draftTournMatchup === 'z8vcVsCdbSf19' ? 'is-active-gold' : ''}`;
+  }
   byId('btnTournMatchCdb').className = `pill-btn ${state.draftTournMatchup === 'z8vcVsCdb' ? 'is-active-gold' : ''}`;
   byId('btnTournMatchSelf').className = `pill-btn ${state.draftTournMatchup === 'engineVsEngine' ? 'is-active-gold' : ''}`;
 
   const tCdbBox = byId('tournCdbPolicyBox');
   if (tCdbBox) {
-    tCdbBox.hidden = state.draftTournMatchup !== 'z8vcVsCdb';
+    tCdbBox.hidden = !isCdbTournamentMatchup(state.draftTournMatchup);
     byId('tournCdbPolicyLabel').textContent = tr('cdbPolicyLabel');
     byId('btnTournCdbBest').textContent = tr('cdbPolicyBest');
     byId('btnTournCdbVariety').textContent = tr('cdbPolicyVariety');
@@ -6347,12 +6504,19 @@ function renderEnginePerfSection() {
 
   const omenEl = byId('engineOmenStatus');
   omenEl.classList.toggle('is-connected', rt.omenAvailable);
-  omenEl.textContent = rt.omenAvailable
-    ? tr('omenStatusConnected', {
-        simd: rt.omenHealth?.simd || 'AVX2',
-        maxT: rt.omenHealth?.maxThreads || 12,
-      })
-    : tr('omenStatusOffline');
+  if (rt.omenAvailable && rt.omenLabBridge && rt.omenSf19Available) {
+    omenEl.textContent = tr('omenStatusConnectedLab', {
+      simd: rt.omenHealth?.simd || 'AVX2',
+      maxT: rt.omenHealth?.maxThreads || 24,
+    });
+  } else if (rt.omenAvailable) {
+    omenEl.textContent = tr('omenStatusConnectedProdFallback', {
+      simd: rt.omenHealth?.simd || 'AVX2',
+      maxT: rt.omenHealth?.maxThreads || 24,
+    });
+  } else {
+    omenEl.textContent = tr('omenStatusOffline');
+  }
 
   // CPU Threads (Lazy SMP — dynamically unlocks up to full detected hardware max!)
   byId('setSecThreads').textContent = tr('secCpuThreads');
@@ -6376,6 +6540,8 @@ function renderEnginePerfSection() {
       else prefs.wasmThreads = n;
       savePrefs(prefs);
       state.engineRuntime = await engine.configure({ threads: n });
+      await Promise.resolve(sf19Engine.configure({ threads: n })).catch(() => {});
+      state.sf19Runtime = sf19Engine.getRuntimeInfo();
       renderSettingsModalContent();
       renderHeader();
       renderInspector();
@@ -6428,6 +6594,8 @@ function renderEnginePerfSection() {
       else prefs.wasmHashMB = mb;
       savePrefs(prefs);
       state.engineRuntime = await engine.configure({ hashMB: mb });
+      await Promise.resolve(sf19Engine.configure({ hashMB: mb })).catch(() => {});
+      state.sf19Runtime = sf19Engine.getRuntimeInfo();
       renderSettingsModalContent();
       renderHeader();
       renderInspector();
@@ -6447,7 +6615,9 @@ function recordActiveTournamentIntoEngineElo(tourn = state.tournament) {
   const entry = buildLedgerEntryFromTournament(tourn, {
     timeControlLabel: tcLabel,
     strengthLabel: getStrengthLabel(tourn.strengthId || prefs.strength),
-    backendLabel: getBackendBadgeLabel(),
+    backendLabel: isSf19TournamentMatchup(tourn.matchup)
+      ? `${getBackendBadgeLabel()} vs ${tourn.opponentBackendLabel || getSf19Label()}`
+      : getBackendBadgeLabel(),
   });
   if (!entry) return null;
   return engineEloTracker.addEntry(entry);
@@ -6560,6 +6730,8 @@ function renderSettingsModalContent() {
   viriLink.textContent = 'Viridithas';
   aboutViri.appendChild(viriLink);
   aboutViri.appendChild(document.createTextNode(tr('aboutViridithasSuffix')));
+  const aboutSf19 = byId('aboutSf19License');
+  if (aboutSf19) aboutSf19.textContent = tr('aboutSf19License');
   byId('aboutHomeLink').textContent = `${tr('backToHome')} ↗`;
 
   byId('btnLangSl').className = `pill-btn ${prefs.lang === 'sl' ? 'is-active-cyan' : ''}`;
@@ -6873,7 +7045,8 @@ function wireEvents() {
   });
   document.querySelectorAll('[data-tourn-matchup]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.draftTournMatchup = btn.dataset.tournMatchup === 'engineVsEngine' ? 'engineVsEngine' : 'z8vcVsCdb';
+      const m = btn.dataset.tournMatchup;
+      state.draftTournMatchup = TOURNAMENT_MATCHUPS.includes(m) ? m : 'z8vcVsCdb';
       renderNewGameModalContent();
     });
   });
@@ -7082,6 +7255,9 @@ function wireEvents() {
       prefs.engineSource = next;
       savePrefs(prefs);
       state.engineRuntime = await engine.setSourceMode(next);
+      sf19Engine.syncLabBridge(state.engineRuntime?.omenLabBridge ? state.engineRuntime.omenHealth : null);
+      await Promise.resolve(sf19Engine.setSourceMode(next)).catch(() => {});
+      state.sf19Runtime = sf19Engine.getRuntimeInfo();
       renderSettingsModalContent();
       renderAll();
       if (wasAnalysing) {
@@ -7095,6 +7271,8 @@ function wireEvents() {
     const wasAnalysing = state.isAnalysisEnabled && !isGameOver();
     if (state.isAnalyzing || state.isEngineThinking) await stopAllSearches();
     state.engineRuntime = await engine.probeAndMaybeSwitchOmen();
+    sf19Engine.syncLabBridge(state.engineRuntime?.omenLabBridge ? state.engineRuntime.omenHealth : null);
+    state.sf19Runtime = sf19Engine.getRuntimeInfo();
     renderSettingsModalContent();
     renderAll();
     if (wasAnalysing) {
@@ -7178,7 +7356,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = '8zchess_lab.sw.reloaded.v193';
+      const k = '8zchess_lab.sw.reloaded.v195';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -7336,10 +7514,20 @@ engine.init().then(() => {
 
 // Expose clean diagnostic handle for automated QA (read-only)
 window.__Z8CHESS__ = {
+  appVersion: 'v1.9.5-lab',
   getState: () => ({
+    appVersion: 'v1.9.5-lab',
     lang: prefs.lang,
     boardTheme: prefs.boardTheme,
     playMode: state.playMode,
+    activeTurnEngine: state.activeTurnEngine,
+    sf19State: state.sf19State,
+    sf19Backend: (state.sf19Runtime || sf19Engine.getRuntimeInfo()).backend,
+    sf19Label: getSf19Label(),
+    sf19License: SF19_LICENSE_LABEL,
+    omenBridgeUrl: (state.engineRuntime || engine.getRuntimeInfo()).omenBaseUrl || null,
+    omenLabBridge: Boolean((state.engineRuntime || engine.getRuntimeInfo()).omenLabBridge),
+    omenSf19Available: Boolean((state.engineRuntime || engine.getRuntimeInfo()).omenSf19Available),
     activeEloStyle: activeEloStyle(),
     strength: prefs.strength,
     evalFormat: prefs.evalFormat,

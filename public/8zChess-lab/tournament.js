@@ -10,6 +10,22 @@
 export const TOURNAMENT_KEY = '8zchess_lab_tournament_v1';
 export const TOURNAMENT_SCHEMA = '8zchess.lab.tournament.v1';
 export const TOURNAMENT_GAME_COUNTS = [2, 4, 10, 20, 40, 60, 100, 200];
+export const TOURNAMENT_MATCHUPS = ['z8vcVsCdb', 'engineVsEngine', 'z8vcVsSf19', 'z8vcVsCdbSf19'];
+
+export function isCdbTournamentMatchup(matchup) {
+  return matchup === 'z8vcVsCdb' || matchup === 'cdbVsZ8vc' || matchup === 'z8vcVsCdbSf19' || matchup === 'cdbSf19VsZ8vc';
+}
+
+export function isSf19TournamentMatchup(matchup) {
+  return matchup === 'z8vcVsSf19' || matchup === 'sf19VsZ8vc' || matchup === 'z8vcVsCdbSf19' || matchup === 'cdbSf19VsZ8vc';
+}
+
+export function resolveMatchupLabels(matchup) {
+  if (matchup === 'engineVsEngine') return { playerALabel: '8zVC (A)', playerBLabel: '8zVC (B)' };
+  if (matchup === 'z8vcVsSf19' || matchup === 'sf19VsZ8vc') return { playerALabel: '8zVC', playerBLabel: 'SF19' };
+  if (matchup === 'z8vcVsCdbSf19' || matchup === 'cdbSf19VsZ8vc') return { playerALabel: '8zVC', playerBLabel: 'CDB+SF19' };
+  return { playerALabel: '8zVC', playerBLabel: 'CDB+8zVC' };
+}
 
 const IDB_NAME = '8zchess_lab_tournaments_db';
 const IDB_STORE = 'tournaments';
@@ -22,10 +38,12 @@ export function createTournament({
   strengthId = 'max',
   cdbMovePolicy = 'best',
   adjudicate = true,
+  opponentBackendLabel = '',
   openings = [],
   now = Date.now(),
 } = {}) {
-  const validMatchup = matchup === 'engineVsEngine' ? 'engineVsEngine' : 'z8vcVsCdb';
+  const validMatchup = TOURNAMENT_MATCHUPS.includes(matchup) ? matchup : 'z8vcVsCdb';
+  const labels = resolveMatchupLabels(validMatchup);
   const count = TOURNAMENT_GAME_COUNTS.includes(Number(totalGames))
     ? Number(totalGames)
     : Math.max(2, Math.min(200, Math.floor((Number(totalGames) || 2) / 2) * 2));
@@ -45,8 +63,9 @@ export function createTournament({
     createdAt: now,
     updatedAt: now,
     matchup: validMatchup,
-    playerALabel: validMatchup === 'engineVsEngine' ? '8zVC (A)' : '8zVC',
-    playerBLabel: validMatchup === 'engineVsEngine' ? '8zVC (B)' : 'CDB+8zVC',
+    playerALabel: labels.playerALabel,
+    playerBLabel: labels.playerBLabel,
+    opponentBackendLabel: String(opponentBackendLabel || ''),
     totalGames: seq.length * 2,
     pairCount: seq.length,
     timeControlId: String(timeControlId || 'blitz3_2'),
@@ -79,6 +98,10 @@ export function getGameSpecForIndex(tourn, index) {
   let playMode;
   if (tourn.matchup === 'engineVsEngine') {
     playMode = 'engineVsEngine';
+  } else if (tourn.matchup === 'z8vcVsSf19') {
+    playMode = isSwap ? 'sf19VsZ8vc' : 'z8vcVsSf19';
+  } else if (tourn.matchup === 'z8vcVsCdbSf19') {
+    playMode = isSwap ? 'cdbSf19VsZ8vc' : 'z8vcVsCdbSf19';
   } else {
     playMode = isSwap ? 'cdbVsZ8vc' : 'z8vcVsCdb';
   }
@@ -666,7 +689,11 @@ export function buildTournamentMarkdownReport(
   if (strengthLabel || tourn.strengthId) {
     lines.push(`- **${isSl ? 'Jakost' : 'Strength'}:** ${strengthLabel || tourn.strengthId}`);
   }
-  if (tourn.matchup !== 'engineVsEngine') {
+  if (isSf19TournamentMatchup(tourn.matchup)) {
+    const oppLbl = tourn.opponentBackendLabel || 'Stockfish 19';
+    lines.push(`- **${isSl ? 'Pogon nasprotnika' : 'Opponent Engine'}:** ${oppLbl} (GPL-3.0-only external UCI)`);
+  }
+  if (isCdbTournamentMatchup(tourn.matchup)) {
     lines.push(`- **${isSl ? 'Izbira potez ChessDB' : 'ChessDB Policy'}:** ${tourn.cdbMovePolicy === 'variety' ? (isSl ? 'Raznolika (≤ 10 cp)' : 'Variety (≤ 10 cp)') : (isSl ? 'Najboljša (#1)' : 'Best (#1)')}`);
   }
   lines.push(`- **${isSl ? 'Pametna razsodba končnic' : 'Smart Endgame Adjudication'}:** ${tourn.adjudicate !== false ? (isSl ? 'VKLOPLJENA' : 'ON') : (isSl ? 'IZKLOPLJENA' : 'OFF')}`);

@@ -16,10 +16,13 @@ import {
   squareIndex,
 } from './chess-logic.js';
 import {
+  OMEN_LAB_BRIDGE_URL,
+  OMEN_PROD_BRIDGE_URL,
   OMEN_BRIDGE_URL,
   probeOmenBridge,
+  probeBestOmenBridge,
   OmenNativeEngine,
-} from './omen-native-client.js?v=20261230-v192lab';
+} from './omen-native-client.js?v=20261230-v195lab';
 import { createAdaptiveStopController } from './time-manager.js?v=20261230-v192lab';
 
 export const ENGINE_CACHE_NAME = '8zchess-nnue-v1.0-8zvc-c110';
@@ -160,6 +163,7 @@ export class Z8ChessEngineController {
     this.backend = 'wasm-1t'; // 'omen-native' | 'wasm-mt' | 'wasm-1t'
     this.omenAvailable = false;
     this.omenHealth = null;
+    this.omenBaseUrl = null;
 
     this.engine = null;
     this.ready = false;
@@ -187,6 +191,10 @@ export class Z8ChessEngineController {
         crossOriginIsolated: coi,
         omenAvailable: this.omenAvailable,
         omenHealth: this.omenHealth,
+        omenBaseUrl: this.omenBaseUrl,
+        omenPort: this.omenBaseUrl === OMEN_LAB_BRIDGE_URL ? 18846 : (this.omenBaseUrl === OMEN_PROD_BRIDGE_URL ? 18845 : null),
+        omenLabBridge: Boolean(this.omenHealth?.labBridge && this.omenBaseUrl === OMEN_LAB_BRIDGE_URL),
+        omenSf19Available: Boolean(this.omenHealth?.sf19Available && this.omenBaseUrl === OMEN_LAB_BRIDGE_URL),
         sourceMode: this.sourceMode,
       };
     }
@@ -205,6 +213,10 @@ export class Z8ChessEngineController {
         crossOriginIsolated: coi,
         omenAvailable: this.omenAvailable,
         omenHealth: this.omenHealth,
+        omenBaseUrl: this.omenBaseUrl,
+        omenPort: this.omenBaseUrl === OMEN_LAB_BRIDGE_URL ? 18846 : (this.omenBaseUrl === OMEN_PROD_BRIDGE_URL ? 18845 : null),
+        omenLabBridge: Boolean(this.omenHealth?.labBridge && this.omenBaseUrl === OMEN_LAB_BRIDGE_URL),
+        omenSf19Available: Boolean(this.omenHealth?.sf19Available && this.omenBaseUrl === OMEN_LAB_BRIDGE_URL),
         sourceMode: this.sourceMode,
       };
     }
@@ -231,13 +243,13 @@ export class Z8ChessEngineController {
     });
   }
 
-  async _createOmenEngine(health) {
+  async _createOmenEngine(health, baseUrl = OMEN_LAB_BRIDGE_URL) {
     const maxT = Math.max(1, Math.min(64, Number(health?.maxThreads) || 24));
     const maxH = Math.max(16, Math.min(4096, Number(health?.maxHashMB) || 1024));
     const t = Math.max(1, Math.min(maxT, this.omenThreads));
     const h = Math.max(16, Math.min(maxH, this.omenHashMB));
     const eng = new OmenNativeEngine({
-      baseUrl: OMEN_BRIDGE_URL,
+      baseUrl: baseUrl || OMEN_BRIDGE_URL,
       initialHealth: health,
       threads: t,
       hashMB: h,
@@ -245,6 +257,7 @@ export class Z8ChessEngineController {
     await eng.init();
     this.backend = 'omen-native';
     this.omenAvailable = true;
+    this.omenBaseUrl = eng.baseUrl;
     this.omenHealth = eng.health || health;
     this.omenThreads = eng.threads;
     this.omenHashMB = eng.hashMB;
@@ -300,20 +313,22 @@ export class Z8ChessEngineController {
 
     this.initPromise = (async () => {
       try {
-        // Silent 700 ms probe for local OMEN Native Turbo bridge (127.0.0.1:18845)
-        const health = await probeOmenBridge({ baseUrl: OMEN_BRIDGE_URL, timeoutMs: 700 });
-        this.omenAvailable = Boolean(health);
-        this.omenHealth = health;
+        // Silent 700 ms dual-port probe: LAB bridge (:18846, 8zVC + SF19) first, PROD (:18845) fallback
+        const found = await probeBestOmenBridge({ timeoutMs: 700 });
+        this.omenAvailable = Boolean(found?.health);
+        this.omenHealth = found?.health || null;
+        this.omenBaseUrl = found?.baseUrl || null;
 
-        if (this.sourceMode === 'auto' && health) {
+        if (this.sourceMode === 'auto' && found?.health) {
           try {
-            this.engine = await this._createOmenEngine(health);
+            this.engine = await this._createOmenEngine(found.health, found.baseUrl);
             this.ready = true;
             this._emitStatus('ready', { cached: true });
             return this.engine;
           } catch (_) {
             this.omenAvailable = false;
             this.omenHealth = null;
+            this.omenBaseUrl = null;
           }
         }
 
@@ -337,13 +352,14 @@ export class Z8ChessEngineController {
    * Re-probes OMEN Native bridge (on user button click) and switches seamlessly if sourceMode === 'auto'.
    */
   async probeAndMaybeSwitchOmen() {
-    const health = await probeOmenBridge({ baseUrl: OMEN_BRIDGE_URL, timeoutMs: 700 });
-    this.omenAvailable = Boolean(health);
-    this.omenHealth = health;
+    const found = await probeBestOmenBridge({ timeoutMs: 700 });
+    this.omenAvailable = Boolean(found?.health);
+    this.omenHealth = found?.health || null;
+    this.omenBaseUrl = found?.baseUrl || null;
 
-    if (this.sourceMode === 'auto' && health && this.backend !== 'omen-native') {
-      await this.switchBackend('omen-native', health);
-    } else if (!health && this.backend === 'omen-native') {
+    if (this.sourceMode === 'auto' && found?.health && (this.backend !== 'omen-native' || this.engine?.baseUrl !== found.baseUrl)) {
+      await this.switchBackend('omen-native', found);
+    } else if (!found?.health && this.backend === 'omen-native') {
       await this.switchBackend('wasm');
     } else {
       this._emitStatus(this.ready ? 'ready' : 'downloading', { cached: true });
@@ -351,7 +367,7 @@ export class Z8ChessEngineController {
     return this.getRuntimeInfo();
   }
 
-  async switchBackend(target, preFetchedHealth = null) {
+  async switchBackend(target, preFetched = null) {
     this.opSeq++;
     this._searching = false;
     const oldEng = this.engine;
@@ -364,11 +380,14 @@ export class Z8ChessEngineController {
     }
 
     if (target === 'omen-native') {
-      const health = preFetchedHealth || await probeOmenBridge({ baseUrl: OMEN_BRIDGE_URL, timeoutMs: 700 });
-      this.omenAvailable = Boolean(health);
-      this.omenHealth = health;
-      if (health) {
-        this.engine = await this._createOmenEngine(health);
+      const found = (preFetched && preFetched.health && preFetched.baseUrl)
+        ? preFetched
+        : await probeBestOmenBridge({ timeoutMs: 700 });
+      this.omenAvailable = Boolean(found?.health);
+      this.omenHealth = found?.health || null;
+      this.omenBaseUrl = found?.baseUrl || null;
+      if (found?.health) {
+        this.engine = await this._createOmenEngine(found.health, found.baseUrl);
         this.ready = true;
         this._emitStatus('ready', { cached: true });
         return this.getRuntimeInfo();

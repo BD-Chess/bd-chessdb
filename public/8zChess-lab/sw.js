@@ -1,14 +1,17 @@
-/* 8zChess Lab Standalone PWA Service Worker (v1.8.0-lab)
- * Strictly scoped to /8zChess-lab/ with isolated SHELL_CACHE ('8zchess-lab-v1.8.0').
+/* 8zChess Lab Standalone PWA Service Worker (v1.9.5-lab)
+ * Strictly scoped to /8zChess-lab/ with isolated SHELL_CACHE ('8zchess-lab-v1.9.5').
  * NEVER touches production /8zChess/ caches or registrations.
  * Shares immutable 52.4 MB NNUE v109 binary cache (ENGINE_CACHE) safely.
+ * Applies CORP/COEP isolation headers to /chess/vendor/stockfish-full/* (Stockfish 19 WASM, GPL-3.0).
  * SPDX-License-Identifier: MIT
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-lab-v1.9.4';
+const SHELL_CACHE = '8zchess-lab-v1.9.5';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
+const SF19_CACHE = '8zchess-sf19-v19.0.1';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
+const SF19_DIR_MARKER = '/vendor/stockfish-full/';
 
 const SHELL_ASSETS = [
   '/8zChess-lab/',
@@ -16,19 +19,19 @@ const SHELL_ASSETS = [
   '/8zChess-lab/styles.css',
   '/8zChess-lab/styles.css?v=20261230-v193lab',
   '/8zChess-lab/boot.js',
-  '/8zChess-lab/boot.js?v=20261230-v194lab',
+  '/8zChess-lab/boot.js?v=20261230-v195lab',
   '/8zChess-lab/app.js',
-  '/8zChess-lab/app.js?v=20261230-v194lab',
+  '/8zChess-lab/app.js?v=20261230-v195lab',
   '/8zChess-lab/time-manager.js',
   '/8zChess-lab/time-manager.js?v=20261230-v192lab',
   '/8zChess-lab/engine-elo-tracker.js',
-  '/8zChess-lab/engine-elo-tracker.js?v=20261230-v191lab',
+  '/8zChess-lab/engine-elo-tracker.js?v=20261230-v195lab',
   '/8zChess-lab/engine-elo-ui.js',
-  '/8zChess-lab/engine-elo-ui.js?v=20261230-v191lab',
+  '/8zChess-lab/engine-elo-ui.js?v=20261230-v195lab',
   '/8zChess-lab/lab-features.js',
   '/8zChess-lab/lab-features.js?v=20261230-v190lab',
   '/8zChess-lab/autosave.js',
-  '/8zChess-lab/autosave.js?v=20261230-v180',
+  '/8zChess-lab/autosave.js?v=20261230-v195lab',
   '/8zChess-lab/pgn-transfer.js',
   '/8zChess-lab/pgn-transfer.js?v=20261230-v180',
   '/8zChess-lab/chessdb-client.js',
@@ -36,9 +39,9 @@ const SHELL_ASSETS = [
   '/8zChess-lab/tcec-openings.js',
   '/8zChess-lab/tcec-openings.js?v=20261230-v180',
   '/8zChess-lab/tournament.js',
-  '/8zChess-lab/tournament.js?v=20261230-v180',
+  '/8zChess-lab/tournament.js?v=20261230-v195lab',
   '/8zChess-lab/i18n.js',
-  '/8zChess-lab/i18n.js?v=20261230-v191lab',
+  '/8zChess-lab/i18n.js?v=20261230-v195lab',
   '/8zChess-lab/pieces.js',
   '/8zChess-lab/top-games.js',
   '/8zChess-lab/chess-logic.js',
@@ -49,9 +52,11 @@ const SHELL_ASSETS = [
   '/8zChess-lab/elo-tracker.js',
   '/8zChess-lab/elo-tracker.js?v=20261230-v180',
   '/8zChess-lab/omen-native-client.js',
-  '/8zChess-lab/omen-native-client.js?v=20261230-v192lab',
+  '/8zChess-lab/omen-native-client.js?v=20261230-v195lab',
   '/8zChess-lab/engine-client.js',
-  '/8zChess-lab/engine-client.js?v=20261230-v192lab',
+  '/8zChess-lab/engine-client.js?v=20261230-v195lab',
+  '/8zChess-lab/sf19-client.js',
+  '/8zChess-lab/sf19-client.js?v=20261230-v195lab',
   '/8zChess-lab/engine-worker.js',
   '/8zChess-lab/manifest.webmanifest',
   '/8zChess-lab/icons/icon.svg',
@@ -125,6 +130,39 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/.netlify/functions/')) return;
+
+  if (url.pathname.includes(SF19_DIR_MARKER)) {
+    const isLargeWasm = url.pathname.endsWith('.wasm');
+    if (isLargeWasm) {
+      event.respondWith(
+        caches.open(SF19_CACHE).then(async (cache) => {
+          const cached = await cache.match(req);
+          if (cached && cached.ok) return ensureIsolationHeaders(cached, false);
+          const fresh = await fetch(req);
+          if (fresh && fresh.ok) {
+            cache.put(req, fresh.clone()).catch(() => {});
+          }
+          return ensureIsolationHeaders(fresh, false);
+        })
+      );
+      return;
+    }
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
+          if (res && res.ok && res.type === 'basic') {
+            caches.open(SHELL_CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
+          }
+          return ensureIsolationHeaders(res, false);
+        })
+        .catch(async () => {
+          const cache = await caches.open(SHELL_CACHE);
+          const cached = await cache.match(req);
+          return cached ? ensureIsolationHeaders(cached, false) : undefined;
+        })
+    );
+    return;
+  }
 
   if (url.pathname.includes(ENGINE_DIR_MARKER)) {
     const isLargeBinary = url.pathname.endsWith('.wasm') || /\.nnue\.zst\.part\d+$/.test(url.pathname);
