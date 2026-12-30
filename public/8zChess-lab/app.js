@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261230-v195lab';
+import { detectInitialLanguage, t } from './i18n.js?v=20261230-v196lab';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -97,7 +97,7 @@ import {
   loadTournamentStateSync,
   loadTournamentStateWithIdb,
   clearTournamentState,
-} from './tournament.js?v=20261230-v195lab';
+} from './tournament.js?v=20261230-v196lab';
 import { buildChessBestTransferHref } from './pgn-transfer.js?v=20261230-v180';
 import {
   EngineEloTracker,
@@ -105,8 +105,8 @@ import {
   buildLedgerEntryFromTournament,
   parseTournamentPgnForLedger,
   buildEngineEloMarkdown,
-} from './engine-elo-tracker.js?v=20261230-v195lab';
-import { renderEngineEloPanel } from './engine-elo-ui.js?v=20261230-v195lab';
+} from './engine-elo-tracker.js?v=20261230-v196lab';
+import { renderEngineEloPanel } from './engine-elo-ui.js?v=20261230-v196lab';
 import {
   DEFAULT_LAB_FEATURES,
   normalizeLabFeatures,
@@ -301,7 +301,7 @@ const state = {
 
   // New Game modal draft
   draftNewTab: 'single', // 'single' | 'tournament'
-  draftSide: 'white', // 'white' | 'black' | 'random' | 'twoPlayer' | 'engineVsEngine' | 'humanVsCdbWhite' | 'z8vcVsCdb' | 'cdbVsZ8vc'
+  draftSide: 'white', // 'white' | 'black' | 'random' | 'twoPlayer' (Single Game = 100% human play)
   draftStartPos: 'standard', // 'standard' | 'tcec'
   draftPlayLearn: false,
   draftCdbPolicy: prefs.cdbMovePolicy,
@@ -5844,14 +5844,13 @@ function renderAll() {
 }
 
 // ── Modal: New Game ──
+const SINGLE_HUMAN_SIDES = new Set(['white', 'black', 'random', 'twoPlayer']);
+
 function openNewGameModal() {
   if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') state.draftSide = 'white';
   else if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack') state.draftSide = 'black';
   else if (state.playMode === 'twoPlayer') state.draftSide = 'twoPlayer';
-  else if (state.playMode === 'humanVsCdbWhite') state.draftSide = 'humanVsCdbWhite';
-  else if (state.playMode === 'z8vcVsCdb') state.draftSide = 'z8vcVsCdb';
-  else if (state.playMode === 'cdbVsZ8vc') state.draftSide = 'cdbVsZ8vc';
-  else state.draftSide = 'engineVsEngine';
+  else state.draftSide = 'white'; // Safe fallback to Play White for legacy/engine-match modes
   state.draftPlayLearn = isPlayLearnMode();
   state.draftCdbPolicy = prefs.cdbMovePolicy;
   state.draftTimeControl = prefs.timeControl;
@@ -5969,6 +5968,9 @@ function renderNewGameModalContent() {
   byId('tournAdjDesc').textContent = tr('tournAdjDesc');
   byId('tournAdjudicateToggle').checked = state.draftTournAdjudicate;
 
+  if (!SINGLE_HUMAN_SIDES.has(state.draftSide)) {
+    state.draftSide = 'white';
+  }
   const sideWrap = byId('newSideChoices');
   sideWrap.innerHTML = '';
   const sides = [
@@ -5976,10 +5978,6 @@ function renderNewGameModalContent() {
     { id: 'black', label: tr('modeBlack'), cls: 'is-active-green' },
     { id: 'random', label: tr('modeRandom'), cls: 'is-active-cyan' },
     { id: 'twoPlayer', label: tr('mode2P'), cls: 'is-active-cyan' },
-    { id: 'engineVsEngine', label: tr('modeEvE'), cls: 'is-active-gold' },
-    { id: 'humanVsCdbWhite', label: tr('modeHumanVsCdb'), cls: 'is-active-cyan' },
-    { id: 'z8vcVsCdb', label: tr('mode8zvcVsCdb'), cls: 'is-active-gold' },
-    { id: 'cdbVsZ8vc', label: tr('modeCdbVs8zvc'), cls: 'is-active-gold' },
   ];
   for (const s of sides) {
     const b = document.createElement('button');
@@ -5999,17 +5997,8 @@ function renderNewGameModalContent() {
 
   const cdbPolicyBox = byId('newCdbPolicyBox');
   if (cdbPolicyBox) {
-    const showCdbPol = isCdbMatchMode(state.draftSide);
-    cdbPolicyBox.hidden = !showCdbPol;
-    if (showCdbPol) {
-      byId('newCdbPolicyLabel').textContent = tr('cdbPolicyLabel');
-      const bBest = byId('btnNewCdbBest');
-      const bVar = byId('btnNewCdbVariety');
-      bBest.textContent = tr('cdbPolicyBest');
-      bVar.textContent = tr('cdbPolicyVariety');
-      bBest.className = `pill-btn ${state.draftCdbPolicy === 'best' ? 'is-active-cyan' : ''}`;
-      bVar.className = `pill-btn ${state.draftCdbPolicy === 'variety' ? 'is-active-cyan' : ''}`;
-    }
+    // Single Game is 100% human play; engine/CDB matchups live exclusively in Internal Tournament.
+    cdbPolicyBox.hidden = true;
   }
 
   const plToggle = byId('newPlayLearnToggle');
@@ -7098,24 +7087,18 @@ function wireEvents() {
     }
     prefs.timeControl = state.draftTimeControl;
     prefs.strength = state.draftStrength;
-    if (isCdbMatchMode(state.draftSide)) {
-      prefs.cdbMovePolicy = state.draftCdbPolicy === 'variety' ? 'variety' : 'best';
-    }
     savePrefs(prefs);
 
-    let resolvedSide = state.draftSide;
+    let resolvedSide = SINGLE_HUMAN_SIDES.has(state.draftSide) ? state.draftSide : 'white';
     if (resolvedSide === 'random') {
       resolvedSide = Math.random() < 0.5 ? 'white' : 'black';
     }
-    if (resolvedSide === 'twoPlayer') state.playMode = 'twoPlayer';
-    else if (resolvedSide === 'engineVsEngine') state.playMode = 'engineVsEngine';
-    else if (resolvedSide === 'humanVsCdbWhite') state.playMode = 'humanVsCdbWhite';
-    else if (resolvedSide === 'z8vcVsCdb') state.playMode = 'z8vcVsCdb';
-    else if (resolvedSide === 'cdbVsZ8vc') state.playMode = 'cdbVsZ8vc';
-    else if (state.draftPlayLearn) {
-      state.playMode = resolvedSide === 'white' ? 'playLearnWhite' : 'playLearnBlack';
+    if (resolvedSide === 'twoPlayer') {
+      state.playMode = 'twoPlayer';
+    } else if (state.draftPlayLearn) {
+      state.playMode = resolvedSide === 'black' ? 'playLearnBlack' : 'playLearnWhite';
     } else {
-      state.playMode = resolvedSide === 'white' ? 'playWhite' : 'playBlack';
+      state.playMode = resolvedSide === 'black' ? 'playBlack' : 'playWhite';
     }
 
     let pickedOpening = null;
@@ -7356,7 +7339,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = '8zchess_lab.sw.reloaded.v195';
+      const k = '8zchess_lab.sw.reloaded.v196';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -7414,6 +7397,13 @@ function restoreAutosaveOnBoot() {
     state.viewingPly = rebuilt.viewingPly;
     state.repetitionCounts = rebuilt.repetitionCounts;
     state.playMode = rebuilt.playMode;
+    if (
+      !state.tournament &&
+      state.moveHistory.length === 0 &&
+      !['playWhite', 'playBlack', 'playLearnWhite', 'playLearnBlack', 'twoPlayer'].includes(state.playMode)
+    ) {
+      state.playMode = 'playWhite';
+    }
     state.boardFlipped = Boolean(saved.boardFlipped);
     state.isAnalysisEnabled = Boolean(saved.isAnalysisEnabled);
     state.playLearnPicks = rebuilt.playLearnPicks;
@@ -7514,9 +7504,9 @@ engine.init().then(() => {
 
 // Expose clean diagnostic handle for automated QA (read-only)
 window.__Z8CHESS__ = {
-  appVersion: 'v1.9.5-lab',
+  appVersion: 'v1.9.6-lab',
   getState: () => ({
-    appVersion: 'v1.9.5-lab',
+    appVersion: 'v1.9.6-lab',
     lang: prefs.lang,
     boardTheme: prefs.boardTheme,
     playMode: state.playMode,

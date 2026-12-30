@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { computeTournamentStats } from './tournament.js?v=20261230-v195lab';
+import { computeTournamentStats } from './tournament.js?v=20261230-v196lab';
 
 function fmtN(val, d = 1, lang = 'sl') {
   if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';

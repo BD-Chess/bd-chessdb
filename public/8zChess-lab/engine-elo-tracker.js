@@ -1,8 +1,8 @@
-﻿/* 8zChess â€” Persistent 8zVC Engine Tournament ELO & Analytics Ledger (100% R4-Honest)
- * Strictly separated from Human ELO (stored in z8chess_lab.engineElo.v1).
- * Tracks cumulative Pentanomial, Î”Elo Â± 95% CI, LOS %, per-side ACPL / CAPS2 Accuracy %,
+/* 8zChess — Persistent 8zVC Engine Tournament ELO & Analytics Ledger (100% R4-Honest)
+ * Strictly separated from Human ELO (stored in 8zchess_lab.engineElo.v1).
+ * Tracks cumulative Pentanomial, ΔElo ± 95% CI, LOS %, per-side ACPL / CAPS2 Accuracy %,
  * Inacc/Mistake/Blunder per 100 moves, Avg/Median Depth, kN/s, Timeouts, CDB exit ply & share,
- * Time Control / Color / [B+]/[ÄŒ+] / Backend / Termination / ECO breakdowns, SVG trend series,
+ * Time Control / Color / [B+]/[Č+] / Backend / Termination / ECO breakdowns, SVG trend series,
  * multi-PGN import with deterministic deduplication, and cumulative Markdown report export.
  * Pure ES module (browser + Node unit-test safe).
  * SPDX-License-Identifier: MIT
@@ -12,12 +12,12 @@ import {
   classifyTerminationKey,
   isCdbTournamentMatchup,
   isSf19TournamentMatchup,
-} from './tournament.js?v=20261230-v195lab';
+} from './tournament.js?v=20261230-v196lab';
 
-export const ENGINE_ELO_STORAGE_KEY = 'z8chess_lab.engineElo.v1';
-export const ENGINE_ELO_SCHEMA = 'z8chess_lab.engineElo.v1';
+export const ENGINE_ELO_STORAGE_KEY = '8zchess_lab.engineElo.v1';
+export const ENGINE_ELO_SCHEMA = '8zchess_lab.engineElo.v1';
 
-// â”€â”€ Math Helpers (Exact Pentanomial & Lichess/CAPS2 Accuracy) â”€â”€
+// ── Math Helpers (Exact Pentanomial & Lichess/CAPS2 Accuracy) ──
 function erfApprox(x) {
   const sign = x < 0 ? -1 : 1;
   const ax = Math.abs(x);
@@ -106,7 +106,7 @@ function fnv1aHex(str) {
 
 export function formatTimeControlHeaderToShort(rawTc) {
   const s = String(rawTc || '').trim();
-  if (!s || s === '-' || s === '?') return 'â€”';
+  if (!s || s === '-' || s === '?') return '—';
   // Already short like "3+2" or "30+5"
   if (/^\d+\+\d+$/.test(s)) {
     const [a, b] = s.split('+').map(Number);
@@ -458,9 +458,9 @@ function buildEntryFromGames({
     matchup,
     playerALabel,
     playerBLabel,
-    timeControlLabel: timeControlLabel || 'â€”',
-    strengthLabel: strengthLabel || 'â€”',
-    backendLabel: backendLabel || 'â€”',
+    timeControlLabel: timeControlLabel || '—',
+    strengthLabel: strengthLabel || '—',
+    backendLabel: backendLabel || '—',
     totalGames: Math.max(completedGames, Number(totalGames) || completedGames),
     completedGames,
     completedPairs,
@@ -485,7 +485,7 @@ function buildEntryFromGames({
   };
 }
 
-export function buildLedgerEntryFromTournament(tourn, { timeControlLabel = 'â€”', strengthLabel = 'â€”', backendLabel = 'â€”' } = {}) {
+export function buildLedgerEntryFromTournament(tourn, { timeControlLabel = '—', strengthLabel = '—', backendLabel = '—' } = {}) {
   if (!tourn || !Array.isArray(tourn.games) || tourn.games.length < 2) return null;
   const isCompleted = tourn.status === 'completed' && tourn.games.length >= tourn.totalGames;
   const date = new Date(tourn.updatedAt || tourn.createdAt || Date.now()).toISOString().slice(0, 10);
@@ -568,7 +568,7 @@ export function parseTournamentPgnForLedger(
     let adv = knownOp?.adv || null;
     if (!adv && h.Opening) {
       if (/\[B\+\]|\[W\+\]/i.test(h.Opening)) adv = 'white';
-      else if (/\[ÄŒ\+\]|\[B-\]/i.test(h.Opening)) adv = 'black';
+      else if (/\[Č\+\]|\[B-\]/i.test(h.Opening)) adv = 'black';
     }
 
     parsedGames.push({
@@ -660,7 +660,7 @@ export function parseTournamentPgnForLedger(
     matchup,
     playerALabel,
     playerBLabel,
-    timeControlLabel: tcLabel || 'â€”',
+    timeControlLabel: tcLabel || '—',
     strengthLabel: 'Max',
     backendLabel: backendLabel || 'PGN',
     totalGames: normalizedGames.length,
@@ -669,7 +669,7 @@ export function parseTournamentPgnForLedger(
   });
 }
 
-// â”€â”€ Cumulative Multi-Tournament Analytics Aggregator â”€â”€
+// ── Cumulative Multi-Tournament Analytics Aggregator ──
 export function computeEngineEloAggregate(entries, { matchupFilter = 'all' } = {}) {
   const all = Array.isArray(entries) ? entries : [];
   const matchupsAvailable = [...new Set(all.map((e) => `${e.playerALabel} vs ${e.playerBLabel}`))];
@@ -765,7 +765,7 @@ export function computeEngineEloAggregate(entries, { matchupFilter = 'all' } = {
     }
 
     // Group by TimeControl
-    const tcKey = e.timeControlLabel || 'â€”';
+    const tcKey = e.timeControlLabel || '—';
     if (!byTimeControl[tcKey]) byTimeControl[tcKey] = { label: tcKey, games: 0, scoreA: 0, winsA: 0, draws: 0, lossesA: 0, ptnml: [0, 0, 0, 0, 0] };
     byTimeControl[tcKey].games += e.completedGames || 0;
     byTimeControl[tcKey].scoreA += e.scoreA || 0;
@@ -775,7 +775,7 @@ export function computeEngineEloAggregate(entries, { matchupFilter = 'all' } = {
     for (let i = 0; i < 5; i++) byTimeControl[tcKey].ptnml[i] += Number(e.ptnml?.[i]) || 0;
 
     // Group by Backend
-    const bkKey = e.backendLabel || 'â€”';
+    const bkKey = e.backendLabel || '—';
     if (!byBackend[bkKey]) byBackend[bkKey] = { label: bkKey, games: 0, scoreA: 0, winsA: 0, draws: 0, lossesA: 0, ptnml: [0, 0, 0, 0, 0] };
     byBackend[bkKey].games += e.completedGames || 0;
     byBackend[bkKey].scoreA += e.scoreA || 0;
@@ -885,7 +885,7 @@ export function computeEngineEloAggregate(entries, { matchupFilter = 'all' } = {
   };
 }
 
-// â”€â”€ Persistent Engine ELO Ledger Class â”€â”€
+// ── Persistent Engine ELO Ledger Class ──
 export class EngineEloTracker {
   constructor({ storageKey = ENGINE_ELO_STORAGE_KEY, storage = typeof localStorage !== 'undefined' ? localStorage : null } = {}) {
     this.storageKey = storageKey;
@@ -955,66 +955,66 @@ export class EngineEloTracker {
   }
 }
 
-// â”€â”€ Cumulative Markdown Analytics Report Exporter â”€â”€
+// ── Cumulative Markdown Analytics Report Exporter ──
 export function buildEngineEloMarkdown(agg, entries, { lang = 'sl' } = {}) {
   const isSl = lang === 'sl';
   const fmt = (n, d = 1) => {
-    if (n === null || n === undefined || !Number.isFinite(Number(n))) return 'â€”';
+    if (n === null || n === undefined || !Number.isFinite(Number(n))) return '—';
     const s = Number(n).toFixed(d);
     return isSl ? s.replace('.', ',') : s;
   };
-  const eloStr = `${agg.eloDiff >= 0 ? '+' : ''}${fmt(agg.eloDiff, 1)}${agg.eloCi95 != null ? ` Â± ${fmt(agg.eloCi95, 1)}` : ''}`;
+  const eloStr = `${agg.eloDiff >= 0 ? '+' : ''}${fmt(agg.eloDiff, 1)}${agg.eloCi95 != null ? ` ± ${fmt(agg.eloCi95, 1)}` : ''}`;
   const pctSuffix = isSl ? ' %' : '%';
   const lines = [];
 
   lines.push(isSl
-    ? `# ðŸ¤– 8zVC ELO & Analitika turnirjev (${agg.activeMatchup})`
-    : `# ðŸ¤– 8zVC Tournament ELO & Analytics (${agg.activeMatchup})`);
+    ? `# 🤖 8zVC ELO & Analitika turnirjev (${agg.activeMatchup})`
+    : `# 🤖 8zVC Tournament ELO & Analytics (${agg.activeMatchup})`);
   lines.push('');
   lines.push(isSl
-    ? `> ReferenÄna osnova (R4-poÅ¡teno): **8zVC (C110_CV)** = \`0,0 Î”Elo\` (potrjena Gate-0.3 pariteta \`+0,87 Â± 7,05 Elo\` proti osnovnemu Viridithas v20.0.0; brez izmiÅ¡ljenih CCRL/FIDE ocen).`
-    : `> Honest R4 Reference Baseline: **8zVC (C110_CV)** = \`0.0 Î”Elo\` (certified Gate-0.3 parity \`+0.87 Â± 7.05 Elo\` vs base Viridithas v20.0.0; no fabricated CCRL/FIDE ratings).`);
+    ? `> Referenčna osnova (R4-pošteno): **8zVC (C110_CV)** = \`0,0 ΔElo\` (potrjena Gate-0.3 pariteta \`+0,87 ± 7,05 Elo\` proti osnovnemu Viridithas v20.0.0; brez izmišljenih CCRL/FIDE ocen).`
+    : `> Honest R4 Reference Baseline: **8zVC (C110_CV)** = \`0.0 ΔElo\` (certified Gate-0.3 parity \`+0.87 ± 7.05 Elo\` vs base Viridithas v20.0.0; no fabricated CCRL/FIDE ratings).`);
   lines.push('');
 
   lines.push(isSl ? '## 1. Kumulativni izid' : '## 1. Cumulative Result');
   lines.push(`- **${isSl ? 'Turnirji / Partije / Pari' : 'Tournaments / Games / Pairs'}:** ${agg.tournamentsCount} / ${agg.completedGames} / ${agg.completedPairs}`);
-  lines.push(`- **${isSl ? 'ToÄke' : 'Score'}:** ${fmt(agg.scoreA, 1)} â€“ ${fmt(agg.scoreB, 1)} (${fmt(agg.pctA * 100, 1)}${pctSuffix}) Â· \`+${agg.winsA} =${agg.draws} -${agg.lossesA}\``);
+  lines.push(`- **${isSl ? 'Točke' : 'Score'}:** ${fmt(agg.scoreA, 1)} – ${fmt(agg.scoreB, 1)} (${fmt(agg.pctA * 100, 1)}${pctSuffix}) · \`+${agg.winsA} =${agg.draws} -${agg.lossesA}\``);
   lines.push(`- **Pentanomial \`[LL, LD, WL+DD, WD, WW]\`:** \`[${agg.ptnml.join(', ')}]\` (DD: ${agg.ptnmlDD}, WL: ${agg.ptnmlWL})`);
-  lines.push(`- **Î”Elo (Â± 95 % CI):** **${eloStr}**`);
-  lines.push(`- **LOS:** ${agg.losPct != null ? `${fmt(agg.losPct, 1)}${pctSuffix}` : 'â€”'}`);
-  lines.push(`- **${isSl ? 'DeleÅ¾ remijev / OdloÄilni pari' : 'Draw Rate / Decisive Pairs'}:** ${fmt(agg.drawRatePct, 1)}${pctSuffix} / ${fmt(agg.decisivePairRatePct, 1)}${pctSuffix}`);
-  lines.push(`- **${isSl ? 'DolÅ¾ina partij' : 'Game Length'}:** ${agg.length.count ? `${isSl ? 'Povp.' : 'Avg'} ${fmt(agg.length.avgMoves, 1)} Â· ${isSl ? 'Med.' : 'Med'} ${fmt(agg.length.medianMoves, 1)} Â· ${agg.length.minMoves}â€“${agg.length.maxMoves}` : 'â€”'}`);
+  lines.push(`- **ΔElo (± 95 % CI):** **${eloStr}**`);
+  lines.push(`- **LOS:** ${agg.losPct != null ? `${fmt(agg.losPct, 1)}${pctSuffix}` : '—'}`);
+  lines.push(`- **${isSl ? 'Delež remijev / Odločilni pari' : 'Draw Rate / Decisive Pairs'}:** ${fmt(agg.drawRatePct, 1)}${pctSuffix} / ${fmt(agg.decisivePairRatePct, 1)}${pctSuffix}`);
+  lines.push(`- **${isSl ? 'Dolžina partij' : 'Game Length'}:** ${agg.length.count ? `${isSl ? 'Povp.' : 'Avg'} ${fmt(agg.length.avgMoves, 1)} · ${isSl ? 'Med.' : 'Med'} ${fmt(agg.length.medianMoves, 1)} · ${agg.length.minMoves}–${agg.length.maxMoves}` : '—'}`);
   lines.push('');
 
   const tA = agg.telemetry.sideA;
   const tB = agg.telemetry.sideB;
-  lines.push(isSl ? '## 2. Telemetrija kakovosti in motorja (ACPL Â· CAPS2 Â· Globina)' : '## 2. Quality & Engine Telemetry (ACPL Â· CAPS2 Â· Depth)');
+  lines.push(isSl ? '## 2. Telemetrija kakovosti in motorja (ACPL · CAPS2 · Globina)' : '## 2. Quality & Engine Telemetry (ACPL · CAPS2 · Depth)');
   lines.push(`| ${isSl ? 'Metrika' : 'Metric'} | Side A (8zVC) | Side B |`);
   lines.push('| :--- | :---: | :---: |');
-  lines.push(`| ACPL (0â€“1000 cp) | ${fmt(tA.acpl, 1)} | ${fmt(tB.acpl, 1)} |`);
-  lines.push(`| ${isSl ? 'NatanÄnost (CAPS2 %)' : 'Accuracy (CAPS2 %)'} | ${tA.accuracyPct != null ? `${fmt(tA.accuracyPct, 1)}${pctSuffix}` : 'â€”'} | ${tB.accuracyPct != null ? `${fmt(tB.accuracyPct, 1)}${pctSuffix}` : 'â€”'} |`);
-  lines.push(`| ${isSl ? 'NetoÄnosti / Napake / Spodrsljaji (/100)' : 'Inacc / Mistake / Blunder (/100)'} | ${tA.evalMoves ? `${fmt(tA.inaccPer100, 1)} / ${fmt(tA.mistakePer100, 1)} / ${fmt(tA.blunderPer100, 1)}` : 'â€”'} | ${tB.evalMoves ? `${fmt(tB.inaccPer100, 1)} / ${fmt(tB.mistakePer100, 1)} / ${fmt(tB.blunderPer100, 1)}` : 'â€”'} |`);
-  lines.push(`| ${isSl ? 'Globina (povp. / med.)' : 'Depth (avg / med)'} | ${tA.avgDepth != null ? `${fmt(tA.avgDepth, 1)} / ${fmt(tA.medDepth, 1)}` : 'â€”'} | ${tB.avgDepth != null ? `${fmt(tB.avgDepth, 1)} / ${fmt(tB.medDepth, 1)}` : 'â€”'} |`);
+  lines.push(`| ACPL (0–1000 cp) | ${fmt(tA.acpl, 1)} | ${fmt(tB.acpl, 1)} |`);
+  lines.push(`| ${isSl ? 'Natančnost (CAPS2 %)' : 'Accuracy (CAPS2 %)'} | ${tA.accuracyPct != null ? `${fmt(tA.accuracyPct, 1)}${pctSuffix}` : '—'} | ${tB.accuracyPct != null ? `${fmt(tB.accuracyPct, 1)}${pctSuffix}` : '—'} |`);
+  lines.push(`| ${isSl ? 'Netočnosti / Napake / Spodrsljaji (/100)' : 'Inacc / Mistake / Blunder (/100)'} | ${tA.evalMoves ? `${fmt(tA.inaccPer100, 1)} / ${fmt(tA.mistakePer100, 1)} / ${fmt(tA.blunderPer100, 1)}` : '—'} | ${tB.evalMoves ? `${fmt(tB.inaccPer100, 1)} / ${fmt(tB.mistakePer100, 1)} / ${fmt(tB.blunderPer100, 1)}` : '—'} |`);
+  lines.push(`| ${isSl ? 'Globina (povp. / med.)' : 'Depth (avg / med)'} | ${tA.avgDepth != null ? `${fmt(tA.avgDepth, 1)} / ${fmt(tA.medDepth, 1)}` : '—'} | ${tB.avgDepth != null ? `${fmt(tB.avgDepth, 1)} / ${fmt(tB.medDepth, 1)}` : '—'} |`);
   lines.push(`| kN/s | ${fmt(tA.avgKnps, 0)} | ${fmt(tB.avgKnps, 0)} |`);
-  lines.push(`| ${isSl ? 'PrekoraÄitve Äasa' : 'Timeouts'} | ${tA.timeouts} | ${tB.timeouts} |`);
+  lines.push(`| ${isSl ? 'Prekoračitve časa' : 'Timeouts'} | ${tA.timeouts} | ${tB.timeouts} |`);
   if (agg.cdb.trackedGames > 0) {
-    lines.push(`- **CDB:** ${isSl ? 'Povp.' : 'Avg'} ${fmt(agg.cdb.avgMovesPerGame, 1)} ${isSl ? 'potez/partijo' : 'moves/game'} Â· ${isSl ? 'DeleÅ¾' : 'Share'} ${fmt(agg.cdb.moveSharePct, 1)}${pctSuffix} Â· ${isSl ? 'Izhod iz knjige (ply)' : 'Book exit ply'} ${fmt(agg.cdb.avgExitPly, 1)}`);
+    lines.push(`- **CDB:** ${isSl ? 'Povp.' : 'Avg'} ${fmt(agg.cdb.avgMovesPerGame, 1)} ${isSl ? 'potez/partijo' : 'moves/game'} · ${isSl ? 'Delež' : 'Share'} ${fmt(agg.cdb.moveSharePct, 1)}${pctSuffix} · ${isSl ? 'Izhod iz knjige (ply)' : 'Book exit ply'} ${fmt(agg.cdb.avgExitPly, 1)}`);
   }
   lines.push('');
 
   if (agg.byTimeControl.length) {
-    lines.push(isSl ? '## 3. Po Äasovnem formatu' : '## 3. By Time Control');
-    lines.push(`| TC | ${isSl ? 'Partije' : 'Games'} | +W =D -L | Î”Elo | LOS |`);
+    lines.push(isSl ? '## 3. Po časovnem formatu' : '## 3. By Time Control');
+    lines.push(`| TC | ${isSl ? 'Partije' : 'Games'} | +W =D -L | ΔElo | LOS |`);
     lines.push('| :--- | :---: | :---: | :---: | :---: |');
     for (const tc of agg.byTimeControl) {
-      lines.push(`| ${tc.label} | ${tc.games} | +${tc.winsA} =${tc.draws} -${tc.lossesA} | ${tc.eloDiff >= 0 ? '+' : ''}${fmt(tc.eloDiff, 1)} | ${tc.losPct != null ? `${fmt(tc.losPct, 1)}${pctSuffix}` : 'â€”'} |`);
+      lines.push(`| ${tc.label} | ${tc.games} | +${tc.winsA} =${tc.draws} -${tc.lossesA} | ${tc.eloDiff >= 0 ? '+' : ''}${fmt(tc.eloDiff, 1)} | ${tc.losPct != null ? `${fmt(tc.losPct, 1)}${pctSuffix}` : '—'} |`);
     }
     lines.push('');
   }
 
   if (agg.topEcos.length) {
-    lines.push(isSl ? '## 4. NajpogostejÅ¡e otvoritve (ECO, â‰¥ 2 partiji)' : '## 4. Top Openings (ECO, â‰¥ 2 games)');
-    lines.push(`| ECO | ${isSl ? 'Partije' : 'Games'} | +W =D -L | % | Î”Elo |`);
+    lines.push(isSl ? '## 4. Najpogostejše otvoritve (ECO, ≥ 2 partiji)' : '## 4. Top Openings (ECO, ≥ 2 games)');
+    lines.push(`| ECO | ${isSl ? 'Partije' : 'Games'} | +W =D -L | % | ΔElo |`);
     lines.push('| :--- | :---: | :---: | :---: | :---: |');
     for (const o of agg.topEcos) {
       lines.push(`| ${o.eco} | ${o.games} | +${o.winsA} =${o.draws} -${o.lossesA} | ${fmt(o.pctA * 100, 1)}${pctSuffix} | ${o.eloDiff >= 0 ? '+' : ''}${fmt(o.eloDiff, 1)} |`);
@@ -1022,12 +1022,12 @@ export function buildEngineEloMarkdown(agg, entries, { lang = 'sl' } = {}) {
     lines.push('');
   }
 
-  lines.push(isSl ? '## 5. Zgodovina zabeleÅ¾enih turnirjev' : '## 5. Recorded Tournaments History');
-  lines.push(`| ${isSl ? 'Datum' : 'Date'} | ${isSl ? 'Dvoboj' : 'Matchup'} | TC | ${isSl ? 'Partije' : 'Games'} | ${isSl ? 'Izid' : 'Score'} | Î”Elo Â± CI | LOS |`);
+  lines.push(isSl ? '## 5. Zgodovina zabeleženih turnirjev' : '## 5. Recorded Tournaments History');
+  lines.push(`| ${isSl ? 'Datum' : 'Date'} | ${isSl ? 'Dvoboj' : 'Matchup'} | TC | ${isSl ? 'Partije' : 'Games'} | ${isSl ? 'Izid' : 'Score'} | ΔElo ± CI | LOS |`);
   lines.push('| :--- | :--- | :---: | :---: | :---: | :---: | :---: |');
   for (const e of entries) {
-    const eStr = `${e.eloDiff >= 0 ? '+' : ''}${fmt(e.eloDiff, 1)}${e.eloCi95 != null ? ` Â± ${fmt(e.eloCi95, 1)}` : ''}`;
-    lines.push(`| ${e.date} | ${e.playerALabel} vs ${e.playerBLabel} | ${e.timeControlLabel} | ${e.completedGames} (${e.status}) | ${fmt(e.scoreA, 1)}â€“${fmt(e.scoreB, 1)} | ${eStr} | ${e.losPct != null ? `${fmt(e.losPct, 1)}${pctSuffix}` : 'â€”'} |`);
+    const eStr = `${e.eloDiff >= 0 ? '+' : ''}${fmt(e.eloDiff, 1)}${e.eloCi95 != null ? ` ± ${fmt(e.eloCi95, 1)}` : ''}`;
+    lines.push(`| ${e.date} | ${e.playerALabel} vs ${e.playerBLabel} | ${e.timeControlLabel} | ${e.completedGames} (${e.status}) | ${fmt(e.scoreA, 1)}–${fmt(e.scoreB, 1)} | ${eStr} | ${e.losPct != null ? `${fmt(e.losPct, 1)}${pctSuffix}` : '—'} |`);
   }
   lines.push('');
   return lines.join('\n');
