@@ -26,7 +26,7 @@ async function ensureChessLib() {
 }
 
 ensureChessLib()
-  .then(() => import('./app.js?v=20261230-v193lab'))
+  .then(() => import('./app.js?v=20261230-v194lab'))
   .catch((err) => {
     const banner = document.getElementById('nnueBanner');
     const text = document.getElementById('nnueBannerText');

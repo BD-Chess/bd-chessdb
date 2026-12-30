@@ -4720,9 +4720,10 @@ function renderBoard() {
   const legalTargets = new Set(state.legalMovesForSelection.map((m) => m.to));
   const lastMv = displayedLastMove();
   const checkedKingSq = g.in_check() ? findKingSquare(fen, g.turn()) : null;
-  const xrayMap = prefs.labFeatures?.chessXray ? computeXrayTensionMap(fen, createChess) : null;
+  const xrayMap = (!state.hideBoardOverlays && prefs.labFeatures?.chessXray) ? computeXrayTensionMap(fen, createChess) : null;
   const curFk = fenCacheKey(fen);
   const socraticFrom = (
+    !state.hideBoardOverlays &&
     prefs.labFeatures?.socraticCoach &&
     state.labSocraticState?.fenKey === curFk &&
     state.labSocraticState?.hint?.highlightFrom
