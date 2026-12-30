@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-v1.8.3';
+const SHELL_CACHE = '8zchess-v1.8.4';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -13,11 +13,11 @@ const SHELL_ASSETS = [
   '/8zChess/',
   '/8zChess/index.html',
   '/8zChess/styles.css',
-  '/8zChess/styles.css?v=20261230-v182',
+  '/8zChess/styles.css?v=20261230-v184',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20261230-v183',
+  '/8zChess/boot.js?v=20261230-v184',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20261230-v183',
+  '/8zChess/app.js?v=20261230-v184',
   '/8zChess/time-manager.js',
   '/8zChess/time-manager.js?v=20261230-v183',
   '/8zChess/engine-elo-tracker.js',

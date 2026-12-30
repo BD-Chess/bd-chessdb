@@ -404,9 +404,45 @@ window.addEventListener('beforeunload', () => {
   if (state.tournament) saveTournamentState(state.tournament);
 });
 
-// ── Mutual Link Resolution (ChessBest LAB <-> 8zChess Lab + 1-Click #pgn Handoff) ──
+// ── Mutual Link Resolution (ChessBest LAB <-> 8zChess Lab + 1-Click #pgn Handoff + OMEN Standalone Opener) ──
 function resolveChessBestHref() {
   return '/chess-lab/';
+}
+
+async function tryOpenStandaloneAppViaOmen(appKey, hashFragment = '') {
+  if (typeof fetch !== 'function') return false;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 450);
+  try {
+    const body = { app: appKey };
+    if (hashFragment && hashFragment.startsWith('#')) body.hash = hashFragment;
+    const res = await fetch('http://127.0.0.1:18845/open-app', {
+      method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    return Boolean(res && res.ok);
+  } catch (_) {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function handleChessBestStandaloneClick(e, el, includePgn = true) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  const href = includePgn ? getChessBestTransferUrl() : resolveChessBestHref();
+  if (el) el.href = href;
+  const hashIdx = href.indexOf('#');
+  const hashFrag = hashIdx >= 0 ? href.slice(hashIdx) : '';
+  const openedStandalone = await tryOpenStandaloneAppViaOmen('chessbest-lab', hashFrag);
+  if (!openedStandalone) {
+    window.open(href, '_blank', 'noopener,noreferrer');
+  }
 }
 
 function getChessBestTransferUrl() {
@@ -6121,7 +6157,10 @@ function renderArchResearchBlock() {
   aCb.id = 'archLinkChessBest';
   aCb.className = 'arch-link';
   aCb.href = resolveChessBestHref();
+  aCb.target = '_blank';
+  aCb.rel = 'noopener noreferrer';
   aCb.textContent = `${tr('archLinkChessBest')} ↗`;
+  aCb.addEventListener('click', (e) => handleChessBestStandaloneClick(e, aCb, false));
 
   const aLab = document.createElement('a');
   aLab.id = 'archLinkLab';
@@ -6678,15 +6717,15 @@ function wireEvents() {
     renderSwUpdateBanner();
   });
 
-  // 1-click ChessBest PGN transfer via existing ChessBest link (bottom-right footer & About modal)
+  // 1-click ChessBest LAB PGN transfer + OMEN standalone opener (falls back to browser tab on non-OMEN)
   for (const id of ['footerChessBestLink', 'aboutChessBestLink']) {
     const el = byId(id);
     if (!el) continue;
     const syncHref = () => refreshChessBestLinkHref(el);
     el.addEventListener('pointerdown', syncHref);
-    el.addEventListener('click', syncHref);
     el.addEventListener('auxclick', syncHref);
     el.addEventListener('focus', syncHref);
+    el.addEventListener('click', (e) => handleChessBestStandaloneClick(e, el, true));
   }
   byId('btnSettings').addEventListener('click', () => openSettingsModal(false));
 
@@ -7138,7 +7177,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = '8zchess_lab.sw.reloaded.v192';
+      const k = '8zchess_lab.sw.reloaded.v193';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}

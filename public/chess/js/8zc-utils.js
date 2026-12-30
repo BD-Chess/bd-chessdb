@@ -5220,6 +5220,70 @@ async function launchFromSimModal() {
     }
   };
 
+  // ─── Optional #pgn=<utf8-base64url> handoff receiver (e.g. from 8zChess) ───
+  try {
+    const rawHash = String(window.location.hash || '');
+    const mHash = rawHash.match(/(?:^#|&)pgn=([A-Za-z0-9_-]+)/);
+    if (mHash && mHash[1] && mHash[1].length <= 262144) {
+      let b64 = mHash[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const pgnText = new TextDecoder('utf-8', { fatal: false }).decode(bytes).trim();
+      if (pgnText) {
+        const hdr = (tag) => (pgnText.match(new RegExp(`\\[${tag} "([^"]+)"\\]`)) || [])[1] || '';
+        const w = hdr('White'), b = hdr('Black'), op = hdr('Opening'), res = hdr('Result');
+        const title = (w && b)
+          ? `${w} vs ${b}${res && res !== '*' ? ` (${res})` : ''}`
+          : (op || '8zChess PGN');
+        loadStudyPGNWithOutcome(pgnText, title, { archive: true })
+          .then(() => {
+            try {
+              if (window.history?.replaceState) {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+              }
+            } catch (_) {}
+          })
+          .catch((err) => console.warn('[ChessBest] Failed to load #pgn hash:', err));
+      }
+    }
+  } catch (err) {
+    console.warn('[ChessBest] Failed to import #pgn hash:', err);
+  }
+
+  // ─── Progressive OMEN Standalone Opener for /8zChess/ links (falls back cleanly on non-OMEN) ───
+  if (!window._omen8zChessLinkHooked) {
+    window._omen8zChessLinkHooked = true;
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const a = e.target?.closest?.('a[href*="/8zChess"]');
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (!/^\/8zChess(?:-lab)?\/?(?:#|$)/i.test(href)) return;
+      e.preventDefault();
+      const targetApp = /\/8zChess-lab/i.test(href) ? '8zchess-lab' : '8zchess';
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 450) : null;
+      fetch('http://127.0.0.1:18845/open-app', {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ app: targetApp }),
+        ...(ctrl ? { signal: ctrl.signal } : {}),
+      })
+        .then((res) => {
+          if (timer) clearTimeout(timer);
+          if (!res || !res.ok) window.location.assign(href);
+        })
+        .catch(() => {
+          if (timer) clearTimeout(timer);
+          window.location.assign(href);
+        });
+    });
+  }
+
   // ────────────────────────────────────────────────────────────────────────
 
 }

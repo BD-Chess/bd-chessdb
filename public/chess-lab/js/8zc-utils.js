@@ -5252,6 +5252,38 @@ async function launchFromSimModal() {
     console.warn('[ChessBest LAB] Failed to import #pgn hash:', err);
   }
 
+  // ─── Progressive OMEN Standalone Opener for /8zChess-lab/ links (falls back cleanly on non-OMEN) ───
+  if (!window._omen8zChessLinkHooked) {
+    window._omen8zChessLinkHooked = true;
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const a = e.target?.closest?.('a[href*="/8zChess"]');
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (!/^\/8zChess(?:-lab)?\/?(?:#|$)/i.test(href)) return;
+      e.preventDefault();
+      const targetApp = /\/8zChess-lab/i.test(href) ? '8zchess-lab' : '8zchess';
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 450) : null;
+      fetch('http://127.0.0.1:18845/open-app', {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ app: targetApp }),
+        ...(ctrl ? { signal: ctrl.signal } : {}),
+      })
+        .then((res) => {
+          if (timer) clearTimeout(timer);
+          if (!res || !res.ok) window.location.assign(href);
+        })
+        .catch(() => {
+          if (timer) clearTimeout(timer);
+          window.location.assign(href);
+        });
+    });
+  }
+
   // ────────────────────────────────────────────────────────────────────────
 
 }
