@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-lab-v1.9.1';
+const SHELL_CACHE = '8zchess-lab-v1.9.2';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -16,9 +16,11 @@ const SHELL_ASSETS = [
   '/8zChess-lab/styles.css',
   '/8zChess-lab/styles.css?v=20261230-v191lab',
   '/8zChess-lab/boot.js',
-  '/8zChess-lab/boot.js?v=20261230-v191lab',
+  '/8zChess-lab/boot.js?v=20261230-v192lab',
   '/8zChess-lab/app.js',
-  '/8zChess-lab/app.js?v=20261230-v191lab',
+  '/8zChess-lab/app.js?v=20261230-v192lab',
+  '/8zChess-lab/time-manager.js',
+  '/8zChess-lab/time-manager.js?v=20261230-v192lab',
   '/8zChess-lab/engine-elo-tracker.js',
   '/8zChess-lab/engine-elo-tracker.js?v=20261230-v191lab',
   '/8zChess-lab/engine-elo-ui.js',
@@ -47,9 +49,9 @@ const SHELL_ASSETS = [
   '/8zChess-lab/elo-tracker.js',
   '/8zChess-lab/elo-tracker.js?v=20261230-v180',
   '/8zChess-lab/omen-native-client.js',
-  '/8zChess-lab/omen-native-client.js?v=20261229-v151',
+  '/8zChess-lab/omen-native-client.js?v=20261230-v192lab',
   '/8zChess-lab/engine-client.js',
-  '/8zChess-lab/engine-client.js?v=20261229-v153',
+  '/8zChess-lab/engine-client.js?v=20261230-v192lab',
   '/8zChess-lab/engine-worker.js',
   '/8zChess-lab/manifest.webmanifest',
   '/8zChess-lab/icons/icon.svg',

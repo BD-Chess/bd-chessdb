@@ -221,6 +221,13 @@ export class OmenNativeEngine {
       payload.nodes = Math.floor(options.nodes);
     } else if (options.depth > 0) {
       payload.depth = Math.floor(options.depth);
+    } else if (options.wtime != null || options.btime != null) {
+      // CRITICAL: Omit payload.movetime so omen_8zvc_bridge.py enters native UCI wtime/btime Q10 DCC-TM!
+      if (options.wtime != null) payload.wtime = Math.max(100, Math.floor(options.wtime));
+      if (options.btime != null) payload.btime = Math.max(100, Math.floor(options.btime));
+      if (options.winc != null) payload.winc = Math.max(0, Math.floor(options.winc));
+      if (options.binc != null) payload.binc = Math.max(0, Math.floor(options.binc));
+      if (options.movestogo != null) payload.movestogo = Math.max(1, Math.floor(options.movestogo));
     } else {
       payload.movetime = Math.max(50, Math.floor(options.movetime || 1000));
     }

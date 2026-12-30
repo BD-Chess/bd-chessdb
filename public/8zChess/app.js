@@ -30,7 +30,7 @@ import {
   checkNnueCached,
   clearNnueCache,
   defaultWasmThreads,
-} from './engine-client.js?v=20261229-v153';
+} from './engine-client.js?v=20261230-v183';
 import {
   ChessEloTracker,
   ChessEloMath,
@@ -52,6 +52,10 @@ import {
   applyMoveClockIncrement,
   formatPgnTimeControl,
 } from './time-controls.js?v=20261229-v151';
+import {
+  computeAdaptiveTimeBudget,
+  buildUciClockParams,
+} from './time-manager.js?v=20261230-v183';
 import {
   buildAutosaveSnapshot,
   saveAutosaveSnapshot,
@@ -1370,18 +1374,40 @@ function scheduleEngineMove(delayMs = 0) {
     const unlimited = isUnlimitedManualTimeControl(tc);
 
     // Unlimited (∞): search infinitely (NO 30s cutoff, NO low depth cutoff) and NEVER auto-commit!
-    // Timed games: keep the smart clock-aware budget & auto-commit cleanly.
+    // Max strength timed games: true UCI wtime/btime (OMEN Native) + ChessDCC-style adaptive clock manager (WASM).
+    // Casual / Club / Strong: preserve fixed strength presets untouched.
     let movetime = cfg.movetimeMs;
     let searchDepth = cfg.depth;
+    let uciClock = null;
+    let adaptiveBudget = null;
     if (unlimited) {
       searchDepth = 0;
     } else if (tc.initialSec > 0 && cfg.depth === 0) {
-      const side = createChess(fen).turn();
+      const gProbe = createChess(fen);
+      const side = gProbe.turn();
       const remSec = side === 'w' ? state.whiteTimeRemaining : state.blackTimeRemaining;
-      const maxCapMs = (prefs.strength === 'max' && tc.initialSec >= 1800) ? 15000 : cfg.movetimeMs;
-      if (remSec > 0) {
+      if (prefs.strength === 'max') {
+        const legalMoveCount = gProbe.moves().length;
+        const fullMove = Number(fen.split(' ')[5]) || 1;
+        adaptiveBudget = computeAdaptiveTimeBudget({
+          remMs: Math.max(0, remSec) * 1000,
+          incMs: tc.incSec * 1000,
+          fullMove,
+          legalMoveCount,
+          timeControl: tc,
+        });
+        movetime = adaptiveBudget.maxMs;
+        if (legalMoveCount > 1) {
+          uciClock = buildUciClockParams({
+            whiteTimeRemainingSec: state.whiteTimeRemaining,
+            blackTimeRemainingSec: state.blackTimeRemaining,
+            timeControl: tc,
+            fullMove,
+          });
+        }
+      } else if (remSec > 0) {
         const budgetMs = Math.round((remSec / 30 + tc.incSec * 0.7) * 1000);
-        movetime = Math.max(350, Math.min(maxCapMs, budgetMs));
+        movetime = Math.max(350, Math.min(cfg.movetimeMs, budgetMs));
       }
     }
 
@@ -1395,6 +1421,8 @@ function scheduleEngineMove(delayMs = 0) {
         depth: searchDepth,
         movetime,
         infinite: unlimited,
+        ...(uciClock || {}),
+        adaptiveBudget,
         onSnapshot(snap) {
           if (runId !== searchRunId) return;
           deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });

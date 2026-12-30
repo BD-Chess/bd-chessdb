@@ -19,7 +19,8 @@ import {
   OMEN_BRIDGE_URL,
   probeOmenBridge,
   OmenNativeEngine,
-} from './omen-native-client.js?v=20261229-v151';
+} from './omen-native-client.js?v=20261230-v183';
+import { createAdaptiveStopController } from './time-manager.js?v=20261230-v183';
 
 export const ENGINE_CACHE_NAME = '8zchess-nnue-v1.0-8zvc-c110';
 
@@ -509,6 +510,12 @@ export class Z8ChessEngineController {
     movetime = 1500,
     depth = 0,
     infinite = false,
+    wtime = null,
+    btime = null,
+    winc = null,
+    binc = null,
+    movestogo = null,
+    adaptiveBudget = null,
     searchMoves = [],
     onSnapshot = null,
   }) {
@@ -530,6 +537,32 @@ export class Z8ChessEngineController {
     let bestDepth = 0;
     let bestNodes = 0;
     let bestNps = 0;
+    let latestSnap = null;
+
+    const useNativeClock =
+      this.backend === 'omen-native' &&
+      !infinite &&
+      !(depth > 0) &&
+      (wtime != null || btime != null);
+
+    const useAdaptiveWasm =
+      !useNativeClock &&
+      !infinite &&
+      !(depth > 0) &&
+      Boolean(adaptiveBudget && adaptiveBudget.maxMs > 0);
+
+    const stopCtrl = useAdaptiveWasm ? createAdaptiveStopController({ budget: adaptiveBudget }) : null;
+    let adaptiveStopped = false;
+    let guardTimer = null;
+    let adaptiveInterval = null;
+
+    const triggerGracefulStop = () => {
+      if (adaptiveStopped || mySeq !== this.opSeq) return;
+      adaptiveStopped = true;
+      if (adaptiveInterval) { clearInterval(adaptiveInterval); adaptiveInterval = null; }
+      if (guardTimer) { clearTimeout(guardTimer); guardTimer = null; }
+      try { eng.stop(); } catch (_) {}
+    };
 
     const offInfo = eng.onInfo((info) => {
       if (mySeq !== this.opSeq) return;
@@ -540,28 +573,62 @@ export class Z8ChessEngineController {
       bestNodes = Math.max(bestNodes, info.nodes || 0);
       if (info.nps) bestNps = info.nps;
       lineMap.set(pvRank, info);
-      if (onSnapshot) {
-        const snap = this._buildSnapshot(
-          fen,
-          lineMap,
-          Math.max(bestDepth, info.depth || 0),
-          bestNodes,
-          bestNps,
-          performance.now() - t0
-        );
-        if (snap) onSnapshot(snap);
+      const elapsedMs = performance.now() - t0;
+      const snap = this._buildSnapshot(
+        fen,
+        lineMap,
+        Math.max(bestDepth, info.depth || 0),
+        bestNodes,
+        bestNps,
+        elapsedMs
+      );
+      if (snap) {
+        latestSnap = snap;
+        if (onSnapshot) onSnapshot(snap);
+        if (stopCtrl && !adaptiveStopped) {
+          const dec = stopCtrl.evaluateSnapshot(snap, elapsedMs);
+          if (dec.stop) triggerGracefulStop();
+        }
       }
     });
 
     try {
       const searchOpts = { fen, multiPv, searchMoves };
-      if (infinite) searchOpts.infinite = true;
-      else if (depth > 0) searchOpts.depth = depth;
-      else searchOpts.movetime = Math.max(50, movetime);
+      if (infinite) {
+        searchOpts.infinite = true;
+      } else if (depth > 0) {
+        searchOpts.depth = depth;
+      } else if (useNativeClock) {
+        if (wtime != null) searchOpts.wtime = wtime;
+        if (btime != null) searchOpts.btime = btime;
+        if (winc != null) searchOpts.winc = winc;
+        if (binc != null) searchOpts.binc = binc;
+        if (movestogo != null) searchOpts.movestogo = movestogo;
+        // Client-side anti-stall guard: never allow a stalled search to flag the clock!
+        const stm = fen.split(' ')[1] === 'b' ? 'b' : 'w';
+        const remForStm = stm === 'w' ? (wtime ?? 60000) : (btime ?? 60000);
+        const hardGuardMs = Math.max(800, Math.round(remForStm - 250));
+        guardTimer = setTimeout(triggerGracefulStop, hardGuardMs);
+      } else if (useAdaptiveWasm) {
+        searchOpts.movetime = Math.max(60, Math.round(adaptiveBudget.maxMs));
+        adaptiveInterval = setInterval(() => {
+          if (mySeq !== this.opSeq || adaptiveStopped) {
+            clearInterval(adaptiveInterval);
+            adaptiveInterval = null;
+            return;
+          }
+          const dec = stopCtrl.checkTimer(performance.now() - t0);
+          if (dec.stop) triggerGracefulStop();
+        }, 120);
+      } else {
+        searchOpts.movetime = Math.max(50, movetime);
+      }
 
       this._searching = true;
       const res = await eng.analyze(searchOpts);
       this._searching = false;
+      if (adaptiveInterval) { clearInterval(adaptiveInterval); adaptiveInterval = null; }
+      if (guardTimer) { clearTimeout(guardTimer); guardTimer = null; }
       if (mySeq !== this.opSeq) return { aborted: true };
 
       const elapsedMs = performance.now() - t0;
@@ -576,7 +643,7 @@ export class Z8ChessEngineController {
         }
       }
 
-      let snap = this._buildSnapshot(fen, lineMap, finalDepth, finalNodes, bestNps, elapsedMs);
+      let snap = this._buildSnapshot(fen, lineMap, finalDepth, finalNodes, bestNps, elapsedMs) || latestSnap;
       if (!snap && res.bestMove) {
         const sideToMove = fen.split(' ')[1] === 'b' ? 'b' : 'w';
         const scoreW = uciInfoToScoreWhite({ scoreCp: res.scoreCp, mate: res.mate }, sideToMove);
@@ -613,6 +680,16 @@ export class Z8ChessEngineController {
         snapshot: snap,
       };
     } catch (err) {
+      if (adaptiveInterval) { clearInterval(adaptiveInterval); adaptiveInterval = null; }
+      if (guardTimer) { clearTimeout(guardTimer); guardTimer = null; }
+      if (adaptiveStopped && mySeq === this.opSeq) {
+        this._searching = false;
+        return {
+          aborted: false,
+          bestMove: latestSnap?.lines?.[0]?.uciMove || null,
+          snapshot: latestSnap,
+        };
+      }
       if (err?.name === 'AbortError' || err?.code === 'ABORTED' || mySeq !== this.opSeq) {
         return { aborted: true };
       }
@@ -626,15 +703,18 @@ export class Z8ChessEngineController {
           historyUci,
           customStart,
           multiPv,
-          movetime,
+          movetime: adaptiveBudget?.maxMs || movetime,
           depth,
           infinite,
+          adaptiveBudget,
           searchMoves,
           onSnapshot,
         });
       }
       throw err;
     } finally {
+      if (adaptiveInterval) { clearInterval(adaptiveInterval); adaptiveInterval = null; }
+      if (guardTimer) { clearTimeout(guardTimer); guardTimer = null; }
       if (mySeq === this.opSeq) this._searching = false;
       offInfo();
     }
