@@ -2649,6 +2649,131 @@ dialog.app-modal[open] {
   white-space: nowrap;
 }
 
+/* ── Paired TCEC Internal Tournament Bar & Modal Controls (v1.7.0) ── */
+.tourn-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.13), rgba(0, 229, 255, 0.08));
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 9px;
+}
+
+.tourn-bar.is-done {
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.14), rgba(0, 229, 255, 0.08));
+  border-color: rgba(52, 211, 153, 0.50);
+}
+
+.tourn-bar-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.tourn-bar-title {
+  font-weight: 900;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.tourn-bar.is-done .tourn-bar-title {
+  color: var(--green);
+}
+
+.tourn-bar-score {
+  font-weight: 800;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.tourn-bar-opening {
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.tourn-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.tourn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: #f8fafc;
+}
+
+.tourn-btn.is-green {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(52, 211, 153, 0.18);
+  color: var(--green);
+}
+
+.tourn-btn.is-cyan {
+  border-color: rgba(0, 229, 255, 0.55);
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--cyan);
+}
+
+.tourn-btn.is-red {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(248, 113, 113, 0.15);
+  color: var(--red);
+}
+
+.tourn-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.tourn-btn:disabled {
+  opacity: 0.45;
+}
+
+.new-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tourn-games-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tourn-saved-stats {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.90);
+  line-height: 1.45;
+}
+
 /* Desktop compact vertical rhythm (v1.6.4):
    Fits ALL 10 rows (8zVC #1..#5 + CHESSDB #1..#5) simultaneously inside #inspectorCard on 1440x900 & 1280x860
    with ZERO clipping, ZERO vertical jump (0px shift across all 5 states), and 0px flush-bottom alignment! */

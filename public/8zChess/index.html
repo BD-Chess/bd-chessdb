@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261229-v164">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v170">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -42,6 +42,20 @@
       </div>
       <div class="nnue-progress-track">
         <div id="nnueProgressFill" class="nnue-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Active / Resumable Paired TCEC Tournament Bar (outside .side-column-inner -> 0px shift!) -->
+    <div id="tournamentBar" class="tourn-bar" role="region" aria-label="Interni turnir" hidden>
+      <div class="tourn-bar-info">
+        <span id="tournBarTitle" class="tourn-bar-title">🏆 Turnir 1/10 · 8zVC vs CDB+8zVC</span>
+        <span id="tournBarScore" class="tourn-bar-score">+0 =0 -0 · Ptnml [0,0,0,0,0] · ΔElo —</span>
+        <span id="tournBarOpening" class="tourn-bar-opening"></span>
+      </div>
+      <div class="tourn-bar-actions">
+        <button type="button" id="btnTournPauseResume" class="tourn-btn is-green">⏸ Premor</button>
+        <button type="button" id="btnTournExportPgn" class="tourn-btn is-cyan">⇪ PGN</button>
+        <button type="button" id="btnTournStopClear" class="tourn-btn is-red">■ Končaj</button>
       </div>
     </div>
 
@@ -169,31 +183,95 @@
       <button type="button" class="modal-close" data-close-modal="modalNewGame">Prekliči</button>
     </div>
     <div class="modal-body">
-      <div class="card-section">
-        <span id="newSecSide" class="sec-kicker is-green">STRAN IN NAČIN IGRE</span>
-        <div id="newSideChoices" class="choice-grid-2"></div>
-        <div id="newCdbPolicyBox" class="cdb-policy-box" hidden>
-          <span id="newCdbPolicyLabel" class="sec-kicker is-cdb">IZBIRA POTEZ CHESSDB</span>
-          <div class="choice-grid-2">
-            <button type="button" id="btnNewCdbBest" class="pill-btn" data-new-cdb-policy="best">Najboljša (#1)</button>
-            <button type="button" id="btnNewCdbVariety" class="pill-btn" data-new-cdb-policy="variety">Raznolika (≤ 10 cp)</button>
+      <div class="choice-grid-2">
+        <button type="button" id="btnNewTabSingle" class="pill-btn is-active-green">♟ Posamezna igra</button>
+        <button type="button" id="btnNewTabTournament" class="pill-btn">🏆 Interni turnir</button>
+      </div>
+
+      <!-- Single Game Setup Pane -->
+      <div id="newSinglePane" class="new-pane">
+        <div class="card-section">
+          <span id="newSecSide" class="sec-kicker is-green">STRAN IN NAČIN IGRE</span>
+          <div id="newSideChoices" class="choice-grid-2"></div>
+          <div id="newCdbPolicyBox" class="cdb-policy-box" hidden>
+            <span id="newCdbPolicyLabel" class="sec-kicker is-cdb">IZBIRA POTEZ CHESSDB</span>
+            <div class="choice-grid-2">
+              <button type="button" id="btnNewCdbBest" class="pill-btn" data-new-cdb-policy="best">Najboljša (#1)</button>
+              <button type="button" id="btnNewCdbVariety" class="pill-btn" data-new-cdb-policy="variety">Raznolika (≤ 10 cp)</button>
+            </div>
           </div>
+        </div>
+
+        <div class="card-section">
+          <span id="newSecStartPos" class="sec-kicker is-cyan">ZAČETNA POZICIJA</span>
+          <div class="choice-grid-2">
+            <button type="button" id="btnStartPosStandard" class="pill-btn is-active-cyan" data-start-pos="standard">Standardna</button>
+            <button type="button" id="btnStartPosTcec" class="pill-btn" data-start-pos="tcec">TCEC otvoritev (naključna)</button>
+          </div>
+          <div id="newStartPosHint" class="toggle-desc" hidden></div>
+        </div>
+
+        <div class="card-section is-gold">
+          <span id="newSecPlayLearn" class="sec-kicker is-gold">IGRAJ IN SE UČI (3-POTEZNI TRENER)</span>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <span id="newPlToggleLabel" class="toggle-title is-gold">Igraj in se uči</span>
+              <span id="newPlToggleDesc" class="toggle-desc"></span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="newPlayLearnToggle">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <div id="newPlayLearnPitch" class="play-learn-note" hidden></div>
         </div>
       </div>
 
-      <div class="card-section is-gold">
-        <span id="newSecPlayLearn" class="sec-kicker is-gold">IGRAJ IN SE UČI (3-POTEZNI TRENER)</span>
-        <div class="toggle-row">
-          <div class="toggle-copy">
-            <span id="newPlToggleLabel" class="toggle-title is-gold">Igraj in se uči</span>
-            <span id="newPlToggleDesc" class="toggle-desc"></span>
+      <!-- Paired Internal Tournament Setup Pane -->
+      <div id="newTournamentPane" class="new-pane" hidden>
+        <div id="newTournSavedCard" class="card-section is-cyan" hidden>
+          <span id="newTournSavedHead" class="sec-kicker">SHRANJEN TURNIR</span>
+          <div id="newTournSavedStats" class="tourn-saved-stats"></div>
+          <div class="choice-row">
+            <button type="button" id="btnModalTournResume" class="pill-btn is-active-green">▶ Nadaljuj turnir</button>
+            <button type="button" id="btnModalTournExport" class="pill-btn is-active-cyan">⇪ Izvozi vse partije (.pgn)</button>
+            <button type="button" id="btnModalTournClear" class="pill-btn is-danger">✕ Počisti</button>
           </div>
-          <label class="switch">
-            <input type="checkbox" id="newPlayLearnToggle">
-            <span class="switch-slider"></span>
-          </label>
         </div>
-        <div id="newPlayLearnPitch" class="play-learn-note" hidden></div>
+
+        <div class="card-section is-gold">
+          <span id="tournSecMatchup" class="sec-kicker is-gold">DVOBOJ TURNIRJA (PARNA MENJAVA BARV)</span>
+          <div class="choice-grid-2">
+            <button type="button" id="btnTournMatchCdb" class="pill-btn is-active-gold" data-tourn-matchup="z8vcVsCdb">8zVC vs CDB+8zVC</button>
+            <button type="button" id="btnTournMatchSelf" class="pill-btn" data-tourn-matchup="engineVsEngine">8zVC vs 8zVC</button>
+          </div>
+          <div id="tournCdbPolicyBox" class="cdb-policy-box">
+            <span id="tournCdbPolicyLabel" class="sec-kicker is-cdb">IZBIRA POTEZ CHESSDB</span>
+            <div class="choice-grid-2">
+              <button type="button" id="btnTournCdbBest" class="pill-btn" data-new-cdb-policy="best">Najboljša (#1)</button>
+              <button type="button" id="btnTournCdbVariety" class="pill-btn" data-new-cdb-policy="variety">Raznolika (≤ 10 cp)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <span id="tournSecGames" class="sec-kicker is-green">ŠTEVILO PARTIJ (PARNE TCEC OTVORITVE)</span>
+          <div id="tournGamesChoices" class="tourn-games-grid"></div>
+        </div>
+
+        <div class="card-section">
+          <span id="tournSecAdjudicate" class="sec-kicker">PAMETNA RAZSODBA KONČNIC</span>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <span id="tournAdjLabel" class="toggle-title">Pametna razsodba končnic</span>
+              <span id="tournAdjDesc" class="toggle-desc"></span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="tournAdjudicateToggle" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
       </div>
 
       <div class="card-section">
@@ -266,6 +344,14 @@
         <span id="exportFenLabel" class="sec-kicker">TRENUTNI FEN</span>
         <input type="text" id="exportFenText" class="search-input" readonly>
         <button type="button" id="btnCopyFen" class="pill-btn is-active-gold">Kopiraj FEN</button>
+      </div>
+      <div id="exportTournamentSection" class="card-section is-gold" hidden>
+        <span id="exportTournLabel" class="sec-kicker is-gold">TURNIRSKI PGN</span>
+        <div id="exportTournSummary" class="tourn-saved-stats"></div>
+        <div class="choice-grid-2">
+          <button type="button" id="btnCopyTournPgn" class="pill-btn is-active-green">Kopiraj turnirski PGN</button>
+          <button type="button" id="btnDownloadTournPgn" class="pill-btn is-active-cyan">Izvozi vse partije (.pgn)</button>
+        </div>
       </div>
       <div id="exportToast" class="toast-msg" hidden></div>
     </div>
@@ -414,6 +500,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20261229-v164" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261230-v170" type="module"></script>
 </body>
 </html>

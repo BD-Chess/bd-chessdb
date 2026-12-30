@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261229-v163';
+import { detectInitialLanguage, t } from './i18n.js?v=20261230-v170';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -58,12 +58,31 @@ import {
   loadAutosaveSnapshot,
   shouldRestoreAutosave,
   reconstructGameFromAutosave,
-} from './autosave.js?v=20261229-v160';
+} from './autosave.js?v=20261230-v170';
 import {
   ChessDbClient,
   cdbFenKey,
   pickChessDbMove,
 } from './chessdb-client.js?v=20261229-v160';
+import {
+  TCEC_OPENINGS,
+  pickRandomTcecOpening,
+  pickTcecOpeningSequence,
+} from './tcec-openings.js?v=20261230-v170';
+import {
+  TOURNAMENT_GAME_COUNTS,
+  createTournament,
+  getGameSpecForIndex,
+  createAdjudicationTracker,
+  stepAdjudicationTracker,
+  recordTournamentGame,
+  computeTournamentStats,
+  buildTournamentPgn,
+  saveTournamentState,
+  loadTournamentStateSync,
+  loadTournamentStateWithIdb,
+  clearTournamentState,
+} from './tournament.js?v=20261230-v170';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -146,6 +165,8 @@ const state = {
   // Game position & timeline
   startFen: START_FEN,
   customStart: false,
+  currentOpening: null, // { id, eco, name, fen } | null
+  recentSingleOpeningIds: [],
   timelineFens: [START_FEN],
   moveHistory: [], // { from, to, promotion, san, uci, color, fullmove, fenAfter }
   viewingPly: 0,
@@ -219,12 +240,23 @@ const state = {
   playLearnTotalMoves: 0,
   playLearnFirstTryHits: 0,
 
+  // Paired Internal Tournament state (v1.7.0)
+  tournament: null, // active, paused, or completed tournament object (z8chess_tournament_v1)
+  tournamentGameIndex: -1,
+  tournamentWaitingNext: false,
+  adjudicationTracker: createAdjudicationTracker(),
+
   // New Game modal draft
+  draftNewTab: 'single', // 'single' | 'tournament'
   draftSide: 'white', // 'white' | 'black' | 'random' | 'twoPlayer' | 'engineVsEngine' | 'humanVsCdbWhite' | 'z8vcVsCdb' | 'cdbVsZ8vc'
+  draftStartPos: 'standard', // 'standard' | 'tcec'
   draftPlayLearn: false,
   draftCdbPolicy: prefs.cdbMovePolicy,
   draftTimeControl: prefs.timeControl,
   draftStrength: prefs.strength,
+  draftTournMatchup: 'z8vcVsCdb',
+  draftTournGames: 10,
+  draftTournAdjudicate: true,
 
   // Load modal tab
   loadTab: 'top20',
@@ -247,6 +279,7 @@ let analysisTimerInterval = null;
 let wakeLockSentinel = null;
 let bannerHideTimer = null;
 let selfPlayDelayTimer = null;
+let tournamentNextTimer = null;
 let searchRunId = 0;
 let cdbEvalSeq = 0;
 let cdbEvalAbort = null;
@@ -277,7 +310,17 @@ async function acquireWakeLock() {
   } catch (_) {}
 }
 
+function isTournamentRunning() {
+  return Boolean(state.tournament && state.tournament.status === 'running');
+}
+
+function activeTournamentSpec() {
+  if (!state.tournament || state.tournamentGameIndex < 0) return null;
+  return getGameSpecForIndex(state.tournament, state.tournamentGameIndex);
+}
+
 async function releaseWakeLock() {
+  if (isTournamentRunning()) return; // Keep screen/system awake throughout overnight tournaments!
   if (!wakeLockSentinel) return;
   try {
     await wakeLockSentinel.release();
@@ -289,12 +332,19 @@ async function releaseWakeLock() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     persistAutosave();
-  } else if (document.visibilityState === 'visible' && (state.isAnalyzing || state.isEngineThinking)) {
+    if (state.tournament) saveTournamentState(state.tournament);
+  } else if (document.visibilityState === 'visible' && (state.isAnalyzing || state.isEngineThinking || isTournamentRunning())) {
     acquireWakeLock();
   }
 });
-window.addEventListener('pagehide', persistAutosave);
-window.addEventListener('beforeunload', persistAutosave);
+window.addEventListener('pagehide', () => {
+  persistAutosave();
+  if (state.tournament) saveTournamentState(state.tournament);
+});
+window.addEventListener('beforeunload', () => {
+  persistAutosave();
+  if (state.tournament) saveTournamentState(state.tournament);
+});
 
 // ── Mutual Link Resolution (ChessBest <-> 8zChess across both domains) ──
 function resolveChessBestHref() {
@@ -1046,7 +1096,11 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
     if (fb) mv = g.move({ from: fb.from, to: fb.to, promotion: fb.promotion });
   }
   if (mv) {
-    commitMove({ from: mv.from, to: mv.to, promotion: mv.promotion });
+    const evalScoreWhite = snapshot?.lines?.[0]?.scoreCpWhite ?? null;
+    commitMove(
+      { from: mv.from, to: mv.to, promotion: mv.promotion },
+      evalScoreWhite != null ? { evaluatedScoreWhite: evalScoreWhite } : null
+    );
     state.lastKnownBestMoveUci = ponderUci;
   } else {
     renderAll();
@@ -1120,6 +1174,12 @@ async function stopEngineThinking() {
   }
   if (isEngineVsEngine()) {
     state.isSelfPlayPaused = true;
+    if (isTournamentRunning()) {
+      clearTimeout(tournamentNextTimer);
+      state.tournamentWaitingNext = false;
+      state.tournament.status = 'paused';
+      saveTournamentState(state.tournament);
+    }
   } else {
     state.engineTurnPaused = true;
   }
@@ -1192,11 +1252,14 @@ function scheduleChessDbMove(delayMs = 0) {
           state.cdbTurnNotice = tr('cdbBookMoveStatus', {
             score: formatScore(chosen.scoreCpWhite, prefs.evalFormat),
           });
-          commitMove({
-            from: chosen.from,
-            to: chosen.to,
-            promotion: chosen.promotion || undefined,
-          });
+          commitMove(
+            {
+              from: chosen.from,
+              to: chosen.to,
+              promotion: chosen.promotion || undefined,
+            },
+            { evaluatedScoreWhite: chosen.scoreCpWhite }
+          );
           return;
         }
       }
@@ -1850,7 +1913,7 @@ function finalizeCurrentGameIfNeeded() {
   });
 }
 
-function commitMove(moveObj) {
+function commitMove(moveObj, meta = null) {
   const curFen = liveFen();
   const g = createChess(curFen);
   const mover = g.turn();
@@ -1923,6 +1986,29 @@ function commitMove(moveObj) {
   state.repetitionCounts[rk] = repCount;
 
   evaluateTerminalStatus(nextFen, repCount);
+
+  // Smart endgame adjudication during paired internal tournaments (zero false mate triggers!)
+  if (
+    !isGameOver() &&
+    isTournamentRunning() &&
+    state.tournament?.adjudicate &&
+    meta &&
+    meta.evaluatedScoreWhite != null
+  ) {
+    const halfmoveClock = Number(nextFen.split(' ')[4]) || 0;
+    const isCaptureOrPawn = Boolean(played.captured || played.piece === 'p');
+    const adj = stepAdjudicationTracker(state.adjudicationTracker, {
+      fullmove,
+      halfmoveClock,
+      scoreCpWhite: meta.evaluatedScoreWhite,
+      isCaptureOrPawn,
+      isEngineEvaluated: true,
+    });
+    if (adj.adjudicated) {
+      state.status = { type: adj.type, winner: adj.winner };
+    }
+  }
+
   startClockIfNeeded();
   persistAutosave();
 
@@ -1970,27 +2056,262 @@ function commitMove(moveObj) {
     stopClock();
     if (state.isAnalyzing) stopAnalysisOnly();
     finalizeCurrentGameIfNeeded();
+    if (isTournamentRunning()) {
+      onTournamentGameFinished();
+    }
   }
 
   renderAll();
 }
 
-async function resetGame() {
+function getCurrentResultAndTermination() {
+  let result = '*';
+  let termination = 'unterminated';
+  if (state.status.type === 'checkmate') {
+    result = state.status.winner === 'w' ? '1-0' : '0-1';
+    termination = 'normal';
+  } else if (state.status.type === 'timeout') {
+    result = state.status.winner === 'w' ? '1-0' : '0-1';
+    termination = 'time forfeit';
+  } else if (state.status.type === 'adjudicatedResign') {
+    result = state.status.winner === 'w' ? '1-0' : '0-1';
+    termination = 'adjudication (resign)';
+  } else if (state.status.type === 'adjudicatedDraw') {
+    result = '1/2-1/2';
+    termination = 'adjudication (draw)';
+  } else if (state.status.type === 'stalemate') {
+    result = '1/2-1/2';
+    termination = 'stalemate';
+  } else if (state.status.type === 'drawThreefold') {
+    result = '1/2-1/2';
+    termination = 'threefold repetition';
+  } else if (state.status.type === 'drawFiftyMove') {
+    result = '1/2-1/2';
+    termination = '50-move rule';
+  } else if (state.status.type === 'drawInsufficient') {
+    result = '1/2-1/2';
+    termination = 'insufficient material';
+  }
+  return { result, termination };
+}
+
+function onTournamentGameFinished() {
+  if (!isTournamentRunning()) return;
+  const spec = activeTournamentSpec();
+  if (!spec) return;
+
+  clearTimeout(tournamentNextTimer);
+  const { result, termination } = getCurrentResultAndTermination();
+  const pgn = exportPgn({ tournamentSpec: spec });
+  const engLabel = `8zVC (${getStrengthLabel(prefs.strength)})`;
+  const cdbLabel = `CDB+8zVC (${getStrengthLabel(prefs.strength)})`;
+  const whiteName = state.tournament.matchup === 'engineVsEngine'
+    ? `${spec.whiteLabel} (${getStrengthLabel(prefs.strength)})`
+    : (spec.whiteSide === 'A' ? engLabel : cdbLabel);
+  const blackName = state.tournament.matchup === 'engineVsEngine'
+    ? `${spec.blackLabel} (${getStrengthLabel(prefs.strength)})`
+    : (spec.blackSide === 'A' ? engLabel : cdbLabel);
+
+  recordTournamentGame(state.tournament, {
+    index: spec.index,
+    result,
+    termination,
+    plies: state.moveHistory.length,
+    pgn,
+    whiteName,
+    blackName,
+  });
+  saveTournamentState(state.tournament);
+
+  if (state.tournament.games.length >= state.tournament.totalGames) {
+    state.tournament.status = 'completed';
+    state.tournamentGameIndex = -1;
+    state.tournamentWaitingNext = false;
+    saveTournamentState(state.tournament);
+    releaseWakeLock().catch(() => {});
+    renderAll();
+    return;
+  }
+
+  state.tournamentWaitingNext = true;
+  renderAll();
+  const nextIdx = state.tournament.games.length;
+  tournamentNextTimer = setTimeout(() => {
+    tournamentNextTimer = null;
+    if (state.tournament && state.tournament.status === 'running') {
+      launchTournamentGame(nextIdx);
+    }
+  }, 2000);
+}
+
+async function launchTournamentGame(index) {
+  if (!state.tournament) return;
+  clearTimeout(tournamentNextTimer);
+  state.tournamentWaitingNext = false;
+
+  const spec = getGameSpecForIndex(state.tournament, index);
+  if (!spec) {
+    state.tournament.status = 'completed';
+    state.tournamentGameIndex = -1;
+    saveTournamentState(state.tournament);
+    await releaseWakeLock();
+    renderAll();
+    return;
+  }
+
+  state.tournament.status = 'running';
+  state.tournament.currentGameIndex = spec.index;
+  state.tournamentGameIndex = spec.index;
+  state.adjudicationTracker = createAdjudicationTracker();
+
+  prefs.timeControl = TIME_CONTROLS[state.tournament.timeControlId]
+    ? state.tournament.timeControlId
+    : 'blitz3_2';
+  prefs.strength = STRENGTH_CONFIG[state.tournament.strengthId]
+    ? state.tournament.strengthId
+    : 'max';
+  prefs.cdbMovePolicy = state.tournament.cdbMovePolicy === 'variety' ? 'variety' : 'best';
+  savePrefs(prefs);
+  saveTournamentState(state.tournament);
+
+  state.playMode = spec.playMode;
+  acquireWakeLock();
+  await resetGame({ opening: spec.opening, preserveTournament: true });
+}
+
+async function startNewTournament() {
+  clearTimeout(tournamentNextTimer);
+  const tcId = (state.draftTimeControl && state.draftTimeControl !== 'untimed' && TIME_CONTROLS[state.draftTimeControl])
+    ? state.draftTimeControl
+    : 'blitz3_2';
+  const totalGames = TOURNAMENT_GAME_COUNTS.includes(state.draftTournGames) ? state.draftTournGames : 10;
+  const pairCount = totalGames / 2;
+  const openings = pickTcecOpeningSequence(pairCount);
+
+  state.tournament = createTournament({
+    matchup: state.draftTournMatchup,
+    totalGames,
+    timeControlId: tcId,
+    strengthId: state.draftStrength,
+    cdbMovePolicy: state.draftCdbPolicy,
+    adjudicate: state.draftTournAdjudicate,
+    openings,
+  });
+  saveTournamentState(state.tournament);
+  await launchTournamentGame(0);
+}
+
+async function toggleTournamentPauseResume() {
+  if (!state.tournament) return;
+  if (state.tournament.status === 'completed') return;
+  if (state.tournament.status === 'running') {
+    clearTimeout(tournamentNextTimer);
+    state.tournamentWaitingNext = false;
+    state.tournament.status = 'paused';
+    state.isSelfPlayPaused = true;
+    saveTournamentState(state.tournament);
+    await stopAllSearches();
+    await releaseWakeLock();
+    renderAll();
+  } else {
+    state.tournament.status = 'running';
+    saveTournamentState(state.tournament);
+    acquireWakeLock();
+    // If current board already belongs to the next uncompleted game & is ongoing, simply resume it;
+    // otherwise launch the next scheduled tournament game cleanly!
+    const expectedIdx = state.tournament.games.length;
+    if (
+      state.tournamentGameIndex === expectedIdx &&
+      !isGameOver() &&
+      state.currentOpening &&
+      state.currentOpening.id === getGameSpecForIndex(state.tournament, expectedIdx)?.opening?.id
+    ) {
+      state.isSelfPlayPaused = false;
+      state.viewingPly = state.moveHistory.length;
+      renderAll();
+      scheduleAutoTurn(120);
+    } else {
+      await launchTournamentGame(expectedIdx);
+    }
+  }
+}
+
+async function stopOrClearTournament() {
+  clearTimeout(tournamentNextTimer);
+  state.tournamentWaitingNext = false;
+  const wasRunning = isTournamentRunning();
+  if (state.tournament) {
+    state.tournament.status = 'paused';
+  }
+  state.tournament = null;
+  state.tournamentGameIndex = -1;
+  clearTournamentState();
+  if (wasRunning) {
+    state.isSelfPlayPaused = true;
+    await stopAllSearches();
+  }
+  await releaseWakeLock();
+  renderAll();
+}
+
+function downloadTournamentPgn() {
+  if (!state.tournament || !state.tournament.games?.length) return false;
+  const pgn = buildTournamentPgn(state.tournament);
+  if (!pgn) return false;
+  const blob = new Blob([pgn], { type: 'application/x-chess-pgn;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `8zChess_TCEC_Tournament_${state.tournament.games.length}of${state.tournament.totalGames}_${new Date().toISOString().slice(0, 10)}.pgn`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
+
+async function resetGame({ opening = null, preserveTournament = false } = {}) {
+  clearTimeout(tournamentNextTimer);
+  state.tournamentWaitingNext = false;
+  if (!preserveTournament && isTournamentRunning()) {
+    state.tournament.status = 'paused';
+    state.tournamentGameIndex = -1;
+    saveTournamentState(state.tournament);
+  }
   await stopAllSearches();
   stopClock();
   await engine.newGame();
 
-  state.startFen = START_FEN;
-  state.customStart = false;
-  state.timelineFens = [START_FEN];
+  let startFen = START_FEN;
+  let customStart = false;
+  let resolvedOpening = null;
+  if (opening && opening.fen) {
+    try {
+      const probe = createChess(opening.fen);
+      startFen = probe.fen();
+      customStart = startFen !== START_FEN;
+      resolvedOpening = {
+        id: String(opening.id || ''),
+        eco: String(opening.eco || ''),
+        name: String(opening.name || ''),
+        fen: startFen,
+      };
+    } catch (_) {}
+  }
+
+  state.startFen = startFen;
+  state.customStart = customStart;
+  state.currentOpening = resolvedOpening;
+  state.adjudicationTracker = createAdjudicationTracker();
+  state.timelineFens = [startFen];
   state.moveHistory = [];
   state.viewingPly = 0;
-  state.repetitionCounts = { [repetitionKey(START_FEN)]: 1 };
+  state.repetitionCounts = { [repetitionKey(startFen)]: 1 };
   state.status = { type: 'ongoing', winner: null };
   state.selectedSquare = null;
   state.legalMovesForSelection = [];
   state.pendingPromotion = null;
-  state.evalCpWhite = 0;
+  state.evalCpWhite = staticEvalWhite(startFen);
   state.hintMove = null;
   state.analysisSnapshot = null;
   state.analysisSnapshotFen = null;
@@ -2018,7 +2339,8 @@ async function resetGame() {
   renderAll();
   if (prefs.cdbEvalsEnabled) refreshCdbEvalsForCurrentPosition();
 
-  if (sideController('w') !== 'human') {
+  const firstTurn = createChess(startFen).turn();
+  if (sideController(firstTurn) !== 'human') {
     scheduleAutoTurn(150);
   } else if (wantsDualEngineEvals()) {
     triggerLiveAnalysis();
@@ -2131,6 +2453,9 @@ async function loadPositionOrPgn(rawText) {
 
   state.startFen = parsed.startFen;
   state.customStart = parsed.customStart;
+  state.currentOpening = parsed.headers?.Opening
+    ? { id: '', eco: String(parsed.headers.ECO || ''), name: String(parsed.headers.Opening), fen: parsed.startFen }
+    : null;
   state.timelineFens = [parsed.startFen, ...parsed.moves.map((m) => m.fenAfter)];
   state.moveHistory = parsed.moves;
   state.viewingPly = parsed.moves.length;
@@ -2188,25 +2513,28 @@ function startClockIfNeeded() {
     if (isGameOver() || !state.moveHistory.length) return;
     if (isEngineVsEngine() && state.isSelfPlayPaused) return;
     const turn = createChess(liveFen()).turn();
+    const enforceFlag = prefs.tournamentMode || isTournamentRunning();
     if (turn === 'w') {
       state.whiteTimeRemaining = Math.max(0, state.whiteTimeRemaining - 0.2);
-      if (state.whiteTimeRemaining <= 0 && prefs.tournamentMode) {
+      if (state.whiteTimeRemaining <= 0 && enforceFlag) {
         state.status = { type: 'timeout', winner: 'b' };
         stopClock();
         stopAllSearches();
         finalizeCurrentGameIfNeeded();
         persistAutosave();
+        if (isTournamentRunning()) onTournamentGameFinished();
         renderAll();
         return;
       }
     } else {
       state.blackTimeRemaining = Math.max(0, state.blackTimeRemaining - 0.2);
-      if (state.blackTimeRemaining <= 0 && prefs.tournamentMode) {
+      if (state.blackTimeRemaining <= 0 && enforceFlag) {
         state.status = { type: 'timeout', winner: 'w' };
         stopClock();
         stopAllSearches();
         finalizeCurrentGameIfNeeded();
         persistAutosave();
+        if (isTournamentRunning()) onTournamentGameFinished();
         renderAll();
         return;
       }
@@ -2221,36 +2549,55 @@ function formatClock(sec) {
   return formatClockSeconds(sec, TIME_CONTROLS[prefs.timeControl]);
 }
 
-function exportPgn() {
+function exportPgn({ tournamentSpec = null } = {}) {
   const now = new Date();
   const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
   const engName = `8zChess 8zVC (${getStrengthLabel(prefs.strength)})`;
-  const cdbName = `ChessDB -> ${engName}`;
-  const nameForSide = (color) => {
-    const ctrl = sideController(color);
-    if (ctrl === '8zvc') return engName;
-    if (ctrl === 'cdb') return cdbName;
-    return color === 'w' ? tr('playerWhitePgn') : tr('playerBlackPgn');
-  };
-  const whiteName = nameForSide('w');
-  const blackName = nameForSide('b');
+  const cdbName = `CDB+8zVC (${getStrengthLabel(prefs.strength)})`;
+  const spec = tournamentSpec || activeTournamentSpec();
 
-  let result = '*';
-  if (state.status.type === 'checkmate' || state.status.type === 'timeout') {
-    result = state.status.winner === 'w' ? '1-0' : '0-1';
-  } else if (state.status.type !== 'ongoing') {
-    result = '1/2-1/2';
+  let whiteName;
+  let blackName;
+  if (spec && state.tournament) {
+    if (state.tournament.matchup === 'engineVsEngine') {
+      whiteName = `${spec.whiteLabel} (${getStrengthLabel(prefs.strength)})`;
+      blackName = `${spec.blackLabel} (${getStrengthLabel(prefs.strength)})`;
+    } else {
+      whiteName = spec.whiteSide === 'A' ? engName : cdbName;
+      blackName = spec.blackSide === 'A' ? engName : cdbName;
+    }
+  } else {
+    const nameForSide = (color) => {
+      const ctrl = sideController(color);
+      if (ctrl === '8zvc') return engName;
+      if (ctrl === 'cdb') return `ChessDB -> ${engName}`;
+      return color === 'w' ? tr('playerWhitePgn') : tr('playerBlackPgn');
+    };
+    whiteName = nameForSide('w');
+    blackName = nameForSide('b');
   }
 
+  const { result, termination } = getCurrentResultAndTermination();
+  const eventName = spec ? '8zChess TCEC Tournament' : '8zChess Web PWA Game';
   const headers = [
-    '[Event "8zChess Web PWA Game"]',
+    `[Event "${eventName}"]`,
     '[Site "BD x AI Lab · 8zChess (8zVC C110_CV)"]',
     `[Date "${dateStr}"]`,
+  ];
+  if (spec) headers.push(`[Round "${spec.round}"]`);
+  headers.push(
     `[White "${whiteName}"]`,
     `[Black "${blackName}"]`,
     `[Result "${result}"]`,
-    `[TimeControl "${formatPgnTimeControl(TIME_CONTROLS[prefs.timeControl])}"]`,
-  ];
+    `[TimeControl "${formatPgnTimeControl(TIME_CONTROLS[prefs.timeControl])}"]`
+  );
+  if (state.currentOpening) {
+    if (state.currentOpening.eco) headers.push(`[ECO "${state.currentOpening.eco}"]`);
+    if (state.currentOpening.name) headers.push(`[Opening "${state.currentOpening.name}"]`);
+  }
+  if (state.status.type !== 'ongoing') {
+    headers.push(`[Termination "${termination}"]`);
+  }
   if (state.customStart) {
     headers.push('[SetUp "1"]');
     headers.push(`[FEN "${state.startFen}"]`);
@@ -2549,9 +2896,61 @@ function renderNnueBanner() {
   }
 }
 
+function renderTournamentBar() {
+  const bar = byId('tournamentBar');
+  if (!bar) return;
+  const tourn = state.tournament;
+  if (!tourn) {
+    bar.hidden = true;
+    return;
+  }
+
+  bar.hidden = false;
+  const stats = computeTournamentStats(tourn);
+  const isDone = tourn.status === 'completed';
+  const isPaused = tourn.status === 'paused';
+  bar.classList.toggle('is-done', isDone);
+
+  const matchupLbl = tourn.matchup === 'engineVsEngine'
+    ? tr('tournMatch8zvc8zvc')
+    : tr('tournMatch8zvcCdb');
+  const curGameNum = Math.min(tourn.totalGames, stats.completed + 1);
+  const titleEl = byId('tournBarTitle');
+  if (isDone) {
+    titleEl.textContent = tr('tournBarDone', { done: stats.completed, total: stats.totalGames, matchup: matchupLbl });
+  } else if (isPaused) {
+    titleEl.textContent = tr('tournBarPaused', { done: stats.completed, total: stats.totalGames, matchup: matchupLbl });
+  } else {
+    titleEl.textContent = tr('tournBarTitle', { cur: curGameNum, total: stats.totalGames, matchup: matchupLbl });
+  }
+
+  const scoreEl = byId('tournBarScore');
+  scoreEl.textContent = `+${stats.winsA} =${stats.draws} -${stats.lossesA} · Ptnml [${stats.ptnml.join(',')}] · ΔElo ${stats.eloStr}`;
+
+  const opEl = byId('tournBarOpening');
+  const spec = activeTournamentSpec() || getGameSpecForIndex(tourn, Math.min(tourn.totalGames - 1, stats.completed));
+  if (state.tournamentWaitingNext) {
+    opEl.textContent = tr('tournBarNext');
+  } else if (spec?.opening) {
+    opEl.textContent = `R${spec.round} · ${spec.opening.eco} ${spec.opening.name}`;
+  } else {
+    opEl.textContent = '';
+  }
+
+  const btnPR = byId('btnTournPauseResume');
+  const btnExp = byId('btnTournExportPgn');
+  const btnStop = byId('btnTournStopClear');
+  btnPR.hidden = isDone;
+  btnPR.textContent = isPaused ? tr('tournResumeBtn') : `⏸ ${tr('pause')}`;
+  btnExp.disabled = stats.completed === 0;
+  btnExp.textContent = `${tr('tournExportShort')} (${stats.completed})`;
+  btnStop.textContent = isDone ? tr('tournClearBtn') : tr('tournStopBtn');
+}
+
 function renderClocks() {
   const curTurn = createChess(liveFen()).turn();
   const tc = TIME_CONTROLS[prefs.timeControl];
+  const tournSpec = activeTournamentSpec();
 
   const renderOne = (isTop) => {
     const color = (state.boardFlipped === isTop) ? 'w' : 'b';
@@ -2572,7 +2971,10 @@ function renderClocks() {
     const strLabel = getStrengthLabel(prefs.strength);
     const ctrl = sideController(color);
     let title;
-    if (ctrl === '8zvc') {
+    if (tournSpec && state.tournament?.matchup === 'engineVsEngine') {
+      const lbl = color === 'w' ? tournSpec.whiteLabel : tournSpec.blackLabel;
+      title = `${lbl} (${strLabel})`;
+    } else if (ctrl === '8zvc') {
       title = `8zVC (${strLabel})`;
     } else if (ctrl === 'cdb') {
       title = state.cdbHandedOver ? tr('cdbPlayerHandedOver') : tr('cdbPlayerLabel');
@@ -2986,6 +3388,8 @@ function renderStatus() {
       msg = tr('checkmate', { winner: state.status.winner === 'w' ? tr('white') : tr('black') });
     } else if (state.status.type === 'timeout') {
       msg = tr('timeout', { winner: state.status.winner === 'w' ? tr('white') : tr('black') });
+    } else if (state.status.type === 'adjudicatedResign') {
+      msg = tr('adjudicatedResign', { winner: state.status.winner === 'w' ? tr('white') : tr('black') });
     } else {
       msg = tr(state.status.type);
     }
@@ -3066,6 +3470,10 @@ function renderStatus() {
     pBtn.className = 'mini-pill';
     pBtn.textContent = state.isSelfPlayPaused ? tr('resume') : tr('pause');
     pBtn.addEventListener('click', async () => {
+      if (state.tournament && state.tournament.status !== 'completed') {
+        await toggleTournamentPauseResume();
+        return;
+      }
       if (state.isSelfPlayPaused) {
         state.isSelfPlayPaused = false;
         state.viewingPly = state.moveHistory.length;
@@ -3119,6 +3527,16 @@ function renderStatus() {
     plBanner.textContent = state.cdbTurnNotice;
     plBanner.title = state.cdbTurnNotice;
     plBanner.classList.toggle('is-success', !state.cdbHandedOver);
+  } else if (state.currentOpening && state.currentOpening.name) {
+    const opTxt = tr('openingBannerLabel', {
+      eco: state.currentOpening.eco || 'UHO',
+      name: state.currentOpening.name,
+    });
+    plBanner.hidden = false;
+    plBanner.classList.remove('is-empty');
+    plBanner.textContent = opTxt;
+    plBanner.title = opTxt;
+    plBanner.classList.add('is-success');
   } else {
     plBanner.hidden = false;
     plBanner.classList.add('is-empty');
@@ -3438,6 +3856,7 @@ function makePlyChip(san, ply) {
 function renderAll() {
   renderHeader();
   renderNnueBanner();
+  renderTournamentBar();
   renderClocks();
   renderEvalBar();
   renderBoard();
@@ -3462,20 +3881,107 @@ function openNewGameModal() {
   state.draftCdbPolicy = prefs.cdbMovePolicy;
   state.draftTimeControl = prefs.timeControl;
   state.draftStrength = prefs.strength;
+  state.draftStartPos = state.currentOpening ? 'tcec' : 'standard';
   renderNewGameModalContent();
   byId('modalNewGame').showModal();
 }
 
 function renderNewGameModalContent() {
+  const isTournTab = state.draftNewTab === 'tournament';
   byId('newGameTitle').textContent = tr('newGameTitle');
   byId('modalNewGame').querySelector('.modal-close').textContent = tr('cancel');
+
+  const tabSingle = byId('btnNewTabSingle');
+  const tabTourn = byId('btnNewTabTournament');
+  tabSingle.textContent = tr('newTabSingle');
+  tabTourn.textContent = tr('newTabTournament');
+  tabSingle.className = `pill-btn ${!isTournTab ? 'is-active-green' : ''}`;
+  tabTourn.className = `pill-btn ${isTournTab ? 'is-active-gold' : ''}`;
+
+  byId('newSinglePane').hidden = isTournTab;
+  byId('newTournamentPane').hidden = !isTournTab;
+
   byId('newSecSide').textContent = tr('secSideMode');
+  byId('newSecStartPos').textContent = tr('secStartPos');
+  byId('btnStartPosStandard').textContent = tr('startPosStandard');
+  byId('btnStartPosTcec').textContent = tr('startPosTcec');
+  byId('btnStartPosStandard').className = `pill-btn ${state.draftStartPos === 'standard' ? 'is-active-cyan' : ''}`;
+  byId('btnStartPosTcec').className = `pill-btn ${state.draftStartPos === 'tcec' ? 'is-active-gold' : ''}`;
+  const spHint = byId('newStartPosHint');
+  spHint.textContent = tr('startPosTcecHint');
+  spHint.hidden = state.draftStartPos !== 'tcec';
+
   byId('newSecPlayLearn').textContent = tr('secPlayLearn');
   byId('newPlToggleLabel').textContent = tr('playLearnToggleLabel');
   byId('newPlToggleDesc').textContent = tr('playLearnToggleDesc');
   byId('newSecTime').textContent = tr('secTimeControl');
   byId('newSecStrength').textContent = tr('secStrength');
-  byId('btnStartNewGame').textContent = tr('startGame');
+  byId('btnStartNewGame').textContent = isTournTab
+    ? tr('tournStartBtn', { n: state.draftTournGames })
+    : tr('startGame');
+
+  // Tournament tab controls
+  const savedCard = byId('newTournSavedCard');
+  if (savedCard) {
+    if (state.tournament) {
+      const stats = computeTournamentStats(state.tournament);
+      savedCard.hidden = false;
+      byId('newTournSavedHead').textContent = tr('tournSavedHead', {
+        done: stats.completed,
+        total: stats.totalGames,
+      });
+      const mLbl = state.tournament.matchup === 'engineVsEngine'
+        ? tr('tournMatch8zvc8zvc')
+        : tr('tournMatch8zvcCdb');
+      byId('newTournSavedStats').textContent = `${mLbl} · +${stats.winsA} =${stats.draws} -${stats.lossesA} · Ptnml [${stats.ptnml.join(',')}] · ΔElo ${stats.eloStr}`;
+      const bRes = byId('btnModalTournResume');
+      bRes.hidden = state.tournament.status === 'completed';
+      bRes.textContent = tr('tournResumeBtn');
+      const bExp = byId('btnModalTournExport');
+      bExp.disabled = stats.completed === 0;
+      bExp.textContent = tr('tournExportBtn');
+      byId('btnModalTournClear').textContent = tr('tournClearBtn');
+    } else {
+      savedCard.hidden = true;
+    }
+  }
+
+  byId('tournSecMatchup').textContent = tr('tournSecMatchup');
+  byId('btnTournMatchCdb').textContent = tr('tournMatch8zvcCdb');
+  byId('btnTournMatchSelf').textContent = tr('tournMatch8zvc8zvc');
+  byId('btnTournMatchCdb').className = `pill-btn ${state.draftTournMatchup === 'z8vcVsCdb' ? 'is-active-gold' : ''}`;
+  byId('btnTournMatchSelf').className = `pill-btn ${state.draftTournMatchup === 'engineVsEngine' ? 'is-active-gold' : ''}`;
+
+  const tCdbBox = byId('tournCdbPolicyBox');
+  if (tCdbBox) {
+    tCdbBox.hidden = state.draftTournMatchup !== 'z8vcVsCdb';
+    byId('tournCdbPolicyLabel').textContent = tr('cdbPolicyLabel');
+    byId('btnTournCdbBest').textContent = tr('cdbPolicyBest');
+    byId('btnTournCdbVariety').textContent = tr('cdbPolicyVariety');
+    byId('btnTournCdbBest').className = `pill-btn ${state.draftCdbPolicy === 'best' ? 'is-active-cyan' : ''}`;
+    byId('btnTournCdbVariety').className = `pill-btn ${state.draftCdbPolicy === 'variety' ? 'is-active-cyan' : ''}`;
+  }
+
+  byId('tournSecGames').textContent = tr('tournSecGames');
+  const gWrap = byId('tournGamesChoices');
+  gWrap.innerHTML = '';
+  for (const n of TOURNAMENT_GAME_COUNTS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.tournGames = String(n);
+    b.className = `pill-btn ${state.draftTournGames === n ? 'is-active-green' : ''}`;
+    b.textContent = tr('tournGamesOption', { n, pairs: n / 2 });
+    b.addEventListener('click', () => {
+      state.draftTournGames = n;
+      renderNewGameModalContent();
+    });
+    gWrap.appendChild(b);
+  }
+
+  byId('tournSecAdjudicate').textContent = tr('tournSecAdjudicate');
+  byId('tournAdjLabel').textContent = tr('tournAdjLabel');
+  byId('tournAdjDesc').textContent = tr('tournAdjDesc');
+  byId('tournAdjudicateToggle').checked = state.draftTournAdjudicate;
 
   const sideWrap = byId('newSideChoices');
   sideWrap.innerHTML = '';
@@ -3573,13 +4079,19 @@ function renderNewGameModalContent() {
 
   const tcNoteEl = byId('newTimeNote');
   if (tcNoteEl) {
-    const activeTc = TIME_CONTROLS[state.draftTimeControl];
-    if (activeTc?.noteKey) {
-      tcNoteEl.textContent = tr(activeTc.noteKey);
-      tcNoteEl.classList.toggle('is-cyan', activeTc.group === 'tcec');
+    if (isTournTab && state.draftTimeControl === 'untimed') {
+      tcNoteEl.textContent = tr('tournNoUnlimitedHint');
+      tcNoteEl.classList.remove('is-cyan');
       tcNoteEl.hidden = false;
     } else {
-      tcNoteEl.hidden = true;
+      const activeTc = TIME_CONTROLS[state.draftTimeControl];
+      if (activeTc?.noteKey) {
+        tcNoteEl.textContent = tr(activeTc.noteKey);
+        tcNoteEl.classList.toggle('is-cyan', activeTc.group === 'tcec');
+        tcNoteEl.hidden = false;
+      } else {
+        tcNoteEl.hidden = true;
+      }
     }
   }
 
@@ -3690,6 +4202,24 @@ function openExportModal() {
   byId('btnCopyFen').textContent = tr('copyFen');
   byId('exportPgnText').value = exportPgn();
   byId('exportFenText').value = displayedFen();
+
+  const tournSec = byId('exportTournamentSection');
+  if (tournSec) {
+    if (state.tournament && state.tournament.games?.length > 0) {
+      const stats = computeTournamentStats(state.tournament);
+      tournSec.hidden = false;
+      byId('exportTournLabel').textContent = tr('tournExportSectionLabel', {
+        done: stats.completed,
+        total: stats.totalGames,
+      });
+      byId('exportTournSummary').textContent = `+${stats.winsA} =${stats.draws} -${stats.lossesA} · Ptnml [${stats.ptnml.join(',')}] · ΔElo ${stats.eloStr}`;
+      byId('btnCopyTournPgn').textContent = tr('tournCopyBtn');
+      byId('btnDownloadTournPgn').textContent = tr('tournExportBtn');
+    } else {
+      tournSec.hidden = true;
+    }
+  }
+
   byId('exportToast').hidden = true;
   byId('modalExport').showModal();
 }
@@ -4298,7 +4828,50 @@ function wireEvents() {
     });
   });
 
+  // Tournament Bar Controls
+  byId('btnTournPauseResume')?.addEventListener('click', toggleTournamentPauseResume);
+  byId('btnTournExportPgn')?.addEventListener('click', downloadTournamentPgn);
+  byId('btnTournStopClear')?.addEventListener('click', stopOrClearTournament);
+
   // New Game modal controls
+  byId('btnNewTabSingle')?.addEventListener('click', () => {
+    state.draftNewTab = 'single';
+    renderNewGameModalContent();
+  });
+  byId('btnNewTabTournament')?.addEventListener('click', () => {
+    state.draftNewTab = 'tournament';
+    if (state.draftTimeControl === 'untimed') {
+      state.draftTimeControl = 'blitz3_2';
+    }
+    renderNewGameModalContent();
+  });
+  document.querySelectorAll('[data-start-pos]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.draftStartPos = btn.dataset.startPos === 'tcec' ? 'tcec' : 'standard';
+      renderNewGameModalContent();
+    });
+  });
+  document.querySelectorAll('[data-tourn-matchup]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.draftTournMatchup = btn.dataset.tournMatchup === 'engineVsEngine' ? 'engineVsEngine' : 'z8vcVsCdb';
+      renderNewGameModalContent();
+    });
+  });
+  byId('tournAdjudicateToggle')?.addEventListener('change', (e) => {
+    state.draftTournAdjudicate = e.target.checked;
+  });
+  byId('btnModalTournResume')?.addEventListener('click', async () => {
+    byId('modalNewGame').close();
+    if (state.tournament && state.tournament.status !== 'running') {
+      await toggleTournamentPauseResume();
+    }
+  });
+  byId('btnModalTournExport')?.addEventListener('click', downloadTournamentPgn);
+  byId('btnModalTournClear')?.addEventListener('click', async () => {
+    await stopOrClearTournament();
+    renderNewGameModalContent();
+  });
+
   byId('newPlayLearnToggle').addEventListener('change', (e) => {
     state.draftPlayLearn = e.target.checked;
     if (state.draftPlayLearn && state.draftSide !== 'white' && state.draftSide !== 'black' && state.draftSide !== 'random') {
@@ -4324,6 +4897,11 @@ function wireEvents() {
   });
 
   byId('btnStartNewGame').addEventListener('click', () => {
+    if (state.draftNewTab === 'tournament') {
+      byId('modalNewGame').close();
+      startNewTournament();
+      return;
+    }
     prefs.timeControl = state.draftTimeControl;
     prefs.strength = state.draftStrength;
     if (isCdbMatchMode(state.draftSide)) {
@@ -4345,8 +4923,20 @@ function wireEvents() {
     } else {
       state.playMode = resolvedSide === 'white' ? 'playWhite' : 'playBlack';
     }
+
+    let pickedOpening = null;
+    if (state.draftStartPos === 'tcec') {
+      pickedOpening = pickRandomTcecOpening(state.recentSingleOpeningIds);
+      if (pickedOpening) {
+        state.recentSingleOpeningIds.push(pickedOpening.id);
+        if (state.recentSingleOpeningIds.length >= TCEC_OPENINGS.length) {
+          state.recentSingleOpeningIds = [pickedOpening.id];
+        }
+      }
+    }
+
     byId('modalNewGame').close();
-    resetGame();
+    resetGame({ opening: pickedOpening, preserveTournament: false });
   });
 
   // Load modal controls
@@ -4449,6 +5039,17 @@ function wireEvents() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
+  byId('btnCopyTournPgn')?.addEventListener('click', async () => {
+    if (!state.tournament) return;
+    const pgn = buildTournamentPgn(state.tournament);
+    if (!pgn) return;
+    try {
+      await navigator.clipboard.writeText(pgn);
+      showExportToast();
+    } catch (_) {}
+  });
+  byId('btnDownloadTournPgn')?.addEventListener('click', downloadTournamentPgn);
+
   // Settings modal controls
   document.querySelectorAll('[data-engine-src]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -4550,7 +5151,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v164';
+      const k = 'z8chess.sw.reloaded.v170';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -4594,6 +5195,9 @@ function restoreAutosaveOnBoot() {
 
     state.startFen = rebuilt.startFen;
     state.customStart = rebuilt.customStart;
+    state.currentOpening = rebuilt.opening
+      ? { ...rebuilt.opening, fen: rebuilt.startFen }
+      : null;
     state.timelineFens = rebuilt.timelineFens;
     state.moveHistory = rebuilt.moveHistory;
     state.viewingPly = rebuilt.viewingPly;
@@ -4636,11 +5240,33 @@ function restoreAutosaveOnBoot() {
   }
 }
 
+function restoreTournamentOnBoot() {
+  const saved = loadTournamentStateSync();
+  if (saved) {
+    if (saved.status === 'running') saved.status = 'paused';
+    state.tournament = saved;
+    state.tournamentGameIndex = saved.games.length < saved.totalGames ? saved.games.length : -1;
+  }
+  // Reconcile asynchronously with IndexedDB (restores full 100-game PGNs if localStorage trimmed)
+  loadTournamentStateWithIdb().then((full) => {
+    if (!full) return;
+    if (!state.tournament || full.id === state.tournament.id) {
+      if (full.status === 'running' && !isTournamentRunning()) full.status = 'paused';
+      if (!isTournamentRunning()) {
+        state.tournament = full;
+        state.tournamentGameIndex = full.games.length < full.totalGames ? full.games.length : -1;
+        renderTournamentBar();
+      }
+    }
+  }).catch(() => {});
+}
+
 // ── Boot ──
 syncMutualLinks();
 setupBoardPointerEvents();
 wireEvents();
 const restoredFromAutosave = restoreAutosaveOnBoot();
+restoreTournamentOnBoot();
 renderAll();
 if (prefs.cdbEvalsEnabled && !isTournamentLocked()) {
   refreshCdbEvalsForCurrentPosition();
@@ -4714,10 +5340,19 @@ window.__Z8CHESS__ = {
     cdbHandedOver: state.cdbHandedOver,
     cdbTurnNotice: state.cdbTurnNotice,
     isCdbTurnThinking: state.isCdbTurnThinking,
+    currentOpening: state.currentOpening,
+    tcecOpeningsCount: TCEC_OPENINGS.length,
+    tournamentStatus: state.tournament?.status || null,
+    tournamentCompleted: state.tournament?.games?.length || 0,
+    tournamentTotal: state.tournament?.totalGames || 0,
+    tournamentGameIndex: state.tournamentGameIndex,
     hintMove: state.hintMove,
     lastGameSummary: state.lastGameSummary,
     fen: displayedFen(),
   }),
+  getTournament: () => (state.tournament ? JSON.parse(JSON.stringify(state.tournament)) : null),
+  getTournamentStats: () => (state.tournament ? computeTournamentStats(state.tournament) : null),
+  getTournamentPgn: () => (state.tournament ? buildTournamentPgn(state.tournament) : ''),
   getEloStore: () => JSON.parse(JSON.stringify(eloTracker.store)),
   getDeepCacheEntry: (fen) => deepEvalCache.inspect(fen || displayedFen()),
 };

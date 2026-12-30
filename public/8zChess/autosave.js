@@ -32,6 +32,13 @@ export function buildAutosaveSnapshot({ state, prefs, pgn, playerColor = null })
     pgn: String(pgn || ''),
     customStart: Boolean(state.customStart),
     initialFen: String(state.startFen || ''),
+    opening: state.currentOpening
+      ? {
+          id: String(state.currentOpening.id || ''),
+          eco: String(state.currentOpening.eco || ''),
+          name: String(state.currentOpening.name || ''),
+        }
+      : null,
     viewingPly: Math.max(0, Math.floor(Number(state.viewingPly) || 0)),
     moveHistory: (state.moveHistory || []).map((m) => ({
       uci: String(m.uci || ''),
@@ -186,6 +193,7 @@ export function reconstructGameFromAutosave(
     return {
       startFen: verifiedStartFen,
       customStart: Boolean(saved.customStart),
+      opening: saved.opening && typeof saved.opening === 'object' ? saved.opening : null,
       timelineFens,
       moveHistory,
       viewingPly,
