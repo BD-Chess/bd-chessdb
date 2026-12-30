@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-lab-v1.8.0';
+const SHELL_CACHE = '8zchess-lab-v1.9.0';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -14,11 +14,13 @@ const SHELL_ASSETS = [
   '/8zChess-lab/',
   '/8zChess-lab/index.html',
   '/8zChess-lab/styles.css',
-  '/8zChess-lab/styles.css?v=20261230-v180',
+  '/8zChess-lab/styles.css?v=20261230-v190lab',
   '/8zChess-lab/boot.js',
-  '/8zChess-lab/boot.js?v=20261230-v180',
+  '/8zChess-lab/boot.js?v=20261230-v190lab',
   '/8zChess-lab/app.js',
-  '/8zChess-lab/app.js?v=20261230-v180',
+  '/8zChess-lab/app.js?v=20261230-v190lab',
+  '/8zChess-lab/lab-features.js',
+  '/8zChess-lab/lab-features.js?v=20261230-v190lab',
   '/8zChess-lab/autosave.js',
   '/8zChess-lab/autosave.js?v=20261230-v180',
   '/8zChess-lab/pgn-transfer.js',
@@ -30,7 +32,7 @@ const SHELL_ASSETS = [
   '/8zChess-lab/tournament.js',
   '/8zChess-lab/tournament.js?v=20261230-v180',
   '/8zChess-lab/i18n.js',
-  '/8zChess-lab/i18n.js?v=20261230-v180',
+  '/8zChess-lab/i18n.js?v=20261230-v190lab',
   '/8zChess-lab/pieces.js',
   '/8zChess-lab/top-games.js',
   '/8zChess-lab/chess-logic.js',
@@ -69,9 +71,8 @@ function ensureIsolationHeaders(response, includeCoop = false) {
 }
 
 self.addEventListener('install', (event) => {
-  // Zero-mix guard (V4_CONTRARIAN_RHP8): DO NOT call self.skipWaiting() unconditionally in install!
-  // Keeps any running tournament tab pinned to its matching app.js + engine-worker.js pair until
-  // the client explicitly sends { type: '8Z_APPLY_UPDATE' } when idle or after user clicks Reload.
+  // LAB channel (v1.8.1-lab): instant auto-update via immediate skipWaiting()
+  // so every new LAB test build activates automatically without manual clicks.
   event.waitUntil(
     caches.open(SHELL_CACHE).then(async (cache) => {
       await Promise.all(
@@ -81,6 +82,7 @@ self.addEventListener('install', (event) => {
             .catch(() => null)
         )
       );
+      await self.skipWaiting();
     })
   );
 });
