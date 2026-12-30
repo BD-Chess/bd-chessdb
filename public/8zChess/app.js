@@ -2336,28 +2336,15 @@ async function stopOrClearTournament() {
 }
 
 function getTournamentStatsAutoHideSec() {
-  if (!tournamentStatsAutoHideDeadline || state.activePanelTab !== 'stats' || !isTournamentRunning()) {
-    return null;
-  }
-  return Math.max(0, Math.ceil((tournamentStatsAutoHideDeadline - Date.now()) / 1000));
+  // v1.8.1: Auto-hide disabled per BD UX request — Stats stay open until user switches tab!
+  return null;
 }
 
 function syncTournamentStatsAutoHideBadge() {
-  const sec = getTournamentStatsAutoHideSec();
   const badge = byId('tsAutoHideBadge');
   if (badge) {
-    if (sec !== null && sec > 0) {
-      badge.hidden = false;
-      badge.textContent = `⏱ ${sec}s`;
-      badge.title = tr('tournStatsAutoHideTitle', { sec });
-    } else {
-      badge.hidden = true;
-      badge.textContent = '';
-    }
-  }
-  const btnStats = byId('btnTournToggleStats');
-  if (btnStats) {
-    btnStats.title = (sec !== null && sec > 0) ? tr('tournStatsAutoHideTitle', { sec }) : '';
+    badge.hidden = true;
+    badge.textContent = '';
   }
 }
 
@@ -2372,34 +2359,20 @@ function clearTournamentStatsAutoHide() {
 
 function startTournamentStatsAutoHide() {
   clearTournamentStatsAutoHide();
-  if (state.activePanelTab !== 'stats' || !isTournamentRunning()) return;
-  tournamentStatsAutoHideDeadline = Date.now() + tournamentStatsAutoHideMs;
-  syncTournamentStatsAutoHideBadge();
-  tournamentStatsAutoHideInterval = setInterval(() => {
-    if (state.activePanelTab !== 'stats' || !isTournamentRunning()) {
-      clearTournamentStatsAutoHide();
-      return;
-    }
-    if (Date.now() >= tournamentStatsAutoHideDeadline) {
-      clearTournamentStatsAutoHide();
-      state.activePanelTab = 'thinking';
-      renderTournamentBar();
-      renderActionGrid();
-      renderInspector();
-      return;
-    }
-    syncTournamentStatsAutoHideBadge();
-  }, 250);
+}
+
+function syncRightColumnStatsLayout() {
+  const sideCol = document.querySelector('.side-column');
+  if (sideCol) {
+    sideCol.classList.toggle('is-stats-full', state.activePanelTab === 'stats');
+  }
 }
 
 function setActivePanelTab(tab) {
   const validTab = (tab === 'thinking' || tab === 'stats') ? tab : 'moves';
   state.activePanelTab = validTab;
-  if (validTab === 'stats' && isTournamentRunning()) {
-    startTournamentStatsAutoHide();
-  } else {
-    clearTournamentStatsAutoHide();
-  }
+  clearTournamentStatsAutoHide();
+  syncRightColumnStatsLayout();
   renderTournamentBar();
   renderActionGrid();
   renderInspector();
@@ -4359,9 +4332,9 @@ function renderActionGrid() {
   byId('lblHint').textContent = state.isHintSearching ? tr('stop') : tr('hint');
   byId('lblAnalysis').textContent = tr('analysis');
   byId('lblLoad').textContent = tr('load');
-  byId('lblMoves').textContent = tr('moves');
-  byId('lblThinking').textContent = tr('thinking');
-  byId('lblSettings').textContent = tr('settings');
+  if (byId('lblMoves')) byId('lblMoves').textContent = tr('moves');
+  if (byId('lblThinking')) byId('lblThinking').textContent = tr('thinking');
+  if (byId('lblSettings')) byId('lblSettings').textContent = tr('settings');
 
   byId('btnUndo').disabled = !canUndo();
 
@@ -4375,12 +4348,10 @@ function renderActionGrid() {
   anaBtn.classList.toggle('is-active-green', state.isAnalysisEnabled);
   anaBtn.setAttribute('aria-pressed', String(state.isAnalysisEnabled));
 
-  const mBtn = byId('btnTabMoves');
-  const tBtn = byId('btnTabThinking');
-  mBtn.classList.toggle('is-active-cyan', state.activePanelTab === 'moves');
-  tBtn.classList.toggle('is-active-green', state.activePanelTab === 'thinking');
+  byId('btnTabMoves')?.classList.toggle('is-active-cyan', state.activePanelTab === 'moves');
+  byId('btnTabThinking')?.classList.toggle('is-active-green', state.activePanelTab === 'thinking');
 
-  // Sync 3-tab strip inside #inspectorCard (Poteze | Misli | Statistika)
+  // Single unified tab bar inside #inspectorCard (Poteze | Misli | Statistika | Nastavi)
   const iMoves = byId('btnInspTabMoves');
   const iThink = byId('btnInspTabThinking');
   const iStats = byId('btnInspTabStats');
@@ -4657,6 +4628,7 @@ function renderAll() {
   renderNavStrip();
   renderQuickModeBar();
   renderStatus();
+  syncRightColumnStatsLayout();
   renderActionGrid();
   renderInspector();
   syncMutualLinks();
@@ -5578,15 +5550,15 @@ function wireEvents() {
     renderBoardOverlays();
   });
 
-  // 3x3 Action Grid
+  // 3x2 Action Grid + Single Inspector Tab Bar (zero duplicate Poteze/Misli buttons)
   byId('btnUndo').addEventListener('click', undoMove);
   byId('btnExport').addEventListener('click', openExportModal);
   byId('btnNew').addEventListener('click', openNewGameModal);
   byId('btnHint').addEventListener('click', requestOrStopHint);
   byId('btnAnalysis').addEventListener('click', toggleAnalysis);
   byId('btnLoad').addEventListener('click', openLoadModal);
-  byId('btnTabMoves').addEventListener('click', () => setActivePanelTab('moves'));
-  byId('btnTabThinking').addEventListener('click', () => setActivePanelTab('thinking'));
+  byId('btnTabMoves')?.addEventListener('click', () => setActivePanelTab('moves'));
+  byId('btnTabThinking')?.addEventListener('click', () => setActivePanelTab('thinking'));
   byId('btnInspTabMoves')?.addEventListener('click', () => setActivePanelTab('moves'));
   byId('btnInspTabThinking')?.addEventListener('click', () => setActivePanelTab('thinking'));
   byId('btnInspTabStats')?.addEventListener('click', () => setActivePanelTab('stats'));

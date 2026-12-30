@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v180">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v181">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -149,7 +149,7 @@
           <button type="button" id="gameSummaryBtn" class="game-summary-btn" hidden></button>
         </div>
 
-        <!-- 3 × 3 Action Button Grid -->
+        <!-- 3 × 2 Action Button Grid (zero duplication with inspector tabs below -> +44px room!) -->
         <div class="action-grid" role="group" aria-label="Ukazi igre">
           <!-- Row 1 -->
           <button type="button" id="btnUndo" class="grid-btn"><span class="btn-ico" aria-hidden="true">↩</span><span id="lblUndo">Razveljavi</span></button>
@@ -159,18 +159,15 @@
           <button type="button" id="btnHint" class="grid-btn"><span class="btn-ico" aria-hidden="true">💡</span><span id="lblHint">Namig</span></button>
           <button type="button" id="btnAnalysis" class="grid-btn"><span class="btn-ico" aria-hidden="true">〰</span><span id="lblAnalysis">Analiza</span></button>
           <button type="button" id="btnLoad" class="grid-btn"><span class="btn-ico" aria-hidden="true">⇩</span><span id="lblLoad">Naloži</span></button>
-          <!-- Row 3 -->
-          <button type="button" id="btnTabMoves" class="grid-btn is-active-cyan"><span class="btn-ico" aria-hidden="true">☰</span><span id="lblMoves">Poteze</span></button>
-          <button type="button" id="btnTabThinking" class="grid-btn"><span class="btn-ico" aria-hidden="true">◈</span><span id="lblThinking">Misli</span></button>
-          <button type="button" id="btnSettings" class="grid-btn"><span class="btn-ico" aria-hidden="true">⚙</span><span id="lblSettings">Nastavi</span></button>
         </div>
 
-        <!-- Moves / Thinking / Tournament Statistics Inspector (board stays permanently visible on left!) -->
+        <!-- Moves / Thinking / Tournament Statistics Inspector + Settings (single clean bar, full-height Stats mode!) -->
         <section id="inspectorCard" class="inspector-card" aria-label="Poteze, misli in statistika turnirja">
           <div id="inspectorTabs" class="inspector-tabs" role="tablist" aria-label="Zavihki desnega panela">
             <button type="button" id="btnInspTabMoves" class="inspector-tab-btn is-active-cyan" role="tab" aria-selected="true">☰ <span id="lblInspTabMoves">Poteze</span></button>
             <button type="button" id="btnInspTabThinking" class="inspector-tab-btn" role="tab" aria-selected="false">◈ <span id="lblInspTabThinking">Misli</span></button>
             <button type="button" id="btnInspTabStats" class="inspector-tab-btn" role="tab" aria-selected="false">📊 <span id="lblInspTabStats">Statistika</span></button>
+            <button type="button" id="btnSettings" class="inspector-tab-btn is-settings-btn" title="Nastavi in o programu">⚙ <span id="lblSettings">Nastavi</span></button>
           </div>
           <div class="inspector-head">
             <span id="inspectorTitle" class="inspector-title-cyan">POTEZE (0/0)</span>
@@ -518,6 +515,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20261230-v180" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261230-v181" type="module"></script>
 </body>
 </html>
