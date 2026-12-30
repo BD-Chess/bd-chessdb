@@ -3454,7 +3454,7 @@ dialog.app-modal[open] {
 
 .inspector-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 4px;
   padding: 4px;
   border-bottom: 1px solid var(--border);
@@ -3462,9 +3462,30 @@ dialog.app-modal[open] {
   flex: 0 0 auto;
 }
 
+.inspector-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
 .inspector-tab-btn.is-settings-btn {
+  border-color: var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
   color: #cbd5e1;
-  border-color: rgba(148, 163, 184, 0.22);
 }
 
 .inspector-tab-btn.is-settings-btn:hover {
@@ -3473,22 +3494,12 @@ dialog.app-modal[open] {
   background: rgba(245, 158, 11, 0.10);
 }
 
-.inspector-tab-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 26px;
-  padding: 0 6px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
+@media (max-width: 440px) {
+  .inspector-tab-btn {
+    font-size: 9.8px;
+    padding: 0 2px;
+    gap: 2px;
+  }
 }
 
 .inspector-tab-btn:hover {
@@ -3575,8 +3586,276 @@ dialog.app-modal[open] {
   color: #e9d5ff;
 }
 
-/* Full-height Tournament Statistics mode on the right column (v1.8.1: BD UX request, 0px shift on board!) */
+/* ── Coaching & Analysis Tools (v1.9.5) ── */
+.tourn-tcec-hint {
+  margin: 5px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--green);
+  opacity: 0.92;
+}
+
+.lab-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-tools-bar[hidden] {
+  display: none !important;
+}
+
+.lab-tools-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.lab-tool-btn[hidden] {
+  display: none !important;
+}
+
+.lab-tool-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  background: rgba(0, 229, 255, 0.08);
+  color: #e2e8f0;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.lab-tool-btn:hover:not(:disabled) {
+  border-color: rgba(52, 211, 153, 0.58);
+  background: rgba(52, 211, 153, 0.14);
+}
+
+.lab-tool-btn.is-active {
+  border-color: rgba(52, 211, 153, 0.82);
+  background: rgba(52, 211, 153, 0.22);
+  color: #d1fae5;
+}
+
+.lab-tool-btn:disabled {
+  opacity: 0.45;
+}
+
+/* Chess X-Ray square tension heatmap overlays (subtle, 0 DOM bloat!) */
+.sq.is-xray-white::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(52, 211, 153, 0.20);
+  pointer-events: none;
+}
+
+.sq.is-xray-black::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(96, 165, 250, 0.22);
+  pointer-events: none;
+}
+
+.sq.is-xray-contested::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 158, 11, 0.28);
+  box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.72);
+  pointer-events: none;
+}
+
+.sq.is-xray-hanging::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 8px rgba(239, 68, 68, 0.95);
+  pointer-events: none;
+}
+
+.sq.is-socratic-from::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 229, 255, 0.24);
+  box-shadow: inset 0 0 0 2.5px rgba(0, 229, 255, 0.85);
+  pointer-events: none;
+}
+
+.sq.is-refute-ghost::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(239, 68, 68, 0.26);
+  pointer-events: none;
+}
+
+/* Inline coaching cards inside #inspectorScroll (0px shift to board & statusCard!) */
+.lab-card {
+  border-radius: 8px;
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  background: rgba(15, 23, 42, 0.92);
+  padding: 7px 9px;
+  margin-bottom: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.lab-card.is-warn {
+  border-color: rgba(248, 113, 113, 0.50);
+  background: rgba(127, 29, 29, 0.18);
+}
+
+.lab-card.is-gold {
+  border-color: rgba(245, 158, 11, 0.50);
+  background: rgba(245, 158, 11, 0.10);
+}
+
+.lab-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.lab-card-title {
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.lab-card-body {
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.lab-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Interactive Eval SVG Graph & Split-Brain Diff */
+.eval-graph-card {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(11, 17, 32, 0.92);
+  padding: 6px 8px;
+  margin-bottom: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eval-graph-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.eval-graph-svg {
+  width: 100%;
+  height: 58px;
+  display: block;
+  cursor: pointer;
+}
+
+.split-brain-pill {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  background: rgba(0, 229, 255, 0.10);
+  color: var(--cyan);
+}
+
+.split-brain-pill.is-diff {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+}
+
+.lab-toast-inline {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--green);
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+
+/* Mistake Vault Modal list */
+.mistakes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.mistake-item {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.90);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.mistake-item.is-solved {
+  border-color: rgba(52, 211, 153, 0.45);
+  opacity: 0.78;
+}
+
+.mistake-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.mistake-item-sub {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Full-height Tournament Statistics mode on the right column (v1.9.5: 0px shift on board!) */
 .side-column.is-stats-full .quick-mode-bar,
+.side-column.is-stats-full .lab-tools-bar,
 .side-column.is-stats-full .status-strip,
 .side-column.is-stats-full .action-grid {
   display: none !important;

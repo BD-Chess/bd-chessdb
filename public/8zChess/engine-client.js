@@ -19,8 +19,8 @@ import {
   OMEN_BRIDGE_URL,
   probeOmenBridge,
   OmenNativeEngine,
-} from './omen-native-client.js?v=20261230-v183';
-import { createAdaptiveStopController } from './time-manager.js?v=20261230-v183';
+} from './omen-native-client.js?v=20261230-v195';
+import { createAdaptiveStopController } from './time-manager.js?v=20261230-v195';
 
 export const ENGINE_CACHE_NAME = '8zchess-nnue-v1.0-8zvc-c110';
 
@@ -187,6 +187,9 @@ export class Z8ChessEngineController {
         crossOriginIsolated: coi,
         omenAvailable: this.omenAvailable,
         omenHealth: this.omenHealth,
+        omenBaseUrl: this.omenAvailable ? OMEN_BRIDGE_URL : null,
+        omenPort: this.omenAvailable ? 18845 : null,
+        omenSf19Available: Boolean(this.omenAvailable && this.omenHealth?.sf19Available),
         sourceMode: this.sourceMode,
       };
     }
@@ -205,6 +208,9 @@ export class Z8ChessEngineController {
         crossOriginIsolated: coi,
         omenAvailable: this.omenAvailable,
         omenHealth: this.omenHealth,
+        omenBaseUrl: this.omenAvailable ? OMEN_BRIDGE_URL : null,
+        omenPort: this.omenAvailable ? 18845 : null,
+        omenSf19Available: Boolean(this.omenAvailable && this.omenHealth?.sf19Available),
         sourceMode: this.sourceMode,
       };
     }

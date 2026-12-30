@@ -18,7 +18,12 @@ const VALID_MODES = new Set([
   'humanVsCdbWhite',
   'z8vcVsCdb',
   'cdbVsZ8vc',
+  'z8vcVsSf19',
+  'sf19VsZ8vc',
+  'z8vcVsCdbSf19',
+  'cdbSf19VsZ8vc',
 ]);
+const VALID_MOVE_SOURCES = new Set(['cdb', 'sf19', '8zvc']);
 
 export function buildAutosaveSnapshot({ state, prefs, pgn, playerColor = null }) {
   const whiteMovesCount = (state.moveHistory || []).filter((m) => m.color === 'w').length;
@@ -43,7 +48,7 @@ export function buildAutosaveSnapshot({ state, prefs, pgn, playerColor = null })
     moveHistory: (state.moveHistory || []).map((m) => ({
       uci: String(m.uci || ''),
       san: String(m.san || ''),
-      ...(m.source === 'cdb' ? { source: 'cdb' } : {}),
+      ...(VALID_MOVE_SOURCES.has(m.source) ? { source: m.source } : {}),
     })),
     gameMode: VALID_MODES.has(state.playMode) ? state.playMode : 'playWhite',
     playerColor: playerColor === 'w' || playerColor === 'b' ? playerColor : null,
@@ -154,7 +159,7 @@ export function reconstructGameFromAutosave(
         color: mover,
         fullmove,
         fenAfter,
-        ...(item && typeof item === 'object' && item.source === 'cdb' ? { source: 'cdb' } : {}),
+        ...(item && typeof item === 'object' && VALID_MOVE_SOURCES.has(item.source) ? { source: item.source } : {}),
       });
       const rk = repetitionKey(fenAfter);
       repetitionCounts[rk] = (repetitionCounts[rk] || 0) + 1;

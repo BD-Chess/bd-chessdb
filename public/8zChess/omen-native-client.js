@@ -1,5 +1,6 @@
 /* 8zChess Web PWA — Optional Local OMEN Native Turbo Bridge Client (http://127.0.0.1:18845)
  * Speaks exact SSE POST /search, POST /configure, POST /newgame, POST /stop, GET /health contract.
+ * Supports both 8zVC (:18845) and isolated external UCI Stockfish 19 (:18845/sf19) with clean WASM fallback.
  * Silent 400ms probe with zero console errors when offline; cleanly falls back to browser WASM.
  * SPDX-License-Identifier: MIT
  */
@@ -71,6 +72,7 @@ export function parseSseBlock(block) {
 export class OmenNativeEngine {
   constructor(options = {}) {
     this.baseUrl = (options.baseUrl || OMEN_BRIDGE_URL).replace(/\/+$/, '');
+    this.engineId = options.engineId ? String(options.engineId).trim().toLowerCase() : null;
     this.fetchImpl = options.fetchImpl || ((...a) => fetch(...a));
     this.health = options.initialHealth || null;
     this.threads = Math.max(1, Math.min(this.maxThreads, Number(options.threads) || 8));
@@ -82,6 +84,10 @@ export class OmenNativeEngine {
     this._infoCallbacks = new Set();
     this._outputCallbacks = new Set();
     this._progressCallbacks = new Set();
+  }
+
+  _withEngine(obj = {}) {
+    return this.engineId ? { ...obj, engine: this.engineId } : obj;
   }
 
   get maxThreads() {
@@ -115,11 +121,11 @@ export class OmenNativeEngine {
       mode: 'cors',
       credentials: 'omit',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: JSON.stringify(this._withEngine({
         threads: this.threads,
         hashMB: this.hashMB,
         clearHash: Boolean(clearHash),
-      }),
+      })),
     });
     if (!res.ok) throw new Error(`OMEN /configure failed (${res.status})`);
     const data = await res.json();
@@ -161,7 +167,7 @@ export class OmenNativeEngine {
         mode: 'cors',
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
-        body: '{}',
+        body: JSON.stringify(this._withEngine({})),
       });
       if (res.ok) {
         const data = await res.json();
@@ -186,7 +192,7 @@ export class OmenNativeEngine {
         mode: 'cors',
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
-        body: '{"wait":false}',
+        body: JSON.stringify(this._withEngine({ wait: false })),
         signal: stopCtrl.signal,
       });
       clearTimeout(timer);
@@ -203,11 +209,11 @@ export class OmenNativeEngine {
     const ctrl = new AbortController();
     this._activeAbort = ctrl;
 
-    const payload = {
+    const payload = this._withEngine({
       threads: this.threads,
       hashMB: this.hashMB,
       multiPV: Math.min(10, Math.max(1, Number(options.multiPv) || 1)),
-    };
+    });
     if (this._positionCtx.startpos) {
       payload.startpos = true;
       if (this._positionCtx.moves?.length) payload.moves = this._positionCtx.moves;

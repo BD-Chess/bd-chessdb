@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261230-v182';
+import { detectInitialLanguage, t } from './i18n.js?v=20261230-v195';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -30,7 +30,12 @@ import {
   checkNnueCached,
   clearNnueCache,
   defaultWasmThreads,
-} from './engine-client.js?v=20261230-v183';
+} from './engine-client.js?v=20261230-v195';
+import {
+  Sf19EngineController,
+  formatSf19BackendLabel,
+  SF19_LICENSE_LABEL,
+} from './sf19-client.js?v=20261230-v195';
 import {
   ChessEloTracker,
   ChessEloMath,
@@ -55,14 +60,14 @@ import {
 import {
   computeAdaptiveTimeBudget,
   buildUciClockParams,
-} from './time-manager.js?v=20261230-v183';
+} from './time-manager.js?v=20261230-v195';
 import {
   buildAutosaveSnapshot,
   saveAutosaveSnapshot,
   loadAutosaveSnapshot,
   shouldRestoreAutosave,
   reconstructGameFromAutosave,
-} from './autosave.js?v=20261230-v180';
+} from './autosave.js?v=20261230-v195';
 import {
   ChessDbClient,
   cdbFenKey,
@@ -75,6 +80,9 @@ import {
 } from './tcec-openings.js?v=20261230-v180';
 import {
   TOURNAMENT_GAME_COUNTS,
+  TOURNAMENT_MATCHUPS,
+  isCdbTournamentMatchup,
+  isSf19TournamentMatchup,
   createTournament,
   getGameSpecForIndex,
   createAdjudicationTracker,
@@ -89,7 +97,7 @@ import {
   loadTournamentStateSync,
   loadTournamentStateWithIdb,
   clearTournamentState,
-} from './tournament.js?v=20261230-v180';
+} from './tournament.js?v=20261230-v195';
 import { buildChessBestTransferHref } from './pgn-transfer.js?v=20261230-v180';
 import {
   EngineEloTracker,
@@ -97,8 +105,26 @@ import {
   buildLedgerEntryFromTournament,
   parseTournamentPgnForLedger,
   buildEngineEloMarkdown,
-} from './engine-elo-tracker.js?v=20261230-v182';
-import { renderEngineEloPanel } from './engine-elo-ui.js?v=20261230-v182';
+} from './engine-elo-tracker.js?v=20261230-v195';
+import { renderEngineEloPanel } from './engine-elo-ui.js?v=20261230-v195';
+import {
+  DEFAULT_LAB_FEATURES,
+  normalizeLabFeatures,
+  computeXrayTensionMap,
+  classifyRefutation,
+  buildSocraticHint,
+  evaluateIntuitionCompass,
+  loadIntuitionStats,
+  recordIntuitionResult,
+  buildNullMoveFen,
+  loadMistakeVault,
+  saveMistakeVault,
+  addMistakeEntry,
+  setMistakeSolved,
+  deleteMistakeEntry,
+  computeSplitBrainDiff,
+  mergeTournamentPgns,
+} from './lab-features.js?v=20261230-v195';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -160,6 +186,7 @@ function loadPrefs() {
     omenHashMB: HASH_CHOICES_OMEN.includes(saved.omenHashMB) ? saved.omenHashMB : 256,
     cdbEvalsEnabled: saved.cdbEvalsEnabled === true,
     cdbMovePolicy: saved.cdbMovePolicy === 'variety' ? 'variety' : 'best',
+    labFeatures: normalizeLabFeatures(saved.labFeatures),
   };
 }
 
@@ -224,6 +251,11 @@ const state = {
 
   // Search flags
   isEngineThinking: false,
+  activeTurnEngine: '8zvc', // '8zvc' | 'sf19'
+  sf19State: 'idle', // 'idle' | 'downloading' | 'ready' | 'error'
+  sf19Runtime: null,
+  sf19DownloadPct: 0,
+  sf19Error: '',
   engineTurnPaused: false,
   engineSearchBestSnapshot: null,
   pendingEngineMove: null, // { fen, bestUci, snapshot } — parked in Unlimited (∞) until BD clicks Play Now!
@@ -257,8 +289,8 @@ const state = {
   playLearnTotalMoves: 0,
   playLearnFirstTryHits: 0,
 
-  // Paired Internal Tournament state (v1.8.0-lab: right-panel Stats tab, board always visible!)
-  tournament: null, // active, paused, or completed tournament object (8zchess_lab_tournament_v1)
+  // Paired Internal Tournament state (v1.9.5: right-panel Stats tab, board always visible!)
+  tournament: null, // active, paused, or completed tournament object (z8chess_tournament_v1)
   tournamentGameIndex: -1,
   tournamentWaitingNext: false,
   inspectedTournamentGameIndex: -1,
@@ -289,11 +321,24 @@ const state = {
   currentGameFinalized: false,
   pendingHumanEvalBeforeStm: null,
   pendingHumanMoveUci: null,
+  pendingHumanMoveSan: null,
+  pendingHumanFenBefore: null,
   pendingHumanExpectedBestUci: null,
   pendingHumanStyle: null,
   lastKnownBestMoveUci: null,
+
+  // 8zChess Lab RHPi Features runtime state (v1.9.5)
+  labEvalHistory: { 0: 0 },
+  labRefutationOffer: null,
+  labRefutationPlayback: null,
+  labSocraticState: null,
+  labIntuitionState: { fenKey: '', result: null },
+  labThreatState: { fenKey: '', searching: false, from: null, to: null, san: '', scoreCpWhite: null, notice: '' },
+  labMergeToast: '',
   engineEloMatchupFilter: 'all',
 };
+
+let labRefuteTimer = null;
 
 let clockInterval = null;
 let clockTickCount = 0;
@@ -480,19 +525,58 @@ function getDurationLabel(preset) {
   return prefs.lang === 'sl' ? preset.labelSl : preset.labelEn;
 }
 
+function getSf19Label(rt = state.sf19Runtime || sf19Engine?.getRuntimeInfo?.()) {
+  return formatSf19BackendLabel(rt);
+}
+
+function getTournamentMatchupLabel(matchup) {
+  if (matchup === 'engineVsEngine') return tr('tournMatch8zvc8zvc');
+  if (matchup === 'z8vcVsSf19' || matchup === 'sf19VsZ8vc') return tr('tournMatch8zvcSf19');
+  if (matchup === 'z8vcVsCdbSf19' || matchup === 'cdbSf19VsZ8vc') return tr('tournMatch8zvcCdbSf19');
+  return tr('tournMatch8zvcCdb');
+}
+
+function getTournamentPlayerName(tourn, side, forPgn = false) {
+  const strLabel = getStrengthLabel(prefs.strength);
+  const z8Name = forPgn ? `8zChess 8zVC (${strLabel})` : `8zVC (${strLabel})`;
+  if (!tourn) return z8Name;
+  if (tourn.matchup === 'engineVsEngine') {
+    const lbl = side === 'A' ? (tourn.playerALabel || '8zVC (A)') : (tourn.playerBLabel || '8zVC (B)');
+    return `${lbl} (${strLabel})`;
+  }
+  if (side === 'A') return z8Name;
+  if (tourn.matchup === 'z8vcVsSf19') {
+    return tourn.opponentBackendLabel || getSf19Label();
+  }
+  if (tourn.matchup === 'z8vcVsCdbSf19') {
+    return `CDB+SF19 (${tourn.opponentBackendLabel || getSf19Label()})`;
+  }
+  return `CDB+8zVC (${strLabel})`;
+}
+
 function isPlayLearnMode() {
   return state.playMode === 'playLearnWhite' || state.playMode === 'playLearnBlack';
 }
 
 function isCdbMatchMode(mode = state.playMode) {
-  return mode === 'humanVsCdbWhite' || mode === 'z8vcVsCdb' || mode === 'cdbVsZ8vc';
+  return (
+    mode === 'humanVsCdbWhite' ||
+    mode === 'z8vcVsCdb' ||
+    mode === 'cdbVsZ8vc' ||
+    mode === 'z8vcVsCdbSf19' ||
+    mode === 'cdbSf19VsZ8vc'
+  );
 }
 
 function isEngineVsEngine() {
   return (
     state.playMode === 'engineVsEngine' ||
     state.playMode === 'z8vcVsCdb' ||
-    state.playMode === 'cdbVsZ8vc'
+    state.playMode === 'cdbVsZ8vc' ||
+    state.playMode === 'z8vcVsSf19' ||
+    state.playMode === 'sf19VsZ8vc' ||
+    state.playMode === 'z8vcVsCdbSf19' ||
+    state.playMode === 'cdbSf19VsZ8vc'
   );
 }
 
@@ -504,6 +588,10 @@ function sideController(color, mode = state.playMode) {
   if (mode === 'humanVsCdbWhite') return color === 'w' ? 'human' : 'cdb';
   if (mode === 'z8vcVsCdb') return color === 'w' ? '8zvc' : 'cdb';
   if (mode === 'cdbVsZ8vc') return color === 'w' ? 'cdb' : '8zvc';
+  if (mode === 'z8vcVsSf19') return color === 'w' ? '8zvc' : 'sf19';
+  if (mode === 'sf19VsZ8vc') return color === 'w' ? 'sf19' : '8zvc';
+  if (mode === 'z8vcVsCdbSf19') return color === 'w' ? '8zvc' : 'cdb-sf19';
+  if (mode === 'cdbSf19VsZ8vc') return color === 'w' ? 'cdb-sf19' : '8zvc';
   return 'human';
 }
 
@@ -568,6 +656,10 @@ function isViewingLive() {
 }
 
 function displayedFen() {
+  if (state.labRefutationPlayback && state.labRefutationPlayback.steps?.length) {
+    const idx = Math.max(0, Math.min(state.labRefutationPlayback.stepIdx, state.labRefutationPlayback.steps.length - 1));
+    return state.labRefutationPlayback.steps[idx].fen;
+  }
   const idx = Math.max(0, Math.min(state.viewingPly, state.timelineFens.length - 1));
   return state.timelineFens[idx];
 }
@@ -785,6 +877,34 @@ async function toggleCdbEvals() {
   }
 }
 
+const sf19Engine = new Sf19EngineController({
+  sourceMode: prefs.engineSource,
+  wasmThreads: prefs.wasmThreads,
+  wasmHashMB: prefs.wasmHashMB,
+  omenThreads: prefs.omenThreads,
+  omenHashMB: prefs.omenHashMB,
+  onStatus(info) {
+    state.sf19State = info.state || (info.ready ? 'ready' : 'idle');
+    state.sf19Error = info.error || '';
+    state.sf19Runtime = info.runtime || sf19Engine.getRuntimeInfo();
+    if (state.tournament && isSf19TournamentMatchup(state.tournament.matchup) && state.sf19State === 'ready') {
+      state.tournament.opponentBackendLabel = formatSf19BackendLabel(state.sf19Runtime);
+    }
+    renderClocks();
+    renderStatus();
+    renderTournamentBar();
+    if (state.activePanelTab === 'stats') renderInspector();
+  },
+  onProgress(p) {
+    const total = p.total || 99076105;
+    const loaded = Math.min(total, p.loaded || 0);
+    state.sf19State = 'downloading';
+    state.sf19DownloadPct = Math.min(100, Math.round((loaded / total) * 100));
+    renderStatus();
+  },
+});
+state.sf19Runtime = sf19Engine.getRuntimeInfo();
+
 // ── Engine Controller Setup (3-Tier: OMEN Native Turbo -> WASM-MT SAB -> WASM-1T) ──
 const engine = new Z8ChessEngineController({
   sourceMode: prefs.engineSource,
@@ -797,8 +917,11 @@ const engine = new Z8ChessEngineController({
     state.engineCached = !!info.cached;
     state.engineError = info.error || '';
     state.engineRuntime = info.runtime || engine.getRuntimeInfo();
+    sf19Engine.syncOmenBridge(state.engineRuntime?.omenAvailable ? state.engineRuntime.omenHealth : null);
+    state.sf19Runtime = sf19Engine.getRuntimeInfo();
     renderHeader();
     renderNnueBanner();
+    renderClocks();
     renderInspector();
     renderSettingsModalContent();
     if (info.state === 'ready') {
@@ -861,7 +984,10 @@ async function stopAllSearches() {
   state.playLearnUnlimitedSnapshot = null;
   renderAll();
   await releaseWakeLock();
-  await engine.stop();
+  await Promise.all([
+    engine.stop().catch(() => {}),
+    Promise.resolve(sf19Engine.stop()).catch(() => {}),
+  ]);
   renderAll();
 }
 
@@ -994,6 +1120,33 @@ async function triggerLiveAnalysis() {
   }
 }
 
+function stopRefutationPlayback({ rerender = false } = {}) {
+  if (labRefuteTimer) {
+    clearInterval(labRefuteTimer);
+    labRefuteTimer = null;
+  }
+  if (state.labRefutationPlayback) {
+    state.labRefutationPlayback = null;
+    if (rerender) renderAll();
+  }
+}
+
+function clearLabPositionOverlays({ clearRefutationOffer = false } = {}) {
+  stopRefutationPlayback();
+  if (clearRefutationOffer) state.labRefutationOffer = null;
+  state.labSocraticState = null;
+  state.labThreatState = { fenKey: '', searching: false, from: null, to: null, san: '', scoreCpWhite: null, notice: '' };
+  const curFk = fenCacheKey(displayedFen());
+  if (state.labIntuitionState.fenKey !== curFk) {
+    state.labIntuitionState = { fenKey: '', result: null };
+  }
+}
+
+function recordLabEvalForPly(ply, scoreCpWhite) {
+  if (!Number.isFinite(Number(scoreCpWhite))) return;
+  state.labEvalHistory[ply] = Math.round(Number(scoreCpWhite));
+}
+
 function applyMultiPvSnapshot(snap, fen = displayedFen()) {
   deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });
   state.analysisSnapshot = snap;
@@ -1004,6 +1157,9 @@ function applyMultiPvSnapshot(snap, fen = displayedFen()) {
   state.inspectorLines = snap.lines;
   if (snap.lines[0]) {
     state.evalCpWhite = snap.lines[0].scoreCpWhite;
+    if (fenCacheKey(fen) === fenCacheKey(displayedFen())) {
+      recordLabEvalForPly(state.viewingPly, snap.lines[0].scoreCpWhite);
+    }
     if (isViewingLive() && isHumanTurn()) {
       state.lastKnownBestMoveUci = snap.lines[0].uciMove;
     }
@@ -1015,7 +1171,7 @@ function applyMultiPvSnapshot(snap, fen = displayedFen()) {
   if (state.activePanelTab === 'thinking') renderInspector();
 }
 
-// ── Hint Toggle (ON / OFF) ──
+// ── Hint Toggle (ON / OFF) + Socratic Coach 3-Step Progressive Mode ──
 async function requestOrStopHint() {
   if (state.isHintSearching) {
     searchRunId++;
@@ -1027,6 +1183,103 @@ async function requestOrStopHint() {
     renderAll();
     return;
   }
+
+  // Socratic Coach 3-step progressive hints (when enabled & not in tournament lock)
+  if (prefs.labFeatures?.socraticCoach && !isTournamentLocked()) {
+    if (!canHint()) return;
+    const fen = displayedFen();
+    if (!createChess(fen).moves().length) return;
+    const fk = fenCacheKey(fen);
+
+    if (state.labSocraticState && state.labSocraticState.fenKey === fk) {
+      if (state.labSocraticState.step < 3) {
+        const nextStep = state.labSocraticState.step + 1;
+        state.labSocraticState.step = nextStep;
+        state.labSocraticState.hint = buildSocraticHint({
+          fen,
+          topLines: state.labSocraticState.topLines,
+          step: nextStep,
+          lang: prefs.lang,
+          createChess,
+        });
+        renderAll();
+      } else {
+        state.labSocraticState = null;
+        renderAll();
+      }
+      return;
+    }
+
+    if (activeEloStyle() === 'freePlay' && isViewingLive()) {
+      state.currentGameMetrics.hintsUsed += 1;
+    }
+
+    // Reuse active MultiPV analysis lines immediately (0 ms) if already available for this FEN
+    if (
+      state.analysisSnapshot &&
+      state.analysisSnapshotFen &&
+      fenCacheKey(state.analysisSnapshotFen) === fk &&
+      state.analysisSnapshot.lines?.length >= 1
+    ) {
+      const topLines = state.analysisSnapshot.lines.slice(0, 3);
+      state.labSocraticState = {
+        fenKey: fk,
+        step: 1,
+        topLines,
+        hint: buildSocraticHint({ fen, topLines, step: 1, lang: prefs.lang, createChess }),
+      };
+      if (state.activePanelTab === 'stats') state.activePanelTab = 'moves';
+      renderAll();
+      return;
+    }
+
+    if (state.isAnalyzing) {
+      stopAnalysisTimer();
+      state.isAnalyzing = false;
+    }
+    const runId = ++searchRunId;
+    state.isHintSearching = true;
+    state.hintMove = null;
+    renderAll();
+
+    const historyUci = state.customStart
+      ? []
+      : state.moveHistory.slice(0, state.viewingPly).map((m) => m.uci);
+    try {
+      const res = await engine.search({
+        fen,
+        historyUci,
+        customStart: state.customStart,
+        multiPv: 3,
+        movetime: 900,
+      });
+      if (runId !== searchRunId) return;
+      state.isHintSearching = false;
+      const lines = res?.snapshot?.lines || [];
+      if (!res?.aborted && lines.length) {
+        deepEvalCache.recordSnapshot(fen, res.snapshot, { isGlobalSearch: true });
+        state.evalCpWhite = lines[0].scoreCpWhite;
+        state.inspectorDepth = res.snapshot.depth;
+        state.inspectorNodes = res.snapshot.nodes;
+        state.inspectorNps = res.snapshot.nps;
+        state.inspectorLines = lines;
+        state.labSocraticState = {
+          fenKey: fk,
+          step: 1,
+          topLines: lines.slice(0, 3),
+          hint: buildSocraticHint({ fen, topLines: lines.slice(0, 3), step: 1, lang: prefs.lang, createChess }),
+        };
+        if (state.activePanelTab === 'stats') state.activePanelTab = 'moves';
+      }
+      renderAll();
+    } catch (_) {
+      if (runId !== searchRunId) return;
+      state.isHintSearching = false;
+      renderAll();
+    }
+    return;
+  }
+
   if (state.hintMove) {
     state.hintMove = null;
     renderAll();
@@ -1132,7 +1385,7 @@ function pickInstantFallbackMove(fen) {
   return best;
 }
 
-function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
+function applyEngineResultAndCommit({ fen, bestUci, snapshot, engineKey = '8zvc' }) {
   if (snapshot) {
     state.inspectorDepth = snapshot.depth;
     state.inspectorNodes = snapshot.nodes;
@@ -1164,8 +1417,50 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
       exactTop1: isExactTop1,
       gameMetrics: state.currentGameMetrics,
     });
+
+    // RHPi Lab: Capture "Why NOT this move?" refutation (>= 80 cp) & Mistake Vault (>= 120 cp)
+    if (state.pendingHumanFenBefore && state.pendingHumanMoveUci && cpLoss >= 80) {
+      const refPv = Array.isArray(snapshot.lines[0].pvUci) && snapshot.lines[0].pvUci.length
+        ? snapshot.lines[0].pvUci.slice(0, 4)
+        : [snapshot.lines[0].uciMove].filter(Boolean);
+      const refAnalysis = classifyRefutation({
+        fenBefore: state.pendingHumanFenBefore,
+        badMoveUci: state.pendingHumanMoveUci,
+        refutationPvUcis: refPv,
+        evalLossCp: cpLoss,
+        finalScoreWhite: snapshot.lines[0].scoreCpWhite,
+        lang: prefs.lang,
+        createChess,
+      });
+      if (prefs.labFeatures?.refuteExplain && refAnalysis) {
+        state.labRefutationOffer = {
+          fenBefore: state.pendingHumanFenBefore,
+          badMoveUci: state.pendingHumanMoveUci,
+          badMoveSan: state.pendingHumanMoveSan || state.pendingHumanMoveUci,
+          evalLossCp: cpLoss,
+          pvUcis: refPv,
+          finalScoreWhite: snapshot.lines[0].scoreCpWhite,
+          analysis: refAnalysis,
+        };
+      }
+      if (prefs.labFeatures?.mistakeVault && cpLoss >= 120) {
+        const bestUci = state.pendingHumanExpectedBestUci || '';
+        addMistakeEntry({
+          fen: state.pendingHumanFenBefore,
+          playedUci: state.pendingHumanMoveUci,
+          playedSan: state.pendingHumanMoveSan || state.pendingHumanMoveUci,
+          bestUci,
+          bestSan: bestUci ? uciToSan(state.pendingHumanFenBefore, bestUci) : '',
+          evalLossCp: cpLoss,
+          reason: refAnalysis?.title || '',
+        });
+      }
+    }
+
     state.pendingHumanEvalBeforeStm = null;
     state.pendingHumanMoveUci = null;
+    state.pendingHumanMoveSan = null;
+    state.pendingHumanFenBefore = null;
     state.pendingHumanExpectedBestUci = null;
     state.pendingHumanStyle = null;
   }
@@ -1184,6 +1479,7 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
   }
   if (mv) {
     const evalScoreWhite = snapshot?.lines?.[0]?.scoreCpWhite ?? null;
+    const moveSource = engineKey === 'sf19' ? 'sf19' : '8zvc';
     commitMove(
       { from: mv.from, to: mv.to, promotion: mv.promotion },
       evalScoreWhite != null
@@ -1191,9 +1487,9 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
             evaluatedScoreWhite: evalScoreWhite,
             depth: snapshot?.depth || null,
             nps: snapshot?.nps || null,
-            source: '8zvc',
+            source: moveSource,
           }
-        : null
+        : { source: moveSource }
     );
     state.lastKnownBestMoveUci = ponderUci;
   } else {
@@ -1238,9 +1534,10 @@ async function playNow() {
   // Terminate synchronous WASM search immediately; engine.stop() increments opSeq synchronously
   // before commitMove() schedules any next move, so subsequent searches cleanly await worker respawn.
   engine.stop().catch(() => {});
+  Promise.resolve(sf19Engine.stop()).catch(() => {});
   releaseWakeLock().catch(() => {});
 
-  applyEngineResultAndCommit({ fen, bestUci, snapshot: snap });
+  applyEngineResultAndCommit({ fen, bestUci, snapshot: snap, engineKey: state.activeTurnEngine || '8zvc' });
 }
 
 async function stopEngineThinking() {
@@ -1259,10 +1556,13 @@ async function stopEngineThinking() {
     state.engineSearchBestSnapshot = null;
     state.engineTurnPaused = !isEngineVsEngine();
     if (isEngineVsEngine()) state.isSelfPlayPaused = true;
-    state.pendingEngineMove = { fen, bestUci: snap.lines[0].uciMove, snapshot: snap };
+    state.pendingEngineMove = { fen, bestUci: snap.lines[0].uciMove, snapshot: snap, engineKey: state.activeTurnEngine || '8zvc' };
     renderAll();
     await releaseWakeLock();
-    await engine.stop();
+    await Promise.all([
+      engine.stop().catch(() => {}),
+      Promise.resolve(sf19Engine.stop()).catch(() => {}),
+    ]);
     renderAll();
     return;
   }
@@ -1297,13 +1597,17 @@ function scheduleAutoTurn(delayMs = 0) {
   const turn = createChess(liveFen()).turn();
   const ctrl = sideController(turn);
   if (ctrl === 'cdb') {
-    scheduleChessDbMove(delayMs);
+    scheduleChessDbMove(delayMs, '8zvc');
+  } else if (ctrl === 'cdb-sf19') {
+    scheduleChessDbMove(delayMs, 'sf19');
+  } else if (ctrl === 'sf19') {
+    scheduleEngineMove(delayMs, 'sf19');
   } else if (ctrl === '8zvc') {
-    scheduleEngineMove(delayMs);
+    scheduleEngineMove(delayMs, '8zvc');
   }
 }
 
-function scheduleChessDbMove(delayMs = 0) {
+function scheduleChessDbMove(delayMs = 0, handoverEngine = '8zvc') {
   if (isGameOver()) return;
   if (isEngineVsEngine() && state.isSelfPlayPaused) return;
 
@@ -1358,18 +1662,18 @@ function scheduleChessDbMove(delayMs = 0) {
         }
       }
 
-      // Out of ChessDB book (or network error) -> seamlessly hand over to 8zVC!
+      // Out of ChessDB book (or network error) -> seamlessly hand over to 8zVC or Stockfish 19!
       state.cdbHandedOver = true;
-      state.cdbTurnNotice = tr('cdbOutOfBookHandover');
+      state.cdbTurnNotice = handoverEngine === 'sf19' ? tr('cdbOutOfBookHandoverSf19') : tr('cdbOutOfBookHandover');
       renderAll();
-      scheduleEngineMove(60);
+      scheduleEngineMove(60, handoverEngine);
     } catch (_) {
       if (runId !== searchRunId) return;
       state.isCdbTurnThinking = false;
       state.cdbHandedOver = true;
-      state.cdbTurnNotice = tr('cdbOutOfBookHandover');
+      state.cdbTurnNotice = handoverEngine === 'sf19' ? tr('cdbOutOfBookHandoverSf19') : tr('cdbOutOfBookHandover');
       renderAll();
-      scheduleEngineMove(60);
+      scheduleEngineMove(60, handoverEngine);
     }
   };
 
@@ -1381,7 +1685,7 @@ function scheduleChessDbMove(delayMs = 0) {
   }
 }
 
-function scheduleEngineMove(delayMs = 0) {
+function scheduleEngineMove(delayMs = 0, engineKey = '8zvc') {
   if (isGameOver()) return;
   if (isEngineVsEngine() && state.isSelfPlayPaused) return;
 
@@ -1394,6 +1698,7 @@ function scheduleEngineMove(delayMs = 0) {
   state.engineTurnPaused = false;
   state.pendingEngineMove = null;
   state.engineSearchBestSnapshot = null;
+  state.activeTurnEngine = engineKey === 'sf19' ? 'sf19' : '8zvc';
   state.isEngineThinking = true;
   acquireWakeLock();
   if (prefs.cdbEvalsEnabled && !isTournamentLocked() && state.cdbEvalState.fenKey !== cdbFenKey(liveFen())) {
@@ -1448,8 +1753,10 @@ function scheduleEngineMove(delayMs = 0) {
     }
 
     try {
-      const wantMultiPv5 = wantsDualEngineEvals();
-      const res = await engine.search({
+      const isSf19Turn = state.activeTurnEngine === 'sf19';
+      const targetEngine = isSf19Turn ? sf19Engine : engine;
+      const wantMultiPv5 = !isSf19Turn && wantsDualEngineEvals();
+      const res = await targetEngine.search({
         fen,
         historyUci,
         customStart: state.customStart,
@@ -1461,13 +1768,13 @@ function scheduleEngineMove(delayMs = 0) {
         adaptiveBudget,
         onSnapshot(snap) {
           if (runId !== searchRunId) return;
-          deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });
+          if (!isSf19Turn) deepEvalCache.recordSnapshot(fen, snap, { isGlobalSearch: true });
           state.engineSearchBestSnapshot = snap;
           state.inspectorDepth = snap.depth;
           state.inspectorNodes = snap.nodes;
           state.inspectorNps = snap.nps;
           state.inspectorLines = snap.lines;
-          const showAna = wantsDualEngineEvals();
+          const showAna = wantMultiPv5;
           if (showAna) {
             state.analysisSnapshot = snap;
             state.analysisSnapshotFen = fen;
@@ -1483,6 +1790,12 @@ function scheduleEngineMove(delayMs = 0) {
         },
       });
       if (runId !== searchRunId) return;
+      if (isSf19Turn) {
+        state.sf19Runtime = sf19Engine.getRuntimeInfo();
+        if (state.tournament && isSf19TournamentMatchup(state.tournament.matchup)) {
+          state.tournament.opponentBackendLabel = formatSf19BackendLabel(state.sf19Runtime);
+        }
+      }
       state.isEngineThinking = false;
       state.engineSearchBestSnapshot = null;
       await releaseWakeLock();
@@ -1491,7 +1804,7 @@ function scheduleEngineMove(delayMs = 0) {
         return;
       }
 
-      if (res.snapshot) {
+      if (res.snapshot && !isSf19Turn) {
         deepEvalCache.recordSnapshot(fen, res.snapshot, { isGlobalSearch: true });
       }
 
@@ -1499,6 +1812,7 @@ function scheduleEngineMove(delayMs = 0) {
         fen,
         bestUci: res.bestMove || res.snapshot?.lines?.[0]?.uciMove || null,
         snapshot: res.snapshot,
+        engineKey: isSf19Turn ? 'sf19' : '8zvc',
       };
       const disp = resolveEngineTurnDisposition({
         timeControl: TIME_CONTROLS[prefs.timeControl],
@@ -1524,8 +1838,9 @@ function scheduleEngineMove(delayMs = 0) {
       }
 
       applyEngineResultAndCommit(resultPayload);
-    } catch (_) {
+    } catch (err) {
       if (runId !== searchRunId) return;
+      console.error('[8zChess] scheduleEngineMove error:', err);
       state.isEngineThinking = false;
       state.engineSearchBestSnapshot = null;
       await releaseWakeLock();
@@ -1599,6 +1914,58 @@ function finalizePlayLearnSnapshot(fen, picks, candUcis, snap) {
     attemptNumber: attemptUsed,
     gameMetrics: state.currentGameMetrics,
   });
+
+  // RHPi Lab: Capture worst bad candidate (>= 80 cp) for "Why NOT?" & >= 120 cp for Mistake Vault
+  if (Array.isArray(snap.candidates) && snap.candidates.length) {
+    const sign = userColor === 'w' ? 1 : -1;
+    const bestStm = (Number(snap.bestScoreCpWhite) || 0) * sign;
+    let worstBad = null;
+    let worstLoss = 0;
+    for (const c of snap.candidates) {
+      const cStm = (Number(c.scoreCpWhite) || 0) * sign;
+      const loss = ChessEloMath.clampedCpLoss(bestStm, cStm);
+      if (loss >= 80 && loss > worstLoss) {
+        worstLoss = loss;
+        worstBad = c;
+      }
+    }
+    if (worstBad) {
+      const cached = deepEvalCache.inspect(fen);
+      const pvFull = cached?.moves?.[worstBad.uciMove]?.pvUci || [];
+      const refPv = Array.isArray(pvFull) && pvFull.length > 1 ? pvFull.slice(1, 5) : [];
+      const refAnalysis = classifyRefutation({
+        fenBefore: fen,
+        badMoveUci: worstBad.uciMove,
+        refutationPvUcis: refPv,
+        evalLossCp: worstLoss,
+        finalScoreWhite: worstBad.scoreCpWhite,
+        lang: prefs.lang,
+        createChess,
+      });
+      if (prefs.labFeatures?.refuteExplain && refAnalysis) {
+        state.labRefutationOffer = {
+          fenBefore: fen,
+          badMoveUci: worstBad.uciMove,
+          badMoveSan: worstBad.sanMove || worstBad.uciMove,
+          evalLossCp: worstLoss,
+          pvUcis: refPv,
+          finalScoreWhite: worstBad.scoreCpWhite,
+          analysis: refAnalysis,
+        };
+      }
+      if (prefs.labFeatures?.mistakeVault && worstLoss >= 120) {
+        addMistakeEntry({
+          fen,
+          playedUci: worstBad.uciMove,
+          playedSan: worstBad.sanMove || worstBad.uciMove,
+          bestUci: snap.bestUci || '',
+          bestSan: snap.bestSan || '',
+          evalLossCp: worstLoss,
+          reason: refAnalysis?.title || '',
+        });
+      }
+    }
+  }
 
   const summary = snap.candidates
     .map((c) => `${c.sanMove} ${formatScore(c.scoreCpWhite, prefs.evalFormat)}${c.isGood ? '✓' : '✗'}`)
@@ -2049,6 +2416,8 @@ function commitMove(moveObj, meta = null) {
     const baselineWhite = (state.moveHistory.length === 0 && !state.customStart) ? 25 : state.evalCpWhite;
     state.pendingHumanEvalBeforeStm = baselineWhite * sign;
     state.pendingHumanMoveUci = moveToUci(played);
+    state.pendingHumanMoveSan = played.san;
+    state.pendingHumanFenBefore = curFen;
     state.pendingHumanExpectedBestUci = state.lastKnownBestMoveUci;
     state.pendingHumanStyle = style;
   }
@@ -2073,6 +2442,11 @@ function commitMove(moveObj, meta = null) {
     ...(meta?.nps ? { nps: meta.nps } : {}),
   });
   state.viewingPly = state.moveHistory.length;
+  recordLabEvalForPly(
+    state.viewingPly,
+    meta?.evaluatedScoreWhite != null ? meta.evaluatedScoreWhite : staticEvalWhite(nextFen)
+  );
+  clearLabPositionOverlays({ clearRefutationOffer: isStandardHumanMove });
   state.selectedSquare = null;
   state.legalMovesForSelection = [];
   state.hintMove = null;
@@ -2226,15 +2600,12 @@ function onTournamentGameFinished() {
 
   clearTimeout(tournamentNextTimer);
   const { result, termination } = getCurrentResultAndTermination();
+  if (isSf19TournamentMatchup(state.tournament.matchup)) {
+    state.tournament.opponentBackendLabel = getSf19Label();
+  }
   const pgn = exportPgn({ tournamentSpec: spec });
-  const engLabel = `8zVC (${getStrengthLabel(prefs.strength)})`;
-  const cdbLabel = `CDB+8zVC (${getStrengthLabel(prefs.strength)})`;
-  const whiteName = state.tournament.matchup === 'engineVsEngine'
-    ? `${spec.whiteLabel} (${getStrengthLabel(prefs.strength)})`
-    : (spec.whiteSide === 'A' ? engLabel : cdbLabel);
-  const blackName = state.tournament.matchup === 'engineVsEngine'
-    ? `${spec.blackLabel} (${getStrengthLabel(prefs.strength)})`
-    : (spec.blackSide === 'A' ? engLabel : cdbLabel);
+  const whiteName = getTournamentPlayerName(state.tournament, spec.whiteSide, false);
+  const blackName = getTournamentPlayerName(state.tournament, spec.blackSide, false);
 
   const cdbMovesCount = state.moveHistory.filter((m) => m.source === 'cdb').length;
   const finalEvalCpWhite = Number.isFinite(Number(state.evalCpWhite)) ? Math.round(state.evalCpWhite) : null;
@@ -2248,7 +2619,7 @@ function onTournamentGameFinished() {
     result,
     termination,
     plies: state.moveHistory.length,
-    cdbMoves: state.tournament.matchup === 'engineVsEngine' ? null : cdbMovesCount,
+    cdbMoves: isCdbTournamentMatchup(state.tournament.matchup) ? cdbMovesCount : null,
     finalEvalCpWhite,
     telemetry: gameTelemetry,
     pgn,
@@ -2336,6 +2707,7 @@ async function startNewTournament() {
     strengthId: state.draftStrength,
     cdbMovePolicy: state.draftCdbPolicy,
     adjudicate: state.draftTournAdjudicate,
+    opponentBackendLabel: isSf19TournamentMatchup(state.draftTournMatchup) ? getSf19Label() : '',
     openings,
   });
   clearTournamentStatsAutoHide();
@@ -2428,7 +2800,7 @@ async function stopOrClearTournament() {
 }
 
 function getTournamentStatsAutoHideSec() {
-  // v1.8.1: Auto-hide disabled per BD UX request — Stats stay open until user switches tab!
+  // v1.9.5: Auto-hide disabled per BD UX request — Stats stay open until user switches tab!
   return null;
 }
 
@@ -2564,6 +2936,9 @@ async function resetGame({ opening = null, preserveTournament = false } = {}) {
   await stopAllSearches();
   stopClock();
   await engine.newGame();
+  if (sf19Engine.ready) {
+    await sf19Engine.newGame().catch(() => {});
+  }
 
   let startFen = START_FEN;
   let customStart = false;
@@ -2599,6 +2974,8 @@ async function resetGame({ opening = null, preserveTournament = false } = {}) {
   state.legalMovesForSelection = [];
   state.pendingPromotion = null;
   state.evalCpWhite = staticEvalWhite(startFen);
+  state.labEvalHistory = { 0: state.evalCpWhite };
+  clearLabPositionOverlays({ clearRefutationOffer: true });
   state.hintMove = null;
   state.analysisSnapshot = null;
   state.analysisSnapshotFen = null;
@@ -2670,6 +3047,10 @@ async function undoMove() {
   }
 
   state.viewingPly = state.moveHistory.length;
+  for (const k of Object.keys(state.labEvalHistory)) {
+    if (Number(k) > state.viewingPly) delete state.labEvalHistory[k];
+  }
+  clearLabPositionOverlays({ clearRefutationOffer: true });
   rebuildRepetitionCounts();
   state.selectedSquare = null;
   state.legalMovesForSelection = [];
@@ -2698,6 +3079,7 @@ function selectPly(ply) {
     stopAllSearches();
   }
   state.viewingPly = clamped;
+  clearLabPositionOverlays({ clearRefutationOffer: false });
   state.selectedSquare = null;
   state.legalMovesForSelection = [];
   state.hintMove = null;
@@ -2737,6 +3119,9 @@ async function loadPositionOrPgn(rawText, { loadedGameMeta = null, keepStatsTab 
   await stopAllSearches();
   stopClock();
   await engine.newGame();
+  if (sf19Engine.ready) {
+    await sf19Engine.newGame().catch(() => {});
+  }
 
   state.startFen = parsed.startFen;
   state.customStart = parsed.customStart;
@@ -2746,6 +3131,11 @@ async function loadPositionOrPgn(rawText, { loadedGameMeta = null, keepStatsTab 
   state.timelineFens = [parsed.startFen, ...parsed.moves.map((m) => m.fenAfter)];
   state.moveHistory = parsed.moves;
   state.viewingPly = parsed.moves.length;
+  state.labEvalHistory = {};
+  state.timelineFens.forEach((f, idx) => {
+    state.labEvalHistory[idx] = staticEvalWhite(f);
+  });
+  clearLabPositionOverlays({ clearRefutationOffer: true });
   rebuildRepetitionCounts();
 
   if (!keepStatsTab) {
@@ -2883,17 +3273,14 @@ function exportPgn({ tournamentSpec = null } = {}) {
   let whiteName;
   let blackName;
   if (spec && state.tournament) {
-    if (state.tournament.matchup === 'engineVsEngine') {
-      whiteName = `${spec.whiteLabel} (${getStrengthLabel(prefs.strength)})`;
-      blackName = `${spec.blackLabel} (${getStrengthLabel(prefs.strength)})`;
-    } else {
-      whiteName = spec.whiteSide === 'A' ? engName : cdbName;
-      blackName = spec.blackSide === 'A' ? engName : cdbName;
-    }
+    whiteName = getTournamentPlayerName(state.tournament, spec.whiteSide, true);
+    blackName = getTournamentPlayerName(state.tournament, spec.blackSide, true);
   } else {
     const nameForSide = (color) => {
       const ctrl = sideController(color);
       if (ctrl === '8zvc') return engName;
+      if (ctrl === 'sf19') return getSf19Label();
+      if (ctrl === 'cdb-sf19') return `CDB+SF19 (${getSf19Label()})`;
       if (ctrl === 'cdb') return `ChessDB -> ${engName}`;
       return color === 'w' ? tr('playerWhitePgn') : tr('playerBlackPgn');
     };
@@ -2924,6 +3311,10 @@ function exportPgn({ tournamentSpec = null } = {}) {
   }
   if (spec) {
     headers.push(`[EngineBackend "${getBackendBadgeLabel()}"]`);
+    if (state.tournament && isSf19TournamentMatchup(state.tournament.matchup)) {
+      headers.push(`[OpponentEngine "${state.tournament.opponentBackendLabel || getSf19Label()}"]`);
+      headers.push('[OpponentLicense "GPL-3.0-only (external UCI)"]');
+    }
   }
   if (state.customStart) {
     headers.push('[SetUp "1"]');
@@ -3181,6 +3572,8 @@ function renderHeader() {
   byId('btnInfo').title = tr('settingsAbout');
   const footerBuiltOn = byId('footerBuiltOnLabel');
   if (footerBuiltOn) footerBuiltOn.textContent = tr('footerBuiltOn');
+  const footerSf19 = byId('footerSf19License');
+  if (footerSf19) footerSf19.textContent = tr('footerSf19License');
 }
 
 function renderNnueBanner() {
@@ -3260,9 +3653,10 @@ function renderTournamentBar() {
   const isPaused = tourn.status === 'paused';
   bar.classList.toggle('is-done', isDone);
 
-  const matchupLbl = tourn.matchup === 'engineVsEngine'
-    ? tr('tournMatch8zvc8zvc')
-    : tr('tournMatch8zvcCdb');
+  const baseMatchupLbl = getTournamentMatchupLabel(tourn.matchup);
+  const matchupLbl = isSf19TournamentMatchup(tourn.matchup)
+    ? `${baseMatchupLbl} (${tourn.opponentBackendLabel || getSf19Label()})`
+    : baseMatchupLbl;
   const curGameNum = Math.min(tourn.totalGames, stats.completed + 1);
   const titleEl = byId('tournBarTitle');
   if (isDone) {
@@ -3331,6 +3725,591 @@ function shortResultLabel(res) {
   return '—';
 }
 
+// ── 8zChess Lab RHPi Features UI & Actions (v1.9.5) ──
+function renderLabToolsBar() {
+  const bar = byId('labToolsBar');
+  if (!bar) return;
+  const f = prefs.labFeatures || DEFAULT_LAB_FEATURES;
+  const btnThreat = byId('btnLabThreat');
+  const btnXray = byId('btnLabXray');
+  const btnMistakes = byId('btnLabMistakes');
+  const btnSpar = byId('btnLabSpar');
+
+  if (btnThreat) {
+    btnThreat.hidden = !f.prophylaxisThreat;
+    btnThreat.textContent = state.labThreatState.searching ? tr('labBtnThreatSearching') : tr('labBtnThreat');
+    btnThreat.classList.toggle('is-active', Boolean(state.labThreatState.from && state.labThreatState.to));
+    btnThreat.disabled = state.labThreatState.searching || state.isEngineThinking || state.isCdbTurnThinking;
+  }
+  if (btnXray) {
+    btnXray.hidden = false;
+    btnXray.textContent = tr('labBtnXray');
+    btnXray.classList.toggle('is-active', Boolean(f.chessXray));
+    btnXray.setAttribute('aria-pressed', String(Boolean(f.chessXray)));
+  }
+  if (btnMistakes) {
+    const count = loadMistakeVault().length;
+    btnMistakes.hidden = !f.mistakeVault;
+    btnMistakes.textContent = tr('labBtnMistakes', { n: count });
+  }
+  if (btnSpar) {
+    btnSpar.hidden = !f.sparFromHere;
+    btnSpar.textContent = tr('labBtnSpar');
+    btnSpar.disabled = state.isEngineThinking || state.isCdbTurnThinking;
+  }
+  bar.hidden = false;
+}
+
+function startRefutationPlayback() {
+  const offer = state.labRefutationOffer;
+  if (!offer) return;
+  stopRefutationPlayback();
+  const fresh = classifyRefutation({
+    fenBefore: offer.fenBefore,
+    badMoveUci: offer.badMoveUci,
+    refutationPvUcis: offer.pvUcis,
+    evalLossCp: offer.evalLossCp,
+    finalScoreWhite: offer.finalScoreWhite,
+    lang: prefs.lang,
+    createChess,
+  });
+  if (!fresh || !fresh.pvSteps?.length) return;
+  offer.analysis = fresh;
+  state.labRefutationPlayback = {
+    offer,
+    steps: fresh.pvSteps,
+    stepIdx: 0,
+  };
+  renderBoard();
+  renderBoardOverlays();
+  renderInspector();
+
+  if (fresh.pvSteps.length > 1) {
+    labRefuteTimer = setInterval(() => {
+      if (!state.labRefutationPlayback) {
+        clearInterval(labRefuteTimer);
+        labRefuteTimer = null;
+        return;
+      }
+      if (state.labRefutationPlayback.stepIdx < state.labRefutationPlayback.steps.length - 1) {
+        state.labRefutationPlayback.stepIdx += 1;
+        renderBoard();
+        renderBoardOverlays();
+        renderInspector();
+      } else {
+        clearInterval(labRefuteTimer);
+        labRefuteTimer = null;
+      }
+    }, 950);
+  }
+}
+
+async function requestProphylaxisThreat() {
+  if (!prefs.labFeatures?.prophylaxisThreat) return;
+  if (state.isEngineThinking || state.isCdbTurnThinking) return;
+  const fen = displayedFen();
+  const fk = fenCacheKey(fen);
+
+  if (state.labThreatState.fenKey === fk && state.labThreatState.from && state.labThreatState.to) {
+    state.labThreatState = { fenKey: '', searching: false, from: null, to: null, san: '', scoreCpWhite: null, notice: '' };
+    renderAll();
+    return;
+  }
+
+  const nullRes = buildNullMoveFen(fen, createChess);
+  if (!nullRes.ok) {
+    state.labThreatState = {
+      fenKey: fk,
+      searching: false,
+      from: null,
+      to: null,
+      san: '',
+      scoreCpWhite: null,
+      notice: nullRes.reason === 'in_check' ? tr('labThreatInCheck') : tr('labThreatNone'),
+    };
+    renderAll();
+    return;
+  }
+
+  const runId = ++searchRunId;
+  stopAnalysisTimer();
+  state.isAnalyzing = false;
+  state.labThreatState = { fenKey: fk, searching: true, from: null, to: null, san: '', scoreCpWhite: null, notice: '' };
+  renderLabToolsBar();
+  try {
+    const res = await engine.search({
+      fen: nullRes.fen,
+      historyUci: [],
+      customStart: true,
+      multiPv: 1,
+      movetime: 450,
+    });
+    if (runId !== searchRunId) return;
+    const top = res?.snapshot?.lines?.[0];
+    if (!res?.aborted && top) {
+      state.labThreatState = {
+        fenKey: fk,
+        searching: false,
+        from: top.from,
+        to: top.to,
+        san: top.sanMove || top.uciMove,
+        scoreCpWhite: top.scoreCpWhite,
+        notice: tr('labThreatFound', {
+          san: top.sanMove || top.uciMove,
+          score: formatScore(top.scoreCpWhite, prefs.evalFormat),
+        }),
+      };
+    } else {
+      state.labThreatState = {
+        fenKey: fk,
+        searching: false,
+        from: null,
+        to: null,
+        san: '',
+        scoreCpWhite: null,
+        notice: tr('labThreatNone'),
+      };
+    }
+    renderAll();
+  } catch (_) {
+    if (runId !== searchRunId) return;
+    state.labThreatState = { fenKey: fk, searching: false, from: null, to: null, san: '', scoreCpWhite: null, notice: tr('labThreatNone') };
+    renderAll();
+  }
+}
+
+async function handleIntuitionGuess(guess) {
+  const fen = displayedFen();
+  const fk = fenCacheKey(fen);
+  let topLines = [];
+  if (
+    state.analysisSnapshot &&
+    state.analysisSnapshotFen &&
+    fenCacheKey(state.analysisSnapshotFen) === fk &&
+    state.analysisSnapshot.lines?.length >= 2
+  ) {
+    topLines = state.analysisSnapshot.lines.slice(0, 2);
+  } else if (state.inspectorLines?.length >= 2 && isViewingLive()) {
+    topLines = state.inspectorLines.slice(0, 2);
+  } else {
+    const runId = ++searchRunId;
+    try {
+      const res = await engine.search({
+        fen,
+        historyUci: state.customStart ? [] : state.moveHistory.slice(0, state.viewingPly).map((m) => m.uci),
+        customStart: state.customStart,
+        multiPv: 2,
+        movetime: 450,
+      });
+      if (runId !== searchRunId) return;
+      topLines = res?.snapshot?.lines?.slice(0, 2) || [];
+    } catch (_) {
+      topLines = [];
+    }
+  }
+  const ev = evaluateIntuitionCompass({ guess, topLines });
+  const stats = recordIntuitionResult(ev.hit);
+  state.labIntuitionState = { fenKey: fk, result: { ...ev, stats } };
+  renderInspector();
+}
+
+async function sparFromPosition(targetFen) {
+  const cleanFen = String(targetFen || displayedFen()).trim();
+  if (!cleanFen) return;
+  let turn = 'w';
+  try {
+    turn = createChess(cleanFen).turn();
+  } catch (_) {
+    return;
+  }
+  if (isTournamentRunning()) {
+    await toggleTournamentPauseResume();
+  }
+  state.playMode = turn === 'w' ? 'playWhite' : 'playBlack';
+  state.activePanelTab = 'moves';
+  syncRightColumnStatsLayout();
+  await resetGame({
+    opening: { id: 'SPAR', eco: '', name: '', fen: cleanFen },
+    preserveTournament: true,
+  });
+}
+
+function openMistakesModal() {
+  renderMistakesModal();
+  byId('modalMistakes')?.showModal();
+}
+
+function renderMistakesModal() {
+  const titleEl = byId('mistakesTitle');
+  const listEl = byId('mistakesList');
+  const clearBtn = byId('btnClearMistakes');
+  if (titleEl) titleEl.textContent = tr('labVaultTitle');
+  if (byId('modalMistakes')?.querySelector('.modal-close')) {
+    byId('modalMistakes').querySelector('.modal-close').textContent = tr('close');
+  }
+  if (clearBtn) clearBtn.textContent = tr('labVaultClearAll');
+  if (!listEl) return;
+
+  const items = loadMistakeVault();
+  if (clearBtn) clearBtn.disabled = items.length === 0;
+  listEl.innerHTML = '';
+  if (!items.length) {
+    listEl.innerHTML = `<div class="inspector-empty">${tr('labVaultEmpty')}</div>`;
+    return;
+  }
+
+  for (const item of items) {
+    const card = document.createElement('div');
+    card.className = `mistake-item ${item.solved ? 'is-solved' : ''}`.trim();
+    const head = document.createElement('div');
+    head.className = 'mistake-item-head';
+    const lhs = document.createElement('span');
+    lhs.textContent = tr('labVaultLoss', {
+      cp: item.evalLossCp,
+      played: item.playedSan || item.playedUci,
+      best: item.bestSan || item.bestUci || '—',
+    });
+    const rhs = document.createElement('span');
+    rhs.textContent = item.solved ? tr('labVaultSolved') : '';
+    head.append(lhs, rhs);
+
+    const sub = document.createElement('div');
+    sub.className = 'mistake-item-sub';
+    sub.textContent = item.reason || item.fen;
+
+    const acts = document.createElement('div');
+    acts.className = 'lab-card-actions';
+
+    const btnRetry = document.createElement('button');
+    btnRetry.type = 'button';
+    btnRetry.className = 'tourn-btn is-green';
+    btnRetry.textContent = tr('labVaultRetry');
+    btnRetry.addEventListener('click', async () => {
+      byId('modalMistakes')?.close();
+      await sparFromPosition(item.fen);
+    });
+
+    const btnSolve = document.createElement('button');
+    btnSolve.type = 'button';
+    btnSolve.className = 'tourn-btn is-cyan';
+    btnSolve.textContent = item.solved ? tr('labVaultSolved') : tr('labVaultMarkSolved');
+    btnSolve.addEventListener('click', () => {
+      setMistakeSolved(item.id, !item.solved);
+      renderMistakesModal();
+      renderLabToolsBar();
+    });
+
+    const btnDel = document.createElement('button');
+    btnDel.type = 'button';
+    btnDel.className = 'tourn-btn is-red';
+    btnDel.textContent = tr('labVaultDelete');
+    btnDel.addEventListener('click', () => {
+      deleteMistakeEntry(item.id);
+      renderMistakesModal();
+      renderLabToolsBar();
+    });
+
+    acts.append(btnRetry, btnSolve, btnDel);
+    card.append(head, sub, acts);
+    listEl.appendChild(card);
+  }
+}
+
+function mergeTournamentPgnTexts(pgnTexts) {
+  const merged = mergeTournamentPgns(pgnTexts, {
+    parsePositionOrPgn,
+    tcecOpenings: TCEC_OPENINGS,
+    createTournament,
+    recordTournamentGame,
+  });
+  if (!merged) {
+    state.labMergeToast = tr('labMergeErr');
+    renderInspector();
+    return null;
+  }
+  state.tournament = merged;
+  state.tournamentGameIndex = -1;
+  state.inspectedTournamentGameIndex = -1;
+  state.activePanelTab = 'stats';
+  lastStatsOverlayRenderKey = '';
+  saveTournamentState(merged);
+  const st = computeTournamentStats(merged);
+  state.labMergeToast = tr('labMergeDone', {
+    files: Array.isArray(pgnTexts) ? pgnTexts.length : 1,
+    games: st.completed,
+    pairs: st.completedPairs,
+  });
+  renderAll();
+  return merged;
+}
+
+function buildEvalGraphCard() {
+  if (!prefs.labFeatures?.analysisCockpit || state.moveHistory.length < 2) return null;
+  const totalPlies = state.moveHistory.length;
+  const card = document.createElement('div');
+  card.className = 'eval-graph-card';
+  const head = document.createElement('div');
+  head.className = 'eval-graph-head';
+  const ttl = document.createElement('span');
+  ttl.textContent = tr('labEvalGraphTitle');
+  const curVal = document.createElement('span');
+  const curCp = state.labEvalHistory[state.viewingPly] ?? state.evalCpWhite ?? 0;
+  curVal.textContent = `Ply ${state.viewingPly}/${totalPlies} · ${formatScore(curCp, prefs.evalFormat)}`;
+  head.append(ttl, curVal);
+
+  const W = 300;
+  const H = 58;
+  const pts = [];
+  for (let p = 0; p <= totalPlies; p++) {
+    const cp = state.labEvalHistory[p] ?? staticEvalWhite(state.timelineFens[p] || START_FEN);
+    const ratio = whiteEvalRatio(cp); // 0..1 (1 = white winning)
+    const x = (p / totalPlies) * W;
+    const y = (1 - ratio) * (H - 8) + 4;
+    pts.push({ p, x, y });
+  }
+  const polyPoints = pts.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+  const curPt = pts[Math.max(0, Math.min(state.viewingPly, pts.length - 1))];
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('class', 'eval-graph-svg');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', tr('labEvalGraphTitle'));
+  svg.innerHTML =
+    `<line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4 4" stroke-width="1"/>` +
+    `<polyline fill="none" stroke="#34d399" stroke-width="2" points="${polyPoints}"/>` +
+    `<circle cx="${curPt.x.toFixed(1)}" cy="${curPt.y.toFixed(1)}" r="4" fill="#f59e0b" stroke="#020409" stroke-width="1.5"/>`;
+
+  svg.addEventListener('click', (e) => {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const targetPly = Math.round(frac * totalPlies);
+    selectPly(targetPly);
+  });
+
+  card.append(head, svg);
+  return card;
+}
+
+function buildLabInspectorCardsFragment() {
+  const frag = document.createDocumentFragment();
+  const f = prefs.labFeatures || DEFAULT_LAB_FEATURES;
+  const curFk = fenCacheKey(displayedFen());
+
+  // 1. Refutation ("Why NOT this move?") Card
+  if (f.refuteExplain && state.labRefutationOffer) {
+    const offer = state.labRefutationOffer;
+    const pb = state.labRefutationPlayback;
+    const card = document.createElement('div');
+    card.className = 'lab-card is-warn';
+    const head = document.createElement('div');
+    head.className = 'lab-card-head';
+    const title = document.createElement('span');
+    title.className = 'lab-card-title';
+    title.textContent = pb
+      ? `❓ ${offer.analysis?.title || offer.badMoveSan}`
+      : tr('labBtnWhyNot', { san: offer.badMoveSan });
+    head.appendChild(title);
+
+    const acts = document.createElement('div');
+    acts.className = 'lab-card-actions';
+    if (!pb) {
+      const btnPlay = document.createElement('button');
+      btnPlay.type = 'button';
+      btnPlay.id = 'btnLabWhyNotPlay';
+      btnPlay.className = 'tourn-btn is-red';
+      btnPlay.textContent = tr('labBtnWhyNot', { san: offer.badMoveSan });
+      btnPlay.addEventListener('click', startRefutationPlayback);
+      acts.appendChild(btnPlay);
+    } else {
+      const btnClose = document.createElement('button');
+      btnClose.type = 'button';
+      btnClose.id = 'btnLabWhyNotClose';
+      btnClose.className = 'tourn-btn is-amber';
+      btnClose.textContent = tr('labBtnWhyNotClose');
+      btnClose.addEventListener('click', () => stopRefutationPlayback({ rerender: true }));
+      acts.appendChild(btnClose);
+    }
+    head.appendChild(acts);
+    card.appendChild(head);
+
+    if (pb && offer.analysis) {
+      const body = document.createElement('div');
+      body.className = 'lab-card-body';
+      body.textContent = offer.analysis.explanation;
+      card.appendChild(body);
+    }
+    frag.appendChild(card);
+  }
+
+  // 2. Socratic Coach 3-step progressive card
+  if (f.socraticCoach && state.labSocraticState && state.labSocraticState.fenKey === curFk && state.labSocraticState.hint) {
+    const h = state.labSocraticState.hint;
+    const card = document.createElement('div');
+    card.className = 'lab-card';
+    const head = document.createElement('div');
+    head.className = 'lab-card-head';
+    const ttl = document.createElement('span');
+    ttl.className = 'lab-card-title';
+    ttl.textContent = h.badge;
+    const btnNext = document.createElement('button');
+    btnNext.type = 'button';
+    btnNext.className = 'tourn-btn is-cyan';
+    btnNext.textContent = h.step < 3 ? `→ ${h.step + 1}/3` : '✕';
+    btnNext.addEventListener('click', () => requestOrStopHint());
+    head.append(ttl, btnNext);
+    const body = document.createElement('div');
+    body.className = 'lab-card-body';
+    body.textContent = h.text;
+    card.append(head, body);
+    frag.appendChild(card);
+  }
+
+  // 3. 10-Second Intuition Compass (in Play & Learn mode)
+  if (f.intuitionCompass && isPlayLearnMode() && isHumanTurn() && !isGameOver()) {
+    const card = document.createElement('div');
+    card.className = 'lab-card is-gold';
+    const res = state.labIntuitionState.fenKey === curFk ? state.labIntuitionState.result : null;
+    if (!res) {
+      const st = loadIntuitionStats();
+      const head = document.createElement('div');
+      head.className = 'lab-card-head';
+      const ttl = document.createElement('span');
+      ttl.className = 'lab-card-title';
+      const pctTxt = st.total > 0 ? ` · ${Math.round((st.hits / st.total) * 100)}% (${st.hits}/${st.total})` : '';
+      ttl.textContent = `${tr('labCompassPrompt')}${pctTxt}`;
+      head.appendChild(ttl);
+      const acts = document.createElement('div');
+      acts.className = 'lab-card-actions';
+      const bCalm = document.createElement('button');
+      bCalm.type = 'button';
+      bCalm.id = 'btnCompassCalm';
+      bCalm.className = 'tourn-btn is-cyan';
+      bCalm.textContent = tr('labCompassCalm');
+      bCalm.addEventListener('click', () => handleIntuitionGuess('calm'));
+      const bCrit = document.createElement('button');
+      bCrit.type = 'button';
+      bCrit.id = 'btnCompassCritical';
+      bCrit.className = 'tourn-btn is-amber';
+      bCrit.textContent = tr('labCompassCritical');
+      bCrit.addEventListener('click', () => handleIntuitionGuess('critical'));
+      acts.append(bCalm, bCrit);
+      card.append(head, acts);
+    } else {
+      const pct = res.stats.total > 0 ? Math.round((res.stats.hits / res.stats.total) * 100) : 0;
+      const body = document.createElement('div');
+      body.className = 'lab-card-body';
+      body.textContent = tr(res.hit ? 'labCompassHit' : 'labCompassMiss', {
+        actual: res.actual === 'critical' ? tr('labCompassCritWord') : tr('labCompassCalmWord'),
+        gap: res.gapCp,
+        pct,
+      });
+      card.appendChild(body);
+    }
+    frag.appendChild(card);
+  }
+
+  // 4. Prophylaxis Threat Notice
+  if (f.prophylaxisThreat && state.labThreatState.fenKey === curFk && state.labThreatState.notice) {
+    const card = document.createElement('div');
+    card.className = 'lab-card is-warn';
+    const body = document.createElement('div');
+    body.className = 'lab-card-body';
+    body.textContent = state.labThreatState.notice;
+    card.appendChild(body);
+    frag.appendChild(card);
+  }
+
+  // 5. Split-Brain Diff (8zVC vs ChessDB) & Interactive Eval SVG Graph
+  if (f.analysisCockpit) {
+    if (
+      state.inspectorLines?.length &&
+      state.cdbEvalState?.top5?.length &&
+      state.cdbEvalState.fenKey === cdbFenKey(displayedFen())
+    ) {
+      const sb = computeSplitBrainDiff({
+        engineLines: state.inspectorLines,
+        cdbTop5: state.cdbEvalState.top5,
+      });
+      if (sb) {
+        const pill = document.createElement('div');
+        pill.className = `split-brain-pill ${sb.diverged ? 'is-diff' : ''}`.trim();
+        pill.textContent = sb.sameBest && !sb.diverged
+          ? tr('labSplitBrainSame', { san: sb.engineSan, diff: sb.absDiffCp })
+          : tr('labSplitBrainDiff', {
+              eSan: sb.engineSan,
+              eCp: formatScore(sb.engineCp, prefs.evalFormat),
+              cSan: sb.cdbSan,
+              cCp: formatScore(sb.cdbCp, prefs.evalFormat),
+              diff: sb.absDiffCp,
+            });
+        frag.appendChild(pill);
+      }
+    }
+    const graphCard = buildEvalGraphCard();
+    if (graphCard) frag.appendChild(graphCard);
+  }
+
+  return frag;
+}
+
+function renderLabSettingsSection() {
+  const secTitle = byId('setSecLabFeatures');
+  const listEl = byId('labFeaturesList');
+  if (secTitle) secTitle.textContent = tr('secLabFeatures');
+  if (!listEl) return;
+  const f = prefs.labFeatures || DEFAULT_LAB_FEATURES;
+  const defs = [
+    ['refuteExplain', 'labFeatRefuteTitle', 'labFeatRefuteDesc'],
+    ['socraticCoach', 'labFeatSocraticTitle', 'labFeatSocraticDesc'],
+    ['intuitionCompass', 'labFeatIntuitionTitle', 'labFeatIntuitionDesc'],
+    ['prophylaxisThreat', 'labFeatThreatTitle', 'labFeatThreatDesc'],
+    ['chessXray', 'labFeatXrayTitle', 'labFeatXrayDesc'],
+    ['mistakeVault', 'labFeatVaultTitle', 'labFeatVaultDesc'],
+    ['sparFromHere', 'labFeatSparTitle', 'labFeatSparDesc'],
+    ['analysisCockpit', 'labFeatCockpitTitle', 'labFeatCockpitDesc'],
+  ];
+  listEl.innerHTML = '';
+  for (const [key, titleKey, descKey] of defs) {
+    const row = document.createElement('div');
+    row.className = 'toggle-row';
+    const copy = document.createElement('div');
+    copy.className = 'toggle-copy';
+    const ttl = document.createElement('span');
+    ttl.className = 'toggle-title';
+    ttl.textContent = tr(titleKey);
+    const desc = document.createElement('span');
+    desc.className = 'toggle-desc';
+    desc.textContent = tr(descKey);
+    copy.append(ttl, desc);
+
+    const lbl = document.createElement('label');
+    lbl.className = 'switch';
+    const inp = document.createElement('input');
+    inp.type = 'checkbox';
+    inp.id = `toggleLab_${key}`;
+    inp.dataset.labFeature = key;
+    inp.checked = Boolean(f[key]);
+    inp.addEventListener('change', (e) => {
+      prefs.labFeatures = normalizeLabFeatures({ ...prefs.labFeatures, [key]: e.target.checked });
+      savePrefs(prefs);
+      if (!e.target.checked && key === 'refuteExplain') stopRefutationPlayback();
+      if (!e.target.checked && key === 'socraticCoach') state.labSocraticState = null;
+      if (!e.target.checked && key === 'prophylaxisThreat') {
+        state.labThreatState = { fenKey: '', searching: false, from: null, to: null, san: '', scoreCpWhite: null, notice: '' };
+      }
+      renderAll();
+    });
+    const slider = document.createElement('span');
+    slider.className = 'switch-slider';
+    lbl.append(inp, slider);
+    row.append(copy, lbl);
+    listEl.appendChild(row);
+  }
+}
+
 function renderTournamentStatsInInspector(scrollEl, titleEl, metricsEl) {
   const tourn = state.tournament;
   const isSl = prefs.lang === 'sl';
@@ -3339,12 +4318,31 @@ function renderTournamentStatsInInspector(scrollEl, titleEl, metricsEl) {
 
   if (!tourn) {
     lastStatsOverlayRenderKey = '';
-    metricsEl.textContent = '';
-    scrollEl.innerHTML = `<div class="inspector-empty">${tr('tournStatsNoTourn')}</div>`;
+    metricsEl.innerHTML = '';
+    if (prefs.labFeatures?.analysisCockpit) {
+      const mBtn = document.createElement('button');
+      mBtn.type = 'button';
+      mBtn.id = 'btnStatsMergePgn';
+      mBtn.className = 'tourn-btn is-cyan';
+      mBtn.textContent = tr('labBtnMergePgn');
+      mBtn.addEventListener('click', () => byId('fileInputMergePgn')?.click());
+      metricsEl.appendChild(mBtn);
+    }
+    scrollEl.innerHTML = '';
+    if (state.labMergeToast) {
+      const tEl = document.createElement('div');
+      tEl.className = 'lab-toast-inline';
+      tEl.textContent = state.labMergeToast;
+      scrollEl.appendChild(tEl);
+    }
+    const emptyEl = document.createElement('div');
+    emptyEl.className = 'inspector-empty';
+    emptyEl.textContent = tr('tournStatsNoTourn');
+    scrollEl.appendChild(emptyEl);
     return;
   }
 
-  const renderKey = `${tourn.id}|${tourn.status}|${tourn.games?.length || 0}|${state.tournamentGameIndex}|${state.inspectedTournamentGameIndex}|${prefs.lang}|${state.tournamentWaitingNext ? 1 : 0}`;
+  const renderKey = `${tourn.id}|${tourn.status}|${tourn.games?.length || 0}|${state.tournamentGameIndex}|${state.inspectedTournamentGameIndex}|${prefs.lang}|${state.tournamentWaitingNext ? 1 : 0}|${prefs.labFeatures?.analysisCockpit ? 1 : 0}|${state.labMergeToast}`;
   const hasExistingPanel = Boolean(scrollEl.querySelector('.ts-panel-wrap'));
   if (hasExistingPanel && renderKey === lastStatsOverlayRenderKey) {
     syncTournamentStatsAutoHideBadge();
@@ -3359,7 +4357,7 @@ function renderTournamentStatsInInspector(scrollEl, titleEl, metricsEl) {
   const tcLabel = tcObj ? (isSl ? (tcObj.labelSl || tcObj.label) : tcObj.label) : (tourn.timeControlId || '');
   const strLabel = getStrengthLabel(tourn.strengthId || prefs.strength);
 
-  // Header metrics: progress pill + 60s countdown badge + .md export button
+  // Header metrics: progress pill + Merge PGN button + .md export button
   metricsEl.innerHTML = '';
   const mWrap = document.createElement('span');
   mWrap.className = 'inspector-metrics-wrap';
@@ -3370,6 +4368,15 @@ function renderTournamentStatsInInspector(scrollEl, titleEl, metricsEl) {
   countdownPill.id = 'tsAutoHideBadge';
   countdownPill.className = 'ts-countdown-pill';
   countdownPill.hidden = true;
+  if (prefs.labFeatures?.analysisCockpit) {
+    const mergeBtn = document.createElement('button');
+    mergeBtn.type = 'button';
+    mergeBtn.id = 'btnStatsMergePgn';
+    mergeBtn.className = 'tourn-btn is-cyan';
+    mergeBtn.textContent = tr('labBtnMergePgn');
+    mergeBtn.addEventListener('click', () => byId('fileInputMergePgn')?.click());
+    mWrap.appendChild(mergeBtn);
+  }
   const mdBtn = document.createElement('button');
   mdBtn.type = 'button';
   mdBtn.id = 'btnOverlayExportMd';
@@ -3384,6 +4391,13 @@ function renderTournamentStatsInInspector(scrollEl, titleEl, metricsEl) {
   scrollEl.innerHTML = '';
   const body = document.createElement('div');
   body.className = 'ts-panel-wrap';
+
+  if (state.labMergeToast) {
+    const toastEl = document.createElement('div');
+    toastEl.className = 'lab-toast-inline';
+    toastEl.textContent = state.labMergeToast;
+    body.appendChild(toastEl);
+  }
 
   // Live / Paused Match Status Strip (visible during active/paused tournament)
   if (tourn.status !== 'completed' && curSpec) {
@@ -3449,6 +4463,12 @@ function renderTournamentStatsInInspector(scrollEl, titleEl, metricsEl) {
   pairPill.textContent = `${tr('tournStatsPairs')} ${st.completedPairs}/${st.pairCount}`;
 
   pills.append(wdlPill, eloPill, losPill, pairPill);
+  if (isSf19TournamentMatchup(tourn.matchup)) {
+    const sfPill = document.createElement('span');
+    sfPill.className = 'ts-pill is-cyan';
+    sfPill.textContent = tourn.opponentBackendLabel || getSf19Label();
+    pills.appendChild(sfPill);
+  }
   hero.append(heroTop, pills);
   body.appendChild(hero);
 
@@ -3790,6 +4810,13 @@ function renderClocks() {
       title = `${lbl} (${strLabel})`;
     } else if (ctrl === '8zvc') {
       title = `8zVC (${strLabel})`;
+    } else if (ctrl === 'sf19') {
+      title = getSf19Label();
+    } else if (ctrl === 'cdb-sf19') {
+      const sfShort = getSf19Label().replace(/^Stockfish 19 · /, '');
+      title = state.cdbHandedOver
+        ? tr('cdbSf19PlayerHandedOver', { backend: sfShort })
+        : tr('cdbSf19PlayerLabel', { backend: sfShort });
     } else if (ctrl === 'cdb') {
       title = state.cdbHandedOver ? tr('cdbPlayerHandedOver') : tr('cdbPlayerLabel');
     } else if (state.playMode === 'twoPlayer') {
@@ -3824,6 +4851,17 @@ function renderBoard() {
   const legalTargets = new Set(state.legalMovesForSelection.map((m) => m.to));
   const lastMv = displayedLastMove();
   const checkedKingSq = g.in_check() ? findKingSquare(fen, g.turn()) : null;
+  const xrayMap = (!state.hideBoardOverlays && prefs.labFeatures?.chessXray) ? computeXrayTensionMap(fen, createChess) : null;
+  const curFk = fenCacheKey(fen);
+  const socraticFrom = (
+    !state.hideBoardOverlays &&
+    prefs.labFeatures?.socraticCoach &&
+    state.labSocraticState?.fenKey === curFk &&
+    state.labSocraticState?.hint?.highlightFrom
+  ) ? state.labSocraticState.hint.highlightFrom : null;
+  const refuteStep = state.labRefutationPlayback
+    ? state.labRefutationPlayback.steps[state.labRefutationPlayback.stepIdx]
+    : null;
 
   const frag = document.createDocumentFragment();
   for (let rowIdx = 0; rowIdx < 8; rowIdx++) {
@@ -3839,7 +4877,16 @@ function renderBoard() {
       sqBtn.type = 'button';
       sqBtn.className = 'sq';
       if (isDark) sqBtn.classList.add('is-dark');
-      if (lastMv && (lastMv.from === sqName || lastMv.to === sqName)) sqBtn.classList.add('is-last');
+      if (lastMv && !refuteStep && (lastMv.from === sqName || lastMv.to === sqName)) sqBtn.classList.add('is-last');
+      if (refuteStep && (refuteStep.from === sqName || refuteStep.to === sqName)) sqBtn.classList.add('is-refute-ghost');
+      if (socraticFrom === sqName) sqBtn.classList.add('is-socratic-from');
+      if (xrayMap && xrayMap[sqName]) {
+        const xm = xrayMap[sqName];
+        if (xm.state === 'white') sqBtn.classList.add('is-xray-white');
+        else if (xm.state === 'black') sqBtn.classList.add('is-xray-black');
+        else if (xm.state === 'contested') sqBtn.classList.add('is-xray-contested');
+        if (xm.hanging) sqBtn.classList.add('is-xray-hanging');
+      }
       if (state.hintMove && !state.hideBoardOverlays && (state.hintMove.from === sqName || state.hintMove.to === sqName)) {
         sqBtn.classList.add('is-hint');
       }
@@ -3921,6 +4968,23 @@ function renderBoardOverlays() {
     arrows.push({ from: p.from, to: p.to, kind: 'playLearn', num: idx + 1 });
   });
 
+  // RHPi Lab Arrows: Prophylaxis opponent threat (red dashed) & Refutation ghost step
+  const curFkOv = fenCacheKey(displayedFen());
+  if (
+    prefs.labFeatures?.prophylaxisThreat &&
+    state.labThreatState.fenKey === curFkOv &&
+    state.labThreatState.from &&
+    state.labThreatState.to
+  ) {
+    arrows.push({ from: state.labThreatState.from, to: state.labThreatState.to, kind: 'threat' });
+  }
+  if (state.labRefutationPlayback?.steps?.length) {
+    const rs = state.labRefutationPlayback.steps[state.labRefutationPlayback.stepIdx];
+    if (rs?.from && rs?.to) {
+      arrows.push({ from: rs.from, to: rs.to, kind: 'refute' });
+    }
+  }
+
   const plPalette = ['#2ad598', '#00e5ff', '#f59e0b'];
   const svgParts = [];
   for (const a of arrows) {
@@ -3948,6 +5012,7 @@ function renderBoardOverlays() {
     let color = '#2ad598';
     let opacity = 0.50;
     let width = 13;
+    let dashAttr = '';
     if (a.kind === 'hint') {
       color = '#00e5ff';
       opacity = 0.88;
@@ -3956,10 +5021,19 @@ function renderBoardOverlays() {
       color = plPalette[(a.num - 1) % plPalette.length];
       opacity = 0.82;
       width = 14;
+    } else if (a.kind === 'threat') {
+      color = '#ef4444';
+      opacity = 0.90;
+      width = 15;
+      dashAttr = ' stroke-dasharray="18 12"';
+    } else if (a.kind === 'refute') {
+      color = '#f97316';
+      opacity = 0.88;
+      width = 15;
     }
 
     svgParts.push(
-      `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${shaftEx.toFixed(1)}" y2="${shaftEy.toFixed(1)}" stroke="${color}" stroke-opacity="${opacity}" stroke-width="${width}" stroke-linecap="round"/>` +
+      `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${shaftEx.toFixed(1)}" y2="${shaftEy.toFixed(1)}" stroke="${color}" stroke-opacity="${opacity}" stroke-width="${width}" stroke-linecap="round"${dashAttr}/>` +
       `<polygon points="${tx.toFixed(1)},${ty.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)} ${rx.toFixed(1)},${ry.toFixed(1)}" fill="${color}" fill-opacity="${Math.min(1, opacity + 0.08)}"/>`
     );
 
@@ -4178,8 +5252,20 @@ function renderStatus() {
     addSpinner('is-cyan');
     addText(tr('cdbThinking'), 'is-cyan');
   } else if (state.isEngineThinking) {
-    addSpinner();
-    addText(isUnlimitedTime() ? tr('engineThinkingUnlimited') : tr('engineThinking'), 'is-green');
+    addSpinner(state.activeTurnEngine === 'sf19' ? 'is-cyan' : '');
+    if (state.activeTurnEngine === 'sf19') {
+      if (state.sf19State === 'downloading') {
+        addText(tr('sf19Loading', { pct: state.sf19DownloadPct }), 'is-cyan');
+      } else {
+        const sfLbl = getSf19Label();
+        addText(
+          isUnlimitedTime() ? tr('sf19ThinkingUnlimited', { label: sfLbl }) : tr('sf19Thinking', { label: sfLbl }),
+          'is-cyan'
+        );
+      }
+    } else {
+      addText(isUnlimitedTime() ? tr('engineThinkingUnlimited') : tr('engineThinking'), 'is-green');
+    }
     showPlayNow = true;
     showStopEngine = true;
   } else if (state.pendingEngineMove && isViewingLive()) {
@@ -4503,8 +5589,15 @@ function renderInspector() {
     titleEl.textContent = tr('movesHeading', { ply: state.viewingPly, total: state.moveHistory.length });
     metricsEl.textContent = '';
 
+    const labCards = buildLabInspectorCardsFragment();
+
     if (!state.moveHistory.length) {
-      scrollEl.innerHTML = `<div class="inspector-empty">${tr('movesEmpty')}</div>`;
+      scrollEl.innerHTML = '';
+      scrollEl.appendChild(labCards);
+      const emptyDiv = document.createElement('div');
+      emptyDiv.className = 'inspector-empty';
+      emptyDiv.textContent = tr('movesEmpty');
+      scrollEl.appendChild(emptyDiv);
       return;
     }
 
@@ -4545,6 +5638,7 @@ function renderInspector() {
     }
 
     scrollEl.innerHTML = '';
+    scrollEl.appendChild(labCards);
     scrollEl.appendChild(list);
     const curBtn = list.querySelector('.ply-chip.is-current');
     if (curBtn) curBtn.scrollIntoView({ block: 'nearest' });
@@ -4562,6 +5656,7 @@ function renderInspector() {
       : '';
 
     const frag = document.createDocumentFragment();
+    frag.appendChild(buildLabInspectorCardsFragment());
 
     if (isPlayLearnMode() && state.playLearnLastSnapshot) {
       const plSnap = state.playLearnLastSnapshot;
@@ -4732,8 +5827,9 @@ function renderAll() {
   renderBoardOverlays();
   renderNavStrip();
   renderQuickModeBar();
-  renderStatus();
+  renderLabToolsBar();
   syncRightColumnStatsLayout();
+  renderStatus();
   renderActionGrid();
   renderInspector();
   syncMutualLinks();
@@ -4801,9 +5897,7 @@ function renderNewGameModalContent() {
         done: stats.completed,
         total: stats.totalGames,
       });
-      const mLbl = state.tournament.matchup === 'engineVsEngine'
-        ? tr('tournMatch8zvc8zvc')
-        : tr('tournMatch8zvcCdb');
+      const mLbl = getTournamentMatchupLabel(state.tournament.matchup);
       byId('newTournSavedStats').textContent = `${mLbl} · +${stats.winsA} =${stats.draws} -${stats.lossesA} · Ptnml [${stats.ptnml.join(',')}] · ΔElo ${stats.eloStr}`;
       const bRes = byId('btnModalTournResume');
       bRes.hidden = state.tournament.status === 'completed';
@@ -4825,12 +5919,20 @@ function renderNewGameModalContent() {
   byId('tournSecMatchup').textContent = tr('tournSecMatchup');
   byId('btnTournMatchCdb').textContent = tr('tournMatch8zvcCdb');
   byId('btnTournMatchSelf').textContent = tr('tournMatch8zvc8zvc');
+  if (byId('btnTournMatchSf19')) {
+    byId('btnTournMatchSf19').textContent = tr('tournMatch8zvcSf19');
+    byId('btnTournMatchSf19').className = `pill-btn ${state.draftTournMatchup === 'z8vcVsSf19' ? 'is-active-gold' : ''}`;
+  }
+  if (byId('btnTournMatchCdbSf19')) {
+    byId('btnTournMatchCdbSf19').textContent = tr('tournMatch8zvcCdbSf19');
+    byId('btnTournMatchCdbSf19').className = `pill-btn ${state.draftTournMatchup === 'z8vcVsCdbSf19' ? 'is-active-gold' : ''}`;
+  }
   byId('btnTournMatchCdb').className = `pill-btn ${state.draftTournMatchup === 'z8vcVsCdb' ? 'is-active-gold' : ''}`;
   byId('btnTournMatchSelf').className = `pill-btn ${state.draftTournMatchup === 'engineVsEngine' ? 'is-active-gold' : ''}`;
 
   const tCdbBox = byId('tournCdbPolicyBox');
   if (tCdbBox) {
-    tCdbBox.hidden = state.draftTournMatchup !== 'z8vcVsCdb';
+    tCdbBox.hidden = !isCdbTournamentMatchup(state.draftTournMatchup);
     byId('tournCdbPolicyLabel').textContent = tr('cdbPolicyLabel');
     byId('btnTournCdbBest').textContent = tr('cdbPolicyBest');
     byId('btnTournCdbVariety').textContent = tr('cdbPolicyVariety');
@@ -4839,6 +5941,8 @@ function renderNewGameModalContent() {
   }
 
   byId('tournSecGames').textContent = tr('tournSecGames');
+  const tcecHintEl = byId('tournTcecAutoHint');
+  if (tcecHintEl) tcecHintEl.textContent = tr('tournTcecAutoHint');
   const gWrap = byId('tournGamesChoices');
   gWrap.innerHTML = '';
   for (const n of TOURNAMENT_GAME_COUNTS) {
@@ -5394,12 +6498,19 @@ function renderEnginePerfSection() {
 
   const omenEl = byId('engineOmenStatus');
   omenEl.classList.toggle('is-connected', rt.omenAvailable);
-  omenEl.textContent = rt.omenAvailable
-    ? tr('omenStatusConnected', {
-        simd: rt.omenHealth?.simd || 'AVX2',
-        maxT: rt.omenHealth?.maxThreads || 12,
-      })
-    : tr('omenStatusOffline');
+  if (rt.omenAvailable && rt.omenSf19Available) {
+    omenEl.textContent = tr('omenStatusConnectedSf19', {
+      simd: rt.omenHealth?.simd || 'AVX2',
+      maxT: rt.omenHealth?.maxThreads || 24,
+    });
+  } else if (rt.omenAvailable) {
+    omenEl.textContent = tr('omenStatusConnectedNoSf19', {
+      simd: rt.omenHealth?.simd || 'AVX2',
+      maxT: rt.omenHealth?.maxThreads || 24,
+    });
+  } else {
+    omenEl.textContent = tr('omenStatusOffline');
+  }
 
   // CPU Threads (Lazy SMP — dynamically unlocks up to full detected hardware max!)
   byId('setSecThreads').textContent = tr('secCpuThreads');
@@ -5423,6 +6534,8 @@ function renderEnginePerfSection() {
       else prefs.wasmThreads = n;
       savePrefs(prefs);
       state.engineRuntime = await engine.configure({ threads: n });
+      await Promise.resolve(sf19Engine.configure({ threads: n })).catch(() => {});
+      state.sf19Runtime = sf19Engine.getRuntimeInfo();
       renderSettingsModalContent();
       renderHeader();
       renderInspector();
@@ -5475,6 +6588,8 @@ function renderEnginePerfSection() {
       else prefs.wasmHashMB = mb;
       savePrefs(prefs);
       state.engineRuntime = await engine.configure({ hashMB: mb });
+      await Promise.resolve(sf19Engine.configure({ hashMB: mb })).catch(() => {});
+      state.sf19Runtime = sf19Engine.getRuntimeInfo();
       renderSettingsModalContent();
       renderHeader();
       renderInspector();
@@ -5494,7 +6609,9 @@ function recordActiveTournamentIntoEngineElo(tourn = state.tournament) {
   const entry = buildLedgerEntryFromTournament(tourn, {
     timeControlLabel: tcLabel,
     strengthLabel: getStrengthLabel(tourn.strengthId || prefs.strength),
-    backendLabel: getBackendBadgeLabel(),
+    backendLabel: isSf19TournamentMatchup(tourn.matchup)
+      ? `${getBackendBadgeLabel()} vs ${tourn.opponentBackendLabel || getSf19Label()}`
+      : getBackendBadgeLabel(),
   });
   if (!entry) return null;
   return engineEloTracker.addEntry(entry);
@@ -5574,6 +6691,7 @@ function renderSettingsModalContent() {
   byId('settingsTitle').textContent = tr('settingsTitle');
   byId('modalSettings').querySelector('.modal-close').textContent = tr('done');
   byId('setSecLang').textContent = tr('secLanguage');
+  renderLabSettingsSection();
   renderEloStatsSection();
   renderEngineEloSection();
   renderEnginePerfSection();
@@ -5606,6 +6724,8 @@ function renderSettingsModalContent() {
   viriLink.textContent = 'Viridithas';
   aboutViri.appendChild(viriLink);
   aboutViri.appendChild(document.createTextNode(tr('aboutViridithasSuffix')));
+  const aboutSf19 = byId('aboutSf19License');
+  if (aboutSf19) aboutSf19.textContent = tr('aboutSf19License');
   byId('aboutHomeLink').textContent = `${tr('backToHome')} ↗`;
 
   byId('btnLangSl').className = `pill-btn ${prefs.lang === 'sl' ? 'is-active-cyan' : ''}`;
@@ -5853,11 +6973,49 @@ function wireEvents() {
   byId('btnTournExportMd')?.addEventListener('click', downloadTournamentMd);
   byId('btnTournStopClear')?.addEventListener('click', stopOrClearTournament);
 
-  // Esc key cancels live Tournament Stats tab and returns to Thinking (unless a modal dialog is open)
+  // Esc key cancels Refutation playback first, or returns from Stats tab to Thinking
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.activePanelTab === 'stats' && !document.querySelector('dialog.app-modal[open]')) {
-      e.preventDefault();
-      setActivePanelTab('thinking');
+    if (e.key === 'Escape' && !document.querySelector('dialog.app-modal[open]')) {
+      if (state.labRefutationPlayback) {
+        e.preventDefault();
+        stopRefutationPlayback({ rerender: true });
+        return;
+      }
+      if (state.activePanelTab === 'stats') {
+        e.preventDefault();
+        setActivePanelTab('thinking');
+      }
+    }
+  });
+
+  // 8zChess Lab RHPi quick-tools strip + Mistakes modal + Multi-PGN Merger input
+  byId('btnLabThreat')?.addEventListener('click', requestProphylaxisThreat);
+  byId('btnLabXray')?.addEventListener('click', () => {
+    prefs.labFeatures = normalizeLabFeatures({
+      ...prefs.labFeatures,
+      chessXray: !prefs.labFeatures?.chessXray,
+    });
+    savePrefs(prefs);
+    renderAll();
+    if (byId('modalSettings')?.open) renderLabSettingsSection();
+  });
+  byId('btnLabMistakes')?.addEventListener('click', openMistakesModal);
+  byId('btnLabSpar')?.addEventListener('click', () => sparFromPosition(displayedFen()));
+  byId('btnClearMistakes')?.addEventListener('click', () => {
+    saveMistakeVault([]);
+    renderMistakesModal();
+    renderLabToolsBar();
+  });
+  byId('fileInputMergePgn')?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    try {
+      const texts = await Promise.all(files.map((f) => f.text()));
+      mergeTournamentPgnTexts(texts);
+    } catch (_) {
+      state.labMergeToast = tr('labMergeErr');
+      renderInspector();
     }
   });
 
@@ -5881,7 +7039,8 @@ function wireEvents() {
   });
   document.querySelectorAll('[data-tourn-matchup]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.draftTournMatchup = btn.dataset.tournMatchup === 'engineVsEngine' ? 'engineVsEngine' : 'z8vcVsCdb';
+      const m = btn.dataset.tournMatchup;
+      state.draftTournMatchup = TOURNAMENT_MATCHUPS.includes(m) ? m : 'z8vcVsCdb';
       renderNewGameModalContent();
     });
   });
@@ -6090,6 +7249,9 @@ function wireEvents() {
       prefs.engineSource = next;
       savePrefs(prefs);
       state.engineRuntime = await engine.setSourceMode(next);
+      sf19Engine.syncOmenBridge(state.engineRuntime?.omenAvailable ? state.engineRuntime.omenHealth : null);
+      await Promise.resolve(sf19Engine.setSourceMode(next)).catch(() => {});
+      state.sf19Runtime = sf19Engine.getRuntimeInfo();
       renderSettingsModalContent();
       renderAll();
       if (wasAnalysing) {
@@ -6103,6 +7265,8 @@ function wireEvents() {
     const wasAnalysing = state.isAnalysisEnabled && !isGameOver();
     if (state.isAnalyzing || state.isEngineThinking) await stopAllSearches();
     state.engineRuntime = await engine.probeAndMaybeSwitchOmen();
+    sf19Engine.syncOmenBridge(state.engineRuntime?.omenAvailable ? state.engineRuntime.omenHealth : null);
+    state.sf19Runtime = sf19Engine.getRuntimeInfo();
     renderSettingsModalContent();
     renderAll();
     if (wasAnalysing) {
@@ -6219,7 +7383,7 @@ function registerServiceWorker() {
       return;
     }
     try {
-      const k = 'z8chess.sw.reloaded.v180';
+      const k = 'z8chess.sw.reloaded.v195';
       if (sessionStorage.getItem(k) && !userRequestedSwApply) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -6384,10 +7548,19 @@ engine.init().then(() => {
 
 // Expose clean diagnostic handle for automated QA (read-only)
 window.__Z8CHESS__ = {
+  appVersion: 'v1.9.5',
   getState: () => ({
+    appVersion: 'v1.9.5',
     lang: prefs.lang,
     boardTheme: prefs.boardTheme,
     playMode: state.playMode,
+    activeTurnEngine: state.activeTurnEngine,
+    sf19State: state.sf19State,
+    sf19Backend: (state.sf19Runtime || sf19Engine.getRuntimeInfo()).backend,
+    sf19Label: getSf19Label(),
+    sf19License: SF19_LICENSE_LABEL,
+    omenBridgeUrl: (state.engineRuntime || engine.getRuntimeInfo()).omenBaseUrl || null,
+    omenSf19Available: Boolean((state.engineRuntime || engine.getRuntimeInfo()).omenSf19Available),
     activeEloStyle: activeEloStyle(),
     strength: prefs.strength,
     evalFormat: prefs.evalFormat,
@@ -6441,10 +7614,17 @@ window.__Z8CHESS__ = {
     loadedGameMeta: state.loadedGameMeta ? { ...state.loadedGameMeta, rawPgn: undefined } : null,
     swUpdatePending: state.swUpdatePending,
     tournamentStatsAutoHideSec: getTournamentStatsAutoHideSec(),
+    labFeatures: { ...prefs.labFeatures },
+    mistakesCount: loadMistakeVault().length,
+    hasRefutationOffer: Boolean(state.labRefutationOffer),
+    hasRefutationPlayback: Boolean(state.labRefutationPlayback),
+    socraticStep: state.labSocraticState?.step || 0,
+    threatSan: state.labThreatState?.san || '',
     hintMove: state.hintMove,
     lastGameSummary: state.lastGameSummary,
     fen: displayedFen(),
   }),
+  mergePgnTextsForQa: (texts) => mergeTournamentPgnTexts(texts),
   getTournament: () => (state.tournament ? JSON.parse(JSON.stringify(state.tournament)) : null),
   getTournamentStats: () => (state.tournament ? computeTournamentStats(state.tournament) : null),
   getTournamentPgn: () => (state.tournament ? buildTournamentPgn(state.tournament) : ''),

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { computeTournamentStats } from './tournament.js?v=20261230-v180';
+import { computeTournamentStats } from './tournament.js?v=20261230-v195';
 
 function fmtN(val, d = 1, lang = 'sl') {
   if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
@@ -249,7 +249,10 @@ export function renderEngineEloPanel({
   tbl.className = 'ts-table eng-elo-tel-table';
   const thead = document.createElement('thead');
   const hr = document.createElement('tr');
-  for (const h of [tr('engEloMetricCol'), '8zVC (A)', isSl ? 'Nasprotnik (B)' : 'Opponent (B)']) {
+  const oppCol = String(agg.activeMatchup || '').includes(' vs ')
+    ? `${String(agg.activeMatchup).split(' vs ')[1].trim()} (B)`
+    : (isSl ? 'Nasprotnik (B)' : 'Opponent (B)');
+  for (const h of [tr('engEloMetricCol'), '8zVC (A)', oppCol]) {
     const th = document.createElement('th');
     th.textContent = h;
     hr.appendChild(th);

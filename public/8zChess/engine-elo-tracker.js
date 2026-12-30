@@ -8,7 +8,11 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { classifyTerminationKey } from './tournament.js?v=20261230-v180';
+import {
+  classifyTerminationKey,
+  isCdbTournamentMatchup,
+  isSf19TournamentMatchup,
+} from './tournament.js?v=20261230-v195';
 
 export const ENGINE_ELO_STORAGE_KEY = 'z8chess.engineElo.v1';
 export const ENGINE_ELO_SCHEMA = 'z8chess.engineElo.v1';
@@ -398,7 +402,7 @@ function buildEntryFromGames({
     if (g.telemetry) {
       mergeSideTelemetry(sideA, g.telemetry.sideA);
       mergeSideTelemetry(sideB, g.telemetry.sideB);
-      if (g.telemetry.cdbOpponentMoves > 0 && matchup === 'z8vcVsCdb') {
+      if (g.telemetry.cdbOpponentMoves > 0 && isCdbTournamentMatchup(matchup)) {
         cdb.trackedGames += 1;
         cdb.totalMoves += Number(g.telemetry.cdbMoves) || 0;
         cdb.totalOpponentMoves += Number(g.telemetry.cdbOpponentMoves) || 0;
@@ -406,7 +410,7 @@ function buildEntryFromGames({
           cdb.exitPlies.push(Number(g.telemetry.cdbExitPly));
         }
       }
-    } else if (Number.isFinite(Number(g.cdbMoves)) && Number(g.cdbMoves) >= 0 && matchup === 'z8vcVsCdb') {
+    } else if (Number.isFinite(Number(g.cdbMoves)) && Number(g.cdbMoves) >= 0 && isCdbTournamentMatchup(matchup)) {
       cdb.trackedGames += 1;
       cdb.totalMoves += Number(g.cdbMoves);
       cdb.totalOpponentMoves += Math.max(Number(g.cdbMoves), Math.ceil((Number(g.plies) || 0) / 2));
@@ -553,7 +557,11 @@ export function parseTournamentPgnForLedger(
     if (!['1-0', '0-1', '1/2-1/2'].includes(res)) continue;
     if (!dateStr && h.Date) dateStr = String(h.Date).replace(/\./g, '-');
     if (!tcLabel && h.TimeControl) tcLabel = formatTimeControlHeaderToShort(h.TimeControl);
-    if (!backendLabel && h.EngineBackend) backendLabel = String(h.EngineBackend).trim();
+    if (!backendLabel && h.EngineBackend) {
+      backendLabel = h.OpponentEngine
+        ? `${String(h.EngineBackend).trim()} vs ${String(h.OpponentEngine).trim()}`
+        : String(h.EngineBackend).trim();
+    }
 
     const f4 = String(parsed.startFen || '').trim().split(/\s+/).slice(0, 4).join(' ');
     const knownOp = opByFen4.get(f4) || null;
@@ -580,19 +588,35 @@ export function parseTournamentPgnForLedger(
   }
   if (parsedGames.length < 2) return null;
 
-  // Identify matchup & Side A (always canonicalize 8zVC as Side A when playing CDB+8zVC!)
+  // Identify matchup & Side A (always canonicalize 8zVC as Side A against CDB/SF19 opponents!)
   const allNames = parsedGames.slice(0, 2).map((g) => `${g.whiteName} ${g.blackName}`).join(' ');
   const isCdbMatch = /cdb|chessdb/i.test(allNames);
-  const matchup = isCdbMatch ? 'z8vcVsCdb' : 'engineVsEngine';
-  const playerALabel = isCdbMatch ? '8zVC' : (parsedGames[0].whiteName.replace(/\s*\([^)]*\)\s*$/, '') || '8zVC (A)');
-  const playerBLabel = isCdbMatch ? 'CDB+8zVC' : (parsedGames[0].blackName.replace(/\s*\([^)]*\)\s*$/, '') || '8zVC (B)');
+  const isSf19Match = /stockfish|\bsf19\b/i.test(allNames);
+  let matchup = 'engineVsEngine';
+  let playerALabel = parsedGames[0].whiteName.replace(/\s*\([^)]*\)\s*$/, '') || '8zVC (A)';
+  let playerBLabel = parsedGames[0].blackName.replace(/\s*\([^)]*\)\s*$/, '') || '8zVC (B)';
+  if (isSf19Match && isCdbMatch) {
+    matchup = 'z8vcVsCdbSf19';
+    playerALabel = '8zVC';
+    playerBLabel = 'CDB+SF19';
+  } else if (isSf19Match) {
+    matchup = 'z8vcVsSf19';
+    playerALabel = '8zVC';
+    playerBLabel = 'SF19';
+  } else if (isCdbMatch) {
+    matchup = 'z8vcVsCdb';
+    playerALabel = '8zVC';
+    playerBLabel = 'CDB+8zVC';
+  }
 
   const normalizedGames = parsedGames.map((g, idx) => {
     const pairIndex = Math.floor(idx / 2);
     let whiteSide;
-    if (isCdbMatch) {
-      const whiteIsCdb = /cdb|chessdb/i.test(g.whiteName);
-      whiteSide = whiteIsCdb ? 'B' : 'A';
+    if (isSf19Match || isCdbMatch) {
+      const whiteIsOpp = isSf19Match
+        ? /stockfish|\bsf19\b|cdb|chessdb/i.test(g.whiteName)
+        : /cdb|chessdb/i.test(g.whiteName);
+      whiteSide = whiteIsOpp ? 'B' : 'A';
     } else {
       whiteSide = idx % 2 === 0 ? 'A' : 'B';
     }

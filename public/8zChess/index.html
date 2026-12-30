@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v184">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v195">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -129,6 +129,15 @@
           </button>
         </div>
 
+        <!-- Compact Coaching & Analysis Quick-Tools Strip (auto-hides disabled tools, 0px layout jump) -->
+        <div id="labToolsBar" class="lab-tools-bar" role="group" aria-label="Trenerska orodja">
+          <button type="button" id="btnLabThreat" class="lab-tool-btn">🎯 Grožnja</button>
+          <button type="button" id="btnLabXray" class="lab-tool-btn" aria-pressed="false">🩻 Rentgen</button>
+          <button type="button" id="btnLabMistakes" class="lab-tool-btn">🧠 Napake (0)</button>
+          <button type="button" id="btnLabSpar" class="lab-tool-btn">🔭 Od tukaj</button>
+        </div>
+        <input type="file" id="fileInputMergePgn" accept=".pgn,.txt" multiple hidden>
+
         <!-- Compact Status Strip (Fixed-Height 0px Jump Lock) -->
         <div id="statusCard" class="status-strip" role="status" aria-live="polite">
           <div class="status-main-row">
@@ -181,7 +190,7 @@
 
     <!-- Discreet Footer with R5 Attribution & Mutual Links (ChessBest & BD x AI Lab) -->
     <footer class="app-footer">
-      <span id="footerAttribution">8zChess · 8zVC (C110_CV) WASM-SIMD128 · <span id="footerBuiltOnLabel">Osnovano na motorju</span> <a id="footerViridithasLink" href="https://github.com/cosmobobak/viridithas" target="_blank" rel="noopener noreferrer">Viridithas</a> (Cosmo Bobak · MIT · NNUE CC0-1.0)</span>
+      <span id="footerAttribution">8zChess v1.9.5 · 8zVC (C110_CV) WASM-SIMD128 · <span id="footerBuiltOnLabel">Osnovano na motorju</span> <a id="footerViridithasLink" href="https://github.com/cosmobobak/viridithas" target="_blank" rel="noopener noreferrer">Viridithas</a> (Cosmo Bobak · MIT · NNUE CC0-1.0) · <span id="footerSf19License">Stockfish 19 external UCI · GPL-3.0</span></span>
       <nav class="footer-links" aria-label="Sorodne aplikacije BD × AI Lab">
         <a id="footerChessBestLink" class="footer-link" href="/chess/" target="_blank" rel="noopener noreferrer" title="Odpri trenutni PGN v ChessBest">ChessBest ↗</a>
         <a class="footer-link is-lab" href="https://www.mdlxdcc.org/">BD × AI Lab ↗</a>
@@ -258,6 +267,8 @@
           <div class="choice-grid-2">
             <button type="button" id="btnTournMatchCdb" class="pill-btn is-active-gold" data-tourn-matchup="z8vcVsCdb">8zVC vs CDB+8zVC</button>
             <button type="button" id="btnTournMatchSelf" class="pill-btn" data-tourn-matchup="engineVsEngine">8zVC vs 8zVC</button>
+            <button type="button" id="btnTournMatchSf19" class="pill-btn" data-tourn-matchup="z8vcVsSf19">8zVC vs SF19</button>
+            <button type="button" id="btnTournMatchCdbSf19" class="pill-btn" data-tourn-matchup="z8vcVsCdbSf19">8zVC vs CDB+SF19</button>
           </div>
           <div id="tournCdbPolicyBox" class="cdb-policy-box">
             <span id="tournCdbPolicyLabel" class="sec-kicker is-cdb">IZBIRA POTEZ CHESSDB</span>
@@ -271,6 +282,7 @@
         <div class="card-section">
           <span id="tournSecGames" class="sec-kicker is-green">ŠTEVILO PARTIJ (PARNE TCEC OTVORITVE)</span>
           <div id="tournGamesChoices" class="tourn-games-grid"></div>
+          <p id="tournTcecAutoHint" class="tourn-tcec-hint">Parne TCEC otvoritve (200 · 50/50 [B+]/[Č+]) so v turnirju samodejno vklopljene.</p>
         </div>
 
         <div class="card-section">
@@ -399,6 +411,12 @@
         </div>
       </div>
 
+      <!-- Coaching & Analysis Tools (8 Independent ON/OFF Switches · v1.9.5) -->
+      <div id="labFeaturesSection" class="card-section is-cyan">
+        <span id="setSecLabFeatures" class="sec-kicker is-cyan">🧭 TRENERSKA IN ANALIZNA ORODJA</span>
+        <div id="labFeaturesList" class="lab-features-list"></div>
+      </div>
+
       <!-- ELO & Statistics vs 8zVC (3 Strictly Separated Profiles, 1:1 iOS v1.3.3) -->
       <div id="eloStatsSection" class="card-section is-gold">
         <div class="sec-head-row">
@@ -524,6 +542,7 @@
         </details>
         <div class="divider"></div>
         <p id="aboutViridithas" class="about-copy"></p>
+        <p id="aboutSf19License" class="about-copy"></p>
         <div class="choice-grid-2">
           <a id="aboutChessBestLink" class="pill-btn is-active-cyan" href="/chess/" target="_blank" rel="noopener noreferrer">ChessBest ↗</a>
           <a id="aboutHomeLink" class="pill-btn is-active-green" href="https://www.mdlxdcc.org/">MDL×DCC.org ↗</a>
@@ -532,7 +551,21 @@
     </div>
   </dialog>
 
+  <!-- ── Modal: Personal Mistake Vault (z8chess_mistakes_v1) ── -->
+  <dialog id="modalMistakes" class="app-modal" aria-labelledby="mistakesTitle">
+    <div class="modal-header">
+      <h2 id="mistakesTitle">🧠 Osebni zaklad napak</h2>
+      <button type="button" class="modal-close" data-close-modal="modalMistakes">Zapri</button>
+    </div>
+    <div class="modal-body">
+      <div id="mistakesList" class="mistakes-list"></div>
+      <div class="choice-row">
+        <button type="button" id="btnClearMistakes" class="pill-btn is-danger">Počisti vse</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20261230-v184" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261230-v195" type="module"></script>
 </body>
 </html>
