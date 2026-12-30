@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-lab-v1.8.0';
+const SHELL_CACHE = '8zchess-lab-v1.8.1';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -16,9 +16,9 @@ const SHELL_ASSETS = [
   '/8zChess-lab/styles.css',
   '/8zChess-lab/styles.css?v=20261230-v180lab',
   '/8zChess-lab/boot.js',
-  '/8zChess-lab/boot.js?v=20261230-v180lab',
+  '/8zChess-lab/boot.js?v=20261230-v181lab',
   '/8zChess-lab/app.js',
-  '/8zChess-lab/app.js?v=20261230-v180lab',
+  '/8zChess-lab/app.js?v=20261230-v181lab',
   '/8zChess-lab/autosave.js',
   '/8zChess-lab/autosave.js?v=20261230-v180lab',
   '/8zChess-lab/pgn-transfer.js',
@@ -69,6 +69,9 @@ function ensureIsolationHeaders(response, includeCoop = false) {
 }
 
 self.addEventListener('install', (event) => {
+  // Zero-mix guard (V4_CONTRARIAN_RHP8): DO NOT call self.skipWaiting() unconditionally in install!
+  // Keeps any running tournament tab pinned to its matching app.js + engine-worker.js pair until
+  // the client explicitly sends { type: '8Z_APPLY_UPDATE' } when idle or after user clicks Reload.
   event.waitUntil(
     caches.open(SHELL_CACHE).then(async (cache) => {
       await Promise.all(
@@ -78,9 +81,14 @@ self.addEventListener('install', (event) => {
             .catch(() => null)
         )
       );
-      await self.skipWaiting();
     })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event && event.data && event.data.type === '8Z_APPLY_UPDATE') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {

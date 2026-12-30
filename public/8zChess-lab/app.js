@@ -5560,8 +5560,8 @@ function wireEvents() {
   byId('btnInspTabThinking')?.addEventListener('click', () => setActivePanelTab('thinking'));
   byId('btnInspTabStats')?.addEventListener('click', () => setActivePanelTab('stats'));
 
-  // Zero-interrupt SW update banner controls
-  byId('btnSwUpdateApply')?.addEventListener('click', () => window.location.reload());
+  // Zero-interrupt SW update banner controls (triggers atomic 8Z_APPLY_UPDATE skipWaiting)
+  byId('btnSwUpdateApply')?.addEventListener('click', applyPendingSwUpdate);
   byId('btnSwUpdateDismiss')?.addEventListener('click', () => {
     state.swUpdateDismissed = true;
     renderSwUpdateBanner();
@@ -5938,30 +5938,74 @@ function wireEvents() {
   });
 }
 
-// ── PWA Service Worker Registration (Zero-Interrupt Guard: NEVER reloads mid-tournament!) ──
+// ── PWA Service Worker Registration (Zero-Mix & Zero-Interrupt Guard: NEVER skipWaiting/reload mid-tournament!) ──
+let pendingWaitingSw = null;
+let userRequestedSwApply = false;
+
+function isSafeToAutoApplySwUpdate() {
+  return !isTournamentRunning() && state.moveHistory.length === 0 && !state.tournament;
+}
+
+function applyPendingSwUpdate() {
+  userRequestedSwApply = true;
+  if (pendingWaitingSw) {
+    try {
+      pendingWaitingSw.postMessage({ type: '8Z_APPLY_UPDATE' });
+    } catch (_) {}
+    setTimeout(() => window.location.reload(), 1200);
+    return;
+  }
+  window.location.reload();
+}
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (!/^https?:$/.test(window.location.protocol)) return;
   const hadController = Boolean(navigator.serviceWorker.controller);
+
+  const onWaitingWorker = (worker) => {
+    if (!worker) return;
+    pendingWaitingSw = worker;
+    if (isSafeToAutoApplySwUpdate()) {
+      applyPendingSwUpdate();
+      return;
+    }
+    state.swUpdatePending = true;
+    state.swUpdateDismissed = false;
+    renderSwUpdateBanner();
+  };
+
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
-    // Zero-interrupt guarantee: NEVER auto-reload during a running tournament or active game!
-    if (isTournamentRunning() || state.moveHistory.length > 0 || state.tournament) {
+    if (!userRequestedSwApply && !isSafeToAutoApplySwUpdate()) {
       state.swUpdatePending = true;
       state.swUpdateDismissed = false;
       renderSwUpdateBanner();
       return;
     }
     try {
-      const k = '8zchess_lab.sw.reloaded.v180';
-      if (sessionStorage.getItem(k)) return;
+      const k = '8zchess_lab.sw.reloaded.v181';
+      if (sessionStorage.getItem(k) && !userRequestedSwApply) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
     window.location.reload();
   });
+
   navigator.serviceWorker
     .register('/8zChess-lab/sw.js', { scope: '/8zChess-lab/', updateViaCache: 'none' })
-    .then((reg) => reg.update().catch(() => {}))
+    .then((reg) => {
+      if (reg.waiting) onWaitingWorker(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            onWaitingWorker(nw);
+          }
+        });
+      });
+      reg.update().catch(() => {});
+    })
     .catch(() => {});
 }
 
