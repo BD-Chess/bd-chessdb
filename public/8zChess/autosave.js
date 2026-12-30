@@ -43,6 +43,7 @@ export function buildAutosaveSnapshot({ state, prefs, pgn, playerColor = null })
     moveHistory: (state.moveHistory || []).map((m) => ({
       uci: String(m.uci || ''),
       san: String(m.san || ''),
+      ...(m.source === 'cdb' ? { source: 'cdb' } : {}),
     })),
     gameMode: VALID_MODES.has(state.playMode) ? state.playMode : 'playWhite',
     playerColor: playerColor === 'w' || playerColor === 'b' ? playerColor : null,
@@ -153,6 +154,7 @@ export function reconstructGameFromAutosave(
         color: mover,
         fullmove,
         fenAfter,
+        ...(item && typeof item === 'object' && item.source === 'cdb' ? { source: 'cdb' } : {}),
       });
       const rk = repetitionKey(fenAfter);
       repetitionCounts[rk] = (repetitionCounts[rk] || 0) + 1;

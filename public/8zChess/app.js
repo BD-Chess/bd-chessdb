@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261230-v170';
+import { detectInitialLanguage, t } from './i18n.js?v=20261230-v171';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -58,7 +58,7 @@ import {
   loadAutosaveSnapshot,
   shouldRestoreAutosave,
   reconstructGameFromAutosave,
-} from './autosave.js?v=20261230-v170';
+} from './autosave.js?v=20261230-v171';
 import {
   ChessDbClient,
   cdbFenKey,
@@ -78,11 +78,13 @@ import {
   recordTournamentGame,
   computeTournamentStats,
   buildTournamentPgn,
+  buildTournamentMarkdownReport,
+  getTournamentExportBaseName,
   saveTournamentState,
   loadTournamentStateSync,
   loadTournamentStateWithIdb,
   clearTournamentState,
-} from './tournament.js?v=20261230-v170';
+} from './tournament.js?v=20261230-v171';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -240,10 +242,11 @@ const state = {
   playLearnTotalMoves: 0,
   playLearnFirstTryHits: 0,
 
-  // Paired Internal Tournament state (v1.7.0)
+  // Paired Internal Tournament state (v1.7.1)
   tournament: null, // active, paused, or completed tournament object (z8chess_tournament_v1)
   tournamentGameIndex: -1,
   tournamentWaitingNext: false,
+  tournamentStatsVisible: false,
   adjudicationTracker: createAdjudicationTracker(),
 
   // New Game modal draft
@@ -1258,7 +1261,7 @@ function scheduleChessDbMove(delayMs = 0) {
               to: chosen.to,
               promotion: chosen.promotion || undefined,
             },
-            { evaluatedScoreWhite: chosen.scoreCpWhite }
+            { evaluatedScoreWhite: chosen.scoreCpWhite, source: 'cdb' }
           );
           return;
         }
@@ -1947,6 +1950,7 @@ function commitMove(moveObj, meta = null) {
     color: mover,
     fullmove,
     fenAfter: nextFen,
+    ...(meta?.source === 'cdb' ? { source: 'cdb' } : {}),
   });
   state.viewingPly = state.moveHistory.length;
   state.selectedSquare = null;
@@ -2112,11 +2116,13 @@ function onTournamentGameFinished() {
     ? `${spec.blackLabel} (${getStrengthLabel(prefs.strength)})`
     : (spec.blackSide === 'A' ? engLabel : cdbLabel);
 
+  const cdbMovesCount = state.moveHistory.filter((m) => m.source === 'cdb').length;
   recordTournamentGame(state.tournament, {
     index: spec.index,
     result,
     termination,
     plies: state.moveHistory.length,
+    cdbMoves: state.tournament.matchup === 'engineVsEngine' ? null : cdbMovesCount,
     pgn,
     whiteName,
     blackName,
@@ -2127,6 +2133,7 @@ function onTournamentGameFinished() {
     state.tournament.status = 'completed';
     state.tournamentGameIndex = -1;
     state.tournamentWaitingNext = false;
+    state.tournamentStatsVisible = true;
     saveTournamentState(state.tournament);
     releaseWakeLock().catch(() => {});
     renderAll();
@@ -2153,6 +2160,9 @@ async function launchTournamentGame(index) {
   if (!spec) {
     state.tournament.status = 'completed';
     state.tournamentGameIndex = -1;
+    if (state.tournament.games.length >= 1) {
+      state.tournamentStatsVisible = true;
+    }
     saveTournamentState(state.tournament);
     await releaseWakeLock();
     renderAll();
@@ -2197,6 +2207,7 @@ async function startNewTournament() {
     adjudicate: state.draftTournAdjudicate,
     openings,
   });
+  state.tournamentStatsVisible = false;
   saveTournamentState(state.tournament);
   await launchTournamentGame(0);
 }
@@ -2236,7 +2247,7 @@ async function toggleTournamentPauseResume() {
   }
 }
 
-async function stopOrClearTournament() {
+async function clearTournamentCompletely() {
   clearTimeout(tournamentNextTimer);
   state.tournamentWaitingNext = false;
   const wasRunning = isTournamentRunning();
@@ -2245,6 +2256,7 @@ async function stopOrClearTournament() {
   }
   state.tournament = null;
   state.tournamentGameIndex = -1;
+  state.tournamentStatsVisible = false;
   clearTournamentState();
   if (wasRunning) {
     state.isSelfPlayPaused = true;
@@ -2252,6 +2264,47 @@ async function stopOrClearTournament() {
   }
   await releaseWakeLock();
   renderAll();
+}
+
+async function stopOrClearTournament() {
+  if (!state.tournament) return;
+  const hasPlayedGames = (state.tournament.games?.length || 0) >= 1;
+  if (state.tournament.status !== 'completed' && hasPlayedGames) {
+    clearTimeout(tournamentNextTimer);
+    state.tournamentWaitingNext = false;
+    state.tournament.status = 'completed';
+    state.tournamentGameIndex = -1;
+    state.isSelfPlayPaused = true;
+    state.tournamentStatsVisible = true;
+    saveTournamentState(state.tournament);
+    await stopAllSearches();
+    await releaseWakeLock();
+    renderAll();
+    return;
+  }
+  await clearTournamentCompletely();
+}
+
+function toggleTournamentStatsOverlay() {
+  if (!state.tournament || !(state.tournament.games?.length > 0)) return;
+  state.tournamentStatsVisible = !state.tournamentStatsVisible;
+  renderTournamentBar();
+  renderTournamentStatsOverlay();
+}
+
+async function openTournamentGameOnBoard(gameIndex) {
+  if (!state.tournament || !Array.isArray(state.tournament.games)) return;
+  const rec = state.tournament.games.find((g) => g.index === gameIndex);
+  if (isTournamentRunning()) {
+    await toggleTournamentPauseResume();
+  }
+  state.tournamentStatsVisible = false;
+  if (rec && rec.pgn && rec.pgn.trim()) {
+    await loadPositionOrPgn(rec.pgn);
+  } else {
+    renderTournamentBar();
+    renderTournamentStatsOverlay();
+  }
 }
 
 function downloadTournamentPgn() {
@@ -2262,7 +2315,34 @@ function downloadTournamentPgn() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `8zChess_TCEC_Tournament_${state.tournament.games.length}of${state.tournament.totalGames}_${new Date().toISOString().slice(0, 10)}.pgn`;
+  a.download = `${getTournamentExportBaseName(state.tournament)}.pgn`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
+
+function getTournamentMarkdownString() {
+  if (!state.tournament || !state.tournament.games?.length) return '';
+  const tcObj = TIME_CONTROLS[state.tournament.timeControlId];
+  const tcLabel = tcObj ? (prefs.lang === 'sl' ? (tcObj.labelSl || tcObj.label) : tcObj.label) : state.tournament.timeControlId;
+  const strengthLabel = getStrengthLabel(state.tournament.strengthId || prefs.strength);
+  return buildTournamentMarkdownReport(state.tournament, {
+    lang: prefs.lang,
+    timeControlLabel: tcLabel,
+    strengthLabel,
+  });
+}
+
+function downloadTournamentMd() {
+  const md = getTournamentMarkdownString();
+  if (!md) return false;
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${getTournamentExportBaseName(state.tournament)}.md`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -2937,14 +3017,401 @@ function renderTournamentBar() {
     opEl.textContent = '';
   }
 
+  const btnStats = byId('btnTournToggleStats');
   const btnPR = byId('btnTournPauseResume');
   const btnExp = byId('btnTournExportPgn');
+  const btnMd = byId('btnTournExportMd');
   const btnStop = byId('btnTournStopClear');
+  if (btnStats) {
+    btnStats.disabled = stats.completed === 0;
+    const isOpen = state.tournamentStatsVisible && stats.completed > 0;
+    btnStats.textContent = isOpen ? tr('tournBoardBtn') : tr('tournStatsBtn');
+    btnStats.classList.toggle('is-active', isOpen);
+    btnStats.setAttribute('aria-pressed', String(isOpen));
+  }
   btnPR.hidden = isDone;
   btnPR.textContent = isPaused ? tr('tournResumeBtn') : `⏸ ${tr('pause')}`;
   btnExp.disabled = stats.completed === 0;
   btnExp.textContent = `${tr('tournExportShort')} (${stats.completed})`;
+  if (btnMd) {
+    btnMd.disabled = stats.completed === 0;
+    btnMd.textContent = tr('tournMdShort');
+    btnMd.title = tr('tournMdTooltip');
+  }
   btnStop.textContent = isDone ? tr('tournClearBtn') : tr('tournStopBtn');
+}
+
+function fmtLocaleNum(val, decimals = 1) {
+  if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
+  const s = Number(val).toFixed(decimals);
+  return prefs.lang === 'sl' ? s.replace('.', ',') : s;
+}
+
+function fmtLocaleScore(val) {
+  const n = Number(val) || 0;
+  const s = Number.isInteger(n) ? `${n}.0` : n.toFixed(1);
+  return prefs.lang === 'sl' ? s.replace('.', ',') : s;
+}
+
+function shortResultLabel(res) {
+  if (res === '1/2-1/2') return '½';
+  if (res === '1-0' || res === '0-1') return res;
+  return '—';
+}
+
+function renderTournamentStatsOverlay() {
+  const overlay = byId('tourneyStatsOverlay');
+  if (!overlay) return;
+  const tourn = state.tournament;
+  if (!tourn || !state.tournamentStatsVisible || !(tourn.games?.length > 0)) {
+    overlay.hidden = true;
+    return;
+  }
+
+  const st = computeTournamentStats(tourn);
+  const isSl = prefs.lang === 'sl';
+  const pctSuffix = isSl ? ' %' : '%';
+  overlay.hidden = false;
+  overlay.setAttribute('aria-label', tr('tournStatsTitle'));
+  overlay.innerHTML = '';
+
+  // Sticky Header
+  const head = document.createElement('div');
+  head.className = 'ts-head';
+
+  const headLeft = document.createElement('div');
+  headLeft.className = 'ts-head-left';
+  const titleEl = document.createElement('span');
+  titleEl.className = 'ts-title';
+  titleEl.textContent = `📊 ${tr('tournStatsTitle')}`;
+  const progPill = document.createElement('span');
+  progPill.className = 'ts-progress-pill';
+  progPill.textContent = `${st.completed}/${st.totalGames}`;
+  headLeft.append(titleEl, progPill);
+
+  const headActions = document.createElement('div');
+  headActions.className = 'ts-head-actions';
+  const mdBtn = document.createElement('button');
+  mdBtn.type = 'button';
+  mdBtn.id = 'btnOverlayExportMd';
+  mdBtn.className = 'tourn-btn is-amber';
+  mdBtn.textContent = tr('tournMdShort');
+  mdBtn.title = tr('tournMdTooltip');
+  mdBtn.addEventListener('click', downloadTournamentMd);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.id = 'btnOverlayCloseBoard';
+  closeBtn.className = 'tourn-btn is-gold is-active';
+  closeBtn.textContent = tr('tournBoardBtn');
+  closeBtn.addEventListener('click', toggleTournamentStatsOverlay);
+
+  headActions.append(mdBtn, closeBtn);
+  head.append(headLeft, headActions);
+  overlay.appendChild(head);
+
+  // Scrollable Body
+  const body = document.createElement('div');
+  body.className = 'ts-body';
+
+  // 1. Hero Score Card
+  const hero = document.createElement('div');
+  hero.className = 'ts-hero';
+  const heroTop = document.createElement('div');
+  heroTop.className = 'ts-hero-top';
+  const matchupEl = document.createElement('span');
+  matchupEl.className = 'ts-matchup';
+  matchupEl.textContent = `${st.playerALabel} vs ${st.playerBLabel}`;
+  const scoreEl = document.createElement('span');
+  const scoreCls = st.scoreA > st.scoreB ? '' : (st.scoreA < st.scoreB ? 'is-neg' : 'is-even');
+  scoreEl.className = `ts-score-main ${scoreCls}`.trim();
+  scoreEl.textContent = `${fmtLocaleScore(st.scoreA)} – ${fmtLocaleScore(st.scoreB)} (${fmtLocaleNum(st.pctA * 100, 1)}${pctSuffix})`;
+  heroTop.append(matchupEl, scoreEl);
+
+  const pills = document.createElement('div');
+  pills.className = 'ts-hero-pills';
+
+  const wdlPill = document.createElement('span');
+  wdlPill.className = 'ts-pill';
+  wdlPill.textContent = `+${st.winsA} =${st.draws} -${st.lossesA}`;
+
+  const eloPill = document.createElement('span');
+  const eloTone = st.eloDiff > 0 ? 'is-pos' : (st.eloDiff < 0 ? 'is-neg' : '');
+  eloPill.className = `ts-pill ${eloTone}`.trim();
+  const eloMain = isSl ? st.eloExactStr.replace('.', ',') : st.eloExactStr;
+  eloPill.textContent = `ΔElo ${eloMain}${st.eloCi95 != null ? ` ± ${fmtLocaleNum(st.eloCi95, 1)}` : ''}`;
+
+  const losPill = document.createElement('span');
+  const losTone = st.losPct != null ? (st.losPct >= 60 ? 'is-pos' : (st.losPct <= 40 ? 'is-neg' : 'is-cyan')) : '';
+  losPill.className = `ts-pill ${losTone}`.trim();
+  losPill.textContent = `LOS ${st.losPct != null ? `${fmtLocaleNum(st.losPct, 1)}${pctSuffix}` : '—'}`;
+
+  const pairPill = document.createElement('span');
+  pairPill.className = 'ts-pill is-cyan';
+  pairPill.textContent = `${tr('tournStatsPairs')} ${st.completedPairs}/${st.pairCount}`;
+
+  pills.append(wdlPill, eloPill, losPill, pairPill);
+  hero.append(heroTop, pills);
+  body.appendChild(hero);
+
+  // 2. Pentanomial Card
+  const ptnCard = document.createElement('div');
+  ptnCard.className = 'ts-card';
+  const ptnHead = document.createElement('div');
+  ptnHead.className = 'ts-kicker-row';
+  const ptnK = document.createElement('span');
+  ptnK.className = 'ts-kicker';
+  ptnK.textContent = 'PENTANOMIAL [LL, LD, WL+DD, WD, WW]';
+  const ptnSub = document.createElement('span');
+  ptnSub.className = 'ts-kicker-sub';
+  ptnSub.textContent = `DD: ${st.ptnmlDD} · WL: ${st.ptnmlWL}`;
+  ptnHead.append(ptnK, ptnSub);
+
+  const ptnGrid = document.createElement('div');
+  ptnGrid.className = 'ts-ptnml-grid';
+  const ptnDefs = [
+    { lbl: 'LL', idx: 0, cls: 'is-bad' },
+    { lbl: 'LD', idx: 1, cls: 'is-bad' },
+    { lbl: 'WL+DD', idx: 2, cls: '', sub: `${st.ptnmlWL}+${st.ptnmlDD}` },
+    { lbl: 'WD', idx: 3, cls: 'is-good' },
+    { lbl: 'WW', idx: 4, cls: 'is-good' },
+  ];
+  for (const def of ptnDefs) {
+    const cell = document.createElement('div');
+    cell.className = `ts-ptnml-cell ${st.ptnml[def.idx] > 0 ? def.cls : ''}`.trim();
+    const l = document.createElement('span');
+    l.className = 'ts-ptnml-lbl';
+    l.textContent = def.lbl;
+    const v = document.createElement('span');
+    v.className = 'ts-ptnml-val';
+    v.textContent = String(st.ptnml[def.idx]);
+    cell.append(l, v);
+    if (def.sub) {
+      const s = document.createElement('span');
+      s.className = 'ts-ptnml-sub';
+      s.textContent = def.sub;
+      cell.appendChild(s);
+    }
+    ptnGrid.appendChild(cell);
+  }
+  ptnCard.append(ptnHead, ptnGrid);
+  body.appendChild(ptnCard);
+
+  // 3. Two-column Compact Metrics: By Color + Length & CDB
+  const grid2 = document.createElement('div');
+  grid2.className = 'ts-grid-2';
+
+  const makeKvRow = (k, v) => {
+    const r = document.createElement('div');
+    r.className = 'ts-kv-row';
+    const ke = document.createElement('span');
+    ke.className = 'ts-kv-key';
+    ke.textContent = k;
+    const ve = document.createElement('span');
+    ve.className = 'ts-kv-val';
+    ve.textContent = v;
+    r.append(ke, ve);
+    return r;
+  };
+
+  const colorCard = document.createElement('div');
+  colorCard.className = 'ts-card';
+  const colorK = document.createElement('span');
+  colorK.className = 'ts-kicker';
+  colorK.textContent = tr('tournStatsColorHead');
+  const colorList = document.createElement('div');
+  colorList.className = 'ts-kv-list';
+  const wA = st.byColor.aWhite;
+  const bA = st.byColor.aBlack;
+  const ov = st.byColor.overall;
+  colorList.append(
+    makeKvRow(
+      tr('tournStatsWhiteA', { side: st.playerALabel }),
+      `+${wA.wins}=${wA.draws}-${wA.losses} (${fmtLocaleNum(wA.pct * 100, 1)}${pctSuffix})`
+    ),
+    makeKvRow(
+      tr('tournStatsBlackA', { side: st.playerALabel }),
+      `+${bA.wins}=${bA.draws}-${bA.losses} (${fmtLocaleNum(bA.pct * 100, 1)}${pctSuffix})`
+    ),
+    makeKvRow(
+      tr('tournStatsOverallColor'),
+      `${ov.whiteWins} / ${ov.draws} / ${ov.blackWins}`
+    )
+  );
+  colorCard.append(colorK, colorList);
+
+  const lenCard = document.createElement('div');
+  lenCard.className = 'ts-card';
+  const lenK = document.createElement('span');
+  lenK.className = 'ts-kicker';
+  lenK.textContent = tr('tournStatsLenCdbHead');
+  const lenList = document.createElement('div');
+  lenList.className = 'ts-kv-list';
+  lenList.append(
+    makeKvRow(
+      isSl ? 'Poteze' : 'Moves',
+      tr('tournStatsMovesAvgMed', {
+        avg: fmtLocaleNum(st.length.avgMoves, 1),
+        med: fmtLocaleNum(st.length.medianMoves, 1),
+      })
+    ),
+    makeKvRow(
+      isSl ? 'Min–Maks' : 'Min–Max',
+      tr('tournStatsMovesRange', { min: st.length.minMoves, max: st.length.maxMoves })
+    ),
+    makeKvRow(
+      'CDB',
+      st.cdb.trackedGames > 0
+        ? tr('tournStatsCdbAvg', { avg: fmtLocaleNum(st.cdb.avgMoves, 1) })
+        : tr('tournStatsCdbNone')
+    )
+  );
+  lenCard.append(lenK, lenList);
+
+  grid2.append(colorCard, lenCard);
+  body.appendChild(grid2);
+
+  // 4. Terminations Card
+  const termCard = document.createElement('div');
+  termCard.className = 'ts-card';
+  const termK = document.createElement('span');
+  termK.className = 'ts-kicker';
+  termK.textContent = tr('tournStatsTermHead');
+  const termWrap = document.createElement('div');
+  termWrap.className = 'ts-chips-wrap';
+  const termDefs = [
+    ['resign', tr('tournTermResign')],
+    ['adjDraw', tr('tournTermAdjDraw')],
+    ['checkmate', tr('tournTermMate')],
+    ['threefold', tr('tournTermThreefold')],
+    ['fiftyMove', tr('tournTermFifty')],
+    ['timeout', tr('tournTermTimeout')],
+    ['stalemate', tr('tournTermStalemate')],
+    ['insufficient', tr('tournTermInsuff')],
+    ['other', tr('tournTermOther')],
+  ];
+  for (const [key, label] of termDefs) {
+    const cnt = st.terminations[key] || 0;
+    if (!cnt) continue;
+    const chip = document.createElement('span');
+    chip.className = 'ts-term-chip';
+    const strong = document.createElement('strong');
+    strong.textContent = String(cnt);
+    chip.append(document.createTextNode(`${label}: `), strong);
+    termWrap.appendChild(chip);
+  }
+  termCard.append(termK, termWrap);
+  body.appendChild(termCard);
+
+  // Helper to render a compact pairs table with clickable games
+  const makePairsTable = (pairRows) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'ts-table-wrap';
+    const table = document.createElement('table');
+    table.className = 'ts-table';
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    const headers = [
+      '#',
+      isSl ? 'Otvoritev' : 'Opening',
+      `${st.playerALabel} (${isSl ? 'B' : 'W'})`,
+      `${st.playerALabel} (${isSl ? 'Č' : 'B'})`,
+      isSl ? 'Par' : 'Pair',
+    ];
+    for (const h of headers) {
+      const th = document.createElement('th');
+      th.textContent = h;
+      hr.appendChild(th);
+    }
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    const makeGameCell = (gameRec) => {
+      const td = document.createElement('td');
+      if (!gameRec) {
+        td.textContent = '—';
+        return td;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const tone = gameRec.scoreForA === 1 ? 'is-win' : (gameRec.scoreForA === 0 ? 'is-loss' : '');
+      btn.className = `ts-game-btn ${tone}`.trim();
+      btn.textContent = shortResultLabel(gameRec.result);
+      btn.title = `R${gameRec.round} · ${gameRec.whiteName} vs ${gameRec.blackName} · ${gameRec.result} (${Math.ceil((gameRec.plies || 0) / 2)} ${isSl ? 'potez' : 'moves'})`;
+      btn.addEventListener('click', () => openTournamentGameOnBoard(gameRec.index));
+      td.appendChild(btn);
+      return td;
+    };
+
+    for (const p of pairRows) {
+      const trEl = document.createElement('tr');
+      const tdNum = document.createElement('td');
+      tdNum.className = 'ts-col-num';
+      tdNum.textContent = String(p.pairNumber);
+
+      const tdOp = document.createElement('td');
+      tdOp.className = 'ts-col-op';
+      tdOp.title = `${p.openingEco ? `${p.openingEco} · ` : ''}${p.openingName}`;
+      if (p.openingEco) {
+        const ecoSp = document.createElement('span');
+        ecoSp.className = 'ts-col-eco';
+        ecoSp.textContent = p.openingEco;
+        tdOp.appendChild(ecoSp);
+      }
+      tdOp.appendChild(document.createTextNode(p.openingName));
+
+      const tdOut = document.createElement('td');
+      const outBadge = document.createElement('span');
+      const outTone = (p.outcome === 'WW' || p.outcome === 'WD')
+        ? 'is-good'
+        : ((p.outcome === 'LL' || p.outcome === 'LD') ? 'is-bad' : '');
+      outBadge.className = `ts-outcome-badge ${outTone}`.trim();
+      outBadge.textContent = p.outcome;
+      tdOut.appendChild(outBadge);
+
+      trEl.append(tdNum, tdOp, makeGameCell(p.game1), makeGameCell(p.game2), tdOut);
+      tbody.appendChild(trEl);
+    }
+
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    return wrap;
+  };
+
+  // 5. Decisive Pairs Card (WW / WD / LD / LL)
+  const decCard = document.createElement('div');
+  decCard.className = 'ts-card';
+  const decHead = document.createElement('div');
+  decHead.className = 'ts-kicker-row';
+  const decK = document.createElement('span');
+  decK.className = 'ts-kicker';
+  decK.textContent = tr('tournStatsDecisiveHead', { n: st.decisivePairs.length });
+  const decHint = document.createElement('span');
+  decHint.className = 'ts-hint-line';
+  decHint.textContent = tr('tournStatsClickHint');
+  decHead.append(decK, decHint);
+  decCard.appendChild(decHead);
+  if (st.decisivePairs.length > 0) {
+    decCard.appendChild(makePairsTable(st.decisivePairs));
+  } else {
+    const empty = document.createElement('span');
+    empty.className = 'ts-hint-line';
+    empty.textContent = tr('tournStatsNoDecisive');
+    decCard.appendChild(empty);
+  }
+  body.appendChild(decCard);
+
+  // 6. All Played Pairs Card
+  const allCard = document.createElement('div');
+  allCard.className = 'ts-card';
+  const allK = document.createElement('span');
+  allK.className = 'ts-kicker';
+  allK.textContent = tr('tournStatsAllPairsHead', { n: st.pairs.length });
+  allCard.append(allK, makePairsTable(st.pairs));
+  body.appendChild(allCard);
+
+  overlay.appendChild(body);
 }
 
 function renderClocks() {
@@ -3861,6 +4328,7 @@ function renderAll() {
   renderEvalBar();
   renderBoard();
   renderBoardOverlays();
+  renderTournamentStatsOverlay();
   renderNavStrip();
   renderQuickModeBar();
   renderStatus();
@@ -3940,6 +4408,11 @@ function renderNewGameModalContent() {
       const bExp = byId('btnModalTournExport');
       bExp.disabled = stats.completed === 0;
       bExp.textContent = tr('tournExportBtn');
+      const bMd = byId('btnModalTournExportMd');
+      if (bMd) {
+        bMd.disabled = stats.completed === 0;
+        bMd.textContent = tr('tournMdFullBtn');
+      }
       byId('btnModalTournClear').textContent = tr('tournClearBtn');
     } else {
       savedCard.hidden = true;
@@ -4215,6 +4688,8 @@ function openExportModal() {
       byId('exportTournSummary').textContent = `+${stats.winsA} =${stats.draws} -${stats.lossesA} · Ptnml [${stats.ptnml.join(',')}] · ΔElo ${stats.eloStr}`;
       byId('btnCopyTournPgn').textContent = tr('tournCopyBtn');
       byId('btnDownloadTournPgn').textContent = tr('tournExportBtn');
+      const btnExpMd = byId('btnDownloadTournMd');
+      if (btnExpMd) btnExpMd.textContent = tr('tournMdFullBtn');
     } else {
       tournSec.hidden = true;
     }
@@ -4829,8 +5304,10 @@ function wireEvents() {
   });
 
   // Tournament Bar Controls
+  byId('btnTournToggleStats')?.addEventListener('click', toggleTournamentStatsOverlay);
   byId('btnTournPauseResume')?.addEventListener('click', toggleTournamentPauseResume);
   byId('btnTournExportPgn')?.addEventListener('click', downloadTournamentPgn);
+  byId('btnTournExportMd')?.addEventListener('click', downloadTournamentMd);
   byId('btnTournStopClear')?.addEventListener('click', stopOrClearTournament);
 
   // New Game modal controls
@@ -4867,8 +5344,9 @@ function wireEvents() {
     }
   });
   byId('btnModalTournExport')?.addEventListener('click', downloadTournamentPgn);
+  byId('btnModalTournExportMd')?.addEventListener('click', downloadTournamentMd);
   byId('btnModalTournClear')?.addEventListener('click', async () => {
-    await stopOrClearTournament();
+    await clearTournamentCompletely();
     renderNewGameModalContent();
   });
 
@@ -5049,6 +5527,7 @@ function wireEvents() {
     } catch (_) {}
   });
   byId('btnDownloadTournPgn')?.addEventListener('click', downloadTournamentPgn);
+  byId('btnDownloadTournMd')?.addEventListener('click', downloadTournamentMd);
 
   // Settings modal controls
   document.querySelectorAll('[data-engine-src]').forEach((btn) => {
@@ -5151,7 +5630,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = 'z8chess.sw.reloaded.v170';
+      const k = 'z8chess.sw.reloaded.v171';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -5242,10 +5721,14 @@ function restoreAutosaveOnBoot() {
 
 function restoreTournamentOnBoot() {
   const saved = loadTournamentStateSync();
+  const hadSavedSync = Boolean(saved);
   if (saved) {
     if (saved.status === 'running') saved.status = 'paused';
     state.tournament = saved;
     state.tournamentGameIndex = saved.games.length < saved.totalGames ? saved.games.length : -1;
+    if (saved.status === 'completed' && saved.games.length >= 1) {
+      state.tournamentStatsVisible = true;
+    }
   }
   // Reconcile asynchronously with IndexedDB (restores full 100-game PGNs if localStorage trimmed)
   loadTournamentStateWithIdb().then((full) => {
@@ -5255,7 +5738,11 @@ function restoreTournamentOnBoot() {
       if (!isTournamentRunning()) {
         state.tournament = full;
         state.tournamentGameIndex = full.games.length < full.totalGames ? full.games.length : -1;
+        if (!hadSavedSync && full.status === 'completed' && full.games.length >= 1) {
+          state.tournamentStatsVisible = true;
+        }
         renderTournamentBar();
+        renderTournamentStatsOverlay();
       }
     }
   }).catch(() => {});
@@ -5346,6 +5833,7 @@ window.__Z8CHESS__ = {
     tournamentCompleted: state.tournament?.games?.length || 0,
     tournamentTotal: state.tournament?.totalGames || 0,
     tournamentGameIndex: state.tournamentGameIndex,
+    tournamentStatsVisible: state.tournamentStatsVisible,
     hintMove: state.hintMove,
     lastGameSummary: state.lastGameSummary,
     fen: displayedFen(),
@@ -5353,6 +5841,7 @@ window.__Z8CHESS__ = {
   getTournament: () => (state.tournament ? JSON.parse(JSON.stringify(state.tournament)) : null),
   getTournamentStats: () => (state.tournament ? computeTournamentStats(state.tournament) : null),
   getTournamentPgn: () => (state.tournament ? buildTournamentPgn(state.tournament) : ''),
+  getTournamentMd: () => getTournamentMarkdownString(),
   getEloStore: () => JSON.parse(JSON.stringify(eloTracker.store)),
   getDeepCacheEntry: (fen) => deepEvalCache.inspect(fen || displayedFen()),
 };

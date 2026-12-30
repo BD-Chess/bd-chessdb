@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v170">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v171">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -53,8 +53,10 @@
         <span id="tournBarOpening" class="tourn-bar-opening"></span>
       </div>
       <div class="tourn-bar-actions">
+        <button type="button" id="btnTournToggleStats" class="tourn-btn is-gold" disabled>📊 Statistika</button>
         <button type="button" id="btnTournPauseResume" class="tourn-btn is-green">⏸ Premor</button>
         <button type="button" id="btnTournExportPgn" class="tourn-btn is-cyan">⇪ PGN</button>
+        <button type="button" id="btnTournExportMd" class="tourn-btn is-amber" title="Prenesi Markdown poročilo turnirja (.md)" disabled>📄 .md</button>
         <button type="button" id="btnTournStopClear" class="tourn-btn is-red">■ Končaj</button>
       </div>
     </div>
@@ -81,6 +83,7 @@
             <div id="boardGrid" class="board-grid" role="grid" aria-label="Interaktivna šahovnica"></div>
             <svg id="boardArrowsSvg" class="board-arrows-svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
             <div id="boardBadgesLayer" class="board-badges-layer" aria-label="Ocene potez analize"></div>
+            <section id="tourneyStatsOverlay" class="tourn-stats-overlay" role="region" aria-label="Statistika turnirja" hidden></section>
           </div>
         </div>
 
@@ -235,6 +238,7 @@
           <div class="choice-row">
             <button type="button" id="btnModalTournResume" class="pill-btn is-active-green">▶ Nadaljuj turnir</button>
             <button type="button" id="btnModalTournExport" class="pill-btn is-active-cyan">⇪ Izvozi vse partije (.pgn)</button>
+            <button type="button" id="btnModalTournExportMd" class="pill-btn is-active-gold">📄 Poročilo (.md)</button>
             <button type="button" id="btnModalTournClear" class="pill-btn is-danger">✕ Počisti</button>
           </div>
         </div>
@@ -348,9 +352,10 @@
       <div id="exportTournamentSection" class="card-section is-gold" hidden>
         <span id="exportTournLabel" class="sec-kicker is-gold">TURNIRSKI PGN</span>
         <div id="exportTournSummary" class="tourn-saved-stats"></div>
-        <div class="choice-grid-2">
+        <div class="choice-row">
           <button type="button" id="btnCopyTournPgn" class="pill-btn is-active-green">Kopiraj turnirski PGN</button>
           <button type="button" id="btnDownloadTournPgn" class="pill-btn is-active-cyan">Izvozi vse partije (.pgn)</button>
+          <button type="button" id="btnDownloadTournMd" class="pill-btn is-active-gold">📄 Poročilo (.md)</button>
         </div>
       </div>
       <div id="exportToast" class="toast-msg" hidden></div>
@@ -500,6 +505,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20261230-v170" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261230-v171" type="module"></script>
 </body>
 </html>

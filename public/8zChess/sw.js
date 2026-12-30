@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-shell-v1.7.0-20261230';
+const SHELL_CACHE = '8zchess-v1.7.1';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -15,21 +15,21 @@ const SHELL_ASSETS = [
   '/8zChess/',
   '/8zChess/index.html',
   '/8zChess/styles.css',
-  '/8zChess/styles.css?v=20261230-v170',
+  '/8zChess/styles.css?v=20261230-v171',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20261230-v170',
+  '/8zChess/boot.js?v=20261230-v171',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20261230-v170',
+  '/8zChess/app.js?v=20261230-v171',
   '/8zChess/autosave.js',
-  '/8zChess/autosave.js?v=20261230-v170',
+  '/8zChess/autosave.js?v=20261230-v171',
   '/8zChess/chessdb-client.js',
   '/8zChess/chessdb-client.js?v=20261229-v160',
   '/8zChess/tcec-openings.js',
   '/8zChess/tcec-openings.js?v=20261230-v170',
   '/8zChess/tournament.js',
-  '/8zChess/tournament.js?v=20261230-v170',
+  '/8zChess/tournament.js?v=20261230-v171',
   '/8zChess/i18n.js',
-  '/8zChess/i18n.js?v=20261230-v170',
+  '/8zChess/i18n.js?v=20261230-v171',
   '/8zChess/pieces.js',
   '/8zChess/top-games.js',
   '/8zChess/chess-logic.js',
@@ -87,7 +87,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then(async (keys) => {
       await Promise.all(
         keys
-          .filter((k) => k.startsWith('8zchess-shell-') && k !== SHELL_CACHE)
+          .filter((k) => (k.startsWith('8zchess-shell-') || (k.startsWith('8zchess-v') && !k.startsWith('8zchess-nnue-'))) && k !== SHELL_CACHE)
           .map((oldKey) => caches.delete(oldKey))
       );
       await self.clients.claim();
