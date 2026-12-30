@@ -25,7 +25,7 @@
     var th = localStorage.getItem('mdlxdcc-theme');
     d.setAttribute('data-theme', th === 'light' ? 'light' : 'dark');
     var fs = parseFloat(localStorage.getItem('mdlxdcc-font') || localStorage.getItem('bd-zgodba-fs'));
-    if (fs >= 0.8 && fs <= 1.5) d.style.setProperty('--scale', fs);
+    if (fs >= 0.7 && fs <= 2.0) d.style.setProperty('--scale', fs);
   } catch (e) {}
 })();
 </script>
@@ -171,6 +171,7 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 <link href="../assets/ai-collaborators-zbor6.css?v=20261222-v21" rel="stylesheet"/>
+<link href="../assets/bd-quick-showcase.css?v=20261230-r2b" rel="stylesheet"/>
 </head>
 <body data-view="kratka">
 <header class="bar">
@@ -182,8 +183,7 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 <button aria-selected="false" data-v="daljsa" id="lv-daljsa" role="tab" type="button">Daljša tehnična</button>
 </div>
 <div class="tools">
-<button aria-label="Manjša pisava" id="fs-down" type="button">A−</button>
-<button aria-label="Večja pisava" id="fs-up" type="button">A+</button>
+<span class="fs-group" role="group" aria-label="Velikost pisave"><button aria-label="Manjša pisava" id="fs-down" type="button">−</button><button aria-label="Ponastavi pisavo na 100 %" id="fs-reset" type="button">100 %</button><button aria-label="Večja pisava" id="fs-up" type="button">+</button></span>
 <button aria-label="Preklopi temo" id="theme" type="button">Svetlo</button>
 <a aria-label="English version" class="lang-link" href="../story/" hreflang="en" lang="en">EN</a>
 </div>
@@ -191,6 +191,492 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 </div>
 </header>
 <main class="wrap" id="vsebina">
+<details class="qs-shell" id="quick-showcase-shell">
+  <summary class="qs-shell-summary">
+    <span class="qs-shell-copy">
+      <span class="qs-shell-kicker">BD × AI LAB · HITRI PREGLED</span>
+      <span class="qs-shell-title" id="qs-heading">Kaj smo ustvarili skupaj?</span>
+      <span class="qs-shell-hint">Za vsakogar (18+6) · Za strokovnjake (18+7) — tapni za pregled</span>
+    </span>
+    <span class="qs-shell-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+  </summary>
+<section class="qs-entry" id="kaj-smo-ustvarili" aria-labelledby="qs-heading">
+  <header class="qs-head">
+    <p class="qs-intro">Izberi pogled in se dotakni teme, ki te zanima — spodaj ostaja celotna zgodba.</p>
+    <div class="qs-head-bar">
+      <div class="qs-tabs" role="tablist" aria-label="Izbor občinstva">
+        <button type="button" role="tab" id="qs-tab-general" data-qs-tab="general" aria-controls="qs-panel-general" aria-selected="true">Za vsakogar</button>
+        <button type="button" role="tab" id="qs-tab-expert" data-qs-tab="expert" aria-controls="qs-panel-expert" aria-selected="false" tabindex="-1">Za strokovnjake</button>
+      </div>
+      <a class="qs-jump" href="#uvod">Nadaljuj na zgodbo ↓</a>
+    </div>
+  </header>
+
+  <div class="qs-panel" id="qs-panel-general" data-qs-panel="general" role="tabpanel" aria-labelledby="qs-tab-general">
+    <div class="qs-group">
+      <div class="qs-group-head">
+        <span class="qs-badge qs-badge--done">Že dosegli</span>
+        <h3>Kaj že deluje in kaj smo dosegli</h3>
+      </div>
+      <div class="qs-grid">
+        <details class="qs-card" id="qs-gen-a01">
+          <summary><span class="qs-num">01</span><span class="qs-title">Domači raziskovalni laboratorij, ki dela 24 ur na dan (AI8-Live)</span></summary>
+          <div class="qs-body">
+            <p>Štiri domače računalnike (<code>OMEN</code>, <code>BD-VM</code>, <code>Razer</code> in <code>HP PC</code>) smo povezali v neprekinjeno raziskovalno okolje. Človek usmerja zamisli in pravila preverjanja, različni AI agenti pa programirajo, poganjajo preizkuse in si medsebojno iščejo napake tudi ponoči.</p>
+            <p class="qs-meta"><span class="qs-stat">4 stroji · 24/7 preverjanje</span> <a class="qs-link" href="/status/">Stanje laboratorija →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a02">
+          <summary><span class="qs-num">02</span><span class="qs-title">Telefon v 1 uri premaga objavljeno referenco za 1,44 M finskih lokacij (8zTSP)</span></summary>
+          <div class="qs-body">
+            <p>Na telefonu kar v brskalniku (<code>V83 0.2.22</code>) v 476 sekundah (pod 8 minutami) dosežemo izzivno referenco LKH 2020 (<code>109.284 km</code>), v eni uri pa telefon (<code>108.723,84 km</code> v brskalniku in <code>108.721,8 km</code> nativno na iPhonu) premaga objavljeni enourni namizni rezultat LKH 2026 (<code>108.802 km</code>). Ne gre za absolutni svetovni rekord, saj večdnevni najboljši znani izračun znaša <code>108.416,88 km</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">476 s do LKH 2020 · 108.721,8 km v 1 h</span> <a class="qs-link" href="/8zTSP/">Preizkusi 8zTSP →</a> <a class="qs-link" href="/tsp/race.html">Finske meritve →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a03">
+          <summary><span class="qs-num">03</span><span class="qs-title">Fotografije čez ves zaslon, pokončno ali ležeče (DualFrame)</span></summary>
+          <div class="qs-body">
+            <p>Namesto črnih robov ali rezanja kadra AI smiselno doslika manjkajočo okolico fotografije za obe postavitvi zaslona. Vse slike si lahko ogledamo pokončno, nato ležeče, ali preprosto obračamo telefon in z dotikom prikažemo natančno mejo med izvirnim kadrom ter ilustrativno AI-dopolnjenim robom.</p>
+            <div class="qs-df-demo" data-df-demo data-src-l="../O/izleti/assets/andaluzija-2027/dualframe/10-malaga-alcazaba-L.webp" data-src-p="../O/izleti/assets/andaluzija-2027/dualframe/10-malaga-alcazaba-P.webp" data-src-orig="../O/izleti/assets/andaluzija-2027/malaga-alcazaba.webp" data-label-auto-l="Samodejno · Ležeče (16:9)" data-label-auto-p="Samodejno · Pokončno (9:16)" data-label-l="Ležeče (16:9)" data-label-p="Pokončno (9:16)" data-label-bound=" · prikazana meja izvirnika (3:2)">
+              <div class="qs-df-controls" role="group" aria-label="Prikaz DualFrame">
+                <button type="button" data-df-action="auto" aria-pressed="true">Avto</button>
+                <button type="button" data-df-action="P" aria-pressed="false">Pokončno</button>
+                <button type="button" data-df-action="L" aria-pressed="false">Ležeče</button>
+                <button type="button" data-df-action="boundary" aria-pressed="false">Meja izvirnika</button>
+              </div>
+              <div class="qs-df-stage" data-orient="P" data-boundary="false">
+                <img class="qs-df-img" alt="Málaga, gledališče in Alcazaba — DualFrame prikaz" width="941" height="1672" loading="lazy" decoding="async" />
+                <div class="qs-df-overlay" aria-hidden="true">
+                  <div class="qs-df-orig-box">
+                    <img class="qs-df-orig-img" alt="" loading="lazy" decoding="async" />
+                    <span class="qs-df-orig-tag">Izvirnik 3:2 · AI robovi ilustrativni</span>
+                  </div>
+                </div>
+              </div>
+              <p class="qs-df-caption"><span class="qs-df-live" aria-live="polite">Samodejno · sledi orientaciji zaslona</span> · Javni primer: Málaga (ilustrativna AI kompozicija, ni dokumentarna fotografija).</p>
+            </div>
+            <p class="qs-meta"><span class="qs-stat">16:9 + 9:16 · jasna meja izvirnika</span> <a class="qs-link" href="/glance-trip.html#gallery">Odpri album 21 parov →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a04">
+          <summary><span class="qs-num">04</span><span class="qs-title">Celotno potovanje na eni strani: Andaluzija</span></summary>
+          <div class="qs-body">
+            <p>Enotna spletna stran združuje pametni vodič, AI predloge, optimizacijo vrstnega reda ogledov (<code>TripOpti</code>), celozaslonske fotografije v obeh orientacijah (<code>DualFrame</code>) in s šifro zaklenjen osebni razdelek. Na spletu je odprt varen javni preizkus brez osebnih podatkov na primeru sprehoda po Málagi.</p>
+            <p class="qs-meta"><span class="qs-stat">5 modulov · javni preizkus Málage</span> <a class="qs-link" href="/glance-trip.html">Odpri javni demo Andaluzije →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a05">
+          <summary><span class="qs-num">05</span><span class="qs-title">Deset milijard povezanih točk na enem prenosniku (8zTSP)</span></summary>
+          <div class="qs-body">
+            <p>Na enem prenosniku smo sestavili veljavno sklenjeno pot skozi 10 milijard točk: gradnja je trajala manj kot 20 minut, neodvisna preverba obiska vseh točk pa manj kot 25 minut. Rezultat dokazuje izjemno skalabilnost pristopa v omejenem pomnilniku, ne pa globalne optimalnosti poti.</p>
+            <p class="qs-meta"><span class="qs-stat">10¹⁰ točk · &lt; 20 min gradnja</span> <a class="qs-link" href="/8zTSP/">Odpri 8zTSP →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a06">
+          <summary><span class="qs-num">06</span><span class="qs-title">Kodek za stiskanje, ki se med branjem uči iz nič (8zC-DNA)</span></summary>
+          <div class="qs-body">
+            <p>Program brez enega samega prednaučenega modela (<code>0 B</code> uteži) sproti odkriva zakonitosti med branjem datoteke. Na vseh 12 datotekah referenčne zbirke Silesia (<code>211,9 MB → 35,96 MB</code>, <code>r135</code>) ob porabi približno <code>501 MiB</code> pomnilnika premaga uveljavljeni <code>zpaq -m5</code> (<code>39,11 MB</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">35,96 MB Silesia · 0 B uteži · ~501 MiB RAM</span> <a class="qs-link" href="/8zC/DNA/">Spoznaj 8zC-DNA →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a07">
+          <summary><span class="qs-num">07</span><span class="qs-title">100 MB Wikipedije na 8,32 MB in Silesia na 24,59 MB (8zC-GPU-LLM &amp; Hybrid)</span></summary>
+          <div class="qs-body">
+            <p>Zunanji jezikovni model (ki ni vštet v velikost arhiva) napoveduje naslednje znake, brezizgubni kodek pa shrani le presenečenja — <code>100 MB</code> angleške Wikipedije se tako stisne na <code>8,32 MB</code> in obnovi do zadnjega bajta. S hibridnim pristopom smo zbirko Silesia (<code>211,9 MB</code>) stisnili na <code>24,59 MB</code> (<code>S2</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">8,32 MB enwik8 · 24,59 MB Silesia S2</span> <a class="qs-link" href="/8zC/results/">Vsi rezultati 8zC →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a08">
+          <summary><span class="qs-num">08</span><span class="qs-title">Veliki jezikovni modeli na domačem prenosniku, brez interneta (8zAI)</span></summary>
+          <div class="qs-body">
+            <p>Predelano različico modela z 284 milijardami parametrov (<code>DeepSeek-V4 Flash SLIM</code>, <code>17,3 GiB</code> GPU + <code>39,4 GiB</code> RAM, <code>~4,8 tok/s</code>, <code>69,85/100</code> v slepem testu) poganjamo brez interneta na 24 GB prenosniku. Ob tem raziskujemo 100 % GPU krčenje 107B modela (<code>GLM-4.5-Air</code> za angleščino), za slovenščino pa lokalno tečeta ločena modela <code>Cvetka-27B</code> in <code>GaMS</code> (<code>27B</code> / <code>12B</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">284B hibridno · Cvetka-27B &amp; GaMS lokalno</span> <a class="qs-link" href="/8zAI/">Pregled 8zAI →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a09">
+          <summary><span class="qs-num">09</span><span class="qs-title">Zgoščeno, preverljivo znanje za AI (8zC-K)</span></summary>
+          <div class="qs-body">
+            <p>Iz 1 GB enciklopedije izločimo <code>9,96 MB</code> (<code>100:1</code>) jedrnatih dejstev z natančno navezavo na izvorni članek (<code>page_id</code>). V nadzorovanem sintetičnem preizkusu novih dejstev je majhen lokalni model s tem spominom dosegel <code>93,54 %</code> pravilnih odgovorov in ni nasedel nobeni od <code>80</code> unikatnih pasti (ponovljeno čez 3 semena).</p>
+            <p class="qs-meta"><span class="qs-stat">100:1 zapis dejstev · 93,54 % v testu</span> <a class="qs-link" href="/8zC/K/">Preizkusi inšpektor 8zC-K →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a10">
+          <summary><span class="qs-num">10</span><span class="qs-title">Živi 3D vpogled v možganske signale in spanje (CFH-Muse)</span></summary>
+          <div class="qs-body">
+            <p>Lastna namizna in mobilna programska oprema za naglavni trak Muse v živo prikazuje možganske in telesne signale ter zanesljivo beleži celonočno spanje. Okolje je namenjeno raziskovanju in osebnemu eksperimentiranju, ne medicinski diagnostiki.</p>
+            <p class="qs-meta"><span class="qs-stat">3D spremljanje v živo · celonočni zajem</span> <a class="qs-link" href="/cfh-muse/">Odpri CFH-Muse →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a11">
+          <summary><span class="qs-num">11</span><span class="qs-title">Rešitve potujejo med povsem različnimi področji (MDL × DCC in RHP8)</span></summary>
+          <div class="qs-body">
+            <p>Matematična ideja za eno nalogo pogosto postane ključ do povsem druge: od optimizacije poti in stiskanja podatkov do analize signalov ter razporejanja časa pri šahu. Zgradili smo ponovljiv raziskovalni postopek (<code>MDL × DCC</code> in <code>RHP8</code>), ki take meddomenske mostove išče in preverja sistematično.</p>
+            <p class="qs-meta"><span class="qs-stat">Meddomenski prenos · ≥ 3 področja</span> <a class="qs-link" href="/crp/8z_MDLxDCC.html">Načelo MDL × DCC →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a12">
+          <summary><span class="qs-num">12</span><span class="qs-title">Bistveno hitrejša analiza zapletenosti signalov (Bitshift-MSE)</span></summary>
+          <div class="qs-body">
+            <p>Algoritemski prijem iz optimizacije poti smo prenesli v večskalno analizo časovnih signalov s popolnoma natančnim celoštevilskim računanjem (<code>0-Float</code>). V posebnem preizkusu je metoda izračunala enak rezultat <code>134,87×</code> hitreje, pri običajnih signalih in višjih dimenzijah (<code>m ≥ 3</code>) pa odkrito beležimo tudi njene meje.</p>
+            <p class="qs-meta"><span class="qs-stat">0-Float natančnost · do 134,87× v testu</span> <a class="qs-link" href="/8zB/">Meritve 8zB / Bitshift-MSE →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a13">
+          <summary><span class="qs-num">13</span><span class="qs-title">Lastni šahovski trener in turnirji (8zChess, ChessBest)</span></summary>
+          <div class="qs-body">
+            <p>V brskalniku ali na mobilni napravi lahko igramo proti lastnemu šahovskemu okolju, primerjamo kandidatne poteze in analiziramo odigrane partije. Ločeno strežniško okolje spremlja tudi medsebojne dvoboje motorjev in podrobno statistiko časovnega nadzora.</p>
+            <p class="qs-meta"><span class="qs-stat">Spletni trener · analiza in turnirji</span> <a class="qs-link" href="/8zChess/">Odpri 8zChess →</a> <a class="qs-link" href="https://chessbest.org/">ChessBest.org →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a14">
+          <summary><span class="qs-num">14</span><span class="qs-title">Lastne igre in uporabni programi (Web/PWA in TestFlight)</span></summary>
+          <div class="qs-body">
+            <p>Javno v brskalniku tečejo <code>8zSudoku</code>, miselna igra <code>Flip4M</code> z gravitacijo in magneti, načrtovalnik poti <code>TripOpti</code>, <code>8zTSP</code>, <code>8zC</code>, <code>8zChess</code> in interaktivni vodnik po laboratoriju. Poleg tega v internem programu Apple TestFlight preizkušamo 8 nativnih iOS/iPadOS aplikacij (za živi prikaz, še ne v javnem App Storu).</p>
+            <p class="qs-meta"><span class="qs-stat">Javne PWA aplikacije · 8 v TestFlightu</span> <a class="qs-link" href="/demo/">Mobilna predstavitev →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a15">
+          <summary><span class="qs-num">15</span><span class="qs-title">Učenje izumljanja z AI (Pred izumom / Innovate with AI)</span></summary>
+          <div class="qs-body">
+            <p>V interaktivni igri se postavimo v čas pred velikimi zgodovinskimi odkritji, razmišljamo iz prvih načel in skupaj z AI preizkušamo lastne rešitve brez vnaprej znanih odgovorov. Iz tega načina razmišljanja so zrasle tudi nekatere resnične raziskovalne zamisli laboratorija.</p>
+            <p class="qs-meta"><span class="qs-stat">Sokratska igra · 9 epizod v SL/EN</span> <a class="qs-link" href="/igra/">Zaigraj Pred izumom →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a16">
+          <summary><span class="qs-num">16</span><span class="qs-title">Lasten operacijski sistem, zgrajen z AI v 6 urah (8Z OS)</span></summary>
+          <div class="qs-body">
+            <p>Decembra 2025 smo v šesturnem preizkusu od praznega 512-bajtnega zagonskega sektorja zgradili delujoč 32-bitni x86 nizkonivojski eksperiment z grafiko in regulatorjem DCC, ki si ga je danes mogoče ogledati v brskalniškem simulatorju. Ne gre za produkcijski operacijski sistem in je povsem ločen od raziskovalnega ogrodja <code>AI8-OS</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">512 B zagon · 6-urni x86 eksperiment</span> <a class="qs-link" href="/OS/">Odpri 8Z OS simulator →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a17">
+          <summary><span class="qs-num">17</span><span class="qs-title">Knjiga in umetniško ustvarjanje (BD × AI Lab, NARA)</span></summary>
+          <div class="qs-body">
+            <p>Sproti pišemo in urejamo dvojezično knjigo (357 razdelkov v slovenščini in angleščini), ki dokumentira metodo dela, slepe preizkuse in preverjene rezultate. Vzporedno nastaja kontinuirani dvojezični literarno-vizualni projekt <code>NARA / Illuminara Daily</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">357 razdelkov (SL/EN) · serija NARA</span> <a class="qs-link" href="/BD/knjiga/">Knjiga BD × AI Lab →</a> <a class="qs-link" href="/Nara/">NARA →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a18">
+          <summary><span class="qs-num">18</span><span class="qs-title">Odprte študije in družbeni predlogi</span></summary>
+          <div class="qs-body">
+            <p>Načela večstranskega preverjanja in strukturiranega sodelovanja z AI preizkušamo tudi pri zahtevnih družbenih vprašanjih, med drugim v javno objavljenem predlogu mirovnega in obnovitvenega okvira za Ukrajino. Dokument je odprt prispevek k strokovni razpravi, ne politični dosežek.</p>
+            <p class="qs-meta"><span class="qs-stat">Večstranska revizija · javna študija</span> <a class="qs-link" href="/BD/Ukraine_Armed_Armistice_20260825_SLO.html">Preberi predlog →</a></p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="qs-group">
+      <div class="qs-group-head">
+        <span class="qs-badge qs-badge--rd">Raziskujemo</span>
+        <h3>Kaj raziskujemo in razvijamo naprej</h3>
+      </div>
+      <div class="qs-grid">
+        <details class="qs-card" id="qs-gen-b01">
+          <summary><span class="qs-num">01</span><span class="qs-title">Nova generacija AI, ki se uči iz zgoščenega znanja (Gen-2 LLM)</span></summary>
+          <div class="qs-body">
+            <p>Raziskujemo, kako lahko manjši jezikovni modeli učijo iz urejenih zapisov dejstev in zunanjega spomina namesto zgolj iz gora surovega besedila. Prvi nadzorovani razvojni poskusi kažejo obetavne signale, splošna prednost pri polnem učenju pa še ni potrjena.</p>
+            <p class="qs-meta"><span class="qs-stat">Učenje iz znanja · razvojna faza</span> <a class="qs-link" href="/8zAI/">8zAI raziskave →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b02">
+          <summary><span class="qs-num">02</span><span class="qs-title">AI s samopreverjanjem, spominom in pošteno areno (8zMMM × AI8E, AI8-ECI)</span></summary>
+          <div class="qs-body">
+            <p>Lokalni modeli v ločenih vlogah preverjajo sklepe drug drugega, gradijo trajni spomin in tekmujejo v vnaprej določeni areni <code>AI8-ECI</code> (vključno s strogo kontrolo enega samega modela v treh vlogah <code>3C</code>). Tako brez ugibanja merimo, kdaj skupinsko delo resnično prekaša posamezni model.</p>
+            <p class="qs-meta"><span class="qs-stat">Kontrola 3C · preregistrirana arena</span> <a class="qs-link" href="/BDxAI/8zmind/">8zMMM / 8zMind →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b03">
+          <summary><span class="qs-num">03</span><span class="qs-title">Šahovski motor, ki se uči iz lastnih napak (8zVC)</span></summary>
+          <div class="qs-body">
+            <p>Razvijamo dodatno mrežo za oceno negotovosti pozicije in učenje iz končnega izida globokih partij. Prva iteracija na strogem statističnem preizkusu še ni presegla praga za napredovanje, zato druga iteracija zdaj zbira globlje učne pozicije.</p>
+            <p class="qs-meta"><span class="qs-stat">Ocena negotovosti · Iter 2 v teku</span> <a class="qs-link" href="/8zChess/">8zChess &amp; 8zVC →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b04">
+          <summary><span class="qs-num">04</span><span class="qs-title">Upravljanje iger z mislimi, očmi in nagibi glave (CFH Mind Control)</span></summary>
+          <div class="qs-body">
+            <p>Razvijamo vodeno kalibracijo za krmiljenje točke, labirintov in virtualnih pokrajin z naglavnim trakom. Pri vsakem poskusu čisti možganski signal (<code>EEG</code>) merimo strogo ločeno od premikov oči in nagibov glave.</p>
+            <p class="qs-meta"><span class="qs-stat">Ločeno merjenje EEG · vodena kalibracija</span> <a class="qs-link" href="/cfh-muse/">CFH-Muse laboratorij →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b05">
+          <summary><span class="qs-num">05</span><span class="qs-title">Iskanje novih matematičnih poti in meja računanja (8zB Frontier)</span></summary>
+          <div class="qs-body">
+            <p>Preizkušamo, ali sprememba matematičnega zapisa problema — skupaj z vštetim stroškom pretvorbe — opazno zmanjša računsko delo pri težkih kombinatoričnih nalogah. Delujoče algoritme strogo ločimo od odprtih teoretičnih hipotez in ne trdimo, da smo rešili <code>P = NP</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">Sprememba zapisa · odprte hipoteze</span> <a class="qs-link" href="/8zB/">8zB Frontier →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b06">
+          <summary><span class="qs-num">06</span><span class="qs-title">Računske zasnove podvodnega pogona, pomorske robotike in energije</span></summary>
+          <div class="qs-body">
+            <p>Inženirske zasnove, kot so obodni pogon <code>LIFT-RING CR</code>, podtlačni prisesek v okviru <code>3D-WAVe</code>, valovni pretvornik <code>MGHB</code> in modularna hidrokrila, so trenutno v zgodnji računski fazi (<code>TRL 1–2</code>) pred prvimi fizičnimi preizkusi v vodi. Šibke začetne variante najprej sami računsko ovržemo in arhiviramo.</p>
+            <p class="qs-meta"><span class="qs-stat">TRL 1–2 · računsko sito pred prototipi</span> <a class="qs-link" href="/3d-wave/">3D-WAVe koncepti →</a></p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="qs-panel" id="qs-panel-expert" data-qs-panel="expert" role="tabpanel" aria-labelledby="qs-tab-expert" hidden>
+    <div class="qs-group">
+      <div class="qs-group-head">
+        <span class="qs-badge qs-badge--done">Izmerjeno · Delujoče</span>
+        <h3>Izmerjeni dosežki, algoritmi in delujoči sistemi</h3>
+      </div>
+      <div class="qs-grid">
+        <details class="qs-card" id="qs-exp-a01">
+          <summary><span class="qs-num">01</span><span class="qs-title">8zTSP / 8zTSP-F: večjedrna optimizacija od telefona do 10¹⁰ točk</span></summary>
+          <div class="qs-body">
+            <p>Deterministični Rust + WASM reševalnik doseže optimum <code>nu3496</code> (<code>96.132</code>) v <code>3,78 s</code> nativno na iPhonu (<code>3,946 s</code> WASM); na Finski <code>1,44M</code> doseže izzivno mejo LKH-2020 (<code>109.284 km</code>, Safari <code>V83</code>) v <code>476 s</code>, v 1 h v brskalniku pa <code>108.723,06 km</code> @ 2 cm oziroma <code>108.723,84 km</code> UEF (<code>−78,16 km</code> pod LKH 2026 <code>108.802 km</code>; nativni iPhone <code>b38</code> <code>108.721,03 km</code>; večdnevni BKS Strutz <code>108.416,878 km</code>). V namizni areni <code>v87</code> <code>10T</code> dosega <code>21W–4T–5L</code> proti <code>LKH-3.0.15</code>, poleg maratonov <code>World 1,9M</code> in <code>Gaia 2,08M</code> pa v <code>&lt; 20 min</code> zgradi in v <code>&lt; 25 min</code> verificira veljavno turo skozi <code>10¹⁰</code> točk (dokaz skalabilnosti, ne optimum).</p>
+            <p class="qs-meta"><span class="qs-stat">108.721,03 km iPhone 1 h · 21W–4T–5L v87 · 10¹⁰ tura</span> <a class="qs-link" href="/tsp/race.html">Meritve &amp; .tour.gz →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a02">
+          <summary><span class="qs-num">02</span><span class="qs-title">8zC-DNA: samorastoči čistosobni 0-Float kodek (0 B prednaučenih uteži)</span></summary>
+          <div class="qs-body">
+            <p>Različica <code>r135</code> (<code>b15-xor256</code>, strogi <code>512m</code> profil, <code>Peak MaxRSS 500,76 MiB</code>) stisne celotni korpus Silesia <code>12/12</code> z <code>211,94 MB</code> na <code>35.959.904 B</code> (<code>35,96 MB</code>, <code>1,3574 bpb</code>) in na vseh <code>12/12</code> datotekah premaga <code>zpaq -m5 = 39,11 MB</code> (<code>8zNAS CERTIFIED PASS</code>, neodvisni hladni dekodi + <code>5/5</code> OOD). Ločeni profil <code>2g</code> (<code>r131</code>, <code>1.535,20 MiB</code> RAM) doseže <code>35.514.906 B</code> (<code>8zNAS PASS</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">35.959.904 B (512m) · 12/12 nad zpaq -m5 · 8zNAS PASS</span> <a class="qs-link" href="/8zC/DNA/">8zC-DNA →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a03">
+          <summary><span class="qs-num">03</span><span class="qs-title">8zC-GPU-LLM &amp; 8zSilesia-Hybrid V6.2: ekstremno brezizgubno stiskanje</span></summary>
+          <div class="qs-body">
+            <p>V veji <code>8zC-GPU-LLM</code> (Track B z zunanjimi <code>Qwen3-4B-Base</code> utežmi na GPU, izven pravil Hutter Prize) stisnemo <code>enwik8</code> <code>100 MB → 8.315.960 B</code> (<code>0,6653 bpb</code>, <code>20/20</code> hladno dekodiranih kosov, producer verified). V ločeni GPL/meta-areni <code>8zSilesia-Hybrid V6.2</code> dosežemo na zbirki Silesia <code>24.594.540 B</code> (<code>S2</code>) oziroma <code>29.921.592 B</code> (<code>S1+S2</code>) z <code>12/12</code> hladnimi dekodi (<code>8zNAS PASS</code>: <code>4/12</code> hladnih + <code>8/12</code> manifest).</p>
+            <p class="qs-meta"><span class="qs-stat">0,6653 bpb enwik8 (Track B) · 24,59 MB Silesia S2</span> <a class="qs-link" href="/8zC/results/">8zC rezultati →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a04">
+          <summary><span class="qs-num">04</span><span class="qs-title">8zC O125 &amp; 8zC-AI-H: čistosobno in samostojno kontekstno mešanje</span></summary>
+          <div class="qs-body">
+            <p>Čistosobni <code>0-Float</code> CPU kodek <code>O125 R189</code> doseže na <code>enwik8</code> <code>17.071.735 B</code> (<code>MaxRSS 4,47 GiB</code>, <code>8zNAS CERTIFIED PASS</code>, hladni dekod <code>4 h 28 min</code>), novejši <code>R193</code> pa <code>17.063.242 B</code> (producer cold decode, čaka neodvisni <code>8zNAS</code>). V ločeni GPL karanteni <code>8zC-AI-H v2.83</code> dosega <code>10.813.431 B</code> (<code>S2</code>) in <code>11.443.503 B</code> (<code>S1+S2</code>) pri <code>~25 GB</code> RAM s potrjenim hladnim <code>SHA-256 PASS</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">17.071.735 B čistosobno · 11.443.503 B AI-H S1+S2</span> <a class="qs-link" href="/8zC/Hutter/">8zC-Hutter →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a05">
+          <summary><span class="qs-num">05</span><span class="qs-title">8zAI: lokalno izvajanje 100B+ modelov na 24 GB prenosniku in slovenski GGUF</span></summary>
+          <div class="qs-body">
+            <p>Dokazano lokalno sklepanje pri 100B+ prinaša <code>AI8-DeepSeek-V4 Flash SLIM K4</code> (<code>284B</code> MoE, hibridno <code>17,32 GiB</code> VRAM + <code>39,40 GiB</code> RAM, <code>4,81 tok/s</code>, <code>12/12</code> EOS, <code>69,85/100</code> pri 4 slepih sodnikih proti <code>33,48/100</code> javnega <code>IQ1_S-XL</code>). Eksperimentalna 100 % GPU veja (<code>GLM-4.5-Air</code> <code>106,85B</code> v <code>&lt;= 20,5 GiB</code>, 1,5-bit <code>W8+PLE</code> ter <code>Qwen4-35B-A3B</code> pri <code>85 tok/s</code>) teče koherentno v <code>EN</code> (ob kolapsu v <code>SL</code>; polna R4 primerjava je v teku), zato za slovenščino uporabljamo ločene GGUF modele: <code>AI8-Cvetka-R1-27B R2</code> (<code>16,25 GiB</code>, <code>29,2 tok/s</code>, <code>95,0/100</code> interni SL), <code>AI8-GaMS-27B</code> (<code>10,5 GiB</code>, <code>75,7/100</code> slepo) in <code>AI8-GaMS3-12B</code> (<code>8 GB</code> GPU, <code>27,7–30 tok/s</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">284B SLIM 69,85/100 · Cvetka-27B 29,2 tok/s</span> <a class="qs-link" href="/8zAI/">8zAI arena →</a> <a class="qs-link" href="/local-ai/">Local AI →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a06">
+          <summary><span class="qs-num">06</span><span class="qs-title">AI8-OS / AI8-Live: večagentna 24/7 raziskovalna arhitektura</span></summary>
+          <div class="qs-body">
+            <p>Orkestracija povezuje štiri računalniška vozlišča (<code>OMEN</code>, <code>BD-VM</code>, <code>Razer</code>, <code>HP PC</code>) in ločene družine modelov pod protokolom <code>TEAMWORK R7.1</code>. Delo poteka skozi tri dopolnjujoče se cikle: konvergentno reševanje <code>RHP</code> (<code>11+1</code>), domensko inoviranje <code>RHPi</code> in sistematični meddomenski prenos <code>RHP8</code> čez najmanj tri neodvisne domene.</p>
+            <p class="qs-meta"><span class="qs-stat">4 vozlišča · RHP / RHPi / RHP8 · TEAMWORK R7.1</span> <a class="qs-link" href="/BDxAI/teamwork/">TEAMWORK R7.1 →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a07">
+          <summary><span class="qs-num">07</span><span class="qs-title">8zNAS / Arena / ZBOR: neodvisna deterministična verifikacija</span></summary>
+          <div class="qs-body">
+            <p>Ločena revizijska veja izvaja strojne in programske kontrole (<code>rustc + clippy + objdump 0-Float + fuzz + hladni SHA-256 + zapečateni holdouti</code>), ki jih dopolnjujeta slepi večdružinski <code>ZBOR</code> ter trajni register ovrženih hipotez <code>GRAVEYARD</code>. Vsak javno objavljeni rezultat nosi izrecno navedeno stopnjo certifikacije.</p>
+            <p class="qs-meta"><span class="qs-stat">0-Float objdump · hladni SHA-256 · zapečateni holdouti</span> <a class="qs-link" href="/8zNAS/">Revizor 8zNAS →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a08">
+          <summary><span class="qs-num">08</span><span class="qs-title">MDL × DCC: skupni matematični okvir med domenami</span></summary>
+          <div class="qs-body">
+            <p>Minimalna dolžina opisa (<code>MDL</code>) in dinamični nadzor kompleksnosti (<code>DCC</code>) delujeta kot skupno merilo za usmerjanje preiskovanja v povsem različnih nalogah. Isti mehanizem povezuje vodenje robov v <code>8zTSP</code>, preureditev člankov <code>enwik9</code> v <code>8zC-M</code> (<code>−3,52 MB</code>), šahovsko alokacijo časa (<code>ChessDCC</code>) in večskalno analizo časovnih vrst.</p>
+            <p class="qs-meta"><span class="qs-stat">MDL × DCC · enwik9 −3,52 MB · TSP + šah + signali</span> <a class="qs-link" href="/crp/8z_MDLxDCC.html">MDL × DCC →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a09">
+          <summary><span class="qs-num">09</span><span class="qs-title">8zC-K / RoSE: 100:1 zgoščevanje znanja in zunanji spomin</span></summary>
+          <div class="qs-body">
+            <p>Strukturirani paket znanja strne <code>1 GB → 9,96 MB</code> (<code>100,44:1</code>, <code>VAULT2</code> <code>55/100</code> strogo, <code>25/25</code> pasti, <code>0/125</code> halucinacij, <code>100 % page_id</code> sledljivost). Na sintetičnem <code>Zero-Prior</code> 2-hop preizkusu z modelom <code>Qwen3-0.6B</code> doseže roka <code>Arm F</code> <code>93,54 %</code> (<code>+21,04 o.t.</code> nad zamrznjenim <code>G_lookup</code>, <code>Holm p = 3,1e-5</code>) z <code>0/80</code> unikatnimi pastmi na seme čez 3 semena (<code>95 %</code> Clopper-Pearson zgornja meja <code>&lt;= 3,67 %</code>, kar ni trditev o univerzalni odsotnosti halucinacij).</p>
+            <p class="qs-meta"><span class="qs-stat">100,44:1 · Arm F 93,54 % (p = 3,1e-5) · CP &lt;= 3,67 %</span> <a class="qs-link" href="/8zC/K/">8zC-K dokazni inšpektor →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a10">
+          <summary><span class="qs-num">10</span><span class="qs-title">8zB Core / Bitshift-MSE: eksaktna 0-Float večskalna analiza</span></summary>
+          <div class="qs-body">
+            <p>Knjižnica Rust/C-ABI <code>v0.2.1</code> (<code>#![forbid(unsafe_code)]</code>, <code>0</code> FP ukazov v <code>91.227</code> vrsticah zbirnika) ohranja bitno eksaktno pariteto <code>Δ = 0</code> proti <code>u128</code> referenci pri <code>N &lt;= 20k</code>. V posebnem preizkusu doseže pospešek <code>134,87×</code> (<code>N = 40k</code>, <code>v0.2.0</code> P-jedro) in <code>24,79 µs</code> kavzalne latence (meritev <code>4,13 ms</code> pri <code>N = 80k</code> je zgolj časovna sonda brez paritetne preverbe); na običajnih signalih <code>N = 10⁷</code> (<code>4T/1T</code>) meri <code>3,60/12,25 s</code> (<code>pink</code>) in <code>3,78/12,38 s</code> (<code>white</code>), ob dokumentiranih regresijah pri <code>m ≥ 3</code> (<code>0,73×</code>, <code>0,93×</code>) ter brez trditev o univerzalni linearnosti ali <code>P = NP</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">0 FP v 91.227 vrsticah · Δ = 0 · N = 10⁷ v 3,60 s (4T)</span> <a class="qs-link" href="/8zB/">8zB merilni dosje →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a11">
+          <summary><span class="qs-num">11</span><span class="qs-title">8ZGR / 8ZGP / SAO: generativno-strukturna brezizgubna kompresija</span></summary>
+          <div class="qs-body">
+            <p>Reverzibilni numerični modeli omogočajo kompakten zapis strukturiranih katalogov in tabel: <code>sao28_rlat_v6</code> stisne zvezdni katalog <code>7,25 MB → 1.870.218 B</code> (kodiranje <code>12,68 s</code>, dekodiranje <code>2,97 s</code>, <code>8zNAS PASS</code>). Samostojni <code>#![no_std]</code> <code>0-Float</code> dekoder <code>8zgr_dec_mini</code> meri le <code>12,8 KB</code> (polni <code>S1+S2</code> arhiv je <code>−15,1 %</code> pod <code>xz -9e</code>), <code>8ZGP</code> pa opravi 15-tabelni OOD <code>8zNAS PASS</code> (<code>−25,5 %</code> pod <code>xz</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">SAO 1,87 MB · 12,8 KB no_std dekoder · −25,5 % OOD</span> <a class="qs-link" href="/8zC/results/">8zC rezultati →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a12">
+          <summary><span class="qs-num">12</span><span class="qs-title">CFH-Muse / CFH Mind Lab: večmodalni zajem nevrosignalov (AC0)</span></summary>
+          <div class="qs-body">
+            <p>Programski sklad izvaja kavzalno obdelavo tokov <code>EEG + fNIRS/PPG + IMU</code> ter čelno izpeljanega signala <code>EOG</code>, vključuje vodeno kalibracijo in celonočni zajem spanja (<code>Sleep v2.1</code>) ter v javnem demu vsebuje <code>0 B</code> osebnih fizioloških posnetkov. Pri interpretaciji strogo upoštevamo, da zanesljiv večmodalni zajem sam po sebi še ni dokaz čistega kortikalnega EEG-krmiljenja.</p>
+            <p class="qs-meta"><span class="qs-stat">EEG + fNIRS/PPG + IMU · 0 B osebnih podatkov javno</span> <a class="qs-link" href="/cfh-muse/">CFH-Muse →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a13">
+          <summary><span class="qs-num">13</span><span class="qs-title">DualFrame: dvoorientacijska razširitev kadra in PixelProof</span></summary>
+          <div class="qs-body">
+            <p>Sistem sestavljata spletni album (<code>21</code> javnih L/P parov v <code>/glance-trip.html</code>; ilustrativne GPT AI kompozicije, ne dokumentarna fotografija) in nativna iOS/iPadOS HDR aplikacija <code>DualFrame Photos</code>. V načinu <em>Faithful</em> deterministični preverjalnik <code>PixelProof</code> v <code>&lt; 20 ms</code> (<code>SHA-256</code> + <code>vImage sRGB RGBA8</code>) preveri, da je v dekodirani izhodni sliki znotraj izvirnega izreza natanko <code>0</code> spremenjenih slikovnih točk.</p>
+            <div class="qs-df-demo" data-df-demo data-src-l="../O/izleti/assets/andaluzija-2027/dualframe/10-malaga-alcazaba-L.webp" data-src-p="../O/izleti/assets/andaluzija-2027/dualframe/10-malaga-alcazaba-P.webp" data-src-orig="../O/izleti/assets/andaluzija-2027/malaga-alcazaba.webp" data-label-auto-l="Samodejno · Ležeče (16:9)" data-label-auto-p="Samodejno · Pokončno (9:16)" data-label-l="Ležeče (16:9)" data-label-p="Pokončno (9:16)" data-label-bound=" · prikazana meja izvirnika (3:2)">
+              <div class="qs-df-controls" role="group" aria-label="Tehnični prikaz DualFrame">
+                <button type="button" data-df-action="auto" aria-pressed="true">Avto</button>
+                <button type="button" data-df-action="P" aria-pressed="false">Pokončno</button>
+                <button type="button" data-df-action="L" aria-pressed="false">Ležeče</button>
+                <button type="button" data-df-action="boundary" aria-pressed="false">Meja izvirnika</button>
+              </div>
+              <div class="qs-df-stage" data-orient="P" data-boundary="false">
+                <img class="qs-df-img" alt="Málaga, gledališče in Alcazaba — DualFrame prikaz" width="941" height="1672" loading="lazy" decoding="async" />
+                <div class="qs-df-overlay" aria-hidden="true">
+                  <div class="qs-df-orig-box">
+                    <img class="qs-df-orig-img" alt="" loading="lazy" decoding="async" />
+                    <span class="qs-df-orig-tag">Izvirnik 3:2 · AI robovi ilustrativni</span>
+                  </div>
+                </div>
+              </div>
+              <p class="qs-df-caption"><span class="qs-df-live" aria-live="polite">Samodejno · sledi orientaciji zaslona</span> · Javni primer: Málaga (ilustrativna AI kompozicija, ni dokumentarna fotografija).</p>
+            </div>
+            <p class="qs-meta"><span class="qs-stat">PixelProof &lt; 20 ms · 0 spremenjenih točk v Faithful</span> <a class="qs-link" href="/glance-trip.html#gallery">Odpri DualFrame album →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a14">
+          <summary><span class="qs-num">14</span><span class="qs-title">Andaluzija: integracija petih modulov in 8ZShield v4</span></summary>
+          <div class="qs-body">
+            <p>Aplikacija povezuje kontekstni AI vodič, <code>TripOpti</code> (<code>Classical DeepSearch</code>), <code>DualFrame</code> galerijo (<code>21</code> parov) in odjemalsko avtenticirano šifriranje <strong>8ZShield v4</strong> (Web Crypto <code>AES-256-GCM</code>, <code>PBKDF2-HMAC-SHA256</code> z <code>&gt;= 600.000</code> iteracijami, domensko vezani <code>AAD</code>, do <code>8</code> ključnih rež). Arhitekturna meja je jasna: gre za šifriranje na strani brskalnika (ne strežniško avtentikacijo), sprostitev JS sklicev ob zaklepu pa ne pomeni dokaza fizičnega brisanja RAM-a; javni demo teče izključno v pomnilniku zavihka brez osebnih podatkov.</p>
+            <p class="qs-meta"><span class="qs-stat">AES-256-GCM · PBKDF2 &gt;= 600k · 8 rež</span> <a class="qs-link" href="/glance-trip.html">Odpri javni demo →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a15">
+          <summary><span class="qs-num">15</span><span class="qs-title">8zChess / ChessBest / ChessDCC: šahovsko okolje in 0-Float DCC-TM</span></summary>
+          <div class="qs-body">
+            <p>Produkcijska sistema <code>8zChess v1.8.0</code> in <code>ChessBest.org</code> uporabljata čistosobno <code>0-Float Q10</code> časovno regulacijo (<code>DCC-TM</code>) nad jedrom <code>MIT Viridithas</code> in <code>CC0 NNUE</code> mrežami. Poganjamo ju nativno na ARM64 ter večnitno v brskalniku prek <code>WASM-SIMD128 MT</code>, strogo ločeno od raziskovalne veje <code>8zVC</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">0-Float Q10 DCC-TM · ARM64 &amp; WASM-SIMD128 MT</span> <a class="qs-link" href="/8zChess/">8zChess PWA →</a> <a class="qs-link" href="https://chessbest.org/">ChessBest →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a16">
+          <summary><span class="qs-num">16</span><span class="qs-title">8Z OS: 6-urni golo-strojni x86 eksperiment (december 2025)</span></summary>
+          <div class="qs-body">
+            <p>Samostojni 32-bitni x86 eksperiment v C++ in NASM se zažene iz lastnega <code>512 B</code> BIOS sektorja (<code>0x7C00</code>) v grafični način <code>320×200</code> VGA Mode 13h ter izvaja modula <em>Digital Lava</em> in <em>Digital Claustrum</em> (64-vzorčni senzor + DCC). Dopolnjujejo ga brskalniški <code>0-Float Q16.16</code> simulator ter novejše 2026 UEFI/VM gradnje; projekt je strogo ločen od <code>AI8-OS</code> in ni produkcijski OS.</p>
+            <p class="qs-meta"><span class="qs-stat">512 B BIOS (0x7C00) · VGA 13h · Q16.16 simulator</span> <a class="qs-link" href="/OS/">8Z OS &amp; simulator →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a17">
+          <summary><span class="qs-num">17</span><span class="qs-title">Spletne/PWA aplikacije, interni TestFlight in izdajateljski sistem</span></summary>
+          <div class="qs-body">
+            <p>Javno dostopni spletni in PWA nabor obsega <code>8zTSP</code>, <code>8zC</code>, <code>8zChess</code>, <code>ChessBest</code>, <code>8zSudoku</code>, <code>Flip4M</code>, <code>TripOpti</code>, <code>Pred izumom</code>, <code>CFH-Muse</code>, <code>/demo/</code> in <code>/glance-trip.html</code>. Dopolnjujejo ga interni Apple TestFlight portfelj <code>8</code> nativnih univerzalnih iOS/iPadOS aplikacij (brez javne objave v App Storu), dvojezični knjižni sistem (<code>357</code> razdelkov) ter serija <code>NARA</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">11 javnih spletnih okolij · 8 TestFlight aplikacij · 357 poglavij</span> <a class="qs-link" href="/demo/">Pregled aplikacij →</a> <a class="qs-link" href="/BD/knjiga/">Knjiga →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a18">
+          <summary><span class="qs-num">18</span><span class="qs-title">Matematične zbirke in konstruktivni prikazi (Math Tours &amp; π-labirinti)</span></summary>
+          <div class="qs-body">
+            <p>Zbirka <code>8zTSP Math Tours</code> in konstruktivni <code>2D/3D π-labirinti</code> z vnaprej znanim geometrijskim optimumom služijo kot deterministično umerjevalo za neodvisno testiranje reševalnikov. Te preverljive geometrijske konstrukcije vodimo strogo ločeno od odprtih raziskovalnih hipotez o <code>π</code>-prostoru.</p>
+            <p class="qs-meta"><span class="qs-stat">Znani geometrijski optimumi · 2D/3D π-labirinti</span> <a class="qs-link" href="/8zTSP/math-tours/">Math Tours →</a> <a class="qs-link" href="/tsp/pi/">π-labirinti →</a></p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="qs-group">
+      <div class="qs-group-head">
+        <span class="qs-badge qs-badge--rd">Aktivne raziskave</span>
+        <h3>Aktivne raziskave in odprte hipoteze</h3>
+      </div>
+      <div class="qs-grid">
+        <details class="qs-card" id="qs-exp-b01">
+          <summary><span class="qs-num">01</span><span class="qs-title">Gen-2 LLM (8zC-K Knowledge-IR &amp; B_struct)</span></summary>
+          <div class="qs-body">
+            <p>Izvajamo <em>from-scratch</em> in <em>continued-pretraining</em> (CPT) poskuse z deterministično strukturirano prozo (<code>B_struct</code>), selektivnim usmerjanjem <code>sl_C_IR</code> in zunanjim spominom <code>Arm F</code>. Kljub obetavnim DEV signalom pri črpanju dejstev je v fazi <code>Val 2A-DEV</code> prag <code>NI_BPB</code> prestalo <code>0/9</code> kandidatov (zapečateni holdouti ostajajo nedotaknjeni), zato sledi ločeno ovrednotenje <code>Val 2B Arm F-only</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">0/9 NI_BPB v Val 2A-DEV · sledi Val 2B Arm F-only</span> <a class="qs-link" href="/8zAI/">8zAI →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b02">
+          <summary><span class="qs-num">02</span><span class="qs-title">AI8-ECI Arena: samostojni LLM proti večmodelnemu AI8-OS</span></summary>
+          <div class="qs-body">
+            <p>Preregistrirana 7-ročna primerjava na zamrznjeni metodologiji Epoch ECI meri <code>solo</code> modele, <code>Best-of-N</code>, strogo kontrolno roko <code>3C</code> (isti model v 3 vlogah — <code>8zNAS W49 PASS</code>), večdružinski <code>Core</code> in polni <code>Full</code> sistem s spominom ob beleženju kakovosti, časa, žetonov in porabljenih <code>Wh</code>. Na vozlišču OMEN trenutno teče <code>Pilot-P1</code> (<code>345</code> nalog), skupna ocena ECI pa bo objavljena šele po izpolnitvi vseh vnaprej določenih pogojev.</p>
+            <p class="qs-meta"><span class="qs-stat">7 rok · kontrola 3C (W49 PASS) · Pilot-P1 (345 nalog)</span> <a class="qs-link" href="/BDxAI/future/">Arhitektura &amp; Arena →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b03">
+          <summary><span class="qs-num">03</span><span class="qs-title">8zMMM × AI8E: metakognicija, spomin in evolucija</span></summary>
+          <div class="qs-body">
+            <p>Arhitektura združuje <em>Mind, Mirror, Memory</em> (<code>RoSE</code>), konsolidacijske cikle <code>WAKE/REM/NREM</code>, meddomenske mostove <code>RHP8</code> in večstopenjsko evolucijsko presejanje kandidatov (<code>F0→F1→F2</code>). Kratki lokalni pilot <code>v0.4</code> je zaključil z <code>8/8 PASS</code>, trenutno pa tečejo izolirane ablacije za merjenje vzročnega prispevka vsakega modula posebej.</p>
+            <p class="qs-meta"><span class="qs-stat">Pilot v0.4 8/8 PASS · vzročne ablacije v teku</span> <a class="qs-link" href="/BDxAI/8zmind/">8zMMM →</a> <a class="qs-link" href="/AI8E/">AI8E →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b04">
+          <summary><span class="qs-num">04</span><span class="qs-title">8zVC: retrospektivno učenje, NNUE+ in RoSE-Chess</span></summary>
+          <div class="qs-body">
+            <p>Eksperimentalna šahovska veja uvaja rezidualno glavo za oceno negotovosti <code>σ</code> in epizodni spomin kritičnih pozicij. Ker se je <code>Iter 1</code> na dvoboju SPRT zaključila kot <code>INCONCLUSIVE / NO_PROMOTE</code> (<code>LLR −2,77</code>), <code>Iter 2</code> zdaj generira globlje učno gradivo na <code>40k</code> <code>TCEC</code> izhodiščih — brez kakršnihkoli trditev o zmagi nad motorjema Stockfish ali Torch.</p>
+            <p class="qs-meta"><span class="qs-stat">Iter 1 LLR −2,77 (NO_PROMOTE) · Iter 2 40k TCEC</span> <a class="qs-link" href="/8zChess/">8zChess →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b05">
+          <summary><span class="qs-num">05</span><span class="qs-title">8zC-DNAH, Hutter 1 GB (Tir A) in novi univerzalni kodeki</span></summary>
+          <div class="qs-body">
+            <p>Razvijamo adaptivne pomnilniške profile in preizkušamo <code>ZeroPage</code> <code>100 MB</code> pilot pod strogo <code>9,50 GB</code> cgroup omejitvijo (<code>12.231.299 B</code> encode, neodvisna hladna verifikacija je v teku). Pri vseh meritvah ohranjamo neprebojno ločnico med uradnim pravilnikom Hutter Tira A (samo-vsebovani arhiv) in Tirom B z zunanjimi utežmi ter ne navajamo uradnega rekorda.</p>
+            <p class="qs-meta"><span class="qs-stat">&lt;= 9,50 GB cgroup · 12.231.299 B pilot · Tir A ≠ Tir B</span> <a class="qs-link" href="/8zC/Hutter/">8zC-Hutter →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b06">
+          <summary><span class="qs-num">06</span><span class="qs-title">8zB Frontier, π-prostor in računske meje</span></summary>
+          <div class="qs-body">
+            <p>Izvajamo preregistrirane poskuse spremembe reprezentacije in robnih pogojev pri težkih kombinatoričnih nalogah, kjer v celotno bilanco strogo vštejemo tudi računski strošek same pretvorbe. Gre za odprto empirično in matematično raziskavo strukture iskalnih prostorov, ne za dokaz <code>P = NP</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">Vštet strošek pretvorbe · odprta raziskava (ne P = NP)</span> <a class="qs-link" href="/8zB/">8zB Frontier →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b07">
+          <summary><span class="qs-num">07</span><span class="qs-title">CFH Mind Control in civilne inženirske zasnove (TRL 1–2)</span></summary>
+          <div class="qs-body">
+            <p>V nevrosignalnem sklopu preregistrirano ločujemo rešitve <code>EEG-only</code> od večmodalnega načina <code>HYBRID</code> (<code>EOG/IMU</code>), v mehansko-pomorskem sklopu pa računsko preverjamo zasnove Faze 1 (<code>LIFT-RING CR</code>, <code>SUCTION-LOCK / 3D-WAVe</code>, <code>MGHB</code>, modularna hidrokrila <code>Kit A+</code>). Delo vodimo pod strogim pravilom <code>MODEL_PASS ≠ EXPERIMENT_PASS</code>, brez objave patentno občutljivih podrobnosti in brez obujanja že ovrženih variant.</p>
+            <p class="qs-meta"><span class="qs-stat">EEG-only vs. HYBRID · TRL 1–2 · MODEL_PASS ≠ EXPERIMENT_PASS</span> <a class="qs-link" href="/3d-wave/">3D-WAVe →</a> <a class="qs-link" href="/cfh-muse/">CFH-Muse →</a></p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+</details>
 <section class="chapter" id="uvod">
 <p class="kicker" data-level="short"><strong>BOJAN DOBREČEVIČ · BD × AI LAB</strong></p>
 <h1 class="hero-title" data-level="short">Kaj pa, če bi poskusili drugače?</h1>
@@ -777,23 +1263,6 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 
   themeLabel();
 
-  function scale(d){
-    var cur = parseFloat(getComputedStyle(root).getPropertyValue('--scale')) || 1;
-    var n = Math.min(1.5, Math.max(0.8, Math.round((cur+d)*100)/100));
-    root.style.setProperty('--scale', n);
-    try {
-      localStorage.setItem('mdlxdcc-font', String(n));
-    } catch(e) {}
-  }
-
-  document.getElementById('fs-up').addEventListener('click', function(){
-    scale(0.08);
-  });
-
-  document.getElementById('fs-down').addEventListener('click', function(){
-    scale(-0.08);
-  });
-
   var saved = null;
 
   window.addEventListener('beforeprint', function(){
@@ -820,5 +1289,6 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 })();
 </script>
 <script defer src="../assets/ai-collaborators-zbor6.js?v=20261222-v21"></script>
+<script defer src="../assets/bd-quick-showcase.js?v=20261230-r2b"></script>
 </body>
 </html>

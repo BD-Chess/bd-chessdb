@@ -1,0 +1,1013 @@
+/* ==========================================================================
+   BD × AI Lab — Quick Showcase & Font Scale Module
+   Target: public/BD/assets/bd-quick-showcase.css
+   Zero-overflow mobile-first (390px–1440px, 70%–200% font scale)
+   ========================================================================== */
+
+/* --- Global Zero-Overflow & Header Bar Safeguards --- */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.wrap,
+.bar,
+.bar > *,
+.tools,
+.levels,
+.qs-entry,
+.qs-entry * {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bar {
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
+}
+
+.levels,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* --- Segmented Font Scale Pill Group (.fs-group) --- */
+.fs-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg2);
+  overflow: hidden;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.fs-group button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78em;
+  font-weight: 600;
+  line-height: 1.15;
+  padding: 0.32em 0.58em;
+  min-height: 32px;
+  min-width: 30px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.fs-group button + button {
+  border-left: 1px solid var(--line);
+}
+
+#fs-reset {
+  font-variant-numeric: tabular-nums;
+  padding-inline: 0.52em;
+  color: var(--muted);
+}
+
+.fs-group button:hover:not([aria-disabled="true"]) {
+  background: var(--card);
+  color: var(--accent);
+}
+
+.fs-group button:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: -3px;
+  z-index: 2;
+}
+
+.fs-group button[aria-disabled="true"] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* At extreme zoom / narrow screens, allow clean wrap without horizontal scroll */
+@media (max-width: 420px) {
+  .fs-group button {
+    padding: 0.28em 0.46em;
+    min-width: 26px;
+  }
+}
+
+/* --- Quick Showcase Entry Container (section.qs-entry) --- */
+.qs-entry {
+  margin: 1.15rem 0 1.85rem;
+  padding: 0.9rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 207, 92, 0.08), transparent 58%),
+    radial-gradient(110% 90% at 100% 0%, rgba(94, 200, 255, 0.07), transparent 55%),
+    var(--bg2);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+[data-theme="light"] .qs-entry {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(154, 106, 0, 0.07), transparent 58%),
+    radial-gradient(110% 90% at 100% 0%, rgba(11, 111, 184, 0.06), transparent 55%),
+    var(--bg2);
+}
+
+@media (min-width: 640px) {
+  .qs-entry {
+    padding: 1.2rem;
+  }
+}
+
+/* --- Header & Top Bar inside Quick Showcase --- */
+.qs-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 0.95rem;
+}
+
+.qs-head-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 0.85rem;
+}
+
+.qs-eyebrow,
+.qs-kicker {
+  display: inline-block;
+  font-size: 0.76em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin: 0;
+}
+
+.qs-heading,
+#qs-heading {
+  margin: 0;
+  font-size: 1.22em;
+  line-height: 1.3;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.qs-lead,
+.qs-intro {
+  margin: 0;
+  font-size: 0.92em;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Controls row: Audience switcher + Jump link */
+.qs-toolbar,
+.qs-head-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.8rem;
+  margin-bottom: 1rem;
+}
+
+/* --- Audience Switcher (.qs-tabs) — Gold Segmented Track (distinct from blue .levels) --- */
+.qs-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.24rem;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  max-width: 100%;
+}
+
+.qs-tab,
+.qs-tabs [data-qs-tab] {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.86em;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 0.46em 0.85em;
+  min-height: 44px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.qs-tab:hover,
+.qs-tabs [data-qs-tab]:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="light"] .qs-tab:hover,
+[data-theme="light"] .qs-tabs [data-qs-tab]:hover {
+  background: rgba(26, 34, 51, 0.05);
+}
+
+.qs-tab[aria-selected="true"],
+.qs-tabs [data-qs-tab][aria-selected="true"] {
+  background: var(--accent2);
+  color: #111622;
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="light"] .qs-tab[aria-selected="true"],
+[data-theme="light"] .qs-tabs [data-qs-tab][aria-selected="true"] {
+  background: #ffd978;
+  color: #1a2233;
+  border-color: rgba(154, 106, 0, 0.42);
+  box-shadow: 0 1px 4px rgba(26, 34, 51, 0.1);
+}
+
+.qs-tab:focus-visible,
+.qs-tabs [data-qs-tab]:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+/* --- Jump Button (.qs-jump) --- */
+.qs-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  min-height: 44px;
+  padding: 0.44em 0.85em;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.85em;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.qs-jump:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qs-jump:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+/* --- Audience Panels & Groups --- */
+.qs-panel[hidden],
+[data-qs-panel][hidden] {
+  display: none !important;
+}
+
+.qs-group + .qs-group {
+  margin-top: 1.1rem;
+}
+
+.qs-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.65rem;
+  margin: 0 0 0.55rem;
+}
+
+.qs-group-title,
+.qs-group-head h3 {
+  margin: 0;
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+/* --- Status Badges (.qs-badge--done, .qs-badge--rd) --- */
+.qs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+  padding: 0.2em 0.62em;
+  border-radius: 999px;
+  font-size: 0.76em;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.qs-badge--done {
+  color: var(--good);
+  background: rgba(110, 231, 168, 0.13);
+  border-color: rgba(110, 231, 168, 0.36);
+}
+
+[data-theme="light"] .qs-badge--done {
+  color: #0e6338;
+  background: rgba(19, 122, 72, 0.11);
+  border-color: rgba(19, 122, 72, 0.34);
+}
+
+.qs-badge--rd {
+  color: var(--accent2);
+  background: rgba(255, 207, 92, 0.14);
+  border-color: rgba(255, 207, 92, 0.38);
+}
+
+[data-theme="light"] .qs-badge--rd {
+  color: #7a5200;
+  background: rgba(154, 106, 0, 0.12);
+  border-color: rgba(154, 106, 0, 0.36);
+}
+
+/* --- Collapsible Cards (details.qs-card) --- */
+.qs-list,
+.qs-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+details.qs-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+details.qs-card + details.qs-card {
+  margin-top: 0;
+}
+
+.qs-list details.qs-card + details.qs-card,
+details.qs-card + details.qs-card {
+  /* Works cleanly whether cards are wrapped in .qs-list or direct siblings */
+}
+
+details.qs-card:not(:first-of-type) {
+  margin-top: 0.5rem;
+}
+
+.qs-list details.qs-card:not(:first-of-type),
+.qs-grid details.qs-card:not(:first-of-type) {
+  margin-top: 0;
+}
+
+details.qs-card:hover {
+  border-color: rgba(94, 200, 255, 0.45);
+}
+
+[data-theme="light"] details.qs-card:hover {
+  border-color: rgba(11, 111, 184, 0.42);
+}
+
+details.qs-card[open] {
+  border-color: var(--accent2);
+}
+
+details.qs-card > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.62rem 0.8rem;
+  cursor: pointer;
+  user-select: none;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+details.qs-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.qs-card > summary::marker {
+  content: "";
+}
+
+details.qs-card > summary:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: -3px;
+  border-radius: 11px;
+}
+
+.qs-num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.85em;
+  padding: 0.14em 0.44em;
+  border-radius: 7px;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  color: var(--accent2);
+  font-size: 0.78em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.qs-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.95em;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--text);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+/* Smooth chevron indicator (works with explicit .qs-chev or automatic ::after) */
+.qs-chev {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.9em;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+details.qs-card > summary:not(:has(.qs-chev))::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.52em;
+  height: 0.52em;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  margin-right: 0.2rem;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+details.qs-card[open] > summary .qs-chev {
+  transform: rotate(180deg);
+  color: var(--accent2);
+}
+
+details.qs-card[open] > summary:not(:has(.qs-chev))::after {
+  transform: rotate(225deg);
+  border-color: var(--accent2);
+}
+
+/* Card Expanded Body */
+.qs-body {
+  padding: 0.15rem 0.85rem 0.85rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92em;
+  line-height: 1.58;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.qs-body > :first-child {
+  margin-top: 0.65rem;
+}
+
+.qs-body p {
+  margin: 0.55rem 0;
+}
+
+.qs-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.7rem;
+  margin-top: 0.65rem;
+}
+
+.qs-stat {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.24em 0.62em;
+  border-radius: 8px;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.84em;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.qs-stat strong {
+  color: var(--text);
+}
+
+.qs-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 38px;
+  padding: 0.28em 0.68em;
+  border-radius: 8px;
+  border: 1px solid rgba(94, 200, 255, 0.38);
+  background: rgba(94, 200, 255, 0.08);
+  color: var(--accent);
+  font-size: 0.86em;
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+[data-theme="light"] .qs-link {
+  border-color: rgba(11, 111, 184, 0.36);
+  background: rgba(11, 111, 184, 0.07);
+}
+
+.qs-link:hover {
+  background: rgba(94, 200, 255, 0.17);
+  border-color: var(--accent);
+}
+
+[data-theme="light"] .qs-link:hover {
+  background: rgba(11, 111, 184, 0.14);
+}
+
+.qs-link:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+/* --- Interactive DualFrame Mini-Demo (.qs-df-demo) --- */
+.qs-df-demo {
+  margin: 0.75rem 0 0.65rem;
+  padding: 0.7rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  max-width: 100%;
+}
+
+.qs-df-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+  margin-bottom: 0.65rem;
+}
+
+.qs-df-btn,
+.qs-df-controls button {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82em;
+  font-weight: 650;
+  line-height: 1.25;
+  padding: 0.42em 0.68em;
+  min-height: 40px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.qs-df-btn:hover,
+.qs-df-controls button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qs-df-btn:focus-visible,
+.qs-df-controls button:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+.qs-df-btn[aria-pressed="true"],
+.qs-df-controls button[aria-pressed="true"] {
+  background: rgba(94, 200, 255, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+[data-theme="light"] .qs-df-btn[aria-pressed="true"],
+[data-theme="light"] .qs-df-controls button[aria-pressed="true"] {
+  background: rgba(11, 111, 184, 0.13);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Distinct highlight when boundary toggle is active */
+.qs-df-controls button[data-df-action="boundary"][aria-pressed="true"] {
+  background: rgba(255, 207, 92, 0.18);
+  border-color: var(--accent2);
+  color: var(--accent2);
+}
+
+[data-theme="light"] .qs-df-controls button[data-df-action="boundary"][aria-pressed="true"] {
+  background: rgba(154, 106, 0, 0.14);
+  border-color: var(--accent2);
+  color: #7a5200;
+}
+
+/* Stage Viewport */
+.qs-df-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  margin: 0 auto;
+  transition: max-width 0.2s ease;
+}
+
+.qs-df-stage[data-orient="L"],
+.qs-df-stage:not([data-orient]) {
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  max-height: 340px;
+}
+
+.qs-df-stage[data-orient="P"] {
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  max-width: min(240px, 72vw);
+  margin: 0 auto;
+}
+
+.qs-df-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 10px;
+}
+
+/* Boundary Overlay (3:2 original centered inside 16:9 or 9:16) */
+.qs-df-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.qs-df-stage[data-boundary="true"] .qs-df-overlay {
+  display: block;
+}
+
+.qs-df-orig-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed var(--accent2);
+  /* Dim the outer AI-extended region around the original 3:2 box */
+  box-shadow: 0 0 0 9999px rgba(6, 12, 22, 0.56);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+[data-theme="light"] .qs-df-orig-box {
+  border-color: #ffcf5c;
+  box-shadow: 0 0 0 9999px rgba(6, 12, 22, 0.56);
+}
+
+/* Landscape 16:9 (1.7778) -> centered 3:2 (1.5000): width = 1.5 / 1.7778 = 84.375% */
+.qs-df-stage[data-orient="L"] .qs-df-orig-box,
+.qs-df-stage:not([data-orient]) .qs-df-orig-box {
+  width: 84.38%;
+  height: 100%;
+  left: 7.81%;
+  top: 0;
+}
+
+/* Portrait 9:16 (0.5625) -> centered 3:2 (1.5000): height = 0.5625 / 1.5 = 37.5% */
+.qs-df-stage[data-orient="P"] .qs-df-orig-box {
+  width: 100%;
+  height: 37.5%;
+  left: 0;
+  top: 31.25%;
+}
+
+.qs-df-orig-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.qs-df-orig-img:not([src]),
+.qs-df-orig-img[src=""] {
+  display: none;
+}
+
+.qs-df-orig-badge,
+.qs-df-badge,
+.qs-df-orig-tag {
+  position: relative;
+  z-index: 2;
+  margin: 0.35rem;
+  padding: 0.18em 0.52em;
+  border-radius: 6px;
+  background: rgba(10, 15, 26, 0.86);
+  border: 1px solid rgba(255, 207, 92, 0.65);
+  color: #ffdf8e;
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  max-width: calc(100% - 0.7rem);
+  overflow-wrap: anywhere;
+}
+
+/* Status Caption & Live Readout below Stage */
+.qs-df-caption {
+  margin: 0.55rem 0 0;
+  font-size: 0.8em;
+  line-height: 1.45;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.55rem;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+
+.qs-df-live {
+  font-weight: 650;
+  color: var(--text);
+}
+
+/* --- Reduced Motion & Print --- */
+@media (prefers-reduced-motion: reduce) {
+  .qs-entry *,
+  .fs-group button {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .fs-group,
+  .qs-jump,
+  .qs-df-controls {
+    display: none !important;
+  }
+
+  .qs-entry {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: 1px solid #999999 !important;
+  }
+
+  .qs-panel[hidden],
+  [data-qs-panel][hidden] {
+    display: block !important;
+  }
+
+  details.qs-card {
+    background: #ffffff !important;
+    border: 1px solid #bbbbbb !important;
+    break-inside: avoid;
+  }
+
+  .qs-body {
+    display: block !important;
+  }
+}
+
+/* Extra 200% zoom safeguard for existing header bar & story links */
+.bar .home {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+@media (max-width: 560px) {
+  .bar .wrap {
+    gap: 0.4rem 0.5rem;
+  }
+  .bar .home {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .tools {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .qs-head-bar {
+    width: 100%;
+  }
+  .qs-tabs {
+    width: 100%;
+  }
+  .qs-tabs [data-qs-tab] {
+    flex: 1 1 0;
+  }
+}
+
+/* --- Top-level Collapsed-by-Default Shell (<details class="qs-shell">) --- */
+details.qs-shell {
+  margin: 0.9rem 0 0.35rem;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent2) 44%, var(--line));
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 207, 92, 0.09), transparent 58%),
+    radial-gradient(110% 90% at 100% 0%, rgba(94, 200, 255, 0.07), transparent 55%),
+    var(--bg2);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  max-width: 100%;
+}
+
+[data-theme="light"] details.qs-shell {
+  border-color: color-mix(in srgb, var(--accent2) 42%, var(--line));
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(154, 106, 0, 0.07), transparent 58%),
+    radial-gradient(110% 90% at 100% 0%, rgba(11, 111, 184, 0.06), transparent 55%),
+    var(--bg2);
+}
+
+details.qs-shell > summary.qs-shell-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  min-height: 44px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  transition: background-color 0.15s ease;
+}
+
+details.qs-shell > summary.qs-shell-summary::-webkit-details-marker {
+  display: none;
+}
+
+details.qs-shell > summary.qs-shell-summary::marker {
+  content: "";
+}
+
+details.qs-shell > summary.qs-shell-summary:hover {
+  background: rgba(255, 207, 92, 0.06);
+}
+
+[data-theme="light"] details.qs-shell > summary.qs-shell-summary:hover {
+  background: rgba(154, 106, 0, 0.05);
+}
+
+details.qs-shell > summary.qs-shell-summary:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: -3px;
+  border-radius: 15px;
+}
+
+.qs-shell-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.qs-shell-kicker {
+  font-size: 0.74em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  line-height: 1.25;
+}
+
+.qs-shell-title {
+  font-size: 1.2em;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.qs-shell-hint {
+  font-size: 0.84em;
+  line-height: 1.38;
+  color: var(--muted);
+}
+
+.qs-shell-arrow {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 207, 92, 0.48);
+  background: rgba(255, 207, 92, 0.16);
+  color: var(--accent2);
+  transition: transform 0.2s ease, background-color 0.15s ease;
+}
+
+[data-theme="light"] .qs-shell-arrow {
+  border-color: rgba(154, 106, 0, 0.45);
+  background: rgba(154, 106, 0, 0.11);
+  color: #7a5200;
+}
+
+details.qs-shell[open] > summary.qs-shell-summary .qs-shell-arrow {
+  transform: rotate(180deg);
+  background: var(--accent2);
+  color: #111622;
+}
+
+[data-theme="light"] details.qs-shell[open] > summary.qs-shell-summary .qs-shell-arrow {
+  background: #ffd978;
+  color: #1a2233;
+}
+
+details.qs-shell > .qs-entry {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+#uvod {
+  padding-top: 1.35rem;
+}
+
+@media (max-width: 560px) {
+  details.qs-shell > summary.qs-shell-summary {
+    padding: 0.75rem 0.85rem;
+  }
+  .qs-shell-arrow {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+}
+
+@media print {
+  details.qs-shell {
+    border: 1px solid #999999 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+  .qs-shell-arrow {
+    display: none !important;
+  }
+}

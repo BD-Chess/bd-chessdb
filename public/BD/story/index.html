@@ -24,7 +24,7 @@
     var th = localStorage.getItem('mdlxdcc-theme');
     d.setAttribute('data-theme', th === 'light' ? 'light' : 'dark');
     var fs = parseFloat(localStorage.getItem('mdlxdcc-font') || localStorage.getItem('bd-zgodba-fs'));
-    if (fs >= 0.8 && fs <= 1.5) d.style.setProperty('--scale', fs);
+    if (fs >= 0.7 && fs <= 2.0) d.style.setProperty('--scale', fs);
   } catch (e) {}
 })();
 </script>
@@ -173,6 +173,7 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 <link href="../assets/ai-collaborators-zbor6.css?v=20261222-v21" rel="stylesheet"/>
+<link href="../assets/bd-quick-showcase.css?v=20261230-r2b" rel="stylesheet"/>
 </head>
 <body>
 <header class="bar">
@@ -184,8 +185,7 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 <button aria-selected="false" data-v="daljsa" id="lv-daljsa" role="tab" type="button">Full technical</button>
 </div>
 <div class="tools">
-<button aria-label="Smaller text" id="fs-down" type="button">A−</button>
-<button aria-label="Larger text" id="fs-up" type="button">A+</button>
+<span class="fs-group" role="group" aria-label="Font size"><button aria-label="Smaller text" id="fs-down" type="button">−</button><button aria-label="Reset font size to 100%" id="fs-reset" type="button">100%</button><button aria-label="Larger text" id="fs-up" type="button">+</button></span>
 <button aria-label="Toggle theme" id="theme" type="button">Light</button>
 <a aria-label="Slovenian version" class="lang-link" href="../zgodba/" hreflang="sl" lang="sl">SL</a>
 </div>
@@ -193,6 +193,492 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 </div>
 </header>
 <main id="vsebina" class="wrap">
+<details class="qs-shell" id="quick-showcase-shell">
+  <summary class="qs-shell-summary">
+    <span class="qs-shell-copy">
+      <span class="qs-shell-kicker">BD × AI LAB · QUICK OVERVIEW</span>
+      <span class="qs-shell-title" id="qs-heading">What have we created together?</span>
+      <span class="qs-shell-hint">For Everyone (18+6) · For Experts (18+7) — tap to expand</span>
+    </span>
+    <span class="qs-shell-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+  </summary>
+<section class="qs-entry" id="what-we-created" aria-labelledby="qs-heading">
+  <div class="qs-header">
+    <p class="qs-intro">Choose a view and tap any topic that catches your eye — the full story remains right below.</p>
+    <div class="qs-head-bar">
+      <div class="qs-tabs" role="tablist" aria-label="Audience selection">
+        <button type="button" role="tab" id="qs-tab-general" data-qs-tab="general" aria-controls="qs-panel-general" aria-selected="true">For Everyone</button>
+        <button type="button" role="tab" id="qs-tab-expert" data-qs-tab="expert" aria-controls="qs-panel-expert" aria-selected="false" tabindex="-1">For Experts</button>
+      </div>
+      <a class="qs-jump" href="#uvod">Continue to the full story ↓</a>
+    </div>
+  </div>
+
+  <div id="qs-panel-general" data-qs-panel="general" role="tabpanel" aria-labelledby="qs-tab-general">
+    <div class="qs-group">
+      <div class="qs-group-head">
+        <span class="qs-badge qs-badge--done">Achieved</span>
+        <h3>What already works and what we achieved</h3>
+      </div>
+      <div class="qs-grid">
+        <details class="qs-card" id="qs-gen-a01">
+          <summary><span class="qs-num">01</span><span class="qs-title">A home research lab working 24 hours a day (AI8-Live)</span></summary>
+          <div class="qs-body">
+            <p>Across four home computers (<code>OMEN</code>, <code>BD-VM</code>, <code>Razer</code>, and <code>HP PC</code>), human ideas meet coordinated AI agents that write code, run experiments, and verify each other's work around the clock. Every claim is tested on real workloads rather than accepted by consensus.</p>
+            <p class="qs-meta"><span class="qs-stat">4 hosts · 24/7 lab</span> <a class="qs-link" href="/status/">Live lab status →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a02">
+          <summary><span class="qs-num">02</span><span class="qs-title">A phone beats a published 1-hour benchmark across 1.44M Finnish locations (8zTSP)</span></summary>
+          <div class="qs-body">
+            <p>Running directly in a phone browser (<code>V83 0.2.22</code>), our solver passes the 2020 LKH competition winning mark (<code>109,284 km</code>) in <strong>476 s (&lt; 8 min)</strong>. Within a single hour, both the phone browser (<code>108,723.84 km</code> on original UEF coordinates) and the native iPhone app (<code>108,721.8 km</code>) improve on the published 2026 1-hour desktop LKH benchmark (<code>108,802 km</code>). This is a 1-hour benchmark result, not an absolute world record (the multi-day best known tour is <code>108,416.88 km</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">476 s to LKH-2020 · 108,723.84 km in 1 h</span> <a class="qs-link" href="/8zTSP/">Try 8zTSP live →</a> <a class="qs-link" href="/tsp/race.html">Finland benchmarks →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a03">
+          <summary><span class="qs-num">03</span><span class="qs-title">Full-screen photos in portrait or landscape, with no black bars (DualFrame)</span></summary>
+          <div class="qs-body">
+            <p>Instead of cropping a photo or adding black borders, AI plausibly extends the missing surroundings for both orientations. You can browse every photo upright, switch every photo to widescreen, or rotate your phone and tap to reveal the exact boundary between the original 3:2 frame and the illustrative AI-extended edges.</p>
+            <div class="qs-df-demo" data-df-demo data-src-l="../O/izleti/assets/andaluzija-2027/dualframe/10-malaga-alcazaba-L.webp" data-src-p="../O/izleti/assets/andaluzija-2027/dualframe/10-malaga-alcazaba-P.webp" data-src-orig="../O/izleti/assets/andaluzija-2027/malaga-alcazaba.webp" data-label-auto-l="Auto · Landscape (16:9)" data-label-auto-p="Auto · Portrait (9:16)" data-label-l="Landscape (16:9)" data-label-p="Portrait (9:16)" data-label-bound=" · showing original boundary (3:2)">
+              <div class="qs-df-controls" role="group" aria-label="DualFrame viewer controls">
+                <button type="button" data-df-action="auto" aria-pressed="true">Auto</button>
+                <button type="button" data-df-action="P" aria-pressed="false">Portrait</button>
+                <button type="button" data-df-action="L" aria-pressed="false">Landscape</button>
+                <button type="button" data-df-action="boundary" aria-pressed="false">Original boundary</button>
+              </div>
+              <div class="qs-df-stage" data-orient="P" data-boundary="false">
+                <img class="qs-df-img" alt="Málaga Roman theatre and Alcazaba — DualFrame preview" width="941" height="1672" loading="lazy" decoding="async" />
+                <div class="qs-df-overlay" aria-hidden="true">
+                  <div class="qs-df-orig-box">
+                    <img class="qs-df-orig-img" alt="" loading="lazy" decoding="async" />
+                    <span class="qs-df-orig-tag">Original 3:2 · AI edges illustrative</span>
+                  </div>
+                </div>
+              </div>
+              <p class="qs-df-caption"><span class="qs-df-live" aria-live="polite">Auto · follows screen orientation</span> · Public sample: Málaga (illustrative AI composition, not documentary photo evidence).</p>
+            </div>
+            <p class="qs-meta"><span class="qs-stat">9:16 &amp; 16:9 · boundary reveal</span> <a class="qs-link" href="/glance-trip.html?lang=en#gallery">Open 21-pair album →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a04">
+          <summary><span class="qs-num">04</span><span class="qs-title">An entire trip in one page: Andalusia</span></summary>
+          <div class="qs-body">
+            <p>One clean interface combines a smart travel guide, contextual AI suggestions, route-order optimization (<code>TripOpti</code>), dual-orientation full-screen photos (<code>DualFrame</code>), and an encrypted personal section. A safe, anonymized public demo featuring a Málaga walk is available online with zero personal data.</p>
+            <p class="qs-meta"><span class="qs-stat">5 integrated modules · 0 B personal data</span> <a class="qs-link" href="/glance-trip.html?lang=en">Open Andalusia public demo →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a05">
+          <summary><span class="qs-num">05</span><span class="qs-title">Ten billion connected points on a single laptop (8zTSP)</span></summary>
+          <div class="qs-body">
+            <p>On one laptop, we constructed and verified a valid closed tour passing through 10 billion points, finishing tour construction in under 20 minutes and full visit verification in under 25 minutes. This result demonstrates extreme memory and runtime scalability rather than proven global optimality.</p>
+            <p class="qs-meta"><span class="qs-stat">10¹⁰ points · &lt; 20 min build · &lt; 25 min verify</span> <a class="qs-link" href="/8zTSP/">Explore 8zTSP →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a06">
+          <summary><span class="qs-num">06</span><span class="qs-title">A compressor that learns from scratch while reading (8zC-DNA)</span></summary>
+          <div class="qs-body">
+            <p><code>8zC-DNA</code> carries zero pretrained weights (<code>0 B</code>) and discovers data structure on the fly as it reads a file. Across all 12 files of the standard Silesia benchmark (<code>211.9 MB → 35.96 MB</code>, <code>r135</code>, <code>~501 MiB</code> RAM), it outperforms <code>zpaq -m5</code> (<code>39.11 MB</code>) while using nearly half the memory.</p>
+            <p class="qs-meta"><span class="qs-stat">211.9 MB → 35.96 MB · 0 B weights · ~501 MiB RAM</span> <a class="qs-link" href="/8zC/DNA/">Explore 8zC-DNA →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a07">
+          <summary><span class="qs-num">07</span><span class="qs-title">100 MB of Wikipedia compressed to 8.32 MB losslessly (8zC-GPU-LLM &amp; Hybrid)</span></summary>
+          <div class="qs-body">
+            <p>A language model predicts upcoming text while our codec losslessly records only the surprises, compressing <code>100 MB</code> of Wikipedia down to <code>8.32 MB</code> (using external GPU weights not counted in the archive size, with every byte restored identically). Our separate hybrid branch shrinks the 211.9 MB Silesia corpus to <code>24.59 MB</code> (<code>S2</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">100 MB → 8.32 MB · Silesia 24.59 MB (S2)</span> <a class="qs-link" href="/8zC/results/">All 8zC results →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a08">
+          <summary><span class="qs-num">08</span><span class="qs-title">Large language models on a home laptop, offline (8zAI)</span></summary>
+          <div class="qs-body">
+            <p>A reworked 284-billion-parameter model (<code>DeepSeek-V4 Flash SLIM</code>, <code>17.3 GiB</code> GPU + <code>39.4 GiB</code> RAM, <code>~4.8 tok/s</code>, <code>69.85/100</code> blind score) runs completely offline on a 24 GB laptop. Alongside it, we develop 100% GPU compression of a 107B model (<code>GLM-4.5-Air</code>, English) and dedicated local Slovenian models <code>Cvetka-27B</code> and <code>GaMS</code> (<code>27B</code> / <code>12B</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">284B offline · ~4.8 tok/s · 69.85/100 blind</span> <a class="qs-link" href="/8zAI/">8zAI overview →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a09">
+          <summary><span class="qs-num">09</span><span class="qs-title">Compact, verifiable knowledge for AI (8zC-K)</span></summary>
+          <div class="qs-body">
+            <p><code>8zC-K</code> distills 1 GB of Wikipedia into <code>9.96 MB</code> (<code>100:1</code>) of structured facts linked directly to their source articles (<code>page_id</code>). In a controlled synthetic novel-facts test, a small local model paired with this memory reached <code>93.54%</code> accuracy and avoided all <code>80</code> unique traps per seed across 3 seeds.</p>
+            <p class="qs-meta"><span class="qs-stat">1 GB → 9.96 MB (100:1) · 93.54% accuracy</span> <a class="qs-link" href="/8zC/K/">Try 8zC-K Inspector →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a10">
+          <summary><span class="qs-num">10</span><span class="qs-title">Live 3D view of brain signals and sleep (CFH-Muse)</span></summary>
+          <div class="qs-body">
+            <p>Our custom desktop and mobile software for the Muse headband visualizes brain and body signals in real time and records full-night sleep sessions locally. It is built strictly as a personal research tool, not for medical diagnostics.</p>
+            <p class="qs-meta"><span class="qs-stat">Live 3D EEG/PPG/IMU · full-night sleep capture</span> <a class="qs-link" href="/cfh-muse/">Open CFH-Muse →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a11">
+          <summary><span class="qs-num">11</span><span class="qs-title">Solutions travel across completely different fields (MDL × DCC &amp; RHP8)</span></summary>
+          <div class="qs-body">
+            <p>A mathematical insight proven in one domain often unlocks progress in another — connecting route optimization, lossless compression, biosignal processing, and chess time control. We formalized a repeatable workflow (<code>MDL × DCC</code> and <code>RHP8</code>) to find and test these cross-domain bridges systematically.</p>
+            <p class="qs-meta"><span class="qs-stat">Cross-domain bridges · MDL × DCC &amp; RHP8</span> <a class="qs-link" href="/crp/8z_MDLxDCC.html">MDL × DCC principle →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a12">
+          <summary><span class="qs-num">12</span><span class="qs-title">Dramatically faster signal-complexity analysis (Bitshift-MSE)</span></summary>
+          <div class="qs-body">
+            <p>Carrying an indexing idea from route search into time-series analysis, we built an exact integer implementation (<code>0-Float</code>) of multiscale entropy. On a special reference benchmark it ran <code>134.87×</code> faster with identical results, and we openly report performance on ordinary signals alongside its boundaries at higher dimensions (<code>m ≥ 3</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">134.87× reference speedup · exact 0-Float</span> <a class="qs-link" href="/8zB/">8zB / Bitshift-MSE benchmarks →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a13">
+          <summary><span class="qs-num">13</span><span class="qs-title">Our own chess trainer and tournaments (8zChess, ChessBest)</span></summary>
+          <div class="qs-body">
+            <p>Play directly in a desktop or mobile browser, compare candidate moves side by side, follow live tournament statistics, and review games with our custom evaluation and time-management stack.</p>
+            <p class="qs-meta"><span class="qs-stat">Browser &amp; mobile trainer · live tournaments</span> <a class="qs-link" href="/8zChess/">Play 8zChess →</a> <a class="qs-link" href="https://chessbest.org/">ChessBest.org →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a14">
+          <summary><span class="qs-num">14</span><span class="qs-title">Original games and everyday apps (Web/PWA &amp; TestFlight)</span></summary>
+          <div class="qs-body">
+            <p>Available directly in the browser: <code>8zSudoku</code>, <code>Flip4M</code> with gravity and magnets, <code>TripOpti</code>, <code>8zTSP</code>, <code>8zC</code>, <code>8zChess</code>, and our mobile lab showcase. Alongside them, 8 native universal iOS and iPadOS apps run in internal TestFlight for live demonstrations (not yet released on the public App Store).</p>
+            <p class="qs-meta"><span class="qs-stat">Live Web/PWA suite · 8 internal TestFlight apps</span> <a class="qs-link" href="/demo/">Mobile showcase →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a15">
+          <summary><span class="qs-num">15</span><span class="qs-title">Learning to invent with AI (Inventing with AI)</span></summary>
+          <div class="qs-body">
+            <p>Step back to the moment before historic breakthroughs, reason with the constraints of that era, and explore candidate mechanisms in dialogue with AI. Playing through these scenarios has already sparked genuine new research ideas in our lab.</p>
+            <p class="qs-meta"><span class="qs-stat">Interactive Socratic invention game</span> <a class="qs-link" href="/igra/">Play Inventing with AI →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a16">
+          <summary><span class="qs-num">16</span><span class="qs-title">A custom operating system built with AI in 6 hours (8Z OS)</span></summary>
+          <div class="qs-body">
+            <p>In a focused 6-hour sprint in December 2025, we went from an empty 512-byte boot sector to a working 32-bit x86 bare-metal experiment featuring VGA graphics and a live DCC feedback loop, now paired with an interactive browser simulator. It is an experimental showcase rather than a production OS, and distinct from <code>AI8-OS</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">6-hour sprint · 512 B boot · x86 VGA + simulator</span> <a class="qs-link" href="/OS/">Launch 8Z OS simulator →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a17">
+          <summary><span class="qs-num">17</span><span class="qs-title">Bilingual book and creative storytelling (BD × AI Lab, NARA)</span></summary>
+          <div class="qs-body">
+            <p>We co-author a comprehensive bilingual book spanning 357 sections in Slovenian and English that documents our methods, failures, and verified breakthroughs, alongside the ongoing illustrated story series <code>NARA / Illuminara Daily</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">357 bilingual sections (SL &amp; EN) · NARA stories</span> <a class="qs-link" href="/BD/knjiga/?ed=en">BD × AI Lab Book →</a> <a class="qs-link" href="/Nara/">NARA →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-a18">
+          <summary><span class="qs-num">18</span><span class="qs-title">Open studies and civic proposals</span></summary>
+          <div class="qs-body">
+            <p>We also apply structured adversarial human–AI analysis beyond computing, including a publicly available discussion framework for a self-enforcing armed armistice and civilian reconstruction in Ukraine. It is presented strictly as an open policy draft for scrutiny, not as a political achievement.</p>
+            <p class="qs-meta"><span class="qs-stat">Open policy architecture · EN &amp; SL</span> <a class="qs-link" href="/BD/Ukraine_Armed_Armistice_20260825_EN.html">Read proposal →</a></p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="qs-group">
+      <div class="qs-group-head">
+        <span class="qs-badge qs-badge--rd">Researching</span>
+        <h3>What we are researching and developing next</h3>
+      </div>
+      <div class="qs-grid">
+        <details class="qs-card" id="qs-gen-b01">
+          <summary><span class="qs-num">01</span><span class="qs-title">A new generation of AI learning from distilled knowledge (Gen-2 LLM)</span></summary>
+          <div class="qs-body">
+            <p>We are testing whether small language models learn more reliably from structured knowledge representations and verifiable external memory than from raw web prose alone. Early development runs show encouraging signals, while general superiority over standard training remains unproven.</p>
+            <p class="qs-meta"><span class="qs-stat">Structured knowledge + memory · active validation</span> <a class="qs-link" href="/8zAI/">8zAI research →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b02">
+          <summary><span class="qs-num">02</span><span class="qs-title">Self-checking AI with memory and a fair arena (8zMMM × AI8E, AI8-ECI)</span></summary>
+          <div class="qs-body">
+            <p>Local models assigned to distinct roles critique reasoning, retain lessons in persistent memory, and face off in our preregistered <code>AI8-ECI</code> benchmark — including a strict <code>3C</code> single-model three-role control — to measure when multi-agent orchestration genuinely beats a solo model.</p>
+            <p class="qs-meta"><span class="qs-stat">Preregistered AI8-ECI · 3C fair control</span> <a class="qs-link" href="/BDxAI/8zmind/">8zMMM / 8zMind →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b03">
+          <summary><span class="qs-num">03</span><span class="qs-title">A chess engine that learns from its own mistakes (8zVC)</span></summary>
+          <div class="qs-body">
+            <p>We are developing residual uncertainty heads and episodic game-outcome memory for clean-room chess evaluation. Iteration 1 did not clear our promotion gates, so iteration 2 is generating deeper training positions before the next match test.</p>
+            <p class="qs-meta"><span class="qs-stat">Uncertainty head + episodic memory · Iter 2</span> <a class="qs-link" href="/8zChess/">8zChess &amp; 8zVC →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b04">
+          <summary><span class="qs-num">04</span><span class="qs-title">Controlling games with brainwaves, eyes, and head tilt (CFH Mind Control)</span></summary>
+          <div class="qs-body">
+            <p>We are building guided calibration protocols for cursor steering, 2D/3D mazes, and virtual exploration, keeping pure cortical <code>EEG</code> channels strictly separated from eye-movement and head-tilt controls so each signal source is measured honestly.</p>
+            <p class="qs-meta"><span class="qs-stat">EEG-only vs hybrid EOG/IMU separation</span> <a class="qs-link" href="/cfh-muse/">CFH-Muse lab →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b05">
+          <summary><span class="qs-num">05</span><span class="qs-title">New mathematical representations and computing limits (8zB Frontier)</span></summary>
+          <div class="qs-body">
+            <p>We investigate when reformulating a hard computational problem into a different representation reduces total end-to-end work once every transformation step is counted. Working algorithms are strictly separated from open theoretical questions, and we make no <code>P = NP</code> claim.</p>
+            <p class="qs-meta"><span class="qs-stat">Full transform cost counted · no P = NP claim</span> <a class="qs-link" href="/8zB/">8zB Frontier →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-gen-b06">
+          <summary><span class="qs-num">06</span><span class="qs-title">Computational designs for underwater propulsion, marine robotics &amp; energy</span></summary>
+          <div class="qs-body">
+            <p>Early engineering concepts — including <code>LIFT-RING CR</code>, <code>3D-WAVe</code> suction anchoring, <code>MGHB</code> wave energy, and modular hydrofoils — go through rigorous computational screening (<code>TRL 1–2</code>) before any wet prototyping, so weak designs are falsified in math first.</p>
+            <p class="qs-meta"><span class="qs-stat">TRL 1–2 computational falsification</span> <a class="qs-link" href="/3d-wave/">3D-WAVe concepts →</a></p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div id="qs-panel-expert" data-qs-panel="expert" role="tabpanel" aria-labelledby="qs-tab-expert" hidden>
+    <div class="qs-group">
+      <div class="qs-group-head">
+        <span class="qs-badge qs-badge--done">Measured · Working</span>
+        <h3>Measured achievements, algorithms, and working systems</h3>
+      </div>
+      <div class="qs-grid">
+        <details class="qs-card" id="qs-exp-a01">
+          <summary><span class="qs-num">01</span><span class="qs-title">8zTSP / 8zTSP-F: multi-core optimization from phone WASM to 10¹⁰ points</span></summary>
+          <div class="qs-body">
+            <p>Deterministic native Rust and WASM solver family: reaches <code>nu3496</code> proven optimum (<code>96,132</code>) in <code>3.78 s</code> on native iPhone (<code>3.946 s</code> in WASM). On Finland <code>1.44M</code>, Safari WASM (<code>V83</code>) passes LKH-2020 (<code>109,284 km</code>) in <code>476 s</code> and reaches <code>108,723.06 km</code> @ 2 cm / <code>108,723.84 km</code> UEF in 1 h (<code>−78.16 km</code> vs published 2026 1h desktop LKH <code>108,802 km</code>; native iPhone <code>b38</code> reaches <code>108,721.03 km</code>; multi-day BKS Strutz is <code>108,416.878 km</code>). Workstation <code>v87</code> <code>10T</code> Arena scores <code>21W–4T–5L</code> vs <code>LKH-3.0.15</code>, alongside a valid <code>10¹⁰</code>-point closed tour (<code>&lt; 20 min</code> build, <code>&lt; 25 min</code> verify, non-optimal) plus <code>World 1.9M</code> and <code>Gaia 2.08M</code> marathons.</p>
+            <p class="qs-meta"><span class="qs-stat">476 s LKH-2020 · 21W–4T–5L vs LKH-3.0.15 · 10¹⁰ pts</span> <a class="qs-link" href="/tsp/race.html">Benchmarks &amp; .tour.gz →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a02">
+          <summary><span class="qs-num">02</span><span class="qs-title">8zC-DNA: self-growing clean-room 0-Float codec (0 B pretrained weights)</span></summary>
+          <div class="qs-body">
+            <p>Clean-room <code>0-Float</code> release <code>r135</code> (<code>b15-xor256</code>, strict <code>512m</code> profile, <code>Peak MaxRSS 500.76 MiB</code>, <code>0 B</code> pretrained weights) compresses Silesia <code>12/12</code> from <code>211.94 MB → 35,959,904 B</code> (<code>35.96 MB</code>, <code>1.3574 bpb</code>), winning <code>12/12</code> files against <code>zpaq -m5 = 39.11 MB</code> with <code>8zNAS CERTIFIED PASS</code>, independent cold decodes, and <code>5/5</code> OOD pass. A separate <code>2g</code> profile (<code>r131</code>, <code>1,535.20 MiB</code> RAM) reaches <code>35,514,906 B</code> (<code>8zNAS PASS</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">35,959,904 B (512m) · 12/12 vs zpaq -m5 · 8zNAS PASS</span> <a class="qs-link" href="/8zC/DNA/">8zC-DNA →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a03">
+          <summary><span class="qs-num">03</span><span class="qs-title">8zC-GPU-LLM &amp; 8zSilesia-Hybrid V6.2: extreme lossless compression</span></summary>
+          <div class="qs-body">
+            <p><code>8zC-GPU-LLM</code> (Track B using external <code>Qwen3-4B-Base</code> GPU weights, outside Hutter Prize rules) compresses <code>enwik8</code> <code>100 MB → 8,315,960 B</code> (<code>0.6653 bpb</code>, <code>20/20</code> cold chunk decodes, producer verified). In a separate GPL/meta-arena branch, <code>8zSilesia-Hybrid V6.2</code> reaches Silesia <code>24,594,540 B</code> (<code>S2</code>) / <code>29,921,592 B</code> (<code>S1+S2</code>) with <code>12/12</code> cold decodes (<code>8zNAS PASS</code> on <code>4/12</code> independent cold decodes + <code>8/12</code> manifest).</p>
+            <p class="qs-meta"><span class="qs-stat">enwik8 8,315,960 B (0.6653 bpb) · Silesia S2 24.59 MB</span> <a class="qs-link" href="/8zC/results/">8zC results →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a04">
+          <summary><span class="qs-num">04</span><span class="qs-title">8zC O125 &amp; 8zC-AI-H: clean-room &amp; standalone context mixing</span></summary>
+          <div class="qs-body">
+            <p>Clean-room <code>0-Float</code> CPU context mixer <code>O125 R189</code> compresses <code>enwik8</code> to <code>17,071,735 B</code> (<code>MaxRSS 4.47 GiB</code>, <code>8zNAS CERTIFIED PASS</code>, independent <code>4h 28m</code> cold decode); newer <code>R193</code> reaches <code>17,063,242 B</code> (producer cold decode, pending <code>8zNAS</code>). A strictly quarantined GPL branch, <code>8zC-AI-H v2.83</code>, reaches <code>10,813,431 B</code> (<code>S2</code>) / <code>11,443,503 B</code> (<code>S1+S2</code>) at <code>~25 GB</code> RAM with cold <code>SHA-256 PASS</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">Clean-room 17.07 MB (8zNAS) · GPL S1+S2 11.44 MB</span> <a class="qs-link" href="/8zC/Hutter/">8zC-Hutter →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a05">
+          <summary><span class="qs-num">05</span><span class="qs-title">8zAI: local 100B+ models on a 24 GB laptop &amp; Slovenian GGUFs</span></summary>
+          <div class="qs-body">
+            <p>Verified local 100B+ reasoning via <code>AI8-DeepSeek-V4 Flash SLIM K4</code> (<code>284B</code> MoE, hybrid <code>17.32 GiB</code> VRAM + <code>39.40 GiB</code> RAM, <code>4.81 tok/s</code>, <code>12/12</code> EOS, <code>69.85/100</code> across 4 blind judges vs <code>33.48/100</code> public <code>IQ1_S-XL</code>). Our 100% GPU track (<code>GLM-4.5-Air</code> <code>106.85B</code> targeting <code>&lt;= 20.5 GiB</code>, 1.5-bit <code>W8+PLE</code>, plus <code>Qwen4-35B-A3B</code> at <code>85 tok/s</code>) remains coherent in <code>EN</code> (collapses in <code>SL</code>), with the full R4 quality gate ongoing. Dedicated Slovenian GGUFs: <code>AI8-Cvetka-R1-27B R2</code> (<code>16.25 GiB</code>, <code>29.2 tok/s</code>, <code>95.0/100</code> internal SL), <code>AI8-GaMS-27B</code> (<code>10.5 GiB</code>, <code>75.7/100</code> blind), and <code>AI8-GaMS3-12B</code> (<code>8 GB</code> GPU, <code>27.7–30 tok/s</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">284B @ 4.81 tok/s (69.85/100) · Cvetka-27B &amp; GaMS</span> <a class="qs-link" href="/8zAI/">8zAI arena →</a> <a class="qs-link" href="/local-ai/">Local AI →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a06">
+          <summary><span class="qs-num">06</span><span class="qs-title">AI8-OS / AI8-Live: multi-agent 24/7 research architecture</span></summary>
+          <div class="qs-body">
+            <p>Unified orchestration across four compute nodes (<code>OMEN</code>, <code>BD-VM</code>, <code>Razer</code>, and <code>HP PC</code>) coordinating heterogeneous LLM families through a three-tier protocol: <code>RHP</code> (<code>11+1</code> convergent problem solving), <code>RHPi</code> (single-domain innovation), and <code>RHP8</code> (cross-domain transfer across <code>≥ 3</code> domains) governed by <code>TEAMWORK R7.1</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">4 hosts · RHP / RHPi / RHP8 · TEAMWORK R7.1</span> <a class="qs-link" href="/BDxAI/teamwork/">TEAMWORK R7.1 →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a07">
+          <summary><span class="qs-num">07</span><span class="qs-title">8zNAS / Arena / ZBOR: independent deterministic verification</span></summary>
+          <div class="qs-body">
+            <p>Isolated certification pipeline combining <code>rustc + clippy + objdump 0-Float + fuzz + cold SHA-256 + sealed holdouts</code>, blind multi-family <code>ZBOR</code> juries, and a permanent <code>GRAVEYARD</code> registry of falsified hypotheses. Every published metric declares its exact verification scope.</p>
+            <p class="qs-meta"><span class="qs-stat">0-Float asm audit · cold SHA-256 · sealed holdouts</span> <a class="qs-link" href="/8zNAS/">8zNAS Auditor →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a08">
+          <summary><span class="qs-num">08</span><span class="qs-title">MDL × DCC: shared mathematical framework across domains</span></summary>
+          <div class="qs-body">
+            <p>Couples Minimum Description Length (<code>MDL</code>) objective selection with a stateful Dynamic Complexity Controller (<code>DCC</code>) across <code>8zTSP</code> search scheduling, <code>8zC-M</code> corpus structuring (<code>enwik9</code> article reordering <code>−3.52 MB</code>), chess clock allocation (<code>ChessDCC</code>), and causal biosignal tracking.</p>
+            <p class="qs-meta"><span class="qs-stat">enwik9 −3.52 MB reordering · unified MDL × DCC</span> <a class="qs-link" href="/crp/8z_MDLxDCC.html">MDL × DCC →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a09">
+          <summary><span class="qs-num">09</span><span class="qs-title">8zC-K / RoSE: 100:1 knowledge distillation &amp; external memory</span></summary>
+          <div class="qs-body">
+            <p>Distills <code>1 GB → 9.96 MB</code> (<code>100.44:1</code>, sealed <code>VAULT2</code> <code>55/100</code> strict, <code>25/25</code> traps rejected, <code>0/125</code> hallucinations, <code>100% page_id</code> provenance). On the controlled synthetic <code>Zero-Prior</code> 2-hop benchmark with <code>Qwen3-0.6B</code>, <code>Arm F</code> achieves <code>93.54%</code> accuracy (<code>+21.04</code> pp over <code>G_lookup</code>, <code>Holm p = 3.1e-5</code>) with <code>0/80</code> unique traps triggered per seed across 3 seeds (<code>95%</code> Clopper-Pearson upper bound <code>&lt;= 3.67%</code>; scoped to test distribution, not a universal zero-hallucination guarantee).</p>
+            <p class="qs-meta"><span class="qs-stat">100.44:1 pack · 93.54% Arm F · Holm p = 3.1e-5</span> <a class="qs-link" href="/8zC/K/">8zC-K Provenance Explorer →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a10">
+          <summary><span class="qs-num">10</span><span class="qs-title">8zB Core / Bitshift-MSE: exact 0-Float multiscale analysis</span></summary>
+          <div class="qs-body">
+            <p>Safe Rust/C-ABI library <code>v0.2.1</code> (<code>#![forbid(unsafe_code)]</code>, <code>0</code> FP instructions across <code>91,227</code> assembly lines, exact <code>Δ = 0</code> parity vs <code>u128</code> reference for <code>N &lt;= 20k</code>). Reaches <code>134.87×</code> on the special reference benchmark (<code>N = 40k</code>, <code>v0.2.0</code> P-core) and <code>24.79 µs</code> causal latency (<code>4.13 ms</code> at <code>N = 80k</code> was a timing probe without full parity). On ordinary signals at <code>N = 10⁷</code> (<code>4T/1T</code>): <code>pink 3.60/12.25 s</code>, <code>white 3.78/12.38 s</code>, with documented regressions at <code>m ≥ 3</code> (<code>0.73×</code>, <code>0.93×</code>) and no claim of universal linearity or <code>P = NP</code>.</p>
+            <p class="qs-meta"><span class="qs-stat">0 FP in 91,227 asm lines · 134.87× ref · N = 10⁷ in 3.6 s</span> <a class="qs-link" href="/8zB/">8zB Dossier →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a11">
+          <summary><span class="qs-num">11</span><span class="qs-title">8ZGR / 8ZGP / SAO: reversible generative lossless compression</span></summary>
+          <div class="qs-body">
+            <p>Structural numerical codecs: <code>sao28_rlat_v6</code> compresses the SAO star catalog <code>7.25 MB → 1,870,218 B</code> (encode <code>12.68 s</code> / decode <code>2.97 s</code>, <code>8zNAS PASS</code>), paired with standalone <code>#![no_std]</code> <code>0-Float</code> decoder <code>8zgr_dec_mini</code> (<code>12.8 KB</code> binary, full <code>S1+S2</code> <code>−15.1%</code> vs <code>xz -9e</code>) and <code>8ZGP</code> 15-table OOD validation (<code>8zNAS PASS</code>, <code>−25.5%</code> vs <code>xz</code>).</p>
+            <p class="qs-meta"><span class="qs-stat">SAO 1,870,218 B · 12.8 KB no_std decoder · −25.5% vs xz</span> <a class="qs-link" href="/8zC/results/">8zC results →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a12">
+          <summary><span class="qs-num">12</span><span class="qs-title">CFH-Muse / CFH Mind Lab: multi-modal biosignal pipeline (AC0)</span></summary>
+          <div class="qs-body">
+            <p>Causal local acquisition and DSP pipeline over Web Bluetooth and native clients capturing <code>EEG + fNIRS/PPG + IMU</code> plus frontally derived <code>EOG</code>, guided baseline calibration, and full-night sleep recording (<code>Sleep v2.1</code>) with <code>0 B</code> personal physiological data exposed in public demos. Reliable multi-modal capture is explicitly distinguished from proof of pure EEG-only control.</p>
+            <p class="qs-meta"><span class="qs-stat">Causal EEG/PPG/IMU/EOG · Sleep v2.1 · 0 B telemetry</span> <a class="qs-link" href="/cfh-muse/">CFH-Muse →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a13">
+          <summary><span class="qs-num">13</span><span class="qs-title">DualFrame: dual-orientation frame expansion &amp; PixelProof</span></summary>
+          <div class="qs-body">
+            <p>Combines a responsive web gallery (<code>21</code> public L/P pairs in <code>/glance-trip.html?lang=en</code> using illustrative GPT AI compositions rather than documentary photography) with the native iOS/iPadOS HDR app <code>DualFrame Photos</code> featuring deterministic <code>PixelProof</code> (<code>&lt; 20 ms</code> <code>SHA-256</code> + <code>vImage sRGB RGBA8</code> verification confirming <code>0</code> altered pixels inside the decoded saved output crop in <em>Faithful</em> mode).</p>
+            <div class="qs-df-demo" data-df-demo data-src-l="../O/izleti/assets/andaluzija-2027/dualframe/10-malaga-alcazaba-L.webp" data-src-p="../O/izleti/assets/andaluzija-2027/dualframe/10-malaga-alcazaba-P.webp" data-src-orig="../O/izleti/assets/andaluzija-2027/malaga-alcazaba.webp" data-label-auto-l="Auto · Landscape (16:9)" data-label-auto-p="Auto · Portrait (9:16)" data-label-l="Landscape (16:9)" data-label-p="Portrait (9:16)" data-label-bound=" · showing original boundary (3:2)">
+              <div class="qs-df-controls" role="group" aria-label="DualFrame viewer controls">
+                <button type="button" data-df-action="auto" aria-pressed="true">Auto</button>
+                <button type="button" data-df-action="P" aria-pressed="false">Portrait</button>
+                <button type="button" data-df-action="L" aria-pressed="false">Landscape</button>
+                <button type="button" data-df-action="boundary" aria-pressed="false">Original boundary</button>
+              </div>
+              <div class="qs-df-stage" data-orient="P" data-boundary="false">
+                <img class="qs-df-img" alt="Málaga Roman theatre and Alcazaba — DualFrame preview" width="941" height="1672" loading="lazy" decoding="async" />
+                <div class="qs-df-overlay" aria-hidden="true">
+                  <div class="qs-df-orig-box">
+                    <img class="qs-df-orig-img" alt="" loading="lazy" decoding="async" />
+                    <span class="qs-df-orig-tag">Original 3:2 · AI edges illustrative</span>
+                  </div>
+                </div>
+              </div>
+              <p class="qs-df-caption"><span class="qs-df-live" aria-live="polite">Auto · follows screen orientation</span> · Public sample: Málaga (illustrative AI composition, not documentary photo evidence).</p>
+            </div>
+            <p class="qs-meta"><span class="qs-stat">PixelProof &lt; 20 ms · 0 changed crop pixels · 21 pairs</span> <a class="qs-link" href="/glance-trip.html?lang=en#gallery">Open DualFrame album →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a14">
+          <summary><span class="qs-num">14</span><span class="qs-title">Andalusia: five-module production integration &amp; 8ZShield v4</span></summary>
+          <div class="qs-body">
+            <p>Unifies a contextual AI travel guide, <code>TripOpti</code> (<code>Classical DeepSearch</code>), a <code>DualFrame</code> gallery (<code>21</code> pairs), and client-side authenticated encryption <strong><code>8ZShield v4</code></strong> (Web Crypto <code>AES-256-GCM</code>, <code>PBKDF2-HMAC-SHA256</code> <code>&gt;= 600,000</code> iterations, domain-bound <code>AAD</code>, up to <code>8</code> key slots). Security scope is stated plainly: encryption is strictly client-side (not server-side authentication), and zeroing JS references on lock cannot guarantee physical RAM erasure by the browser engine. The live public demo runs in memory only with zero personal data.</p>
+            <p class="qs-meta"><span class="qs-stat">AES-256-GCM · PBKDF2 ≥ 600k · 8 key slots</span> <a class="qs-link" href="/glance-trip.html?lang=en">Open public demo →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a15">
+          <summary><span class="qs-num">15</span><span class="qs-title">8zChess / ChessBest / ChessDCC: chess stack &amp; 0-Float DCC-TM</span></summary>
+          <div class="qs-body">
+            <p>Production <code>8zChess v1.8.0</code> and <code>ChessBest.org</code> integrate a clean-room <code>0-Float Q10</code> Dynamic Complexity time manager over <code>MIT Viridithas</code> + <code>CC0 NNUE</code> across native ARM64 and multi-threaded WASM-SIMD128 builds, kept strictly separate from experimental <code>8zVC</code> engine research.</p>
+            <p class="qs-meta"><span class="qs-stat">0-Float Q10 DCC-TM · ARM64 &amp; WASM-SIMD128 MT</span> <a class="qs-link" href="/8zChess/">8zChess PWA →</a> <a class="qs-link" href="https://chessbest.org/">ChessBest →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a16">
+          <summary><span class="qs-num">16</span><span class="qs-title">8Z OS: 6-hour bare-metal x86 experiment (Dec 2025)</span></summary>
+          <div class="qs-body">
+            <p>Freestanding 32-bit x86 C++ and NASM kernel booted from a custom <code>512 B</code> BIOS sector (<code>0x7C00</code>) into <code>320×200</code> VGA Mode 13h, running <em>Digital Lava</em> and <em>Digital Claustrum</em> (64-sample history + live DCC loop), complemented by a deterministic browser <code>0-Float Q16.16</code> simulator and 2026 UEFI/VM builds. Distinct from <code>AI8-OS</code> and not a production operating system.</p>
+            <p class="qs-meta"><span class="qs-stat">512 B BIOS boot · 320×200 VGA · Q16.16 simulator</span> <a class="qs-link" href="/OS/">8Z OS &amp; simulator →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a17">
+          <summary><span class="qs-num">17</span><span class="qs-title">Web/PWA apps, internal TestFlight &amp; publishing pipeline</span></summary>
+          <div class="qs-body">
+            <p>Zero-CDN public Web/PWA suite (<code>8zTSP</code>, <code>8zC</code>, <code>8zChess</code>, <code>ChessBest</code>, <code>8zSudoku</code>, <code>Flip4M</code>, <code>TripOpti</code>, <code>Inventing with AI</code>, <code>CFH-Muse</code>, <code>/demo/</code>, <code>/glance-trip.html?lang=en</code>), an internal Apple TestFlight portfolio of <code>8</code> native universal iOS/iPadOS apps (no public App Store release), plus our <code>357</code>-section bilingual book and <code>NARA</code> visual-story pipeline.</p>
+            <p class="qs-meta"><span class="qs-stat">11+ Web/PWAs · 8 TestFlight apps · 357 book sections</span> <a class="qs-link" href="/demo/">App showcase →</a> <a class="qs-link" href="/BD/knjiga/?ed=en">Book →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-a18">
+          <summary><span class="qs-num">18</span><span class="qs-title">Mathematical collections &amp; constructive showcases (Math Tours &amp; π-mazes)</span></summary>
+          <div class="qs-body">
+            <p>Curated <code>8zTSP Math Tours</code> and constructive <code>2D/3D π-mazes</code> with analytically known geometric optima designed for deterministic solver diagnostics and visual verification, maintained separately from exploratory <code>π</code>-space complexity research.</p>
+            <p class="qs-meta"><span class="qs-stat">Known geometric optima · 2D/3D π-mazes</span> <a class="qs-link" href="/8zTSP/math-tours/">Math Tours →</a> <a class="qs-link" href="/tsp/pi/">π-mazes →</a></p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="qs-group">
+      <div class="qs-group-head">
+        <span class="qs-badge qs-badge--rd">Active Research</span>
+        <h3>Active research and open hypotheses</h3>
+      </div>
+      <div class="qs-grid">
+        <details class="qs-card" id="qs-exp-b01">
+          <summary><span class="qs-num">01</span><span class="qs-title">Gen-2 LLM (8zC-K Knowledge-IR &amp; B_struct)</span></summary>
+          <div class="qs-body">
+            <p>From-scratch and continued-pretraining experiments combining deterministic structured prose (<code>B_struct</code>), selective <code>sl_C_IR</code> routing, and external <code>8zC-K</code> memory (<code>Arm F</code>). While DEV runs show encouraging retrieval and reasoning gains, <code>0/9</code> candidates cleared the strict <code>NI_BPB</code> non-inferiority gate on <code>Val 2A-DEV</code> (sealed holdouts remain untouched); standalone <code>Val 2B Arm F-only</code> evaluation is queued next.</p>
+            <p class="qs-meta"><span class="qs-stat">0/9 NI_BPB on Val 2A-DEV · Val 2B Arm F queued</span> <a class="qs-link" href="/8zAI/">8zAI →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b02">
+          <summary><span class="qs-num">02</span><span class="qs-title">AI8-ECI Arena: solo LLM vs multi-model AI8-OS</span></summary>
+          <div class="qs-body">
+            <p>Preregistered 7-arm evaluation anchored to frozen Epoch ECI methodology — comparing <code>solo</code> across 3 roles, compute-matched <code>Best-of-N</code>, <code>3C</code> same-model 3-role control (<code>8zNAS W49 PASS</code>), multi-family <code>Core</code>, and memory-enabled <code>Full</code> across accuracy, wall time, token budget, and <code>Wh</code> energy draw. <code>Pilot-P1</code> (<code>345</code> tasks) is running on OMEN; composite ECI scores report only once every preregistered gate passes.</p>
+            <p class="qs-meta"><span class="qs-stat">7-arm preregistered · 345 Pilot-P1 tasks · W49 PASS</span> <a class="qs-link" href="/BDxAI/future/">Architecture &amp; Arena →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b03">
+          <summary><span class="qs-num">03</span><span class="qs-title">8zMMM × AI8E: metacognition, memory &amp; evolution</span></summary>
+          <div class="qs-body">
+            <p>Integrates <em>Mind, Mirror, Memory</em> (<code>RoSE</code>), scheduled <code>WAKE/REM/NREM</code> consolidation cycles, <code>RHP8</code> cross-domain bridge generation, and staged evolutionary screening (<code>F0→F1→F2</code>). A short local <code>v0.4</code> pilot achieved <code>8/8 PASS</code>; isolated causal ablations across individual modules are underway.</p>
+            <p class="qs-meta"><span class="qs-stat">v0.4 local pilot 8/8 PASS · causal ablations active</span> <a class="qs-link" href="/BDxAI/8zmind/">8zMMM →</a> <a class="qs-link" href="/AI8E/">AI8E →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b04">
+          <summary><span class="qs-num">04</span><span class="qs-title">8zVC: retrospective learning, NNUE+ &amp; RoSE-Chess</span></summary>
+          <div class="qs-body">
+            <p>Investigates a residual evaluation uncertainty head <code>σ</code> paired with episodic outcome memory in clean-room chess search. <code>Iter 1</code> finished SPRT <code>INCONCLUSIVE / NO_PROMOTE</code> (<code>LLR −2.77</code>); <code>Iter 2</code> is generating deeper <code>40k</code> <code>TCEC</code>-grade training positions. No win is claimed against Stockfish or Torch.</p>
+            <p class="qs-meta"><span class="qs-stat">Iter 1 LLR −2.77 (NO_PROMOTE) · Iter 2 40k TCEC data</span> <a class="qs-link" href="/8zChess/">8zChess →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b05">
+          <summary><span class="qs-num">05</span><span class="qs-title">8zC-DNAH, Hutter 1 GB (Track A) &amp; universal codecs</span></summary>
+          <div class="qs-body">
+            <p>Explores adaptive RAM budgets and a self-contained <code>ZeroPage</code> <code>100 MB</code> pilot constrained inside a strict <code>9.50 GB</code> cgroup ceiling (<code>12,231,299 B</code> encode completed; independent cold decode verification in progress). Maintains a hard firewall between official self-contained Hutter Track A and external-weight Track B, claiming no official Hutter Prize record.</p>
+            <p class="qs-meta"><span class="qs-stat">12,231,299 B @ 9.50 GB cap · cold verify in progress</span> <a class="qs-link" href="/8zC/Hutter/">8zC-Hutter →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b06">
+          <summary><span class="qs-num">06</span><span class="qs-title">8zB Frontier, π-space &amp; computational boundaries</span></summary>
+          <div class="qs-body">
+            <p>Preregistered representation-shift and boundary-collapse experiments where full forward and inverse transformation overhead is charged against any solver speedup. Framed strictly as open empirical complexity research, never as a <code>P = NP</code> proof.</p>
+            <p class="qs-meta"><span class="qs-stat">End-to-end transform accounting · open complexity R&amp;D</span> <a class="qs-link" href="/8zB/">8zB Frontier →</a></p>
+          </div>
+        </details>
+
+        <details class="qs-card" id="qs-exp-b07">
+          <summary><span class="qs-num">07</span><span class="qs-title">CFH Mind Control &amp; civil engineering designs (TRL 1–2)</span></summary>
+          <div class="qs-body">
+            <p>Combines a preregistered protocol isolating cortical <code>EEG-only</code> control from <code>HYBRID</code> (<code>EOG/IMU</code>) channels with Phase 1 computational mechanics screening (<code>LIFT-RING CR</code>, <code>SUCTION-LOCK / 3D-WAVe</code>, <code>MGHB</code>, and modular hydrofoils <code>Kit A+</code>) under strict <code>MODEL_PASS ≠ EXPERIMENT_PASS</code> rules — exposing zero sensitive details and keeping falsified variants permanently retired.</p>
+            <p class="qs-meta"><span class="qs-stat">EEG-only vs HYBRID · TRL 1–2 · MODEL_PASS ≠ EXP_PASS</span> <a class="qs-link" href="/3d-wave/">3D-WAVe →</a> <a class="qs-link" href="/cfh-muse/">CFH-Muse →</a></p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+</details>
 <section class="chapter" id="uvod">
 <p class="kicker" data-level="short"><strong>BOJAN DOBREČEVIČ · BD × AI LAB</strong></p>
 <h1 class="hero-title" data-level="short">What if we tried it differently?</h1>
@@ -664,23 +1150,6 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 
   themeLabel();
 
-  function scale(d){
-    var cur = parseFloat(getComputedStyle(root).getPropertyValue('--scale')) || 1;
-    var n = Math.min(1.5, Math.max(0.8, Math.round((cur+d)*100)/100));
-    root.style.setProperty('--scale', n);
-    try {
-      localStorage.setItem('mdlxdcc-font', String(n));
-    } catch(e) {}
-  }
-
-  document.getElementById('fs-up').addEventListener('click', function(){
-    scale(0.08);
-  });
-
-  document.getElementById('fs-down').addEventListener('click', function(){
-    scale(-0.08);
-  });
-
   var saved = null;
 
   window.addEventListener('beforeprint', function(){
@@ -707,5 +1176,6 @@ table.pop-table tr.rec-row td.num strong{color:var(--accent2)}
 })();
 </script>
 <script defer src="../assets/ai-collaborators-zbor6.js?v=20261222-v21"></script>
+<script defer src="../assets/bd-quick-showcase.js?v=20261230-r2b"></script>
 </body>
 </html>
