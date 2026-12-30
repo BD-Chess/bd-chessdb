@@ -9,7 +9,7 @@
 
 export const TOURNAMENT_KEY = 'z8chess_tournament_v1';
 export const TOURNAMENT_SCHEMA = 'z8chess.tournament.v1';
-export const TOURNAMENT_GAME_COUNTS = [2, 4, 10, 20, 40, 60, 100];
+export const TOURNAMENT_GAME_COUNTS = [2, 4, 10, 20, 40, 60, 100, 200];
 
 const IDB_NAME = 'z8chess_tournaments_db';
 const IDB_STORE = 'tournaments';
@@ -28,12 +28,14 @@ export function createTournament({
   const validMatchup = matchup === 'engineVsEngine' ? 'engineVsEngine' : 'z8vcVsCdb';
   const count = TOURNAMENT_GAME_COUNTS.includes(Number(totalGames))
     ? Number(totalGames)
-    : Math.max(2, Math.min(100, Math.floor((Number(totalGames) || 2) / 2) * 2));
+    : Math.max(2, Math.min(200, Math.floor((Number(totalGames) || 2) / 2) * 2));
   const pairCount = Math.max(1, count / 2);
   const seq = (Array.isArray(openings) ? openings : []).slice(0, pairCount).map((o, idx) => ({
-    id: String(o.id || `UHO-${String(idx + 1).padStart(3, '0')}`),
+    id: String(o.id || `TCEC-${String(idx + 1).padStart(3, '0')}`),
     eco: String(o.eco || 'UHO'),
     name: String(o.name || `TCEC Opening #${idx + 1}`),
+    adv: o.adv === 'black' ? 'black' : (o.adv === 'white' ? 'white' : null),
+    cp: Number.isFinite(Number(o.cp)) ? Math.round(Number(o.cp)) : null,
     fen: String(o.fen || ''),
   }));
 
@@ -81,6 +83,7 @@ export function getGameSpecForIndex(tourn, index) {
     playMode = isSwap ? 'cdbVsZ8vc' : 'z8vcVsCdb';
   }
 
+  const firstTurn = String(opening.fen || '').trim().split(/\s+/)[1] === 'b' ? 'b' : 'w';
   return {
     index: idx,
     gameNumber: idx + 1,
@@ -89,6 +92,9 @@ export function getGameSpecForIndex(tourn, index) {
     leg,
     round: `${pairIndex + 1}.${leg + 1}`,
     opening,
+    openingAdv: opening.adv === 'black' ? 'black' : (opening.adv === 'white' ? 'white' : null),
+    openingCp: Number.isFinite(Number(opening.cp)) ? Math.round(Number(opening.cp)) : null,
+    firstTurn,
     playMode,
     whiteSide: isSwap ? 'B' : 'A',
     blackSide: isSwap ? 'A' : 'B',
@@ -195,6 +201,7 @@ export function recordTournamentGame(tourn, {
   termination = 'normal',
   plies = 0,
   cdbMoves = null,
+  finalEvalCpWhite = null,
   pgn = '',
   whiteName = '',
   blackName = '',
@@ -208,6 +215,9 @@ export function recordTournamentGame(tourn, {
   const parsedCdb = (cdbMoves !== null && cdbMoves !== undefined && Number.isFinite(Number(cdbMoves)))
     ? Math.max(0, Math.floor(Number(cdbMoves)))
     : null;
+  const parsedEval = (finalEvalCpWhite !== null && finalEvalCpWhite !== undefined && Number.isFinite(Number(finalEvalCpWhite)))
+    ? Math.round(Number(finalEvalCpWhite))
+    : null;
   const rec = {
     index: spec.index,
     round: spec.round,
@@ -216,6 +226,8 @@ export function recordTournamentGame(tourn, {
     openingId: spec.opening.id,
     openingEco: spec.opening.eco,
     openingName: spec.opening.name,
+    openingAdv: spec.opening.adv === 'black' ? 'black' : (spec.opening.adv === 'white' ? 'white' : null),
+    openingCp: Number.isFinite(Number(spec.opening.cp)) ? Math.round(Number(spec.opening.cp)) : null,
     openingFen: spec.opening.fen,
     whiteSide: spec.whiteSide,
     blackSide: spec.blackSide,
@@ -226,6 +238,7 @@ export function recordTournamentGame(tourn, {
     termination: String(termination || 'normal'),
     plies: Math.max(0, Math.floor(Number(plies) || 0)),
     cdbMoves: parsedCdb,
+    finalEvalCpWhite: parsedEval,
     pgn: String(pgn || ''),
     finishedAt,
   };
@@ -301,6 +314,8 @@ export function computeTournamentStats(tourn) {
   const aWhite = { games: 0, wins: 0, draws: 0, losses: 0, score: 0, pct: 0.5 };
   const aBlack = { games: 0, wins: 0, draws: 0, losses: 0, score: 0, pct: 0.5 };
   const overall = { whiteWins: 0, draws: 0, blackWins: 0, total: games.length };
+  const whiteAdv = { pairs: 0, games: 0, wins: 0, draws: 0, losses: 0, score: 0, pct: 0.5 };
+  const blackAdv = { pairs: 0, games: 0, wins: 0, draws: 0, losses: 0, score: 0, pct: 0.5 };
 
   const terminations = {
     resign: 0,
@@ -352,6 +367,23 @@ export function computeTournamentStats(tourn) {
     }
 
     const pIdx = Number.isFinite(Number(g.pairIndex)) ? Number(g.pairIndex) : Math.floor((Number(g.index) || 0) / 2);
+    const opMeta = Array.isArray(tourn?.openings) ? tourn.openings[pIdx] : null;
+    const resolvedAdv = g.openingAdv === 'black' || opMeta?.adv === 'black'
+      ? 'black'
+      : ((g.openingAdv === 'white' || opMeta?.adv === 'white') ? 'white' : null);
+    const resolvedCp = Number.isFinite(Number(g.openingCp))
+      ? Math.round(Number(g.openingCp))
+      : (Number.isFinite(Number(opMeta?.cp)) ? Math.round(Number(opMeta.cp)) : null);
+
+    if (resolvedAdv === 'white' || resolvedAdv === 'black') {
+      const advBucket = resolvedAdv === 'white' ? whiteAdv : blackAdv;
+      advBucket.games += 1;
+      advBucket.score += s;
+      if (s === 1) advBucket.wins += 1;
+      else if (s === 0) advBucket.losses += 1;
+      else advBucket.draws += 1;
+    }
+
     let pairEntry = byPair.get(pIdx);
     if (!pairEntry) {
       pairEntry = {
@@ -360,6 +392,8 @@ export function computeTournamentStats(tourn) {
         openingId: String(g.openingId || ''),
         openingEco: String(g.openingEco || ''),
         openingName: String(g.openingName || `Opening #${pIdx + 1}`),
+        openingAdv: resolvedAdv,
+        openingCp: resolvedCp,
         game1: null,
         game2: null,
       };
@@ -372,6 +406,8 @@ export function computeTournamentStats(tourn) {
 
   aWhite.pct = aWhite.games > 0 ? aWhite.score / aWhite.games : 0.5;
   aBlack.pct = aBlack.games > 0 ? aBlack.score / aBlack.games : 0.5;
+  whiteAdv.pct = whiteAdv.games > 0 ? whiteAdv.score / whiteAdv.games : 0.5;
+  blackAdv.pct = blackAdv.games > 0 ? blackAdv.score / blackAdv.games : 0.5;
 
   // Pentanomial buckets for completed pairs [LL, LD, WL+DD, WD, WW] + separate DD & WL
   const ptnml = [0, 0, 0, 0, 0];
@@ -388,6 +424,8 @@ export function computeTournamentStats(tourn) {
       let isDecisive = false;
       if (complete) {
         completedPairs += 1;
+        if (entry.openingAdv === 'white') whiteAdv.pairs += 1;
+        else if (entry.openingAdv === 'black') blackAdv.pairs += 1;
         const s1 = Number(entry.game1.scoreForA);
         const s2 = Number(entry.game2.scoreForA);
         pairScoreA = s1 + s2;
@@ -533,6 +571,7 @@ export function computeTournamentStats(tourn) {
     eloCi95,
     losPct,
     byColor: { aWhite, aBlack, overall },
+    byAdv: { whiteAdv, blackAdv },
     terminations,
     length,
     cdb,
@@ -653,6 +692,12 @@ export function buildTournamentMarkdownReport(
   const ov = st.byColor.overall;
   lines.push(`| ${sideA} (${isSl ? 'Beli' : 'White'}) | ${wA.games} | +${wA.wins} =${wA.draws} -${wA.losses} | ${fmtScoreHalf(wA.score, lang)}/${wA.games} | ${fmtNum(wA.pct * 100, 1, lang)}${pctSep} |`);
   lines.push(`| ${sideA} (${isSl ? 'Črni' : 'Black'}) | ${bA.games} | +${bA.wins} =${bA.draws} -${bA.losses} | ${fmtScoreHalf(bA.score, lang)}/${bA.games} | ${fmtNum(bA.pct * 100, 1, lang)}${pctSep} |`);
+  if (st.byAdv.whiteAdv.games > 0 || st.byAdv.blackAdv.games > 0) {
+    const wa = st.byAdv.whiteAdv;
+    const ba = st.byAdv.blackAdv;
+    lines.push(`| ${sideA} (${isSl ? 'B+ otvoritve' : 'W+ openings'}) | ${wa.games} | +${wa.wins} =${wa.draws} -${wa.losses} | ${fmtScoreHalf(wa.score, lang)}/${wa.games} | ${wa.games ? fmtNum(wa.pct * 100, 1, lang) : '—'}${wa.games ? pctSep : ''} |`);
+    lines.push(`| ${sideA} (${isSl ? 'Č+ otvoritve' : 'B+ openings'}) | ${ba.games} | +${ba.wins} =${ba.draws} -${ba.losses} | ${fmtScoreHalf(ba.score, lang)}/${ba.games} | ${ba.games ? fmtNum(ba.pct * 100, 1, lang) : '—'}${ba.games ? pctSep : ''} |`);
+  }
   lines.push(`| ${isSl ? 'Skupno (Beli / Remi / Črni)' : 'Overall (White / Draw / Black)'} | ${ov.total} | ${ov.whiteWins} / ${ov.draws} / ${ov.blackWins} | — | ${ov.total ? fmtNum((ov.whiteWins / ov.total) * 100, 1, lang) : '0,0'}${pctSep} / ${ov.total ? fmtNum((ov.draws / ov.total) * 100, 1, lang) : '0,0'}${pctSep} / ${ov.total ? fmtNum((ov.blackWins / ov.total) * 100, 1, lang) : '0,0'}${pctSep} |`);
   lines.push('');
 
@@ -683,14 +728,15 @@ export function buildTournamentMarkdownReport(
   }
   lines.push('');
 
+  const advTag = (adv) => adv === 'white' ? (isSl ? 'B+' : 'W+') : (adv === 'black' ? (isSl ? 'Č+' : 'B+') : '—');
   // Decisive Pairs
   lines.push(`## 5. ${isSl ? 'Odločilni pari' : 'Decisive Pairs'} (WW / WD / LD / LL) — ${st.decisivePairs.length}`);
   lines.push('');
   if (st.decisivePairs.length > 0) {
-    lines.push(`| ${isSl ? 'Par' : 'Pair'} | ECO | ${isSl ? 'Otvoritev' : 'Opening'} | ${sideA} (${isSl ? 'Beli' : 'W'}) | ${sideA} (${isSl ? 'Črni' : 'B'}) | ${isSl ? 'Par' : 'Pair'} | ${isSl ? 'Točke' : 'Score'} ${sideA} |`);
-    lines.push('| :---: | :---: | :--- | :---: | :---: | :---: | :---: |');
+    lines.push(`| ${isSl ? 'Par' : 'Pair'} | ${isSl ? 'Predn.' : 'Adv'} | ECO | ${isSl ? 'Otvoritev' : 'Opening'} | ${sideA} (${isSl ? 'Beli' : 'W'}) | ${sideA} (${isSl ? 'Črni' : 'B'}) | ${isSl ? 'Par' : 'Pair'} | ${isSl ? 'Točke' : 'Score'} ${sideA} |`);
+    lines.push('| :---: | :---: | :---: | :--- | :---: | :---: | :---: | :---: |');
     for (const p of st.decisivePairs) {
-      lines.push(`| #${p.pairNumber} | ${mdEsc(p.openingEco || 'UHO')} | ${mdEsc(p.openingName)} | ${p.game1?.result || '—'} | ${p.game2?.result || '—'} | **${p.outcome}** | ${fmtScoreHalf(p.scoreA, lang)}/2 |`);
+      lines.push(`| #${p.pairNumber} | ${advTag(p.openingAdv)} | ${mdEsc(p.openingEco || 'UHO')} | ${mdEsc(p.openingName)} | ${p.game1?.result || '—'} | ${p.game2?.result || '—'} | **${p.outcome}** | ${fmtScoreHalf(p.scoreA, lang)}/2 |`);
     }
   } else {
     lines.push(isSl ? '_Brez odločilnih parov._' : '_No decisive pairs._');
@@ -700,8 +746,8 @@ export function buildTournamentMarkdownReport(
   // All Games Table
   lines.push(`## 6. ${isSl ? 'Vse odigrane partije' : 'All Played Games'} (${st.completed}/${st.totalGames})`);
   lines.push('');
-  lines.push(`| # | ${isSl ? 'Krog' : 'Round'} | ECO | ${isSl ? 'Otvoritev' : 'Opening'} | ${isSl ? 'Beli' : 'White'} | ${isSl ? 'Črni' : 'Black'} | ${isSl ? 'Izid' : 'Result'} | ${sideA} | ${isSl ? 'Potez' : 'Moves'} | CDB | ${isSl ? 'Zaključek' : 'Termination'} |`);
-  lines.push('| :---: | :---: | :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |');
+  lines.push(`| # | ${isSl ? 'Krog' : 'Round'} | ${isSl ? 'Predn.' : 'Adv'} | ECO | ${isSl ? 'Otvoritev' : 'Opening'} | ${isSl ? 'Beli' : 'White'} | ${isSl ? 'Črni' : 'Black'} | ${isSl ? 'Izid' : 'Result'} | ${sideA} | ${isSl ? 'Potez' : 'Moves'} | CDB | ${isSl ? 'Zaključek' : 'Termination'} |`);
+  lines.push('| :---: | :---: | :---: | :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |');
   const sortedGames = (Array.isArray(tourn.games) ? tourn.games : [])
     .slice()
     .sort((a, b) => (Number(a.index) || 0) - (Number(b.index) || 0));
@@ -713,7 +759,9 @@ export function buildTournamentMarkdownReport(
     const tKey = classifyTerminationKey(g.termination);
     const tLbl = termLabels[tKey] || mdEsc(g.termination);
     const sA = g.scoreForA === 1 ? '1' : (g.scoreForA === 0 ? '0' : '½');
-    lines.push(`| ${Number(g.index) + 1} | ${mdEsc(g.round)} | ${mdEsc(g.openingEco || 'UHO')} | ${mdEsc(g.openingName)} | ${mdEsc(g.whiteName)} | ${mdEsc(g.blackName)} | ${mdEsc(g.result)} | ${sA} | ${mv} | ${cdbCell} | ${mdEsc(tLbl)} |`);
+    const pIdx = Number.isFinite(Number(g.pairIndex)) ? Number(g.pairIndex) : Math.floor((Number(g.index) || 0) / 2);
+    const gAdv = g.openingAdv || tourn.openings?.[pIdx]?.adv || null;
+    lines.push(`| ${Number(g.index) + 1} | ${mdEsc(g.round)} | ${advTag(gAdv)} | ${mdEsc(g.openingEco || 'UHO')} | ${mdEsc(g.openingName)} | ${mdEsc(g.whiteName)} | ${mdEsc(g.blackName)} | ${mdEsc(g.result)} | ${sA} | ${mv} | ${cdbCell} | ${mdEsc(tLbl)} |`);
   }
   lines.push('');
   return lines.join('\n');

@@ -1,13 +1,12 @@
-/* 8zChess Standalone PWA Service Worker (v1.5)
- * Network-first for lightweight /8zChess/ app-shell HTML/JS/CSS/manifest (instant updates without Ctrl+Shift+R)
- * with full offline cache fallback; cache-first for shared 8zVC WASM/NNUE files (both v1.0 & v1.1-mt)
- * with automatic CORP/COEP header guarantee for pre-existing cached NNUE parts!
- * Never intercepts cross-origin localhost OMEN Native Turbo (127.0.0.1:18845).
+/* 8zChess Lab Standalone PWA Service Worker (v1.8.0-lab)
+ * Strictly scoped to /8zChess/ with isolated SHELL_CACHE ('8zchess-lab-v1.8.0').
+ * NEVER touches production /8zChess/ caches or registrations.
+ * Shares immutable 52.4 MB NNUE v109 binary cache (ENGINE_CACHE) safely.
  * SPDX-License-Identifier: MIT
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-v1.7.2';
+const SHELL_CACHE = '8zchess-v1.8.0';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -15,21 +14,23 @@ const SHELL_ASSETS = [
   '/8zChess/',
   '/8zChess/index.html',
   '/8zChess/styles.css',
-  '/8zChess/styles.css?v=20261230-v172',
+  '/8zChess/styles.css?v=20261230-v180',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20261230-v172',
+  '/8zChess/boot.js?v=20261230-v180',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20261230-v172',
+  '/8zChess/app.js?v=20261230-v180',
   '/8zChess/autosave.js',
-  '/8zChess/autosave.js?v=20261230-v171',
+  '/8zChess/autosave.js?v=20261230-v180',
+  '/8zChess/pgn-transfer.js',
+  '/8zChess/pgn-transfer.js?v=20261230-v180',
   '/8zChess/chessdb-client.js',
   '/8zChess/chessdb-client.js?v=20261229-v160',
   '/8zChess/tcec-openings.js',
-  '/8zChess/tcec-openings.js?v=20261230-v170',
+  '/8zChess/tcec-openings.js?v=20261230-v180',
   '/8zChess/tournament.js',
-  '/8zChess/tournament.js?v=20261230-v171',
+  '/8zChess/tournament.js?v=20261230-v180',
   '/8zChess/i18n.js',
-  '/8zChess/i18n.js?v=20261230-v172',
+  '/8zChess/i18n.js?v=20261230-v180',
   '/8zChess/pieces.js',
   '/8zChess/top-games.js',
   '/8zChess/chess-logic.js',
@@ -38,7 +39,7 @@ const SHELL_ASSETS = [
   '/8zChess/time-controls.js',
   '/8zChess/time-controls.js?v=20261229-v151',
   '/8zChess/elo-tracker.js',
-  '/8zChess/elo-tracker.js?v=20261229-v151',
+  '/8zChess/elo-tracker.js?v=20261230-v180',
   '/8zChess/omen-native-client.js',
   '/8zChess/omen-native-client.js?v=20261229-v151',
   '/8zChess/engine-client.js',
@@ -68,6 +69,9 @@ function ensureIsolationHeaders(response, includeCoop = false) {
 }
 
 self.addEventListener('install', (event) => {
+  // Zero-mix guard (V4_CONTRARIAN_RHP8): DO NOT call self.skipWaiting() unconditionally in install!
+  // Keeps any running tournament tab pinned to its matching app.js + engine-worker.js pair until
+  // the client explicitly sends { type: '8Z_APPLY_UPDATE' } when idle or after user clicks Reload.
   event.waitUntil(
     caches.open(SHELL_CACHE).then(async (cache) => {
       await Promise.all(
@@ -77,9 +81,14 @@ self.addEventListener('install', (event) => {
             .catch(() => null)
         )
       );
-      await self.skipWaiting();
     })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event && event.data && event.data.type === '8Z_APPLY_UPDATE') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -106,13 +115,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never intercept cross-origin requests (e.g. OMEN Native Turbo http://127.0.0.1:18845)
   if (url.origin !== self.location.origin) return;
-
-  // Never cache Netlify serverless functions (e.g. /.netlify/functions/queryall ChessDB) — always network-only!
   if (url.pathname.startsWith('/.netlify/functions/')) return;
 
-  // Cache-first for large immutable NNUE parts & WASM binaries; network-first for small MT worker JS
   if (url.pathname.includes(ENGINE_DIR_MARKER)) {
     const isLargeBinary = url.pathname.endsWith('.wasm') || /\.nnue\.zst\.part\d+$/.test(url.pathname);
     if (isLargeBinary) {
@@ -129,7 +134,6 @@ self.addEventListener('fetch', (event) => {
       );
       return;
     }
-    // Engine JS glue/workers: network-first with offline cache fallback + guaranteed CORP/COEP
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
         .then((res) => {
@@ -147,12 +151,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Only manage /8zChess/ and chess.min.js; leave other apps untouched
   const isChessLib = url.pathname === '/chess/js/chess.min.js' || url.pathname === '/js/chess.min.js';
   const isOwnApp = url.pathname.startsWith('/8zChess/') || url.pathname === '/8zChess';
   if (!isOwnApp && !isChessLib) return;
 
-  // Cache-first for static icons & chess.min.js (with guaranteed CORP header for COEP)
   if (isChessLib || url.pathname.startsWith('/8zChess/icons/')) {
     event.respondWith(
       caches.open(SHELL_CACHE).then(async (cache) => {
@@ -168,7 +170,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigations and app-shell JS/CSS/manifest (always fresh online, offline-capable)
   const isNav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   event.respondWith(
     fetch(req, { cache: 'no-cache' })

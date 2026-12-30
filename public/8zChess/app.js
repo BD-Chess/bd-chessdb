@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261230-v172';
+import { detectInitialLanguage, t } from './i18n.js?v=20261230-v180';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -37,7 +37,7 @@ import {
   createCurrentGameMetrics,
   styleDerived,
   playLearnExtraDerived,
-} from './elo-tracker.js?v=20261229-v151';
+} from './elo-tracker.js?v=20261230-v180';
 import {
   DeepEvalCache,
   fenCacheKey,
@@ -58,7 +58,7 @@ import {
   loadAutosaveSnapshot,
   shouldRestoreAutosave,
   reconstructGameFromAutosave,
-} from './autosave.js?v=20261230-v171';
+} from './autosave.js?v=20261230-v180';
 import {
   ChessDbClient,
   cdbFenKey,
@@ -68,7 +68,7 @@ import {
   TCEC_OPENINGS,
   pickRandomTcecOpening,
   pickTcecOpeningSequence,
-} from './tcec-openings.js?v=20261230-v170';
+} from './tcec-openings.js?v=20261230-v180';
 import {
   TOURNAMENT_GAME_COUNTS,
   createTournament,
@@ -76,6 +76,7 @@ import {
   createAdjudicationTracker,
   stepAdjudicationTracker,
   recordTournamentGame,
+  classifyTerminationKey,
   computeTournamentStats,
   buildTournamentPgn,
   buildTournamentMarkdownReport,
@@ -84,7 +85,8 @@ import {
   loadTournamentStateSync,
   loadTournamentStateWithIdb,
   clearTournamentState,
-} from './tournament.js?v=20261230-v171';
+} from './tournament.js?v=20261230-v180';
+import { buildChessBestTransferHref } from './pgn-transfer.js?v=20261230-v180';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -200,7 +202,7 @@ const state = {
   downloadPct: 0,
   downloadLoadedMb: '0.0',
   downloadTotalMb: '52.4',
-  activePanelTab: 'moves', // 'moves' | 'thinking'
+  activePanelTab: 'moves', // 'moves' | 'thinking' | 'stats'
   evalCpWhite: 0,
   inspectorDepth: 0,
   inspectorNodes: 0,
@@ -242,11 +244,14 @@ const state = {
   playLearnTotalMoves: 0,
   playLearnFirstTryHits: 0,
 
-  // Paired Internal Tournament state (v1.7.1)
-  tournament: null, // active, paused, or completed tournament object (z8chess_tournament_v1)
+  // Paired Internal Tournament state (v1.8.0-lab: right-panel Stats tab, board always visible!)
+  tournament: null, // active, paused, or completed tournament object (8zchess_lab_tournament_v1)
   tournamentGameIndex: -1,
   tournamentWaitingNext: false,
-  tournamentStatsVisible: false,
+  inspectedTournamentGameIndex: -1,
+  loadedGameMeta: null, // { result, termination, finalEvalCpWhite, round, whiteName, blackName, openingName, rawPgn, initialPlyCount }
+  swUpdatePending: false,
+  swUpdateDismissed: false,
   adjudicationTracker: createAdjudicationTracker(),
 
   // New Game modal draft
@@ -353,10 +358,31 @@ window.addEventListener('beforeunload', () => {
   if (state.tournament) saveTournamentState(state.tournament);
 });
 
-// ── Mutual Link Resolution (ChessBest <-> 8zChess across both domains) ──
+// ── Mutual Link Resolution (ChessBest LAB <-> 8zChess Lab + 1-Click #pgn Handoff) ──
 function resolveChessBestHref() {
-  const host = (window.location.hostname || '').toLowerCase();
-  return host.endsWith('chessbest.org') ? '/' : '/chess/';
+  return '/chess-lab/';
+}
+
+function getChessBestTransferUrl() {
+  const baseHref = resolveChessBestHref();
+  let pgnText = '';
+  if (
+    state.loadedGameMeta?.rawPgn &&
+    state.moveHistory.length === state.loadedGameMeta.initialPlyCount
+  ) {
+    pgnText = state.loadedGameMeta.rawPgn;
+  } else if (state.moveHistory.length > 0 || state.customStart) {
+    pgnText = exportPgn();
+  }
+  return buildChessBestTransferHref(baseHref, pgnText);
+}
+
+function refreshChessBestLinkHref(el) {
+  if (!el) return;
+  el.href = getChessBestTransferUrl();
+  el.target = '_blank';
+  el.rel = 'noopener noreferrer';
+  el.title = tr('chessBestTransferTitle');
 }
 
 function syncMutualLinks() {
@@ -364,9 +390,13 @@ function syncMutualLinks() {
   const footerLink = byId('footerChessBestLink');
   const aboutLink = byId('aboutChessBestLink');
   const archCbLink = byId('archLinkChessBest');
-  if (footerLink) footerLink.href = cbHref;
-  if (aboutLink) aboutLink.href = cbHref;
-  if (archCbLink) archCbLink.href = cbHref;
+  if (footerLink) refreshChessBestLinkHref(footerLink);
+  if (aboutLink) refreshChessBestLinkHref(aboutLink);
+  if (archCbLink) {
+    archCbLink.href = cbHref;
+    archCbLink.target = '_blank';
+    archCbLink.rel = 'noopener noreferrer';
+  }
 }
 
 // ── Helper Getters ──
@@ -1944,6 +1974,8 @@ function commitMove(moveObj, meta = null) {
   state.lastKnownBestMoveUci = null;
 
   const nextFen = g.fen();
+  state.loadedGameMeta = null;
+  state.inspectedTournamentGameIndex = -1;
   state.timelineFens.push(nextFen);
   state.moveHistory.push({
     from: played.from,
@@ -2121,12 +2153,14 @@ function onTournamentGameFinished() {
     : (spec.blackSide === 'A' ? engLabel : cdbLabel);
 
   const cdbMovesCount = state.moveHistory.filter((m) => m.source === 'cdb').length;
+  const finalEvalCpWhite = Number.isFinite(Number(state.evalCpWhite)) ? Math.round(state.evalCpWhite) : null;
   recordTournamentGame(state.tournament, {
     index: spec.index,
     result,
     termination,
     plies: state.moveHistory.length,
     cdbMoves: state.tournament.matchup === 'engineVsEngine' ? null : cdbMovesCount,
+    finalEvalCpWhite,
     pgn,
     whiteName,
     blackName,
@@ -2138,7 +2172,7 @@ function onTournamentGameFinished() {
     state.tournamentGameIndex = -1;
     state.tournamentWaitingNext = false;
     clearTournamentStatsAutoHide();
-    state.tournamentStatsVisible = true;
+    state.activePanelTab = 'stats';
     saveTournamentState(state.tournament);
     releaseWakeLock().catch(() => {});
     renderAll();
@@ -2167,7 +2201,7 @@ async function launchTournamentGame(index) {
     state.tournamentGameIndex = -1;
     clearTournamentStatsAutoHide();
     if (state.tournament.games.length >= 1) {
-      state.tournamentStatsVisible = true;
+      state.activePanelTab = 'stats';
     }
     saveTournamentState(state.tournament);
     await releaseWakeLock();
@@ -2214,7 +2248,8 @@ async function startNewTournament() {
     openings,
   });
   clearTournamentStatsAutoHide();
-  state.tournamentStatsVisible = false;
+  state.inspectedTournamentGameIndex = -1;
+  state.activePanelTab = 'thinking';
   saveTournamentState(state.tournament);
   await launchTournamentGame(0);
 }
@@ -2236,7 +2271,7 @@ async function toggleTournamentPauseResume() {
     state.tournament.status = 'running';
     saveTournamentState(state.tournament);
     acquireWakeLock();
-    if (state.tournamentStatsVisible) {
+    if (state.activePanelTab === 'stats') {
       startTournamentStatsAutoHide();
     }
     // If current board already belongs to the next uncompleted game & is ongoing, simply resume it;
@@ -2268,7 +2303,8 @@ async function clearTournamentCompletely() {
   }
   state.tournament = null;
   state.tournamentGameIndex = -1;
-  state.tournamentStatsVisible = false;
+  state.inspectedTournamentGameIndex = -1;
+  if (state.activePanelTab === 'stats') state.activePanelTab = 'moves';
   lastStatsOverlayRenderKey = '';
   clearTournamentState();
   if (wasRunning) {
@@ -2289,7 +2325,7 @@ async function stopOrClearTournament() {
     state.tournament.status = 'completed';
     state.tournamentGameIndex = -1;
     state.isSelfPlayPaused = true;
-    state.tournamentStatsVisible = true;
+    state.activePanelTab = 'stats';
     saveTournamentState(state.tournament);
     await stopAllSearches();
     await releaseWakeLock();
@@ -2300,7 +2336,7 @@ async function stopOrClearTournament() {
 }
 
 function getTournamentStatsAutoHideSec() {
-  if (!tournamentStatsAutoHideDeadline || !state.tournamentStatsVisible || !isTournamentRunning()) {
+  if (!tournamentStatsAutoHideDeadline || state.activePanelTab !== 'stats' || !isTournamentRunning()) {
     return null;
   }
   return Math.max(0, Math.ceil((tournamentStatsAutoHideDeadline - Date.now()) / 1000));
@@ -2336,35 +2372,46 @@ function clearTournamentStatsAutoHide() {
 
 function startTournamentStatsAutoHide() {
   clearTournamentStatsAutoHide();
-  if (!state.tournamentStatsVisible || !isTournamentRunning()) return;
+  if (state.activePanelTab !== 'stats' || !isTournamentRunning()) return;
   tournamentStatsAutoHideDeadline = Date.now() + tournamentStatsAutoHideMs;
   syncTournamentStatsAutoHideBadge();
   tournamentStatsAutoHideInterval = setInterval(() => {
-    if (!state.tournamentStatsVisible || !isTournamentRunning()) {
+    if (state.activePanelTab !== 'stats' || !isTournamentRunning()) {
       clearTournamentStatsAutoHide();
       return;
     }
     if (Date.now() >= tournamentStatsAutoHideDeadline) {
       clearTournamentStatsAutoHide();
-      state.tournamentStatsVisible = false;
+      state.activePanelTab = 'thinking';
       renderTournamentBar();
-      renderTournamentStatsOverlay();
+      renderActionGrid();
+      renderInspector();
       return;
     }
     syncTournamentStatsAutoHideBadge();
   }, 250);
 }
 
-function toggleTournamentStatsOverlay() {
-  if (!state.tournament) return;
-  state.tournamentStatsVisible = !state.tournamentStatsVisible;
-  if (state.tournamentStatsVisible && isTournamentRunning()) {
+function setActivePanelTab(tab) {
+  const validTab = (tab === 'thinking' || tab === 'stats') ? tab : 'moves';
+  state.activePanelTab = validTab;
+  if (validTab === 'stats' && isTournamentRunning()) {
     startTournamentStatsAutoHide();
   } else {
     clearTournamentStatsAutoHide();
   }
   renderTournamentBar();
-  renderTournamentStatsOverlay();
+  renderActionGrid();
+  renderInspector();
+}
+
+function toggleTournamentStatsOverlay() {
+  if (!state.tournament) return;
+  if (state.activePanelTab === 'stats') {
+    setActivePanelTab('thinking');
+  } else {
+    setActivePanelTab('stats');
+  }
 }
 
 async function openTournamentGameOnBoard(gameIndex) {
@@ -2374,12 +2421,27 @@ async function openTournamentGameOnBoard(gameIndex) {
   if (isTournamentRunning()) {
     await toggleTournamentPauseResume();
   }
-  state.tournamentStatsVisible = false;
+  state.inspectedTournamentGameIndex = gameIndex;
+  // Keep right-hand Stats tab open so user can browse games rapidly on the always-visible left board!
+  state.activePanelTab = 'stats';
   if (rec && rec.pgn && rec.pgn.trim()) {
-    await loadPositionOrPgn(rec.pgn);
+    await loadPositionOrPgn(rec.pgn, {
+      loadedGameMeta: {
+        result: rec.result,
+        termination: rec.termination,
+        finalEvalCpWhite: rec.finalEvalCpWhite ?? null,
+        round: rec.round,
+        whiteName: rec.whiteName,
+        blackName: rec.blackName,
+        openingName: rec.openingName,
+        rawPgn: rec.pgn,
+      },
+      keepStatsTab: true,
+    });
   } else {
     renderTournamentBar();
-    renderTournamentStatsOverlay();
+    renderActionGrid();
+    renderInspector();
   }
 }
 
@@ -2450,6 +2512,8 @@ async function resetGame({ opening = null, preserveTournament = false } = {}) {
         id: String(opening.id || ''),
         eco: String(opening.eco || ''),
         name: String(opening.name || ''),
+        adv: opening.adv === 'black' ? 'black' : (opening.adv === 'white' ? 'white' : null),
+        cp: Number.isFinite(Number(opening.cp)) ? Math.round(Number(opening.cp)) : null,
         fen: startFen,
       };
     } catch (_) {}
@@ -2458,6 +2522,8 @@ async function resetGame({ opening = null, preserveTournament = false } = {}) {
   state.startFen = startFen;
   state.customStart = customStart;
   state.currentOpening = resolvedOpening;
+  state.loadedGameMeta = null;
+  state.inspectedTournamentGameIndex = -1;
   state.adjudicationTracker = createAdjudicationTracker();
   state.timelineFens = [startFen];
   state.moveHistory = [];
@@ -2599,7 +2665,7 @@ async function playAnalysisCandidate(line) {
   handleUserChosenMove({ from: parsed.from, to: parsed.to, promotion: parsed.promotion });
 }
 
-async function loadPositionOrPgn(rawText) {
+async function loadPositionOrPgn(rawText, { loadedGameMeta = null, keepStatsTab = false } = {}) {
   const parsed = parsePositionOrPgn(rawText);
   if (!parsed) return tr('errParsePgnFen');
 
@@ -2616,6 +2682,28 @@ async function loadPositionOrPgn(rawText) {
   state.moveHistory = parsed.moves;
   state.viewingPly = parsed.moves.length;
   rebuildRepetitionCounts();
+
+  if (!keepStatsTab) {
+    state.inspectedTournamentGameIndex = -1;
+  }
+
+  const hdrRes = String(loadedGameMeta?.result || parsed.headers?.Result || '').trim();
+  const hdrTerm = String(loadedGameMeta?.termination || parsed.headers?.Termination || '').trim();
+  if (loadedGameMeta || (hdrRes && hdrRes !== '*')) {
+    state.loadedGameMeta = {
+      result: hdrRes || '*',
+      termination: hdrTerm || 'normal',
+      finalEvalCpWhite: loadedGameMeta?.finalEvalCpWhite ?? null,
+      round: loadedGameMeta?.round || parsed.headers?.Round || '',
+      whiteName: loadedGameMeta?.whiteName || parsed.headers?.White || '',
+      blackName: loadedGameMeta?.blackName || parsed.headers?.Black || '',
+      openingName: loadedGameMeta?.openingName || parsed.headers?.Opening || '',
+      rawPgn: loadedGameMeta?.rawPgn || String(rawText || '').trim(),
+      initialPlyCount: parsed.moves.length,
+    };
+  } else {
+    state.loadedGameMeta = null;
+  }
 
   state.selectedSquare = null;
   state.legalMovesForSelection = [];
@@ -2639,7 +2727,22 @@ async function loadPositionOrPgn(rawText) {
 
   const finalFen = liveFen();
   evaluateTerminalStatus(finalFen, state.repetitionCounts[repetitionKey(finalFen)] || 1);
-  state.evalCpWhite = staticEvalWhite(finalFen);
+  // Apply recorded termination when inspecting an adjudicated or flagged PGN game
+  if (state.status.type === 'ongoing' && state.loadedGameMeta && state.loadedGameMeta.result && state.loadedGameMeta.result !== '*') {
+    const res = state.loadedGameMeta.result;
+    const tKey = classifyTerminationKey(state.loadedGameMeta.termination);
+    const winner = res === '1-0' ? 'w' : (res === '0-1' ? 'b' : null);
+    if (tKey === 'resign' && winner) state.status = { type: 'adjudicatedResign', winner };
+    else if (tKey === 'adjDraw') state.status = { type: 'adjudicatedDraw', winner: null };
+    else if (tKey === 'timeout' && winner) state.status = { type: 'timeout', winner };
+    else if (tKey === 'threefold') state.status = { type: 'drawThreefold', winner: null };
+    else if (tKey === 'fiftyMove') state.status = { type: 'drawFiftyMove', winner: null };
+    else if (tKey === 'stalemate') state.status = { type: 'stalemate', winner: null };
+    else if (tKey === 'insufficient') state.status = { type: 'drawInsufficient', winner: null };
+  }
+  state.evalCpWhite = state.loadedGameMeta?.finalEvalCpWhite != null
+    ? state.loadedGameMeta.finalEvalCpWhite
+    : staticEvalWhite(finalFen);
   startClockIfNeeded();
   persistAutosave();
   renderAll();
@@ -3052,6 +3155,18 @@ function renderNnueBanner() {
   }
 }
 
+function renderSwUpdateBanner() {
+  const banner = byId('swUpdateBanner');
+  if (!banner) return;
+  const show = state.swUpdatePending && !state.swUpdateDismissed;
+  banner.hidden = !show;
+  if (!show) return;
+  const txt = byId('swUpdateText');
+  if (txt) txt.textContent = `🔄 ${tr('swUpdateNotice')}`;
+  const btn = byId('btnSwUpdateApply');
+  if (btn) btn.textContent = tr('swUpdateApplyBtn');
+}
+
 function renderTournamentBar() {
   const bar = byId('tournamentBar');
   if (!bar) return;
@@ -3088,7 +3203,10 @@ function renderTournamentBar() {
   if (state.tournamentWaitingNext) {
     opEl.textContent = tr('tournBarNext');
   } else if (spec?.opening) {
-    opEl.textContent = `R${spec.round} · ${spec.opening.eco} ${spec.opening.name}`;
+    const advTag = spec.opening.adv === 'white'
+      ? `[${tr('tournAdvWhite')}] `
+      : (spec.opening.adv === 'black' ? `[${tr('tournAdvBlack')}] ` : '');
+    opEl.textContent = `R${spec.round} · ${advTag}${spec.opening.eco} ${spec.opening.name}`;
   } else {
     opEl.textContent = '';
   }
@@ -3100,7 +3218,7 @@ function renderTournamentBar() {
   const btnStop = byId('btnTournStopClear');
   if (btnStats) {
     btnStats.disabled = false;
-    const isOpen = state.tournamentStatsVisible;
+    const isOpen = state.activePanelTab === 'stats';
     btnStats.textContent = isOpen ? tr('tournBoardBtn') : tr('tournStatsBtn');
     btnStats.classList.toggle('is-active', isOpen);
     btnStats.setAttribute('aria-pressed', String(isOpen));
@@ -3135,45 +3253,38 @@ function shortResultLabel(res) {
   return '—';
 }
 
-function renderTournamentStatsOverlay() {
-  const overlay = byId('tourneyStatsOverlay');
-  if (!overlay) return;
+function renderTournamentStatsInInspector(scrollEl, titleEl, metricsEl) {
   const tourn = state.tournament;
-  if (!tourn || !state.tournamentStatsVisible) {
-    overlay.hidden = true;
+  const isSl = prefs.lang === 'sl';
+  const pctSuffix = isSl ? ' %' : '%';
+  titleEl.textContent = `📊 ${tr('tournStatsTitle')}`;
+
+  if (!tourn) {
     lastStatsOverlayRenderKey = '';
+    metricsEl.textContent = '';
+    scrollEl.innerHTML = `<div class="inspector-empty">${tr('tournStatsNoTourn')}</div>`;
     return;
   }
 
-  const renderKey = `${tourn.id}|${tourn.status}|${tourn.games?.length || 0}|${state.tournamentGameIndex}|${prefs.lang}|${state.tournamentWaitingNext ? 1 : 0}`;
-  if (!overlay.hidden && renderKey === lastStatsOverlayRenderKey) {
+  const renderKey = `${tourn.id}|${tourn.status}|${tourn.games?.length || 0}|${state.tournamentGameIndex}|${state.inspectedTournamentGameIndex}|${prefs.lang}|${state.tournamentWaitingNext ? 1 : 0}`;
+  const hasExistingPanel = Boolean(scrollEl.querySelector('.ts-panel-wrap'));
+  if (hasExistingPanel && renderKey === lastStatsOverlayRenderKey) {
     syncTournamentStatsAutoHideBadge();
     return;
   }
-  const prevScrollTop = overlay.querySelector('.ts-body')?.scrollTop || 0;
+  const prevScrollTop = hasExistingPanel ? scrollEl.scrollTop : 0;
   lastStatsOverlayRenderKey = renderKey;
 
   const st = computeTournamentStats(tourn);
-  const isSl = prefs.lang === 'sl';
-  const pctSuffix = isSl ? ' %' : '%';
   const curSpec = activeTournamentSpec() || getGameSpecForIndex(tourn, Math.min(Math.max(0, tourn.totalGames - 1), st.completed));
   const tcObj = TIME_CONTROLS[tourn.timeControlId];
   const tcLabel = tcObj ? (isSl ? (tcObj.labelSl || tcObj.label) : tcObj.label) : (tourn.timeControlId || '');
   const strLabel = getStrengthLabel(tourn.strengthId || prefs.strength);
 
-  overlay.hidden = false;
-  overlay.setAttribute('aria-label', tr('tournStatsTitle'));
-  overlay.innerHTML = '';
-
-  // Sticky Header
-  const head = document.createElement('div');
-  head.className = 'ts-head';
-
-  const headLeft = document.createElement('div');
-  headLeft.className = 'ts-head-left';
-  const titleEl = document.createElement('span');
-  titleEl.className = 'ts-title';
-  titleEl.textContent = `📊 ${tr('tournStatsTitle')}`;
+  // Header metrics: progress pill + 60s countdown badge + .md export button
+  metricsEl.innerHTML = '';
+  const mWrap = document.createElement('span');
+  mWrap.className = 'inspector-metrics-wrap';
   const progPill = document.createElement('span');
   progPill.className = 'ts-progress-pill';
   progPill.textContent = `${st.completed}/${st.totalGames}`;
@@ -3181,10 +3292,6 @@ function renderTournamentStatsOverlay() {
   countdownPill.id = 'tsAutoHideBadge';
   countdownPill.className = 'ts-countdown-pill';
   countdownPill.hidden = true;
-  headLeft.append(titleEl, progPill, countdownPill);
-
-  const headActions = document.createElement('div');
-  headActions.className = 'ts-head-actions';
   const mdBtn = document.createElement('button');
   mdBtn.type = 'button';
   mdBtn.id = 'btnOverlayExportMd';
@@ -3193,21 +3300,12 @@ function renderTournamentStatsOverlay() {
   mdBtn.title = tr('tournMdTooltip');
   mdBtn.disabled = st.completed === 0;
   mdBtn.addEventListener('click', downloadTournamentMd);
+  mWrap.append(progPill, countdownPill, mdBtn);
+  metricsEl.appendChild(mWrap);
 
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.id = 'btnOverlayCloseBoard';
-  closeBtn.className = 'tourn-btn is-gold is-active';
-  closeBtn.textContent = tr('tournBoardBtn');
-  closeBtn.addEventListener('click', toggleTournamentStatsOverlay);
-
-  headActions.append(mdBtn, closeBtn);
-  head.append(headLeft, headActions);
-  overlay.appendChild(head);
-
-  // Scrollable Body
+  scrollEl.innerHTML = '';
   const body = document.createElement('div');
-  body.className = 'ts-body';
+  body.className = 'ts-panel-wrap';
 
   // Live / Paused Match Status Strip (visible during active/paused tournament)
   if (tourn.status !== 'completed' && curSpec) {
@@ -3218,8 +3316,11 @@ function renderTournamentStatsOverlay() {
     dot.setAttribute('aria-hidden', 'true');
     const txt = document.createElement('span');
     txt.className = 'ts-live-text';
+    const advPrefix = curSpec.opening?.adv === 'white'
+      ? `[${tr('tournAdvWhite')}] `
+      : (curSpec.opening?.adv === 'black' ? `[${tr('tournAdvBlack')}] ` : '');
     const opName = curSpec.opening
-      ? `${curSpec.opening.eco ? `${curSpec.opening.eco} ` : ''}${curSpec.opening.name}`
+      ? `${advPrefix}${curSpec.opening.eco ? `${curSpec.opening.eco} ` : ''}${curSpec.opening.name}`
       : '';
     txt.textContent = tr(
       tourn.status === 'paused' ? 'tournStatsPausedBanner' : 'tournStatsLiveBanner',
@@ -3343,6 +3444,8 @@ function renderTournamentStatsOverlay() {
   const wA = st.byColor.aWhite;
   const bA = st.byColor.aBlack;
   const ov = st.byColor.overall;
+  const wAdv = st.byAdv?.whiteAdv;
+  const bAdv = st.byAdv?.blackAdv;
   colorList.append(
     makeKvRow(
       tr('tournStatsWhiteA', { side: st.playerALabel }),
@@ -3357,6 +3460,18 @@ function renderTournamentStatsOverlay() {
       ov.total > 0 ? `${ov.whiteWins} / ${ov.draws} / ${ov.blackWins}` : '0 / 0 / 0'
     )
   );
+  if (wAdv && bAdv && (wAdv.games > 0 || bAdv.games > 0)) {
+    colorList.append(
+      makeKvRow(
+        tr('tournStatsWhiteAdvPairs'),
+        wAdv.games > 0 ? `+${wAdv.wins}=${wAdv.draws}-${wAdv.losses} (${fmtLocaleNum(wAdv.pct * 100, 1)}${pctSuffix})` : '—'
+      ),
+      makeKvRow(
+        tr('tournStatsBlackAdvPairs'),
+        bAdv.games > 0 ? `+${bAdv.wins}=${bAdv.draws}-${bAdv.losses} (${fmtLocaleNum(bAdv.pct * 100, 1)}${pctSuffix})` : '—'
+      )
+    );
+  }
   colorCard.append(colorK, colorList);
 
   const lenCard = document.createElement('div');
@@ -3435,7 +3550,7 @@ function renderTournamentStatsOverlay() {
   }
   body.appendChild(termCard);
 
-  // Helper to render a compact pairs table with clickable games
+  // Helper to render a compact pairs table with clickable games (loads onto always-visible left board!)
   const makePairsTable = (pairRows) => {
     const wrap = document.createElement('div');
     wrap.className = 'ts-table-wrap';
@@ -3468,7 +3583,9 @@ function renderTournamentStatsOverlay() {
       const btn = document.createElement('button');
       btn.type = 'button';
       const tone = gameRec.scoreForA === 1 ? 'is-win' : (gameRec.scoreForA === 0 ? 'is-loss' : '');
-      btn.className = `ts-game-btn ${tone}`.trim();
+      const sel = state.inspectedTournamentGameIndex === gameRec.index ? 'is-selected' : '';
+      btn.className = `ts-game-btn ${tone} ${sel}`.trim();
+      btn.dataset.gameIndex = String(gameRec.index);
       btn.textContent = shortResultLabel(gameRec.result);
       btn.title = `R${gameRec.round} · ${gameRec.whiteName} vs ${gameRec.blackName} · ${gameRec.result} (${Math.ceil((gameRec.plies || 0) / 2)} ${isSl ? 'potez' : 'moves'})`;
       btn.addEventListener('click', () => openTournamentGameOnBoard(gameRec.index));
@@ -3484,7 +3601,16 @@ function renderTournamentStatsOverlay() {
 
       const tdOp = document.createElement('td');
       tdOp.className = 'ts-col-op';
-      tdOp.title = `${p.openingEco ? `${p.openingEco} · ` : ''}${p.openingName}`;
+      const advLbl = p.openingAdv === 'white'
+        ? tr('tournAdvWhite')
+        : (p.openingAdv === 'black' ? tr('tournAdvBlack') : '');
+      tdOp.title = `${advLbl ? `[${advLbl}] ` : ''}${p.openingEco ? `${p.openingEco} · ` : ''}${p.openingName}`;
+      if (advLbl) {
+        const advSp = document.createElement('span');
+        advSp.className = `ts-adv-badge ${p.openingAdv === 'white' ? 'is-w' : 'is-b'}`;
+        advSp.textContent = advLbl;
+        tdOp.appendChild(advSp);
+      }
       if (p.openingEco) {
         const ecoSp = document.createElement('span');
         ecoSp.className = 'ts-col-eco';
@@ -3550,9 +3676,9 @@ function renderTournamentStatsOverlay() {
   }
   body.appendChild(allCard);
 
-  overlay.appendChild(body);
+  scrollEl.appendChild(body);
   if (prevScrollTop > 0) {
-    body.scrollTop = prevScrollTop;
+    scrollEl.scrollTop = prevScrollTop;
   }
   syncTournamentStatsAutoHideBadge();
 }
@@ -3994,7 +4120,31 @@ function renderStatus() {
     addText(tr('hintSearching'), 'is-cyan');
   } else if (isGameOver() && isViewingLive()) {
     let msg = '';
-    if (state.status.type === 'checkmate') {
+    if (state.loadedGameMeta && state.loadedGameMeta.result && state.loadedGameMeta.result !== '*') {
+      const lm = state.loadedGameMeta;
+      const tKey = classifyTerminationKey(lm.termination);
+      const tMap = {
+        resign: 'termFullResign',
+        adjDraw: 'termFullAdjDraw',
+        checkmate: 'termFullMate',
+        threefold: 'termFullThreefold',
+        fiftyMove: 'termFullFifty',
+        timeout: 'termFullTimeout',
+        stalemate: 'termFullStalemate',
+        insufficient: 'termFullInsuff',
+        other: 'termFullOther',
+      };
+      const termLabel = tr(tMap[tKey] || 'termFullOther');
+      let evalSuffix = '';
+      if (lm.finalEvalCpWhite != null && Number.isFinite(Number(lm.finalEvalCpWhite)) && Math.abs(lm.finalEvalCpWhite) < 85000) {
+        const pawns = (lm.finalEvalCpWhite / 100).toFixed(2);
+        const signed = lm.finalEvalCpWhite > 0 ? `+${pawns}` : pawns;
+        const localized = prefs.lang === 'sl' ? signed.replace('.', ',') : signed;
+        evalSuffix = ` (${localized})`;
+      }
+      const roundPrefix = lm.round ? `R${lm.round} · ` : '';
+      msg = `${roundPrefix}${lm.result} · ${termLabel}${evalSuffix}`;
+    } else if (state.status.type === 'checkmate') {
       msg = tr('checkmate', { winner: state.status.winner === 'w' ? tr('white') : tr('black') });
     } else if (state.status.type === 'timeout') {
       msg = tr('timeout', { winner: state.status.winner === 'w' ? tr('white') : tr('black') });
@@ -4229,6 +4379,29 @@ function renderActionGrid() {
   const tBtn = byId('btnTabThinking');
   mBtn.classList.toggle('is-active-cyan', state.activePanelTab === 'moves');
   tBtn.classList.toggle('is-active-green', state.activePanelTab === 'thinking');
+
+  // Sync 3-tab strip inside #inspectorCard (Poteze | Misli | Statistika)
+  const iMoves = byId('btnInspTabMoves');
+  const iThink = byId('btnInspTabThinking');
+  const iStats = byId('btnInspTabStats');
+  if (byId('lblInspTabMoves')) byId('lblInspTabMoves').textContent = tr('moves');
+  if (byId('lblInspTabThinking')) byId('lblInspTabThinking').textContent = tr('thinking');
+  if (byId('lblInspTabStats')) byId('lblInspTabStats').textContent = tr('tournStatsTab');
+  if (iMoves) {
+    const active = state.activePanelTab === 'moves';
+    iMoves.classList.toggle('is-active-cyan', active);
+    iMoves.setAttribute('aria-selected', String(active));
+  }
+  if (iThink) {
+    const active = state.activePanelTab === 'thinking';
+    iThink.classList.toggle('is-active-green', active);
+    iThink.setAttribute('aria-selected', String(active));
+  }
+  if (iStats) {
+    const active = state.activePanelTab === 'stats';
+    iStats.classList.toggle('is-active-gold', active);
+    iStats.setAttribute('aria-selected', String(active));
+  }
 }
 
 function renderInspector() {
@@ -4238,8 +4411,17 @@ function renderInspector() {
   const scrollEl = byId('inspectorScroll');
 
   const isThinking = state.activePanelTab === 'thinking';
+  const isStats = state.activePanelTab === 'stats';
   card.classList.toggle('is-thinking', isThinking);
-  titleEl.className = isThinking ? 'inspector-title-green' : 'inspector-title-cyan';
+  card.classList.toggle('is-stats', isStats);
+  titleEl.className = isStats ? 'inspector-title-gold' : (isThinking ? 'inspector-title-green' : 'inspector-title-cyan');
+
+  if (isStats) {
+    renderTournamentStatsInInspector(scrollEl, titleEl, metricsEl);
+    return;
+  }
+
+  lastStatsOverlayRenderKey = '';
 
   if (!isThinking) {
     titleEl.textContent = tr('movesHeading', { ply: state.viewingPly, total: state.moveHistory.length });
@@ -4466,17 +4648,18 @@ function makePlyChip(san, ply) {
 function renderAll() {
   renderHeader();
   renderNnueBanner();
+  renderSwUpdateBanner();
   renderTournamentBar();
   renderClocks();
   renderEvalBar();
   renderBoard();
   renderBoardOverlays();
-  renderTournamentStatsOverlay();
   renderNavStrip();
   renderQuickModeBar();
   renderStatus();
   renderActionGrid();
   renderInspector();
+  syncMutualLinks();
 }
 
 // ── Modal: New Game ──
@@ -5402,16 +5585,29 @@ function wireEvents() {
   byId('btnHint').addEventListener('click', requestOrStopHint);
   byId('btnAnalysis').addEventListener('click', toggleAnalysis);
   byId('btnLoad').addEventListener('click', openLoadModal);
-  byId('btnTabMoves').addEventListener('click', () => {
-    state.activePanelTab = 'moves';
-    renderActionGrid();
-    renderInspector();
+  byId('btnTabMoves').addEventListener('click', () => setActivePanelTab('moves'));
+  byId('btnTabThinking').addEventListener('click', () => setActivePanelTab('thinking'));
+  byId('btnInspTabMoves')?.addEventListener('click', () => setActivePanelTab('moves'));
+  byId('btnInspTabThinking')?.addEventListener('click', () => setActivePanelTab('thinking'));
+  byId('btnInspTabStats')?.addEventListener('click', () => setActivePanelTab('stats'));
+
+  // Zero-interrupt SW update banner controls (triggers atomic 8Z_APPLY_UPDATE skipWaiting)
+  byId('btnSwUpdateApply')?.addEventListener('click', applyPendingSwUpdate);
+  byId('btnSwUpdateDismiss')?.addEventListener('click', () => {
+    state.swUpdateDismissed = true;
+    renderSwUpdateBanner();
   });
-  byId('btnTabThinking').addEventListener('click', () => {
-    state.activePanelTab = 'thinking';
-    renderActionGrid();
-    renderInspector();
-  });
+
+  // 1-click ChessBest PGN transfer via existing ChessBest link (bottom-right footer & About modal)
+  for (const id of ['footerChessBestLink', 'aboutChessBestLink']) {
+    const el = byId(id);
+    if (!el) continue;
+    const syncHref = () => refreshChessBestLinkHref(el);
+    el.addEventListener('pointerdown', syncHref);
+    el.addEventListener('click', syncHref);
+    el.addEventListener('auxclick', syncHref);
+    el.addEventListener('focus', syncHref);
+  }
   byId('btnSettings').addEventListener('click', () => openSettingsModal(false));
 
   // ELO Reset inline confirmation
@@ -5453,14 +5649,11 @@ function wireEvents() {
   byId('btnTournExportMd')?.addEventListener('click', downloadTournamentMd);
   byId('btnTournStopClear')?.addEventListener('click', stopOrClearTournament);
 
-  // Esc key closes live Tournament Stats overlay cleanly (unless a modal dialog is open)
+  // Esc key cancels live Tournament Stats tab and returns to Thinking (unless a modal dialog is open)
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.tournamentStatsVisible && !document.querySelector('dialog.app-modal[open]')) {
+    if (e.key === 'Escape' && state.activePanelTab === 'stats' && !document.querySelector('dialog.app-modal[open]')) {
       e.preventDefault();
-      clearTournamentStatsAutoHide();
-      state.tournamentStatsVisible = false;
-      renderTournamentBar();
-      renderTournamentStatsOverlay();
+      setActivePanelTab('thinking');
     }
   });
 
@@ -5776,23 +5969,74 @@ function wireEvents() {
   });
 }
 
-// ── PWA Service Worker Registration (auto-updates without manual Ctrl+Shift+R) ──
+// ── PWA Service Worker Registration (Zero-Mix & Zero-Interrupt Guard: NEVER skipWaiting/reload mid-tournament!) ──
+let pendingWaitingSw = null;
+let userRequestedSwApply = false;
+
+function isSafeToAutoApplySwUpdate() {
+  return !isTournamentRunning() && state.moveHistory.length === 0 && !state.tournament;
+}
+
+function applyPendingSwUpdate() {
+  userRequestedSwApply = true;
+  if (pendingWaitingSw) {
+    try {
+      pendingWaitingSw.postMessage({ type: '8Z_APPLY_UPDATE' });
+    } catch (_) {}
+    setTimeout(() => window.location.reload(), 1200);
+    return;
+  }
+  window.location.reload();
+}
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (!/^https?:$/.test(window.location.protocol)) return;
   const hadController = Boolean(navigator.serviceWorker.controller);
+
+  const onWaitingWorker = (worker) => {
+    if (!worker) return;
+    pendingWaitingSw = worker;
+    if (isSafeToAutoApplySwUpdate()) {
+      applyPendingSwUpdate();
+      return;
+    }
+    state.swUpdatePending = true;
+    state.swUpdateDismissed = false;
+    renderSwUpdateBanner();
+  };
+
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
+    if (!userRequestedSwApply && !isSafeToAutoApplySwUpdate()) {
+      state.swUpdatePending = true;
+      state.swUpdateDismissed = false;
+      renderSwUpdateBanner();
+      return;
+    }
     try {
-      const k = 'z8chess.sw.reloaded.v172';
-      if (sessionStorage.getItem(k)) return;
+      const k = 'z8chess.sw.reloaded.v180';
+      if (sessionStorage.getItem(k) && !userRequestedSwApply) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
     window.location.reload();
   });
+
   navigator.serviceWorker
     .register('/8zChess/sw.js', { scope: '/8zChess/', updateViaCache: 'none' })
-    .then((reg) => reg.update().catch(() => {}))
+    .then((reg) => {
+      if (reg.waiting) onWaitingWorker(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            onWaitingWorker(nw);
+          }
+        });
+      });
+      reg.update().catch(() => {});
+    })
     .catch(() => {});
 }
 
@@ -5881,7 +6125,7 @@ function restoreTournamentOnBoot() {
     state.tournament = saved;
     state.tournamentGameIndex = saved.games.length < saved.totalGames ? saved.games.length : -1;
     if (saved.status === 'completed' && saved.games.length >= 1) {
-      state.tournamentStatsVisible = true;
+      state.activePanelTab = 'stats';
     }
   }
   // Reconcile asynchronously with IndexedDB (restores full 100-game PGNs if localStorage trimmed)
@@ -5893,10 +6137,11 @@ function restoreTournamentOnBoot() {
         state.tournament = full;
         state.tournamentGameIndex = full.games.length < full.totalGames ? full.games.length : -1;
         if (!hadSavedSync && full.status === 'completed' && full.games.length >= 1) {
-          state.tournamentStatsVisible = true;
+          state.activePanelTab = 'stats';
         }
         renderTournamentBar();
-        renderTournamentStatsOverlay();
+        renderActionGrid();
+        renderInspector();
       }
     }
   }).catch(() => {});
@@ -5987,7 +6232,10 @@ window.__Z8CHESS__ = {
     tournamentCompleted: state.tournament?.games?.length || 0,
     tournamentTotal: state.tournament?.totalGames || 0,
     tournamentGameIndex: state.tournamentGameIndex,
-    tournamentStatsVisible: state.tournamentStatsVisible,
+    activePanelTab: state.activePanelTab,
+    inspectedTournamentGameIndex: state.inspectedTournamentGameIndex,
+    loadedGameMeta: state.loadedGameMeta ? { ...state.loadedGameMeta, rawPgn: undefined } : null,
+    swUpdatePending: state.swUpdatePending,
     tournamentStatsAutoHideSec: getTournamentStatsAutoHideSec(),
     hintMove: state.hintMove,
     lastGameSummary: state.lastGameSummary,
@@ -5997,8 +6245,14 @@ window.__Z8CHESS__ = {
   getTournamentStats: () => (state.tournament ? computeTournamentStats(state.tournament) : null),
   getTournamentPgn: () => (state.tournament ? buildTournamentPgn(state.tournament) : ''),
   getTournamentMd: () => getTournamentMarkdownString(),
+  getChessBestTransferUrl: () => getChessBestTransferUrl(),
   setStatsAutoHideMs: (ms) => {
     tournamentStatsAutoHideMs = Math.max(200, Math.floor(Number(ms) || 60000));
+  },
+  showSwUpdateBannerForQa: () => {
+    state.swUpdatePending = true;
+    state.swUpdateDismissed = false;
+    renderSwUpdateBanner();
   },
   getEloStore: () => JSON.parse(JSON.stringify(eloTracker.store)),
   getDeepCacheEntry: (fen) => deepEvalCache.inspect(fen || displayedFen()),

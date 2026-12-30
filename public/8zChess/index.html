@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>8zChess — Največja moč 8zVC NNUE · BD × AI Lab</title>
-  <meta name="description" content="Samostojna 8zChess PWA aplikacija z motorjem 8zVC (C110_CV) NNUE WASM-SIMD128: analiza 5 najboljših potez, Igraj in se uči, 3 ELO profili in 20 mojsterskih iger ChessBest.">
+  <meta name="description" content="Razvojna 8zChess Lab PWA aplikacija z motorjem 8zVC (C110_CV) NNUE WASM-SIMD128: desna statistika turnirja ob stalni šahovnici, 1-klik prenos PGN v ChessBest in izoliran LAB profil.">
   <meta name="theme-color" content="#020409">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v172">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v180">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -42,6 +42,15 @@
       </div>
       <div class="nnue-progress-track">
         <div id="nnueProgressFill" class="nnue-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Calm Zero-Interrupt Service Worker Update Banner (never reloads during running tournament) -->
+    <div id="swUpdateBanner" class="sw-update-banner" role="status" aria-live="polite" hidden>
+      <span id="swUpdateText" class="sw-update-text">🔄 Nova verzija 8zChess je na voljo — uporabi po turnirju</span>
+      <div class="sw-update-actions">
+        <button type="button" id="btnSwUpdateApply" class="tourn-btn is-green">↻ Osveži zdaj</button>
+        <button type="button" id="btnSwUpdateDismiss" class="tourn-btn">✕</button>
       </div>
     </div>
 
@@ -83,7 +92,6 @@
             <div id="boardGrid" class="board-grid" role="grid" aria-label="Interaktivna šahovnica"></div>
             <svg id="boardArrowsSvg" class="board-arrows-svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
             <div id="boardBadgesLayer" class="board-badges-layer" aria-label="Ocene potez analize"></div>
-            <section id="tourneyStatsOverlay" class="tourn-stats-overlay" role="region" aria-label="Statistika turnirja" hidden></section>
           </div>
         </div>
 
@@ -157,8 +165,13 @@
           <button type="button" id="btnSettings" class="grid-btn"><span class="btn-ico" aria-hidden="true">⚙</span><span id="lblSettings">Nastavi</span></button>
         </div>
 
-        <!-- Moves / Thinking Inspector -->
-        <section id="inspectorCard" class="inspector-card" aria-label="Poteze in misli motorja">
+        <!-- Moves / Thinking / Tournament Statistics Inspector (board stays permanently visible on left!) -->
+        <section id="inspectorCard" class="inspector-card" aria-label="Poteze, misli in statistika turnirja">
+          <div id="inspectorTabs" class="inspector-tabs" role="tablist" aria-label="Zavihki desnega panela">
+            <button type="button" id="btnInspTabMoves" class="inspector-tab-btn is-active-cyan" role="tab" aria-selected="true">☰ <span id="lblInspTabMoves">Poteze</span></button>
+            <button type="button" id="btnInspTabThinking" class="inspector-tab-btn" role="tab" aria-selected="false">◈ <span id="lblInspTabThinking">Misli</span></button>
+            <button type="button" id="btnInspTabStats" class="inspector-tab-btn" role="tab" aria-selected="false">📊 <span id="lblInspTabStats">Statistika</span></button>
+          </div>
           <div class="inspector-head">
             <span id="inspectorTitle" class="inspector-title-cyan">POTEZE (0/0)</span>
             <span id="inspectorMetrics" class="inspector-metrics"></span>
@@ -173,7 +186,7 @@
     <footer class="app-footer">
       <span id="footerAttribution">8zChess · 8zVC (C110_CV) WASM-SIMD128 · <span id="footerBuiltOnLabel">Osnovano na motorju</span> <a id="footerViridithasLink" href="https://github.com/cosmobobak/viridithas" target="_blank" rel="noopener noreferrer">Viridithas</a> (Cosmo Bobak · MIT · NNUE CC0-1.0)</span>
       <nav class="footer-links" aria-label="Sorodne aplikacije BD × AI Lab">
-        <a id="footerChessBestLink" class="footer-link" href="/chess/">ChessBest ↗</a>
+        <a id="footerChessBestLink" class="footer-link" href="/chess-lab/" target="_blank" rel="noopener noreferrer" title="Odpri trenutni PGN v ChessBest LAB (nov zavihek)">ChessBest ↗</a>
         <a class="footer-link is-lab" href="https://www.mdlxdcc.org/">BD × AI Lab ↗</a>
       </nav>
     </footer>
@@ -497,7 +510,7 @@
         <div class="divider"></div>
         <p id="aboutViridithas" class="about-copy"></p>
         <div class="choice-grid-2">
-          <a id="aboutChessBestLink" class="pill-btn is-active-cyan" href="/chess/">ChessBest ↗</a>
+          <a id="aboutChessBestLink" class="pill-btn is-active-cyan" href="/chess-lab/" target="_blank" rel="noopener noreferrer">ChessBest ↗</a>
           <a id="aboutHomeLink" class="pill-btn is-active-green" href="https://www.mdlxdcc.org/">MDL×DCC.org ↗</a>
         </div>
       </div>
@@ -505,6 +518,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20261230-v172" type="module"></script>
+  <script src="/8zChess/boot.js?v=20261230-v180" type="module"></script>
 </body>
 </html>

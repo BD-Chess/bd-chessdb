@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-lab-v1.8.1';
+const SHELL_CACHE = '8zchess-lab-v1.8.0';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
 
@@ -14,23 +14,23 @@ const SHELL_ASSETS = [
   '/8zChess-lab/',
   '/8zChess-lab/index.html',
   '/8zChess-lab/styles.css',
-  '/8zChess-lab/styles.css?v=20261230-v180lab',
+  '/8zChess-lab/styles.css?v=20261230-v180',
   '/8zChess-lab/boot.js',
-  '/8zChess-lab/boot.js?v=20261230-v181lab',
+  '/8zChess-lab/boot.js?v=20261230-v180',
   '/8zChess-lab/app.js',
-  '/8zChess-lab/app.js?v=20261230-v181lab',
+  '/8zChess-lab/app.js?v=20261230-v180',
   '/8zChess-lab/autosave.js',
-  '/8zChess-lab/autosave.js?v=20261230-v180lab',
+  '/8zChess-lab/autosave.js?v=20261230-v180',
   '/8zChess-lab/pgn-transfer.js',
-  '/8zChess-lab/pgn-transfer.js?v=20261230-v180lab',
+  '/8zChess-lab/pgn-transfer.js?v=20261230-v180',
   '/8zChess-lab/chessdb-client.js',
   '/8zChess-lab/chessdb-client.js?v=20261229-v160',
   '/8zChess-lab/tcec-openings.js',
-  '/8zChess-lab/tcec-openings.js?v=20261230-v170',
+  '/8zChess-lab/tcec-openings.js?v=20261230-v180',
   '/8zChess-lab/tournament.js',
-  '/8zChess-lab/tournament.js?v=20261230-v180lab',
+  '/8zChess-lab/tournament.js?v=20261230-v180',
   '/8zChess-lab/i18n.js',
-  '/8zChess-lab/i18n.js?v=20261230-v180lab',
+  '/8zChess-lab/i18n.js?v=20261230-v180',
   '/8zChess-lab/pieces.js',
   '/8zChess-lab/top-games.js',
   '/8zChess-lab/chess-logic.js',
@@ -39,7 +39,7 @@ const SHELL_ASSETS = [
   '/8zChess-lab/time-controls.js',
   '/8zChess-lab/time-controls.js?v=20261229-v151',
   '/8zChess-lab/elo-tracker.js',
-  '/8zChess-lab/elo-tracker.js?v=20261230-v180lab',
+  '/8zChess-lab/elo-tracker.js?v=20261230-v180',
   '/8zChess-lab/omen-native-client.js',
   '/8zChess-lab/omen-native-client.js?v=20261229-v151',
   '/8zChess-lab/engine-client.js',
