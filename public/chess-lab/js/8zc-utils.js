@@ -5220,6 +5220,38 @@ async function launchFromSimModal() {
     }
   };
 
+  // ─── Optional #pgn=<utf8-base64url> handoff receiver (e.g. from 8zChess Lab) ───
+  try {
+    const rawHash = String(window.location.hash || '');
+    const mHash = rawHash.match(/(?:^#|&)pgn=([A-Za-z0-9_-]+)/);
+    if (mHash && mHash[1] && mHash[1].length <= 262144) {
+      let b64 = mHash[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const pgnText = new TextDecoder('utf-8', { fatal: false }).decode(bytes).trim();
+      if (pgnText) {
+        const hdr = (tag) => (pgnText.match(new RegExp(`\\[${tag} "([^"]+)"\\]`)) || [])[1] || '';
+        const w = hdr('White'), b = hdr('Black'), op = hdr('Opening'), res = hdr('Result');
+        const title = (w && b)
+          ? `${w} vs ${b}${res && res !== '*' ? ` (${res})` : ''}`
+          : (op || '8zChess Lab PGN');
+        loadStudyPGNWithOutcome(pgnText, title, { archive: true })
+          .then(() => {
+            try {
+              if (window.history?.replaceState) {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+              }
+            } catch (_) {}
+          })
+          .catch((err) => console.warn('[ChessBest LAB] Failed to load #pgn hash:', err));
+      }
+    }
+  } catch (err) {
+    console.warn('[ChessBest LAB] Failed to import #pgn hash:', err);
+  }
+
   // ────────────────────────────────────────────────────────────────────────
 
 }

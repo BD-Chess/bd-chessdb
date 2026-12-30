@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="sl" data-lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8zChess Lab — Največja moč 8zVC NNUE · BD × AI Lab</title>
+  <meta name="description" content="Razvojna 8zChess Lab PWA aplikacija z motorjem 8zVC (C110_CV) NNUE WASM-SIMD128: desna statistika turnirja ob stalni šahovnici, 1-klik prenos PGN v ChessBest in izoliran LAB profil.">
+  <meta name="theme-color" content="#020409">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="8zChess Lab">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/8zChess-lab/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/8zChess-lab/icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/8zChess-lab/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/8zChess-lab/icons/icon-192.png">
+  <link rel="stylesheet" href="/8zChess-lab/styles.css?v=20261230-v180lab">
+</head>
+<body data-board-theme="blue">
+  <div class="app-shell">
+    <!-- Single Compact Top Bar -->
+    <header class="topbar">
+      <button type="button" id="btnBrandSettings" class="brand-btn" aria-label="8zChess Nastavi in o programu">
+        <span class="brand-row">
+          <span class="brand-8z">8z</span><span class="brand-chess">Chess</span>
+          <span class="brand-lab-badge">LAB</span>
+        </span>
+        <span id="brandSubtitle" class="brand-sub">Največja moč · 5+0 · 8zVC WASM-SIMD128</span>
+      </button>
+      <div class="topbar-actions">
+        <span id="evalPill" class="eval-pill" aria-live="polite" title="Ocena pozicije">0</span>
+        <button type="button" id="btnFlip" class="icon-btn is-flip" aria-label="Obrni šahovnico" title="Obrni šahovnico">⇄</button>
+        <button type="button" id="btnInfo" class="icon-btn is-info" aria-label="Nastavi in o programu" title="Nastavi in o programu">ⓘ</button>
+      </div>
+    </header>
+
+    <!-- One-Time NNUE Download / Cache Banner -->
+    <div id="nnueBanner" class="nnue-banner" role="status" aria-live="polite">
+      <div class="nnue-banner-row">
+        <span id="nnueBannerText">Nalagam 8zVC NNUE...</span>
+        <span id="nnueBannerPct">0 %</span>
+      </div>
+      <div class="nnue-progress-track">
+        <div id="nnueProgressFill" class="nnue-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Calm Zero-Interrupt Service Worker Update Banner (never reloads during running tournament) -->
+    <div id="swUpdateBanner" class="sw-update-banner" role="status" aria-live="polite" hidden>
+      <span id="swUpdateText" class="sw-update-text">🔄 Nova verzija 8zChess Lab je na voljo — uporabi po turnirju</span>
+      <div class="sw-update-actions">
+        <button type="button" id="btnSwUpdateApply" class="tourn-btn is-green">↻ Osveži zdaj</button>
+        <button type="button" id="btnSwUpdateDismiss" class="tourn-btn">✕</button>
+      </div>
+    </div>
+
+    <!-- Active / Resumable Paired TCEC Tournament Bar (outside .side-column-inner -> 0px shift!) -->
+    <div id="tournamentBar" class="tourn-bar" role="region" aria-label="Interni turnir" hidden>
+      <div class="tourn-bar-info">
+        <span id="tournBarTitle" class="tourn-bar-title">🏆 Turnir 1/10 · 8zVC vs CDB+8zVC</span>
+        <span id="tournBarScore" class="tourn-bar-score">+0 =0 -0 · Ptnml [0,0,0,0,0] · ΔElo —</span>
+        <span id="tournBarOpening" class="tourn-bar-opening"></span>
+      </div>
+      <div class="tourn-bar-actions">
+        <button type="button" id="btnTournToggleStats" class="tourn-btn is-gold">📊 Statistika</button>
+        <button type="button" id="btnTournPauseResume" class="tourn-btn is-green">⏸ Premor</button>
+        <button type="button" id="btnTournExportPgn" class="tourn-btn is-cyan">⇪ PGN</button>
+        <button type="button" id="btnTournExportMd" class="tourn-btn is-amber" title="Prenesi Markdown poročilo turnirja (.md)" disabled>📄 .md</button>
+        <button type="button" id="btnTournStopClear" class="tourn-btn is-red">■ Končaj</button>
+      </div>
+    </div>
+
+    <!-- Responsive 2-Column Desktop / 1-Column Mobile Workspace -->
+    <main class="workspace">
+      <section class="board-column" aria-label="Šahovnica">
+        <!-- Top Player Clock -->
+        <div id="topClockStrip" class="clock-strip">
+          <div class="clock-player">
+            <span id="topClockDot" class="clock-dot is-black" aria-hidden="true"></span>
+            <span id="topClockName" class="clock-name">8zVC (Največja moč)</span>
+          </div>
+          <span id="topClockTime" class="clock-time">5:00</span>
+        </div>
+
+        <!-- Vertical Eval Bar + Interactive Chessboard -->
+        <div class="board-stage">
+          <div id="evalBar" class="eval-bar" role="img" aria-label="Stolpec ocene">
+            <div id="evalBarTop" class="eval-bar-top"></div>
+            <div class="eval-bar-mid" aria-hidden="true"></div>
+          </div>
+          <div id="boardFrame" class="board-frame">
+            <div id="boardGrid" class="board-grid" role="grid" aria-label="Interaktivna šahovnica"></div>
+            <svg id="boardArrowsSvg" class="board-arrows-svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
+            <div id="boardBadgesLayer" class="board-badges-layer" aria-label="Ocene potez analize"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Player Clock -->
+        <div id="bottomClockStrip" class="clock-strip is-active">
+          <div class="clock-player">
+            <span id="bottomClockDot" class="clock-dot is-white" aria-hidden="true"></span>
+            <span id="bottomClockName" class="clock-name">Beli (Ti)</span>
+          </div>
+          <span id="bottomClockTime" class="clock-time">5:00</span>
+        </div>
+
+        <!-- Always-Visible Move Navigation Bar (|<  <  Skrij/Prikaži  >  >|) -->
+        <nav class="nav-strip" aria-label="Navigacija potez">
+          <button type="button" id="btnNavStart" class="nav-btn" aria-label="Začetek partije" title="Začetek partije">|&lt;</button>
+          <button type="button" id="btnNavPrev" class="nav-btn" aria-label="Prejšnja poteza" title="Prejšnja poteza">&lt;</button>
+          <button type="button" id="btnToggleOverlays" class="nav-btn is-hide-toggle" aria-pressed="false">Skrij</button>
+          <button type="button" id="btnNavNext" class="nav-btn" aria-label="Naslednja poteza" title="Naslednja poteza">&gt;</button>
+          <button type="button" id="btnNavEnd" class="nav-btn" aria-label="Zadnja poteza" title="Zadnja poteza">&gt;|</button>
+        </nav>
+      </section>
+
+      <section class="side-column" aria-label="Nadzor igre in analiza">
+        <div class="side-column-inner">
+        <!-- 1-Click Play & Learn Mode Toggle + CDB Dual-Eval Toggle + Live Active ELO Pill -->
+        <div id="quickModeBar" class="quick-mode-bar">
+          <button type="button" id="btnQuickPlayLearn" class="quick-pl-btn" aria-pressed="false">
+            <span aria-hidden="true">🎯</span><span id="lblQuickPlayLearn">Igraj in se uči</span>
+          </button>
+          <button type="button" id="btnToggleCdb" class="quick-cdb-btn" aria-pressed="false" title="Prikaži Top-5 ocen ChessDB pod ocenami 8zVC">
+            <span class="cdb-dot" aria-hidden="true"></span><span id="lblToggleCdb">CDB</span>
+          </button>
+          <button type="button" id="quickEloBadge" class="quick-elo-btn" title="Odpri ELO in statistiko proti 8zVC">
+            🧩 ELO 1500
+          </button>
+        </div>
+
+        <!-- Compact Status Strip (Fixed-Height 0px Jump Lock) -->
+        <div id="statusCard" class="status-strip" role="status" aria-live="polite">
+          <div class="status-main-row">
+            <div id="statusLeft" class="status-left">
+              <span id="statusText" class="status-text">Beli na potezi</span>
+            </div>
+            <div id="statusRight" class="status-right"></div>
+          </div>
+          <div id="statusActionsRow" class="status-actions-row is-empty">
+            <button type="button" id="btnPlayNow" class="status-action-btn is-primary-green" hidden>▶ Odigraj</button>
+            <button type="button" id="btnStopEngine" class="status-action-btn is-stop-red" hidden>■ Ustavi</button>
+            <button type="button" id="btnResumeEngine" class="status-action-btn is-primary-green" hidden>▶ Nadaljuj</button>
+            <button type="button" id="btnPlayLearnContinue" class="status-action-btn is-primary-green" hidden>▶ Nadaljuj</button>
+            <button type="button" id="btnPlayLearnClear" class="status-action-btn is-subtle" hidden>✕ Počisti</button>
+            <button type="button" id="btnPlayLearnCancel" class="status-action-btn is-stop-red" hidden>✕ Prekliči</button>
+          </div>
+          <div id="playLearnBanner" class="play-learn-banner is-empty"></div>
+          <button type="button" id="gameSummaryBtn" class="game-summary-btn" hidden></button>
+        </div>
+
+        <!-- 3 × 3 Action Button Grid -->
+        <div class="action-grid" role="group" aria-label="Ukazi igre">
+          <!-- Row 1 -->
+          <button type="button" id="btnUndo" class="grid-btn"><span class="btn-ico" aria-hidden="true">↩</span><span id="lblUndo">Razveljavi</span></button>
+          <button type="button" id="btnExport" class="grid-btn"><span class="btn-ico" aria-hidden="true">⇪</span><span id="lblExport">Izvozi</span></button>
+          <button type="button" id="btnNew" class="grid-btn"><span class="btn-ico" aria-hidden="true">＋</span><span id="lblNew">Nova</span></button>
+          <!-- Row 2 -->
+          <button type="button" id="btnHint" class="grid-btn"><span class="btn-ico" aria-hidden="true">💡</span><span id="lblHint">Namig</span></button>
+          <button type="button" id="btnAnalysis" class="grid-btn"><span class="btn-ico" aria-hidden="true">〰</span><span id="lblAnalysis">Analiza</span></button>
+          <button type="button" id="btnLoad" class="grid-btn"><span class="btn-ico" aria-hidden="true">⇩</span><span id="lblLoad">Naloži</span></button>
+          <!-- Row 3 -->
+          <button type="button" id="btnTabMoves" class="grid-btn is-active-cyan"><span class="btn-ico" aria-hidden="true">☰</span><span id="lblMoves">Poteze</span></button>
+          <button type="button" id="btnTabThinking" class="grid-btn"><span class="btn-ico" aria-hidden="true">◈</span><span id="lblThinking">Misli</span></button>
+          <button type="button" id="btnSettings" class="grid-btn"><span class="btn-ico" aria-hidden="true">⚙</span><span id="lblSettings">Nastavi</span></button>
+        </div>
+
+        <!-- Moves / Thinking / Tournament Statistics Inspector (board stays permanently visible on left!) -->
+        <section id="inspectorCard" class="inspector-card" aria-label="Poteze, misli in statistika turnirja">
+          <div id="inspectorTabs" class="inspector-tabs" role="tablist" aria-label="Zavihki desnega panela">
+            <button type="button" id="btnInspTabMoves" class="inspector-tab-btn is-active-cyan" role="tab" aria-selected="true">☰ <span id="lblInspTabMoves">Poteze</span></button>
+            <button type="button" id="btnInspTabThinking" class="inspector-tab-btn" role="tab" aria-selected="false">◈ <span id="lblInspTabThinking">Misli</span></button>
+            <button type="button" id="btnInspTabStats" class="inspector-tab-btn" role="tab" aria-selected="false">📊 <span id="lblInspTabStats">Statistika</span></button>
+          </div>
+          <div class="inspector-head">
+            <span id="inspectorTitle" class="inspector-title-cyan">POTEZE (0/0)</span>
+            <span id="inspectorMetrics" class="inspector-metrics"></span>
+          </div>
+          <div id="inspectorScroll" class="inspector-scroll"></div>
+        </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Discreet Footer with R5 Attribution & Mutual Links (ChessBest & BD x AI Lab) -->
+    <footer class="app-footer">
+      <span id="footerAttribution">8zChess · 8zVC (C110_CV) WASM-SIMD128 · <span id="footerBuiltOnLabel">Osnovano na motorju</span> <a id="footerViridithasLink" href="https://github.com/cosmobobak/viridithas" target="_blank" rel="noopener noreferrer">Viridithas</a> (Cosmo Bobak · MIT · NNUE CC0-1.0)</span>
+      <nav class="footer-links" aria-label="Sorodne aplikacije BD × AI Lab">
+        <a id="footerChessBestLink" class="footer-link" href="/chess-lab/" target="_blank" rel="noopener noreferrer" title="Odpri trenutni PGN v ChessBest LAB (nov zavihek)">ChessBest ↗</a>
+        <a class="footer-link is-lab" href="https://www.mdlxdcc.org/">BD × AI Lab ↗</a>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- ── Modal: New Game ── -->
+  <dialog id="modalNewGame" class="app-modal" aria-labelledby="newGameTitle">
+    <div class="modal-header">
+      <h2 id="newGameTitle">Nova igra</h2>
+      <button type="button" class="modal-close" data-close-modal="modalNewGame">Prekliči</button>
+    </div>
+    <div class="modal-body">
+      <div class="choice-grid-2">
+        <button type="button" id="btnNewTabSingle" class="pill-btn is-active-green">♟ Posamezna igra</button>
+        <button type="button" id="btnNewTabTournament" class="pill-btn">🏆 Interni turnir</button>
+      </div>
+
+      <!-- Single Game Setup Pane -->
+      <div id="newSinglePane" class="new-pane">
+        <div class="card-section">
+          <span id="newSecSide" class="sec-kicker is-green">STRAN IN NAČIN IGRE</span>
+          <div id="newSideChoices" class="choice-grid-2"></div>
+          <div id="newCdbPolicyBox" class="cdb-policy-box" hidden>
+            <span id="newCdbPolicyLabel" class="sec-kicker is-cdb">IZBIRA POTEZ CHESSDB</span>
+            <div class="choice-grid-2">
+              <button type="button" id="btnNewCdbBest" class="pill-btn" data-new-cdb-policy="best">Najboljša (#1)</button>
+              <button type="button" id="btnNewCdbVariety" class="pill-btn" data-new-cdb-policy="variety">Raznolika (≤ 10 cp)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <span id="newSecStartPos" class="sec-kicker is-cyan">ZAČETNA POZICIJA</span>
+          <div class="choice-grid-2">
+            <button type="button" id="btnStartPosStandard" class="pill-btn is-active-cyan" data-start-pos="standard">Standardna</button>
+            <button type="button" id="btnStartPosTcec" class="pill-btn" data-start-pos="tcec">TCEC otvoritev (naključna)</button>
+          </div>
+          <div id="newStartPosHint" class="toggle-desc" hidden></div>
+        </div>
+
+        <div class="card-section is-gold">
+          <span id="newSecPlayLearn" class="sec-kicker is-gold">IGRAJ IN SE UČI (3-POTEZNI TRENER)</span>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <span id="newPlToggleLabel" class="toggle-title is-gold">Igraj in se uči</span>
+              <span id="newPlToggleDesc" class="toggle-desc"></span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="newPlayLearnToggle">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <div id="newPlayLearnPitch" class="play-learn-note" hidden></div>
+        </div>
+      </div>
+
+      <!-- Paired Internal Tournament Setup Pane -->
+      <div id="newTournamentPane" class="new-pane" hidden>
+        <div id="newTournSavedCard" class="card-section is-cyan" hidden>
+          <span id="newTournSavedHead" class="sec-kicker">SHRANJEN TURNIR</span>
+          <div id="newTournSavedStats" class="tourn-saved-stats"></div>
+          <div class="choice-row">
+            <button type="button" id="btnModalTournResume" class="pill-btn is-active-green">▶ Nadaljuj turnir</button>
+            <button type="button" id="btnModalTournExport" class="pill-btn is-active-cyan">⇪ Izvozi vse partije (.pgn)</button>
+            <button type="button" id="btnModalTournExportMd" class="pill-btn is-active-gold">📄 Poročilo (.md)</button>
+            <button type="button" id="btnModalTournClear" class="pill-btn is-danger">✕ Počisti</button>
+          </div>
+        </div>
+
+        <div class="card-section is-gold">
+          <span id="tournSecMatchup" class="sec-kicker is-gold">DVOBOJ TURNIRJA (PARNA MENJAVA BARV)</span>
+          <div class="choice-grid-2">
+            <button type="button" id="btnTournMatchCdb" class="pill-btn is-active-gold" data-tourn-matchup="z8vcVsCdb">8zVC vs CDB+8zVC</button>
+            <button type="button" id="btnTournMatchSelf" class="pill-btn" data-tourn-matchup="engineVsEngine">8zVC vs 8zVC</button>
+          </div>
+          <div id="tournCdbPolicyBox" class="cdb-policy-box">
+            <span id="tournCdbPolicyLabel" class="sec-kicker is-cdb">IZBIRA POTEZ CHESSDB</span>
+            <div class="choice-grid-2">
+              <button type="button" id="btnTournCdbBest" class="pill-btn" data-new-cdb-policy="best">Najboljša (#1)</button>
+              <button type="button" id="btnTournCdbVariety" class="pill-btn" data-new-cdb-policy="variety">Raznolika (≤ 10 cp)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <span id="tournSecGames" class="sec-kicker is-green">ŠTEVILO PARTIJ (PARNE TCEC OTVORITVE)</span>
+          <div id="tournGamesChoices" class="tourn-games-grid"></div>
+        </div>
+
+        <div class="card-section">
+          <span id="tournSecAdjudicate" class="sec-kicker">PAMETNA RAZSODBA KONČNIC</span>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <span id="tournAdjLabel" class="toggle-title">Pametna razsodba končnic</span>
+              <span id="tournAdjDesc" class="toggle-desc"></span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="tournAdjudicateToggle" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-section">
+        <span id="newSecTime" class="sec-kicker is-gold">ČAS IGRANJA</span>
+        <div id="newTimeChoices" class="tc-groups"></div>
+        <div id="newTimeNote" class="tc-note" hidden></div>
+      </div>
+
+      <div class="card-section">
+        <span id="newSecStrength" class="sec-kicker">JAKOST · 8zVC (C110_CV · 64 MB)</span>
+        <div id="newStrengthChoices" class="choice-grid-4"></div>
+      </div>
+
+      <button type="button" id="btnStartNewGame" class="primary-cta">Začni igro</button>
+    </div>
+  </dialog>
+
+  <!-- ── Modal: Load Game / Position (Top 20 ChessBest + PGN/FEN/File) ── -->
+  <dialog id="modalLoad" class="app-modal" aria-labelledby="loadTitle">
+    <div class="modal-header">
+      <h2 id="loadTitle">Naloži partijo / pozicijo</h2>
+      <button type="button" class="modal-close" data-close-modal="modalLoad">Prekliči</button>
+    </div>
+    <div class="modal-body">
+      <div class="choice-grid-2">
+        <button type="button" id="btnLoadTabTop20" class="pill-btn is-active-gold">20 mojsterskih · ChessBest.org</button>
+        <button type="button" id="btnLoadTabCustom" class="pill-btn">PGN / FEN / Datoteka</button>
+      </div>
+
+      <div id="loadPaneTop20" class="card-section">
+        <input type="search" id="topGamesSearch" class="search-input" placeholder="Išči igralca, turnir, leto, ECO..." autocomplete="off">
+        <div id="loadTopError" class="err-msg" hidden></div>
+        <div id="topGamesList" class="top-games-list"></div>
+      </div>
+
+      <div id="loadPaneCustom" class="card-section" hidden>
+        <p id="loadCustomIntro" class="about-copy"></p>
+        <div class="choice-grid-2">
+          <button type="button" id="btnUploadPgn" class="pill-btn is-active-cyan">Naloži .pgn / .fen</button>
+          <button type="button" id="btnPastePgn" class="pill-btn is-active-gold">Prilepi</button>
+        </div>
+        <input type="file" id="fileInputPgn" accept=".pgn,.fen,.txt" hidden>
+        <div class="choice-row">
+          <button type="button" id="btnSampleMate2" class="pill-btn">Mat v 2 FEN</button>
+          <button type="button" id="btnClearLoadText" class="pill-btn">Počisti</button>
+        </div>
+        <textarea id="loadTextInput" class="pgn-textarea" spellcheck="false"></textarea>
+        <div id="loadCustomError" class="err-msg" hidden></div>
+        <button type="button" id="btnLoadSubmit" class="primary-cta">Naloži pozicijo / partijo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ── Modal: Export PGN / FEN ── -->
+  <dialog id="modalExport" class="app-modal" aria-labelledby="exportTitle">
+    <div class="modal-header">
+      <h2 id="exportTitle">Izvozi PGN / FEN</h2>
+      <button type="button" class="modal-close" data-close-modal="modalExport">Zapri</button>
+    </div>
+    <div class="modal-body">
+      <div class="card-section">
+        <span id="exportPgnLabel" class="sec-kicker is-green">PARTIJA PGN</span>
+        <textarea id="exportPgnText" class="pgn-textarea" readonly></textarea>
+        <div class="choice-grid-2">
+          <button type="button" id="btnCopyPgn" class="pill-btn is-active-green">Kopiraj PGN</button>
+          <button type="button" id="btnDownloadPgn" class="pill-btn is-active-cyan">Prenesi .pgn</button>
+        </div>
+      </div>
+      <div class="card-section">
+        <span id="exportFenLabel" class="sec-kicker">TRENUTNI FEN</span>
+        <input type="text" id="exportFenText" class="search-input" readonly>
+        <button type="button" id="btnCopyFen" class="pill-btn is-active-gold">Kopiraj FEN</button>
+      </div>
+      <div id="exportTournamentSection" class="card-section is-gold" hidden>
+        <span id="exportTournLabel" class="sec-kicker is-gold">TURNIRSKI PGN</span>
+        <div id="exportTournSummary" class="tourn-saved-stats"></div>
+        <div class="choice-row">
+          <button type="button" id="btnCopyTournPgn" class="pill-btn is-active-green">Kopiraj turnirski PGN</button>
+          <button type="button" id="btnDownloadTournPgn" class="pill-btn is-active-cyan">Izvozi vse partije (.pgn)</button>
+          <button type="button" id="btnDownloadTournMd" class="pill-btn is-active-gold">📄 Poročilo (.md)</button>
+        </div>
+      </div>
+      <div id="exportToast" class="toast-msg" hidden></div>
+    </div>
+  </dialog>
+
+  <!-- ── Modal: Pawn Promotion ── -->
+  <dialog id="modalPromotion" class="app-modal" aria-labelledby="promoTitle">
+    <div class="modal-header">
+      <h2 id="promoTitle">Promocija kmeta</h2>
+      <button type="button" class="modal-close" data-close-modal="modalPromotion">Prekliči</button>
+    </div>
+    <div class="modal-body">
+      <div id="promoGrid" class="promo-grid"></div>
+    </div>
+  </dialog>
+
+  <!-- ── Modal: Settings & About ── -->
+  <dialog id="modalSettings" class="app-modal" aria-labelledby="settingsTitle">
+    <div class="modal-header">
+      <h2 id="settingsTitle">Nastavi in o programu</h2>
+      <button type="button" class="modal-close" data-close-modal="modalSettings">Končano</button>
+    </div>
+    <div class="modal-body">
+      <!-- Language -->
+      <div class="card-section">
+        <span id="setSecLang" class="sec-kicker">JEZIK</span>
+        <div class="choice-grid-2">
+          <button type="button" id="btnLangSl" class="pill-btn" data-set-lang="sl">SL · Slovenščina</button>
+          <button type="button" id="btnLangEn" class="pill-btn" data-set-lang="en">EN · English</button>
+        </div>
+      </div>
+
+      <!-- ELO & Statistics vs 8zVC (3 Strictly Separated Profiles, 1:1 iOS v1.3.3) -->
+      <div id="eloStatsSection" class="card-section is-gold">
+        <div class="sec-head-row">
+          <span id="setSecElo" class="sec-kicker is-gold">ELO IN STATISTIKA PROTI 8zVC</span>
+          <button type="button" id="btnEloReset" class="elo-reset-btn">↺ Ponastavi</button>
+        </div>
+        <div id="eloResetConfirmBar" class="elo-reset-confirm" hidden>
+          <span id="eloResetConfirmMsg" class="elo-reset-confirm-msg"></span>
+          <div class="choice-grid-2">
+            <button type="button" id="btnEloResetCancel" class="pill-btn">Prekliči</button>
+            <button type="button" id="btnEloResetConfirm" class="pill-btn is-danger">Ponastavi vse</button>
+          </div>
+        </div>
+        <div id="eloResetToast" class="toast-msg" hidden></div>
+        <div id="eloCardsList" class="elo-cards-list"></div>
+      </div>
+
+      <!-- Engine Source, CPU Threads (Lazy SMP) & Hash -->
+      <div id="enginePerfSection" class="card-section is-cyan">
+        <span id="setSecEnginePerf" class="sec-kicker">MOTOR, CPU NITI IN HASH</span>
+        <div class="engine-status-box">
+          <div class="engine-status-head">
+            <span id="engineBackendPill" class="engine-backend-pill">● 8zVC WASM-MT</span>
+            <button type="button" id="btnCheckOmen" class="engine-check-btn">↻ Preveri</button>
+          </div>
+          <div id="engineOmenStatus" class="engine-omen-status">OMEN 127.0.0.1:18845: Ni zaznan</div>
+        </div>
+        <span id="setSecEngineSource" class="sec-kicker is-gold">VIR MOTORJA</span>
+        <div class="choice-grid-2">
+          <button type="button" id="btnSrcAuto" class="pill-btn" data-engine-src="auto">Samodejno (OMEN Turbo → WASM)</button>
+          <button type="button" id="btnSrcWasm" class="pill-btn" data-engine-src="wasm">Samo WASM</button>
+        </div>
+        <div class="divider"></div>
+        <span id="setSecThreads" class="sec-kicker is-green">CPU NITI (LAZY SMP)</span>
+        <div id="setThreadChoices" class="engine-pills-grid"></div>
+        <p id="setThreadsCaption" class="toggle-desc"></p>
+        <div class="divider"></div>
+        <span id="setSecHash" class="sec-kicker">HASH (TT POMNILNIK)</span>
+        <div id="setHashChoices" class="engine-pills-grid"></div>
+      </div>
+
+      <!-- Gameplay & Tournament Rules -->
+      <div class="card-section">
+        <span id="setSecGameplay" class="sec-kicker">IGRANJE IN MOTOR</span>
+        <div id="setStrengthChoices" class="choice-grid-4"></div>
+        <div class="divider"></div>
+        <span id="setCdbPolicyLabel" class="sec-kicker is-cdb">IZBIRA POTEZ CHESSDB</span>
+        <div class="choice-grid-2">
+          <button type="button" id="btnSetCdbBest" class="pill-btn" data-set-cdb-policy="best">Najboljša (#1)</button>
+          <button type="button" id="btnSetCdbVariety" class="pill-btn" data-set-cdb-policy="variety">Raznolika (≤ 10 cp)</button>
+        </div>
+        <div class="divider"></div>
+        <div class="toggle-row">
+          <div class="toggle-copy">
+            <span id="setTournamentLabel" class="toggle-title">Turnirska pravila</span>
+            <span id="setTournamentDesc" class="toggle-desc"></span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleTournament">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Eval Format & Analysis Duration -->
+      <div class="card-section">
+        <span id="setSecEvalFmt" class="sec-kicker">ZAPIS OCENE</span>
+        <div class="choice-grid-2">
+          <button type="button" id="btnFmtCp" class="pill-btn" data-eval-fmt="centipawns">Stotinke (+45)</button>
+          <button type="button" id="btnFmtPawns" class="pill-btn" data-eval-fmt="pawns">Kmeti (+0.45)</button>
+        </div>
+        <div class="divider"></div>
+        <span id="setSecAnalysisTime" class="sec-kicker is-green">ČAS ANALIZE (5 LINIJ)</span>
+        <div id="setAnalysisDurChoices" class="choice-grid-4"></div>
+        <p id="setAnalysisDesc" class="toggle-desc"></p>
+      </div>
+
+      <!-- Board Theme (4 Palettes) -->
+      <div class="card-section">
+        <span id="setSecTheme" class="sec-kicker is-green">BARVA ŠAHOVNICE</span>
+        <div id="setThemeChoices" class="choice-grid-2"></div>
+      </div>
+
+      <!-- About & Licenses + 8zVC Architecture & BD x AI Lab Research -->
+      <div class="card-section is-gold">
+        <span id="setSecAbout" class="sec-kicker is-gold">O PROGRAMU IN LICENCE</span>
+        <p id="aboutEngineLine" class="about-mono"></p>
+        <p id="aboutHonestNote" class="about-copy"></p>
+        <div class="nnue-weights-box">
+          <span id="nnueWeightsLabel" class="sec-kicker is-green">UTEŽI NNUE</span>
+          <div class="nnue-weights-row">
+            <span id="nnueWeightActivePill" class="weight-pill is-live">● Viridithas v109 (CC0-1.0) · LIVE</span>
+            <span id="nnueWeightRdPill" class="weight-pill is-rd">◌ 8zVC NNUE+ Gen-1 · SPRT v teku</span>
+          </div>
+          <p id="aboutNnueStatus" class="about-mono"></p>
+        </div>
+        <div class="choice-row">
+          <button type="button" id="btnClearNnueCache" class="pill-btn">Počisti predpomnilnik NNUE brez povezave</button>
+        </div>
+        <div id="cacheToast" class="toast-msg" hidden></div>
+        <div class="divider"></div>
+        <details id="archResearchDetails" class="arch-details">
+          <summary id="archSummaryTitle" class="arch-summary">Arhitektura 8zVC in raziskave BD × AI Lab</summary>
+          <div id="archResearchBody" class="arch-body"></div>
+        </details>
+        <div class="divider"></div>
+        <p id="aboutViridithas" class="about-copy"></p>
+        <div class="choice-grid-2">
+          <a id="aboutChessBestLink" class="pill-btn is-active-cyan" href="/chess-lab/" target="_blank" rel="noopener noreferrer">ChessBest ↗</a>
+          <a id="aboutHomeLink" class="pill-btn is-active-green" href="https://www.mdlxdcc.org/">MDL×DCC.org ↗</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
+  <script src="/8zChess-lab/boot.js?v=20261230-v180lab" type="module"></script>
+</body>
+</html>
