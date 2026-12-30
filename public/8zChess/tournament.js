@@ -202,6 +202,7 @@ export function recordTournamentGame(tourn, {
   plies = 0,
   cdbMoves = null,
   finalEvalCpWhite = null,
+  telemetry = null,
   pgn = '',
   whiteName = '',
   blackName = '',
@@ -239,6 +240,7 @@ export function recordTournamentGame(tourn, {
     plies: Math.max(0, Math.floor(Number(plies) || 0)),
     cdbMoves: parsedCdb,
     finalEvalCpWhite: parsedEval,
+    ...(telemetry ? { telemetry } : {}),
     pgn: String(pgn || ''),
     finishedAt,
   };

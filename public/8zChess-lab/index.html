@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess-lab/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess-lab/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess-lab/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess-lab/styles.css?v=20261230-v190lab">
+  <link rel="stylesheet" href="/8zChess-lab/styles.css?v=20261230-v191lab">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -432,6 +432,24 @@
         <div id="eloCardsList" class="elo-cards-list"></div>
       </div>
 
+      <!-- 8zVC Engine Tournament ELO & Analytics (Strictly Separated from Human ELO!) -->
+      <div id="engineEloSection" class="card-section is-cyan">
+        <div class="sec-head-row">
+          <span id="setSecEngineElo" class="sec-kicker">🤖 8zVC ELO &amp; ANALITIKA TURNIRJEV</span>
+          <button type="button" id="btnEngineEloReset" class="elo-reset-btn">↺ Ponastavi 8zVC</button>
+        </div>
+        <div id="engineEloResetConfirmBar" class="elo-reset-confirm" hidden>
+          <span id="engineEloResetConfirmMsg" class="elo-reset-confirm-msg"></span>
+          <div class="choice-grid-2">
+            <button type="button" id="btnEngineEloResetCancel" class="pill-btn">Prekliči</button>
+            <button type="button" id="btnEngineEloResetConfirm" class="pill-btn is-danger">Izbriši vse turnirje</button>
+          </div>
+        </div>
+        <div id="engineEloToast" class="toast-msg" hidden></div>
+        <input type="file" id="fileInputEngineEloPgn" accept=".pgn,.txt" multiple hidden>
+        <div id="engineEloPanel" class="eng-elo-panel"></div>
+      </div>
+
       <!-- Engine Source, CPU Threads (Lazy SMP) & Hash -->
       <div id="enginePerfSection" class="card-section is-cyan">
         <span id="setSecEnginePerf" class="sec-kicker">MOTOR, CPU NITI IN HASH</span>
@@ -545,6 +563,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess-lab/boot.js?v=20261230-v190lab" type="module"></script>
+  <script src="/8zChess-lab/boot.js?v=20261230-v191lab" type="module"></script>
 </body>
 </html>

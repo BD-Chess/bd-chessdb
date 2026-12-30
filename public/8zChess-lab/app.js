@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261230-v190lab';
+import { detectInitialLanguage, t } from './i18n.js?v=20261230-v191lab';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -87,6 +87,14 @@ import {
   clearTournamentState,
 } from './tournament.js?v=20261230-v180';
 import { buildChessBestTransferHref } from './pgn-transfer.js?v=20261230-v180';
+import {
+  EngineEloTracker,
+  computeGameTelemetryFromMoves,
+  buildLedgerEntryFromTournament,
+  parseTournamentPgnForLedger,
+  buildEngineEloMarkdown,
+} from './engine-elo-tracker.js?v=20261230-v191lab';
+import { renderEngineEloPanel } from './engine-elo-ui.js?v=20261230-v191lab';
 import {
   DEFAULT_LAB_FEATURES,
   normalizeLabFeatures,
@@ -180,6 +188,7 @@ const byId = (id) => document.getElementById(id);
 
 const prefs = loadPrefs();
 const eloTracker = new ChessEloTracker();
+const engineEloTracker = new EngineEloTracker();
 const deepEvalCache = new DeepEvalCache();
 const chessDb = new ChessDbClient();
 document.body.dataset.boardTheme = prefs.boardTheme;
@@ -309,6 +318,7 @@ const state = {
   labIntuitionState: { fenKey: '', result: null },
   labThreatState: { fenKey: '', searching: false, from: null, to: null, san: '', scoreCpWhite: null, notice: '' },
   labMergeToast: '',
+  engineEloMatchupFilter: 'all',
 };
 
 let labRefuteTimer = null;
@@ -1341,7 +1351,14 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot }) {
     const evalScoreWhite = snapshot?.lines?.[0]?.scoreCpWhite ?? null;
     commitMove(
       { from: mv.from, to: mv.to, promotion: mv.promotion },
-      evalScoreWhite != null ? { evaluatedScoreWhite: evalScoreWhite } : null
+      evalScoreWhite != null
+        ? {
+            evaluatedScoreWhite: evalScoreWhite,
+            depth: snapshot?.depth || null,
+            nps: snapshot?.nps || null,
+            source: '8zvc',
+          }
+        : null
     );
     state.lastKnownBestMoveUci = ponderUci;
   } else {
@@ -2245,7 +2262,10 @@ function commitMove(moveObj, meta = null) {
     color: mover,
     fullmove,
     fenAfter: nextFen,
-    ...(meta?.source === 'cdb' ? { source: 'cdb' } : {}),
+    ...(meta?.source ? { source: meta.source } : {}),
+    ...(meta?.evaluatedScoreWhite != null ? { evalCpWhite: Math.round(meta.evaluatedScoreWhite) } : {}),
+    ...(meta?.depth ? { depth: meta.depth } : {}),
+    ...(meta?.nps ? { nps: meta.nps } : {}),
   });
   state.viewingPly = state.moveHistory.length;
   recordLabEvalForPly(
@@ -2418,6 +2438,11 @@ function onTournamentGameFinished() {
 
   const cdbMovesCount = state.moveHistory.filter((m) => m.source === 'cdb').length;
   const finalEvalCpWhite = Number.isFinite(Number(state.evalCpWhite)) ? Math.round(state.evalCpWhite) : null;
+  const gameTelemetry = computeGameTelemetryFromMoves(state.moveHistory, {
+    whiteSide: spec.whiteSide,
+    result,
+    termination,
+  });
   recordTournamentGame(state.tournament, {
     index: spec.index,
     result,
@@ -2425,6 +2450,7 @@ function onTournamentGameFinished() {
     plies: state.moveHistory.length,
     cdbMoves: state.tournament.matchup === 'engineVsEngine' ? null : cdbMovesCount,
     finalEvalCpWhite,
+    telemetry: gameTelemetry,
     pgn,
     whiteName,
     blackName,
@@ -2438,6 +2464,7 @@ function onTournamentGameFinished() {
     clearTournamentStatsAutoHide();
     state.activePanelTab = 'stats';
     saveTournamentState(state.tournament);
+    recordActiveTournamentIntoEngineElo();
     releaseWakeLock().catch(() => {});
     renderAll();
     return;
@@ -2591,6 +2618,7 @@ async function stopOrClearTournament() {
     state.isSelfPlayPaused = true;
     state.activePanelTab = 'stats';
     saveTournamentState(state.tournament);
+    recordActiveTournamentIntoEngineElo();
     await stopAllSearches();
     await releaseWakeLock();
     renderAll();
@@ -3106,6 +3134,9 @@ function exportPgn({ tournamentSpec = null } = {}) {
   if (state.status.type !== 'ongoing') {
     headers.push(`[Termination "${termination}"]`);
   }
+  if (spec) {
+    headers.push(`[EngineBackend "${getBackendBadgeLabel()}"]`);
+  }
   if (state.customStart) {
     headers.push('[SetUp "1"]');
     headers.push(`[FEN "${state.startFen}"]`);
@@ -3113,9 +3144,19 @@ function exportPgn({ tournamentSpec = null } = {}) {
 
   const tokens = [];
   state.moveHistory.forEach((rec, idx) => {
-    if (rec.color === 'w') tokens.push(`${rec.fullmove}. ${rec.san}`);
-    else if (idx === 0) tokens.push(`${rec.fullmove}... ${rec.san}`);
-    else tokens.push(rec.san);
+    let moveTok;
+    if (rec.color === 'w') moveTok = `${rec.fullmove}. ${rec.san}`;
+    else if (idx === 0) moveTok = `${rec.fullmove}... ${rec.san}`;
+    else moveTok = rec.san;
+    if (spec && rec.evalCpWhite != null) {
+      const scStr = Math.abs(rec.evalCpWhite) >= 85000
+        ? (rec.evalCpWhite > 0 ? '+M1' : '-M1')
+        : `${rec.evalCpWhite >= 0 ? '+' : ''}${(rec.evalCpWhite / 100).toFixed(2)}`;
+      const tag = rec.source === 'cdb' ? 'cdb' : (rec.depth || 1);
+      const npsPart = rec.nps ? ` nps=${Math.round(rec.nps)}` : '';
+      moveTok += ` {[${scStr}/${tag}]${npsPart}}`;
+    }
+    tokens.push(moveTok);
   });
   tokens.push(result);
   return `${headers.join('\n')}\n\n${tokens.join(' ')}\n`;
@@ -5954,6 +5995,8 @@ function openSettingsModal(scrollToElo = false) {
   byId('cacheToast').hidden = true;
   byId('eloResetConfirmBar').hidden = true;
   byId('eloResetToast').hidden = true;
+  if (byId('engineEloResetConfirmBar')) byId('engineEloResetConfirmBar').hidden = true;
+  if (byId('engineEloToast')) byId('engineEloToast').hidden = true;
   const archDet = byId('archResearchDetails');
   if (archDet && !archDet.dataset.userToggled) {
     archDet.open = window.innerWidth >= 768;
@@ -6329,12 +6372,96 @@ function renderEnginePerfSection() {
   }
 }
 
+function recordActiveTournamentIntoEngineElo(tourn = state.tournament) {
+  if (!tourn || !Array.isArray(tourn.games) || tourn.games.length < 2) return null;
+  const tcObj = TIME_CONTROLS[tourn.timeControlId];
+  const tcLabel = tcObj ? (prefs.lang === 'sl' ? (tcObj.labelSl || tcObj.label) : tcObj.label) : (tourn.timeControlId || '—');
+  const entry = buildLedgerEntryFromTournament(tourn, {
+    timeControlLabel: tcLabel,
+    strengthLabel: getStrengthLabel(tourn.strengthId || prefs.strength),
+    backendLabel: getBackendBadgeLabel(),
+  });
+  if (!entry) return null;
+  return engineEloTracker.addEntry(entry);
+}
+
+function importEngineEloPgnTexts(rawTexts) {
+  const texts = Array.isArray(rawTexts) ? rawTexts : [rawTexts];
+  let added = 0;
+  let dups = 0;
+  for (const txt of texts) {
+    const entry = parseTournamentPgnForLedger(txt, {
+      parsePositionOrPgn,
+      tcecOpenings: TCEC_OPENINGS,
+    });
+    if (!entry) continue;
+    const res = engineEloTracker.addEntry(entry);
+    if (res.added) added += 1;
+    else if (res.duplicate) dups += 1;
+  }
+  const toast = byId('engineEloToast');
+  if (toast) {
+    if (added > 0) toast.textContent = tr('engEloImportAdded', { added });
+    else if (dups > 0) toast.textContent = tr('engEloImportDup');
+    else toast.textContent = tr('engEloImportErr');
+    toast.hidden = false;
+  }
+  renderEngineEloSection();
+  return { added, dups, total: engineEloTracker.entries.length };
+}
+
+function downloadEngineEloMd() {
+  if (!engineEloTracker.entries.length) return false;
+  const agg = engineEloTracker.getAggregate({ matchupFilter: state.engineEloMatchupFilter });
+  const md = buildEngineEloMarkdown(agg, engineEloTracker.entries, { lang: prefs.lang });
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `8zVC_ELO_Analytics_${new Date().toISOString().slice(0, 10)}.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
+
+function renderEngineEloSection() {
+  if (byId('setSecEngineElo')) byId('setSecEngineElo').textContent = tr('secEngineElo');
+  if (byId('btnEngineEloReset')) byId('btnEngineEloReset').textContent = `↺ ${tr('engEloResetBtn')}`;
+  if (byId('engineEloResetConfirmMsg')) byId('engineEloResetConfirmMsg').textContent = tr('engEloResetConfirmMsg');
+  if (byId('btnEngineEloResetCancel')) byId('btnEngineEloResetCancel').textContent = tr('cancel');
+  if (byId('btnEngineEloResetConfirm')) byId('btnEngineEloResetConfirm').textContent = tr('engEloResetConfirmYes');
+
+  const panel = byId('engineEloPanel');
+  if (!panel) return;
+  renderEngineEloPanel({
+    containerEl: panel,
+    tracker: engineEloTracker,
+    liveTournament: state.tournament,
+    matchupFilter: state.engineEloMatchupFilter,
+    lang: prefs.lang,
+    tr,
+    onSelectMatchup: (m) => {
+      state.engineEloMatchupFilter = m;
+      renderEngineEloSection();
+    },
+    onImportPgnClick: () => byId('fileInputEngineEloPgn')?.click(),
+    onExportMdClick: downloadEngineEloMd,
+    onDeleteEntry: (id) => {
+      engineEloTracker.deleteEntry(id);
+      renderEngineEloSection();
+    },
+  });
+}
+
 function renderSettingsModalContent() {
   byId('settingsTitle').textContent = tr('settingsTitle');
   byId('modalSettings').querySelector('.modal-close').textContent = tr('done');
   byId('setSecLang').textContent = tr('secLanguage');
   renderLabSettingsSection();
   renderEloStatsSection();
+  renderEngineEloSection();
   renderEnginePerfSection();
   byId('setSecGameplay').textContent = tr('secGameplay');
   byId('setTournamentLabel').textContent = tr('secTournament');
@@ -6535,7 +6662,7 @@ function wireEvents() {
   }
   byId('btnSettings').addEventListener('click', () => openSettingsModal(false));
 
-  // ELO Reset inline confirmation
+  // ELO Reset inline confirmation (Human 3 profiles ONLY — never deletes 8zVC tournament ELO!)
   byId('btnEloReset').addEventListener('click', () => {
     byId('eloResetToast').hidden = true;
     byId('eloResetConfirmBar').hidden = !byId('eloResetConfirmBar').hidden;
@@ -6552,6 +6679,44 @@ function wireEvents() {
     toast.hidden = false;
     renderSettingsModalContent();
     renderAll();
+  });
+
+  // 8zVC Engine Tournament ELO separate reset & PGN import (never touches Human ELO!)
+  byId('btnEngineEloReset')?.addEventListener('click', () => {
+    if (byId('engineEloToast')) byId('engineEloToast').hidden = true;
+    const bar = byId('engineEloResetConfirmBar');
+    if (bar) bar.hidden = !bar.hidden;
+  });
+  byId('btnEngineEloResetCancel')?.addEventListener('click', () => {
+    const bar = byId('engineEloResetConfirmBar');
+    if (bar) bar.hidden = true;
+  });
+  byId('btnEngineEloResetConfirm')?.addEventListener('click', () => {
+    engineEloTracker.resetAll();
+    state.engineEloMatchupFilter = 'all';
+    const bar = byId('engineEloResetConfirmBar');
+    if (bar) bar.hidden = true;
+    const toast = byId('engineEloToast');
+    if (toast) {
+      toast.textContent = tr('engEloResetDone');
+      toast.hidden = false;
+    }
+    renderEngineEloSection();
+  });
+  byId('fileInputEngineEloPgn')?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    try {
+      const texts = await Promise.all(files.map((f) => f.text()));
+      importEngineEloPgnTexts(texts);
+    } catch (_) {
+      const toast = byId('engineEloToast');
+      if (toast) {
+        toast.textContent = tr('engEloImportErr');
+        toast.hidden = false;
+      }
+    }
   });
 
   // Generic modal close buttons & backdrop click
@@ -6945,7 +7110,7 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     try {
-      const k = '8zchess_lab.sw.reloaded.v190';
+      const k = '8zchess_lab.sw.reloaded.v191';
       if (sessionStorage.getItem(k)) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -7185,5 +7350,8 @@ window.__Z8CHESS__ = {
     renderSwUpdateBanner();
   },
   getEloStore: () => JSON.parse(JSON.stringify(eloTracker.store)),
+  getEngineEloAggregate: (m = 'all') => engineEloTracker.getAggregate({ matchupFilter: m }),
+  getEngineEloEntries: () => JSON.parse(JSON.stringify(engineEloTracker.entries)),
+  importEngineEloPgnsForQa: (texts) => importEngineEloPgnTexts(texts),
   getDeepCacheEntry: (fen) => deepEvalCache.inspect(fen || displayedFen()),
 };
