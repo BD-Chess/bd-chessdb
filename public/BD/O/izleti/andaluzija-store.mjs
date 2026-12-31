@@ -7,7 +7,10 @@ export const openState=async(snapshot,password)=>{
  if(snapshot?.header?.domain!==domain)throw Error('ENVELOPE_DOMAIN');
  const value=await globalThis.ShieldCore.openEnvelope(snapshot,password);
  if(value.schema!=='andaluzija-state-payload-v1')throw Error('ENVELOPE_SCHEMA');
- return validateState(value.state);
+ const s=value.state;
+ if(s&&s.selection&&!['sevilla','claude','gpt'].includes(s.selection.variant))s.selection={variant:'sevilla',day:0,city:'sevilla'};
+ if(s&&s.days&&typeof s.days==='object'){for(const k of Object.keys(s.days)){if(!['sevilla','claude','gpt'].includes(k.split(':')[0]))delete s.days[k];}}
+ return validateState(s);
 };
 export class SharedTripStore{
  constructor({fetcher=(...args)=>globalThis.fetch(...args),seal=sealState,open=openState,local=globalThis.localStorage,notify=()=>{}}={}){

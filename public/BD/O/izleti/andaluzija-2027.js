@@ -1,4 +1,4 @@
-/* Andaluzija 2027 · Mateja / Claude / GPT · optional imagery, offline schematic. */
+/* Andaluzija 2026 · Krog iz Seville / Osnutka B & C · optional imagery, offline schematic. */
 (()=>{
 'use strict';
 const D=window.ANDALUZIJA;
@@ -12,21 +12,22 @@ const KEY='bd-andaluzija-2027-r1-';
 const PUBLIC_DATA=JSON.parse(JSON.stringify(D));
 const variants=Object.keys(D.variants);
 const params=new URLSearchParams(location.search);
-let selected=params.get('plan')||get(KEY+'plan','gpt');
-if(!variants.includes(selected))selected='gpt';
-let selectedPlace='malaga';
+let selected=params.get('plan')||get(KEY+'plan','sevilla');
+if(!variants.includes(selected))selected=variants[0];
+let selectedPlace='sevilla';
 const visible=new Set(variants);
 const photo=name=>'./assets/andaluzija-2027/'+name+'.webp';
 const money=n=>new Intl.NumberFormat('sl-SI',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2}).format(n);
-const dateFor=i=>{const start=new Date((D.trip?.startDate||'2000-01-01')+'T00:00:00Z');start.setUTCDate(start.getUTCDate()+i);return start;};
-const bookingFor=(day,i)=>{const date=dateFor(i).toISOString().slice(0,10);return (D.bookings||[]).find(b=>b.city===day.night&&b.checkIn<=date&&date<b.checkOut);};
-const dateLabel=(i,long=false)=>dateFor(i).toLocaleDateString('sl-SI',{weekday:long?'long':'short',day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'});
-const shortDate=i=>dateFor(i).toLocaleDateString('sl-SI',{day:'numeric',month:'numeric',timeZone:'UTC'});
+const hasRealDates=()=>Boolean(D.privateUnlocked&&D.trip?.startDate);
+const dateFor=i=>{const start=new Date((D.trip?.startDate||'2026-01-01')+'T00:00:00Z');start.setUTCDate(start.getUTCDate()+i);return start;};
+const bookingFor=(day,i)=>{if(!hasRealDates())return null;const date=dateFor(i).toISOString().slice(0,10);return (D.bookings||[]).find(b=>b.city===day.night&&b.checkIn<=date&&date<b.checkOut);};
+const dateLabel=(i,long=false)=>hasRealDates()?dateFor(i).toLocaleDateString('sl-SI',{weekday:long?'long':'short',day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'}):('Dan '+(i+1));
+const shortDate=i=>hasRealDates()?dateFor(i).toLocaleDateString('sl-SI',{day:'numeric',month:'numeric',timeZone:'UTC'}):('Dan '+(i+1));
 function renderTripYear(){
- const year=String(dateFor(0).getUTCFullYear());
+ const year=hasRealDates()?String(dateFor(0).getUTCFullYear()):String(D.trip?.coverYear||2026);
  $('naslov').querySelector('em').textContent=year+'.';
  document.title='Andaluzija '+year+' · Moji izleti';
- document.querySelector('meta[name="description"]').content='Andaluzija '+year+'. Tri poti, slovenski vodič, mestni ogledi in posamične Google Maps povezave. Osebni podatki so zaklenjeni.';
+ document.querySelector('meta[name="description"]').content='Andaluzija '+year+'. Desetdnevni krog iz Seville, slovenski vodič, mestni ogledi in posamične Google Maps povezave. Osebni podatki so zaklenjeni.';
 }
 const mapSearch=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 function routeURL(keys,mode='driving'){
@@ -61,7 +62,7 @@ function renderDays(){
  const v=D.variants[selected];document.documentElement.style.setProperty('--active-color',v.color);
  $('days-heading').textContent=v.label+' · '+v.headline;
  $('night-ribbon').innerHTML=blocks(v).map(b=>`<div class="night-block"><b>${esc(D.places[b.city].name)}</b>${b.nights} ${b.nights===1?'noč':'noči'}<small>${shortDate(b.start)}${b.end>b.start?'–'+shortDate(b.end):''}</small></div>`).join('');
- $('day-cards').innerHTML=v.days.map((d,i)=>{const p=D.places[d.city];const transferDay=(selected==='claude'&&i===7)||(selected==='gpt'&&i===8);const transitLastDay=i===9&&selected!=='mateja';const drivingStops=transferDay?d.via.slice(0,d.via.indexOf('agp')+1):d.via;const mapMode=transitLastDay?'transit':'driving';let image=p.image;if(i===2)image='granada-alhambra';if(i===7&&selected==='mateja')image='ronda-puente';return `<article class="day-card" id="dan-${i+1}"><div class="day-photo"><img src="${photo(image)}" alt="${esc(image==='pueblo-blanco'?'Belo mestno jedro, slika iz Matejinega dokumenta':p.name+' · slika iz Matejinega dokumenta')}" width="1000" height="650" loading="lazy"><div class="day-number"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(dateLabel(i,true))}</span></div></div><div class="day-body"><h3>${esc(d.title)}</h3><div class="day-tags"><span class="night">${d.night?'☾ '+esc(D.places[d.night].name):'✈ let domov'}</span><span>Vožnja: ${esc(d.drive)}</span><span>Hoja: ${esc(d.walk)}</span></div><ol class="day-schedule">${d.blocks.map(([time,text])=>`<li><b>${esc(time)}</b>${esc(text)}</li>`).join('')}</ol><details class="day-practical"><summary>Praktično in rezervni načrt</summary><p>${esc(d.note)}</p></details>${bookingFor(d,i)?`<a class="day-booking" href="#booking-${esc(bookingFor(d,i).id)}">✓ Rezervirano: ${esc(bookingFor(d,i).name)} · ${esc(bookingFor(d,i).arrivalWindow)}</a>`:""}<div class="day-actions"><a href="${esc(routeURL(drivingStops,mapMode))}" target="_blank" rel="noopener noreferrer">${transitLastDay?'Javni prevoz do AGP ↗':d.via.length>1?'Pot med kraji ↗':'Kraj v Maps ↗'}</a>${transferDay?'<a href="https://www.aena.es/es/malaga-costa-del-sol/como-llegar/tren.html" target="_blank" rel="noopener noreferrer">C1 v center ↗</a>':''}<button class="story-link" type="button" data-guide="${d.guide}">Preberi zgodbo ↓</button><button type="button" data-place="${d.city}" data-jump-map="true">Na zemljevid</button></div></div></article>`;}).join('');
+ $('day-cards').innerHTML=v.days.map((d,i)=>{const p=D.places[d.city]||D.places.sevilla;const transferDay=(selected==='claude'&&i===7)||(selected==='gpt'&&i===8);const sevillaLastDay=selected==='sevilla'&&i===9;const transitLastDay=sevillaLastDay||(i===9&&selected!=='sevilla');const drivingStops=transferDay?d.via.slice(0,d.via.indexOf('agp')+1):d.via;const mapMode=transitLastDay?'transit':'driving';let image=p.image;if(d.city==='granada'&&d.guide==='alhambra')image='granada-alhambra';if(d.city==='ronda')image='ronda-puente';return `<article class="day-card" id="dan-${i+1}"><div class="day-photo"><img src="${photo(image)}" alt="${esc(image==='pueblo-blanco'?'Belo mestno jedro · potovalna fotografija':p.name+' · potovalna fotografija')}" width="1000" height="650" loading="lazy"><div class="day-number"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(dateLabel(i,true))}</span></div></div><div class="day-body"><h3>${esc(d.title)}</h3><div class="day-tags"><span class="night">${d.night?'☾ '+esc(D.places[d.night].name):'✈ let domov'}</span><span>Vožnja: ${esc(d.drive)}</span><span>Hoja: ${esc(d.walk)}</span></div><ol class="day-schedule">${d.blocks.map(([time,text])=>`<li><b>${esc(time)}</b>${esc(text)}</li>`).join('')}</ol><details class="day-practical"><summary>Praktično in rezervni načrt</summary><p>${esc(d.note)}</p></details>${bookingFor(d,i)?`<a class="day-booking" href="#booking-${esc(bookingFor(d,i).id)}">✓ Rezervirano: ${esc(bookingFor(d,i).name)} · ${esc(bookingFor(d,i).arrivalWindow)}</a>`:""}<div class="day-actions"><a href="${esc(routeURL(drivingStops,mapMode))}" target="_blank" rel="noopener noreferrer">${sevillaLastDay?'Avtobus EA na letališče SVQ ↗':transitLastDay?'Javni prevoz do letališča ↗':d.via.length>1?'Pot med kraji ↗':'Kraj v Maps ↗'}</a>${transferDay?'<a href="https://www.aena.es/es/malaga-costa-del-sol/como-llegar/tren.html" target="_blank" rel="noopener noreferrer">C1 v center ↗</a>':''}<button class="story-link" type="button" data-guide="${d.guide}">Preberi zgodbo ↓</button><button type="button" data-place="${d.city}" data-jump-map="true">Na zemljevid</button></div></div></article>`;}).join('');
 }
 function renderGuides(){
  $('guide-cards').innerHTML=D.guides.map(g=>`<details class="guide-card" id="zgodba-${g.id}" data-search="${esc((g.title+' '+g.body.join(' ')).toLocaleLowerCase('sl'))}"><summary><img src="${photo(g.image)}" alt="${esc(g.image==='sevilla-plaza'?'Plaza de España v Sevilli':g.image==='pueblo-blanco'?'Belo mestno jedro iz Wordovega dokumenta':g.title)}" width="750" height="500" loading="lazy"><span class="guide-summary-text"><b>${esc(g.title)}</b><small>${esc(g.where)}</small><span class="guide-read">Odpri pripoved ＋</span></span></summary><div class="guide-body">${g.body.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="guide-look"><b>Poglejta še to</b>${esc(g.look)}</div><p class="guide-route">${esc(g.route)}</p><div class="guide-actions"><button type="button" data-speak="${g.id}">▶ Poslušaj</button><a href="${esc(mapSearch(D.places[g.place].query))}" target="_blank" rel="noopener noreferrer">Lokacija ↗</a><a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Vir zgodbe ↗</a></div></div></details>`).join('');
@@ -162,32 +163,32 @@ $('map-day').onchange=()=>{photoMap?.clear();$('map-status').textContent='Za nov
 for(let i=0;i<10;i++)$('map-day').add(new Option('Dan '+(i+1),i));
 window.addEventListener('andaluzija-route-preview',e=>{if(e.detail?.route){$('map-scope').value='city';$('map-day').hidden=true;drawMapRoute([{...e.detail.route,label:'Predogled · DeepOpti',color:'#67e2c1'}]);}});
 window.addEventListener('andaluzija-map-invalidated',()=>{++mapPrivateEpoch;photoMap?.clearPrivate();$('map-status').textContent='Prikaz ponastavljen · prikažita traso.';});
-const defaults={malaga:110,granada:90,cordoba:95,sevilla:120,ronda:90,marbella:110};
+const defaults={sevilla:120,cordoba:107,granada:81,malaga:124,ronda:96,arcos:70,marbella:110};
 function initBudget(){
  if(!D.privateUnlocked||!$('guest-count'))return;
  $('use-confirmed-bookings').checked=get(KEY+'use-confirmed-bookings','1')!=='0';
  $('use-confirmed-bookings').addEventListener('change',()=>{put(KEY+'use-confirmed-bookings',$('use-confirmed-bookings').checked?'1':'0');renderBudget();});
  const partyKey=KEY+'confirmed-party-20261019',partyChanged=get(partyKey,'')!=='1'&&get(KEY+'guest-count',null)===null;
- if(partyChanged){$('guest-count').value=String(D.purchase.flights.passengers);D.preferences[KEY+'guest-count']=$('guest-count').value;D.preferences[partyKey]='1';}
- $('room-rates').innerHTML=Object.entries(defaults).map(([city,value])=>`<label>${esc(D.places[city].name)} (€)<input id="rate-${city}" type="number" min="0" max="100000" step="1" value="${value}"></label>`).join('');
- ['guest-count','car-pickup','car-rate','parking-rate','food-rate','ticket-rate',...Object.keys(defaults).map(c=>'rate-'+c)].forEach(id=>{const stored=get(KEY+id,null);if(stored!==null&&!(id==='guest-count'&&partyChanged))$(id).value=stored;$(id).addEventListener('input',()=>{put(KEY+id,$(id).value);renderBudget();});});
+ if(partyChanged){$('guest-count').value=String(D.purchase?.flights?.passengers??3);D.preferences[KEY+'guest-count']=$('guest-count').value;D.preferences[partyKey]='1';}
+ $('room-rates').innerHTML=Object.entries(defaults).filter(([c])=>D.places[c]).map(([city,value])=>`<label>${esc(D.places[city].name)} (€)<input id="rate-${city}" type="number" min="0" max="100000" step="1" value="${value}"></label>`).join('');
+ ['guest-count','car-pickup','car-rate','parking-rate','food-rate','ticket-rate',...Object.keys(defaults).filter(c=>D.places[c]).map(c=>'rate-'+c)].forEach(id=>{const stored=get(KEY+id,null);if(stored!==null&&!(id==='guest-count'&&partyChanged))$(id).value=stored;$(id).addEventListener('input',()=>{put(KEY+id,$(id).value);renderBudget();});});
  renderBudget();
 }
-const numeric=id=>{const el=$(id),n=Number(el.value),max=Number(el.max)||1000000;return Number.isFinite(n)?Math.min(max,Math.max(0,n)):0;};
+const numeric=id=>{const el=$(id);if(!el)return 0;const n=Number(el.value),max=Number(el.max)||1000000;return Number.isFinite(n)?Math.min(max,Math.max(0,n)):0;};
 function rentalDays(pickup,drop){
- if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(pickup))return null;
+ if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(pickup)||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(drop||''))return null;
  const ms=Date.parse(drop+'Z')-Date.parse(pickup+'Z');
  if(!Number.isFinite(ms)||ms<=0)return null;
  return Math.ceil(ms/86400000);
 }
 function budgetFor(key){
- const v=D.variants[key],guests=Math.max(1,numeric('guest-count')),days=rentalDays($('car-pickup').value,v.returnAt);
+ const v=D.variants[key],guests=Math.max(1,numeric('guest-count')),days=v.returnAt?rentalDays($('car-pickup').value,v.returnAt):v.rental;
  let lodging=0,confirmedLodging=0;v.days.forEach((d,i)=>{if(!d.night)return;const booked=$('use-confirmed-bookings').checked&&bookingFor(d,i);const amount=booked?booked.totalEur/booked.nights:numeric('rate-'+d.night);lodging+=amount;if(booked)confirmedLodging+=amount;});lodging=Math.round(lodging*100)/100;confirmedLodging=Math.round(confirmedLodging*100)/100;
  const pickupDate=$('car-pickup').value.slice(0,10);
- const start=Math.max(Date.parse(pickupDate+'T00:00Z'),Date.parse(D.trip.startDate+'T00:00Z'));
- const stop=Math.min(Date.parse(v.returnAt.slice(0,10)+'T00:00Z'),Date.parse(D.trip.endDate+'T00:00Z'));
+ const start=D.trip?.startDate?Math.max(Date.parse(pickupDate+'T00:00Z'),Date.parse(D.trip.startDate+'T00:00Z')):NaN;
+ const stop=v.returnAt&&D.trip?.endDate?Math.min(Date.parse(v.returnAt.slice(0,10)+'T00:00Z'),Date.parse(D.trip.endDate+'T00:00Z')):NaN;
  const parkingNights=Number.isFinite(start)&&Number.isFinite(stop)?Math.max(0,Math.round((stop-start)/86400000)):0;
- const parts={flights:D.purchase.flights.totalEur,lodging,car:(days??0)*numeric('car-rate'),parking:parkingNights*numeric('parking-rate'),food:guests*10*numeric('food-rate'),tickets:guests*numeric('ticket-rate')};
+ const parts={flights:D.purchase?.flights?.totalEur??0,lodging,car:(days??0)*numeric('car-rate'),parking:parkingNights*numeric('parking-rate'),food:guests*10*numeric('food-rate'),tickets:guests*numeric('ticket-rate')};
  const total=Object.values(parts).reduce((s,n)=>s+n,0);
  return {days,parts,total,guests,parkingNights,confirmedLodging};
 }
@@ -205,8 +206,8 @@ function renderFlight(){
  const [h,m]=raw.split(':').map(Number),depart=h*60+m-210;
  const format=min=>String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
  if(depart<0){$('flight-result').textContent='Let je zelo zgodaj. Potrebujeta transfer že prejšnji večer oziroma ponoči; ogledi na dan odleta odpadejo.';return;}
- const verified=raw===verifiedFlightTime(),arrival=D.purchase?.flights?.inboundArrival;
- $('flight-result').textContent=(verified?'Ura odleta je preverjena iz »Karte«. ':'Primerjalna ura · ni urnik kupljenega leta. ')+'Načrtovalna meja za odhod iz centra: '+format(depart)+'. '+(h*60+m>=1200?'Dopoldne in zgodnje popoldne sta na voljo za en izbran ogled z odmori, ob potrjeni hrambi prtljage in dovolj rezerve. ':h*60+m<780?'Prednost imata pravočasni transfer in let. ':'Izberita dopoldanski ogled in ohranita rezervo za transfer. ')+(selected==='mateja'?'V A avto vračata danes: odhod premaknita še prej za pregled in shuttle. ':'')+(verified&&arrival?'Pristanek v VCE: '+new Date(arrival).toLocaleDateString('sl-SI',{day:'numeric',month:'numeric',timeZone:'Europe/Rome'})+' ob '+arrival.slice(11,16)+'. Nadaljnjo pot domov načrtujta posebej.':'');
+ const verified=raw===verifiedFlightTime(),arrival=D.purchase?.flights?.inboundArrival,depCode=D.purchase?.flights?.departureAirport||'TRS';
+ $('flight-result').textContent=(verified?'Ura odleta je preverjena iz »Karte«. ':'Primerjalna ura · ni urnik kupljenega leta. ')+'Načrtovalna meja za odhod iz centra: '+format(depart)+'. '+(h*60+m>=1200?'Dopoldne in zgodnje popoldne sta na voljo za en izbran ogled z odmori, ob potrjeni hrambi prtljage in dovolj rezerve. ':h*60+m<780?'Prednost imata pravočasni transfer in let. ':'Izberita dopoldanski ogled in ohranita rezervo za transfer. ')+(verified&&arrival?'Pristanek v '+depCode+': '+new Date(arrival).toLocaleDateString('sl-SI',{day:'numeric',month:'numeric',timeZone:'Europe/Rome'})+' ob '+arrival.slice(11,16)+'. Nadaljnjo pot domov načrtujta posebej.':'');
 }
 function choosePlan(key){
  if(!variants.includes(key))return;selected=key;put(KEY+'plan',key);
@@ -236,7 +237,7 @@ document.addEventListener('click',e=>{
  const guide=e.target.closest('[data-guide]');if(guide){openStory(guide.dataset.guide);return;}
  const place=e.target.closest('[data-place]');if(place){choosePlace(place.dataset.place,place.dataset.jumpMap==='true');return;}
  const speech=e.target.closest('[data-speak]');if(speech){speak(speech.dataset.speak);return;}
- const picture=e.target.closest('[data-photo]');if(picture){$('lightbox-photo').src=photo(picture.dataset.photo);$('lightbox-photo').alt=picture.dataset.caption;$('lightbox-caption').textContent=picture.dataset.caption+' · izvlečeno iz Matejinega Worda';$('photo-dialog').showModal();}
+ const picture=e.target.closest('[data-photo]');if(picture){$('lightbox-photo').src=photo(picture.dataset.photo);$('lightbox-photo').alt=picture.dataset.caption;$('lightbox-caption').textContent=picture.dataset.caption+' · izvirni potovalni album';$('photo-dialog').showModal();}
 });
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-map-toggle]')){const key=e.target.dataset.mapToggle;e.target.checked?visible.add(key):visible.delete(key);updateMapRoutes();updatePlace();}
@@ -250,6 +251,7 @@ function bindPrivate(){
  $('bd-notes').value=get(KEY+'notes','');
 $('bd-notes').addEventListener('input',()=>{$('notes-status').textContent=put(KEY+'notes',$('bd-notes').value)?'Lokalna sprememba; skupno shranjevanje preverita pri Najini ogledi.':'Za trajno kopijo uporabi Izvozi zapiske.';});
 $('export-notes').onclick=saveNotesFile;
+document.querySelectorAll('[data-check]').forEach(el=>el.checked=get(KEY+'check-'+el.dataset.check,'')==='1');
 if($('flight-time')){$('flight-time').value=verifiedFlightTime()||get(KEY+'flight-time','');$('flight-time').addEventListener('input',()=>{put(KEY+'flight-time',$('flight-time').value);renderFlight();});}
  initBudget();renderFlight();
 }

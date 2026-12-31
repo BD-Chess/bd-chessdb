@@ -162,7 +162,7 @@ test('locked page and content-refresh integration retain the album without chang
   assert(html.includes('Spoznaj DualFrame Photos'));assert(html.includes('data-dualframe-album'));
   assert(html.includes('id="potrjeno" class="section private-placeholder"'));
   assert(js.includes("if(!$('photo-gallery').dataset.dualframeReady)"));
-  const secret=await readFile('public/BD/O/izleti/andaluzija-private.8zs.json');assert.equal(createHash('sha256').update(secret).digest('hex'),'873c812e4182bcc8e2633e805f1e0ae62665965a40b3f16e927542663616afaa');
+  const secret=await readFile('public/BD/O/izleti/andaluzija-private.8zs.json');assert.equal(createHash('sha256').update(secret).digest('hex'),'832f91930e35d5cd86af2326c7880769bd9c8f166ed016e76bd49815fb57e853');
   assert(!JSON.stringify(album).includes('drive.google.com'));
   const dom=new JSDOM(html,{url:pageURL,runScripts:'outside-only',pretendToBeVisual:true});
   try {

@@ -1,8 +1,8 @@
-/* BD × AI Lab · Andaluzija 2027 · candidate catalogue, not booked entries.
+/* BD × AI Lab · Andaluzija 2026 · candidate catalogue, not booked entries.
  * Durations and coordinates are planning estimates. Maps links use named places;
  * Google geocoding/matrices are never persisted here. Checked names: 2026-10-20. */
 export const SCHEMA='andaluzija-trip-v1';
-export const VARIANTS=['mateja','claude','gpt'];
+export const VARIANTS=['sevilla','claude','gpt'];
 export const cities={
  malaga:{name:'Málaga',source:'https://visita.malaga.eu/',entry:['Plaza de la Marina',36.7177,-4.4208],stops:[
  ['teatro','Teatro Romano · Calle Alcazabilla',30,36.7210,-4.4162],
@@ -31,7 +31,7 @@ export const cities={
  carmona:{name:'Carmona',source:'https://turismo.carmona.org/alcazar-puerta-de-sevilla/',entry:['Puerta de Sevilla',37.4712,-5.6461],note:'Celoten postanek je možnost, ne obvezen ogled.',stops:[
  ['puerta','Alcázar de la Puerta de Sevilla',30,37.4712,-5.6461],
  ['san-fernando','Plaza de San Fernando',30,37.4721,-5.6398]]},
- sevilla:{name:'Sevilla',source:'https://visitasevilla.es/en/',entry:['Puerta de Jerez',37.3815,-5.9930],note:'Najprej prevoz do Puerta de Jerez. Peš krog se ne začne v Camasu.',stops:[
+ sevilla:{name:'Sevilla',source:'https://visitasevilla.es/en/',entry:['Puerta de Jerez',37.3815,-5.9930],note:'V Sevilli raziskujta povsem peš — iz Casco Antiguo ali ob postaji Santa Justa.',stops:[
  ['alcazar','Real Alcázar · Puerta del León',180,37.3845,-5.9911],
  ['catedral','Catedral in Giralda · vhod obiskovalcev',105,37.3860,-5.9925],
  ['santa-cruz','Barrio Santa Cruz · Plaza de Doña Elvira',40,37.3845,-5.9882],
@@ -69,7 +69,7 @@ export function seedDay(city,day){
  const c=cities[city];if(!c)throw Error('UNKNOWN_CITY');
  const stops=c.stops.map(row=>makeStop(city,row));
  // The complex gets its own day. These are editable starting suggestions.
- if(city==='granada')for(const p of stops)p.enabled=day===2?p.id.endsWith('-alhambra'):!p.id.endsWith('-alhambra')&&!p.optional;
+ if(city==='granada')for(const p of stops)p.enabled=(day===2||day===4)?p.id.endsWith('-alhambra'):!p.id.endsWith('-alhambra')&&!p.optional;
  if(city==='malaga'&&[0,9].includes(day))for(const p of stops)p.enabled=day===0&&p.id==='malaga-muelle';
  if(city==='cordoba')for(const p of stops)p.enabled=day===4?p.id==='cordoba-basilio':!p.optional&&p.id!=='cordoba-basilio';
  if(city==='sevilla')for(const p of stops)p.enabled=day===4?p.id==='sevilla-triana':!p.optional;
@@ -77,7 +77,7 @@ export function seedDay(city,day){
  return {city,entry:makeStop(city,c.entry,true),stops,breakMin:45,origin:'catalogue',receipt:null};
 }
 export const dayKey=(variant,day,city)=>variant+':'+day+':'+city;
-export function initialState(){return {schema:SCHEMA,version:1,tripId:'andaluzija-2027',revision:0,preferences:{},days:{},selection:{variant:'gpt',day:0,city:'malaga'}};}
+export function initialState(){return {schema:SCHEMA,version:1,tripId:'andaluzija-2027',revision:0,preferences:{},days:{},selection:{variant:'sevilla',day:0,city:'sevilla'}};}
 export function ensureDay(state,variant,day,city){const key=dayKey(variant,day,city);if(!state.days[key])state.days[key]=seedDay(city,day);return state.days[key];}
 export function validateState(value){
  if(!value||value.schema!==SCHEMA||value.version!==1||value.tripId!=='andaluzija-2027'||!Number.isSafeInteger(value.revision)||value.revision<0||!value.days||Array.isArray(value.days)||Object.keys(value.days).length>300)throw Error('INVALID_STATE');

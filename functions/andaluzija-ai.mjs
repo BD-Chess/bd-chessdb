@@ -33,7 +33,7 @@ export const travelTools=[
 ];
 export function safeContext(v){
  if(!v||v.tripId!==tripId||v.schema!=='andaluzija-ai-context-v1'||!Number.isSafeInteger(v.revision)||v.revision<0)throw Error('INVALID_CONTEXT');
- const s=v.selection;if(!s||!['mateja','claude','gpt'].includes(s.variant)||!Number.isInteger(s.day)||s.day<0||s.day>9||!['malaga','nerja','granada','cordoba','carmona','sevilla','setenil','ronda','marbella','mijas'].includes(s.city))throw Error('INVALID_SCOPE');
+ const s=v.selection;if(!s||!['sevilla','mateja','claude','gpt'].includes(s.variant)||!Number.isInteger(s.day)||s.day<0||s.day>9||!['malaga','nerja','granada','cordoba','carmona','sevilla','santa-justa','setenil','ronda','marbella','mijas','frigiliana','olvera','zahara','arcos'].includes(s.city))throw Error('INVALID_SCOPE');
  const cleanString=(x,n)=>{if(typeof x!=='string'||x.length>n||/[\x00-\x1f]/.test(x))throw Error('INVALID_CONTEXT');return x;};
  if(!Array.isArray(v.stops)||v.stops.length>49)throw Error('INVALID_CONTEXT');
  return {schema:v.schema,tripId,revision:v.revision,selection:{variant:s.variant,day:s.day,city:s.city},city:cleanString(v.city,80),entry:{id:cleanString(v.entry?.id,90),name:cleanString(v.entry?.name,180)},stops:v.stops.map(p=>({id:cleanString(p.id,90),name:cleanString(p.name,180),enabled:!!p.enabled,durationMin:Number.isInteger(p.durationMin)&&p.durationMin>=0&&p.durationMin<=720?p.durationMin:45,fixedTime:p.fixedTime===null?null:/^([01]\d|2[0-3]):[0-5]\d$/.test(p.fixedTime)?p.fixedTime:null})),capabilities:{write:v.capabilities?.write===true,save:v.capabilities?.save===true},flightTimesVerified:false};

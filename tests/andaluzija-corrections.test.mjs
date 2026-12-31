@@ -34,3 +34,19 @@ test('portrait inset is not additive; album changes are scoped; fullscreen statu
  assert(!js.includes('Podlaga je satelitska s cestami in oznakami.'));
  assert(html.includes('Izberita podlago.'));
 });
+test('public Sevilla 10-day loop preserves cover year 2026, relative days Dan 1-10, and zero private dates',async()=>{
+ const html=await readFile(root+'andaluzija-2027.html','utf8'),dataJs=await readFile(root+'andaluzija-2027-data.js','utf8'),js=await readFile(root+'andaluzija-2027.js','utf8');
+ const dom=new JSDOM(html,{url:'https://www.mdlxdcc.org/bd/o/izleti/andaluzija-2027',runScripts:'outside-only'}),w=dom.window;
+ delete w.ResizeObserver;
+ w.eval(dataJs);w.eval(js);
+ assert.equal(w.AndaluzijaApp.key(),'sevilla');
+ assert.match(w.document.querySelector('#naslov').textContent,/Andaluzija\s*2026\./);
+ assert.equal(w.document.querySelectorAll('.day-card').length,10);
+ const text=w.document.body.textContent;
+ for(const stop of ['Sevilla','Santa Justa','Córdoba','Granada','Frigiliana','Nerja','Málaga','Mijas','Ronda','Setenil','Olvera','Zahara','Arcos','Dan 1','Dan 10'])assert(text.includes(stop),'missing '+stop);
+ assert(!text.replaceAll('andaluzija-2027','').includes('2027'));
+ assert(!html.replaceAll('andaluzija-2027','').includes('2027'));
+ assert(!dataJs.replaceAll('andaluzija-2027','').includes('2027'));
+ assert(!js.replaceAll('andaluzija-2027','').includes('2027'));
+ dom.window.close();
+});
