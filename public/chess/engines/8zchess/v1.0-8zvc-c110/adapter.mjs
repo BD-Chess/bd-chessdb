@@ -20,8 +20,17 @@ export const ENGINE = Object.freeze({
 });
 
 const MOVE = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const now = () => globalThis.performance?.now?.() ?? Date.now();
 const clone = (value) => JSON.parse(JSON.stringify(value));
+function getNativeBridge(config) {
+  if (config?.workerFactory) return null;
+  const bridge = config?.nativeBridge || globalThis.__CHESSBEST_NATIVE_8ZVC__;
+  if (bridge && bridge.available === true && typeof bridge.analyze === 'function') {
+    return bridge;
+  }
+  return null;
+}
 function aborted(message = '8zChess analysis cancelled') {
   const e = new Error(message);
   e.name = 'AbortError';
@@ -119,6 +128,42 @@ export function create(config = {}) {
   let preparing = null;
   let active = null;
   let destroyed = false;
+  let nativeFailed = false;
+
+  function activeNativeBridge() {
+    return nativeFailed ? null : getNativeBridge(config);
+  }
+
+  function currentDescriptor() {
+    const nb = activeNativeBridge();
+    if (!nb) return descriptor;
+    const t = Math.max(1, Number(nb.threads) || 1);
+    const maxT = Math.max(t, Number(nb.maxThreads) || t);
+    const h = Math.max(1, Math.min(64, Number(nb.hashMB) || hashMB));
+    return Object.freeze({
+      ...ENGINE,
+      ...(config.engine || {}),
+      id: '8zchess-1.0-8zvc-c110-ios-native-arm64',
+      name: nb.engineName || '8zVC ARM64 NEON',
+      backend: nb.backend || 'ios-native-arm64',
+      variant: 'ios-native-arm64-neon',
+      maxThreads: maxT,
+      threads: t,
+      threadsEffective: t,
+      hashMB: h,
+      native: true,
+    });
+  }
+
+  function canUseNativeFor(limits) {
+    const nb = activeNativeBridge();
+    if (!nb) return null;
+    if (limits.multiPV > 5) return null;
+    if (limits.nodes != null) return null;
+    if (limits.searchMoves && limits.searchMoves.length > 0) return null;
+    if (limits.history && limits.history.moves?.length && limits.history.startFen !== START_FEN) return null;
+    return nb;
+  }
 
   function getEngine() {
     if (!engine) {
@@ -139,7 +184,7 @@ export function create(config = {}) {
     old?.terminate();
   }
 
-  function prepare({ signal, onProgress } = {}) {
+  function prepareWasm({ signal, onProgress } = {}) {
     if (destroyed) return Promise.reject(new Error('Engine has been destroyed'));
     if (signal?.aborted) return Promise.reject(aborted());
     const instance = getEngine();
@@ -173,6 +218,47 @@ export function create(config = {}) {
     });
   }
 
+  function prepare({ signal, onProgress } = {}) {
+    if (destroyed) return Promise.reject(new Error('Engine has been destroyed'));
+    if (signal?.aborted) return Promise.reject(aborted());
+    const nb = activeNativeBridge();
+    if (!nb) return prepareWasm({ signal, onProgress });
+    if (typeof nb.prepare !== 'function') return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      let finished = false;
+      const complete = (error) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', cancel);
+        error ? reject(error) : resolve();
+      };
+      const cancel = () => complete(aborted());
+      const timer = setTimeout(() => {
+        nativeFailed = true;
+        prepareWasm({ signal, onProgress }).then(() => complete(), complete);
+      }, config.readyTimeoutMs || 180000);
+      signal?.addEventListener('abort', cancel, { once: true });
+      Promise.resolve(nb.prepare()).then(
+        () => complete(),
+        (err) => {
+          if (finished) return;
+          if (signal?.aborted || err?.name === 'AbortError') {
+            complete(aborted());
+            return;
+          }
+          nativeFailed = true;
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', cancel);
+          prepareWasm({ signal, onProgress }).then(
+            () => { if (!finished) { finished = true; resolve(); } },
+            (wasmErr) => { if (!finished) { finished = true; reject(wasmErr); } },
+          );
+        },
+      );
+    });
+  }
+
   function snapshot(job) {
     const latest = [...job.lines.values()].sort((a, b) => a.multipv - b.multipv);
     const chosen = job.completeLines || latest;
@@ -190,7 +276,7 @@ export function create(config = {}) {
             : 'partial';
     return clone({
       fen: job.limits.fen,
-      engine: descriptor,
+      engine: job.native ? currentDescriptor() : descriptor,
       limits: job.limits,
       lines: chosen,
       completeMultiPV: complete,
@@ -313,7 +399,11 @@ export function create(config = {}) {
     job.stopped = true;
     job.forcedStop = true;
     job.stopReason = 'user';
-    discard();
+    if (job.nativeBridge) {
+      try { job.nativeBridge.stop?.(job.nativeRequestId); } catch (_) {}
+    } else {
+      discard();
+    }
     finish(job);
   }
 
@@ -328,7 +418,11 @@ export function create(config = {}) {
     }
     if (active) {
       const previous = active;
-      discard();
+      if (previous.nativeBridge) {
+        try { previous.nativeBridge.stop?.(previous.nativeRequestId); } catch (_) {}
+      } else {
+        discard();
+      }
       finish(previous, aborted('Superseded by a new analysis'));
     }
     return new Promise((resolve, reject) => {
@@ -368,13 +462,114 @@ export function create(config = {}) {
       }
       job.abort = () => {
         if (active === job) {
-          discard();
+          if (job.nativeBridge) {
+            try { job.nativeBridge.stop?.(job.nativeRequestId); } catch (_) {}
+          } else {
+            discard();
+          }
           finish(job, aborted());
         }
       };
       job.signal?.addEventListener('abort', job.abort, { once: true });
       (async () => {
-        await prepare({ signal: job.signal, onProgress: options.onProgress });
+        const nativeCandidate = canUseNativeFor(limits);
+        if (nativeCandidate) {
+          try {
+            await prepare({ signal: job.signal, onProgress: options.onProgress });
+            if (active !== job) throw aborted();
+            const liveBridge = activeNativeBridge();
+            if (liveBridge) {
+              const remainingNative = limits.deadline == null ? limits.movetime : Math.floor(limits.deadline - now());
+              if (remainingNative != null && remainingNative <= 0) {
+                const error = new Error('Search deadline reached before search');
+                error.name = 'DeadlineError';
+                throw error;
+              }
+              job.native = true;
+              job.nativeBridge = liveBridge;
+              job.searchStarted = now();
+              try {
+                options.onSearchStarted?.({ engine: currentDescriptor(), timestamp: job.searchStarted, startedMs: job.searchStarted, fen: limits.fen });
+              } catch (_) {}
+              if (remainingNative != null && limits.depth != null) {
+                job.timer = setTimeout(() => {
+                  if (active === job) {
+                    job.stopReason = 'time';
+                    job.forcedStop = true;
+                    try { liveBridge.stop?.(job.nativeRequestId); } catch (_) {}
+                    finish(job);
+                  }
+                }, remainingNative);
+              }
+              const nativePromise = liveBridge.analyze(
+                {
+                  fen: limits.fen,
+                  history: limits.history,
+                  depth: limits.depth,
+                  movetime: remainingNative,
+                  nodes: limits.nodes,
+                  multiPV: limits.multiPV,
+                  infinite: limits.infinite,
+                  searchMoves: limits.searchMoves || [],
+                },
+                (info) => {
+                  if (active !== job) return;
+                  const line = receive(job, info);
+                  job.nodes = Math.max(job.nodes, info.nodes || 0);
+                  job.depth = Math.max(job.depth, info.depth || 0);
+                  try {
+                    options.onInfo?.(clone(line), snapshot(job));
+                  } catch (_) {
+                    /* rendering cannot break search */
+                  }
+                },
+              );
+              job.nativeRequestId = nativePromise?.requestId || null;
+              const result = await nativePromise;
+              if (active !== job) return;
+              if (result?.stopped) {
+                job.stopped = true;
+                job.stopReason = result.stopReason || 'user';
+                finish(job);
+                return;
+              }
+              job.bestMove = result?.bestMove || null;
+              if (Chess && typeof result?.bestMove === 'string' && validatePV(job, [result.bestMove]).legal) {
+                job.legalBestMove = result.bestMove;
+              }
+              job.nodes = Math.max(job.nodes, result?.nodes || 0);
+              job.depth = Math.max(job.depth, result?.depth || 0);
+              job.stopReason = limits.depth != null
+                ? 'depth'
+                : limits.movetime != null
+                  ? 'time'
+                  : 'search-complete';
+              finish(job);
+              return;
+            }
+          } catch (nativeErr) {
+            if (active !== job || nativeErr?.name === 'AbortError' || nativeErr?.name === 'DeadlineError') {
+              throw nativeErr;
+            }
+            // Seamless automatic fallback to WASM if native bridge fails
+            nativeFailed = true;
+            clearTimeout(job.timer);
+            job.timer = null;
+            job.native = false;
+            job.nativeBridge = null;
+            job.nativeRequestId = null;
+            job.lines = new Map();
+            job.completeLines = null;
+            job.completeDepth = null;
+            job.completeSequence = undefined;
+            job.iterationDepth = undefined;
+            job.sequence = 0;
+            job.nativeLines = [];
+            job.nodes = 0;
+            job.depth = 0;
+          }
+        }
+        await prepareWasm({ signal: job.signal, onProgress: options.onProgress });
         if (active !== job) throw aborted();
         const instance = getEngine();
         await instance.newGame();
@@ -453,11 +648,16 @@ export function create(config = {}) {
     prepare,
     analyze,
     stop,
-    engine: descriptor,
+    get engine() {
+      return currentDescriptor();
+    },
     isRunning: () => !!active,
     destroy() {
       destroyed = true;
       const job = active;
+      if (job?.nativeBridge) {
+        try { job.nativeBridge.stop?.(job.nativeRequestId); } catch (_) {}
+      }
       discard();
       if (job) finish(job, aborted('Engine closed'));
     },

@@ -232,8 +232,8 @@
         },
         {
           "path": "engines/8zchess/v1.0-8zvc-c110/adapter.mjs",
-          "bytes": 16859,
-          "sha256": "5843788f2faf813b0e6b851ee59b0124b6401055436534bbcca83d11f0bd9256"
+          "bytes": 24734,
+          "sha256": "a4d9796db12478dd90cd531b0cfed989749b82ad386c65ce1697d3290dc013ea"
         },
         {
           "path": "engines/8zchess/v1.0-8zvc-c110/eightzchess-engine.js",
@@ -289,8 +289,8 @@
         "license": "CC0-1.0",
         "storage": "chunked zstd CC0 NNUE parts"
       },
-      "bytes": 55477812,
-      "identity": "9c842e89e3a6152a27f7dd99ad00ae44605694a9706fdcdf865bed9d58d647f7"
+      "bytes": 55485687,
+      "identity": "eeea9ca0fa8be56cbbbf11aa10fb53a4d21e39e160d37ec53cb5918eb99a2338"
     },
     {
       "mode": "reckless",

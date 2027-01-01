@@ -24,7 +24,14 @@
 
   function allocationText(mode, caps) {
     if (mode === 'cdb') return 'ChessDB · online position data';
-    if (mode === '8zchess') return '8zChess (8zVC) · 1 search thread';
+    if (mode === '8zchess') {
+      const nb = root.__CHESSBEST_NATIVE_8ZVC__;
+      if (nb?.available) {
+        const t = Math.max(1, Number(nb.threads) || 1);
+        return `8zChess (8zVC ARM64) · ${t} native thread${t === 1 ? '' : 's'}`;
+      }
+      return '8zChess (8zVC) · 1 search thread';
+    }
     if (mode === 'sf-lite') return 'SF Lite · 1 thread';
     if (mode === 'berserk') return 'Berserk · 1 thread';
     if(mode==='reckless')return 'Reckless · 1 search thread';
@@ -214,6 +221,8 @@
   sfSetting?.addEventListener('change',changeSFVariant);
   slot5Setting?.addEventListener('change',changeCardSlot5);
   slot6Setting?.addEventListener('change',changeCardSlot6);
+  const onNative8zvcUpdate = () => reflect();
+  root.addEventListener?.('chessbest:native8zvc-update', onNative8zvcUpdate);
   const unsubscribe = session?.subscribeSettings?.(reflect);
   function registerDeep(panel) {
     deepPanel = panel;
@@ -231,7 +240,8 @@
   helpDialog?.querySelector('[data-close-dcc-help]')?.addEventListener('click',()=>helpDialog.close());
   reflect();
   root.ChessAnalysisControls = { registerDeep, refresh: reflect, syncLinkedDeep, setSFVariant, labels, destroy() {
-    unsubscribe?.(); topMode?.removeEventListener('change', changeMode);
+    unsubscribe?.(); root.removeEventListener?.('chessbest:native8zvc-update', onNative8zvcUpdate);
+    topMode?.removeEventListener('change', changeMode);
     topThreads?.removeEventListener('change', changeThreads);
     sfToggle?.removeEventListener('change',changeSFVariant);sfSetting?.removeEventListener('change',changeSFVariant);
     slot5Setting?.removeEventListener('change',changeCardSlot5);slot6Setting?.removeEventListener('change',changeCardSlot6);

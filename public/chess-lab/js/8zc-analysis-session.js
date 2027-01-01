@@ -62,7 +62,8 @@
     const requested = settings.sfFullThreadsRequested;
     const auto = mobile ? 1 : hc >= 4 ? 2 : 1;
     const effectiveSFThreads = full ? Math.min(maxSFThreads, requested === 'auto' ? auto : requested) : 1;
-    const threadCounts=ids.map(id=>id==='sf-full'?effectiveSFThreads:1);
+    const native8zThreads=root.__CHESSBEST_NATIVE_8ZVC__?.available?Math.max(1,Number(root.__CHESSBEST_NATIVE_8ZVC__.threads)||1):1;
+    const threadCounts=ids.map(id=>id==='sf-full'?effectiveSFThreads:id==='8zchess'?native8zThreads:1);
     const totalThreads=sequential?Math.max(...threadCounts):threadCounts.reduce((a,b)=>a+b,0);
     const names={'sf-lite':'SF Lite','sf-full':'SF Full','8zchess':'8zChess',lc0:'LCZero NN',reckless:'Reckless',berserk:'Berserk'};
     const label=ids.map((id,i)=>names[id]+' · '+threadCounts[i]).join(sequential?' → ':' + ');
@@ -243,6 +244,7 @@
   // Persistent bytes and one prepared worker are separate lifetimes. All entry
   // points (cards, Deep and explicit local probes) use this same storage owner.
   function cachedEngine(mode,engine){
+    if(mode==='8zchess'&&root.__CHESSBEST_NATIVE_8ZVC__?.available)return engine;
     const store=root.document&&root.ChessEngineAssetStore;if(!store)return engine;
     let preparation=null,metrics=null,release=null,closed=false,searches=0;
     const controller=new AbortController();
@@ -321,8 +323,9 @@
         status:child.status, error:child.error || null, jobId:child.jobId, searchStartedMs:child.searchStartedMs ?? null,
         requestedBudget:job.requestedBudget,effectiveBudget:child.effectiveBudget||job.requestedBudget,
         budgetNote:child.budgetNote||null,limits:child.snapshot?.limits||child.limits||job.options,
-        finishedMs:child.finishedMs ?? null, threadsRequested:child.id === 'sf-full' ? job.requested : 1,
-        threadsEffective:child.id === 'sf-full' ? job.caps.effectiveSFThreads : 1});
+        finishedMs:child.finishedMs ?? null,
+        threadsRequested:child.id === 'sf-full' ? job.requested : child.id === '8zchess' && root.__CHESSBEST_NATIVE_8ZVC__?.available ? Math.max(1, Number(root.__CHESSBEST_NATIVE_8ZVC__.threads) || 1) : 1,
+        threadsEffective:child.id === 'sf-full' ? job.caps.effectiveSFThreads : child.id === '8zchess' && root.__CHESSBEST_NATIVE_8ZVC__?.available ? Math.max(1, Number(root.__CHESSBEST_NATIVE_8ZVC__.threads) || 1) : 1});
       const complete = job.children.every(c => c.status === 'complete');
       const anyFailed = job.children.some(c => c.status === 'failed');
       const anyStopped = job.children.some(c => c.status === 'stopped');
