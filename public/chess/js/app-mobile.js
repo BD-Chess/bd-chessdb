@@ -6,13 +6,18 @@
   const ua = root.navigator?.userAgent || '';
   const tablet = /iPad|Tablet|PlayBook|Silk/i.test(ua);
   const phone = !tablet && (root.navigator?.userAgentData?.mobile === true || /iPhone|iPod|Windows Phone|Android.+Mobile/i.test(ua));
-  const native = !!root.Capacitor?.isNativePlatform?.() || /ChessBestApp/i.test(ua);
+  const iosNativeShell = !!(root.__CHESSBEST_NATIVE_8ZVC__ || /ChessBestApp\//i.test(ua));
+  const native = !!root.Capacitor?.isNativePlatform?.() || /ChessBestApp/i.test(ua) || iosNativeShell;
   const requestedView = new URLSearchParams(root.location.search).get('view')?.toLowerCase() || '';
   const appMode = requestedView === 'app';
   const narrowViewport = (root.innerWidth || 0) > 0 && root.innerWidth <= 520;
   const desktopPreview = appMode && !native && !phone && !narrowViewport;
   if (!native && !phone && !appMode) return;
   doc.body.classList.add('app-mobile');
+  if (iosNativeShell) {
+    doc.body.classList.add('ios-native-shell');
+    doc.addEventListener('DOMContentLoaded', () => doc.body?.classList.add('ios-native-shell'), { once: true });
+  }
   if (desktopPreview) doc.body.classList.add('app-preview-desktop');
   doc.body.dataset.appRuntime = native ? 'native' : phone ? 'phone' : 'preview';
   doc.body.dataset.appPresentation = appMode ? 'app' : 'mobile';
@@ -193,9 +198,120 @@
     if (deepPanel() && !deepPanel().hidden) deepPanel().querySelector('[data-deep="close"]')?.click();
   }
   function closeWorkspaceDrawer() {
+    doc.body.classList.remove('ios-web-settings-open');
     for (const [panelId, buttonId] of [['popularGamesPanel', 'btnCloseGames'], ['settingsPanel', 'btnCloseSettings']]) {
       if (byId(panelId)?.classList.contains('open')) byId(buttonId)?.click();
     }
+  }
+  function closeModalIfOpen(modalId, cancelBtnId) {
+    const modal = byId(modalId);
+    if (!modal) return;
+    const visible = modal.style.display && modal.style.display !== 'none';
+    if (visible) {
+      byId(cancelBtnId)?.click();
+      if (modal.style.display !== 'none') modal.style.display = 'none';
+    }
+  }
+  function closeWebSettingsUI() {
+    doc.body.classList.remove('ios-web-settings-open');
+    const panel = byId('settingsPanel');
+    if (panel?.classList.contains('open')) {
+      byId('btnCloseSettings')?.click();
+      if (panel.classList.contains('open')) {
+        panel.classList.remove('open');
+        byId('btnSettings')?.setAttribute('aria-expanded', 'false');
+        doc.body.classList.remove('workspace-settings-open');
+      }
+    }
+    if (host) resizeVisibleBoard();
+    return { ok: true, open: false };
+  }
+  function openWebSettingsUI() {
+    doc.body.classList.add('ios-native-shell');
+    root.ChessLabLayout?.closeTools?.({ restoreFocus: false });
+    closeModalIfOpen('simModal', 'simCancelBtn');
+    closeModalIfOpen('replayModal', 'replayCancel');
+    if (byId('popularGamesPanel')?.classList.contains('open')) byId('btnCloseGames')?.click();
+    const panel = byId('settingsPanel');
+    if (!panel) return { ok: false, open: false };
+    doc.body.classList.add('ios-web-settings-open');
+    if (!panel.classList.contains('open')) {
+      byId('btnSettings')?.click();
+      if (!panel.classList.contains('open')) {
+        panel.classList.add('open');
+        byId('btnSettings')?.setAttribute('aria-expanded', 'true');
+        doc.body.classList.add('workspace-settings-open');
+      }
+    }
+    panel.scrollTop = 0;
+    try { root.scrollTo?.(0, 0); } catch (_) {}
+    return { ok: true, open: true };
+  }
+  function closeOverlaysUI() {
+    closeWebSettingsUI();
+    root.ChessLabLayout?.closeTools?.({ restoreFocus: false });
+    closeModalIfOpen('simModal', 'simCancelBtn');
+    closeModalIfOpen('replayModal', 'replayCancel');
+    if (byId('popularGamesPanel')?.classList.contains('open')) byId('btnCloseGames')?.click();
+    for (const dlgId of ['whatsNewDialog', 'dccScoreHelp', 'twoPlayersDialog', 'gameAccuracyDialog']) {
+      const dlg = byId(dlgId);
+      if (dlg?.open) {
+        try { dlg.close(); } catch (_) {}
+      }
+    }
+    return { ok: true };
+  }
+  function openToolsUI() {
+    closeWebSettingsUI();
+    closeModalIfOpen('simModal', 'simCancelBtn');
+    closeModalIfOpen('replayModal', 'replayCancel');
+    const dlg = byId('labToolsDialog');
+    if (dlg?.open) return { ok: true, open: true };
+    if (root.ChessLabLayout?.openTools) {
+      root.ChessLabLayout.openTools();
+    } else if (dlg && typeof dlg.showModal === 'function') {
+      const body = byId('labToolsBody'), content = byId('workspaceToolContent');
+      if (body && content && content.parentElement !== body) body.appendChild(content);
+      dlg.showModal();
+    }
+    return { ok: !!dlg?.open, open: !!dlg?.open };
+  }
+  function openSimUI() {
+    closeWebSettingsUI();
+    root.ChessLabLayout?.closeTools?.({ restoreFocus: false });
+    closeModalIfOpen('replayModal', 'replayCancel');
+    if (host && current !== 'board') setView('board');
+    const modal = byId('simModal');
+    if (modal && modal.style.display && modal.style.display !== 'none') {
+      return { ok: true, open: true };
+    }
+    const trigger = byId('btnSim') || byId('appSim');
+    trigger?.click();
+    return { ok: true, open: !!(modal && modal.style.display !== 'none') };
+  }
+  if (iosNativeShell && !root.__CHESSBEST_IOS_UI__) {
+    const settingsPanelEl = byId('settingsPanel');
+    if (settingsPanelEl && root.MutationObserver) {
+      new MutationObserver(() => {
+        if (!settingsPanelEl.classList.contains('open') && doc.body.classList.contains('ios-web-settings-open')) {
+          doc.body.classList.remove('ios-web-settings-open');
+        }
+      }).observe(settingsPanelEl, { attributes: true, attributeFilter: ['class'] });
+    }
+    root.__CHESSBEST_IOS_UI__ = Object.freeze({
+      isNativeShell: true,
+      openSim: openSimUI,
+      openTools: openToolsUI,
+      openWebSettings: openWebSettingsUI,
+      closeWebSettings: closeWebSettingsUI,
+      closeOverlays: closeOverlaysUI,
+      getState: () => ({
+        webSettings: doc.body.classList.contains('ios-web-settings-open') && !!byId('settingsPanel')?.classList.contains('open'),
+        tools: !!byId('labToolsDialog')?.open,
+        sim: !!(byId('simModal')?.style.display && byId('simModal').style.display !== 'none'),
+        view: current
+      })
+    });
   }
   function setView(next) {
     if (!views.has(next)) return;

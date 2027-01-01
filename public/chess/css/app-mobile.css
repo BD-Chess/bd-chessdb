@@ -441,3 +441,111 @@ body.app-mobile .all-eval-badges .all-eval-badge {
   padding: 4px 3px;
   gap: 2px;
 }
+
+/* iOS native ChessBestApp shell (v1.3.1+): active ONLY inside ChessBest iOS WKWebView.
+ * Zero effect on ordinary desktop or mobile web browsers. */
+body.ios-native-shell {
+  --app-web-nav-height: 0px !important;
+}
+body.ios-native-shell .app-web-nav,
+body.ios-native-shell .app-brand-name,
+body.ios-native-shell #appMore {
+  display: none !important;
+}
+body.ios-native-shell #labToolsDialog #btnSettings,
+body.ios-native-shell #labToolsDialog #btnFlip,
+body.ios-native-shell #labToolsDialog #appPwaPanel,
+body.ios-native-shell #labToolsDialog #appSimMore,
+body.ios-native-shell #labToolsDialog #appSimMore + .setting-note {
+  display: none !important;
+}
+body.ios-native-shell #settingsPanel .settings-language-row,
+body.ios-native-shell #settingsPanel .settings-language {
+  display: none !important;
+}
+
+/* Full-viewport web settings sheet under iOS "Settings -> Board & DCC" tab */
+body.ios-native-shell.ios-web-settings-open {
+  --app-web-nav-height: 0px !important;
+  --app-nav-reserve: 0px !important;
+  --app-activity-height: 0px !important;
+  --app-clock-height: 0px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #020409 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+}
+body.ios-native-shell.ios-web-settings-open .app-mobile-header,
+body.ios-native-shell.ios-web-settings-open #appTabs,
+body.ios-native-shell.ios-web-settings-open #board-container,
+body.ios-native-shell.ios-web-settings-open #appActivity,
+body.ios-native-shell.ios-web-settings-open #appClocks {
+  display: none !important;
+}
+body.ios-native-shell.ios-web-settings-open #main {
+  display: block !important;
+  width: 100% !important;
+  max-width: 720px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+}
+body.ios-native-shell.ios-web-settings-open #controls,
+body.ios-native-shell.ios-web-settings-open.light-theme #controls {
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: #020409 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+body.ios-native-shell.ios-web-settings-open #controls > :not(#settingsPanel) {
+  display: none !important;
+}
+body.ios-native-shell.ios-web-settings-open #settingsPanel,
+body.ios-native-shell.ios-web-settings-open.light-theme #settingsPanel {
+  display: block !important;
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-height: none !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 12px 14px 32px !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #020409 !important;
+  color: #e8edf5 !important;
+  -webkit-overflow-scrolling: touch;
+}
+body.ios-native-shell.ios-web-settings-open #settingsPanel #btnCloseSettings {
+  display: none !important;
+}
+body.ios-native-shell.ios-web-settings-open #settingsPanel .drawer-heading {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(52, 211, 153, 0.22);
+}
+body.ios-native-shell.ios-web-settings-open #settingsPanel .dcc-settings-group,
+body.ios-native-shell.ios-web-settings-open #settingsPanel .lab-settings-group {
+  background: #0b1120;
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 12px;
+}
+body.ios-native-shell.ios-web-settings-open #settingsPanel select,
+body.ios-native-shell.ios-web-settings-open #settingsPanel input[type="number"] {
+  background: #131c31;
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
