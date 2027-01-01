@@ -741,3 +741,238 @@ export function mergeTournamentPgns(
   merged.mergedFilesCount = texts.length;
   return merged;
 }
+
+// ── Eval Graph Model (v1.9.9-lab: Full-width 104px, Fritsch-Butland Monotone Spline, Dual-Engine 8zVC/SF19) ──
+function defaultWhiteEvalRatio(scoreCpWhite) {
+  const clamped = Math.max(-1500, Math.min(1500, Number(scoreCpWhite) || 0));
+  return 1.0 / (1.0 + Math.exp(-0.00368208 * clamped));
+}
+
+function fmtCoord(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return '0.00';
+  return (Math.round(v * 100) / 100).toFixed(2);
+}
+
+/**
+ * Fritsch-Butland monotone cubic Hermite spline -> SVG cubic Bezier path (zero overshoot).
+ * Accepts points [{ x, y }, ...] sorted by increasing x.
+ */
+export function buildMonotoneCubicPath(points) {
+  if (!Array.isArray(points) || points.length === 0) return '';
+
+  const pts = [];
+  for (const raw of points) {
+    const x = Number(raw?.x);
+    const y = Number(raw?.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    if (pts.length > 0 && Math.abs(x - pts[pts.length - 1].x) < 1e-9) {
+      pts[pts.length - 1] = { x, y };
+    } else {
+      pts.push({ x, y });
+    }
+  }
+
+  const n = pts.length;
+  if (n === 0) return '';
+  if (n === 1) {
+    return `M ${fmtCoord(pts[0].x)},${fmtCoord(pts[0].y)}`;
+  }
+  if (n === 2) {
+    return `M ${fmtCoord(pts[0].x)},${fmtCoord(pts[0].y)} L ${fmtCoord(pts[1].x)},${fmtCoord(pts[1].y)}`;
+  }
+
+  const h = new Array(n - 1);
+  const delta = new Array(n - 1);
+  for (let i = 0; i < n - 1; i++) {
+    h[i] = pts[i + 1].x - pts[i].x;
+    delta[i] = (pts[i + 1].y - pts[i].y) / h[i];
+  }
+
+  const m = new Array(n);
+  for (let i = 1; i < n - 1; i++) {
+    const d0 = delta[i - 1];
+    const d1 = delta[i];
+    if (d0 * d1 <= 0) {
+      m[i] = 0;
+    } else {
+      const w1 = 2 * h[i] + h[i - 1];
+      const w2 = h[i] + 2 * h[i - 1];
+      m[i] = (w1 + w2) / (w1 / d0 + w2 / d1);
+    }
+  }
+
+  let m0 = ((2 * h[0] + h[1]) * delta[0] - h[0] * delta[1]) / (h[0] + h[1]);
+  if (Math.sign(m0) !== Math.sign(delta[0])) m0 = 0;
+  else if (Math.sign(delta[0]) !== Math.sign(delta[1]) && Math.abs(m0) > Math.abs(3 * delta[0])) {
+    m0 = 3 * delta[0];
+  }
+  m[0] = Number.isFinite(m0) ? m0 : 0;
+
+  const last = n - 2;
+  let mn = ((2 * h[last] + h[last - 1]) * delta[last] - h[last] * delta[last - 1]) / (h[last] + h[last - 1]);
+  if (Math.sign(mn) !== Math.sign(delta[last])) mn = 0;
+  else if (Math.sign(delta[last]) !== Math.sign(delta[last - 1]) && Math.abs(mn) > Math.abs(3 * delta[last])) {
+    mn = 3 * delta[last];
+  }
+  m[n - 1] = Number.isFinite(mn) ? mn : 0;
+
+  const cmds = [`M ${fmtCoord(pts[0].x)},${fmtCoord(pts[0].y)}`];
+  for (let i = 0; i < n - 1; i++) {
+    const dx = h[i] / 3;
+    const cp1x = pts[i].x + dx;
+    const cp1y = pts[i].y + m[i] * dx;
+    const cp2x = pts[i + 1].x - dx;
+    const cp2y = pts[i + 1].y - m[i + 1] * dx;
+    cmds.push(
+      `C ${fmtCoord(cp1x)},${fmtCoord(cp1y)} ${fmtCoord(cp2x)},${fmtCoord(cp2y)} ${fmtCoord(pts[i + 1].x)},${fmtCoord(pts[i + 1].y)}`
+    );
+  }
+  return cmds.join(' ');
+}
+
+function buildClosedAreaPath(linePath, firstX, lastX, yBase) {
+  if (!linePath) return '';
+  return `${linePath} L ${fmtCoord(lastX)},${fmtCoord(yBase)} L ${fmtCoord(firstX)},${fmtCoord(yBase)} Z`;
+}
+
+export function buildEvalGraphModel({
+  totalPlies,
+  viewingPly,
+  labEvalHistory = {},
+  labEvalHistoryBySource = null,
+  fallbackEvalAtPly = null,
+  evalRatioFn = defaultWhiteEvalRatio,
+  width = 1000,
+  height = 104,
+  padY = 6,
+} = {}) {
+  const W = Number.isFinite(Number(width)) && Number(width) > 0 ? Number(width) : 1000;
+  const H = Number.isFinite(Number(height)) && Number(height) > 0 ? Number(height) : 104;
+  const pad = Number.isFinite(Number(padY)) && Number(padY) >= 0 ? Math.min(Number(padY), H / 2 - 1) : 6;
+  const nPlies = Math.max(0, Math.floor(Number(totalPlies) || 0));
+  const vPly = Math.max(0, Math.min(nPlies, Math.floor(Number(viewingPly) || 0)));
+  const ratioFn = typeof evalRatioFn === 'function' ? evalRatioFn : defaultWhiteEvalRatio;
+  const usableH = H - 2 * pad;
+
+  const plyToX = (p) => (nPlies > 0 ? (p / nPlies) * W : 0);
+  const plyToXPct = (p) => (nPlies > 0 ? (p / nPlies) * 100 : 0);
+  const cpToY = (cp) => {
+    const r = Number(ratioFn(cp));
+    const clampedRatio = Number.isFinite(r) ? Math.max(0, Math.min(1, r)) : 0.5;
+    return (1 - clampedRatio) * usableH + pad;
+  };
+  const yToPct = (y) => (y / H) * 100;
+
+  const yZero = cpToY(0);
+  const yPlus5 = cpToY(500);
+  const yMinus5 = cpToY(-500);
+
+  const extractSourcePoints = (srcMap) => {
+    if (!srcMap || typeof srcMap !== 'object') return [];
+    const out = [];
+    for (let p = 0; p <= nPlies; p++) {
+      const raw = srcMap[p];
+      if (raw == null || raw === '') continue;
+      const cp = Number(raw);
+      if (!Number.isFinite(cp)) continue;
+      const x = plyToX(p);
+      const y = cpToY(cp);
+      out.push({ ply: p, cp, x, y, xPct: plyToXPct(p), yPct: yToPct(y) });
+    }
+    return out;
+  };
+
+  const buildSeries = (id, label, color, pts) => {
+    if (pts.length >= 2) {
+      const linePath = buildMonotoneCubicPath(pts);
+      const areaPath = buildClosedAreaPath(linePath, pts[0].x, pts[pts.length - 1].x, yZero);
+      return { id, label, color, points: pts, linePath, areaPath, isSinglePoint: false };
+    }
+    if (pts.length === 1) {
+      const pt = pts[0];
+      const halfSpan = Math.min(12, Math.max(4, W * 0.008));
+      const x1 = Math.max(0, pt.x - halfSpan);
+      const x2 = Math.min(W, pt.x + halfSpan);
+      const linePath = `M ${fmtCoord(x1)},${fmtCoord(pt.y)} L ${fmtCoord(x2)},${fmtCoord(pt.y)}`;
+      return { id, label, color, points: pts, linePath, areaPath: '', isSinglePoint: true };
+    }
+    return { id, label, color, points: [], linePath: '', areaPath: '', isSinglePoint: false };
+  };
+
+  const resolveCombinedCpAtPly = (p) => {
+    const raw = labEvalHistory?.[p];
+    if (raw != null && raw !== '' && Number.isFinite(Number(raw))) {
+      return Number(raw);
+    }
+    if (typeof fallbackEvalAtPly === 'function') {
+      const fb = Number(fallbackEvalAtPly(p));
+      if (Number.isFinite(fb)) return fb;
+    }
+    return 0;
+  };
+
+  const pts8z = extractSourcePoints(labEvalHistoryBySource?.['8zvc']);
+  const ptsSf = extractSourcePoints(labEvalHistoryBySource?.['sf19']);
+  const isDualEngine = pts8z.length >= 1 && ptsSf.length >= 1;
+
+  let series;
+  let cursor;
+
+  if (isDualEngine) {
+    series = [
+      buildSeries('8zvc', '8zVC', '#34d399', pts8z),
+      buildSeries('sf19', 'SF19', '#38bdf8', ptsSf),
+    ];
+
+    const pt8 = pts8z.find((pt) => pt.ply === vPly);
+    const ptS = ptsSf.find((pt) => pt.ply === vPly);
+    const histRaw = labEvalHistory?.[vPly];
+    const histCp = histRaw != null && Number.isFinite(Number(histRaw)) ? Number(histRaw) : null;
+
+    if (pt8 && (!ptS || histCp === pt8.cp)) {
+      cursor = { ...pt8, source: '8zvc' };
+    } else if (ptS) {
+      cursor = { ...ptS, source: 'sf19' };
+    } else {
+      const cp = resolveCombinedCpAtPly(vPly);
+      const x = plyToX(vPly);
+      const y = cpToY(cp);
+      cursor = { ply: vPly, cp, x, y, xPct: plyToXPct(vPly), yPct: yToPct(y), source: 'combined' };
+    }
+  } else {
+    const combinedPts = [];
+    for (let p = 0; p <= nPlies; p++) {
+      const cp = resolveCombinedCpAtPly(p);
+      const x = plyToX(p);
+      const y = cpToY(cp);
+      combinedPts.push({ ply: p, cp, x, y, xPct: plyToXPct(p), yPct: yToPct(y) });
+    }
+    series = [buildSeries('combined', 'Eval', '#34d399', combinedPts)];
+    const curPt = combinedPts[vPly] || {
+      ply: 0,
+      cp: 0,
+      x: 0,
+      y: yZero,
+      xPct: 0,
+      yPct: yToPct(yZero),
+    };
+    cursor = { ...curPt, source: 'combined' };
+  }
+
+  return {
+    width: W,
+    height: H,
+    padY: pad,
+    totalPlies: nPlies,
+    viewingPly: vPly,
+    isDualEngine,
+    refs: {
+      zero: { cp: 0, y: yZero, yPct: yToPct(yZero), label: '0.00' },
+      plus5: { cp: 500, y: yPlus5, yPct: yToPct(yPlus5), label: '+5' },
+      minus5: { cp: -500, y: yMinus5, yPct: yToPct(yMinus5), label: '-5' },
+    },
+    series,
+    cursor,
+  };
+}

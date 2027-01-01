@@ -3791,23 +3791,138 @@ dialog.app-modal[open] {
   flex-wrap: wrap;
 }
 
-/* Interactive Eval SVG Graph & Split-Brain Diff */
+/* Interactive Eval SVG Graph & Split-Brain Diff (v1.9.9-lab: full-width 104px + dual-engine 8zVC/SF19) */
 .eval-graph-card {
   border-radius: 8px;
   border: 1px solid var(--border);
-  background: rgba(11, 17, 32, 0.92);
-  padding: 6px 8px;
+  background: rgba(11, 17, 32, 0.94);
+  padding: 6px 8px 7px;
   margin-bottom: 7px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
+}
+
+.eval-graph-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.eval-graph-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.eval-graph-legend-item[data-eval-series="8zvc"] {
+  color: #34d399;
+}
+
+.eval-graph-legend-item[data-eval-series="sf19"] {
+  color: #38bdf8;
+}
+
+.eval-graph-stage {
+  position: relative;
+  width: 100%;
+  height: 104px;
+  cursor: pointer;
+  user-select: none;
+  overflow: visible;
 }
 
 .eval-graph-svg {
   width: 100%;
-  height: 58px;
+  height: 100%;
   display: block;
-  cursor: pointer;
+  border-radius: 4px;
+  background: rgba(2, 6, 23, 0.42);
+}
+
+.eval-svg-zero-line {
+  stroke: rgba(148, 163, 184, 0.42);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.eval-svg-ref-line {
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.eval-svg-fill-above {
+  fill: rgba(52, 211, 153, 0.17);
+}
+
+.eval-svg-fill-below {
+  fill: rgba(100, 116, 139, 0.22);
+}
+
+.eval-svg-fill-above.is-dual {
+  fill: rgba(52, 211, 153, 0.08);
+}
+
+.eval-svg-fill-below.is-dual {
+  fill: rgba(100, 116, 139, 0.11);
+}
+
+.eval-graph-ref-label {
+  position: absolute;
+  left: 4px;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(148, 163, 184, 0.56);
+  pointer-events: none;
+}
+
+.eval-graph-cursor-line {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  transform: translateX(-50%);
+  background: rgba(245, 158, 11, 0.36);
+  pointer-events: none;
+}
+
+.eval-graph-series-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #020409;
+  pointer-events: none;
+}
+
+.eval-graph-series-dot[data-eval-series="8zvc"] {
+  background: #34d399;
+}
+
+.eval-graph-series-dot[data-eval-series="sf19"] {
+  background: #38bdf8;
+}
+
+.eval-graph-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #f59e0b;
+  border: 1.5px solid #020409;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+  pointer-events: none;
 }
 
 .split-brain-pill {
