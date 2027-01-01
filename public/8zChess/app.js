@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20261230-v195';
+import { detectInitialLanguage, t } from './i18n.js?v=20270101-v196';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -56,7 +56,9 @@ import {
   formatClockSeconds,
   applyMoveClockIncrement,
   formatPgnTimeControl,
-} from './time-controls.js?v=20261229-v151';
+  shouldRunClock,
+  createWallClockTracker,
+} from './time-controls.js?v=20270101-v196';
 import {
   computeAdaptiveTimeBudget,
   buildUciClockParams,
@@ -97,7 +99,7 @@ import {
   loadTournamentStateSync,
   loadTournamentStateWithIdb,
   clearTournamentState,
-} from './tournament.js?v=20261230-v195';
+} from './tournament.js?v=20270101-v196';
 import { buildChessBestTransferHref } from './pgn-transfer.js?v=20261230-v180';
 import {
   EngineEloTracker,
@@ -105,8 +107,8 @@ import {
   buildLedgerEntryFromTournament,
   parseTournamentPgnForLedger,
   buildEngineEloMarkdown,
-} from './engine-elo-tracker.js?v=20261230-v195';
-import { renderEngineEloPanel } from './engine-elo-ui.js?v=20261230-v195';
+} from './engine-elo-tracker.js?v=20270101-v196';
+import { renderEngineEloPanel } from './engine-elo-ui.js?v=20270101-v196';
 import {
   DEFAULT_LAB_FEATURES,
   normalizeLabFeatures,
@@ -342,6 +344,8 @@ let labRefuteTimer = null;
 
 let clockInterval = null;
 let clockTickCount = 0;
+const wallClock = createWallClockTracker();
+let lastUciClockParams = null;
 let analysisTimerInterval = null;
 let wakeLockSentinel = null;
 let bannerHideTimer = null;
@@ -401,18 +405,27 @@ async function releaseWakeLock() {
 }
 
 document.addEventListener('visibilitychange', () => {
+  const res = syncLiveClock();
+  renderClocks();
   if (document.visibilityState === 'hidden') {
     persistAutosave();
     if (state.tournament) saveTournamentState(state.tournament);
-  } else if (document.visibilityState === 'visible' && (state.isAnalyzing || state.isEngineThinking || isTournamentRunning())) {
-    acquireWakeLock();
+  } else if (document.visibilityState === 'visible') {
+    if (!res.flaggedColor && !isGameOver()) {
+      startClockIfNeeded();
+    }
+    if (state.isAnalyzing || state.isEngineThinking || isTournamentRunning()) {
+      acquireWakeLock();
+    }
   }
 });
 window.addEventListener('pagehide', () => {
+  syncLiveClock();
   persistAutosave();
   if (state.tournament) saveTournamentState(state.tournament);
 });
 window.addEventListener('beforeunload', () => {
+  syncLiveClock();
   persistAutosave();
   if (state.tournament) saveTournamentState(state.tournament);
 });
@@ -1009,6 +1022,7 @@ async function toggleAnalysis() {
   if (state.isAnalysisEnabled) {
     state.hintMove = null;
     if (isEngineVsEngine() && !state.isSelfPlayPaused) {
+      syncLiveClock({ forceFreezeAfterSettle: true });
       state.isSelfPlayPaused = true;
       await stopAllSearches();
       state.isAnalysisEnabled = true;
@@ -1554,6 +1568,7 @@ async function stopEngineThinking() {
     clearTimeout(selfPlayDelayTimer);
     state.isEngineThinking = false;
     state.engineSearchBestSnapshot = null;
+    syncLiveClock({ forceFreezeAfterSettle: true });
     state.engineTurnPaused = !isEngineVsEngine();
     if (isEngineVsEngine()) state.isSelfPlayPaused = true;
     state.pendingEngineMove = { fen, bestUci: snap.lines[0].uciMove, snapshot: snap, engineKey: state.activeTurnEngine || '8zvc' };
@@ -1566,6 +1581,7 @@ async function stopEngineThinking() {
     renderAll();
     return;
   }
+  syncLiveClock({ forceFreezeAfterSettle: true });
   if (isEngineVsEngine()) {
     state.isSelfPlayPaused = true;
     if (isTournamentRunning()) {
@@ -1588,6 +1604,7 @@ function resumeEngineThinking() {
     state.isSelfPlayPaused = false;
   }
   state.viewingPly = state.moveHistory.length;
+  startClockIfNeeded();
   scheduleAutoTurn(80);
 }
 
@@ -1708,6 +1725,14 @@ function scheduleEngineMove(delayMs = 0, engineKey = '8zvc') {
 
   const exec = async () => {
     if (runId !== searchRunId) return;
+    const clockSync = syncLiveClock();
+    renderClocks();
+    if (clockSync.flaggedColor || isGameOver()) {
+      state.isEngineThinking = false;
+      releaseWakeLock().catch(() => {});
+      renderAll();
+      return;
+    }
     const fen = liveFen();
     const historyUci = state.customStart ? [] : state.moveHistory.map((m) => m.uci);
     const cfg = STRENGTH_CONFIG[prefs.strength] || STRENGTH_CONFIG.max;
@@ -1745,6 +1770,12 @@ function scheduleEngineMove(delayMs = 0, engineKey = '8zvc') {
             timeControl: tc,
             fullMove,
           });
+          lastUciClockParams = {
+            ...uciClock,
+            side,
+            whiteTimeRemainingSec: state.whiteTimeRemaining,
+            blackTimeRemainingSec: state.blackTimeRemaining,
+          };
         }
       } else if (remSec > 0) {
         const budgetMs = Math.round((remSec / 30 + tc.incSec * 0.7) * 1000);
@@ -2406,6 +2437,59 @@ function commitMove(moveObj, meta = null) {
   const played = g.move({ from: moveObj.from, to: moveObj.to, promotion: moveObj.promotion });
   if (!played) return;
 
+  // Atomically settle monotonic wall time for mover BEFORE applying move or +increment.
+  const tc = TIME_CONTROLS[prefs.timeControl];
+  const nextColor = mover === 'w' ? 'b' : 'w';
+  if (tc && tc.initialSec > 0) {
+    const enforceFlag = Boolean(prefs.tournamentMode || isTournamentRunning());
+    const moveCountBefore = state.moveHistory.length;
+    const wasRunningBeforeMove = shouldRunClock({
+      tc,
+      isGameOver: isGameOver(),
+      moveCount: moveCountBefore,
+      isEngineVsEngine: isEngineVsEngine(),
+      isTournamentRunning: isTournamentRunning(),
+      isSelfPlayPaused: Boolean(state.isSelfPlayPaused),
+      engineTurnPaused: Boolean(state.engineTurnPaused),
+      isHumanTurn: sideController(mover) === 'human',
+    });
+    const shouldRunAfterMove = shouldRunClock({
+      tc,
+      isGameOver: false,
+      moveCount: moveCountBefore + 1,
+      isEngineVsEngine: isEngineVsEngine(),
+      isTournamentRunning: isTournamentRunning(),
+      isSelfPlayPaused: Boolean(state.isSelfPlayPaused),
+      engineTurnPaused: false,
+      isHumanTurn: sideController(nextColor) === 'human',
+    });
+    const moverCompletedMoves = state.customStart
+      ? fullmove
+      : state.moveHistory.filter((m) => m.color === mover).length + 1;
+    const clockCommit = wallClock.commitMoveAndIncrement({
+      mover,
+      tc,
+      moverCompletedMoves,
+      alreadyAwardedBonus: mover === 'w' ? state.whiteBonusAwarded : state.blackBonusAwarded,
+      runningBeforeMove: wasRunningBeforeMove,
+      runningAfterMove: shouldRunAfterMove,
+      whiteTimeRemaining: state.whiteTimeRemaining,
+      blackTimeRemaining: state.blackTimeRemaining,
+      enforceFlag,
+    });
+    state.whiteTimeRemaining = clockCommit.whiteTimeRemaining;
+    state.blackTimeRemaining = clockCommit.blackTimeRemaining;
+    if (clockCommit.flaggedColor) {
+      handleClockFlag(clockCommit.flaggedColor);
+      return;
+    }
+    if (mover === 'w') {
+      state.whiteBonusAwarded = clockCommit.bonusAwarded;
+    } else {
+      state.blackBonusAwarded = clockCommit.bonusAwarded;
+    }
+  }
+
   // Capture standard human move baseline for 0 ms-overhead Tournament / Free Play deviation tracking
   const isStandardHumanMove =
     (state.playMode === 'playWhite' && mover === 'w') ||
@@ -2452,32 +2536,6 @@ function commitMove(moveObj, meta = null) {
   state.hintMove = null;
   state.analysisSnapshot = null;
   state.analysisSnapshotFen = null;
-
-  const tc = TIME_CONTROLS[prefs.timeControl];
-  if (tc.initialSec > 0) {
-    const moverCompletedMoves = state.customStart
-      ? fullmove
-      : state.moveHistory.filter((m) => m.color === mover).length;
-    if (mover === 'w') {
-      const upd = applyMoveClockIncrement({
-        remainingSec: state.whiteTimeRemaining,
-        tc,
-        moverCompletedMoves,
-        alreadyAwardedBonus: state.whiteBonusAwarded,
-      });
-      state.whiteTimeRemaining = upd.remainingSec;
-      state.whiteBonusAwarded = upd.bonusAwarded;
-    } else {
-      const upd = applyMoveClockIncrement({
-        remainingSec: state.blackTimeRemaining,
-        tc,
-        moverCompletedMoves,
-        alreadyAwardedBonus: state.blackBonusAwarded,
-      });
-      state.blackTimeRemaining = upd.remainingSec;
-      state.blackBonusAwarded = upd.bonusAwarded;
-    }
-  }
 
   const rk = repetitionKey(nextFen);
   const repCount = (state.repetitionCounts[rk] || 0) + 1;
@@ -2721,6 +2779,7 @@ async function toggleTournamentPauseResume() {
   if (!state.tournament) return;
   if (state.tournament.status === 'completed') return;
   if (state.tournament.status === 'running') {
+    syncLiveClock({ forceFreezeAfterSettle: true });
     clearTimeout(tournamentNextTimer);
     state.tournamentWaitingNext = false;
     state.tournament.status = 'paused';
@@ -2748,6 +2807,7 @@ async function toggleTournamentPauseResume() {
     ) {
       state.isSelfPlayPaused = false;
       state.viewingPly = state.moveHistory.length;
+      startClockIfNeeded();
       renderAll();
       scheduleAutoTurn(120);
     } else {
@@ -2757,6 +2817,7 @@ async function toggleTournamentPauseResume() {
 }
 
 async function clearTournamentCompletely() {
+  syncLiveClock({ forceFreezeAfterSettle: true });
   clearTimeout(tournamentNextTimer);
   clearTournamentStatsAutoHide();
   state.tournamentWaitingNext = false;
@@ -2782,6 +2843,7 @@ async function stopOrClearTournament() {
   if (!state.tournament) return;
   const hasPlayedGames = (state.tournament.games?.length || 0) >= 1;
   if (state.tournament.status !== 'completed' && hasPlayedGames) {
+    syncLiveClock({ forceFreezeAfterSettle: true });
     clearTimeout(tournamentNextTimer);
     clearTournamentStatsAutoHide();
     state.tournamentWaitingNext = false;
@@ -3020,6 +3082,7 @@ async function undoMove() {
     return;
   }
 
+  syncLiveClock({ forceFreezeAfterSettle: true });
   await stopAllSearches();
   if (isEngineVsEngine()) state.isSelfPlayPaused = true;
   if (!isViewingLive()) branchIfReviewingHistory();
@@ -3062,6 +3125,7 @@ async function undoMove() {
   state.status = { type: 'ongoing', winner: null };
   clearPlayLearnRound(false);
   state.evalCpWhite = staticEvalWhite(liveFen());
+  startClockIfNeeded();
   persistAutosave();
   renderAll();
 
@@ -3075,6 +3139,7 @@ function selectPly(ply) {
   const clamped = Math.max(0, Math.min(ply, state.moveHistory.length));
   if (clamped === state.viewingPly) return;
   if (isEngineVsEngine() && !state.isSelfPlayPaused) {
+    syncLiveClock({ forceFreezeAfterSettle: true });
     state.isSelfPlayPaused = true;
     stopAllSearches();
   }
@@ -3106,6 +3171,7 @@ async function playAnalysisCandidate(line) {
   const check = g.move({ from: parsed.from, to: parsed.to, promotion: parsed.promotion });
   if (!check) return;
   if (isEngineVsEngine()) {
+    syncLiveClock({ forceFreezeAfterSettle: true });
     state.isSelfPlayPaused = true;
     await stopAllSearches();
   }
@@ -3211,8 +3277,78 @@ async function loadPositionOrPgn(rawText, { loadedGameMeta = null, keepStatsTab 
   return null;
 }
 
-// ── Clocks (Tournament Mode OFF = visual red orientation only, never blocks!) ──
-function stopClock() {
+// ── Clocks (Monotonic performance.now() wall-clock; Tournament Mode OFF = visual red orientation only!) ──
+function isClockRunningNow(chessInstance = null) {
+  const tc = TIME_CONTROLS[prefs.timeControl];
+  const turn = chessInstance ? chessInstance.turn() : createChess(liveFen()).turn();
+  return shouldRunClock({
+    tc,
+    isGameOver: isGameOver(),
+    moveCount: state.moveHistory.length,
+    isEngineVsEngine: isEngineVsEngine(),
+    isTournamentRunning: isTournamentRunning(),
+    isSelfPlayPaused: Boolean(state.isSelfPlayPaused),
+    engineTurnPaused: Boolean(state.engineTurnPaused),
+    isHumanTurn: sideController(turn) === 'human',
+  });
+}
+
+function handleClockFlag(flaggedColor) {
+  state.status = { type: 'timeout', winner: flaggedColor === 'w' ? 'b' : 'w' };
+  stopClock();
+  stopAllSearches();
+  finalizeCurrentGameIfNeeded();
+  persistAutosave();
+  if (isTournamentRunning()) onTournamentGameFinished();
+  renderAll();
+}
+
+function syncLiveClock({ forceFreezeAfterSettle = false } = {}) {
+  const tc = TIME_CONTROLS[prefs.timeControl];
+  if (!tc || tc.initialSec <= 0) {
+    wallClock.freeze();
+    return { running: false, flaggedColor: null, elapsedSec: 0 };
+  }
+
+  const chess = createChess(liveFen());
+  const activeColor = chess.turn();
+  const running = isClockRunningNow(chess);
+  const enforceFlag = Boolean(prefs.tournamentMode || isTournamentRunning());
+
+  const settled = wallClock.sync({
+    activeColor,
+    running,
+    whiteTimeRemaining: state.whiteTimeRemaining,
+    blackTimeRemaining: state.blackTimeRemaining,
+    enforceFlag,
+  });
+
+  state.whiteTimeRemaining = settled.whiteTimeRemaining;
+  state.blackTimeRemaining = settled.blackTimeRemaining;
+
+  if (forceFreezeAfterSettle) {
+    wallClock.freeze();
+  }
+
+  if (settled.flaggedColor) {
+    renderClocks();
+    handleClockFlag(settled.flaggedColor);
+    return { running: false, flaggedColor: settled.flaggedColor, elapsedSec: settled.elapsedSec };
+  }
+
+  return {
+    running: forceFreezeAfterSettle ? false : running,
+    flaggedColor: null,
+    elapsedSec: settled.elapsedSec,
+  };
+}
+
+function stopClock({ settleBeforeFreeze = false } = {}) {
+  if (settleBeforeFreeze) {
+    syncLiveClock({ forceFreezeAfterSettle: true });
+  } else {
+    wallClock.freeze();
+  }
   if (clockInterval) {
     clearInterval(clockInterval);
     clockInterval = null;
@@ -3220,39 +3356,23 @@ function stopClock() {
 }
 
 function startClockIfNeeded() {
-  stopClock();
+  if (clockInterval) {
+    clearInterval(clockInterval);
+    clockInterval = null;
+  }
   const tc = TIME_CONTROLS[prefs.timeControl];
-  if (tc.initialSec <= 0) return;
+  if (!tc || tc.initialSec <= 0) {
+    wallClock.freeze();
+    return;
+  }
+
+  const initialSync = syncLiveClock();
+  renderClocks();
+  if (initialSync.flaggedColor || isGameOver()) return;
+
   clockInterval = setInterval(() => {
-    if (isGameOver() || !state.moveHistory.length) return;
-    if (isEngineVsEngine() && state.isSelfPlayPaused) return;
-    const turn = createChess(liveFen()).turn();
-    const enforceFlag = prefs.tournamentMode || isTournamentRunning();
-    if (turn === 'w') {
-      state.whiteTimeRemaining = Math.max(0, state.whiteTimeRemaining - 0.2);
-      if (state.whiteTimeRemaining <= 0 && enforceFlag) {
-        state.status = { type: 'timeout', winner: 'b' };
-        stopClock();
-        stopAllSearches();
-        finalizeCurrentGameIfNeeded();
-        persistAutosave();
-        if (isTournamentRunning()) onTournamentGameFinished();
-        renderAll();
-        return;
-      }
-    } else {
-      state.blackTimeRemaining = Math.max(0, state.blackTimeRemaining - 0.2);
-      if (state.blackTimeRemaining <= 0 && enforceFlag) {
-        state.status = { type: 'timeout', winner: 'w' };
-        stopClock();
-        stopAllSearches();
-        finalizeCurrentGameIfNeeded();
-        persistAutosave();
-        if (isTournamentRunning()) onTournamentGameFinished();
-        renderAll();
-        return;
-      }
-    }
+    const res = syncLiveClock();
+    if (res.flaggedColor || !res.running) return;
     clockTickCount = (clockTickCount + 1) % 10;
     if (clockTickCount === 0) persistAutosave();
     renderClocks();
@@ -5405,8 +5525,10 @@ function renderStatus() {
           state.isAnalysisEnabled = false;
           await stopAnalysisOnly();
         }
+        startClockIfNeeded();
         scheduleAutoTurn(100);
       } else {
+        syncLiveClock({ forceFreezeAfterSettle: true });
         state.isSelfPlayPaused = true;
         await stopAllSearches();
       }
@@ -7383,7 +7505,7 @@ function registerServiceWorker() {
       return;
     }
     try {
-      const k = 'z8chess.sw.reloaded.v195';
+      const k = 'z8chess.sw.reloaded.v196';
       if (sessionStorage.getItem(k) && !userRequestedSwApply) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -7478,6 +7600,7 @@ function restoreAutosaveOnBoot() {
     const finalFen = liveFen();
     evaluateTerminalStatus(finalFen, state.repetitionCounts[repetitionKey(finalFen)] || 1);
     state.evalCpWhite = staticEvalWhite(displayedFen());
+    wallClock.freeze();
     startClockIfNeeded();
     return true;
   } catch (_) {
@@ -7548,9 +7671,9 @@ engine.init().then(() => {
 
 // Expose clean diagnostic handle for automated QA (read-only)
 window.__Z8CHESS__ = {
-  appVersion: 'v1.9.5',
+  appVersion: 'v1.9.6',
   getState: () => ({
-    appVersion: 'v1.9.5',
+    appVersion: 'v1.9.6',
     lang: prefs.lang,
     boardTheme: prefs.boardTheme,
     playMode: state.playMode,
@@ -7589,6 +7712,10 @@ window.__Z8CHESS__ = {
     blackTimeRemaining: state.blackTimeRemaining,
     whiteBonusAwarded: state.whiteBonusAwarded,
     blackBonusAwarded: state.blackBonusAwarded,
+    clockAnchorMs: wallClock.getState().anchorMs,
+    clockTrackedColor: wallClock.getState().trackedColor,
+    clockRunning: isClockRunningNow(),
+    lastUciClockParams: lastUciClockParams ? { ...lastUciClockParams } : null,
     hideBoardOverlays: state.hideBoardOverlays,
     playLearnPicksCount: state.playLearnPicks.length,
     inspectorDepth: state.inspectorDepth,

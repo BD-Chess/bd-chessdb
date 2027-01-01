@@ -9,6 +9,14 @@ import {
 } from '../public/8zChess-lab/time-controls.js';
 import { buildUciClockParams } from '../public/8zChess-lab/time-manager.js';
 import { classifyTerminationKey } from '../public/8zChess-lab/tournament.js';
+import {
+  TIME_CONTROLS as PROD_TIME_CONTROLS,
+  monotonicNowMs as prodMonotonicNowMs,
+  shouldRunClock as prodShouldRunClock,
+  createWallClockTracker as prodCreateWallClockTracker,
+} from '../public/8zChess/time-controls.js';
+import { buildUciClockParams as prodBuildUciClockParams } from '../public/8zChess/time-manager.js';
+import { classifyTerminationKey as prodClassifyTerminationKey } from '../public/8zChess/tournament.js';
 
 const TC_3_2 = TIME_CONTROLS.blitz3_2;
 
@@ -288,4 +296,87 @@ test('classifyTerminationKey classifies insufficient, stalemate, checkmate, and 
   assert.equal(classifyTerminationKey('Draw by threefold repetition.'), 'threefold');
   assert.equal(classifyTerminationKey('Draw by 50-move rule.'), 'fiftyMove');
   assert.equal(classifyTerminationKey('White resigns'), 'resign');
+});
+
+test('PROD public/8zChess: 3+2 monotonic wall-clock, throttled background tab, pause/resume, ply-0 symmetry, flag-before-inc, and classifyTerminationKey', () => {
+  const prodTc = PROD_TIME_CONTROLS.blitz3_2;
+  assert.equal(prodTc.initialSec, 180);
+  assert.equal(prodTc.incSec, 2);
+  assert.ok(Number.isFinite(prodMonotonicNowMs()));
+
+  // customStart ply-0 tournament symmetry
+  assert.equal(
+    prodShouldRunClock({
+      tc: prodTc,
+      isGameOver: false,
+      moveCount: 0,
+      isEngineVsEngine: true,
+      isTournamentRunning: true,
+      isSelfPlayPaused: false,
+      engineTurnPaused: false,
+      isHumanTurn: false,
+    }),
+    true
+  );
+  assert.equal(
+    prodShouldRunClock({
+      tc: prodTc,
+      isGameOver: false,
+      moveCount: 0,
+      isEngineVsEngine: false,
+      isTournamentRunning: false,
+      isSelfPlayPaused: false,
+      engineTurnPaused: false,
+      isHumanTurn: true,
+    }),
+    false
+  );
+
+  // Foreground + 15s throttled background tab + UCI wtime/btime + pause/resume
+  let nowMs = 30_000;
+  const tracker = prodCreateWallClockTracker({ nowFn: () => nowMs });
+  let w = 180;
+  let b = 180;
+
+  tracker.sync({ activeColor: 'w', running: true, whiteTimeRemaining: w, blackTimeRemaining: b, enforceFlag: true });
+  nowMs += 15_000;
+  const bg = tracker.sync({ activeColor: 'w', running: true, whiteTimeRemaining: w, blackTimeRemaining: b, enforceFlag: true });
+  w = bg.whiteTimeRemaining;
+  assert.ok(Math.abs(w - 165.0) < 1e-9);
+
+  const uci = prodBuildUciClockParams({ whiteTimeRemainingSec: w, blackTimeRemainingSec: b, timeControl: prodTc, fullMove: 12, overheadMs: 300 });
+  assert.equal(uci.wtime, 164_700);
+  assert.equal(uci.btime, 179_700);
+  assert.equal(uci.winc, 2_000);
+  assert.equal(uci.binc, 2_000);
+
+  // Freeze during 45s pause -> 0.000s loss
+  tracker.freeze();
+  nowMs += 45_000;
+  const paused = tracker.sync({ activeColor: 'w', running: false, whiteTimeRemaining: w, blackTimeRemaining: b, enforceFlag: true });
+  assert.ok(Math.abs(paused.whiteTimeRemaining - 165.0) < 1e-9);
+  assert.equal(paused.anchorMs, null);
+
+  // Flag before +2s increment on expired move
+  tracker.sync({ activeColor: 'b', running: true, whiteTimeRemaining: 50, blackTimeRemaining: 1.0, enforceFlag: true });
+  nowMs += 1_400;
+  const expired = tracker.commitMoveAndIncrement({
+    mover: 'b',
+    tc: prodTc,
+    moverCompletedMoves: 20,
+    runningBeforeMove: true,
+    runningAfterMove: true,
+    whiteTimeRemaining: 50,
+    blackTimeRemaining: 1.0,
+    enforceFlag: true,
+  });
+  assert.equal(expired.flaggedColor, 'b');
+  assert.equal(expired.blackTimeRemaining, 0);
+
+  // PROD classifyTerminationKey fix
+  assert.equal(prodClassifyTerminationKey('Insufficient material'), 'insufficient');
+  assert.equal(prodClassifyTerminationKey('Stalemate'), 'stalemate');
+  assert.equal(prodClassifyTerminationKey('normal'), 'checkmate');
+  assert.equal(prodClassifyTerminationKey('White wins by checkmate.'), 'checkmate');
+  assert.equal(prodClassifyTerminationKey('Black wins on time.'), 'timeout');
 });

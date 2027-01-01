@@ -1,12 +1,12 @@
-/* 8zChess Standalone PWA Service Worker (v1.9.5)
- * Strictly scoped to /8zChess/ with SHELL_CACHE ('8zchess-v1.9.5') and zero-mix update guard.
+/* 8zChess Standalone PWA Service Worker (v1.9.6)
+ * Strictly scoped to /8zChess/ with SHELL_CACHE ('8zchess-v1.9.6') and zero-mix update guard.
  * Shares immutable 52.4 MB NNUE v109 binary cache (ENGINE_CACHE) safely.
  * Applies CORP/COEP isolation headers to /chess/vendor/stockfish-full/* (Stockfish 19 WASM, GPL-3.0).
  * SPDX-License-Identifier: MIT
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-v1.9.5';
+const SHELL_CACHE = '8zchess-v1.9.6';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const SF19_CACHE = '8zchess-sf19-v19.0.1';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
@@ -18,15 +18,15 @@ const SHELL_ASSETS = [
   '/8zChess/styles.css',
   '/8zChess/styles.css?v=20261230-v195',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20261230-v195',
+  '/8zChess/boot.js?v=20270101-v196',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20261230-v195',
+  '/8zChess/app.js?v=20270101-v196',
   '/8zChess/time-manager.js',
   '/8zChess/time-manager.js?v=20261230-v195',
   '/8zChess/engine-elo-tracker.js',
-  '/8zChess/engine-elo-tracker.js?v=20261230-v195',
+  '/8zChess/engine-elo-tracker.js?v=20270101-v196',
   '/8zChess/engine-elo-ui.js',
-  '/8zChess/engine-elo-ui.js?v=20261230-v195',
+  '/8zChess/engine-elo-ui.js?v=20270101-v196',
   '/8zChess/lab-features.js',
   '/8zChess/lab-features.js?v=20261230-v195',
   '/8zChess/autosave.js',
@@ -38,16 +38,16 @@ const SHELL_ASSETS = [
   '/8zChess/tcec-openings.js',
   '/8zChess/tcec-openings.js?v=20261230-v180',
   '/8zChess/tournament.js',
-  '/8zChess/tournament.js?v=20261230-v195',
+  '/8zChess/tournament.js?v=20270101-v196',
   '/8zChess/i18n.js',
-  '/8zChess/i18n.js?v=20261230-v195',
+  '/8zChess/i18n.js?v=20270101-v196',
   '/8zChess/pieces.js',
   '/8zChess/top-games.js',
   '/8zChess/chess-logic.js',
   '/8zChess/deep-eval-cache.js',
   '/8zChess/deep-eval-cache.js?v=20261229-v151',
   '/8zChess/time-controls.js',
-  '/8zChess/time-controls.js?v=20261229-v151',
+  '/8zChess/time-controls.js?v=20270101-v196',
   '/8zChess/elo-tracker.js',
   '/8zChess/elo-tracker.js?v=20261230-v180',
   '/8zChess/omen-native-client.js',
