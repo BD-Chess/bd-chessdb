@@ -3,7 +3,7 @@ import {modelFor,keyFor} from './contracts.mjs';
 import {masterGeometry} from './enhancement.mjs';
 
 const jsonHeaders=key=>({'authorization':`Bearer ${key}`,'content-type':'application/json'});
-const dataURI=bytes=>`data:image/png;base64,${Buffer.from(bytes).toString('base64')}`;
+const dataURI=(bytes,mime='image/png')=>`data:${mime};base64,${Buffer.from(bytes).toString('base64')}`;
 export class ProviderError extends Error {
  constructor(code,status=502,requestId=null,ambiguous=false,detail=''){super(code);this.code=code;this.status=status;this.requestId=requestId;this.ambiguous=ambiguous;this.detail=detail;}
 }
@@ -40,17 +40,18 @@ export function providerRequest(job,source,env){
  const promptLimit=m.provider==='minimax'?1500:m.key==='qwen-zimage'?800:12000;
  if(prompt.length>promptLimit)throw new ProviderError('PROVIDER_PROMPT_TOO_LONG',400);
  const base={model:m,key,edit,size,prompt,provider:m.provider};
+ const srcMime=job._provider_source_mime||'image/png',srcExt=srcMime==='image/jpeg'?'jpg':'png';
  if(m.provider==='openai'){
   const fields={model:m.model,prompt,quality:job.provider_quality||'high',size:`${size.width}x${size.height}`,n:'1',output_format:'png'};
-  if(edit){const body=new FormData();for(const [k,v] of Object.entries(fields))body.append(k,v);body.append('image[]',new Blob([source],{type:'image/png'}),'source.png');if(job.operation==='expand'&&(job.master_hash||job.master_sha256)&&job._original_reference)body.append('image[]',new Blob([job._original_reference],{type:'image/png'}),'original-reference.png');if(job._mask)body.append('mask',new Blob([job._mask],{type:'image/png'}),'mask.png');return {...base,url:'https://api.openai.com/v1/images/edits',headers:{authorization:`Bearer ${key}`},body};}
+  if(edit){const body=new FormData();for(const [k,v] of Object.entries(fields))body.append(k,v);body.append('image[]',new Blob([source],{type:srcMime}),`source.${srcExt}`);if(job.operation==='expand'&&(job.master_hash||job.master_sha256)&&job._original_reference)body.append('image[]',new Blob([job._original_reference],{type:'image/png'}),'original-reference.png');if(job._mask)body.append('mask',new Blob([job._mask],{type:'image/png'}),'mask.png');return {...base,url:'https://api.openai.com/v1/images/edits',headers:{authorization:`Bearer ${key}`},body};}
   return {...base,url:'https://api.openai.com/v1/images/generations',headers:jsonHeaders(key),body:JSON.stringify({...fields,n:1})};
  }
  if(m.provider==='gemini'){
-  const input=edit?[{type:'text',text:prompt},{type:'image',data:Buffer.from(source).toString('base64'),mime_type:'image/png'}]:prompt;
+  const input=edit?[{type:'text',text:prompt},{type:'image',data:Buffer.from(source).toString('base64'),mime_type:srcMime}]:prompt;
   return {...base,url:'https://generativelanguage.googleapis.com/v1beta/interactions',headers:{'x-goog-api-key':key,'content-type':'application/json'},body:JSON.stringify({model:m.model,input,response_format:{type:'image',mime_type:'image/png',aspect_ratio:size.aspect,image_size:job.quality==='4k'?'4K':'2K'}})};
  }
- if(m.provider==='xai')return {...base,url:`https://api.x.ai/v1/images/${edit?'edits':'generations'}`,headers:jsonHeaders(key),body:JSON.stringify({model:m.model,prompt,n:1,aspect_ratio:size.aspect,resolution:'2k',quality:'medium',response_format:'b64_json',...(edit?{image:{type:'image_url',url:dataURI(source)}}:{})})};
- if(m.provider==='minimax')return {...base,url:'https://api.minimax.io/v1/image_generation',headers:jsonHeaders(key),body:JSON.stringify({model:m.model,prompt,width:size.width,height:size.height,n:1,response_format:'base64',...(Number.isInteger(job.seed)?{seed:job.seed}:{}),...(edit?{subject_reference:[{type:'character',image_file:dataURI(source)}]}:{})})};
+ if(m.provider==='xai')return {...base,url:`https://api.x.ai/v1/images/${edit?'edits':'generations'}`,headers:jsonHeaders(key),body:JSON.stringify({model:m.model,prompt,n:1,aspect_ratio:size.aspect,resolution:'2k',quality:'medium',response_format:'b64_json',...(edit?{image:{type:'image_url',url:dataURI(source,srcMime)}}:{})})};
+ if(m.provider==='minimax')return {...base,url:'https://api.minimax.io/v1/image_generation',headers:jsonHeaders(key),body:JSON.stringify({model:m.model,prompt,width:size.width,height:size.height,n:1,response_format:'base64',...(Number.isInteger(job.seed)?{seed:job.seed}:{}),...(edit?{subject_reference:[{type:'character',image_file:dataURI(source,srcMime)}]}:{})})};
  if(m.provider==='zai'){
   const preset=job.target==='portrait'?'1056x1568':'1568x1056';
   return {...base,url:'https://api.z.ai/api/paas/v4/images/generations',headers:jsonHeaders(key),body:JSON.stringify({model:m.model,prompt,size:preset,quality:'hd'})};
@@ -64,7 +65,7 @@ export function providerRequest(job,source,env){
    const outputSize=job.target==='portrait'?(job.quality==='4k'?'1152*2048':'864*1536'):(job.quality==='4k'?'2048*1152':'1536*864');
    return {...base,url:`${host}/api/v1/services/aigc/multimodal-generation/generation`,headers:jsonHeaders(key),body:JSON.stringify({model:m.model,input:{messages:[{role:'user',content:[{text:prompt}]}]},parameters:{size:outputSize,prompt_extend:false,...(Number.isInteger(job.seed)?{seed:job.seed}:{})}})};
   }
-  return {...base,url:`${host}/api/v1/services/aigc/multimodal-generation/generation`,headers:jsonHeaders(key),body:JSON.stringify({model:m.model,input:{messages:[{role:'user',content:[...(edit?[{image:dataURI(source)}]:[]),{text:prompt}]}]},parameters:{size:`${size.width}*${size.height}`,n:1,prompt_extend:false,watermark:false}})};
+  return {...base,url:`${host}/api/v1/services/aigc/multimodal-generation/generation`,headers:jsonHeaders(key),body:JSON.stringify({model:m.model,input:{messages:[{role:'user',content:[...(edit?[{image:dataURI(source,srcMime)}]:[]),{text:prompt}]}]},parameters:{size:`${size.width}*${size.height}`,n:1,prompt_extend:false,watermark:false}})};
  }
  if(m.provider==='mistral')return {...base,url:'https://api.mistral.ai/v1/agents',headers:jsonHeaders(key),body:JSON.stringify({model:m.model,name:'DualFrame Image R&D',instructions:'Generate exactly one image requested by the user. Use the image_generation tool once.',tools:[{type:'image_generation'}]})};
  throw new ProviderError('PROVIDER_UNKNOWN',400);
@@ -99,7 +100,13 @@ export async function callProvider(job,source,env,{fetcher=fetch,delay=ms=>new P
  async function json(url,body,headers=request.headers,method='POST',billable=false){
   let r;try{r=await fetcher(url,{method,headers,body:body??undefined,signal:AbortSignal.timeout(240000),redirect:'error'});}catch{throw new ProviderError('PROVIDER_TRANSPORT_UNCERTAIN',502,requestId,billable);}
   requestId=r.headers.get('x-request-id')||r.headers.get('request-id')||requestId;
-  let data;try{data=await r.json();}catch{throw new ProviderError('PROVIDER_RESPONSE_INVALID',502,requestId,billable);}
+  const rawText=await r.text();
+  let data;try{data=JSON.parse(rawText);}catch{
+   const snippet=cleanError({message:rawText.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()},request.key);
+   if(r.status===413)throw new ProviderError('PROVIDER_PAYLOAD_TOO_LARGE',413,requestId,false,snippet);
+   if(!r.ok)throw new ProviderError('PROVIDER_REJECTED',r.status>=400?r.status:502,requestId,false,`HTTP ${r.status}${snippet?': '+snippet:''}`);
+   throw new ProviderError('PROVIDER_RESPONSE_INVALID',502,requestId,billable,snippet);
+  }
   if(!r.ok||data?.base_resp?.status_code){throw new ProviderError('PROVIDER_REJECTED',r.status>=400?r.status:502,requestId,false,cleanError(data,request.key));}
   return data;
  }

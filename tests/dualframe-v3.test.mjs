@@ -6,7 +6,7 @@ const sharp=createRequire(new URL('../functions/package.json',import.meta.url))(
 import {passwordVerifier,checkPassword,signToken,verifyToken} from '../functions/lib/dualframe/auth.mjs';
 import {MODELS,modelFor,publicCapabilities} from '../functions/lib/dualframe/contracts.mjs';
 import {providerRequest,callProvider,safeImageURL,findImage} from '../functions/lib/dualframe/providers.mjs';
-import {finishImage,hash} from '../functions/lib/dualframe/images.mjs';
+import {finishImage,hash,prepareEditInput,inspectImage} from '../functions/lib/dualframe/images.mjs';
 import {createService} from '../functions/lib/dualframe/service.mjs';
 import {MODELS as frontendModels} from '../public/Nara/dualframe-lab/models.mjs';
 import {collectOrientationAssets,zipStore} from '../public/Nara/dualframe-lab/zip-store.mjs';
@@ -243,4 +243,20 @@ test('Z-Image Turbo provider image URL from synchronous output is downloaded onl
  assert.equal(result.model,'z-image-turbo');
  assert.deepEqual(result.bytes,png);
  assert.deepEqual(calls,[{url:'https://ws-w0wh18jpdbeyf7d7.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation',method:'POST'},{url:imageURL,method:'GET'}]);
+});
+test('oversized edit references are compacted for provider upload and non-JSON HTTP 413/502 errors surface exact status',async()=>{
+ const noise=randomBytes(2400*1800*3);
+ const hugePng=await sharp(noise,{raw:{width:2400,height:1800,channels:3}}).png({compressionLevel:0}).toBuffer();
+ assert.ok(hugePng.length>4*1024*1024);
+ const edit=await prepareEditInput(hugePng,{...job('grok-imagine'),operation:'expand',provider:'xai',mode:'smart'});
+ const meta=await inspectImage(edit.source);
+ assert.ok(meta.width<=2048&&meta.height<=2048);
+ assert.ok(edit.source.length<4*1024*1024);
+ const req=providerRequest(edit.job,edit.source,env);
+ assert.ok(JSON.parse(req.body).image.url.startsWith(`data:${edit.job._provider_source_mime};base64,`));
+ const small=await prepareEditInput(png,{...job('grok-imagine'),operation:'expand',provider:'xai',mode:'smart'});
+ assert.deepEqual(small.source,png);
+ await assert.rejects(callProvider(job('grok-imagine'),null,env,{fetcher:async()=>new Response('<html>413 Request Entity Too Large '+fakeKey+'</html>',{status:413})}),e=>e.code==='PROVIDER_PAYLOAD_TOO_LARGE'&&e.status===413&&e.ambiguous===false&&!e.detail.includes(fakeKey));
+ await assert.rejects(callProvider(job('grok-imagine'),null,env,{fetcher:async()=>new Response('<html>502 Bad Gateway</html>',{status:502})}),e=>e.code==='PROVIDER_REJECTED'&&e.status===502&&e.ambiguous===false&&e.detail.includes('HTTP 502'));
+ await assert.rejects(callProvider(job('grok-imagine'),null,env,{fetcher:async()=>new Response('not json',{status:200})}),e=>e.code==='PROVIDER_RESPONSE_INVALID'&&e.status===502);
 });

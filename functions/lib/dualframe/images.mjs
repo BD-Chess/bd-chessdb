@@ -21,12 +21,25 @@ export async function prepareEditInput(source,job){
   // Faithful's later pixel-paste step, which would erase the enhancement.
   return {source:canvas,job:{...job,_master_geometry:geometry}};
  }
- if(!source||job.mode!=='faithful'||job.provider!=='openai')return {source,job};
- const s=await inspectImage(source),p=taskGeometry(s.width,s.height,job.target,job.position,job.mode,job.quality);
- const canvas=await sharp({create:{width:p.width,height:p.height,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([{input:source,left:p.x,top:p.y}]).png().toBuffer();
- const opaque=await sharp({create:{width:s.width,height:s.height,channels:4,background:{r:0,g:0,b:0,alpha:1}}}).png().toBuffer();
- const mask=await sharp({create:{width:p.width,height:p.height,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([{input:opaque,left:p.x,top:p.y}]).png().toBuffer();
- return {source:canvas,job:{...job,_mask:mask}};
+ if(!source||job.operation==='generate')return {source,job};
+ if(job.mode==='faithful'&&job.provider==='openai'){
+  const s=await inspectImage(source),p=taskGeometry(s.width,s.height,job.target,job.position,job.mode,job.quality);
+  const canvas=await sharp({create:{width:p.width,height:p.height,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([{input:source,left:p.x,top:p.y}]).png().toBuffer();
+  const opaque=await sharp({create:{width:s.width,height:s.height,channels:4,background:{r:0,g:0,b:0,alpha:1}}}).png().toBuffer();
+  const mask=await sharp({create:{width:p.width,height:p.height,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([{input:opaque,left:p.x,top:p.y}]).png().toBuffer();
+  return {source:canvas,job:{...job,_mask:mask}};
+ }
+ // Compact oversized/16-bit edit references (e.g. 59 MiB iOS wide-gamut PNGs) before provider upload;
+ // finishImage() still receives the original untouched normalizedSource for pixel-proof/compositing.
+ const model=modelFor(job.model),maxEdge=Math.min(model?.editMaxEdge||model?.maxEdge||2048,job.provider==='openai'||job.provider==='gemini'?3840:2048);
+ const maxBytes=job.provider==='openai'?12*1024*1024:4*1024*1024;
+ const s=await inspectImage(source);
+ if(source.length<=maxBytes&&s.width<=maxEdge&&s.height<=maxEdge)return {source,job};
+ const resized=image(source).resize(maxEdge,maxEdge,{fit:'inside',withoutEnlargement:true});
+ const png=await resized.clone().png({compressionLevel:9}).toBuffer();
+ if(png.length<=maxBytes)return {source:png,job:{...job,_provider_source_mime:'image/png'}};
+ const jpeg=await resized.clone().flatten({background:{r:0,g:0,b:0}}).jpeg({quality:92,mozjpeg:true}).toBuffer();
+ return {source:jpeg,job:{...job,_provider_source_mime:'image/jpeg'}};
 }
 function lineage(job){const recipe=job.recipe||job.enhancement_recipe;return {source_sha256:job.input_sha256||null,original_sha256:job.input_sha256||null,master_sha256:job.master_hash||job.master_sha256||null,family_id:job.family_id||null,recipe:recipe||null,recipe_hash:job.recipe_hash||null,recipe_version:recipe?.schema||ENHANCEMENT_CONTRACT};}
 export function masterExportGeometry(width,height,quality='hd'){
