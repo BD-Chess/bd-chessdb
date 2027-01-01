@@ -12,7 +12,7 @@ import {
   classifyTerminationKey,
   isCdbTournamentMatchup,
   isSf19TournamentMatchup,
-} from './tournament.js?v=20261230-v196lab';
+} from './tournament.js?v=20270101-v198lab';
 
 export const ENGINE_ELO_STORAGE_KEY = '8zchess_lab.engineElo.v1';
 export const ENGINE_ELO_SCHEMA = '8zchess_lab.engineElo.v1';

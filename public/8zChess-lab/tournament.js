@@ -305,12 +305,12 @@ export function classifyTerminationKey(termination) {
   const raw = String(termination || '').trim().toLowerCase();
   if (raw.includes('resign')) return 'resign';
   if (raw.includes('adjudication') && raw.includes('draw')) return 'adjDraw';
-  if (raw === 'normal' || raw.includes('mate')) return 'checkmate';
+  if (raw.includes('stalemate')) return 'stalemate';
+  if (raw.includes('insufficient')) return 'insufficient';
+  if (raw === 'normal' || raw === 'checkmate' || raw.includes('checkmate')) return 'checkmate';
   if (raw.includes('threefold') || raw.includes('repetition')) return 'threefold';
   if (raw.includes('50-move') || raw.includes('fifty')) return 'fiftyMove';
   if (raw.includes('time')) return 'timeout';
-  if (raw.includes('stalemate')) return 'stalemate';
-  if (raw.includes('insufficient')) return 'insufficient';
   return 'other';
 }
 
