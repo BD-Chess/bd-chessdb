@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-lab-v1.9.10';
+const SHELL_CACHE = '8zchess-lab-v1.9.11';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const SF19_CACHE = '8zchess-sf19-v19.0.1';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
@@ -17,11 +17,14 @@ const SHELL_ASSETS = [
   '/8zChess-lab/',
   '/8zChess-lab/index.html',
   '/8zChess-lab/styles.css',
-  '/8zChess-lab/styles.css?v=20270101-v199lab',
+  '/8zChess-lab/styles.css?v=20270102-v1911lab',
   '/8zChess-lab/boot.js',
-  '/8zChess-lab/boot.js?v=20270102-v1910',
+  '/8zChess-lab/boot.js?v=20270102-v1911lab',
   '/8zChess-lab/app.js',
-  '/8zChess-lab/app.js?v=20270102-v1910',
+  '/8zChess-lab/app.js?v=20270102-v1911lab',
+  '/8zChess-lab/image-to-fen-core.js',
+  '/8zChess-lab/image-to-fen-ui.js',
+  '/8zChess-lab/image-to-fen-ui.js?v=20270102-v1911lab',
   '/8zChess-lab/time-manager.js',
   '/8zChess-lab/time-manager.js?v=20261230-v192lab',
   '/8zChess-lab/engine-elo-tracker.js',
@@ -41,7 +44,7 @@ const SHELL_ASSETS = [
   '/8zChess-lab/tournament.js',
   '/8zChess-lab/tournament.js?v=20270101-v198lab',
   '/8zChess-lab/i18n.js',
-  '/8zChess-lab/i18n.js?v=20270101-v199lab',
+  '/8zChess-lab/i18n.js?v=20270102-v1911lab',
   '/8zChess-lab/pieces.js',
   '/8zChess-lab/top-games.js',
   '/8zChess-lab/chess-logic.js',

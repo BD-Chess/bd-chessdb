@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20270101-v199lab';
+import { detectInitialLanguage, t } from './i18n.js?v=20270102-v1911lab';
+import { createImageToFenController } from './image-to-fen-ui.js?v=20270102-v1911lab';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -6503,13 +6504,18 @@ function renderLoadModalContent() {
   byId('modalLoad').querySelector('.modal-close').textContent = tr('cancel');
   const tabTop = byId('btnLoadTabTop20');
   const tabCust = byId('btnLoadTabCustom');
+  const tabImg = byId('btnLoadTabImageFen');
   tabTop.textContent = tr('tabTop20');
   tabCust.textContent = tr('tabCustom');
+  if (tabImg) tabImg.textContent = tr('tabImageFen');
   tabTop.className = `pill-btn ${state.loadTab === 'top20' ? 'is-active-gold' : ''}`;
   tabCust.className = `pill-btn ${state.loadTab === 'custom' ? 'is-active-cyan' : ''}`;
+  if (tabImg) tabImg.className = `pill-btn ${state.loadTab === 'image' ? 'is-active-green' : ''}`;
 
   byId('loadPaneTop20').hidden = state.loadTab !== 'top20';
   byId('loadPaneCustom').hidden = state.loadTab !== 'custom';
+  const paneImg = byId('loadPaneImageFen');
+  if (paneImg) paneImg.hidden = state.loadTab !== 'image';
   byId('topGamesSearch').placeholder = tr('searchPlaceholder');
   byId('loadCustomIntro').textContent = tr('loadCustomIntro');
   byId('btnUploadPgn').textContent = tr('uploadFile');
@@ -6520,6 +6526,7 @@ function renderLoadModalContent() {
   byId('btnLoadSubmit').textContent = tr('loadSubmit');
 
   renderTopGamesList();
+  imageToFenController?.render();
 }
 
 function renderTopGamesList() {
@@ -7530,6 +7537,10 @@ function wireEvents() {
     state.loadTab = 'custom';
     renderLoadModalContent();
   });
+  byId('btnLoadTabImageFen')?.addEventListener('click', () => {
+    state.loadTab = 'image';
+    renderLoadModalContent();
+  });
   byId('topGamesSearch').addEventListener('input', (e) => {
     state.topGamesQuery = e.target.value;
     renderTopGamesList();
@@ -7889,6 +7900,24 @@ function restoreTournamentOnBoot() {
 }
 
 // ── Boot ──
+const imageToFenController = createImageToFenController({
+  tr,
+  onApplyFen: async (fen) => {
+    const err = await loadPositionOrPgn(fen);
+    if (!err) {
+      byId('modalLoad').close();
+    }
+    return err;
+  },
+  onOpenImageTab: () => {
+    state.loadTab = 'image';
+    if (!byId('modalLoad').open) {
+      openLoadModal();
+    } else {
+      renderLoadModalContent();
+    }
+  },
+});
 syncMutualLinks();
 setupBoardPointerEvents();
 wireEvents();
@@ -7921,9 +7950,10 @@ engine.init().then(() => {
 
 // Expose clean diagnostic handle for automated QA (read-only)
 window.__Z8CHESS__ = {
-  appVersion: 'v1.9.10-lab',
+  appVersion: 'v1.9.11-lab',
+  imageToFen: imageToFenController,
   getState: () => ({
-    appVersion: 'v1.9.10-lab',
+    appVersion: 'v1.9.11-lab',
     lang: prefs.lang,
     boardTheme: prefs.boardTheme,
     playMode: state.playMode,

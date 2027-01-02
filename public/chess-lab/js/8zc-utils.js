@@ -3149,6 +3149,33 @@ function jumpTo(i, { preserveTiming = false } = {}){
     getAdditionalAnalysis:()=>({cdbEnabled:settings.cdbEnabled!==false,dccEnabled:!!settings.dccEnabled,
       cdb:sourceAnalyses.CDB?.snapshot||null,dcc:latestDCCReceipt}),
     playSuggestedMove: uci => !!uci && playManualMove(uci.slice(0,2), uci.slice(2,4), uci[4] || 'q') !== 'snapback',
+    loadFenPosition: rawFen => {
+      if (playState.active || simRunning || replayRunning) {
+        pauseLab('image-fen');
+        if (playState.active) leaveActiveSession('');
+      }
+      const probe = new Chess();
+      const cleanFen = String(rawFen || '').trim();
+      if (!probe.load(cleanFen)) throw new Error('Invalid FEN position.');
+      stopInteractiveAnalysis();
+      lastLoadedPGN = null; activeTopPickPGN = null; bookFlags = [];
+      dccMoveAnnotations = {}; lastDecision = null;
+      fullHistory = []; lastMoveIndex = -1; lastAction = null; divergedIndex = -1;
+      game.reset();
+      game.load(probe.fen());
+      game.header('SetUp', '1', 'FEN', probe.fen());
+      workspace.reset();
+      window._skipDivergedReset = false;
+      updateBoard(true);
+      showOpening();
+      const titleEl = document.getElementById('gameTitle');
+      if (titleEl) {
+        titleEl.textContent = window.ChessLanguage?.getLanguage() === 'sl'
+          ? 'Položaj iz slike (FEN)'
+          : 'Position from image (FEN)';
+      }
+      return probe.fen();
+    },
     onChange: listener => { labListeners.add(listener); return () => labListeners.delete(listener); },
     analyze: (fen, options) => analyzePosition(fen, undefined, options || {}),
     getEvidence: () => labSnapshots.get(game.fen()) || null,

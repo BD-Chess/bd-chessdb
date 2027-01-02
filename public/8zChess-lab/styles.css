@@ -4196,3 +4196,330 @@ dialog.app-modal[open] {
   font-size: 9.5px;
   color: var(--muted);
 }
+
+/* ── Image -> FEN OCR Interactive Studio (v1.9.11-lab, LAB/STAGE only) ── */
+.app-modal.is-wide-load {
+  max-width: min(860px, 96vw);
+}
+
+.choice-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 540px) {
+  .choice-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ocr-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ocr-dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px;
+  border-radius: 9px;
+  border: 1.5px dashed rgba(0, 229, 255, 0.35);
+  background: rgba(8, 15, 29, 0.72);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ocr-dropzone.is-dragover {
+  border-color: var(--green);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+.ocr-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ocr-engine-pill {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.75);
+  color: var(--muted);
+}
+
+.ocr-engine-pill.is-green {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.14);
+  color: var(--green);
+}
+
+.ocr-engine-pill.is-cyan {
+  border-color: rgba(0, 229, 255, 0.55);
+  background: rgba(0, 229, 255, 0.14);
+  color: var(--cyan);
+}
+
+.ocr-engine-pill.is-amber {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.ocr-vision-btn {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  font-size: 11px;
+  border-color: rgba(168, 85, 247, 0.55);
+  background: rgba(168, 85, 247, 0.16);
+  color: #e9d5ff;
+}
+
+.ocr-vision-btn:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.28);
+  color: #ffffff;
+}
+
+.ocr-conf-banner {
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ocr-conf-banner.is-muted {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  color: var(--muted);
+}
+
+.ocr-conf-banner.is-green {
+  background: rgba(52, 211, 153, 0.11);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+}
+
+.ocr-conf-banner.is-orange {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid #ff9500;
+  color: #fde68a;
+}
+
+.ocr-workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.ocr-subcard {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(10, 16, 30, 0.86);
+}
+
+.ocr-mini-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.ocr-canvas-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #040811;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px;
+  overflow: hidden;
+}
+
+.ocr-source-canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ocr-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ocr-pal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 31px;
+  height: 31px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ocr-pal-btn .piece-svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ocr-pal-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ocr-pal-btn.is-active {
+  border-color: var(--cyan);
+  background: rgba(0, 229, 255, 0.20);
+  color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.45);
+}
+
+.ocr-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+}
+
+.ocr-sq {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ocr-sq.is-light {
+  background: var(--sq-light);
+}
+
+.ocr-sq.is-dark {
+  background: var(--sq-dark);
+}
+
+.ocr-sq:hover {
+  filter: brightness(1.07);
+}
+
+/* Mandatory prominent orange border for any square with lower OCR confidence */
+.ocr-sq.is-low-conf {
+  box-shadow: inset 0 0 0 3px #ff8c00, inset 0 0 10px rgba(255, 140, 0, 0.48);
+  z-index: 2;
+}
+
+.ocr-piece-wrap {
+  width: 88%;
+  height: 88%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ocr-coord-rank {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 800;
+  color: rgba(15, 23, 42, 0.72);
+  pointer-events: none;
+}
+
+.ocr-sq.is-dark .ocr-coord-rank,
+.ocr-sq.is-dark .ocr-coord-file {
+  color: rgba(248, 250, 252, 0.80);
+}
+
+.ocr-coord-file {
+  position: absolute;
+  bottom: 1px;
+  right: 2px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 800;
+  color: rgba(15, 23, 42, 0.72);
+  pointer-events: none;
+}
+
+.ocr-low-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #ff8c00;
+  color: #020409;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.ocr-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.ocr-fen-row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.ocr-fen-input {
+  flex: 1 1 auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.ocr-copy-btn {
+  flex: 0 0 auto;
+  padding-inline: 12px;
+}
+
+.ocr-val-msg {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.ocr-val-msg.is-ok {
+  color: var(--green);
+}
+
+.ocr-val-msg.is-err {
+  color: #fbbf24;
+}

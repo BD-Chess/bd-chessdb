@@ -4,6 +4,16 @@ import assert from 'node:assert/strict';
 import { whiteEvalRatio } from '../public/8zChess-lab/chess-logic.js';
 import { buildEvalGraphModel, buildMonotoneCubicPath } from '../public/8zChess-lab/lab-features.js';
 import { buildAutosaveSnapshot } from '../public/8zChess-lab/autosave.js';
+import {
+  MISTAKE_VAULT_KEY as PROD_MISTAKE_VAULT_KEY,
+  buildEvalGraphModel as prodBuildEvalGraphModel,
+  buildMonotoneCubicPath as prodBuildMonotoneCubicPath,
+} from '../public/8zChess/lab-features.js';
+import {
+  AUTOSAVE_KEY as PROD_AUTOSAVE_KEY,
+  AUTOSAVE_SCHEMA as PROD_AUTOSAVE_SCHEMA,
+  buildAutosaveSnapshot as prodBuildAutosaveSnapshot,
+} from '../public/8zChess/autosave.js';
 
 function extractPathNumbers(d) {
   return (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
@@ -163,4 +173,45 @@ test('autosave snapshot preserves optional evalCpWhite and source while remainin
   assert.equal(snap.moveHistory[1].source, 'sf19');
   assert.equal(snap.moveHistory[1].evalCpWhite, -15);
   assert.equal('evalCpWhite' in snap.moveHistory[2], false);
+});
+
+test('PROD public/8zChess v1.9.8: 104px dual-engine Eval Graph model & autosave evalCpWhite parity with preserved PROD storage keys', () => {
+  assert.equal(PROD_MISTAKE_VAULT_KEY, 'z8chess_mistakes_v1');
+  assert.equal(PROD_AUTOSAVE_KEY, 'z8chess_autosave_v1');
+  assert.equal(PROD_AUTOSAVE_SCHEMA, 'z8chess.autosave.v1');
+
+  const model = prodBuildEvalGraphModel({
+    totalPlies: 4,
+    viewingPly: 3,
+    labEvalHistory: { 0: 0, 1: 120, 2: -40, 3: 150, 4: -30 },
+    labEvalHistoryBySource: {
+      '8zvc': { 1: 120, 3: 150 },
+      'sf19': { 2: -40, 4: -30 },
+    },
+    evalRatioFn: whiteEvalRatio,
+  });
+  assert.equal(model.height, 104);
+  assert.equal(model.isDualEngine, true);
+  assert.equal(model.series.length, 2);
+  assert.ok(prodBuildMonotoneCubicPath(model.series[0].points).startsWith('M '));
+
+  const prodSnap = prodBuildAutosaveSnapshot({
+    state: {
+      startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+      customStart: false,
+      viewingPly: 2,
+      playMode: 'z8vcVsSf19',
+      whiteTimeRemaining: 175,
+      blackTimeRemaining: 176,
+      moveHistory: [
+        { uci: 'e2e4', san: 'e4', color: 'w', source: '8zvc', evalCpWhite: 42 },
+        { uci: 'e7e5', san: 'e5', color: 'b', source: 'sf19', evalCpWhite: -15 },
+      ],
+    },
+    prefs: { strength: 'max', timeControl: 'blitz3_2' },
+    pgn: '',
+  });
+  assert.equal(prodSnap.schema, 'z8chess.autosave.v1');
+  assert.equal(prodSnap.moveHistory[0].evalCpWhite, 42);
+  assert.equal(prodSnap.moveHistory[1].evalCpWhite, -15);
 });

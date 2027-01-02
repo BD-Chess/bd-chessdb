@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/8zChess/icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/8zChess/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/8zChess/icons/icon-192.png">
-  <link rel="stylesheet" href="/8zChess/styles.css?v=20261230-v195">
+  <link rel="stylesheet" href="/8zChess/styles.css?v=20270102-v198">
 </head>
 <body data-board-theme="blue">
   <div class="app-shell">
@@ -29,6 +29,7 @@
       </button>
       <div class="topbar-actions">
         <span id="evalPill" class="eval-pill" aria-live="polite" title="Ocena pozicije">0</span>
+        <span id="evalSf19Pill" class="eval-pill is-sf19" aria-live="polite" title="Stockfish 19" hidden>SF19: —</span>
         <button type="button" id="btnFlip" class="icon-btn is-flip" aria-label="Obrni šahovnico" title="Obrni šahovnico">⇄</button>
         <button type="button" id="btnInfo" class="icon-btn is-info" aria-label="Nastavi in o programu" title="Nastavi in o programu">ⓘ</button>
       </div>
@@ -87,6 +88,7 @@
           <div id="evalBar" class="eval-bar" role="img" aria-label="Stolpec ocene">
             <div id="evalBarTop" class="eval-bar-top"></div>
             <div class="eval-bar-mid" aria-hidden="true"></div>
+            <div id="evalSf19Marker" class="eval-bar-sf19-marker" hidden></div>
           </div>
           <div id="boardFrame" class="board-frame">
             <div id="boardGrid" class="board-grid" role="grid" aria-label="Interaktivna šahovnica"></div>
@@ -190,7 +192,7 @@
 
     <!-- Discreet Footer with R5 Attribution & Mutual Links (ChessBest & BD x AI Lab) -->
     <footer class="app-footer">
-      <span id="footerAttribution">8zChess v1.9.7 · 8zVC (C110_CV) WASM-SIMD128 · <span id="footerBuiltOnLabel">Osnovano na motorju</span> <a id="footerViridithasLink" href="https://github.com/cosmobobak/viridithas" target="_blank" rel="noopener noreferrer">Viridithas</a> (Cosmo Bobak · MIT · NNUE CC0-1.0) · <span id="footerSf19License">Stockfish 19 external UCI · GPL-3.0</span></span>
+      <span id="footerAttribution">8zChess v1.9.8 · 8zVC (C110_CV) WASM-SIMD128 · <span id="footerBuiltOnLabel">Osnovano na motorju</span> <a id="footerViridithasLink" href="https://github.com/cosmobobak/viridithas" target="_blank" rel="noopener noreferrer">Viridithas</a> (Cosmo Bobak · MIT · NNUE CC0-1.0) · <span id="footerSf19License">Stockfish 19 external UCI · GPL-3.0</span></span>
       <nav class="footer-links" aria-label="Sorodne aplikacije BD × AI Lab">
         <a id="footerChessBestLink" class="footer-link" href="/chess/" target="_blank" rel="noopener noreferrer" title="Odpri trenutni PGN v ChessBest">ChessBest ↗</a>
         <a class="footer-link is-lab" href="https://www.mdlxdcc.org/">BD × AI Lab ↗</a>
@@ -282,7 +284,6 @@
         <div class="card-section">
           <span id="tournSecGames" class="sec-kicker is-green">ŠTEVILO PARTIJ (PARNE TCEC OTVORITVE)</span>
           <div id="tournGamesChoices" class="tourn-games-grid"></div>
-          <p id="tournTcecAutoHint" class="tourn-tcec-hint">Parne TCEC otvoritve (200 · 50/50 [B+]/[Č+]) so v turnirju samodejno vklopljene.</p>
         </div>
 
         <div class="card-section">
@@ -315,16 +316,17 @@
     </div>
   </dialog>
 
-  <!-- ── Modal: Load Game / Position (Top 20 ChessBest + PGN/FEN/File) ── -->
-  <dialog id="modalLoad" class="app-modal" aria-labelledby="loadTitle">
+  <!-- ── Modal: Load Game / Position (Top 20 ChessBest + PGN/FEN/File + Image -> FEN OCR) ── -->
+  <dialog id="modalLoad" class="app-modal is-wide-load" aria-labelledby="loadTitle">
     <div class="modal-header">
       <h2 id="loadTitle">Naloži partijo / pozicijo</h2>
       <button type="button" class="modal-close" data-close-modal="modalLoad">Prekliči</button>
     </div>
     <div class="modal-body">
-      <div class="choice-grid-2">
+      <div class="choice-grid-3">
         <button type="button" id="btnLoadTabTop20" class="pill-btn is-active-gold">20 mojsterskih · ChessBest.org</button>
         <button type="button" id="btnLoadTabCustom" class="pill-btn">PGN / FEN / Datoteka</button>
+        <button type="button" id="btnLoadTabImageFen" class="pill-btn">📷 Slika → FEN</button>
       </div>
 
       <div id="loadPaneTop20" class="card-section">
@@ -347,6 +349,88 @@
         <textarea id="loadTextInput" class="pgn-textarea" spellcheck="false"></textarea>
         <div id="loadCustomError" class="err-msg" hidden></div>
         <button type="button" id="btnLoadSubmit" class="primary-cta">Naloži pozicijo / partijo</button>
+      </div>
+
+      <div id="loadPaneImageFen" class="card-section ocr-pane" hidden>
+        <div id="ocrDropZone" class="ocr-dropzone">
+          <div class="choice-grid-2">
+            <button type="button" id="btnOcrPickFile" class="pill-btn is-active-cyan">📷 Izberi sliko (PNG / JPG / WebP)</button>
+            <button type="button" id="btnOcrPasteImg" class="pill-btn is-active-gold">📋 Prilepi sliko (Ctrl+V)</button>
+          </div>
+          <input type="file" id="fileInputOcrImg" accept="image/png,image/jpeg,image/webp" hidden>
+          <div class="ocr-status-bar">
+            <span id="ocrEngineStatus" class="ocr-engine-pill is-muted"></span>
+            <button type="button" id="btnOcrVisionBoost" class="pill-btn ocr-vision-btn" disabled>✦ Preveri z Vision AI</button>
+          </div>
+          <div id="ocrConfidenceBanner" class="ocr-conf-banner is-muted"></div>
+          <div id="ocrErrorMsg" class="err-msg" hidden></div>
+        </div>
+
+        <div id="ocrWorkspace" class="ocr-workspace-grid">
+          <div id="ocrCanvasCard" class="ocr-subcard" hidden>
+            <div class="sec-head-row">
+              <span id="ocrCornerHeading" class="sec-kicker">1 · MREŽA 8×8 IN 4 VOGALI ŠAHOVNICE</span>
+              <div class="ocr-mini-actions">
+                <button type="button" id="btnOcrAutoCorners" class="elo-reset-btn">↺ Samodejno zaznaj</button>
+                <button type="button" id="btnOcrFullCorners" class="elo-reset-btn">⊡ Celotna slika</button>
+              </div>
+            </div>
+            <div class="ocr-canvas-wrap">
+              <canvas id="ocrSourceCanvas" class="ocr-source-canvas"></canvas>
+            </div>
+            <p id="ocrCornerHelp" class="toggle-desc"></p>
+          </div>
+
+          <div class="ocr-subcard">
+            <div class="sec-head-row">
+              <span id="ocrEditorHeading" class="sec-kicker is-green">2 · UREJEVALNIK ZAZNANEGA POLOŽAJA</span>
+              <div class="ocr-mini-actions">
+                <button type="button" id="btnOcrResetFromImg" class="elo-reset-btn">↺ Ponovno preberi</button>
+                <button type="button" id="btnOcrClearBoard" class="elo-reset-btn">⌫ Izprazni</button>
+              </div>
+            </div>
+            <div id="ocrPalette" class="ocr-palette" role="toolbar" aria-label="Paleta figur"></div>
+            <div id="ocrEditorGrid" class="ocr-editor-grid" role="grid" aria-label="Zaznana šahovnica 8×8"></div>
+          </div>
+        </div>
+
+        <div class="ocr-meta-grid">
+          <div class="ocr-subcard">
+            <span id="ocrOrientLabel" class="sec-kicker">ORIENTACIJA ŠAHOVNICE</span>
+            <div class="choice-grid-2">
+              <button type="button" id="btnOcrOrientWhite" class="pill-btn is-active-cyan">⬇ Beli spodaj</button>
+              <button type="button" id="btnOcrOrientBlack" class="pill-btn">⬆ Črni spodaj</button>
+            </div>
+          </div>
+          <div class="ocr-subcard">
+            <span id="ocrTurnLabel" class="sec-kicker is-green">NA POTEZI</span>
+            <div class="choice-grid-2">
+              <button type="button" id="btnOcrTurnW" class="pill-btn is-active-green">○ Beli (w)</button>
+              <button type="button" id="btnOcrTurnB" class="pill-btn">● Črni (b)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ocr-subcard">
+          <span id="ocrCastlingLabel" class="sec-kicker is-gold">ROŠADE (KQkq)</span>
+          <div class="choice-grid-4">
+            <button type="button" id="btnOcrCastle_K" class="pill-btn">Beli O-O (K)</button>
+            <button type="button" id="btnOcrCastle_Q" class="pill-btn">Beli O-O-O (Q)</button>
+            <button type="button" id="btnOcrCastle_k" class="pill-btn">Črni O-O (k)</button>
+            <button type="button" id="btnOcrCastle_q" class="pill-btn">Črni O-O-O (q)</button>
+          </div>
+        </div>
+
+        <div class="ocr-subcard">
+          <span id="ocrFenLabel" class="sec-kicker">TOČEN FEN ZAPIS</span>
+          <div class="ocr-fen-row">
+            <input type="text" id="ocrFenOutput" class="search-input ocr-fen-input" spellcheck="false" autocomplete="off">
+            <button type="button" id="btnOcrCopyFen" class="pill-btn is-active-gold ocr-copy-btn">Kopiraj FEN</button>
+          </div>
+          <div id="ocrValidationStatus" class="ocr-val-msg is-ok"></div>
+        </div>
+
+        <button type="button" id="btnOcrApplyFen" class="primary-cta">✓ Naloži FEN v analizo</button>
       </div>
     </div>
   </dialog>
@@ -566,6 +650,6 @@
   </dialog>
 
   <!-- Self-hosted chess.js loader with clean dual-domain fallback (/chess/js/chess.min.js -> /js/chess.min.js) -->
-  <script src="/8zChess/boot.js?v=20270102-v197" type="module"></script>
+  <script src="/8zChess/boot.js?v=20270102-v198" type="module"></script>
 </body>
 </html>

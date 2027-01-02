@@ -49,6 +49,9 @@ export function buildAutosaveSnapshot({ state, prefs, pgn, playerColor = null })
       uci: String(m.uci || ''),
       san: String(m.san || ''),
       ...(VALID_MOVE_SOURCES.has(m.source) ? { source: m.source } : {}),
+      ...(m.evalCpWhite != null && Number.isFinite(Number(m.evalCpWhite))
+        ? { evalCpWhite: Math.round(Number(m.evalCpWhite)) }
+        : {}),
     })),
     gameMode: VALID_MODES.has(state.playMode) ? state.playMode : 'playWhite',
     playerColor: playerColor === 'w' || playerColor === 'b' ? playerColor : null,
@@ -160,6 +163,9 @@ export function reconstructGameFromAutosave(
         fullmove,
         fenAfter,
         ...(item && typeof item === 'object' && VALID_MOVE_SOURCES.has(item.source) ? { source: item.source } : {}),
+        ...(item && typeof item === 'object' && item.evalCpWhite != null && Number.isFinite(Number(item.evalCpWhite))
+          ? { evalCpWhite: Math.round(Number(item.evalCpWhite)) }
+          : {}),
       });
       const rk = repetitionKey(fenAfter);
       repetitionCounts[rk] = (repetitionCounts[rk] || 0) + 1;

@@ -8,6 +8,10 @@
   const ignored=node=>!!(node.nodeType===1?node:node.parentElement)?.closest?.(preserve);
   const TO_SL = new Map(Object.entries({
     "DCC Fragility":"DCC Krhkost",
+    "📷 Image → FEN":"📷 Slika → FEN",
+    "Image → FEN":"Slika → FEN",
+    "Load a chessboard image and convert it to exact FEN (or press Ctrl+V)":"Naloži sliko šahovnice in jo pretvori v točen FEN (ali pritisni Ctrl+V)",
+    "Position from image (FEN)":"Položaj iz slike (FEN)",
     "Fragility Lab":"Laboratorij krhkosti",
     "Fragility Visualizer":"Vizualizator krhkosti",
     "GUI Gallery":"Galerija vmesnika",

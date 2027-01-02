@@ -1,12 +1,12 @@
-/* 8zChess Standalone PWA Service Worker (v1.9.7)
- * Strictly scoped to /8zChess/ with SHELL_CACHE ('8zchess-v1.9.7') and zero-mix update guard.
+/* 8zChess Standalone PWA Service Worker (v1.9.8)
+ * Strictly scoped to /8zChess/ with SHELL_CACHE ('8zchess-v1.9.8') and zero-mix update guard.
  * Shares immutable 52.4 MB NNUE v109 binary cache (ENGINE_CACHE) safely.
  * Applies CORP/COEP isolation headers to /chess/vendor/stockfish-full/* (Stockfish 19 WASM, GPL-3.0).
  * SPDX-License-Identifier: MIT
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-v1.9.7';
+const SHELL_CACHE = '8zchess-v1.9.8';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const SF19_CACHE = '8zchess-sf19-v19.0.1';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
@@ -16,11 +16,14 @@ const SHELL_ASSETS = [
   '/8zChess/',
   '/8zChess/index.html',
   '/8zChess/styles.css',
-  '/8zChess/styles.css?v=20261230-v195',
+  '/8zChess/styles.css?v=20270102-v198',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20270102-v197',
+  '/8zChess/boot.js?v=20270102-v198',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20270102-v197',
+  '/8zChess/app.js?v=20270102-v198',
+  '/8zChess/image-to-fen-core.js',
+  '/8zChess/image-to-fen-ui.js',
+  '/8zChess/image-to-fen-ui.js?v=20270102-v198',
   '/8zChess/time-manager.js',
   '/8zChess/time-manager.js?v=20261230-v195',
   '/8zChess/engine-elo-tracker.js',
@@ -28,9 +31,9 @@ const SHELL_ASSETS = [
   '/8zChess/engine-elo-ui.js',
   '/8zChess/engine-elo-ui.js?v=20270101-v196',
   '/8zChess/lab-features.js',
-  '/8zChess/lab-features.js?v=20261230-v195',
+  '/8zChess/lab-features.js?v=20270102-v198',
   '/8zChess/autosave.js',
-  '/8zChess/autosave.js?v=20261230-v195',
+  '/8zChess/autosave.js?v=20270102-v198',
   '/8zChess/pgn-transfer.js',
   '/8zChess/pgn-transfer.js?v=20261230-v180',
   '/8zChess/chessdb-client.js',
@@ -40,7 +43,7 @@ const SHELL_ASSETS = [
   '/8zChess/tournament.js',
   '/8zChess/tournament.js?v=20270101-v196',
   '/8zChess/i18n.js',
-  '/8zChess/i18n.js?v=20270101-v196',
+  '/8zChess/i18n.js?v=20270102-v198',
   '/8zChess/pieces.js',
   '/8zChess/top-games.js',
   '/8zChess/chess-logic.js',

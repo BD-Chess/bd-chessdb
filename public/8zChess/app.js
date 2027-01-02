@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { detectInitialLanguage, t } from './i18n.js?v=20270101-v196';
+import { detectInitialLanguage, t } from './i18n.js?v=20270102-v198';
+import { createImageToFenController } from './image-to-fen-ui.js?v=20270102-v198';
 import { getPieceSvg } from './pieces.js';
 import { TOP_CHESSBEST_GAMES } from './top-games.js';
 import {
@@ -69,7 +70,7 @@ import {
   loadAutosaveSnapshot,
   shouldRestoreAutosave,
   reconstructGameFromAutosave,
-} from './autosave.js?v=20261230-v195';
+} from './autosave.js?v=20270102-v198';
 import {
   ChessDbClient,
   cdbFenKey,
@@ -126,7 +127,8 @@ import {
   deleteMistakeEntry,
   computeSplitBrainDiff,
   mergeTournamentPgns,
-} from './lab-features.js?v=20261230-v195';
+  buildEvalGraphModel,
+} from './lab-features.js?v=20270102-v198';
 
 const PREFS_KEY = 'z8chess.web.prefs.v1';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -246,6 +248,7 @@ const state = {
   downloadTotalMb: '52.4',
   activePanelTab: 'moves', // 'moves' | 'thinking' | 'stats'
   evalCpWhite: 0,
+  sf19EvalCpWhite: null,
   inspectorDepth: 0,
   inspectorNodes: 0,
   inspectorNps: 0,
@@ -303,7 +306,7 @@ const state = {
 
   // New Game modal draft
   draftNewTab: 'single', // 'single' | 'tournament'
-  draftSide: 'white', // 'white' | 'black' | 'random' | 'twoPlayer' | 'engineVsEngine' | 'humanVsCdbWhite' | 'z8vcVsCdb' | 'cdbVsZ8vc'
+  draftSide: 'white', // 'white' | 'black' | 'random' | 'twoPlayer' (Single Game = 100% human play)
   draftStartPos: 'standard', // 'standard' | 'tcec'
   draftPlayLearn: false,
   draftCdbPolicy: prefs.cdbMovePolicy,
@@ -329,8 +332,9 @@ const state = {
   pendingHumanStyle: null,
   lastKnownBestMoveUci: null,
 
-  // 8zChess Lab RHPi Features runtime state (v1.9.5)
+  // 8zChess Coaching & Analysis Features runtime state (v1.9.8)
   labEvalHistory: { 0: 0 },
+  labEvalHistoryBySource: { '8zvc': {}, 'sf19': {} },
   labRefutationOffer: null,
   labRefutationPlayback: null,
   labSocraticState: null,
@@ -1157,9 +1161,55 @@ function clearLabPositionOverlays({ clearRefutationOffer = false } = {}) {
   }
 }
 
-function recordLabEvalForPly(ply, scoreCpWhite) {
-  if (!Number.isFinite(Number(scoreCpWhite))) return;
-  state.labEvalHistory[ply] = Math.round(Number(scoreCpWhite));
+function createEmptyEvalHistoryBySource() {
+  return { '8zvc': {}, 'sf19': {} };
+}
+
+function resetLabEvalState(initialFen = START_FEN) {
+  const startCp = initialFen === START_FEN ? 0 : Math.round(Number(staticEvalWhite(initialFen)) || 0);
+  state.labEvalHistory = { 0: startCp };
+  state.labEvalHistoryBySource = createEmptyEvalHistoryBySource();
+}
+
+function pruneLabEvalHistoryAfterPly(maxPly) {
+  const limit = Math.max(0, Math.floor(Number(maxPly) || 0));
+  for (const key of Object.keys(state.labEvalHistory || {})) {
+    if (Number(key) > limit) delete state.labEvalHistory[key];
+  }
+  for (const src of ['8zvc', 'sf19']) {
+    const bucket = state.labEvalHistoryBySource?.[src];
+    if (!bucket) continue;
+    for (const key of Object.keys(bucket)) {
+      if (Number(key) > limit) delete bucket[key];
+    }
+  }
+}
+
+function recordLabEvalForPly(ply, scoreCpWhite, source = null) {
+  const p = Number(ply);
+  const cp = Number(scoreCpWhite);
+  if (!Number.isInteger(p) || p < 0 || !Number.isFinite(cp)) return;
+  const rounded = Math.round(cp);
+  state.labEvalHistory[p] = rounded;
+  if (!state.labEvalHistoryBySource) {
+    state.labEvalHistoryBySource = createEmptyEvalHistoryBySource();
+  }
+  if (source === '8zvc' || source === 'sf19') {
+    state.labEvalHistoryBySource[source][p] = rounded;
+  }
+}
+
+function recordMultiPvEvalForPly(targetPly, scoreCpWhite) {
+  const bySource = state.labEvalHistoryBySource;
+  if (bySource?.sf19?.[targetPly] != null) return;
+  const hasSf19Any = Object.keys(bySource?.sf19 || {}).length > 0;
+  const has8zvcMove = state.moveHistory.some((m) => m?.source === '8zvc');
+  const resolvedSource = hasSf19Any && !has8zvcMove ? null : '8zvc';
+  recordLabEvalForPly(targetPly, scoreCpWhite, resolvedSource);
+  const entry = targetPly > 0 ? state.moveHistory[targetPly - 1] : null;
+  if (entry && Number.isFinite(Number(scoreCpWhite))) {
+    entry.evalCpWhite = Math.round(Number(scoreCpWhite));
+  }
 }
 
 function applyMultiPvSnapshot(snap, fen = displayedFen()) {
@@ -1173,7 +1223,7 @@ function applyMultiPvSnapshot(snap, fen = displayedFen()) {
   if (snap.lines[0]) {
     state.evalCpWhite = snap.lines[0].scoreCpWhite;
     if (fenCacheKey(fen) === fenCacheKey(displayedFen())) {
-      recordLabEvalForPly(state.viewingPly, snap.lines[0].scoreCpWhite);
+      recordMultiPvEvalForPly(state.viewingPly, snap.lines[0].scoreCpWhite);
     }
     if (isViewingLive() && isHumanTurn()) {
       state.lastKnownBestMoveUci = snap.lines[0].uciMove;
@@ -1407,7 +1457,11 @@ function applyEngineResultAndCommit({ fen, bestUci, snapshot, engineKey = '8zvc'
     state.inspectorNps = snapshot.nps;
     state.inspectorLines = snapshot.lines;
     if (snapshot.lines[0]) {
-      state.evalCpWhite = snapshot.lines[0].scoreCpWhite;
+      if (engineKey === 'sf19') {
+        state.sf19EvalCpWhite = snapshot.lines[0].scoreCpWhite;
+      } else {
+        state.evalCpWhite = snapshot.lines[0].scoreCpWhite;
+      }
     }
   }
 
@@ -1812,7 +1866,11 @@ function scheduleEngineMove(delayMs = 0, engineKey = '8zvc') {
             state.analysisSnapshotFen = fen;
           }
           if (snap.lines[0]) {
-            state.evalCpWhite = snap.lines[0].scoreCpWhite;
+            if (isSf19Turn) {
+              state.sf19EvalCpWhite = snap.lines[0].scoreCpWhite;
+            } else {
+              state.evalCpWhite = snap.lines[0].scoreCpWhite;
+            }
           }
           renderHeader();
           renderEvalBar();
@@ -1863,7 +1921,10 @@ function scheduleEngineMove(delayMs = 0, engineKey = '8zvc') {
             state.analysisSnapshot = res.snapshot;
             state.analysisSnapshotFen = fen;
           }
-          if (res.snapshot.lines[0]) state.evalCpWhite = res.snapshot.lines[0].scoreCpWhite;
+          if (res.snapshot.lines[0]) {
+            if (isSf19Turn) state.sf19EvalCpWhite = res.snapshot.lines[0].scoreCpWhite;
+            else state.evalCpWhite = res.snapshot.lines[0].scoreCpWhite;
+          }
         }
         renderAll();
         return;
@@ -2390,6 +2451,7 @@ function branchIfReviewingHistory() {
   const keep = Math.max(0, Math.min(state.viewingPly, state.moveHistory.length));
   state.moveHistory = state.moveHistory.slice(0, keep);
   state.timelineFens = state.timelineFens.slice(0, keep + 1);
+  pruneLabEvalHistoryAfterPly(keep);
   rebuildRepetitionCounts();
   state.status = { type: 'ongoing', winner: null };
 }
@@ -2527,10 +2589,10 @@ function commitMove(moveObj, meta = null) {
     ...(meta?.nps ? { nps: meta.nps } : {}),
   });
   state.viewingPly = state.moveHistory.length;
-  recordLabEvalForPly(
-    state.viewingPly,
-    meta?.evaluatedScoreWhite != null ? meta.evaluatedScoreWhite : staticEvalWhite(nextFen)
-  );
+  const moveEvalCpWhite =
+    meta?.evaluatedScoreWhite != null ? meta.evaluatedScoreWhite : staticEvalWhite(nextFen);
+  const moveEvalSource = meta?.source || null;
+  recordLabEvalForPly(state.viewingPly, moveEvalCpWhite, moveEvalSource);
   clearLabPositionOverlays({ clearRefutationOffer: isStandardHumanMove });
   state.selectedSquare = null;
   state.legalMovesForSelection = [];
@@ -3046,7 +3108,8 @@ async function resetGame({ opening = null, preserveTournament = false } = {}) {
   state.legalMovesForSelection = [];
   state.pendingPromotion = null;
   state.evalCpWhite = staticEvalWhite(startFen);
-  state.labEvalHistory = { 0: state.evalCpWhite };
+  state.sf19EvalCpWhite = null;
+  resetLabEvalState(startFen);
   clearLabPositionOverlays({ clearRefutationOffer: true });
   state.hintMove = null;
   state.analysisSnapshot = null;
@@ -3120,9 +3183,7 @@ async function undoMove() {
   }
 
   state.viewingPly = state.moveHistory.length;
-  for (const k of Object.keys(state.labEvalHistory)) {
-    if (Number(k) > state.viewingPly) delete state.labEvalHistory[k];
-  }
+  pruneLabEvalHistoryAfterPly(state.viewingPly);
   clearLabPositionOverlays({ clearRefutationOffer: true });
   rebuildRepetitionCounts();
   state.selectedSquare = null;
@@ -3168,6 +3229,7 @@ function selectPly(ply) {
     triggerLiveAnalysis();
   } else {
     state.evalCpWhite = staticEvalWhite(displayedFen());
+    state.sf19EvalCpWhite = null;
   }
   persistAutosave();
   renderAll();
@@ -3207,10 +3269,15 @@ async function loadPositionOrPgn(rawText, { loadedGameMeta = null, keepStatsTab 
   state.timelineFens = [parsed.startFen, ...parsed.moves.map((m) => m.fenAfter)];
   state.moveHistory = parsed.moves;
   state.viewingPly = parsed.moves.length;
-  state.labEvalHistory = {};
-  state.timelineFens.forEach((f, idx) => {
-    state.labEvalHistory[idx] = staticEvalWhite(f);
-  });
+  resetLabEvalState(state.timelineFens[0] || START_FEN);
+  for (let p = 1; p <= state.moveHistory.length; p++) {
+    const m = state.moveHistory[p - 1];
+    const cp =
+      m?.evalCpWhite != null && Number.isFinite(Number(m.evalCpWhite))
+        ? Number(m.evalCpWhite)
+        : staticEvalWhite(state.timelineFens[p] || START_FEN);
+    recordLabEvalForPly(p, cp, m?.evalCpWhite != null ? (m.source || null) : null);
+  }
   clearLabPositionOverlays({ clearRefutationOffer: true });
   rebuildRepetitionCounts();
 
@@ -3274,6 +3341,7 @@ async function loadPositionOrPgn(rawText, { loadedGameMeta = null, keepStatsTab 
   state.evalCpWhite = state.loadedGameMeta?.finalEvalCpWhite != null
     ? state.loadedGameMeta.finalEvalCpWhite
     : staticEvalWhite(finalFen);
+  state.sf19EvalCpWhite = null;
   startClockIfNeeded();
   persistAutosave();
   renderAll();
@@ -3691,9 +3759,28 @@ function renderHeader() {
   }
 
   const evalPill = byId('evalPill');
-  evalPill.textContent = formatScore(state.evalCpWhite, prefs.evalFormat);
-  evalPill.classList.toggle('is-black-adv', state.evalCpWhite < 0);
-  evalPill.title = tr('evalPillTitle');
+  const sf19Pill = byId('evalSf19Pill');
+  const isSf19Mode = isSf19TournamentMatchup(state.playMode);
+  const z8ScoreStr = formatScore(state.evalCpWhite, prefs.evalFormat);
+  if (isSf19Mode) {
+    evalPill.textContent = `8zVC: ${z8ScoreStr}`;
+    evalPill.classList.add('is-dual');
+    evalPill.classList.toggle('is-black-adv', state.evalCpWhite < 0);
+    evalPill.title = `8zVC: ${z8ScoreStr}`;
+    if (sf19Pill) {
+      const hasSf19Eval = state.sf19EvalCpWhite !== null && Number.isFinite(Number(state.sf19EvalCpWhite));
+      const sfStr = hasSf19Eval ? formatScore(state.sf19EvalCpWhite, prefs.evalFormat) : '—';
+      sf19Pill.textContent = `SF19: ${sfStr}`;
+      sf19Pill.title = `Stockfish 19: ${sfStr}`;
+      sf19Pill.hidden = false;
+    }
+  } else {
+    evalPill.textContent = z8ScoreStr;
+    evalPill.classList.remove('is-dual');
+    evalPill.classList.toggle('is-black-adv', state.evalCpWhite < 0);
+    evalPill.title = tr('evalPillTitle');
+    if (sf19Pill) sf19Pill.hidden = true;
+  }
 
   byId('btnBrandSettings').setAttribute('aria-label', tr('brandAria'));
   byId('btnFlip').setAttribute('aria-label', tr('flipBoard'));
@@ -4173,53 +4260,214 @@ function mergeTournamentPgnTexts(pgnTexts) {
   return merged;
 }
 
+let evalGraphClipSeq = 0;
+
+function createSvgEl(tag, attrs = {}) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v != null) el.setAttribute(k, String(v));
+  }
+  return el;
+}
+
 function buildEvalGraphCard() {
   if (!prefs.labFeatures?.analysisCockpit || state.moveHistory.length < 2) return null;
   const totalPlies = state.moveHistory.length;
+
+  const model = buildEvalGraphModel({
+    totalPlies,
+    viewingPly: state.viewingPly,
+    labEvalHistory: state.labEvalHistory,
+    labEvalHistoryBySource: state.labEvalHistoryBySource,
+    fallbackEvalAtPly: (p) => staticEvalWhite(state.timelineFens[p] || START_FEN),
+    evalRatioFn: whiteEvalRatio,
+    width: 1000,
+    height: 104,
+    padY: 6,
+  });
+
   const card = document.createElement('div');
   card.className = 'eval-graph-card';
+
   const head = document.createElement('div');
   head.className = 'eval-graph-head';
+
+  const headLeft = document.createElement('div');
+  headLeft.className = 'eval-graph-head-left';
+
   const ttl = document.createElement('span');
   ttl.textContent = tr('labEvalGraphTitle');
-  const curVal = document.createElement('span');
-  const curCp = state.labEvalHistory[state.viewingPly] ?? state.evalCpWhite ?? 0;
-  curVal.textContent = `Ply ${state.viewingPly}/${totalPlies} · ${formatScore(curCp, prefs.evalFormat)}`;
-  head.append(ttl, curVal);
+  headLeft.append(ttl);
 
-  const W = 300;
-  const H = 58;
-  const pts = [];
-  for (let p = 0; p <= totalPlies; p++) {
-    const cp = state.labEvalHistory[p] ?? staticEvalWhite(state.timelineFens[p] || START_FEN);
-    const ratio = whiteEvalRatio(cp); // 0..1 (1 = white winning)
-    const x = (p / totalPlies) * W;
-    const y = (1 - ratio) * (H - 8) + 4;
-    pts.push({ p, x, y });
+  if (model.isDualEngine) {
+    const legend = document.createElement('span');
+    legend.className = 'eval-graph-legend';
+
+    const leg8z = document.createElement('span');
+    leg8z.className = 'eval-graph-legend-item';
+    leg8z.dataset.evalSeries = '8zvc';
+    leg8z.textContent = '● 8zVC';
+
+    const legSf = document.createElement('span');
+    legSf.className = 'eval-graph-legend-item';
+    legSf.dataset.evalSeries = 'sf19';
+    legSf.textContent = '● SF19';
+
+    legend.append(leg8z, legSf);
+    headLeft.append(legend);
   }
-  const polyPoints = pts.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
-  const curPt = pts[Math.max(0, Math.min(state.viewingPly, pts.length - 1))];
 
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('class', 'eval-graph-svg');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', tr('labEvalGraphTitle'));
-  svg.innerHTML =
-    `<line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4 4" stroke-width="1"/>` +
-    `<polyline fill="none" stroke="#34d399" stroke-width="2" points="${polyPoints}"/>` +
-    `<circle cx="${curPt.x.toFixed(1)}" cy="${curPt.y.toFixed(1)}" r="4" fill="#f59e0b" stroke="#020409" stroke-width="1.5"/>`;
+  const curVal = document.createElement('span');
+  const curCp = Number.isFinite(model.cursor?.cp)
+    ? model.cursor.cp
+    : (state.labEvalHistory[state.viewingPly] ?? state.evalCpWhite ?? 0);
+  curVal.textContent = `Ply ${state.viewingPly}/${totalPlies} · ${formatScore(curCp, prefs.evalFormat)}`;
+  head.append(headLeft, curVal);
 
-  svg.addEventListener('click', (e) => {
-    const rect = svg.getBoundingClientRect();
+  const stage = document.createElement('div');
+  stage.className = 'eval-graph-stage';
+
+  const clipUid = ++evalGraphClipSeq;
+  const clipAboveId = `eval-clip-above-${clipUid}`;
+  const clipBelowId = `eval-clip-below-${clipUid}`;
+
+  const svg = createSvgEl('svg', {
+    viewBox: `0 0 ${model.width} ${model.height}`,
+    preserveAspectRatio: 'none',
+    class: 'eval-graph-svg',
+    role: 'img',
+    'aria-label': tr('labEvalGraphTitle'),
+  });
+
+  const defs = createSvgEl('defs');
+  const clipAbove = createSvgEl('clipPath', { id: clipAboveId });
+  clipAbove.append(
+    createSvgEl('rect', {
+      x: 0,
+      y: 0,
+      width: model.width,
+      height: model.refs.zero.y.toFixed(2),
+    })
+  );
+  const clipBelow = createSvgEl('clipPath', { id: clipBelowId });
+  clipBelow.append(
+    createSvgEl('rect', {
+      x: 0,
+      y: model.refs.zero.y.toFixed(2),
+      width: model.width,
+      height: (model.height - model.refs.zero.y).toFixed(2),
+    })
+  );
+  defs.append(clipAbove, clipBelow);
+  svg.append(defs);
+
+  // Subtle positive/negative translucent fills above & below 0.00
+  for (const s of model.series) {
+    if (!s.areaPath) continue;
+    const fillModifier = model.isDualEngine ? ' is-dual' : '';
+    svg.append(
+      createSvgEl('path', {
+        d: s.areaPath,
+        'clip-path': `url(#${clipAboveId})`,
+        class: `eval-svg-fill-above${fillModifier}`,
+        'data-eval-series': s.id,
+      }),
+      createSvgEl('path', {
+        d: s.areaPath,
+        'clip-path': `url(#${clipBelowId})`,
+        class: `eval-svg-fill-below${fillModifier}`,
+        'data-eval-series': s.id,
+      })
+    );
+  }
+
+  // Subtle +5 / -5 reference lines and dashed 0.00 center line
+  for (const ref of [model.refs.plus5, model.refs.minus5]) {
+    svg.append(
+      createSvgEl('line', {
+        x1: 0,
+        y1: ref.y.toFixed(2),
+        x2: model.width,
+        y2: ref.y.toFixed(2),
+        class: 'eval-svg-ref-line',
+        'vector-effect': 'non-scaling-stroke',
+      })
+    );
+  }
+  svg.append(
+    createSvgEl('line', {
+      x1: 0,
+      y1: model.refs.zero.y.toFixed(2),
+      x2: model.width,
+      y2: model.refs.zero.y.toFixed(2),
+      class: 'eval-svg-zero-line',
+      'vector-effect': 'non-scaling-stroke',
+    })
+  );
+
+  // Smooth monotone curves (1 green curve or 2 separate 8zVC + SF19 curves)
+  for (const s of model.series) {
+    if (!s.linePath) continue;
+    svg.append(
+      createSvgEl('path', {
+        d: s.linePath,
+        fill: 'none',
+        stroke: s.color,
+        'stroke-width': model.isDualEngine ? '1.9' : '2.1',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'vector-effect': 'non-scaling-stroke',
+        class: 'eval-svg-curve',
+        'data-eval-series': s.id,
+      })
+    );
+  }
+
+  stage.append(svg);
+
+  // Non-stretched crisp HTML labels for +5 and -5
+  for (const ref of [model.refs.plus5, model.refs.minus5]) {
+    const lbl = document.createElement('span');
+    lbl.className = 'eval-graph-ref-label';
+    lbl.textContent = ref.label;
+    lbl.style.top = `${ref.yPct.toFixed(2)}%`;
+    stage.append(lbl);
+  }
+
+  // Non-stretched dot for single-point engine series
+  for (const s of model.series) {
+    if (!s.isSinglePoint || !s.points[0]) continue;
+    const pt = s.points[0];
+    const sDot = document.createElement('span');
+    sDot.className = 'eval-graph-series-dot';
+    sDot.dataset.evalSeries = s.id;
+    sDot.style.left = `${pt.xPct.toFixed(3)}%`;
+    sDot.style.top = `${pt.yPct.toFixed(3)}%`;
+    stage.append(sDot);
+  }
+
+  // Vertical cursor line + perfectly circular non-stretched viewingPly marker
+  const cursorLine = document.createElement('span');
+  cursorLine.className = 'eval-graph-cursor-line';
+  cursorLine.style.left = `${model.cursor.xPct.toFixed(3)}%`;
+
+  const dot = document.createElement('span');
+  dot.className = 'eval-graph-dot';
+  dot.dataset.evalSeries = model.cursor.source || 'combined';
+  dot.style.left = `${model.cursor.xPct.toFixed(3)}%`;
+  dot.style.top = `${model.cursor.yPct.toFixed(3)}%`;
+
+  stage.append(cursorLine, dot);
+
+  stage.addEventListener('click', (e) => {
+    const rect = stage.getBoundingClientRect();
     if (!rect.width) return;
     const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const targetPly = Math.round(frac * totalPlies);
     selectPly(targetPly);
   });
 
-  card.append(head, svg);
+  card.append(head, stage);
   return card;
 }
 
@@ -4971,6 +5219,29 @@ function renderEvalBar() {
   const topFrac = state.boardFlipped ? wFrac : (1.0 - wFrac);
   bar.classList.toggle('is-flipped', state.boardFlipped);
   topEl.style.height = `${Math.max(2, Math.min(98, topFrac * 100)).toFixed(2)}%`;
+
+  const sfMarker = byId('evalSf19Marker');
+  const showSf19 =
+    isSf19TournamentMatchup(state.playMode) &&
+    state.sf19EvalCpWhite !== null &&
+    Number.isFinite(Number(state.sf19EvalCpWhite));
+  if (sfMarker) {
+    sfMarker.hidden = !showSf19;
+    if (showSf19) {
+      const sfFrac = whiteEvalRatio(state.sf19EvalCpWhite);
+      const sfTopFrac = state.boardFlipped ? sfFrac : (1.0 - sfFrac);
+      sfMarker.style.top = `${Math.max(2, Math.min(98, sfTopFrac * 100)).toFixed(2)}%`;
+      const sfScoreStr = formatScore(state.sf19EvalCpWhite, prefs.evalFormat);
+      const tip = `SF19: ${sfScoreStr}`;
+      sfMarker.title = tip;
+      sfMarker.setAttribute('aria-label', tip);
+      bar.title = `8zVC: ${formatScore(state.evalCpWhite, prefs.evalFormat)} · ${tip}`;
+    } else {
+      sfMarker.removeAttribute('title');
+      sfMarker.removeAttribute('aria-label');
+      bar.removeAttribute('title');
+    }
+  }
 }
 
 function renderBoard() {
@@ -5971,14 +6242,13 @@ function renderAll() {
 }
 
 // ── Modal: New Game ──
+const SINGLE_HUMAN_SIDES = new Set(['white', 'black', 'random', 'twoPlayer']);
+
 function openNewGameModal() {
   if (state.playMode === 'playWhite' || state.playMode === 'playLearnWhite') state.draftSide = 'white';
   else if (state.playMode === 'playBlack' || state.playMode === 'playLearnBlack') state.draftSide = 'black';
   else if (state.playMode === 'twoPlayer') state.draftSide = 'twoPlayer';
-  else if (state.playMode === 'humanVsCdbWhite') state.draftSide = 'humanVsCdbWhite';
-  else if (state.playMode === 'z8vcVsCdb') state.draftSide = 'z8vcVsCdb';
-  else if (state.playMode === 'cdbVsZ8vc') state.draftSide = 'cdbVsZ8vc';
-  else state.draftSide = 'engineVsEngine';
+  else state.draftSide = 'white'; // Safe fallback to Play White for legacy/engine-match modes
   state.draftPlayLearn = isPlayLearnMode();
   state.draftCdbPolicy = prefs.cdbMovePolicy;
   state.draftTimeControl = prefs.timeControl;
@@ -6076,8 +6346,6 @@ function renderNewGameModalContent() {
   }
 
   byId('tournSecGames').textContent = tr('tournSecGames');
-  const tcecHintEl = byId('tournTcecAutoHint');
-  if (tcecHintEl) tcecHintEl.textContent = tr('tournTcecAutoHint');
   const gWrap = byId('tournGamesChoices');
   gWrap.innerHTML = '';
   for (const n of TOURNAMENT_GAME_COUNTS) {
@@ -6098,6 +6366,9 @@ function renderNewGameModalContent() {
   byId('tournAdjDesc').textContent = tr('tournAdjDesc');
   byId('tournAdjudicateToggle').checked = state.draftTournAdjudicate;
 
+  if (!SINGLE_HUMAN_SIDES.has(state.draftSide)) {
+    state.draftSide = 'white';
+  }
   const sideWrap = byId('newSideChoices');
   sideWrap.innerHTML = '';
   const sides = [
@@ -6105,10 +6376,6 @@ function renderNewGameModalContent() {
     { id: 'black', label: tr('modeBlack'), cls: 'is-active-green' },
     { id: 'random', label: tr('modeRandom'), cls: 'is-active-cyan' },
     { id: 'twoPlayer', label: tr('mode2P'), cls: 'is-active-cyan' },
-    { id: 'engineVsEngine', label: tr('modeEvE'), cls: 'is-active-gold' },
-    { id: 'humanVsCdbWhite', label: tr('modeHumanVsCdb'), cls: 'is-active-cyan' },
-    { id: 'z8vcVsCdb', label: tr('mode8zvcVsCdb'), cls: 'is-active-gold' },
-    { id: 'cdbVsZ8vc', label: tr('modeCdbVs8zvc'), cls: 'is-active-gold' },
   ];
   for (const s of sides) {
     const b = document.createElement('button');
@@ -6128,17 +6395,8 @@ function renderNewGameModalContent() {
 
   const cdbPolicyBox = byId('newCdbPolicyBox');
   if (cdbPolicyBox) {
-    const showCdbPol = isCdbMatchMode(state.draftSide);
-    cdbPolicyBox.hidden = !showCdbPol;
-    if (showCdbPol) {
-      byId('newCdbPolicyLabel').textContent = tr('cdbPolicyLabel');
-      const bBest = byId('btnNewCdbBest');
-      const bVar = byId('btnNewCdbVariety');
-      bBest.textContent = tr('cdbPolicyBest');
-      bVar.textContent = tr('cdbPolicyVariety');
-      bBest.className = `pill-btn ${state.draftCdbPolicy === 'best' ? 'is-active-cyan' : ''}`;
-      bVar.className = `pill-btn ${state.draftCdbPolicy === 'variety' ? 'is-active-cyan' : ''}`;
-    }
+    // Single Game is 100% human play; engine/CDB matchups live exclusively in Internal Tournament.
+    cdbPolicyBox.hidden = true;
   }
 
   const plToggle = byId('newPlayLearnToggle');
@@ -6238,13 +6496,18 @@ function renderLoadModalContent() {
   byId('modalLoad').querySelector('.modal-close').textContent = tr('cancel');
   const tabTop = byId('btnLoadTabTop20');
   const tabCust = byId('btnLoadTabCustom');
+  const tabImg = byId('btnLoadTabImageFen');
   tabTop.textContent = tr('tabTop20');
   tabCust.textContent = tr('tabCustom');
+  if (tabImg) tabImg.textContent = tr('tabImageFen');
   tabTop.className = `pill-btn ${state.loadTab === 'top20' ? 'is-active-gold' : ''}`;
   tabCust.className = `pill-btn ${state.loadTab === 'custom' ? 'is-active-cyan' : ''}`;
+  if (tabImg) tabImg.className = `pill-btn ${state.loadTab === 'image' ? 'is-active-green' : ''}`;
 
   byId('loadPaneTop20').hidden = state.loadTab !== 'top20';
   byId('loadPaneCustom').hidden = state.loadTab !== 'custom';
+  const paneImg = byId('loadPaneImageFen');
+  if (paneImg) paneImg.hidden = state.loadTab !== 'image';
   byId('topGamesSearch').placeholder = tr('searchPlaceholder');
   byId('loadCustomIntro').textContent = tr('loadCustomIntro');
   byId('btnUploadPgn').textContent = tr('uploadFile');
@@ -6255,6 +6518,7 @@ function renderLoadModalContent() {
   byId('btnLoadSubmit').textContent = tr('loadSubmit');
 
   renderTopGamesList();
+  imageToFenController?.render();
 }
 
 function renderTopGamesList() {
@@ -7227,24 +7491,18 @@ function wireEvents() {
     }
     prefs.timeControl = state.draftTimeControl;
     prefs.strength = state.draftStrength;
-    if (isCdbMatchMode(state.draftSide)) {
-      prefs.cdbMovePolicy = state.draftCdbPolicy === 'variety' ? 'variety' : 'best';
-    }
     savePrefs(prefs);
 
-    let resolvedSide = state.draftSide;
+    let resolvedSide = SINGLE_HUMAN_SIDES.has(state.draftSide) ? state.draftSide : 'white';
     if (resolvedSide === 'random') {
       resolvedSide = Math.random() < 0.5 ? 'white' : 'black';
     }
-    if (resolvedSide === 'twoPlayer') state.playMode = 'twoPlayer';
-    else if (resolvedSide === 'engineVsEngine') state.playMode = 'engineVsEngine';
-    else if (resolvedSide === 'humanVsCdbWhite') state.playMode = 'humanVsCdbWhite';
-    else if (resolvedSide === 'z8vcVsCdb') state.playMode = 'z8vcVsCdb';
-    else if (resolvedSide === 'cdbVsZ8vc') state.playMode = 'cdbVsZ8vc';
-    else if (state.draftPlayLearn) {
-      state.playMode = resolvedSide === 'white' ? 'playLearnWhite' : 'playLearnBlack';
+    if (resolvedSide === 'twoPlayer') {
+      state.playMode = 'twoPlayer';
+    } else if (state.draftPlayLearn) {
+      state.playMode = resolvedSide === 'black' ? 'playLearnBlack' : 'playLearnWhite';
     } else {
-      state.playMode = resolvedSide === 'white' ? 'playWhite' : 'playBlack';
+      state.playMode = resolvedSide === 'black' ? 'playBlack' : 'playWhite';
     }
 
     let pickedOpening = null;
@@ -7269,6 +7527,10 @@ function wireEvents() {
   });
   byId('btnLoadTabCustom').addEventListener('click', () => {
     state.loadTab = 'custom';
+    renderLoadModalContent();
+  });
+  byId('btnLoadTabImageFen')?.addEventListener('click', () => {
+    state.loadTab = 'image';
     renderLoadModalContent();
   });
   byId('topGamesSearch').addEventListener('input', (e) => {
@@ -7518,7 +7780,7 @@ function registerServiceWorker() {
       return;
     }
     try {
-      const k = 'z8chess.sw.reloaded.v197';
+      const k = 'z8chess.sw.reloaded.v198';
       if (sessionStorage.getItem(k) && !userRequestedSwApply) return;
       sessionStorage.setItem(k, '1');
     } catch (_) {}
@@ -7583,6 +7845,13 @@ function restoreAutosaveOnBoot() {
     state.viewingPly = rebuilt.viewingPly;
     state.repetitionCounts = rebuilt.repetitionCounts;
     state.playMode = rebuilt.playMode;
+    if (
+      !state.tournament &&
+      state.moveHistory.length === 0 &&
+      !['playWhite', 'playBlack', 'playLearnWhite', 'playLearnBlack', 'twoPlayer'].includes(state.playMode)
+    ) {
+      state.playMode = 'playWhite';
+    }
     state.boardFlipped = Boolean(saved.boardFlipped);
     state.isAnalysisEnabled = Boolean(saved.isAnalysisEnabled);
     state.playLearnPicks = rebuilt.playLearnPicks;
@@ -7612,7 +7881,18 @@ function restoreAutosaveOnBoot() {
 
     const finalFen = liveFen();
     evaluateTerminalStatus(finalFen, state.repetitionCounts[repetitionKey(finalFen)] || 1);
+    resetLabEvalState(state.timelineFens[0] || START_FEN);
+    for (let i = 0; i < state.moveHistory.length; i++) {
+      const ply = i + 1;
+      const m = state.moveHistory[i];
+      if (m?.evalCpWhite != null && Number.isFinite(Number(m.evalCpWhite))) {
+        recordLabEvalForPly(ply, Number(m.evalCpWhite), m.source || null);
+      } else {
+        recordLabEvalForPly(ply, staticEvalWhite(state.timelineFens[ply] || START_FEN), null);
+      }
+    }
     state.evalCpWhite = staticEvalWhite(displayedFen());
+    state.sf19EvalCpWhite = null;
     wallClock.freeze();
     startClockIfNeeded();
     return true;
@@ -7652,6 +7932,25 @@ function restoreTournamentOnBoot() {
 }
 
 // ── Boot ──
+const imageToFenController = createImageToFenController({
+  tr,
+  visionEndpoint: '/.netlify/functions/chess-gemini',
+  onApplyFen: async (fen) => {
+    const err = await loadPositionOrPgn(fen);
+    if (!err) {
+      byId('modalLoad').close();
+    }
+    return err;
+  },
+  onOpenImageTab: () => {
+    state.loadTab = 'image';
+    if (!byId('modalLoad').open) {
+      openLoadModal();
+    } else {
+      renderLoadModalContent();
+    }
+  },
+});
 syncMutualLinks();
 setupBoardPointerEvents();
 wireEvents();
@@ -7684,9 +7983,10 @@ engine.init().then(() => {
 
 // Expose clean diagnostic handle for automated QA (read-only)
 window.__Z8CHESS__ = {
-  appVersion: 'v1.9.7',
+  appVersion: 'v1.9.8',
+  imageToFen: imageToFenController,
   getState: () => ({
-    appVersion: 'v1.9.7',
+    appVersion: 'v1.9.8',
     lang: prefs.lang,
     boardTheme: prefs.boardTheme,
     playMode: state.playMode,
@@ -7715,6 +8015,7 @@ window.__Z8CHESS__ = {
     viewingPly: state.viewingPly,
     totalPlies: state.moveHistory.length,
     evalCpWhite: state.evalCpWhite,
+    sf19EvalCpWhite: state.sf19EvalCpWhite,
     isAnalysisEnabled: state.isAnalysisEnabled,
     isAnalyzing: state.isAnalyzing,
     isEngineThinking: state.isEngineThinking,
@@ -7782,5 +8083,16 @@ window.__Z8CHESS__ = {
   getEngineEloAggregate: (m = 'all') => engineEloTracker.getAggregate({ matchupFilter: m }),
   getEngineEloEntries: () => JSON.parse(JSON.stringify(engineEloTracker.entries)),
   importEngineEloPgnsForQa: (texts) => importEngineEloPgnTexts(texts),
+  recordLabEvalForQa: (ply, scoreCpWhite, source = null) => {
+    recordLabEvalForPly(ply, scoreCpWhite, source);
+    renderInspector();
+  },
+  getEvalHistoryForQa: () => ({
+    combined: { ...state.labEvalHistory },
+    bySource: {
+      '8zvc': { ...(state.labEvalHistoryBySource?.['8zvc'] || {}) },
+      'sf19': { ...(state.labEvalHistoryBySource?.['sf19'] || {}) },
+    },
+  }),
   getDeepCacheEntry: (fen) => deepEvalCache.inspect(fen || displayedFen()),
 };
