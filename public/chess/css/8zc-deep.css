@@ -90,6 +90,13 @@ body:not(.app-mobile)[data-desktop-view="dcc"] .workspace-display.is-deep-analys
 body:not(.app-mobile)[data-desktop-view="review"] .workspace-display.is-deep-analysis > .game-review-drawer{display:block!important}
 body:not(.app-mobile)[data-desktop-view="library"] .workspace-display.is-deep-analysis > #popularGamesPanel{display:flex!important}
 
+/* Mobile tabs hide Deep visually without stopping its engine/follow state. */
+body.app-mobile[data-app-view]:not([data-app-view="deep"]) #deepAnalysisPanel{display:none!important}
+body.app-mobile[data-app-view="moves"] .workspace-display.is-deep-analysis > #moves:not([hidden]):not([style*="display:none" i]):not([style*="display: none" i]){display:block!important}
+body.app-mobile[data-app-view="dcc"] .workspace-display.is-deep-analysis > #dccAnalysisPanel:not([hidden]):not([style*="display:none" i]):not([style*="display: none" i]){display:block!important}
+body.app-mobile:is([data-app-view="moves"],[data-app-view="dcc"]) .workspace-display.is-deep-analysis > :not(.deep-panel):not(#moves):not(#dccAnalysisPanel):not([hidden]):not([style*="display:none" i]):not([style*="display: none" i]):not([style*="display:flex" i]):not([style*="display: flex" i]):not(:empty){display:block!important}
+body.app-mobile:is([data-app-view="moves"],[data-app-view="dcc"]) .workspace-display.is-deep-analysis > :not(.deep-panel):not(#moves):not(#dccAnalysisPanel):not([hidden]):not([style*="display:none" i]):not([style*="display: none" i]):not(:empty):is([style*="display:flex" i],[style*="display: flex" i]){display:flex!important}
+
 .analysis-network-control{grid-column:1/-1;display:grid;gap:5px;font-size:11px;min-width:0;padding:7px 0}.analysis-network-control[hidden]{display:none!important}.analysis-network-control input{max-width:100%;min-width:0;font-size:11px}.analysis-network-control small{color:var(--ui-muted);line-height:1.45;overflow-wrap:anywhere}
 
 .analysis-network-control label{display:grid;gap:5px;min-width:0}.analysis-network-control button{justify-self:start;font-size:11px;padding:5px 8px}.analysis-network-control button[hidden]{display:none!important}.analysis-host-note{grid-column:1/-1;color:var(--ui-muted);font-size:11px;line-height:1.4;overflow-wrap:anywhere}.analysis-host-note[hidden]{display:none!important}
