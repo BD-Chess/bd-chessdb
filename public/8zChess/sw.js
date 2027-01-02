@@ -1,12 +1,12 @@
-/* 8zChess Standalone PWA Service Worker (v1.9.6)
- * Strictly scoped to /8zChess/ with SHELL_CACHE ('8zchess-v1.9.6') and zero-mix update guard.
+/* 8zChess Standalone PWA Service Worker (v1.9.7)
+ * Strictly scoped to /8zChess/ with SHELL_CACHE ('8zchess-v1.9.7') and zero-mix update guard.
  * Shares immutable 52.4 MB NNUE v109 binary cache (ENGINE_CACHE) safely.
  * Applies CORP/COEP isolation headers to /chess/vendor/stockfish-full/* (Stockfish 19 WASM, GPL-3.0).
  * SPDX-License-Identifier: MIT
  */
 'use strict';
 
-const SHELL_CACHE = '8zchess-v1.9.6';
+const SHELL_CACHE = '8zchess-v1.9.7';
 const ENGINE_CACHE = '8zchess-nnue-v1.0-8zvc-c110';
 const SF19_CACHE = '8zchess-sf19-v19.0.1';
 const ENGINE_DIR_MARKER = '/engines/8zchess/';
@@ -18,9 +18,9 @@ const SHELL_ASSETS = [
   '/8zChess/styles.css',
   '/8zChess/styles.css?v=20261230-v195',
   '/8zChess/boot.js',
-  '/8zChess/boot.js?v=20270101-v196',
+  '/8zChess/boot.js?v=20270102-v197',
   '/8zChess/app.js',
-  '/8zChess/app.js?v=20270101-v196',
+  '/8zChess/app.js?v=20270102-v197',
   '/8zChess/time-manager.js',
   '/8zChess/time-manager.js?v=20261230-v195',
   '/8zChess/engine-elo-tracker.js',
